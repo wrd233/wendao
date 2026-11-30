@@ -1,0 +1,34 @@
+import { describe, expect, it } from 'vitest';
+import { REALMS } from '../data/realms';
+import { useGameStore } from '../store/useGameStore';
+import { advanceTribulation, gradeGoldenCore, meetsBreakthroughRequirements, startTribulation } from './tribulationEngine';
+
+describe('九霄渡劫', () => {
+  it('四次大境界破关等待九道天雷，合规的新手可以无护持筑基', () => {
+    const initial = useGameStore.getInitialState();
+    for (const index of [2, 4, 5, 6]) {
+      let trial = startTribulation({ ...initial, realmIndex: index - 1 });
+      const lightning = REALMS[index].tribulation!.lightning;
+      expect(lightning).toHaveLength(9);
+      for (let strike = 0; strike < 9; strike++) {
+        if (index > 2) trial = { ...trial, guard: 'spirit' };
+        const result = advanceTribulation(trial, trial.strikeTimeLeft, 0);
+        expect(result.outcome).toBe(strike === 8 ? 'success' : 'struck');
+        trial = result.trial;
+      }
+      expect(trial.hp).toBeGreaterThan(0);
+    }
+  });
+
+  it('闸门缺一不可，护法在落雷时才折抵伤害并提升金丹品阶', () => {
+    const initial = useGameStore.getInitialState();
+    const state = { ...initial, realmIndex: 3, qi: 12000, spirit: 220, bestTowerWave: 8, spiritStones: 500 };
+    expect(meetsBreakthroughRequirements({ ...state, bestTowerWave: 0 })).toBe(false);
+    expect(meetsBreakthroughRequirements(state)).toBe(true);
+    const trial = { ...startTribulation(state), guard: 'relic' as const };
+    expect(advanceTribulation(trial, 0.1, 0).outcome).toBe('waiting');
+    const { trial: after } = advanceTribulation(trial, trial.strikeTimeLeft, 0);
+    expect(after).toMatchObject({ hp: 100, guard: null, insight: 3 });
+    expect(gradeGoldenCore(state, true, 12)).toBeLessThan(gradeGoldenCore(state, true, 0));
+  });
+});

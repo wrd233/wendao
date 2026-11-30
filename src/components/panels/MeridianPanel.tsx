@@ -1,9 +1,30 @@
+import { useState } from 'react';
 import { Flame, Sparkles, Swords, Wind } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import type { StatId, StatModifier } from '../../types/modifiers';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
+
+const STAT_LABELS: Partial<Record<StatId, string>> = {
+  qiPerSec: '吐纳灵气',
+  swordDamage: '飞剑伤害',
+  swordCount: '飞剑数量',
+  swordAttackSpeed: '飞剑攻速',
+  critChance: '暴击率',
+  spiritPerSec: '神识恢复',
+  spiritMax: '神识上限',
+  alchemyQualityBonus: '成丹率',
+};
+
+function describeModifier({ stat, bucket, value }: StatModifier): string {
+  const percentage = bucket === 'additive' || stat === 'critChance' || stat === 'alchemyQualityBonus';
+  const perSecond = bucket === 'flat' && (stat === 'spiritPerSec' || stat === 'qiPerSec');
+  const amount = percentage ? `+${Math.round(value * 100)}%` : bucket === 'more' ? `×${value}` : `+${value}`;
+  return `${STAT_LABELS[stat] ?? stat} ${amount}${perSecond ? '/秒' : ''}`;
+}
 
 export function MeridianPanel() {
   const state = useGameStore();
@@ -12,13 +33,11 @@ export function MeridianPanel() {
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const req = realm.breakthroughReq;
 
-  const canBreakthrough =
-    Boolean(nextRealm) &&
-    state.qi >= req.qi &&
-    state.spirit >= req.spiritMin &&
-    (!req.requireSmallCycle || state.unlockedMeridians.includes('small_cycle')) &&
-    (!req.minTowerWave || state.bestTowerWave >= req.minTowerWave) &&
-    (!req.spiritStones || state.spiritStones >= req.spiritStones);
+  const canBreakthrough = meetsBreakthroughRequirements(state);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
+  const unlocked = new Set(state.unlockedMeridians);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -64,58 +83,61 @@ export function MeridianPanel() {
           })}
         </div>
 
-        {/* SVG 经脉连线画布 */}
-        <div className="relative w-full h-[360px] rounded-lg bg-[#0b0d12]/80 border border-white/10 overflow-hidden">
-          <svg viewBox="0 0 100 100" className="w-full h-full">
-            {MERIDIAN_NODES.map((node) =>
-              node.parents.map((pid) => {
-                const parent = MERIDIAN_NODES.find((p) => p.id === pid);
-                if (!parent) return null;
-                const bothUnlocked =
-                  state.unlockedMeridians.includes(node.id) &&
-                  state.unlockedMeridians.includes(parent.id);
-                return (
-                  <line
-                    key={`${pid}-${node.id}`}
-                    x1={parent.x}
-                    y1={parent.y}
-                    x2={node.x}
-                    y2={node.y}
-                    stroke={bothUnlocked ? '#4fd1c5' : 'rgba(148,142,130,0.28)'}
-                    strokeWidth={bothUnlocked ? 1.1 : 0.6}
-                    strokeDasharray={bothUnlocked ? undefined : '2 1.5'}
-                  />
-                );
-              }),
-            )}
+        <div className="meridian-map">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
+            <ellipse cx="50" cy="52" rx="32" ry="42" className="meridian-aura" />
+            <ellipse cx="50" cy="52" rx="43" ry="45" className="meridian-aura" />
+            {MERIDIAN_NODES.flatMap((node) => node.parents.map((id, index) => {
+              const parent = MERIDIAN_NODES.find((candidate) => candidate.id === id)!;
+              const lit = unlocked.has(node.id) && unlocked.has(id);
+              const d = `M${parent.x} ${parent.y} Q${node.x} ${parent.y - 9} ${node.x} ${node.y}`;
+              return (
+                <g key={`${id}-${node.id}`} className={lit ? 'meridian-channel lit' : 'meridian-channel'}>
+                  <path d={d} />
+                  {lit && (
+                    <circle r="0.77" className="meridian-flow">
+                      <animateMotion path={d} dur={`${1.8 + index * 0.22}s`} repeatCount="indefinite" />
+                    </circle>
+                  )}
+                </g>
+              );
+            }))}
           </svg>
 
           {MERIDIAN_NODES.map((node) => {
-            const unlocked = state.unlockedMeridians.includes(node.id);
-            const parentsOk = node.parents.every((p) => state.unlockedMeridians.includes(p));
-            const affordable = state.qi >= node.qiCost;
+            const open = unlocked.has(node.id);
+            const ready = node.parents.every((id) => unlocked.has(id)) && state.qi >= node.qiCost;
             return (
               <button
                 key={node.id}
                 onClick={() => state.unlockMeridian(node.id)}
-                disabled={unlocked || !parentsOk || !affordable}
-                title={`${node.name}：${node.description}（需 ${node.qiCost} 灵气）`}
+                onPointerEnter={() => setHovered(node.id)}
+                onPointerLeave={() => setHovered(null)}
+                onFocus={() => setFocused(node.id)}
+                onBlur={() => setFocused(null)}
+                aria-disabled={open || !ready}
+                aria-describedby={inspected?.id === node.id ? 'meridian-detail' : undefined}
                 style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg border text-xs transition whitespace-nowrap ${
-                  unlocked
-                    ? 'border-[#4fd1c5] bg-[#4fd1c5]/20 text-[#d4fff9] shadow-[0_0_12px_rgba(79,209,197,0.35)]'
-                    : parentsOk && affordable
-                      ? 'border-[#e5b95c] bg-[#e5b95c]/20 text-[#fbe6a2] animate-pulse cursor-pointer'
-                      : 'border-white/15 bg-[#14171f]/90 text-[#948e82] opacity-75 cursor-not-allowed'
-                }`}
+                className={`meridian-node ${open ? 'open' : ready ? 'ready' : ''}`}
               >
-                <div className="font-medium">{node.name}</div>
-                {!unlocked && (
-                  <div className="text-[10px] num-tabular opacity-80">{formatNumber(node.qiCost)} 灵气</div>
-                )}
+                {node.name}
+                {!open && <span className="num-tabular">{formatNumber(node.qiCost)} 灵气</span>}
               </button>
             );
           })}
+          {inspected && (
+            <div id="meridian-detail" role="tooltip" className={`meridian-detail ${inspected.y < 50 ? 'at-bottom' : ''}`}>
+              <strong>{inspected.name}</strong>
+              <p>{inspected.modifiers.map(describeModifier).join('、')}</p>
+              <p className="text-[#b5ad9d]">
+                {unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
+                {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
+                  const parent = MERIDIAN_NODES.find((node) => node.id === id)!;
+                  return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
+                }).join('、')}`}
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -211,7 +233,7 @@ export function MeridianPanel() {
                 : 'bg-white/5 border border-white/10 text-[#726d63] cursor-not-allowed'
             }`}
           >
-            {canBreakthrough ? `引雷破境 · 晋升 ${nextRealm.name}` : '底蕴未足，继续修行'}
+            {canBreakthrough ? `${nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '底蕴未足，继续修行'}
           </button>
         )}
       </section>

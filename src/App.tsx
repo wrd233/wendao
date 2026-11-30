@@ -7,10 +7,13 @@ import {
   Hourglass,
   RotateCcw,
   Swords,
+  Vibrate,
   Volume2,
   VolumeX,
   Wind,
 } from 'lucide-react';
+import { TribulationModal } from './components/modals/TribulationModal';
+import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { AlchemyPanel } from './components/panels/AlchemyPanel';
 import { CavePanel } from './components/panels/CavePanel';
@@ -37,6 +40,10 @@ export default function App() {
   const state = useGameStore();
   const stats = computeDerivedStats(state);
   const realm = getRealmByIndex(state.realmIndex);
+
+  useEffect(() => {
+    inkSynth.enabled = state.soundEnabled;
+  }, [state.soundEnabled]);
 
   // 10Hz 主放置引擎循环 + 每 15 秒自动存档
   useEffect(() => {
@@ -117,9 +124,20 @@ export default function App() {
               <Clock className="w-3.5 h-3.5" /> 模拟睡 8h
             </button>
             <button
+              onClick={state.toggleScreenShake}
+              className="p-2 rounded-lg border border-white/10 text-[#948e82] hover:text-[#eae3d2] cursor-pointer"
+              title="战斗震屏"
+              aria-label="战斗震屏"
+              aria-pressed={state.screenShakeEnabled}
+            >
+              <Vibrate className={`w-4 h-4 ${state.screenShakeEnabled ? 'text-[#e5b95c]' : ''}`} />
+            </button>
+            <button
               onClick={() => state.toggleSound()}
               className="p-2 rounded-lg border border-white/10 text-[#948e82] hover:text-[#eae3d2] cursor-pointer"
-              title="开关国风五声音效"
+              title="国风五声音效"
+              aria-label="国风五声音效"
+              aria-pressed={state.soundEnabled}
             >
               {state.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
             </button>
@@ -200,7 +218,8 @@ export default function App() {
         </main>
       </div>
 
-      <OfflineBriefingModal />
+      {!state.tribulation && !state.tribulationResult && <OfflineBriefingModal />}
+      <TribulationModal />
     </div>
   );
 }

@@ -5,12 +5,20 @@ import { DAO_UPGRADES } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
-import { getRealmByIndex, REALMS } from '../data/realms';
+import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { createEmptyCaveGrid, evaluateCaveGrid } from '../engine/caveGrid';
+import { createEmptyCaveGrid, evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
 import { calculatePrestigeDaoFruits, rollDestinyChoices } from '../engine/prestigeEngine';
+import {
+  advanceTribulation,
+  gradeGoldenCore,
+  meetsBreakthroughRequirements,
+  spiritGuardCost,
+  startTribulation,
+  TRIBULATION_GUARD_WINDOW,
+} from '../engine/tribulationEngine';
 import type { FireMode, GameState, LogEntry, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
@@ -34,9 +42,13 @@ function createInitialState(): GameState {
     activeTab: 'meridian',
     unlockedSystems: ['meridian', 'combat', 'codex'],
     soundEnabled: true,
+    screenShakeEnabled: true,
 
     realmIndex: 0,
     goldenCoreGrade: 0,
+    tribulationFoundation: 0,
+    tribulation: null,
+    tribulationResult: null,
     qi: 20,
     spirit: 10,
     spiritStones: 60,
@@ -98,6 +110,7 @@ function loadSavedState(): GameState {
       alchemy: { ...fallback.alchemy, ...(parsed.alchemy ?? {}) },
       caveGrid: parsed.caveGrid?.length === 5 ? parsed.caveGrid : fallback.caveGrid,
       pendingOfflineSummary: null,
+      tribulationResult: null,
     };
 
     const now = Date.now();
@@ -118,14 +131,38 @@ function loadSavedState(): GameState {
   }
 }
 
+function finishBreakthrough(state: GameState, insight: number): Partial<GameState> {
+  const current = getRealmByIndex(state.realmIndex);
+  const next = getRealmByIndex(state.realmIndex + 1);
+  const grade = next.id === 'golden_core_1'
+    ? gradeGoldenCore(state, evaluateCaveGrid(state.caveGrid).hasFiveElementCycle, insight)
+    : state.goldenCoreGrade;
+  const foundationGain = next.tribulation ? 1 + Math.min(6, Math.floor(insight / 3)) : 0;
+  const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
+  return {
+    realmIndex: next.index,
+    goldenCoreGrade: grade,
+    qi: Math.max(0, state.qi - current.breakthroughReq.qi * 0.65),
+    spiritStones: state.spiritStones - (current.breakthroughReq.spiritStones ?? 0),
+    unlockedSystems: Array.from(new Set([...state.unlockedSystems, ...next.unlocksSystems])),
+    tribulationFoundation: state.tribulationFoundation + foundationGain,
+    tribulation: null,
+    tribulationResult: next.tribulation ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
+    logs: [makeLog('breakthrough', `晋升【${next.name}】！${coreMessage}`), ...state.logs].slice(0, 40),
+  };
+}
+
 export interface GameActions {
   tick: (dtSec: number) => void;
   setActiveTab: (tab: SystemId) => void;
   toggleSound: () => void;
+  toggleScreenShake: () => void;
   manualMeditate: () => void;
   unlockMeridian: (nodeId: string) => void;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
   attemptBreakthrough: () => void;
+  guardTribulation: (guard: 'spirit' | 'relic') => void;
+  dismissTribulationResult: () => void;
 
   // 洞府与灵田
   selectBuilding: (buildingId: string | null) => void;
@@ -175,12 +212,13 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   ...loadSavedState(),
 
   tick: (dtSec) => {
+    const previousTrial = get().tribulation;
     set((state) => {
       const timeScale = state.timeWarpRemainingSec > 0 ? 5 : 1;
       const effDt = dtSec * timeScale;
-      const stats = computeDerivedStats(state);
+      const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+      const stats = computeDerivedStats(state, caveEval);
       const realm = getRealmByIndex(state.realmIndex);
-      const caveEval = evaluateCaveGrid(state.caveGrid);
 
       const qiDelta = stats.qiPerSec * effDt;
       const rawNextQi = state.qi + qiDelta;
@@ -292,6 +330,33 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
         discoveredCodex: Array.from(discovered),
       };
     });
+    if (!previousTrial) return;
+    const state = get();
+    const strain = Math.max(0, Math.min(4, Math.floor((state.pillToxicity + state.heartDemon) / 120))
+      - Math.floor(state.tribulationFoundation / 4));
+    const { trial, outcome } = advanceTribulation(previousTrial, dtSec, strain);
+    if (outcome === 'waiting') {
+      set({ tribulation: trial });
+      return;
+    }
+
+    if (outcome === 'success') {
+      set(finishBreakthrough(state, trial.insight));
+      inkSynth.playBreakthrough();
+    } else {
+      inkSynth.playThunder();
+      if (outcome === 'failed') {
+        const loss = getRealmByIndex(state.realmIndex).breakthroughReq.qi * 0.1;
+        set({
+          qi: Math.max(0, state.qi - loss),
+          tribulation: null,
+          tribulationResult: { targetRealmIndex: trial.targetRealmIndex, success: false, foundationGain: 0 },
+        });
+      } else {
+        set({ tribulation: trial });
+      }
+    }
+    get().saveNow();
   },
 
   setActiveTab: (tab) => set({ activeTab: tab }),
@@ -302,6 +367,11 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       inkSynth.enabled = next;
       return { soundEnabled: next };
     }),
+
+  toggleScreenShake: () => {
+    set((state) => ({ screenShakeEnabled: !state.screenShakeEnabled }));
+    get().saveNow();
+  },
 
   manualMeditate: () => {
     set((s) => {
@@ -335,52 +405,34 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   },
 
   attemptBreakthrough: () => {
-    set((s) => {
-      if (s.realmIndex >= REALMS.length - 1) return s;
-      const cur = getRealmByIndex(s.realmIndex);
-      const next = getRealmByIndex(s.realmIndex + 1);
-      const req = cur.breakthroughReq;
-
-      if (s.qi < req.qi) return s;
-      if (s.spirit < req.spiritMin) return s;
-      if (req.requireSmallCycle && !s.unlockedMeridians.includes('small_cycle')) return s;
-      if (req.minTowerWave && s.bestTowerWave < req.minTowerWave) return s;
-      if (req.spiritStones && s.spiritStones < req.spiritStones) return s;
-
-      // 结丹品质计算（突破到金丹期 index=4 时按洞府+图鉴+锁妖塔底蕴定品！）
-      let nextCoreGrade = s.goldenCoreGrade;
-      if (next.id === 'golden_core_1') {
-        const caveEval = evaluateCaveGrid(s.caveGrid);
-        let score = 0;
-        if (caveEval.hasFiveElementCycle) score += 3;
-        if (s.bestTowerWave >= 12) score += 2;
-        if (s.discoveredCodex.length >= 6) score += 2;
-        if (s.spirit >= 220) score += 1;
-        nextCoreGrade = Math.max(1, 9 - score);
-      }
-
-      const nextUnlocked = Array.from(new Set([...s.unlockedSystems, ...next.unlocksSystems]));
+    const state = get();
+    if (!meetsBreakthroughRequirements(state) || state.tribulationResult) return;
+    const next = getRealmByIndex(state.realmIndex + 1);
+    if (next.tribulation) {
+      set({ tribulation: startTribulation(state) });
+      inkSynth.playChime(1);
+    } else {
+      set(finishBreakthrough(state, 0));
       inkSynth.playBreakthrough();
-
-      const coreMsg =
-        next.id === 'golden_core_1'
-          ? ` 凝成【${nextCoreGrade}品${nextCoreGrade === 1 ? '天道' : ''}金丹】！`
-          : '';
-
-      return {
-        realmIndex: s.realmIndex + 1,
-        goldenCoreGrade: nextCoreGrade,
-        qi: Math.max(0, s.qi - req.qi * 0.65),
-        spiritStones: s.spiritStones - (req.spiritStones ?? 0),
-        unlockedSystems: nextUnlocked,
-        logs: [
-          makeLog('breakthrough', `渡劫突破成功！晋升【${next.name}】！${coreMsg}${next.description}`),
-          ...s.logs,
-        ].slice(0, 40),
-      };
-    });
+    }
     get().saveNow();
   },
+
+  guardTribulation: (guard) => {
+    const state = get();
+    const trial = state.tribulation;
+    if (!trial || trial.guard || trial.strikeTimeLeft > TRIBULATION_GUARD_WINDOW) return;
+    const cost = guard === 'spirit' ? spiritGuardCost(trial.targetRealmIndex) : 0;
+    if (state.spirit < cost || (guard === 'relic' && trial.relicCharges === 0)) return;
+    set({
+      spirit: state.spirit - cost,
+      tribulation: { ...trial, guard, relicCharges: trial.relicCharges - Number(guard === 'relic') },
+    });
+    inkSynth.playChime(3);
+    get().saveNow();
+  },
+
+  dismissTribulationResult: () => set({ tribulationResult: null }),
 
   selectBuilding: (buildingId) => set({ selectedBuildingId: buildingId }),
   selectSeed: (herbId) => set({ selectedSeedId: herbId }),
@@ -728,6 +780,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       return {
         ...base,
         soundEnabled: s.soundEnabled,
+        screenShakeEnabled: s.screenShakeEnabled,
         // 跨世永久保留
         discoveredCodex: s.discoveredCodex,
         reincarnationCount: s.reincarnationCount + 1,
@@ -770,8 +823,12 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       activeTab: state.activeTab,
       unlockedSystems: state.unlockedSystems,
       soundEnabled: state.soundEnabled,
+      screenShakeEnabled: state.screenShakeEnabled,
       realmIndex: state.realmIndex,
       goldenCoreGrade: state.goldenCoreGrade,
+      tribulationFoundation: state.tribulationFoundation,
+      tribulation: state.tribulation,
+      tribulationResult: null,
       qi: state.qi,
       spirit: state.spirit,
       spiritStones: state.spiritStones,

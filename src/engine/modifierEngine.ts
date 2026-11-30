@@ -5,7 +5,7 @@ import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { DerivedStats, StatId, StatModifier, TriggerRule } from '../types/modifiers';
-import { evaluateCaveGrid } from './caveGrid';
+import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 
 const BASE_STATS: Record<StatId, number> = {
   qiPerSec: 1.5,
@@ -40,7 +40,10 @@ function computeStat(stat: StatId, modifiers: StatModifier[]): number {
 /**
  * 统一分层乘区 & 跨系统黑科技桥接计算器
  */
-export function computeDerivedStats(state: GameState): DerivedStats {
+export function computeDerivedStats(
+  state: GameState,
+  caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state)),
+): DerivedStats {
   const modifiers: StatModifier[] = [];
   const activeTriggers: TriggerRule[] = [];
   let hasPoisonBridge = false;
@@ -74,6 +77,16 @@ export function computeDerivedStats(state: GameState): DerivedStats {
     });
   }
 
+  if (state.tribulationFoundation > 0) {
+    modifiers.push({
+      id: 'tribulation_foundation',
+      source: '九霄渡劫',
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: 1 + state.tribulationFoundation * 0.015,
+    });
+  }
+
   // 1. 经脉与分流聚焦
   for (const node of MERIDIAN_NODES) {
     if (state.unlockedMeridians.includes(node.id)) {
@@ -90,7 +103,6 @@ export function computeDerivedStats(state: GameState): DerivedStats {
 
   // 2. 洞府五行阵产出
   const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
-  const caveEval = evaluateCaveGrid(state.caveGrid, Boolean(destiny?.specialFlags?.caveElementBoost));
   if (caveEval.totalQiPerSec > 0) {
     modifiers.push({
       id: 'cave_qi',

@@ -2,7 +2,7 @@ import { HERB_MAP } from '../data/herbs';
 import { getRealmByIndex } from '../data/realms';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
-import { evaluateCaveGrid } from './caveGrid';
+import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 
 const FULL_EFFICIENCY_CAP_SEC = 12 * 3600; // 基础满效离线 12 小时
@@ -21,9 +21,9 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
   const overflowSec = Math.max(0, elapsedSec - FULL_EFFICIENCY_CAP_SEC);
   const effectiveSec = fullSec + overflowSec * 0.35;
 
-  const stats = computeDerivedStats(state);
+  const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const stats = computeDerivedStats(state, caveEval);
   const realm = getRealmByIndex(state.realmIndex);
-  const caveEval = evaluateCaveGrid(state.caveGrid);
 
   // 1. 灵气产出与溢出转【岁月凝露】
   const totalQiProduced = stats.qiPerSec * effectiveSec;

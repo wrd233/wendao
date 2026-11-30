@@ -2,13 +2,17 @@ import { inkSynth } from '../../audio/inkSynth';
 import { getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
 import type { CombatControlMode, CombatHudSnapshot, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
+import {
+  BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
+} from './bossHazards';
+import type { BossHazard } from './bossHazards';
+import { drawHazard, drawInkParticle, drawSword, drawWanderer, paintArena } from './InkRenderer';
+import type { InkParticle } from './InkRenderer';
 
 interface Enemy {
   id: number;
   x: number;
   y: number;
-  vx: number;
-  vy: number;
   hp: number;
   maxHp: number;
   radius: number;
@@ -16,6 +20,7 @@ interface Enemy {
   isBoss: boolean;
   hitFlash: number;
   telegraphCooldown: number;
+  casts: number;
 }
 
 interface SwordProj {
@@ -30,17 +35,8 @@ interface SwordProj {
   targetId: number | null;
 }
 
-interface TelegraphZone {
-  x: number;
-  y: number;
-  radius: number;
-  timer: number;
-  duration: number;
-  damage: number;
-}
-
 interface VisualEffect {
-  kind: 'thunder' | 'poison_nova' | 'laser_beam' | 'sword_rain' | 'ink_burst' | 'ultimate_ring';
+  kind: 'thunder' | 'poison_nova' | 'laser_beam' | 'sword_rain' | 'ultimate_ring';
   x: number;
   y: number;
   tx?: number;
@@ -70,6 +66,7 @@ interface DropOrb {
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
   getToxicity: () => number;
+  screenShakeEnabled: () => boolean;
   onWaveClear: (wave: number, loot: CombatHudSnapshot['runLoot']) => void;
   onHudUpdate: (snapshot: CombatHudSnapshot) => void;
   onRunEnd: (maxWave: number, loot: CombatHudSnapshot['runLoot']) => void;
@@ -87,6 +84,14 @@ export const ARENA_HEIGHT = 480;
 export class CombatEngine {
   private ctx: CanvasRenderingContext2D;
   private callbacks: CombatCallbacks;
+  private backdrop: HTMLCanvasElement;
+  private pixelScale: number;
+  private reducedMotion: MediaQueryList;
+  private shake = 0;
+  private soundCooldown = 0;
+  private facing = -Math.PI / 2;
+  private velocity: Vec2 = { x: 0, y: 0 };
+  private particles: InkParticle[] = [];
 
   private rafId: number | null = null;
   private lastTime = 0;
@@ -97,7 +102,7 @@ export class CombatEngine {
   private controlMode: CombatControlMode = 'manual_kite';
 
   private player: Vec2 = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
-  private playerTrail: Vec2[] = [];
+  private playerTrail: (Vec2 & { facing: number; life: number })[] = [];
   private cursorTarget: Vec2 | null = null;
   private playerHp = 120;
   private playerMaxHp = 120;
@@ -119,7 +124,7 @@ export class CombatEngine {
   private nextEnemyId = 1;
   private enemies: Enemy[] = [];
   private projectiles: SwordProj[] = [];
-  private telegraphs: TelegraphZone[] = [];
+  private telegraphs: BossHazard[] = [];
   private effects: VisualEffect[] = [];
   private floatingNums: FloatingNum[] = [];
   private orbs: DropOrb[] = [];
@@ -137,15 +142,33 @@ export class CombatEngine {
     if (!ctx) throw new Error('Canvas 2D context unavailable');
     this.ctx = ctx;
     this.callbacks = callbacks;
+    this.backdrop = paintArena(ARENA_WIDTH, ARENA_HEIGHT);
+    this.pixelScale = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = ARENA_WIDTH * this.pixelScale;
+    canvas.height = ARENA_HEIGHT * this.pixelScale;
+    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.render(0);
   }
 
   public startRun(startWave = 1): void {
+    if (this.running) return;
     this.running = true;
     this.pausedForBoon = false;
     this.wave = startWave;
     this.maxWaveReached = Math.max(0, startWave - 1);
     this.player = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
     this.playerTrail = [];
+    this.velocity = { x: 0, y: 0 };
+    this.attackTimer = 0;
+    this.laserTimer = 0;
+    this.invulnTimer = 0;
+    this.shake = 0;
+    this.soundCooldown = 0;
+    this.hudSyncTimer = 0;
+    this.dpsWindowTimer = 0;
+    this.damageRolling = 0;
+    this.dpsEstimate = 0;
+    this.particles = [];
     this.playerMaxHp = 140 + startWave * 10;
     this.playerHp = this.playerMaxHp;
     this.ultimateCharge = 50;
@@ -162,6 +185,7 @@ export class CombatEngine {
     this.runLoot = { spiritStones: 0, herbs: {}, newCodexIds: [] };
 
     this.setupWave(this.wave);
+    inkSynth.playChime(0);
     this.lastTime = performance.now();
     this.emitHud();
     if (this.rafId === null) {
@@ -189,8 +213,13 @@ export class CombatEngine {
     this.running = false;
   }
 
+  public isFighting(): boolean {
+    return this.running && !this.pausedForBoon;
+  }
+
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
+    this.cursorTarget = null;
     this.emitHud();
   }
 
@@ -213,6 +242,7 @@ export class CombatEngine {
   public castUltimate(): void {
     if (!this.running || this.pausedForBoon || this.ultimateCharge < 100) return;
     this.ultimateCharge = 0;
+    this.addShake(6);
     const stats = this.getEffectiveCombatStats();
     const ultDmg = stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5;
     this.effects.push({
@@ -231,6 +261,8 @@ export class CombatEngine {
   }
 
   private setupWave(waveNum: number): void {
+    this.projectiles = [];
+    this.telegraphs = [];
     const isBossWave = waveNum % 5 === 0;
     this.enemiesRemainingToSpawn = isBossWave ? 4 + Math.min(8, waveNum) : 6 + Math.min(18, waveNum * 2);
     this.spawnTimer = 0.2;
@@ -274,7 +306,8 @@ export class CombatEngine {
   }
 
   private loop = (now: number): void => {
-    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    this.rafId = null;
+    const dt = Math.max(0, Math.min(0.05, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
     if (this.running && !this.pausedForBoon) {
@@ -290,6 +323,9 @@ export class CombatEngine {
   private update(dt: number): void {
     const stats = this.getEffectiveCombatStats();
     const toxicity = this.callbacks.getToxicity();
+    this.shake *= Math.exp(-17 * dt);
+    this.soundCooldown = Math.max(0, this.soundCooldown - dt);
+    if (this.controlMode === 'auto_pilot' && this.enemies.length > 0 && this.ultimateCharge === 100) this.castUltimate();
 
     // 1. 主角移动（轻鼠标走位 或 一键自动托管）
     this.updatePlayerMovement(dt);
@@ -342,7 +378,7 @@ export class CombatEngine {
         continue;
       }
       // 轻度追踪最近敌人
-      const target = this.findNearestEnemy(p.x, p.y);
+      const target = this.enemies.find((enemy) => enemy.id === p.targetId) ?? this.findNearestEnemy(p.x, p.y);
       if (target) {
         const dx = target.x - p.x;
         const dy = target.y - p.y;
@@ -355,11 +391,11 @@ export class CombatEngine {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.trail.push({ x: p.x, y: p.y });
-      if (p.trail.length > 7) p.trail.shift();
+      if (p.trail.length > 10) p.trail.shift();
 
       // 碰撞检测
       let hit = false;
-      for (const e of [...this.enemies]) {
+      for (const e of this.enemies) {
         if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 9) {
           this.damageEnemy(e, p.damage, p.isCrit, 'sword', p.isCrit ? '#e5b95c' : '#4fd1c5');
           // 丹毒流附加毒伤
@@ -384,46 +420,65 @@ export class CombatEngine {
       const dx = this.player.x - e.x;
       const dy = this.player.y - e.y;
       const dist = Math.hypot(dx, dy) || 1;
-      e.x += (dx / dist) * e.speed * dt;
-      e.y += (dy / dist) * e.speed * dt;
+      const windup = e.isBoss && this.telegraphs.some((hazard) => hazard.timer < hazard.windup);
+      const speed = e.speed * (windup ? 0.3 : 1);
+      e.x += (dx / dist) * speed * dt;
+      e.y += (dy / dist) * speed * dt;
 
       if (dist < e.radius + 14 && this.invulnTimer <= 0) {
         this.damagePlayer(e.isBoss ? 18 : 9);
+        if (!this.running) return;
       }
 
-      // Boss / 精英定时释放朱砂红圈预警（奖励玩家轻鼠标走位躲避！）
       if (e.isBoss) {
         e.telegraphCooldown -= dt;
         if (e.telegraphCooldown <= 0) {
-          e.telegraphCooldown = 3.2;
+          const kind = BOSS_PATTERN[e.casts++ % BOSS_PATTERN.length];
+          const skill = BOSS_SKILLS[kind];
+          e.telegraphCooldown = this.wave < 15 ? 3.5 : 2.95;
           this.telegraphs.push({
-            x: this.player.x,
-            y: this.player.y,
-            radius: 56,
+            kind,
+            origin: kind === 'lightning' ? { ...this.player } : { x: e.x, y: e.y },
+            angle: Math.atan2(dy, dx),
             timer: 0,
-            duration: 1.15,
-            damage: 26,
+            radius: skill.radius,
+            windup: skill.windup,
+            damage: skill.damage * (1 + Math.min(1.3, this.wave * 0.018)),
+            hit: false,
+            rewardGiven: false,
           });
         }
       }
     }
 
-    // 7. 红圈预警结算
     for (let i = this.telegraphs.length - 1; i >= 0; i--) {
-      const z = this.telegraphs[i];
-      z.timer += dt;
-      if (z.timer >= z.duration) {
-        if (Math.hypot(this.player.x - z.x, this.player.y - z.y) <= z.radius + 10) {
-          this.damagePlayer(z.damage);
+      const hazard = this.telegraphs[i];
+      const previousTimer = hazard.timer;
+      hazard.timer += dt;
+      if (hazard.kind === 'lightning' && previousTimer < hazard.windup * LIGHTNING_LOCK) {
+        hazard.origin = { ...this.player };
+      }
+      if (!hazard.hit && hazardHits(hazard, this.player, previousTimer, 10)) {
+        hazard.hit = true;
+        if (this.invulnTimer <= 0) {
+          this.damagePlayer(hazard.damage);
+          if (!this.running) return;
         }
-        this.effects.push({
-          kind: 'ink_burst',
-          x: z.x,
-          y: z.y,
-          radius: z.radius,
-          life: 0.25,
-          maxLife: 0.25,
-        });
+      }
+
+      if (previousTimer < hazard.windup && hazard.timer >= hazard.windup) {
+        if (hazard.kind === 'lightning') this.thunderFeedback(hazard.origin, 3.5);
+        else this.addShake(2);
+      }
+      const finishTime = hazard.windup + (hazard.kind === 'ring' ? RING_DURATION : 0);
+      if (hazard.timer >= finishTime && !hazard.rewardGiven) {
+        hazard.rewardGiven = true;
+        if (!hazard.hit) {
+          this.ultimateCharge = Math.min(100, this.ultimateCharge + 9);
+          this.playerHp = Math.min(this.playerMaxHp, this.playerHp + 6);
+        }
+      }
+      if (hazard.timer >= finishTime + (hazard.kind === 'ring' ? 0 : 0.11)) {
         this.telegraphs.splice(i, 1);
       }
     }
@@ -451,6 +506,13 @@ export class CombatEngine {
     }
 
     // 9. 特效与飘字衰减
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const particle = this.particles[i];
+      particle.life -= dt;
+      particle.x += particle.vx * dt;
+      particle.y += particle.vy * dt;
+      if (particle.life <= 0) this.particles.splice(i, 1);
+    }
     for (let i = this.effects.length - 1; i >= 0; i--) {
       this.effects[i].life -= dt;
       if (this.effects[i].life <= 0) this.effects.splice(i, 1);
@@ -493,53 +555,71 @@ export class CombatEngine {
   }
 
   private updatePlayerMovement(dt: number): void {
-    const moveSpeed = 210;
-    let targetX = this.player.x;
-    let targetY = this.player.y;
-
-    if (this.controlMode === 'manual_kite' && this.cursorTarget) {
-      targetX = this.cursorTarget.x;
-      targetY = this.cursorTarget.y;
-    } else if (this.controlMode === 'auto_pilot') {
-      // 自动托管：优先远离红圈与最近敌人，顺路吸珠
-      let vx = 0;
-      let vy = 0;
-      for (const z of this.telegraphs) {
-        const dx = this.player.x - z.x;
-        const dy = this.player.y - z.y;
-        const d = Math.hypot(dx, dy) || 1;
-        if (d < z.radius + 35) {
-          vx += (dx / d) * 240;
-          vy += (dy / d) * 240;
-        }
-      }
-      const nearest = this.findNearestEnemy(this.player.x, this.player.y);
-      if (nearest) {
-        const dx = this.player.x - nearest.x;
-        const dy = this.player.y - nearest.y;
-        const d = Math.hypot(dx, dy) || 1;
-        if (d < 140) {
-          vx += (dx / d) * 160;
-          vy += (dy / d) * 160;
-        }
-      }
-      // 温和拉回场地中心，避免卡死墙角
-      vx += (ARENA_WIDTH / 2 - this.player.x) * 0.4;
-      vy += (ARENA_HEIGHT / 2 - this.player.y) * 0.4;
-      targetX = this.player.x + vx;
-      targetY = this.player.y + vy;
+    const moveSpeed = this.controlMode === 'auto_pilot' ? 193 : 228;
+    const target = this.controlMode === 'auto_pilot' ? this.autoKiteTarget(moveSpeed) : this.cursorTarget;
+    const dx = (target?.x ?? this.player.x) - this.player.x;
+    const dy = (target?.y ?? this.player.y) - this.player.y;
+    const scale = Math.min(moveSpeed / (Math.hypot(dx, dy) || 1), 12);
+    const damping = 1 - Math.exp(-15 * dt);
+    this.velocity.x += (dx * scale - this.velocity.x) * damping;
+    this.velocity.y += (dy * scale - this.velocity.y) * damping;
+    this.playerTrail = this.playerTrail.flatMap((point) =>
+      point.life > dt ? [{ ...point, life: point.life - dt }] : []);
+    if (Math.hypot(this.velocity.x, this.velocity.y) < 12) return;
+    const last = this.playerTrail.at(-1);
+    if (!this.reducedMotion.matches && (!last || Math.hypot(last.x - this.player.x, last.y - this.player.y) > 7)) {
+      this.playerTrail.push({ ...this.player, facing: this.facing, life: 0.28 });
     }
+    this.facing = Math.atan2(this.velocity.y, this.velocity.x);
+    this.player = this.clampToArena({ x: this.player.x + this.velocity.x * dt, y: this.player.y + this.velocity.y * dt });
+  }
 
-    const dx = targetX - this.player.x;
-    const dy = targetY - this.player.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 4) {
-      const step = Math.min(dist, moveSpeed * dt);
-      this.player.x = Math.max(24, Math.min(ARENA_WIDTH - 24, this.player.x + (dx / dist) * step));
-      this.player.y = Math.max(24, Math.min(ARENA_HEIGHT - 24, this.player.y + (dy / dist) * step));
-      this.playerTrail.push({ x: this.player.x, y: this.player.y });
-      if (this.playerTrail.length > 10) this.playerTrail.shift();
+  private clampToArena(point: Vec2): Vec2 {
+    return {
+      x: Math.max(22, Math.min(ARENA_WIDTH - 22, point.x)),
+      y: Math.max(22, Math.min(ARENA_HEIGHT - 22, point.y)),
+    };
+  }
+
+  private autoKiteTarget(moveSpeed: number): Vec2 {
+    const orbit = this.orbs.reduce<DropOrb | null>((closest, orb) =>
+      !closest || Math.hypot(orb.x - this.player.x, orb.y - this.player.y) <
+        Math.hypot(closest.x - this.player.x, closest.y - this.player.y) ? orb : closest, null);
+    const center = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
+    const preferred = orbit ?? center;
+    const distanceTo = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
+
+    const safety = (point: Vec2, future: number) => {
+      let score = 0;
+      for (const hazard of this.telegraphs) {
+        const untilStrike = hazard.windup - hazard.timer;
+        if (untilStrike < -0.12 && hazard.kind !== 'ring') continue;
+        const clearance = hazardClearance(hazard, point, Math.max(future, untilStrike));
+        const urgency = Math.max(0, 1 - Math.max(0, untilStrike - future) / 0.9);
+        score += Math.min(0, clearance - 24) * 6 * urgency;
+      }
+      const enemy = this.findNearestEnemy(point.x, point.y);
+      if (enemy) score += Math.min(0, distanceTo(point, enemy) - 105) * 2.4;
+      return score;
+    };
+    let best = this.player;
+    let bestScore = -Infinity;
+    for (let i = 0; i <= 12; i++) {
+      const angle = i / 12 * Math.PI * 2;
+      const stride = i === 12 ? 0 : moveSpeed * 0.29;
+      const endpoint = this.clampToArena({
+        x: this.player.x + Math.cos(angle) * stride,
+        y: this.player.y + Math.sin(angle) * stride,
+      });
+      const midpoint = { x: (endpoint.x + this.player.x) / 2, y: (endpoint.y + this.player.y) / 2 };
+      const score = safety(endpoint, 0.29) + safety(midpoint, 0.145) * 0.7
+        - distanceTo(endpoint, preferred) * 0.25 - distanceTo(endpoint, center) * 0.09;
+      if (score > bestScore) {
+        best = endpoint;
+        bestScore = score;
+      }
     }
+    return best;
   }
 
   private spawnEnemy(isBoss: boolean): void {
@@ -566,15 +646,14 @@ export class CombatEngine {
       id: this.nextEnemyId++,
       x,
       y,
-      vx: 0,
-      vy: 0,
       hp: maxHp,
       maxHp,
       radius: isBoss ? 24 : 13,
       speed: isBoss ? 48 : 58 + Math.min(55, this.wave * 2),
       isBoss,
       hitFlash: 0,
-      telegraphCooldown: 2.0,
+      telegraphCooldown: 0.85,
+      casts: (Math.floor(this.wave / 5) + BOSS_PATTERN.length - 1) % BOSS_PATTERN.length,
     });
   }
 
@@ -606,13 +685,7 @@ export class CombatEngine {
     damage: number,
     stats: ReturnType<CombatEngine['getEffectiveCombatStats']>,
   ): void {
-    this.effects.push({
-      kind: 'thunder',
-      x: target.x,
-      y: target.y,
-      life: 0.22,
-      maxLife: 0.22,
-    });
+    this.thunderFeedback(target, 2.8);
     this.damageEnemy(target, damage, false, 'true', '#93c5fd');
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
@@ -620,17 +693,25 @@ export class CombatEngine {
       if (this.swordIntentStacks >= 8 && stats.triggers.has('intent_release_sword_rain')) {
         this.swordIntentStacks = 0;
         this.effects.push({
-          kind: 'sword_rain',
-          x: ARENA_WIDTH / 2,
-          y: ARENA_HEIGHT / 2,
-          life: 0.35,
-          maxLife: 0.35,
+          kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: 0.46, maxLife: 0.46,
         });
+        this.addShake(4);
         inkSynth.playThunder();
-        for (const e of [...this.enemies]) {
-          this.damageEnemy(e, stats.swordDamage * 2.8, true, 'true', '#4fd1c5');
-        }
+        for (const e of [...this.enemies]) this.damageEnemy(e, stats.swordDamage * 2.8, true, 'true', '#4fd1c5');
       }
+    }
+  }
+
+  private addShake(strength: number): void {
+    this.shake = Math.max(this.shake, strength);
+  }
+
+  private thunderFeedback(point: Vec2, strength: number): void {
+    this.effects.push({ kind: 'thunder', ...point, life: 0.26, maxLife: 0.26 });
+    this.addShake(strength);
+    if (this.soundCooldown === 0) {
+      inkSynth.playThunder();
+      this.soundCooldown = 0.2;
     }
   }
 
@@ -648,6 +729,13 @@ export class CombatEngine {
     if (kind === 'poison') finalDmg *= 1 - seg.poisonResist;
     finalDmg = Math.max(1, finalDmg);
 
+    if (isCrit) {
+      this.addShake(1.9);
+      if (kind === 'sword' && this.soundCooldown === 0) {
+        inkSynth.playClash();
+        this.soundCooldown = 0.14;
+      }
+    }
     enemy.hp -= finalDmg;
     enemy.hitFlash = 0.09;
     this.damageRolling += finalDmg;
@@ -674,6 +762,17 @@ export class CombatEngine {
     if (idx === -1) return;
     this.enemies.splice(idx, 1);
     this.kills += 1;
+    const burstCount = this.reducedMotion.matches ? 4 : enemy.isBoss ? 24 : 14;
+    for (let i = 0; i < burstCount && this.particles.length < 240; i++) {
+      const angle = (i * 2.39996 + enemy.id) % (Math.PI * 2);
+      const speed = 31 + (i % 5) * 19;
+      const life = 0.42 + (i % 7) * 0.052;
+      const tone = i % 4 ? '#0a0e17' : enemy.isBoss ? '#e08565' : '#9e93a5';
+      this.particles.push({
+        x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        radius: 2 + i % 6, growth: 5 + i % 4, life, maxLife: life, tone,
+      });
+    }
     this.ultimateCharge = Math.min(100, this.ultimateCharge + (enemy.isBoss ? 30 : 6));
 
     const stats = this.getEffectiveCombatStats();
@@ -687,6 +786,7 @@ export class CombatEngine {
     const toxicity = this.callbacks.getToxicity();
     if (toxicity > 10 && stats.triggers.has('poison_explode_spread')) {
       const novaDmg = (stats.swordDamage + toxicity * 1.4) * stats.poisonMult;
+      this.addShake(3.2);
       this.effects.push({
         kind: 'poison_nova',
         x: enemy.x,
@@ -706,6 +806,7 @@ export class CombatEngine {
   private damagePlayer(amount: number): void {
     this.playerHp = Math.max(0, this.playerHp - amount);
     this.invulnTimer = 0.45;
+    this.addShake(2.8);
     if (this.playerHp <= 0) {
       this.stopRun();
     }
@@ -760,49 +861,14 @@ export class CombatEngine {
 
   private render(timeSec: number): void {
     const ctx = this.ctx;
-    // 1. 暗黑水墨宣纸底色 + 八卦淡金阵纹
-    const bgGrad = ctx.createRadialGradient(
-      ARENA_WIDTH / 2,
-      ARENA_HEIGHT / 2,
-      40,
-      ARENA_WIDTH / 2,
-      ARENA_HEIGHT / 2,
-      ARENA_WIDTH * 0.7,
-    );
-    bgGrad.addColorStop(0, '#181c24');
-    bgGrad.addColorStop(1, '#0b0d12');
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-
-    // 淡墨演武阵环
+    ctx.setTransform(this.pixelScale, 0, 0, this.pixelScale, 0, 0);
+    ctx.drawImage(this.backdrop, 0, 0);
     ctx.save();
-    ctx.strokeStyle = 'rgba(229, 185, 92, 0.08)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.arc(ARENA_WIDTH / 2, ARENA_HEIGHT / 2, 165, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(ARENA_WIDTH / 2, ARENA_HEIGHT / 2, 90, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 2. Boss 朱砂预警红圈
-    for (const z of this.telegraphs) {
-      const ratio = z.timer / z.duration;
-      ctx.save();
-      ctx.fillStyle = `rgba(229, 83, 75, ${0.12 + ratio * 0.25})`;
-      ctx.strokeStyle = 'rgba(229, 83, 75, 0.85)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(z.x, z.y, z.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(z.x, z.y, z.radius * ratio, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255, 220, 200, 0.6)';
-      ctx.stroke();
-      ctx.restore();
+    if (this.callbacks.screenShakeEnabled() && !this.reducedMotion.matches) {
+      ctx.translate(Math.sin(timeSec * 94) * this.shake, Math.cos(timeSec * 81) * this.shake * 0.62);
     }
+    for (const hazard of this.telegraphs) drawHazard(ctx, hazard);
+    for (const particle of this.particles) drawInkParticle(ctx, particle);
 
     // 3. 掉落灵珠
     for (const o of this.orbs) {
@@ -815,13 +881,27 @@ export class CombatEngine {
     // 4. 妖兽敌人
     for (const e of this.enemies) {
       ctx.save();
-      ctx.fillStyle = e.hitFlash > 0 ? '#fff5e1' : e.isBoss ? '#7f1d1d' : '#2d1b2e';
-      ctx.strokeStyle = e.isBoss ? '#e5534b' : '#a855f7';
-      ctx.lineWidth = e.isBoss ? 2.5 : 1.5;
+      ctx.translate(e.x, e.y);
+      ctx.rotate(Math.atan2(this.player.y - e.y, this.player.x - e.x));
+      const r = e.radius;
+      ctx.fillStyle = e.hitFlash > 0 ? '#fff5e1' : e.isBoss ? '#462127' : '#252232';
+      ctx.strokeStyle = e.isBoss ? '#ee8070' : '#9b839f';
+      ctx.lineWidth = e.isBoss ? 2.25 : 1.25;
       ctx.beginPath();
-      ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+      ctx.moveTo(r, 0);
+      ctx.quadraticCurveTo(r * .6, r * .62, -r * .48, r);
+      ctx.lineTo(-r * .26, r * .48);
+      ctx.lineTo(-r, r * .52);
+      ctx.quadraticCurveTo(-r * .55, 0, -r, -r * .52);
+      ctx.lineTo(-r * .26, -r * .48);
+      ctx.lineTo(-r * .48, -r);
+      ctx.quadraticCurveTo(r * .6, -r * .62, r, 0);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = '#eac9ad';
+      ctx.fillRect(r * .26, -r * .27, r * .27, 2);
+      ctx.fillRect(r * .26, r * .27, r * .27, 2);
+      ctx.restore();
 
       // 血条
       const bw = e.radius * 2.2;
@@ -830,53 +910,21 @@ export class CombatEngine {
       ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw, 4);
       ctx.fillStyle = e.isBoss ? '#e5534b' : '#c084fc';
       ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw * ratio, 4);
-      ctx.restore();
     }
 
-    // 5. 主角水墨残影 + 本体 + 环绕本命剑光
-    for (let i = 0; i < this.playerTrail.length; i++) {
-      const pt = this.playerTrail[i];
-      ctx.fillStyle = `rgba(79, 209, 197, ${(i / this.playerTrail.length) * 0.2})`;
+    if (this.cursorTarget && this.controlMode === 'manual_kite' && this.running) {
+      const { x, y } = this.clampToArena(this.cursorTarget);
+      ctx.strokeStyle = '#8ee5cd90';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(pt.x, pt.y, 9, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#dcfff0';
+      ctx.fillRect(x - 1, y - 1, 2, 2);
     }
-    ctx.save();
-    ctx.fillStyle = this.invulnTimer > 0 ? '#fca5a5' : '#eae3d2';
-    ctx.strokeStyle = '#e5b95c';
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(this.player.x, this.player.y, 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    // 护体环绕光环
-    ctx.strokeStyle = 'rgba(79, 209, 197, 0.45)';
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.arc(this.player.x, this.player.y, 23 + Math.sin(timeSec * 4) * 2, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-
-    // 6. 飞剑拖尾与剑身
-    for (const p of this.projectiles) {
-      if (p.trail.length > 1) {
-        ctx.save();
-        ctx.strokeStyle = p.isCrit ? 'rgba(229, 185, 92, 0.65)' : 'rgba(79, 209, 197, 0.55)';
-        ctx.lineWidth = p.isCrit ? 3 : 2;
-        ctx.beginPath();
-        ctx.moveTo(p.trail[0].x, p.trail[0].y);
-        for (let i = 1; i < p.trail.length; i++) {
-          ctx.lineTo(p.trail[i].x, p.trail[i].y);
-        }
-        ctx.stroke();
-        ctx.restore();
-      }
-      ctx.fillStyle = p.isCrit ? '#fef08a' : '#a7f3d0';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.isCrit ? 4.2 : 3.2, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    for (const trail of this.playerTrail) drawWanderer(ctx, trail, trail.facing, trail.life * 0.88);
+    drawWanderer(ctx, this.player, this.facing, 1, this.invulnTimer > 0);
+    for (const projectile of this.projectiles) drawSword(ctx, projectile);
 
     // 7. 流派连锁特效（雷劫、毒爆、灵脉激光、万剑归宗、老祖大招）
     for (const ef of this.effects) {
@@ -886,9 +934,14 @@ export class CombatEngine {
         ctx.strokeStyle = `rgba(147, 197, 253, ${alpha})`;
         ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(ef.x + (Math.random() - 0.5) * 18, 0);
-        ctx.lineTo(ef.x - 10, ef.y * 0.5);
+        ctx.moveTo(ef.x + 32, Math.max(0, ef.y - 200));
+        ctx.lineTo(ef.x - 20, ef.y * 0.62);
+        ctx.lineTo(ef.x + 11, ef.y * 0.72);
+        ctx.lineTo(ef.x - 8, ef.y * 0.89);
         ctx.lineTo(ef.x, ef.y);
+        ctx.stroke();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = `rgba(255,243,218,${alpha})`;
         ctx.stroke();
       } else if (ef.kind === 'poison_nova') {
         ctx.fillStyle = `rgba(168, 85, 247, ${alpha * 0.25})`;
@@ -905,18 +958,23 @@ export class CombatEngine {
         ctx.moveTo(ef.x, ef.y);
         ctx.lineTo(ef.tx, ef.ty);
         ctx.stroke();
-      } else if (ef.kind === 'ultimate_ring' || ef.kind === 'ink_burst') {
-        ctx.strokeStyle =
-          ef.kind === 'ultimate_ring'
-            ? `rgba(229, 185, 92, ${alpha})`
-            : `rgba(229, 83, 75, ${alpha})`;
+      } else if (ef.kind === 'ultimate_ring') {
+        ctx.strokeStyle = `rgba(229, 185, 92, ${alpha})`;
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.arc(ef.x, ef.y, (ef.radius ?? 100) * (1 - alpha * 0.6), 0, Math.PI * 2);
         ctx.stroke();
       } else if (ef.kind === 'sword_rain') {
-        ctx.fillStyle = `rgba(79, 209, 197, ${alpha * 0.14})`;
-        ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+        ctx.strokeStyle = `rgba(178, 242, 222, ${alpha})`;
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 18; i++) {
+          const x = (i * 137) % ARENA_WIDTH;
+          const y = (i * 211 + (1 - alpha) * 310) % ARENA_HEIGHT;
+          ctx.beginPath();
+          ctx.moveTo(x + 52, y - 114);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -930,5 +988,6 @@ export class CombatEngine {
       ctx.fillText(f.text, f.x, f.y);
       ctx.restore();
     }
+    ctx.restore();
   }
 }

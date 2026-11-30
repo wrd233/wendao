@@ -40,6 +40,10 @@ export const REALMS: RealmConfig[] = [
     description: '解锁 5×5 五行洞府与灵田药圃，种下灵草静待岁华沉淀。',
     qiCap: 3200,
     spiritCapBonus: 140,
+    tribulation: {
+      lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
+      unlockHint: '洞府灵田开启。布置灵泉和灵田，提高聚灵与灵草产出。',
+    },
     breakthroughReq: { qi: 2600, spiritMin: 70, minTowerWave: 4 },
     unlocksSystems: ['meridian', 'combat', 'cave', 'codex'],
   },
@@ -67,6 +71,10 @@ export const REALMS: RealmConfig[] = [
     description: '丹成九转，控火炼丹与丹毒博弈开启，三大黑科技流派初显锋芒！',
     qiCap: 65000,
     spiritCapBonus: 520,
+    tribulation: {
+      lightning: [6, 7, 8, 9, 10, 11, 12, 14, 17],
+      unlockHint: '丹房功法开启。炼丹、叠丹毒，或把洞府灵气引入星轨阵盘。',
+    },
     breakthroughReq: {
       qi: 55000,
       spiritMin: 360,
@@ -83,6 +91,10 @@ export const REALMS: RealmConfig[] = [
     description: '碎丹成婴，解锁【兵解转生】与肉鸽先天命格，历世重修问鼎长生！',
     qiCap: 400000,
     spiritCapBonus: 1200,
+    tribulation: {
+      lightning: [7, 8, 9, 9, 10, 11, 13, 14, 17],
+      unlockHint: '兵解重修开启。保留图鉴，携一件法宝入下一世，择新命格重修。',
+    },
     breakthroughReq: {
       qi: 360000,
       spiritMin: 900,
@@ -99,6 +111,10 @@ export const REALMS: RealmConfig[] = [
     description: '灵压盖世，已触及 V1 顶峰，可通过兵解重修集齐图鉴与极限流派！',
     qiCap: 3000000,
     spiritCapBonus: 3000,
+    tribulation: {
+      lightning: [7, 8, 9, 10, 11, 12, 13, 14, 18],
+      unlockHint: '已抵达本世最高境界。可继续冲击锁妖塔，或兵解积攒历世道果。',
+    },
     breakthroughReq: { qi: 99999999, spiritMin: 9999 },
     unlocksSystems: ['meridian', 'combat', 'cave', 'alchemy', 'codex', 'prestige'],
   },

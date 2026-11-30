@@ -36,8 +36,18 @@ export function CombatPanel() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    let stats = computeDerivedStats(useGameStore.getState());
+    let sampledAt = -Infinity;
     const engine = new CombatEngine(canvas, {
-      getStats: () => computeDerivedStats(useGameStore.getState()),
+      getStats: () => {
+        const now = performance.now();
+        if (now - sampledAt >= 150) {
+          stats = computeDerivedStats(useGameStore.getState());
+          sampledAt = now;
+        }
+        return stats;
+      },
+      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
       getToxicity: () => useGameStore.getState().pillToxicity,
       onWaveClear: (wave, loot) => {
         // 实时增量记录最高波次（确保突破门槛及时响应）
@@ -58,9 +68,10 @@ export function CombatPanel() {
     engineRef.current = engine;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && engineRef.current) {
+      if (e.code === 'Space' && engine.isFighting() &&
+        !(e.target instanceof HTMLElement && e.target.closest('button, input, select, textarea, dialog, [contenteditable]'))) {
         e.preventDefault();
-        engineRef.current.castUltimate();
+        engine.castUltimate();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -71,7 +82,7 @@ export function CombatPanel() {
     };
   }, []);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas || !engineRef.current) return;
     const rect = canvas.getBoundingClientRect();
@@ -154,9 +165,11 @@ export function CombatPanel() {
             ref={canvasRef}
             width={ARENA_WIDTH}
             height={ARENA_HEIGHT}
-            onMouseMove={handleMouseMove}
-            onMouseLeave={() => engineRef.current?.setCursorTarget(null)}
-            className="w-full h-auto rounded-lg border border-white/10 cursor-crosshair block bg-[#0b0d12]"
+            aria-label="锁妖塔战斗画布"
+            onPointerDown={handlePointerMove}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => engineRef.current?.setCursorTarget(null)}
+            className="w-full h-auto rounded-lg border border-white/10 cursor-crosshair block bg-[#0b0d12] touch-none"
           />
 
           {/* 战斗未开始提示 */}
@@ -164,7 +177,7 @@ export function CombatPanel() {
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px] gap-3">
               <div className="text-xl font-bold text-[#e5b95c] tracking-widest">水墨剑阵 · 蓄势待发</div>
               <p className="text-xs text-[#c7c0b0] max-w-md text-center">
-                飞剑与流派技能自动索敌释放；在画布内滑动鼠标即可飘逸御风走位躲避 Boss 朱砂红圈，每 2 波触发 3 选 1 肉鸽机缘！
+                移动指针御风。躲开扇斩、地雷与扩散妖环可回复气血并充盈神通。
               </p>
               <button
                 onClick={() => engineRef.current?.startRun(1)}
@@ -273,7 +286,7 @@ export function CombatPanel() {
 
           <button
             onClick={() => engineRef.current?.castUltimate()}
-            disabled={!hud.running || hud.ultimateCharge < 100}
+            disabled={!hud.running || hud.pausedForBoon || hud.ultimateCharge < 100}
             className={`w-full py-3 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition ${
               hud.running && hud.ultimateCharge >= 100
                 ? 'bg-gradient-to-r from-[#b8892d] to-[#e5b95c] text-[#111318] shadow-[0_0_18px_rgba(229,185,92,0.45)] cursor-pointer'

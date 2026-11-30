@@ -30,6 +30,21 @@ export interface RealmConfig {
     spiritStones?: number;
   };
   unlocksSystems: SystemId[];
+  tribulation?: {
+    lightning: readonly number[];
+    unlockHint: string;
+  };
+}
+
+export interface TribulationState {
+  targetRealmIndex: number;
+  strike: number;
+  strikeTimeLeft: number;
+  hp: number;
+  relicCharges: number;
+  guard: 'spirit' | 'relic' | null;
+  insight: number;
+  lastHit: { damage: number; absorbed: number } | null;
 }
 
 export interface MeridianNodeConfig {
@@ -182,10 +197,14 @@ export interface GameState {
   activeTab: SystemId;
   unlockedSystems: SystemId[];
   soundEnabled: boolean;
+  screenShakeEnabled: boolean;
 
   // 核心境界与资源
   realmIndex: number;
   goldenCoreGrade: number; // 0 未结丹, 1..9 (1 = 一品天道金丹)
+  tribulationFoundation: number;
+  tribulation: TribulationState | null;
+  tribulationResult: { targetRealmIndex: number; success: boolean; foundationGain: number } | null;
   qi: number;
   spirit: number;
   spiritStones: number;
