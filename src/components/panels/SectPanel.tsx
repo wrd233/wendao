@@ -23,7 +23,7 @@ export function SectPanel() {
   const occupied = sect.controlledVeins.map((id) => VEIN_MAP[id]);
   const faithRate = occupied.reduce((sum, vein) => sum + vein.faithRate * 60, 0);
   const enemy = expedition ? VEIN_MAP[expedition.veinId] : null;
-  const avatarPower = manifestationPower(stats);
+  const avatarPower = manifestationPower(state, stats);
   const avatarCost = manifestationCost(state);
 
   return (

@@ -17,8 +17,8 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
     sword: `${stats.swordCount} 柄 · ${Math.round(stats.critChance * 100)}% 暴击率 · 暴击 ${factor(stats.critMultiplier)}`,
     poison: '丹毒与心魔的转化乘区作用于附毒与击杀毒爆。',
     laser: `洞府聚灵 ${formatNumber(stats.caveQiPerSec)}/秒，星轨桥接填入基础值。`,
-    thunder: '暴击引雷、淬铭落雷和老祖雷暴共用此伤害倍率。',
-    sect: '护宗弟子提供基础值，香火与灵脉共同决定阵法桥接。',
+    thunder: `暴击引雷、淬铭落雷与老祖雷暴共用落雷倍率。老祖神通另有独立倍率 ${factor(stats.ultimateDamageMultiplier)}。`,
+    sect: '护宗弟子提供基础值，香火与灵脉决定阵法桥接。独立乘区含历世剑魂、祖庭薪火、图鉴与命格。',
   };
   return (
     <section className="ink-panel rounded-xl combat-ledger" aria-label="道体与流派乘区玉简">
@@ -38,7 +38,7 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
               <div><dt>独立</dt><dd>{factor(layer.more)}</dd></div>
               <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat ? `基础 +${formatNumber(layer.bridgeFlat)}` : factor(layer.bridgeMore)}</dd></div>
             </dl>
-            <p>{bridgeNote[id]}{id === 'sect' && ' 合击面板上限为 1,750/秒。'}</p>
+            <p>{bridgeNote[id]}{layer.compression !== undefined && layer.compression < 1 && ` 当前软上限折算 ${factor(layer.compression)}。`}</p>
           </details>
         );
       })}

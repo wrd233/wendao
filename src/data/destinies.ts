@@ -42,6 +42,33 @@ export const DESTINIES: DestinyConfig[] = [
     modifiers: [{ id: 'dst_th_d', source: '命格·气运掠夺', stat: 'dropRateMultiplier', bucket: 'more', value: 2.0 }],
     specialFlags: { doubleDropRate: true },
   },
+  {
+    id: 'destiny_thunder_body', name: '雷劫道体', archetype: 'thunder',
+    description: '落雷与老祖神通各自 ×1.65，引雷台耗材、入场神识与护雷神识 −30%。',
+    modifiers: [
+      { id: 'dst_tb_thunder', source: '命格·雷劫道体', stat: 'thunderDamageMultiplier', bucket: 'more', value: 1.65 },
+      { id: 'dst_tb_ultimate', source: '命格·雷劫道体', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.65 },
+    ],
+    bonuses: { refiningCost: .7 },
+  },
+  {
+    id: 'destiny_pill_master', name: '丹道宗师', archetype: 'poison',
+    description: '炼丹速度 ×1.5，正常试药或神识压炉成丹额外 +1 枚，神识上限 ×1.25。',
+    modifiers: [{ id: 'dst_pm_spirit', source: '命格·丹道宗师', stat: 'spiritMax', bucket: 'more', value: 1.25 }],
+    bonuses: { furnaceSpeed: 1.5, bonusPills: 1 },
+  },
+  {
+    id: 'destiny_sect_ancestor', name: '万象老祖', archetype: 'formation',
+    description: '香火合击与法相降临战力 ×1.35，分身游历耗时缩短 25%。',
+    modifiers: [],
+    bonuses: { sectFormation: 1.35, manifestationPower: 1.35, travelSpeed: 4 / 3 },
+  },
+  {
+    id: 'destiny_year_walker', name: '岁华行者', archetype: 'universal',
+    description: '离线满效时长 +6 小时，最高 24 小时；凝露转换效率 ×1.6，灵田异变率 +8 个百分点。',
+    modifiers: [],
+    bonuses: { offlineHours: 6, dewYield: 1.6, mutationChance: .08 },
+  },
 ];
 
 export interface DaoUpgradeConfig {
@@ -82,6 +109,33 @@ export const DAO_UPGRADES: DaoUpgradeConfig[] = [
     costMult: 1.75,
     description: '每级永久增加 +80 神识上限与 +25% 离线岁月凝露转换效率。',
   },
+  {
+    id: 'dao_auto_meridian', name: '前世道忆', maxLevel: 1, baseCost: 36, costMult: 1,
+    description: '灵气足够时自动冲开前置已贯通的穴位，闭关时同样生效。',
+  },
+  {
+    id: 'dao_cave_blueprint', name: '阵图铭心', maxLevel: 1, baseCost: 48, costMult: 1,
+    description: '跨世保存 5×5 洞府阵图，在筑基后的空地按当前灵石逐格复原。',
+  },
+  {
+    id: 'dao_offline_extend', name: '须弥纳岁', maxLevel: 3, baseCost: 68, costMult: 1.75,
+    description: '每级使满效闭关延长 4 小时（最高 24 小时），本体拓印掉落倍率 ×1.12。',
+  },
+  {
+    id: 'dao_sect_resonance', name: '祖庭薪火', maxLevel: 5, baseCost: 90, costMult: 1.7,
+    description: '每级使宗门香火合击与分身的扫塔、游历速度永久 ×1.28。',
+  },
 ];
 
 export const DESTINY_MAP = Object.fromEntries(DESTINIES.map((d) => [d.id, d]));
+
+export const DAO_UPGRADE_MAP = Object.fromEntries(DAO_UPGRADES.map((upgrade) => [upgrade.id, upgrade]));
+export const daoUpgradeCost = (upgrade: DaoUpgradeConfig, level: number) => Math.floor(upgrade.baseCost * upgrade.costMult ** level);
+
+export function destinyBonuses(state: { activeDestinyId: string | null }) {
+  return state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId]?.bonuses : undefined;
+}
+
+export function sectResonance(level = 0) {
+  return 1.28 ** level;
+}

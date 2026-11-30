@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { Flame, ShieldAlert, Skull } from 'lucide-react';
 import { HERBS, HERB_MAP } from '../../data/herbs';
+import { destinyBonuses } from '../../data/destinies';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
-import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
+import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
+import { effectiveToxicity } from '../../engine/mathCurves';
 import { CODEX_MAP } from '../../data/codex';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode } from '../../types/game';
+import { formatNumber } from '../../utils/format';
 
 export function AlchemyPanel() {
   const state = useGameStore();
@@ -23,10 +26,12 @@ export function AlchemyPanel() {
   const stats = computeDerivedStats(state, cave);
   const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
   const batch = state.alchemy.batch;
+  const destiny = destinyBonuses(state);
+  const suppressedCount = 2 + (destiny?.bonusPills ?? 0);
   const danger = batch ? furnaceDanger(batch) : 0;
   const goldenWindow = danger >= SUPPRESSION_THRESHOLD;
   const pressureReady = canSuppress(batch, state.spirit);
-  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave);
+  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, destiny?.furnaceSpeed);
 
   return (
     <div className="max-w-3xl space-y-4">
@@ -42,8 +47,9 @@ export function AlchemyPanel() {
           <div className="text-right">
             <div className="text-[11px] text-[#948e82]">当前丹毒</div>
             <div className="text-base font-bold text-[#c084fc] num-tabular flex items-center gap-1 justify-end">
-              <Skull className="w-4 h-4" /> {Math.floor(state.pillToxicity)} / {TOXICITY_CAP}
+              <Skull className="w-4 h-4" aria-hidden="true" /> {formatNumber(state.pillToxicity)}
             </div>
+            <div className="text-xs text-[#c4b1d2]">折算 {formatNumber(effectiveToxicity(state.pillToxicity))} · 毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)}</div>
           </div>
         </div>
 
@@ -57,8 +63,8 @@ export function AlchemyPanel() {
             <span style={{ left: `${SUPPRESSION_THRESHOLD}%` }} />
           </div>
           <p className={`text-xs ${goldenWindow ? 'text-[#f9d193]' : 'text-[#bdb4a4]'}`}>
-            {batch?.experiment ? `试药压炉消耗 ${suppressionCost(batch)} 神识 · 对应配伍可收双丹`
-              : goldenWindow ? '黄金窗口 · 神识压炉必收双丹' : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${suppressionCost(preview)} 神识`}
+            {batch?.experiment ? `试药压炉消耗 ${suppressionCost(batch)} 神识 · 对应配伍可收 ${suppressedCount} 枚`
+              : goldenWindow ? `黄金窗口 · 神识压炉收 ${suppressedCount} 枚` : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${suppressionCost(preview)} 神识`}
             {preview.corrupted && ' · 炸炉产 2 枚淬煞废丹'}
           </p>
           {hasFurnaceClone(state) && <p className="text-xs text-[#acddca]">分身坐镇丹房 · 黄金窗口会自动耗用神识压炉。</p>}
@@ -84,7 +90,7 @@ export function AlchemyPanel() {
               }`}
             >
               <div className="font-semibold">{f.label}</div>
-              <div className="text-[10px] opacity-80">{FIRE_MODES[f.id].seconds}s</div>
+              <div className="text-[10px] opacity-80">{(FIRE_MODES[f.id].seconds / (destiny?.furnaceSpeed ?? 1)).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} 秒</div>
             </button>
           ))}
         </div>

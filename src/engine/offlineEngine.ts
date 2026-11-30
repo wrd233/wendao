@@ -6,18 +6,26 @@ import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine'
 import { evaluateGameCave } from './caveGrid';
 import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
+import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
+import { settleMeridianCultivation } from './meridianEngine';
 import { advanceSect, emptySectReport } from './sectEngine';
 import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
-import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } from './progressionEngine';
+import { relicSpiritLevel, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 
 export const OFFLINE_NOTICE_SEC = 600;
-export const FULL_EFFICIENCY_CAP_SEC = 12 * 3600;
+export const FULL_EFFICIENCY_CAP_SEC = OFFLINE_BASE_HOURS * 3600;
 export const SWEEP_INTERVAL_SEC = 240;
 
 export interface OfflineApplyResult {
   nextState: Partial<GameState>;
   summary: OfflineSummary;
+}
+
+export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId'>): number {
+  const daoHours = (state.daoUpgrades.dao_offline_extend ?? 0) * OFFLINE_EXTENSION_HOURS;
+  const destinyHours = destinyBonuses(state)?.offlineHours ?? 0;
+  return Math.min(OFFLINE_MAX_HOURS * 3600, FULL_EFFICIENCY_CAP_SEC + (daoHours + destinyHours) * 3600);
 }
 
 export function offlineFollowUps(summary: OfflineSummary, unlocked: readonly SystemId[]) {
@@ -46,12 +54,12 @@ export function calculateOfflineProgress(
   random = seededRandom(state.lastSavedAt),
 ): OfflineApplyResult {
   const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, Math.floor(rawElapsedSec)) : 0;
-  const effectiveSec = Math.min(elapsedSec, FULL_EFFICIENCY_CAP_SEC);
-  const condensedSec = (elapsedSec - effectiveSec) * .35;
+  const effectiveSec = Math.min(elapsedSec, offlineEfficiencyCap(state));
+  const condensedSec = (elapsedSec - effectiveSec) * OFFLINE_OVERFLOW_EFFICIENCY;
   const summary: OfflineSummary = {
     elapsedSec, effectiveSec, condensedSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
     spiritStonesGained: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
-    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
+    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], openedMeridians: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
   };
   if (elapsedSec === 0) return { nextState: {}, summary };
 
@@ -59,7 +67,10 @@ export function calculateOfflineProgress(
   const stats = computeDerivedStats(state, cave);
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = effectiveSec + warpSeconds;
-  const cultivation = settleCultivation(state, stats.qiPerSec, productionSec, condensedSec);
+  const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
+    (current) => computeDerivedStats(current, cave).qiPerSec, condensedSec);
+  summary.openedMeridians = opened.map((node) => node.name);
+  const destiny = destinyBonuses(state);
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
   const recordHerb = (id: string, count: number) => {
@@ -68,7 +79,7 @@ export function calculateOfflineProgress(
     discovered.add(HERB_MAP[id].codexId);
   };
 
-  const farmMutationBonus = mutationBonus(state.discoveredCodex);
+  const farmMutationBonus = mutationBonus(state);
   const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
     const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
     if (!herb || !cell.farm) return cell;
@@ -104,7 +115,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
-    quality: stats.alchemyQualityBonus, cave,
+    quality: stats.alchemyQualityBonus, cave, speed: destiny?.furnaceSpeed, bonusPills: destiny?.bonusPills,
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -116,14 +127,15 @@ export function calculateOfflineProgress(
   const wave = state.imprintedSweepWave;
   if (wave > 0) {
     const runs = Math.floor(effectiveSec / SWEEP_INTERVAL_SEC);
+    const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
-    summary.spiritStonesGained = Math.floor(runs * (6 + Math.min(50, wave) * 1.7) * Math.min(4, stats.dropRateMultiplier));
+    summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate);
     const forage = HERBS.filter((herb) => herb.dropWave && herb.dropWave <= wave);
     if (forage.length > 0) {
       for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);
     }
     const candidates = RELICS.filter((relic) => relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
-    if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * stats.dropRateMultiplier))) {
+    if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * dropRate))) {
       const picked = candidates[Math.floor(random() * candidates.length)];
       owned.add(picked.id);
       discovered.add(picked.codexId);
@@ -157,3 +169,5 @@ export function calculateOfflineProgress(
   summary.newCodexUnlocked = (nextState.discoveredCodex ?? []).filter((id) => !state.discoveredCodex.includes(id));
   return { nextState, summary };
 }
+import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS, OFFLINE_MAX_HOURS, OFFLINE_OVERFLOW_EFFICIENCY } from '../data/balance';
+import { destinyBonuses } from '../data/destinies';

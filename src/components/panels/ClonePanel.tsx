@@ -5,7 +5,7 @@ import type { AuthorityRequirement } from '../../data/clones';
 import { HERB_MAP } from '../../data/herbs';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { canForgeFragmentRelic, cloneCapacity, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
+import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -66,7 +66,7 @@ export function ClonePanel() {
                   <div className="ink-meter" role="progressbar" aria-label={`${label}派遣进度`} aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
                     <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
                   </div>
-                  <p>下次回报 {formatDuration(Math.ceil(job.seconds - slot.progressSec))} · 已结算 {slot.cycles} 次</p>
+                  <p>下次回报 {formatDuration(Math.ceil((job.seconds - slot.progressSec) / cloneJobSpeed(state, slot.job)))} · 已结算 {slot.cycles} 次</p>
                 </div>
               )}
             </article>
@@ -77,7 +77,7 @@ export function ClonePanel() {
       <div className="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
         <section className="longlife-card panel-rail self-start">
           <h3><Compass size={16} /> 游历信札 <span className="longlife-count">{state.clones.notices.length} / {MAX_JOURNEY_NOTICES}</span></h3>
-          {state.clones.notices.length === 0 && <p className="text-xs text-[#c1b69d]">分身游历每 12 分钟回报，待查收的信札会留在此处。</p>}
+          {state.clones.notices.length === 0 && <p className="text-xs text-[#c1b69d]">分身游历每 {formatDuration(Math.ceil(CLONE_JOBS.travel.seconds / cloneJobSpeed(state, 'travel')))} 回报，待查收的信札会留在此处。</p>}
           <div className="space-y-2">
             {state.clones.notices.map((item) => {
               const pending = JOURNEY_MAP[item.eventId];

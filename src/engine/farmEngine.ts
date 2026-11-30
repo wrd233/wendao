@@ -1,8 +1,10 @@
 import { getActiveSynergies } from '../data/codex';
-import type { HerbConfig } from '../types/game';
+import { destinyBonuses } from '../data/destinies';
+import type { GameState, HerbConfig } from '../types/game';
 
-export function mutationBonus(discovered: readonly string[]): number {
-  return getActiveSynergies(discovered).reduce((sum, synergy) => sum + (synergy.mutationChanceBonus ?? 0), 0);
+export function mutationBonus(state: Pick<GameState, 'discoveredCodex' | 'activeDestinyId'>): number {
+  return getActiveSynergies(state.discoveredCodex).reduce((sum, synergy) => sum + (synergy.mutationChanceBonus ?? 0),
+    destinyBonuses(state)?.mutationChance ?? 0);
 }
 
 export function mutationChance(herb: HerbConfig, nurturingNeighbors: number, bonus: number): number {

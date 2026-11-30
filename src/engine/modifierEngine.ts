@@ -2,7 +2,7 @@ import { INSCRIPTION_MAP } from '../data/refining';
 import { inscriptionModifiers } from './refiningEngine';
 import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
-import { DESTINY_MAP } from '../data/destinies';
+import { DESTINY_MAP, sectResonance } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
@@ -10,6 +10,7 @@ import type { GameState } from '../types/game';
 import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier, TriggerRule } from '../types/modifiers';
 import { relicSpiritLevel } from './progressionEngine';
 import { evaluateGameCave } from './caveGrid';
+import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 
 const BASE_STATS: Record<StatId, number> = {
   qiPerSec: 1.5,
@@ -19,6 +20,7 @@ const BASE_STATS: Record<StatId, number> = {
   swordCount: 1,
   swordAttackSpeed: 1.1,
   thunderDamageMultiplier: 1,
+  ultimateDamageMultiplier: 1,
   swordTrueFraction: 0,
   critChance: 0.08,
   critMultiplier: 1.75,
@@ -127,7 +129,7 @@ export function computeDerivedStats(
       source: '洞府五行阵',
       stat: 'qiPerSec',
       bucket: 'flat',
-      value: caveEval.totalQiPerSec,
+      value: caveInfusionRate(caveEval.totalQiPerSec),
     });
   }
   if (caveEval.totalSpiritPerSec > 0) {
@@ -225,17 +227,18 @@ export function computeDerivedStats(
     });
   }
   const daoSwLv = state.daoUpgrades.dao_sword_mult ?? 0;
+  const daoSwordMultiplier = 1.3 ** daoSwLv;
   if (daoSwLv > 0) {
     modifiers.push({
       id: 'dao_sw',
       source: '道果·历世剑魂',
       stat: 'swordDamage',
       bucket: 'more',
-      value: Math.pow(1.3, daoSwLv),
+      value: daoSwordMultiplier,
     });
     modifiers.push({
       id: 'dao_laser', source: '道果·历世剑魂', stat: 'caveLaserDps',
-      bucket: 'more', value: Math.pow(1.3, daoSwLv),
+      bucket: 'more', value: daoSwordMultiplier,
     });
   }
   const daoSpLv = state.daoUpgrades.dao_spirit_cap ?? 0;
@@ -255,8 +258,8 @@ export function computeDerivedStats(
   // 6. 跨系统黑科技桥接（Cross-System Bridges）
   let poisonMultiplierFromToxicity = 1;
   if (hasPoisonBridge && state.pillToxicity > 0) {
-    const demonicFocus = 1 + Math.min(240, state.heartDemon) / 800;
-    poisonMultiplierFromToxicity = 1 + 0.09 * Math.pow(Math.min(900, state.pillToxicity), 0.75) * demonicFocus;
+    const demonicFocus = 1 + effectiveHeartDemon(state.heartDemon) / 800;
+    poisonMultiplierFromToxicity = 1 + 0.09 * effectiveToxicity(state.pillToxicity) ** .75 * demonicFocus;
   }
 
   let laserDpsFromCaveQi = 0;
@@ -275,15 +278,16 @@ export function computeDerivedStats(
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
   const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers);
 
-  const sect = sectFormationBasis(state);
-  const sectBridge = sect.faithFactor * sect.veinMultiplier;
+  const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
+    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1);
+  const sect = sectFormationBasis(state, sectMore);
   const combatLayers: CombatLayers = {
     sword: statLayers('swordDamage', modifiers),
     poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity),
     laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi),
     thunder: statLayers('thunderDamageMultiplier', modifiers),
-    sect: { flat: sect.flat, additive: 1, more: 1, bridgeFlat: 0, bridgeMore: sectBridge,
-      result: Math.round(Math.min(1750, sect.flat * sectBridge)) },
+    sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
+      compression: sect.compression, result: sect.damage },
   };
 
   return {
@@ -300,6 +304,7 @@ export function computeDerivedStats(
     caveLaserDps: combatLayers.laser.result,
     sectFormationDps: combatLayers.sect.result,
     thunderDamageMultiplier: combatLayers.thunder.result,
+    ultimateDamageMultiplier: computeStat('ultimateDamageMultiplier', modifiers),
     swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
     herbGrowthSpeed,
     alchemyQualityBonus,

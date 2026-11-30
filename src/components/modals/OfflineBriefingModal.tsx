@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { OFFLINE_OVERFLOW_EFFICIENCY } from '../../data/balance';
 import { CODEX_MAP } from '../../data/codex';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
@@ -27,11 +28,11 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
       <div className="ink-dialog-body space-y-4">
         <p className="text-sm text-[#e4d9c3]">
           闭关 {formatDuration(summary.elapsedSec)}
-          {summary.condensedSec > 0 && ` · 满效 ${formatDuration(summary.effectiveSec)}，余时以 35% 效率化为凝露`}
+          {summary.condensedSec > 0 && ` · 满效 ${formatDuration(summary.effectiveSec)}，余时以 ${OFFLINE_OVERFLOW_EFFICIENCY * 100}% 效率化为凝露`}
         </p>
         <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">
           {[
-            ['纳气', `+${formatNumber(summary.qiGained)} 灵气`],
+            ['纳气', `${summary.qiGained >= 0 ? '+' : ''}${formatNumber(summary.qiGained)} 灵气`],
             ['温养', `${summary.spiritGained >= 0 ? '+' : ''}${formatNumber(summary.spiritGained)} 神识`],
             [`拓印扫荡 · ${summary.sweepRuns} 次`, `+${formatNumber(summary.spiritStonesGained)} 灵石`],
             ['岁月凝露', `+${formatNumber(summary.timeDewGained)} 滴`],
@@ -39,6 +40,7 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
             <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+        {summary.openedMeridians.length > 0 && <p className="text-xs text-[#9de0ca]">前世道忆 · {summary.openedMeridians.join('、')}</p>}
         {herbs.length > 0 && (
           <section className="offline-rewards"><h3>灵草入库</h3>
             <p>{herbs.map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、')}</p>

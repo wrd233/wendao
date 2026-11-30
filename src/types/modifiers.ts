@@ -4,6 +4,7 @@ export type StatId =
   | 'spiritMax'
   | 'swordDamage'
   | 'thunderDamageMultiplier'
+  | 'ultimateDamageMultiplier'
   | 'swordTrueFraction'
   | 'swordCount'
   | 'swordAttackSpeed'
@@ -32,6 +33,7 @@ export interface StatLayers {
   more: number;
   bridgeFlat: number;
   bridgeMore: number;
+  compression?: number;
   result: number;
 }
 
@@ -82,6 +84,7 @@ export interface DerivedStats {
   caveLaserDps: number;
   sectFormationDps: number;
   thunderDamageMultiplier: number;
+  ultimateDamageMultiplier: number;
   swordTrueFraction: number;
   herbGrowthSpeed: number;
   alchemyQualityBonus: number;

@@ -2,10 +2,12 @@ import {
   CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_EVENTS, JOURNEY_MAP, MAX_JOURNEY_NOTICES,
 } from '../data/clones';
 import type { AuthorityRequirement, AuctionEvent, JourneyReward } from '../data/clones';
+import { destinyBonuses, sectResonance } from '../data/destinies';
 import { HERBS, HERB_MAP } from '../data/herbs';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
+import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
 
 export function createCloneState(): CloneState {
   return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
@@ -22,6 +24,12 @@ export function cloneCapacity(state: Pick<GameState, 'realmIndex' | 'daoUpgrades
 
 export function hasFurnaceClone(state: GameState): boolean {
   return state.clones.slots.slice(0, cloneCapacity(state)).some((slot) => slot.job === 'furnace');
+}
+
+export function cloneJobSpeed(state: GameState, job: CloneJob): number {
+  if (job !== 'tower' && job !== 'travel') return 1;
+  const resonance = sectResonance(state.daoUpgrades.dao_sect_resonance);
+  return job === 'travel' ? resonance * (destinyBonuses(state)?.travelSpeed ?? 1) : resonance;
 }
 
 export function assignClone(state: GameState, index: number, job: CloneJob): CloneState | null {
@@ -56,16 +64,20 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     const interval = CLONE_JOBS[slot.job].seconds;
     if (index >= capacity || !interval || (slot.job === 'tower' && wave <= 0)) return slot;
     changed = true;
-    const elapsed = slot.progressSec + elapsedSec;
+    const elapsed = slot.progressSec + elapsedSec * cloneJobSpeed(state, slot.job);
     const completed = Math.floor((elapsed + 1e-7) / interval);
     if (slot.job === 'travel') {
       report.trips += completed;
     } else {
       report.towerRuns += completed;
-      report.stones += completed * Math.floor((10 + Math.min(65, wave) * 1.9) * Math.min(3, dropMultiplier));
       const nextCycle = slot.cycles + completed;
-      const fragmentInterval = Math.max(5, 13 - Math.floor(wave / 4));
-      if (wave >= 12) report.fragments += Math.floor(nextCycle / fragmentInterval) - Math.floor(slot.cycles / fragmentInterval);
+      const effectiveWave = effectiveSweepWave(wave);
+      const stonesPerRun = (10 + effectiveWave * 1.9) * effectiveDropRate(dropMultiplier);
+      report.stones += Math.floor(nextCycle * stonesPerRun) - Math.floor(slot.cycles * stonesPerRun);
+      if (wave >= 12) {
+        const fragmentsPerRun = (1 + (effectiveWave - 12) / 30) / 10;
+        report.fragments += Math.floor(nextCycle * fragmentsPerRun) - Math.floor(slot.cycles * fragmentsPerRun);
+      }
       for (let i = Math.floor(slot.cycles / 4); i < Math.floor(nextCycle / 4) && forage.length; i++) {
         addHerb(forage[(i + index) % forage.length].id);
       }
@@ -126,7 +138,7 @@ function creditReward(state: GameState, reward: JourneyReward, cost: number, cod
   return {
     herbs, ownedRelics: [...ownedRelics], discoveredCodex: [...codex],
     spiritStones: state.spiritStones - cost + (reward.stones ?? 0),
-    heartDemon: Math.max(0, Math.min(Math.max(240, state.heartDemon), state.heartDemon + (reward.heartDemon ?? 0))),
+    heartDemon: Math.max(0, state.heartDemon + (reward.heartDemon ?? 0)),
   };
 }
 

@@ -1,7 +1,7 @@
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { CAVE_BUILDING_MAP } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
-import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
+import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
@@ -10,8 +10,8 @@ import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { REALMS } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
-import { isKnownRecipe, TOXICITY_CAP } from './alchemyEngine';
+import type { AlchemyBatch, CaveBlueprint, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
+import { isKnownRecipe } from './alchemyEngine';
 import { createCloneState } from './cloneEngine';
 import { createSectState } from './sectEngine';
 import type { CloneJob, CloneState, DiscipleJob, LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
@@ -23,7 +23,7 @@ import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 6;
+export const SCHEMA_VERSION = 7;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -61,6 +61,7 @@ export function createInitialState(now = Date.now()): GameState {
     meridianFlowFocus: 'qi',
 
     caveGrid: createEmptyCaveGrid(5),
+    caveBlueprint: null,
     selectedBuildingId: 'spirit_spring',
     selectedSeedId: 'green_spirit_grass',
 
@@ -231,6 +232,12 @@ function normalizeGrid(raw: unknown): GameState['caveGrid'] {
   });
 }
 
+function normalizeBlueprint(value: unknown): CaveBlueprint | null {
+  if (!Array.isArray(value) || value.length !== 5 || value.some((row) => !Array.isArray(row) || row.length !== 5)) return null;
+  const blueprint = value.map((row) => (row as unknown[]).map((id) => ownId(id, CAVE_BUILDING_MAP)));
+  return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
+}
+
 function normalizeBatch(value: unknown): AlchemyBatch | null {
   if (value == null) return null;
   const batch = object(value);
@@ -290,7 +297,6 @@ function normalizeLogs(value: unknown, fallback: LogEntry[]): LogEntry[] {
 }
 
 const MERIDIAN_IDS = Object.fromEntries(MERIDIAN_NODES.map((node) => [node.id, true]));
-const DAO_IDS = Object.fromEntries(DAO_UPGRADES.map((upgrade) => [upgrade.id, upgrade]));
 
 export function parseSave(raw: string, now = Date.now()): GameState | null {
   if (raw.length > MAX_BACKUP_SIZE) return null;
@@ -318,7 +324,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const legacyRelic = ownId(data.inheritedRelicId, RELIC_MAP);
     const inheritedRelicIds = ids(data.inheritedRelicIds, RELIC_MAP, legacyRelic ? [legacyRelic] : [])
       .filter((id) => ownedRelics.includes(id)).slice(0, inheritanceSlots({ trials }));
-    const daoUpgrades = inventory(data.daoUpgrades, DAO_IDS);
+    const daoUpgrades = inventory(data.daoUpgrades, DAO_UPGRADE_MAP);
     const bestTowerWave = Math.floor(number(data.bestTowerWave, 0, 9999));
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
@@ -338,7 +344,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       qi: number(data.qi, initial.qi, REALMS[index].qiCap),
       spirit: number(data.spirit, initial.spirit),
       spiritStones: number(data.spiritStones, initial.spiritStones),
-      pillToxicity: number(data.pillToxicity, 0, TOXICITY_CAP),
+      pillToxicity: number(data.pillToxicity, 0),
       heartDemon: number(data.heartDemon, 0),
       timeDew: number(data.timeDew, initial.timeDew, TIME_DEW_CAP),
       timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0, MAX_WARP_SECONDS),
@@ -348,6 +354,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
         ? data.meridianFlowFocus : 'qi',
       caveGrid: normalizeGrid(data.caveGrid),
+      caveBlueprint: data.schemaVersion >= 7 ? normalizeBlueprint(data.caveBlueprint) : initial.caveBlueprint,
       selectedBuildingId: data.selectedBuildingId === null ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP) ?? initial.selectedBuildingId,
       selectedSeedId: ownId(data.selectedSeedId, HERB_MAP) ?? initial.selectedSeedId,
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
@@ -373,7 +380,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       discoveredCodex, reincarnationCount,
       lifeStartCodexCount: Math.floor(number(data.lifeStartCodexCount, reincarnationCount ? discoveredCodex.length : initial.lifeStartCodexCount, discoveredCodex.length)),
       daoFruits: number(data.daoFruits, 0),
-      daoUpgrades: Object.fromEntries(Object.entries(daoUpgrades).map(([id, level]) => [id, Math.min(DAO_IDS[id].maxLevel, Math.floor(level))])),
+      daoUpgrades: Object.fromEntries(Object.entries(daoUpgrades).map(([id, level]) => [id, Math.min(DAO_UPGRADE_MAP[id].maxLevel, Math.floor(level))])),
       activeDestinyId: ownId(data.activeDestinyId, DESTINY_MAP),
       pendingDestinyChoices: unlockedSystems.includes('prestige') ? pending : [],
       inheritedRelicIds, trials,

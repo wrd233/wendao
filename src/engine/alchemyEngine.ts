@@ -4,7 +4,6 @@ import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/gam
 import type { CaveEvalSummary } from './caveGrid';
 
 export const SUPPRESSION_THRESHOLD = 74;
-export const TOXICITY_CAP = 900;
 const EXPERIMENT_SPIRIT_COST = 32;
 type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex'>;
 export interface AlchemyResult { pillId: string; count: number }
@@ -13,24 +12,24 @@ export function hasIngredients(recipe: PillConfig, herbs: Readonly<Record<string
   return !recipe.isWaste && Object.entries(recipe.ingredients).every(([id, count]) => (herbs[id] ?? 0) >= count);
 }
 
-export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number, cave: CaveEvalSummary): AlchemyBatch {
+export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number, cave: CaveEvalSummary, speed = 1): AlchemyBatch {
   const mode = FIRE_MODES[fire];
   return {
     recipeId: recipe.id,
     fireMode: fire,
     elapsedSec: 0,
-    durationSec: mode.seconds,
+    durationSec: mode.seconds / speed,
     failChance: Math.min(.95, Math.max(.05, 1 - recipe.baseSuccessRate - Math.min(.25, quality)) +
       mode.risk + Math.min(.32, cave.wastePillToxicityBonus * .26)),
     corrupted: fire === 'demonic' || cave.wastePillToxicityBonus > 0,
   };
 }
 
-export function startAlchemyBatch(recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary) {
+export function startAlchemyBatch(recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary, speed = 1) {
   if (!hasIngredients(recipe, herbs)) return null;
   const stock = { ...herbs };
   for (const [id, count] of Object.entries(recipe.ingredients)) stock[id] -= count;
-  return { batch: alchemyPlan(recipe, fire, quality, cave), herbs: stock };
+  return { batch: alchemyPlan(recipe, fire, quality, cave, speed), herbs: stock };
 }
 
 export function isKnownRecipe(recipe: PillConfig | undefined, learned: readonly string[]): recipe is PillConfig {
@@ -43,7 +42,7 @@ export function canExperiment(herbs: Readonly<Record<string, number>>, first: st
 }
 
 export function startExperiment(
-  first: string, second: string, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
+  first: string, second: string, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary, speed = 1,
 ) {
   if (!canExperiment(herbs, first, second)) return null;
   const recipe = CRAFTABLE_PILLS.find((pill) => Object.values(pill.ingredients).reduce((sum, count) => sum + count, 0) === 2 &&
@@ -51,7 +50,7 @@ export function startExperiment(
   const stock = { ...herbs };
   stock[first]--;
   stock[second]--;
-  const plan = alchemyPlan(recipe ?? PILL_MAP.waste_pill, fire, quality, cave);
+  const plan = alchemyPlan(recipe ?? PILL_MAP.waste_pill, fire, quality, cave, speed);
   return { batch: { ...plan, failChance: recipe ? plan.failChance : 1, experiment: true as const }, herbs: stock };
 }
 
@@ -59,9 +58,9 @@ export function suppressionCost(batch: AlchemyBatch): number {
   return batch.experiment ? EXPERIMENT_SPIRIT_COST : PILL_MAP[batch.recipeId].spiritCostToSuppress;
 }
 
-export function suppressedAlchemyResult(batch: AlchemyBatch): AlchemyResult {
+export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0): AlchemyResult {
   if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0);
-  return { pillId: batch.recipeId, count: 2 };
+  return { pillId: batch.recipeId, count: 2 + bonusPills };
 }
 
 export function creditAlchemyResult(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
@@ -89,19 +88,20 @@ export function canSuppress(batch: AlchemyBatch | null, spirit: number): boolean
     spirit >= suppressionCost(batch) && furnaceDanger(batch) >= SUPPRESSION_THRESHOLD;
 }
 
-export function resolveAlchemyBatch(batch: AlchemyBatch, random = Math.random): AlchemyResult {
+export function resolveAlchemyBatch(batch: AlchemyBatch, random = Math.random, bonusPills = 0): AlchemyResult {
   if (random() < batch.failChance) {
     return { pillId: batch.corrupted ? 'refined_waste_pill' : 'waste_pill', count: batch.corrupted ? 2 : 1 };
   }
-  return { pillId: batch.recipeId, count: random() < FIRE_MODES[batch.fireMode].extraYield ? 2 : 1 };
+  const count = random() < FIRE_MODES[batch.fireMode].extraYield ? 2 : 1;
+  return { pillId: batch.recipeId, count: count + (batch.experiment ? bonusPills : 0) };
 }
 
-export function advanceAlchemyBatch(batch: AlchemyBatch, seconds: number, random = Math.random) {
+export function advanceAlchemyBatch(batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0) {
   const elapsedSec = batch.elapsedSec + seconds;
   if (elapsedSec < batch.durationSec) {
     return { batch: { ...batch, elapsedSec }, result: null, remainingSec: 0 };
   }
-  return { batch: null, result: resolveAlchemyBatch(batch, random), remainingSec: elapsedSec - batch.durationSec };
+  return { batch: null, result: resolveAlchemyBatch(batch, random, bonusPills), remainingSec: elapsedSec - batch.durationSec };
 }
 
 type FurnaceState = AlchemyInventory & Pick<GameState, 'alchemy' | 'spirit'>;
@@ -114,6 +114,8 @@ export interface FurnaceConditions {
   spiritMax: number;
   quality: number;
   cave: CaveEvalSummary;
+  speed?: number;
+  bonusPills?: number;
 }
 
 interface FurnaceOutput extends AlchemyResult {
@@ -135,7 +137,7 @@ function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rat
 }
 
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
-  const { enabled, autoGuard, spiritRate, spiritMax, quality, cave } = conditions;
+  const { enabled, autoGuard, spiritRate, spiritMax, quality, cave, speed, bonusPills } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
@@ -146,7 +148,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     let batch = current.batch;
     if (!batch && current.autoCraft) {
       const recipe = PILL_MAP[current.selectedRecipeId];
-      const started = isKnownRecipe(recipe, next.learnedRecipes) ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave) : null;
+      const started = isKnownRecipe(recipe, next.learnedRecipes) ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed) : null;
       if (started) {
         batch = started.batch;
         next = { ...next, herbs: started.herbs };
@@ -155,8 +157,8 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch) break;
 
     const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritMax) : null;
-    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random) : {
-      batch: null, result: suppressedAlchemyResult(batch), remainingSec: seconds - guardAt,
+    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random, bonusPills) : {
+      batch: null, result: suppressedAlchemyResult(batch, bonusPills), remainingSec: seconds - guardAt,
     };
     const gained = (seconds - advanced.remainingSec) * spiritRate;
     spirit = Math.min(spiritMax, spirit + gained) - (guardAt === null ? 0 : suppressionCost(batch));

@@ -26,7 +26,7 @@ describe('分层乘区与跨系统桥接', () => {
     expect(stats.poisonDamageMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * 1.4 * 1.8);
     expect(stats.activeTriggers.some((trigger) => trigger.effectKey === 'poison_explode_spread')).toBe(true);
     expect(computeDerivedStats({ ...state, pillToxicity: 3000 }).poisonDamageMultiplier)
-      .toBeCloseTo(computeDerivedStats({ ...state, pillToxicity: 900 }).poisonDamageMultiplier);
+      .toBeGreaterThan(computeDerivedStats({ ...state, pillToxicity: 900 }).poisonDamageMultiplier);
   });
 
   it('五行圆满和星轨阵盘使用实际洞府产量，断开阵盘取消桥接', () => {

@@ -1,5 +1,6 @@
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { refiningCosts } from '../../engine/refiningEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { InkDialog } from './InkDialog';
 import { LightningRitual } from './LightningRitual';
@@ -8,13 +9,14 @@ export function RefiningModal() {
   const trial = useGameStore((state) => state.refiningTrial);
   const result = useGameStore((state) => state.refiningResult);
   const spirit = useGameStore((state) => state.spirit);
+  const activeDestinyId = useGameStore((state) => state.activeDestinyId);
   const guard = useGameStore((state) => state.defendRefinement);
   const dismiss = useGameStore((state) => state.dismissRefinementResult);
 
   if (trial) {
     const tier = REFINING_TIER_MAP[trial.tierId];
     return <LightningRitual eyebrow={`引雷台 · ${tier.name}`} title={`淬炼 · ${RELIC_MAP[trial.relicId].name}`}
-      trial={trial} maxHp={trial.maxHp} spirit={spirit} spiritCost={tier.guardCost} onGuard={guard}
+      trial={trial} maxHp={trial.maxHp} spirit={spirit} spiritCost={refiningCosts({ activeDestinyId }, tier).guardCost} onGuard={guard}
       hint="朱砂亮起时布下护法。挺过九道天雷即可铭刻词条。" />;
   }
   if (!result) return null;

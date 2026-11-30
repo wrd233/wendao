@@ -4,7 +4,7 @@ import { REALMS } from '../../data/realms';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIERS, REFINING_TIER_MAP } from '../../data/refining';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { relicSpiritLevel } from '../../engine/progressionEngine';
-import { canBeginRefining } from '../../engine/refiningEngine';
+import { canBeginRefining, refiningCosts } from '../../engine/refiningEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
 
@@ -46,16 +46,16 @@ export function RefiningPanel() {
                   <input name="refining-tier" type="radio" checked={tierId === option.id} onChange={() => setTierId(option.id)} />
                   {option.name}
                 </span>
-                <p>{REALMS[option.realmIndex].name} · 神识 {option.minSpirit}</p>
+                <p>{REALMS[option.realmIndex].name} · 神识 {refiningCosts(state, option).minSpirit}</p>
                 <p>词条增益 ×{option.strength}</p>
               </label>
             ))}
           </fieldset>
           <div className="flex flex-wrap gap-2">
             <button className="ink-primary" disabled={!canBeginRefining(state, relicId, tier, 'stones')}
-              onClick={() => state.beginRefinement(relicId, tier.id, 'stones')}>以灵石引雷 · {formatNumber(tier.stones)}</button>
+              onClick={() => state.beginRefinement(relicId, tier.id, 'stones')}>以灵石引雷 · {formatNumber(refiningCosts(state, tier).stones)}</button>
             <button className="ink-action" disabled={!canBeginRefining(state, relicId, tier, 'karma')}
-              onClick={() => state.beginRefinement(relicId, tier.id, 'karma')}>借业障引雷 · {tier.karma}</button>
+              onClick={() => state.beginRefinement(relicId, tier.id, 'karma')}>借业障引雷 · {refiningCosts(state, tier).karma}</button>
           </div>
           <p className="text-xs text-[#c1b69d]">借业障会提高每道雷的威力。离场后雷劫照常落下，已布下的护法仍会生效。</p>
         </section>

@@ -8,16 +8,28 @@ import { advanceLightning, lightningGuard, strikeDuration } from './tribulationE
 
 export type RefiningPayment = 'stones' | 'karma';
 
+export function refiningCosts(state: Pick<GameState, 'activeDestinyId'>, tier: RefiningTier) {
+  const multiplier = destinyBonuses(state)?.refiningCost ?? 1;
+  return {
+    stones: Math.ceil(tier.stones * multiplier),
+    karma: Math.ceil(tier.karma * multiplier),
+    minSpirit: Math.ceil(tier.minSpirit * multiplier),
+    guardCost: Math.ceil(tier.guardCost * multiplier),
+  };
+}
+
 export function canBeginRefining(state: GameState, relicId: string, tier: RefiningTier, payment: RefiningPayment) {
-  return state.realmIndex >= tier.realmIndex && state.ownedRelics.includes(relicId) && state.spirit >= tier.minSpirit &&
+  const cost = refiningCosts(state, tier);
+  return state.realmIndex >= tier.realmIndex && state.ownedRelics.includes(relicId) && state.spirit >= cost.minSpirit &&
     !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult &&
-    (payment === 'stones' ? state.spiritStones >= tier.stones : state.heartDemon >= tier.karma);
+    (payment === 'stones' ? state.spiritStones >= cost.stones : state.heartDemon >= cost.karma);
 }
 
 export function startRefining(state: GameState, relicId: string, tierId: string, payment: RefiningPayment, random = Math.random) {
   if (!Object.hasOwn(REFINING_TIER_MAP, tierId) || (payment !== 'stones' && payment !== 'karma')) return null;
   const tier = REFINING_TIER_MAP[tierId];
   if (!canBeginRefining(state, relicId, tier, payment)) return null;
+  const cost = refiningCosts(state, tier);
   const level = relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0);
   const maxHp = 100 + level * 2 + Math.min(12, state.tribulationFoundation);
   const affix = INSCRIPTIONS[Math.floor(random() * INSCRIPTIONS.length)];
@@ -28,15 +40,15 @@ export function startRefining(state: GameState, relicId: string, tierId: string,
   };
   return {
     refiningTrial,
-    spiritStones: state.spiritStones - (payment === 'stones' ? tier.stones : 0),
-    heartDemon: state.heartDemon - (payment === 'karma' ? tier.karma : 0),
+    spiritStones: state.spiritStones - (payment === 'stones' ? cost.stones : 0),
+    heartDemon: state.heartDemon - (payment === 'karma' ? cost.karma : 0),
   };
 }
 
 export function guardRefining(state: GameState, guard: 'spirit' | 'relic') {
   const trial = state.refiningTrial;
   if (!trial) return null;
-  const defended = lightningGuard(trial, guard, state.spirit, REFINING_TIER_MAP[trial.tierId].guardCost);
+  const defended = lightningGuard(trial, guard, state.spirit, refiningCosts(state, REFINING_TIER_MAP[trial.tierId]).guardCost);
   return defended ? { refiningTrial: defended.trial, spirit: defended.spirit } : null;
 }
 
@@ -77,3 +89,4 @@ export function inscriptionModifiers(relicId: string, inscription: RelicInscript
     value: effect.bucket === 'more' ? 1 + (effect.value - 1) * strength : effect.value * strength,
   }));
 }
+import { destinyBonuses } from '../data/destinies';

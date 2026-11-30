@@ -3,10 +3,10 @@ import { inkSynth } from '../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
-import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
+import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
-import { canUnlockMeridian } from '../engine/meridianEngine';
+import { canUnlockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex } from '../data/realms';
@@ -14,14 +14,15 @@ import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
-  suppressedAlchemyResult, suppressionCost, TOXICITY_CAP } from '../engine/alchemyEngine';
+  suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
+import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
-import { MAX_WARP_SECONDS, settleCultivation, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
+import { MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
 import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
@@ -110,6 +111,8 @@ export interface GameActions {
   selectSeed: (herbId: string) => void;
   clickCaveCell: (row: number, col: number) => void;
   infuseQiIntoFarm: (row: number, col: number) => void;
+  saveCaveBlueprint: () => void;
+  rebuildCaveBlueprint: () => void;
 
   // 炼丹与丹毒
   setFireMode: (mode: FireMode) => void;
@@ -175,13 +178,15 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const effDt = dtSec + Math.min(dtSec, state.timeWarpRemainingSec) * 4;
       const caveEval = evaluateGameCave(state);
       const stats = computeDerivedStats(state, caveEval);
-      const cultivation = settleCultivation(state, stats.qiPerSec, effDt);
+      const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, effDt,
+        (current) => computeDerivedStats(current, caveEval).qiPerSec);
+      const destiny = destinyBonuses(state);
       const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
-      const farmMutationBonus = mutationBonus(state.discoveredCodex);
+      const farmMutationBonus = mutationBonus(state);
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
         row.map((cell, c) => {
@@ -224,12 +229,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
         seconds: effDt, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
-        quality: stats.alchemyQualityBonus, cave: caveEval,
+        quality: stats.alchemyQualityBonus, cave: caveEval, speed: destiny?.furnaceSpeed, bonusPills: destiny?.bonusPills,
       });
       const logs = furnace.produced.map((result) => {
         const message = result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
         return makeLog('alchemy', `${message}【${PILL_MAP[result.pillId].name}】×${result.count}。`);
       });
+      if (opened.length) logs.push(makeLog('info', `前世道忆贯通 ${opened.map((node) => node.name).join('、')}。`));
       const production = {
         ...cultivation, ...furnace.state,
         pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
@@ -410,17 +416,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         if (!b || s.spiritStones < b.costStones) return s;
         const nextGrid = s.caveGrid.map((r, ri) =>
           r.map((c, ci) =>
-            ri === row && ci === col
-              ? {
-                  row,
-                  col,
-                  buildingId: b.id,
-                  farm:
-                    b.role === 'farm'
-                      ? { herbId: 'green_spirit_grass', plantedAt: Date.now(), progressSec: 0 }
-                      : undefined,
-                }
-              : c,
+            ri === row && ci === col ? buildCaveCell(row, col, b.id, Date.now()) : c,
           ),
         );
         inkSynth.playChime(4);
@@ -431,6 +427,23 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }
       return s;
     });
+  },
+
+  saveCaveBlueprint: () => {
+    const state = get();
+    const caveBlueprint = captureCaveBlueprint(state);
+    if (!caveBlueprint) return;
+    set({ caveBlueprint, logs: [makeLog('info', '已将当世洞府排布铭入跨世阵图。'), ...state.logs].slice(0, 40) });
+    get().saveNow();
+  },
+
+  rebuildCaveBlueprint: () => {
+    const state = get();
+    const restored = restoreCaveBlueprint(state, Date.now());
+    if (!restored) return;
+    const { restored: count, cost, ...updates } = restored;
+    set({ ...updates, logs: [makeLog('info', `阵图复原 ${count} 格，耗用 ${cost} 灵石。`), ...state.logs].slice(0, 40) });
+    get().saveNow();
   },
 
   infuseQiIntoFarm: (row, col) => {
@@ -470,7 +483,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
-    const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave);
+    const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, destinyBonuses(state)?.furnaceSpeed);
     if (!started) return;
     set({
       herbs: started.herbs,
@@ -485,7 +498,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
     const cave = evaluateGameCave(state);
-    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, computeDerivedStats(state, cave).alchemyQualityBonus, cave);
+    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, computeDerivedStats(state, cave).alchemyQualityBonus, cave,
+      destinyBonuses(state)?.furnaceSpeed);
     if (!started) return;
     set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
     inkSynth.playChime(2);
@@ -496,11 +510,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const { batch } = state.alchemy;
     if (!batch || !canSuppress(batch, state.spirit)) return;
-    const result = suppressedAlchemyResult(batch);
+    const result = suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
     const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
-      : `神识镇住赤焰，【${name}】双丹出炉 ×2！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
+      : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
     set({
       ...credited,
       spirit: state.spirit - suppressionCost(batch),
@@ -521,7 +535,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const stats = computeDerivedStats(state);
       const effectiveness = pillMultiplier(state);
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
-      const nextTox = Math.max(0, Math.min(TOXICITY_CAP, state.pillToxicity + tox * amount));
+      const nextTox = Math.max(0, state.pillToxicity + tox * amount);
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
@@ -667,11 +681,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   buyDaoUpgrade: (upgradeId) => {
     set((s) => {
-      const cfg = DAO_UPGRADES.find((u) => u.id === upgradeId);
-      if (!cfg) return s;
+      if (!Object.hasOwn(DAO_UPGRADE_MAP, upgradeId)) return s;
+      const cfg = DAO_UPGRADE_MAP[upgradeId];
       const lv = s.daoUpgrades[upgradeId] ?? 0;
       if (lv >= cfg.maxLevel) return s;
-      const cost = Math.floor(cfg.baseCost * Math.pow(cfg.costMult, lv));
+      const cost = daoUpgradeCost(cfg, lv);
       if (s.daoFruits < cost) return s;
       inkSynth.playChime(5);
       return {
@@ -679,6 +693,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         daoUpgrades: { ...s.daoUpgrades, [upgradeId]: lv + 1 },
       };
     });
+    get().saveNow();
   },
 
   toggleInheritedRelic: (id) => {
@@ -714,6 +729,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         saveEpoch: s.saveEpoch + 1,
         daoFruits: s.daoFruits + gained,
         daoUpgrades: s.daoUpgrades,
+        caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
         ownedRelics: keptRelics,

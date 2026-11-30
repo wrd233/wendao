@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { InkDialog } from '../modals/InkDialog';
 import { Crown, RotateCcw, Sparkles } from 'lucide-react';
-import { DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies';
+import { daoUpgradeCost, DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies';
 import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { calculatePrestigeDaoFruits, canReincarnate } from '../../engine/prestigeEngine';
+import { canReincarnate, prestigeBreakdown } from '../../engine/prestigeEngine';
 import { activePracticeTrial, inheritanceSlots, practiceTrialProgress } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 
@@ -17,7 +17,8 @@ export function PrestigePanel() {
   const progress = practiceTrialProgress(state);
   const carryLimit = inheritanceSlots(state);
   const available = canReincarnate(state);
-  const previewFruits = calculatePrestigeDaoFruits(state);
+  const prestige = prestigeBreakdown(state);
+  const previewFruits = prestige.fruits;
   const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
 
   return (
@@ -74,6 +75,7 @@ export function PrestigePanel() {
             <summary>轮回结算规则</summary>
             <p>跨世保留仙录、道果、天道试炼奖励，以及选中传承法宝的器灵和天劫词条。</p>
             <p>当世境界、洞府与普通资源重新起步，并重新抽取先天命格。</p>
+            {available && <p className="num-tabular">境界 {prestige.realmScore} · 塔层 {Math.round(prestige.towerScore)} · 本世图鉴 {prestige.codexScore} · 灵脉 {prestige.veinScore} · 淬铭 {prestige.inscriptionScore}，合计再乘金丹 ×{prestige.coreMult.toFixed(1)}。</p>}
           </details>
 
           {/* 护道传承法宝选择 */}
@@ -148,7 +150,7 @@ export function PrestigePanel() {
           <div className="space-y-2.5">
             {DAO_UPGRADES.map((u) => {
               const lv = state.daoUpgrades[u.id] ?? 0;
-              const cost = Math.floor(u.baseCost * Math.pow(u.costMult, lv));
+              const cost = daoUpgradeCost(u, lv);
               const maxed = lv >= u.maxLevel;
               return (
                 <div

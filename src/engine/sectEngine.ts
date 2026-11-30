@@ -1,4 +1,6 @@
 import { HERB_MAP } from '../data/herbs';
+import { SOFT_CAPS } from '../data/balance';
+import { destinyBonuses } from '../data/destinies';
 import {
   DISCIPLE_JOBS, DISCIPLE_NAMES, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES,
   SECT_CYCLE_SECONDS, SECT_FOUNDING_COST, SPIRIT_ROOTS, VEIN_MAP,
@@ -7,6 +9,7 @@ import { getRealmByIndex } from '../data/realms';
 import type { GameState } from '../types/game';
 import type { Disciple, DiscipleJob, SectReport, SectState } from '../types/longLife';
 import type { DerivedStats } from '../types/modifiers';
+import { softcap } from './mathCurves';
 
 export function createSectState(): SectState {
   return { name: null, disciples: [], serial: 0, faith: 0, controlledVeins: [], expedition: null };
@@ -79,8 +82,9 @@ export function startExpedition(state: GameState, id: string, discipleId: number
   return { ...state.sect, expedition: { veinId: id, discipleId, remainingSec: VEIN_MAP[id].seconds, contested: false } };
 }
 
-export function manifestationPower(stats: DerivedStats) {
-  return Math.floor(Math.sqrt(stats.swordDamage * stats.swordCount * stats.swordAttackSpeed * 15 + stats.caveLaserDps * 13) * 5);
+export function manifestationPower(state: GameState, stats: DerivedStats) {
+  const base = Math.sqrt(stats.swordDamage * stats.swordCount * stats.swordAttackSpeed * 15 + stats.caveLaserDps * 13) * 5;
+  return Math.floor(base * (destinyBonuses(state)?.manifestationPower ?? 1));
 }
 
 export function manifestationCost(state: GameState) {
@@ -91,7 +95,7 @@ export function canManifestAtVein(state: GameState, stats: DerivedStats): boolea
   const expedition = state.sect.expedition;
   if (state.realmIndex < 6 || !state.sect.name || !expedition?.contested || !availableVein(state, expedition.veinId)) return false;
   const vein = VEIN_MAP[expedition.veinId];
-  return manifestationPower(stats) >= vein.defense && state.spirit >= vein.spiritMin && state.qi >= manifestationCost(state);
+  return manifestationPower(state, stats) >= vein.defense && state.spirit >= vein.spiritMin && state.qi >= manifestationCost(state);
 }
 
 export function manifestAtVein(state: GameState, stats: DerivedStats) {
@@ -101,14 +105,15 @@ export function manifestAtVein(state: GameState, stats: DerivedStats) {
     sect: { ...state.sect, controlledVeins: [...state.sect.controlledVeins, vein.id], expedition: null } };
 }
 
-export function sectFormationBasis(state: GameState) {
-  if (state.realmIndex < 6 || !state.sect.name) return { flat: 0, faithFactor: 0, veinMultiplier: 1 };
+export function sectFormationBasis(state: GameState, more: number) {
+  if (state.realmIndex < 6 || !state.sect.name) return { flat: 0, bridge: 0, compression: 1, damage: 0 };
   const guardPower = state.sect.disciples.reduce((sum, disciple) => disciple.job === 'guard' ? sum + disciplePower(disciple) : sum, 0);
-  return {
-    flat: 150 + guardPower * .32,
-    faithFactor: state.sect.faith / (state.sect.faith + 3200),
-    veinMultiplier: 1 + .12 * state.sect.controlledVeins.length,
-  };
+  const flat = 180 + guardPower * .42;
+  const faithFactor = state.sect.faith / (state.sect.faith + 3200);
+  const bridge = faithFactor * (1 + .12 * state.sect.controlledVeins.length);
+  const raw = flat * more * bridge;
+  const damage = softcap(raw, SOFT_CAPS.sectFormation.threshold, SOFT_CAPS.sectFormation.exponent);
+  return { flat, bridge, compression: raw > 0 ? damage / raw : 1, damage };
 }
 
 export function advanceSect(state: GameState, elapsedSec: number) {

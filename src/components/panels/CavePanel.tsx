@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { planCaveRestoration } from '../../engine/caveBlueprint';
+import { caveInfusionRate } from '../../engine/mathCurves';
 import { Droplets, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
@@ -26,6 +28,7 @@ export function CavePanel() {
     : caveEval;
   const relations = previewEval.relations.filter(({ from, to }) => atActive(from) || atActive(to));
   const cycle = caveEval.cycle.map(({ row, col }) => `${col + 0.5},${row + 0.5}`).join(' ');
+  const restoration = planCaveRestoration(state);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -222,8 +225,27 @@ export function CavePanel() {
         <details className="folded-detail">
           <summary>营造说明</summary>
           <p>选中建筑后，点击棋盘空地落位。</p>
+          <p>聚灵 {formatNumber(caveEval.totalQiPerSec)}/秒，可纳入吐纳基础 {formatNumber(caveInfusionRate(caveEval.totalQiPerSec))}/秒。破境与星轨按阵法原始聚灵计算。</p>
           {state.selectedBuildingId && <p>{CAVE_BUILDING_MAP[state.selectedBuildingId].description}</p>}
         </details>
+        {state.daoUpgrades.dao_cave_blueprint > 0 && (
+          <details className="folded-detail">
+            <summary>阵图铭心 · {state.caveBlueprint ? '已存跨世阵图' : '待记阵'}</summary>
+            <p>阵图保留建筑排布。复原按原价落于空地，已有建筑和灵草照常生长。</p>
+            {state.caveBlueprint && (
+              <p className="num-tabular">空地待建 {restoration.missing} 格 · 全部需 {restoration.totalCost} 灵石
+                {restoration.conflicts > 0 && ` · ${restoration.conflicts} 格已有其他建筑`}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2 mt-2">
+              <button className="ink-action" disabled={!state.caveGrid.some((row) => row.some((cell) => cell.buildingId))}
+                onClick={state.saveCaveBlueprint}>{state.caveBlueprint ? '更新阵图' : '保存当前阵图'}</button>
+              <button className="ink-action" disabled={!restoration.placements.length} onClick={state.rebuildCaveBlueprint}>
+                一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${restoration.cost} 灵石`}
+              </button>
+            </div>
+          </details>
+        )}
         <details className="folded-detail">
           <summary><Sprout size={15} aria-hidden="true" /> 灵田播种</summary>
           <p className="mb-2">选中灵草后，点击青木灵田播种。</p>

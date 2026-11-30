@@ -86,6 +86,8 @@ export interface CaveCellState {
   farm?: FarmPlotState;
 }
 
+export type CaveBlueprint = (string | null)[][];
+
 export interface HerbConfig {
   id: string;
   name: string;
@@ -184,6 +186,17 @@ export interface DestinyConfig {
     doubleDropRate?: boolean;
     caveElementBoost?: boolean;
   };
+  bonuses?: {
+    refiningCost?: number;
+    furnaceSpeed?: number;
+    bonusPills?: number;
+    sectFormation?: number;
+    manifestationPower?: number;
+    travelSpeed?: number;
+    offlineHours?: number;
+    dewYield?: number;
+    mutationChance?: number;
+  };
 }
 
 export interface OfflineSummary {
@@ -201,6 +214,7 @@ export interface OfflineSummary {
   pillsCrafted: Record<string, number>;
   sweepRuns: number;
   newCodexUnlocked: string[];
+  openedMeridians: string[];
   clones: CloneReport;
   sect: SectReport;
   refining: RefiningResult | null;
@@ -251,6 +265,7 @@ export interface GameState {
 
   // 5x5 洞府与灵田
   caveGrid: CaveCellState[][];
+  caveBlueprint: CaveBlueprint | null;
   selectedBuildingId: string | null;
   selectedSeedId: string;
 

@@ -1,0 +1,54 @@
+import { CAVE_BUILDING_MAP } from '../data/buildings';
+import type { CaveBlueprint, CaveCellState, GameState } from '../types/game';
+
+export function buildCaveCell(row: number, col: number, buildingId: string, now: number): CaveCellState {
+  return {
+    row, col, buildingId,
+    farm: CAVE_BUILDING_MAP[buildingId].role === 'farm'
+      ? { herbId: 'green_spirit_grass', plantedAt: now, progressSec: 0 }
+      : undefined,
+  };
+}
+
+export function captureCaveBlueprint(state: GameState): CaveBlueprint | null {
+  if (!state.daoUpgrades.dao_cave_blueprint || !state.unlockedSystems.includes('cave')) return null;
+  const blueprint = state.caveGrid.map((row) => row.map((cell) => cell.buildingId));
+  return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
+}
+
+export function planCaveRestoration(state: GameState) {
+  const placements: { row: number; col: number; buildingId: string }[] = [];
+  let missing = 0;
+  let conflicts = 0;
+  let totalCost = 0;
+  let cost = 0;
+  const blueprint = state.caveBlueprint;
+  if (!blueprint || !state.daoUpgrades.dao_cave_blueprint || !state.unlockedSystems.includes('cave')) {
+    return { placements, missing, conflicts, totalCost, cost };
+  }
+  blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
+    if (!buildingId) return;
+    const existing = state.caveGrid[r][c].buildingId;
+    if (existing === buildingId) return;
+    if (existing) {
+      conflicts++;
+      return;
+    }
+    const price = CAVE_BUILDING_MAP[buildingId].costStones;
+    missing++;
+    totalCost += price;
+    if (cost + price <= state.spiritStones) {
+      placements.push({ row: r, col: c, buildingId });
+      cost += price;
+    }
+  }));
+  return { placements, missing, conflicts, totalCost, cost };
+}
+
+export function restoreCaveBlueprint(state: GameState, now: number) {
+  const plan = planCaveRestoration(state);
+  if (plan.placements.length === 0) return null;
+  const caveGrid = state.caveGrid.map((row) => [...row]);
+  for (const { row, col, buildingId } of plan.placements) caveGrid[row][col] = buildCaveCell(row, col, buildingId, now);
+  return { caveGrid, spiritStones: state.spiritStones - plan.cost, restored: plan.placements.length, cost: plan.cost };
+}

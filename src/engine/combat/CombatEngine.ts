@@ -3,6 +3,7 @@ import { HERBS } from '../../data/herbs';
 import { BOON_MAP } from '../../data/roguelike';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
+import { effectiveDropRate, effectiveToxicity } from '../mathCurves';
 import {
   BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
 } from './bossHazards';
@@ -356,7 +357,7 @@ export class CombatEngine {
     let laserFlat = base.caveLaserDps;
     let laserMore = 1;
     let thunderMult = base.thunderDamageMultiplier;
-    let ultimateMult = 1;
+    let ultimateMult = base.ultimateDamageMultiplier;
     let dropRate = base.dropRateMultiplier;
     let toxicity = this.callbacks.getToxicity();
     let swordSpeedAdditive = 0;
@@ -391,7 +392,7 @@ export class CombatEngine {
       swordTrueFraction: base.swordTrueFraction,
       thunderMult,
       ultimateMult,
-      dropRate: Math.min(4, dropRate),
+      dropRate: effectiveDropRate(dropRate),
       triggers,
     };
   }
@@ -925,7 +926,7 @@ export class CombatEngine {
     if (toxicity > 10 && chainDepth < MAX_CHAIN_DEPTH && stats.triggers.has('poison_explode_spread')) {
       const mastery = stats.triggers.has('poison_chain_mastery');
       const radius = mastery ? 132 : 96;
-      const novaDmg = (stats.swordDamage + Math.min(900, toxicity) * .7)
+      const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity) * .7)
         * stats.poisonMult * Math.pow(.81, chainDepth);
       this.addShake(3.2);
       this.effects.push({
