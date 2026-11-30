@@ -37,7 +37,7 @@ export default function App() {
 
   const navigateToGoal = (system: SystemId) => {
     state.setActiveTab(system);
-    main.current?.focus();
+    window.requestAnimationFrame(() => main.current?.focus());
   };
 
   useEffect(() => {
@@ -163,7 +163,7 @@ export default function App() {
       </div>
 
       {showSave && <SaveModal onClose={() => setShowSave(false)} />}
-      {!showSave && !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult && <OfflineBriefingModal />}
+      {!showSave && !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult && <OfflineBriefingModal onNavigate={navigateToGoal} />}
       <TribulationModal />
       <RefiningModal />
     </div>

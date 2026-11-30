@@ -101,11 +101,14 @@ export function manifestAtVein(state: GameState, stats: DerivedStats) {
     sect: { ...state.sect, controlledVeins: [...state.sect.controlledVeins, vein.id], expedition: null } };
 }
 
-export function sectFormationDps(state: GameState): number {
-  if (state.realmIndex < 6 || !state.sect.name || state.sect.faith <= 0) return 0;
+export function sectFormationBasis(state: GameState) {
+  if (state.realmIndex < 6 || !state.sect.name) return { flat: 0, faithFactor: 0, veinMultiplier: 1 };
   const guardPower = state.sect.disciples.reduce((sum, disciple) => disciple.job === 'guard' ? sum + disciplePower(disciple) : sum, 0);
-  const faithFactor = state.sect.faith / (state.sect.faith + 3200);
-  return Math.round(Math.min(1750, (150 + guardPower * .32) * faithFactor * (1 + .12 * state.sect.controlledVeins.length)));
+  return {
+    flat: 150 + guardPower * .32,
+    faithFactor: state.sect.faith / (state.sect.faith + 3200),
+    veinMultiplier: 1 + .12 * state.sect.controlledVeins.length,
+  };
 }
 
 export function advanceSect(state: GameState, elapsedSec: number) {

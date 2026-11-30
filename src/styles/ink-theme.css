@@ -157,6 +157,53 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
 .jade-dispatch [data-kind="loot"] { color: #8edecc; }
 .jade-dispatch [data-kind="prestige"] { color: #d6b0f6; }
 
+.folded-detail {
+  padding: .15rem .7rem;
+  border: 1px solid #d5c5a32d;
+  border-radius: .45rem;
+  background: #13181e;
+  color: #c7bdac;
+  font-size: .79rem;
+}
+.folded-detail summary, .combat-ledger-row summary {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.35rem;
+  color: #e4ca96;
+  list-style: none;
+  cursor: pointer;
+}
+.folded-detail summary::before {
+  content: '';
+  width: .39rem;
+  height: .39rem;
+  margin-right: .12rem;
+  border-right: 1px solid currentColor;
+  border-top: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.folded-detail[open] > summary::before { transform: rotate(135deg); }
+.folded-detail summary::-webkit-details-marker, .combat-ledger-row summary::-webkit-details-marker { display: none; }
+.folded-detail[open] { padding-bottom: .65rem; }
+.folded-detail p + p { margin-top: .25rem; }
+.panel-rail { padding: .8rem; background: #151a20; border: 1px solid #d1bb9030; border-radius: .55rem; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .55rem 1.1rem; }
+.panel-heading h2 { display: flex; align-items: center; gap: .5rem; color: #f1d49b; font-size: 1.2rem; }
+.combat-ledger { padding: .85rem 1rem .45rem; }
+.combat-ledger h3 { color: #f1d49b; font-size: .98rem; font-weight: 650; letter-spacing: .04em; margin-bottom: .35rem; }
+.combat-ledger-row { border-top: 1px solid #e5b95c22; }
+.combat-ledger-row summary { display: grid; grid-template-columns: 1fr auto auto; font-size: .85rem; }
+.combat-ledger-row strong { color: #bce6d6; font-weight: 600; }
+.combat-ledger-row[open] svg { transform: rotate(180deg); }
+.combat-ledger-layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; padding-top: .4rem; }
+.combat-ledger-layers > div { padding-left: .5rem; border-left: 1px solid #e5b95c38; }
+.combat-ledger dt { color: #b7ab96; font-size: .69rem; }
+.combat-ledger dd { color: #ece0c7; font-size: .8rem; overflow-wrap: anywhere; }
+.combat-ledger-row p { padding: .65rem 0; color: #bfb5a3; font-size: .72rem; }
+.offline-actions { display: grid; gap: .5rem; }
+.offline-follow-ups { display: grid; gap: .45rem; }
+
 .ink-dialog {
   color: var(--ink-text);
   width: min(94vw, 38rem);

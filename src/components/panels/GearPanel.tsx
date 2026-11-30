@@ -6,7 +6,7 @@ import { computeDerivedStats } from '../../engine/modifierEngine';
 import { MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { relicSlots, techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
-import { formatNumber } from '../../utils/format';
+import { CombatLedger } from '../layout/CombatLedger';
 
 export function GearPanel() {
   const state = useGameStore();
@@ -22,6 +22,7 @@ export function GearPanel() {
         <h2 className="text-lg text-[#f2d08d]">藏剑道法</h2>
         <p className="text-sm text-[#c1b69d]">剑池 {cave.swordPoolCount} 座 · 温养穿戴中的法宝</p>
       </header>
+      <CombatLedger stats={stats} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="ink-panel rounded-xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
@@ -140,12 +141,6 @@ export function GearPanel() {
             })}
           </div>
 
-          {/* 实时跨系统黑科技桥接监控 */}
-          <div className="p-2.5 rounded bg-black/35 border border-[#c084fc]/30 text-[11px] text-[#d8b4fe] space-y-0.5 num-tabular">
-            <div className="font-semibold">跨系统战力</div>
-            <div>实战毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)} · 丹毒转化 ×{stats.bridges.poisonMultiplierFromToxicity.toFixed(2)}</div>
-            <div>星轨光束 {formatNumber(stats.caveLaserDps)} DPS · 洞府提供 {formatNumber(stats.bridges.laserDpsFromCaveQi)} 基础伤害/秒</div>
-          </div>
         </section>
       </div>
     </section>

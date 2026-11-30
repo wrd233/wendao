@@ -26,6 +26,17 @@ export interface StatModifier {
   value: number;
 }
 
+export interface StatLayers {
+  flat: number;
+  additive: number;
+  more: number;
+  bridgeFlat: number;
+  bridgeMore: number;
+  result: number;
+}
+
+export type CombatLayers = Record<'sword' | 'poison' | 'laser' | 'thunder' | 'sect', StatLayers>;
+
 export type TriggerEventType =
   | 'onSwordHit'
   | 'onCrit'

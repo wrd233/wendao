@@ -174,21 +174,22 @@ export function CavePanel() {
       </section>
 
       {/* 右侧：建筑建造面板 + 灵草播种面板 */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-5 space-y-5">
+      <aside className="panel-rail lg:col-span-5 space-y-4 self-start" aria-label="营造与播种">
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <Droplets className="w-4 h-4" /> 洞府建筑（选中后点击空地）
+              <Droplets className="w-4 h-4" /> 洞府建筑
             </h3>
             <button
               onClick={() => state.selectBuilding(null)}
+              aria-pressed={state.selectedBuildingId === null}
               className={`flex items-center gap-1 px-2 py-1 rounded text-xs border cursor-pointer ${
                 state.selectedBuildingId === null
                   ? 'border-[#e5534b] bg-[#e5534b]/20 text-[#fca5a5]'
                   : 'border-white/10 text-[#948e82]'
               }`}
             >
-              <Trash2 className="w-3 h-3" /> 拆除返还60%
+              <Trash2 className="w-3 h-3" /> 拆除 · 返还 60%
             </button>
           </div>
           <div className="space-y-1.5">
@@ -199,6 +200,7 @@ export function CavePanel() {
                 <button
                   key={b.id}
                   onClick={() => state.selectBuilding(b.id)}
+                  aria-pressed={active}
                   className={`w-full text-left p-2.5 rounded-lg border transition cursor-pointer ${
                     active
                       ? 'border-[#e5b95c] bg-[#e5b95c]/12'
@@ -211,17 +213,20 @@ export function CavePanel() {
                     </span>
                     <span className="text-[#e5b95c] num-tabular">{b.costStones} 灵石</span>
                   </div>
-                  <p className="text-[11px] text-[#948e82] mt-1">{b.description}</p>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="space-y-2.5 border-t border-white/10 pt-4">
-          <h3 className="text-sm font-semibold text-[#4ade80] flex items-center gap-1.5">
-            <Sprout className="w-4 h-4" /> 灵田播种（选中后点击青木灵田）
-          </h3>
+        <details className="folded-detail">
+          <summary>营造说明</summary>
+          <p>选中建筑后，点击棋盘空地落位。</p>
+          {state.selectedBuildingId && <p>{CAVE_BUILDING_MAP[state.selectedBuildingId].description}</p>}
+        </details>
+        <details className="folded-detail">
+          <summary><Sprout size={15} aria-hidden="true" /> 灵田播种</summary>
+          <p className="mb-2">选中灵草后，点击青木灵田播种。</p>
           <div className="grid grid-cols-1 gap-1.5">
             {PLANTABLE_HERBS.filter((herb) => canPlantHerb(herb, state.discoveredCodex)).map((h) => {
               const active = state.selectedSeedId === h.id;
@@ -229,6 +234,7 @@ export function CavePanel() {
                 <button
                   key={h.id}
                   onClick={() => state.selectSeed(h.id)}
+                  aria-pressed={active}
                   className={`text-left p-2 rounded-lg border text-xs transition cursor-pointer ${
                     active
                       ? 'border-[#4ade80] bg-[#4ade80]/12'
@@ -251,8 +257,8 @@ export function CavePanel() {
               );
             })}
           </div>
-        </div>
-      </section>
+        </details>
+      </aside>
     </div>
   );
 }

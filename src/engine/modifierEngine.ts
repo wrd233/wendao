@@ -1,13 +1,13 @@
 import { INSCRIPTION_MAP } from '../data/refining';
 import { inscriptionModifiers } from './refiningEngine';
-import { sectFormationDps } from './sectEngine';
+import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
-import type { DerivedStats, StatId, StatModifier, TriggerRule } from '../types/modifiers';
+import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier, TriggerRule } from '../types/modifiers';
 import { relicSpiritLevel } from './progressionEngine';
 import { evaluateGameCave } from './caveGrid';
 
@@ -30,7 +30,7 @@ const BASE_STATS: Record<StatId, number> = {
   dropRateMultiplier: 1,
 };
 
-function computeStat(stat: StatId, modifiers: StatModifier[]): number {
+function statLayers(stat: StatId, modifiers: StatModifier[], bridgeFlat = 0, bridgeMore = 1): StatLayers {
   let flat = BASE_STATS[stat];
   let additive = 0;
   let more = 1;
@@ -40,7 +40,12 @@ function computeStat(stat: StatId, modifiers: StatModifier[]): number {
     else if (m.bucket === 'additive') additive += m.value;
     else if (m.bucket === 'more') more *= m.value;
   }
-  return flat * Math.max(0.1, 1 + additive) * more;
+  const additiveFactor = Math.max(0.1, 1 + additive);
+  return { flat, additive: additiveFactor, more, bridgeFlat, bridgeMore, result: (flat + bridgeFlat) * additiveFactor * more * bridgeMore };
+}
+
+function computeStat(stat: StatId, modifiers: StatModifier[]): number {
+  return statLayers(stat, modifiers).result;
 }
 
 /**
@@ -49,7 +54,7 @@ function computeStat(stat: StatId, modifiers: StatModifier[]): number {
 export function computeDerivedStats(
   state: GameState,
   caveEval = evaluateGameCave(state),
-): DerivedStats {
+): DerivedStats & { combatLayers: CombatLayers } {
   const modifiers: StatModifier[] = [];
   const activeTriggers: TriggerRule[] = [];
   let hasPoisonBridge = false;
@@ -252,61 +257,56 @@ export function computeDerivedStats(
   if (hasPoisonBridge && state.pillToxicity > 0) {
     const demonicFocus = 1 + Math.min(240, state.heartDemon) / 800;
     poisonMultiplierFromToxicity = 1 + 0.09 * Math.pow(Math.min(900, state.pillToxicity), 0.75) * demonicFocus;
-    modifiers.push({
-      id: 'bridge_toxicity',
-      source: '黑科技·化毒反噬',
-      stat: 'poisonDamageMultiplier',
-      bucket: 'more',
-      value: poisonMultiplierFromToxicity,
-    });
   }
 
   let laserDpsFromCaveQi = 0;
   if (hasCaveLaserBridge && caveEval.totalQiPerSec > 0) {
     laserDpsFromCaveQi = caveEval.totalQiPerSec * 0.85;
-    modifiers.push({
-      id: 'bridge_cave_laser',
-      source: '黑科技·洞府灵脉炮',
-      stat: 'caveLaserDps',
-      bucket: 'flat',
-      value: laserDpsFromCaveQi,
-    });
   }
 
   const spiritPerSec = computeStat('spiritPerSec', modifiers);
   const spiritMax = computeStat('spiritMax', modifiers);
-  const swordDamage = computeStat('swordDamage', modifiers);
   const swordCount = Math.max(1, Math.floor(computeStat('swordCount', modifiers)));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers);
   const critChance = Math.min(0.95, computeStat('critChance', modifiers));
   const critMultiplier = computeStat('critMultiplier', modifiers);
-  const poisonDamageMultiplier = computeStat('poisonDamageMultiplier', modifiers);
-  const caveLaserDps = computeStat('caveLaserDps', modifiers);
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers);
   const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
   const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers);
+
+  const sect = sectFormationBasis(state);
+  const sectBridge = sect.faithFactor * sect.veinMultiplier;
+  const combatLayers: CombatLayers = {
+    sword: statLayers('swordDamage', modifiers),
+    poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity),
+    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi),
+    thunder: statLayers('thunderDamageMultiplier', modifiers),
+    sect: { flat: sect.flat, additive: 1, more: 1, bridgeFlat: 0, bridgeMore: sectBridge,
+      result: Math.round(Math.min(1750, sect.flat * sectBridge)) },
+  };
 
   return {
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,
     spiritPerSec,
     spiritMax,
-    swordDamage,
+    swordDamage: combatLayers.sword.result,
     swordCount,
     swordAttackSpeed,
     critChance,
     critMultiplier,
-    poisonDamageMultiplier,
-    caveLaserDps,
-    sectFormationDps: sectFormationDps(state),
-    thunderDamageMultiplier: computeStat('thunderDamageMultiplier', modifiers),
+    poisonDamageMultiplier: combatLayers.poison.result,
+    caveLaserDps: combatLayers.laser.result,
+    sectFormationDps: combatLayers.sect.result,
+    thunderDamageMultiplier: combatLayers.thunder.result,
     swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
     herbGrowthSpeed,
     alchemyQualityBonus,
     breakthroughSuccessBonus,
     dropRateMultiplier,
     activeTriggers,
+    combatLayers,
     bridges: {
       poisonMultiplierFromToxicity,
       laserDpsFromCaveQi,

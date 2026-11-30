@@ -1,17 +1,22 @@
+import { ArrowUpRight } from 'lucide-react';
 import { CODEX_MAP } from '../../data/codex';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
 import { INSCRIPTION_MAP } from '../../data/refining';
 import { VEIN_MAP } from '../../data/sect';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { offlineFollowUps } from '../../engine/offlineEngine';
 import { useGameStore } from '../../store/useGameStore';
+import type { SystemId } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkDialog } from './InkDialog';
 
-export function OfflineBriefingModal() {
+export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const summary = useGameStore((state) => state.pendingOfflineSummary);
   const dismiss = useGameStore((state) => state.dismissOfflineSummary);
+  const unlocked = useGameStore((state) => state.unlockedSystems);
   if (!summary) return null;
+  const followUps = offlineFollowUps(summary, unlocked);
   const herbs = Object.entries(summary.herbsHarvested);
   const mutations = Object.entries(summary.mutatedHerbs);
   const pills = Object.entries(summary.pillsCrafted);
@@ -79,7 +84,18 @@ export function OfflineBriefingModal() {
         {summary.newCodexUnlocked.length > 0 && (
           <p className="text-xs text-[#9de0ca]">仙录新页 · {summary.newCodexUnlocked.map((id) => CODEX_MAP[id].name).join('、')}</p>
         )}
-        <button onClick={dismiss} className="ink-primary w-full">尽数纳于丹田</button>
+        <div className="offline-actions">
+          {followUps.length > 0 && (
+            <div className="offline-follow-ups">
+              {followUps.map(({ system, label }) => (
+                <button key={system} className="ink-action" onClick={() => { dismiss(); onNavigate(system); }}>
+                  纳于丹田并前往 · {label} <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          )}
+          <button onClick={dismiss} className="ink-primary w-full">尽数纳于丹田</button>
+        </div>
       </div>
     </InkDialog>
   );

@@ -1,6 +1,6 @@
 import { HERBS, HERB_MAP } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
-import type { GameState, OfflineSummary } from '../types/game';
+import type { GameState, OfflineSummary, SystemId } from '../types/game';
 import { advanceFurnace } from './alchemyEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
@@ -18,6 +18,18 @@ export const SWEEP_INTERVAL_SEC = 240;
 export interface OfflineApplyResult {
   nextState: Partial<GameState>;
   summary: OfflineSummary;
+}
+
+export function offlineFollowUps(summary: OfflineSummary, unlocked: readonly SystemId[]) {
+  const options: { system: SystemId; label: string; relevant: boolean }[] = [
+    { system: 'sect', label: '查看灵脉战况', relevant: !!summary.sect.contestedVeinId },
+    { system: 'clones', label: '查收游历信札', relevant: summary.clones.notices.length > 0 },
+    { system: 'gear', label: '查看新获古宝', relevant: summary.relicDrops.length > 0 },
+    { system: 'refining', label: '查看淬铭法宝', relevant: !!summary.refining?.inscription },
+    { system: 'alchemy', label: '用异变灵草试药', relevant: Object.keys(summary.mutatedHerbs).length > 0 },
+    { system: 'cave', label: '查看异变灵田', relevant: Object.keys(summary.mutatedHerbs).length > 0 && !unlocked.includes('alchemy') },
+  ];
+  return options.filter((option) => option.relevant && unlocked.includes(option.system)).slice(0, 2);
 }
 
 function seededRandom(seed: number): () => number {

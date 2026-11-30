@@ -1,0 +1,47 @@
+import { ChevronDown } from 'lucide-react';
+import type { CombatLayers, DerivedStats } from '../../types/modifiers';
+import { formatNumber } from '../../utils/format';
+
+const DAMAGE_ROWS = [
+  { id: 'sword', title: '飞剑', unit: '伤/剑' },
+  { id: 'poison', title: '丹毒反噬', unit: '×' },
+  { id: 'laser', title: '灵脉星轨', unit: '/秒' },
+  { id: 'thunder', title: '焰雷神通', unit: '×' },
+  { id: 'sect', title: '宗门香火', unit: '/秒' },
+] as const satisfies readonly { id: keyof CombatLayers; title: string; unit: string }[];
+
+const factor = (value: number) => `×${value.toLocaleString('zh-CN', { maximumFractionDigits: 4 })}`;
+
+export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: CombatLayers } }) {
+  const bridgeNote: Record<keyof CombatLayers, string> = {
+    sword: `${stats.swordCount} 柄 · ${Math.round(stats.critChance * 100)}% 暴击率 · 暴击 ${factor(stats.critMultiplier)}`,
+    poison: '丹毒与心魔的转化乘区作用于附毒与击杀毒爆。',
+    laser: `洞府聚灵 ${formatNumber(stats.caveQiPerSec)}/秒，星轨桥接填入基础值。`,
+    thunder: '暴击引雷、淬铭落雷和老祖雷暴共用此伤害倍率。',
+    sect: '护宗弟子提供基础值，香火与灵脉共同决定阵法桥接。',
+  };
+  return (
+    <section className="ink-panel rounded-xl combat-ledger" aria-label="道体与流派乘区玉简">
+      <h3>道体与流派乘区玉简</h3>
+      {DAMAGE_ROWS.map(({ id, title, unit }) => {
+        const layer = stats.combatLayers[id];
+        return (
+          <details key={id} className="combat-ledger-row">
+            <summary>
+              <span>{title}</span>
+              <strong className="num-tabular">{unit === '×' ? factor(layer.result) : `${formatNumber(layer.result)} ${unit}`}</strong>
+              <ChevronDown size={14} aria-hidden="true" />
+            </summary>
+            <dl className="combat-ledger-layers num-tabular">
+              <div><dt>基础</dt><dd>{formatNumber(layer.flat)}</dd></div>
+              <div><dt>加算</dt><dd>{factor(layer.additive)}</dd></div>
+              <div><dt>独立</dt><dd>{factor(layer.more)}</dd></div>
+              <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat ? `基础 +${formatNumber(layer.bridgeFlat)}` : factor(layer.bridgeMore)}</dd></div>
+            </dl>
+            <p>{bridgeNote[id]}{id === 'sect' && ' 合击面板上限为 1,750/秒。'}</p>
+          </details>
+        );
+      })}
+    </section>
+  );
+}

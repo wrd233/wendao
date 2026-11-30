@@ -22,8 +22,7 @@ export function PrestigePanel() {
 
   return (
     <div className="space-y-5">
-      {/* 若刚转生完毕，强制展示肉鸽先天命格三选一 */}
-      {state.pendingDestinyChoices.length > 0 && (
+      {state.pendingDestinyChoices.length > 0 ? (
         <section className="ink-panel rounded-xl p-6 border-[#e5b95c] space-y-4">
           <div className="text-center">
             <h2 className="text-xl font-bold text-[#e5b95c] flex items-center justify-center gap-2">
@@ -50,11 +49,8 @@ export function PrestigePanel() {
             })}
           </div>
         </section>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        {/* 左侧：兵解转生结算 & 护道法宝传承 */}
-        <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-4">
+      ) : <>
+        <section className="ink-panel rounded-xl p-4 sm:p-5 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-lg font-semibold text-[#e5b95c] flex items-center gap-2">
@@ -71,13 +67,14 @@ export function PrestigePanel() {
             )}
           </div>
 
-          <div className="p-3.5 rounded-lg bg-black/30 border border-white/10 text-xs space-y-1.5 text-[#c7c0b0]">
-            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、护道法宝及其器灵和天劫词条。</div>
-            <div>• 重置：当世境界、洞府布局与普通资源，并抽取全新【肉鸽先天命格】。</div>
-            <div className="pt-1 text-sm text-[#e5b95c] font-semibold">
-              {previewFruits > 0 ? `兵解可得 ${previewFruits} 枚历世道果` : '元婴期可兵解重修'}
-            </div>
-          </div>
+          <p className="text-sm text-[#e5b95c] font-semibold">
+            {previewFruits > 0 ? `兵解可得 ${previewFruits} 枚历世道果` : '元婴期可兵解重修'}
+          </p>
+          <details className="folded-detail">
+            <summary>轮回结算规则</summary>
+            <p>跨世保留仙录、道果、天道试炼奖励，以及选中传承法宝的器灵和天劫词条。</p>
+            <p>当世境界、洞府与普通资源重新起步，并重新抽取先天命格。</p>
+          </details>
 
           {/* 护道传承法宝选择 */}
           <div className="space-y-2">
@@ -106,6 +103,36 @@ export function PrestigePanel() {
             </div>
           </div>
 
+          <details className="folded-detail">
+            <summary><Sparkles size={16} aria-hidden="true" /> 下一世天道试炼 <span className="longlife-count">{state.trials.completed.length} / {PRACTICE_TRIALS.length}</span>{selectedTrial && ` · 已选 ${PRACTICE_TRIAL_MAP[selectedTrial].name}`}</summary>
+            {currentTrial && progress && (
+              <div className="longlife-option">
+                <div>
+                  <p className="text-sm text-[#f1d49b]">本世 · {currentTrial.name}</p>
+                  <p>{currentTrial.ruleText}</p>
+                  <p>{currentTrial.goalText} · {'tower' in currentTrial.target ? `${progress.progress} / ${progress.target} 层` : REALMS[state.realmIndex].name}</p>
+                </div>
+                {state.trials.completed.includes(currentTrial.id) && <span className="text-[#ace3cc]">永久奖励已生效</span>}
+              </div>
+            )}
+            <fieldset className="space-y-2" disabled={!available}>
+              <legend className="text-xs text-[#c1b69d] mb-2">选择下一世的修行规则</legend>
+              <label className="flex gap-2 items-center text-sm text-[#eae3d2]">
+                <input type="radio" name="practice-trial" checked={selectedTrial === null} onChange={() => setSelectedTrial(null)} /> 常规轮回
+              </label>
+              <div className="grid gap-2 md:grid-cols-3">
+                {PRACTICE_TRIALS.map((trial) => <label className="longlife-option block" key={trial.id}>
+                  <span className="flex gap-2 items-center text-sm text-[#f1d49b]">
+                    <input type="radio" name="practice-trial" checked={selectedTrial === trial.id} onChange={() => setSelectedTrial(trial.id)} />
+                    《{trial.name}》
+                  </span>
+                  <p>{trial.ruleText}</p><p>目标 · {trial.goalText}</p><p className="text-[#ade3cb]">{trial.rewardText}</p>
+                  {state.trials.completed.includes(trial.id) && <p className="text-[#ade3cb]">✓ 已刻入历世道果碑</p>}
+                </label>)}
+              </div>
+            </fieldset>
+          </details>
+
           <button
             onClick={() => setConfirm(true)}
             disabled={!available}
@@ -116,10 +143,8 @@ export function PrestigePanel() {
         </section>
 
         {/* 右侧：永久历世道果天赋树 */}
-        <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-3">
-          <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
-            <Crown className="w-4 h-4" /> 历世道果树（跨世永久生效）
-          </h3>
+        <details className="folded-detail">
+          <summary><Crown size={16} aria-hidden="true" /> 历世道果树 · {state.daoFruits} 枚可用</summary>
           <div className="space-y-2.5">
             {DAO_UPGRADES.map((u) => {
               const lv = state.daoUpgrades[u.id] ?? 0;
@@ -150,37 +175,8 @@ export function PrestigePanel() {
               );
             })}
           </div>
-        </section>
-      </div>
-      <section className="ink-panel longlife-card">
-        <h3><Sparkles size={16} /> 天道试炼 <span className="longlife-count">{state.trials.completed.length} / {PRACTICE_TRIALS.length}</span></h3>
-        {currentTrial && progress && (
-          <div className="longlife-option">
-            <div>
-              <p className="text-sm text-[#f1d49b]">本世 · {currentTrial.name}</p>
-              <p>{currentTrial.ruleText}</p>
-              <p>{currentTrial.goalText} · {'tower' in currentTrial.target ? `${progress.progress} / ${progress.target} 层` : REALMS[state.realmIndex].name}</p>
-            </div>
-            {state.trials.completed.includes(currentTrial.id) && <span className="text-[#ace3cc]">永久奖励已生效</span>}
-          </div>
-        )}
-        <fieldset className="space-y-2" disabled={!available}>
-          <legend className="text-xs text-[#c1b69d] mb-2">选择下一世的修行规则</legend>
-          <label className="flex gap-2 items-center text-sm text-[#eae3d2]">
-            <input type="radio" name="practice-trial" checked={selectedTrial === null} onChange={() => setSelectedTrial(null)} /> 常规轮回
-          </label>
-          <div className="grid gap-2 md:grid-cols-3">
-            {PRACTICE_TRIALS.map((trial) => <label className="longlife-option block" key={trial.id}>
-              <span className="flex gap-2 items-center text-sm text-[#f1d49b]">
-                <input type="radio" name="practice-trial" checked={selectedTrial === trial.id} onChange={() => setSelectedTrial(trial.id)} />
-                《{trial.name}》
-              </span>
-              <p>{trial.ruleText}</p><p>目标 · {trial.goalText}</p><p className="text-[#ade3cb]">{trial.rewardText}</p>
-              {state.trials.completed.includes(trial.id) && <p className="text-[#ade3cb]">✓ 已刻入历世道果碑</p>}
-            </label>)}
-          </div>
-        </fieldset>
-      </section>
+        </details>
+      </>}
       {confirm && (
         <InkDialog eyebrow="轮回" title="确认兵解重修" onClose={() => setConfirm(false)}>
           <div className="ink-dialog-body space-y-3">

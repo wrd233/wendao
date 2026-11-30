@@ -20,6 +20,7 @@ export function ClonePanel() {
   const capacity = cloneCapacity(state);
   const [selectedSerial, setSelectedSerial] = useState<number | null>(null);
   const [bid, setBid] = useState('');
+  const [forgeOpen] = useState(() => canForgeFragmentRelic(state));
   const notice = state.clones.notices.find((item) => item.serial === selectedSerial);
   const event = notice ? JOURNEY_MAP[notice.eventId] : null;
   const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && state.ownedRelics.includes(event.reward.relicId);
@@ -30,11 +31,10 @@ export function ClonePanel() {
   };
 
   return (
-    <section className="space-y-4">
-      <header className="ink-panel longlife-banner">
+    <section className="ink-panel rounded-xl p-4 sm:p-5 space-y-4">
+      <header className="panel-heading">
         <div>
-          <h2><UsersRound size={20} /> 元婴出窍</h2>
-          <p>分身各司其职，出关可查收游记、扫荡所得与丹房双丹。</p>
+          <h2><UsersRound size={20} aria-hidden="true" /> 元婴分身</h2>
         </div>
         <dl className="longlife-stats">
           <div><dt>分身席位</dt><dd>{capacity} / 3</dd></div>
@@ -49,7 +49,7 @@ export function ClonePanel() {
           const needsImprint = slot.job === 'tower' && state.imprintedSweepWave === 0;
           const label = `分身 ${['一', '二', '三'][index]}`;
           return (
-            <article key={label} className="ink-panel longlife-card">
+            <article key={label} className="longlife-card panel-rail">
               <label className="grid gap-2 text-sm text-[#f1d49b]">{label}
                 <select className="ink-select w-full" value={slot.job} onChange={(action) => state.assignCloneJob(index, action.target.value as CloneJob)}>
                   {Object.entries(CLONE_JOBS).map(([id, role]) => (
@@ -57,7 +57,10 @@ export function ClonePanel() {
                   ))}
                 </select>
               </label>
-              <p className="text-xs text-[#c1b69d]">{job.description}</p>
+              {slot.job !== 'idle' && <details className="folded-detail">
+                <summary>岗位说明</summary>
+                <p>{job.description}</p>
+              </details>}
               {needsImprint ? <p className="text-xs text-[#fec7a4]">先在秘境试剑拓印战绩。</p> : job.seconds > 0 && (
                 <div className="space-y-2 text-xs text-[#c1b69d] num-tabular">
                   <div className="ink-meter" role="progressbar" aria-label={`${label}派遣进度`} aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
@@ -72,7 +75,7 @@ export function ClonePanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
-        <section className="ink-panel longlife-card">
+        <section className="longlife-card panel-rail self-start">
           <h3><Compass size={16} /> 游历信札 <span className="longlife-count">{state.clones.notices.length} / {MAX_JOURNEY_NOTICES}</span></h3>
           {state.clones.notices.length === 0 && <p className="text-xs text-[#c1b69d]">分身游历每 12 分钟回报，待查收的信札会留在此处。</p>}
           <div className="space-y-2">
@@ -85,13 +88,12 @@ export function ClonePanel() {
             })}
           </div>
         </section>
-        <section className="ink-panel longlife-card self-start">
-          <h3><Gem size={16} /> 古宝拼合</h3>
-          <p className="text-sm text-[#d7c9ad]">古宝碎片 {state.clones.fragments} / {FRAGMENTS_PER_RELIC}</p>
-          <p className="text-xs text-[#c1b69d]">拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p>
-          <button className="ink-action" disabled={!canForgeFragmentRelic(state)}
+        <details className="folded-detail self-start" open={forgeOpen}>
+          <summary><Gem size={16} aria-hidden="true" /> 古宝拼合 · {state.clones.fragments}/{FRAGMENTS_PER_RELIC}</summary>
+          <p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p>
+          <button className="ink-action mt-2" disabled={!canForgeFragmentRelic(state)}
             onClick={state.forgeAncientRelic}>{state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}</button>
-        </section>
+        </details>
       </div>
 
       {event && notice && (

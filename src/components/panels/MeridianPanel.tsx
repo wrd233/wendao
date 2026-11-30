@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Flame, Sparkles, Swords, Wind } from 'lucide-react';
+import { useRef, useState } from 'react';
+import { ChevronDown, Flame, Sparkles, Swords, Wind } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
 import { canUnlockMeridian } from '../../engine/meridianEngine';
+import { CombatLedger } from '../layout/CombatLedger';
 import { GateProgress } from '../layout/GoalCompass';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { useGameStore } from '../../store/useGameStore';
@@ -37,113 +38,133 @@ export function MeridianPanel() {
   const canBreakthrough = meetsBreakthroughRequirements(state, gates);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
+  const meditate = useRef<HTMLButtonElement>(null);
   const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
   const unlocked = new Set(state.unlockedMeridians);
+  const cycleOpen = unlocked.has('small_cycle');
+
+  const map = (
+    <div className="meridian-map">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
+        <ellipse cx="50" cy="52" rx="32" ry="42" className="meridian-aura" />
+        <ellipse cx="50" cy="52" rx="43" ry="45" className="meridian-aura" />
+        {MERIDIAN_NODES.flatMap((node) => node.parents.map((id, index) => {
+          const parent = MERIDIAN_NODES.find((candidate) => candidate.id === id)!;
+          const lit = unlocked.has(node.id) && unlocked.has(id);
+          const d = `M${parent.x} ${parent.y} Q${node.x} ${parent.y - 9} ${node.x} ${node.y}`;
+          return (
+            <g key={`${id}-${node.id}`} className={lit ? 'meridian-channel lit' : 'meridian-channel'}>
+              <path d={d} />
+              {lit && (
+                <circle r="0.77" className="meridian-flow">
+                  <animateMotion path={d} dur={`${1.8 + index * 0.22}s`} repeatCount="indefinite" />
+                </circle>
+              )}
+            </g>
+          );
+        }))}
+      </svg>
+
+      {MERIDIAN_NODES.map((node) => {
+        const open = unlocked.has(node.id);
+        const ready = canUnlockMeridian(state, node);
+        return (
+          <button
+            key={node.id}
+            onClick={() => {
+              state.unlockMeridian(node.id);
+              if (node.id === 'small_cycle' && ready) {
+                setHovered(null);
+                meditate.current?.focus();
+              }
+            }}
+            onPointerEnter={() => setHovered(node.id)}
+            onPointerLeave={() => setHovered(null)}
+            onFocus={() => setFocused(node.id)}
+            onBlur={() => setFocused(null)}
+            aria-disabled={open || !ready}
+            aria-describedby={inspected?.id === node.id ? 'meridian-detail' : undefined}
+            style={{ left: `${node.x}%`, top: `${node.y}%` }}
+            className={`meridian-node ${open ? 'open' : ready ? 'ready' : ''}`}
+          >
+            {node.name}
+            {!open && <span className="num-tabular">{formatNumber(node.qiCost)} 灵气</span>}
+          </button>
+        );
+      })}
+      {inspected && (
+        <div id="meridian-detail" role="tooltip" className={`meridian-detail ${inspected.y < 50 ? 'at-bottom' : ''}`}>
+          <strong>{inspected.name}</strong>
+          <p>{inspected.modifiers.map(describeModifier).join('、')}</p>
+          <p className="text-[#b5ad9d]">
+            {unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
+            {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
+              const parent = MERIDIAN_NODES.find((node) => node.id === id)!;
+              return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
+            }).join('、')}`}
+          </p>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      {/* 左侧：可交互经脉周天图 */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-7 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-[#e5b95c] tracking-wider">经脉周天图</h2>
-            <p className="text-xs text-[#948e82]">冲开三条支脉后点亮百会，小周天使吐纳 ×1.6。</p>
-          </div>
-          <button
-            onClick={() => state.manualMeditate()}
-            className="px-3.5 py-2 rounded-lg bg-[#4fd1c5]/15 border border-[#4fd1c5]/50 text-[#4fd1c5] hover:bg-[#4fd1c5]/25 transition text-sm cursor-pointer"
-          >
-            吐纳引气 +{formatNumber(Math.max(6, stats.qiPerSec * 1.4))}
-          </button>
-        </div>
-
-        {/* 灵气导流开关 */}
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="text-[#948e82]">周天导流偏向：</span>
-          {[
-            { id: 'qi', label: '吐纳灵海 (+35%灵气)', icon: Wind },
-            { id: 'sword', label: '剑心锋芒 (+40%剑伤)', icon: Swords },
-            { id: 'spirit', label: '泥丸悟道 (+50%神识)', icon: Sparkles },
-          ].map((opt) => {
-            const Icon = opt.icon;
-            const active = state.meridianFlowFocus === opt.id;
-            return (
-              <button
-                key={opt.id}
-                onClick={() => state.setMeridianFlowFocus(opt.id as 'qi' | 'sword' | 'spirit')}
-                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded border transition cursor-pointer ${
-                  active
-                    ? 'border-[#e5b95c] bg-[#e5b95c]/15 text-[#f6d98c]'
-                    : 'border-white/10 bg-black/20 text-[#948e82] hover:text-[#eae3d2]'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                {opt.label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="meridian-map">
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
-            <ellipse cx="50" cy="52" rx="32" ry="42" className="meridian-aura" />
-            <ellipse cx="50" cy="52" rx="43" ry="45" className="meridian-aura" />
-            {MERIDIAN_NODES.flatMap((node) => node.parents.map((id, index) => {
-              const parent = MERIDIAN_NODES.find((candidate) => candidate.id === id)!;
-              const lit = unlocked.has(node.id) && unlocked.has(id);
-              const d = `M${parent.x} ${parent.y} Q${node.x} ${parent.y - 9} ${node.x} ${node.y}`;
-              return (
-                <g key={`${id}-${node.id}`} className={lit ? 'meridian-channel lit' : 'meridian-channel'}>
-                  <path d={d} />
-                  {lit && (
-                    <circle r="0.77" className="meridian-flow">
-                      <animateMotion path={d} dur={`${1.8 + index * 0.22}s`} repeatCount="indefinite" />
-                    </circle>
-                  )}
-                </g>
-              );
-            }))}
-          </svg>
-
-          {MERIDIAN_NODES.map((node) => {
-            const open = unlocked.has(node.id);
-            const ready = canUnlockMeridian(state, node);
-            return (
-              <button
-                key={node.id}
-                onClick={() => state.unlockMeridian(node.id)}
-                onPointerEnter={() => setHovered(node.id)}
-                onPointerLeave={() => setHovered(null)}
-                onFocus={() => setFocused(node.id)}
-                onBlur={() => setFocused(null)}
-                aria-disabled={open || !ready}
-                aria-describedby={inspected?.id === node.id ? 'meridian-detail' : undefined}
-                style={{ left: `${node.x}%`, top: `${node.y}%` }}
-                className={`meridian-node ${open ? 'open' : ready ? 'ready' : ''}`}
-              >
-                {node.name}
-                {!open && <span className="num-tabular">{formatNumber(node.qiCost)} 灵气</span>}
-              </button>
-            );
-          })}
-          {inspected && (
-            <div id="meridian-detail" role="tooltip" className={`meridian-detail ${inspected.y < 50 ? 'at-bottom' : ''}`}>
-              <strong>{inspected.name}</strong>
-              <p>{inspected.modifiers.map(describeModifier).join('、')}</p>
-              <p className="text-[#b5ad9d]">
-                {unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
-                {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
-                  const parent = MERIDIAN_NODES.find((node) => node.id === id)!;
-                  return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
-                }).join('、')}`}
-              </p>
+      <div className="lg:col-span-7 space-y-4">
+        <section className="ink-panel rounded-xl p-4 flex flex-col gap-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[#e5b95c] tracking-wider">{cycleOpen ? '小周天 · 已贯通' : '经脉周天图'}</h2>
+              {!cycleOpen && <p className="text-xs text-[#aaa292]">贯通三条支脉，就能冲开百会，吐纳 ×1.6。</p>}
             </div>
-          )}
-        </div>
-      </section>
+            <button
+              ref={meditate}
+              onClick={() => state.manualMeditate()}
+              className="px-3.5 py-2 rounded-lg bg-[#4fd1c5]/15 border border-[#4fd1c5]/50 text-[#4fd1c5] hover:bg-[#4fd1c5]/25 transition text-sm cursor-pointer"
+            >
+              吐纳引气 +{formatNumber(Math.max(6, stats.qiPerSec * 1.4))}
+            </button>
+          </div>
+
+          {/* 灵气导流开关 */}
+          <div className="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="周天导流">
+            {[
+              { id: 'qi', label: '吐纳灵海 (+35%灵气)', icon: Wind },
+              { id: 'sword', label: '剑心锋芒 (+40%剑伤)', icon: Swords },
+              { id: 'spirit', label: '泥丸悟道 (+50%神识)', icon: Sparkles },
+            ].map((opt) => {
+              const Icon = opt.icon;
+              const active = state.meridianFlowFocus === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => state.setMeridianFlowFocus(opt.id as 'qi' | 'sword' | 'spirit')}
+                  aria-pressed={active}
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded border transition cursor-pointer ${
+                    active
+                      ? 'border-[#e5b95c] bg-[#e5b95c]/15 text-[#f6d98c]'
+                      : 'border-white/10 bg-black/20 text-[#948e82] hover:text-[#eae3d2]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {cycleOpen ? (
+            <details className="folded-detail">
+              <summary>回顾经脉图 <ChevronDown size={15} aria-hidden="true" /></summary>
+              {map}
+            </details>
+          ) : map}
+        </section>
+        <CombatLedger stats={stats} />
+      </div>
 
       {/* 右侧：境界突破与跨系统战力总览 */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+      <section className="ink-panel rounded-xl p-5 lg:col-span-5 self-start flex flex-col gap-4">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -157,34 +178,6 @@ export function MeridianPanel() {
             )}
           </div>
           <p className="text-xs text-[#c7c0b0] leading-relaxed">{realm.description}</p>
-
-          {/* 当前导出核心面板 */}
-          <div className="grid grid-cols-2 gap-2.5 text-xs">
-            <div className="p-2.5 rounded bg-black/25 border border-white/5">
-              <div className="text-[#948e82]">灵气吐纳流速</div>
-              <div className="text-sm text-[#4fd1c5] font-semibold num-tabular mt-0.5">
-                +{formatNumber(stats.qiPerSec)}/秒
-              </div>
-            </div>
-            <div className="p-2.5 rounded bg-black/25 border border-white/5">
-              <div className="text-[#948e82]">飞剑规模与威力</div>
-              <div className="text-sm text-[#eae3d2] font-semibold num-tabular mt-0.5">
-                {stats.swordCount} 剑 · {formatNumber(stats.swordDamage)} 伤
-              </div>
-            </div>
-            <div className="p-2.5 rounded bg-black/25 border border-white/5">
-              <div className="text-[#948e82]">丹毒反噬乘区</div>
-              <div className="text-sm text-[#c084fc] font-semibold num-tabular mt-0.5">
-                ×{stats.poisonDamageMultiplier.toFixed(2)}
-              </div>
-            </div>
-            <div className="p-2.5 rounded bg-black/25 border border-white/5">
-              <div className="text-[#948e82]">洞府灵脉炮 DPS</div>
-              <div className="text-sm text-[#e5b95c] font-semibold num-tabular mt-0.5">
-                {formatNumber(stats.caveLaserDps)}/秒
-              </div>
-            </div>
-          </div>
 
           {/* 下一境界突破条件 */}
           {nextRealm && (
