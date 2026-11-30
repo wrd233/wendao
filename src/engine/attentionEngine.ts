@@ -1,0 +1,92 @@
+import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
+import { REALMS } from '../data/realms';
+import type { GameState, SystemId } from '../types/game';
+import type { DerivedStats } from '../types/modifiers';
+import { canSuppress } from './alchemyEngine';
+import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
+import { affordableMeridians } from './meridianEngine';
+import { canManifestAtVein } from './sectEngine';
+import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
+import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
+
+export interface AttentionItem {
+  system: SystemId;
+  label: string;
+  count: number;
+  level: 'focus' | 'todo';
+}
+
+type AttentionMap<Id extends string> = Partial<Record<Id, AttentionItem[]>>;
+
+export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
+  const next = REALMS[state.realmIndex + 1];
+  const gates = breakthroughGates(state, caveQiPerSec);
+  const ready = meetsBreakthroughRequirements(state, gates);
+  const ritualInProgress = !!(state.tribulation || state.refiningTrial);
+  const trial = activePracticeTrial(state);
+  const progress = practiceTrialProgress(state, trial);
+  const chasingTrial = trial && progress && progress.progress < progress.target && !state.trials.completed.includes(trial.id);
+  let missing = gates.filter((gate) => gate.current < gate.required);
+  let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
+  let detail = next ? '' : '已达本世最高境界，可继续挑战锁妖塔或兵解。';
+  let remainingSystem: SystemId = 'meridian';
+
+  if (chasingTrial) {
+    title = `当前试炼 · ${trial.name}`;
+    detail = 'realm' in trial.target && next
+      ? `${trial.goalText} · 下一境 ${next.name}`
+      : trial.goalText;
+    if ('tower' in trial.target) {
+      const towerGate: BreakthroughGate = {
+        id: 'trial_tower', label: '锁妖塔', system: 'combat', current: progress.progress, required: progress.target, unit: '层',
+      };
+      missing = [towerGate];
+      remainingSystem = 'combat';
+    }
+  } else if (trial) {
+    detail = '试炼道果已入碑，本世规则仍生效。';
+  }
+
+  return {
+    title,
+    detail,
+    missing: missing.slice(0, 3),
+    hiddenCount: Math.max(0, missing.length - 3),
+    remainingSystem,
+    ready,
+    requiresLightning: !!next?.tribulation,
+    ritualInProgress,
+  };
+}
+
+export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean) {
+  const unlocked = new Set(state.unlockedSystems);
+  const systems: AttentionMap<SystemId> = {};
+  const domains: AttentionMap<DomainId> = {};
+  const focus: AttentionItem[] = [];
+  const todo: AttentionItem[] = [];
+  const add = (level: AttentionItem['level'], system: SystemId, label: string, count: number) => {
+    if (unlocked.has(system) && count > 0) (level === 'focus' ? focus : todo).push({ system, label, count, level });
+  };
+
+  add('focus', 'meridian', '可破境', Number(breakthroughReady));
+  add('focus', 'sect', '可法相降临', Number(canManifestAtVein(state, stats)));
+  add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit)));
+  add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0));
+
+  add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);
+  add('todo', 'clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
+  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length);
+  add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
+  add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
+
+  for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
+  for (const domain of SYSTEM_DOMAINS) {
+    const items = [...domain.systems].flatMap((system) => systems[system] ?? []);
+    if (items.length > 0) domains[domain.id] = items;
+  }
+
+  const shortcut = focus.find((item) => item.system !== 'meridian') ??
+    todo.find((item) => item.system === 'clones' && item.label === '待办游历与拍卖信札');
+  return { systems, domains, focus, todo, shortcut };
+}

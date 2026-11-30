@@ -1,24 +1,49 @@
 import { REALMS } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
 import type { LightningState } from '../types/longLife';
-import type { GameState, TribulationState } from '../types/game';
+import type { GameState, SystemId, TribulationState } from '../types/game';
 
 export const TRIBULATION_GUARD_WINDOW = 0.78;
 
-export function meetsBreakthroughRequirements(state: GameState): boolean {
+export interface BreakthroughGate {
+  id: string;
+  label: string;
+  system: SystemId;
+  current: number;
+  required: number;
+  unit?: string;
+  binary?: true;
+}
+
+export function breakthroughGates(state: GameState, caveQiPerSec?: number): BreakthroughGate[] {
   const current = REALMS[state.realmIndex];
-  if (!current || !REALMS[state.realmIndex + 1] || state.tribulation || state.refiningTrial) return false;
+  if (!current || !REALMS[state.realmIndex + 1]) return [];
   const req = current.breakthroughReq;
-  return state.qi >= req.qi &&
-    state.spirit >= req.spiritMin &&
-    state.bestTowerWave >= (req.minTowerWave ?? 0) &&
-    state.discoveredCodex.length >= (req.minCodexCount ?? 0) &&
-    state.sect.faith >= (req.minFaith ?? 0) &&
-    state.sect.controlledVeins.length >= (req.minControlledVeins ?? 0) &&
-    Object.keys(state.relicInscriptions).length >= (req.minInscribedRelics ?? 0) &&
-    (!req.minCaveQi || evaluateGameCave(state).totalQiPerSec >= req.minCaveQi) &&
-    state.spiritStones >= (req.spiritStones ?? 0) &&
-    (!req.requireSmallCycle || state.unlockedMeridians.includes('small_cycle'));
+  const make = (id: string, label: string, system: SystemId, current: number, required = 0, unit?: string) =>
+    ({ id, label, system, current, required, unit });
+  const gates: BreakthroughGate[] = [
+    make('qi', '灵气', 'meridian', state.qi, req.qi),
+    make('spirit', '神识', 'meridian', state.spirit, req.spiritMin),
+    make('tower', '锁妖塔', 'combat', state.bestTowerWave, req.minTowerWave, '层'),
+    make('cave', '洞府聚灵', 'cave', req.minCaveQi ? caveQiPerSec ?? evaluateGameCave(state).totalQiPerSec : 0, req.minCaveQi, '/秒'),
+    make('codex', '万象仙录', 'codex', state.discoveredCodex.length, req.minCodexCount, '条'),
+    make('faith', '宗门香火', 'sect', state.sect.faith, req.minFaith),
+    make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.length, req.minControlledVeins, '处'),
+    make('inscription', '天劫淬铭', 'refining', Object.keys(state.relicInscriptions).length, req.minInscribedRelics, '件'),
+    make('stones', '灵石', 'combat', state.spiritStones, req.spiritStones),
+  ];
+  if (req.requireSmallCycle) {
+    gates.splice(1, 0, {
+      ...make('cycle', '打通小周天', 'meridian', Number(state.unlockedMeridians.includes('small_cycle')), 1),
+      binary: true,
+    });
+  }
+  return gates.filter((gate) => gate.required > 0);
+}
+
+export function meetsBreakthroughRequirements(state: GameState, gates = breakthroughGates(state)): boolean {
+  return !!REALMS[state.realmIndex + 1] && !state.tribulation && !state.tribulationResult &&
+    !state.refiningTrial && !state.refiningResult && gates.every((gate) => gate.current >= gate.required);
 }
 
 export function strikeDuration(strike: number): number {

@@ -5,7 +5,7 @@ import {
   SECT_CYCLE_SECONDS, SECT_FOUNDING_COST, SPIRIT_ROOTS, SPIRIT_VEINS, VEIN_MAP,
 } from '../../data/sect';
 import { computeDerivedStats } from '../../engine/modifierEngine';
-import { availableVein, disciplePower, infusionCost, manifestationCost, manifestationPower, recruitmentCost } from '../../engine/sectEngine';
+import { availableVein, canManifestAtVein, disciplePower, infusionCost, manifestationCost, manifestationPower, recruitmentCost } from '../../engine/sectEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { DiscipleJob } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -119,7 +119,7 @@ export function SectPanel() {
                 {expedition.contested && <p>法相需战力 {avatarPower} / {enemy.defense}、神识 {enemy.spiritMin}、灵气 {formatNumber(avatarCost)}。</p>}
               </div>
               <div className="flex gap-2 flex-wrap">
-                {expedition.contested && <button className="ink-primary" disabled={avatarPower < enemy.defense || state.spirit < enemy.spiritMin || state.qi < avatarCost}
+                {expedition.contested && <button className="ink-primary" disabled={!canManifestAtVein(state, stats)}
                   onClick={state.manifestSectAvatar}><Crown size={15} /> 法相降临</button>}
                 <button className="ink-action" onClick={state.withdrawSectExpedition}>召回弟子</button>
               </div>

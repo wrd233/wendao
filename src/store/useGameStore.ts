@@ -6,6 +6,7 @@ import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
+import { canUnlockMeridian } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex } from '../data/realms';
@@ -322,11 +323,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   unlockMeridian: (nodeId) => {
     set((s) => {
-      if (s.unlockedMeridians.includes(nodeId)) return s;
       const node = MERIDIAN_NODES.find((n) => n.id === nodeId);
-      if (!node) return s;
-      const parentsOk = node.parents.every((p) => s.unlockedMeridians.includes(p));
-      if (!parentsOk || s.qi < node.qiCost) return s;
+      if (!node || !canUnlockMeridian(s, node)) return s;
       inkSynth.playChime(3);
       return {
         qi: s.qi - node.qiCost,
@@ -343,7 +341,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   attemptBreakthrough: () => {
     const state = get();
-    if (!meetsBreakthroughRequirements(state) || state.tribulationResult) return;
+    if (!meetsBreakthroughRequirements(state)) return;
     const next = getRealmByIndex(state.realmIndex + 1);
     if (next.tribulation) {
       set({ tribulation: startTribulation(state) });

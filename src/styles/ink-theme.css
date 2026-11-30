@@ -53,6 +53,110 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
   outline-offset: 3px;
 }
 
+.app-workspace {
+  display: grid;
+  align-content: start;
+  gap: .85rem;
+  width: min(100%, 80rem);
+  margin: 0 auto;
+  padding: .85rem 1rem 1.25rem;
+}
+
+.app-workspace > main { min-width: 0; }
+.app-workspace > main:focus-visible { outline: 1px solid #4fd1c590; outline-offset: 4px; border-radius: .6rem; }
+
+.goal-compass {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1rem;
+  border: 1px solid #e5b95c32;
+  border-radius: .65rem;
+  padding: .6rem .85rem;
+  background: linear-gradient(100deg, #25221be8, #171b22 60%);
+}
+
+.goal-compass-heading { display: flex; align-items: center; gap: .7rem; color: #d5b777; }
+.goal-compass-heading svg { flex: none; }
+.goal-compass-heading p { font-size: .68rem; letter-spacing: .12em; color: #c2ad84; }
+.goal-compass-heading h2 { font-weight: 650; color: #f1deb5; font-size: 1rem; }
+.goal-compass-heading span { display: block; font-size: .76rem; color: #bfb6a4; }
+.goal-compass-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; min-width: 0; }
+.goal-gate, .goal-compass-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 2.15rem;
+  border-radius: 1rem;
+  padding: .3rem .65rem;
+  font-size: .79rem;
+  color: #ded7c8;
+}
+.goal-gate { border: 1px solid #d4d3c737; background: #141820; cursor: pointer; }
+.goal-gate svg { color: #a7a08e; flex: none; }
+.goal-gate:hover { border-color: #83ad9d; background: #1d292b; }
+.goal-gate-extra { border-color: transparent; background: transparent; color: #b2ada0; }
+.goal-shortcut { border-color: #4fd1c55e; color: #bce7dc; }
+.goal-shortcut[data-level="focus"] { border-color: #e5b95c68; color: #f5d992; }
+.ink-primary.goal-breakthrough { min-height: 2.15rem; padding: .35rem .85rem; box-shadow: 0 0 16px #e5b95c24; }
+
+.system-navigation { border-bottom: 1px solid #e2c79228; }
+.domain-nav, .system-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
+.domain-nav { border-bottom: 1px solid #e2c79219; }
+.domain-nav-button, .system-nav-button {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .45rem .65rem;
+  min-height: 2.45rem;
+  color: #bcb4a3;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.domain-nav-button { font-size: .93rem; border-bottom-width: 2px; }
+.domain-nav-button[aria-current] { color: #f4d990; border-bottom-color: #e5b95cb8; }
+.system-nav { padding: .3rem 0 .4rem; }
+.system-nav-button { border-radius: 1rem; min-height: 2.1rem; font-size: .82rem; }
+.system-nav-button[aria-current] { border-color: #e5b95c41; background: #e5b95c12; color: #f4d990; }
+.domain-nav-button:hover, .system-nav-button:hover { color: #f0e5cd; background: #ccbd9910; }
+.nav-signal {
+  display: inline-grid;
+  place-items: center;
+  min-width: .46rem;
+  min-height: .46rem;
+  border-radius: 1rem;
+  background: #71d5c0;
+  color: #12352b;
+  font: 700 .64rem/1.05rem system-ui, sans-serif;
+}
+.nav-signal:not(:empty) { min-width: 1.05rem; padding-inline: .22rem; }
+.nav-signal[data-level="focus"] { background: #f1c96d; box-shadow: 0 0 .55rem #edc45a83; }
+
+.jade-dispatch { border-block: 1px solid #ccb99233; background: #15191f; font-size: .79rem; }
+.jade-dispatch summary {
+  display: flex;
+  align-items: center;
+  height: 2.55rem;
+  gap: .55rem;
+  padding: 0 .75rem;
+  cursor: pointer;
+  list-style: none;
+  color: #cfc1a5;
+}
+.jade-dispatch summary::-webkit-details-marker { display: none; }
+.jade-dispatch summary > svg { flex: none; }
+.jade-dispatch-title { flex: none; }
+.jade-dispatch-latest { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #b8b09f; }
+.jade-dispatch[open] .jade-dispatch-chevron { transform: rotate(180deg); }
+.jade-dispatch-history { max-height: 10rem; overflow: auto; padding: .45rem .75rem .65rem; border-top: 1px solid #ccb99223; }
+.jade-dispatch-history li { padding: .15rem 0; color: #d3cabb; }
+.jade-dispatch-history time { margin-right: .6rem; color: #a69d8b; }
+.jade-dispatch [data-kind="breakthrough"] { color: #f6d78a; }
+.jade-dispatch [data-kind="loot"] { color: #8edecc; }
+.jade-dispatch [data-kind="prestige"] { color: #d6b0f6; }
+
 .ink-dialog {
   color: var(--ink-text);
   width: min(94vw, 38rem);

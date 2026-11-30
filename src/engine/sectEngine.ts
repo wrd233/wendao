@@ -87,13 +87,17 @@ export function manifestationCost(state: GameState) {
   return Math.floor(getRealmByIndex(state.realmIndex).qiCap * .028);
 }
 
-export function manifestAtVein(state: GameState, stats: DerivedStats) {
+export function canManifestAtVein(state: GameState, stats: DerivedStats): boolean {
   const expedition = state.sect.expedition;
-  if (state.realmIndex < 6 || !state.sect.name || !expedition?.contested || !availableVein(state, expedition.veinId)) return null;
+  if (state.realmIndex < 6 || !state.sect.name || !expedition?.contested || !availableVein(state, expedition.veinId)) return false;
   const vein = VEIN_MAP[expedition.veinId];
-  const qiCost = manifestationCost(state);
-  if (manifestationPower(stats) < vein.defense || state.spirit < vein.spiritMin || state.qi < qiCost) return null;
-  return { qi: state.qi - qiCost, spirit: state.spirit - Math.ceil(vein.spiritMin * .18),
+  return manifestationPower(stats) >= vein.defense && state.spirit >= vein.spiritMin && state.qi >= manifestationCost(state);
+}
+
+export function manifestAtVein(state: GameState, stats: DerivedStats) {
+  if (!state.sect.expedition || !canManifestAtVein(state, stats)) return null;
+  const vein = VEIN_MAP[state.sect.expedition.veinId];
+  return { qi: state.qi - manifestationCost(state), spirit: state.spirit - Math.ceil(vein.spiritMin * .18),
     sect: { ...state.sect, controlledVeins: [...state.sect.controlledVeins, vein.id], expedition: null } };
 }
 

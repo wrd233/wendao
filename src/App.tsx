@@ -1,17 +1,8 @@
-import { useEffect, useState } from 'react';
-import {
-  BookMarked,
-  Flame,
-  Grid2X2,
-  Hourglass,
-  Landmark,
-  RotateCcw,
-  Swords,
-  Settings2,
-  UsersRound,
-  Wind,
-  Zap,
-} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Hourglass, Settings2 } from 'lucide-react';
+import { GoalCompass } from './components/layout/GoalCompass';
+import { JadeDispatch } from './components/layout/JadeDispatch';
+import { SystemNavigation } from './components/layout/SystemNavigation';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { RefiningPanel } from './components/panels/RefiningPanel';
 import { SectPanel } from './components/panels/SectPanel';
@@ -30,30 +21,24 @@ import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex } from './data/realms';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
-import { activePracticeTrial } from './engine/trialEngine';
+import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { useGameStore } from './store/useGameStore';
 import type { SystemId } from './types/game';
 import { formatNumber } from './utils/format';
-
-const NAV_ITEMS: { id: SystemId; label: string; sub: string; icon: typeof Wind }[] = [
-  { id: 'meridian', label: '吐纳经脉', sub: '炼气 · 破境', icon: Wind },
-  { id: 'combat', label: '秘境试剑', sub: '肉鸽 · 锁妖塔', icon: Swords },
-  { id: 'cave', label: '洞府灵田', sub: '筑基 · 五行阵', icon: Grid2X2 },
-  { id: 'gear', label: '藏剑道法', sub: '筑基 · 器灵与功法', icon: Swords },
-  { id: 'alchemy', label: '控火丹房', sub: '金丹 · 试药', icon: Flame },
-  { id: 'codex', label: '万象仙录', sub: '收集 · 羁绊', icon: BookMarked },
-  { id: 'clones', label: '元婴出窍', sub: '派遣 · 游历与拍卖', icon: UsersRound },
-  { id: 'sect', label: '开宗立派', sub: '弟子 · 灵脉版图', icon: Landmark },
-  { id: 'refining', label: '引雷台', sub: '化神 · 天劫淬宝', icon: Zap },
-  { id: 'prestige', label: '兵解转生', sub: '元婴 · 先天命格', icon: RotateCcw },
-];
 
 export default function App() {
   const state = useGameStore();
   const [showSave, setShowSave] = useState(false);
   const stats = computeDerivedStats(state);
   const realm = getRealmByIndex(state.realmIndex);
-  const practiceTrial = activePracticeTrial(state);
+  const goal = cultivationGoal(state, stats.caveQiPerSec);
+  const attention = gameAttention(state, stats, goal.ready);
+  const main = useRef<HTMLElement>(null);
+
+  const navigateToGoal = (system: SystemId) => {
+    state.setActiveTab(system);
+    main.current?.focus();
+  };
 
   useEffect(() => {
     inkSynth.enabled = state.soundEnabled;
@@ -105,7 +90,7 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       {/* 顶栏：境界与多轴资源监控 */}
-      <header className="sticky top-0 z-30 border-b border-[#e5b95c]/20 bg-[#0d1015]/92 backdrop-blur-md">
+      <header className="border-b border-[#e5b95c]/20 bg-[#0d1015]/92 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="ink-seal px-2 py-0.5 rounded text-xs font-bold">长生</span>
@@ -156,38 +141,13 @@ export default function App() {
         </div>
       </header>
 
-      {/* 主体：左侧渐进解锁导航 + 右侧系统画布 */}
-      <div className="max-w-7xl w-full mx-auto px-4 py-5 flex-1 grid grid-cols-1 md:grid-cols-12 gap-5">
-        <aside className="md:col-span-2 flex md:flex-col gap-2 overflow-x-auto pb-1 md:pb-0">
-          {NAV_ITEMS.filter((item) => state.unlockedSystems.includes(item.id)).map((item) => {
-            const Icon = item.icon;
-            const active = state.activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => state.setActiveTab(item.id)}
-                className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left transition shrink-0 cursor-pointer ${
-                  active
-                    ? 'border-[#e5b95c] bg-[#e5b95c]/14 text-[#f8de92]'
-                    : 'border-white/10 bg-[#141820]/80 text-[#a7a194] hover:border-white/25 hover:text-[#eae3d2]'
-                }`}
-              >
-                <Icon className="w-4 h-4 shrink-0" />
-                <div>
-                  <div className="text-sm font-semibold leading-tight">{item.label}</div>
-                  <div className="text-[10px] opacity-70">{item.sub}</div>
-                </div>
-              </button>
-            );
-          })}
-        </aside>
-
-        <main className="md:col-span-10 space-y-4">
-          {practiceTrial && state.activeTab !== 'prestige' && (
-            <button className="longlife-row text-xs" onClick={() => state.setActiveTab('prestige')}>
-              天道试炼 · {practiceTrial.name} <span className="text-[#c1b69d]">{practiceTrial.goalText}</span>
-            </button>
-          )}
+      <div className="app-workspace">
+        <GoalCompass goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal} onBreakthrough={() => {
+          state.attemptBreakthrough();
+          if (!goal.requiresLightning) main.current?.focus();
+        }} />
+        <SystemNavigation active={state.activeTab} unlocked={state.unlockedSystems} attention={attention} onNavigate={state.setActiveTab} />
+        <main ref={main} tabIndex={-1} id="active-system">
           {state.activeTab === 'meridian' && <MeridianPanel />}
           {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation || !!state.refiningTrial} />}
           {state.activeTab === 'cave' && <CavePanel />}
@@ -198,37 +158,8 @@ export default function App() {
           {state.activeTab === 'sect' && <SectPanel />}
           {state.activeTab === 'refining' && <RefiningPanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}
-
-          {/* 底部修仙日志卷轴 */}
-          <footer className="ink-panel rounded-xl px-4 py-3">
-            <div className="flex items-center justify-between text-[11px] text-[#948e82] mb-1.5">
-              <span>玉简传书 · 近期仙途纪事</span>
-
-            </div>
-            <div className="space-y-1 max-h-24 overflow-y-auto text-xs">
-              {state.logs.slice(0, 6).map((log) => (
-                <div key={log.id} className="text-[#c7c0b0]">
-                  <span className="text-[#948e82] mr-2">
-                    [{new Date(log.timestamp).toLocaleTimeString('zh-CN', { hour12: false })}]
-                  </span>
-                  <span
-                    className={
-                      log.kind === 'breakthrough'
-                        ? 'text-[#e5b95c] font-semibold'
-                        : log.kind === 'loot'
-                          ? 'text-[#4fd1c5]'
-                          : log.kind === 'prestige'
-                            ? 'text-[#c084fc]'
-                            : ''
-                    }
-                  >
-                    {log.text}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </footer>
         </main>
+        <JadeDispatch logs={state.logs} />
       </div>
 
       {showSave && <SaveModal onClose={() => setShowSave(false)} />}

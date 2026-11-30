@@ -3,7 +3,9 @@ import { Flame, Sparkles, Swords, Wind } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeDerivedStats } from '../../engine/modifierEngine';
-import { meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import { canUnlockMeridian } from '../../engine/meridianEngine';
+import { GateProgress } from '../layout/GoalCompass';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
@@ -31,9 +33,8 @@ export function MeridianPanel() {
   const stats = computeDerivedStats(state);
   const realm = getRealmByIndex(state.realmIndex);
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
-  const req = realm.breakthroughReq;
-
-  const canBreakthrough = meetsBreakthroughRequirements(state);
+  const gates = breakthroughGates(state, stats.caveQiPerSec);
+  const canBreakthrough = meetsBreakthroughRequirements(state, gates);
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
@@ -106,7 +107,7 @@ export function MeridianPanel() {
 
           {MERIDIAN_NODES.map((node) => {
             const open = unlocked.has(node.id);
-            const ready = node.parents.every((id) => unlocked.has(id)) && state.qi >= node.qiCost;
+            const ready = canUnlockMeridian(state, node);
             return (
               <button
                 key={node.id}
@@ -195,54 +196,14 @@ export function MeridianPanel() {
                 </span>
               </div>
               <ul className="space-y-1 text-[#c7c0b0] num-tabular">
-                <li className={state.qi >= req.qi ? 'text-[#4ade80]' : ''}>
-                  • 灵气储备：{formatNumber(state.qi)} / {formatNumber(req.qi)}
-                </li>
-                {req.spiritMin > 0 && (
-                  <li className={state.spirit >= req.spiritMin ? 'text-[#4ade80]' : ''}>
-                    • 神识底蕴：{formatNumber(state.spirit)} / {formatNumber(req.spiritMin)}
-                  </li>
-                )}
-                {req.requireSmallCycle && (
-                  <li className={state.unlockedMeridians.includes('small_cycle') ? 'text-[#4ade80]' : ''}>
-                    • 打通【百会·小周天】经脉闭环
-                  </li>
-                )}
-                {req.minTowerWave && (
-                  <li className={state.bestTowerWave >= req.minTowerWave ? 'text-[#4ade80]' : ''}>
-                    • 秘境/锁妖塔最高纪录：{state.bestTowerWave} / 第 {req.minTowerWave} 层
-                  </li>
-                )}
-                {req.minCaveQi && (
-                  <li className={stats.caveQiPerSec >= req.minCaveQi ? 'text-[#4ade80]' : ''}>
-                    • 洞府聚灵：{formatNumber(stats.caveQiPerSec)} / {req.minCaveQi} 每秒
-                  </li>
-                )}
-                {req.minCodexCount && (
-                  <li className={state.discoveredCodex.length >= req.minCodexCount ? 'text-[#4ade80]' : ''}>
-                    • 万象仙录：{state.discoveredCodex.length} / {req.minCodexCount} 条
-                  </li>
-                )}
-                {req.minFaith && (
-                  <li className={state.sect.faith >= req.minFaith ? 'text-[#4ade80]' : ''}>
-                    • 宗门香火：{formatNumber(state.sect.faith)} / {formatNumber(req.minFaith)}
-                  </li>
-                )}
-                {req.minControlledVeins && (
-                  <li className={state.sect.controlledVeins.length >= req.minControlledVeins ? 'text-[#4ade80]' : ''}>
-                    • 宗门灵脉：{state.sect.controlledVeins.length} / {req.minControlledVeins} 处
-                  </li>
-                )}
-                {req.minInscribedRelics && (
-                  <li className={Object.keys(state.relicInscriptions).length >= req.minInscribedRelics ? 'text-[#4ade80]' : ''}>
-                    • 天劫淬铭：{Object.keys(state.relicInscriptions).length} / {req.minInscribedRelics} 件
-                  </li>
-                )}
-                {req.spiritStones && (
-                  <li className={state.spiritStones >= req.spiritStones ? 'text-[#4ade80]' : ''}>
-                    • 消耗灵石：{formatNumber(state.spiritStones)} / {formatNumber(req.spiritStones)}
-                  </li>
-                )}
+                {gates.map((gate) => {
+                  const met = gate.current >= gate.required;
+                  return (
+                    <li key={gate.id} className={met ? 'text-[#4ade80]' : ''}>
+                      <span aria-label={met ? '已达标' : '未达标'}>{met ? '✓' : '•'}</span> <GateProgress gate={gate} />
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

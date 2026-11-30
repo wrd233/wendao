@@ -165,8 +165,12 @@ export function resolveJourney(state: GameState, serial: JourneyNotice['serial']
   return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones }, text: `【${event.name}】${action}。` };
 }
 
+export function canForgeFragmentRelic(state: GameState): boolean {
+  return cloneCapacity(state) > 0 && state.clones.fragments >= FRAGMENTS_PER_RELIC && !state.ownedRelics.includes(FRAGMENT_RELIC);
+}
+
 export function forgeFragmentRelic(state: GameState) {
-  if (!cloneCapacity(state) || state.clones.fragments < FRAGMENTS_PER_RELIC || state.ownedRelics.includes(FRAGMENT_RELIC)) return null;
+  if (!canForgeFragmentRelic(state)) return null;
   return {
     ownedRelics: [...state.ownedRelics, FRAGMENT_RELIC],
     discoveredCodex: [...new Set([...state.discoveredCodex, RELIC_MAP[FRAGMENT_RELIC].codexId])],

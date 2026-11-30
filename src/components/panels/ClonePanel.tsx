@@ -5,7 +5,7 @@ import type { AuthorityRequirement } from '../../data/clones';
 import { HERB_MAP } from '../../data/herbs';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { cloneCapacity, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
+import { canForgeFragmentRelic, cloneCapacity, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -89,7 +89,7 @@ export function ClonePanel() {
           <h3><Gem size={16} /> 古宝拼合</h3>
           <p className="text-sm text-[#d7c9ad]">古宝碎片 {state.clones.fragments} / {FRAGMENTS_PER_RELIC}</p>
           <p className="text-xs text-[#c1b69d]">拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p>
-          <button className="ink-action" disabled={state.clones.fragments < FRAGMENTS_PER_RELIC || state.ownedRelics.includes(FRAGMENT_RELIC)}
+          <button className="ink-action" disabled={!canForgeFragmentRelic(state)}
             onClick={state.forgeAncientRelic}>{state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}</button>
         </section>
       </div>
