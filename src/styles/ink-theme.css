@@ -55,6 +55,7 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
 
 .app-workspace {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: .85rem;
   width: min(100%, 80rem);
@@ -101,6 +102,11 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
 .goal-shortcut[data-level="focus"] { border-color: #e5b95c68; color: #f5d992; }
 .ink-primary.goal-breakthrough { min-height: 2.15rem; padding: .35rem .85rem; box-shadow: 0 0 16px #e5b95c24; }
 
+@media (min-width: 64rem) {
+  .goal-compass { position: sticky; top: .5rem; z-index: 20; }
+  .app-workspace > main { scroll-margin-top: 5rem; }
+}
+
 .system-navigation { border-bottom: 1px solid #e2c79228; }
 .domain-nav, .system-nav { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .45rem; }
 .domain-nav { border-bottom: 1px solid #e2c79219; }
@@ -117,6 +123,11 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
 }
 .domain-nav-button { font-size: .93rem; border-bottom-width: 2px; }
 .domain-nav-button[aria-current] { color: #f4d990; border-bottom-color: #e5b95cb8; }
+@media (max-width: 40rem) {
+  .domain-nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .2rem; }
+  .domain-nav-button { justify-content: center; padding-inline: .25rem; gap: .22rem; font-size: .86rem; white-space: nowrap; }
+  .domain-nav-button svg { width: 15px; flex: none; }
+}
 .system-nav { padding: .3rem 0 .4rem; }
 .system-nav-button { border-radius: 1rem; min-height: 2.1rem; font-size: .82rem; }
 .system-nav-button[aria-current] { border-color: #e5b95c41; background: #e5b95c12; color: #f4d990; }

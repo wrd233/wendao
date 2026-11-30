@@ -1,0 +1,38 @@
+import { vi } from 'vitest';
+import { inkSynth } from '../audio/inkSynth';
+
+export function createCombatTestEnvironment() {
+  // Keep the game clock and canvas independent of the test runner's wall time.
+  let milliseconds = 0;
+  let nextFrame: FrameRequestCallback | null = null;
+  vi.stubGlobal('performance', { now: () => milliseconds });
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { nextFrame = callback; return 1; });
+  vi.stubGlobal('cancelAnimationFrame', () => { nextFrame = null; });
+  const context = new Proxy({}, {
+    get: (_, property) => property === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {},
+  });
+  const canvas = { getContext: () => context } as unknown as HTMLCanvasElement;
+  vi.stubGlobal('document', { createElement: () => canvas });
+  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => ({ matches: true }) });
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', { setItem: (key: string, value: string) => storage.set(key, value), getItem: (key: string) => storage.get(key) ?? null });
+  vi.spyOn(Date, 'now').mockImplementation(() => 1_790_000_000_000 + Math.floor(milliseconds));
+  inkSynth.enabled = false;
+  return {
+    canvas, storage,
+    frame() {
+      milliseconds += 1000 / 30;
+      const callback = nextFrame;
+      nextFrame = null;
+      callback?.(milliseconds);
+    },
+  };
+}
+
+export function seedCombatRandom(seed: number) {
+  let value = seed;
+  vi.spyOn(Math, 'random').mockImplementation(() => {
+    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return value / 4294967296;
+  });
+}

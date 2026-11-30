@@ -106,7 +106,7 @@ export const TOWER_SEGMENTS: TowerSegmentRule[] = [
   { minWave: 1, title: '青冥外域', description: '妖兽尚无法则。试剑、拾取灵草，补足开荒灵石。', armorReduction: 0, poisonResist: 0 },
   { minWave: 16, title: '玄铁重甲域', description: '普通剑伤 −45%。毒爆、星轨与雷击绕开护甲。', armorReduction: .45, poisonResist: 0 },
   { minWave: 31, title: '净世琉璃域', description: '毒伤 −60%，剑伤 −15%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .15, poisonResist: .6 },
-  { minWave: 46, title: '不动明王域', description: '低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .25, glanceThreshold: .06 },
+  { minWave: 46, title: '不动明王域', description: '毒伤 −62%，低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .62, glanceThreshold: .06 },
   { minWave: 61, title: '太古混沌渊', description: '剑伤 −35%，毒伤 −35%，低于气血 7% 的单次伤害再减 55%。', armorReduction: .35, poisonResist: .35, glanceThreshold: .07 },
 ];
 

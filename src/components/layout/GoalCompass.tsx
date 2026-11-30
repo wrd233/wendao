@@ -8,7 +8,7 @@ export function GateProgress({ gate }: { gate: BreakthroughGate }) {
   return (
     <>
       {gate.label}
-      {!gate.binary && <span className="num-tabular"> {formatNumber(gate.current)}/{formatNumber(gate.required)}{gate.unit}</span>}
+      {!gate.binary && <span className="num-tabular"> {formatNumber(gate.current)} / {formatNumber(gate.required)}{gate.unit ? ` ${gate.unit}` : ''}</span>}
     </>
   );
 }
@@ -43,7 +43,7 @@ export function GoalCompass({ goal, shortcut, onNavigate, onBreakthrough }: Goal
               </button>
             ))}
             {goal.hiddenCount > 0 && (
-              <button className="goal-gate goal-gate-extra" onClick={() => onNavigate(goal.remainingSystem)}>
+              <button className="goal-gate goal-gate-extra" onClick={() => onNavigate('meridian')}>
                 另有 {goal.hiddenCount} 项
               </button>
             )}

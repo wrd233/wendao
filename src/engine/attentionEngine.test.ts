@@ -1,0 +1,151 @@
+import { describe, expect, it } from 'vitest';
+import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
+import { SYSTEM_DOMAINS } from '../data/navigation';
+import { PILL_MAP } from '../data/pills';
+import { REALMS } from '../data/realms';
+import { VEIN_MAP } from '../data/sect';
+import type { GameState } from '../types/game';
+import { alchemyPlan, canSuppress, suppressionCost } from './alchemyEngine';
+import { cultivationGoal, gameAttention } from './attentionEngine';
+import { evaluateGameCave } from './caveGrid';
+import { computeDerivedStats } from './modifierEngine';
+import { calculateOfflineProgress, offlineFollowUps } from './offlineEngine';
+import { createInitialState } from './saveEngine';
+import { manifestationCost, manifestationPower } from './sectEngine';
+import { breakthroughGates, startTribulation } from './tribulationEngine';
+
+function atRealm(index: number): GameState {
+  return { ...createInitialState(), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems };
+}
+
+function attention(state: GameState) {
+  const stats = computeDerivedStats(state);
+  return gameAttention(state, stats, cultivationGoal(state, stats.caveQiPerSec).ready);
+}
+
+describe('问道罗盘与行动信号', () => {
+  it('初始渐进解锁三域，常规属性增长保持安静，只计入实际可冲开的穴位', () => {
+    const initial = createInitialState();
+    expect(SYSTEM_DOMAINS.filter((domain) => [...domain.systems].some((system) => initial.unlockedSystems.includes(system)))
+      .map((domain) => domain.label)).toEqual(['修行', '历练', '大道']);
+    expect(attention({ ...initial, spiritStones: 999_999, spirit: 50, timeDew: 120 })).toMatchObject({ domains: {}, systems: {} });
+    const affordable = { ...initial, qi: 40 };
+    expect(attention(affordable).systems.meridian).toEqual([
+      { system: 'meridian', label: '可冲穴', count: 2, level: 'todo' },
+    ]);
+    expect(attention(affordable).domains.cultivation).toEqual(attention(affordable).systems.meridian);
+    affordable.unlockedMeridians.push('qi_1');
+    expect(attention(affordable).systems.meridian?.[0].count).toBe(1);
+  });
+
+  it('额外拓印、空闲分身、游历信札和合成组成静谧待办，达成后及时清除', () => {
+    const state = atRealm(5);
+    state.bestTowerWave = 25;
+    state.imprintedSweepWave = 20;
+    state.clones.slots[0].job = 'tower';
+    state.clones.fragments = FRAGMENTS_PER_RELIC;
+    state.clones.notices = [{ serial: 3, eventId: 'lot_jade' }, { serial: 6, eventId: 'lot_moon' }];
+    const pending = attention(state);
+    expect(pending.domains.adventure?.map((item) => item.level)).toEqual(['todo']);
+    expect(pending.domains.retreat?.map(({ label, count, level }) => [label, count, level])).toEqual([
+      ['空闲分身', 1, 'todo'], ['待办游历与拍卖信札', 2, 'todo'], ['可合成古宝', 1, 'todo'],
+    ]);
+    expect(pending.shortcut?.system).toBe('clones');
+    state.imprintedSweepWave = 25;
+    state.clones.slots[1].job = 'furnace';
+    state.clones.notices = [];
+    state.ownedRelics.push(FRAGMENT_RELIC);
+    expect(attention(state).todo).toEqual([]);
+  });
+
+  it('只在黄金窗口和支付得起时提示压炉，锁定系统不冒出徽章', () => {
+    const state = atRealm(4);
+    const plan = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', 0, evaluateGameCave(state));
+    const golden = Array.from({ length: 100 }, (_, i) => ({ ...plan, elapsedSec: plan.durationSec * i / 100 }))
+      .find((batch) => canSuppress(batch, 1000))!;
+    state.alchemy.batch = golden;
+    state.spirit = suppressionCost(golden) - 1;
+    expect(attention(state).systems.alchemy).toBeUndefined();
+    state.spirit++;
+    expect(attention(state).systems.alchemy).toEqual([{ system: 'alchemy', label: '可神识压炉', count: 1, level: 'focus' }]);
+    expect(attention({ ...state, unlockedSystems: REALMS[3].unlocksSystems }).domains.retreat).toBeUndefined();
+    state.alchemy.batch = { ...golden, elapsedSec: golden.durationSec };
+    expect(attention(state).systems.alchemy).toBeUndefined();
+  });
+
+  it('宗门强敌需要战力、神识与灵气都达标；兵解后选命格单独记为焦点', () => {
+    const state = atRealm(6);
+    state.sect.name = '听松宗';
+    state.sect.expedition = { veinId: 'jade_spring', discipleId: 1, remainingSec: 0, contested: true };
+    const defense = VEIN_MAP.jade_spring;
+    state.qi = manifestationCost(state);
+    state.spirit = defense.spiritMin;
+    const stats = { ...computeDerivedStats(state), swordDamage: 1000 };
+    expect(manifestationPower(state, stats)).toBeGreaterThanOrEqual(defense.defense);
+    expect(gameAttention(state, stats, false).systems.sect?.[0].level).toBe('focus');
+    expect(gameAttention({ ...state, spirit: state.spirit - 1 }, stats, false).systems.sect).toBeUndefined();
+    expect(gameAttention({ ...state, qi: state.qi - 1 }, stats, false).systems.sect).toBeUndefined();
+    expect(gameAttention(state, { ...stats, swordDamage: 0 }, false).systems.sect).toBeUndefined();
+    state.sect.expedition.contested = false;
+    expect(gameAttention(state, stats, false).systems.sect).toBeUndefined();
+
+    const reborn = { ...createInitialState(), reincarnationCount: 1, pendingDestinyChoices: ['destiny_thunder_body'],
+      unlockedSystems: [...REALMS[0].unlocksSystems, 'prestige'] as const };
+    const pending = attention({ ...reborn, unlockedSystems: [...reborn.unlockedSystems] });
+    expect(pending.domains.legacy?.[0]).toEqual({ system: 'prestige', label: '待选先天命格', count: 1, level: 'focus' });
+  });
+
+  it('罗盘门槛与实际破境共享，当前最多三项，雷劫中和最高境界静默', () => {
+    const state = atRealm(3);
+    const first = cultivationGoal(state);
+    expect(first.title).toContain('金丹大道');
+    expect(first.missing).toHaveLength(3);
+    expect(first.hiddenCount).toBe(2);
+    const req = REALMS[3].breakthroughReq;
+    state.qi = req.qi;
+    state.spirit = req.spiritMin;
+    state.bestTowerWave = req.minTowerWave!;
+    state.spiritStones = req.spiritStones!;
+    expect(cultivationGoal(state).missing).toEqual([expect.objectContaining({ id: 'cave', system: 'cave', required: 45 })]);
+    for (const [r, c] of [[0, 0], [2, 0], [4, 0]]) {
+      state.caveGrid[r][c].buildingId = 'spirit_spring';
+      state.caveGrid[r][c + 1].buildingId = 'herb_plot';
+    }
+    expect(cultivationGoal(state)).toMatchObject({ missing: [], ready: true, requiresLightning: true });
+    expect(attention(state).systems.meridian?.[0].level).toBe('focus');
+    state.tribulation = startTribulation(state);
+    expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
+    expect(attention(state).focus).toEqual([]);
+    expect(cultivationGoal(atRealm(8))).toMatchObject({ ready: false, missing: [], hiddenCount: 0 });
+    const early = { ...atRealm(0), qi: REALMS[0].breakthroughReq.qi };
+    expect(cultivationGoal(early)).toMatchObject({ ready: true, requiresLightning: false });
+    expect(breakthroughGates(atRealm(7)).map(({ system }) => system)).toEqual([
+      'meridian', 'meridian', 'combat', 'codex', 'sect', 'sect', 'refining', 'combat',
+    ]);
+  });
+
+  it('进行中的试炼只有一个主目标，已达成后仍说明本世约束', () => {
+    const state = atRealm(3);
+    state.trials.activeId = 'lone_sword';
+    state.bestTowerWave = 15;
+    expect(cultivationGoal(state)).toMatchObject({
+      title: '当前试炼 · 孤剑破天', missing: [{ system: 'combat', current: 15, required: 20 }], hiddenCount: 0,
+    });
+    state.trials.activeId = 'no_pills';
+    expect(cultivationGoal(state)).toMatchObject({ title: '当前试炼 · 绝丹证道', detail: '结成金丹 · 下一境 金丹大道' });
+    state.trials.completed.push('no_pills');
+    expect(cultivationGoal(state)).toMatchObject({ title: '下一境 · 金丹大道', detail: '试炼道果已入碑，本世规则仍生效。' });
+  });
+
+  it('晨起最多两个实际收益相关的入口，锁定的面板不出现在简报中', () => {
+    const state = atRealm(6);
+    const { summary } = calculateOfflineProgress(state, 0);
+    expect(offlineFollowUps(summary, state.unlockedSystems)).toEqual([]);
+    summary.mutatedHerbs.star_purple_lingzhi = 1;
+    summary.relicDrops.push('relic_moon_bell');
+    summary.clones.notices.push('黑市拍卖');
+    expect(offlineFollowUps(summary, state.unlockedSystems).map(({ system }) => system)).toEqual(['clones', 'gear']);
+    expect(offlineFollowUps(summary, REALMS[3].unlocksSystems).map(({ system }) => system)).toEqual(['gear', 'cave']);
+    expect(offlineFollowUps(summary, REALMS[0].unlocksSystems)).toEqual([]);
+  });
+});

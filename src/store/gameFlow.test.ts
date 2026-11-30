@@ -10,15 +10,10 @@ import { TRIBULATION_GUARD_WINDOW } from '../engine/tribulationEngine';
 import type { CombatHudSnapshot } from '../types/combat';
 import type { GameState } from '../types/game';
 import { useGameStore } from './useGameStore';
+import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
+import { createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
 
 const get = useGameStore.getState;
-const meridians = MERIDIAN_NODES.filter((node) => node.parents.length > 0);
-const towerGoals = [2, 2, 5, 10, 20, 35, 100];
-const caveLoop = [
-  [0, 0, 'spirit_spring'], [0, 1, 'herb_plot'], [0, 2, 'pill_furnace_node'], [0, 3, 'meditation_mat'],
-  [1, 3, 'sword_pool'], [2, 3, 'spirit_spring'], [2, 2, 'herb_plot'], [2, 1, 'pill_furnace_node'],
-  [2, 0, 'meditation_mat'], [1, 0, 'sword_pool'],
-] as const;
 
 afterEach(() => {
   useGameStore.setState(useGameStore.getInitialState(), true);
@@ -27,111 +22,9 @@ afterEach(() => {
   inkSynth.enabled = true;
 });
 
-function stubEnvironment() {
-  // Keep the game clock and canvas independent of the test runner's wall time.
-  let milliseconds = 0;
-  let nextFrame: FrameRequestCallback | null = null;
-  vi.stubGlobal('performance', { now: () => milliseconds });
-  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { nextFrame = callback; return 1; });
-  vi.stubGlobal('cancelAnimationFrame', () => { nextFrame = null; });
-  const context = new Proxy({}, {
-    get: (_, property) => property === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {},
-  });
-  const canvas = { getContext: () => context } as unknown as HTMLCanvasElement;
-  vi.stubGlobal('document', { createElement: () => canvas });
-  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => ({ matches: true }) });
-  const storage = new Map<string, string>();
-  vi.stubGlobal('localStorage', { setItem: (key: string, value: string) => storage.set(key, value), getItem: (key: string) => storage.get(key) ?? null });
-  vi.spyOn(Date, 'now').mockImplementation(() => 1_790_000_000_000 + Math.floor(milliseconds));
-  inkSynth.enabled = false;
-  return {
-    canvas, storage,
-    frame() {
-      milliseconds += 1000 / 30;
-      const callback = nextFrame;
-      nextFrame = null;
-      callback?.(milliseconds);
-    },
-  };
-}
-
-function simulateFirstLife(seed: number) {
-  const { canvas, frame } = stubEnvironment();
-  let value = seed;
-  vi.spyOn(Math, 'random').mockImplementation(() => {
-    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-    return value / 4294967296;
-  });
-  useGameStore.setState(createInitialState());
-  const milestones = [0];
-  let hud: CombatHudSnapshot | undefined;
-  let plannedRelic = '';
-  let stats = computeDerivedStats(get());
-  const engine = new CombatEngine(canvas, {
-    getStats: () => stats, getToxicity: () => get().pillToxicity, screenShakeEnabled: () => false,
-    getProfile: () => ({
-      archetypes: ['sword'], realmIndex: get().realmIndex, spirit: get().spirit, spiritStones: get().spiritStones,
-    }),
-    spendEncounterStones: (cost) => get().spendEncounterStones(cost),
-    onHudUpdate: (snapshot) => { hud = snapshot; },
-    onRunEnd: (wave, loot) => get().recordCombatProgress(wave, loot),
-    onWaveClear: (wave, loot) => get().recordCombatProgress(wave, loot),
-  });
-  engine.setControlMode('auto_pilot');
-
-  for (let i = 0; i < 30 * 1800 && get().realmIndex < 5; i++) {
-    if (i % 3 === 0) {
-      get().tick(.1);
-      if (get().realmIndex !== milestones.length - 1) milestones.push(i / 30);
-      const trial = get().tribulation;
-      if (trial && trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
-        get().guardTribulation(trial.relicCharges > 0 ? 'relic' : 'spirit');
-      }
-    }
-    if (i % 30 === 0) {
-      const state = get();
-      if (state.tribulationResult) state.dismissTribulationResult();
-      for (const node of meridians) state.unlockMeridian(node.id);
-      if (state.realmIndex >= 2) {
-        const position = caveLoop.find(([row, col]) => !state.caveGrid[row][col].buildingId);
-        if (position) {
-          const [row, col, building] = position;
-          state.selectBuilding(building);
-          state.clickCaveCell(row, col);
-        }
-        const equip = ['relic_cloud_sword', 'relic_silk_sword'].find((id) => get().ownedRelics.includes(id));
-        if (equip && equip !== plannedRelic) {
-          if (plannedRelic) state.toggleEquipRelic(plannedRelic);
-          state.toggleEquipRelic(equip);
-          plannedRelic = equip;
-        }
-      }
-      if (state.realmIndex === 4) {
-        state.unlockTechnique('tech_sword_rain_intent');
-        state.unlockTechnique('tech_ember_script');
-      }
-      const goal = towerGoals[state.realmIndex];
-      if (hud?.running && state.bestTowerWave >= goal) engine.stopRun();
-      if (!hud?.running && state.bestTowerWave < goal && get().unlockedMeridians.includes('sword_1')) {
-        engine.startRun(Math.floor(state.bestTowerWave / 5) * 5 + 1);
-      }
-      state.setMeridianFlowFocus(hud?.running ? 'sword' : 'qi');
-      if (!hud?.running) state.attemptBreakthrough();
-    }
-    if (i % 5 === 0) stats = computeDerivedStats(get());
-    frame();
-  }
-  engine.destroy();
-  return { milestones, reached: get().realmIndex, tower: get().bestTowerWave, grade: get().goldenCoreGrade };
-}
-
 function measureFight(state: GameState, wave: number) {
-  const { canvas, frame } = stubEnvironment();
-  let value = 3109;
-  vi.spyOn(Math, 'random').mockImplementation(() => {
-    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-    return value / 4294967296;
-  });
+  const { canvas, frame } = createCombatTestEnvironment();
+  seedCombatRandom(3109);
   let maxDps = 0;
   let maxIntent = 0;
   const stats = computeDerivedStats(state);
@@ -170,7 +63,7 @@ describe('修仙主线与存档动作', () => {
       ...createInitialState(), realmIndex: 4, goldenCoreGrade: 5, spirit: 350,
       meridianFlowFocus: 'sword' as const, unlockedMeridians: MERIDIAN_NODES.map((node) => node.id),
     };
-    for (const [row, col, id] of caveLoop) gold.caveGrid[row][col].buildingId = id;
+    for (const [row, col, id] of CAVE_LOOP) gold.caveGrid[row][col].buildingId = id;
     const baseline = measureFight(gold, 26);
     const swordBaseline = measureFight(gold, 31);
     const poison = measureFight({
@@ -195,12 +88,8 @@ describe('修仙主线与存档动作', () => {
   });
 
   it('化神构筑从第 31 层打通第 50 层，满足宗门门槛后渡劫炼虚', () => {
-    const { canvas, frame } = stubEnvironment();
-    let value = 729;
-    vi.spyOn(Math, 'random').mockImplementation(() => {
-      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-      return value / 4294967296;
-    });
+    const { canvas, frame } = createCombatTestEnvironment();
+    seedCombatRandom(729);
     const state = {
       ...createInitialState(), realmIndex: 7, goldenCoreGrade: 1, qi: 90_000_000, spirit: 4100, spiritStones: 100_000,
       bestTowerWave: 30, imprintedSweepWave: 30, tribulationFoundation: 22,
@@ -214,7 +103,7 @@ describe('修仙主线与存档动作', () => {
     };
     state.sect = { ...state.sect, name: '听松宗', faith: 9000, controlledVeins: ['jade_spring', 'ember_valley'],
       disciples: [{ id: 1, name: '陆承松', root: 'metal', trait: 'blade_bone', rank: 5, job: 'guard', progressSec: 0 }] };
-    for (const [row, col, id] of caveLoop) state.caveGrid[row][col].buildingId = id;
+    for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col].buildingId = id;
     for (const row of state.caveGrid) for (const cell of row) cell.buildingId ??= 'spirit_spring';
     useGameStore.setState(state);
     let current: CombatHudSnapshot | undefined;
@@ -260,7 +149,7 @@ describe('修仙主线与存档动作', () => {
   });
 
   it('完整转生只保留选择的法宝经验，限制重复兵解与非法命格', () => {
-    stubEnvironment();
+    createCombatTestEnvironment();
     const base = createInitialState();
     const ownedRelics = ['relic_wooden_sword', 'relic_star_cannon', 'relic_venom_gourd'];
     useGameStore.setState({
@@ -286,7 +175,7 @@ describe('修仙主线与存档动作', () => {
   });
 
   it('拒绝坏档时当前与持久化状态保持一致，导入即保存并切断旧战斗归属', () => {
-    const { storage } = stubEnvironment();
+    const { storage } = createCombatTestEnvironment();
     get().saveNow();
     const before = storage.get(SAVE_KEY);
     expect(get().importSaveBase64('bad code')).toBe(false);

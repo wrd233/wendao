@@ -25,7 +25,7 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
     make('qi', '灵气', 'meridian', state.qi, req.qi),
     make('spirit', '神识', 'meridian', state.spirit, req.spiritMin),
     make('tower', '锁妖塔', 'combat', state.bestTowerWave, req.minTowerWave, '层'),
-    make('cave', '洞府聚灵', 'cave', req.minCaveQi ? caveQiPerSec ?? evaluateGameCave(state).totalQiPerSec : 0, req.minCaveQi, '/秒'),
+    make('cave', '洞府聚灵', 'cave', req.minCaveQi ? caveQiPerSec ?? evaluateGameCave(state).totalQiPerSec : 0, req.minCaveQi, '每秒'),
     make('codex', '万象仙录', 'codex', state.discoveredCodex.length, req.minCodexCount, '条'),
     make('faith', '宗门香火', 'sect', state.sect.faith, req.minFaith),
     make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.length, req.minControlledVeins, '处'),

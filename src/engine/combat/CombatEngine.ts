@@ -70,6 +70,7 @@ interface DropOrb {
 
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
+  onEnemyDamage?: (appliedDamage: number, isBoss: boolean) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -870,7 +871,9 @@ export class CombatEngine {
         this.soundCooldown = 0.14;
       }
     }
-    this.damageRolling += Math.min(enemy.hp, finalDmg);
+    const appliedDamage = Math.min(enemy.hp, finalDmg);
+    this.damageRolling += appliedDamage;
+    this.callbacks.onEnemyDamage?.(appliedDamage, enemy.isBoss);
     enemy.hp -= finalDmg;
     enemy.hitFlash = 0.09;
 

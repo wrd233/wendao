@@ -25,13 +25,12 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const ritualInProgress = !!(state.tribulation || state.refiningTrial);
   const trial = activePracticeTrial(state);
   const progress = practiceTrialProgress(state, trial);
-  const chasingTrial = trial && progress && progress.progress < progress.target && !state.trials.completed.includes(trial.id);
+  const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
   let missing = gates.filter((gate) => gate.current < gate.required);
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
   let detail = next ? '' : '已达本世最高境界，可继续挑战锁妖塔或兵解。';
-  let remainingSystem: SystemId = 'meridian';
 
-  if (chasingTrial) {
+  if (trial && progress && !rewardEarned && progress.progress < progress.target) {
     title = `当前试炼 · ${trial.name}`;
     detail = 'realm' in trial.target && next
       ? `${trial.goalText} · 下一境 ${next.name}`
@@ -41,10 +40,9 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
         id: 'trial_tower', label: '锁妖塔', system: 'combat', current: progress.progress, required: progress.target, unit: '层',
       };
       missing = [towerGate];
-      remainingSystem = 'combat';
     }
   } else if (trial) {
-    detail = '试炼道果已入碑，本世规则仍生效。';
+    detail = rewardEarned ? '试炼道果已入碑，本世规则仍生效。' : '试炼目标已达成，等待道果结算。';
   }
 
   return {
@@ -52,7 +50,6 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
     detail,
     missing: missing.slice(0, 3),
     hiddenCount: Math.max(0, missing.length - 3),
-    remainingSystem,
     ready,
     requiresLightning: !!next?.tribulation,
     ritualInProgress,
