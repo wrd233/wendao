@@ -1,10 +1,12 @@
 import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
 import { REALMS } from '../data/realms';
+import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { affordableMeridians } from './meridianEngine';
+import { canLearnTechnique } from './progressionEngine';
 import { canManifestAtVein } from './sectEngine';
 import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
 import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
@@ -48,6 +50,9 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   return {
     title,
     detail,
+    realmName: next?.name ?? REALMS[state.realmIndex].name,
+    gates,
+    trialGate: missing.find((gate) => gate.id === 'trial_tower'),
     missing: missing.slice(0, 3),
     hiddenCount: Math.max(0, missing.length - 3),
     ready,
@@ -72,6 +77,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0));
 
   add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);
+  add('todo', 'gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
   add('todo', 'clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
   add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length);
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { ChevronDown, Flame, Sparkles, Swords, Wind } from 'lucide-react';
+import { ChevronDown, Droplets, Flame, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -7,6 +7,8 @@ import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/t
 import { canUnlockMeridian } from '../../engine/meridianEngine';
 import { CombatLedger } from '../layout/CombatLedger';
 import { GateProgress } from '../layout/GoalCompass';
+import { DantianVessel } from '../visuals/DantianVessel';
+import { useMilestoneFlash } from '../layout/useMilestoneFlash';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
@@ -42,6 +44,7 @@ export function MeridianPanel() {
   const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
   const unlocked = new Set(state.unlockedMeridians);
   const cycleOpen = unlocked.has('small_cycle');
+  const readyFlash = useMilestoneFlash(canBreakthrough);
 
   const map = (
     <div className="meridian-map">
@@ -85,7 +88,8 @@ export function MeridianPanel() {
             aria-disabled={open || !ready}
             aria-describedby={inspected?.id === node.id ? 'meridian-detail' : undefined}
             style={{ left: `${node.x}%`, top: `${node.y}%` }}
-            className={`meridian-node ${open ? 'open' : ready ? 'ready' : ''}`}
+            data-guide={`meridian-${node.id}`}
+            className={`meridian-node ${open ? 'open' : ready ? 'ready glow-jade-action' : ''}`}
           >
             {node.name}
             {!open && <span className="num-tabular">{formatNumber(node.qiCost)} 灵气</span>}
@@ -109,50 +113,45 @@ export function MeridianPanel() {
   );
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-      <div className="lg:col-span-7 space-y-4">
-        <section className="ink-panel rounded-xl p-4 flex flex-col gap-3">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-[#e5b95c] tracking-wider">{cycleOpen ? '小周天 · 已贯通' : '经脉周天图'}</h2>
-              {!cycleOpen && <p className="text-xs text-[#aaa292]">贯通三条支脉，就能冲开百会，吐纳 ×1.6。</p>}
-            </div>
-            <button
-              ref={meditate}
-              onClick={() => state.manualMeditate()}
-              className="px-3.5 py-2 rounded-lg bg-[#4fd1c5]/15 border border-[#4fd1c5]/50 text-[#4fd1c5] hover:bg-[#4fd1c5]/25 transition text-sm cursor-pointer"
-            >
-              吐纳引气 +{formatNumber(Math.max(6, stats.qiPerSec * 1.4))}
-            </button>
+    <div className="cultivation-layout">
+      <section className="ink-panel cultivation-hero">
+        <div className="cultivation-hero-copy">
+          <h2>气海丹田</h2>
+          <p>点丹田，引天地灵气入体。</p>
+          <div className="ink-tags">
+            <span className="ink-tag"><Droplets size={14} aria-hidden="true" /> +{formatNumber(stats.qiPerSec)}/秒</span>
+            {canBreakthrough && <span className="ink-tag ink-tag-gold"><Zap size={14} aria-hidden="true" /> 可破境</span>}
           </div>
-
-          {/* 灵气导流开关 */}
-          <div className="flex flex-wrap items-center gap-2 text-xs" role="group" aria-label="周天导流">
-            {[
-              { id: 'qi', label: '吐纳灵海 (+35%灵气)', icon: Wind },
-              { id: 'sword', label: '剑心锋芒 (+40%剑伤)', icon: Swords },
-              { id: 'spirit', label: '泥丸悟道 (+50%神识)', icon: Sparkles },
-            ].map((opt) => {
+        </div>
+        <DantianVessel fill={state.qi / realm.qiCap} gain={Math.max(6, stats.qiPerSec * 1.4)}
+          ready={canBreakthrough} buttonRef={meditate} onMeditate={state.manualMeditate} />
+        <div className="cultivation-flow" role="group" aria-label="周天导流">
+            {([
+              { id: 'qi', label: '灵气', bonus: '+35%', icon: Wind },
+              { id: 'sword', label: '剑伤', bonus: '+40%', icon: Swords },
+              { id: 'spirit', label: '神识', bonus: '+50%', icon: Sparkles },
+            ] as const).map((opt) => {
               const Icon = opt.icon;
               const active = state.meridianFlowFocus === opt.id;
               return (
-                <button
-                  key={opt.id}
-                  onClick={() => state.setMeridianFlowFocus(opt.id as 'qi' | 'sword' | 'spirit')}
-                  aria-pressed={active}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded border transition cursor-pointer ${
-                    active
-                      ? 'border-[#e5b95c] bg-[#e5b95c]/15 text-[#f6d98c]'
-                      : 'border-white/10 bg-black/20 text-[#948e82] hover:text-[#eae3d2]'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {opt.label}
+                <button key={opt.id} data-guide={`meridian-${opt.id}`} className="flow-button"
+                  onClick={() => state.setMeridianFlowFocus(opt.id)} aria-pressed={active}>
+                  <Icon size={15} aria-hidden="true" /> {opt.label} <b>{opt.bonus}</b>
                 </button>
               );
             })}
-          </div>
+        </div>
+      </section>
 
+      <div className="cultivation-path space-y-4">
+        <section className="ink-panel rounded-xl p-4 flex flex-col gap-3">
+          <header className="panel-heading">
+            <div>
+              <h2>{cycleOpen ? '小周天已贯通' : '经脉周天图'}</h2>
+              {!cycleOpen && <p className="ink-intent">打通三路支脉，再冲百会。</p>}
+            </div>
+            <span className="ink-tag"><Wind size={14} aria-hidden="true" /> 小周天吐纳 ×1.6</span>
+          </header>
           {cycleOpen ? (
             <details className="folded-detail">
               <summary>回顾经脉图 <ChevronDown size={15} aria-hidden="true" /></summary>
@@ -163,13 +162,12 @@ export function MeridianPanel() {
         <CombatLedger stats={stats} />
       </div>
 
-      {/* 右侧：境界突破与跨系统战力总览 */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-5 self-start flex flex-col gap-4">
+      <section className={`ink-panel rounded-xl p-4 cultivation-realm ${readyFlash}`}>
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <span className="ink-seal px-2 py-0.5 rounded text-[11px]">{realm.stageLabel}</span>
-              <h2 className="text-xl font-bold text-[#e5b95c] mt-1.5">{realm.name}</h2>
+              <span className="ink-caption text-[#d6c3a1]">{realm.stageLabel}</span>
+              <h2 className="text-xl font-bold text-[#e5b95c] realm-name mt-1">{realm.name}</h2>
             </div>
             {state.goldenCoreGrade > 0 && (
               <div className="px-2.5 py-1 rounded border border-[#e5b95c]/60 bg-[#e5b95c]/15 text-[#f7dc8e] text-xs">
@@ -177,17 +175,9 @@ export function MeridianPanel() {
               </div>
             )}
           </div>
-          <p className="text-xs text-[#c7c0b0] leading-relaxed">{realm.description}</p>
-
-          {/* 下一境界突破条件 */}
           {nextRealm && (
-            <div className="p-3.5 rounded-lg bg-black/30 border border-[#e5b95c]/25 space-y-2 text-xs">
-              <div className="flex items-center justify-between text-[#e5b95c] font-semibold">
-                <span className="flex items-center gap-1.5">
-                  <Flame className="w-4 h-4" />
-                  破境目标：{nextRealm.name}
-                </span>
-              </div>
+            <details className="folded-detail">
+              <summary><Flame size={15} aria-hidden="true" /> 破境条件 · {nextRealm.name}</summary>
               <ul className="space-y-1 text-[#c7c0b0] num-tabular">
                 {gates.map((gate) => {
                   const met = gate.current >= gate.required;
@@ -198,7 +188,7 @@ export function MeridianPanel() {
                   );
                 })}
               </ul>
-            </div>
+            </details>
           )}
         </div>
 
@@ -206,11 +196,8 @@ export function MeridianPanel() {
           <button
             onClick={() => state.attemptBreakthrough()}
             disabled={!canBreakthrough}
-            className={`w-full py-3 rounded-lg font-semibold tracking-widest transition ${
-              canBreakthrough
-                ? 'bg-gradient-to-r from-[#b8892d] via-[#e5b95c] to-[#b8892d] text-[#111318] shadow-[0_0_24px_rgba(229,185,92,0.4)] hover:brightness-110 cursor-pointer'
-                : 'bg-white/5 border border-white/10 text-[#726d63] cursor-not-allowed'
-            }`}
+            data-guide="breakthrough"
+            className={`ink-primary w-full ${canBreakthrough ? 'glow-gold-ready' : ''}`}
           >
             {canBreakthrough ? `${nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '底蕴未足，继续修行'}
           </button>

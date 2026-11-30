@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Compass, Gavel, Gem, UsersRound } from 'lucide-react';
+import { Clock, Compass, Gavel, Gem, UsersRound } from 'lucide-react';
 import { CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../../data/clones';
 import type { AuthorityRequirement } from '../../data/clones';
 import { HERB_MAP } from '../../data/herbs';
@@ -20,7 +20,7 @@ export function ClonePanel() {
   const capacity = cloneCapacity(state);
   const [selectedSerial, setSelectedSerial] = useState<number | null>(null);
   const [bid, setBid] = useState('');
-  const [forgeOpen] = useState(() => canForgeFragmentRelic(state));
+  const forgeReady = canForgeFragmentRelic(state);
   const notice = state.clones.notices.find((item) => item.serial === selectedSerial);
   const event = notice ? JOURNEY_MAP[notice.eventId] : null;
   const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && state.ownedRelics.includes(event.reward.relicId);
@@ -35,6 +35,7 @@ export function ClonePanel() {
       <header className="panel-heading">
         <div>
           <h2><UsersRound size={20} aria-hidden="true" /> 元婴分身</h2>
+          <p className="ink-intent">派分身代管杂务。</p>
         </div>
         <dl className="longlife-stats">
           <div><dt>分身席位</dt><dd>{capacity} / 3</dd></div>
@@ -50,7 +51,7 @@ export function ClonePanel() {
           const label = `分身 ${['一', '二', '三'][index]}`;
           return (
             <article key={label} className="longlife-card panel-rail">
-              <label className="grid gap-2 text-sm text-[#f1d49b]">{label}
+              <label className="grid gap-2 text-sm text-[#f1d49b]" data-guide={`clone-job-${index}`}>{label}
                 <select className="ink-select w-full" value={slot.job} onChange={(action) => state.assignCloneJob(index, action.target.value as CloneJob)}>
                   {Object.entries(CLONE_JOBS).map(([id, role]) => (
                     <option key={id} value={id} disabled={id === 'furnace' && slot.job !== id && state.clones.slots.slice(0, capacity).some((unit) => unit.job === id)}>{role.name}</option>
@@ -66,7 +67,10 @@ export function ClonePanel() {
                   <div className="ink-meter" role="progressbar" aria-label={`${label}派遣进度`} aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
                     <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
                   </div>
-                  <p>下次回报 {formatDuration(Math.ceil((job.seconds - slot.progressSec) / cloneJobSpeed(state, slot.job)))} · 已结算 {slot.cycles} 次</p>
+                  <div className="ink-tags">
+                    <span className="ink-tag"><Clock size={14} aria-hidden="true" /> 余 {formatDuration(Math.ceil((job.seconds - slot.progressSec) / cloneJobSpeed(state, slot.job)))}</span>
+                    <span className="ink-tag">已结算 {slot.cycles} 次</span>
+                  </div>
                 </div>
               )}
             </article>
@@ -75,23 +79,24 @@ export function ClonePanel() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
-        <section className="longlife-card panel-rail self-start">
+        <section className="longlife-card panel-rail self-start" data-guide="journey-wait" tabIndex={-1}>
           <h3><Compass size={16} /> 游历信札 <span className="longlife-count">{state.clones.notices.length} / {MAX_JOURNEY_NOTICES}</span></h3>
-          {state.clones.notices.length === 0 && <p className="text-xs text-[#c1b69d]">分身游历每 {formatDuration(Math.ceil(CLONE_JOBS.travel.seconds / cloneJobSpeed(state, 'travel')))} 回报，待查收的信札会留在此处。</p>}
+          {state.clones.notices.length === 0 && <p className="ink-intent">游历归来会留下信札。</p>}
           <div className="space-y-2">
-            {state.clones.notices.map((item) => {
+            {state.clones.notices.map((item, index) => {
               const pending = JOURNEY_MAP[item.eventId];
-              return <button key={item.serial} onClick={() => { setSelectedSerial(item.serial); setBid(''); }} className="longlife-row">
+              return <button key={item.serial} data-guide={index === 0 ? 'journey-letter' : undefined}
+                onClick={() => { setSelectedSerial(item.serial); setBid(''); }} className="longlife-row glow-jade-action">
                 {pending.kind === 'auction' ? <Gavel size={15} /> : <Compass size={15} />}
-                <span>{pending.name}</span><span className="ml-auto text-xs text-[#c1b69d]">查看</span>
+                <span>{pending.name}</span><span className="ml-auto ink-tag">待处理</span>
               </button>;
             })}
           </div>
         </section>
-        <details className="folded-detail self-start" open={forgeOpen}>
-          <summary><Gem size={16} aria-hidden="true" /> 古宝拼合 · {state.clones.fragments}/{FRAGMENTS_PER_RELIC}</summary>
+        <details className={`folded-detail self-start ${forgeReady ? 'glow-jade-action' : ''}`}>
+          <summary><Gem size={16} aria-hidden="true" /> 古宝拼合 · {state.clones.fragments}/{FRAGMENTS_PER_RELIC} {forgeReady && '· 可合成'}</summary>
           <p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p>
-          <button className="ink-action mt-2" disabled={!canForgeFragmentRelic(state)}
+          <button className="ink-action mt-2" disabled={!forgeReady}
             onClick={state.forgeAncientRelic}>{state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}</button>
         </details>
       </div>

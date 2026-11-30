@@ -22,7 +22,7 @@ export function RefiningPanel() {
       <header className="ink-panel longlife-banner refining-banner">
         <div>
           <h2><Zap size={20} /> 引雷台</h2>
-          <p>选一件法宝迎九道天雷。渡过雷劫即可洗出天劫词条。</p>
+          <p>引九道天雷，为法宝刻铭。</p>
         </div>
         <dl className="longlife-stats">
           <div><dt>已淬铭</dt><dd>{Object.keys(state.relicInscriptions).length} 件</dd></div>
@@ -51,7 +51,7 @@ export function RefiningPanel() {
               </label>
             ))}
           </fieldset>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2" data-guide="refine-start">
             <button className="ink-primary" disabled={!canBeginRefining(state, relicId, tier, 'stones')}
               onClick={() => state.beginRefinement(relicId, tier.id, 'stones')}>以灵石引雷 · {formatNumber(refiningCosts(state, tier).stones)}</button>
             <button className="ink-action" disabled={!canBeginRefining(state, relicId, tier, 'karma')}

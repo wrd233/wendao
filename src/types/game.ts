@@ -1,3 +1,4 @@
+import type { MainQuestProgress } from '../data/mainQuest';
 import type { CloneReport, CloneState, LightningState, PracticeTrialState, RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
@@ -244,6 +245,7 @@ export interface GameState {
   unlockedSystems: SystemId[];
   soundEnabled: boolean;
   screenShakeEnabled: boolean;
+  mainQuest: MainQuestProgress;
 
   // 核心境界与资源
   realmIndex: number;

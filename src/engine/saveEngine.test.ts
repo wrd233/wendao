@@ -3,6 +3,7 @@ import { PILL_MAP } from '../data/pills';
 import { REALMS } from '../data/realms';
 import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
+import { claimQuestReward, mainQuestView, rememberQuest } from './questEngine';
 import { createInitialState, decodeSave, encodeSave, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('本地存档和迁移', () => {
@@ -65,7 +66,40 @@ describe('本地存档和迁移', () => {
     const { caveBlueprint, ...fields } = v2;
     expect(caveBlueprint).toBeNull();
     const restored = parseSave(JSON.stringify({ ...fields, schemaVersion: 6 }), 5000);
-    expect(restored).toEqual({ ...v2, schemaVersion: SCHEMA_VERSION });
+    expect({ ...restored, mainQuest: {} }).toEqual({ ...v2, schemaVersion: SCHEMA_VERSION });
+    expect(mainQuestView(restored!)).toMatchObject({ step: { id: 'void_refiner' } });
+  });
+
+  it('旧筑基档衔接到未做的本卷步骤，不补发已有实绩的奖励', () => {
+    const initial = createInitialState(5000);
+    const old = { ...initial, schemaVersion: 7, realmIndex: 2, spiritStones: 407, mainQuest: undefined, bestTowerWave: 12, imprintedSweepWave: 12 };
+    old.caveGrid[0][0].buildingId = 'spirit_spring';
+    old.caveGrid[0][1] = { row: 0, col: 1, buildingId: 'herb_plot',
+      farm: { herbId: 'green_spirit_grass', progressSec: 42, plantedAt: 4000 } };
+    const restored = parseSave(JSON.stringify(old), 5000)!;
+    expect(restored.spiritStones).toBe(407);
+    expect(restored.mainQuest).toMatchObject({
+      meditate: 'archived', foundation: 'archived', first_generation: 'archived', plant_herb: 'archived',
+      tower_ten: 'archived', imprint_ten: 'archived',
+    });
+    expect(claimQuestReward(restored, 'imprint_ten', 100)).toBeNull();
+    expect(mainQuestView(restored)).toMatchObject({ step: { id: 'inspect_sword' }, route: { system: 'gear' } });
+    const inspected = { ...restored, mainQuest: rememberQuest(restored.mainQuest, 'inspect_sword') };
+    const saved = { ...inspected, ...claimQuestReward(inspected, 'inspect_sword', 100) };
+    const reloaded = parseSave(serializeSave(saved, 5000), 5000)!;
+    expect(reloaded.spiritStones).toBe(437);
+    expect(reloaded.mainQuest.inspect_sword).toBe('claimed');
+    expect(mainQuestView(reloaded)?.step.id).toBe('golden_core');
+    expect(claimQuestReward(reloaded, 'inspect_sword', 100)).toBeNull();
+  });
+
+  it('炼虚旧档直接收卷，当前格式仅接受已知的主线状态', () => {
+    const initial = createInitialState(5000);
+    const veteran = parseSave(JSON.stringify({ ...initial, realmIndex: 8, schemaVersion: 7 }), 5000)!;
+    expect(mainQuestView(veteran)).toBeNull();
+    expect(veteran.spiritStones).toBe(initial.spiritStones);
+    const raw = JSON.stringify({ ...initial, mainQuest: { meditate: 'complete', tower_two: true, unknown: 'claimed' } });
+    expect(parseSave(raw, 5000)?.mainQuest).toEqual({ meditate: 'complete' });
   });
 
   it('往返保留设置、装备、已投药炉与时间戳，剥离运行时动作', () => {

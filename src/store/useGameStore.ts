@@ -5,6 +5,7 @@ import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
+import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { canUnlockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
@@ -22,7 +23,8 @@ import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolv
 import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
-import { MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
+import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
+import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
 import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
@@ -100,6 +102,7 @@ export interface GameActions {
   toggleSound: () => void;
   toggleScreenShake: () => void;
   manualMeditate: () => void;
+  claimMainQuest: (id: MainQuestId) => boolean;
   unlockMeridian: (nodeId: string) => void;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
   attemptBreakthrough: () => void;
@@ -124,6 +127,7 @@ export interface GameActions {
   consumePill: (pillId: string, count?: number) => void;
 
   // 功法与法宝
+  inspectRelic: (relicId: string) => void;
   unlockTechnique: (techId: string) => void;
   toggleEquipTechnique: (techId: string) => void;
   toggleEquipRelic: (relicId: string) => void;
@@ -238,6 +242,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (opened.length) logs.push(makeLog('info', `前世道忆贯通 ${opened.map((node) => node.name).join('、')}。`));
       const production = {
         ...cultivation, ...furnace.state,
+        mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
         pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
         caveGrid: gridChanged ? nextGrid : state.caveGrid, relicSpiritExp,
         logs: logs.length ? [...logs.reverse(), ...state.logs].slice(0, 40) : state.logs,
@@ -323,8 +328,19 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const realm = getRealmByIndex(s.realmIndex);
       const gain = Math.max(6, stats.qiPerSec * 1.4);
       inkSynth.playChime(0);
-      return { qi: Math.min(realm.qiCap, s.qi + gain) };
+      return { qi: Math.min(realm.qiCap, s.qi + gain), mainQuest: rememberQuest(s.mainQuest, 'meditate') };
     });
+  },
+
+  claimMainQuest: (id) => {
+    const state = get();
+    const updates = claimQuestReward(state, id, computeDerivedStats(state).spiritMax);
+    const step = MAIN_QUEST.find((candidate) => candidate.id === id);
+    if (!updates || !step) return false;
+    set({ ...updates, logs: [makeLog('loot', `仙途已成【${step.title}】 · ${questRewardLabel(step.reward)}。`), ...state.logs].slice(0, 40) });
+    get().saveNow();
+    inkSynth.playBreakthrough();
+    return true;
   },
 
   unlockMeridian: (nodeId) => {
@@ -405,6 +421,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         inkSynth.playChime(2);
         return {
           caveGrid: nextGrid,
+          mainQuest: rememberQuest(s.mainQuest, 'plant_herb'),
           spiritStones: s.spiritStones - herb.seedCostStones,
           logs: [makeLog('info', `灵田播下【${herb.name}】（成熟需 ${formatDuration(herb.growthSec)}）。`), ...s.logs].slice(0, 40),
         };
@@ -422,6 +439,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         inkSynth.playChime(4);
         return {
           caveGrid: nextGrid,
+          mainQuest: rememberCaveGeneration(s, nextGrid),
           spiritStones: s.spiritStones - b.costStones,
         };
       }
@@ -442,7 +460,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const restored = restoreCaveBlueprint(state, Date.now());
     if (!restored) return;
     const { restored: count, cost, ...updates } = restored;
-    set({ ...updates, logs: [makeLog('info', `阵图复原 ${count} 格，耗用 ${cost} 灵石。`), ...state.logs].slice(0, 40) });
+    set({ ...updates, mainQuest: rememberCaveGeneration(state, updates.caveGrid), logs: [makeLog('info', `阵图复原 ${count} 格，耗用 ${cost} 灵石。`), ...state.logs].slice(0, 40) });
     get().saveNow();
   },
 
@@ -517,6 +535,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
     set({
       ...credited,
+      mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch),
       alchemy: { ...state.alchemy, batch: null },
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
@@ -548,21 +567,25 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
+  inspectRelic: (relicId) => {
+    const state = get();
+    if (!state.ownedRelics.includes(relicId) || state.mainQuest.inspect_sword) return;
+    set({ mainQuest: rememberQuest(state.mainQuest, 'inspect_sword') });
+    get().saveNow();
+  },
+
   unlockTechnique: (techId) => {
     set((s) => {
-      if (s.unlockedTechniques.includes(techId)) return s;
       const tech = TECHNIQUE_MAP[techId];
-      if (!tech || s.realmIndex < (tech.minRealmIndex ?? 4) || s.bestTowerWave < (tech.unlockWave ?? 0) ||
-        s.spiritStones < tech.unlockCostStones) return s;
+      if (!tech || !canLearnTechnique(s, tech)) return s;
       const discovered = Array.from(new Set([...s.discoveredCodex, tech.codexId]));
+      const equippedTechniques = s.equippedTechniques.length < techniqueSlots(s) ? [...s.equippedTechniques, techId] : s.equippedTechniques;
       inkSynth.playBreakthrough();
       return {
         spiritStones: s.spiritStones - tech.unlockCostStones,
         unlockedTechniques: [...s.unlockedTechniques, techId],
-        equippedTechniques:
-          s.equippedTechniques.length < techniqueSlots(s)
-            ? [...s.equippedTechniques, techId]
-            : s.equippedTechniques,
+        equippedTechniques,
+        mainQuest: rememberTechnique(s.mainQuest, equippedTechniques),
         discoveredCodex: discovered,
         logs: [makeLog('loot', `参悟功法【${tech.name}】并收录《万象仙录》！`), ...s.logs].slice(0, 40),
       };
@@ -577,7 +600,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         return { equippedTechniques: s.equippedTechniques.filter((id) => id !== techId) };
       }
       if (s.equippedTechniques.length >= techniqueSlots(s)) return s;
-      return { equippedTechniques: [...s.equippedTechniques, techId] };
+      const equippedTechniques = [...s.equippedTechniques, techId];
+      return { equippedTechniques, mainQuest: rememberTechnique(s.mainQuest, equippedTechniques) };
     });
   },
 
@@ -722,6 +746,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         soundEnabled: s.soundEnabled,
         screenShakeEnabled: s.screenShakeEnabled,
         // 跨世永久保留
+        mainQuest: rememberBeforeRebirth(s),
         discoveredCodex: s.discoveredCodex,
         learnedRecipes: s.learnedRecipes,
         reincarnationCount: s.reincarnationCount + 1,
@@ -761,9 +786,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   assignCloneJob: (slot, job) => {
-    const clones = assignClone(get(), slot, job);
+    const state = get();
+    const clones = assignClone(state, slot, job);
     if (!clones) return;
-    set({ clones });
+    set({ clones, ...(job !== 'idle' ? { mainQuest: rememberQuest(state.mainQuest, 'dispatch_clone') } : {}) });
     get().saveNow();
   },
 
@@ -771,7 +797,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const result = resolveJourney(state, serial, decision);
     if (!result) return;
-    set({ ...result.nextState, logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
+    set({ ...result.nextState, mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
     inkSynth.playChime(4);
     get().saveNow();
   },

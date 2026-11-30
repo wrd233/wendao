@@ -12,6 +12,7 @@ import { advanceSect, emptySectReport } from './sectEngine';
 import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
 import { relicSpiritLevel, toxicityDecayPerSec, warmRelic } from './progressionEngine';
+import { rememberPillBrewed } from './questEngine';
 
 export const OFFLINE_NOTICE_SEC = 600;
 export const FULL_EFFICIENCY_CAP_SEC = OFFLINE_BASE_HOURS * 3600;
@@ -145,6 +146,7 @@ export function calculateOfflineProgress(
 
   const production: Partial<GameState> = {
     ...furnace.state, ...cultivation, spiritStones: state.spiritStones + summary.spiritStonesGained,
+    mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
     caveGrid, herbs, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],

@@ -19,11 +19,12 @@ import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
+import { migrateMainQuest, normalizeMainQuest } from './questEngine';
 import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 7;
+export const SCHEMA_VERSION = 8;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -43,6 +44,7 @@ export function createInitialState(now = Date.now()): GameState {
     unlockedSystems: ['meridian', 'combat', 'codex'],
     soundEnabled: true,
     screenShakeEnabled: true,
+    mainQuest: {},
 
     realmIndex: 0,
     goldenCoreGrade: 0,
@@ -387,6 +389,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       logs: normalizeLogs(data.logs, initial.logs),
     };
     migrated.spirit = Math.min(migrated.spirit, computeDerivedStats(migrated).spiritMax);
+    migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
     return migrated;
   } catch {
     return null;

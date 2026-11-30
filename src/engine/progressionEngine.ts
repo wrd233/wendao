@@ -1,12 +1,17 @@
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import type { GameState } from '../types/game';
+import type { GameState, TechniqueConfig } from '../types/game';
 
 export const TIME_DEW_CAP = 120;
 export const MAX_WARP_SECONDS = 300;
 export const MAX_RELIC_LEVEL = 10;
 export const RELIC_MAX_EXP = MAX_RELIC_LEVEL ** 2 * 25;
+
+export function canLearnTechnique(state: GameState, technique: TechniqueConfig): boolean {
+  return !state.unlockedTechniques.includes(technique.id) && state.realmIndex >= (technique.minRealmIndex ?? 4) &&
+    state.bestTowerWave >= (technique.unlockWave ?? 0) && state.spiritStones >= technique.unlockCostStones;
+}
 
 export function relicSpiritLevel(exp: number): number {
   return Math.min(MAX_RELIC_LEVEL, Math.floor(Math.sqrt(Math.max(0, exp) / 25)));

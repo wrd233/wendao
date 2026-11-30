@@ -1,0 +1,120 @@
+import { describe, expect, it } from 'vitest';
+import { MAIN_QUEST, QUEST_VOLUMES } from '../data/mainQuest';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { PILL_MAP } from '../data/pills';
+import { REALMS } from '../data/realms';
+import type { GameState } from '../types/game';
+import { alchemyPlan } from './alchemyEngine';
+import { buildCaveCell } from './caveBlueprint';
+import { evaluateGameCave } from './caveGrid';
+import { calculateOfflineProgress } from './offlineEngine';
+import { claimQuestReward, mainQuestView, migrateMainQuest, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { createInitialState } from './saveEngine';
+
+function atRealm(index: number): GameState {
+  return { ...createInitialState(1000), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems, spiritStones: 2000 };
+}
+
+describe('仙途主线', () => {
+  it('新档要求实际吐纳，按顺序且每步仅领一次', () => {
+    let state = createInitialState(1000);
+    expect(QUEST_VOLUMES).toHaveLength(5);
+    expect(MAIN_QUEST).toHaveLength(24);
+    expect(new Set(MAIN_QUEST.map(({ id }) => id)).size).toBe(24);
+    expect(mainQuestView({ ...state, qi: 150 })).toMatchObject({
+      step: { id: 'meditate' }, ready: false, route: { system: 'meridian', anchor: 'dantian' },
+    });
+    expect(claimQuestReward(state, 'meditate', 100)).toBeNull();
+    state.mainQuest = rememberQuest(state.mainQuest, 'meditate');
+    state.unlockedMeridians.push('qi_1');
+    expect(claimQuestReward(state, 'first_meridian', 100)).toBeNull();
+    const reward = claimQuestReward(state, 'meditate', 100);
+    expect(reward).toMatchObject({ spiritStones: 83, mainQuest: { meditate: 'claimed' } });
+    state = { ...state, ...reward };
+    expect(claimQuestReward(state, 'meditate', 100)).toBeNull();
+    expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_meridian' }, position: 2, ready: true, progress: 1 });
+  });
+
+  it('小周天在炼气灵气上限不足时指向实际破境按钮', () => {
+    const state = createInitialState(1000);
+    state.mainQuest = { meditate: 'claimed', first_meridian: 'claimed', tower_two: 'claimed' };
+    state.unlockedMeridians = MERIDIAN_NODES.filter(({ id }) => id !== 'small_cycle').map(({ id }) => id);
+    state.qi = 200;
+    expect(mainQuestView(state)).toMatchObject({ step: { id: 'small_cycle' }, route: { anchor: 'breakthrough' }, progress: 6 / 7 });
+    expect(mainQuestView({ ...state, realmIndex: 1, qi: 320 })).toMatchObject({ route: { anchor: 'meridian-small_cycle' } });
+  });
+
+  it('相生遵循本世规则，拆阵后已达成的步骤仍可领奖', () => {
+    const state = atRealm(2);
+    state.trials.activeId = 'reversed_elements';
+    state.mainQuest = migrateMainQuest(state);
+    state.caveGrid[0][0].buildingId = 'spirit_spring';
+    expect(mainQuestView(state)).toMatchObject({ route: { anchor: 'cave-building-pill_furnace_node' } });
+    const caveGrid = createInitialState().caveGrid;
+    caveGrid[0][0].buildingId = 'spirit_spring';
+    caveGrid[0][1].buildingId = 'pill_furnace_node';
+    state.mainQuest = rememberCaveGeneration(state, caveGrid);
+    expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_generation' }, ready: true });
+    expect(claimQuestReward(state, 'first_generation', 100)?.spiritStones).toBe(2020);
+  });
+
+  it('出关炼成丹药会记入主线，废丹和单纯投料不会', () => {
+    const state = atRealm(4);
+    state.mainQuest = migrateMainQuest(state);
+    state.alchemy.batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'gentle', 0, evaluateGameCave(state));
+    expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_pill' }, ready: false });
+    const failed = calculateOfflineProgress(state, 9, () => 0).nextState;
+    expect(mainQuestView({ ...state, ...failed })).toMatchObject({ ready: false });
+    const brewed = calculateOfflineProgress(state, 9, () => .99).nextState;
+    const consumed = { ...state, ...brewed, pills: {} };
+    expect(mainQuestView(consumed)).toMatchObject({ step: { id: 'first_pill' }, ready: true });
+  });
+
+  it('新档建灵田附带青灵草，主线会教玩家亲手选择另一颗种子', () => {
+    const state = atRealm(2);
+    state.mainQuest = { ...migrateMainQuest(state), first_generation: 'claimed' };
+    state.caveGrid[0][0] = buildCaveCell(0, 0, 'herb_plot', 1000);
+    expect(mainQuestView(state)).toMatchObject({ step: { id: 'plant_herb' }, ready: false, route: { anchor: 'cave-seed-corrosive_vine' } });
+    state.selectedSeedId = 'corrosive_vine';
+    expect(mainQuestView(state)).toMatchObject({ route: { anchor: 'cave-cell-0-0' } });
+    state.mainQuest = rememberQuest(state.mainQuest, 'plant_herb');
+    expect(mainQuestView(state)).toMatchObject({ ready: true });
+  });
+
+  it('兵解可完成轮回步骤，回到炼气后先择命格，再按本世境界回到宗门', () => {
+    const state = atRealm(5);
+    state.mainQuest = { ...migrateMainQuest(state), dispatch_clone: 'claimed', journey_letter: 'claimed' };
+    expect(mainQuestView(state)?.step.id).toBe('deity_or_rebirth');
+    const reborn = { ...atRealm(0), mainQuest: rememberBeforeRebirth(state), reincarnationCount: 1,
+      unlockedSystems: [...REALMS[0].unlocksSystems, 'prestige'] as GameState['unlockedSystems'],
+      pendingDestinyChoices: ['destiny_thunder_body'] };
+    const storyReward = claimQuestReward(reborn, 'deity_or_rebirth', 100);
+    const returned = { ...reborn, ...storyReward };
+    expect(returned.mainQuest).toMatchObject({ dispatch_clone: 'claimed', journey_letter: 'claimed', deity_or_rebirth: 'claimed' });
+    expect(mainQuestView(returned)).toMatchObject({
+      step: { id: 'found_sect' }, lockedUntil: '化神尊者', route: { system: 'prestige', anchor: 'destiny-choice' },
+    });
+    expect(mainQuestView({ ...returned, pendingDestinyChoices: [] })?.route?.system).toBe('meridian');
+    expect(claimQuestReward(returned, 'deity_or_rebirth', 100)).toBeNull();
+  });
+
+  it('主线共二十四步，在已有实绩的各卷顺序结算后结束', () => {
+    let state = atRealm(8);
+    state = {
+      ...state, bestTowerWave: 52, imprintedSweepWave: 51, unlockedMeridians: MERIDIAN_NODES.map(({ id }) => id),
+      learnedRecipes: ['hidden_venom_pill'], equippedTechniques: ['tech_qingyun_sword', 'tech_poison_sutra'],
+      relicInscriptions: { relic_wooden_sword: { id: 'piercing_etch', tierId: 'violet' } },
+      mainQuest: { meditate: 'complete', plant_herb: 'complete', first_generation: 'complete', inspect_sword: 'complete',
+        journey_letter: 'complete', dispatch_clone: 'complete', recruit_disciple: 'complete' },
+      sect: { ...state.sect, name: '问鼎宗', controlledVeins: ['jade_spring', 'ember_valley'] },
+    };
+    for (const [index, step] of MAIN_QUEST.entries()) {
+      expect(mainQuestView(state)).toMatchObject({ step: { id: step.id }, position: index + 1, ready: true });
+      const reward = claimQuestReward(state, step.id, 200);
+      expect(reward?.mainQuest?.[step.id]).toBe('claimed');
+      state = { ...state, ...reward };
+    }
+    expect(Object.values(state.mainQuest)).toEqual(Array(24).fill('claimed'));
+    expect(mainQuestView(state)).toBeNull();
+  });
+});

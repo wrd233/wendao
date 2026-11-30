@@ -11,6 +11,7 @@ import { InkDialog } from '../modals/InkDialog';
 import type { GameState } from '../../types/game';
 import type { CombatHudSnapshot, CombatProfile, BoonRarity } from '../../types/combat';
 import { formatNumber } from '../../utils/format';
+import { useMilestoneFlash } from '../layout/useMilestoneFlash';
 
 const RARITY_LABEL: Record<BoonRarity, string> = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
 
@@ -55,6 +56,8 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
+  const canImprint = bestTowerWave > imprintedSweepWave;
+  const imprintFlash = useMilestoneFlash(canImprint ? bestTowerWave : null);
   const ownedRelics = useGameStore((s) => s.ownedRelics);
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
@@ -80,7 +83,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
         }
         return stats;
       },
-      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
+      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       getToxicity: () => useGameStore.getState().pillToxicity,
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
@@ -128,13 +131,13 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
       {/* 顶栏操作条 */}
       <div className="ink-panel rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-[#e5b95c]">秘境试剑 · 锁妖塔肉鸽</h2>
             <span className="px-2 py-0.5 rounded bg-white/10 text-xs text-[#4fd1c5]">
               当前域：{segment.title}
             </span>
           </div>
-          <p className="text-xs text-[#948e82] mt-0.5">{segment.description}</p>
+          <p className="text-xs text-[var(--ink-muted)] mt-0.5">{segment.description}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -170,6 +173,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
           {!hud.running ? (
             <button
               onClick={() => engineRef.current?.startRun(entry)}
+              data-guide="tower-enter"
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#e5b95c] text-[#111318] font-semibold hover:brightness-110 cursor-pointer"
             >
               <Play className="w-4 h-4" /> 进入锁妖塔
@@ -185,11 +189,12 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
 
           <button
             onClick={() => imprintBestWave()}
-            disabled={bestTowerWave <= imprintedSweepWave}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#e5b95c]/40 bg-[#e5b95c]/10 text-[#f5d57e] disabled:opacity-40 cursor-pointer"
+            disabled={!canImprint}
+            data-guide="tower-imprint"
+            className={`ink-action ${canImprint ? 'glow-jade-action' : ''} ${imprintFlash}`}
             title="将最高通关层数拓印为离线自动扫荡基准"
           >
-            <Stamp className="w-3.5 h-3.5" /> 拓印战绩（已拓 {imprintedSweepWave} / 最高 {bestTowerWave} 层）
+            <Stamp size={15} aria-hidden="true" /> 拓印战绩 <span className="num-tabular">{imprintedSweepWave} / {bestTowerWave} 层</span>
           </button>
         </div>
       </div>
@@ -258,13 +263,13 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
         <div className="ink-panel rounded-xl p-4 lg:col-span-3 flex flex-col justify-between gap-4 text-xs">
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-[#948e82]">当前层数</span>
+              <span className="text-[var(--ink-muted)]">当前层数</span>
               <span className="text-lg font-bold text-[#e5b95c] num-tabular">第 {hud.wave} 层</span>
             </div>
 
             <div>
               <div className="flex justify-between mb-1">
-                <span className="text-[#948e82] flex items-center gap-1">
+                <span className="text-[var(--ink-muted)] flex items-center gap-1">
                   <Shield className="w-3.5 h-3.5 text-[#4ade80]" /> 护体气血
                 </span>
                 <span className="num-tabular">
@@ -281,19 +286,19 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
 
             <div className="grid grid-cols-2 gap-2 num-tabular">
               <div className="p-2 rounded bg-black/30">
-                <div className="text-[#948e82]">实时 DPS</div>
+                <div className="text-[var(--ink-muted)]">实时 DPS</div>
                 <div className="text-[#4fd1c5] font-semibold">{formatNumber(hud.dpsEstimate)}</div>
               </div>
               <div className="p-2 rounded bg-black/30">
-                <div className="text-[#948e82]">剑意层数</div>
+                <div className="text-[var(--ink-muted)]">剑意层数</div>
                 <div className="text-[#e5b95c] font-semibold">{hud.swordIntentStacks} / 8</div>
               </div>
               <div className="p-2 rounded bg-black/30">
-                <div className="text-[#948e82]">本局斩妖</div>
+                <div className="text-[var(--ink-muted)]">本局斩妖</div>
                 <div className="font-semibold">{hud.kills}</div>
               </div>
               <div className="p-2 rounded bg-black/30">
-                <div className="text-[#948e82]">待结算灵石</div>
+                <div className="text-[var(--ink-muted)]">待结算灵石</div>
                 <div className="text-[#e5b95c] font-semibold">{formatNumber(hud.runLoot.spiritStones)}</div>
               </div>
             </div>
@@ -301,15 +306,15 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
             {hud.encounterOutcome && <p role="status" className="text-[#c5e6ce]">{hud.encounterOutcome}</p>}
             {/* 本局已拿肉鸽词条 */}
             <div className="border-t border-white/10 pt-2">
-              <div className="text-[#948e82] mb-1.5">本局机缘（{hud.activeBoons.length}）</div>
+              <div className="text-[var(--ink-muted)] mb-1.5">本局机缘（{hud.activeBoons.length}）</div>
               <div className="flex flex-wrap gap-1">
                 {hud.activeBoons.length === 0 ? (
-                  <span className="text-[11px] text-[#6a655c]">每破 2 层抽取 1 枚机缘签</span>
+                  <span className="ink-caption text-[var(--ink-muted)]">每破 2 层抽取 1 枚机缘签</span>
                 ) : (
                   hud.activeBoons.map((b, idx) => (
                     <span
                       key={`${b.id}_${idx}`}
-                      className="px-2 py-0.5 rounded bg-[#e5b95c]/15 border border-[#e5b95c]/35 text-[#f7de93] text-[11px]"
+                      className="px-2 py-0.5 rounded bg-[#e5b95c]/15 border border-[#e5b95c]/35 text-[#f7de93] ink-caption"
                     >
                       {b.name}
                     </span>
@@ -325,7 +330,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
             className={`w-full py-3 rounded-lg font-semibold flex items-center justify-center gap-1.5 transition ${
               hud.running && hud.ultimateCharge >= 100
                 ? 'bg-gradient-to-r from-[#b8892d] to-[#e5b95c] text-[#111318] shadow-[0_0_18px_rgba(229,185,92,0.45)] cursor-pointer'
-                : 'bg-white/5 border border-white/10 text-[#948e82] cursor-not-allowed'
+                : 'bg-white/5 border border-white/10 text-[var(--ink-muted)] cursor-not-allowed'
             }`}
           >
             <Zap className="w-4 h-4" />

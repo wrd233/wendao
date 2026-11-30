@@ -17,12 +17,12 @@ export function CodexPanel() {
     <div className="space-y-5">
       {/* 套装羁绊区 */}
       <section className="ink-panel rounded-xl p-5 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="panel-heading">
           <div>
             <h2 className="text-lg font-semibold text-[#e5b95c] flex items-center gap-2">
               <BookMarked className="w-5 h-5" /> 万象仙录 · 跨世永久图鉴与羁绊
             </h2>
-            <p className="text-xs text-[#948e82]">
+            <p className="text-xs text-[var(--ink-muted)]">
               所有收录条目跨兵解转生永久保留，每收录一条，暴击伤害倍率 +0.04。
             </p>
           </div>
@@ -50,11 +50,11 @@ export function CodexPanel() {
                       <CheckCircle2 className="w-3.5 h-3.5" /> 已激活
                     </span>
                   ) : (
-                    <span className="text-[#948e82]">未凑齐</span>
+                    <span className="text-[var(--ink-muted)]">未凑齐</span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#c3baaa]">{syn.description}</p>
-                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[11px]">
+                <p className="ink-caption text-[#c3baaa]">{syn.description}</p>
+                <div className="flex flex-wrap gap-x-2 gap-y-1 ink-caption">
                   {syn.requiredCodexIds.map((id) => <span key={id} className={discoveredSet.has(id) ? 'text-[#a7e6ce]' : 'text-[#b1a690]'}>{discoveredSet.has(id) ? '✓ ' : '○ '}{CODEX_MAP[id]?.name}</span>)}
                 </div>
               </div>
@@ -64,7 +64,7 @@ export function CodexPanel() {
       </section>
 
       {/* 图鉴条目网格 */}
-      <section className="ink-panel rounded-xl p-5 space-y-3">
+      <section className="ink-panel rounded-xl p-5 space-y-3" data-guide="codex-collection" tabIndex={-1}>
         <div className="flex flex-wrap gap-2">
           {Object.entries(VOLUMES).map(([id, title]) => (
             <button key={id} type="button" aria-pressed={volume === id} className="ink-action"
@@ -87,12 +87,12 @@ export function CodexPanel() {
                   <span className="font-semibold text-[#eae3d2]">
                     {entry.name}
                   </span>
-                  {!ok && <Lock className="w-3.5 h-3.5 text-[#726d63]" />}
+                  {!ok && <Lock className="w-3.5 h-3.5 text-[var(--ink-muted)]" />}
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-[#948e82]">
+                <div className="ink-caption uppercase tracking-wider text-[var(--ink-muted)]">
                   {RARITY[entry.rarity]}
                 </div>
-                <p className="text-[11px] text-[#a7a194]">
+                <p className="ink-caption text-[#a7a194]">
                   {ok ? entry.description : entry.acquisition}
                 </p>
               </div>

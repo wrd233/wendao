@@ -5,9 +5,21 @@ import { daoUpgradeCost, DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies'
 import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { canReincarnate, prestigeBreakdown } from '../../engine/prestigeEngine';
 import { activePracticeTrial, inheritanceSlots, practiceTrialProgress } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
+
+const DESTINY_INTENTS: Readonly<Record<string, string>> = {
+  destiny_toxic_body: '引丹毒增强战力',
+  destiny_sword_fetus: '多御飞剑，多引暴击',
+  destiny_five_elements: '洞府聚灵，灵草长得快',
+  destiny_treasure_hunter: '入塔更容易得宝',
+  destiny_thunder_body: '以雷淬宝，强化神通',
+  destiny_pill_master: '开炉更快，压炉多收丹',
+  destiny_sect_ancestor: '法相更强，分身快归',
+  destiny_year_walker: '闭关更久，多凝岁露',
+};
 
 export function PrestigePanel() {
   const state = useGameStore();
@@ -24,40 +36,39 @@ export function PrestigePanel() {
   return (
     <div className="space-y-5">
       {state.pendingDestinyChoices.length > 0 ? (
-        <section className="ink-panel rounded-xl p-6 border-[#e5b95c] space-y-4">
+        <section className="ink-panel rounded-xl p-6 border-[#e5b95c] space-y-4" data-guide="destiny-choice">
           <div className="text-center">
             <h2 className="text-xl font-bold text-[#e5b95c] flex items-center justify-center gap-2">
               <Sparkles className="w-5 h-5" /> 第 {state.reincarnationCount + 1} 世 · 择先天命格
             </h2>
-            <p className="text-xs text-[#c7c0b0] mt-1">
-              从三道命格中择一，定下本世的修行倾向。
-            </p>
+            <p className="ink-intent">择一道命格开启新一世。</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {state.pendingDestinyChoices.map((did) => {
               const d = DESTINY_MAP[did];
               if (!d) return null;
               return (
-                <button
-                  key={d.id}
-                  onClick={() => state.chooseDestiny(d.id)}
-                  className="ink-panel rounded-xl p-4 text-left hover:border-[#e5b95c] hover:-translate-y-0.5 transition space-y-2 cursor-pointer"
-                >
-                  <div className="text-base font-bold text-[#f8de92]">{d.name}</div>
-                  <p className="text-xs text-[#c7c0b0] leading-relaxed">{d.description}</p>
-                </button>
+                <article key={d.id} className="panel-rail space-y-2">
+                  <button type="button" onClick={() => state.chooseDestiny(d.id)}
+                    className="run-choice w-full">
+                    <strong>{d.name}</strong>
+                    <small className="ink-tag ink-tag-violet">{ARCHETYPE_LABEL[d.archetype]}</small>
+                    <span>{DESTINY_INTENTS[d.id]}</span>
+                  </button>
+                  <details className="folded-detail"><summary>命格效果</summary><p>{d.description}</p></details>
+                </article>
               );
             })}
           </div>
         </section>
       ) : <>
         <section className="ink-panel rounded-xl p-4 sm:p-5 space-y-4">
-          <div className="flex items-center justify-between">
+          <div className="panel-heading">
             <div>
               <h2 className="text-lg font-semibold text-[#e5b95c] flex items-center gap-2">
                 <RotateCcw className="w-5 h-5" /> 兵解重修 · 轮回转生
               </h2>
-              <p className="text-xs text-[#948e82]">
+              <p className="text-xs text-[var(--ink-muted)]">
                 已历轮回 {state.reincarnationCount} 次 · 当前道果 {state.daoFruits} 枚
               </p>
             </div>
@@ -68,9 +79,10 @@ export function PrestigePanel() {
             )}
           </div>
 
-          <p className="text-sm text-[#e5b95c] font-semibold">
-            {previewFruits > 0 ? `兵解可得 ${previewFruits} 枚历世道果` : '元婴期可兵解重修'}
-          </p>
+          <div className="ink-tags">
+            <span className="ink-tag ink-tag-violet"><RotateCcw size={14} aria-hidden="true" /> 散修为，重开一世</span>
+            <span className="ink-tag ink-tag-gold">{previewFruits > 0 ? `道果 +${previewFruits}` : '元婴解锁'}</span>
+          </div>
           <details className="folded-detail">
             <summary>轮回结算规则</summary>
             <p>跨世保留仙录、道果、天道试炼奖励，以及选中传承法宝的器灵和天劫词条。</p>
@@ -80,7 +92,7 @@ export function PrestigePanel() {
 
           {/* 护道传承法宝选择 */}
           <div className="space-y-2">
-            <div className="text-xs text-[#948e82]">护道传承 {state.inheritedRelicIds.length} / {carryLimit}</div>
+            <div className="text-xs text-[var(--ink-muted)]">护道传承 {state.inheritedRelicIds.length} / {carryLimit}</div>
             <div className="flex flex-wrap gap-2">
               {state.ownedRelics.map((rid) => {
                 const r = RELIC_MAP[rid];
@@ -138,6 +150,7 @@ export function PrestigePanel() {
           <button
             onClick={() => setConfirm(true)}
             disabled={!available}
+            data-guide="prestige-rebirth"
             className="w-full py-3 rounded-lg bg-gradient-to-r from-[#7e22ce] via-[#a855f7] to-[#7e22ce] text-white font-semibold tracking-widest hover:brightness-110 disabled:opacity-40 cursor-pointer"
           >
             散去修为 · 兵解重修
@@ -164,7 +177,7 @@ export function PrestigePanel() {
                         Lv.{lv}/{u.maxLevel}
                       </span>
                     </div>
-                    <p className="text-[11px] text-[#948e82] mt-0.5">{u.description}</p>
+                    <details className="mt-1"><summary className="cursor-pointer ink-caption">道果效果</summary><p>{u.description}</p></details>
                   </div>
                   <button
                     disabled={maxed || state.daoFruits < cost}

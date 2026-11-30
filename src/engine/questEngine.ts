@@ -1,0 +1,313 @@
+import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
+import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
+import { MAIN_QUEST, QUEST_VOLUMES, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { HIDDEN_PILLS, PILL_MAP } from '../data/pills';
+import { REALMS } from '../data/realms';
+import { TECHNIQUES } from '../data/relicsAndTechniques';
+import { SECT_FOUNDING_COST, SPIRIT_VEINS, VEIN_MAP } from '../data/sect';
+import type { GameState, SystemId } from '../types/game';
+import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine';
+import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
+import { canPlantHerb } from './farmEngine';
+import { affordableMeridians } from './meridianEngine';
+import { canLearnTechnique, TIME_DEW_CAP } from './progressionEngine';
+import { availableVein, recruitmentCost } from './sectEngine';
+import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
+
+const STARTER_TECHNIQUE = 'tech_qingyun_sword';
+const CYCLE_NODE_COUNT = MERIDIAN_NODES.length - 1;
+
+export interface QuestRoute {
+  system: SystemId;
+  anchor: string;
+  hint: string;
+}
+
+const route = (system: SystemId, anchor: string, hint: string): QuestRoute => ({ system, anchor, hint });
+const tower = (hint = '点击入塔试剑') => route('combat', 'tower-enter', hint);
+const restoreStones = () => tower('入塔积攒灵石');
+const meditate = () => route('meridian', 'dantian', '点丹田吐纳');
+
+export function rememberQuest(progress: MainQuestProgress, id: MainQuestId): MainQuestProgress {
+  return progress[id] ? progress : { ...progress, [id]: 'complete' };
+}
+
+export function rememberPillBrewed(progress: MainQuestProgress, results: readonly AlchemyResult[]) {
+  return results.some(({ pillId }) => !PILL_MAP[pillId].isWaste) ? rememberQuest(progress, 'first_pill') : progress;
+}
+
+export function rememberTechnique(progress: MainQuestProgress, equipped: readonly string[]) {
+  return equipped.some((id) => id !== STARTER_TECHNIQUE) ? rememberQuest(progress, 'new_technique') : progress;
+}
+
+function firstGeneration(cave: CaveEvalSummary) {
+  return cave.relations.some(({ kind }) => kind === 'generate');
+}
+
+export function rememberCaveGeneration(state: GameState, caveGrid: GameState['caveGrid']) {
+  return !state.mainQuest.first_generation && firstGeneration(evaluateGameCave({ ...state, caveGrid }))
+    ? rememberQuest(state.mainQuest, 'first_generation') : state.mainQuest;
+}
+
+function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): [current: number, target: number] {
+  const holes = state.unlockedMeridians.length - 1;
+  const reached = (realm: number): [number, number] => [Number(state.realmIndex >= realm), 1];
+  const done = (value: boolean): [number, number] => [Number(value), 1];
+  switch (step.id) {
+    case 'meditate': return [0, 1];
+    case 'first_meridian': return [holes, 1];
+    case 'tower_two': return [state.bestTowerWave, 2];
+    case 'small_cycle': return state.unlockedMeridians.includes('small_cycle')
+      ? [CYCLE_NODE_COUNT, CYCLE_NODE_COUNT] : [Math.min(holes, CYCLE_NODE_COUNT - 1), CYCLE_NODE_COUNT];
+    case 'foundation': return reached(2);
+    case 'first_generation': return [firstGeneration(cave) ? 2 : Number(state.caveGrid.flat().some((cell) => cell.buildingId)), 2];
+    case 'plant_herb': return [0, 1];
+    case 'inspect_sword': return [0, 1];
+    case 'tower_ten': return [state.bestTowerWave, 10];
+    case 'imprint_ten': return [state.imprintedSweepWave, 10];
+    case 'golden_core': return reached(4);
+    case 'first_pill': return done(state.learnedRecipes.length > 0 ||
+      Object.entries(state.pills).some(([id, count]) => count > 0 && PILL_MAP[id] && !PILL_MAP[id].isWaste));
+    case 'hidden_recipe': return done(state.learnedRecipes.length > 0);
+    case 'new_technique': return [
+      state.equippedTechniques.some((id) => id !== STARTER_TECHNIQUE) ? 2 : Number(state.unlockedTechniques.some((id) => id !== STARTER_TECHNIQUE)), 2,
+    ];
+    case 'tower_twenty': return [state.bestTowerWave, 20];
+    case 'nascent_soul': return reached(5);
+    case 'dispatch_clone': return done(state.clones.slots.some((slot) => slot.job !== 'idle') || state.clones.trips > 0);
+    case 'journey_letter': return [state.clones.trips > 0 && !state.clones.notices.length ? 2 : Number(state.clones.notices.length > 0), 2];
+    case 'deity_or_rebirth': return done(state.realmIndex >= 6 || state.reincarnationCount > 0);
+    case 'found_sect': return done(!!state.sect.name);
+    case 'recruit_disciple': return done(state.sect.disciples.length > 0);
+    case 'first_vein': return [state.sect.controlledVeins.length > 0 ? 4 : state.sect.expedition
+      ? (state.sect.expedition.contested ? 3 : 2) : Number(state.sect.disciples.some((disciple) => disciple.job === 'guard')), 4];
+    case 'first_inscription': return done(Object.keys(state.relicInscriptions).length > 0);
+    case 'void_refiner': return reached(8);
+  }
+}
+
+function accomplished(state: GameState, step: MainQuestStep, cave: CaveEvalSummary) {
+  if (state.mainQuest[step.id]) return true;
+  const [current, target] = reading(state, step, cave);
+  return current >= target;
+}
+
+export function rememberBeforeRebirth(state: GameState): MainQuestProgress {
+  const cave = evaluateGameCave(state);
+  return MAIN_QUEST.reduce((progress, step) => accomplished(state, step, cave) || step.id === 'deity_or_rebirth'
+    ? rememberQuest(progress, step.id) : progress, state.mainQuest);
+}
+
+export function migrateMainQuest(state: GameState): MainQuestProgress {
+  const cave = evaluateGameCave(state);
+  const chapter = [...QUEST_VOLUMES].reverse().find(({ realm }) => realm <= state.realmIndex)?.realm ?? 0;
+  const progress: MainQuestProgress = {};
+  if (state.unlockedMeridians.length > 1 || state.bestTowerWave > 0 || state.realmIndex > 0 || state.reincarnationCount > 0) {
+    progress.meditate = 'archived';
+  }
+  if (state.caveGrid.flat().some((cell) => !!cell.farm?.herbId)) progress.plant_herb = 'archived';
+  for (const step of MAIN_QUEST) {
+    if (state.realmIndex >= 8 || step.realm < chapter || accomplished(state, step, cave)) progress[step.id] = 'archived';
+  }
+  return progress;
+}
+
+export function normalizeMainQuest(value: unknown): MainQuestProgress {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+  const raw = value as Record<string, unknown>;
+  const progress: MainQuestProgress = {};
+  for (const { id } of MAIN_QUEST) {
+    const status = raw[id];
+    if (status === 'complete' || status === 'claimed' || status === 'archived') progress[id] = status;
+  }
+  return progress;
+}
+
+const currentStep = (state: GameState) => MAIN_QUEST.find((step) => {
+  const status = state.mainQuest[step.id];
+  return status !== 'claimed' && status !== 'archived';
+});
+
+export function claimQuestReward(state: GameState, id: MainQuestId, spiritMax: number): Partial<GameState> | null {
+  const step = currentStep(state);
+  if (step?.id !== id || !accomplished(state, step, evaluateGameCave(state))) return null;
+  const mainQuest: MainQuestProgress = { ...state.mainQuest, [id]: 'claimed' };
+  const { kind, amount } = step.reward;
+  switch (kind) {
+    case 'stones': return { mainQuest, spiritStones: state.spiritStones + amount };
+    case 'dew': return { mainQuest, timeDew: Math.min(TIME_DEW_CAP, state.timeDew + amount) };
+    case 'grass': return { mainQuest, herbs: { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + amount } };
+    case 'spirit': return { mainQuest, spirit: Math.min(spiritMax, state.spirit + amount) };
+  }
+}
+
+function meridianRoute(state: GameState) {
+  const next = affordableMeridians(state)[0];
+  return next ? route('meridian', `meridian-${next.id}`, `点亮${next.name}`) : meditate();
+}
+
+function caveCellRoute(cell: GridPosition, hint: string) {
+  return route('cave', `cave-cell-${cell.row}-${cell.col}`, hint);
+}
+
+function placementRoute(state: GameState, buildingId: string, cell: GridPosition, hint: string) {
+  const building = CAVE_BUILDING_MAP[buildingId];
+  if (state.spiritStones < building.costStones) return restoreStones();
+  return state.selectedBuildingId === buildingId ? caveCellRoute(cell, hint)
+    : route('cave', `cave-building-${buildingId}`, `选${building.name}`);
+}
+
+const adjacent = (a: GridPosition, b: GridPosition) => Math.abs(a.row - b.row) + Math.abs(a.col - b.col) === 1;
+
+function generationRoute(state: GameState) {
+  const cells = state.caveGrid.flat();
+  const empty = cells.filter((cell) => !cell.buildingId);
+  const order = generationOrder(caveRules(state).reversed);
+  for (const placed of cells) {
+    if (!placed.buildingId) continue;
+    const near = empty.find((cell) => adjacent(placed, cell));
+    if (!near) continue;
+    const index = order.indexOf(CAVE_BUILDING_MAP[placed.buildingId].element);
+    const next = CAVE_BUILDINGS.find(({ element }) => element === order[(index + 1) % order.length])!;
+    return placementRoute(state, next.id, near, `在此摆${next.name}`);
+  }
+  const pairStart = empty.find((cell) => empty.some((neighbor) => adjacent(cell, neighbor)));
+  return pairStart ? placementRoute(state, 'spirit_spring', pairStart, '在此摆灵泉')
+    : route('cave', 'cave-remove', '腾出两格相邻空地');
+}
+
+function plantRoute(state: GameState) {
+  const cells = state.caveGrid.flat();
+  const plots = cells.filter((cell) => cell.buildingId === 'herb_plot');
+  const plot = plots.find((cell) => cell.farm?.herbId !== state.selectedSeedId) ?? plots[0];
+  if (plot) {
+    if (state.selectedBuildingId === null) return route('cave', 'cave-building-herb_plot', '退出拆除，选灵田');
+    const herb = HERB_MAP[state.selectedSeedId];
+    if (canPlantHerb(herb, state.discoveredCodex) && state.spiritStones >= herb.seedCostStones && plot.farm?.herbId !== herb.id) {
+      return caveCellRoute(plot, `种下${herb.name}`);
+    }
+    const alternative = PLANTABLE_HERBS.find((seed) => seed.id !== plot.farm?.herbId &&
+      canPlantHerb(seed, state.discoveredCodex) && state.spiritStones >= seed.seedCostStones);
+    return alternative ? route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`) : restoreStones();
+  }
+  const empty = cells.find((cell) => !cell.buildingId);
+  return empty ? placementRoute(state, 'herb_plot', empty, '在空地开一块灵田')
+    : route('cave', 'cave-remove', '先腾一格建灵田');
+}
+
+function cloneRoute(state: GameState, readLetter = false) {
+  if (readLetter && state.clones.notices.length) return route('clones', 'journey-letter', '打开一封信札');
+  if (readLetter && state.clones.slots.some((slot) => slot.job === 'travel')) {
+    return route('clones', 'journey-wait', '分身游历中，等候回信');
+  }
+  const idle = state.clones.slots.slice(0, 2).findIndex((slot) => slot.job === 'idle');
+  return route('clones', `clone-job-${Math.max(0, idle)}`, '将分身派去游历');
+}
+
+function veinRoute(state: GameState) {
+  const { sect } = state;
+  if (!sect.name) return state.spiritStones < SECT_FOUNDING_COST ? restoreStones() : route('sect', 'sect-found', '给山门取名');
+  if (!sect.disciples.length) return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '先招一位弟子');
+  if (sect.expedition?.contested) return route('sect', 'sect-manifest', '查看法相降临条件');
+  if (sect.expedition) return route('sect', `sect-node-${sect.expedition.veinId}`, '弟子正在出征');
+  if (!sect.disciples.some((disciple) => disciple.job === 'guard')) return route('sect', 'sect-first-job', '把弟子调入护宗战堂');
+  const next = SPIRIT_VEINS.find(({ id }) => availableVein(state, id));
+  return next ? route('sect', `sect-node-${next.id}`, `点选${VEIN_MAP[next.id].name}出征`) : route('sect', 'sect-map', '查看灵脉版图');
+}
+
+const refineRoute = () => route('refining', 'refine-start', '为法宝引雷淬铭');
+
+export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute {
+  switch (gate.id) {
+    case 'qi': return state.realmIndex < 2 ? meditate() : route('cave', 'cave-grid', '布置相生阵，加快吐纳');
+    case 'spirit': return route('meridian', 'meridian-spirit', '切到神识导流');
+    case 'cycle': return meridianRoute(state);
+    case 'tower':
+    case 'trial_tower': return tower();
+    case 'stones': return restoreStones();
+    case 'cave': return generationRoute(state);
+    case 'codex': return route('codex', 'codex-collection', '查看尚未收录的图鉴');
+    case 'faith': return route('sect', 'sect-map', '灵脉与战堂会积攒香火');
+    case 'veins': return veinRoute(state);
+    case 'inscription': return refineRoute();
+    default: return route(gate.system, '', gate.label);
+  }
+}
+
+function nextBreakthroughRoute(state: GameState, gates: BreakthroughGate[]) {
+  if (meetsBreakthroughRequirements(state, gates)) return route('meridian', 'breakthrough', '点此破境');
+  const missing = gates.find((gate) => gate.id !== 'qi' && gate.current < gate.required) ??
+    gates.find((gate) => gate.current < gate.required);
+  return missing ? gateRoute(state, missing) : route('meridian', 'breakthrough', '查看破境条件');
+}
+
+function furnaceRoute(state: GameState, experiment: boolean) {
+  if (canSuppress(state.alchemy.batch, state.spirit)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
+  if (state.alchemy.batch) return route('alchemy', 'furnace', '等炉火升起');
+  if (experiment) {
+    const match = HIDDEN_PILLS.find((pill) => Object.entries(pill.ingredients).every(([id, count]) => (state.herbs[id] ?? 0) >= count));
+    const herbs = match && Object.keys(match.ingredients).map((id) => HERB_MAP[id].name).join('与');
+    return route('alchemy', 'alchemy-experiment', herbs ? `试投${herbs}` : '查看古丹方灵材线索');
+  }
+  const hasHerbs = hasIngredients(PILL_MAP[state.alchemy.selectedRecipeId], state.herbs);
+  return hasHerbs ? route('alchemy', 'furnace-start', '点此投药开炉') : route('alchemy', 'furnace-ingredients', '查看丹方需要的灵草');
+}
+
+function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGate[]) {
+  if (state.pendingDestinyChoices.length) return route('prestige', 'destiny-choice', '先选本世命格');
+  if (state.realmIndex < step.realm || !state.unlockedSystems.includes(step.system)) return nextBreakthroughRoute(state, gates);
+  switch (step.id) {
+    case 'meditate': return meditate();
+    case 'first_meridian': return meridianRoute(state);
+    case 'small_cycle': return state.realmIndex === 0 && !affordableMeridians(state).length && state.qi >= REALMS[0].breakthroughReq.qi
+      ? nextBreakthroughRoute(state, gates) : meridianRoute(state);
+    case 'tower_two':
+    case 'tower_ten':
+    case 'tower_twenty': return tower();
+    case 'imprint_ten': return route('combat', 'tower-imprint', '点此拓印战绩');
+    case 'first_generation': return generationRoute(state);
+    case 'plant_herb': return plantRoute(state);
+    case 'inspect_sword': return route('gear', 'gear-inspect', '展开法宝详情');
+    case 'first_pill': return furnaceRoute(state, false);
+    case 'hidden_recipe': return furnaceRoute(state, true);
+    case 'new_technique': {
+      const learned = state.unlockedTechniques.find((id) => id !== STARTER_TECHNIQUE);
+      const next = TECHNIQUES.find((technique) => technique.id !== STARTER_TECHNIQUE && canLearnTechnique(state, technique));
+      return learned || next ? route('gear', `gear-technique-${learned ?? next!.id}`, learned ? '点此运转功法' : '点此参悟新功法')
+        : restoreStones();
+    }
+    case 'dispatch_clone': return cloneRoute(state);
+    case 'journey_letter': return cloneRoute(state, true);
+    case 'found_sect': return state.spiritStones < SECT_FOUNDING_COST ? restoreStones() : route('sect', 'sect-found', '给山门取名');
+    case 'recruit_disciple': return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '点此招纳弟子');
+    case 'first_vein': return veinRoute(state);
+    case 'first_inscription': return refineRoute();
+    case 'foundation':
+    case 'golden_core':
+    case 'nascent_soul':
+    case 'deity_or_rebirth':
+    case 'void_refiner': return nextBreakthroughRoute(state, gates);
+  }
+}
+
+const BREAKTHROUGH_STEPS: readonly MainQuestId[] = ['foundation', 'golden_core', 'nascent_soul', 'deity_or_rebirth', 'void_refiner'];
+
+export function mainQuestView(state: GameState, cave = evaluateGameCave(state), gates = breakthroughGates(state, cave.totalQiPerSec)) {
+  const step = currentStep(state);
+  if (!step) return null;
+  const [value, max] = reading(state, step, cave);
+  const ready = state.mainQuest[step.id] === 'complete' || value >= max;
+  const locked = state.realmIndex < step.realm;
+  const approachingRealm = locked || BREAKTHROUGH_STEPS.includes(step.id);
+  const gateProgress = gates.filter((gate) => gate.current >= gate.required).length;
+  return {
+    step,
+    position: MAIN_QUEST.indexOf(step) + 1,
+    total: MAIN_QUEST.length,
+    ready,
+    progress: ready ? 1 : approachingRealm && gates.length ? gateProgress / gates.length : value / max,
+    lockedUntil: locked && !ready ? REALMS[step.realm].name : undefined,
+    route: ready ? null : stepRoute(state, step, gates),
+  };
+}
