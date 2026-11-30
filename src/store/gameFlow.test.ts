@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
+import { CODEX_ENTRIES } from '../data/codex';
+import { REALMS } from '../data/realms';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { CombatEngine } from '../engine/combat/CombatEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
@@ -190,6 +192,71 @@ describe('修仙主线与存档动作', () => {
     expect(poison.maxDps).toBeGreaterThan(baseline.maxDps * 1.4);
     expect(formation.maxDps).toBeGreaterThan(baseline.maxDps * 1.4);
     expect(sword.maxDps).toBeGreaterThan(swordBaseline.maxDps * 1.4);
+  });
+
+  it('化神构筑从第 31 层打通第 50 层，满足宗门门槛后渡劫炼虚', () => {
+    const { canvas, frame } = stubEnvironment();
+    let value = 729;
+    vi.spyOn(Math, 'random').mockImplementation(() => {
+      value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+      return value / 4294967296;
+    });
+    const state = {
+      ...createInitialState(), realmIndex: 7, goldenCoreGrade: 1, qi: 90_000_000, spirit: 4100, spiritStones: 100_000,
+      bestTowerWave: 30, imprintedSweepWave: 30, tribulationFoundation: 22,
+      unlockedSystems: REALMS[7].unlocksSystems, discoveredCodex: CODEX_ENTRIES.slice(0, 38).map((entry) => entry.id),
+      unlockedMeridians: MERIDIAN_NODES.map((node) => node.id), daoUpgrades: { dao_sword_mult: 5 },
+      meridianFlowFocus: 'sword' as const,
+      equippedTechniques: ['tech_qingyun_sword', 'tech_sword_rain_intent', 'tech_earth_manual'],
+      equippedRelics: ['relic_roaring_sword', 'relic_star_cannon'], ownedRelics: ['relic_roaring_sword', 'relic_star_cannon'],
+      relicSpiritExp: { relic_roaring_sword: 2500, relic_star_cannon: 2500 },
+      relicInscriptions: { relic_roaring_sword: { id: 'piercing_etch', tierId: 'violet' }, relic_star_cannon: { id: 'storm_etch', tierId: 'violet' } },
+    };
+    state.sect = { ...state.sect, name: '听松宗', faith: 9000, controlledVeins: ['jade_spring', 'ember_valley'],
+      disciples: [{ id: 1, name: '陆承松', root: 'metal', trait: 'blade_bone', rank: 5, job: 'guard', progressSec: 0 }] };
+    for (const [row, col, id] of caveLoop) state.caveGrid[row][col].buildingId = id;
+    for (const row of state.caveGrid) for (const cell of row) cell.buildingId ??= 'spirit_spring';
+    useGameStore.setState(state);
+    let current: CombatHudSnapshot | undefined;
+    const stats = computeDerivedStats(state);
+    const engine = new CombatEngine(canvas, {
+      getStats: () => stats, getToxicity: () => 0, screenShakeEnabled: () => false,
+      getProfile: () => ({ archetypes: ['sword', 'formation'], realmIndex: 7, spirit: state.spirit, spiritStones: get().spiritStones }),
+      spendEncounterStones: (cost) => get().spendEncounterStones(cost),
+      onWaveClear: (wave, loot) => get().recordCombatProgress(wave, loot),
+      onRunEnd: (wave, loot) => get().recordCombatProgress(wave, loot),
+      onHudUpdate: (snapshot) => { current = snapshot; },
+    });
+    engine.setControlMode('auto_pilot');
+    engine.startRun(31);
+    for (let i = 0; i < 30 * 900 && (current as CombatHudSnapshot | undefined)?.running && get().bestTowerWave < 50; i++) {
+      const options = (current as CombatHudSnapshot | undefined)?.pendingBoonChoices ?? [];
+      if (options.length) {
+        const suitable = options.find((boon) => boon.archetype === 'sword' || boon.archetype === 'formation');
+        engine.pickBoon((suitable ?? options[0]).id);
+      }
+      frame();
+    }
+    engine.stopRun();
+    engine.destroy();
+    expect(get().bestTowerWave).toBeGreaterThanOrEqual(50);
+    const sect = get().sect;
+    useGameStore.setState({ sect: { ...sect, faith: 0 } });
+    get().attemptBreakthrough();
+    expect(get().tribulation).toBeNull();
+    useGameStore.setState({ sect });
+    get().attemptBreakthrough();
+    expect(get().tribulation?.targetRealmIndex).toBe(8);
+    for (let tick = 0; tick < 200 && get().tribulation; tick++) {
+      const trial = get().tribulation!;
+      if (trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
+        get().guardTribulation(trial.relicCharges > 0 ? 'relic' : 'spirit');
+      }
+      get().tick(.1);
+    }
+    expect(get().realmIndex).toBe(8);
+    expect(get().tribulationResult?.success).toBe(true);
+    expect(get().sect.controlledVeins).toEqual(sect.controlledVeins);
   });
 
   it('完整转生只保留选择的法宝经验，限制重复兵解与非法命格', () => {

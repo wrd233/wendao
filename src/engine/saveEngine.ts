@@ -5,13 +5,16 @@ import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
+import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
+import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { REALMS } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe, TOXICITY_CAP } from './alchemyEngine';
 import { createCloneState } from './cloneEngine';
-import type { CloneJob, CloneState } from '../types/longLife';
+import { createSectState } from './sectEngine';
+import type { CloneJob, CloneState, DiscipleJob, LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -20,7 +23,7 @@ import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -80,6 +83,10 @@ export function createInitialState(now = Date.now()): GameState {
     bestTowerWave: 0,
     imprintedSweepWave: 0,
     clones: createCloneState(),
+    sect: createSectState(),
+    relicInscriptions: {},
+    refiningTrial: null,
+    refiningResult: null,
 
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
 
@@ -153,6 +160,59 @@ function normalizeClones(value: unknown): CloneState {
   return { slots, trips, notices, fragments: Math.floor(number(clones.fragments, 0)) };
 }
 
+function normalizeSect(value: unknown): SectState {
+  if (value == null) return createSectState();
+  const raw = object(value);
+  const name = typeof raw.name === 'string' && raw.name.trim() ? [...raw.name.trim()].slice(0, 16).join('') : null;
+  if (!name) return createSectState();
+  const disciples: SectState['disciples'] = [];
+  for (const item of (Array.isArray(raw.disciples) ? raw.disciples : [])) {
+    if (disciples.length >= MAX_DISCIPLES) break;
+    const data = object(item);
+    const id = Math.floor(number(data.id, 0));
+    const root = ownId(data.root, SPIRIT_ROOTS);
+    const trait = ownId(data.trait, DISCIPLE_TRAITS);
+    if (!id || !root || !trait || disciples.some((disciple) => disciple.id === id)) continue;
+    disciples.push({
+      id, root, trait, name: typeof data.name === 'string' ? [...data.name].slice(0, 16).join('') : `弟子 ${id}`,
+      rank: Math.max(1, Math.floor(number(data.rank, 1, MAX_DISCIPLE_RANK))),
+      job: (ownId(data.job, DISCIPLE_JOBS) ?? 'mine') as DiscipleJob,
+      progressSec: number(data.progressSec, 0, SECT_CYCLE_SECONDS),
+    });
+  }
+  const controlledVeins = ids(raw.controlledVeins, VEIN_MAP);
+  const order = Math.floor(number(raw.serial, 0));
+  let expedition: SectState['expedition'] = null;
+  if (raw.expedition) {
+    const pending = object(raw.expedition);
+    const veinId = ownId(pending.veinId, VEIN_MAP);
+    const discipleId = Math.floor(number(pending.discipleId, 0));
+    if (veinId && !controlledVeins.includes(veinId) && VEIN_MAP[veinId].prerequisite.every((id) => controlledVeins.includes(id)) &&
+      disciples.some((disciple) => disciple.id === discipleId && disciple.job === 'guard')) {
+      expedition = {
+        veinId, discipleId, contested: boolean(pending.contested, false),
+        remainingSec: number(pending.remainingSec, 0, VEIN_MAP[veinId].seconds),
+      };
+    }
+  }
+  return { name, disciples, controlledVeins, expedition, faith: number(raw.faith, 0, FAITH_CAP),
+    serial: Math.max(order, ...disciples.map((disciple) => disciple.id)) };
+}
+
+function normalizeInscriptions(raw: unknown, owned: readonly string[]) {
+  const records: Record<string, RelicInscription> = {};
+  if (raw === undefined) return records;
+  for (const relicId of owned) {
+    const value = object(raw)[relicId];
+    if (!value) continue;
+    const record = object(value);
+    const id = ownId(record.id, INSCRIPTION_MAP);
+    const tierId = ownId(record.tierId, REFINING_TIER_MAP);
+    if (id && tierId) records[relicId] = { id, tierId };
+  }
+  return records;
+}
+
 function normalizeGrid(raw: unknown): GameState['caveGrid'] {
   if (!Array.isArray(raw) || raw.length !== 5) throw new Error('Invalid cave grid');
   return raw.map((row, r) => {
@@ -186,18 +246,37 @@ function normalizeBatch(value: unknown): AlchemyBatch | null {
   };
 }
 
+function normalizeLightning(trial: Record<string, unknown>, strikes: number, maxHp: number): LightningState {
+  const strike = Math.floor(number(trial.strike, 0, strikes - 1));
+  const hit = trial.lastHit ? object(trial.lastHit) : null;
+  return {
+    strike, strikeTimeLeft: number(trial.strikeTimeLeft, strikeDuration(strike), strikeDuration(strike)),
+    hp: number(trial.hp, maxHp, maxHp), relicCharges: Math.floor(number(trial.relicCharges, 0, 3)),
+    guard: trial.guard === 'spirit' || trial.guard === 'relic' ? trial.guard : null,
+    insight: number(trial.insight, 0, 27),
+    lastHit: hit ? { damage: number(hit.damage, 0), absorbed: number(hit.absorbed, 0) } : null,
+  };
+}
+
 function normalizeTrial(value: unknown, index: number): TribulationState | null {
   if (value == null) return null;
   const trial = object(value);
   const realm = REALMS[index + 1];
   if (!realm?.tribulation || trial.targetRealmIndex !== realm.index) throw new Error('Invalid realm trial');
-  const strike = Math.floor(number(trial.strike, 0, realm.tribulation.lightning.length - 1));
+  return { ...normalizeLightning(trial, realm.tribulation.lightning.length, 100), targetRealmIndex: realm.index };
+}
+
+function normalizeRefining(value: unknown, index: number, owned: readonly string[]): RefiningTrial | null {
+  if (value == null) return null;
+  const data = object(value);
+  const relicId = ownId(data.relicId, RELIC_MAP);
+  const tierId = ownId(data.tierId, REFINING_TIER_MAP);
+  const affixId = ownId(data.affixId, INSCRIPTION_MAP);
+  if (!relicId || !owned.includes(relicId) || !tierId || !affixId || index < REFINING_TIER_MAP[tierId].realmIndex) throw new Error('Invalid refining trial');
+  const maxHp = Math.max(100, number(data.maxHp, 100, 132));
   return {
-    targetRealmIndex: realm.index, strike, strikeTimeLeft: number(trial.strikeTimeLeft, strikeDuration(strike), strikeDuration(strike)),
-    hp: number(trial.hp, 100, 100), relicCharges: Math.floor(number(trial.relicCharges, 0, 3)),
-    guard: trial.guard === 'spirit' || trial.guard === 'relic' ? trial.guard : null,
-    insight: number(trial.insight, 0, 27),
-    lastHit: trial.lastHit ? { damage: number(object(trial.lastHit).damage, 0), absorbed: number(object(trial.lastHit).absorbed, 0) } : null,
+    ...normalizeLightning(data, REFINING_TIER_MAP[tierId].lightning.length, maxHp),
+    relicId, tierId, affixId, maxHp, strain: Math.floor(number(data.strain, 0, 3)),
   };
 }
 
@@ -244,6 +323,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
 
+    const tribulation = normalizeTrial(data.tribulation, index);
+    const refiningTrial = normalizeRefining(data.refiningTrial, index, ownedRelics);
+    if (tribulation && refiningTrial) return null;
+
     const migrated: GameState = {
       ...initial, realmIndex: index, unlockedSystems,
       activeTab: pending.length > 0 && unlockedSystems.includes('prestige') ? 'prestige' :
@@ -259,8 +342,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       heartDemon: number(data.heartDemon, 0),
       timeDew: number(data.timeDew, initial.timeDew, TIME_DEW_CAP),
       timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0, MAX_WARP_SECONDS),
-      tribulationFoundation: number(data.tribulationFoundation, 0, 28),
-      tribulation: normalizeTrial(data.tribulation, index),
+      tribulationFoundation: number(data.tribulationFoundation, 0, 35),
+      tribulation, refiningTrial,
       unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
       meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
         ? data.meridianFlowFocus : 'qi',
@@ -286,6 +369,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       bestTowerWave,
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
       clones: normalizeClones(data.clones),
+      sect: normalizeSect(data.sect), relicInscriptions: normalizeInscriptions(data.relicInscriptions, ownedRelics),
       discoveredCodex, reincarnationCount,
       lifeStartCodexCount: Math.floor(number(data.lifeStartCodexCount, reincarnationCount ? discoveredCodex.length : initial.lifeStartCodexCount, discoveredCodex.length)),
       daoFruits: number(data.daoFruits, 0),
@@ -308,7 +392,7 @@ export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object.fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
   return JSON.stringify({
     ...values, schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
-    pendingOfflineSummary: null, tribulationResult: null, logs: state.logs.slice(0, 25),
+    pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, logs: state.logs.slice(0, 25),
   });
 }
 

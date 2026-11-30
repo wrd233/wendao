@@ -72,7 +72,7 @@ export function PrestigePanel() {
           </div>
 
           <div className="p-3.5 rounded-lg bg-black/30 border border-white/10 text-xs space-y-1.5 text-[#c7c0b0]">
-            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、护道法宝及其器灵。</div>
+            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、护道法宝及其器灵和天劫词条。</div>
             <div>• 重置：当世境界、洞府布局与普通资源，并抽取全新【肉鸽先天命格】。</div>
             <div className="pt-1 text-sm text-[#e5b95c] font-semibold">
               {previewFruits > 0 ? `兵解可得 ${previewFruits} 枚历世道果` : '元婴期可兵解重修'}

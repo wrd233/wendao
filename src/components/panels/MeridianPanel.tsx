@@ -223,6 +223,21 @@ export function MeridianPanel() {
                     • 万象仙录：{state.discoveredCodex.length} / {req.minCodexCount} 条
                   </li>
                 )}
+                {req.minFaith && (
+                  <li className={state.sect.faith >= req.minFaith ? 'text-[#4ade80]' : ''}>
+                    • 宗门香火：{formatNumber(state.sect.faith)} / {formatNumber(req.minFaith)}
+                  </li>
+                )}
+                {req.minControlledVeins && (
+                  <li className={state.sect.controlledVeins.length >= req.minControlledVeins ? 'text-[#4ade80]' : ''}>
+                    • 宗门灵脉：{state.sect.controlledVeins.length} / {req.minControlledVeins} 处
+                  </li>
+                )}
+                {req.minInscribedRelics && (
+                  <li className={Object.keys(state.relicInscriptions).length >= req.minInscribedRelics ? 'text-[#4ade80]' : ''}>
+                    • 天劫淬铭：{Object.keys(state.relicInscriptions).length} / {req.minInscribedRelics} 件
+                  </li>
+                )}
                 {req.spiritStones && (
                   <li className={state.spiritStones >= req.spiritStones ? 'text-[#4ade80]' : ''}>
                     • 消耗灵石：{formatNumber(state.spiritStones)} / {formatNumber(req.spiritStones)}

@@ -1,0 +1,186 @@
+import { HERB_MAP } from '../data/herbs';
+import {
+  DISCIPLE_JOBS, DISCIPLE_NAMES, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES,
+  SECT_CYCLE_SECONDS, SECT_FOUNDING_COST, SPIRIT_ROOTS, VEIN_MAP,
+} from '../data/sect';
+import { getRealmByIndex } from '../data/realms';
+import type { GameState } from '../types/game';
+import type { Disciple, DiscipleJob, SectReport, SectState } from '../types/longLife';
+import type { DerivedStats } from '../types/modifiers';
+
+export function createSectState(): SectState {
+  return { name: null, disciples: [], serial: 0, faith: 0, controlledVeins: [], expedition: null };
+}
+
+export function emptySectReport(): SectReport {
+  return { stones: 0, faith: 0, veinFaith: 0, herbs: {}, fragments: 0, securedVeinId: null, contestedVeinId: null };
+}
+
+export function foundSect(state: GameState, proposed: string) {
+  const name = proposed.trim();
+  if (state.realmIndex < 6 || state.sect.name || !name || [...name].length > 16 || state.spiritStones < SECT_FOUNDING_COST) return null;
+  return { sect: { ...state.sect, name }, spiritStones: state.spiritStones - SECT_FOUNDING_COST };
+}
+
+export function recruitmentCost(state: GameState) {
+  return 1800 + state.sect.disciples.length * 950;
+}
+
+export function recruitDisciple(state: GameState, random = Math.random) {
+  const cost = recruitmentCost(state);
+  if (state.realmIndex < 6 || !state.sect.name || state.sect.disciples.length >= MAX_DISCIPLES || state.spiritStones < cost) return null;
+  const roots = Object.keys(SPIRIT_ROOTS);
+  const traits = Object.keys(DISCIPLE_TRAITS);
+  const id = state.sect.serial + 1;
+  const disciple: Disciple = {
+    id,
+    name: DISCIPLE_NAMES[(id - 1) % DISCIPLE_NAMES.length],
+    root: roots[Math.floor(random() * roots.length)],
+    trait: traits[Math.floor(random() * traits.length)],
+    rank: 1, job: 'mine', progressSec: 0,
+  };
+  return { disciple, nextState: { sect: { ...state.sect, serial: id, disciples: [...state.sect.disciples, disciple] }, spiritStones: state.spiritStones - cost } };
+}
+
+export function assignDisciple(state: GameState, id: number, job: DiscipleJob): SectState | null {
+  const disciple = state.sect.disciples.find((item) => item.id === id);
+  if (state.realmIndex < 6 || !state.sect.name || !disciple || disciple.job === job || !Object.hasOwn(DISCIPLE_JOBS, job) || state.sect.expedition?.discipleId === id) return null;
+  return { ...state.sect, disciples: state.sect.disciples.map((item) => item.id === id ? { ...item, job, progressSec: 0 } : item) };
+}
+
+export function infusionCost(state: GameState, disciple: Disciple) {
+  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * (.055 + .032 * (disciple.rank - 1)));
+}
+
+export function infuseDisciple(state: GameState, id: number) {
+  const disciple = state.sect.disciples.find((item) => item.id === id);
+  if (state.realmIndex < 6 || !state.sect.name || !disciple || disciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex)) return null;
+  const cost = infusionCost(state, disciple);
+  if (state.qi < cost) return null;
+  return {
+    qi: state.qi - cost,
+    sect: { ...state.sect, disciples: state.sect.disciples.map((item) => item.id === id ? { ...item, rank: item.rank + 1 } : item) },
+  };
+}
+
+export function disciplePower(disciple: Disciple): number {
+  const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
+  return Math.round(150 * disciple.rank ** 1.46 * root.power * DISCIPLE_TRAITS[disciple.trait].power);
+}
+
+export function availableVein(state: GameState, id: string): boolean {
+  const vein = VEIN_MAP[id];
+  return !!vein && !state.sect.controlledVeins.includes(id) && vein.prerequisite.every((required) => state.sect.controlledVeins.includes(required));
+}
+
+export function startExpedition(state: GameState, id: string, discipleId: number): SectState | null {
+  const disciple = state.sect.disciples.find((item) => item.id === discipleId);
+  if (state.realmIndex < 6 || !state.sect.name || state.sect.expedition || disciple?.job !== 'guard' || !availableVein(state, id)) return null;
+  return { ...state.sect, expedition: { veinId: id, discipleId, remainingSec: VEIN_MAP[id].seconds, contested: false } };
+}
+
+export function manifestationPower(stats: DerivedStats) {
+  return Math.floor(Math.sqrt(stats.swordDamage * stats.swordCount * stats.swordAttackSpeed * 15 + stats.caveLaserDps * 13) * 5);
+}
+
+export function manifestationCost(state: GameState) {
+  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * .028);
+}
+
+export function manifestAtVein(state: GameState, stats: DerivedStats) {
+  const expedition = state.sect.expedition;
+  if (state.realmIndex < 6 || !state.sect.name || !expedition?.contested || !availableVein(state, expedition.veinId)) return null;
+  const vein = VEIN_MAP[expedition.veinId];
+  const qiCost = manifestationCost(state);
+  if (manifestationPower(stats) < vein.defense || state.spirit < vein.spiritMin || state.qi < qiCost) return null;
+  return { qi: state.qi - qiCost, spirit: state.spirit - Math.ceil(vein.spiritMin * .18),
+    sect: { ...state.sect, controlledVeins: [...state.sect.controlledVeins, vein.id], expedition: null } };
+}
+
+export function sectFormationDps(state: GameState): number {
+  if (state.realmIndex < 6 || !state.sect.name || state.sect.faith <= 0) return 0;
+  const guardPower = state.sect.disciples.reduce((sum, disciple) => disciple.job === 'guard' ? sum + disciplePower(disciple) : sum, 0);
+  const faithFactor = state.sect.faith / (state.sect.faith + 3200);
+  return Math.round(Math.min(1750, (150 + guardPower * .32) * faithFactor * (1 + .12 * state.sect.controlledVeins.length)));
+}
+
+export function advanceSect(state: GameState, elapsedSec: number) {
+  const report = emptySectReport();
+  const nextState: Partial<GameState> = {};
+  if (state.realmIndex < 6 || !state.sect.name || !(elapsedSec > 0) || !Number.isFinite(elapsedSec)) return { report, nextState };
+
+  let expedition = state.sect.expedition;
+  let controlledVeins = state.sect.controlledVeins;
+  let captureSec = elapsedSec;
+  const produceVein = (id: string, seconds: number) => {
+    const vein = VEIN_MAP[id];
+    report.stones += seconds * vein.stonesRate;
+    report.veinFaith += seconds * vein.faithRate;
+  };
+
+  for (const id of controlledVeins) produceVein(id, elapsedSec);
+  if (expedition && !expedition.contested) {
+    const remaining = expedition.remainingSec - elapsedSec;
+    if (remaining > 1e-7) {
+      expedition = { ...expedition, remainingSec: remaining };
+    } else {
+      const disciple = state.sect.disciples.find((item) => item.id === expedition?.discipleId);
+      const vein = VEIN_MAP[expedition.veinId];
+      if (disciple && disciplePower(disciple) >= vein.defense) {
+        captureSec = expedition.remainingSec;
+        controlledVeins = [...controlledVeins, vein.id];
+        produceVein(vein.id, Math.max(0, -remaining));
+        expedition = null;
+        report.securedVeinId = vein.id;
+      } else {
+        expedition = { ...expedition, remainingSec: 0, contested: true };
+        report.contestedVeinId = vein.id;
+      }
+    }
+  }
+
+  const addHerbs = (id: string, count: number) => { report.herbs[id] = (report.herbs[id] ?? 0) + count; };
+  let guardFaith = 0;
+  const disciples = state.sect.disciples.map((disciple) => {
+    const elapsed = disciple.progressSec + elapsedSec;
+    const cycles = Math.floor((elapsed + 1e-7) / SECT_CYCLE_SECONDS);
+    if (cycles > 0) {
+      const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
+      const rate = 1.38 ** (disciple.rank - 1) * (root.job === disciple.job ? 1.17 : 1) *
+        (DISCIPLE_TRAITS[disciple.trait].output[disciple.job] ?? 1);
+      switch (disciple.job) {
+        case 'mine': {
+          const before = Math.min(cycles, Math.floor((disciple.progressSec + captureSec + 1e-7) / SECT_CYCLE_SECONDS));
+          report.stones += before * Math.round(rate * (190 + state.sect.controlledVeins.length * 32));
+          report.stones += (cycles - before) * Math.round(rate * (190 + controlledVeins.length * 32));
+          break;
+        }
+        case 'garden': addHerbs(disciple.rank >= 4 ? 'thunder_fungus' : 'crimson_ginseng', cycles * Math.max(1, Math.floor(rate * 2))); break;
+        case 'expedition':
+          report.stones += cycles * Math.round(rate * 95);
+          addHerbs('scorpion_grass', cycles * Math.max(1, Math.floor(rate)));
+          if (disciple.rank >= 3 && state.imprintedSweepWave >= 12) report.fragments += cycles;
+          break;
+        case 'guard': guardFaith += cycles * Math.round(rate * 21); break;
+      }
+    }
+    return { ...disciple, progressSec: Math.max(0, elapsed - cycles * SECT_CYCLE_SECONDS) };
+  });
+  const capacity = Math.max(0, FAITH_CAP - state.sect.faith);
+  report.faith = Math.min(capacity, report.veinFaith + guardFaith);
+  report.veinFaith = Math.min(capacity, report.veinFaith);
+  nextState.sect = { ...state.sect, disciples, controlledVeins, expedition, faith: state.sect.faith + report.faith };
+  if (report.stones > 0) nextState.spiritStones = state.spiritStones + report.stones;
+  if (report.fragments > 0) nextState.clones = { ...state.clones, fragments: state.clones.fragments + report.fragments };
+  if (Object.keys(report.herbs).length) {
+    const herbs = { ...state.herbs };
+    const codex = new Set(state.discoveredCodex);
+    for (const [id, count] of Object.entries(report.herbs)) {
+      herbs[id] = (herbs[id] ?? 0) + count;
+      codex.add(HERB_MAP[id].codexId);
+    }
+    nextState.herbs = herbs;
+    nextState.discoveredCodex = [...codex];
+  }
+  return { nextState, report };
+}

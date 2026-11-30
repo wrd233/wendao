@@ -1,4 +1,4 @@
-import type { CloneReport, CloneState, PracticeTrialState } from './longLife';
+import type { CloneReport, CloneState, LightningState, PracticeTrialState, RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
 export type SystemId =
@@ -8,6 +8,8 @@ export type SystemId =
   | 'alchemy'
   | 'gear'
   | 'clones'
+  | 'sect'
+  | 'refining'
   | 'codex'
   | 'prestige';
 
@@ -31,6 +33,9 @@ export interface RealmConfig {
     minTowerWave?: number;
     minCaveQi?: number;
     minCodexCount?: number;
+    minFaith?: number;
+    minControlledVeins?: number;
+    minInscribedRelics?: number;
     requireSmallCycle?: boolean;
     spiritStones?: number;
   };
@@ -41,15 +46,8 @@ export interface RealmConfig {
   };
 }
 
-export interface TribulationState {
+export interface TribulationState extends LightningState {
   targetRealmIndex: number;
-  strike: number;
-  strikeTimeLeft: number;
-  hp: number;
-  relicCharges: number;
-  guard: 'spirit' | 'relic' | null;
-  insight: number;
-  lastHit: { damage: number; absorbed: number } | null;
 }
 
 export interface MeridianNodeConfig {
@@ -204,6 +202,8 @@ export interface OfflineSummary {
   sweepRuns: number;
   newCodexUnlocked: string[];
   clones: CloneReport;
+  sect: SectReport;
+  refining: RefiningResult | null;
 }
 
 export interface AlchemyBatch {
@@ -276,6 +276,10 @@ export interface GameState {
   bestTowerWave: number;
   imprintedSweepWave: number;
   clones: CloneState;
+  sect: SectState;
+  relicInscriptions: Record<string, RelicInscription>;
+  refiningTrial: RefiningTrial | null;
+  refiningResult: RefiningResult | null;
 
   // 万象仙录（永久跨转生保留）
   discoveredCodex: string[];

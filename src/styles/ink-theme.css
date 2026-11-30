@@ -390,3 +390,14 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focu
 .longlife-row:hover { border-color: #e5b95c90; }
 .longlife-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem .75rem; padding: .7rem; border: 1px solid #e5b95c32; border-radius: .4rem; background: #141820; color: #c1b69d; font-size: .72rem; }
 .longlife-option p + p { margin-top: .25rem; }
+
+.sect-banner { background: radial-gradient(ellipse at 3% 4%, #3e3122, #15191e 71%); }
+.refining-banner { background: radial-gradient(ellipse at 3% 4%, #33263e, #141820 70%); }
+.sect-disciple, .sect-territory { display: grid; align-content: start; gap: .5rem; padding: .7rem; border: 1px solid #d5b46d38; background: #141a1f; border-radius: .45rem; }
+.sect-veins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.sect-territory:first-child, .sect-territory:last-child { grid-column: 1 / -1; }
+.sect-territory { color: #c1b69d; font-size: .75rem; }
+.sect-territory h4 { display: flex; align-items: center; gap: .4rem; color: #f1d49b; font-size: .9rem; }
+.sect-territory .ink-action { justify-self: start; }
+.sect-territory.is-held { border-color: #8ad7af73; background: #162721; }
+@media (max-width: 500px) { .sect-veins { grid-template-columns: 1fr; } }

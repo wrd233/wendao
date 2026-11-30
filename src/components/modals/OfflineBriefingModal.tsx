@@ -1,6 +1,8 @@
 import { CODEX_MAP } from '../../data/codex';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
+import { INSCRIPTION_MAP } from '../../data/refining';
+import { VEIN_MAP } from '../../data/sect';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { useGameStore } from '../../store/useGameStore';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -58,6 +60,20 @@ export function OfflineBriefingModal() {
             {summary.clones.towerRuns > 0 && <p>锁妖塔额外扫荡 {summary.clones.towerRuns} 次 · 古宝碎片 +{summary.clones.fragments}</p>}
             {summary.clones.trips > 0 && <p>下山游历 {summary.clones.trips} 趟{summary.clones.notices.length > 0 && ` · 待阅 ${summary.clones.notices.join('、')}`}</p>}
             {summary.clones.stones > 0 && <p>额外灵石 +{formatNumber(summary.clones.stones)} · 灵草 {Object.entries(summary.clones.herbs).map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、') || '0'}</p>}
+          </section>
+        )}
+        {(summary.sect.faith > 0 || summary.sect.stones > 0 || Object.keys(summary.sect.herbs).length > 0 || summary.sect.securedVeinId || summary.sect.contestedVeinId) && (
+          <section className="offline-rewards"><h3>宗门与灵脉</h3>
+            <p>香火 +{formatNumber(summary.sect.faith)}（灵脉供奉 {formatNumber(summary.sect.veinFaith)}）· 灵石 +{formatNumber(summary.sect.stones)}</p>
+            {Object.entries(summary.sect.herbs).length > 0 && <p>药园与探险 · {Object.entries(summary.sect.herbs).map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、')}</p>}
+            {summary.sect.fragments > 0 && <p>探险古宝碎片 +{summary.sect.fragments}</p>}
+            {summary.sect.securedVeinId && <p>弟子已占领 · {VEIN_MAP[summary.sect.securedVeinId].name}</p>}
+            {summary.sect.contestedVeinId && <p>{VEIN_MAP[summary.sect.contestedVeinId].name}遇强敌，等待法相降临。</p>}
+          </section>
+        )}
+        {summary.refining && (
+          <section className="offline-rewards"><h3>引雷台</h3>
+            <p>{RELIC_MAP[summary.refining.relicId].name} · {summary.refining.inscription ? `铭刻${INSCRIPTION_MAP[summary.refining.inscription.id].name}` : '承雷未成，原有词条照常生效'}</p>
           </section>
         )}
         {summary.newCodexUnlocked.length > 0 && (

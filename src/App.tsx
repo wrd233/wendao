@@ -4,12 +4,17 @@ import {
   Flame,
   Grid2X2,
   Hourglass,
+  Landmark,
   RotateCcw,
   Swords,
   Settings2,
   UsersRound,
   Wind,
+  Zap,
 } from 'lucide-react';
+import { RefiningModal } from './components/modals/RefiningModal';
+import { RefiningPanel } from './components/panels/RefiningPanel';
+import { SectPanel } from './components/panels/SectPanel';
 import { SaveModal } from './components/modals/SaveModal';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
@@ -38,6 +43,8 @@ const NAV_ITEMS: { id: SystemId; label: string; sub: string; icon: typeof Wind }
   { id: 'alchemy', label: '控火丹房', sub: '金丹 · 试药', icon: Flame },
   { id: 'codex', label: '万象仙录', sub: '收集 · 羁绊', icon: BookMarked },
   { id: 'clones', label: '元婴出窍', sub: '派遣 · 游历与拍卖', icon: UsersRound },
+  { id: 'sect', label: '开宗立派', sub: '弟子 · 灵脉版图', icon: Landmark },
+  { id: 'refining', label: '引雷台', sub: '化神 · 天劫淬宝', icon: Zap },
   { id: 'prestige', label: '兵解转生', sub: '元婴 · 先天命格', icon: RotateCcw },
 ];
 
@@ -182,12 +189,14 @@ export default function App() {
             </button>
           )}
           {state.activeTab === 'meridian' && <MeridianPanel />}
-          {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation} />}
+          {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation || !!state.refiningTrial} />}
           {state.activeTab === 'cave' && <CavePanel />}
           {state.activeTab === 'gear' && <GearPanel />}
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}
           {state.activeTab === 'clones' && <ClonePanel />}
+          {state.activeTab === 'sect' && <SectPanel />}
+          {state.activeTab === 'refining' && <RefiningPanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}
 
           {/* 底部修仙日志卷轴 */}
@@ -223,8 +232,9 @@ export default function App() {
       </div>
 
       {showSave && <SaveModal onClose={() => setShowSave(false)} />}
-      {!showSave && !state.tribulation && !state.tribulationResult && <OfflineBriefingModal />}
+      {!showSave && !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult && <OfflineBriefingModal />}
       <TribulationModal />
+      <RefiningModal />
     </div>
   );
 }

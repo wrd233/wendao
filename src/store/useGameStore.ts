@@ -9,17 +9,22 @@ import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex } from '../data/realms';
-import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
+import { INSCRIPTION_MAP } from '../data/refining';
+import { VEIN_MAP } from '../data/sect';
+import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   suppressedAlchemyResult, suppressionCost, TOXICITY_CAP } from '../engine/alchemyEngine';
 import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
-import type { CloneJob, JourneyDecision } from '../types/longLife';
+import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { MAX_WARP_SECONDS, settleCultivation, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
+import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
+import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
+import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, relicSlots, techniqueSlots } from '../engine/trialEngine';
 import { calculatePrestigeDaoFruits, canReincarnate, rollDestinyChoices } from '../engine/prestigeEngine';
 import {
@@ -28,7 +33,7 @@ import {
   meetsBreakthroughRequirements,
   spiritGuardCost,
   startTribulation,
-  TRIBULATION_GUARD_WINDOW,
+  lightningGuard,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
 import type { FireMode, GameState, SystemId } from '../types/game';
@@ -138,6 +143,16 @@ export interface GameActions {
   assignCloneJob: (slot: number, job: CloneJob) => void;
   settleJourney: (serial: number, decision: JourneyDecision) => void;
   forgeAncientRelic: () => void;
+  establishSect: (name: string) => void;
+  recruitSectDisciple: () => void;
+  assignDiscipleJob: (id: number, job: DiscipleJob) => void;
+  infuseSectDisciple: (id: number) => void;
+  dispatchVeinExpedition: (veinId: string, discipleId: number) => void;
+  manifestSectAvatar: () => void;
+  withdrawSectExpedition: () => void;
+  beginRefinement: (relicId: string, tierId: string, payment: RefiningPayment) => void;
+  defendRefinement: (guard: 'spirit' | 'relic') => void;
+  dismissRefinementResult: () => void;
 
   // 存档管理
   saveNow: () => void;
@@ -221,10 +236,36 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         logs: logs.length ? [...logs.reverse(), ...state.logs].slice(0, 40) : state.logs,
       };
       const clones = advanceClones({ ...state, ...production }, dtSec, stats.dropRateMultiplier);
-      return { ...production, ...clones.nextState };
+      const dispatched = { ...production, ...clones.nextState };
+      const sect = advanceSect({ ...state, ...dispatched }, dtSec);
+      const updated = { ...dispatched, ...sect.nextState };
+      if (sect.report.securedVeinId) {
+        updated.logs = [makeLog('loot', `弟子攻占【${VEIN_MAP[sect.report.securedVeinId].name}】。`), ...updated.logs].slice(0, 40);
+      }
+      if (sect.report.contestedVeinId) {
+        updated.logs = [makeLog('info', `【${VEIN_MAP[sect.report.contestedVeinId].name}】遇强敌，等候法相降临。`), ...updated.logs].slice(0, 40);
+      }
+      return updated;
     });
-    if (!previousTrial) return;
     const state = get();
+    if (state.refiningTrial) {
+      const { nextState, result, struck } = advanceRefining(state, dtSec);
+      if (result) {
+        const affix = result.inscription ? INSCRIPTION_MAP[result.inscription.id].name : null;
+        set({ ...nextState, refiningResult: result,
+          logs: [makeLog(affix ? 'loot' : 'info', affix ? `【${RELIC_MAP[result.relicId].name}】铭刻天劫词条【${affix}】。`
+            : `【${RELIC_MAP[result.relicId].name}】淬宝未成。`), ...state.logs].slice(0, 40),
+        });
+        if (affix) inkSynth.playBreakthrough();
+        else inkSynth.playThunder();
+      } else {
+        set(nextState);
+        if (struck) inkSynth.playThunder();
+      }
+      if (struck) get().saveNow();
+      return;
+    }
+    if (!previousTrial) return;
     const immune = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
     const strain = Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
@@ -317,13 +358,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   guardTribulation: (guard) => {
     const state = get();
     const trial = state.tribulation;
-    if (!trial || trial.guard || trial.strikeTimeLeft > TRIBULATION_GUARD_WINDOW) return;
-    const cost = guard === 'spirit' ? spiritGuardCost(trial.targetRealmIndex) : 0;
-    if (state.spirit < cost || (guard === 'relic' && trial.relicCharges === 0)) return;
-    set({
-      spirit: state.spirit - cost,
-      tribulation: { ...trial, guard, relicCharges: trial.relicCharges - Number(guard === 'relic') },
-    });
+    if (!trial) return;
+    const defense = lightningGuard(trial, guard, state.spirit, spiritGuardCost(trial.targetRealmIndex));
+    if (!defense) return;
+    set({ spirit: defense.spirit, tribulation: defense.trial });
     inkSynth.playChime(3);
     get().saveNow();
   },
@@ -679,6 +717,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         daoFruits: s.daoFruits + gained,
         daoUpgrades: s.daoUpgrades,
         inheritedRelicIds: selectedRelics, trials,
+        relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
         ownedRelics: keptRelics,
         equippedRelics: equipped.slice(0, relicSlots({ trials })),
         relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
@@ -730,6 +769,79 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set({ ...forged, logs: [makeLog('loot', '合成古宝【巡天道印】。'), ...state.logs].slice(0, 40) });
     get().saveNow();
   },
+
+  establishSect: (name) => {
+    const state = get();
+    const updates = foundSect(state, name);
+    if (!updates) return;
+    set({ ...updates, logs: [makeLog('breakthrough', `开山立宗，【${updates.sect.name}】告成。`), ...state.logs].slice(0, 40) });
+    inkSynth.playBreakthrough();
+    get().saveNow();
+  },
+
+  recruitSectDisciple: () => {
+    const state = get();
+    const entry = recruitDisciple(state);
+    if (!entry) return;
+    set({ ...entry.nextState, logs: [makeLog('info', `【${entry.disciple.name}】拜入宗门。`), ...state.logs].slice(0, 40) });
+    get().saveNow();
+  },
+
+  assignDiscipleJob: (id, job) => {
+    const sect = assignDisciple(get(), id, job);
+    if (!sect) return;
+    set({ sect });
+    get().saveNow();
+  },
+
+  infuseSectDisciple: (id) => {
+    const updates = infuseDisciple(get(), id);
+    if (!updates) return;
+    set(updates);
+    inkSynth.playChime(5);
+    get().saveNow();
+  },
+
+  dispatchVeinExpedition: (veinId, discipleId) => {
+    const sect = startExpedition(get(), veinId, discipleId);
+    if (!sect) return;
+    set({ sect });
+    get().saveNow();
+  },
+
+  manifestSectAvatar: () => {
+    const state = get();
+    const updates = manifestAtVein(state, computeDerivedStats(state));
+    if (!updates) return;
+    set({ ...updates, logs: [makeLog('loot', `法相降临，夺得【${VEIN_MAP[state.sect.expedition!.veinId].name}】。`), ...state.logs].slice(0, 40) });
+    inkSynth.playBreakthrough();
+    get().saveNow();
+  },
+
+  withdrawSectExpedition: () => {
+    const state = get();
+    if (!state.sect.expedition) return;
+    set({ sect: { ...state.sect, expedition: null } });
+    get().saveNow();
+  },
+
+  beginRefinement: (relicId, tierId, payment) => {
+    const updates = startRefining(get(), relicId, tierId, payment);
+    if (!updates) return;
+    set(updates);
+    inkSynth.playChime(1);
+    get().saveNow();
+  },
+
+  defendRefinement: (guard) => {
+    const updates = guardRefining(get(), guard);
+    if (!updates) return;
+    set(updates);
+    inkSynth.playChime(3);
+    get().saveNow();
+  },
+
+  dismissRefinementResult: () => set({ refiningResult: null }),
 
   saveNow: () => {
     const state = get();

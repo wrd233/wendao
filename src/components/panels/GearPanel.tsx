@@ -1,4 +1,5 @@
 import { BookOpen, Sparkles } from 'lucide-react';
+import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
 import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -92,6 +93,7 @@ export function GearPanel() {
               const equipped = state.equippedRelics.includes(r.id);
               const exp = Math.floor(state.relicSpiritExp[r.id] ?? 0);
               const spiritLv = relicSpiritLevel(exp);
+              const inscription = state.relicInscriptions[r.id];
               return (
                 <div
                   key={r.id}
@@ -125,6 +127,7 @@ export function GearPanel() {
                       <span className="text-[10px] text-[#948e82]">{r.acquisition ?? (r.sweepMinWave ? `拓印 ${r.sweepMinWave} 层扫荡` : `第 ${r.dropWave} 层掉落`)}</span>
                     )}
                   </div>
+                  {inscription && <p className="text-xs text-[#d7b8f0]">天劫 · {INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}</p>}
                   {owned && spiritLv < MAX_RELIC_LEVEL && <div className="pt-2">
                     <div className="ink-meter" role="progressbar" aria-label={`${r.name}温养进度`} aria-valuemin={spiritLv ** 2 * 25} aria-valuemax={(spiritLv + 1) ** 2 * 25} aria-valuenow={exp}>
                       <div style={{ width: `${(exp - spiritLv ** 2 * 25) / ((2 * spiritLv + 1) * 25) * 100}%` }} />

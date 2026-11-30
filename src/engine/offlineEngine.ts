@@ -6,6 +6,8 @@ import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine'
 import { evaluateGameCave } from './caveGrid';
 import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
+import { advanceSect, emptySectReport } from './sectEngine';
+import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
 import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 
@@ -37,7 +39,7 @@ export function calculateOfflineProgress(
   const summary: OfflineSummary = {
     elapsedSec, effectiveSec, condensedSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
     spiritStonesGained: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
-    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], clones: emptyCloneReport(),
+    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
   };
   if (elapsedSec === 0) return { nextState: {}, summary };
 
@@ -126,7 +128,15 @@ export function calculateOfflineProgress(
   const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
 
-  const settled = { ...production, ...clones.nextState };
+  const dispatched = { ...state, ...production, ...clones.nextState };
+  const sect = advanceSect(dispatched, effectiveSec);
+  summary.sect = sect.report;
+  const refining = advanceRefining(dispatched, effectiveSec);
+  summary.refining = refining.result;
+  const settled = {
+    ...production, ...clones.nextState, ...sect.nextState, ...refining.nextState,
+    ...(refining.result && elapsedSec < OFFLINE_NOTICE_SEC ? { refiningResult: refining.result } : {}),
+  };
   const completion = completePracticeTrial({ ...state, ...settled });
   const nextState = { ...settled, ...completion?.nextState };
   summary.qiGained = cultivation.qi - state.qi;

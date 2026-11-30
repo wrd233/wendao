@@ -1,9 +1,6 @@
 import type { RealmConfig } from '../types/game';
 
-/**
- * 境界配置表（V1 完整跑通：炼气 → 筑基 → 金丹 → 元婴 → 化神门槛）
- * Codex 后续可在此平滑追加 化神中后期 / 炼虚 / 合体 / 大乘 / 飞升上界。
- */
+/** 炼气至炼虚的破境资源、试炼与系统解锁。 */
 export const REALMS: RealmConfig[] = [
   {
     id: 'qi_1',
@@ -110,16 +107,37 @@ export const REALMS: RealmConfig[] = [
     id: 'deity_1',
     index: 6,
     name: '化神尊者',
-    stageLabel: 'V2 宗门序章',
-    description: '灵压盖世，已触及 V1 顶峰，可通过兵解重修集齐图鉴与极限流派！',
+    stageLabel: '初开山门',
+    description: '立宗招徒，夺取第一条灵脉；在引雷台为法宝淬铭。',
     qiCap: 24000000,
     spiritCapBonus: 3000,
     tribulation: {
       lightning: [7, 8, 9, 10, 11, 12, 13, 14, 18],
-      unlockHint: '已抵达本世最高境界。可继续冲击锁妖塔，或兵解积攒历世道果。',
+      unlockHint: '宗门与引雷台开启。第三具分身亦可受命。',
     },
-    breakthroughReq: { qi: 24000000, spiritMin: 0 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige'],
+    breakthroughReq: { qi: 20000000, spiritMin: 1950, minTowerWave: 40, minFaith: 480, minControlledVeins: 1, spiritStones: 16000 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+  },
+  {
+    id: 'deity_2', index: 7, name: '化神圆满', stageLabel: '天脉问道',
+    description: '凝聚香火、稳固两处灵脉，并携天劫神兵登塔问道。',
+    qiCap: 90000000, spiritCapBonus: 4400,
+    breakthroughReq: {
+      qi: 72000000, spiritMin: 3200, minTowerWave: 50, minCodexCount: 32, minFaith: 4500,
+      minControlledVeins: 2, minInscribedRelics: 1, spiritStones: 32000,
+    },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+  },
+  {
+    id: 'void_refiner_1', index: 8, name: '炼虚初期', stageLabel: '大道叩门',
+    description: '本世已入炼虚，仍可继续征伐天脉、淬炼本命法宝与挑战轮回。',
+    qiCap: 240000000, spiritCapBonus: 7200,
+    tribulation: {
+      lightning: [11, 12, 13, 14, 15, 16, 17, 19, 24],
+      unlockHint: '已晋炼虚。祖庭和本命法宝仍可继续成长。',
+    },
+    breakthroughReq: { qi: 240000000, spiritMin: 0 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
 ];
 

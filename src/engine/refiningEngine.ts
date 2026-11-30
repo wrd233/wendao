@@ -1,0 +1,79 @@
+import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
+import type { RefiningTier } from '../data/refining';
+import type { GameState } from '../types/game';
+import type { RefiningResult, RefiningTrial, RelicInscription } from '../types/longLife';
+import type { StatModifier } from '../types/modifiers';
+import { relicSpiritLevel } from './progressionEngine';
+import { advanceLightning, lightningGuard, strikeDuration } from './tribulationEngine';
+
+export type RefiningPayment = 'stones' | 'karma';
+
+export function canBeginRefining(state: GameState, relicId: string, tier: RefiningTier, payment: RefiningPayment) {
+  return state.realmIndex >= tier.realmIndex && state.ownedRelics.includes(relicId) && state.spirit >= tier.minSpirit &&
+    !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult &&
+    (payment === 'stones' ? state.spiritStones >= tier.stones : state.heartDemon >= tier.karma);
+}
+
+export function startRefining(state: GameState, relicId: string, tierId: string, payment: RefiningPayment, random = Math.random) {
+  if (!Object.hasOwn(REFINING_TIER_MAP, tierId) || (payment !== 'stones' && payment !== 'karma')) return null;
+  const tier = REFINING_TIER_MAP[tierId];
+  if (!canBeginRefining(state, relicId, tier, payment)) return null;
+  const level = relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0);
+  const maxHp = 100 + level * 2 + Math.min(12, state.tribulationFoundation);
+  const affix = INSCRIPTIONS[Math.floor(random() * INSCRIPTIONS.length)];
+  const refiningTrial: RefiningTrial = {
+    relicId, tierId, affixId: affix.id, maxHp, hp: maxHp, strike: 0, strikeTimeLeft: strikeDuration(0),
+    relicCharges: 1 + Math.floor(level / 4), guard: null, insight: 0, lastHit: null,
+    strain: Math.min(2, Math.floor(state.heartDemon / 120)) + Number(payment === 'karma'),
+  };
+  return {
+    refiningTrial,
+    spiritStones: state.spiritStones - (payment === 'stones' ? tier.stones : 0),
+    heartDemon: state.heartDemon - (payment === 'karma' ? tier.karma : 0),
+  };
+}
+
+export function guardRefining(state: GameState, guard: 'spirit' | 'relic') {
+  const trial = state.refiningTrial;
+  if (!trial) return null;
+  const defended = lightningGuard(trial, guard, state.spirit, REFINING_TIER_MAP[trial.tierId].guardCost);
+  return defended ? { refiningTrial: defended.trial, spirit: defended.spirit } : null;
+}
+
+export function advanceRefining(state: GameState, elapsedSec: number): { nextState: Partial<GameState>; result: RefiningResult | null; struck: boolean } {
+  const initial = state.refiningTrial;
+  if (!initial || !Number.isFinite(elapsedSec) || elapsedSec <= 0) return { nextState: {}, result: null, struck: false };
+  let trial: RefiningTrial = initial;
+  const tier = REFINING_TIER_MAP[trial.tierId];
+  let remaining = elapsedSec;
+  let struck = false;
+  while (remaining > 0) {
+    const advanced = advanceLightning(trial, tier.lightning, remaining, trial.strain);
+    trial = advanced.trial;
+    remaining = advanced.remainingSec;
+    struck ||= advanced.outcome !== 'waiting';
+    if (advanced.outcome === 'success' || advanced.outcome === 'failed') {
+      const inscription = advanced.outcome === 'success' ? { id: trial.affixId, tierId: trial.tierId } : null;
+      return {
+        nextState: {
+          refiningTrial: null,
+          relicInscriptions: inscription ? { ...state.relicInscriptions, [trial.relicId]: inscription } : state.relicInscriptions,
+        },
+        result: { relicId: trial.relicId, inscription },
+        struck,
+      };
+    }
+  }
+  return { nextState: { refiningTrial: trial }, result: null, struck };
+}
+
+export function inscriptionModifiers(relicId: string, inscription: RelicInscription): StatModifier[] {
+  const affix = INSCRIPTION_MAP[inscription.id];
+  const strength = REFINING_TIER_MAP[inscription.tierId].strength;
+  return affix.effects.map((effect) => ({
+    ...effect,
+    id: `inscription_${relicId}_${effect.stat}`,
+    source: affix.name,
+    value: effect.bucket === 'more' ? 1 + (effect.value - 1) * strength : effect.value * strength,
+  }));
+}

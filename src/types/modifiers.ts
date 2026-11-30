@@ -3,6 +3,8 @@ export type StatId =
   | 'spiritPerSec'
   | 'spiritMax'
   | 'swordDamage'
+  | 'thunderDamageMultiplier'
+  | 'swordTrueFraction'
   | 'swordCount'
   | 'swordAttackSpeed'
   | 'critChance'
@@ -41,6 +43,7 @@ export interface TriggerRule {
   /** 逻辑处理标签，由 CombatEngine / TriggerBus 解释执行 */
   effectKey:
     | 'crit_spawn_thunder'
+    | 'inscribed_thunder'
     | 'thunder_gain_sword_intent'
     | 'intent_release_sword_rain'
     | 'poison_explode_spread'
@@ -66,6 +69,9 @@ export interface DerivedStats {
   critMultiplier: number;
   poisonDamageMultiplier: number;
   caveLaserDps: number;
+  sectFormationDps: number;
+  thunderDamageMultiplier: number;
+  swordTrueFraction: number;
   herbGrowthSpeed: number;
   alchemyQualityBonus: number;
   breakthroughSuccessBonus: number;

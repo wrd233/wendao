@@ -34,3 +34,69 @@ export interface PracticeTrialState {
   activeId: string | null;
   completed: string[];
 }
+
+export type DiscipleJob = 'mine' | 'garden' | 'expedition' | 'guard';
+
+export interface Disciple {
+  id: number;
+  name: string;
+  root: string;
+  trait: string;
+  rank: number;
+  job: DiscipleJob;
+  progressSec: number;
+}
+
+export interface SectExpedition {
+  veinId: string;
+  discipleId: number;
+  remainingSec: number;
+  contested: boolean;
+}
+
+export interface SectState {
+  name: string | null;
+  disciples: Disciple[];
+  serial: number;
+  faith: number;
+  controlledVeins: string[];
+  expedition: SectExpedition | null;
+}
+
+export interface SectReport {
+  stones: number;
+  faith: number;
+  veinFaith: number;
+  herbs: Record<string, number>;
+  fragments: number;
+  securedVeinId: string | null;
+  contestedVeinId: string | null;
+}
+
+export interface RelicInscription {
+  id: string;
+  tierId: string;
+}
+
+export interface LightningState {
+  strike: number;
+  strikeTimeLeft: number;
+  hp: number;
+  relicCharges: number;
+  guard: 'spirit' | 'relic' | null;
+  insight: number;
+  lastHit: { damage: number; absorbed: number } | null;
+}
+
+export interface RefiningTrial extends LightningState {
+  relicId: string;
+  tierId: string;
+  affixId: string;
+  maxHp: number;
+  strain: number;
+}
+
+export interface RefiningResult {
+  relicId: string;
+  inscription: RelicInscription | null;
+}

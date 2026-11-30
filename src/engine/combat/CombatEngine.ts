@@ -133,6 +133,7 @@ export class CombatEngine {
   private spawnTimer = 0;
   private attackTimer = 0;
   private laserTimer = 0;
+  private sectTimer = 0;
   private ultimateCharge = 35;
   private swordIntentStacks = 0;
   private kills = 0;
@@ -181,6 +182,7 @@ export class CombatEngine {
     this.velocity = { x: 0, y: 0 };
     this.attackTimer = 0;
     this.laserTimer = 0;
+    this.sectTimer = 1.8;
     this.invulnTimer = 0;
     this.shake = 0;
     this.soundCooldown = 0;
@@ -353,7 +355,7 @@ export class CombatEngine {
     let poisonMult = base.poisonDamageMultiplier;
     let laserFlat = base.caveLaserDps;
     let laserMore = 1;
-    let thunderMult = 1;
+    let thunderMult = base.thunderDamageMultiplier;
     let ultimateMult = 1;
     let dropRate = base.dropRateMultiplier;
     let toxicity = this.callbacks.getToxicity();
@@ -385,6 +387,8 @@ export class CombatEngine {
       poisonMult,
       toxicity,
       caveLaserDps: laserFlat * laserMore,
+      sectFormationDps: base.sectFormationDps,
+      swordTrueFraction: base.swordTrueFraction,
       thunderMult,
       ultimateMult,
       dropRate: Math.min(4, dropRate),
@@ -474,6 +478,17 @@ export class CombatEngine {
       }
     }
 
+    if (stats.sectFormationDps > 0 && this.enemies.length > 0) {
+      this.sectTimer -= dt;
+      if (this.sectTimer <= 0) {
+        this.sectTimer = 1.8;
+        const target = this.findNearestEnemy(this.player.x, this.player.y)!;
+        this.effects.push({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 135, life: .42, maxLife: .42 });
+        const group = this.enemies.filter((enemy) => Math.hypot(enemy.x - target.x, enemy.y - target.y) <= 135).slice(0, 5);
+        for (const enemy of group) this.damageEnemy(enemy, stats.sectFormationDps * 1.8, false, 'true', '#f2cf86');
+      }
+    }
+
     // 5. 更新飞剑弹道
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const p = this.projectiles[i];
@@ -503,6 +518,7 @@ export class CombatEngine {
       for (const e of this.enemies) {
         if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 9) {
           this.damageEnemy(e, p.damage, p.isCrit, 'sword', p.isCrit ? '#e5b95c' : '#4fd1c5');
+          if (stats.swordTrueFraction > 0) this.damageEnemy(e, p.damage * stats.swordTrueFraction, false, 'true', '#f4deaf');
           // 丹毒流附加毒伤
           if (toxicity > 5 && stats.poisonMult > 1.05) {
             const pDmg = p.damage * 0.25 * (stats.poisonMult - 1);
@@ -511,6 +527,9 @@ export class CombatEngine {
           // 触发器：暴击引雷
           if (p.isCrit && stats.triggers.has('crit_spawn_thunder')) {
             this.spawnThunder(e, stats.swordDamage * 1.5, stats);
+          }
+          if (p.isCrit && stats.triggers.has('inscribed_thunder')) {
+            this.spawnThunder(e, stats.swordDamage * .85, stats);
           }
           if (p.isCrit && stats.triggers.has('crit_void_sword') && ++this.critStreak % 5 === 0) {
             const target = e.hp > 0 ? e : this.findNearestEnemy(e.x, e.y);

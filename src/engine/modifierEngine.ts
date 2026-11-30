@@ -1,3 +1,6 @@
+import { INSCRIPTION_MAP } from '../data/refining';
+import { inscriptionModifiers } from './refiningEngine';
+import { sectFormationDps } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
@@ -15,6 +18,8 @@ const BASE_STATS: Record<StatId, number> = {
   swordDamage: 14,
   swordCount: 1,
   swordAttackSpeed: 1.1,
+  thunderDamageMultiplier: 1,
+  swordTrueFraction: 0,
   critChance: 0.08,
   critMultiplier: 1.75,
   poisonDamageMultiplier: 1,
@@ -154,6 +159,12 @@ export function computeDerivedStats(
     if (!r) continue;
     modifiers.push(...r.modifiers);
     if (r.triggers) activeTriggers.push(...r.triggers);
+    const inscription = state.relicInscriptions[rid];
+    if (inscription) {
+      modifiers.push(...inscriptionModifiers(rid, inscription));
+      const triggers = INSCRIPTION_MAP[inscription.id].triggers;
+      if (triggers) activeTriggers.push(...triggers);
+    }
     if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
     if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
 
@@ -288,6 +299,9 @@ export function computeDerivedStats(
     critMultiplier,
     poisonDamageMultiplier,
     caveLaserDps,
+    sectFormationDps: sectFormationDps(state),
+    thunderDamageMultiplier: computeStat('thunderDamageMultiplier', modifiers),
+    swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
     herbGrowthSpeed,
     alchemyQualityBonus,
     breakthroughSuccessBonus,
