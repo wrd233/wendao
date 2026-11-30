@@ -1,0 +1,54 @@
+import { ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
+import type { CombatProfile, EncounterChoice, RoguelikeBoon } from '../../types/combat';
+
+const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
+
+export function rollBoonChoices(
+  wave: number,
+  profile: CombatProfile,
+  taken: readonly RoguelikeBoon[],
+  random = Math.random,
+): RoguelikeBoon[] {
+  const pool = ROGUELIKE_BOONS.filter((boon) => wave >= (boon.minWave ?? 1) && !taken.some(({ id }) => id === boon.id));
+  const choices: RoguelikeBoon[] = [];
+  while (choices.length < 3 && pool.length > 0) {
+    const weights = pool.map((boon) => {
+      const matching = profile.archetypes.filter((tag) => tag !== 'universal' && tag === boon.archetype).length;
+      return RARITY_WEIGHT[boon.rarity] * (1 + Math.min(3, matching) * .15);
+    });
+    let ticket = random() * weights.reduce((sum, weight) => sum + weight, 0);
+    const index = weights.findIndex((weight) => (ticket -= weight) < 0);
+    choices.push(...pool.splice(index < 0 ? pool.length - 1 : index, 1));
+  }
+  return choices;
+}
+
+export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = Math.random) {
+  const pool = ENCOUNTERS.filter((event) => wave >= event.minWave && !seen.has(event.id));
+  return pool[Math.floor(random() * pool.length)] ?? null;
+}
+
+export function encounterLock(choice: EncounterChoice, profile: CombatProfile): string | null {
+  if (profile.realmIndex < (choice.realmMin ?? 0)) {
+    return choice.realmMin === 2 ? '需要筑基境界' : '需要金丹境界';
+  }
+  if (profile.spirit < (choice.spiritMin ?? 0)) return `需要 ${choice.spiritMin} 神识`;
+  if (profile.spiritStones < (choice.costStones ?? 0)) return `需要 ${choice.costStones} 灵石`;
+  return null;
+}
+
+export function resolveEncounter(choice: EncounterChoice, random = Math.random) {
+  const succeeded = choice.chance === undefined || random() < choice.chance;
+  return { succeeded, reward: succeeded ? choice.reward : choice.fallback ?? {} };
+}
+
+export type DamageKind = 'sword' | 'poison' | 'true';
+
+export function towerDamage(wave: number, raw: number, maxHp: number, kind: DamageKind): number {
+  const segment = getTowerSegment(wave);
+  let damage = raw;
+  if (kind === 'sword') damage *= 1 - segment.armorReduction;
+  if (kind === 'poison') damage *= 1 - segment.poisonResist;
+  if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) damage *= .45;
+  return Math.max(1, damage);
+}

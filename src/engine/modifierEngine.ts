@@ -1,4 +1,4 @@
-import { CODEX_ENTRIES, CODEX_SYNERGIES } from '../data/codex';
+import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { getRealmByIndex } from '../data/realms';
@@ -169,11 +169,9 @@ export function computeDerivedStats(
       modifiers.push(entry.passiveModifier);
     }
   }
-  for (const syn of CODEX_SYNERGIES) {
-    if (syn.requiredCodexIds.every((id) => discoveredSet.has(id))) {
-      modifiers.push(...syn.modifiers);
-      if (syn.triggers) activeTriggers.push(...syn.triggers);
-    }
+  for (const synergy of getActiveSynergies(state.discoveredCodex)) {
+    modifiers.push(...synergy.modifiers);
+    if (synergy.triggers) activeTriggers.push(...synergy.triggers);
   }
   const codexCritBonus = discoveredSet.size * 0.04;
   if (codexCritBonus > 0) {
@@ -229,7 +227,7 @@ export function computeDerivedStats(
   // 6. 跨系统黑科技桥接（Cross-System Bridges）
   let poisonMultiplierFromToxicity = 1;
   if (hasPoisonBridge && state.pillToxicity > 0) {
-    poisonMultiplierFromToxicity = 1 + 0.12 * Math.pow(state.pillToxicity, 0.78);
+    poisonMultiplierFromToxicity = 1 + 0.09 * Math.pow(Math.min(900, state.pillToxicity), 0.75);
     modifiers.push({
       id: 'bridge_toxicity',
       source: '黑科技·化毒反噬',

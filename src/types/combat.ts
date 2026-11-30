@@ -1,3 +1,6 @@
+import type { ArchetypeTag } from './game';
+import type { TriggerRule } from './modifiers';
+
 export type CombatControlMode = 'manual_kite' | 'auto_pilot';
 
 export interface Vec2 {
@@ -5,12 +8,15 @@ export interface Vec2 {
   y: number;
 }
 
+export type BoonRarity = 'common' | 'rare' | 'epic' | 'mythic';
+
 export interface RoguelikeBoon {
   id: string;
   name: string;
-  rarity: 'common' | 'rare' | 'epic' | 'mythic';
-  archetype: 'sword' | 'poison' | 'formation' | 'universal';
+  rarity: BoonRarity;
+  archetype: ArchetypeTag;
   description: string;
+  minWave?: number;
   effect: {
     swordDamageMore?: number;
     swordCountFlat?: number;
@@ -18,13 +24,57 @@ export interface RoguelikeBoon {
     critChanceFlat?: number;
     critMultFlat?: number;
     poisonMultMore?: number;
+    poisonPrimer?: number;
     caveLaserMore?: number;
-    triggerKey?:
-      | 'crit_spawn_thunder'
-      | 'thunder_gain_sword_intent'
-      | 'intent_release_sword_rain'
-      | 'poison_explode_spread';
+    caveLaserFlat?: number;
+    thunderMore?: number;
+    ultimateMore?: number;
+    waveHeal?: number;
+    dropRateMore?: number;
+    triggers?: TriggerRule['effectKey'][];
   };
+}
+
+export interface CombatProfile {
+  archetypes: ArchetypeTag[];
+  realmIndex: number;
+  spirit: number;
+  spiritStones: number;
+}
+
+export interface EncounterReward {
+  stones?: number;
+  herb?: [id: string, count: number];
+  heal?: number;
+  charge?: number;
+  boonId?: string;
+}
+
+export interface EncounterChoice {
+  id: string;
+  name: string;
+  description: string;
+  costStones?: number;
+  spiritMin?: number;
+  realmMin?: number;
+  chance?: number;
+  reward: EncounterReward;
+  fallback?: EncounterReward;
+}
+
+export interface CombatEncounter {
+  id: string;
+  name: string;
+  description: string;
+  minWave: number;
+  codexId: string;
+  choices: readonly [EncounterChoice, EncounterChoice, EncounterChoice];
+}
+
+export interface CombatLoot {
+  spiritStones: number;
+  herbs: Record<string, number>;
+  newCodexIds: string[];
 }
 
 export interface CombatHudSnapshot {
@@ -35,16 +85,15 @@ export interface CombatHudSnapshot {
   maxWaveReachedInRun: number;
   playerHp: number;
   playerMaxHp: number;
-  ultimateCharge: number; // 0..100
+  ultimateCharge: number;
   swordIntentStacks: number;
   kills: number;
   dpsEstimate: number;
   controlMode: CombatControlMode;
   activeBoons: RoguelikeBoon[];
   pendingBoonChoices: RoguelikeBoon[];
-  runLoot: {
-    spiritStones: number;
-    herbs: Record<string, number>;
-    newCodexIds: string[];
-  };
+  encounter: CombatEncounter | null;
+  encounterOutcome: string | null;
+  autoChoiceTimeLeft: number | null;
+  runLoot: CombatLoot;
 }

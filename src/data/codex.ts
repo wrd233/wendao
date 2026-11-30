@@ -1,6 +1,10 @@
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
+import type { StatId } from '../types/modifiers';
+import { HERBS } from './herbs';
+import { CAVE_OVERLOAD, LIFE_LEECH, RELICS, TECHNIQUES, THUNDERSTORM, VOID_SWORD } from './relicsAndTechniques';
+import { ENCOUNTERS, TOWER_CODEX_MILESTONES } from './roguelike';
 
-export const CODEX_ENTRIES: CodexEntryConfig[] = [
+const ORIGINAL_ENTRIES: CodexEntryConfig[] = [
   // 灵草类
   {
     id: 'codex_herb_green',
@@ -117,12 +121,46 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
   },
 ];
 
+function expandEntry(
+  id: string, category: CodexEntryConfig['category'], name: string, rarity: CodexEntryConfig['rarity'],
+  description: string, acquisition: string, stat: StatId, value: number,
+): CodexEntryConfig {
+  const original = ORIGINAL_ENTRIES.find((entry) => entry.id === id);
+  return original ? { ...original, acquisition } : {
+    id, category, name, rarity, description, acquisition,
+    passiveModifier: { id, source: name, stat, bucket: 'additive', value },
+  };
+}
+
+export const CODEX_ENTRIES: CodexEntryConfig[] = [
+  ...HERBS.map((herb) => {
+    const parent = HERBS.find((candidate) => candidate.mutatesIntoId === herb.id);
+    const acquisition = herb.seedCostStones > 0
+      ? `灵田种植${herb.dropWave ? `，或锁妖塔第 ${herb.dropWave} 层起掉落` : ''}`
+      : `${parent?.name ?? '灵药'}变异`;
+    return expandEntry(herb.codexId, 'herb', herb.name, herb.rarity, herb.description, acquisition,
+      herb.isToxic ? 'poisonDamageMultiplier' : 'herbGrowthSpeed', .06);
+  }),
+  ...RELICS.map((relic) => expandEntry(relic.codexId, 'relic', relic.name, relic.rarity, relic.description,
+    relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层，亦可由相应拓印扫荡获得` : '入门本命法宝',
+    'swordDamage', .05)),
+  ...TECHNIQUES.map((technique) => expandEntry(technique.codexId, 'technique', technique.name, 'epic', technique.description,
+    technique.unlockCostStones ? `丹房功法 · ${technique.unlockCostStones} 灵石参悟` : '入门功法',
+    'spiritPerSec', .06)),
+  ...ENCOUNTERS.map((event) => expandEntry(event.codexId, 'event', event.name, 'rare', event.description,
+    `锁妖塔第 ${event.minWave} 层起遇见，选择一项行动`, 'dropRateMultiplier', .06)),
+  ...TOWER_CODEX_MILESTONES.map((event) => expandEntry(event.id, 'event', event.name, 'epic', event.description,
+    `首次攻破锁妖塔第 ${event.wave} 层`, 'spiritPerSec', .10)),
+];
+
+export const CODEX_MAP = Object.fromEntries(CODEX_ENTRIES.map((entry) => [entry.id, entry]));
+
 export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   {
     id: 'syn_toxic_mastery',
     name: '羁绊·毒道初成',
     requiredCodexIds: ['codex_herb_vine', 'codex_tech_poison'],
-    description: '同时收录【蚀骨毒藤】与【化毒真经】：丹毒转化伤害额外 ×1.6，击杀敌人触发毒爆传染！',
+    description: '同时收录【蚀骨毒藤】与【化毒真经】：丹毒转化伤害额外 ×1.6，拥有丹毒时击杀妖兽引发毒爆。',
     modifiers: [{ id: 'syn_tm_m', source: '羁绊·毒道初成', stat: 'poisonDamageMultiplier', bucket: 'more', value: 1.6 }],
     triggers: [
       {
@@ -154,4 +192,61 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
       { id: 'syn_sf_l', source: '羁绊·剑阵双绝', stat: 'caveLaserDps', bucket: 'more', value: 1.5 },
     ],
   },
+  {
+    id: 'syn_five_venoms', name: '五毒俱全',
+    requiredCodexIds: ['codex_herb_vine', 'codex_herb_nether_lotus', 'codex_herb_scorpion', 'codex_herb_black_jade', 'codex_herb_thunder'],
+    description: '毒爆从 2 个目标扩张至 4 个，半径 96 → 132。毒爆击杀可继续传染。',
+    modifiers: [],
+    triggers: [
+      { id: 'trig_five_venoms', name: '五毒扩散', event: 'onPoisonExplode', effectKey: 'poison_chain_mastery', description: '提高毒爆半径与目标数。' },
+      { id: 'trig_five_venoms_nova', name: '五毒同爆', event: 'onKill', effectKey: 'poison_explode_spread', description: '击杀触发毒爆。' },
+    ],
+  },
+  {
+    id: 'syn_sword_heart', name: '剑道通明',
+    requiredCodexIds: ['codex_relic_bamboo', 'codex_relic_silk_sword', 'codex_relic_cloud_sword', 'codex_relic_roaring_sword'],
+    description: '每五次飞剑暴击，追加一道无视护甲的虚空剑影。',
+    modifiers: [],
+    triggers: [VOID_SWORD],
+  },
+  {
+    id: 'syn_five_elements', name: '五行圆满',
+    requiredCodexIds: ['codex_relic_earth_seal', 'codex_relic_wood_token', 'codex_relic_water_mirror', 'codex_relic_sun_furnace', 'codex_relic_bamboo'],
+    description: '洞府每次相生增益从 +60% 提升至 +85%。',
+    modifiers: [],
+    elementBoost: true,
+  },
+  {
+    id: 'syn_ember_thunder', name: '焰雷同炉',
+    requiredCodexIds: ['codex_herb_thunder', 'codex_relic_sun_furnace', 'codex_tech_ember_script'],
+    description: '释放老祖神通时降下数道天雷，可接入剑意链。',
+    modifiers: [],
+    triggers: [THUNDERSTORM],
+  },
+  {
+    id: 'syn_world_encounters', name: '四海奇缘',
+    requiredCodexIds: ENCOUNTERS.map((event) => event.codexId),
+    description: '斩妖时恢复少量护体气血，适合长线冲塔。',
+    modifiers: [],
+    triggers: [LIFE_LEECH],
+  },
+  {
+    id: 'syn_night_gardener', name: '岁华灵根',
+    requiredCodexIds: ['codex_herb_ancient_lotus', 'codex_herb_star_lingzhi', 'codex_herb_frost'],
+    description: '灵田变异率 +8 个百分点，受 45% 的总上限约束。',
+    modifiers: [],
+    mutationChanceBonus: .08,
+  },
+  {
+    id: 'syn_celestial_array', name: '万象归元',
+    requiredCodexIds: ['codex_relic_star_cannon', 'codex_tech_earth_manual', 'codex_event_first_tower'],
+    description: '每三束星轨光束化作一次范围真伤星陨。',
+    modifiers: [],
+    triggers: [CAVE_OVERLOAD],
+  },
 ];
+
+export function getActiveSynergies(discovered: readonly string[]) {
+  const ids = new Set(discovered);
+  return CODEX_SYNERGIES.filter((synergy) => synergy.requiredCodexIds.every((id) => ids.has(id)));
+}

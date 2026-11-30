@@ -45,7 +45,12 @@ export interface TriggerRule {
     | 'intent_release_sword_rain'
     | 'poison_explode_spread'
     | 'cave_qi_orbital_beam'
-    | 'waste_pill_boost_toxicity';
+    | 'waste_pill_boost_toxicity'
+    | 'crit_void_sword'
+    | 'ultimate_thunderstorm'
+    | 'cave_overload'
+    | 'combat_leech'
+    | 'poison_chain_mastery';
   params?: Record<string, number>;
 }
 

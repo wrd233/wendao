@@ -1,10 +1,17 @@
+import { useState } from 'react';
 import { BookMarked, CheckCircle2, Lock } from 'lucide-react';
-import { CODEX_ENTRIES, CODEX_SYNERGIES } from '../../data/codex';
+import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
+import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
+
+const VOLUMES = { herb: '百草灵药谱', relic: '上古法宝录', technique: '绝世功法卷', event: '奇遇因果册' };
+const RARITY = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
 
 export function CodexPanel() {
   const discovered = useGameStore((s) => s.discoveredCodex);
   const discoveredSet = new Set(discovered);
+  const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
+  const entries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
 
   return (
     <div className="space-y-5">
@@ -16,7 +23,7 @@ export function CodexPanel() {
               <BookMarked className="w-5 h-5" /> 万象仙录 · 跨世永久图鉴与羁绊
             </h2>
             <p className="text-xs text-[#948e82]">
-              所有收录条目跨兵解转生永久保留，每点亮 1 条永久增加 +4% 暴击伤害，集齐套装激活隐藏机制！
+              所有收录条目跨兵解转生永久保留，每收录一条，暴击伤害倍率 +0.04。
             </p>
           </div>
           <div className="text-sm text-[#4fd1c5] font-semibold num-tabular">
@@ -46,7 +53,10 @@ export function CodexPanel() {
                     <span className="text-[#948e82]">未凑齐</span>
                   )}
                 </div>
-                <p className="text-[11px] text-[#a7a194]">{syn.description}</p>
+                <p className="text-[11px] text-[#c3baaa]">{syn.description}</p>
+                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[11px]">
+                  {syn.requiredCodexIds.map((id) => <span key={id} className={discoveredSet.has(id) ? 'text-[#a7e6ce]' : 'text-[#b1a690]'}>{discoveredSet.has(id) ? '✓ ' : '○ '}{CODEX_MAP[id]?.name}</span>)}
+                </div>
               </div>
             );
           })}
@@ -54,9 +64,15 @@ export function CodexPanel() {
       </section>
 
       {/* 图鉴条目网格 */}
-      <section className="ink-panel rounded-xl p-5">
+      <section className="ink-panel rounded-xl p-5 space-y-3">
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(VOLUMES).map(([id, title]) => (
+            <button key={id} type="button" aria-pressed={volume === id} className="ink-action"
+              onClick={() => setVolume(id as CodexEntryConfig['category'])}>{title}</button>
+          ))}
+        </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-          {CODEX_ENTRIES.map((entry) => {
+          {entries.map((entry) => {
             const ok = discoveredSet.has(entry.id);
             return (
               <div
@@ -64,20 +80,20 @@ export function CodexPanel() {
                 className={`p-3 rounded-lg border text-xs space-y-1 transition ${
                   ok
                     ? 'border-[#4fd1c5]/40 bg-[#141923]'
-                    : 'border-white/5 bg-black/30 opacity-50'
+                    : 'border-white/10 bg-black/30'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-[#eae3d2]">
-                    {ok ? entry.name : '？？？'}
+                    {entry.name}
                   </span>
                   {!ok && <Lock className="w-3.5 h-3.5 text-[#726d63]" />}
                 </div>
                 <div className="text-[10px] uppercase tracking-wider text-[#948e82]">
-                  {entry.category} · {entry.rarity}
+                  {RARITY[entry.rarity]}
                 </div>
                 <p className="text-[11px] text-[#a7a194]">
-                  {ok ? entry.description : '待于灵田异变、秘境奇遇或参悟功法中发掘。'}
+                  {ok ? entry.description : entry.acquisition}
                 </p>
               </div>
             );

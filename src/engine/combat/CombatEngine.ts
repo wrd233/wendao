@@ -1,6 +1,7 @@
 import { inkSynth } from '../../audio/inkSynth';
-import { getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
-import type { CombatControlMode, CombatHudSnapshot, RoguelikeBoon, Vec2 } from '../../types/combat';
+import { HERBS } from '../../data/herbs';
+import { BOON_MAP } from '../../data/roguelike';
+import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
 import {
   BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
@@ -8,6 +9,8 @@ import {
 import type { BossHazard } from './bossHazards';
 import { drawHazard, drawInkParticle, drawSword, drawWanderer, paintArena } from './InkRenderer';
 import type { InkParticle } from './InkRenderer';
+import { encounterLock, resolveEncounter, rollBoonChoices, rollEncounter, towerDamage } from './runRules';
+import type { DamageKind } from './runRules';
 
 interface Enemy {
   id: number;
@@ -61,12 +64,15 @@ interface DropOrb {
   y: number;
   kind: 'stone' | 'herb';
   value: number;
+  herbId?: string;
 }
 
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
+  getProfile: () => CombatProfile;
+  spendEncounterStones: (cost: number) => boolean;
   onWaveClear: (wave: number, loot: CombatHudSnapshot['runLoot']) => void;
   onHudUpdate: (snapshot: CombatHudSnapshot) => void;
   onRunEnd: (maxWave: number, loot: CombatHudSnapshot['runLoot']) => void;
@@ -74,6 +80,12 @@ export interface CombatCallbacks {
 
 export const ARENA_WIDTH = 800;
 export const ARENA_HEIGHT = 480;
+const AUTO_CHOICE_SECONDS = 8;
+const MAX_CHAIN_DEPTH = 6;
+
+function emptyLoot(): CombatLoot {
+  return { spiritStones: 0, herbs: {}, newCodexIds: [] };
+}
 
 /**
  * 独立 60FPS 暗黑水墨 Canvas 2D 肉鸽战斗引擎
@@ -92,6 +104,12 @@ export class CombatEngine {
   private facing = -Math.PI / 2;
   private velocity: Vec2 = { x: 0, y: 0 };
   private particles: InkParticle[] = [];
+  private critStreak = 0;
+  private laserShots = 0;
+  private encounter: CombatEncounter | null = null;
+  private encounterOutcome: string | null = null;
+  private seenEncounters = new Set<string>();
+  private autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
 
   private rafId: number | null = null;
   private lastTime = 0;
@@ -131,11 +149,7 @@ export class CombatEngine {
 
   private activeBoons: RoguelikeBoon[] = [];
   private pendingBoonChoices: RoguelikeBoon[] = [];
-  private runLoot: CombatHudSnapshot['runLoot'] = {
-    spiritStones: 0,
-    herbs: {},
-    newCodexIds: [],
-  };
+  private runLoot = emptyLoot();
 
   constructor(canvas: HTMLCanvasElement, callbacks: CombatCallbacks) {
     const ctx = canvas.getContext('2d');
@@ -153,6 +167,11 @@ export class CombatEngine {
   public startRun(startWave = 1): void {
     if (this.running) return;
     this.running = true;
+    this.encounter = null;
+    this.encounterOutcome = null;
+    this.seenEncounters.clear();
+    this.critStreak = 0;
+    this.laserShots = 0;
     this.pausedForBoon = false;
     this.wave = startWave;
     this.maxWaveReached = Math.max(0, startWave - 1);
@@ -182,7 +201,7 @@ export class CombatEngine {
     this.orbs = [];
     this.activeBoons = [];
     this.pendingBoonChoices = [];
-    this.runLoot = { spiritStones: 0, herbs: {}, newCodexIds: [] };
+    this.runLoot = emptyLoot();
 
     this.setupWave(this.wave);
     inkSynth.playChime(0);
@@ -193,16 +212,21 @@ export class CombatEngine {
     }
   }
 
-  public stopRun(): void {
+  public stopRun(emit = true): void {
     if (this.running) {
       this.running = false;
-      this.callbacks.onRunEnd(this.maxWaveReached, this.runLoot);
+      this.pausedForBoon = false;
+      this.encounter = null;
+      this.pendingBoonChoices = [];
+      const loot = this.runLoot;
+      this.runLoot = emptyLoot();
+      this.callbacks.onRunEnd(this.maxWaveReached, loot);
     }
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    this.emitHud();
+    if (emit) this.emitHud();
   }
 
   public destroy(): void {
@@ -220,6 +244,7 @@ export class CombatEngine {
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
     this.cursorTarget = null;
+    this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
     this.emitHud();
   }
 
@@ -228,10 +253,41 @@ export class CombatEngine {
   }
 
   public pickBoon(boonId: string): void {
-    const chosen = this.pendingBoonChoices.find((b) => b.id === boonId);
+    if (!this.isChoosing() || this.encounter) return;
+    const chosen = this.pendingBoonChoices.find((boon) => boon.id === boonId);
     if (!chosen) return;
     this.activeBoons.push(chosen);
+    this.resumeAfterChoice();
+  }
+
+  public pickEncounter(choiceId: string): void {
+    const event = this.encounter;
+    const choice = event?.choices.find((option) => option.id === choiceId);
+    if (!event || !choice || !this.isChoosing() || encounterLock(choice, this.callbacks.getProfile())) return;
+    if (choice.costStones && !this.callbacks.spendEncounterStones(choice.costStones)) return;
+    const { succeeded, reward } = resolveEncounter(choice);
+    const boon = reward.boonId ? BOON_MAP[reward.boonId] : undefined;
+    if (boon && !this.activeBoons.some(({ id }) => id === boon.id)) this.activeBoons.push(boon);
+    if (reward.herb) {
+      const [id, count] = reward.herb;
+      this.runLoot.herbs[id] = (this.runLoot.herbs[id] ?? 0) + count;
+    }
+    this.runLoot.spiritStones += reward.stones ?? 0;
+    this.runLoot.newCodexIds.push(event.codexId);
+    this.ultimateCharge = Math.min(100, this.ultimateCharge + (reward.charge ?? 0));
+    this.playerHp = Math.max(1, Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * (reward.heal ?? 0)));
+    this.encounterOutcome = `${event.name} · ${choice.name}${choice.chance !== undefined ? (succeeded ? '成功' : '失利') : ''}`;
+    this.settleWaveLoot();
+    this.resumeAfterChoice();
+  }
+
+  private isChoosing(): boolean {
+    return this.running && this.pausedForBoon;
+  }
+
+  private resumeAfterChoice(): void {
     this.pendingBoonChoices = [];
+    this.encounter = null;
     this.pausedForBoon = false;
     inkSynth.playChime(4);
     this.wave += 1;
@@ -239,12 +295,18 @@ export class CombatEngine {
     this.emitHud();
   }
 
+  private settleWaveLoot(): void {
+    const loot = this.runLoot;
+    this.runLoot = emptyLoot();
+    this.callbacks.onWaveClear(this.wave, loot);
+  }
+
   public castUltimate(): void {
     if (!this.running || this.pausedForBoon || this.ultimateCharge < 100) return;
     this.ultimateCharge = 0;
     this.addShake(6);
     const stats = this.getEffectiveCombatStats();
-    const ultDmg = stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5;
+    const ultDmg = (stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5) * stats.ultimateMult;
     this.effects.push({
       kind: 'ultimate_ring',
       x: this.player.x,
@@ -254,8 +316,12 @@ export class CombatEngine {
       maxLife: 0.45,
     });
     inkSynth.playBreakthrough();
-    for (const enemy of [...this.enemies]) {
-      this.damageEnemy(enemy, ultDmg, true, 'true', '#e5b95c');
+    const targets = [...this.enemies];
+    for (const enemy of targets) this.damageEnemy(enemy, ultDmg, true, 'true', '#e5b95c');
+    if (stats.triggers.has('ultimate_thunderstorm')) {
+      for (const target of targets.filter((enemy) => enemy.hp > 0).slice(0, 6)) {
+        this.spawnThunder(target, ultDmg * .65, stats);
+      }
     }
     this.emitHud();
   }
@@ -264,43 +330,58 @@ export class CombatEngine {
     this.projectiles = [];
     this.telegraphs = [];
     const isBossWave = waveNum % 5 === 0;
-    this.enemiesRemainingToSpawn = isBossWave ? 4 + Math.min(8, waveNum) : 6 + Math.min(18, waveNum * 2);
+    this.enemiesRemainingToSpawn = isBossWave ? 5 + Math.min(7, waveNum) : 5 + Math.min(16, waveNum * 2);
     this.spawnTimer = 0.2;
     // 每波小幅回血维持节奏
-    this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * 0.12);
+    const heal = .12 + this.activeBoons.reduce((sum, boon) => sum + (boon.effect.waveHeal ?? 0), 0);
+    this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * heal);
   }
 
   private getEffectiveCombatStats() {
     const base = this.callbacks.getStats();
     let swordDamage = base.swordDamage;
     let swordCount = base.swordCount;
-    let swordSpeed = base.swordAttackSpeed;
+    const swordSpeed = base.swordAttackSpeed;
     let critChance = base.critChance;
     let critMult = base.critMultiplier;
     let poisonMult = base.poisonDamageMultiplier;
-    let caveLaserDps = base.caveLaserDps;
+    let laserFlat = base.caveLaserDps;
+    let laserMore = 1;
+    let thunderMult = 1;
+    let ultimateMult = 1;
+    let dropRate = base.dropRateMultiplier;
+    let toxicity = this.callbacks.getToxicity();
+    let swordSpeedAdditive = 0;
     const triggers = new Set(base.activeTriggers.map((t) => t.effectKey));
 
     for (const b of this.activeBoons) {
       if (b.effect.swordDamageMore) swordDamage *= b.effect.swordDamageMore;
       if (b.effect.swordCountFlat) swordCount += b.effect.swordCountFlat;
-      if (b.effect.swordSpeedAdditive) swordSpeed *= 1 + b.effect.swordSpeedAdditive;
+      swordSpeedAdditive += b.effect.swordSpeedAdditive ?? 0;
       if (b.effect.critChanceFlat) critChance = Math.min(0.95, critChance + b.effect.critChanceFlat);
       if (b.effect.critMultFlat) critMult += b.effect.critMultFlat;
       if (b.effect.poisonMultMore) poisonMult *= b.effect.poisonMultMore;
-      if (b.effect.caveLaserMore) caveLaserDps *= b.effect.caveLaserMore;
-      if (b.effect.triggerKey) triggers.add(b.effect.triggerKey);
+      toxicity = Math.max(toxicity, b.effect.poisonPrimer ?? 0);
+      laserFlat += b.effect.caveLaserFlat ?? 0;
+      laserMore *= b.effect.caveLaserMore ?? 1;
+      thunderMult *= b.effect.thunderMore ?? 1;
+      ultimateMult *= b.effect.ultimateMore ?? 1;
+      dropRate *= b.effect.dropRateMore ?? 1;
+      for (const key of b.effect.triggers ?? []) triggers.add(key);
     }
 
     return {
       swordDamage,
       swordCount: Math.min(16, Math.floor(swordCount)),
-      swordSpeed,
+      swordSpeed: Math.min(12, swordSpeed * (1 + swordSpeedAdditive)),
       critChance,
       critMult,
       poisonMult,
-      caveLaserDps,
-      dropRate: base.dropRateMultiplier,
+      toxicity,
+      caveLaserDps: laserFlat * laserMore,
+      thunderMult,
+      ultimateMult,
+      dropRate: Math.min(4, dropRate),
       triggers,
     };
   }
@@ -310,8 +391,17 @@ export class CombatEngine {
     const dt = Math.max(0, Math.min(0.05, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
-    if (this.running && !this.pausedForBoon) {
+    if (this.isFighting()) {
       this.update(dt);
+    } else if (this.isChoosing() && this.controlMode === 'auto_pilot') {
+      const before = Math.ceil(this.autoChoiceTimeLeft);
+      this.autoChoiceTimeLeft = Math.max(0, this.autoChoiceTimeLeft - dt);
+      if (this.autoChoiceTimeLeft === 0) {
+        if (this.encounter) this.pickEncounter(this.encounter.choices[0].id);
+        else if (this.pendingBoonChoices[0]) this.pickBoon(this.pendingBoonChoices[0].id);
+      } else if (Math.ceil(this.autoChoiceTimeLeft) !== before) {
+        this.emitHud();
+      }
     }
     this.render(now / 1000);
 
@@ -322,7 +412,7 @@ export class CombatEngine {
 
   private update(dt: number): void {
     const stats = this.getEffectiveCombatStats();
-    const toxicity = this.callbacks.getToxicity();
+    const toxicity = stats.toxicity;
     this.shake *= Math.exp(-17 * dt);
     this.soundCooldown = Math.max(0, this.soundCooldown - dt);
     if (this.controlMode === 'auto_pilot' && this.enemies.length > 0 && this.ultimateCharge === 100) this.castUltimate();
@@ -366,6 +456,15 @@ export class CombatEngine {
           maxLife: 0.18,
         });
         this.damageEnemy(target, beamDmg, false, 'true', '#e5b95c');
+        if (stats.triggers.has('cave_overload') && ++this.laserShots % 3 === 0) {
+          this.effects.push({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 110, life: .36, maxLife: .36 });
+          this.addShake(4);
+          for (const enemy of [...this.enemies]) {
+            if (Math.hypot(enemy.x - target.x, enemy.y - target.y) <= 110) {
+              this.damageEnemy(enemy, beamDmg * 3.1, true, 'true', '#f3d480');
+            }
+          }
+        }
       }
     }
 
@@ -406,6 +505,13 @@ export class CombatEngine {
           // 触发器：暴击引雷
           if (p.isCrit && stats.triggers.has('crit_spawn_thunder')) {
             this.spawnThunder(e, stats.swordDamage * 1.5, stats);
+          }
+          if (p.isCrit && stats.triggers.has('crit_void_sword') && ++this.critStreak % 5 === 0) {
+            const target = e.hp > 0 ? e : this.findNearestEnemy(e.x, e.y);
+            if (target) {
+              this.effects.push({ kind: 'sword_rain', x: target.x, y: target.y, radius: 80, life: .28, maxLife: .28 });
+              this.damageEnemy(target, stats.swordDamage * 3.3, true, 'true', '#bff9dd');
+            }
           }
           hit = true;
           break;
@@ -494,13 +600,7 @@ export class CombatEngine {
         o.y += (dy / dist) * 320 * dt;
       }
       if (dist < 18) {
-        if (o.kind === 'stone') {
-          this.runLoot.spiritStones += o.value;
-        } else {
-          const herbId = this.wave >= 8 && Math.random() < 0.45 ? 'corrosive_vine' : 'green_spirit_grass';
-          this.runLoot.herbs[herbId] = (this.runLoot.herbs[herbId] ?? 0) + 1;
-        }
-        this.ultimateCharge = Math.min(100, this.ultimateCharge + 4);
+        this.collectOrb(o);
         this.orbs.splice(i, 1);
       }
     }
@@ -534,12 +634,22 @@ export class CombatEngine {
 
     if (this.enemiesRemainingToSpawn === 0 && this.enemies.length === 0) {
       this.maxWaveReached = Math.max(this.maxWaveReached, this.wave);
-      this.callbacks.onWaveClear(this.wave, this.runLoot);
-
-      // 每 2 波弹出 3 选 1 肉鸽机缘签！
-      if (this.wave % 2 === 0) {
+      for (const orb of this.orbs) {
+        const nearby = Math.hypot(orb.x - this.player.x, orb.y - this.player.y) < 130;
+        this.collectOrb(orb, nearby);
+      }
+      this.orbs = [];
+      this.settleWaveLoot();
+      if (this.wave % 4 === 0) {
+        this.encounter = rollEncounter(this.wave, this.seenEncounters);
+        if (this.encounter) this.seenEncounters.add(this.encounter.id);
+      }
+      if (this.wave % 2 === 0 && !this.encounter) {
+        this.pendingBoonChoices = rollBoonChoices(this.wave, this.callbacks.getProfile(), this.activeBoons);
+      }
+      if (this.encounter || this.pendingBoonChoices.length > 0) {
         this.pausedForBoon = true;
-        this.pendingBoonChoices = this.rollBoonChoices(3);
+        this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
         this.emitHud();
       } else {
         this.wave += 1;
@@ -640,7 +750,7 @@ export class CombatEngine {
       y = Math.random() * ARENA_HEIGHT;
     }
 
-    const hpScale = 28 * Math.pow(1.26, this.wave - 1);
+    const hpScale = 28 * Math.pow(1.17, Math.min(200, this.wave - 1));
     const maxHp = isBoss ? hpScale * 6.5 : hpScale;
     this.enemies.push({
       id: this.nextEnemyId++,
@@ -686,7 +796,8 @@ export class CombatEngine {
     stats: ReturnType<CombatEngine['getEffectiveCombatStats']>,
   ): void {
     this.thunderFeedback(target, 2.8);
-    this.damageEnemy(target, damage, false, 'true', '#93c5fd');
+    const struck = target.hp > 0 ? target : this.findNearestEnemy(target.x, target.y);
+    if (struck) this.damageEnemy(struck, damage * stats.thunderMult, false, 'true', '#93c5fd');
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
       this.swordIntentStacks += 1;
@@ -719,15 +830,12 @@ export class CombatEngine {
     enemy: Enemy,
     rawDmg: number,
     isCrit: boolean,
-    kind: 'sword' | 'poison' | 'true',
+    kind: DamageKind,
     color: string,
+    chainDepth = 0,
   ): void {
     if (enemy.hp <= 0) return;
-    const seg = getTowerSegment(this.wave);
-    let finalDmg = rawDmg;
-    if (kind === 'sword') finalDmg *= 1 - seg.armorReduction;
-    if (kind === 'poison') finalDmg *= 1 - seg.poisonResist;
-    finalDmg = Math.max(1, finalDmg);
+    const finalDmg = towerDamage(this.wave, rawDmg, enemy.maxHp, kind);
 
     if (isCrit) {
       this.addShake(1.9);
@@ -753,11 +861,11 @@ export class CombatEngine {
     }
 
     if (enemy.hp <= 0) {
-      this.handleEnemyKilled(enemy);
+      this.handleEnemyKilled(enemy, chainDepth);
     }
   }
 
-  private handleEnemyKilled(enemy: Enemy): void {
+  private handleEnemyKilled(enemy: Enemy, chainDepth: number): void {
     const idx = this.enemies.findIndex((e) => e.id === enemy.id);
     if (idx === -1) return;
     this.enemies.splice(idx, 1);
@@ -778,27 +886,34 @@ export class CombatEngine {
     const stats = this.getEffectiveCombatStats();
     const stoneDrop = Math.floor((enemy.isBoss ? 35 + this.wave * 10 : 5 + this.wave * 2) * stats.dropRate);
     this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
-    if (enemy.isBoss || Math.random() < 0.22 * stats.dropRate) {
-      this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1 });
+    if (enemy.isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
+      const herbs = HERBS.filter((herb) => herb.dropWave !== undefined && this.wave >= herb.dropWave);
+      const herb = herbs[Math.floor(Math.random() * herbs.length)];
+      this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
+    }
+    if (stats.triggers.has('combat_leech')) {
+      this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (enemy.isBoss ? 9 : 1.5));
     }
 
     // 触发器：击杀毒爆传染！
-    const toxicity = this.callbacks.getToxicity();
-    if (toxicity > 10 && stats.triggers.has('poison_explode_spread')) {
-      const novaDmg = (stats.swordDamage + toxicity * 1.4) * stats.poisonMult;
+    const toxicity = stats.toxicity;
+    if (toxicity > 10 && chainDepth < MAX_CHAIN_DEPTH && stats.triggers.has('poison_explode_spread')) {
+      const mastery = stats.triggers.has('poison_chain_mastery');
+      const radius = mastery ? 132 : 96;
+      const novaDmg = (stats.swordDamage + Math.min(900, toxicity) * .7)
+        * stats.poisonMult * Math.pow(.81, chainDepth);
       this.addShake(3.2);
       this.effects.push({
         kind: 'poison_nova',
         x: enemy.x,
         y: enemy.y,
-        radius: 95,
+        radius,
         life: 0.32,
         maxLife: 0.32,
       });
-      for (const other of [...this.enemies]) {
-        if (Math.hypot(other.x - enemy.x, other.y - enemy.y) <= 95) {
-          this.damageEnemy(other, novaDmg, false, 'poison', '#c084fc');
-        }
+      const nearby = this.enemies.filter((other) => Math.hypot(other.x - enemy.x, other.y - enemy.y) <= radius);
+      for (const other of nearby.slice(0, mastery ? 4 : 2)) {
+        this.damageEnemy(other, novaDmg, false, 'poison', '#c084fc', chainDepth + 1);
       }
     }
   }
@@ -825,14 +940,10 @@ export class CombatEngine {
     return best;
   }
 
-  private rollBoonChoices(count: number): RoguelikeBoon[] {
-    const pool = [...ROGUELIKE_BOONS];
-    const picked: RoguelikeBoon[] = [];
-    while (picked.length < count && pool.length > 0) {
-      const idx = Math.floor(Math.random() * pool.length);
-      picked.push(pool.splice(idx, 1)[0]);
-    }
-    return picked;
+  private collectOrb(orb: DropOrb, nearby = true): void {
+    if (orb.kind === 'stone') this.runLoot.spiritStones += nearby ? orb.value : Math.ceil(orb.value * .65);
+    if (orb.herbId) this.runLoot.herbs[orb.herbId] = (this.runLoot.herbs[orb.herbId] ?? 0) + orb.value;
+    if (nearby) this.ultimateCharge = Math.min(100, this.ultimateCharge + 4);
   }
 
   private emitHud(): void {
@@ -851,6 +962,9 @@ export class CombatEngine {
       controlMode: this.controlMode,
       activeBoons: [...this.activeBoons],
       pendingBoonChoices: [...this.pendingBoonChoices],
+      encounter: this.encounter,
+      encounterOutcome: this.encounterOutcome,
+      autoChoiceTimeLeft: this.isChoosing() && this.controlMode === 'auto_pilot' ? this.autoChoiceTimeLeft : null,
       runLoot: {
         spiritStones: this.runLoot.spiritStones,
         herbs: { ...this.runLoot.herbs },

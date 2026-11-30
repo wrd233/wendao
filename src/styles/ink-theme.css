@@ -277,3 +277,48 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible {
   .meridian-flow, .tribulation-bolt { display: none; }
   .ink-meter > div { transition: none; }
 }
+
+.run-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+.run-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+  min-height: 7.2rem;
+  padding: .8rem;
+  border: 1px solid #ad947b69;
+  border-top: 2px solid #c2ab86;
+  border-radius: .45rem;
+  background: radial-gradient(ellipse at top, #262430, #151a22 85%);
+  text-align: left;
+  cursor: pointer;
+}
+.run-choice:not(:disabled):hover { background: #2c292b; border-color: #f3cd80; }
+.run-choice:disabled { opacity: .63; cursor: not-allowed; }
+.run-choice strong { font-size: .9rem; color: #f5d992; }
+.run-choice span { color: #dfd6c4; font-size: .79rem; }
+.run-choice small { color: #bcb0d2; font-size: .7rem; }
+.run-choice.rarity-rare { border-top-color: #75d9bd; }
+.run-choice.rarity-epic { border-top-color: #bf97ee; }
+.run-choice.rarity-mythic { border-top-color: #efb76c; }
+
+@media (max-width: 520px) {
+  .run-choices { grid-template-columns: 1fr; }
+  .run-choice { min-height: auto; }
+}
+
+.ink-action[aria-pressed="true"] { color: #16150e; background: #e5b95c; }
+
+.furnace-box { display: grid; gap: .65rem; padding: .85rem; border: 1px solid #e5b95c41; border-radius: .65rem; background: #191720; }
+.furnace-box.furnace-danger { border-color: #e99179; box-shadow: inset 0 0 20px #d5644022; }
+.furnace-gauge { position: relative; height: .64rem; border-radius: .55rem; overflow: hidden; background: linear-gradient(to right, #282e37 74%, #74332b 74%); }
+.furnace-gauge > div { height: 100%; background: #a077dd; transition: width .1s linear; }
+.furnace-danger .furnace-gauge > div { background: #f77e5b; }
+.furnace-gauge > span { position: absolute; inset-block: 0; width: 2px; background: #fbd9a0; }
+.furnace-qte { color: #24160b; background: #ffe0a1; border-color: #ffca8d; box-shadow: 0 0 14px #f3b56566; }
+.ink-pill-button { min-height: 1.7rem; border-radius: .3rem; padding: .16rem .5rem; color: #e9d39e; background: #e5b95c20; cursor: pointer; }
+.ink-pill-button:disabled { opacity: .45; cursor: not-allowed; }

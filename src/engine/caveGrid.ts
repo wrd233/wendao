@@ -1,4 +1,5 @@
 import { CAVE_BUILDING_MAP, ELEMENT_META } from '../data/buildings';
+import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
 import type { CaveCellState, ElementType, GameState } from '../types/game';
 
@@ -49,8 +50,9 @@ export function elementGenerationBonus(boosted = false): number {
   return boosted ? 0.85 : 0.6;
 }
 
-export function hasElementBoost(state: Pick<GameState, 'activeDestinyId'>): boolean {
-  return Boolean(state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.caveElementBoost);
+export function hasElementBoost(state: Pick<GameState, 'activeDestinyId' | 'discoveredCodex'>): boolean {
+  return Boolean(state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.caveElementBoost) ||
+    getActiveSynergies(state.discoveredCodex).some((synergy) => synergy.elementBoost);
 }
 
 function elementAt(grid: CaveCellState[][], row: number, col: number): ElementType {

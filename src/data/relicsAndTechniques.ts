@@ -1,4 +1,49 @@
 import type { RelicConfig, TechniqueConfig } from '../types/game';
+import type { ModifierBucket, StatId, StatModifier, TriggerRule } from '../types/modifiers';
+
+type StatSpec = [StatId, ModifierBucket, number];
+
+function itemModifiers(id: string, source: string, specs: StatSpec[]): StatModifier[] {
+  return specs.map(([stat, bucket, value], index) => ({ id: `${id}_${index}`, source, stat, bucket, value }));
+}
+
+function technique(
+  id: string, name: string, archetype: TechniqueConfig['archetype'], wave: number, cost: number,
+  description: string, specs: StatSpec[], triggers?: TriggerRule[],
+): TechniqueConfig {
+  return {
+    id: `tech_${id}`, name, archetype, description, codexId: `codex_tech_${id}`, unlockWave: wave,
+    unlockCostStones: cost, modifiers: itemModifiers(id, name, specs), triggers,
+  };
+}
+
+function relic(
+  id: string, name: string, rarity: RelicConfig['rarity'], archetype: RelicConfig['archetype'], wave: number,
+  description: string, specs: StatSpec[], triggers?: TriggerRule[],
+): RelicConfig {
+  return {
+    id: `relic_${id}`, name, rarity, archetype, dropWave: wave, codexId: `codex_relic_${id}`,
+    description, modifiers: itemModifiers(id, name, specs), triggers,
+  };
+}
+
+export const THUNDERSTORM: TriggerRule = {
+  id: 'trig_ultimate_thunder', name: '雷火劫', event: 'onUltimateCast',
+  effectKey: 'ultimate_thunderstorm', description: '释放神通时在妖兽群中唤落天雷。',
+};
+export const CAVE_OVERLOAD: TriggerRule = {
+  id: 'trig_cave_overload', name: '灵脉过载', event: 'onSwordHit',
+  effectKey: 'cave_overload', description: '每第三束星轨光束化为一次范围真伤星陨。',
+};
+export const LIFE_LEECH: TriggerRule = {
+  id: 'trig_leech', name: '血魄归元', event: 'onKill',
+  effectKey: 'combat_leech', description: '击杀妖兽回补少量护体气血。',
+};
+export const VOID_SWORD: TriggerRule = {
+  id: 'trig_void_sword', name: '虚空剑影', event: 'onCrit',
+  effectKey: 'crit_void_sword', description: '每五次飞剑暴击坠落一道真伤剑影。',
+};
+
 
 export const TECHNIQUES: TechniqueConfig[] = [
   {
@@ -38,7 +83,7 @@ export const TECHNIQUES: TechniqueConfig[] = [
     codexId: 'codex_tech_formation',
     unlockCostStones: 380,
     description:
-      '【五行灵脉炮台流核心】把洞府每秒灵气产出的 35% 直接引流进秘境，化作自动锁敌的星轨真伤光束！种田即核武！',
+      '【五行灵脉炮台流核心】引流洞府每秒灵气产出的 85%，化作自动锁敌的星轨真伤光束。',
     modifiers: [{ id: 't_fe_qi', source: '周天引脉诀', stat: 'qiPerSec', bucket: 'additive', value: 0.25 }],
     bridgeEffect: 'cave_qi_to_laser',
     triggers: [
@@ -77,6 +122,20 @@ export const TECHNIQUES: TechniqueConfig[] = [
       },
     ],
   },
+  technique('cloud_step', '踏云经', 'universal', 5, 130, '吐纳和神识恢复提高，斩妖回补气血。',
+    [['qiPerSec', 'additive', .16], ['spiritPerSec', 'additive', .22]], [LIFE_LEECH]),
+  technique('ember_script', '赤帝焚文', 'thunder', 8, 310, '提升暴击倍率，老祖神通引动雷火。',
+    [['critMultiplier', 'flat', .42]], [THUNDERSTORM]),
+  technique('jade_dragon', '照胆青龙篇', 'sword', 10, 420, '剑伤 ×1.25，每五次暴击坠虚空剑影。',
+    [['swordDamage', 'more', 1.25]], [VOID_SWORD]),
+  technique('earth_manual', '坤元镇脉经', 'formation', 12, 510, '地脉炮伤 ×1.32，每三束化星陨。',
+    [['caveLaserDps', 'more', 1.32]], [CAVE_OVERLOAD]),
+  technique('toad_codex', '三足蟾衣卷', 'poison', 14, 520, '丹毒伤害 ×1.35，斩妖汲取护体气血。',
+    [['poisonDamageMultiplier', 'more', 1.35]], [LIFE_LEECH]),
+  technique('quiet_light', '元灯内观法', 'universal', 16, 650, '神识恢复 +38%，上限 +90。',
+    [['spiritPerSec', 'additive', .38], ['spiritMax', 'flat', 90]]),
+  technique('thunder_gate', '天门劫书', 'thunder', 21, 1100, '暴击率与倍率提高，神通引雷。',
+    [['critChance', 'flat', .11], ['critMultiplier', 'flat', .53]], [THUNDERSTORM]),
 ];
 
 export const RELICS: RelicConfig[] = [
@@ -86,7 +145,7 @@ export const RELICS: RelicConfig[] = [
     rarity: 'rare',
     archetype: 'sword',
     codexId: 'codex_relic_bamboo',
-    description: '初始本命飞剑，置于庚金剑池温养可不断成长，每级灵性增加基础剑伤。',
+    description: '初始本命飞剑，置于庚金剑池温养可不断成长，每级器灵增加剑伤。',
     modifiers: [
       { id: 'r_bm_dmg', source: '青竹本命剑', stat: 'swordDamage', bucket: 'flat', value: 12 },
       { id: 'r_bm_crit', source: '青竹本命剑', stat: 'critChance', bucket: 'flat', value: 0.08 },
@@ -94,6 +153,7 @@ export const RELICS: RelicConfig[] = [
   },
   {
     id: 'relic_venom_gourd',
+    dropWave: 6,
     name: '幽冥万毒葫芦',
     rarity: 'epic',
     archetype: 'poison',
@@ -113,6 +173,7 @@ export const RELICS: RelicConfig[] = [
   },
   {
     id: 'relic_star_cannon',
+    dropWave: 12,
     name: '聚灵星轨阵盘',
     rarity: 'mythic',
     archetype: 'formation',
@@ -124,6 +185,26 @@ export const RELICS: RelicConfig[] = [
     ],
     bridgeEffect: 'cave_qi_to_laser',
   },
+  relic('silk_sword', '流莹丝剑', 'rare', 'sword', 4, '飞剑伤害和攻速提高。',
+    [['swordDamage', 'flat', 16], ['swordAttackSpeed', 'additive', .18]]),
+  relic('earth_seal', '坤元玉印', 'rare', 'formation', 7, '温养神识，增益灵脉光束。',
+    [['spiritPerSec', 'flat', .55], ['caveLaserDps', 'additive', .28]]),
+  relic('wood_token', '春生木符', 'rare', 'formation', 8, '灵田加快成熟，提升洞府吐纳。',
+    [['herbGrowthSpeed', 'additive', .22], ['qiPerSec', 'additive', .20]]),
+  relic('water_mirror', '玄水鉴', 'epic', 'formation', 9, '星轨光束伤害 ×1.35。',
+    [['caveLaserDps', 'more', 1.35]]),
+  relic('sun_furnace', '赤阳宝鼎', 'epic', 'thunder', 10, '提高成丹率和暴伤，神通引劫。',
+    [['alchemyQualityBonus', 'flat', .12], ['critMultiplier', 'flat', .45]], [THUNDERSTORM]),
+  relic('cloud_sword', '折云霜锋', 'epic', 'sword', 11, '飞剑 +1、攻速 +24%。',
+    [['swordCount', 'flat', 1], ['swordAttackSpeed', 'additive', .24]]),
+  relic('spider_ring', '千丝蝎环', 'epic', 'poison', 14, '毒伤 ×1.45，斩妖回复气血。',
+    [['poisonDamageMultiplier', 'more', 1.45]], [LIFE_LEECH]),
+  relic('ink_lantern', '照夜玄灯', 'epic', 'universal', 15, '战利品 ×1.25，神识回复 +25%。',
+    [['dropRateMultiplier', 'more', 1.25], ['spiritPerSec', 'additive', .25]]),
+  relic('roaring_sword', '断岳金阙剑', 'mythic', 'sword', 18, '飞剑 +2、剑伤 ×1.28。',
+    [['swordDamage', 'more', 1.28], ['swordCount', 'flat', 2]], [VOID_SWORD]),
+  relic('thunder_box', '噬雷剑匣', 'mythic', 'thunder', 24, '大幅提高暴击伤害，老祖神通呼来雷暴。',
+    [['critChance', 'flat', .12], ['critMultiplier', 'flat', .75]], [THUNDERSTORM]),
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

@@ -3,6 +3,7 @@ import { getRealmByIndex } from '../data/realms';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
+import { mutationBonus, mutationChance } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
 
 const FULL_EFFICIENCY_CAP_SEC = 12 * 3600; // 基础满效离线 12 小时
@@ -42,6 +43,7 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
   const herbsHarvested: Record<string, number> = {};
   const mutatedHerbs: string[] = [];
   const discovered = new Set(state.discoveredCodex);
+  const farmMutationBonus = mutationBonus(state.discoveredCodex);
   const newCodexUnlocked: string[] = [];
 
   const nextGrid = state.caveGrid.map((row, r) =>
@@ -66,7 +68,7 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
         // 变异判定（每次成熟掷骰一次，上限 20 次防卡顿）
         if (herb.mutatesIntoId) {
           const mutHerb = HERB_MAP[herb.mutatesIntoId];
-          const mutChance = Math.min(0.45, 0.08 + 0.06 * (cellEval?.generatesBonusCount ?? 0));
+          const mutChance = mutationChance(herb, cellEval?.generatesBonusCount ?? 0, farmMutationBonus);
           const rolls = Math.min(20, harvests);
           for (let i = 0; i < rolls; i++) {
             if (Math.random() < mutChance && mutHerb) {
@@ -112,7 +114,7 @@ export function calculateOfflineProgress(state: GameState, rawElapsedSec: number
       sweepRuns * (18 + state.imprintedSweepWave * 14) * stats.dropRateMultiplier,
     );
     // 离线有概率直接摸出未拥有的高阶古宝！
-    const unownedRelics = RELICS.filter((r) => !ownedRelics.has(r.id));
+    const unownedRelics = RELICS.filter((r) => r.dropWave && state.imprintedSweepWave >= r.dropWave && !ownedRelics.has(r.id));
     if (unownedRelics.length > 0 && state.imprintedSweepWave >= 6) {
       const relicDropChance = Math.min(0.4, sweepRuns * 0.008 * stats.dropRateMultiplier);
       if (Math.random() < relicDropChance) {

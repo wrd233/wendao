@@ -12,7 +12,7 @@ export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none'
 
 export type FireMode = 'gentle' | 'fierce' | 'demonic';
 
-export type ArchetypeTag = 'sword' | 'poison' | 'formation' | 'universal';
+export type ArchetypeTag = 'sword' | 'poison' | 'formation' | 'thunder' | 'universal';
 
 export interface RealmConfig {
   id: string;
@@ -92,6 +92,8 @@ export interface HerbConfig {
   seedCostStones: number;
   sellValue: number;
   isToxic?: boolean;
+  dropWave?: number;
+  mutationChance?: number;
   mutatesIntoId?: string;
   codexId: string;
   description: string;
@@ -120,6 +122,7 @@ export interface RelicConfig {
   rarity: 'rare' | 'epic' | 'mythic';
   archetype: ArchetypeTag;
   codexId: string;
+  dropWave?: number;
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
@@ -133,6 +136,7 @@ export interface TechniqueConfig {
   archetype: ArchetypeTag;
   codexId: string;
   unlockCostStones: number;
+  unlockWave?: number;
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
@@ -145,6 +149,7 @@ export interface CodexEntryConfig {
   name: string;
   rarity: 'common' | 'rare' | 'epic' | 'mythic';
   description: string;
+  acquisition?: string;
   passiveModifier: StatModifier;
 }
 
@@ -155,6 +160,8 @@ export interface CodexSynergyConfig {
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
+  elementBoost?: boolean;
+  mutationChanceBonus?: number;
 }
 
 export interface DestinyConfig {
@@ -182,6 +189,15 @@ export interface OfflineSummary {
   relicSpiritGained: number;
   sweepRuns: number;
   newCodexUnlocked: string[];
+}
+
+export interface AlchemyBatch {
+  recipeId: string;
+  fireMode: FireMode;
+  elapsedSec: number;
+  durationSec: number;
+  failChance: number;
+  corrupted: boolean;
 }
 
 export interface LogEntry {
@@ -229,8 +245,7 @@ export interface GameState {
     fireMode: FireMode;
     selectedRecipeId: string;
     autoCraft: boolean;
-    furnaceInstability: number; // 0..100，高时可用神识压炉
-    craftProgress: number; // 0..100
+    batch: AlchemyBatch | null;
   };
 
   // 功法、法宝与温养

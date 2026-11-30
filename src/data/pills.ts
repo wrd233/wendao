@@ -1,4 +1,11 @@
+import type { FireMode } from '../types/game';
 import type { PillConfig } from '../types/game';
+
+export const FIRE_MODES: Record<FireMode, { seconds: number; risk: number; peak: number; extraYield: number }> = {
+  gentle: { seconds: 7.2, risk: 0, peak: 78, extraYield: .08 },
+  fierce: { seconds: 5.8, risk: .22, peak: 93, extraYield: .55 },
+  demonic: { seconds: 5.5, risk: .55, peak: 100, extraYield: .28 },
+};
 
 export const PILLS: PillConfig[] = [
   {
@@ -44,13 +51,26 @@ export const PILLS: PillConfig[] = [
   {
     id: 'waste_pill',
     name: '焦黑废丹',
-    description: '炸炉或水克火副产物。常人弃之如敝履，但邪修吞服可零成本狂叠 +45 丹毒！',
+    description: '一般炸炉余烬。吞服增加 45 点丹毒，可用化毒真经逆转为毒伤。',
     ingredients: {},
     spiritCostToSuppress: 0,
     baseSuccessRate: 1,
     baseToxicity: 45,
     effects: { qiGain: 30, toxicityDelta: 45 },
     isWaste: true,
+  },
+  {
+    id: 'refined_waste_pill', name: '淬煞废丹',
+    description: '丹台被水克时炸炉所得，或用魔火猛炼所得。吞服增加 80 点丹毒。',
+    ingredients: {}, spiritCostToSuppress: 0, baseSuccessRate: 1, baseToxicity: 80,
+    effects: { qiGain: 50, toxicityDelta: 80 }, isWaste: true,
+  },
+  {
+    id: 'frost_thunder_pill', name: '霜雷归元丹',
+    description: '以月霜花粉抚平雷纹赤芝的火毒，回复 140 神识并清去 95 丹毒。',
+    ingredients: { frost_pollen: 1, thunder_fungus: 1 },
+    spiritCostToSuppress: 46, baseSuccessRate: .76, baseToxicity: 0,
+    effects: { spiritGain: 140, toxicityDelta: -95 },
   },
 ];
 

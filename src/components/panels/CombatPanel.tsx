@@ -1,11 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, MousePointer2, Play, Shield, Sparkles, Square, Stamp, Zap } from 'lucide-react';
-import { getTowerSegment } from '../../data/roguelike';
+import { Bot, MousePointer2, Play, Shield, Square, Stamp, Zap } from 'lucide-react';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
+import { ARCHETYPE_LABEL, getTowerSegment } from '../../data/roguelike';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
+import { encounterLock } from '../../engine/combat/runRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { useGameStore } from '../../store/useGameStore';
-import type { CombatHudSnapshot } from '../../types/combat';
+import { InkDialog } from '../modals/InkDialog';
+import type { GameState } from '../../types/game';
+import type { CombatHudSnapshot, CombatProfile, BoonRarity } from '../../types/combat';
 import { formatNumber } from '../../utils/format';
+
+const RARITY_LABEL: Record<BoonRarity, string> = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
+
+function combatProfile(state: GameState): CombatProfile {
+  return {
+    realmIndex: state.realmIndex,
+    spirit: state.spirit,
+    spiritStones: state.spiritStones,
+    archetypes: [
+      ...state.equippedTechniques.map((id) => TECHNIQUE_MAP[id]?.archetype),
+      ...state.equippedRelics.map((id) => RELIC_MAP[id]?.archetype),
+    ].filter((tag) => tag !== undefined),
+  };
+}
 
 const INITIAL_HUD: CombatHudSnapshot = {
   running: false,
@@ -22,6 +40,9 @@ const INITIAL_HUD: CombatHudSnapshot = {
   controlMode: 'manual_kite',
   activeBoons: [],
   pendingBoonChoices: [],
+  encounter: null,
+  encounterOutcome: null,
+  autoChoiceTimeLeft: null,
   runLoot: { spiritStones: 0, herbs: {}, newCodexIds: [] },
 };
 
@@ -32,6 +53,10 @@ export function CombatPanel() {
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
+  const ownedRelics = useGameStore((s) => s.ownedRelics);
+  const equippedRelics = useGameStore((s) => s.equippedRelics);
+  const profile = combatProfile(useGameStore());
+  const encounter = hud.encounter;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -49,21 +74,11 @@ export function CombatPanel() {
       },
       screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
       getToxicity: () => useGameStore.getState().pillToxicity,
-      onWaveClear: (wave, loot) => {
-        // 实时增量记录最高波次（确保突破门槛及时响应）
-        const st = useGameStore.getState();
-        if (wave > st.bestTowerWave) {
-          st.recordCombatProgress(wave, { spiritStones: 0, herbs: {} });
-        }
-        void loot;
-      },
+      getProfile: () => combatProfile(useGameStore.getState()),
+      spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
+      onWaveClear: (wave, loot) => useGameStore.getState().recordCombatProgress(wave, loot),
       onHudUpdate: (snap) => setHud(snap),
-      onRunEnd: (maxWave, loot) => {
-        useGameStore.getState().recordCombatProgress(maxWave, {
-          spiritStones: loot.spiritStones,
-          herbs: loot.herbs,
-        });
-      },
+      onRunEnd: (maxWave, loot) => useGameStore.getState().recordCombatProgress(maxWave, loot),
     });
     engineRef.current = engine;
 
@@ -77,6 +92,7 @@ export function CombatPanel() {
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      engine.stopRun(false);
       engine.destroy();
       engineRef.current = null;
     };
@@ -160,7 +176,7 @@ export function CombatPanel() {
 
       {/* 主战斗画布 + 右侧状态 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div className="ink-panel rounded-xl p-3 lg:col-span-9 relative overflow-hidden">
+        <div className="ink-panel rounded-xl p-3 lg:col-span-9 self-start relative overflow-hidden">
           <canvas
             ref={canvasRef}
             width={ARENA_WIDTH}
@@ -177,7 +193,7 @@ export function CombatPanel() {
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px] gap-3">
               <div className="text-xl font-bold text-[#e5b95c] tracking-widest">水墨剑阵 · 蓄势待发</div>
               <p className="text-xs text-[#c7c0b0] max-w-md text-center">
-                移动指针御风。躲开扇斩、地雷与扩散妖环可回复气血并充盈神通。
+                移动指针御风。躲开扇斩、落雷与扩散妖环可回复气血并充盈神通。
               </p>
               <button
                 onClick={() => engineRef.current?.startRun(1)}
@@ -188,37 +204,40 @@ export function CombatPanel() {
             </div>
           )}
 
-          {/* 3 选 1 肉鸽机缘签弹窗 */}
-          {hud.pausedForBoon && hud.pendingBoonChoices.length > 0 && (
-            <div className="absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 gap-4">
-              <div className="text-center">
-                <div className="text-lg font-bold text-[#e5b95c] flex items-center gap-2 justify-center">
-                  <Sparkles className="w-5 h-5" /> 第 {hud.wave} 层破关 · 秘境机缘三选一
-                </div>
-                <p className="text-xs text-[#948e82] mt-1">
-                  挑选一枚临时神通符箓，叠加你的局外流派打出指数级爆伤！
-                </p>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full max-w-2xl">
-                {hud.pendingBoonChoices.map((boon) => (
-                  <button
-                    key={boon.id}
-                    onClick={() => engineRef.current?.pickBoon(boon.id)}
-                    className="ink-panel rounded-xl p-4 text-left hover:border-[#e5b95c] hover:-translate-y-0.5 transition flex flex-col justify-between gap-2 cursor-pointer"
-                  >
-                    <div>
-                      <div className="text-[10px] uppercase tracking-widest text-[#4fd1c5]">
-                        {boon.archetype} · {boon.rarity}
-                      </div>
-                      <div className="text-base font-bold text-[#f7de93] mt-1">{boon.name}</div>
-                    </div>
-                    <p className="text-xs text-[#c7c0b0] leading-relaxed">{boon.description}</p>
+        </div>
+
+        {hud.pausedForBoon && (
+          <InkDialog eyebrow={`锁妖塔第 ${hud.wave} 层`} title={encounter?.name ?? '神通机缘三选一'}>
+            <div className="ink-dialog-body space-y-4">
+              {encounter && <p className="text-sm text-[#cfc6b4]">{encounter.description}</p>}
+              {hud.autoChoiceTimeLeft !== null && (
+                <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后选择第一项。</p>
+              )}
+              <div className="run-choices">
+                {encounter ? encounter.choices.map((choice) => {
+                  const locked = encounterLock(choice, profile);
+                  return (
+                    <button key={choice.id} className="run-choice" disabled={!!locked} onClick={() => engineRef.current?.pickEncounter(choice.id)}>
+                      <strong>{choice.name}</strong>
+                      <span>{choice.description}</span>
+                      {locked && <small>{locked}</small>}
+                    </button>
+                  );
+                }) : hud.pendingBoonChoices.map((boon) => (
+                  <button key={boon.id} className={`run-choice rarity-${boon.rarity}`} onClick={() => engineRef.current?.pickBoon(boon.id)}>
+                    <small>{ARCHETYPE_LABEL[boon.archetype]} · {RARITY_LABEL[boon.rarity]}</small>
+                    <strong>{boon.name}</strong>
+                    <span>{boon.description}</span>
                   </button>
                 ))}
               </div>
+              <div className="flex flex-wrap gap-2">
+                {hud.controlMode === 'auto_pilot' && <button className="ink-action" onClick={() => engineRef.current?.setControlMode('manual_kite')}>暂停托管，自己选</button>}
+                <button className="ink-action" onClick={() => engineRef.current?.stopRun()}>撤退</button>
+              </div>
             </div>
-          )}
-        </div>
+          </InkDialog>
+        )}
 
         {/* 右侧：实时战斗 HUD & 老祖大招 */}
         <div className="ink-panel rounded-xl p-4 lg:col-span-3 flex flex-col justify-between gap-4 text-xs">
@@ -264,6 +283,7 @@ export function CombatPanel() {
               </div>
             </div>
 
+            {hud.encounterOutcome && <p role="status" className="text-[#c5e6ce]">{hud.encounterOutcome}</p>}
             {/* 本局已拿肉鸽词条 */}
             <div className="border-t border-white/10 pt-2">
               <div className="text-[#948e82] mb-1.5">本局机缘（{hud.activeBoons.length}）</div>
@@ -298,6 +318,20 @@ export function CombatPanel() {
           </button>
         </div>
       </div>
+      {!hud.running && ownedRelics.length > 1 && (
+        <section className="ink-panel rounded-xl p-4 space-y-3">
+          <h3 className="text-[#f5d992] text-sm">入塔法宝 <span className="num-tabular text-xs text-[#b5ad9d]">{equippedRelics.length} / 2</span></h3>
+          <div className="flex flex-wrap gap-2">
+            {ownedRelics.map((id) => {
+              const relic = RELIC_MAP[id];
+              const equipped = equippedRelics.includes(id);
+              return <button key={id} title={relic.description} aria-pressed={equipped}
+                disabled={!equipped && equippedRelics.length >= 2} className="ink-action"
+                onClick={() => useGameStore.getState().toggleEquipRelic(id)}>{equipped ? '✓ ' : ''}{relic.name}</button>;
+            })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

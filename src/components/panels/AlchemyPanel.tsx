@@ -1,7 +1,10 @@
 import { BookOpen, Flame, ShieldAlert, Skull, Sparkles } from 'lucide-react';
 import { HERB_MAP } from '../../data/herbs';
-import { CRAFTABLE_PILLS, PILLS } from '../../data/pills';
+import { CRAFTABLE_PILLS, FIRE_MODES, PILLS, PILL_MAP } from '../../data/pills';
 import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
+import { alchemyPlan, canSuppress, furnaceDanger, hasIngredients, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
+import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
+import { CODEX_MAP } from '../../data/codex';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode } from '../../types/game';
@@ -9,7 +12,14 @@ import { formatNumber } from '../../utils/format';
 
 export function AlchemyPanel() {
   const state = useGameStore();
-  const stats = computeDerivedStats(state);
+  const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const stats = computeDerivedStats(state, cave);
+  const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
+  const batch = state.alchemy.batch;
+  const danger = batch ? furnaceDanger(batch) : 0;
+  const goldenWindow = danger >= SUPPRESSION_THRESHOLD;
+  const pressureReady = canSuppress(batch, state.spirit);
+  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -21,13 +31,13 @@ export function AlchemyPanel() {
               <Flame className="w-5 h-5 text-[#e5534b]" /> 控火丹房 & 丹毒博弈
             </h2>
             <p className="text-xs text-[#948e82]">
-              正统用文火+神识压炉出极品；邪修可故意魔火/水克火猛造废丹叠【丹毒】引爆伤害！
+              投药后观察炉火。朱砂区压炉可收双丹；魔火与水克火会淬出高丹毒废丹。
             </p>
           </div>
           <div className="text-right">
             <div className="text-[11px] text-[#948e82]">当前丹毒</div>
             <div className="text-base font-bold text-[#c084fc] num-tabular flex items-center gap-1 justify-end">
-              <Skull className="w-4 h-4" /> {Math.floor(state.pillToxicity)} 层
+              <Skull className="w-4 h-4" /> {Math.floor(state.pillToxicity)} / {TOXICITY_CAP}
             </div>
           </div>
         </div>
@@ -44,6 +54,7 @@ export function AlchemyPanel() {
             <button
               key={f.id}
               onClick={() => state.setFireMode(f.id)}
+              aria-pressed={state.alchemy.fireMode === f.id}
               className={`p-2 rounded-lg border text-center transition cursor-pointer ${
                 state.alchemy.fireMode === f.id
                   ? 'border-[#e5534b] bg-[#e5534b]/15 text-[#fecaca]'
@@ -51,7 +62,7 @@ export function AlchemyPanel() {
               }`}
             >
               <div className="font-semibold">{f.label}</div>
-              <div className="text-[10px] opacity-80">{f.desc}</div>
+              <div className="text-[10px] opacity-80">{f.desc} · {FIRE_MODES[f.id].seconds}s</div>
             </button>
           ))}
         </div>
@@ -67,6 +78,7 @@ export function AlchemyPanel() {
               <button
                 key={p.id}
                 onClick={() => state.selectRecipe(p.id)}
+                aria-pressed={active}
                 className={`w-full text-left p-2.5 rounded-lg border text-xs transition cursor-pointer ${
                   active
                     ? 'border-[#e5b95c] bg-[#e5b95c]/12'
@@ -77,37 +89,37 @@ export function AlchemyPanel() {
                   <span>{p.name}</span>
                   <span className="text-[11px] text-[#4fd1c5]">{ingText}</span>
                 </div>
-                <div className="text-[11px] text-[#948e82] mt-0.5">{p.description}</div>
+                <div className="text-[11px] text-[#b2aa9a] mt-0.5">{p.description}</div>
+                {active && <div className="mt-2 text-[11px] text-[#bfcabd] space-y-1">
+                  {Object.keys(p.ingredients).map((id) => <p key={id}>{HERB_MAP[id].name} · {CODEX_MAP[HERB_MAP[id].codexId].acquisition}</p>)}
+                </div>}
               </button>
             );
           })}
         </div>
 
-        {/* 开炉、神识压炉与自动丹房 */}
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={() => state.craftPillNow()}
-            className="flex-1 py-2.5 rounded-lg bg-[#e5534b]/20 border border-[#e5534b]/60 text-[#fecaca] hover:bg-[#e5534b]/30 text-sm font-semibold cursor-pointer"
-          >
-            手动开炉炼丹
-          </button>
-          <button
-            onClick={() => state.suppressFurnaceWithSpirit()}
-            className="px-3 py-2.5 rounded-lg bg-[#4fd1c5]/15 border border-[#4fd1c5]/50 text-[#a7f3d0] hover:bg-[#4fd1c5]/25 text-xs flex items-center gap-1 cursor-pointer"
-            title="消耗神识强行镇压炉火，必出成品灵丹"
-          >
-            <ShieldAlert className="w-4 h-4" /> 神识压炉
-          </button>
-          <button
-            onClick={() => state.toggleAutoCraft()}
-            className={`px-3 py-2.5 rounded-lg border text-xs cursor-pointer ${
-              state.alchemy.autoCraft
-                ? 'border-[#e5b95c] bg-[#e5b95c]/20 text-[#f8de92]'
-                : 'border-white/15 bg-black/30 text-[#948e82]'
-            }`}
-          >
-            自动流水线：{state.alchemy.autoCraft ? '开' : '关'}
-          </button>
+        <div className={`furnace-box ${goldenWindow ? 'furnace-danger' : ''}`}>
+          <div className="flex flex-wrap items-center justify-between gap-1 text-xs num-tabular">
+            <strong className="text-[#f0d391]">{batch ? `炼制 · ${PILL_MAP[batch.recipeId].name}` : '候火 · 待投料'}</strong>
+            <span className="text-[#c4baaa]">炉火波动 {Math.round(danger)}% {batch && `· ${(batch.durationSec - batch.elapsedSec).toFixed(1)}s`}</span>
+          </div>
+          <div className="furnace-gauge" role="progressbar" aria-label="丹炉波动" aria-valuenow={Math.round(danger)}>
+            <div style={{ width: `${danger}%` }} />
+            <span style={{ left: `${SUPPRESSION_THRESHOLD}%` }} />
+          </div>
+          <p className={`text-xs ${goldenWindow ? 'text-[#f9d193]' : 'text-[#bdb4a4]'}`}>
+            {goldenWindow ? '黄金窗口 · 神识压炉必收双丹' : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${PILL_MAP[preview.recipeId].spiritCostToSuppress} 神识`}
+            {preview.corrupted && ' · 炸炉产 2 枚淬煞废丹'}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={state.craftPillNow} disabled={!!batch || !hasIngredients(recipe, state.herbs)} className="ink-primary">投药开炉</button>
+            <button onClick={state.suppressFurnaceWithSpirit} disabled={!pressureReady} className={`ink-action ${pressureReady ? 'furnace-qte' : ''}`}>
+              <ShieldAlert size={15} /> 神识压炉
+            </button>
+            <button onClick={state.toggleAutoCraft} aria-pressed={state.alchemy.autoCraft} className="ink-action">
+              自动流水线 {state.alchemy.autoCraft ? '已开' : '已关'}
+            </button>
+          </div>
         </div>
 
         {/* 丹药库存与吞服 */}
@@ -117,21 +129,17 @@ export function AlchemyPanel() {
             {PILLS.map((p) => {
               const count = state.pills[p.id] ?? 0;
               return (
-                <button
-                  key={p.id}
-                  disabled={count <= 0}
-                  onClick={() => state.consumePill(p.id)}
-                  className={`p-2 rounded border text-left text-xs transition ${
-                    count > 0
-                      ? 'border-[#e5b95c]/35 bg-black/35 hover:bg-[#e5b95c]/15 cursor-pointer'
-                      : 'border-white/5 bg-black/15 opacity-45 cursor-not-allowed'
-                  }`}
-                >
+                <div key={p.id} className="p-2 rounded border border-white/10 bg-black/25 text-xs space-y-2">
                   <div className="flex justify-between font-medium">
-                    <span className={p.isWaste ? 'text-[#c084fc]' : 'text-[#eae3d2]'}>{p.name}</span>
+                    <span className={p.isWaste ? 'text-[#deb7ff]' : 'text-[#eae3d2]'}>{p.name}</span>
                     <span className="num-tabular text-[#e5b95c]">×{count}</span>
                   </div>
-                </button>
+                  <p className="text-[10px] text-[#b5ad9d]">{p.description}</p>
+                  <div className="flex flex-wrap gap-1">
+                    <button disabled={count <= 0} onClick={() => state.consumePill(p.id)} className="ink-pill-button">服用</button>
+                    {count >= 5 && <button onClick={() => state.consumePill(p.id, 5)} className="ink-pill-button">服用 ×5</button>}
+                  </div>
+                </div>
               );
             })}
           </div>
@@ -179,10 +187,10 @@ export function AlchemyPanel() {
                     ) : (
                       <button
                         onClick={() => state.unlockTechnique(t.id)}
-                        disabled={state.spiritStones < t.unlockCostStones}
+                        disabled={state.spiritStones < t.unlockCostStones || state.bestTowerWave < (t.unlockWave ?? 0)}
                         className="px-2.5 py-1 rounded bg-[#e5b95c]/20 border border-[#e5b95c]/50 text-[#f8de92] disabled:opacity-40 cursor-pointer"
                       >
-                        参悟（{t.unlockCostStones} 灵石）
+                        {state.bestTowerWave < (t.unlockWave ?? 0) ? `需破第 ${t.unlockWave} 层` : `参悟 · ${t.unlockCostStones} 灵石`}
                       </button>
                     )}
                   </div>
@@ -199,7 +207,7 @@ export function AlchemyPanel() {
             <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
               <Sparkles className="w-4 h-4" /> 本命法宝 & 温养器灵（最多装备 2 件）
             </h3>
-            <span className="text-xs text-[#948e82]">秘境第 6 / 12 层或离线扫荡掉落古宝</span>
+            <span className="text-xs text-[#948e82]">剑池温养装备中的法宝</span>
           </div>
 
           <div className="space-y-2">
@@ -236,7 +244,7 @@ export function AlchemyPanel() {
                         {equipped ? '已祭出' : '祭出法宝'}
                       </button>
                     ) : (
-                      <span className="text-[10px] text-[#948e82]">未获得</span>
+                      <span className="text-[10px] text-[#948e82]">第 {r.dropWave} 层掉落</span>
                     )}
                   </div>
                   <p className="text-[11px] text-[#948e82] mt-1">{r.description}</p>
@@ -247,9 +255,9 @@ export function AlchemyPanel() {
 
           {/* 实时跨系统黑科技桥接监控 */}
           <div className="p-2.5 rounded bg-black/35 border border-[#c084fc]/30 text-[11px] text-[#d8b4fe] space-y-0.5 num-tabular">
-            <div>跨系统联动桥接实时生效：</div>
-            <div>• 丹毒反噬独立乘区：×{stats.bridges.poisonMultiplierFromToxicity.toFixed(2)}</div>
-            <div>• 洞府灵脉炮基础真伤：{formatNumber(stats.bridges.laserDpsFromCaveQi)} DPS</div>
+            <div className="font-semibold">跨系统战力</div>
+            <div>实战毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)} · 丹毒转化 ×{stats.bridges.poisonMultiplierFromToxicity.toFixed(2)}</div>
+            <div>星轨光束 {formatNumber(stats.caveLaserDps)} DPS · 洞府提供 {formatNumber(stats.bridges.laserDpsFromCaveQi)} 基础伤害/秒</div>
           </div>
         </div>
       </section>
