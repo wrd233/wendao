@@ -119,7 +119,7 @@ export function GearPanel() {
                         {equipped ? '卸下' : '穿戴'}
                       </button>
                     ) : (
-                      <span className="text-[10px] text-[#948e82]">{r.sweepMinWave ? `拓印 ${r.sweepMinWave} 层扫荡` : `第 ${r.dropWave} 层掉落`}</span>
+                      <span className="text-[10px] text-[#948e82]">{r.acquisition ?? (r.sweepMinWave ? `拓印 ${r.sweepMinWave} 层扫荡` : `第 ${r.dropWave} 层掉落`)}</span>
                     )}
                   </div>
                   {owned && spiritLv < MAX_RELIC_LEVEL && <div className="pt-2">

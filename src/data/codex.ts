@@ -1,6 +1,7 @@
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
 import type { StatId } from '../types/modifiers';
 import { HIDDEN_PILLS } from './pills';
+import { JOURNEY_EVENTS } from './clones';
 import { HERBS } from './herbs';
 import { CAVE_OVERLOAD, LIFE_LEECH, RELICS, TECHNIQUES, THUNDERSTORM, VOID_SWORD } from './relicsAndTechniques';
 import { ENCOUNTERS, TOWER_CODEX_MILESTONES } from './roguelike';
@@ -137,14 +138,14 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
   ...HERBS.map((herb) => {
     const parent = HERBS.find((candidate) => candidate.mutatesIntoId === herb.id);
     const acquisition = herb.seedCostStones > 0
-      ? `灵田种植${herb.dropWave ? `，或锁妖塔第 ${herb.dropWave} 层起掉落` : ''}`
+      ? `${herb.seedUnlockCodexId ? '游历解锁种子后可种植' : '灵田种植'}${herb.dropWave ? `，或锁妖塔第 ${herb.dropWave} 层起掉落` : ''}`
       : `${parent?.name ?? '灵药'}变异`;
     return expandEntry(herb.codexId, 'herb', herb.name, herb.rarity, herb.description, acquisition,
       herb.isToxic ? 'poisonDamageMultiplier' : 'herbGrowthSpeed', .06);
   }),
   ...RELICS.map((relic) => expandEntry(relic.codexId, 'relic', relic.name, relic.rarity, relic.description,
-    relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层` :
-      relic.sweepMinWave ? `拓印锁妖塔第 ${relic.sweepMinWave} 层或以上，闭关扫荡取得` : '入门本命法宝',
+    relic.acquisition ?? (relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层` :
+      relic.sweepMinWave ? `拓印锁妖塔第 ${relic.sweepMinWave} 层或以上，闭关扫荡取得` : '入门本命法宝'),
     'swordDamage', .05)),
   ...TECHNIQUES.map((technique) => expandEntry(technique.codexId, 'technique', technique.name, 'epic', technique.description,
     technique.unlockCostStones ? `藏剑道法 · ${technique.unlockCostStones} 灵石参悟${technique.unlockWave ? `，须破第 ${technique.unlockWave} 层` : ''}` : '入门功法',
@@ -153,6 +154,8 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
     pill.description, '丹房自由投药并成功出炉', 'alchemyQualityBonus', .015)),
   ...ENCOUNTERS.map((event) => expandEntry(event.codexId, 'event', event.name, 'rare', event.description,
     `锁妖塔第 ${event.minWave} 层起遇见，选择一项行动`, 'dropRateMultiplier', .06)),
+  ...JOURNEY_EVENTS.map((event) => expandEntry(event.codexId, 'event', event.name, event.kind === 'auction' ? 'epic' : 'rare',
+    event.description, '元婴分身游历，结算游记或竞得拍品', 'spiritPerSec', .03)),
   ...TOWER_CODEX_MILESTONES.map((event) => expandEntry(event.id, 'event', event.name, 'epic', event.description,
     `首次攻破锁妖塔第 ${event.wave} 层`, 'spiritPerSec', .10)),
 ];

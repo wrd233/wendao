@@ -117,6 +117,12 @@ export const HERBS: HerbConfig[] = [
     growthSec: 99999, seedCostStones: 0, sellValue: 160,
     codexId: 'codex_herb_frost', description: '只有变异的霜铃花能长出这种银粉。',
   },
+  {
+    id: 'moon_spirit_rice', name: '月华灵稻', rarity: 'epic', element: 'wood',
+    growthSec: 14400, seedCostStones: 230, sellValue: 860,
+    seedUnlockCodexId: 'codex_world_moon_ferry', mutatesIntoId: 'jade_dew_orchid', mutationChance: .18,
+    codexId: 'codex_herb_moon_rice', description: '月渡游历得来的稻种，四小时成熟，可变异出凝露兰。',
+  },
 ];
 
 export const PLANTABLE_HERBS = HERBS.filter((h) => h.seedCostStones > 0);

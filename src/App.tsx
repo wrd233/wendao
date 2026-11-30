@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Swords,
   Settings2,
+  UsersRound,
   Wind,
 } from 'lucide-react';
 import { SaveModal } from './components/modals/SaveModal';
@@ -19,6 +20,7 @@ import { CodexPanel } from './components/panels/CodexPanel';
 import { CombatPanel } from './components/panels/CombatPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { PrestigePanel } from './components/panels/PrestigePanel';
+import { ClonePanel } from './components/panels/ClonePanel';
 import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex } from './data/realms';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
@@ -34,6 +36,7 @@ const NAV_ITEMS: { id: SystemId; label: string; sub: string; icon: typeof Wind }
   { id: 'gear', label: '藏剑道法', sub: '筑基 · 器灵与功法', icon: Swords },
   { id: 'alchemy', label: '控火丹房', sub: '金丹 · 试药', icon: Flame },
   { id: 'codex', label: '万象仙录', sub: '收集 · 羁绊', icon: BookMarked },
+  { id: 'clones', label: '元婴出窍', sub: '派遣 · 游历与拍卖', icon: UsersRound },
   { id: 'prestige', label: '兵解转生', sub: '元婴 · 先天命格', icon: RotateCcw },
 ];
 
@@ -177,6 +180,7 @@ export default function App() {
           {state.activeTab === 'gear' && <GearPanel />}
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}
+          {state.activeTab === 'clones' && <ClonePanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}
 
           {/* 底部修仙日志卷轴 */}

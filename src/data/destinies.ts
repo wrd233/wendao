@@ -55,6 +55,10 @@ export interface DaoUpgradeConfig {
 
 export const DAO_UPGRADES: DaoUpgradeConfig[] = [
   {
+    id: 'dao_clone_slot', name: '三心化身诀', maxLevel: 1, baseCost: 95, costMult: 1,
+    description: '元婴期即可派遣第三具分身。化神本身也会开放第三席。',
+  },
+  {
     id: 'dao_qi_mult',
     name: '太初引灵诀',
     maxLevel: 10,

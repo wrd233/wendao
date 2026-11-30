@@ -1,0 +1,175 @@
+import {
+  CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_EVENTS, JOURNEY_MAP, MAX_JOURNEY_NOTICES,
+} from '../data/clones';
+import type { AuthorityRequirement, AuctionEvent, JourneyReward } from '../data/clones';
+import { HERBS, HERB_MAP } from '../data/herbs';
+import { RELIC_MAP } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
+import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
+
+export function createCloneState(): CloneState {
+  return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
+}
+
+export function emptyCloneReport(): CloneReport {
+  return { towerRuns: 0, trips: 0, stones: 0, herbs: {}, fragments: 0, notices: [], suppressions: 0 };
+}
+
+export function cloneCapacity(state: Pick<GameState, 'realmIndex' | 'daoUpgrades'>): number {
+  if (state.realmIndex < 5) return 0;
+  return state.realmIndex >= 6 || state.daoUpgrades.dao_clone_slot > 0 ? 3 : 2;
+}
+
+export function hasFurnaceClone(state: GameState): boolean {
+  return state.clones.slots.slice(0, cloneCapacity(state)).some((slot) => slot.job === 'furnace');
+}
+
+export function assignClone(state: GameState, index: number, job: CloneJob): CloneState | null {
+  if (!Number.isInteger(index) || index < 0 || index >= cloneCapacity(state) || !Object.hasOwn(CLONE_JOBS, job)) return null;
+  const slot = state.clones.slots[index];
+  if (slot.job === job || (job === 'furnace' && hasFurnaceClone(state))) return null;
+  return {
+    ...state.clones,
+    slots: state.clones.slots.map((unit, i) => i === index ? { job, progressSec: 0, cycles: 0 } : unit),
+  };
+}
+
+const tours = JOURNEY_EVENTS.filter((event) => event.kind === 'journey');
+const auctions = JOURNEY_EVENTS.filter((event) => event.kind === 'auction');
+
+export function journeyForTrip(serial: number) {
+  const auctionsHeld = Math.floor(serial / 3);
+  return serial % 3 === 0 ? auctions[(auctionsHeld - 1) % auctions.length] : tours[(serial - auctionsHeld - 1) % tours.length];
+}
+
+export function advanceClones(state: GameState, elapsedSec: number, dropMultiplier: number) {
+  const report = emptyCloneReport();
+  const nextState: Partial<GameState> = {};
+  const capacity = cloneCapacity(state);
+  if (!capacity || !(elapsedSec > 0) || !Number.isFinite(elapsedSec)) return { report, nextState };
+
+  const wave = state.imprintedSweepWave;
+  const forage = HERBS.filter((herb) => herb.dropWave && herb.dropWave <= wave);
+  const addHerb = (id: string) => { report.herbs[id] = (report.herbs[id] ?? 0) + 1; };
+  let changed = false;
+  const slots = state.clones.slots.map((slot, index) => {
+    const interval = CLONE_JOBS[slot.job].seconds;
+    if (index >= capacity || !interval || (slot.job === 'tower' && wave <= 0)) return slot;
+    changed = true;
+    const elapsed = slot.progressSec + elapsedSec;
+    const completed = Math.floor((elapsed + 1e-7) / interval);
+    if (slot.job === 'travel') {
+      report.trips += completed;
+    } else {
+      report.towerRuns += completed;
+      report.stones += completed * Math.floor((10 + Math.min(65, wave) * 1.9) * Math.min(3, dropMultiplier));
+      const nextCycle = slot.cycles + completed;
+      const fragmentInterval = Math.max(5, 13 - Math.floor(wave / 4));
+      if (wave >= 12) report.fragments += Math.floor(nextCycle / fragmentInterval) - Math.floor(slot.cycles / fragmentInterval);
+      for (let i = Math.floor(slot.cycles / 4); i < Math.floor(nextCycle / 4) && forage.length; i++) {
+        addHerb(forage[(i + index) % forage.length].id);
+      }
+    }
+    return { ...slot, progressSec: Math.max(0, elapsed - completed * interval), cycles: slot.cycles + completed };
+  });
+  if (!changed) return { report, nextState };
+
+  const notices = [...state.clones.notices];
+  for (let i = 1; i <= report.trips; i++) {
+    const serial = state.clones.trips + i;
+    report.stones += 65;
+    addHerb(serial % 2 === 0 ? 'snowbell' : 'crimson_ginseng');
+    if (notices.length >= MAX_JOURNEY_NOTICES) continue;
+    const event = journeyForTrip(serial);
+    notices.push({ serial, eventId: event.id });
+    report.notices.push(event.name);
+  }
+  nextState.clones = { slots, trips: state.clones.trips + report.trips, notices, fragments: state.clones.fragments + report.fragments };
+  if (report.stones) nextState.spiritStones = state.spiritStones + report.stones;
+  if (Object.keys(report.herbs).length) {
+    const herbs = { ...state.herbs };
+    const codex = new Set(state.discoveredCodex);
+    for (const [id, count] of Object.entries(report.herbs)) {
+      herbs[id] = (herbs[id] ?? 0) + count;
+      codex.add(HERB_MAP[id].codexId);
+    }
+    nextState.herbs = herbs;
+    nextState.discoveredCodex = [...codex];
+  }
+  return { report, nextState };
+}
+
+export function spiritPressure(state: GameState): number {
+  return Math.floor(state.realmIndex * 85 + Math.min(80, state.bestTowerWave) * 5 + Math.sqrt(state.spirit) * 8);
+}
+
+export function meetsAuthority(state: GameState, req: AuthorityRequirement): boolean {
+  return state.realmIndex >= req.realm && state.spirit >= req.spirit && spiritPressure(state) >= req.pressure;
+}
+
+export function rivalBid(event: AuctionEvent, serial: number): number {
+  return event.reserve + (1 + serial % 4) * event.increment;
+}
+
+function creditReward(state: GameState, reward: JourneyReward, cost: number, codexId: string) {
+  const herbs = { ...state.herbs };
+  const codex = new Set([...state.discoveredCodex, codexId]);
+  const ownedRelics = new Set(state.ownedRelics);
+  for (const [id, count] of Object.entries(reward.herbs ?? {})) {
+    herbs[id] = (herbs[id] ?? 0) + count;
+    codex.add(HERB_MAP[id].codexId);
+  }
+  if (reward.relicId && !ownedRelics.has(reward.relicId)) {
+    ownedRelics.add(reward.relicId);
+    codex.add(RELIC_MAP[reward.relicId].codexId);
+  }
+  return {
+    herbs, ownedRelics: [...ownedRelics], discoveredCodex: [...codex],
+    spiritStones: state.spiritStones - cost + (reward.stones ?? 0),
+    heartDemon: Math.max(0, Math.min(Math.max(240, state.heartDemon), state.heartDemon + (reward.heartDemon ?? 0))),
+  };
+}
+
+export function resolveJourney(state: GameState, serial: JourneyNotice['serial'], decision: JourneyDecision): { nextState: Partial<GameState>; text: string } | null {
+  if (!cloneCapacity(state)) return null;
+  const notice = state.clones.notices.find((item) => item.serial === serial);
+  if (!notice) return null;
+  const event = JOURNEY_MAP[notice.eventId];
+  const clones = { ...state.clones, notices: state.clones.notices.filter((item) => item.serial !== serial) };
+  if ('pass' in decision) return { nextState: { clones }, text: `辞去【${event.name}】。` };
+
+  let reward: JourneyReward;
+  let cost: number;
+  let action: string;
+  if (event.kind === 'journey') {
+    const choice = 'choice' in decision ? event.choices.find((item) => item.id === decision.choice) : undefined;
+    if (!choice || (choice.authority && !meetsAuthority(state, choice.authority))) return null;
+    cost = choice.cost ?? 0;
+    reward = choice.reward;
+    action = choice.name;
+  } else {
+    if (event.reward.relicId && state.ownedRelics.includes(event.reward.relicId)) return null;
+    if ('pressure' in decision) {
+      if (!meetsAuthority(state, event.authority)) return null;
+      cost = Math.ceil(event.reserve / 2);
+      reward = { ...event.reward, heartDemon: 35 };
+      action = '威压半价截拍（心魔 +35）';
+    } else {
+      if (!('bid' in decision) || !Number.isSafeInteger(decision.bid) || decision.bid < rivalBid(event, serial) + event.increment) return null;
+      cost = decision.bid;
+      reward = event.reward;
+      action = '竞价得宝';
+    }
+  }
+  if (state.spiritStones < cost) return null;
+  return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones }, text: `【${event.name}】${action}。` };
+}
+
+export function forgeFragmentRelic(state: GameState) {
+  if (!cloneCapacity(state) || state.clones.fragments < FRAGMENTS_PER_RELIC || state.ownedRelics.includes(FRAGMENT_RELIC)) return null;
+  return {
+    ownedRelics: [...state.ownedRelics, FRAGMENT_RELIC],
+    discoveredCodex: [...new Set([...state.discoveredCodex, RELIC_MAP[FRAGMENT_RELIC].codexId])],
+    clones: { ...state.clones, fragments: state.clones.fragments - FRAGMENTS_PER_RELIC },
+  };
+}

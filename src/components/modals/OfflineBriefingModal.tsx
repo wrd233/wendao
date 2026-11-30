@@ -25,7 +25,7 @@ export function OfflineBriefingModal() {
         <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">
           {[
             ['纳气', `+${formatNumber(summary.qiGained)} 灵气`],
-            ['温养', `+${formatNumber(summary.spiritGained)} 神识`],
+            ['温养', `${summary.spiritGained >= 0 ? '+' : ''}${formatNumber(summary.spiritGained)} 神识`],
             [`拓印扫荡 · ${summary.sweepRuns} 次`, `+${formatNumber(summary.spiritStonesGained)} 灵石`],
             ['岁月凝露', `+${formatNumber(summary.timeDewGained)} 滴`],
           ].map(([label, value]) => (
@@ -50,6 +50,14 @@ export function OfflineBriefingModal() {
         {pills.length > 0 && (
           <section className="offline-rewards"><h3>丹炉出货</h3>
             <p>{pills.map(([id, count]) => `${PILL_MAP[id].name} ×${count}`).join('、')}</p>
+          </section>
+        )}
+        {(summary.clones.trips > 0 || summary.clones.towerRuns > 0 || summary.clones.suppressions > 0) && (
+          <section className="offline-rewards"><h3>元婴分身</h3>
+            {summary.clones.suppressions > 0 && <p>分身压炉 {summary.clones.suppressions} 次</p>}
+            {summary.clones.towerRuns > 0 && <p>锁妖塔额外扫荡 {summary.clones.towerRuns} 次 · 古宝碎片 +{summary.clones.fragments}</p>}
+            {summary.clones.trips > 0 && <p>下山游历 {summary.clones.trips} 趟{summary.clones.notices.length > 0 && ` · 待阅 ${summary.clones.notices.join('、')}`}</p>}
+            {summary.clones.stones > 0 && <p>额外灵石 +{formatNumber(summary.clones.stones)} · 灵草 {Object.entries(summary.clones.herbs).map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、') || '0'}</p>}
           </section>
         )}
         {summary.newCodexUnlocked.length > 0 && (

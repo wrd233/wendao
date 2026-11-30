@@ -1,3 +1,4 @@
+import type { CloneReport, CloneState } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
 export type SystemId =
@@ -6,6 +7,7 @@ export type SystemId =
   | 'cave'
   | 'alchemy'
   | 'gear'
+  | 'clones'
   | 'codex'
   | 'prestige';
 
@@ -93,6 +95,7 @@ export interface HerbConfig {
   element: ElementType;
   growthSec: number; // 短/中/长周期（含 8 小时过夜太古灵药）
   seedCostStones: number;
+  seedUnlockCodexId?: string;
   sellValue: number;
   isToxic?: boolean;
   dropWave?: number;
@@ -128,6 +131,7 @@ export interface RelicConfig {
   codexId: string;
   dropWave?: number;
   sweepMinWave?: number;
+  acquisition?: string;
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
@@ -199,6 +203,7 @@ export interface OfflineSummary {
   pillsCrafted: Record<string, number>;
   sweepRuns: number;
   newCodexUnlocked: string[];
+  clones: CloneReport;
 }
 
 export interface AlchemyBatch {
@@ -270,6 +275,7 @@ export interface GameState {
   // 肉鸽秘境与锁妖塔拓印
   bestTowerWave: number;
   imprintedSweepWave: number;
+  clones: CloneState;
 
   // 万象仙录（永久跨转生保留）
   discoveredCodex: string[];

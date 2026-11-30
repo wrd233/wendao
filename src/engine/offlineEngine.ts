@@ -1,8 +1,8 @@
 import { HERBS, HERB_MAP } from '../data/herbs';
-import { PILL_MAP } from '../data/pills';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
-import { advanceAlchemyBatch, creditAlchemyResult, isKnownRecipe, startAlchemyBatch } from './alchemyEngine';
+import { advanceFurnace } from './alchemyEngine';
+import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -11,7 +11,6 @@ import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } f
 export const OFFLINE_NOTICE_SEC = 600;
 export const FULL_EFFICIENCY_CAP_SEC = 12 * 3600;
 export const SWEEP_INTERVAL_SEC = 240;
-const MAX_OFFLINE_BATCHES = 160;
 
 export interface OfflineApplyResult {
   nextState: Partial<GameState>;
@@ -37,7 +36,7 @@ export function calculateOfflineProgress(
   const summary: OfflineSummary = {
     elapsedSec, effectiveSec, condensedSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
     spiritStonesGained: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
-    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [],
+    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], clones: emptyCloneReport(),
   };
   if (elapsedSec === 0) return { nextState: {}, summary };
 
@@ -46,7 +45,6 @@ export function calculateOfflineProgress(
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = effectiveSec + warpSeconds;
   const cultivation = settleCultivation(state, stats.qiPerSec, productionSec, condensedSec);
-  const spiritGain = Math.max(0, Math.min(stats.spiritMax - state.spirit, stats.spiritPerSec * productionSec));
   const herbs = { ...state.herbs };
   const discovered = new Set(state.discoveredCodex);
   const recordHerb = (id: string, count: number) => {
@@ -85,31 +83,18 @@ export function calculateOfflineProgress(
     summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });
   }
 
-  let pills = state.pills;
-  let learnedRecipes = state.learnedRecipes;
-  let alchemy = state.alchemy;
-  let seconds = productionSec;
-  for (let i = 0; state.unlockedSystems.includes('alchemy') && i < MAX_OFFLINE_BATCHES && seconds > 0; i++) {
-    let batch = alchemy.batch;
-    if (!batch && alchemy.autoCraft) {
-      const recipe = PILL_MAP[alchemy.selectedRecipeId];
-      const started = isKnownRecipe(recipe, learnedRecipes) ? startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, cave) : null;
-      if (!started) break;
-      batch = started.batch;
-      Object.assign(herbs, started.herbs);
-    }
-    if (!batch) break;
-    const advanced = advanceAlchemyBatch(batch, seconds, random);
-    alchemy = { ...alchemy, batch: advanced.batch };
-    seconds = advanced.remainingSec;
-    if (advanced.result) {
-      const { pillId, count } = advanced.result;
-      const credited = creditAlchemyResult({ herbs, pills, learnedRecipes, discoveredCodex: [...discovered] }, advanced.result);
-      ({ pills, learnedRecipes } = credited);
-      Object.assign(herbs, credited.herbs);
-      credited.discoveredCodex.forEach((id) => discovered.add(id));
-      summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
-    }
+  const furnace = advanceFurnace({
+    alchemy: state.alchemy, spirit: state.spirit, herbs, pills: state.pills,
+    learnedRecipes: state.learnedRecipes, discoveredCodex: [...discovered],
+  }, {
+    enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
+    seconds: productionSec, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
+    quality: stats.alchemyQualityBonus, cave,
+  }, random);
+  Object.assign(herbs, furnace.state.herbs);
+  furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
+  for (const { pillId, count } of furnace.produced) {
+    summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
   }
 
   const owned = new Set(state.ownedRelics);
@@ -131,17 +116,19 @@ export function calculateOfflineProgress(
     }
   }
 
-  summary.qiGained = cultivation.qi - state.qi;
-  summary.spiritGained = spiritGain;
-  summary.timeDewGained = cultivation.timeDew - state.timeDew;
-  summary.newCodexUnlocked = [...discovered].filter((id) => !state.discoveredCodex.includes(id));
-  return {
-    nextState: {
-      ...cultivation, spirit: state.spirit + spiritGain, spiritStones: state.spiritStones + summary.spiritStonesGained,
-      pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
-      timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
-      caveGrid, herbs, pills, learnedRecipes, alchemy, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
-    },
-    summary,
+  const production: Partial<GameState> = {
+    ...furnace.state, ...cultivation, spiritStones: state.spiritStones + summary.spiritStonesGained,
+    pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
+    timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
+    caveGrid, herbs, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
   };
+  const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier);
+  summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
+
+  const nextState = { ...production, ...clones.nextState };
+  summary.qiGained = cultivation.qi - state.qi;
+  summary.spiritGained = furnace.state.spirit - state.spirit;
+  summary.timeDewGained = cultivation.timeDew - state.timeDew;
+  summary.newCodexUnlocked = (nextState.discoveredCodex ?? []).filter((id) => !state.discoveredCodex.includes(id));
+  return { nextState, summary };
 }

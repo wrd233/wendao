@@ -95,7 +95,7 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 1200,
     tribulation: {
       lightning: [7, 8, 9, 9, 10, 11, 13, 14, 17],
-      unlockHint: '兵解重修开启。保留图鉴，携一件法宝入下一世，择新命格重修。',
+      unlockHint: '元婴出窍与兵解重修开启。两具分身可坐镇丹房、扫塔或游历。',
     },
     breakthroughReq: {
       qi: 10000000,
@@ -104,7 +104,7 @@ export const REALMS: RealmConfig[] = [
       minCodexCount: 24,
       spiritStones: 12000,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'prestige'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige'],
   },
   {
     id: 'deity_1',
@@ -119,7 +119,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '已抵达本世最高境界。可继续冲击锁妖塔，或兵解积攒历世道果。',
     },
     breakthroughReq: { qi: 24000000, spiritMin: 0 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'prestige'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige'],
   },
 ];
 

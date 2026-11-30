@@ -239,7 +239,8 @@ export function computeDerivedStats(
   // 6. 跨系统黑科技桥接（Cross-System Bridges）
   let poisonMultiplierFromToxicity = 1;
   if (hasPoisonBridge && state.pillToxicity > 0) {
-    poisonMultiplierFromToxicity = 1 + 0.09 * Math.pow(Math.min(900, state.pillToxicity), 0.75);
+    const demonicFocus = 1 + Math.min(240, state.heartDemon) / 800;
+    poisonMultiplierFromToxicity = 1 + 0.09 * Math.pow(Math.min(900, state.pillToxicity), 0.75) * demonicFocus;
     modifiers.push({
       id: 'bridge_toxicity',
       source: '黑科技·化毒反噬',

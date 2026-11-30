@@ -223,6 +223,16 @@ export const RELICS: RelicConfig[] = [
       [['caveLaserDps', 'more', 1.42]], [CAVE_OVERLOAD]),
     dropWave: undefined, sweepMinWave: 10, bridgeEffect: 'cave_qi_to_laser',
   },
+  {
+    ...relic('wandering_seal', '巡天道印', 'epic', 'universal', 0, '凝拓印碎片为巡天印，提升掉落收益与神识。',
+      [['dropRateMultiplier', 'more', 1.18], ['spiritMax', 'flat', 140]]),
+    dropWave: undefined, acquisition: '元婴出窍 · 十二枚古宝碎片合成',
+  },
+  {
+    ...relic('hidden_jade', '敛息玉佩', 'mythic', 'poison', 0, '隐匿毒修气机，放大毒伤并缓慢回补气血。',
+      [['poisonDamageMultiplier', 'more', 1.25], ['spiritPerSec', 'additive', .22]], [LIFE_LEECH]),
+    dropWave: undefined, acquisition: '分身游历 · 黑市拍卖',
+  },
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

@@ -4,6 +4,7 @@ import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buil
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
 import { CYCLE_MULTIPLIER, elementGenerationBonus, evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
 import type { GridPosition } from '../../engine/caveGrid';
+import { canPlantHerb } from '../../engine/farmEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatDuration, formatNumber } from '../../utils/format';
 
@@ -220,7 +221,7 @@ export function CavePanel() {
             <Sprout className="w-4 h-4" /> 灵田播种（选中后点击青木灵田）
           </h3>
           <div className="grid grid-cols-1 gap-1.5">
-            {PLANTABLE_HERBS.map((h) => {
+            {PLANTABLE_HERBS.filter((herb) => canPlantHerb(herb, state.discoveredCodex)).map((h) => {
               const active = state.selectedSeedId === h.id;
               return (
                 <button

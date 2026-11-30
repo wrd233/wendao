@@ -14,3 +14,7 @@ export function rollMutations(harvests: number, chance: number, random = Math.ra
   for (let i = 0; i < harvests; i++) if (random() < chance) mutations++;
   return mutations;
 }
+
+export function canPlantHerb(herb: HerbConfig | undefined, discovered: readonly string[]): herb is HerbConfig {
+  return !!herb?.seedCostStones && (!herb.seedUnlockCodexId || discovered.includes(herb.seedUnlockCodexId));
+}

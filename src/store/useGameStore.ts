@@ -9,10 +9,12 @@ import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
 import { getRealmByIndex } from '../data/realms';
 import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceAlchemyBatch, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   suppressedAlchemyResult, suppressionCost, TOXICITY_CAP } from '../engine/alchemyEngine';
-import { mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
+import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
+import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
+import type { CloneJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { MAX_WARP_SECONDS, settleCultivation, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
@@ -121,6 +123,9 @@ export interface GameActions {
   setInheritedRelic: (relicId: string | null) => void;
   performReincarnation: () => void;
   chooseDestiny: (destinyId: string) => void;
+  assignCloneJob: (slot: number, job: CloneJob) => void;
+  settleJourney: (serial: number, decision: JourneyDecision) => void;
+  forgeAncientRelic: () => void;
 
   // 存档管理
   saveNow: () => void;
@@ -143,7 +148,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
       const stats = computeDerivedStats(state, caveEval);
       const cultivation = settleCultivation(state, stats.qiPerSec, effDt);
-      const nextSpirit = Math.min(stats.spiritMax, state.spirit + stats.spiritPerSec * effDt);
       const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
@@ -186,48 +190,26 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         }
       }
 
-      let alchemy = state.alchemy;
-      let pills = state.pills;
-      let learnedRecipes = state.learnedRecipes;
-      let logs = state.logs;
-      if (state.unlockedSystems.includes('alchemy')) {
-        if (!alchemy.batch && alchemy.autoCraft) {
-          const recipe = PILL_MAP[alchemy.selectedRecipeId];
-          const started = isKnownRecipe(recipe, learnedRecipes) ? startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, caveEval) : null;
-          if (started) {
-            alchemy = { ...alchemy, batch: started.batch };
-            Object.assign(herbs, started.herbs);
-          }
-        }
-        if (alchemy.batch) {
-          const { batch, result } = advanceAlchemyBatch(alchemy.batch, effDt);
-          alchemy = { ...alchemy, batch };
-          if (result) {
-            const credited = creditAlchemyResult({ herbs, pills, learnedRecipes, discoveredCodex: [...discovered] }, result);
-            const learned = credited.learnedRecipes !== learnedRecipes;
-            ({ pills, learnedRecipes } = credited);
-            Object.assign(herbs, credited.herbs);
-            credited.discoveredCodex.forEach((id) => discovered.add(id));
-            const message = learned ? '参透古丹方' : '丹炉出货';
-            logs = [makeLog('alchemy', `${message}【${PILL_MAP[result.pillId].name}】×${result.count}。`), ...logs].slice(0, 40);
-          }
-        }
-      }
-
-      return {
-        ...cultivation,
-        spirit: nextSpirit,
-        pillToxicity: nextTox,
-        timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
-        caveGrid: gridChanged ? nextGrid : state.caveGrid,
-        herbs,
-        pills,
-        learnedRecipes,
-        alchemy,
-        logs,
-        relicSpiritExp,
-        discoveredCodex: Array.from(discovered),
+      const furnace = advanceFurnace({
+        alchemy: state.alchemy, herbs, pills: state.pills, learnedRecipes: state.learnedRecipes,
+        discoveredCodex: [...discovered], spirit: state.spirit,
+      }, {
+        enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
+        seconds: effDt, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
+        quality: stats.alchemyQualityBonus, cave: caveEval,
+      });
+      const logs = furnace.produced.map((result) => {
+        const message = result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
+        return makeLog('alchemy', `${message}【${PILL_MAP[result.pillId].name}】×${result.count}。`);
+      });
+      const production = {
+        ...cultivation, ...furnace.state,
+        pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
+        caveGrid: gridChanged ? nextGrid : state.caveGrid, relicSpiritExp,
+        logs: logs.length ? [...logs.reverse(), ...state.logs].slice(0, 40) : state.logs,
       };
+      const clones = advanceClones({ ...state, ...production }, dtSec, stats.dropRateMultiplier);
+      return { ...production, ...clones.nextState };
     });
     if (!previousTrial) return;
     const state = get();
@@ -358,7 +340,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
-        if (!herb?.seedCostStones || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
+        if (!canPlantHerb(herb, s.discoveredCodex) || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
         const nextGrid = s.caveGrid.map((r, ri) =>
           r.map((c, ci) =>
             ri === row && ci === col
@@ -702,6 +684,30 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       activeTab: 'meridian',
       logs: [makeLog('prestige', '先天命格已定，携前世图鉴与护道法宝重踏仙途！'), ...s.logs].slice(0, 40),
     }));
+    get().saveNow();
+  },
+
+  assignCloneJob: (slot, job) => {
+    const clones = assignClone(get(), slot, job);
+    if (!clones) return;
+    set({ clones });
+    get().saveNow();
+  },
+
+  settleJourney: (serial, decision) => {
+    const state = get();
+    const result = resolveJourney(state, serial, decision);
+    if (!result) return;
+    set({ ...result.nextState, logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
+    inkSynth.playChime(4);
+    get().saveNow();
+  },
+
+  forgeAncientRelic: () => {
+    const state = get();
+    const forged = forgeFragmentRelic(state);
+    if (!forged) return;
+    set({ ...forged, logs: [makeLog('loot', '合成古宝【巡天道印】。'), ...state.logs].slice(0, 40) });
     get().saveNow();
   },
 

@@ -3,6 +3,7 @@ import { Flame, ShieldAlert, Skull } from 'lucide-react';
 import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
 import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
+import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
 import { CODEX_MAP } from '../../data/codex';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -142,6 +143,7 @@ export function AlchemyPanel() {
               : goldenWindow ? '黄金窗口 · 神识压炉必收双丹' : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${suppressionCost(preview)} 神识`}
             {preview.corrupted && ' · 炸炉产 2 枚淬煞废丹'}
           </p>
+          {hasFurnaceClone(state) && <p className="text-xs text-[#acddca]">分身坐镇丹房 · 黄金窗口会自动耗用神识压炉。</p>}
           <div className="flex flex-wrap gap-2">
             {experiment
               ? <button onClick={() => state.experimentPill(first, second)} disabled={!!batch || !canExperiment(state.herbs, first, second)} className="ink-primary">投两味灵草</button>

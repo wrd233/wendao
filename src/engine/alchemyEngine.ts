@@ -103,3 +103,70 @@ export function advanceAlchemyBatch(batch: AlchemyBatch, seconds: number, random
   }
   return { batch: null, result: resolveAlchemyBatch(batch, random), remainingSec: elapsedSec - batch.durationSec };
 }
+
+type FurnaceState = AlchemyInventory & Pick<GameState, 'alchemy' | 'spirit'>;
+
+export interface FurnaceConditions {
+  enabled: boolean;
+  autoGuard: boolean;
+  seconds: number;
+  spiritRate: number;
+  spiritMax: number;
+  quality: number;
+  cave: CaveEvalSummary;
+}
+
+interface FurnaceOutput extends AlchemyResult {
+  suppression: boolean;
+  discovery: boolean;
+}
+
+function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, cap: number): number | null {
+  const cost = suppressionCost(batch);
+  if (cap < cost || (spirit < cost && rate <= 0)) return null;
+  const first = spirit >= cost ? 0 : (cost - spirit) / rate;
+  const end = Math.min(seconds, batch.durationSec - batch.elapsedSec);
+  // Sample the real danger curve inside this interval, including when an offline step crosses the window.
+  for (let time = first; time <= end && batch.elapsedSec + time < batch.durationSec; time = Math.min(end, time + .02)) {
+    if (furnaceDanger({ ...batch, elapsedSec: batch.elapsedSec + time }) >= SUPPRESSION_THRESHOLD) return time;
+    if (time === end) break;
+  }
+  return null;
+}
+
+export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
+  const { enabled, autoGuard, spiritRate, spiritMax, quality, cave } = conditions;
+  let seconds = conditions.seconds;
+  let next = state;
+  let spirit = state.spirit;
+  const produced: FurnaceOutput[] = [];
+
+  for (let completed = 0; enabled && seconds > 0 && completed < 160; completed++) {
+    const current = next.alchemy;
+    let batch = current.batch;
+    if (!batch && current.autoCraft) {
+      const recipe = PILL_MAP[current.selectedRecipeId];
+      const started = isKnownRecipe(recipe, next.learnedRecipes) ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave) : null;
+      if (started) {
+        batch = started.batch;
+        next = { ...next, herbs: started.herbs };
+      }
+    }
+    if (!batch) break;
+
+    const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritMax) : null;
+    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random) : {
+      batch: null, result: suppressedAlchemyResult(batch), remainingSec: seconds - guardAt,
+    };
+    const gained = (seconds - advanced.remainingSec) * spiritRate;
+    spirit = Math.min(spiritMax, spirit + gained) - (guardAt === null ? 0 : suppressionCost(batch));
+    next = { ...next, alchemy: { ...current, batch: advanced.batch } };
+    if (advanced.result) {
+      const credited = creditAlchemyResult(next, advanced.result);
+      produced.push({ ...advanced.result, suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
+      next = { ...next, ...credited };
+    }
+    seconds = advanced.remainingSec;
+  }
+  return { state: { ...next, spirit: Math.min(spiritMax, spirit + seconds * spiritRate) }, produced };
+}

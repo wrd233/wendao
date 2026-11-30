@@ -1,3 +1,4 @@
+import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { CAVE_BUILDING_MAP } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
@@ -8,6 +9,8 @@ import { REALMS } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe, TOXICITY_CAP } from './alchemyEngine';
+import { createCloneState } from './cloneEngine';
+import type { CloneJob, CloneState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -15,7 +18,7 @@ import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -74,6 +77,7 @@ export function createInitialState(now = Date.now()): GameState {
 
     bestTowerWave: 0,
     imprintedSweepWave: 0,
+    clones: createCloneState(),
 
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
 
@@ -122,6 +126,28 @@ function inventory(value: unknown, known: object, fallback: Record<string, numbe
   return Object.fromEntries(Object.entries(object(value))
     .filter(([id]) => Object.hasOwn(known, id))
     .map(([id, amount]) => [id, number(amount, 0)]));
+}
+
+function normalizeClones(value: unknown): CloneState {
+  if (value === undefined) return createCloneState();
+  const clones = object(value);
+  const trips = Math.floor(number(clones.trips, 0));
+  const slots = createCloneState().slots.map((slot, index) => {
+    const raw = Array.isArray(clones.slots) ? clones.slots[index] : undefined;
+    if (!raw) return slot;
+    const entry = object(raw);
+    const job = (ownId(entry.job, CLONE_JOBS) ?? 'idle') as CloneJob;
+    return { job, cycles: Math.floor(number(entry.cycles, 0)), progressSec: number(entry.progressSec, 0, CLONE_JOBS[job].seconds) };
+  });
+  const notices: CloneState['notices'] = [];
+  for (const raw of Array.isArray(clones.notices) ? clones.notices : []) {
+    if (notices.length >= MAX_JOURNEY_NOTICES) break;
+    const notice = object(raw);
+    const eventId = ownId(notice.eventId, JOURNEY_MAP);
+    const serial = Math.floor(number(notice.serial, 0, trips));
+    if (eventId && serial > 0 && !notices.some((item) => item.serial === serial)) notices.push({ serial, eventId });
+  }
+  return { slots, trips, notices, fragments: Math.floor(number(clones.fragments, 0)) };
 }
 
 function normalizeGrid(raw: unknown): GameState['caveGrid'] {
@@ -252,6 +278,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
       bestTowerWave,
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
+      clones: normalizeClones(data.clones),
       discoveredCodex, reincarnationCount,
       lifeStartCodexCount: Math.floor(number(data.lifeStartCodexCount, reincarnationCount ? discoveredCodex.length : initial.lifeStartCodexCount, discoveredCodex.length)),
       daoFruits: number(data.daoFruits, 0),
