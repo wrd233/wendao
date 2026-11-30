@@ -46,7 +46,7 @@ export function MeridianPanel() {
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-[#e5b95c] tracking-wider">经脉周天图</h2>
-            <p className="text-xs text-[#948e82]">点击亮起的外围穴位引气冲关，三脉贯通百会激活小周天 ×1.6 闭环</p>
+            <p className="text-xs text-[#948e82]">冲开三条支脉后点亮百会，小周天使吐纳 ×1.6。</p>
           </div>
           <button
             onClick={() => state.manualMeditate()}
@@ -211,6 +211,16 @@ export function MeridianPanel() {
                 {req.minTowerWave && (
                   <li className={state.bestTowerWave >= req.minTowerWave ? 'text-[#4ade80]' : ''}>
                     • 秘境/锁妖塔最高纪录：{state.bestTowerWave} / 第 {req.minTowerWave} 层
+                  </li>
+                )}
+                {req.minCaveQi && (
+                  <li className={stats.caveQiPerSec >= req.minCaveQi ? 'text-[#4ade80]' : ''}>
+                    • 洞府聚灵：{formatNumber(stats.caveQiPerSec)} / {req.minCaveQi} 每秒
+                  </li>
+                )}
+                {req.minCodexCount && (
+                  <li className={state.discoveredCodex.length >= req.minCodexCount ? 'text-[#4ade80]' : ''}>
+                    • 万象仙录：{state.discoveredCodex.length} / {req.minCodexCount} 条
                   </li>
                 )}
                 {req.spiritStones && (

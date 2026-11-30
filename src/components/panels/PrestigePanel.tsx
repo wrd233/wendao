@@ -1,11 +1,14 @@
+import { useState } from 'react';
+import { InkDialog } from '../modals/InkDialog';
 import { Crown, RotateCcw, Sparkles } from 'lucide-react';
 import { DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { calculatePrestigeDaoFruits } from '../../engine/prestigeEngine';
+import { calculatePrestigeDaoFruits, canReincarnate } from '../../engine/prestigeEngine';
 import { useGameStore } from '../../store/useGameStore';
 
 export function PrestigePanel() {
   const state = useGameStore();
+  const [confirm, setConfirm] = useState(false);
   const previewFruits = calculatePrestigeDaoFruits(state);
   const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
 
@@ -16,10 +19,10 @@ export function PrestigePanel() {
         <section className="ink-panel rounded-xl p-6 border-[#e5b95c] space-y-4">
           <div className="text-center">
             <h2 className="text-xl font-bold text-[#e5b95c] flex items-center justify-center gap-2">
-              <Sparkles className="w-5 h-5" /> 第 {state.reincarnationCount} 世轮回 · 请择定先天命格
+              <Sparkles className="w-5 h-5" /> 第 {state.reincarnationCount + 1} 世 · 择先天命格
             </h2>
             <p className="text-xs text-[#c7c0b0] mt-1">
-              每次兵解重修随机觉醒 3 道逆天命格，彻底改变本世最优流派！
+              从三道命格中择一，定下本世的修行倾向。
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -50,7 +53,7 @@ export function PrestigePanel() {
                 <RotateCcw className="w-5 h-5" /> 兵解重修 · 轮回转生
               </h2>
               <p className="text-xs text-[#948e82]">
-                已历轮回：{state.reincarnationCount} 世 ｜ 当前道果：{state.daoFruits} 枚
+                已历轮回 {state.reincarnationCount} 次 · 当前道果 {state.daoFruits} 枚
               </p>
             </div>
             {currentDestiny && (
@@ -61,10 +64,10 @@ export function PrestigePanel() {
           </div>
 
           <div className="p-3.5 rounded-lg bg-black/30 border border-white/10 text-xs space-y-1.5 text-[#c7c0b0]">
-            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、器灵温养经验、护道传承法宝。</div>
+            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、护道法宝及其器灵。</div>
             <div>• 重置：当世境界、洞府布局与普通资源，并抽取全新【肉鸽先天命格】。</div>
             <div className="pt-1 text-sm text-[#e5b95c] font-semibold">
-              此刻兵解预计斩获：+{previewFruits} 枚历世道果
+              {previewFruits > 0 ? `兵解可得 ${previewFruits} 枚历世道果` : '元婴期可兵解重修'}
             </div>
           </div>
 
@@ -94,10 +97,11 @@ export function PrestigePanel() {
           </div>
 
           <button
-            onClick={() => state.performReincarnation()}
-            className="w-full py-3 rounded-lg bg-gradient-to-r from-[#7e22ce] via-[#a855f7] to-[#7e22ce] text-white font-semibold tracking-widest hover:brightness-110 cursor-pointer"
+            onClick={() => setConfirm(true)}
+            disabled={!canReincarnate(state)}
+            className="w-full py-3 rounded-lg bg-gradient-to-r from-[#7e22ce] via-[#a855f7] to-[#7e22ce] text-white font-semibold tracking-widest hover:brightness-110 disabled:opacity-40 cursor-pointer"
           >
-            散去修为 · 兵解重修 (+{previewFruits} 道果)
+            散去修为 · 兵解重修
           </button>
         </section>
 
@@ -138,6 +142,18 @@ export function PrestigePanel() {
           </div>
         </section>
       </div>
+      {confirm && (
+        <InkDialog eyebrow="轮回" title="确认兵解重修" onClose={() => setConfirm(false)}>
+          <div className="ink-dialog-body space-y-3">
+            <p>散去本世修为，结算 {previewFruits} 枚道果后，选择新的先天命格。</p>
+            <p className="text-[#e5b95c] text-sm">护道传承 · {state.inheritedRelicId ? RELIC_MAP[state.inheritedRelicId].name : '未选法宝'}</p>
+            <div className="flex gap-2">
+              <button className="ink-action" onClick={() => setConfirm(false)}>继续修行</button>
+              <button className="ink-primary" onClick={() => { setConfirm(false); state.performReincarnation(); }}>确认兵解</button>
+            </div>
+          </div>
+        </InkDialog>
+      )}
     </div>
   );
 }

@@ -205,6 +205,16 @@ export const RELICS: RelicConfig[] = [
     [['swordDamage', 'more', 1.28], ['swordCount', 'flat', 2]], [VOID_SWORD]),
   relic('thunder_box', '噬雷剑匣', 'mythic', 'thunder', 24, '大幅提高暴击伤害，老祖神通呼来雷暴。',
     [['critChance', 'flat', .12], ['critMultiplier', 'flat', .75]], [THUNDERSTORM]),
+  {
+    ...relic('moon_bell', '霜月铃', 'epic', 'universal', 0, '拓印扫荡独有。回补神识与斩妖气血。',
+      [['spiritPerSec', 'additive', .24]], [LIFE_LEECH]),
+    dropWave: undefined, sweepMinWave: 4,
+  },
+  {
+    ...relic('star_sail', '太虚引星幡', 'mythic', 'formation', 0, '拓印扫荡独有。星轨光束更强，并能化为星陨。',
+      [['caveLaserDps', 'more', 1.42]], [CAVE_OVERLOAD]),
+    dropWave: undefined, sweepMinWave: 10, bridgeEffect: 'cave_qi_to_laser',
+  },
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

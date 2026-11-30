@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { REALMS } from '../data/realms';
-import { useGameStore } from '../store/useGameStore';
+import { createInitialState } from './saveEngine';
+import { createEmptyCaveGrid } from './caveGrid';
 import { advanceTribulation, gradeGoldenCore, meetsBreakthroughRequirements, startTribulation } from './tribulationEngine';
 
 describe('九霄渡劫', () => {
   it('四次大境界破关等待九道天雷，合规的新手可以无护持筑基', () => {
-    const initial = useGameStore.getInitialState();
+    const initial = createInitialState();
     for (const index of [2, 4, 5, 6]) {
       let trial = startTribulation({ ...initial, realmIndex: index - 1 });
       const lightning = REALMS[index].tribulation!.lightning;
@@ -21,9 +22,14 @@ describe('九霄渡劫', () => {
   });
 
   it('闸门缺一不可，护法在落雷时才折抵伤害并提升金丹品阶', () => {
-    const initial = useGameStore.getInitialState();
-    const state = { ...initial, realmIndex: 3, qi: 12000, spirit: 220, bestTowerWave: 8, spiritStones: 500 };
+    const initial = createInitialState();
+    const caveGrid = createEmptyCaveGrid();
+    for (const col of [0, 1, 2, 3, 4]) caveGrid[0][col].buildingId = 'spirit_spring';
+    const state = { ...initial, realmIndex: 3, qi: 36000, spirit: 220, bestTowerWave: 10, spiritStones: 500, caveGrid };
     expect(meetsBreakthroughRequirements({ ...state, bestTowerWave: 0 })).toBe(false);
+    expect(meetsBreakthroughRequirements({ ...state, caveGrid: initial.caveGrid })).toBe(false);
+    expect(meetsBreakthroughRequirements({ ...state, qi: 15000 })).toBe(false);
+    expect(meetsBreakthroughRequirements({ ...state, spirit: 180 })).toBe(false);
     expect(meetsBreakthroughRequirements(state)).toBe(true);
     const trial = { ...startTribulation(state), guard: 'relic' as const };
     expect(advanceTribulation(trial, 0.1, 0).outcome).toBe('waiting');

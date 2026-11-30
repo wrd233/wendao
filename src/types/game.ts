@@ -26,6 +26,8 @@ export interface RealmConfig {
     qi: number;
     spiritMin: number;
     minTowerWave?: number;
+    minCaveQi?: number;
+    minCodexCount?: number;
     requireSmallCycle?: boolean;
     spiritStones?: number;
   };
@@ -123,6 +125,7 @@ export interface RelicConfig {
   archetype: ArchetypeTag;
   codexId: string;
   dropWave?: number;
+  sweepMinWave?: number;
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
@@ -182,11 +185,15 @@ export interface OfflineSummary {
   elapsedSec: number;
   effectiveSec: number;
   qiGained: number;
+  spiritGained: number;
+  condensedSec: number;
   timeDewGained: number;
   spiritStonesGained: number;
   herbsHarvested: Record<string, number>;
-  mutatedHerbs: string[];
-  relicSpiritGained: number;
+  mutatedHerbs: Record<string, number>;
+  relicGrowth: { id: string; exp: number; fromLevel: number; toLevel: number }[];
+  relicDrops: string[];
+  pillsCrafted: Record<string, number>;
   sweepRuns: number;
   newCodexUnlocked: string[];
 }
@@ -264,6 +271,7 @@ export interface GameState {
 
   // 兵解转生（永久跨世保留）
   reincarnationCount: number;
+  lifeStartCodexCount: number;
   daoFruits: number;
   daoUpgrades: Record<string, number>;
   activeDestinyId: string | null;

@@ -1,4 +1,5 @@
 import { REALMS } from '../data/realms';
+import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 import type { GameState, TribulationState } from '../types/game';
 
 export const TRIBULATION_GUARD_WINDOW = 0.78;
@@ -10,6 +11,8 @@ export function meetsBreakthroughRequirements(state: GameState): boolean {
   return state.qi >= req.qi &&
     state.spirit >= req.spiritMin &&
     state.bestTowerWave >= (req.minTowerWave ?? 0) &&
+    state.discoveredCodex.length >= (req.minCodexCount ?? 0) &&
+    (!req.minCaveQi || evaluateCaveGrid(state.caveGrid, hasElementBoost(state)).totalQiPerSec >= req.minCaveQi) &&
     state.spiritStones >= (req.spiritStones ?? 0) &&
     (!req.requireSmallCycle || state.unlockedMeridians.includes('small_cycle'));
 }

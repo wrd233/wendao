@@ -1,157 +1,143 @@
-import { HERB_MAP } from '../data/herbs';
-import { getRealmByIndex } from '../data/realms';
+import { HERBS, HERB_MAP } from '../data/herbs';
+import { PILL_MAP } from '../data/pills';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
+import { advanceAlchemyBatch, startAlchemyBatch } from './alchemyEngine';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 import { mutationBonus, mutationChance } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
+import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 
-const FULL_EFFICIENCY_CAP_SEC = 12 * 3600; // 基础满效离线 12 小时
+export const OFFLINE_NOTICE_SEC = 600;
+export const FULL_EFFICIENCY_CAP_SEC = 12 * 3600;
+export const SWEEP_INTERVAL_SEC = 240;
+const MAX_OFFLINE_BATCHES = 160;
 
 export interface OfflineApplyResult {
   nextState: Partial<GameState>;
   summary: OfflineSummary;
 }
 
-/**
- * 确定性离线结算引擎：睡一晚醒来收灵田变异大菜、法宝温养、秘境拓印扫荡与岁月凝露
- */
-export function calculateOfflineProgress(state: GameState, rawElapsedSec: number): OfflineApplyResult {
-  const elapsedSec = Math.max(0, Math.floor(rawElapsedSec));
-  const fullSec = Math.min(elapsedSec, FULL_EFFICIENCY_CAP_SEC);
-  const overflowSec = Math.max(0, elapsedSec - FULL_EFFICIENCY_CAP_SEC);
-  const effectiveSec = fullSec + overflowSec * 0.35;
+function seededRandom(seed: number): () => number {
+  let value = Math.trunc(seed) >>> 0;
+  return () => {
+    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
 
-  const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
-  const stats = computeDerivedStats(state, caveEval);
-  const realm = getRealmByIndex(state.realmIndex);
-
-  // 1. 灵气产出与溢出转【岁月凝露】
-  const totalQiProduced = stats.qiPerSec * effectiveSec;
-  const qiSpace = Math.max(0, realm.qiCap - state.qi);
-  const qiGained = Math.min(totalQiProduced, qiSpace);
-  const overflowQi = Math.max(0, totalQiProduced - qiGained);
-  const daoSpLv = state.daoUpgrades.dao_spirit_cap ?? 0;
-  const dewEfficiency = 1 + daoSpLv * 0.25;
-  const timeDewGained = Math.floor((overflowQi / Math.max(25, stats.qiPerSec * 12)) * dewEfficiency);
-
-  const nextQi = Math.min(realm.qiCap, state.qi + qiGained);
-  const nextSpirit = Math.min(stats.spiritMax, state.spirit + stats.spiritPerSec * effectiveSec);
-
-  // 2. 灵田成熟收获 + 五行变异掷骰
-  const herbs = { ...state.herbs };
-  const herbsHarvested: Record<string, number> = {};
-  const mutatedHerbs: string[] = [];
-  const discovered = new Set(state.discoveredCodex);
-  const farmMutationBonus = mutationBonus(state.discoveredCodex);
-  const newCodexUnlocked: string[] = [];
-
-  const nextGrid = state.caveGrid.map((row, r) =>
-    row.map((cell, c) => {
-      if (cell.buildingId !== 'herb_plot' || !cell.farm?.herbId) return cell;
-      const herb = HERB_MAP[cell.farm.herbId];
-      if (!herb) return cell;
-      const cellEval = caveEval.cells[r]?.[c];
-      const growthMult = stats.herbGrowthSpeed * (cellEval?.efficiencyMult ?? 1);
-      const totalProgress = cell.farm.progressSec + effectiveSec * growthMult;
-      const harvests = Math.floor(totalProgress / herb.growthSec);
-      const remainder = totalProgress % herb.growthSec;
-
-      if (harvests > 0) {
-        herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests;
-        herbsHarvested[herb.id] = (herbsHarvested[herb.id] ?? 0) + harvests;
-        if (!discovered.has(herb.codexId)) {
-          discovered.add(herb.codexId);
-          newCodexUnlocked.push(herb.codexId);
-        }
-
-        // 变异判定（每次成熟掷骰一次，上限 20 次防卡顿）
-        if (herb.mutatesIntoId) {
-          const mutHerb = HERB_MAP[herb.mutatesIntoId];
-          const mutChance = mutationChance(herb, cellEval?.generatesBonusCount ?? 0, farmMutationBonus);
-          const rolls = Math.min(20, harvests);
-          for (let i = 0; i < rolls; i++) {
-            if (Math.random() < mutChance && mutHerb) {
-              herbs[mutHerb.id] = (herbs[mutHerb.id] ?? 0) + 1;
-              herbsHarvested[mutHerb.id] = (herbsHarvested[mutHerb.id] ?? 0) + 1;
-              mutatedHerbs.push(mutHerb.name);
-              if (!discovered.has(mutHerb.codexId)) {
-                discovered.add(mutHerb.codexId);
-                newCodexUnlocked.push(mutHerb.codexId);
-              }
-            }
-          }
-        }
-      }
-
-      return {
-        ...cell,
-        farm: {
-          ...cell.farm,
-          progressSec: remainder,
-        },
-      };
-    }),
-  );
-
-  // 3. 庚金剑池法宝离线温养
-  const relicSpiritExp = { ...state.relicSpiritExp };
-  const relicSpiritGained =
-    caveEval.swordPoolCount > 0 ? Math.floor((effectiveSec / 30) * caveEval.swordPoolCount * 3) : 0;
-  if (relicSpiritGained > 0 && state.equippedRelics.length > 0) {
-    for (const rid of state.equippedRelics) {
-      relicSpiritExp[rid] = (relicSpiritExp[rid] ?? 0) + relicSpiritGained;
-    }
-  }
-
-  // 4. 秘境拓印自动扫荡（离线出货惊喜！）
-  const sweepRuns = state.imprintedSweepWave > 0 ? Math.floor(effectiveSec / 180) : 0;
-  let spiritStonesGained = 0;
-  const ownedRelics = new Set(state.ownedRelics);
-
-  if (sweepRuns > 0) {
-    spiritStonesGained = Math.floor(
-      sweepRuns * (18 + state.imprintedSweepWave * 14) * stats.dropRateMultiplier,
-    );
-    // 离线有概率直接摸出未拥有的高阶古宝！
-    const unownedRelics = RELICS.filter((r) => r.dropWave && state.imprintedSweepWave >= r.dropWave && !ownedRelics.has(r.id));
-    if (unownedRelics.length > 0 && state.imprintedSweepWave >= 6) {
-      const relicDropChance = Math.min(0.4, sweepRuns * 0.008 * stats.dropRateMultiplier);
-      if (Math.random() < relicDropChance) {
-        const picked = unownedRelics[Math.floor(Math.random() * unownedRelics.length)];
-        ownedRelics.add(picked.id);
-        if (!discovered.has(picked.codexId)) {
-          discovered.add(picked.codexId);
-          newCodexUnlocked.push(picked.codexId);
-        }
-      }
-    }
-  }
-
+export function calculateOfflineProgress(
+  state: GameState,
+  rawElapsedSec: number,
+  random = seededRandom(state.lastSavedAt),
+): OfflineApplyResult {
+  const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, Math.floor(rawElapsedSec)) : 0;
+  const effectiveSec = Math.min(elapsedSec, FULL_EFFICIENCY_CAP_SEC);
+  const condensedSec = (elapsedSec - effectiveSec) * .35;
   const summary: OfflineSummary = {
-    elapsedSec,
-    effectiveSec,
-    qiGained,
-    timeDewGained,
-    spiritStonesGained,
-    herbsHarvested,
-    mutatedHerbs,
-    relicSpiritGained,
-    sweepRuns,
-    newCodexUnlocked,
+    elapsedSec, effectiveSec, condensedSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
+    spiritStonesGained: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
+    pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [],
+  };
+  if (elapsedSec === 0) return { nextState: {}, summary };
+
+  const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const stats = computeDerivedStats(state, cave);
+  const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
+  const productionSec = effectiveSec + warpSeconds;
+  const cultivation = settleCultivation(state, stats.qiPerSec, productionSec, condensedSec);
+  const spiritGain = Math.max(0, Math.min(stats.spiritMax - state.spirit, stats.spiritPerSec * productionSec));
+  const herbs = { ...state.herbs };
+  const discovered = new Set(state.discoveredCodex);
+  const recordHerb = (id: string, count: number) => {
+    herbs[id] = (herbs[id] ?? 0) + count;
+    summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + count;
+    discovered.add(HERB_MAP[id].codexId);
   };
 
+  const farmMutationBonus = mutationBonus(state.discoveredCodex);
+  const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
+    const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
+    if (!herb || !cell.farm) return cell;
+    const cellEval = cave.cells[r][c];
+    const progress = cell.farm.progressSec + productionSec * stats.herbGrowthSpeed * cellEval.efficiencyMult;
+    const harvests = Math.floor(progress / herb.growthSec);
+    if (harvests > 0) {
+      recordHerb(herb.id, harvests);
+      if (herb.mutatesIntoId) {
+        const chance = mutationChance(herb, cellEval.generatesBonusCount, farmMutationBonus);
+        let mutations = 0;
+        for (let i = 0; i < harvests; i++) if (random() < chance) mutations++;
+        if (mutations > 0) {
+          recordHerb(herb.mutatesIntoId, mutations);
+          summary.mutatedHerbs[herb.mutatesIntoId] = (summary.mutatedHerbs[herb.mutatesIntoId] ?? 0) + mutations;
+        }
+      }
+    }
+    return { ...cell, farm: { ...cell.farm, progressSec: progress % herb.growthSec } };
+  }));
+
+  const relicSpiritExp = { ...state.relicSpiritExp };
+  for (const id of state.equippedRelics) {
+    const before = relicSpiritExp[id] ?? 0;
+    const after = warmRelic(before, cave.swordPoolCount, productionSec);
+    if (after <= before) continue;
+    relicSpiritExp[id] = after;
+    summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });
+  }
+
+  const pills = { ...state.pills };
+  let alchemy = state.alchemy;
+  let seconds = productionSec;
+  for (let i = 0; state.unlockedSystems.includes('alchemy') && i < MAX_OFFLINE_BATCHES && seconds > 0; i++) {
+    let batch = alchemy.batch;
+    if (!batch && alchemy.autoCraft) {
+      const recipe = PILL_MAP[alchemy.selectedRecipeId];
+      const started = startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, cave);
+      if (!started) break;
+      batch = started.batch;
+      Object.assign(herbs, started.herbs);
+    }
+    if (!batch) break;
+    const advanced = advanceAlchemyBatch(batch, seconds, random);
+    alchemy = { ...alchemy, batch: advanced.batch };
+    seconds = advanced.remainingSec;
+    if (advanced.result) {
+      const { pillId, count } = advanced.result;
+      pills[pillId] = (pills[pillId] ?? 0) + count;
+      summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
+    }
+  }
+
+  const owned = new Set(state.ownedRelics);
+  const wave = state.imprintedSweepWave;
+  if (wave > 0) {
+    const runs = Math.floor(effectiveSec / SWEEP_INTERVAL_SEC);
+    summary.sweepRuns = runs;
+    summary.spiritStonesGained = Math.floor(runs * (6 + Math.min(50, wave) * 1.7) * Math.min(4, stats.dropRateMultiplier));
+    const forage = HERBS.filter((herb) => herb.dropWave && herb.dropWave <= wave);
+    if (forage.length > 0) {
+      for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);
+    }
+    const candidates = RELICS.filter((relic) => relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
+    if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * stats.dropRateMultiplier))) {
+      const picked = candidates[Math.floor(random() * candidates.length)];
+      owned.add(picked.id);
+      discovered.add(picked.codexId);
+      summary.relicDrops.push(picked.id);
+    }
+  }
+
+  summary.qiGained = cultivation.qi - state.qi;
+  summary.spiritGained = spiritGain;
+  summary.timeDewGained = cultivation.timeDew - state.timeDew;
+  summary.newCodexUnlocked = [...discovered].filter((id) => !state.discoveredCodex.includes(id));
   return {
     nextState: {
-      qi: nextQi,
-      spirit: nextSpirit,
-      timeDew: state.timeDew + timeDewGained,
-      spiritStones: state.spiritStones + spiritStonesGained,
-      caveGrid: nextGrid,
-      herbs,
-      relicSpiritExp,
-      ownedRelics: Array.from(ownedRelics),
-      discoveredCodex: Array.from(discovered),
+      ...cultivation, spirit: state.spirit + spiritGain, spiritStones: state.spiritStones + summary.spiritStonesGained,
+      pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
+      timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
+      caveGrid, herbs, pills, alchemy, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
     },
     summary,
   };

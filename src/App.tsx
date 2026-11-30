@@ -1,17 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BookMarked,
-  Clock,
   Flame,
   Grid2X2,
   Hourglass,
   RotateCcw,
   Swords,
-  Vibrate,
-  Volume2,
-  VolumeX,
+  Settings2,
   Wind,
 } from 'lucide-react';
+import { SaveModal } from './components/modals/SaveModal';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
@@ -22,6 +20,7 @@ import { CombatPanel } from './components/panels/CombatPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { PrestigePanel } from './components/panels/PrestigePanel';
 import { getRealmByIndex } from './data/realms';
+import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
 import { useGameStore } from './store/useGameStore';
 import type { SystemId } from './types/game';
@@ -38,6 +37,7 @@ const NAV_ITEMS: { id: SystemId; label: string; sub: string; icon: typeof Wind }
 
 export default function App() {
   const state = useGameStore();
+  const [showSave, setShowSave] = useState(false);
   const stats = computeDerivedStats(state);
   const realm = getRealmByIndex(state.realmIndex);
 
@@ -45,27 +45,46 @@ export default function App() {
     inkSynth.enabled = state.soundEnabled;
   }, [state.soundEnabled]);
 
-  // 10Hz 主放置引擎循环 + 每 15 秒自动存档
   useEffect(() => {
     let last = performance.now();
+    let hiddenAt: number | null = document.hidden ? Date.now() : null;
+    useGameStore.getState().saveNow();
+
     const tickTimer = window.setInterval(() => {
       const now = performance.now();
-      const dtSec = Math.min(1, (now - last) / 1000);
+      if (hiddenAt === null) {
+        const seconds = (now - last) / 1000;
+        if (seconds >= 2) useGameStore.getState().resumeFromBackground(Date.now() - seconds * 1000);
+        else useGameStore.getState().tick(seconds);
+      }
       last = now;
-      useGameStore.getState().tick(dtSec);
     }, 100);
-
     const saveTimer = window.setInterval(() => {
-      useGameStore.getState().saveNow();
+      if (hiddenAt === null) useGameStore.getState().saveNow();
     }, 15000);
 
-    const handleUnload = () => useGameStore.getState().saveNow();
-    window.addEventListener('beforeunload', handleUnload);
-
+    const pause = () => {
+      if (hiddenAt !== null) return;
+      hiddenAt = Date.now();
+      useGameStore.getState().saveNow();
+    };
+    const resume = () => {
+      if (document.hidden || hiddenAt === null) return;
+      const since = hiddenAt;
+      hiddenAt = null;
+      last = performance.now();
+      useGameStore.getState().resumeFromBackground(since);
+    };
+    const visibility = () => document.hidden ? pause() : resume();
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pause);
+    window.addEventListener('pageshow', resume);
     return () => {
       window.clearInterval(tickTimer);
       window.clearInterval(saveTimer);
-      window.removeEventListener('beforeunload', handleUnload);
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pause);
+      window.removeEventListener('pageshow', resume);
     };
   }, []);
 
@@ -106,7 +125,7 @@ export default function App() {
             </div>
             <button
               onClick={() => state.useTimeDewWarp()}
-              disabled={state.timeDew < 1}
+              disabled={state.timeDew < 1 || state.timeWarpRemainingSec > MAX_WARP_SECONDS - 60}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#e5b95c]/45 bg-[#e5b95c]/12 text-[#f8de92] disabled:opacity-40 cursor-pointer"
               title="消耗 1 滴岁月凝露开启 5× 流速 60 秒"
             >
@@ -116,30 +135,8 @@ export default function App() {
                 <span className="text-[#4ade80] ml-1">5× ({Math.ceil(state.timeWarpRemainingSec)}s)</span>
               )}
             </button>
-            <button
-              onClick={() => state.simulateOfflineHours(8)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-white/15 bg-white/5 text-[#c7c0b0] hover:text-[#eae3d2] cursor-pointer"
-              title="开发测试入口：立刻模拟离线睡一晚（8小时）检验出关简报与灵田变异"
-            >
-              <Clock className="w-3.5 h-3.5" /> 模拟睡 8h
-            </button>
-            <button
-              onClick={state.toggleScreenShake}
-              className="p-2 rounded-lg border border-white/10 text-[#948e82] hover:text-[#eae3d2] cursor-pointer"
-              title="战斗震屏"
-              aria-label="战斗震屏"
-              aria-pressed={state.screenShakeEnabled}
-            >
-              <Vibrate className={`w-4 h-4 ${state.screenShakeEnabled ? 'text-[#e5b95c]' : ''}`} />
-            </button>
-            <button
-              onClick={() => state.toggleSound()}
-              className="p-2 rounded-lg border border-white/10 text-[#948e82] hover:text-[#eae3d2] cursor-pointer"
-              title="国风五声音效"
-              aria-label="国风五声音效"
-              aria-pressed={state.soundEnabled}
-            >
-              {state.soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+            <button onClick={() => setShowSave(true)} className="ink-action">
+              <Settings2 size={15} /> 存档与设置
             </button>
           </div>
         </div>
@@ -173,7 +170,7 @@ export default function App() {
 
         <main className="md:col-span-10 space-y-4">
           {state.activeTab === 'meridian' && <MeridianPanel />}
-          {state.activeTab === 'combat' && <CombatPanel />}
+          {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation} />}
           {state.activeTab === 'cave' && <CavePanel />}
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}
@@ -183,14 +180,7 @@ export default function App() {
           <footer className="ink-panel rounded-xl px-4 py-3">
             <div className="flex items-center justify-between text-[11px] text-[#948e82] mb-1.5">
               <span>玉简传书 · 近期仙途纪事</span>
-              <button
-                onClick={() => {
-                  if (window.confirm('确定清空本地存档重头修仙吗？')) state.hardReset();
-                }}
-                className="hover:text-[#e5534b] cursor-pointer"
-              >
-                重置存档
-              </button>
+
             </div>
             <div className="space-y-1 max-h-24 overflow-y-auto text-xs">
               {state.logs.slice(0, 6).map((log) => (
@@ -218,7 +208,8 @@ export default function App() {
         </main>
       </div>
 
-      {!state.tribulation && !state.tribulationResult && <OfflineBriefingModal />}
+      {showSave && <SaveModal onClose={() => setShowSave(false)} />}
+      {!showSave && !state.tribulation && !state.tribulationResult && <OfflineBriefingModal />}
       <TribulationModal />
     </div>
   );

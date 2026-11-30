@@ -116,6 +116,7 @@ export class CombatEngine {
   private hudSyncTimer = 0;
 
   private running = false;
+  private suspended = false;
   private pausedForBoon = false;
   private controlMode: CombatControlMode = 'manual_kite';
 
@@ -174,7 +175,7 @@ export class CombatEngine {
     this.laserShots = 0;
     this.pausedForBoon = false;
     this.wave = startWave;
-    this.maxWaveReached = Math.max(0, startWave - 1);
+    this.maxWaveReached = 0;
     this.player = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
     this.playerTrail = [];
     this.velocity = { x: 0, y: 0 };
@@ -188,7 +189,7 @@ export class CombatEngine {
     this.damageRolling = 0;
     this.dpsEstimate = 0;
     this.particles = [];
-    this.playerMaxHp = 140 + startWave * 10;
+    this.playerMaxHp = 150 + this.callbacks.getProfile().realmIndex * 33;
     this.playerHp = this.playerMaxHp;
     this.ultimateCharge = 50;
     this.swordIntentStacks = 0;
@@ -238,7 +239,12 @@ export class CombatEngine {
   }
 
   public isFighting(): boolean {
-    return this.running && !this.pausedForBoon;
+    return this.running && !this.pausedForBoon && !this.suspended;
+  }
+
+  public setSuspended(suspended: boolean): void {
+    this.suspended = suspended;
+    if (suspended) this.cursorTarget = null;
   }
 
   public setControlMode(mode: CombatControlMode): void {
@@ -302,7 +308,7 @@ export class CombatEngine {
   }
 
   public castUltimate(): void {
-    if (!this.running || this.pausedForBoon || this.ultimateCharge < 100) return;
+    if (!this.isFighting() || this.ultimateCharge < 100) return;
     this.ultimateCharge = 0;
     this.addShake(6);
     const stats = this.getEffectiveCombatStats();
@@ -393,7 +399,7 @@ export class CombatEngine {
 
     if (this.isFighting()) {
       this.update(dt);
-    } else if (this.isChoosing() && this.controlMode === 'auto_pilot') {
+    } else if (!this.suspended && this.isChoosing() && this.controlMode === 'auto_pilot') {
       const before = Math.ceil(this.autoChoiceTimeLeft);
       this.autoChoiceTimeLeft = Math.max(0, this.autoChoiceTimeLeft - dt);
       if (this.autoChoiceTimeLeft === 0) {

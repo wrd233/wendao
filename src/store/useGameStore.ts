@@ -3,7 +3,7 @@ import { inkSynth } from '../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
-import { DAO_UPGRADES } from '../data/destinies';
+import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
@@ -11,10 +11,12 @@ import { getRealmByIndex } from '../data/realms';
 import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceAlchemyBatch, canSuppress, startAlchemyBatch, TOXICITY_CAP } from '../engine/alchemyEngine';
 import { mutationBonus, mutationChance } from '../engine/farmEngine';
-import { createEmptyCaveGrid, evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
+import { evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
 import { computeDerivedStats } from '../engine/modifierEngine';
+import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
+import { MAX_WARP_SECONDS, settleCultivation, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
-import { calculatePrestigeDaoFruits, rollDestinyChoices } from '../engine/prestigeEngine';
+import { calculatePrestigeDaoFruits, canReincarnate, rollDestinyChoices } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
   gradeGoldenCore,
@@ -24,115 +26,29 @@ import {
   TRIBULATION_GUARD_WINDOW,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
-import type { FireMode, GameState, LogEntry, SystemId } from '../types/game';
+import type { FireMode, GameState, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
-const SAVE_KEY = 'wendao_changsheng_save_v1';
-const SCHEMA_VERSION = 1;
-
-function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
-  return {
-    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-    timestamp: Date.now(),
-    kind,
-    text,
-  };
-}
-
-function createInitialState(): GameState {
-  const now = Date.now();
-  return {
-    schemaVersion: SCHEMA_VERSION,
-    lastSavedAt: now,
-    activeTab: 'meridian',
-    unlockedSystems: ['meridian', 'combat', 'codex'],
-    soundEnabled: true,
-    screenShakeEnabled: true,
-
-    realmIndex: 0,
-    goldenCoreGrade: 0,
-    tribulationFoundation: 0,
-    tribulation: null,
-    tribulationResult: null,
-    qi: 20,
-    spirit: 10,
-    spiritStones: 60,
-    pillToxicity: 0,
-    heartDemon: 0,
-    timeDew: 3, // 赠送少量岁月凝露方便新玩家体验加速
-    timeWarpRemainingSec: 0,
-
-    unlockedMeridians: ['dantian'],
-    meridianFlowFocus: 'qi',
-
-    caveGrid: createEmptyCaveGrid(5),
-    selectedBuildingId: 'spirit_spring',
-    selectedSeedId: 'green_spirit_grass',
-
-    herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
-    pills: {},
-    alchemy: {
-      fireMode: 'gentle',
-      selectedRecipeId: 'qi_gathering_pill',
-      autoCraft: false,
-      batch: null,
-    },
-
-    unlockedTechniques: ['tech_qingyun_sword'],
-    equippedTechniques: ['tech_qingyun_sword'],
-    ownedRelics: ['relic_wooden_sword'],
-    equippedRelics: ['relic_wooden_sword'],
-    relicSpiritExp: { relic_wooden_sword: 0 },
-
-    bestTowerWave: 0,
-    imprintedSweepWave: 0,
-
-    discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
-
-    reincarnationCount: 0,
-    daoFruits: 0,
-    daoUpgrades: {},
-    activeDestinyId: null,
-    pendingDestinyChoices: [],
-    inheritedRelicId: null,
-
-    pendingOfflineSummary: null,
-    logs: [makeLog('info', '初入仙途，一盏玄灯伴身。先引气冲开穴位，或前往秘境试剑！')],
-  };
-}
-
-function loadSavedState(): GameState {
+function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
   const fallback = createInitialState();
-  if (typeof window === 'undefined') return fallback;
+  if (typeof window === 'undefined') return { state: fallback, saveStatus: 'ready' };
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return fallback;
-    const parsed = JSON.parse(raw) as Partial<GameState>;
-    const merged: GameState = {
-      ...fallback,
-      ...parsed,
-      alchemy: { ...fallback.alchemy, ...(parsed.alchemy ?? {}) },
-      caveGrid: parsed.caveGrid?.length === 5 ? parsed.caveGrid : fallback.caveGrid,
-      pendingOfflineSummary: null,
-      tribulationResult: null,
-    };
-
-    const now = Date.now();
-    const elapsedSec = Math.max(0, Math.floor((now - (merged.lastSavedAt || now)) / 1000));
-    if (elapsedSec >= 60) {
-      const { nextState, summary } = calculateOfflineProgress(merged, elapsedSec);
-      return {
-        ...merged,
-        ...nextState,
-        lastSavedAt: now,
-        // 离线 ≥ 10 分钟弹出仪式感满满的《出关简报》
-        pendingOfflineSummary: elapsedSec >= 600 ? summary : null,
-      };
-    }
-    return { ...merged, lastSavedAt: now };
+    if (!raw) return { state: fallback, saveStatus: 'ready' };
+    const validated = parseSave(raw);
+    return validated
+      ? { state: resumeCultivation(validated), saveStatus: 'ready' }
+      : { state: fallback, saveStatus: 'invalid' };
   } catch {
-    return fallback;
+    return { state: fallback, saveStatus: 'unavailable' };
   }
+}
+
+type SaveStatus = 'ready' | 'invalid' | 'unavailable';
+
+interface GameSession {
+  saveStatus: SaveStatus;
+  saveEpoch: number;
 }
 
 function finishBreakthrough(state: GameState, insight: number): Partial<GameState> {
@@ -194,6 +110,7 @@ export interface GameActions {
 
   // 离线简报 & 岁月凝露加速 & 调试模拟过夜
   dismissOfflineSummary: () => void;
+  resumeFromBackground: (hiddenSince: number) => void;
   useTimeDewWarp: () => void;
   simulateOfflineHours: (hours: number) => void;
 
@@ -210,37 +127,22 @@ export interface GameActions {
   hardReset: () => void;
 }
 
-export const useGameStore = create<GameState & GameActions>((set, get) => ({
-  ...loadSavedState(),
+const loaded = loadSavedState();
+
+export const useGameStore = create<GameState & GameActions & GameSession>((set, get) => ({
+  ...loaded.state,
+  saveStatus: loaded.saveStatus,
+  saveEpoch: 0,
 
   tick: (dtSec) => {
     const previousTrial = get().tribulation;
     set((state) => {
-      const timeScale = state.timeWarpRemainingSec > 0 ? 5 : 1;
-      const effDt = dtSec * timeScale;
+      const effDt = dtSec + Math.min(dtSec, state.timeWarpRemainingSec) * 4;
       const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
       const stats = computeDerivedStats(state, caveEval);
-      const realm = getRealmByIndex(state.realmIndex);
-
-      const qiDelta = stats.qiPerSec * effDt;
-      const rawNextQi = state.qi + qiDelta;
-      const overflowQi = Math.max(0, rawNextQi - realm.qiCap);
-      const nextQi = Math.min(realm.qiCap, rawNextQi);
-
-      // 溢出灵气缓慢化为岁月凝露
-      let nextDew = state.timeDew;
-      if (overflowQi > 0) {
-        nextDew += overflowQi / Math.max(120, realm.qiCap * 0.25);
-      }
-
+      const cultivation = settleCultivation(state, stats.qiPerSec, effDt);
       const nextSpirit = Math.min(stats.spiritMax, state.spirit + stats.spiritPerSec * effDt);
-
-      // 丹毒缓慢自然代谢（拥有化毒真经或万毒圣体时代谢大幅减慢以保层数）
-      const keepTox =
-        state.equippedTechniques.includes('tech_poison_sutra') ||
-        state.activeDestinyId === 'destiny_toxic_body';
-      const toxDecay = keepTox ? 0.08 : 0.65;
-      const nextTox = Math.max(0, state.pillToxicity - toxDecay * effDt);
+      const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
 
       // 灵田实时推进生长（成熟后可点击收获或自动收获）
       const herbs = { ...state.herbs };
@@ -279,7 +181,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       const relicSpiritExp = { ...state.relicSpiritExp };
       if (caveEval.swordPoolCount > 0) {
         for (const rid of state.equippedRelics) {
-          relicSpiritExp[rid] = (relicSpiritExp[rid] ?? 0) + effDt * 0.25 * caveEval.swordPoolCount;
+          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.swordPoolCount, effDt);
         }
       }
 
@@ -306,9 +208,8 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       }
 
       return {
-        qi: nextQi,
+        ...cultivation,
         spirit: nextSpirit,
-        timeDew: nextDew,
         pillToxicity: nextTox,
         timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
         caveGrid: gridChanged ? nextGrid : state.caveGrid,
@@ -322,7 +223,8 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     });
     if (!previousTrial) return;
     const state = get();
-    const strain = Math.max(0, Math.min(4, Math.floor((state.pillToxicity + state.heartDemon) / 120))
+    const immune = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
+    const strain = Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
     const { trial, outcome } = advanceTribulation(previousTrial, dtSec, strain);
     if (outcome === 'waiting') {
@@ -349,14 +251,16 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     get().saveNow();
   },
 
-  setActiveTab: (tab) => set({ activeTab: tab }),
+  setActiveTab: (tab) => {
+    if (get().unlockedSystems.includes(tab)) set({ activeTab: tab });
+  },
 
-  toggleSound: () =>
-    set((s) => {
-      const next = !s.soundEnabled;
-      inkSynth.enabled = next;
-      return { soundEnabled: next };
-    }),
+  toggleSound: () => {
+    const soundEnabled = !get().soundEnabled;
+    inkSynth.enabled = soundEnabled;
+    set({ soundEnabled });
+    get().saveNow();
+  },
 
   toggleScreenShake: () => {
     set((state) => ({ screenShakeEnabled: !state.screenShakeEnabled }));
@@ -429,6 +333,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
 
   clickCaveCell: (row, col) => {
     set((s) => {
+      if (!s.unlockedSystems.includes('cave')) return s;
       const cell = s.caveGrid[row]?.[col];
       if (!cell) return s;
 
@@ -445,7 +350,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
-        if (!herb || s.spiritStones < herb.seedCostStones) return s;
+        if (!herb?.seedCostStones || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
         const nextGrid = s.caveGrid.map((r, ri) =>
           r.map((c, ci) =>
             ri === row && ci === col
@@ -670,13 +575,20 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
         ].slice(0, 40),
       };
     });
+    get().saveNow();
+  },
+
+  resumeFromBackground: (hiddenSince) => {
+    const state = get();
+    set(resumeCultivation({ ...state, lastSavedAt: hiddenSince }, Date.now(), state.pendingOfflineSummary));
+    get().saveNow();
   },
 
   dismissOfflineSummary: () => set({ pendingOfflineSummary: null }),
 
   useTimeDewWarp: () => {
     set((s) => {
-      if (s.timeDew < 1) return s;
+      if (s.timeDew < 1 || s.timeWarpRemainingSec > MAX_WARP_SECONDS - 60) return s;
       inkSynth.playChime(4);
       return {
         timeDew: s.timeDew - 1,
@@ -695,6 +607,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
         pendingOfflineSummary: summary,
       };
     });
+    get().saveNow();
   },
 
   buyDaoUpgrade: (upgradeId) => {
@@ -713,10 +626,13 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
     });
   },
 
-  setInheritedRelic: (relicId) => set({ inheritedRelicId: relicId }),
+  setInheritedRelic: (id) => {
+    if (!id || get().ownedRelics.includes(id)) set({ inheritedRelicId: id });
+  },
 
   performReincarnation: () => {
     set((s) => {
+      if (!canReincarnate(s)) return s;
       const gained = calculatePrestigeDaoFruits(s);
       const base = createInitialState();
       const keptRelics = Array.from(
@@ -732,12 +648,14 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
         // 跨世永久保留
         discoveredCodex: s.discoveredCodex,
         reincarnationCount: s.reincarnationCount + 1,
+        lifeStartCodexCount: s.discoveredCodex.length,
+        saveEpoch: s.saveEpoch + 1,
         daoFruits: s.daoFruits + gained,
         daoUpgrades: s.daoUpgrades,
         inheritedRelicId: s.inheritedRelicId,
         ownedRelics: keptRelics,
         equippedRelics: keptRelics.slice(0, 2),
-        relicSpiritExp: s.relicSpiritExp,
+        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, id === s.inheritedRelicId ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,
         unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],
         activeTab: 'prestige',
@@ -753,6 +671,7 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   },
 
   chooseDestiny: (destinyId) => {
+    if (!get().pendingDestinyChoices.includes(destinyId)) return;
     set((s) => ({
       activeDestinyId: destinyId,
       pendingDestinyChoices: [],
@@ -763,76 +682,38 @@ export const useGameStore = create<GameState & GameActions>((set, get) => ({
   },
 
   saveNow: () => {
-    if (typeof window === 'undefined') return;
     const state = get();
-    const serializable: GameState = {
-      schemaVersion: SCHEMA_VERSION,
-      lastSavedAt: Date.now(),
-      activeTab: state.activeTab,
-      unlockedSystems: state.unlockedSystems,
-      soundEnabled: state.soundEnabled,
-      screenShakeEnabled: state.screenShakeEnabled,
-      realmIndex: state.realmIndex,
-      goldenCoreGrade: state.goldenCoreGrade,
-      tribulationFoundation: state.tribulationFoundation,
-      tribulation: state.tribulation,
-      tribulationResult: null,
-      qi: state.qi,
-      spirit: state.spirit,
-      spiritStones: state.spiritStones,
-      pillToxicity: state.pillToxicity,
-      heartDemon: state.heartDemon,
-      timeDew: state.timeDew,
-      timeWarpRemainingSec: state.timeWarpRemainingSec,
-      unlockedMeridians: state.unlockedMeridians,
-      meridianFlowFocus: state.meridianFlowFocus,
-      caveGrid: state.caveGrid,
-      selectedBuildingId: state.selectedBuildingId,
-      selectedSeedId: state.selectedSeedId,
-      herbs: state.herbs,
-      pills: state.pills,
-      alchemy: state.alchemy,
-      unlockedTechniques: state.unlockedTechniques,
-      equippedTechniques: state.equippedTechniques,
-      ownedRelics: state.ownedRelics,
-      equippedRelics: state.equippedRelics,
-      relicSpiritExp: state.relicSpiritExp,
-      bestTowerWave: state.bestTowerWave,
-      imprintedSweepWave: state.imprintedSweepWave,
-      discoveredCodex: state.discoveredCodex,
-      reincarnationCount: state.reincarnationCount,
-      daoFruits: state.daoFruits,
-      daoUpgrades: state.daoUpgrades,
-      activeDestinyId: state.activeDestinyId,
-      pendingDestinyChoices: state.pendingDestinyChoices,
-      inheritedRelicId: state.inheritedRelicId,
-      pendingOfflineSummary: null,
-      logs: state.logs.slice(0, 25),
-    };
-    localStorage.setItem(SAVE_KEY, JSON.stringify(serializable));
-  },
-
-  exportSaveBase64: () => {
-    get().saveNow();
-    const raw = localStorage.getItem(SAVE_KEY) ?? '{}';
-    return btoa(unescape(encodeURIComponent(raw)));
-  },
-
-  importSaveBase64: (code) => {
+    if (typeof window === 'undefined' || state.saveStatus === 'invalid') return;
     try {
-      const json = decodeURIComponent(escape(atob(code.trim())));
-      const parsed = JSON.parse(json) as GameState;
-      if (typeof parsed.realmIndex !== 'number') return false;
-      localStorage.setItem(SAVE_KEY, json);
-      set({ ...loadSavedState() });
-      return true;
+      const now = Date.now();
+      localStorage.setItem(SAVE_KEY, serializeSave(state, now));
+      set({ lastSavedAt: now, saveStatus: 'ready' });
     } catch {
-      return false;
+      if (state.saveStatus !== 'unavailable') set({ saveStatus: 'unavailable' });
     }
   },
 
+  exportSaveBase64: () => encodeSave(serializeSave(get())),
+
+  importSaveBase64: (code) => {
+    const validated = decodeSave(code);
+    if (!validated) return false;
+    const next = resumeCultivation(validated);
+    try {
+      localStorage.setItem(SAVE_KEY, serializeSave(next, next.lastSavedAt));
+    } catch {
+      set({ saveStatus: 'unavailable' });
+      return false;
+    }
+    inkSynth.enabled = next.soundEnabled;
+    set({ ...next, saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
+    return true;
+  },
+
   hardReset: () => {
-    localStorage.removeItem(SAVE_KEY);
-    set(createInitialState());
+    const initial = createInitialState();
+    inkSynth.enabled = initial.soundEnabled;
+    set({ ...initial, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
+    get().saveNow();
   },
 }));

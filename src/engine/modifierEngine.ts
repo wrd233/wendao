@@ -5,6 +5,7 @@ import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { DerivedStats, StatId, StatModifier, TriggerRule } from '../types/modifiers';
+import { relicSpiritLevel } from './progressionEngine';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 
 const BASE_STATS: Record<StatId, number> = {
@@ -57,6 +58,13 @@ export function computeDerivedStats(
     bucket: 'flat',
     value: realm.spiritCapBonus,
   });
+
+  if (state.realmIndex >= 2) {
+    modifiers.push({
+      id: 'realm_sword_more', source: realm.name, stat: 'swordDamage', bucket: 'more',
+      value: 1 + .15 * (state.realmIndex - 1),
+    });
+  }
 
   // 金丹品阶加成（1品最佳 ×2.0，9品 ×1.15）
   if (state.goldenCoreGrade > 0) {
@@ -150,7 +158,7 @@ export function computeDerivedStats(
     if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
 
     const spiritExp = state.relicSpiritExp[rid] ?? 0;
-    const spiritLevel = Math.floor(Math.sqrt(spiritExp / 25));
+    const spiritLevel = relicSpiritLevel(spiritExp);
     if (spiritLevel > 0) {
       modifiers.push({
         id: `relic_lvl_${rid}`,
@@ -208,6 +216,10 @@ export function computeDerivedStats(
       stat: 'swordDamage',
       bucket: 'more',
       value: Math.pow(1.3, daoSwLv),
+    });
+    modifiers.push({
+      id: 'dao_laser', source: '道果·历世剑魂', stat: 'caveLaserDps',
+      bucket: 'more', value: Math.pow(1.3, daoSwLv),
     });
   }
   const daoSpLv = state.daoUpgrades.dao_spirit_cap ?? 0;

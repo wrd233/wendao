@@ -5,6 +5,7 @@ import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
 import { alchemyPlan, canSuppress, furnaceDanger, hasIngredients, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
 import { CODEX_MAP } from '../../data/codex';
+import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode } from '../../types/game';
@@ -215,7 +216,7 @@ export function AlchemyPanel() {
               const owned = state.ownedRelics.includes(r.id);
               const equipped = state.equippedRelics.includes(r.id);
               const exp = Math.floor(state.relicSpiritExp[r.id] ?? 0);
-              const spiritLv = Math.floor(Math.sqrt(exp / 25));
+              const spiritLv = relicSpiritLevel(exp);
               return (
                 <div
                   key={r.id}
@@ -244,7 +245,7 @@ export function AlchemyPanel() {
                         {equipped ? '已祭出' : '祭出法宝'}
                       </button>
                     ) : (
-                      <span className="text-[10px] text-[#948e82]">第 {r.dropWave} 层掉落</span>
+                      <span className="text-[10px] text-[#948e82]">{r.sweepMinWave ? `拓印 ${r.sweepMinWave} 层扫荡` : `第 ${r.dropWave} 层掉落`}</span>
                     )}
                   </div>
                   <p className="text-[11px] text-[#948e82] mt-1">{r.description}</p>

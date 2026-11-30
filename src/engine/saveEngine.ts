@@ -1,0 +1,293 @@
+import { CAVE_BUILDING_MAP } from '../data/buildings';
+import { CODEX_MAP } from '../data/codex';
+import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
+import { HERB_MAP } from '../data/herbs';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { FIRE_MODES, PILL_MAP } from '../data/pills';
+import { REALMS } from '../data/realms';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
+import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
+import { TOXICITY_CAP } from './alchemyEngine';
+import { createEmptyCaveGrid } from './caveGrid';
+import { computeDerivedStats } from './modifierEngine';
+import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
+import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
+import { strikeDuration } from './tribulationEngine';
+
+export const SAVE_KEY = 'wendao_changsheng_save_v1';
+export const SCHEMA_VERSION = 2;
+const MAX_BACKUP_SIZE = 256_000;
+
+export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
+  return {
+    id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    timestamp: Date.now(),
+    kind,
+    text,
+  };
+}
+
+export function createInitialState(now = Date.now()): GameState {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    lastSavedAt: now,
+    activeTab: 'meridian',
+    unlockedSystems: ['meridian', 'combat', 'codex'],
+    soundEnabled: true,
+    screenShakeEnabled: true,
+
+    realmIndex: 0,
+    goldenCoreGrade: 0,
+    tribulationFoundation: 0,
+    tribulation: null,
+    tribulationResult: null,
+    qi: 20,
+    spirit: 10,
+    spiritStones: 75,
+    pillToxicity: 0,
+    heartDemon: 0,
+    timeDew: 3, // 赠送少量岁月凝露方便新玩家体验加速
+    timeWarpRemainingSec: 0,
+
+    unlockedMeridians: ['dantian'],
+    meridianFlowFocus: 'qi',
+
+    caveGrid: createEmptyCaveGrid(5),
+    selectedBuildingId: 'spirit_spring',
+    selectedSeedId: 'green_spirit_grass',
+
+    herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
+    pills: {},
+    alchemy: {
+      fireMode: 'gentle',
+      selectedRecipeId: 'qi_gathering_pill',
+      autoCraft: false,
+      batch: null,
+    },
+
+    unlockedTechniques: ['tech_qingyun_sword'],
+    equippedTechniques: ['tech_qingyun_sword'],
+    ownedRelics: ['relic_wooden_sword'],
+    equippedRelics: ['relic_wooden_sword'],
+    relicSpiritExp: { relic_wooden_sword: 0 },
+
+    bestTowerWave: 0,
+    imprintedSweepWave: 0,
+
+    discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
+
+    reincarnationCount: 0,
+    lifeStartCodexCount: 3,
+    daoFruits: 0,
+    daoUpgrades: {},
+    activeDestinyId: null,
+    pendingDestinyChoices: [],
+    inheritedRelicId: null,
+
+    pendingOfflineSummary: null,
+    logs: [makeLog('info', '初入仙途，一盏玄灯伴身。先引气冲开穴位，或前往秘境试剑！')],
+  };
+}
+
+function object(value: unknown): Record<string, unknown> {
+  if (typeof value !== 'object' || !value || Array.isArray(value)) throw new Error('Invalid save structure');
+  return value as Record<string, unknown>;
+}
+
+function number(value: unknown, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) throw new Error('Invalid save number');
+  return Math.min(max, value);
+}
+
+function boolean(value: unknown, fallback: boolean): boolean {
+  if (value === undefined) return fallback;
+  if (typeof value !== 'boolean') throw new Error('Invalid save setting');
+  return value;
+}
+
+function ids(value: unknown, known: object, fallback: string[] = []): string[] {
+  if (value === undefined) return fallback;
+  if (!Array.isArray(value) || value.some((id) => typeof id !== 'string')) throw new Error('Invalid collection');
+  return [...new Set(value.filter((id: string) => Object.hasOwn(known, id)))];
+}
+
+function ownId(value: unknown, known: object): string | null {
+  return typeof value === 'string' && Object.hasOwn(known, value) ? value : null;
+}
+
+function inventory(value: unknown, known: object, fallback: Record<string, number> = {}) {
+  if (value === undefined) return fallback;
+  return Object.fromEntries(Object.entries(object(value))
+    .filter(([id]) => Object.hasOwn(known, id))
+    .map(([id, amount]) => [id, number(amount, 0)]));
+}
+
+function normalizeGrid(raw: unknown): GameState['caveGrid'] {
+  if (!Array.isArray(raw) || raw.length !== 5) throw new Error('Invalid cave grid');
+  return raw.map((row, r) => {
+    if (!Array.isArray(row) || row.length !== 5) throw new Error('Invalid cave row');
+    return row.map((rawCell, c) => {
+      const cell = object(rawCell);
+      const buildingId = ownId(cell.buildingId, CAVE_BUILDING_MAP);
+      if (buildingId !== 'herb_plot' || !cell.farm) return { row: r, col: c, buildingId };
+      const farm = object(cell.farm);
+      const herbId = ownId(farm.herbId, HERB_MAP);
+      return {
+        row: r, col: c, buildingId,
+        farm: { herbId, progressSec: number(farm.progressSec, 0, herbId ? HERB_MAP[herbId].growthSec * 2 : 0), plantedAt: number(farm.plantedAt, 0) },
+      };
+    });
+  });
+}
+
+function normalizeBatch(value: unknown): AlchemyBatch | null {
+  if (value == null) return null;
+  const batch = object(value);
+  const recipeId = ownId(batch.recipeId, PILL_MAP);
+  const fire = ownId(batch.fireMode, FIRE_MODES) as FireMode | null;
+  if (!recipeId || PILL_MAP[recipeId].isWaste || !fire) throw new Error('Invalid alchemy batch');
+  const durationSec = FIRE_MODES[fire].seconds;
+  return {
+    recipeId, fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
+    failChance: number(batch.failChance, .95, .95), corrupted: boolean(batch.corrupted, false),
+  };
+}
+
+function normalizeTrial(value: unknown, index: number): TribulationState | null {
+  if (value == null) return null;
+  const trial = object(value);
+  const realm = REALMS[index + 1];
+  if (!realm?.tribulation || trial.targetRealmIndex !== realm.index) throw new Error('Invalid realm trial');
+  const strike = Math.floor(number(trial.strike, 0, realm.tribulation.lightning.length - 1));
+  return {
+    targetRealmIndex: realm.index, strike, strikeTimeLeft: number(trial.strikeTimeLeft, strikeDuration(strike), strikeDuration(strike)),
+    hp: number(trial.hp, 100, 100), relicCharges: Math.floor(number(trial.relicCharges, 0, 3)),
+    guard: trial.guard === 'spirit' || trial.guard === 'relic' ? trial.guard : null,
+    insight: number(trial.insight, 0, 27), lastHit: null,
+  };
+}
+
+function normalizeLogs(value: unknown, fallback: LogEntry[]): LogEntry[] {
+  if (!Array.isArray(value)) return fallback;
+  return value.filter((row): row is LogEntry =>
+    !!row && typeof row.id === 'string' && typeof row.text === 'string' &&
+    row.text.length <= 400 && Number.isFinite(row.timestamp) &&
+    ['info', 'breakthrough', 'loot', 'alchemy', 'prestige'].includes(row.kind),
+  ).slice(0, 25);
+}
+
+const MERIDIAN_IDS = Object.fromEntries(MERIDIAN_NODES.map((node) => [node.id, true]));
+const DAO_IDS = Object.fromEntries(DAO_UPGRADES.map((upgrade) => [upgrade.id, upgrade]));
+
+export function parseSave(raw: string, now = Date.now()): GameState | null {
+  if (raw.length > MAX_BACKUP_SIZE) return null;
+  try {
+    const data = object(JSON.parse(raw));
+    const index = data.realmIndex;
+    if ((data.schemaVersion !== 1 && data.schemaVersion !== SCHEMA_VERSION) ||
+      typeof index !== 'number' || !Number.isInteger(index) || !REALMS[index] ||
+      typeof data.qi !== 'number' || typeof data.lastSavedAt !== 'number' ||
+      typeof data.spirit !== 'number' || typeof data.spiritStones !== 'number') return null;
+
+    const initial = createInitialState(now);
+    const alchemy = object(data.alchemy);
+    const recipe = ownId(alchemy.selectedRecipeId, PILL_MAP);
+    const unlockedSystems = [...REALMS[index].unlocksSystems];
+    const reincarnationCount = Math.floor(number(data.reincarnationCount, 0));
+    const discoveredCodex = ids(data.discoveredCodex, CODEX_MAP, initial.discoveredCodex);
+    if (reincarnationCount && !unlockedSystems.includes('prestige')) unlockedSystems.push('prestige');
+    const unlockedTechniques = ids(data.unlockedTechniques, TECHNIQUE_MAP, initial.unlockedTechniques);
+    const ownedRelics = ids(data.ownedRelics, RELIC_MAP, initial.ownedRelics);
+    const inherited = ownId(data.inheritedRelicId, RELIC_MAP);
+    const daoUpgrades = inventory(data.daoUpgrades, DAO_IDS);
+    const bestTowerWave = Math.floor(number(data.bestTowerWave, 0, 9999));
+    const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
+    const activeTab = data.activeTab as SystemId;
+
+    const migrated: GameState = {
+      ...initial, realmIndex: index, unlockedSystems,
+      activeTab: pending.length > 0 && unlockedSystems.includes('prestige') ? 'prestige' :
+        unlockedSystems.includes(activeTab) ? activeTab : initial.activeTab,
+      lastSavedAt: Math.min(now, number(data.lastSavedAt, now)),
+      soundEnabled: boolean(data.soundEnabled, initial.soundEnabled),
+      screenShakeEnabled: boolean(data.screenShakeEnabled, initial.screenShakeEnabled),
+      goldenCoreGrade: Math.floor(number(data.goldenCoreGrade, 0, 9)),
+      qi: number(data.qi, initial.qi, REALMS[index].qiCap),
+      spirit: number(data.spirit, initial.spirit),
+      spiritStones: number(data.spiritStones, initial.spiritStones),
+      pillToxicity: number(data.pillToxicity, 0, TOXICITY_CAP),
+      heartDemon: number(data.heartDemon, 0),
+      timeDew: number(data.timeDew, initial.timeDew, TIME_DEW_CAP),
+      timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0, MAX_WARP_SECONDS),
+      tribulationFoundation: number(data.tribulationFoundation, 0, 28),
+      tribulation: normalizeTrial(data.tribulation, index),
+      unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
+      meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
+        ? data.meridianFlowFocus : 'qi',
+      caveGrid: normalizeGrid(data.caveGrid),
+      selectedBuildingId: data.selectedBuildingId === null ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP) ?? initial.selectedBuildingId,
+      selectedSeedId: ownId(data.selectedSeedId, HERB_MAP) ?? initial.selectedSeedId,
+      herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
+      pills: inventory(data.pills, PILL_MAP),
+      alchemy: {
+        fireMode: (ownId(alchemy.fireMode, FIRE_MODES) ?? initial.alchemy.fireMode) as FireMode,
+        selectedRecipeId: recipe && !PILL_MAP[recipe].isWaste ? recipe : initial.alchemy.selectedRecipeId,
+        autoCraft: boolean(alchemy.autoCraft, false),
+        batch: normalizeBatch(alchemy.batch),
+      },
+      unlockedTechniques,
+      equippedTechniques: ids(data.equippedTechniques, TECHNIQUE_MAP, initial.equippedTechniques)
+        .filter((id) => unlockedTechniques.includes(id)).slice(0, 3),
+      ownedRelics,
+      equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
+        .filter((id) => ownedRelics.includes(id)).slice(0, 2),
+      relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
+      bestTowerWave,
+      imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
+      discoveredCodex, reincarnationCount,
+      lifeStartCodexCount: Math.floor(number(data.lifeStartCodexCount, reincarnationCount ? discoveredCodex.length : initial.lifeStartCodexCount, discoveredCodex.length)),
+      daoFruits: number(data.daoFruits, 0),
+      daoUpgrades: Object.fromEntries(Object.entries(daoUpgrades).map(([id, level]) => [id, Math.min(DAO_IDS[id].maxLevel, Math.floor(level))])),
+      activeDestinyId: ownId(data.activeDestinyId, DESTINY_MAP),
+      pendingDestinyChoices: unlockedSystems.includes('prestige') ? pending : [],
+      inheritedRelicId: inherited && ownedRelics.includes(inherited) ? inherited : null,
+      logs: normalizeLogs(data.logs, initial.logs),
+    };
+    migrated.spirit = Math.min(migrated.spirit, computeDerivedStats(migrated).spiritMax);
+    return migrated;
+  } catch {
+    return null;
+  }
+}
+
+const SAVE_FIELDS = Object.keys(createInitialState()) as (keyof GameState)[];
+
+export function serializeSave(state: GameState, now = Date.now()): string {
+  const values = Object.fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
+  return JSON.stringify({
+    ...values, schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
+    pendingOfflineSummary: null, tribulationResult: null, logs: state.logs.slice(0, 25),
+  });
+}
+
+export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary): GameState {
+  const elapsed = Math.max(0, Math.floor((now - state.lastSavedAt) / 1000));
+  const { nextState, summary } = calculateOfflineProgress(state, elapsed);
+  return { ...state, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
+}
+
+export function encodeSave(raw: string): string {
+  const bytes = new TextEncoder().encode(raw);
+  return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));
+}
+
+export function decodeSave(code: string): GameState | null {
+  if (code.length > MAX_BACKUP_SIZE * 2) return null;
+  try {
+    const bytes = Uint8Array.from(atob(code.trim()), (char) => char.charCodeAt(0));
+    return parseSave(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+  } catch {
+    return null;
+  }
+}

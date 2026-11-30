@@ -142,10 +142,11 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
       herb.isToxic ? 'poisonDamageMultiplier' : 'herbGrowthSpeed', .06);
   }),
   ...RELICS.map((relic) => expandEntry(relic.codexId, 'relic', relic.name, relic.rarity, relic.description,
-    relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层，亦可由相应拓印扫荡获得` : '入门本命法宝',
+    relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层` :
+      relic.sweepMinWave ? `拓印锁妖塔第 ${relic.sweepMinWave} 层或以上，闭关扫荡取得` : '入门本命法宝',
     'swordDamage', .05)),
   ...TECHNIQUES.map((technique) => expandEntry(technique.codexId, 'technique', technique.name, 'epic', technique.description,
-    technique.unlockCostStones ? `丹房功法 · ${technique.unlockCostStones} 灵石参悟` : '入门功法',
+    technique.unlockCostStones ? `丹房功法 · ${technique.unlockCostStones} 灵石参悟${technique.unlockWave ? `，须破第 ${technique.unlockWave} 层` : ''}` : '入门功法',
     'spiritPerSec', .06)),
   ...ENCOUNTERS.map((event) => expandEntry(event.codexId, 'event', event.name, 'rare', event.description,
     `锁妖塔第 ${event.minWave} 层起遇见，选择一项行动`, 'dropRateMultiplier', .06)),

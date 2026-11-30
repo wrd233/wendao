@@ -46,10 +46,11 @@ const INITIAL_HUD: CombatHudSnapshot = {
   runLoot: { spiritStones: 0, herbs: {}, newCodexIds: [] },
 };
 
-export function CombatPanel() {
+export function CombatPanel({ suspended }: { suspended: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
   const [hud, setHud] = useState<CombatHudSnapshot>(INITIAL_HUD);
+  const [checkpoint, setCheckpoint] = useState(1);
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
@@ -61,6 +62,11 @@ export function CombatPanel() {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    const epoch = useGameStore.getState().saveEpoch;
+    const settle: ConstructorParameters<typeof CombatEngine>[1]['onWaveClear'] = (wave, loot) => {
+      const state = useGameStore.getState();
+      if (state.saveEpoch === epoch) state.recordCombatProgress(wave, loot);
+    };
     let stats = computeDerivedStats(useGameStore.getState());
     let sampledAt = -Infinity;
     const engine = new CombatEngine(canvas, {
@@ -76,9 +82,9 @@ export function CombatPanel() {
       getToxicity: () => useGameStore.getState().pillToxicity,
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
-      onWaveClear: (wave, loot) => useGameStore.getState().recordCombatProgress(wave, loot),
+      onWaveClear: settle,
       onHudUpdate: (snap) => setHud(snap),
-      onRunEnd: (maxWave, loot) => useGameStore.getState().recordCombatProgress(maxWave, loot),
+      onRunEnd: settle,
     });
     engineRef.current = engine;
 
@@ -98,6 +104,10 @@ export function CombatPanel() {
     };
   }, []);
 
+  useEffect(() => {
+    engineRef.current?.setSuspended(suspended);
+  }, [suspended]);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas || !engineRef.current) return;
@@ -107,7 +117,9 @@ export function CombatPanel() {
     engineRef.current.setCursorTarget({ x, y });
   };
 
-  const segment = getTowerSegment(hud.wave);
+  const availableEntries = Array.from({ length: Math.floor(bestTowerWave / 5) + 1 }, (_, index) => index * 5 + 1);
+  const entry = availableEntries.includes(checkpoint) ? checkpoint : 1;
+  const segment = getTowerSegment(hud.running ? hud.wave : entry);
 
   return (
     <div className="space-y-4">
@@ -147,9 +159,15 @@ export function CombatPanel() {
             )}
           </button>
 
+          {!hud.running && availableEntries.length > 1 && (
+            <select aria-label="入塔起始层" value={entry} onChange={(event) => setCheckpoint(Number(event.target.value))}
+              className="p-2 rounded border border-white/15 bg-[#141820] text-[#eee2c6]">
+              {availableEntries.map((wave) => <option key={wave} value={wave}>从第 {wave} 层入塔</option>)}
+            </select>
+          )}
           {!hud.running ? (
             <button
-              onClick={() => engineRef.current?.startRun(1)}
+              onClick={() => engineRef.current?.startRun(entry)}
               className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#e5b95c] text-[#111318] font-semibold hover:brightness-110 cursor-pointer"
             >
               <Play className="w-4 h-4" /> 进入锁妖塔
@@ -196,10 +214,10 @@ export function CombatPanel() {
                 移动指针御风。躲开扇斩、落雷与扩散妖环可回复气血并充盈神通。
               </p>
               <button
-                onClick={() => engineRef.current?.startRun(1)}
+                onClick={() => engineRef.current?.startRun(entry)}
                 className="px-6 py-2.5 rounded-lg bg-[#e5b95c] text-[#111318] font-semibold tracking-wider hover:brightness-110 cursor-pointer"
               >
-                御剑入塔
+                从第 {entry} 层入塔
               </button>
             </div>
           )}
