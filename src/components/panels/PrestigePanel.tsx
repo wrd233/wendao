@@ -1,0 +1,143 @@
+import { Crown, RotateCcw, Sparkles } from 'lucide-react';
+import { DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies';
+import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { calculatePrestigeDaoFruits } from '../../engine/prestigeEngine';
+import { useGameStore } from '../../store/useGameStore';
+
+export function PrestigePanel() {
+  const state = useGameStore();
+  const previewFruits = calculatePrestigeDaoFruits(state);
+  const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
+
+  return (
+    <div className="space-y-5">
+      {/* 若刚转生完毕，强制展示肉鸽先天命格三选一 */}
+      {state.pendingDestinyChoices.length > 0 && (
+        <section className="ink-panel rounded-xl p-6 border-[#e5b95c] space-y-4">
+          <div className="text-center">
+            <h2 className="text-xl font-bold text-[#e5b95c] flex items-center justify-center gap-2">
+              <Sparkles className="w-5 h-5" /> 第 {state.reincarnationCount} 世轮回 · 请择定先天命格
+            </h2>
+            <p className="text-xs text-[#c7c0b0] mt-1">
+              每次兵解重修随机觉醒 3 道逆天命格，彻底改变本世最优流派！
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {state.pendingDestinyChoices.map((did) => {
+              const d = DESTINY_MAP[did];
+              if (!d) return null;
+              return (
+                <button
+                  key={d.id}
+                  onClick={() => state.chooseDestiny(d.id)}
+                  className="ink-panel rounded-xl p-4 text-left hover:border-[#e5b95c] hover:-translate-y-0.5 transition space-y-2 cursor-pointer"
+                >
+                  <div className="text-base font-bold text-[#f8de92]">{d.name}</div>
+                  <p className="text-xs text-[#c7c0b0] leading-relaxed">{d.description}</p>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* 左侧：兵解转生结算 & 护道法宝传承 */}
+        <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-[#e5b95c] flex items-center gap-2">
+                <RotateCcw className="w-5 h-5" /> 兵解重修 · 轮回转生
+              </h2>
+              <p className="text-xs text-[#948e82]">
+                已历轮回：{state.reincarnationCount} 世 ｜ 当前道果：{state.daoFruits} 枚
+              </p>
+            </div>
+            {currentDestiny && (
+              <span className="px-2.5 py-1 rounded bg-[#c084fc]/15 border border-[#c084fc]/50 text-[#e9d5ff] text-xs">
+                本世命格：{currentDestiny.name}
+              </span>
+            )}
+          </div>
+
+          <div className="p-3.5 rounded-lg bg-black/30 border border-white/10 text-xs space-y-1.5 text-[#c7c0b0]">
+            <div>• 永久保留：《万象仙录》图鉴及羁绊、历世道果天赋、器灵温养经验、护道传承法宝。</div>
+            <div>• 重置：当世境界、洞府布局与普通资源，并抽取全新【肉鸽先天命格】。</div>
+            <div className="pt-1 text-sm text-[#e5b95c] font-semibold">
+              此刻兵解预计斩获：+{previewFruits} 枚历世道果
+            </div>
+          </div>
+
+          {/* 护道传承法宝选择 */}
+          <div className="space-y-2">
+            <div className="text-xs text-[#948e82]">选择 1 件【护道法宝】带入下一世：</div>
+            <div className="flex flex-wrap gap-2">
+              {state.ownedRelics.map((rid) => {
+                const r = RELIC_MAP[rid];
+                if (!r) return null;
+                const active = state.inheritedRelicId === rid;
+                return (
+                  <button
+                    key={rid}
+                    onClick={() => state.setInheritedRelic(active ? null : rid)}
+                    className={`px-3 py-1.5 rounded border text-xs cursor-pointer ${
+                      active
+                        ? 'border-[#e5b95c] bg-[#e5b95c]/20 text-[#f8de92]'
+                        : 'border-white/15 bg-black/25 text-[#c7c0b0]'
+                    }`}
+                  >
+                    {r.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <button
+            onClick={() => state.performReincarnation()}
+            className="w-full py-3 rounded-lg bg-gradient-to-r from-[#7e22ce] via-[#a855f7] to-[#7e22ce] text-white font-semibold tracking-widest hover:brightness-110 cursor-pointer"
+          >
+            散去修为 · 兵解重修 (+{previewFruits} 道果)
+          </button>
+        </section>
+
+        {/* 右侧：永久历世道果天赋树 */}
+        <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-3">
+          <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
+            <Crown className="w-4 h-4" /> 历世道果树（跨世永久生效）
+          </h3>
+          <div className="space-y-2.5">
+            {DAO_UPGRADES.map((u) => {
+              const lv = state.daoUpgrades[u.id] ?? 0;
+              const cost = Math.floor(u.baseCost * Math.pow(u.costMult, lv));
+              const maxed = lv >= u.maxLevel;
+              return (
+                <div
+                  key={u.id}
+                  className="p-3 rounded-lg border border-white/10 bg-black/25 flex items-center justify-between gap-3 text-xs"
+                >
+                  <div>
+                    <div className="font-semibold text-[#eae3d2]">
+                      {u.name}{' '}
+                      <span className="text-[#4fd1c5] num-tabular">
+                        Lv.{lv}/{u.maxLevel}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#948e82] mt-0.5">{u.description}</p>
+                  </div>
+                  <button
+                    disabled={maxed || state.daoFruits < cost}
+                    onClick={() => state.buyDaoUpgrade(u.id)}
+                    className="px-3 py-1.5 rounded border border-[#e5b95c]/50 bg-[#e5b95c]/15 text-[#f7de93] disabled:opacity-40 whitespace-nowrap cursor-pointer"
+                  >
+                    {maxed ? '已圆满' : `${cost} 道果`}
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}

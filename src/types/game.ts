@@ -1,0 +1,242 @@
+import type { StatModifier, TriggerRule } from './modifiers';
+
+export type SystemId =
+  | 'meridian'
+  | 'combat'
+  | 'cave'
+  | 'alchemy'
+  | 'codex'
+  | 'prestige';
+
+export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
+
+export type FireMode = 'gentle' | 'fierce' | 'demonic';
+
+export type ArchetypeTag = 'sword' | 'poison' | 'formation' | 'universal';
+
+export interface RealmConfig {
+  id: string;
+  index: number;
+  name: string;
+  stageLabel: string;
+  description: string;
+  qiCap: number;
+  spiritCapBonus: number;
+  breakthroughReq: {
+    qi: number;
+    spiritMin: number;
+    minTowerWave?: number;
+    requireSmallCycle?: boolean;
+    spiritStones?: number;
+  };
+  unlocksSystems: SystemId[];
+}
+
+export interface MeridianNodeConfig {
+  id: string;
+  name: string;
+  branch: 'root' | 'qi' | 'sword' | 'spirit' | 'cycle';
+  x: number; // 0..100 SVG 逻辑坐标
+  y: number;
+  parents: string[];
+  qiCost: number;
+  description: string;
+  modifiers: StatModifier[];
+}
+
+export interface CaveBuildingConfig {
+  id: string;
+  name: string;
+  element: ElementType;
+  role: 'qi' | 'farm' | 'furnace' | 'pool' | 'spirit';
+  costStones: number;
+  baseQiPerSec: number;
+  baseSpiritPerSec: number;
+  description: string;
+}
+
+export interface FarmPlotState {
+  herbId: string | null;
+  plantedAt: number; // ms timestamp
+  progressSec: number; // 累计生长秒数（支持离线+灵力灌注）
+}
+
+export interface CaveCellState {
+  row: number;
+  col: number;
+  buildingId: string | null;
+  farm?: FarmPlotState;
+}
+
+export interface HerbConfig {
+  id: string;
+  name: string;
+  rarity: 'common' | 'rare' | 'epic' | 'mythic';
+  element: ElementType;
+  growthSec: number; // 短/中/长周期（含 8 小时过夜太古灵药）
+  seedCostStones: number;
+  sellValue: number;
+  isToxic?: boolean;
+  mutatesIntoId?: string;
+  codexId: string;
+  description: string;
+}
+
+export interface PillConfig {
+  id: string;
+  name: string;
+  description: string;
+  ingredients: Record<string, number>;
+  spiritCostToSuppress: number;
+  baseSuccessRate: number;
+  baseToxicity: number;
+  effects: {
+    qiGain?: number;
+    spiritGain?: number;
+    toxicityDelta?: number; // 负数代表清毒，正数代表增毒
+    tempBreakthroughBonus?: number;
+  };
+  isWaste?: boolean;
+}
+
+export interface RelicConfig {
+  id: string;
+  name: string;
+  rarity: 'rare' | 'epic' | 'mythic';
+  archetype: ArchetypeTag;
+  codexId: string;
+  description: string;
+  modifiers: StatModifier[];
+  triggers?: TriggerRule[];
+  /** 是否开启跨系统桥接（如洞府灵气 → 激光炮台） */
+  bridgeEffect?: 'cave_qi_to_laser' | 'toxicity_to_damage';
+}
+
+export interface TechniqueConfig {
+  id: string;
+  name: string;
+  archetype: ArchetypeTag;
+  codexId: string;
+  unlockCostStones: number;
+  description: string;
+  modifiers: StatModifier[];
+  triggers?: TriggerRule[];
+  bridgeEffect?: 'toxicity_to_damage' | 'cave_qi_to_laser';
+}
+
+export interface CodexEntryConfig {
+  id: string;
+  category: 'herb' | 'relic' | 'technique' | 'event';
+  name: string;
+  rarity: 'common' | 'rare' | 'epic' | 'mythic';
+  description: string;
+  passiveModifier: StatModifier;
+}
+
+export interface CodexSynergyConfig {
+  id: string;
+  name: string;
+  requiredCodexIds: string[];
+  description: string;
+  modifiers: StatModifier[];
+  triggers?: TriggerRule[];
+}
+
+export interface DestinyConfig {
+  id: string;
+  name: string;
+  archetype: ArchetypeTag;
+  description: string;
+  modifiers: StatModifier[];
+  specialFlags?: {
+    toxicImmunityAndBoost?: boolean;
+    extraRelicSlot?: boolean;
+    doubleDropRate?: boolean;
+    caveElementBoost?: boolean;
+  };
+}
+
+export interface OfflineSummary {
+  elapsedSec: number;
+  effectiveSec: number;
+  qiGained: number;
+  timeDewGained: number;
+  spiritStonesGained: number;
+  herbsHarvested: Record<string, number>;
+  mutatedHerbs: string[];
+  relicSpiritGained: number;
+  sweepRuns: number;
+  newCodexUnlocked: string[];
+}
+
+export interface LogEntry {
+  id: string;
+  timestamp: number;
+  kind: 'info' | 'breakthrough' | 'loot' | 'alchemy' | 'prestige';
+  text: string;
+}
+
+export interface GameState {
+  schemaVersion: number;
+  lastSavedAt: number;
+  activeTab: SystemId;
+  unlockedSystems: SystemId[];
+  soundEnabled: boolean;
+
+  // 核心境界与资源
+  realmIndex: number;
+  goldenCoreGrade: number; // 0 未结丹, 1..9 (1 = 一品天道金丹)
+  qi: number;
+  spirit: number;
+  spiritStones: number;
+  pillToxicity: number;
+  heartDemon: number;
+  timeDew: number; // 岁月凝露（时间加速燃料）
+  timeWarpRemainingSec: number; // 5x 加速剩余秒数
+
+  // 经脉系统
+  unlockedMeridians: string[];
+  meridianFlowFocus: 'qi' | 'sword' | 'spirit';
+
+  // 5x5 洞府与灵田
+  caveGrid: CaveCellState[][];
+  selectedBuildingId: string | null;
+  selectedSeedId: string;
+
+  // 库存、丹药与炼丹炉
+  herbs: Record<string, number>;
+  pills: Record<string, number>;
+  alchemy: {
+    fireMode: FireMode;
+    selectedRecipeId: string;
+    autoCraft: boolean;
+    furnaceInstability: number; // 0..100，高时可用神识压炉
+    craftProgress: number; // 0..100
+  };
+
+  // 功法、法宝与温养
+  unlockedTechniques: string[];
+  equippedTechniques: string[];
+  ownedRelics: string[];
+  equippedRelics: string[];
+  relicSpiritExp: Record<string, number>; // 法宝温养灵性
+
+  // 肉鸽秘境与锁妖塔拓印
+  bestTowerWave: number;
+  imprintedSweepWave: number;
+
+  // 万象仙录（永久跨转生保留）
+  discoveredCodex: string[];
+
+  // 兵解转生（永久跨世保留）
+  reincarnationCount: number;
+  daoFruits: number;
+  daoUpgrades: Record<string, number>;
+  activeDestinyId: string | null;
+  pendingDestinyChoices: string[];
+  inheritedRelicId: string | null;
+
+  // UI 通知与日志
+  pendingOfflineSummary: OfflineSummary | null;
+  logs: LogEntry[];
+}

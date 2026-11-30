@@ -1,0 +1,220 @@
+import { Flame, Sparkles, Swords, Wind } from 'lucide-react';
+import { MERIDIAN_NODES } from '../../data/meridians';
+import { getRealmByIndex, REALMS } from '../../data/realms';
+import { computeDerivedStats } from '../../engine/modifierEngine';
+import { useGameStore } from '../../store/useGameStore';
+import { formatNumber } from '../../utils/format';
+
+export function MeridianPanel() {
+  const state = useGameStore();
+  const stats = computeDerivedStats(state);
+  const realm = getRealmByIndex(state.realmIndex);
+  const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
+  const req = realm.breakthroughReq;
+
+  const canBreakthrough =
+    Boolean(nextRealm) &&
+    state.qi >= req.qi &&
+    state.spirit >= req.spiritMin &&
+    (!req.requireSmallCycle || state.unlockedMeridians.includes('small_cycle')) &&
+    (!req.minTowerWave || state.bestTowerWave >= req.minTowerWave) &&
+    (!req.spiritStones || state.spiritStones >= req.spiritStones);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      {/* 左侧：可交互经脉周天图 */}
+      <section className="ink-panel rounded-xl p-5 lg:col-span-7 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold text-[#e5b95c] tracking-wider">经脉周天图</h2>
+            <p className="text-xs text-[#948e82]">点击亮起的外围穴位引气冲关，三脉贯通百会激活小周天 ×1.6 闭环</p>
+          </div>
+          <button
+            onClick={() => state.manualMeditate()}
+            className="px-3.5 py-2 rounded-lg bg-[#4fd1c5]/15 border border-[#4fd1c5]/50 text-[#4fd1c5] hover:bg-[#4fd1c5]/25 transition text-sm cursor-pointer"
+          >
+            吐纳引气 +{formatNumber(Math.max(6, stats.qiPerSec * 1.4))}
+          </button>
+        </div>
+
+        {/* 灵气导流开关 */}
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="text-[#948e82]">周天导流偏向：</span>
+          {[
+            { id: 'qi', label: '吐纳灵海 (+35%灵气)', icon: Wind },
+            { id: 'sword', label: '剑心锋芒 (+40%剑伤)', icon: Swords },
+            { id: 'spirit', label: '泥丸悟道 (+50%神识)', icon: Sparkles },
+          ].map((opt) => {
+            const Icon = opt.icon;
+            const active = state.meridianFlowFocus === opt.id;
+            return (
+              <button
+                key={opt.id}
+                onClick={() => state.setMeridianFlowFocus(opt.id as 'qi' | 'sword' | 'spirit')}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded border transition cursor-pointer ${
+                  active
+                    ? 'border-[#e5b95c] bg-[#e5b95c]/15 text-[#f6d98c]'
+                    : 'border-white/10 bg-black/20 text-[#948e82] hover:text-[#eae3d2]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* SVG 经脉连线画布 */}
+        <div className="relative w-full h-[360px] rounded-lg bg-[#0b0d12]/80 border border-white/10 overflow-hidden">
+          <svg viewBox="0 0 100 100" className="w-full h-full">
+            {MERIDIAN_NODES.map((node) =>
+              node.parents.map((pid) => {
+                const parent = MERIDIAN_NODES.find((p) => p.id === pid);
+                if (!parent) return null;
+                const bothUnlocked =
+                  state.unlockedMeridians.includes(node.id) &&
+                  state.unlockedMeridians.includes(parent.id);
+                return (
+                  <line
+                    key={`${pid}-${node.id}`}
+                    x1={parent.x}
+                    y1={parent.y}
+                    x2={node.x}
+                    y2={node.y}
+                    stroke={bothUnlocked ? '#4fd1c5' : 'rgba(148,142,130,0.28)'}
+                    strokeWidth={bothUnlocked ? 1.1 : 0.6}
+                    strokeDasharray={bothUnlocked ? undefined : '2 1.5'}
+                  />
+                );
+              }),
+            )}
+          </svg>
+
+          {MERIDIAN_NODES.map((node) => {
+            const unlocked = state.unlockedMeridians.includes(node.id);
+            const parentsOk = node.parents.every((p) => state.unlockedMeridians.includes(p));
+            const affordable = state.qi >= node.qiCost;
+            return (
+              <button
+                key={node.id}
+                onClick={() => state.unlockMeridian(node.id)}
+                disabled={unlocked || !parentsOk || !affordable}
+                title={`${node.name}：${node.description}（需 ${node.qiCost} 灵气）`}
+                style={{ left: `${node.x}%`, top: `${node.y}%` }}
+                className={`absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1.5 rounded-lg border text-xs transition whitespace-nowrap ${
+                  unlocked
+                    ? 'border-[#4fd1c5] bg-[#4fd1c5]/20 text-[#d4fff9] shadow-[0_0_12px_rgba(79,209,197,0.35)]'
+                    : parentsOk && affordable
+                      ? 'border-[#e5b95c] bg-[#e5b95c]/20 text-[#fbe6a2] animate-pulse cursor-pointer'
+                      : 'border-white/15 bg-[#14171f]/90 text-[#948e82] opacity-75 cursor-not-allowed'
+                }`}
+              >
+                <div className="font-medium">{node.name}</div>
+                {!unlocked && (
+                  <div className="text-[10px] num-tabular opacity-80">{formatNumber(node.qiCost)} 灵气</div>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 右侧：境界突破与跨系统战力总览 */}
+      <section className="ink-panel rounded-xl p-5 lg:col-span-5 flex flex-col justify-between gap-4">
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="ink-seal px-2 py-0.5 rounded text-[11px]">{realm.stageLabel}</span>
+              <h2 className="text-xl font-bold text-[#e5b95c] mt-1.5">{realm.name}</h2>
+            </div>
+            {state.goldenCoreGrade > 0 && (
+              <div className="px-2.5 py-1 rounded border border-[#e5b95c]/60 bg-[#e5b95c]/15 text-[#f7dc8e] text-xs">
+                {state.goldenCoreGrade}品金丹
+              </div>
+            )}
+          </div>
+          <p className="text-xs text-[#c7c0b0] leading-relaxed">{realm.description}</p>
+
+          {/* 当前导出核心面板 */}
+          <div className="grid grid-cols-2 gap-2.5 text-xs">
+            <div className="p-2.5 rounded bg-black/25 border border-white/5">
+              <div className="text-[#948e82]">灵气吐纳流速</div>
+              <div className="text-sm text-[#4fd1c5] font-semibold num-tabular mt-0.5">
+                +{formatNumber(stats.qiPerSec)}/秒
+              </div>
+            </div>
+            <div className="p-2.5 rounded bg-black/25 border border-white/5">
+              <div className="text-[#948e82]">飞剑规模与威力</div>
+              <div className="text-sm text-[#eae3d2] font-semibold num-tabular mt-0.5">
+                {stats.swordCount} 剑 · {formatNumber(stats.swordDamage)} 伤
+              </div>
+            </div>
+            <div className="p-2.5 rounded bg-black/25 border border-white/5">
+              <div className="text-[#948e82]">丹毒反噬乘区</div>
+              <div className="text-sm text-[#c084fc] font-semibold num-tabular mt-0.5">
+                ×{stats.poisonDamageMultiplier.toFixed(2)}
+              </div>
+            </div>
+            <div className="p-2.5 rounded bg-black/25 border border-white/5">
+              <div className="text-[#948e82]">洞府灵脉炮 DPS</div>
+              <div className="text-sm text-[#e5b95c] font-semibold num-tabular mt-0.5">
+                {formatNumber(stats.caveLaserDps)}/秒
+              </div>
+            </div>
+          </div>
+
+          {/* 下一境界突破条件 */}
+          {nextRealm && (
+            <div className="p-3.5 rounded-lg bg-black/30 border border-[#e5b95c]/25 space-y-2 text-xs">
+              <div className="flex items-center justify-between text-[#e5b95c] font-semibold">
+                <span className="flex items-center gap-1.5">
+                  <Flame className="w-4 h-4" />
+                  破境目标：{nextRealm.name}
+                </span>
+              </div>
+              <ul className="space-y-1 text-[#c7c0b0] num-tabular">
+                <li className={state.qi >= req.qi ? 'text-[#4ade80]' : ''}>
+                  • 灵气储备：{formatNumber(state.qi)} / {formatNumber(req.qi)}
+                </li>
+                {req.spiritMin > 0 && (
+                  <li className={state.spirit >= req.spiritMin ? 'text-[#4ade80]' : ''}>
+                    • 神识底蕴：{formatNumber(state.spirit)} / {formatNumber(req.spiritMin)}
+                  </li>
+                )}
+                {req.requireSmallCycle && (
+                  <li className={state.unlockedMeridians.includes('small_cycle') ? 'text-[#4ade80]' : ''}>
+                    • 打通【百会·小周天】经脉闭环
+                  </li>
+                )}
+                {req.minTowerWave && (
+                  <li className={state.bestTowerWave >= req.minTowerWave ? 'text-[#4ade80]' : ''}>
+                    • 秘境/锁妖塔最高纪录：{state.bestTowerWave} / 第 {req.minTowerWave} 层
+                  </li>
+                )}
+                {req.spiritStones && (
+                  <li className={state.spiritStones >= req.spiritStones ? 'text-[#4ade80]' : ''}>
+                    • 消耗灵石：{formatNumber(state.spiritStones)} / {formatNumber(req.spiritStones)}
+                  </li>
+                )}
+              </ul>
+            </div>
+          )}
+        </div>
+
+        {nextRealm && (
+          <button
+            onClick={() => state.attemptBreakthrough()}
+            disabled={!canBreakthrough}
+            className={`w-full py-3 rounded-lg font-semibold tracking-widest transition ${
+              canBreakthrough
+                ? 'bg-gradient-to-r from-[#b8892d] via-[#e5b95c] to-[#b8892d] text-[#111318] shadow-[0_0_24px_rgba(229,185,92,0.4)] hover:brightness-110 cursor-pointer'
+                : 'bg-white/5 border border-white/10 text-[#726d63] cursor-not-allowed'
+            }`}
+          >
+            {canBreakthrough ? `引雷破境 · 晋升 ${nextRealm.name}` : '底蕴未足，继续修行'}
+          </button>
+        )}
+      </section>
+    </div>
+  );
+}

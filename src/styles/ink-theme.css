@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+:root {
+  --ink-bg: #0e1014;
+  --ink-paper: #161a22;
+  --ink-card: rgba(24, 28, 36, 0.9);
+  --ink-gold: #e5b95c;
+  --ink-jade: #4fd1c5;
+  --ink-cinnabar: #e5534b;
+  --ink-poison: #a855f7;
+  --ink-text: #eae3d2;
+  --ink-muted: #948e82;
+}
+
+body {
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "PingFang SC", Georgia, serif;
+  background-color: var(--ink-bg);
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(79, 209, 197, 0.06), transparent 40%),
+    radial-gradient(circle at 82% 88%, rgba(229, 185, 92, 0.07), transparent 45%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  color: var(--ink-text);
+  min-height: 100vh;
+}
+
+.ink-panel {
+  background: var(--ink-card);
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.45),
+    0 8px 28px rgba(0, 0, 0, 0.45);
+}
+
+.ink-seal {
+  border: 1px solid rgba(229, 83, 75, 0.75);
+  color: #f8b4b0;
+  background: rgba(229, 83, 75, 0.14);
+  letter-spacing: 0.15em;
+}
+
+.num-tabular {
+  font-variant-numeric: tabular-nums;
+}

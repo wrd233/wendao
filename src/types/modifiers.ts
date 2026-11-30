@@ -1,0 +1,75 @@
+export type StatId =
+  | 'qiPerSec'
+  | 'spiritPerSec'
+  | 'spiritMax'
+  | 'swordDamage'
+  | 'swordCount'
+  | 'swordAttackSpeed'
+  | 'critChance'
+  | 'critMultiplier'
+  | 'poisonDamageMultiplier'
+  | 'caveLaserDps'
+  | 'herbGrowthSpeed'
+  | 'alchemyQualityBonus'
+  | 'breakthroughSuccessBonus'
+  | 'dropRateMultiplier';
+
+export type ModifierBucket = 'flat' | 'additive' | 'more';
+
+export interface StatModifier {
+  id: string;
+  source: string;
+  stat: StatId;
+  bucket: ModifierBucket;
+  value: number;
+}
+
+export type TriggerEventType =
+  | 'onSwordHit'
+  | 'onCrit'
+  | 'onKill'
+  | 'onPoisonExplode'
+  | 'onThunderStrike'
+  | 'onUltimateCast'
+  | 'onWastePillCreated';
+
+export interface TriggerRule {
+  id: string;
+  name: string;
+  event: TriggerEventType;
+  description: string;
+  /** 逻辑处理标签，由 CombatEngine / TriggerBus 解释执行 */
+  effectKey:
+    | 'crit_spawn_thunder'
+    | 'thunder_gain_sword_intent'
+    | 'intent_release_sword_rain'
+    | 'poison_explode_spread'
+    | 'cave_qi_orbital_beam'
+    | 'waste_pill_boost_toxicity';
+  params?: Record<string, number>;
+}
+
+export interface DerivedStats {
+  qiPerSec: number;
+  caveQiPerSec: number;
+  spiritPerSec: number;
+  spiritMax: number;
+  swordDamage: number;
+  swordCount: number;
+  swordAttackSpeed: number;
+  critChance: number;
+  critMultiplier: number;
+  poisonDamageMultiplier: number;
+  caveLaserDps: number;
+  herbGrowthSpeed: number;
+  alchemyQualityBonus: number;
+  breakthroughSuccessBonus: number;
+  dropRateMultiplier: number;
+  activeTriggers: TriggerRule[];
+  /** 便于 UI 透明展示跨系统黑科技桥接数值 */
+  bridges: {
+    poisonMultiplierFromToxicity: number;
+    laserDpsFromCaveQi: number;
+    codexCritBonus: number;
+  };
+}

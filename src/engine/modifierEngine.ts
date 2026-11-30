@@ -1,0 +1,279 @@
+import { CODEX_ENTRIES, CODEX_SYNERGIES } from '../data/codex';
+import { DESTINY_MAP } from '../data/destinies';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { getRealmByIndex } from '../data/realms';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
+import type { DerivedStats, StatId, StatModifier, TriggerRule } from '../types/modifiers';
+import { evaluateCaveGrid } from './caveGrid';
+
+const BASE_STATS: Record<StatId, number> = {
+  qiPerSec: 1.5,
+  spiritPerSec: 0.3,
+  spiritMax: 30,
+  swordDamage: 14,
+  swordCount: 1,
+  swordAttackSpeed: 1.1,
+  critChance: 0.08,
+  critMultiplier: 1.75,
+  poisonDamageMultiplier: 1,
+  caveLaserDps: 0,
+  herbGrowthSpeed: 1,
+  alchemyQualityBonus: 0,
+  breakthroughSuccessBonus: 0,
+  dropRateMultiplier: 1,
+};
+
+function computeStat(stat: StatId, modifiers: StatModifier[]): number {
+  let flat = BASE_STATS[stat];
+  let additive = 0;
+  let more = 1;
+  for (const m of modifiers) {
+    if (m.stat !== stat) continue;
+    if (m.bucket === 'flat') flat += m.value;
+    else if (m.bucket === 'additive') additive += m.value;
+    else if (m.bucket === 'more') more *= m.value;
+  }
+  return flat * Math.max(0.1, 1 + additive) * more;
+}
+
+/**
+ * 统一分层乘区 & 跨系统黑科技桥接计算器
+ */
+export function computeDerivedStats(state: GameState): DerivedStats {
+  const modifiers: StatModifier[] = [];
+  const activeTriggers: TriggerRule[] = [];
+  let hasPoisonBridge = false;
+  let hasCaveLaserBridge = false;
+
+  const realm = getRealmByIndex(state.realmIndex);
+  modifiers.push({
+    id: 'realm_spirit_cap',
+    source: realm.name,
+    stat: 'spiritMax',
+    bucket: 'flat',
+    value: realm.spiritCapBonus,
+  });
+
+  // 金丹品阶加成（1品最佳 ×2.0，9品 ×1.15）
+  if (state.goldenCoreGrade > 0) {
+    const coreMult = 1.15 + ((9 - state.goldenCoreGrade) / 8) * 0.85;
+    modifiers.push({
+      id: 'core_qi_more',
+      source: `${state.goldenCoreGrade}品金丹`,
+      stat: 'qiPerSec',
+      bucket: 'more',
+      value: coreMult,
+    });
+    modifiers.push({
+      id: 'core_sw_more',
+      source: `${state.goldenCoreGrade}品金丹`,
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: coreMult,
+    });
+  }
+
+  // 1. 经脉与分流聚焦
+  for (const node of MERIDIAN_NODES) {
+    if (state.unlockedMeridians.includes(node.id)) {
+      modifiers.push(...node.modifiers);
+    }
+  }
+  if (state.meridianFlowFocus === 'qi') {
+    modifiers.push({ id: 'focus_qi', source: '经脉导流·吐纳', stat: 'qiPerSec', bucket: 'additive', value: 0.35 });
+  } else if (state.meridianFlowFocus === 'sword') {
+    modifiers.push({ id: 'focus_sw', source: '经脉导流·剑心', stat: 'swordDamage', bucket: 'additive', value: 0.4 });
+  } else {
+    modifiers.push({ id: 'focus_sp', source: '经脉导流·悟道', stat: 'spiritPerSec', bucket: 'additive', value: 0.5 });
+  }
+
+  // 2. 洞府五行阵产出
+  const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
+  const caveEval = evaluateCaveGrid(state.caveGrid, Boolean(destiny?.specialFlags?.caveElementBoost));
+  if (caveEval.totalQiPerSec > 0) {
+    modifiers.push({
+      id: 'cave_qi',
+      source: '洞府五行阵',
+      stat: 'qiPerSec',
+      bucket: 'flat',
+      value: caveEval.totalQiPerSec,
+    });
+  }
+  if (caveEval.totalSpiritPerSec > 0) {
+    modifiers.push({
+      id: 'cave_sp',
+      source: '洞府蒲团',
+      stat: 'spiritPerSec',
+      bucket: 'flat',
+      value: caveEval.totalSpiritPerSec,
+    });
+  }
+  if (caveEval.furnaceQualityBonus > 0) {
+    modifiers.push({
+      id: 'cave_alch',
+      source: '洞府丹台',
+      stat: 'alchemyQualityBonus',
+      bucket: 'flat',
+      value: caveEval.furnaceQualityBonus,
+    });
+  }
+
+  // 3. 功法与法宝（含法宝温养灵性成长）
+  for (const tid of state.equippedTechniques) {
+    const t = TECHNIQUE_MAP[tid];
+    if (!t) continue;
+    modifiers.push(...t.modifiers);
+    if (t.triggers) activeTriggers.push(...t.triggers);
+    if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
+    if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
+  }
+
+  for (const rid of state.equippedRelics) {
+    const r = RELIC_MAP[rid];
+    if (!r) continue;
+    modifiers.push(...r.modifiers);
+    if (r.triggers) activeTriggers.push(...r.triggers);
+    if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
+    if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
+
+    const spiritExp = state.relicSpiritExp[rid] ?? 0;
+    const spiritLevel = Math.floor(Math.sqrt(spiritExp / 25));
+    if (spiritLevel > 0) {
+      modifiers.push({
+        id: `relic_lvl_${rid}`,
+        source: `${r.name}·器灵Lv.${spiritLevel}`,
+        stat: 'swordDamage',
+        bucket: 'additive',
+        value: spiritLevel * 0.12,
+      });
+    }
+  }
+
+  // 4. 《万象仙录》图鉴被动与套装羁绊
+  const discoveredSet = new Set(state.discoveredCodex);
+  for (const entry of CODEX_ENTRIES) {
+    if (discoveredSet.has(entry.id)) {
+      modifiers.push(entry.passiveModifier);
+    }
+  }
+  for (const syn of CODEX_SYNERGIES) {
+    if (syn.requiredCodexIds.every((id) => discoveredSet.has(id))) {
+      modifiers.push(...syn.modifiers);
+      if (syn.triggers) activeTriggers.push(...syn.triggers);
+    }
+  }
+  const codexCritBonus = discoveredSet.size * 0.04;
+  if (codexCritBonus > 0) {
+    modifiers.push({
+      id: 'codex_crit_scale',
+      source: '万象图鉴底蕴',
+      stat: 'critMultiplier',
+      bucket: 'flat',
+      value: codexCritBonus,
+    });
+  }
+
+  // 5. 先天命格与永久道果
+  if (destiny) {
+    modifiers.push(...destiny.modifiers);
+    if (destiny.specialFlags?.toxicImmunityAndBoost) hasPoisonBridge = true;
+  }
+
+  const daoQiLv = state.daoUpgrades.dao_qi_mult ?? 0;
+  if (daoQiLv > 0) {
+    modifiers.push({
+      id: 'dao_qi',
+      source: '道果·太初引灵',
+      stat: 'qiPerSec',
+      bucket: 'more',
+      value: Math.pow(1.35, daoQiLv),
+    });
+  }
+  const daoSwLv = state.daoUpgrades.dao_sword_mult ?? 0;
+  if (daoSwLv > 0) {
+    modifiers.push({
+      id: 'dao_sw',
+      source: '道果·历世剑魂',
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: Math.pow(1.3, daoSwLv),
+    });
+  }
+  const daoSpLv = state.daoUpgrades.dao_spirit_cap ?? 0;
+  if (daoSpLv > 0) {
+    modifiers.push({
+      id: 'dao_sp',
+      source: '道果·紫府扩容',
+      stat: 'spiritMax',
+      bucket: 'flat',
+      value: daoSpLv * 80,
+    });
+  }
+
+  // === 计算基础导出属性 ===
+  const qiPerSec = computeStat('qiPerSec', modifiers);
+
+  // 6. 跨系统黑科技桥接（Cross-System Bridges）
+  let poisonMultiplierFromToxicity = 1;
+  if (hasPoisonBridge && state.pillToxicity > 0) {
+    poisonMultiplierFromToxicity = 1 + 0.12 * Math.pow(state.pillToxicity, 0.78);
+    modifiers.push({
+      id: 'bridge_toxicity',
+      source: '黑科技·化毒反噬',
+      stat: 'poisonDamageMultiplier',
+      bucket: 'more',
+      value: poisonMultiplierFromToxicity,
+    });
+  }
+
+  let laserDpsFromCaveQi = 0;
+  if (hasCaveLaserBridge && caveEval.totalQiPerSec > 0) {
+    laserDpsFromCaveQi = caveEval.totalQiPerSec * 0.85;
+    modifiers.push({
+      id: 'bridge_cave_laser',
+      source: '黑科技·洞府灵脉炮',
+      stat: 'caveLaserDps',
+      bucket: 'flat',
+      value: laserDpsFromCaveQi,
+    });
+  }
+
+  const spiritPerSec = computeStat('spiritPerSec', modifiers);
+  const spiritMax = computeStat('spiritMax', modifiers);
+  const swordDamage = computeStat('swordDamage', modifiers);
+  const swordCount = Math.max(1, Math.floor(computeStat('swordCount', modifiers)));
+  const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers);
+  const critChance = Math.min(0.95, computeStat('critChance', modifiers));
+  const critMultiplier = computeStat('critMultiplier', modifiers);
+  const poisonDamageMultiplier = computeStat('poisonDamageMultiplier', modifiers);
+  const caveLaserDps = computeStat('caveLaserDps', modifiers);
+  const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers);
+  const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
+  const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
+  const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers);
+
+  return {
+    qiPerSec,
+    caveQiPerSec: caveEval.totalQiPerSec,
+    spiritPerSec,
+    spiritMax,
+    swordDamage,
+    swordCount,
+    swordAttackSpeed,
+    critChance,
+    critMultiplier,
+    poisonDamageMultiplier,
+    caveLaserDps,
+    herbGrowthSpeed,
+    alchemyQualityBonus,
+    breakthroughSuccessBonus,
+    dropRateMultiplier,
+    activeTriggers,
+    bridges: {
+      poisonMultiplierFromToxicity,
+      laserDpsFromCaveQi,
+      codexCritBonus,
+    },
+  };
+}

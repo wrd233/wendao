@@ -1,0 +1,157 @@
+import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
+
+export const CODEX_ENTRIES: CodexEntryConfig[] = [
+  // 灵草类
+  {
+    id: 'codex_herb_green',
+    category: 'herb',
+    name: '青灵草',
+    rarity: 'common',
+    description: '初入仙途第一株灵草。',
+    passiveModifier: { id: 'cx_hg', source: '图鉴·青灵草', stat: 'qiPerSec', bucket: 'additive', value: 0.05 },
+  },
+  {
+    id: 'codex_herb_vine',
+    category: 'herb',
+    name: '蚀骨毒藤',
+    rarity: 'rare',
+    description: '蕴含浓烈毒煞的藤蔓。',
+    passiveModifier: { id: 'cx_hv', source: '图鉴·蚀骨毒藤', stat: 'poisonDamageMultiplier', bucket: 'additive', value: 0.15 },
+  },
+  {
+    id: 'codex_herb_ginseng',
+    category: 'herb',
+    name: '赤血参',
+    rarity: 'rare',
+    description: '气血充盈的赤红灵参。',
+    passiveModifier: { id: 'cx_hgi', source: '图鉴·赤血参', stat: 'spiritMax', bucket: 'flat', value: 20 },
+  },
+  {
+    id: 'codex_herb_ancient_lotus',
+    category: 'herb',
+    name: '太古星辰莲',
+    rarity: 'epic',
+    description: '吸收星辉历经八时辰方成的灵莲。',
+    passiveModifier: { id: 'cx_hal', source: '图鉴·星辰莲', stat: 'qiPerSec', bucket: 'additive', value: 0.18 },
+  },
+  {
+    id: 'codex_herb_jade_orchid',
+    category: 'herb',
+    name: '碧玉凝露兰',
+    rarity: 'epic',
+    description: '灵泉催发变异的珍品仙兰。',
+    passiveModifier: { id: 'cx_hjo', source: '图鉴·凝露兰', stat: 'herbGrowthSpeed', bucket: 'additive', value: 0.2 },
+  },
+  {
+    id: 'codex_herb_nether_lotus',
+    category: 'herb',
+    name: '九幽冥毒莲',
+    rarity: 'mythic',
+    description: '剧毒异变极品，邪修视若圣物。',
+    passiveModifier: { id: 'cx_hnl', source: '图鉴·冥毒莲', stat: 'poisonDamageMultiplier', bucket: 'more', value: 1.35 },
+  },
+  {
+    id: 'codex_herb_star_lingzhi',
+    category: 'herb',
+    name: '紫微太虚芝',
+    rarity: 'mythic',
+    description: '岁月沉淀诞生的太古灵芝。',
+    passiveModifier: { id: 'cx_hsl', source: '图鉴·太虚芝', stat: 'qiPerSec', bucket: 'more', value: 1.25 },
+  },
+  // 法宝与功法类
+  {
+    id: 'codex_relic_bamboo',
+    category: 'relic',
+    name: '青竹本命剑',
+    rarity: 'rare',
+    description: '伴随剑修一生的本命飞剑。',
+    passiveModifier: { id: 'cx_rb', source: '图鉴·青竹剑', stat: 'swordDamage', bucket: 'additive', value: 0.1 },
+  },
+  {
+    id: 'codex_relic_gourd',
+    category: 'relic',
+    name: '幽冥万毒葫芦',
+    rarity: 'epic',
+    description: '盛放世间万毒的诡异古宝。',
+    passiveModifier: { id: 'cx_rg', source: '图鉴·万毒葫芦', stat: 'poisonDamageMultiplier', bucket: 'additive', value: 0.25 },
+  },
+  {
+    id: 'codex_relic_star_cannon',
+    category: 'relic',
+    name: '聚灵星轨阵盘',
+    rarity: 'mythic',
+    description: '化地脉为星陨的上古阵盘。',
+    passiveModifier: { id: 'cx_rsc', source: '图鉴·星轨阵盘', stat: 'caveLaserDps', bucket: 'additive', value: 0.35 },
+  },
+  {
+    id: 'codex_tech_qingyun',
+    category: 'technique',
+    name: '青云御剑诀',
+    rarity: 'rare',
+    description: '青云宗入门引雷剑诀。',
+    passiveModifier: { id: 'cx_tq', source: '图鉴·青云诀', stat: 'critChance', bucket: 'flat', value: 0.03 },
+  },
+  {
+    id: 'codex_tech_poison',
+    category: 'technique',
+    name: '化毒真经',
+    rarity: 'epic',
+    description: '将丹毒逆转为真元杀伐之力的禁书。',
+    passiveModifier: { id: 'cx_tp', source: '图鉴·化毒真经', stat: 'alchemyQualityBonus', bucket: 'flat', value: 0.1 },
+  },
+  {
+    id: 'codex_tech_formation',
+    category: 'technique',
+    name: '周天引脉诀',
+    rarity: 'epic',
+    description: '以洞府地脉供养实战阵法的奇经。',
+    passiveModifier: { id: 'cx_tf', source: '图鉴·引脉诀', stat: 'qiPerSec', bucket: 'additive', value: 0.12 },
+  },
+  {
+    id: 'codex_tech_sword_rain',
+    category: 'technique',
+    name: '万剑归宗篇',
+    rarity: 'mythic',
+    description: '剑意成海、万剑齐发的无上剑经。',
+    passiveModifier: { id: 'cx_tsr', source: '图鉴·万剑归宗', stat: 'swordAttackSpeed', bucket: 'additive', value: 0.15 },
+  },
+];
+
+export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
+  {
+    id: 'syn_toxic_mastery',
+    name: '羁绊·毒道初成',
+    requiredCodexIds: ['codex_herb_vine', 'codex_tech_poison'],
+    description: '同时收录【蚀骨毒藤】与【化毒真经】：丹毒转化伤害额外 ×1.6，击杀敌人触发毒爆传染！',
+    modifiers: [{ id: 'syn_tm_m', source: '羁绊·毒道初成', stat: 'poisonDamageMultiplier', bucket: 'more', value: 1.6 }],
+    triggers: [
+      {
+        id: 'trig_syn_poison',
+        name: '毒道传染',
+        event: 'onKill',
+        effectKey: 'poison_explode_spread',
+        description: '图鉴羁绊激活：击杀妖兽引爆周围毒煞。',
+      },
+    ],
+  },
+  {
+    id: 'syn_botanist',
+    name: '羁绊·百草圣手',
+    requiredCodexIds: ['codex_herb_green', 'codex_herb_ginseng', 'codex_herb_jade_orchid'],
+    description: '收录 3 株正统与变异灵草：全洞府灵田生长速度 +60%，所有灵气产出 ×1.3！',
+    modifiers: [
+      { id: 'syn_bot_g', source: '羁绊·百草圣手', stat: 'herbGrowthSpeed', bucket: 'additive', value: 0.6 },
+      { id: 'syn_bot_q', source: '羁绊·百草圣手', stat: 'qiPerSec', bucket: 'more', value: 1.3 },
+    ],
+  },
+  {
+    id: 'syn_sword_formation',
+    name: '羁绊·剑阵双绝',
+    requiredCodexIds: ['codex_relic_bamboo', 'codex_tech_qingyun', 'codex_tech_formation'],
+    description: '飞剑暴击伤害 +0.8，且洞府星轨炮伤害独立 ×1.5！',
+    modifiers: [
+      { id: 'syn_sf_c', source: '羁绊·剑阵双绝', stat: 'critMultiplier', bucket: 'flat', value: 0.8 },
+      { id: 'syn_sf_l', source: '羁绊·剑阵双绝', stat: 'caveLaserDps', bucket: 'more', value: 1.5 },
+    ],
+  },
+];
