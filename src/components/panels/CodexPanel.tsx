@@ -4,7 +4,7 @@ import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
 import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 
-const VOLUMES = { herb: '百草灵药谱', relic: '上古法宝录', technique: '绝世功法卷', event: '奇遇因果册' };
+const VOLUMES = { herb: '百草灵药谱', relic: '上古法宝录', technique: '绝世功法卷', event: '奇遇因果册', recipe: '丹方秘录' };
 const RARITY = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
 
 export function CodexPanel() {

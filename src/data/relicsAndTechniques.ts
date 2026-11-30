@@ -122,8 +122,16 @@ export const TECHNIQUES: TechniqueConfig[] = [
       },
     ],
   },
-  technique('cloud_step', '踏云经', 'universal', 5, 130, '吐纳和神识恢复提高，斩妖回补气血。',
-    [['qiPerSec', 'additive', .16], ['spiritPerSec', 'additive', .22]], [LIFE_LEECH]),
+  {
+    ...technique('cloud_step', '踏云经', 'universal', 5, 130, '吐纳和神识恢复提高，斩妖回补气血。',
+      [['qiPerSec', 'additive', .16], ['spiritPerSec', 'additive', .22]], [LIFE_LEECH]),
+    minRealmIndex: 2,
+  },
+  {
+    ...technique('wind_edge', '听松剑诀', 'sword', 4, 95, '剑速 +18%，暴击率 +4 个百分点。',
+      [['swordAttackSpeed', 'additive', .18], ['critChance', 'flat', .04]]),
+    minRealmIndex: 2,
+  },
   technique('ember_script', '赤帝焚文', 'thunder', 8, 310, '提升暴击倍率，老祖神通引动雷火。',
     [['critMultiplier', 'flat', .42]], [THUNDERSTORM]),
   technique('jade_dragon', '照胆青龙篇', 'sword', 10, 420, '剑伤 ×1.25，每五次暴击坠虚空剑影。',

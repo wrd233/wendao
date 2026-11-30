@@ -72,7 +72,38 @@ export const PILLS: PillConfig[] = [
     spiritCostToSuppress: 46, baseSuccessRate: .76, baseToxicity: 0,
     effects: { spiritGain: 140, toxicityDelta: -95 },
   },
+  {
+    id: 'hidden_venom_pill', name: '太玄毒煞丹', description: '聚两味烈毒入丹，吞服沁入 165 丹毒。',
+    ingredients: { corrosive_vine: 1, scorpion_grass: 1 }, spiritCostToSuppress: 32,
+    baseSuccessRate: .84, baseToxicity: 165, effects: { toxicityDelta: 165 },
+    hidden: { codexId: 'codex_recipe_venom', hint: '藤有蚀骨毒，草生蝎尾根，两煞相聚。' },
+  },
+  {
+    id: 'hidden_reverie_pill', name: '顿悟凝神仙丹', description: '长夜星辉入识海，补 380 神识、清 135 丹毒。',
+    ingredients: { ancient_star_lotus: 1, jade_dew_orchid: 1 }, spiritCostToSuppress: 58,
+    baseSuccessRate: .82, baseToxicity: 0, effects: { spiritGain: 380, toxicityDelta: -135 },
+    hidden: { codexId: 'codex_recipe_reverie', hint: '星辰莲纳夜气，取一枝变异凝露兰相合。' },
+  },
+  {
+    id: 'hidden_frost_breath', name: '霜华涤脉丹', description: '恢复 115 神识，清 72 丹毒，出炉时留下一撮月霜花粉。',
+    ingredients: { snowbell: 1, green_spirit_grass: 1 }, spiritCostToSuppress: 31,
+    baseSuccessRate: .92, baseToxicity: 0, effects: { spiritGain: 115, toxicityDelta: -72 },
+    hidden: { codexId: 'codex_recipe_frost_breath', hint: '最常见的青灵草，遇冷铃可凝霜。', byproductHerbId: 'frost_pollen' },
+  },
+  {
+    id: 'hidden_crimson_light', name: '赤雷归元丹', description: '炼雷火入体，回复 230 神识、增加 42,000 灵气。',
+    ingredients: { crimson_ginseng: 1, thunder_fungus: 1 }, spiritCostToSuppress: 42,
+    baseSuccessRate: .83, baseToxicity: 34, effects: { qiGain: 42000, spiritGain: 230 },
+    hidden: { codexId: 'codex_recipe_crimson_light', hint: '赤参为引，雷纹作火，二阳同炉。' },
+  },
+  {
+    id: 'hidden_void_bloom', name: '太虚养道丹', description: '恢复 320 神识、增加 100,000 灵气，累积 42 丹毒。',
+    ingredients: { star_purple_lingzhi: 1, nether_lotus: 1 }, spiritCostToSuppress: 62,
+    baseSuccessRate: .78, baseToxicity: 42, effects: { qiGain: 100000, spiritGain: 320 },
+    hidden: { codexId: 'codex_recipe_void_bloom', hint: '太虚仙芝须配冥莲，一阴一阳唤醒药性。' },
+  },
 ];
 
 export const CRAFTABLE_PILLS = PILLS.filter((p) => !p.isWaste);
+export const HIDDEN_PILLS = CRAFTABLE_PILLS.filter((pill) => pill.hidden);
 export const PILL_MAP: Record<string, PillConfig> = Object.fromEntries(PILLS.map((p) => [p.id, p]));

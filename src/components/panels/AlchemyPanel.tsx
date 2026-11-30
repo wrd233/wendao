@@ -1,18 +1,20 @@
-import { BookOpen, Flame, ShieldAlert, Skull, Sparkles } from 'lucide-react';
-import { HERB_MAP } from '../../data/herbs';
-import { CRAFTABLE_PILLS, FIRE_MODES, PILLS, PILL_MAP } from '../../data/pills';
-import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
-import { alchemyPlan, canSuppress, furnaceDanger, hasIngredients, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
+import { useState } from 'react';
+import { Flame, ShieldAlert, Skull } from 'lucide-react';
+import { HERBS, HERB_MAP } from '../../data/herbs';
+import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
+import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
 import { CODEX_MAP } from '../../data/codex';
-import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode } from '../../types/game';
-import { formatNumber } from '../../utils/format';
 
 export function AlchemyPanel() {
   const state = useGameStore();
+  const [experiment, setExperiment] = useState(false);
+  const [first, setFirst] = useState('green_spirit_grass');
+  const [second, setSecond] = useState('green_spirit_grass');
+  const known = CRAFTABLE_PILLS.filter((candidate) => isKnownRecipe(candidate, state.learnedRecipes));
   const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
   const stats = computeDerivedStats(state, cave);
   const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
@@ -23,16 +25,16 @@ export function AlchemyPanel() {
   const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+    <div className="max-w-3xl space-y-4">
       {/* 左侧：控火炼丹 & 丹药吞服（丹毒博弈） */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-4">
+      <section className="ink-panel rounded-xl p-5 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <Flame className="w-5 h-5 text-[#e5534b]" /> 控火丹房 & 丹毒博弈
+              <Flame className="w-5 h-5 text-[#e5534b]" /> 控火丹房
             </h2>
             <p className="text-xs text-[#948e82]">
-              投药后观察炉火。朱砂区压炉可收双丹；魔火与水克火会淬出高丹毒废丹。
+              朱砂窗口内压炉可收双丹。魔火与相克丹台易淬出废丹。
             </p>
           </div>
           <div className="text-right">
@@ -68,9 +70,34 @@ export function AlchemyPanel() {
           ))}
         </div>
 
-        {/* 丹方列表 */}
+        <div className="flex flex-wrap gap-2">
+          <button className="ink-action" aria-pressed={!experiment} onClick={() => setExperiment(false)}>按丹方炼制</button>
+          <button className="ink-action" aria-pressed={experiment} onClick={() => setExperiment(true)}>自由投药试炼</button>
+        </div>
+
+        {experiment ? (
+          <section className="furnace-box" aria-label="自由投药试炼">
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[{ label: '第一味灵草', value: first, set: setFirst }, { label: '第二味灵草', value: second, set: setSecond }].map((slot) => (
+                <label key={slot.label} className="grid gap-1 text-xs text-[#eae3d2]">{slot.label}
+                  <select className="ink-select" value={slot.value} onChange={(event) => slot.set(event.target.value)}>
+                    {HERBS.filter((herb) => (state.herbs[herb.id] ?? 0) > 0 || slot.value === herb.id).map((herb) => (
+                      <option key={herb.id} value={herb.id}>{herb.name} · 库存 {state.herbs[herb.id] ?? 0}</option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+            <p className="text-xs text-[#bdb4a4]">每味扣一株，可投同种两株。成功出炉后，古丹方会永久收录。</p>
+            <details className="text-xs text-[#d8bf87]">
+              <summary className="cursor-pointer">残卷线索 · 已习得 {state.learnedRecipes.length} / {HIDDEN_PILLS.length}</summary>
+              <ul className="mt-2 space-y-1">{HIDDEN_PILLS.map((pill) =>
+                <li key={pill.id}>{state.learnedRecipes.includes(pill.id) ? `✓ ${pill.name}` : pill.hidden!.hint}</li>)}</ul>
+            </details>
+          </section>
+        ) : (
         <div className="space-y-2">
-          {CRAFTABLE_PILLS.map((p) => {
+          {known.map((p) => {
             const active = state.alchemy.selectedRecipeId === p.id;
             const ingText = Object.entries(p.ingredients)
               .map(([hid, need]) => `${HERB_MAP[hid]?.name ?? hid} ${state.herbs[hid] ?? 0}/${need}`)
@@ -99,9 +126,11 @@ export function AlchemyPanel() {
           })}
         </div>
 
+        )}
+
         <div className={`furnace-box ${goldenWindow ? 'furnace-danger' : ''}`}>
           <div className="flex flex-wrap items-center justify-between gap-1 text-xs num-tabular">
-            <strong className="text-[#f0d391]">{batch ? `炼制 · ${PILL_MAP[batch.recipeId].name}` : '候火 · 待投料'}</strong>
+            <strong className="text-[#f0d391]">{batch ? (batch.experiment ? '试药 · 丹相未明' : `炼制 · ${PILL_MAP[batch.recipeId].name}`) : '候火 · 待投料'}</strong>
             <span className="text-[#c4baaa]">炉火波动 {Math.round(danger)}% {batch && `· ${(batch.durationSec - batch.elapsedSec).toFixed(1)}s`}</span>
           </div>
           <div className="furnace-gauge" role="progressbar" aria-label="丹炉波动" aria-valuenow={Math.round(danger)}>
@@ -109,11 +138,14 @@ export function AlchemyPanel() {
             <span style={{ left: `${SUPPRESSION_THRESHOLD}%` }} />
           </div>
           <p className={`text-xs ${goldenWindow ? 'text-[#f9d193]' : 'text-[#bdb4a4]'}`}>
-            {goldenWindow ? '黄金窗口 · 神识压炉必收双丹' : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${PILL_MAP[preview.recipeId].spiritCostToSuppress} 神识`}
+            {batch?.experiment ? `试药压炉消耗 ${suppressionCost(batch)} 神识 · 对应配伍可收双丹`
+              : goldenWindow ? '黄金窗口 · 神识压炉必收双丹' : `炸炉概率 ${Math.round(preview.failChance * 100)}% · 压炉需 ${suppressionCost(preview)} 神识`}
             {preview.corrupted && ' · 炸炉产 2 枚淬煞废丹'}
           </p>
           <div className="flex flex-wrap gap-2">
-            <button onClick={state.craftPillNow} disabled={!!batch || !hasIngredients(recipe, state.herbs)} className="ink-primary">投药开炉</button>
+            {experiment
+              ? <button onClick={() => state.experimentPill(first, second)} disabled={!!batch || !canExperiment(state.herbs, first, second)} className="ink-primary">投两味灵草</button>
+              : <button onClick={state.craftPillNow} disabled={!!batch || !hasIngredients(recipe, state.herbs)} className="ink-primary">投药开炉</button>}
             <button onClick={state.suppressFurnaceWithSpirit} disabled={!pressureReady} className={`ink-action ${pressureReady ? 'furnace-qte' : ''}`}>
               <ShieldAlert size={15} /> 神识压炉
             </button>
@@ -127,7 +159,7 @@ export function AlchemyPanel() {
         <div className="border-t border-white/10 pt-3 space-y-2">
           <div className="text-xs text-[#948e82]">丹药玉瓶（点击吞服）</div>
           <div className="grid grid-cols-2 gap-2">
-            {PILLS.map((p) => {
+            {PILLS.filter((pill) => !pill.hidden || state.learnedRecipes.includes(pill.id)).map((p) => {
               const count = state.pills[p.id] ?? 0;
               return (
                 <div key={p.id} className="p-2 rounded border border-white/10 bg-black/25 text-xs space-y-2">
@@ -147,121 +179,6 @@ export function AlchemyPanel() {
         </div>
       </section>
 
-      {/* 右侧：流派功法组装 & 本命法宝温养 */}
-      <section className="ink-panel rounded-xl p-5 lg:col-span-6 space-y-5">
-        <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4" /> 流派功法组装（最多装配 3 部）
-            </h3>
-            <span className="text-xs text-[#948e82] num-tabular">
-              已装配 {state.equippedTechniques.length}/3
-            </span>
-          </div>
-
-          <div className="space-y-2">
-            {TECHNIQUES.map((t) => {
-              const unlocked = state.unlockedTechniques.includes(t.id);
-              const equipped = state.equippedTechniques.includes(t.id);
-              return (
-                <div
-                  key={t.id}
-                  className={`p-3 rounded-lg border text-xs space-y-1.5 ${
-                    equipped
-                      ? 'border-[#4fd1c5] bg-[#4fd1c5]/10'
-                      : 'border-white/10 bg-black/25'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#eae3d2]">{t.name}</span>
-                    {unlocked ? (
-                      <button
-                        onClick={() => state.toggleEquipTechnique(t.id)}
-                        className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
-                          equipped
-                            ? 'bg-[#4fd1c5]/25 text-[#ccfbf1]'
-                            : 'bg-white/10 text-[#c7c0b0] hover:bg-white/20'
-                        }`}
-                      >
-                        {equipped ? '已运转（卸下）' : '运转此功'}
-                      </button>
-                    ) : (
-                      <button
-                        onClick={() => state.unlockTechnique(t.id)}
-                        disabled={state.spiritStones < t.unlockCostStones || state.bestTowerWave < (t.unlockWave ?? 0)}
-                        className="px-2.5 py-1 rounded bg-[#e5b95c]/20 border border-[#e5b95c]/50 text-[#f8de92] disabled:opacity-40 cursor-pointer"
-                      >
-                        {state.bestTowerWave < (t.unlockWave ?? 0) ? `需破第 ${t.unlockWave} 层` : `参悟 · ${t.unlockCostStones} 灵石`}
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-[#a7a194]">{t.description}</p>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* 本命法宝与温养灵性 */}
-        <div className="border-t border-white/10 pt-4 space-y-2.5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" /> 本命法宝 & 温养器灵（最多装备 2 件）
-            </h3>
-            <span className="text-xs text-[#948e82]">剑池温养装备中的法宝</span>
-          </div>
-
-          <div className="space-y-2">
-            {RELICS.map((r) => {
-              const owned = state.ownedRelics.includes(r.id);
-              const equipped = state.equippedRelics.includes(r.id);
-              const exp = Math.floor(state.relicSpiritExp[r.id] ?? 0);
-              const spiritLv = relicSpiritLevel(exp);
-              return (
-                <div
-                  key={r.id}
-                  className={`p-3 rounded-lg border text-xs ${
-                    !owned
-                      ? 'border-white/5 bg-black/15 opacity-50'
-                      : equipped
-                        ? 'border-[#e5b95c] bg-[#e5b95c]/10'
-                        : 'border-white/10 bg-black/25'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="font-semibold text-[#eae3d2]">
-                      {r.name}{' '}
-                      {owned && (
-                        <span className="text-[10px] text-[#4fd1c5]">
-                          器灵 Lv.{spiritLv}（灵性 {exp}）
-                        </span>
-                      )}
-                    </span>
-                    {owned ? (
-                      <button
-                        onClick={() => state.toggleEquipRelic(r.id)}
-                        className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] cursor-pointer"
-                      >
-                        {equipped ? '已祭出' : '祭出法宝'}
-                      </button>
-                    ) : (
-                      <span className="text-[10px] text-[#948e82]">{r.sweepMinWave ? `拓印 ${r.sweepMinWave} 层扫荡` : `第 ${r.dropWave} 层掉落`}</span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-[#948e82] mt-1">{r.description}</p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* 实时跨系统黑科技桥接监控 */}
-          <div className="p-2.5 rounded bg-black/35 border border-[#c084fc]/30 text-[11px] text-[#d8b4fe] space-y-0.5 num-tabular">
-            <div className="font-semibold">跨系统战力</div>
-            <div>实战毒伤 ×{stats.poisonDamageMultiplier.toFixed(2)} · 丹毒转化 ×{stats.bridges.poisonMultiplierFromToxicity.toFixed(2)}</div>
-            <div>星轨光束 {formatNumber(stats.caveLaserDps)} DPS · 洞府提供 {formatNumber(stats.bridges.laserDpsFromCaveQi)} 基础伤害/秒</div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 }

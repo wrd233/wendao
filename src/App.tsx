@@ -19,6 +19,7 @@ import { CodexPanel } from './components/panels/CodexPanel';
 import { CombatPanel } from './components/panels/CombatPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { PrestigePanel } from './components/panels/PrestigePanel';
+import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex } from './data/realms';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
@@ -30,7 +31,8 @@ const NAV_ITEMS: { id: SystemId; label: string; sub: string; icon: typeof Wind }
   { id: 'meridian', label: '吐纳经脉', sub: '炼气 · 破境', icon: Wind },
   { id: 'combat', label: '秘境试剑', sub: '肉鸽 · 锁妖塔', icon: Swords },
   { id: 'cave', label: '洞府灵田', sub: '筑基 · 五行阵', icon: Grid2X2 },
-  { id: 'alchemy', label: '丹房功法', sub: '金丹 · 黑科技', icon: Flame },
+  { id: 'gear', label: '藏剑道法', sub: '筑基 · 器灵与功法', icon: Swords },
+  { id: 'alchemy', label: '控火丹房', sub: '金丹 · 试药', icon: Flame },
   { id: 'codex', label: '万象仙录', sub: '收集 · 羁绊', icon: BookMarked },
   { id: 'prestige', label: '兵解转生', sub: '元婴 · 先天命格', icon: RotateCcw },
 ];
@@ -172,6 +174,7 @@ export default function App() {
           {state.activeTab === 'meridian' && <MeridianPanel />}
           {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation} />}
           {state.activeTab === 'cave' && <CavePanel />}
+          {state.activeTab === 'gear' && <GearPanel />}
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}

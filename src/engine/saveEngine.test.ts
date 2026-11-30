@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PILL_MAP } from '../data/pills';
 import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
-import { createInitialState, decodeSave, encodeSave, parseSave, serializeSave } from './saveEngine';
+import { createInitialState, decodeSave, encodeSave, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('本地存档和迁移', () => {
   it('旧格式 Base64 兼容中文，未扣料的旧炉进度安全复位', () => {
@@ -15,7 +15,7 @@ describe('本地存档和迁移', () => {
     const bytes = new TextEncoder().encode(JSON.stringify(legacy));
     const restored = decodeSave(btoa(String.fromCharCode(...bytes)));
     expect(restored).toMatchObject({
-      schemaVersion: 2, realmIndex: 4, screenShakeEnabled: true,
+      schemaVersion: SCHEMA_VERSION, realmIndex: 4, screenShakeEnabled: true,
       herbs: { green_spirit_grass: 40 }, lifeStartCodexCount: 3,
       alchemy: { batch: null, autoCraft: true },
     });

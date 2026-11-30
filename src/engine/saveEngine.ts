@@ -7,7 +7,7 @@ import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { REALMS } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
-import { TOXICITY_CAP } from './alchemyEngine';
+import { isKnownRecipe, TOXICITY_CAP } from './alchemyEngine';
 import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -15,7 +15,7 @@ import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -58,6 +58,7 @@ export function createInitialState(now = Date.now()): GameState {
 
     herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
     pills: {},
+    learnedRecipes: [],
     alchemy: {
       fireMode: 'gentle',
       selectedRecipeId: 'qi_gathering_pill',
@@ -146,11 +147,13 @@ function normalizeBatch(value: unknown): AlchemyBatch | null {
   const batch = object(value);
   const recipeId = ownId(batch.recipeId, PILL_MAP);
   const fire = ownId(batch.fireMode, FIRE_MODES) as FireMode | null;
-  if (!recipeId || PILL_MAP[recipeId].isWaste || !fire) throw new Error('Invalid alchemy batch');
+  const experiment = batch.experiment === true;
+  if (!recipeId || (PILL_MAP[recipeId].isWaste && !(recipeId === 'waste_pill' && experiment)) || !fire) throw new Error('Invalid alchemy batch');
   const durationSec = FIRE_MODES[fire].seconds;
   return {
     recipeId, fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
-    failChance: number(batch.failChance, .95, .95), corrupted: boolean(batch.corrupted, false),
+    failChance: recipeId === 'waste_pill' ? 1 : number(batch.failChance, .95, .95),
+    corrupted: boolean(batch.corrupted, false), ...(experiment ? { experiment: true as const } : {}),
   };
 }
 
@@ -164,7 +167,8 @@ function normalizeTrial(value: unknown, index: number): TribulationState | null 
     targetRealmIndex: realm.index, strike, strikeTimeLeft: number(trial.strikeTimeLeft, strikeDuration(strike), strikeDuration(strike)),
     hp: number(trial.hp, 100, 100), relicCharges: Math.floor(number(trial.relicCharges, 0, 3)),
     guard: trial.guard === 'spirit' || trial.guard === 'relic' ? trial.guard : null,
-    insight: number(trial.insight, 0, 27), lastHit: null,
+    insight: number(trial.insight, 0, 27),
+    lastHit: trial.lastHit ? { damage: number(object(trial.lastHit).damage, 0), absorbed: number(object(trial.lastHit).absorbed, 0) } : null,
   };
 }
 
@@ -185,7 +189,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
   try {
     const data = object(JSON.parse(raw));
     const index = data.realmIndex;
-    if ((data.schemaVersion !== 1 && data.schemaVersion !== SCHEMA_VERSION) ||
+    if (typeof data.schemaVersion !== 'number' || !Number.isInteger(data.schemaVersion) ||
+      data.schemaVersion < 1 || data.schemaVersion > SCHEMA_VERSION ||
       typeof index !== 'number' || !Number.isInteger(index) || !REALMS[index] ||
       typeof data.qi !== 'number' || typeof data.lastSavedAt !== 'number' ||
       typeof data.spirit !== 'number' || typeof data.spiritStones !== 'number') return null;
@@ -193,6 +198,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const initial = createInitialState(now);
     const alchemy = object(data.alchemy);
     const recipe = ownId(alchemy.selectedRecipeId, PILL_MAP);
+    const learnedRecipes = ids(data.learnedRecipes, PILL_MAP).filter((id) => PILL_MAP[id].hidden);
     const unlockedSystems = [...REALMS[index].unlocksSystems];
     const reincarnationCount = Math.floor(number(data.reincarnationCount, 0));
     const discoveredCodex = ids(data.discoveredCodex, CODEX_MAP, initial.discoveredCodex);
@@ -230,9 +236,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       selectedSeedId: ownId(data.selectedSeedId, HERB_MAP) ?? initial.selectedSeedId,
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
       pills: inventory(data.pills, PILL_MAP),
+      learnedRecipes,
       alchemy: {
         fireMode: (ownId(alchemy.fireMode, FIRE_MODES) ?? initial.alchemy.fireMode) as FireMode,
-        selectedRecipeId: recipe && !PILL_MAP[recipe].isWaste ? recipe : initial.alchemy.selectedRecipeId,
+        selectedRecipeId: recipe && isKnownRecipe(PILL_MAP[recipe], learnedRecipes) ? recipe : initial.alchemy.selectedRecipeId,
         autoCraft: boolean(alchemy.autoCraft, false),
         batch: normalizeBatch(alchemy.batch),
       },

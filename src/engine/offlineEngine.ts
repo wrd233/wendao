@@ -2,7 +2,7 @@ import { HERBS, HERB_MAP } from '../data/herbs';
 import { PILL_MAP } from '../data/pills';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
-import { advanceAlchemyBatch, startAlchemyBatch } from './alchemyEngine';
+import { advanceAlchemyBatch, creditAlchemyResult, isKnownRecipe, startAlchemyBatch } from './alchemyEngine';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
 import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -85,14 +85,15 @@ export function calculateOfflineProgress(
     summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });
   }
 
-  const pills = { ...state.pills };
+  let pills = state.pills;
+  let learnedRecipes = state.learnedRecipes;
   let alchemy = state.alchemy;
   let seconds = productionSec;
   for (let i = 0; state.unlockedSystems.includes('alchemy') && i < MAX_OFFLINE_BATCHES && seconds > 0; i++) {
     let batch = alchemy.batch;
     if (!batch && alchemy.autoCraft) {
       const recipe = PILL_MAP[alchemy.selectedRecipeId];
-      const started = startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, cave);
+      const started = isKnownRecipe(recipe, learnedRecipes) ? startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, cave) : null;
       if (!started) break;
       batch = started.batch;
       Object.assign(herbs, started.herbs);
@@ -103,7 +104,10 @@ export function calculateOfflineProgress(
     seconds = advanced.remainingSec;
     if (advanced.result) {
       const { pillId, count } = advanced.result;
-      pills[pillId] = (pills[pillId] ?? 0) + count;
+      const credited = creditAlchemyResult({ herbs, pills, learnedRecipes, discoveredCodex: [...discovered] }, advanced.result);
+      ({ pills, learnedRecipes } = credited);
+      Object.assign(herbs, credited.herbs);
+      credited.discoveredCodex.forEach((id) => discovered.add(id));
       summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
     }
   }
@@ -136,7 +140,7 @@ export function calculateOfflineProgress(
       ...cultivation, spirit: state.spirit + spiritGain, spiritStones: state.spiritStones + summary.spiritStonesGained,
       pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
       timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
-      caveGrid, herbs, pills, alchemy, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
+      caveGrid, herbs, pills, learnedRecipes, alchemy, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
     },
     summary,
   };

@@ -43,10 +43,10 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 140,
     tribulation: {
       lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
-      unlockHint: '洞府灵田开启。布置灵泉和灵田，提高聚灵与灵草产出。',
+      unlockHint: '洞府灵田与藏剑道法开启。装备古宝，并以剑池温养器灵。',
     },
     breakthroughReq: { qi: 5200, spiritMin: 95, minTowerWave: 5 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'codex'],
   },
   {
     id: 'foundation_2',
@@ -63,7 +63,7 @@ export const REALMS: RealmConfig[] = [
       minCaveQi: 55,
       spiritStones: 420,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'codex'],
   },
   {
     id: 'golden_core_1',
@@ -75,7 +75,7 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 520,
     tribulation: {
       lightning: [6, 7, 8, 9, 10, 11, 12, 14, 17],
-      unlockHint: '丹房功法开启。炼丹、叠丹毒，或把洞府灵气引入星轨阵盘。',
+      unlockHint: '控火丹房与高阶功法开启。试投两味灵草可发现隐藏丹方。',
     },
     breakthroughReq: {
       qi: 1750000,
@@ -83,7 +83,7 @@ export const REALMS: RealmConfig[] = [
       minTowerWave: 20,
       spiritStones: 2400,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'alchemy', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex'],
   },
   {
     id: 'nascent_soul_1',
@@ -104,7 +104,7 @@ export const REALMS: RealmConfig[] = [
       minCodexCount: 24,
       spiritStones: 12000,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'alchemy', 'codex', 'prestige'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'prestige'],
   },
   {
     id: 'deity_1',
@@ -119,7 +119,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '已抵达本世最高境界。可继续冲击锁妖塔，或兵解积攒历世道果。',
     },
     breakthroughReq: { qi: 24000000, spiritMin: 0 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'alchemy', 'codex', 'prestige'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'prestige'],
   },
 ];
 

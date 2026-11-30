@@ -5,6 +5,7 @@ export type SystemId =
   | 'combat'
   | 'cave'
   | 'alchemy'
+  | 'gear'
   | 'codex'
   | 'prestige';
 
@@ -116,6 +117,7 @@ export interface PillConfig {
     tempBreakthroughBonus?: number;
   };
   isWaste?: boolean;
+  hidden?: { codexId: string; hint: string; byproductHerbId?: string };
 }
 
 export interface RelicConfig {
@@ -140,6 +142,7 @@ export interface TechniqueConfig {
   codexId: string;
   unlockCostStones: number;
   unlockWave?: number;
+  minRealmIndex?: number;
   description: string;
   modifiers: StatModifier[];
   triggers?: TriggerRule[];
@@ -148,7 +151,7 @@ export interface TechniqueConfig {
 
 export interface CodexEntryConfig {
   id: string;
-  category: 'herb' | 'relic' | 'technique' | 'event';
+  category: 'herb' | 'relic' | 'technique' | 'event' | 'recipe';
   name: string;
   rarity: 'common' | 'rare' | 'epic' | 'mythic';
   description: string;
@@ -205,6 +208,7 @@ export interface AlchemyBatch {
   durationSec: number;
   failChance: number;
   corrupted: boolean;
+  experiment?: true;
 }
 
 export interface LogEntry {
@@ -248,6 +252,7 @@ export interface GameState {
   // 库存、丹药与炼丹炉
   herbs: Record<string, number>;
   pills: Record<string, number>;
+  learnedRecipes: string[];
   alchemy: {
     fireMode: FireMode;
     selectedRecipeId: string;

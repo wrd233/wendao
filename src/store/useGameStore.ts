@@ -9,7 +9,8 @@ import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
 import { getRealmByIndex } from '../data/realms';
 import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceAlchemyBatch, canSuppress, startAlchemyBatch, TOXICITY_CAP } from '../engine/alchemyEngine';
+import { advanceAlchemyBatch, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+  suppressedAlchemyResult, suppressionCost, TOXICITY_CAP } from '../engine/alchemyEngine';
 import { mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
 import { computeDerivedStats } from '../engine/modifierEngine';
@@ -95,6 +96,7 @@ export interface GameActions {
   selectRecipe: (pillId: string) => void;
   toggleAutoCraft: () => void;
   craftPillNow: () => void;
+  experimentPill: (first: string, second: string) => void;
   suppressFurnaceWithSpirit: () => void;
   consumePill: (pillId: string, count?: number) => void;
 
@@ -186,11 +188,12 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
       let alchemy = state.alchemy;
       let pills = state.pills;
+      let learnedRecipes = state.learnedRecipes;
       let logs = state.logs;
       if (state.unlockedSystems.includes('alchemy')) {
         if (!alchemy.batch && alchemy.autoCraft) {
           const recipe = PILL_MAP[alchemy.selectedRecipeId];
-          const started = recipe ? startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, caveEval) : null;
+          const started = isKnownRecipe(recipe, learnedRecipes) ? startAlchemyBatch(recipe, alchemy.fireMode, herbs, stats.alchemyQualityBonus, caveEval) : null;
           if (started) {
             alchemy = { ...alchemy, batch: started.batch };
             Object.assign(herbs, started.herbs);
@@ -200,8 +203,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           const { batch, result } = advanceAlchemyBatch(alchemy.batch, effDt);
           alchemy = { ...alchemy, batch };
           if (result) {
-            pills = { ...pills, [result.pillId]: (pills[result.pillId] ?? 0) + result.count };
-            logs = [makeLog('alchemy', `丹炉出货【${PILL_MAP[result.pillId].name}】×${result.count}。`), ...logs].slice(0, 40);
+            const credited = creditAlchemyResult({ herbs, pills, learnedRecipes, discoveredCodex: [...discovered] }, result);
+            const learned = credited.learnedRecipes !== learnedRecipes;
+            ({ pills, learnedRecipes } = credited);
+            Object.assign(herbs, credited.herbs);
+            credited.discoveredCodex.forEach((id) => discovered.add(id));
+            const message = learned ? '参透古丹方' : '丹炉出货';
+            logs = [makeLog('alchemy', `${message}【${PILL_MAP[result.pillId].name}】×${result.count}。`), ...logs].slice(0, 40);
           }
         }
       }
@@ -214,6 +222,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         caveGrid: gridChanged ? nextGrid : state.caveGrid,
         herbs,
         pills,
+        learnedRecipes,
         alchemy,
         logs,
         relicSpiritExp,
@@ -420,7 +429,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
   selectRecipe: (pillId) => {
-    if (PILL_MAP[pillId] && !PILL_MAP[pillId].isWaste) set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId } }));
+    if (Object.hasOwn(PILL_MAP, pillId) && isKnownRecipe(PILL_MAP[pillId], get().learnedRecipes)) set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId } }));
   },
   toggleAutoCraft: () =>
     set((s) => ({ alchemy: { ...s.alchemy, autoCraft: !s.alchemy.autoCraft } })),
@@ -428,7 +437,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   craftPillNow: () => {
     const state = get();
     const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
-    if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !recipe) return;
+    if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
     const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave);
@@ -442,16 +451,31 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
+  experimentPill: (first, second) => {
+    const state = get();
+    if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
+    const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, computeDerivedStats(state, cave).alchemyQualityBonus, cave);
+    if (!started) return;
+    set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
+    inkSynth.playChime(2);
+    get().saveNow();
+  },
+
   suppressFurnaceWithSpirit: () => {
     const state = get();
     const { batch } = state.alchemy;
     if (!batch || !canSuppress(batch, state.spirit)) return;
-    const recipe = PILL_MAP[batch.recipeId];
+    const result = suppressedAlchemyResult(batch);
+    const credited = creditAlchemyResult(state, result);
+    const name = PILL_MAP[result.pillId].name;
+    const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
+      : `神识镇住赤焰，【${name}】双丹出炉 ×2！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
     set({
-      spirit: state.spirit - recipe.spiritCostToSuppress,
-      pills: { ...state.pills, [recipe.id]: (state.pills[recipe.id] ?? 0) + 2 },
+      ...credited,
+      spirit: state.spirit - suppressionCost(batch),
       alchemy: { ...state.alchemy, batch: null },
-      logs: [makeLog('alchemy', `神识镇住赤焰，【${recipe.name}】双丹出炉 ×2！`), ...state.logs].slice(0, 40),
+      logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
     get().saveNow();
@@ -482,7 +506,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set((s) => {
       if (s.unlockedTechniques.includes(techId)) return s;
       const tech = TECHNIQUE_MAP[techId];
-      if (!s.unlockedSystems.includes('alchemy') || !tech || s.bestTowerWave < (tech.unlockWave ?? 0) ||
+      if (!tech || s.realmIndex < (tech.minRealmIndex ?? 4) || s.bestTowerWave < (tech.unlockWave ?? 0) ||
         s.spiritStones < tech.unlockCostStones) return s;
       const discovered = Array.from(new Set([...s.discoveredCodex, tech.codexId]));
       inkSynth.playBreakthrough();
@@ -646,6 +670,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         screenShakeEnabled: s.screenShakeEnabled,
         // 跨世永久保留
         discoveredCodex: s.discoveredCodex,
+        learnedRecipes: s.learnedRecipes,
         reincarnationCount: s.reincarnationCount + 1,
         lifeStartCodexCount: s.discoveredCodex.length,
         saveEpoch: s.saveEpoch + 1,
