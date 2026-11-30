@@ -850,9 +850,9 @@ export class CombatEngine {
         this.soundCooldown = 0.14;
       }
     }
+    this.damageRolling += Math.min(enemy.hp, finalDmg);
     enemy.hp -= finalDmg;
     enemy.hitFlash = 0.09;
-    this.damageRolling += finalDmg;
 
     if (this.floatingNums.length < 48) {
       this.floatingNums.push({
@@ -1088,10 +1088,10 @@ export class CombatEngine {
         ctx.strokeStyle = `rgba(178, 242, 222, ${alpha})`;
         ctx.lineWidth = 1.5;
         for (let i = 0; i < 18; i++) {
-          const x = (i * 137) % ARENA_WIDTH;
-          const y = (i * 211 + (1 - alpha) * 310) % ARENA_HEIGHT;
+          const x = ef.radius ? ef.x + (i * 29 % 90) - 45 : (i * 137) % ARENA_WIDTH;
+          const y = ef.radius ? ef.y + (i * 19 % 80) - 52 * alpha : (i * 211 + (1 - alpha) * 310) % ARENA_HEIGHT;
           ctx.beginPath();
-          ctx.moveTo(x + 52, y - 114);
+          ctx.moveTo(x + (ef.radius ? 18 : 52), y - (ef.radius ? 36 : 114));
           ctx.lineTo(x, y);
           ctx.stroke();
         }

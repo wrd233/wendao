@@ -204,6 +204,9 @@ export function drawHazard(ctx: CanvasRenderingContext2D, hazard: BossHazard) {
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffcfbc';
     ctx.fillText(BOSS_SKILLS[kind].title, 0, -13);
+    ctx.font = '11px serif';
+    ctx.fillStyle = '#f4bcac';
+    ctx.fillText(BOSS_SKILLS[kind].hint, 0, 18);
   }
   ctx.restore();
 }

@@ -199,7 +199,8 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
             ref={canvasRef}
             width={ARENA_WIDTH}
             height={ARENA_HEIGHT}
-            aria-label="锁妖塔战斗画布"
+            aria-label="锁妖塔战斗画布，空格释放老祖神通"
+            tabIndex={0}
             onPointerDown={handlePointerMove}
             onPointerMove={handlePointerMove}
             onPointerLeave={() => engineRef.current?.setCursorTarget(null)}
@@ -209,16 +210,10 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
           {/* 战斗未开始提示 */}
           {!hud.running && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 backdrop-blur-[2px] gap-3">
-              <div className="text-xl font-bold text-[#e5b95c] tracking-widest">水墨剑阵 · 蓄势待发</div>
+              <div className="text-xl font-bold text-[#e5b95c] tracking-widest">第 {entry} 层 · 御剑待发</div>
               <p className="text-xs text-[#c7c0b0] max-w-md text-center">
                 移动指针御风。躲开扇斩、落雷与扩散妖环可回复气血并充盈神通。
               </p>
-              <button
-                onClick={() => engineRef.current?.startRun(entry)}
-                className="px-6 py-2.5 rounded-lg bg-[#e5b95c] text-[#111318] font-semibold tracking-wider hover:brightness-110 cursor-pointer"
-              >
-                从第 {entry} 层入塔
-              </button>
             </div>
           )}
 

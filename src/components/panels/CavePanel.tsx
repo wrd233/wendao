@@ -32,7 +32,7 @@ export function CavePanel() {
           <div>
             <h2 className="text-lg font-semibold text-[#e5b95c]">五方洞府 · 五行聚灵阵</h2>
             <p className="text-xs text-[#948e82]">
-              相生 +{Math.round(elementGenerationBonus(boosted) * 100)}% · 相克 −35% · 看向一格以预览正交邻接
+              相生 +{Math.round(elementGenerationBonus(boosted) * 100)}% · 相克 −35% · 悬停或聚焦格子以预览邻接
             </p>
           </div>
           {caveEval.hasFiveElementCycle ? (

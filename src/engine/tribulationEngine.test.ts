@@ -25,7 +25,7 @@ describe('九霄渡劫', () => {
     const initial = createInitialState();
     const caveGrid = createEmptyCaveGrid();
     for (const col of [0, 1, 2, 3, 4]) caveGrid[0][col].buildingId = 'spirit_spring';
-    const state = { ...initial, realmIndex: 3, qi: 36000, spirit: 220, bestTowerWave: 10, spiritStones: 500, caveGrid };
+    const state = { ...initial, realmIndex: 3, qi: REALMS[3].breakthroughReq.qi, spirit: 220, bestTowerWave: 10, spiritStones: 500, caveGrid };
     expect(meetsBreakthroughRequirements({ ...state, bestTowerWave: 0 })).toBe(false);
     expect(meetsBreakthroughRequirements({ ...state, caveGrid: initial.caveGrid })).toBe(false);
     expect(meetsBreakthroughRequirements({ ...state, qi: 15000 })).toBe(false);

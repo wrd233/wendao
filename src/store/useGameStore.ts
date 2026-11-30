@@ -10,7 +10,7 @@ import { PILL_MAP } from '../data/pills';
 import { getRealmByIndex } from '../data/realms';
 import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceAlchemyBatch, canSuppress, startAlchemyBatch, TOXICITY_CAP } from '../engine/alchemyEngine';
-import { mutationBonus, mutationChance } from '../engine/farmEngine';
+import { mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
@@ -144,7 +144,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const nextSpirit = Math.min(stats.spiritMax, state.spirit + stats.spiritPerSec * effDt);
       const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
 
-      // 灵田实时推进生长（成熟后可点击收获或自动收获）
+      // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
       const farmMutationBonus = mutationBonus(state.discoveredCodex);
@@ -157,21 +157,20 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           const mult = stats.herbGrowthSpeed * (caveEval.cells[r]?.[c]?.efficiencyMult ?? 1);
           const nextProg = cell.farm.progressSec + effDt * mult;
           gridChanged = true;
-          if (nextProg >= herb.growthSec) {
-            herbs[herb.id] = (herbs[herb.id] ?? 0) + 1;
+          const harvests = Math.floor(nextProg / herb.growthSec);
+          if (harvests > 0) {
+            herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests;
             discovered.add(herb.codexId);
-            // 变异检查
             if (herb.mutatesIntoId) {
-              const mutChance = mutationChance(herb, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus);
-              if (Math.random() < mutChance) {
-                const mut = HERB_MAP[herb.mutatesIntoId];
-                if (mut) {
-                  herbs[mut.id] = (herbs[mut.id] ?? 0) + 1;
-                  discovered.add(mut.codexId);
-                }
+              const chance = mutationChance(herb, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus);
+              const mutations = rollMutations(harvests, chance);
+              const variant = HERB_MAP[herb.mutatesIntoId];
+              if (variant && mutations > 0) {
+                herbs[variant.id] = (herbs[variant.id] ?? 0) + mutations;
+                discovered.add(variant.codexId);
               }
             }
-            return { ...cell, farm: { ...cell.farm, progressSec: nextProg - herb.growthSec } };
+            return { ...cell, farm: { ...cell.farm, progressSec: nextProg % herb.growthSec } };
           }
           return { ...cell, farm: { ...cell.farm, progressSec: nextProg } };
         }),

@@ -4,7 +4,7 @@ import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
 import { advanceAlchemyBatch, startAlchemyBatch } from './alchemyEngine';
 import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
-import { mutationBonus, mutationChance } from './farmEngine';
+import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 
@@ -66,8 +66,7 @@ export function calculateOfflineProgress(
       recordHerb(herb.id, harvests);
       if (herb.mutatesIntoId) {
         const chance = mutationChance(herb, cellEval.generatesBonusCount, farmMutationBonus);
-        let mutations = 0;
-        for (let i = 0; i < harvests; i++) if (random() < chance) mutations++;
+        const mutations = rollMutations(harvests, chance, random);
         if (mutations > 0) {
           recordHerb(herb.mutatesIntoId, mutations);
           summary.mutatedHerbs[herb.mutatesIntoId] = (summary.mutatedHerbs[herb.mutatesIntoId] ?? 0) + mutations;

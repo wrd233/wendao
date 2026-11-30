@@ -16,7 +16,7 @@ export const PILLS: PillConfig[] = [
     spiritCostToSuppress: 20,
     baseSuccessRate: 0.85,
     baseToxicity: 12,
-    effects: { qiGain: 420 },
+    effects: { qiGain: 2400 },
   },
   {
     id: 'spirit_focus_pill',
@@ -36,7 +36,7 @@ export const PILLS: PillConfig[] = [
     spiritCostToSuppress: 25,
     baseSuccessRate: 0.8,
     baseToxicity: 90,
-    effects: { qiGain: 680, toxicityDelta: 90 },
+    effects: { qiGain: 1600, toxicityDelta: 90 },
   },
   {
     id: 'star_breakthrough_pill',
@@ -46,7 +46,7 @@ export const PILLS: PillConfig[] = [
     spiritCostToSuppress: 60,
     baseSuccessRate: 0.7,
     baseToxicity: 18,
-    effects: { qiGain: 6500, spiritGain: 120 },
+    effects: { qiGain: 26000, spiritGain: 120 },
   },
   {
     id: 'waste_pill',

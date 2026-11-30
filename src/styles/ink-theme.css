@@ -48,7 +48,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-button:focus-visible, summary:focus-visible, textarea:focus-visible {
+button:focus-visible, summary:focus-visible, textarea:focus-visible, canvas:focus-visible {
   outline: 2px solid var(--ink-jade);
   outline-offset: 3px;
 }
@@ -264,7 +264,7 @@ button:focus-visible, summary:focus-visible, textarea:focus-visible {
 .cave-links path.generate { stroke: #75eac1; }
 .cave-links path.counter { stroke: #f39383; }
 .cave-links .cave-cycle-base { stroke: #edc97865; }
-.cave-links .cave-cycle-flow { stroke: #ffe2a2; stroke-dasharray: 4 22; animation: cave-light 2.5s linear infinite; }
+.cave-links .cave-cycle-flow { opacity: .75; stroke: #ffe2a2; stroke-dasharray: 4 22; animation: cave-light 2.5s linear infinite; }
 @keyframes cave-light { to { stroke-dashoffset: -52; } }
 .cave-reading { display: flex; gap: .3rem .75rem; flex-wrap: wrap; min-height: 1.75rem; color: #b6ad9a; font-size: .75rem; }
 .cave-reading .generate { color: #91ebcd; }
