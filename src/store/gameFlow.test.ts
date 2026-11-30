@@ -201,7 +201,7 @@ describe('修仙主线与存档动作', () => {
       relicSpiritExp: { relic_wooden_sword: 100, relic_star_cannon: 232, relic_venom_gourd: 500 },
       ownedRelics, discoveredCodex: [...base.discoveredCodex, 'codex_relic_star_cannon'],
     });
-    get().setInheritedRelic('relic_star_cannon');
+    get().toggleInheritedRelic('relic_star_cannon');
     get().performReincarnation();
     expect(get()).toMatchObject({
       realmIndex: 0, bestTowerWave: 0, lifeStartCodexCount: 4, reincarnationCount: 1,

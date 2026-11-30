@@ -25,6 +25,7 @@ import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex } from './data/realms';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
+import { activePracticeTrial } from './engine/trialEngine';
 import { useGameStore } from './store/useGameStore';
 import type { SystemId } from './types/game';
 import { formatNumber } from './utils/format';
@@ -45,6 +46,7 @@ export default function App() {
   const [showSave, setShowSave] = useState(false);
   const stats = computeDerivedStats(state);
   const realm = getRealmByIndex(state.realmIndex);
+  const practiceTrial = activePracticeTrial(state);
 
   useEffect(() => {
     inkSynth.enabled = state.soundEnabled;
@@ -174,6 +176,11 @@ export default function App() {
         </aside>
 
         <main className="md:col-span-10 space-y-4">
+          {practiceTrial && state.activeTab !== 'prestige' && (
+            <button className="longlife-row text-xs" onClick={() => state.setActiveTab('prestige')}>
+              天道试炼 · {practiceTrial.name} <span className="text-[#c1b69d]">{practiceTrial.goalText}</span>
+            </button>
+          )}
           {state.activeTab === 'meridian' && <MeridianPanel />}
           {state.activeTab === 'combat' && <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation} />}
           {state.activeTab === 'cave' && <CavePanel />}

@@ -1,0 +1,39 @@
+import { PRACTICE_TRIAL_MAP, PRACTICE_TRIALS } from '../data/trials';
+import type { GameState } from '../types/game';
+
+type TrialHistory = Pick<GameState, 'trials'>;
+
+export function activePracticeTrial(state: TrialHistory) {
+  return state.trials.activeId ? PRACTICE_TRIAL_MAP[state.trials.activeId] : undefined;
+}
+
+function permanentBonus(state: TrialHistory, key: keyof (typeof PRACTICE_TRIALS)[number]['reward']) {
+  return PRACTICE_TRIALS.reduce((sum, trial) => state.trials.completed.includes(trial.id) ? sum + (trial.reward[key] ?? 0) : sum, 0);
+}
+
+export const relicSlots = (state: TrialHistory) => activePracticeTrial(state)?.rules.maxEquippedRelics ?? 2;
+export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
+export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
+export const pillMultiplier = (state: TrialHistory) => 1 + permanentBonus(state, 'pillEffect');
+export const cycleBonus = (state: TrialHistory) => permanentBonus(state, 'cycleBonus');
+
+export function practiceTrialProgress(state: GameState, trial = activePracticeTrial(state)) {
+  if (!trial) return null;
+  const target = 'realm' in trial.target ? trial.target.realm : trial.target.tower;
+  const progress = 'realm' in trial.target ? state.realmIndex : state.bestTowerWave;
+  return { target, progress: Math.min(target, progress) };
+}
+
+export function completePracticeTrial(state: GameState) {
+  const trial = activePracticeTrial(state);
+  if (!trial || state.trials.completed.includes(trial.id) || state.equippedRelics.length > relicSlots(state)) return null;
+  const progress = practiceTrialProgress(state, trial);
+  if (!progress || progress.progress < progress.target) return null;
+  return {
+    trial,
+    nextState: {
+      trials: { ...state.trials, completed: [...state.trials.completed, trial.id] },
+      discoveredCodex: [...new Set([...state.discoveredCodex, trial.codexId])],
+    },
+  };
+}

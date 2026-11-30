@@ -5,6 +5,7 @@ import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
+import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { REALMS } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { AlchemyBatch, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
@@ -15,10 +16,11 @@ import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
+import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -87,7 +89,8 @@ export function createInitialState(now = Date.now()): GameState {
     daoUpgrades: {},
     activeDestinyId: null,
     pendingDestinyChoices: [],
-    inheritedRelicId: null,
+    inheritedRelicIds: [],
+    trials: { activeId: null, completed: [] },
 
     pendingOfflineSummary: null,
     logs: [makeLog('info', '初入仙途，一盏玄灯伴身。先引气冲开穴位，或前往秘境试剑！')],
@@ -231,7 +234,11 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     if (reincarnationCount && !unlockedSystems.includes('prestige')) unlockedSystems.push('prestige');
     const unlockedTechniques = ids(data.unlockedTechniques, TECHNIQUE_MAP, initial.unlockedTechniques);
     const ownedRelics = ids(data.ownedRelics, RELIC_MAP, initial.ownedRelics);
-    const inherited = ownId(data.inheritedRelicId, RELIC_MAP);
+    const rawTrials = data.trials === undefined ? {} : object(data.trials);
+    const trials = { activeId: ownId(rawTrials.activeId, PRACTICE_TRIAL_MAP), completed: ids(rawTrials.completed, PRACTICE_TRIAL_MAP) };
+    const legacyRelic = ownId(data.inheritedRelicId, RELIC_MAP);
+    const inheritedRelicIds = ids(data.inheritedRelicIds, RELIC_MAP, legacyRelic ? [legacyRelic] : [])
+      .filter((id) => ownedRelics.includes(id)).slice(0, inheritanceSlots({ trials }));
     const daoUpgrades = inventory(data.daoUpgrades, DAO_IDS);
     const bestTowerWave = Math.floor(number(data.bestTowerWave, 0, 9999));
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
@@ -271,10 +278,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       },
       unlockedTechniques,
       equippedTechniques: ids(data.equippedTechniques, TECHNIQUE_MAP, initial.equippedTechniques)
-        .filter((id) => unlockedTechniques.includes(id)).slice(0, 3),
+        .filter((id) => unlockedTechniques.includes(id)).slice(0, techniqueSlots({ trials })),
       ownedRelics,
       equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
-        .filter((id) => ownedRelics.includes(id)).slice(0, 2),
+        .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
       bestTowerWave,
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
@@ -285,7 +292,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       daoUpgrades: Object.fromEntries(Object.entries(daoUpgrades).map(([id, level]) => [id, Math.min(DAO_IDS[id].maxLevel, Math.floor(level))])),
       activeDestinyId: ownId(data.activeDestinyId, DESTINY_MAP),
       pendingDestinyChoices: unlockedSystems.includes('prestige') ? pending : [],
-      inheritedRelicId: inherited && ownedRelics.includes(inherited) ? inherited : null,
+      inheritedRelicIds, trials,
       logs: normalizeLogs(data.logs, initial.logs),
     };
     migrated.spirit = Math.min(migrated.spirit, computeDerivedStats(migrated).spiritMax);

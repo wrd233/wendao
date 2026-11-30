@@ -29,3 +29,8 @@ export interface CloneReport {
 }
 
 export type JourneyDecision = { choice: string } | { bid: number } | { pressure: true } | { pass: true };
+
+export interface PracticeTrialState {
+  activeId: string | null;
+  completed: string[];
+}

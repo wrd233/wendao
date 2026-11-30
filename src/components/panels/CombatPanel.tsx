@@ -5,6 +5,7 @@ import { ARCHETYPE_LABEL, getTowerSegment } from '../../data/roguelike';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
 import { encounterLock } from '../../engine/combat/runRules';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { relicSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { InkDialog } from '../modals/InkDialog';
 import type { GameState } from '../../types/game';
@@ -55,6 +56,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
   const ownedRelics = useGameStore((s) => s.ownedRelics);
+  const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
   const profile = combatProfile(useGameStore());
   const encounter = hud.encounter;
@@ -333,13 +335,13 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
       </div>
       {!hud.running && ownedRelics.length > 1 && (
         <section className="ink-panel rounded-xl p-4 space-y-3">
-          <h3 className="text-[#f5d992] text-sm">入塔法宝 <span className="num-tabular text-xs text-[#b5ad9d]">{equippedRelics.length} / 2</span></h3>
+          <h3 className="text-[#f5d992] text-sm">入塔法宝 <span className="num-tabular text-xs text-[#b5ad9d]">{equippedRelics.length} / {relicLimit}</span></h3>
           <div className="flex flex-wrap gap-2">
             {ownedRelics.map((id) => {
               const relic = RELIC_MAP[id];
               const equipped = equippedRelics.includes(id);
               return <button key={id} title={relic.description} aria-pressed={equipped}
-                disabled={!equipped && equippedRelics.length >= 2} className="ink-action"
+                disabled={!equipped && equippedRelics.length >= relicLimit} className="ink-action"
                 onClick={() => useGameStore.getState().toggleEquipRelic(id)}>{equipped ? '✓ ' : ''}{relic.name}</button>;
             })}
           </div>

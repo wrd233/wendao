@@ -3,9 +3,10 @@ import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary } from '../types/game';
 import { advanceFurnace } from './alchemyEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
-import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
+import { evaluateGameCave } from './caveGrid';
 import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
+import { completePracticeTrial } from './trialEngine';
 import { relicSpiritLevel, settleCultivation, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 
 export const OFFLINE_NOTICE_SEC = 600;
@@ -40,7 +41,7 @@ export function calculateOfflineProgress(
   };
   if (elapsedSec === 0) return { nextState: {}, summary };
 
-  const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = effectiveSec + warpSeconds;
@@ -125,7 +126,9 @@ export function calculateOfflineProgress(
   const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
 
-  const nextState = { ...production, ...clones.nextState };
+  const settled = { ...production, ...clones.nextState };
+  const completion = completePracticeTrial({ ...state, ...settled });
+  const nextState = { ...settled, ...completion?.nextState };
   summary.qiGained = cultivation.qi - state.qi;
   summary.spiritGained = furnace.state.spirit - state.spirit;
   summary.timeDewGained = cultivation.timeDew - state.timeDew;

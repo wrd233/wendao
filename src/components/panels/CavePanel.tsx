@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Droplets, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
-import { CYCLE_MULTIPLIER, elementGenerationBonus, evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
+import { caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder } from '../../engine/caveGrid';
 import type { GridPosition } from '../../engine/caveGrid';
 import { canPlantHerb } from '../../engine/farmEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -13,14 +13,16 @@ export function CavePanel() {
   const [hovered, setHovered] = useState<GridPosition | null>(null);
   const [selected, setSelected] = useState<GridPosition | null>(null);
   const active = hovered ?? selected;
-  const boosted = hasElementBoost(state);
-  const caveEval = evaluateCaveGrid(state.caveGrid, boosted);
+  const rules = caveRules(state);
+  const caveEval = evaluateCaveGrid(state.caveGrid, rules);
+  const order = generationOrder(rules.reversed);
+  const blueprint = [order[0], order[1], order[2], order[3], order[4], 'none', 'none', order[4], order[3], order[2], order[1], order[0]] as const;
   const atActive = (position: GridPosition) => active?.row === position.row && active?.col === position.col;
   const buildingId = active ? state.caveGrid[active.row][active.col].buildingId : null;
   const previewEval = active && !buildingId && state.selectedBuildingId
     ? evaluateCaveGrid(state.caveGrid.map((row, r) => row.map((cell, c) =>
       r === active.row && c === active.col ? { ...cell, buildingId: state.selectedBuildingId } : cell,
-    )), boosted)
+    )), rules)
     : caveEval;
   const relations = previewEval.relations.filter(({ from, to }) => atActive(from) || atActive(to));
   const cycle = caveEval.cycle.map(({ row, col }) => `${col + 0.5},${row + 0.5}`).join(' ');
@@ -33,12 +35,12 @@ export function CavePanel() {
           <div>
             <h2 className="text-lg font-semibold text-[#e5b95c]">五方洞府 · 五行聚灵阵</h2>
             <p className="text-xs text-[#948e82]">
-              相生 +{Math.round(elementGenerationBonus(boosted) * 100)}% · 相克 −35% · 悬停或聚焦格子以预览邻接
+              相生 +{Math.round(elementGenerationBonus(rules.boosted) * 100)}% · 相克 −35% · {rules.reversed ? '逆行五行生效' : '悬停或聚焦格子以预览邻接'}
             </p>
           </div>
           {caveEval.hasFiveElementCycle ? (
             <span className="px-2.5 py-1 rounded bg-[#e5b95c]/20 border border-[#e5b95c] text-[#f7de93] text-xs font-semibold flex items-center gap-1">
-              <Sparkles className="w-3.5 h-3.5" /> 五行大周天 ×{CYCLE_MULTIPLIER}
+              <Sparkles className="w-3.5 h-3.5" /> 五行大周天 ×{caveEval.cycleMultiplier.toFixed(1)}
             </span>
           ) : (
             <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10 text-[#948e82] text-xs">
@@ -139,12 +141,12 @@ export function CavePanel() {
           <summary>查看大周天布局</summary>
           <div className="flex flex-wrap items-center gap-4 pt-2">
             <div className="grid grid-cols-4 gap-1 text-center num-tabular" aria-label="四列三行大周天布局">
-              {['water', 'wood', 'fire', 'earth', 'metal', 'none', 'none', 'metal', 'earth', 'fire', 'wood', 'water'].map((element, index) => {
+              {blueprint.map((element, index) => {
                 const meta = ELEMENT_META[element as keyof typeof ELEMENT_META];
                 return <span className="p-1.5 rounded" key={index} style={{ color: meta.color, background: meta.bg }}>{meta.label}</span>;
               })}
             </div>
-            <p>沿 4×3 外圈顺时针摆放。<br />水木火土金循环两轮，首尾相生，全洞府 ×{CYCLE_MULTIPLIER}。</p>
+            <p>沿 4×3 外圈顺时针摆放。<br />{order.map((element) => ELEMENT_META[element].label).join('')}循环两轮，首尾相生，全洞府 ×{caveEval.cycleMultiplier.toFixed(1)}。</p>
           </div>
         </details>
 
@@ -163,7 +165,7 @@ export function CavePanel() {
             </div>
           </div>
           <div className="p-2.5 rounded bg-black/30 border border-white/5">
-            <div className="text-[#948e82]">水克火废丹加成</div>
+            <div className="text-[#948e82]">丹台相克废丹</div>
             <div className="text-[#c084fc] font-semibold num-tabular">
               +{Math.round(caveEval.wastePillToxicityBonus * 100)}%
             </div>

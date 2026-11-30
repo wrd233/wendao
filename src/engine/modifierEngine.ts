@@ -6,7 +6,7 @@ import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { DerivedStats, StatId, StatModifier, TriggerRule } from '../types/modifiers';
 import { relicSpiritLevel } from './progressionEngine';
-import { evaluateCaveGrid, hasElementBoost } from './caveGrid';
+import { evaluateGameCave } from './caveGrid';
 
 const BASE_STATS: Record<StatId, number> = {
   qiPerSec: 1.5,
@@ -43,7 +43,7 @@ function computeStat(stat: StatId, modifiers: StatModifier[]): number {
  */
 export function computeDerivedStats(
   state: GameState,
-  caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state)),
+  caveEval = evaluateGameCave(state),
 ): DerivedStats {
   const modifiers: StatModifier[] = [];
   const activeTriggers: TriggerRule[] = [];

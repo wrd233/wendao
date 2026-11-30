@@ -1,14 +1,17 @@
 import { BookOpen, Sparkles } from 'lucide-react';
 import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
-import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
+import { evaluateGameCave } from '../../engine/caveGrid';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
+import { relicSlots, techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
 
 export function GearPanel() {
   const state = useGameStore();
-  const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const cave = evaluateGameCave(state);
+  const relicLimit = relicSlots(state);
+  const techniqueLimit = techniqueSlots(state);
   const stats = computeDerivedStats(state, cave);
   const techniques = [...TECHNIQUES].sort((a, b) => (a.minRealmIndex ?? 4) - (b.minRealmIndex ?? 4));
   const relics = [...RELICS].sort((a, b) => Number(state.ownedRelics.includes(b.id)) - Number(state.ownedRelics.includes(a.id)));
@@ -22,10 +25,10 @@ export function GearPanel() {
         <section className="ink-panel rounded-xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4" /> 流派功法组装（最多装配 3 部）
+              <BookOpen className="w-4 h-4" /> 藏经阁 · 功法装配
             </h3>
             <span className="text-xs text-[#948e82] num-tabular">
-              已装配 {state.equippedTechniques.length}/3
+              已装配 {state.equippedTechniques.length}/{techniqueLimit}
             </span>
           </div>
 
@@ -49,7 +52,7 @@ export function GearPanel() {
                       <button
                         onClick={() => state.toggleEquipTechnique(t.id)}
                         aria-pressed={equipped}
-                        disabled={!equipped && state.equippedTechniques.length >= 3}
+                        disabled={!equipped && state.equippedTechniques.length >= techniqueLimit}
                         className={`px-2.5 py-1 rounded text-[11px] cursor-pointer ${
                           equipped
                             ? 'bg-[#4fd1c5]/25 text-[#ccfbf1]'
@@ -78,7 +81,7 @@ export function GearPanel() {
         <section className="ink-panel rounded-xl p-4 space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-semibold text-[#e5b95c] flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4" /> 本命法宝 & 温养器灵（最多装备 2 件）
+              <Sparkles className="w-4 h-4" /> 本命法宝 · {state.equippedRelics.length}/{relicLimit}
             </h3>
             <span className="text-xs text-[#948e82]">剑池温养装备中的法宝</span>
           </div>
@@ -113,7 +116,7 @@ export function GearPanel() {
                       <button
                         onClick={() => state.toggleEquipRelic(r.id)}
                         aria-pressed={equipped}
-                        disabled={!equipped && state.equippedRelics.length >= 2}
+                        disabled={!equipped && state.equippedRelics.length >= relicLimit}
                         className="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-[11px] cursor-pointer"
                       >
                         {equipped ? '卸下' : '穿戴'}

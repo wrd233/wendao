@@ -58,7 +58,7 @@ describe('自由投药与藏剑道法', () => {
   it('V1 丰富存档迁移保留资源、图鉴、穿戴、拓印和丹炉进度', () => {
     const base = createInitialState();
     const legacy = {
-      ...base, schemaVersion: 2, learnedRecipes: undefined, realmIndex: 5, activeTab: 'alchemy',
+      ...base, schemaVersion: 2, learnedRecipes: undefined, inheritedRelicIds: undefined, realmIndex: 5, activeTab: 'alchemy',
       qi: 4200000, spirit: 640, spiritStones: 10421, heartDemon: 24, pillToxicity: 573,
       imprintedSweepWave: 20, bestTowerWave: 26, goldenCoreGrade: 3, daoFruits: 43, reincarnationCount: 1,
       ownedRelics: ['relic_wooden_sword', 'relic_star_cannon'], equippedRelics: ['relic_star_cannon'],
@@ -70,10 +70,12 @@ describe('自由投药与藏剑道法', () => {
       } },
     };
     const migrated = parseSave(JSON.stringify(legacy), legacy.lastSavedAt)!;
-    const { schemaVersion, unlockedSystems, learnedRecipes, ...expected } = legacy;
+    const { schemaVersion, unlockedSystems, learnedRecipes, inheritedRelicId, inheritedRelicIds, ...expected } = legacy;
     expect(schemaVersion).toBe(2);
     expect(unlockedSystems).not.toContain('gear');
     expect(learnedRecipes).toBeUndefined();
+    expect(inheritedRelicIds).toBeUndefined();
+    expect(migrated.inheritedRelicIds).toEqual([inheritedRelicId]);
     expect(migrated).toMatchObject(expected);
     expect(migrated.schemaVersion).toBe(SCHEMA_VERSION);
     expect(migrated.unlockedSystems).toContain('gear');

@@ -1,4 +1,4 @@
-import type { CloneReport, CloneState } from './longLife';
+import type { CloneReport, CloneState, PracticeTrialState } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
 export type SystemId =
@@ -155,7 +155,7 @@ export interface TechniqueConfig {
 
 export interface CodexEntryConfig {
   id: string;
-  category: 'herb' | 'relic' | 'technique' | 'event' | 'recipe';
+  category: 'herb' | 'relic' | 'technique' | 'event' | 'recipe' | 'trial';
   name: string;
   rarity: 'common' | 'rare' | 'epic' | 'mythic';
   description: string;
@@ -287,7 +287,8 @@ export interface GameState {
   daoUpgrades: Record<string, number>;
   activeDestinyId: string | null;
   pendingDestinyChoices: string[];
-  inheritedRelicId: string | null;
+  inheritedRelicIds: string[];
+  trials: PracticeTrialState;
 
   // UI 通知与日志
   pendingOfflineSummary: OfflineSummary | null;

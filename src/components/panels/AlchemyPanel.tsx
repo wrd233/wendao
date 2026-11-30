@@ -4,19 +4,22 @@ import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
 import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD, TOXICITY_CAP } from '../../engine/alchemyEngine';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
-import { evaluateCaveGrid, hasElementBoost } from '../../engine/caveGrid';
+import { evaluateGameCave } from '../../engine/caveGrid';
 import { CODEX_MAP } from '../../data/codex';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode } from '../../types/game';
 
 export function AlchemyPanel() {
   const state = useGameStore();
+  const trial = activePracticeTrial(state);
+  const medicineBonus = pillMultiplier(state);
   const [experiment, setExperiment] = useState(false);
   const [first, setFirst] = useState('green_spirit_grass');
   const [second, setSecond] = useState('green_spirit_grass');
   const known = CRAFTABLE_PILLS.filter((candidate) => isKnownRecipe(candidate, state.learnedRecipes));
-  const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+  const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
   const batch = state.alchemy.batch;
@@ -159,6 +162,8 @@ export function AlchemyPanel() {
 
         {/* 丹药库存与吞服 */}
         <div className="border-t border-white/10 pt-3 space-y-2">
+          {trial?.rules.forbidPills && <p className="text-sm text-[#eacb98]">本世绝丹证道，炼出的丹药可留存于玉瓶。</p>}
+          {medicineBonus > 1 && <p className="text-xs text-[#98dcca]">永久丹药药效 +{Math.round((medicineBonus - 1) * 100)}%</p>}
           <div className="text-xs text-[#948e82]">丹药玉瓶（点击吞服）</div>
           <div className="grid grid-cols-2 gap-2">
             {PILLS.filter((pill) => !pill.hidden || state.learnedRecipes.includes(pill.id)).map((p) => {
@@ -171,8 +176,8 @@ export function AlchemyPanel() {
                   </div>
                   <p className="text-[10px] text-[#b5ad9d]">{p.description}</p>
                   <div className="flex flex-wrap gap-1">
-                    <button disabled={count <= 0} onClick={() => state.consumePill(p.id)} className="ink-pill-button">服用</button>
-                    {count >= 5 && <button onClick={() => state.consumePill(p.id, 5)} className="ink-pill-button">服用 ×5</button>}
+                    <button disabled={count <= 0 || trial?.rules.forbidPills} onClick={() => state.consumePill(p.id)} className="ink-pill-button">服用</button>
+                    {count >= 5 && <button disabled={trial?.rules.forbidPills} onClick={() => state.consumePill(p.id, 5)} className="ink-pill-button">服用 ×5</button>}
                   </div>
                 </div>
               );

@@ -7,18 +7,20 @@ import { DAO_UPGRADES, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
+import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex } from '../data/realms';
 import { RELICS, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   suppressedAlchemyResult, suppressionCost, TOXICITY_CAP } from '../engine/alchemyEngine';
 import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
-import { evaluateCaveGrid, hasElementBoost } from '../engine/caveGrid';
+import { evaluateGameCave } from '../engine/caveGrid';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { MAX_WARP_SECONDS, settleCultivation, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
+import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, relicSlots, techniqueSlots } from '../engine/trialEngine';
 import { calculatePrestigeDaoFruits, canReincarnate, rollDestinyChoices } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
@@ -54,15 +56,25 @@ interface GameSession {
   saveEpoch: number;
 }
 
+function withPracticeTrial(state: GameState, updates: Partial<GameState>): Partial<GameState> {
+  const next = { ...state, ...updates };
+  const completion = completePracticeTrial(next);
+  if (!completion) return updates;
+  return {
+    ...updates, ...completion.nextState,
+    logs: [makeLog('prestige', `完成天道试炼【${completion.trial.name}】。永久获得${completion.trial.rewardText}。`), ...next.logs].slice(0, 40),
+  };
+}
+
 function finishBreakthrough(state: GameState, insight: number): Partial<GameState> {
   const current = getRealmByIndex(state.realmIndex);
   const next = getRealmByIndex(state.realmIndex + 1);
   const grade = next.id === 'golden_core_1'
-    ? gradeGoldenCore(state, evaluateCaveGrid(state.caveGrid).hasFiveElementCycle, insight)
+    ? gradeGoldenCore(state, evaluateGameCave(state).hasFiveElementCycle, insight)
     : state.goldenCoreGrade;
   const foundationGain = next.tribulation ? 1 + Math.min(6, Math.floor(insight / 3)) : 0;
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
-  return {
+  return withPracticeTrial(state, {
     realmIndex: next.index,
     goldenCoreGrade: grade,
     qi: Math.max(0, state.qi - current.breakthroughReq.qi * 0.65),
@@ -72,7 +84,7 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
     tribulation: null,
     tribulationResult: next.tribulation ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
     logs: [makeLog('breakthrough', `晋升【${next.name}】！${coreMessage}`), ...state.logs].slice(0, 40),
-  };
+  });
 }
 
 export interface GameActions {
@@ -120,8 +132,8 @@ export interface GameActions {
 
   // 兵解转生
   buyDaoUpgrade: (upgradeId: string) => void;
-  setInheritedRelic: (relicId: string | null) => void;
-  performReincarnation: () => void;
+  toggleInheritedRelic: (relicId: string) => void;
+  performReincarnation: (trialId?: string | null) => void;
   chooseDestiny: (destinyId: string) => void;
   assignCloneJob: (slot: number, job: CloneJob) => void;
   settleJourney: (serial: number, decision: JourneyDecision) => void;
@@ -145,7 +157,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const previousTrial = get().tribulation;
     set((state) => {
       const effDt = dtSec + Math.min(dtSec, state.timeWarpRemainingSec) * 4;
-      const caveEval = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+      const caveEval = evaluateGameCave(state);
       const stats = computeDerivedStats(state, caveEval);
       const cultivation = settleCultivation(state, stats.qiPerSec, effDt);
       const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
@@ -420,7 +432,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
-    const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+    const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave);
     if (!started) return;
@@ -436,7 +448,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   experimentPill: (first, second) => {
     const state = get();
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
-    const cave = evaluateCaveGrid(state.caveGrid, hasElementBoost(state));
+    const cave = evaluateGameCave(state);
     const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, computeDerivedStats(state, cave).alchemyQualityBonus, cave);
     if (!started) return;
     set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
@@ -465,18 +477,20 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   consumePill: (pillId, count = 1) => {
     set((state) => {
+      if (activePracticeTrial(state)?.rules.forbidPills || !Number.isFinite(count)) return state;
       const pill = PILL_MAP[pillId];
       const amount = Math.min(Math.max(0, Math.floor(count)), state.pills[pillId] ?? 0);
       if (!pill || !amount) return state;
       const realm = getRealmByIndex(state.realmIndex);
       const stats = computeDerivedStats(state);
-      const nextTox = Math.max(0, Math.min(TOXICITY_CAP,
-        state.pillToxicity + (pill.effects.toxicityDelta ?? pill.baseToxicity) * amount));
+      const effectiveness = pillMultiplier(state);
+      const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
+      const nextTox = Math.max(0, Math.min(TOXICITY_CAP, state.pillToxicity + tox * amount));
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
-        qi: Math.min(realm.qiCap, state.qi + (pill.effects.qiGain ?? 0) * amount),
-        spirit: Math.min(stats.spiritMax, state.spirit + (pill.effects.spiritGain ?? 0) * amount),
+        qi: Math.min(realm.qiCap, state.qi + (pill.effects.qiGain ?? 0) * amount * effectiveness),
+        spirit: Math.min(stats.spiritMax, state.spirit + (pill.effects.spiritGain ?? 0) * amount * effectiveness),
         pillToxicity: nextTox,
         logs: [makeLog('alchemy', `吞服【${pill.name}】×${amount}，当前丹毒 ${Math.floor(nextTox)} 层。`), ...state.logs].slice(0, 40),
       };
@@ -496,7 +510,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         spiritStones: s.spiritStones - tech.unlockCostStones,
         unlockedTechniques: [...s.unlockedTechniques, techId],
         equippedTechniques:
-          s.equippedTechniques.length < 3
+          s.equippedTechniques.length < techniqueSlots(s)
             ? [...s.equippedTechniques, techId]
             : s.equippedTechniques,
         discoveredCodex: discovered,
@@ -512,7 +526,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (exists) {
         return { equippedTechniques: s.equippedTechniques.filter((id) => id !== techId) };
       }
-      if (s.equippedTechniques.length >= 3) return s;
+      if (s.equippedTechniques.length >= techniqueSlots(s)) return s;
       return { equippedTechniques: [...s.equippedTechniques, techId] };
     });
   },
@@ -524,7 +538,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (exists) {
         return { equippedRelics: s.equippedRelics.filter((id) => id !== relicId) };
       }
-      if (s.equippedRelics.length >= 2) return s;
+      if (s.equippedRelics.length >= relicSlots(s)) return s;
       return { equippedRelics: [...s.equippedRelics, relicId] };
     });
   },
@@ -549,14 +563,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
       }
       for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
-      return {
+      return withPracticeTrial(state, {
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
         herbs,
         ownedRelics: [...owned],
         discoveredCodex: [...discovered],
         logs: logs.slice(0, 40),
-      };
+      });
     });
     get().saveNow();
   },
@@ -631,18 +645,24 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
-  setInheritedRelic: (id) => {
-    if (!id || get().ownedRelics.includes(id)) set({ inheritedRelicId: id });
+  toggleInheritedRelic: (id) => {
+    const state = get();
+    if (!state.ownedRelics.includes(id)) return;
+    const selected = state.inheritedRelicIds;
+    if (selected.includes(id)) set({ inheritedRelicIds: selected.filter((relic) => relic !== id) });
+    else if (selected.length < inheritanceSlots(state)) set({ inheritedRelicIds: [...selected, id] });
+    get().saveNow();
   },
 
-  performReincarnation: () => {
+  performReincarnation: (trialId = null) => {
     set((s) => {
-      if (!canReincarnate(s)) return s;
+      if (!canReincarnate(s) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return s;
       const gained = calculatePrestigeDaoFruits(s);
       const base = createInitialState();
-      const keptRelics = Array.from(
-        new Set(['relic_wooden_sword', ...(s.inheritedRelicId ? [s.inheritedRelicId] : [])]),
-      );
+      const selectedRelics = s.inheritedRelicIds.filter((id) => s.ownedRelics.includes(id)).slice(0, inheritanceSlots(s));
+      const keptRelics = [...new Set(['relic_wooden_sword', ...selectedRelics])];
+      const equipped = [...new Set([...selectedRelics, ...keptRelics])];
+      const trials = { ...s.trials, activeId: trialId };
       const choices = rollDestinyChoices(3);
       inkSynth.playBreakthrough();
 
@@ -658,10 +678,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         saveEpoch: s.saveEpoch + 1,
         daoFruits: s.daoFruits + gained,
         daoUpgrades: s.daoUpgrades,
-        inheritedRelicId: s.inheritedRelicId,
+        inheritedRelicIds: selectedRelics, trials,
         ownedRelics: keptRelics,
-        equippedRelics: keptRelics.slice(0, 2),
-        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, id === s.inheritedRelicId ? s.relicSpiritExp[id] ?? 0 : 0])),
+        equippedRelics: equipped.slice(0, relicSlots({ trials })),
+        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,
         unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],
         activeTab: 'prestige',

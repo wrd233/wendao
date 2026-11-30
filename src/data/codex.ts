@@ -1,6 +1,7 @@
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
 import type { StatId } from '../types/modifiers';
 import { HIDDEN_PILLS } from './pills';
+import { PRACTICE_TRIALS } from './trials';
 import { JOURNEY_EVENTS } from './clones';
 import { HERBS } from './herbs';
 import { CAVE_OVERLOAD, LIFE_LEECH, RELICS, TECHNIQUES, THUNDERSTORM, VOID_SWORD } from './relicsAndTechniques';
@@ -156,6 +157,8 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
     `锁妖塔第 ${event.minWave} 层起遇见，选择一项行动`, 'dropRateMultiplier', .06)),
   ...JOURNEY_EVENTS.map((event) => expandEntry(event.codexId, 'event', event.name, event.kind === 'auction' ? 'epic' : 'rare',
     event.description, '元婴分身游历，结算游记或竞得拍品', 'spiritPerSec', .03)),
+  ...PRACTICE_TRIALS.map((trial) => expandEntry(trial.codexId, 'trial', trial.name, 'mythic',
+    trial.rewardText, `挑战轮回 · ${trial.goalText}`, 'spiritPerSec', .02)),
   ...TOWER_CODEX_MILESTONES.map((event) => expandEntry(event.id, 'event', event.name, 'epic', event.description,
     `首次攻破锁妖塔第 ${event.wave} 层`, 'spiritPerSec', .10)),
 ];

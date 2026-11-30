@@ -2,13 +2,21 @@ import { useState } from 'react';
 import { InkDialog } from '../modals/InkDialog';
 import { Crown, RotateCcw, Sparkles } from 'lucide-react';
 import { DAO_UPGRADES, DESTINY_MAP } from '../../data/destinies';
+import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
+import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { calculatePrestigeDaoFruits, canReincarnate } from '../../engine/prestigeEngine';
+import { activePracticeTrial, inheritanceSlots, practiceTrialProgress } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 
 export function PrestigePanel() {
   const state = useGameStore();
   const [confirm, setConfirm] = useState(false);
+  const [selectedTrial, setSelectedTrial] = useState<string | null>(null);
+  const currentTrial = activePracticeTrial(state);
+  const progress = practiceTrialProgress(state);
+  const carryLimit = inheritanceSlots(state);
+  const available = canReincarnate(state);
   const previewFruits = calculatePrestigeDaoFruits(state);
   const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
 
@@ -73,16 +81,18 @@ export function PrestigePanel() {
 
           {/* 护道传承法宝选择 */}
           <div className="space-y-2">
-            <div className="text-xs text-[#948e82]">选择 1 件【护道法宝】带入下一世：</div>
+            <div className="text-xs text-[#948e82]">护道传承 {state.inheritedRelicIds.length} / {carryLimit}</div>
             <div className="flex flex-wrap gap-2">
               {state.ownedRelics.map((rid) => {
                 const r = RELIC_MAP[rid];
                 if (!r) return null;
-                const active = state.inheritedRelicId === rid;
+                const active = state.inheritedRelicIds.includes(rid);
                 return (
                   <button
                     key={rid}
-                    onClick={() => state.setInheritedRelic(active ? null : rid)}
+                    onClick={() => state.toggleInheritedRelic(rid)}
+                    aria-pressed={active}
+                    disabled={!active && state.inheritedRelicIds.length >= carryLimit}
                     className={`px-3 py-1.5 rounded border text-xs cursor-pointer ${
                       active
                         ? 'border-[#e5b95c] bg-[#e5b95c]/20 text-[#f8de92]'
@@ -98,7 +108,7 @@ export function PrestigePanel() {
 
           <button
             onClick={() => setConfirm(true)}
-            disabled={!canReincarnate(state)}
+            disabled={!available}
             className="w-full py-3 rounded-lg bg-gradient-to-r from-[#7e22ce] via-[#a855f7] to-[#7e22ce] text-white font-semibold tracking-widest hover:brightness-110 disabled:opacity-40 cursor-pointer"
           >
             散去修为 · 兵解重修
@@ -142,14 +152,44 @@ export function PrestigePanel() {
           </div>
         </section>
       </div>
+      <section className="ink-panel longlife-card">
+        <h3><Sparkles size={16} /> 天道试炼 <span className="longlife-count">{state.trials.completed.length} / {PRACTICE_TRIALS.length}</span></h3>
+        {currentTrial && progress && (
+          <div className="longlife-option">
+            <div>
+              <p className="text-sm text-[#f1d49b]">本世 · {currentTrial.name}</p>
+              <p>{currentTrial.ruleText}</p>
+              <p>{currentTrial.goalText} · {'tower' in currentTrial.target ? `${progress.progress} / ${progress.target} 层` : REALMS[state.realmIndex].name}</p>
+            </div>
+            {state.trials.completed.includes(currentTrial.id) && <span className="text-[#ace3cc]">永久奖励已生效</span>}
+          </div>
+        )}
+        <fieldset className="space-y-2" disabled={!available}>
+          <legend className="text-xs text-[#c1b69d] mb-2">选择下一世的修行规则</legend>
+          <label className="flex gap-2 items-center text-sm text-[#eae3d2]">
+            <input type="radio" name="practice-trial" checked={selectedTrial === null} onChange={() => setSelectedTrial(null)} /> 常规轮回
+          </label>
+          <div className="grid gap-2 md:grid-cols-3">
+            {PRACTICE_TRIALS.map((trial) => <label className="longlife-option block" key={trial.id}>
+              <span className="flex gap-2 items-center text-sm text-[#f1d49b]">
+                <input type="radio" name="practice-trial" checked={selectedTrial === trial.id} onChange={() => setSelectedTrial(trial.id)} />
+                《{trial.name}》
+              </span>
+              <p>{trial.ruleText}</p><p>目标 · {trial.goalText}</p><p className="text-[#ade3cb]">{trial.rewardText}</p>
+              {state.trials.completed.includes(trial.id) && <p className="text-[#ade3cb]">✓ 已刻入历世道果碑</p>}
+            </label>)}
+          </div>
+        </fieldset>
+      </section>
       {confirm && (
         <InkDialog eyebrow="轮回" title="确认兵解重修" onClose={() => setConfirm(false)}>
           <div className="ink-dialog-body space-y-3">
             <p>散去本世修为，结算 {previewFruits} 枚道果后，选择新的先天命格。</p>
-            <p className="text-[#e5b95c] text-sm">护道传承 · {state.inheritedRelicId ? RELIC_MAP[state.inheritedRelicId].name : '未选法宝'}</p>
+            <p className="text-[#e5b95c] text-sm">护道传承 · {state.inheritedRelicIds.map((id) => RELIC_MAP[id].name).join('、') || '未选法宝'}</p>
+            <p className="text-sm text-[#c1b69d]">下一世 · {selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</p>
             <div className="flex gap-2">
               <button className="ink-action" onClick={() => setConfirm(false)}>继续修行</button>
-              <button className="ink-primary" onClick={() => { setConfirm(false); state.performReincarnation(); }}>确认兵解</button>
+              <button className="ink-primary" onClick={() => { setConfirm(false); state.performReincarnation(selectedTrial); }}>确认兵解</button>
             </div>
           </div>
         </InkDialog>

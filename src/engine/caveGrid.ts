@@ -1,6 +1,7 @@
 import { CAVE_BUILDING_MAP, ELEMENT_META } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
+import { activePracticeTrial, cycleBonus } from './trialEngine';
 import type { CaveCellState, ElementType, GameState } from '../types/game';
 
 export interface GridPosition {
@@ -27,6 +28,7 @@ export interface CaveEvalSummary {
   cells: CellEvalResult[][];
   hasFiveElementCycle: boolean;
   cycle: GridPosition[];
+  cycleMultiplier: number;
   relations: CellRelation[];
   totalQiPerSec: number;
   totalSpiritPerSec: number;
@@ -44,7 +46,29 @@ const DIRS = [
 ] as const;
 
 export const CYCLE_MULTIPLIER = 2.2;
-const CYCLE_ORDER: ElementType[] = ['water', 'wood', 'fire', 'earth', 'metal'];
+const CYCLE_ORDER: readonly ElementType[] = ['water', 'wood', 'fire', 'earth', 'metal'];
+const REVERSED_CYCLE: readonly ElementType[] = ['water', 'fire', 'metal', 'wood', 'earth'];
+
+export interface CaveRules {
+  boosted: boolean;
+  reversed: boolean;
+  cycleBonus: number;
+}
+
+export function generationOrder(reversed = false) {
+  return reversed ? REVERSED_CYCLE : CYCLE_ORDER;
+}
+
+export function caveRules(state: GameState): CaveRules {
+  return {
+    boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
+    cycleBonus: cycleBonus(state),
+  };
+}
+
+export function evaluateGameCave(state: GameState): CaveEvalSummary {
+  return evaluateCaveGrid(state.caveGrid, caveRules(state));
+}
 
 export function elementGenerationBonus(boosted = false): number {
   return boosted ? 0.85 : 0.6;
@@ -69,7 +93,7 @@ export function createEmptyCaveGrid(size = 5): CaveCellState[][] {
   );
 }
 
-export function findFiveElementCycle(grid: CaveCellState[][]): GridPosition[] {
+export function findFiveElementCycle(grid: CaveCellState[][], order = CYCLE_ORDER): GridPosition[] {
   // 正交闭环只能有偶数格。五行顺序重复两轮才有最短的十格闭环。
   const maxLength = Math.floor(grid.flat().length / 10) * 10;
   const path: GridPosition[] = [];
@@ -81,7 +105,7 @@ export function findFiveElementCycle(grid: CaveCellState[][]): GridPosition[] {
     const start = path[0];
     if (path.length >= 10 && path.length % 10 === 0 &&
       Math.abs(row - start.row) + Math.abs(col - start.col) === 1) return true;
-    const next = CYCLE_ORDER[path.length % CYCLE_ORDER.length];
+    const next = order[path.length % order.length];
     for (const [dr, dc] of DIRS) {
       const nr = row + dr;
       const nc = col + dc;
@@ -102,11 +126,13 @@ export function findFiveElementCycle(grid: CaveCellState[][]): GridPosition[] {
   return [];
 }
 
-export function evaluateCaveGrid(grid: CaveCellState[][], extraElementBoost = false): CaveEvalSummary {
-  const cycle = findFiveElementCycle(grid);
+export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | boolean = false): CaveEvalSummary {
+  const rules = typeof options === 'boolean' ? { boosted: options, reversed: false, cycleBonus: 0 } : options;
+  const cycle = findFiveElementCycle(grid, generationOrder(rules.reversed));
   const hasFiveElementCycle = cycle.length > 0;
-  const cycleMult = hasFiveElementCycle ? CYCLE_MULTIPLIER : 1;
-  const genStep = elementGenerationBonus(extraElementBoost);
+  const cycleMultiplier = CYCLE_MULTIPLIER + rules.cycleBonus;
+  const cycleMult = hasFiveElementCycle ? cycleMultiplier : 1;
+  const genStep = elementGenerationBonus(rules.boosted);
   const relations: CellRelation[] = [];
 
   let totalQiPerSec = 0;
@@ -137,11 +163,11 @@ export function evaluateCaveGrid(grid: CaveCellState[][], extraElementBoost = fa
         const from = { row: r + dr, col: c + dc };
         const to = { row: r, col: c };
         const neighbor = ELEMENT_META[elementAt(grid, from.row, from.col)];
-        if (neighbor.generates === b.element) {
+        if ((rules.reversed ? neighbor.counters : neighbor.generates) === b.element) {
           generatesBonusCount += 1;
           relations.push({ from, to, kind: 'generate', delta: genStep });
         }
-        if (neighbor.counters === b.element) {
+        if ((rules.reversed ? neighbor.generates : neighbor.counters) === b.element) {
           counteredCount += 1;
           relations.push({ from, to, kind: 'counter', delta: -0.35 });
         }
@@ -158,7 +184,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], extraElementBoost = fa
       if (b.role === 'furnace') {
         furnaceQualityBonus += 0.08 * efficiencyMult;
         if (counteredCount > 0) {
-          // 故意水克火：猛产废丹与高纯丹毒！
+          // 相克丹台易炸炉并淬炼高纯丹毒。
           wastePillToxicityBonus += 0.45 * counteredCount;
         }
       }
@@ -182,6 +208,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], extraElementBoost = fa
     cells,
     hasFiveElementCycle,
     cycle,
+    cycleMultiplier,
     relations,
     totalQiPerSec,
     totalSpiritPerSec,
