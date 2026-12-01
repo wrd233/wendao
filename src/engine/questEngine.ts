@@ -11,6 +11,7 @@ import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine
 import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
 import { canPlantHerb } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
+import { activeLaws, nextWeavableLaw } from './lawEngine';
 import { highestPocketGeneration, inspectPocketSeal, installedPocketIds } from './pocketCosmosEngine';
 import { canLearnTechnique, TIME_DEW_CAP } from './progressionEngine';
 import { availableVein, recruitmentCost } from './sectEngine';
@@ -88,6 +89,7 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
     case 'seal_pocket': return done(state.pocketCores.length > 0);
     case 'place_pocket': return done(installedPocketIds(state.caveGrid).size > 0);
     case 'concord_realm': return reached(CONCORD_REALM_INDEX);
+    case 'weave_law': return done(activeLaws(state).length > 0);
     case 'nest_pocket': return done(highestPocketGeneration(state) >= 2);
     case 'mahayana_realm': return reached(MAHAYANA_REALM_INDEX);
   }
@@ -257,6 +259,12 @@ function pocketSealRoute(state: GameState, nested = false): QuestRoute {
   return route('cave', 'pocket-prepare', draft.reason === 'output' ? '补足阵盘聚灵' : '按阵谱摆大周天');
 }
 
+function lawRoute(state: GameState): QuestRoute {
+  const next = nextWeavableLaw(state);
+  if (next) return route('laws', `law-weave-${next.id}`, state.learnedLaws.includes(next.id) ? '装配已悟法则' : '用道韵领悟法则');
+  return route('laws', 'law-essence', '查道韵来处');
+}
+
 export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute {
   switch (gate.id) {
     case 'qi': return state.realmIndex < 2 ? meditate() : route('cave', 'cave-grid', '布置相生阵，加快吐纳');
@@ -271,6 +279,7 @@ export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute 
     case 'veins': return veinRoute(state);
     case 'inscription': return refineRoute();
     case 'pocket': return pocketSealRoute(state, gate.required >= 2);
+    case 'laws': return lawRoute(state);
     default: return route(gate.system, '', gate.label);
   }
 }
@@ -326,6 +335,7 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
     case 'seal_pocket': return pocketSealRoute(state);
     case 'place_pocket': return pocketPlacementRoute(state) ?? pocketSealRoute(state);
     case 'nest_pocket': return pocketSealRoute(state, true);
+    case 'weave_law': return lawRoute(state);
     case 'foundation':
     case 'golden_core':
     case 'nascent_soul':

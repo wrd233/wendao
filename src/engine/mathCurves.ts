@@ -6,7 +6,8 @@ export function softcap(value: number, threshold: number, exponent: number): num
   const excessRatio = (value - threshold) / threshold;
   return threshold + (threshold / exponent) * Math.expm1(exponent * Math.log1p(excessRatio));
 }
-export const effectiveToxicity = (value: number) => softcap(value, SOFT_CAPS.toxicity.threshold, SOFT_CAPS.toxicity.exponent);
+export const effectiveToxicity = (value: number, threshold: number = SOFT_CAPS.toxicity.threshold) =>
+  softcap(value, threshold, SOFT_CAPS.toxicity.exponent);
 export const effectiveHeartDemon = (value: number) => softcap(value, SOFT_CAPS.heartDemon.threshold, SOFT_CAPS.heartDemon.exponent);
 export const effectiveSweepWave = (value: number) => softcap(value, SOFT_CAPS.sweepWave.threshold, SOFT_CAPS.sweepWave.exponent);
 export const effectiveDropRate = (value: number) => softcap(value, SOFT_CAPS.dropRate.threshold, SOFT_CAPS.dropRate.exponent);

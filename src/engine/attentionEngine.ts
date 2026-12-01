@@ -5,6 +5,7 @@ import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
+import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
 import { inspectPocketSeal } from './pocketCosmosEngine';
 import { canLearnTechnique } from './progressionEngine';
@@ -84,6 +85,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
   add('todo', 'cave', '可封装洞天', Number(state.realmIndex >= VOID_REALM_INDEX && !inspectPocketSeal(state).reason));
+  add('todo', 'laws', '可织入法则', Number(!!nextWeavableLaw(state)));
 
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
   for (const domain of SYSTEM_DOMAINS) {

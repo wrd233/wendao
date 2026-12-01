@@ -1,5 +1,6 @@
 import { REALMS } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
+import { activeLaws } from './lawEngine';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import type { LightningState } from '../types/longLife';
 import type { GameState, SystemId, TribulationState } from '../types/game';
@@ -32,6 +33,7 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
     make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.length, req.minControlledVeins, '处'),
     make('inscription', '天劫淬铭', 'refining', Object.keys(state.relicInscriptions).length, req.minInscribedRelics, '件'),
     make('pocket', '掌中洞天', 'cave', highestPocketGeneration(state), req.minPocketGeneration, '代'),
+    make('laws', '装配法则', 'laws', activeLaws(state).length, req.minEquippedLaws, '道'),
     make('stones', '灵石', 'combat', state.spiritStones, req.spiritStones),
   ];
   if (req.requireSmallCycle) {

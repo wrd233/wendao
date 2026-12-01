@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
 
-export function createCombatTestEnvironment() {
+export function createCombatTestEnvironment(onText?: (text: string) => void) {
   // Keep the game clock and canvas independent of the test runner's wall time.
   let milliseconds = 0;
   let nextFrame: FrameRequestCallback | null = null;
@@ -9,7 +9,11 @@ export function createCombatTestEnvironment() {
   vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { nextFrame = callback; return 1; });
   vi.stubGlobal('cancelAnimationFrame', () => { nextFrame = null; });
   const context = new Proxy({}, {
-    get: (_, property) => property === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {},
+    get: (_, property) => {
+      if (property === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (property === 'fillText' && onText) return onText;
+      return () => {};
+    },
   });
   const canvas = { getContext: () => context } as unknown as HTMLCanvasElement;
   vi.stubGlobal('document', { createElement: () => canvas });

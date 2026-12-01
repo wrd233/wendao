@@ -33,6 +33,12 @@ const ART = {
     <path d="m13 17 3 1.5-3 1.5-1.5-1.5zm36 13 4 1-2 3-2-1zM21 8l2 1-1 3-2-2z" className="glyph-rune" />
     <path d="m19 48 7 3m14 0 6-3" className="glyph-detail" />
   </>,
+  sigil: <>
+    <path d="M32 7 52 18v28L32 57 12 46V18z" fillOpacity=".7" />
+    <path d="m32 14 13 8v20l-13 8-13-8V22zm0 4v28m-12-18h24" className="glyph-detail" />
+    <path d="m32 21 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" className="glyph-rune" />
+    <path d="m12 18 7 4m26 0 7-4m-7 24 7 4m-40 0 7-4" className="glyph-detail" />
+  </>,
   book: <><path d="m13 14 33-5 8 7-4 35-32 5-7-6zM13 14l7 7 34-5M20 21l-2 35" /><path className="glyph-detail" d="m23 25 22-4-2 25-22 4zm5 7 11-2m-11 7 6-1m-19-12-6-1m6 9-6-1m5 9-6-1m16 11 21-3" /></>,
   spring: <><path d="M8 41q1-16 24-19 19-1 25 15-1 13-25 15-20 0-24-11z" /><path className="glyph-detail" d="M11 40q20-8 41-3m-33 5q15-4 22 0m-29 3q20 7 39-4M24 35l-3-20 10 6 6-12 5 21" /><path d="m25 34 6-16 9 13-8 8z" /></>,
   field: <><path d="m7 37 25-15 25 15-25 15zM7 37v7l25 13 25-13v-7" /><path className="glyph-detail" d="m14 34 26 14m-19-19 26 15m-24 3 26-16M32 44V27" /><path d="M32 33q-12-4-11-14 10 0 11 10 2-11 11-12-1 11-11 16" /></>,

@@ -2,6 +2,7 @@ import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
 import { CAVE_BUILDING_MAP, ELEMENT_META, POCKET_CORE_BUILDING } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
+import { lawRules } from './lawEngine';
 import { activePracticeTrial, cycleBonus } from './trialEngine';
 import type { CaveCellState, ElementType, GameState, PocketCore } from '../types/game';
 
@@ -13,7 +14,7 @@ export interface GridPosition {
 export interface CellRelation {
   from: GridPosition;
   to: GridPosition;
-  kind: 'generate' | 'counter';
+  kind: 'generate' | 'counter' | 'resonate';
   delta: number;
 }
 
@@ -56,6 +57,7 @@ export interface CaveRules {
   reversed: boolean;
   cycleBonus: number;
   pocketCores?: readonly PocketCore[];
+  counterResonance?: number;
 }
 
 export function generationOrder(reversed = false) {
@@ -67,6 +69,7 @@ export function caveRules(state: GameState): CaveRules {
     boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state),
     pocketCores: state.pocketCores,
+    counterResonance: lawRules(state).counterResonance,
   };
 }
 
@@ -137,6 +140,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
   const cycleMultiplier = CYCLE_MULTIPLIER + rules.cycleBonus;
   const cycleMult = hasFiveElementCycle ? cycleMultiplier : 1;
   const genStep = elementGenerationBonus(rules.boosted);
+  const counterStep = rules.counterResonance ?? -.35;
   const relations: CellRelation[] = [];
 
   let totalQiPerSec = 0;
@@ -179,11 +183,11 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
         }
         if ((rules.reversed ? neighbor.generates : neighbor.counters) === b.element) {
           counteredCount += 1;
-          relations.push({ from, to, kind: 'counter', delta: -0.35 });
+          relations.push({ from, to, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
         }
       }
 
-      const rawMult = Math.max(0.25, 1 + generatesBonusCount * genStep - counteredCount * 0.35);
+      const rawMult = Math.max(0.25, 1 + generatesBonusCount * genStep + counteredCount * counterStep);
       const efficiencyMult = rawMult * cycleMult;
       const qiPerSec = (core?.qiPerSec ?? b.baseQiPerSec) * efficiencyMult;
       const spiritPerSec = (core?.spiritPerSec ?? b.baseSpiritPerSec) * efficiencyMult;

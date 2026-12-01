@@ -1,0 +1,95 @@
+import { Gem, Orbit } from 'lucide-react';
+import { LAWS, LAW_MAP, LAW_SCHOOLS, type LawConfig } from '../../data/laws';
+import { activeLaws, canLearnLaw, lawSlots, nextWeavableLaw } from '../../engine/lawEngine';
+import { useGameStore } from '../../store/useGameStore';
+import { formatNumber } from '../../utils/format';
+import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from '../modals/InkSheet';
+import { InkGlyph, type InkTone } from '../visuals/InkGlyph';
+import { ItemTile, SheetItem } from '../visuals/ItemTile';
+
+const SLOTS = [[21, 27], [79, 27], [21, 75], [79, 75]] as const;
+const TONE: Record<LawConfig['school'], InkTone> = {
+  sword: 'gold', poison: 'violet', formation: 'jade', time: 'frost', sect: 'bone', chaos: 'red',
+};
+const lawGlyph = (law: LawConfig) => ({ kind: 'sigil' as const, tone: TONE[law.school] });
+
+export function LawsPanel() {
+  const state = useGameStore();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const equipped = activeLaws(state);
+  const capacity = lawSlots(state);
+  const chosen = sheet?.startsWith('laws:seal:') ? LAW_MAP[sheet.slice('laws:seal:'.length)] : undefined;
+  const chosenEquipped = !!chosen && equipped.includes(chosen);
+  const learned = !!chosen && state.learnedLaws.includes(chosen.id);
+  const free = equipped.length < capacity;
+  const next = nextWeavableLaw(state);
+
+  return (
+    <SceneFrame variant="laws" title="天道法则星盘" status={<span className="ink-tag ink-tag-gold">
+      <Gem size={14} aria-hidden="true" />道韵 {formatNumber(state.daoEssence)}
+    </span>} tools={
+      <button className="ink-action" onClick={() => openSheet('laws:income')}><Orbit size={15} aria-hidden="true" />道韵来处</button>
+    }>
+      <div className="law-stage">
+        <div className="law-orbit" aria-label="法则承载槽">
+          <svg className="law-orbit-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <ellipse cx="50" cy="51" rx="32" ry="23" />
+            <ellipse cx="50" cy="51" rx="44" ry="40" />
+            {SLOTS.map(([x, y], index) => <path key={index} data-woven={!!equipped[index]} d={`M50 51 L${x} ${y}`} />)}
+          </svg>
+          <div className="law-orbit-core">
+            <InkGlyph kind="sigil" tone="gold" />
+            <span className="ink-tag ink-tag-gold num-tabular" aria-label={`已织入 ${equipped.length} 道，共 ${capacity} 槽`}>{equipped.length}/{capacity}</span>
+          </div>
+          {SLOTS.map(([x, y], index) => {
+            const law = equipped[index];
+            const openLaw = law ?? next;
+            const gated = index >= capacity;
+            return <ItemTile key={index} className="law-slot" style={{ left: `${x}%`, top: `${y}%` }}
+              name={law ? law.name : gated ? (index === 2 ? '大乘开放第三槽' : '飞升开放第四槽') : `空承载槽 ${index + 1}`}
+              short={law ? law.name : gated ? '未开' : '空槽'} disabled={gated}
+              glyph={law ? lawGlyph(law) : { kind: 'sigil', tone: 'bone' }}
+              badge={law ? '已织' : undefined} marked={law ? 'active' : gated ? 'locked' : undefined}
+              onClick={() => openSheet(openLaw ? `laws:seal:${openLaw.id}` : 'laws:income')} />;
+          })}
+        </div>
+        <div className="scene-library tile-grid law-library" data-local-scroll aria-label="天道符印图谱">
+          {LAWS.map((law) => {
+            const woven = equipped.includes(law);
+            const known = state.learnedLaws.includes(law.id);
+            return <ItemTile key={law.id} name={law.name} glyph={lawGlyph(law)}
+              rank={woven ? 'mythic' : known ? 'epic' : 'rare'} marked={woven ? 'active' : canLearnLaw(state, law) ? 'ready' : undefined}
+              badge={woven ? '已织' : known ? '已悟' : law.cost} onClick={() => openSheet(`laws:seal:${law.id}`)} />;
+          })}
+        </div>
+      </div>
+      {sheet && chosen && <InkSheet id={sheet} title={chosen.name} eyebrow={LAW_SCHOOLS[chosen.school]}>
+        <SheetItem glyph={lawGlyph(chosen)}><p>{chosen.effect}</p></SheetItem>
+        <div className="sheet-actions">
+          <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
+            disabled={learned ? !chosenEquipped && !free : !canLearnLaw(state, chosen)}
+            onClick={() => {
+              const changed = learned ? state.changeLaw(chosen.id) : state.comprehendLaw(chosen.id);
+              if (changed && guide?.anchor === `law-weave-${chosen.id}`) closeSheet();
+            }}>
+            {learned ? chosenEquipped ? '卸下法则' : '织入星盘' : `${free ? '领悟并织入' : '领悟'} · ${chosen.cost} 道韵`}
+          </button>
+          {learned && !chosenEquipped && !free && <span>先卸下一道已织法则。</span>}
+        </div>
+      </InkSheet>}
+      {sheet === 'laws:income' && <InkSheet id="laws:income" title="道韵来处" eyebrow={`已蓄 ${formatNumber(state.daoEssence)}`}>
+        <ul className="sheet-list">
+          <li><strong>锁妖塔</strong><p>清过第 50 层及以上，按每层结算道韵。</p></li>
+          <li><strong>闭关拓印</strong><p>拓印达第 50 层后，满效闭关按扫荡次数收道韵。</p></li>
+          <li><strong>掌中洞天</strong><p>每次封装获得道韵，升代时产出增加。</p></li>
+          <li><strong>宗门香火</strong><p>炼虚且香火达 6,000 后，新增香火每 550 点另炼一缕道韵。</p></li>
+        </ul>
+        <div className="sheet-actions">
+          <button className="ink-primary" data-guide="law-essence" onClick={() => { closeSheet(); state.setActiveTab('combat'); }}>前往锁妖塔</button>
+          <button className="ink-action" onClick={() => { closeSheet(); state.setActiveTab('cave'); }}>回洞府</button>
+        </div>
+      </InkSheet>}
+    </SceneFrame>
+  );
+}

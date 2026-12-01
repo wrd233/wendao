@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
-  BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, RotateCcw, Scroll, Sword, Swords,
+  BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, Orbit, RotateCcw, Scroll, Sword, Swords,
   UsersRound, Wind, Zap, type LucideIcon,
 } from 'lucide-react';
 import { SYSTEM_DOMAINS, type DomainId } from '../../data/navigation';
@@ -22,6 +22,7 @@ const SYSTEM_NAV: Record<SystemId, { label: string; icon: LucideIcon }> = {
   sect: { label: '开宗立派', icon: Landmark },
   codex: { label: '万象仙录', icon: BookMarked },
   prestige: { label: '兵解转生', icon: RotateCcw },
+  laws: { label: '天道法则', icon: Orbit },
 };
 
 function NavSignal({ items }: { items?: AttentionItem[] }) {

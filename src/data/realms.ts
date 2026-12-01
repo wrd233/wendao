@@ -149,10 +149,10 @@ export const REALMS: RealmConfig[] = [
     qiCap: 860_000_000, spiritCapBonus: 10_000, cultivationMultiplier: 18,
     tribulation: {
       lightning: [13, 14, 15, 17, 18, 20, 22, 25, 31],
-      unlockHint: '已晋合体。以旧洞天为内核重建五行阵，炼化二代洞天。',
+      unlockHint: '已晋合体。大道开启天道法则编织，初有两枚承载槽。',
     },
-    breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 60, minPocketGeneration: 2, spiritStones: 96_000 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+    breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 60, minPocketGeneration: 2, minEquippedLaws: 2, spiritStones: 96_000 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
   {
     id: 'mahayana', index: MAHAYANA_REALM_INDEX, name: '大乘圆满', stageLabel: '九霄叩关',
@@ -160,10 +160,10 @@ export const REALMS: RealmConfig[] = [
     qiCap: 2_800_000_000, spiritCapBonus: 16_000, cultivationMultiplier: 45,
     tribulation: {
       lightning: [16, 18, 20, 23, 24, 26, 28, 32, 37],
-      unlockHint: '已晋大乘。掌中洞天与人间修行仍可精进。',
+      unlockHint: '已晋大乘。天道星盘开放第三枚承载槽。',
     },
     breakthroughReq: { qi: 2_800_000_000, spiritMin: 0 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
 ];
 

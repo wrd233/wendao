@@ -10,6 +10,7 @@ import type { GameState } from '../types/game';
 import type { Disciple, DiscipleJob, SectReport, SectState } from '../types/longLife';
 import type { DerivedStats } from '../types/modifiers';
 import { softcap } from './mathCurves';
+import { creditDaoEssence, highFaithEssence } from './lawEngine';
 
 export function createSectState(): SectState {
   return { name: null, disciples: [], serial: 0, faith: 0, controlledVeins: [], expedition: null };
@@ -179,9 +180,11 @@ export function advanceSect(state: GameState, elapsedSec: number) {
     return { ...disciple, progressSec: Math.max(0, elapsed - cycles * SECT_CYCLE_SECONDS) };
   });
   const capacity = Math.max(0, FAITH_CAP - state.sect.faith);
+  const essence = highFaithEssence(state, report.veinFaith + guardFaith);
   report.faith = Math.min(capacity, report.veinFaith + guardFaith);
   report.veinFaith = Math.min(capacity, report.veinFaith);
   nextState.sect = { ...state.sect, disciples, controlledVeins, expedition, faith: state.sect.faith + report.faith };
+  if (essence > 0) nextState.daoEssence = creditDaoEssence(state.daoEssence, essence);
   if (report.stones > 0) nextState.spiritStones = state.spiritStones + report.stones;
   if (report.fragments > 0) nextState.clones = { ...state.clones, fragments: state.clones.fragments + report.fragments };
   if (Object.keys(report.herbs).length) {

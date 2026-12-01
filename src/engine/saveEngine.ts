@@ -4,6 +4,7 @@ import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
+import { LAW_MAP } from '../data/laws';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
@@ -18,6 +19,7 @@ import { createSectState } from './sectEngine';
 import type { CloneJob, CloneState, DiscipleJob, LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
+import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
 import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
@@ -68,6 +70,9 @@ export function createInitialState(now = Date.now()): GameState {
     pocketCores: [],
     selectedBuildingId: 'spirit_spring',
     selectedSeedId: 'green_spirit_grass',
+    daoEssence: 0,
+    learnedLaws: [],
+    equippedLaws: [],
 
     herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
     pills: {},
@@ -357,6 +362,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
     const pocketCores = data.schemaVersion >= 9 ? normalizePocketCores(data.pocketCores) : [];
+    const learnedLaws = data.schemaVersion >= 9 ? ids(data.learnedLaws, LAW_MAP) : [];
     const selectedBuilding = data.selectedBuildingId === POCKET_CORE_BUILDING ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP);
 
     const tribulation = normalizeTrial(data.tribulation, index);
@@ -388,6 +394,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       pocketCores,
       selectedBuildingId: data.selectedBuildingId === null ? null : selectedBuilding ?? initial.selectedBuildingId,
       selectedSeedId: ownId(data.selectedSeedId, HERB_MAP) ?? initial.selectedSeedId,
+      daoEssence: data.schemaVersion >= 9 ? number(data.daoEssence, 0) : 0,
+      learnedLaws,
+      equippedLaws: data.schemaVersion >= 9 ? ids(data.equippedLaws, LAW_MAP)
+        .filter((id) => learnedLaws.includes(id)).slice(0, lawSlots({ realmIndex: index })) : [],
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
       pills: inventory(data.pills, PILL_MAP),
       learnedRecipes,

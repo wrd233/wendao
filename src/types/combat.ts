@@ -72,6 +72,7 @@ export interface CombatEncounter {
 }
 
 export interface CombatLoot {
+  daoEssence?: number;
   spiritStones: number;
   herbs: Record<string, number>;
   newCodexIds: string[];

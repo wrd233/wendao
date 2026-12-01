@@ -10,6 +10,7 @@ import type { GameState } from '../types/game';
 import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier, TriggerRule } from '../types/modifiers';
 import { relicSpiritLevel } from './progressionEngine';
 import { evaluateGameCave } from './caveGrid';
+import { activeLaws, lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 
 const BASE_STATS: Record<StatId, number> = {
@@ -61,6 +62,7 @@ export function computeDerivedStats(
   const activeTriggers: TriggerRule[] = [];
   let hasPoisonBridge = false;
   let hasCaveLaserBridge = false;
+  const rules = lawRules(state);
 
   const realm = getRealmByIndex(state.realmIndex);
   modifiers.push({
@@ -262,7 +264,7 @@ export function computeDerivedStats(
   let poisonMultiplierFromToxicity = 1;
   if (hasPoisonBridge && state.pillToxicity > 0) {
     const demonicFocus = 1 + effectiveHeartDemon(state.heartDemon) / 800;
-    poisonMultiplierFromToxicity = 1 + 0.09 * effectiveToxicity(state.pillToxicity) ** .75 * demonicFocus;
+    poisonMultiplierFromToxicity = 1 + 0.09 * effectiveToxicity(state.pillToxicity, rules.toxinThreshold) ** .75 * demonicFocus;
   }
 
   let laserDpsFromCaveQi = 0;
@@ -314,6 +316,8 @@ export function computeDerivedStats(
     breakthroughSuccessBonus,
     dropRateMultiplier,
     activeTriggers,
+    lawRules: rules,
+    activeLawIds: activeLaws(state).map((law) => law.id),
     combatLayers,
     bridges: {
       poisonMultiplierFromToxicity,

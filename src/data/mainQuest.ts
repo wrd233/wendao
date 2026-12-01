@@ -49,6 +49,7 @@ export const QUEST_VOLUMES = [
     { id: 'seal_pocket', title: '封装第一枚掌中洞天核', system: 'cave', reward: { kind: 'stones', amount: 2400 } },
     { id: 'place_pocket', title: '在新阵盘嵌入洞天核', system: 'cave', reward: { kind: 'stones', amount: 1600 } },
     { id: 'concord_realm', title: '渡九雷，踏入合体', system: 'meridian', reward: { kind: 'dew', amount: 2 } },
+    { id: 'weave_law', title: '织入第一道天道法则', system: 'laws', reward: { kind: 'dew', amount: 2 } },
     { id: 'nest_pocket', title: '将旧核炼成二代洞天', system: 'cave', reward: { kind: 'stones', amount: 4500 } },
   ] },
   { name: '卷七 · 飞升无尽', realm: CONCORD_REALM_INDEX, steps: [

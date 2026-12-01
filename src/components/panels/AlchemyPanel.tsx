@@ -178,7 +178,7 @@ export function AlchemyPanel() {
           <div><dt>压炉</dt><dd>{suppressionCost(preview)} 神识</dd></div>
           <div><dt>毒伤</dt><dd>×{stats.poisonDamageMultiplier.toFixed(2)}</dd></div>
         </dl>
-        <p>丹毒折算 {formatNumber(effectiveToxicity(state.pillToxicity))}。压炉成丹可收 {2 + (destiny?.bonusPills ?? 0)} 枚，试药需配伍正确。</p>
+        <p>丹毒折算 {formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))}。压炉成丹可收 {2 + (destiny?.bonusPills ?? 0)} 枚，试药需配伍正确。</p>
         {preview.corrupted && <p>本炉炸炉会留下 2 枚淬煞废丹。</p>}
         {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
         <div className="sheet-actions"><button className="ink-action" aria-pressed={state.alchemy.autoCraft} onClick={state.toggleAutoCraft}>

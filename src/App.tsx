@@ -9,7 +9,6 @@ import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './component
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { RefiningPanel } from './components/panels/RefiningPanel';
-import { SectPanel } from './components/panels/SectPanel';
 import { SaveModal } from './components/modals/SaveModal';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
@@ -32,6 +31,8 @@ import { formatNumber } from './utils/format';
 
 const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({ CombatPanel }) => ({ default: CombatPanel })));
 const CavePanel = lazy(() => import('./components/panels/CavePanel').then(({ CavePanel }) => ({ default: CavePanel })));
+const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(({ LawsPanel }) => ({ default: LawsPanel })));
+const SectPanel = lazy(() => import('./components/panels/SectPanel').then(({ SectPanel }) => ({ default: SectPanel })));
 
 export default function App() {
   const state = useGameStore();
@@ -177,9 +178,14 @@ export default function App() {
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}
           {state.activeTab === 'clones' && <ClonePanel />}
-          {state.activeTab === 'sect' && <SectPanel />}
+          {state.activeTab === 'sect' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
+            <SectPanel />
+          </Suspense>}
           {state.activeTab === 'refining' && <RefiningPanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}
+          {state.activeTab === 'laws' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">星盘开启中…</p>}>
+            <LawsPanel />
+          </Suspense>}
       </main>
       <SystemNavigation active={state.activeTab} unlocked={state.unlockedSystems} attention={attention} onNavigate={navigate} />
       <span className="sr-only" role="status">{guide?.hint}</span>

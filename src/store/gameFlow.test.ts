@@ -129,6 +129,7 @@ describe('修仙主线与存档动作', () => {
     engine.stopRun();
     engine.destroy();
     expect(get().bestTowerWave).toBeGreaterThanOrEqual(50);
+    expect(get().daoEssence).toBeGreaterThan(0);
     const sect = get().sect;
     useGameStore.setState({ sect: { ...sect, faith: 0 } });
     get().attemptBreakthrough();

@@ -44,11 +44,12 @@ export function resolveEncounter(choice: EncounterChoice, random = Math.random) 
 
 export type DamageKind = 'sword' | 'poison' | 'true';
 
-export function towerDamage(wave: number, raw: number, maxHp: number, kind: DamageKind): number {
+export function towerDamage(wave: number, raw: number, maxHp: number, kind: DamageKind, wardBreak = 0): number {
   const segment = getTowerSegment(wave);
+  const ward = 1 - wardBreak;
   let damage = raw;
-  if (kind === 'sword') damage *= 1 - segment.armorReduction;
-  if (kind === 'poison') damage *= 1 - segment.poisonResist;
-  if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) damage *= .45;
+  if (kind === 'sword') damage *= 1 - segment.armorReduction * ward;
+  if (kind === 'poison') damage *= 1 - segment.poisonResist * ward;
+  if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) damage *= .45 + .55 * wardBreak;
   return Math.max(1, damage);
 }

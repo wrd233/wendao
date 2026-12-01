@@ -202,7 +202,7 @@ export function CavePanel() {
         <ul className="sheet-list" aria-label="相邻生克">
           {cave.relations.filter(({ from, to }) => (from.row === selectedCell.row && from.col === selectedCell.col) ||
             (to.row === selectedCell.row && to.col === selectedCell.col)).map(({ from, to, kind, delta }) => (
-            <li key={`${from.row}-${from.col}-${to.row}-${to.col}`}>{from.row + 1},{from.col + 1} → {to.row + 1},{to.col + 1} · {kind === 'generate' ? '相生 +' : '相克 −'}{Math.round(Math.abs(delta) * 100)}%</li>
+            <li key={`${from.row}-${from.col}-${to.row}-${to.col}`}>{from.row + 1},{from.col + 1} → {to.row + 1},{to.col + 1} · {kind === 'generate' ? '相生 +' : kind === 'resonate' ? '共鸣 +' : '相克 −'}{Math.round(Math.abs(delta) * 100)}%</li>
           ))}
         </ul>
         {selectedCell.buildingId === 'herb_plot' && <div className="sheet-actions">
@@ -224,7 +224,7 @@ export function CavePanel() {
         <p>沿 4×3 外圈顺时针摆放，{order.map((element) => ELEMENT_META[element].label).join('、')}循环两轮，首尾相生，全洞府 ×{cave.cycleMultiplier.toFixed(1)}。</p>
         <dl className="sheet-metrics">
           <div><dt>相生</dt><dd>+{Math.round(elementGenerationBonus(rules.boosted) * 100)}%</dd></div>
-          <div><dt>相克</dt><dd>−35%</dd></div>
+          <div><dt>相克</dt><dd>{rules.counterResonance ? `共鸣 +${Math.round(rules.counterResonance * 100)}%` : '−35%'}</dd></div>
           <div><dt>阵法聚灵</dt><dd>{formatNumber(cave.totalQiPerSec)}/秒</dd></div>
           <div><dt>纳入吐纳</dt><dd>{formatNumber(caveInfusionRate(cave.totalQiPerSec))}/秒</dd></div>
           <div><dt>神识温养</dt><dd>+{formatNumber(cave.totalSpiritPerSec)}/秒</dd></div>

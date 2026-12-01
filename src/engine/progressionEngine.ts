@@ -2,6 +2,7 @@ import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
+import { lawRules } from './lawEngine';
 
 export const TIME_DEW_CAP = 120;
 export const MAX_WARP_SECONDS = 300;
@@ -35,6 +36,6 @@ export function settleCultivation(state: GameState, qiRate: number, effectiveSec
   const excess = production - qiGain + qiRate * condensedSec;
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewGain = Math.max(0, Math.min(TIME_DEW_CAP - state.timeDew, excess / dewCost *
-    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1)));
+    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1)));
   return { qi: Math.min(cap, state.qi + qiGain), timeDew: state.timeDew + dewGain };
 }

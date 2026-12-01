@@ -40,6 +40,8 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
             <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+        {summary.daoEssenceGained > 0 && <p>道韵 +{formatNumber(summary.daoEssenceGained)}</p>}
+        {summary.lawBounty > 0 && <p>须弥岁轮额外收获灵材 {summary.lawBounty} 份。</p>}
         {summary.openedMeridians.length > 0 && <p className="text-xs text-[#9de0ca]">前世道忆 · {summary.openedMeridians.join('、')}</p>}
         {herbs.length > 0 && (
           <section className="offline-rewards"><h3>灵草入库</h3>

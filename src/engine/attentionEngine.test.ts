@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
 import { SYSTEM_DOMAINS } from '../data/navigation';
 import { PILL_MAP } from '../data/pills';
-import { MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { VEIN_MAP } from '../data/sect';
 import { CAVE_LOOP } from '../test/lifeSimulation';
 import type { GameState } from '../types/game';
@@ -135,6 +135,15 @@ describe('问道罗盘与行动信号', () => {
     const next = { ...state, ...result };
     expect(attention(next).systems.cave).toBeUndefined();
     expect(breakthroughGates(next).find(({ id }) => id === 'pocket')).toMatchObject({ current: 1, required: 1 });
+  });
+
+  it('法则只有可领悟或可织入时才在大道提示，破境读取实际装配', () => {
+    const concord = { ...atRealm(CONCORD_REALM_INDEX), daoEssence: 100 };
+    expect(attention(concord).domains.legacy).toContainEqual({ system: 'laws', label: '可织入法则', count: 1, level: 'todo' });
+    const ready = { ...concord, learnedLaws: ['double_pupil', 'wall_word'], equippedLaws: ['double_pupil', 'wall_word'] };
+    expect(attention(ready).systems.laws).toBeUndefined();
+    expect(breakthroughGates(ready).find(({ id }) => id === 'laws')).toMatchObject({ current: 2, required: 2 });
+    expect(attention({ ...atRealm(VOID_REALM_INDEX), daoEssence: 100 }).systems.laws).toBeUndefined();
   });
 
   it('进行中的试炼只有一个主目标，已达成后仍说明本世约束', () => {

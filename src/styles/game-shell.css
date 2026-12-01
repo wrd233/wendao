@@ -313,6 +313,8 @@ body { min-height: 0; }
 .cave-stage .cave-tile.pocket-cell { border-color: #ad91c5b8; background: radial-gradient(ellipse, #4b4168, #1e272f 72%); }
 .cave-stage .cave-tile.pocket-target { border-color: #78bb9a80; }
 .pocket-generation { color: #e8caff; }
+.cave-tile.resonate { box-shadow: inset 0 0 0 1px #c9a8ec92; }
+.cave-links path.resonate { stroke: #d9b5f3; }
 .cave-stage .cave-tile-action { position: relative; height: 100%; width: 100%; min-height: 0; display: grid; place-items: center; padding: 0; gap: 0; }
 .cave-tile-action > .ink-glyph { width: 70%; max-height: 85%; position: relative; z-index: 3; }
 .cave-tile-action > .farm-sprout { width: 62%; position: relative; z-index: 3; }
@@ -441,6 +443,37 @@ body { min-height: 0; }
 .trial-choice > span { display: grid; gap: .11rem; }
 .trial-choice strong, .sheet-list strong { color: #eed6a2; }
 .sheet-list p { color: var(--ink-soft); }
+
+.game-scene[data-scene="laws"] { --scene-pigment: #55416b5c; }
+.law-stage {
+  width: min(100%, 51rem); min-height: 0; justify-self: center;
+  display: grid; grid-template-rows: minmax(0, 1fr) minmax(5rem, 37%); gap: .42rem;
+}
+.law-orbit {
+  position: relative; width: min(100%, 32rem); min-height: 0; justify-self: center;
+  background: radial-gradient(ellipse at center, #4136505d, transparent 65%);
+}
+.law-orbit-lines { position: absolute; width: 100%; height: 100%; pointer-events: none; }
+.law-orbit-lines ellipse { fill: none; stroke: #bc9de77b; stroke-dasharray: 1 2.6; stroke-width: .45; }
+.law-orbit-lines path { stroke: #9f8dba58; stroke-width: .55; }
+.law-orbit-lines path[data-woven="true"] { stroke: #e6bc79; filter: drop-shadow(0 0 .2rem #e7bc7980); }
+.law-orbit-core {
+  position: absolute; inset: 51% auto auto 50%; transform: translate(-50%, -50%);
+  display: grid; justify-items: center; align-content: center; gap: .24rem;
+}
+.law-orbit-core > .ink-glyph { width: clamp(3.05rem, 22cqw, 7.2rem); filter: drop-shadow(0 0 .7rem #e0b87265); }
+.law-slot.item-tile {
+  position: absolute; transform: translate(-50%, -50%);
+  width: clamp(4.05rem, 21cqw, 6.35rem); min-height: clamp(3.2rem, 17cqh, 6rem);
+  --tile-glyph: clamp(1.65rem, 8cqh, 3rem);
+}
+.law-slot.item-tile:disabled { opacity: .65; cursor: default; }
+.law-library { --tile-width: 5rem; border-top: 1px solid #c4a6755c; }
+
+@media (max-height: 41rem) and (orientation: landscape) {
+  .law-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  .law-orbit-core > .ink-glyph { width: min(6rem, 36cqh); }
+}
 
 @media (max-width: 44rem) {
   .codex-stage .scene-library { --tile-width: 4.75rem; }

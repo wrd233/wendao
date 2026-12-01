@@ -5,6 +5,7 @@ import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
+import { LAW_MAP } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { canUnlockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
@@ -19,6 +20,7 @@ import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startA
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
+import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
@@ -120,6 +122,8 @@ export interface GameActions {
   sealPocket: (slot?: number) => boolean;
   installPocket: (id: number, row: number, col: number) => boolean;
   stowPocket: (row: number, col: number) => boolean;
+  comprehendLaw: (id: string) => boolean;
+  changeLaw: (id: string) => boolean;
 
   // 炼丹与丹毒
   setFireMode: (mode: FireMode) => void;
@@ -186,6 +190,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const effDt = dtSec + Math.min(dtSec, state.timeWarpRemainingSec) * 4;
       const caveEval = evaluateGameCave(state);
       const stats = computeDerivedStats(state, caveEval);
+      const rules = stats.lawRules ?? {};
       const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, effDt,
         (current) => computeDerivedStats(current, caveEval).qiPerSec);
       const destiny = destinyBonuses(state);
@@ -194,7 +199,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
-      const farmMutationBonus = mutationBonus(state);
+      const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0);
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
         row.map((cell, c) => {
@@ -206,7 +211,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           gridChanged = true;
           const harvests = Math.floor(nextProg / herb.growthSec);
           if (harvests > 0) {
-            herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests;
+            herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests * (rules.cropCopies ?? 1);
             discovered.add(herb.codexId);
             if (herb.mutatesIntoId) {
               const chance = mutationChance(herb, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus);
@@ -483,9 +488,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!sealed) return false;
     const { core, ...updates } = sealed;
     const progress = rememberQuest(state.mainQuest, 'seal_pocket');
+    const essence = pocketEssence(core.generation);
     set({
       ...updates, mainQuest: core.generation >= 2 ? rememberQuest(progress, 'nest_pocket') : progress,
-      logs: [makeLog('breakthrough', `封装第 ${core.generation} 代掌中洞天，核心归入第 ${core.id} 槽。`), ...state.logs].slice(0, 40),
+      daoEssence: creditDaoEssence(state.daoEssence, essence),
+      logs: [makeLog('breakthrough', `封装第 ${core.generation} 代掌中洞天，道韵 +${essence}。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
     get().saveNow();
@@ -506,6 +513,29 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const caveGrid = stowPocketCore(get(), row, col);
     if (!caveGrid) return false;
     set({ caveGrid });
+    get().saveNow();
+    return true;
+  },
+
+  comprehendLaw: (id) => {
+    const state = get();
+    const updates = learnLaw(state, id);
+    if (!updates) return false;
+    set({ ...updates,
+      mainQuest: updates.equippedLaws?.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest,
+      logs: [makeLog('breakthrough', `领悟天道法则【${LAW_MAP[id].name}】。`), ...state.logs].slice(0, 40),
+    });
+    inkSynth.playBreakthrough();
+    get().saveNow();
+    return true;
+  },
+
+  changeLaw: (id) => {
+    const state = get();
+    const updates = toggleLaw(state, id);
+    if (!updates) return false;
+    set({ ...updates, mainQuest: updates.equippedLaws.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest });
+    inkSynth.playChime(4);
     get().saveNow();
     return true;
   },
@@ -686,6 +716,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return withPracticeTrial(state, {
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
+        daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
         ownedRelics: [...owned],
         discoveredCodex: [...discovered],
@@ -800,6 +831,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         saveEpoch: s.saveEpoch + 1,
         daoFruits: s.daoFruits + gained,
         daoUpgrades: s.daoUpgrades,
+        learnedLaws: s.learnedLaws,
+        daoEssence: s.daoEssence,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),

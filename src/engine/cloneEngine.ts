@@ -8,6 +8,7 @@ import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
+import { lawRules } from './lawEngine';
 
 export function createCloneState(): CloneState {
   return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
@@ -87,10 +88,12 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
   if (!changed) return { report, nextState };
 
   const notices = [...state.clones.notices];
+  const giftEvery = lawRules(state).travelGiftEvery;
   for (let i = 1; i <= report.trips; i++) {
     const serial = state.clones.trips + i;
     report.stones += 65;
     addHerb(serial % 2 === 0 ? 'snowbell' : 'crimson_ginseng');
+    if (giftEvery && serial % giftEvery === 0) addHerb('ancient_star_lotus');
     if (notices.length >= MAX_JOURNEY_NOTICES) continue;
     const event = journeyForTrip(serial);
     notices.push({ serial, eventId: event.id });

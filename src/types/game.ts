@@ -12,7 +12,8 @@ export type SystemId =
   | 'sect'
   | 'refining'
   | 'codex'
-  | 'prestige';
+  | 'prestige'
+  | 'laws';
 
 export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
 
@@ -39,6 +40,7 @@ export interface RealmConfig {
     minControlledVeins?: number;
     minInscribedRelics?: number;
     minPocketGeneration?: number;
+    minEquippedLaws?: number;
     requireSmallCycle?: boolean;
     spiritStones?: number;
   };
@@ -219,6 +221,8 @@ export interface OfflineSummary {
   condensedSec: number;
   timeDewGained: number;
   spiritStonesGained: number;
+  daoEssenceGained: number;
+  lawBounty: number;
   herbsHarvested: Record<string, number>;
   mutatedHerbs: Record<string, number>;
   relicGrowth: { id: string; exp: number; fromLevel: number; toLevel: number }[];
@@ -282,6 +286,11 @@ export interface GameState {
   pocketCores: PocketCore[];
   selectedBuildingId: string | null;
   selectedSeedId: string;
+
+  // 天道法则图谱
+  daoEssence: number;
+  learnedLaws: string[];
+  equippedLaws: string[];
 
   // 库存、丹药与炼丹炉
   herbs: Record<string, number>;

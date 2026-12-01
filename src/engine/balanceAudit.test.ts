@@ -100,7 +100,9 @@ function ordinaryLoadout(state: GameState) {
 }
 
 function runFight(state: GameState, seed: number, startWave: number, reachWave: number, seconds: number, auto: boolean) {
-  const { canvas, frame } = createCombatTestEnvironment();
+  const combatCues = new Set<string>();
+  const { canvas, frame } = createCombatTestEnvironment(state.equippedLaws.length
+    ? (text) => { if (/^[\p{Script=Han}]+$/u.test(text)) combatCues.add(text); } : undefined);
   seedCombatRandom(seed);
   const stats = computeDerivedStats(state);
   const tags: ArchetypeTag[] = [
@@ -146,7 +148,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
     }
     frame();
   }
-  const result = { peak: Math.round(bossPeak), cleared, ended, maxIntent, casts };
+  const result = { peak: Math.round(bossPeak), cleared, ended, maxIntent, casts, combatCues };
   engine.destroy();
   return result;
 }
@@ -408,5 +410,18 @@ describe('V2.5 数值体检', () => {
     expect(rates.at(-1)!).toBeLessThan(1_000_000);
     expect(rates.at(-1)!).toBeCloseTo(rates[85], 4);
     expect(evaluateGameCave(state).totalQiPerSec).toBeGreaterThan(firstCave.totalQiPerSec);
+  });
+
+  it('重瞳、香火双法则在 Canvas 实战发红暴与共振，破壁提高实伤', () => {
+    const state = withSect(ordinaryLoadout(preparedRealm(9, 50)));
+    const axes = ['double_pupil', 'incense_mandate', 'wall_word'];
+    const woven = { ...state, learnedLaws: axes, equippedLaws: axes.slice(0, 2) };
+    const first = runFight(woven, 456, 50, 51, 60, false);
+    expect(first.combatCues).toContain('天道红暴');
+    expect(first.combatCues).toContain('香火天威');
+    const ordinary = runFight(state, 729, 50, 51, 60, false);
+    const breach = runFight({ ...woven, equippedLaws: ['wall_word'] }, 729, 50, 51, 60, false);
+    expect(breach.combatCues).toContain('破壁真言');
+    expect(breach.peak).toBeGreaterThan(ordinary.peak);
   });
 });

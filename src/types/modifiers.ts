@@ -1,3 +1,5 @@
+import type { LawRules } from '../data/laws';
+
 export type StatId =
   | 'qiPerSec'
   | 'spiritPerSec'
@@ -91,6 +93,8 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  lawRules?: LawRules;
+  activeLawIds?: string[];
   /** 便于 UI 透明展示跨系统黑科技桥接数值 */
   bridges: {
     poisonMultiplierFromToxicity: number;

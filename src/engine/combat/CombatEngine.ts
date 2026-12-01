@@ -3,6 +3,7 @@ import { HERBS } from '../../data/herbs';
 import { BOON_MAP } from '../../data/roguelike';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
+import { towerEssence } from '../lawEngine';
 import { effectiveDropRate, effectiveToxicity } from '../mathCurves';
 import {
   BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
@@ -46,6 +47,7 @@ interface VisualEffect {
   tx?: number;
   ty?: number;
   radius?: number;
+  tone?: string;
   life: number;
   maxLife: number;
 }
@@ -128,6 +130,7 @@ export class CombatEngine {
   private playerHp = 120;
   private playerMaxHp = 120;
   private invulnTimer = 0;
+  private lifeGuardUsed = false;
 
   private wave = 1;
   private maxWaveReached = 0;
@@ -305,8 +308,9 @@ export class CombatEngine {
     this.emitHud();
   }
 
-  private settleWaveLoot(): void {
+  private settleWaveLoot(essence = 0): void {
     const loot = this.runLoot;
+    if (essence > 0) loot.daoEssence = essence;
     this.runLoot = emptyLoot();
     this.callbacks.onWaveClear(this.wave, loot);
   }
@@ -328,6 +332,11 @@ export class CombatEngine {
     inkSynth.playBreakthrough();
     const targets = [...this.enemies];
     for (const enemy of targets) this.damageEnemy(enemy, ultDmg, true, 'true', '#e5b95c');
+    const refund = stats.laws.ultimateRefund;
+    if (refund && targets.length) {
+      this.ultimateCharge = Math.min(100, this.ultimateCharge + Math.min(refund.max, targets.length * refund.perTarget));
+      this.announceLaw(this.player, '雷池返照', '#cddffd');
+    }
     if (stats.triggers.has('ultimate_thunderstorm')) {
       for (const target of targets.filter((enemy) => enemy.hp > 0).slice(0, 6)) {
         this.spawnThunder(target, ultDmg * .65, stats);
@@ -337,6 +346,7 @@ export class CombatEngine {
   }
 
   private setupWave(waveNum: number): void {
+    this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
     const isBossWave = waveNum % 5 === 0;
@@ -395,6 +405,7 @@ export class CombatEngine {
       ultimateMult,
       dropRate: effectiveDropRate(dropRate),
       triggers,
+      laws: base.lawRules ?? {},
     };
   }
 
@@ -458,16 +469,13 @@ export class CombatEngine {
         this.laserTimer = 0.45;
         const target = this.enemies[Math.floor(Math.random() * this.enemies.length)];
         const beamDmg = stats.caveLaserDps * 0.45;
-        this.effects.push({
-          kind: 'laser_beam',
-          x: this.player.x,
-          y: this.player.y,
-          tx: target.x,
-          ty: target.y,
-          life: 0.18,
-          maxLife: 0.18,
-        });
-        this.damageEnemy(target, beamDmg, false, 'true', '#e5b95c');
+        const echoScale = stats.laws.laserEcho;
+        const echo = echoScale ? this.enemies.find((enemy) => enemy !== target) : undefined;
+        this.castBeam(target, beamDmg);
+        if (echo && echoScale) {
+          this.castBeam(echo, beamDmg * echoScale, target, '#8ce8bf');
+          this.announceLaw(echo, '星轨回响', '#8ce8bf');
+        }
         if (stats.triggers.has('cave_overload') && ++this.laserShots % 3 === 0) {
           this.effects.push({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 110, life: .36, maxLife: .36 });
           this.addShake(4);
@@ -487,7 +495,18 @@ export class CombatEngine {
         const target = this.findNearestEnemy(this.player.x, this.player.y)!;
         this.effects.push({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 135, life: .42, maxLife: .42 });
         const group = this.enemies.filter((enemy) => Math.hypot(enemy.x - target.x, enemy.y - target.y) <= 135).slice(0, 5);
-        for (const enemy of group) this.damageEnemy(enemy, stats.sectFormationDps * 1.8, false, 'true', '#f2cf86');
+        const mandate = stats.laws.incenseCrit;
+        const critical = mandate && Math.random() < mandate.chance ? mandate : undefined;
+        const pulse = stats.sectFormationDps * 1.8;
+        for (const enemy of group) this.damageEnemy(enemy, pulse * (critical?.damage ?? 1), !!critical, 'true', '#f2cf86');
+        if (critical) {
+          this.announceLaw(target, '香火天威', '#ffe3a5');
+          const echo = target.hp > 0 ? target : this.findNearestEnemy(target.x, target.y);
+          if (echo) {
+            this.castBeam(echo, Math.max(pulse * .25, stats.caveLaserDps * .45) * critical.laser, this.player, '#ffdda6');
+            this.spawnThunder(echo, pulse * critical.thunder, stats);
+          }
+        }
       }
     }
 
@@ -520,6 +539,14 @@ export class CombatEngine {
       for (const e of this.enemies) {
         if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 9) {
           this.damageEnemy(e, p.damage, p.isCrit, 'sword', p.isCrit ? '#e5b95c' : '#4fd1c5');
+          const redCrit = stats.laws.redCrit;
+          if (p.isCrit && redCrit && Math.random() < redCrit.chance) {
+            const echo = e.hp > 0 ? e : this.findNearestEnemy(e.x, e.y);
+            if (echo) {
+              this.announceLaw(echo, '天道红暴', '#ff9069');
+              this.damageEnemy(echo, p.damage * redCrit.damage, true, 'sword', '#ff9069');
+            }
+          }
           if (stats.swordTrueFraction > 0) this.damageEnemy(e, p.damage * stats.swordTrueFraction, false, 'true', '#f4deaf');
           // 丹毒流附加毒伤
           if (toxicity > 5 && stats.poisonMult > 1.05) {
@@ -538,6 +565,7 @@ export class CombatEngine {
             if (target) {
               this.effects.push({ kind: 'sword_rain', x: target.x, y: target.y, radius: 80, life: .28, maxLife: .28 });
               this.damageEnemy(target, stats.swordDamage * 3.3, true, 'true', '#bff9dd');
+              if (redCrit) this.spawnThunder(target, stats.swordDamage * redCrit.shadowThunder, stats);
             }
           }
           hit = true;
@@ -666,7 +694,7 @@ export class CombatEngine {
         this.collectOrb(orb, nearby);
       }
       this.orbs = [];
-      this.settleWaveLoot();
+      this.settleWaveLoot(towerEssence(this.wave));
       if (this.wave % 4 === 0) {
         this.encounter = rollEncounter(this.wave, this.seenEncounters);
         if (this.encounter) this.seenEncounters.add(this.encounter.id);
@@ -844,6 +872,16 @@ export class CombatEngine {
     this.shake = Math.max(this.shake, strength);
   }
 
+  private castBeam(target: Enemy, damage: number, source = this.player, color = '#e5b95c'): void {
+    this.effects.push({ kind: 'laser_beam', x: source.x, y: source.y, tx: target.x, ty: target.y, tone: color, life: .18, maxLife: .18 });
+    this.damageEnemy(target, damage, false, 'true', color);
+  }
+
+  private announceLaw(point: Vec2, text: string, color: string): void {
+    if (this.floatingNums.some((value) => value.text === text) || this.floatingNums.length >= 48) return;
+    this.floatingNums.push({ x: point.x, y: point.y - 30, vy: -28, text, color, scale: 1.22, life: .8 });
+  }
+
   private thunderFeedback(point: Vec2, strength: number): void {
     this.effects.push({ kind: 'thunder', ...point, life: 0.26, maxLife: 0.26 });
     this.addShake(strength);
@@ -862,7 +900,9 @@ export class CombatEngine {
     chainDepth = 0,
   ): void {
     if (enemy.hp <= 0) return;
-    const finalDmg = towerDamage(this.wave, rawDmg, enemy.maxHp, kind);
+    const wardBreak = this.callbacks.getStats().lawRules?.towerWardBreak;
+    const finalDmg = towerDamage(this.wave, rawDmg, enemy.maxHp, kind, wardBreak);
+    if (wardBreak && finalDmg > towerDamage(this.wave, rawDmg, enemy.maxHp, kind)) this.announceLaw(enemy, '破壁真言', '#e9c1fe');
 
     if (isCrit) {
       this.addShake(1.9);
@@ -929,7 +969,7 @@ export class CombatEngine {
     if (toxicity > 10 && chainDepth < MAX_CHAIN_DEPTH && stats.triggers.has('poison_explode_spread')) {
       const mastery = stats.triggers.has('poison_chain_mastery');
       const radius = mastery ? 132 : 96;
-      const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity) * .7)
+      const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity, stats.laws.toxinThreshold) * .7)
         * stats.poisonMult * Math.pow(.81, chainDepth);
       this.addShake(3.2);
       this.effects.push({
@@ -940,6 +980,11 @@ export class CombatEngine {
         life: 0.32,
         maxLife: 0.32,
       });
+      const channel = stats.laws.novaCharge;
+      if (channel && Math.random() < channel.chance) {
+        this.ultimateCharge = Math.min(100, this.ultimateCharge + channel.amount);
+        this.announceLaw(enemy, '逆毒化道', '#d9affb');
+      }
       const nearby = this.enemies.filter((other) => Math.hypot(other.x - enemy.x, other.y - enemy.y) <= radius);
       for (const other of nearby.slice(0, mastery ? 4 : 2)) {
         this.damageEnemy(other, novaDmg, false, 'poison', '#c084fc', chainDepth + 1);
@@ -952,7 +997,14 @@ export class CombatEngine {
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp <= 0) {
-      this.stopRun();
+      const cost = this.callbacks.getStats().lawRules?.lifeGuardCharge;
+      if (cost && !this.lifeGuardUsed && this.ultimateCharge >= cost) {
+        this.lifeGuardUsed = true;
+        this.ultimateCharge -= cost;
+        this.playerHp = 1;
+        this.effects.push({ kind: 'ultimate_ring', ...this.player, radius: 55, life: .45, maxLife: .45 });
+        this.announceLaw(this.player, '玄都护命', '#b3e8d5');
+      } else this.stopRun();
     }
   }
 
@@ -1095,12 +1147,15 @@ export class CombatEngine {
         ctx.fill();
         ctx.stroke();
       } else if (ef.kind === 'laser_beam' && ef.tx !== undefined && ef.ty !== undefined) {
-        ctx.strokeStyle = `rgba(229, 185, 92, ${alpha})`;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = ef.tone ?? '#e5b95c';
         ctx.lineWidth = 4;
         ctx.beginPath();
         ctx.moveTo(ef.x, ef.y);
         ctx.lineTo(ef.tx, ef.ty);
         ctx.stroke();
+        ctx.restore();
       } else if (ef.kind === 'ultimate_ring') {
         ctx.strokeStyle = `rgba(229, 185, 92, ${alpha})`;
         ctx.lineWidth = 4;

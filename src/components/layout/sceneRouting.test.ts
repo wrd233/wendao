@@ -26,6 +26,8 @@ describe('一屏场景与聚光灯', () => {
     ['sect', 'sect-first-job', 'sect:first-disciple'],
     ['sect', 'sect-manifest', 'sect:expedition'],
     ['refining', 'refine-start', 'refining:payment'],
+    ['laws', 'law-weave-double_pupil', 'laws:seal:double_pupil'],
+    ['laws', 'law-essence', 'laws:income'],
   ])('把 %s 的 %s 定位到正确的舞台或浮层', (system, anchor, expected) => {
     expect(sheetForGuide({ system, anchor, hint: '' })).toBe(expected);
   });

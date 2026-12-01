@@ -29,6 +29,9 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
       return anchor === 'sect-manifest' ? 'sect:expedition' : null;
     case 'refining':
       return anchor === 'refine-start' ? 'refining:payment' : null;
+    case 'laws':
+      return anchor === 'law-essence' ? 'laws:income' :
+        anchor.startsWith('law-weave-') ? `laws:seal:${anchor.slice('law-weave-'.length)}` : null;
     default:
       return null;
   }
