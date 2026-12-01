@@ -3,6 +3,7 @@ import { LAWS, LAW_MAP, LAW_SCHOOLS, type LawConfig } from '../../data/laws';
 import { activeLaws, canLearnLaw, lawSlots, nextWeavableLaw } from '../../engine/lawEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph, type InkTone } from '../visuals/InkGlyph';
@@ -65,7 +66,7 @@ export function LawsPanel() {
         </div>
       </div>
       {sheet && chosen && <InkSheet id={sheet} title={chosen.name} eyebrow={LAW_SCHOOLS[chosen.school]}>
-        <SheetItem glyph={lawGlyph(chosen)}><p>{chosen.effect}</p></SheetItem>
+        <SheetItem glyph={lawGlyph(chosen)}><p><TermText text={chosen.effect} /></p></SheetItem>
         <div className="sheet-actions">
           <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
             disabled={learned ? !chosenEquipped && !free : !canLearnLaw(state, chosen)}
@@ -80,10 +81,10 @@ export function LawsPanel() {
       </InkSheet>}
       {sheet === 'laws:income' && <InkSheet id="laws:income" title="道韵来处" eyebrow={`已蓄 ${formatNumber(state.daoEssence)}`}>
         <ul className="sheet-list">
-          <li><strong>锁妖塔</strong><p>清过第 50 层及以上，按每层结算道韵。</p></li>
-          <li><strong>闭关拓印</strong><p>拓印达第 50 层后，满效闭关按扫荡次数收道韵。</p></li>
-          <li><strong>掌中洞天</strong><p>每次封装获得道韵，升代时产出增加。</p></li>
-          <li><strong>宗门香火</strong><p>炼虚且香火达 6,000 后，新增香火每 550 点另炼一缕道韵。</p></li>
+          <li><strong>锁妖塔</strong><p><TermText text="清过第 50 层及以上，按每层结算道韵。" /></p></li>
+          <li><strong>闭关拓印</strong><p><TermText text="拓印达第 50 层后，满效闭关按扫荡次数收道韵。" /></p></li>
+          <li><strong>掌中洞天</strong><p><TermText text="每次封装掌中洞天获得道韵，升代时产出增加。" /></p></li>
+          <li><strong>宗门香火</strong><p><TermText text="炼虚且香火达 6,000 后，新增香火每 550 点另炼一缕道韵。" /></p></li>
         </ul>
         <div className="sheet-actions">
           <button className="ink-primary" data-guide="law-essence" onClick={() => { closeSheet(); state.setActiveTab('combat'); }}>前往锁妖塔</button>

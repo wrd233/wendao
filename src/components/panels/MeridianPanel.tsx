@@ -1,11 +1,14 @@
 import { REALM_VERSES } from '../../data/lore';
 import { useRef, useState } from 'react';
-import { Activity, Droplets, ScrollText, Sparkles, Swords, Wind, Zap } from 'lucide-react';
+import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 'lucide-react';
+import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
+import { overflowQiAmount, totalLongevityChests } from '../../engine/glossaryEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
 import { canUnlockMeridian } from '../../engine/meridianEngine';
+import { TermText } from '../glossary/TermText';
 import { CombatLedger } from '../layout/CombatLedger';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
@@ -40,6 +43,9 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const gates = breakthroughGates(state, stats.caveQiPerSec);
   const canBreakthrough = meetsBreakthroughRequirements(state, gates);
+  const overflowQi = overflowQiAmount(state);
+  const pendingChests = totalLongevityChests(state.longevityChests);
+  const canSink = overflowQi > 0 || state.spirit >= DEDUCTION_SPIRIT_COST || pendingChests > 0;
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const meditate = useRef<HTMLButtonElement>(null);
@@ -125,11 +131,15 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
         <DantianVessel fill={state.qi / realm.qiCap} gain={Math.max(6, stats.qiPerSec * 1.4)}
           ready={canBreakthrough} buttonRef={meditate} onMeditate={state.manualMeditate} />
         <div className="meditation-seals" role="group" aria-label="修行法门">
+          <button className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体六维总览与流派乘区">
+            <span><Hexagon size={20} aria-hidden="true" /></span>道体
+          </button>
           <button className="scene-seal" onClick={() => openSheet('meridian:map')} aria-label="经脉周天图">
             <span><Activity size={20} aria-hidden="true" /></span>经脉
           </button>
-          <button className="scene-seal" onClick={() => openSheet('meridian:ledger')} aria-label="战力乘区玉简">
-            <span><ScrollText size={20} aria-hidden="true" /></span>乘区
+          <button className="scene-seal" data-action-ready={canSink} onClick={() => openSheet('shell:temper')}
+            aria-label={canSink ? '淬体推演与岁华匣（有可用资源）' : '淬体推演与岁华匣'}>
+            <span><Flame size={20} aria-hidden="true" /></span>淬炼
           </button>
           {nextRealm && <button className="scene-seal" data-guide="breakthrough" data-ready={canBreakthrough}
             aria-label={canBreakthrough ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '查看破境条件'}
@@ -144,7 +154,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           <div id="meridian-detail" className="meridian-reading">
             {inspected ? <>
               <strong>{inspected.name}</strong>
-              <span>{inspected.modifiers.map(describeModifier).join('、')}</span>
+              <span><TermText text={inspected.modifiers.map(describeModifier).join('、')} /></span>
               <span>{unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
                 {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
                   const parent = MERIDIAN_NODES.find((node) => node.id === id)!;

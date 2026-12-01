@@ -1,4 +1,6 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Gift, Sparkles } from 'lucide-react';
+import { inkSynth } from '../../audio/inkSynth';
 import { LONGEVITY_CHEST_INTERVAL_SEC } from '../../data/longevity';
 import { CODEX_MAP } from '../../data/codex';
 import { HERB_MAP } from '../../data/herbs';
@@ -6,29 +8,51 @@ import { PILL_MAP } from '../../data/pills';
 import { INSCRIPTION_MAP } from '../../data/refining';
 import { VEIN_MAP } from '../../data/sect';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { totalLongevityChests } from '../../engine/glossaryEngine';
 import { offlineFollowUps } from '../../engine/offlineEngine';
 import { useGameStore } from '../../store/useGameStore';
-import type { SystemId } from '../../types/game';
+import type { LongevityChestRewards, SystemId } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { InkDialog } from './InkDialog';
+import { LongevityRewardCard } from './LongevityChestSheet';
 
 export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const summary = useGameStore((state) => state.pendingOfflineSummary);
   const dismiss = useGameStore((state) => state.dismissOfflineSummary);
   const unlocked = useGameStore((state) => state.unlockedSystems);
+  const longevityChests = useGameStore((state) => state.longevityChests);
+  const openLongevityChest = useGameStore((state) => state.openLongevityChest);
+  const [openedRewards, setOpenedRewards] = useState<LongevityChestRewards | null>(null);
+
   if (!summary) return null;
   const followUps = offlineFollowUps(summary, unlocked);
   const herbs = Object.entries(summary.herbsHarvested);
   const mutations = Object.entries(summary.mutatedHerbs);
   const pills = Object.entries(summary.pillsCrafted);
+  const pendingChests = totalLongevityChests(longevityChests);
+
+  const handleOpen = (all: boolean) => {
+    const rewards = openLongevityChest(all);
+    if (!rewards) return;
+    inkSynth.playBreakthrough();
+    setOpenedRewards(rewards);
+  };
+
+  const handleDismiss = () => {
+    setOpenedRewards(null);
+    dismiss();
+  };
 
   return (
-    <InkDialog eyebrow="昨夜闭关" title="出关简报" onClose={dismiss}>
+    <InkDialog eyebrow="昨夜闭关" title="出关简报" onClose={handleDismiss}>
       <div className="offline-dawn" aria-hidden="true"><span>归</span></div>
       <div className="ink-dialog-body space-y-4">
         <p className="text-sm text-[#e4d9c3]">
           闭关 {formatDuration(summary.elapsedSec)}
-          {summary.overflowSec > 0 && ` · 满效 ${formatDuration(summary.effectiveSec)}，余时凝结长生岁华匣`}
+          {summary.overflowSec > 0 && (
+            <> · 满效 {formatDuration(summary.effectiveSec)}，<TermText text="余时自动凝结长生岁华匣" /></>
+          )}
         </p>
         <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">
           {[
@@ -40,9 +64,33 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
             <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
-        {summary.overflowSec > 0 && <p>长生岁华匣 +{summary.longevityChestsGained}
-          {' · '}下只进度 {formatDuration(summary.longevityChestProgressSec)} / {formatDuration(LONGEVITY_CHEST_INTERVAL_SEC)}</p>}
-        {summary.daoEssenceGained > 0 && <p>道韵 +{formatNumber(summary.daoEssenceGained)}</p>}
+
+        {(summary.overflowSec > 0 || pendingChests > 0 || openedRewards) && (
+          <section className="offline-chests">
+            <div className="chest-tier-top">
+              <h3><Gift size={15} aria-hidden="true" /><TermText text="长生岁华匣" /></h3>
+              <span className="ink-tag ink-tag-gold num-tabular">
+                本次 +{summary.longevityChestsGained} · 待开 {pendingChests} 匣
+              </span>
+            </div>
+            <p className="ink-caption num-tabular">
+              下只进度 {formatDuration(summary.longevityChestProgressSec)} / {formatDuration(LONGEVITY_CHEST_INTERVAL_SEC)}
+            </p>
+            {openedRewards && <LongevityRewardCard rewards={openedRewards} />}
+            {pendingChests > 0 && (
+              <div className="sheet-actions">
+                <button type="button" className="ink-action" onClick={() => handleOpen(false)}>
+                  <Gift size={14} aria-hidden="true" />开启一匣
+                </button>
+                <button type="button" className="ink-primary" onClick={() => handleOpen(true)}>
+                  <Sparkles size={14} aria-hidden="true" />全部开启 ({pendingChests})
+                </button>
+              </div>
+            )}
+          </section>
+        )}
+
+        {summary.daoEssenceGained > 0 && <p><TermText text="道韵" /> +{formatNumber(summary.daoEssenceGained)}</p>}
         {summary.lawBounty > 0 && <p>须弥岁轮额外收获灵材 {summary.lawBounty} 份。</p>}
         {summary.openedMeridians.length > 0 && <p className="text-xs text-[#9de0ca]">前世道忆 · {summary.openedMeridians.join('、')}</p>}
         {herbs.length > 0 && (
@@ -94,13 +142,13 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
           {followUps.length > 0 && (
             <div className="offline-follow-ups">
               {followUps.map(({ system, label }) => (
-                <button key={system} className="ink-action" onClick={() => { dismiss(); onNavigate(system); }}>
+                <button key={system} className="ink-action" onClick={() => { handleDismiss(); onNavigate(system); }}>
                   纳于丹田并前往 · {label} <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
               ))}
             </div>
           )}
-          <button onClick={dismiss} className="ink-primary w-full">尽数纳于丹田</button>
+          <button onClick={handleDismiss} className="ink-primary w-full">尽数纳于丹田</button>
         </div>
       </div>
     </InkDialog>

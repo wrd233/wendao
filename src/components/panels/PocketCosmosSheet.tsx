@@ -4,6 +4,7 @@ import { inspectPocketSeal, installedPocketIds } from '../../engine/pocketCosmos
 import { useGameStore } from '../../store/useGameStore';
 import type { PocketCore } from '../../types/game';
 import { formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
@@ -73,7 +74,7 @@ export function PocketCosmosSheet({ cave, onChooseCore }: { cave: CaveEvalSummar
           badge={installed.has(core.id) ? '已嵌' : `${core.generation}代`}
           onClick={() => openSheet(`cave:pocket-core:${core.id}`)} />)}
       </div>}
-      <p>{draft.reason ? SEAL_PROMPTS[draft.reason] : `当前阵盘可炼为第 ${draft.yield.generation} 代洞天核。`}</p>
+      <p><TermText text={draft.reason ? SEAL_PROMPTS[draft.reason] : `当前阵盘可炼为第 ${draft.yield.generation} 代掌中洞天核。`} /></p>
       <div className="sheet-actions">
         <button className="ink-primary" data-guide="pocket-seal" disabled={!!draft.reason}
           onClick={() => openSheet('cave:pocket-confirm')}>预览封装</button>

@@ -11,6 +11,7 @@ import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { CaveCellState } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { FarmSprout } from '../visuals/FarmSprout';
@@ -168,7 +169,7 @@ export function CavePanel() {
         </div>
       </div>
       {sheet && buildingDetail && <InkSheet id={sheet} title={buildingDetail.name} eyebrow={`${ELEMENT_META[buildingDetail.element].label}行建筑`}>
-        <SheetItem glyph={buildingGlyph(buildingDetail)}><p>{buildingDetail.description}</p></SheetItem>
+        <SheetItem glyph={buildingGlyph(buildingDetail)}><p><TermText text={buildingDetail.description} /></p></SheetItem>
         <dl className="sheet-metrics"><div><dt>造价</dt><dd>{buildingDetail.costStones} 灵石</dd></div>
           <div><dt>聚灵</dt><dd>+{buildingDetail.baseQiPerSec}/秒</dd></div><div><dt>温养神识</dt><dd>+{buildingDetail.baseSpiritPerSec}/秒</dd></div></dl>
         <div className="sheet-actions"><button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`}
@@ -184,7 +185,7 @@ export function CavePanel() {
         </div>
       </InkSheet>}
       {sheet && seedDetail && <InkSheet id={sheet} title={seedDetail.name} eyebrow="灵田种子">
-        <SheetItem glyph={herbGlyph(seedDetail)}><p>{seedDetail.description}</p></SheetItem>
+        <SheetItem glyph={herbGlyph(seedDetail)}><p><TermText text={seedDetail.description} /></p></SheetItem>
         <dl className="sheet-metrics"><div><dt>播种费用</dt><dd>{seedDetail.seedCostStones} 灵石</dd></div>
           <div><dt>成熟</dt><dd>{formatDuration(seedDetail.growthSec)}</dd></div><div><dt>灵草库存</dt><dd>{state.herbs[seedDetail.id] ?? 0}</dd></div></dl>
         <div className="sheet-actions"><button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
@@ -193,7 +194,7 @@ export function CavePanel() {
       </InkSheet>}
       {sheet === 'cave:cell' && selectedCell && <InkSheet id="cave:cell" title={cellHerb?.name ?? cellBuilding?.name ?? '空地'} eyebrow={`第 ${selectedCell.row + 1} 行 · 第 ${selectedCell.col + 1} 列`}>
         {cellBuilding && <SheetItem glyph={cellHerb ? herbGlyph(cellHerb) : buildingGlyph(cellBuilding)}>
-          <p>{cellHerb ? cellHerb.description : cellBuilding.description}</p>
+          <p><TermText text={cellHerb ? cellHerb.description : cellBuilding.description} /></p>
         </SheetItem>}
         <dl className="sheet-metrics">
           <div><dt>阵位效率</dt><dd>×{cave.cells[selectedCell.row][selectedCell.col].efficiencyMult.toFixed(2)}</dd></div>
@@ -221,7 +222,7 @@ export function CavePanel() {
             return <span key={index} style={{ color: meta.color, background: meta.bg }}>{element === 'none' ? '·' : meta.label}</span>;
           })}
         </div>
-        <p>沿 4×3 外圈顺时针摆放，{order.map((element) => ELEMENT_META[element].label).join('、')}循环两轮，首尾相生，全洞府 ×{cave.cycleMultiplier.toFixed(1)}。</p>
+        <p><TermText text={`沿 4×3 外圈顺时针摆放，${order.map((element) => ELEMENT_META[element].label).join('、')}循环两轮，首尾五行相生结成五行大周天，全洞府 ×${cave.cycleMultiplier.toFixed(1)}。`} /></p>
         <dl className="sheet-metrics">
           <div><dt>相生</dt><dd>+{Math.round(elementGenerationBonus(rules.boosted) * 100)}%</dd></div>
           <div><dt>相克</dt><dd>{rules.counterResonance ? `共鸣 +${Math.round(rules.counterResonance * 100)}%` : '−35%'}</dd></div>

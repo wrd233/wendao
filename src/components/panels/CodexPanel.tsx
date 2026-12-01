@@ -8,6 +8,7 @@ import { towerKingAt } from '../../data/towerBestiary';
 import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
 import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
@@ -89,8 +90,8 @@ export function CodexPanel() {
         </div>
       </div>
       {sheet && selected && <InkSheet id={sheet} title={selected.name} eyebrow={`${RANK_NAMES[selected.rarity]} · ${known ? '已收录' : '待收录'}`}>
-        <SheetItem glyph={codexGlyph(selected)}><p>{known ? selected.description : selected.acquisition ?? '有缘可遇。'}</p></SheetItem>
-        {known && selected.acquisition && <p>出处 · {selected.acquisition}</p>}
+        <SheetItem glyph={codexGlyph(selected)}><p><TermText text={known ? selected.description : selected.acquisition ?? '有缘可遇。'} /></p></SheetItem>
+        {known && selected.acquisition && <p>出处 · <TermText text={selected.acquisition} /></p>}
       </InkSheet>}
       {sheet === 'codex:synergies' && <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies} 组`}>
         <p>收录跨世保留。每收录一条，暴击伤害倍率 +0.04。</p>
@@ -98,7 +99,7 @@ export function CodexPanel() {
           {CODEX_SYNERGIES.map((link) => (
             <li key={link.id}>
               <strong>{link.name}</strong>
-              <p>{link.description}</p>
+              <p><TermText text={link.description} /></p>
               <div className="ink-tags mt-1">
                 {link.requiredCodexIds.map((id) => (
                   <span className={`ink-tag ${discoveredSet.has(id) ? '' : 'ink-tag-gold'}`} key={id}>

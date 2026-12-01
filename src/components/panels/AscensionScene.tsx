@@ -9,6 +9,7 @@ import { useGameStore } from '../../store/useGameStore';
 import type { EpochInheritance } from '../../types/longLife';
 import { formatNumber } from '../../utils/format';
 import { GateProgress } from '../layout/GoalCompass';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
@@ -109,7 +110,7 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
         </div>
       </InkSheet>}
       {sheet && chosenTalent && <InkSheet id={sheet} title={chosenTalent.name} eyebrow={`第 ${rank}/${chosenTalent.maxRank} 阶`}>
-        <SheetItem glyph={talentGlyph}><p>{chosenTalent.description}</p></SheetItem>
+        <SheetItem glyph={talentGlyph}><p><TermText text={chosenTalent.description} /></p></SheetItem>
         <div className="sheet-actions">
           <button className="ink-primary" data-guide={`immortal-talent-${chosenTalent.id}`}
             disabled={!ascended || rank >= chosenTalent.maxRank || price > state.immortalSource}

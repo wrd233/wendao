@@ -7,6 +7,7 @@ import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { canBeginRefining, refiningCosts, type RefiningPayment } from '../../engine/refiningEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
@@ -87,7 +88,7 @@ export function RefiningPanel() {
         </div>
       </InkSheet>}
       {sheet === 'refining:affixes' && <InkSheet id="refining:affixes" title="天劫词条">
-        <ul className="sheet-list">{INSCRIPTIONS.map((affix) => <li key={affix.id}><strong>{affix.name}</strong><p>{affix.description}</p></li>)}</ul>
+        <ul className="sheet-list">{INSCRIPTIONS.map((affix) => <li key={affix.id}><strong>{affix.name}</strong><p><TermText text={affix.description} /></p></li>)}</ul>
         <p>穿戴后词条生效。选作护道法宝时，器灵与词条一起传承。</p>
       </InkSheet>}
     </SceneFrame>

@@ -86,7 +86,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
           <section className="save-reset">
             <h3 className="text-[#c7c0b0] text-sm">调试 · 模拟闭关</h3>
             <div className="mt-2 flex flex-wrap gap-2">
-              {[[1 / 6, '10 分钟'], [2, '2 小时'], [8, '8 小时'], [24, '24 小时']].map(([hours, label]) => (
+              {[[1 / 6, '10 分钟'], [2, '2 小时'], [8, '8 小时'], [24, '24 小时'], [36, '36 小时']].map(([hours, label]) => (
                 <button key={label} className="ink-action" onClick={() => { useGameStore.getState().simulateOfflineHours(Number(hours)); onClose(); }}>
                   {label}
                 </button>

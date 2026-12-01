@@ -1,4 +1,5 @@
 import type { DerivedStats } from '../../types/modifiers';
+import { TermText } from '../glossary/TermText';
 
 export function TowerPressure({ tower }: { tower: DerivedStats['tower'] }) {
   const metrics = [
@@ -7,7 +8,7 @@ export function TowerPressure({ tower }: { tower: DerivedStats['tower'] }) {
   ] as const;
   return (
     <section className="tower-pressure">
-      <h3>镇妖威压 <span className="ink-tag">历世最高 {tower.peak} 层</span></h3>
+      <h3><TermText text="镇妖威压" /> <span className="ink-tag">历世最高 {tower.peak} 层</span></h3>
       <dl className="sheet-metrics num-tabular">
         {metrics.map(([label, value]) => (
           <div key={label}><dt>{label}</dt><dd>+{((value - 1) * 100).toFixed(2)}%</dd></div>

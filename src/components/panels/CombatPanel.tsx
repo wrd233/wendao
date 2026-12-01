@@ -15,6 +15,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { InkDialog } from '../modals/InkDialog';
 import { InkSheet } from '../modals/InkSheet';
 import { TowerMilestoneSheet } from '../modals/TowerMilestoneSheet';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
@@ -245,7 +246,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       {hud.pausedForBoon && (
           <InkDialog eyebrow={`锁妖塔第 ${hud.wave} 层`} title={encounter?.name ?? (hud.openingPicksLeft ? '前尘机缘补抽' : '神通机缘三选一')}>
             <div className="ink-dialog-body space-y-4">
-              {encounter && <p className="text-sm text-[#cfc6b4]">{encounter.description}</p>}
+              {encounter && <p className="text-sm text-[#cfc6b4]"><TermText text={encounter.description} /></p>}
               {hud.openingPicksLeft > 0 && <p className="text-sm text-[#cfc6b4]">尚有 {hud.openingPicksLeft} 次补抽。择签后从第 {hud.wave} 层开战。</p>}
               {hud.autoChoiceTimeLeft !== null && (
                 <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后选择第一项。</p>
@@ -253,20 +254,57 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
               <div className="run-choices">
                 {encounter ? encounter.choices.map((choice, index) => {
                   const locked = encounterLocks[index];
+                  const pick = () => { if (!locked) engineRef.current?.pickEncounter(choice.id); };
                   return (
-                    <button key={choice.id} className="run-choice" disabled={!!locked} onClick={() => engineRef.current?.pickEncounter(choice.id)}>
+                    <div
+                      key={choice.id}
+                      role="button"
+                      tabIndex={locked ? -1 : 0}
+                      aria-disabled={!!locked}
+                      className={`run-choice ${locked ? 'is-disabled' : ''}`}
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest('[data-glossary-term]')) return;
+                        pick();
+                      }}
+                      onKeyDown={(event) => {
+                        if ((event.target as HTMLElement).closest('[data-glossary-term]')) return;
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          pick();
+                        }
+                      }}
+                    >
                       <strong>{choice.name}</strong>
-                      <span>{choice.description}</span>
+                      <span><TermText text={choice.description} interactiveParent /></span>
                       {locked && <small>{locked}</small>}
-                    </button>
+                    </div>
                   );
-                }) : hud.pendingBoonChoices.map((boon) => (
-                  <button key={boon.id} className={`run-choice rarity-${boon.rarity}`} onClick={() => engineRef.current?.pickBoon(boon.id)}>
-                    <small>{ARCHETYPE_LABEL[boon.archetype]} · {RARITY_LABEL[boon.rarity]}</small>
-                    <strong>{boon.name}</strong>
-                    <span>{boon.description}</span>
-                  </button>
-                ))}
+                }) : hud.pendingBoonChoices.map((boon) => {
+                  const pick = () => engineRef.current?.pickBoon(boon.id);
+                  return (
+                    <div
+                      key={boon.id}
+                      role="button"
+                      tabIndex={0}
+                      className={`run-choice rarity-${boon.rarity}`}
+                      onClick={(event) => {
+                        if ((event.target as HTMLElement).closest('[data-glossary-term]')) return;
+                        pick();
+                      }}
+                      onKeyDown={(event) => {
+                        if ((event.target as HTMLElement).closest('[data-glossary-term]')) return;
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          pick();
+                        }
+                      }}
+                    >
+                      <small>{ARCHETYPE_LABEL[boon.archetype]} · {RARITY_LABEL[boon.rarity]}</small>
+                      <strong>{boon.name}</strong>
+                      <span><TermText text={boon.description} interactiveParent /></span>
+                    </div>
+                  );
+                })}
               </div>
               <div className="flex flex-wrap gap-2">
                 {!encounter && hud.boonRerollsLeft > 0 && <button className="ink-action" onClick={() => engineRef.current?.rerollBoons()}>
@@ -290,12 +328,12 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         {hud.encounterOutcome && <p role="status">{hud.encounterOutcome}</p>}
         <h3>本局机缘 · {hud.activeBoons.length}</h3>
         {hud.activeBoons.length ? <ul className="sheet-list">{hud.activeBoons.map((boon, index) => (
-          <li key={`${boon.id}-${index}`}><strong>{boon.name}</strong><p>{boon.description}</p></li>
+          <li key={`${boon.id}-${index}`}><strong>{boon.name}</strong><p><TermText text={boon.description} /></p></li>
         ))}</ul> : <p>每破 2 层抽取一枚机缘签。</p>}
       </InkSheet>}
       {sheet === 'combat:prepare' && <InkSheet id="combat:prepare" title="入塔准备">
         <button className="ink-action" onClick={() => openSheet('combat:milestones')}><Stamp size={15} aria-hidden="true" />查看镇妖碑秘宝</button>
-        <p>{segment.description}</p>
+        <p><TermText text={segment.description} /></p>
         <p>移动指针御风。躲开妖王的扇斩、落雷、妖环与冲锋可蓄积神通。妖王剩半血时会暴走。按空格或点按充满的神通可打断蓄势，并驱散近身妖弹。</p>
         <p>疾影妖狼从侧翼逼近，玄甲盾妖抵御剑伤。朱焰妖师停步发射慢弹，噬灵蛊母倒下后会放出小蛊。</p>
         <label className="sheet-field">入塔起始层
@@ -314,7 +352,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
           </label>
           <button className="ink-action self-end" type="submit">选定层数</button>
         </form>}
-        <p>已拓 {imprintedSweepWave} 层 · 最高 {bestTowerWave} 层。拓印后，闭关可按新层数扫荡。</p>
+        <p><TermText text={`已拓 ${imprintedSweepWave} 层 · 最高 ${bestTowerWave} 层。拓印后，闭关可按新层数扫荡。`} /></p>
         <h3>入塔法宝 · {equippedRelics.length}/{relicLimit}</h3>
         <div className="tile-grid">
           {ownedRelics.map((id) => {
@@ -327,7 +365,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       </InkSheet>}
       {sheet === 'combat:milestones' && <TowerMilestoneSheet />}
       {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow="入塔法宝">
-        <SheetItem glyph={relicGlyph(relic)}><p>{relic.description}</p></SheetItem>
+        <SheetItem glyph={relicGlyph(relic)}><p><TermText text={relic.description} /></p></SheetItem>
         <div className="sheet-actions">
           <button className="ink-primary" disabled={hud.running || (!equipped && equippedRelics.length >= relicLimit)}
             onClick={() => useGameStore.getState().toggleEquipRelic(relic.id)}>{equipped ? '卸下法宝' : '穿戴法宝'}</button>

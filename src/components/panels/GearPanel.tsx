@@ -9,6 +9,7 @@ import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engi
 import { relicSlots, techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { CombatLedger } from '../layout/CombatLedger';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, relicGlyph } from '../visuals/InkGlyph';
@@ -107,7 +108,7 @@ export function GearPanel() {
         </div>
       </div>
       {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={RANK_NAMES[relic.rarity]}>
-        <SheetItem glyph={relicGlyph(relic)}><p>{relic.description}</p></SheetItem>
+        <SheetItem glyph={relicGlyph(relic)}><p><TermText text={relic.description} /></p></SheetItem>
         {owned ? <>
           <div className="relic-detail-level">
             <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
@@ -116,17 +117,17 @@ export function GearPanel() {
           <p>穿戴后由庚金剑池温养。</p>
           {inscription && <div className="sheet-inscription">
             <strong><Zap size={15} aria-hidden="true" />{INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}</strong>
-            <p>{INSCRIPTION_MAP[inscription.id].description}</p>
+            <p><TermText text={INSCRIPTION_MAP[inscription.id].description} /></p>
           </div>}
           <div className="sheet-actions">
             <button className="ink-primary" disabled={!equippedRelic && state.equippedRelics.length >= relicLimit}
               onClick={() => state.toggleEquipRelic(relic.id)}>{equippedRelic ? '卸下法宝' : '穿戴法宝'}</button>
             {!equippedRelic && state.equippedRelics.length >= relicLimit && <span>法宝槽已满</span>}
           </div>
-        </> : <p>{relic.acquisition ?? (relic.sweepMinWave ? `拓印 ${relic.sweepMinWave} 层扫荡` : `第 ${relic.dropWave} 层掉落`)}</p>}
+        </> : <p><TermText text={relic.acquisition ?? (relic.sweepMinWave ? `拓印 ${relic.sweepMinWave} 层扫荡` : `第 ${relic.dropWave} 层掉落`)} /></p>}
       </InkSheet>}
       {sheet && technique && <InkSheet id={sheet} title={technique.name} eyebrow={ARCHETYPE_LABEL[technique.archetype]}>
-        <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p>{technique.description}</p></SheetItem>
+        <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p><TermText text={technique.description} /></p></SheetItem>
         {!learned && <dl className="sheet-metrics">
           <div><dt>参悟费用</dt><dd>{technique.unlockCostStones} 灵石</dd></div>
           {technique.unlockWave && <div><dt>塔层门槛</dt><dd>{technique.unlockWave} 层</dd></div>}

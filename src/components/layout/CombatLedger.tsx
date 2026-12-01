@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LAW_MAP } from '../../data/laws';
 import type { CombatLayers, DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { TowerPressure } from './TowerPressure';
 
 const DAMAGE_ROWS = [
@@ -43,12 +44,12 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
         <div><dt>独立</dt><dd>{factor(layer.more)}</dd></div>
         <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat > 0 && `基础 +${formatNumber(layer.bridgeFlat)} · `}{factor(layer.bridgeMore)}</dd></div>
       </dl>
-      <p>{bridgeNote[selected]}{layer.compression !== undefined && layer.compression < 1 && ` 当前软上限折算 ${factor(layer.compression)}。`}</p>
+      <p><TermText text={`${bridgeNote[selected]}${layer.compression !== undefined && layer.compression < 1 ? ` 当前软上限折算 ${factor(layer.compression)}。` : ''}`} /></p>
       <TowerPressure tower={stats.tower} />
       {!!stats.activeLawIds?.length && <>
         <h3>生效法则</h3>
         <ul className="sheet-list">{stats.activeLawIds.map((id) => (
-          <li key={id}><strong>{LAW_MAP[id].name}</strong><p>{LAW_MAP[id].effect}</p></li>
+          <li key={id}><strong>{LAW_MAP[id].name}</strong><p><TermText text={LAW_MAP[id].effect} /></p></li>
         ))}</ul>
       </>}
     </div>

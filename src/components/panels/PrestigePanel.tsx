@@ -8,6 +8,7 @@ import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { canReincarnate, prestigeBreakdown } from '../../engine/prestigeEngine';
 import { activePracticeTrial, inheritanceSlots, practiceTrialProgress } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, InkGlyph, relicGlyph } from '../visuals/InkGlyph';
@@ -69,7 +70,7 @@ export function PrestigePanel() {
         {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
       </div>}
       {sheet && destiny && <InkSheet id={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]}>
-        <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><p>{destiny.description}</p></SheetItem>
+        <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><p><TermText text={destiny.description} /></p></SheetItem>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
           <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
         </div>}
@@ -122,7 +123,7 @@ export function PrestigePanel() {
         </div>
       </InkSheet>}
       {sheet && upgrade && <InkSheet id={sheet} title={upgrade.name} eyebrow={`已悟 ${level}/${upgrade.maxLevel} 阶`}>
-        <SheetItem glyph={{ kind: 'book', tone: 'gold' }}><p>{upgrade.description}</p></SheetItem>
+        <SheetItem glyph={{ kind: 'book', tone: 'gold' }}><p><TermText text={upgrade.description} /></p></SheetItem>
         <div className="sheet-actions">
           <button className="ink-primary" disabled={level >= upgrade.maxLevel || state.daoFruits < cost}
             onClick={() => state.buyDaoUpgrade(upgrade.id)}>{level >= upgrade.maxLevel ? '已圆满' : `参悟 · ${cost} 道果`}</button>

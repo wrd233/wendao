@@ -799,8 +799,9 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
   text-align: left;
   cursor: pointer;
 }
-.run-choice:not(:disabled):hover { background: #2c292b; border-color: #f3cd80; }
-.run-choice:disabled { opacity: .63; cursor: not-allowed; }
+.run-choice:not(:disabled):not(.is-disabled):hover { background: #2c292b; border-color: #f3cd80; }
+.run-choice:disabled, .run-choice.is-disabled { opacity: .63; cursor: not-allowed; }
+.run-choice:focus-visible { outline: 2px solid var(--ink-jade); outline-offset: 2px; }
 .run-choice strong { font-size: .9rem; color: #f5d992; }
 .run-choice span { color: #dfd6c4; font-size: .79rem; }
 .run-choice small { color: #bcb0d2; font-size: .7rem; }

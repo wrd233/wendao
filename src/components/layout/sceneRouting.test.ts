@@ -42,5 +42,8 @@ describe('一屏场景与聚光灯', () => {
     expect(sheetBelongsToScene('prestige:ascension:start', 'prestige')).toBe(true);
     expect(sheetBelongsToScene('prestige:ascension:talent:primordial_memory', 'laws')).toBe(false);
     expect(sheetBelongsToScene('shell:gates', 'combat')).toBe(true);
+    expect(sheetBelongsToScene('shell:daobody', 'meridian')).toBe(true);
+    expect(sheetBelongsToScene('shell:temper', 'cave')).toBe(true);
+    expect(sheetBelongsToScene('shell:chests', 'combat')).toBe(true);
   });
 });

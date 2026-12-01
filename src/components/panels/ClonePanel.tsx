@@ -9,6 +9,7 @@ import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, meetsAuthority, ri
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
+import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { relicGlyph, type InkTone } from '../visuals/InkGlyph';
@@ -63,7 +64,7 @@ export function ClonePanel() {
         ))}
       </div>
       {sheet && slot && job && <InkSheet id={sheet} title={`分身 ${['一', '二', '三'][jobIndex]}`} eyebrow={job.name}>
-        <SheetItem glyph={{ kind: 'figure', tone: JOB_TONES[slot.job] }}><p>{job.description}</p></SheetItem>
+        <SheetItem glyph={{ kind: 'figure', tone: JOB_TONES[slot.job] }}><p><TermText text={job.description} /></p></SheetItem>
         <label className="sheet-field" data-guide={`clone-job-${jobIndex}`}>派遣岗位
           <select className="ink-select" value={slot.job} onChange={(event) => {
             const nextJob = event.target.value as CloneJob;

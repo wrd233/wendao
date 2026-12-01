@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Gem, Hourglass, ScrollText, Settings2 } from 'lucide-react';
+import { Gem, Gift, Hourglass, ScrollText, Settings2 } from 'lucide-react';
+import { GlossaryProvider } from './components/glossary/GlossaryContext';
+import { GlossaryPopover } from './components/glossary/GlossaryPopover';
 import { GoalCompass } from './components/layout/GoalCompass';
 import { ResourceJade } from './components/layout/ResourceJade';
 import { JadeDispatch } from './components/layout/JadeDispatch';
@@ -8,7 +10,10 @@ import { SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
+import { DaoBodySheet } from './components/modals/DaoBodySheet';
+import { LongevityChestSheet } from './components/modals/LongevityChestSheet';
 import { RefiningModal } from './components/modals/RefiningModal';
+import { ResourceSinkSheet } from './components/modals/ResourceSinkSheet';
 import { SaveModal } from './components/modals/SaveModal';
 import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
@@ -17,6 +22,7 @@ import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
 import { isSceneIntroId } from './data/lore';
+import { totalLongevityChests } from './engine/glossaryEngine';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
@@ -52,6 +58,7 @@ export default function App() {
   const quest = mainQuestView(state, cave, goal.gates);
   const attention = gameAttention(state, stats, goal.ready);
   const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - 60;
+  const pendingChests = totalLongevityChests(state.longevityChests);
   const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
     state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
@@ -75,20 +82,20 @@ export default function App() {
     setGuide(null);
   }, []);
   const sceneUi = useMemo(() => ({ sheet, guide, openSheet, closeSheet }), [sheet, guide, openSheet, closeSheet]);
-  const { rememberSceneIntro, saveEpoch } = state;
+  const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
   useLayoutEffect(() => {
     if (!firstIntro) return;
     setArriving({ scene: firstIntro, epoch: saveEpoch });
     rememberSceneIntro(firstIntro);
   }, [firstIntro, rememberSceneIntro, saveEpoch]);
-  const navigate = (system: SystemId) => {
+  const navigate = useCallback((system: SystemId) => {
     closeSheet();
-    state.setActiveTab(system);
-  };
-  const navigateToGoal = (system: SystemId) => {
+    setActiveTab(system);
+  }, [closeSheet, setActiveTab]);
+  const navigateToGoal = useCallback((system: SystemId) => {
     navigate(system);
     window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
-  };
+  }, [navigate]);
 
   const followGuide = (target: QuestRoute) => {
     const next = sheetForGuide(target);
@@ -157,23 +164,45 @@ export default function App() {
   }, []);
 
   return (
+    <GlossaryProvider onNavigate={navigateToGoal} onOpenSheet={openSheet}>
     <SceneUiContext.Provider value={sceneUi}>
     <div ref={shell} className="app-shell" data-quest-ready={!!quest?.ready}>
       <header className="app-masthead">
         <div className="masthead-content">
-          <div className="masthead-brand">
+          <button
+            type="button"
+            className="masthead-brand masthead-brand-btn"
+            onClick={() => openSheet('shell:daobody')}
+            aria-label={`打开道体总览玉简，当前 ${realm.name}，第 ${state.reincarnationCount + 1} 世`}
+            title="查看道体六维总览与属性溯源"
+          >
             <span className="masthead-seal ink-seal" aria-hidden="true">长生</span>
             <div>
               <h1>问鼎长生录</h1>
-              <p><strong className="realm-name">{realm.name}</strong><span className="masthead-life"> · 第 {state.reincarnationCount + 1} 世</span></p>
+              <p>
+                <strong className="realm-name">{realm.name}</strong>
+                <span className="masthead-life"> · 第 {state.reincarnationCount + 1} 世</span>
+                <span className="masthead-daobody-cue" aria-hidden="true">道体</span>
+              </p>
             </div>
-          </div>
+          </button>
           <div className="masthead-resources">
-            <ResourceJade kind="qi" value={state.qi} cap={realm.qiCap} rate={stats.qiPerSec} />
-            <ResourceJade kind="spirit" value={state.spirit} cap={stats.spiritMax} />
+            <ResourceJade kind="qi" value={state.qi} cap={realm.qiCap} rate={stats.qiPerSec} onClick={() => openSheet('shell:temper')} />
+            <ResourceJade kind="spirit" value={state.spirit} cap={stats.spiritMax} onClick={() => openSheet('shell:temper')} />
           </div>
           <div className="masthead-assets num-tabular">
             <span className="masthead-stones" aria-label={`灵石 ${formatNumber(state.spiritStones)}`} title="灵石"><Gem size={15} aria-hidden="true" /><strong>{formatNumber(state.spiritStones)}</strong></span>
+            {pendingChests > 0 && (
+              <button
+                type="button"
+                onClick={() => openSheet('shell:chests')}
+                className="ink-action dew-button chest-button chest-ready"
+                aria-label={`长生岁华匣，待开 ${pendingChests} 匣`}
+                title="开启长生岁华匣"
+              >
+                <Gift size={15} aria-hidden="true" /> {pendingChests}
+              </button>
+            )}
             <button type="button" onClick={state.useTimeDewWarp} disabled={!canWarp} className={`ink-action dew-button ${canWarp ? 'dew-ready' : ''}`}
               aria-label={`岁月凝露 ${Math.floor(state.timeDew)}`} title="消耗 1 滴岁月凝露开启 5× 流速 60 秒">
               <Hourglass size={15} aria-hidden="true" /> {Math.floor(state.timeDew)}
@@ -228,6 +257,9 @@ export default function App() {
       <span className="sr-only" role="status">{guide?.hint}</span>
 
       {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+      {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
+      {sheet === 'shell:temper' && <ResourceSinkSheet />}
+      {sheet === 'shell:chests' && <LongevityChestSheet />}
       {introScene && <SceneIntroSheet key={`${introScene}-${saveEpoch}`} scene={introScene}
         onClose={autoIntro ? () => setArriving(null) : closeSheet} />}
       {showSave && !ritual && <SaveModal onClose={closeSheet} />}
@@ -235,7 +267,9 @@ export default function App() {
       <TribulationModal />
       <RefiningModal />
       <AscensionModal onNavigate={navigateToGoal} />
+      <GlossaryPopover />
     </div>
     </SceneUiContext.Provider>
+    </GlossaryProvider>
   );
 }

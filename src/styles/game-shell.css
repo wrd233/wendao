@@ -578,3 +578,658 @@ body { min-height: 0; }
   .law-library { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .law-library .item-tile { min-height: 4.35rem; --tile-glyph: 2.45rem; }
 }
+
+
+/* === V4.1 道体总览 · 协作铭牌 · 词条百科 · 无损资源池 · 长生岁华匣 === */
+
+.masthead-brand-btn {
+  text-align: left;
+  padding: .15rem .35rem .15rem .15rem;
+  border: 1px solid transparent;
+  border-radius: .42rem;
+  background: transparent;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+.masthead-brand-btn:hover {
+  border-color: #d7b47475;
+  background: #d7b47414;
+}
+.masthead-daobody-cue {
+  display: inline-block;
+  margin-inline-start: .36rem;
+  padding: .01rem .28rem;
+  border: 1px solid #8bd6bc66;
+  border-radius: .24rem;
+  background: #23433f88;
+  color: #b4eedb;
+  font-size: .68rem;
+  vertical-align: middle;
+}
+
+.resource-jade.is-interactive {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, box-shadow .16s ease;
+}
+.resource-jade.is-interactive:hover {
+  border-color: #e6c278b8;
+}
+.resource-jade.is-overflow {
+  border-color: #ecc46ec2;
+  box-shadow: inset 0 0 .7rem #e5b85348;
+}
+.resource-jade[data-kind="qi"].is-overflow .resource-liquid {
+  background: linear-gradient(#9b7f3e58, #78602c88 48%, #5b451db0 52%, #483615c8);
+  border-right-color: #f5d483d9;
+}
+.resource-jade.is-overflow .resource-jade-label b {
+  border-color: #f5d382b8;
+  background: #5c451b8a;
+  color: #ffebb6;
+}
+
+.chest-button.chest-ready {
+  border-color: #e6bd70b8;
+  background: #5c431f5c;
+  color: #ffe6ad;
+}
+.chest-button.chest-ready:hover {
+  border-color: #f7d58b;
+  background: #7554257a;
+}
+
+.dantian-vessel[data-overflow="true"] .dantian-orbit {
+  color: #f2cb79;
+  filter: drop-shadow(0 0 3px #f0be608c);
+}
+.dantian-vessel[data-overflow="true"] .dantian-label {
+  border-color: #e6c274a8;
+  background: #382c17;
+  color: #ffebb8;
+}
+.dantian-percent b {
+  display: inline-block;
+  margin-inline-end: .16rem;
+  padding: .02rem .22rem;
+  border: 1px solid #f4d284a8;
+  border-radius: .24rem;
+  background: #4e3914b5;
+  color: #ffebb6;
+  font-size: .72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.scene-seal[data-action-ready="true"] > span {
+  border-color: #82cbb3ba;
+  color: #caf6e3;
+  box-shadow: inset 0 0 0 3px #18222791, 0 0 .75rem #62c2a340;
+}
+
+.scene-header {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+}
+.scene-guide-plaque {
+  min-width: 0;
+  margin: 0 .18rem;
+  padding: .18rem .46rem;
+  border-left: 2px solid #d4b16f70;
+  border-radius: 0 .32rem .32rem 0;
+  background: #0d161c7a;
+  color: var(--ink-muted);
+  font-size: .75rem;
+  line-height: 1.42;
+}
+.scene-guide-plaque strong { font-weight: 700; }
+.guide-tone-jade { color: #8de3c7; }
+.guide-tone-gold { color: #f5d58c; }
+.guide-tone-violet { color: #d8b4fe; }
+
+/* 全局可点击词条百科 */
+.glossary-term {
+  display: inline;
+  padding: 0 .06rem;
+  margin: 0;
+  border: 0;
+  border-bottom: 1px dashed #8ad8c196;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  text-underline-offset: 2px;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
+}
+.glossary-term:hover, .glossary-term:focus-visible {
+  background: #53c7b524;
+  border-bottom-color: #f3cf82;
+  color: #fff0cc;
+}
+.glossary-term:focus-visible {
+  outline: 2px solid var(--ink-jade);
+  outline-offset: 1px;
+}
+
+.glossary-popover {
+  width: min(92vw, 24rem);
+  max-height: min(76dvh, 30rem);
+  padding: 0;
+  border: 1px solid #d8b56d96;
+  border-radius: .75rem;
+  background: linear-gradient(155deg, #212928, #151d25 56%, #111820);
+  box-shadow: 0 1rem 2.8rem #000c, inset 0 1px #f3d59822;
+  color: var(--ink-text);
+  overflow: clip;
+  animation: sheet-appear .16s ease-out;
+}
+.glossary-popover.is-anchored {
+  position: fixed;
+  margin: 0;
+}
+.glossary-popover::backdrop {
+  background: rgba(5, 9, 14, .42);
+}
+.glossary-popover-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+}
+.glossary-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+  padding: .68rem .85rem;
+  border-bottom: 1px solid #e5b95c30;
+}
+.glossary-popover-title {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+.glossary-popover-title h2 {
+  font-family: var(--font-display);
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: #f6dc9b;
+  white-space: nowrap;
+}
+.glossary-book-icon { color: #8de3c7; flex: none; }
+.glossary-back {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 1px solid #d5b4735c;
+  border-radius: .35rem;
+  background: #1b252b;
+  color: #eed6a1;
+  cursor: pointer;
+}
+.glossary-back:hover { border-color: var(--ink-gold); }
+.glossary-close {
+  position: static;
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.glossary-popover-body {
+  display: grid;
+  gap: .65rem;
+  padding: .8rem .9rem .95rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.glossary-summary {
+  color: #efe5d1;
+  font-size: .85rem;
+  line-height: 1.55;
+}
+.glossary-section-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  margin-bottom: .18rem;
+  font-size: .72rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  color: #a9d9c8;
+}
+.glossary-status {
+  padding: .52rem .65rem;
+  border: 1px solid #76c8b048;
+  border-radius: .45rem;
+  background: #122427b8;
+}
+.glossary-status p {
+  color: #d6f5e8;
+  font-size: .8rem;
+  line-height: 1.45;
+}
+.glossary-gain {
+  padding: .48rem .65rem;
+  border: 1px solid #d5b46e38;
+  border-radius: .45rem;
+  background: #141c24;
+}
+.glossary-gain p {
+  color: var(--ink-soft);
+  font-size: .8rem;
+  line-height: 1.48;
+}
+.glossary-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.glossary-jump {
+  min-height: 2.15rem;
+  padding: .34rem .72rem;
+  font-size: .8rem;
+}
+.glossary-locked {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: var(--ink-muted);
+  font-size: .78rem;
+}
+
+/* 道体总览玉简 & 六维水墨星图 */
+.daobody-tabs {
+  display: flex;
+  gap: .45rem;
+}
+.daobody-tabs [role="tab"] {
+  flex: 1;
+  min-height: 2.25rem;
+  padding: .35rem .75rem;
+}
+.daobody-tabs [role="tab"][aria-selected="true"] {
+  background: var(--ink-gold);
+  color: #17140d;
+  border-color: var(--ink-gold);
+}
+.daobody-layout {
+  display: grid;
+  gap: .85rem;
+}
+.daobody-overview {
+  display: grid;
+  grid-template-columns: minmax(13.5rem, 16.5rem) minmax(0, 1fr);
+  align-items: center;
+  gap: .85rem;
+  padding: .72rem;
+  border: 1px solid #d5b57444;
+  border-radius: .55rem;
+  background: radial-gradient(ellipse at 25% 50%, #263f3d44, transparent 62%), #111a21;
+}
+.radar-wrap {
+  width: 100%;
+  max-width: 16.5rem;
+  margin-inline: auto;
+}
+.six-attr-radar {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.radar-outer-halo {
+  fill: #0d161d78;
+  stroke: #d6b67330;
+  stroke-dasharray: 2 5;
+}
+.radar-web {
+  fill: none;
+  stroke: #9ab3aa2e;
+  stroke-width: 1;
+}
+.radar-web-outer {
+  stroke: #d8ba7d54;
+}
+.radar-axis {
+  stroke: #9ab3aa2c;
+  stroke-width: 1;
+}
+.radar-axis.is-selected {
+  stroke: #f0ca79aa;
+  stroke-width: 1.4;
+}
+.radar-shape {
+  stroke: #8de3c7;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  transition: all .22s ease;
+}
+.radar-vertex { cursor: pointer; }
+.radar-node { stroke: #101920; stroke-width: 1.2; }
+.radar-node-halo { fill: none; stroke-width: 1.4; opacity: .82; }
+.radar-label { font-family: var(--font-display); font-size: 11px; font-weight: 650; }
+.radar-value { font-size: 10px; font-weight: 650; }
+
+.daobody-summary {
+  display: grid;
+  gap: .62rem;
+  min-width: 0;
+}
+.daobody-rating {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .6rem;
+  padding-bottom: .45rem;
+  border-bottom: 1px solid #d8b87630;
+}
+.daobody-rating-label {
+  color: var(--ink-muted);
+  font-size: .78rem;
+  letter-spacing: .12em;
+}
+.daobody-rating strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: #f6dc9b;
+}
+.daobody-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+.daobody-attr-pill {
+  display: grid;
+  gap: .12rem;
+  padding: .46rem .52rem;
+  border: 1px solid #c9b27e42;
+  border-radius: .42rem;
+  background: #152129;
+  color: var(--ink-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+.daobody-attr-pill:hover {
+  border-color: var(--attr-color, #e5b95c);
+}
+.daobody-attr-pill.is-selected {
+  border-color: var(--attr-color, #e5b95c);
+  background: #223035;
+  box-shadow: inset 0 0 0 1px var(--attr-color, #e5b95c);
+}
+.daobody-attr-name {
+  font-size: .74rem;
+  color: var(--ink-muted);
+}
+.daobody-attr-pill strong {
+  font-size: 1.02rem;
+  color: var(--attr-color, #f4d694);
+}
+
+.daobody-detail {
+  display: grid;
+  gap: .65rem;
+  padding: .78rem .88rem;
+  border: 1px solid #d6b67448;
+  border-radius: .55rem;
+  background: #121c24;
+}
+.daobody-detail-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.daobody-detail-head h3 {
+  display: flex;
+  align-items: baseline;
+  gap: .45rem;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 700;
+}
+.daobody-detail-head h3 span {
+  font-family: var(--font-ui);
+  font-size: .76rem;
+  font-weight: 450;
+  color: var(--ink-muted);
+}
+.daobody-detail-score {
+  font-size: 1.18rem;
+  color: #f6dc9b;
+}
+.daobody-box-label {
+  display: inline-block;
+  font-size: .73rem;
+  font-weight: 650;
+  letter-spacing: .08em;
+  color: #a8d9c7;
+}
+.daobody-effect-box {
+  display: grid;
+  gap: .22rem;
+  padding: .55rem .68rem;
+  border: 1px solid #75c8ad40;
+  border-radius: .45rem;
+  background: #132729a8;
+}
+.daobody-effect-box p {
+  color: #e4f8ef;
+  font-size: .84rem;
+}
+.daobody-sources-box {
+  display: grid;
+  gap: .48rem;
+}
+.daobody-sources-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.daobody-source-list {
+  display: grid;
+  gap: .42rem;
+}
+.daobody-source-row {
+  display: grid;
+  gap: .2rem;
+}
+.daobody-source-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .8rem;
+}
+.daobody-source-name { color: #e8dcc5; }
+.daobody-source-val { color: var(--ink-muted); white-space: nowrap; }
+.daobody-source-val b { color: #f5d896; margin-inline-start: .3rem; }
+.daobody-source-track {
+  height: .32rem;
+  border-radius: 1rem;
+  background: #0a1016;
+  overflow: hidden;
+}
+.daobody-source-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  opacity: .84;
+}
+.daobody-hint {
+  margin-top: .15rem;
+}
+
+/* 淬体与推演 & 长生岁华匣 */
+.sink-feedback {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .52rem .72rem;
+  border: 1px solid #82d3b875;
+  border-radius: .45rem;
+  background: #173432b5;
+  color: #d6f7e8;
+  font-size: .81rem;
+}
+.sink-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.sink-card {
+  display: grid;
+  align-content: start;
+  gap: .58rem;
+  padding: .8rem;
+  border: 1px solid #d5b47044;
+  border-radius: .55rem;
+  background: #121c23;
+}
+.sink-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+.sink-card-head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  color: #f4d898;
+}
+.sink-desc {
+  color: var(--ink-soft);
+  font-size: .8rem;
+  line-height: 1.5;
+}
+.sink-preview {
+  padding: .42rem .58rem;
+  border: 1px solid #7bcbb045;
+  border-radius: .4rem;
+  background: #122528a8;
+  color: #cdeee0;
+  font-size: .79rem;
+}
+.sink-preview b { color: #f8de9d; }
+.sink-empty {
+  color: var(--ink-muted);
+  font-size: .79rem;
+}
+.sink-footer {
+  padding-top: .65rem;
+  border-top: 1px solid #d5b47030;
+}
+.sink-chest-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.sink-chest-strip > span {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  color: #e8d9be;
+  font-size: .83rem;
+}
+.sink-chest-strip > span svg { color: #f2cb79; }
+
+.chest-progress-card, .offline-chests {
+  display: grid;
+  gap: .48rem;
+  padding: .7rem .8rem;
+  border: 1px solid #deb86c58;
+  border-radius: .5rem;
+  background: linear-gradient(125deg, #3c301d6e, #141d24 68%);
+}
+.chest-progress-head, .chest-tier-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .82rem;
+}
+.chest-tier-top h3, .chest-tier-top strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .36rem;
+  color: #f6dc9b;
+}
+.chest-reveal {
+  display: grid;
+  gap: .45rem;
+  padding: .68rem .78rem;
+  border: 1px solid #e7c06e85;
+  border-radius: .48rem;
+  background: radial-gradient(ellipse at top, #5d451e5c, #131c23 76%);
+}
+.chest-reveal h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: #ffe39e;
+  font-family: var(--font-display);
+  font-size: .95rem;
+}
+.chest-herbs {
+  color: #a9e5cf;
+  font-size: .8rem;
+}
+
+@media (max-width: 44rem) {
+  .masthead-daobody-cue { display: none; }
+  .scene-guide-plaque {
+    margin: 0 .1rem;
+    padding: .14rem .36rem;
+    font-size: .72rem;
+    line-height: 1.35;
+  }
+  .meditation-seals { gap: clamp(.55rem, 3cqw, 1.3rem); }
+  .daobody-overview {
+    grid-template-columns: minmax(0, 1fr);
+    padding: .58rem;
+  }
+  .daobody-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sink-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .glossary-popover, .glossary-popover.is-anchored {
+    box-sizing: border-box;
+    position: fixed;
+    inset: auto 0 0;
+    top: auto;
+    left: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: min(72dvh, 28rem);
+    margin: 0;
+    border-inline: 0;
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
+  }
+  .glossary-popover-body {
+    padding-bottom: calc(.95rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glossary-popover, .radar-shape, .masthead-brand-btn, .resource-jade.is-interactive, .daobody-attr-pill {
+    animation: none !important;
+    transition: none !important;
+  }
+  .chest-button.chest-ready { outline: 1px solid #f0ca78; outline-offset: 1px; }
+}
