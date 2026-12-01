@@ -1,3 +1,4 @@
+import { immortalTalentRank } from '../data/ascension';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { getRealmByIndex } from '../data/realms';
 import type { GameState, MeridianNodeConfig } from '../types/game';
@@ -27,7 +28,8 @@ export function settleMeridianCultivation(
   let remaining = seconds;
   let rate = qiRate;
 
-  if (state.daoUpgrades.dao_auto_meridian > 0 && state.unlockedMeridians.length < MERIDIAN_NODES.length) {
+  if ((state.daoUpgrades.dao_auto_meridian > 0 || immortalTalentRank(state, 'primordial_memory') > 0) &&
+    state.unlockedMeridians.length < MERIDIAN_NODES.length) {
     const cap = getRealmByIndex(state.realmIndex).qiCap;
     for (;;) {
       const candidates = MERIDIAN_NODES.filter((node) => canUnlockMeridian({ qi: cap, unlockedMeridians: current.unlockedMeridians }, node));

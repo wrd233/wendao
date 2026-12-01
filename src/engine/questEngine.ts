@@ -1,3 +1,4 @@
+import { IMMORTAL_TALENTS } from '../data/ascension';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
 import { MAIN_QUEST, QUEST_VOLUMES, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
@@ -8,6 +9,7 @@ import { TECHNIQUES } from '../data/relicsAndTechniques';
 import { SECT_FOUNDING_COST, SPIRIT_VEINS, VEIN_MAP } from '../data/sect';
 import type { GameState, SystemId } from '../types/game';
 import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine';
+import { immortalTalentCost } from './ascensionEngine';
 import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
 import { canPlantHerb } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
@@ -92,6 +94,10 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
     case 'weave_law': return done(activeLaws(state).length > 0);
     case 'nest_pocket': return done(highestPocketGeneration(state) >= 2);
     case 'mahayana_realm': return reached(MAHAYANA_REALM_INDEX);
+    case 'ascend_immortal': return done(state.ascensionCount > 0);
+    case 'immortal_talent': return done(Object.values(state.immortalTalents).some((level) => level > 0));
+    case 'abyss_first': return [state.abyssBestWave, 61];
+    case 'abyss_imprint': return [state.imprintedSweepWave, 61];
   }
 }
 
@@ -208,11 +214,11 @@ function plantRoute(state: GameState) {
   if (plot) {
     if (state.selectedBuildingId === null) return route('cave', 'cave-building-herb_plot', '退出拆除，选灵田');
     const herb = HERB_MAP[state.selectedSeedId];
-    if (canPlantHerb(herb, state.discoveredCodex) && state.spiritStones >= herb.seedCostStones && plot.farm?.herbId !== herb.id) {
+    if (canPlantHerb(herb, state) && state.spiritStones >= herb.seedCostStones && plot.farm?.herbId !== herb.id) {
       return caveCellRoute(plot, `种下${herb.name}`);
     }
     const alternative = PLANTABLE_HERBS.find((seed) => seed.id !== plot.farm?.herbId &&
-      canPlantHerb(seed, state.discoveredCodex) && state.spiritStones >= seed.seedCostStones);
+      canPlantHerb(seed, state) && state.spiritStones >= seed.seedCostStones);
     return alternative ? route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`) : restoreStones();
   }
   const empty = cells.find((cell) => !cell.buildingId);
@@ -285,7 +291,8 @@ export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute 
 }
 
 function nextBreakthroughRoute(state: GameState, gates: BreakthroughGate[]) {
-  if (meetsBreakthroughRequirements(state, gates)) return route('meridian', 'breakthrough', '点此破境');
+  if (meetsBreakthroughRequirements(state, gates)) return state.realmIndex === MAHAYANA_REALM_INDEX ?
+    route('prestige', 'ascend-start', '选纪元传承，叩仙门') : route('meridian', 'breakthrough', '点此破境');
   const missing = gates.find((gate) => gate.id !== 'qi' && gate.current < gate.required) ??
     gates.find((gate) => gate.current < gate.required);
   return missing ? gateRoute(state, missing) : route('meridian', 'breakthrough', '查看破境条件');
@@ -336,18 +343,26 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
     case 'place_pocket': return pocketPlacementRoute(state) ?? pocketSealRoute(state);
     case 'nest_pocket': return pocketSealRoute(state, true);
     case 'weave_law': return lawRoute(state);
+    case 'immortal_talent': {
+      const first = IMMORTAL_TALENTS.find((talent) => state.immortalSource >= immortalTalentCost(talent, 0));
+      return first ? route('prestige', `immortal-talent-${first.id}`, '用仙源铭刻天赋')
+        : route('combat', 'abyss-enter', '破深渊新域收仙源');
+    }
+    case 'abyss_first': return route('combat', 'abyss-enter', '从第 61 层进入深渊');
+    case 'abyss_imprint': return route('combat', 'tower-imprint', '点此拓印深渊战绩');
     case 'foundation':
     case 'golden_core':
     case 'nascent_soul':
     case 'deity_or_rebirth':
     case 'void_refiner':
     case 'concord_realm':
-    case 'mahayana_realm': return nextBreakthroughRoute(state, gates);
+    case 'mahayana_realm':
+    case 'ascend_immortal': return nextBreakthroughRoute(state, gates);
   }
 }
 
 const BREAKTHROUGH_STEPS: readonly MainQuestId[] = [
-  'foundation', 'golden_core', 'nascent_soul', 'deity_or_rebirth', 'void_refiner', 'concord_realm', 'mahayana_realm',
+  'foundation', 'golden_core', 'nascent_soul', 'deity_or_rebirth', 'void_refiner', 'concord_realm', 'mahayana_realm', 'ascend_immortal',
 ];
 
 export function mainQuestView(state: GameState, cave = evaluateGameCave(state), gates = breakthroughGates(state, cave.totalQiPerSec)) {

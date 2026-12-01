@@ -1,0 +1,33 @@
+export const ABYSS_START = 61;
+export const ABYSS_BAND_SIZE = 15;
+const ABYSS_SEED = 0x732bd;
+
+export const ABYSS_CODEX_MILESTONES = [
+  { wave: ABYSS_START, id: 'codex_event_abyss_61', name: '踏入混沌', description: '飞升后收复混沌深渊首层。' },
+  { wave: ABYSS_START + ABYSS_BAND_SIZE - 1, id: 'codex_event_abyss_75', name: '初定天渊', description: '飞升后贯通混沌深渊第一域。' },
+] as const;
+
+const WARDS = [
+  { name: '玄骨', armorReduction: .61, poisonResist: .2, glanceThreshold: .045 },
+  { name: '净厄', armorReduction: .21, poisonResist: .73, glanceThreshold: .05 },
+  { name: '镇岳', armorReduction: .38, poisonResist: .37, glanceThreshold: .085 },
+  { name: '落星', armorReduction: .31, poisonResist: .48, glanceThreshold: .06 },
+] as const;
+
+const THREATS = [
+  { name: '流风', vitality: 1.03, speed: 1.24, danger: 1.08 },
+  { name: '晦雷', vitality: 1.08, speed: 1.06, danger: 1.32 },
+  { name: '玄潮', vitality: 1.28, speed: 1.08, danger: 1.12 },
+] as const;
+
+export function abyssBand(wave: number) {
+  return Math.floor(Math.max(0, wave - ABYSS_START) / ABYSS_BAND_SIZE);
+}
+
+export function abyssAffixes(wave: number) {
+  const band = abyssBand(wave);
+  const ward = WARDS[(band + ABYSS_SEED) % WARDS.length];
+  const hash = Math.imul((band ^ ABYSS_SEED) >>> 0, 0x45d9f3b) >>> 0;
+  const threat = THREATS[((hash ^ (hash >>> 16)) >>> 0) % THREATS.length];
+  return { band, ward, threat, minWave: ABYSS_START + band * ABYSS_BAND_SIZE };
+}

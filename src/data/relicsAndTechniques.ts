@@ -233,6 +233,36 @@ export const RELICS: RelicConfig[] = [
       [['poisonDamageMultiplier', 'more', 1.25], ['spiritPerSec', 'additive', .22]], [LIFE_LEECH]),
     dropWave: undefined, acquisition: '分身游历 · 黑市拍卖',
   },
+  {
+    ...relic('taichu_edge', '开天太初剑', 'mythic', 'sword', 65, '飞剑 +2，剑伤 ×1.38。暴击可召来虚空剑影。',
+      [['swordCount', 'flat', 2], ['swordDamage', 'more', 1.38]], [VOID_SWORD]),
+    upperRealm: true,
+  },
+  {
+    ...relic('star_palace', '周天星宿盘', 'mythic', 'formation', 75, '星轨伤害 ×1.65，地脉灵气能供养星轨。',
+      [['caveLaserDps', 'more', 1.65]], [CAVE_OVERLOAD]),
+    upperRealm: true, bridgeEffect: 'cave_qi_to_laser',
+  },
+  {
+    ...relic('heaven_drum', '开霄雷鼓', 'mythic', 'thunder', 90, '暴伤倍率 +1.1，神通引动护体雷暴。',
+      [['critChance', 'flat', .09], ['critMultiplier', 'flat', 1.1]], [THUNDERSTORM, LIFE_LEECH]),
+    upperRealm: true,
+  },
+  {
+    ...relic('lucent_vessel', '无垢净瓶', 'epic', 'universal', 0, '灵田生长加快，护体气血随斩妖回补。',
+      [['herbGrowthSpeed', 'additive', .5], ['spiritPerSec', 'additive', .36]], [LIFE_LEECH]),
+    upperRealm: true, dropWave: undefined, sweepMinWave: 65,
+  },
+  {
+    ...relic('primordial_gourd', '太虚万化壶', 'mythic', 'poison', 0, '毒伤 ×1.55，丹毒引动的飞剑伤害随之增强。',
+      [['poisonDamageMultiplier', 'more', 1.55], ['critMultiplier', 'flat', .64]]),
+    upperRealm: true, dropWave: undefined, sweepMinWave: 76, bridgeEffect: 'toxicity_to_damage',
+  },
+  {
+    ...relic('dusk_brocade', '归墟霞绫', 'mythic', 'universal', 0, '战利品 ×1.35，神识上限增加 1200。',
+      [['dropRateMultiplier', 'more', 1.35], ['spiritMax', 'flat', 1200]]),
+    upperRealm: true, dropWave: undefined, sweepMinWave: 91,
+  },
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

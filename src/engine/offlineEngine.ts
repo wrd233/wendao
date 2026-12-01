@@ -1,10 +1,11 @@
-import { HERBS, HERB_MAP } from '../data/herbs';
+import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary, SystemId } from '../types/game';
 import { advanceFurnace } from './alchemyEngine';
+import { divinedEssence, rollUpperRelic } from './ascensionEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
-import { mutationBonus, mutationChance, rollMutations } from './farmEngine';
+import { mutationBonus, rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
@@ -92,13 +93,9 @@ export function calculateOfflineProgress(
     const harvests = Math.floor(progress / herb.growthSec);
     if (harvests > 0) {
       recordHerb(herb.id, harvests * (rules.cropCopies ?? 1));
-      if (herb.mutatesIntoId) {
-        const chance = mutationChance(herb, cellEval.generatesBonusCount, farmMutationBonus);
-        const mutations = rollMutations(harvests, chance, random);
-        if (mutations > 0) {
-          recordHerb(herb.mutatesIntoId, mutations);
-          summary.mutatedHerbs[herb.mutatesIntoId] = (summary.mutatedHerbs[herb.mutatesIntoId] ?? 0) + mutations;
-        }
+      for (const { id, count } of rollFarmMutations(state, herb, harvests, cellEval.generatesBonusCount, farmMutationBonus, random)) {
+        recordHerb(id, count);
+        summary.mutatedHerbs[id] = (summary.mutatedHerbs[id] ?? 0) + count;
       }
     }
     return { ...cell, farm: { ...cell.farm, progressSec: progress % herb.growthSec } };
@@ -146,22 +143,28 @@ export function calculateOfflineProgress(
     const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
     summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate);
-    const forage = HERBS.filter((herb) => herb.dropWave && herb.dropWave <= wave);
+    const forage = towerHerbs(wave, !!state.ascensionCount);
     if (forage.length > 0) {
       for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);
     }
-    const candidates = RELICS.filter((relic) => relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
+    const candidates = RELICS.filter((relic) => !relic.upperRealm && relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
     if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * dropRate))) {
       const picked = candidates[Math.floor(random() * candidates.length)];
       owned.add(picked.id);
       discovered.add(picked.codexId);
       summary.relicDrops.push(picked.id);
     }
+    const upperRelic = runs > 0 && rollUpperRelic(state, wave, owned, Math.min(.55, runs * .012), random);
+    if (upperRelic) {
+      owned.add(upperRelic.id);
+      discovered.add(upperRelic.codexId);
+      summary.relicDrops.push(upperRelic.id);
+    }
   }
 
   const production: Partial<GameState> = {
     ...furnace.state, ...cultivation, spiritStones: state.spiritStones + summary.spiritStonesGained,
-    daoEssence: creditDaoEssence(state.daoEssence, sweepEssence(wave, summary.sweepRuns)),
+    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns)),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),

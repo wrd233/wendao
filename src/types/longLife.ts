@@ -83,9 +83,25 @@ export interface LightningState {
   strikeTimeLeft: number;
   hp: number;
   relicCharges: number;
-  guard: 'spirit' | 'relic' | null;
+  guard: 'spirit' | 'relic' | 'law' | null;
   insight: number;
   lastHit: { damage: number; absorbed: number } | null;
+}
+
+export type EpochInheritance = { kind: 'relic'; id: string } | { kind: 'core'; id: number };
+
+export interface AscensionTrial extends LightningState {
+  lawCharges: number;
+  maxHp: number;
+  strain: number;
+  inheritance: EpochInheritance | null;
+}
+
+export interface AscensionResult {
+  success: boolean;
+  era: number;
+  source: number;
+  inheritance: string | null;
 }
 
 export interface RefiningTrial extends LightningState {

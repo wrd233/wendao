@@ -1,22 +1,26 @@
 import { LAWS, LAW_MAP, type LawConfig, type LawRules } from '../data/laws';
-import { CONCORD_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
+import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
 import type { GameState } from '../types/game';
 import { effectiveSweepWave, softcap } from './mathCurves';
 
-type LawState = Pick<GameState, 'realmIndex' | 'learnedLaws' | 'equippedLaws' | 'daoEssence'>;
+type LawCapacity = Pick<GameState, 'realmIndex'> & Partial<Pick<GameState, 'immortalTalents'>>;
+type LawLoadout = LawCapacity & Pick<GameState, 'learnedLaws' | 'equippedLaws'>;
+type LawState = LawLoadout & Pick<GameState, 'daoEssence'>;
 
-export function lawSlots(state: Pick<GameState, 'realmIndex'>): number {
-  return state.realmIndex < CONCORD_REALM_INDEX ? 0 : Math.min(4, 2 + state.realmIndex - CONCORD_REALM_INDEX);
+export function lawSlots(state: LawCapacity): number {
+  if (state.realmIndex < CONCORD_REALM_INDEX) return 0;
+  const extra = Number(state.realmIndex >= MAHAYANA_REALM_INDEX && (state.immortalTalents?.fourth_heaven ?? 0) > 0);
+  return Math.min(4, 2 + state.realmIndex - CONCORD_REALM_INDEX + extra);
 }
 
-export function activeLaws(state: Pick<LawState, 'realmIndex' | 'learnedLaws' | 'equippedLaws'>): LawConfig[] {
+export function activeLaws(state: LawLoadout): LawConfig[] {
   return [...new Set(state.equippedLaws)]
     .filter((id) => Object.hasOwn(LAW_MAP, id) && state.learnedLaws.includes(id))
     .slice(0, lawSlots(state))
     .map((id) => LAW_MAP[id]);
 }
 
-export function lawRules(state: Pick<LawState, 'realmIndex' | 'learnedLaws' | 'equippedLaws'>): LawRules {
+export function lawRules(state: LawLoadout): LawRules {
   return Object.assign({}, ...activeLaws(state).map((law) => law.rules));
 }
 

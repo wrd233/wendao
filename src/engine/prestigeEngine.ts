@@ -2,7 +2,8 @@ import { DESTINIES } from '../data/destinies';
 import type { GameState } from '../types/game';
 
 export function canReincarnate(state: GameState): boolean {
-  return state.realmIndex >= 5 && state.pendingDestinyChoices.length === 0 && !state.tribulation && !state.refiningTrial;
+  return state.realmIndex >= 5 && state.pendingDestinyChoices.length === 0 &&
+    !state.tribulation && !state.refiningTrial && !state.ascensionTrial && !state.ascensionResult;
 }
 
 export function prestigeBreakdown(state: GameState) {

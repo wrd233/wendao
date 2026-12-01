@@ -4,6 +4,8 @@ export const LAW_SCHOOLS = {
 
 type LawSchool = keyof typeof LAW_SCHOOLS;
 
+export const lawCodexId = (id: string) => `codex_law_${id}`;
+
 export interface LawRules {
   toxinThreshold?: number;
   novaCharge?: { chance: number; amount: number };

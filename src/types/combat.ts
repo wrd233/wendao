@@ -36,6 +36,8 @@ export interface RoguelikeBoon {
 }
 
 export interface CombatProfile {
+  ascended?: boolean;
+  immortalHpMultiplier?: number;
   archetypes: ArchetypeTag[];
   realmIndex: number;
   spirit: number;

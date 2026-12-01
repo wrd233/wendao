@@ -1,0 +1,169 @@
+import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
+import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
+import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
+import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
+import type { AscensionTrial, EpochInheritance } from '../types/longLife';
+import { activeLaws, creditDaoEssence } from './lawEngine';
+import { effectiveSweepWave, softcap } from './mathCurves';
+import { highestPocketGeneration } from './pocketCosmosEngine';
+import { advanceLightning, lightningGuard, meetsBreakthroughRequirements, startTribulation, TRIBULATION_GUARD_WINDOW } from './tribulationEngine';
+
+export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'>, choice: EpochInheritance | null) {
+  if (!choice) return null;
+  if (choice.kind === 'core') return state.pocketCores.some((core) => core.id === choice.id) ? choice : null;
+  const relic = RELIC_MAP[choice.id];
+  return relic && relic.rarity !== 'rare' && state.ownedRelics.includes(choice.id) && !!state.relicInscriptions[choice.id] ? choice : null;
+}
+
+export function inheritanceLabel(state: Pick<GameState, 'pocketCores'>, choice: EpochInheritance | null) {
+  if (!choice) return null;
+  if (choice.kind === 'relic') return RELIC_MAP[choice.id]?.name ?? null;
+  const core = state.pocketCores.find((entry) => entry.id === choice.id);
+  return core ? `第 ${core.generation} 代洞天核` : null;
+}
+
+export function canStartAscension(state: GameState) {
+  return state.realmIndex === MAHAYANA_REALM_INDEX && !state.pendingDestinyChoices.length && meetsBreakthroughRequirements(state);
+}
+
+export function startAscension(state: GameState): AscensionTrial | null {
+  if (!canStartAscension(state)) return null;
+  const foundation = Math.min(24, Math.floor(state.tribulationFoundation * .6));
+  const maxHp = ASCENSION_RITE.baseHp + foundation;
+  const { targetRealmIndex: _target, ...trial } = startTribulation(state);
+  return {
+    ...trial, hp: maxHp, maxHp,
+    lawCharges: activeLaws(state).length,
+    strain: Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
+    inheritance: validEpochInheritance(state, state.epochInheritance),
+  };
+}
+
+export function guardAscension(state: GameState, guard: 'spirit' | 'relic' | 'law'): Pick<GameState, 'ascensionTrial' | 'spirit'> | null {
+  const trial = state.ascensionTrial;
+  if (!trial || trial.guard || trial.strikeTimeLeft > TRIBULATION_GUARD_WINDOW) return null;
+  if (guard === 'law') {
+    if (trial.lawCharges < 1) return null;
+    return { ascensionTrial: { ...trial, guard, lawCharges: trial.lawCharges - 1 }, spirit: state.spirit };
+  }
+  const defense = lightningGuard(trial, guard, state.spirit, ASCENSION_RITE.spiritCost);
+  return defense ? { ascensionTrial: defense.trial, spirit: defense.spirit } : null;
+}
+
+export function advanceAscension(trial: AscensionTrial, seconds: number) {
+  const result = advanceLightning(trial, ASCENSION_RITE.lightning, seconds, trial.strain);
+  return { ...result, trial: { ...result.trial, strikeTimeLeft: Math.max(0, result.trial.strikeTimeLeft - result.remainingSec) } };
+}
+
+export function ascensionReward(state: GameState, insight = 0) {
+  return Math.floor(34 + 4 * Math.sqrt(effectiveSweepWave(state.bestTowerWave)) +
+    3 * effectiveSweepWave(highestPocketGeneration(state)) + state.learnedLaws.length * 3 + insight * .75);
+}
+
+function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance | null, toUpperRealm: boolean): GameState {
+  const carriedRelic = choice?.kind === 'relic' ? choice.id : null;
+  const core = choice?.kind === 'core' ? state.pocketCores.find((entry) => entry.id === choice.id) : undefined;
+  const embryo = core && toUpperRealm ? {
+    ...core, generation: 1, qiPerSec: core.qiPerSec * .62, spiritPerSec: core.spiritPerSec * .62, relicExpPerSec: core.relicExpPerSec * .62,
+  } : core;
+  const ownedRelics = carriedRelic ? [...new Set([...base.ownedRelics, carriedRelic])] : base.ownedRelics;
+  return {
+    ...base,
+    realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0,
+    unlockedSystems: toUpperRealm ? [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems] : [...base.unlockedSystems, 'prestige'],
+    activeTab: toUpperRealm ? 'prestige' : 'meridian',
+    qi: toUpperRealm ? 42_000_000 : base.qi,
+    spirit: toUpperRealm ? 9500 : base.spirit,
+    spiritStones: toUpperRealm ? 30_000 : base.spiritStones,
+    bestTowerWave: toUpperRealm ? 60 : 0, imprintedSweepWave: toUpperRealm ? 60 : 0,
+    ownedRelics, equippedRelics: toUpperRealm ? ownedRelics : carriedRelic ? [carriedRelic] : base.equippedRelics,
+    relicSpiritExp: carriedRelic ? { ...base.relicSpiritExp, [carriedRelic]: state.relicSpiritExp[carriedRelic] ?? 0 } : base.relicSpiritExp,
+    relicInscriptions: carriedRelic ? { [carriedRelic]: state.relicInscriptions[carriedRelic] } : {},
+    pocketCores: embryo ? [embryo] : [],
+    epochInheritance: choice,
+    ascensionCount: state.ascensionCount,
+    immortalSource: state.immortalSource,
+    immortalTalents: state.immortalTalents,
+    abyssBestWave: state.abyssBestWave,
+    discoveredCodex: state.discoveredCodex,
+    learnedRecipes: state.learnedRecipes,
+    learnedLaws: state.learnedLaws,
+    equippedLaws: toUpperRealm ? activeLaws(state).map((law) => law.id) : [],
+    mainQuest: state.mainQuest,
+    trials: { activeId: null, completed: state.trials.completed },
+    caveBlueprint: state.caveBlueprint,
+    reincarnationCount: state.reincarnationCount,
+    lifeStartCodexCount: state.discoveredCodex.length,
+    soundEnabled: state.soundEnabled,
+    screenShakeEnabled: state.screenShakeEnabled,
+  };
+}
+
+export function completeAscension(state: GameState, trial: AscensionTrial, base: GameState): GameState | null {
+  if (!state.ascensionTrial || state.realmIndex !== MAHAYANA_REALM_INDEX || trial.strike !== ASCENSION_RITE.lightning.length || trial.hp <= 0) return null;
+  const inheritance = validEpochInheritance(state, trial.inheritance);
+  const next = resetEpoch(state, base, inheritance, true);
+  const era = Math.min(Number.MAX_SAFE_INTEGER, state.ascensionCount + 1);
+  const source = ascensionReward(state, trial.insight);
+  return {
+    ...next, ascensionCount: era, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, next.immortalSource + source),
+    discoveredCodex: [...new Set([...next.discoveredCodex, ASCENSION_CODEX_ID])],
+    ascensionResult: { success: true, era, source, inheritance: inheritanceLabel(state, inheritance) },
+  };
+}
+
+export function returnToMortalRealm(state: GameState, base: GameState): GameState | null {
+  if (state.realmIndex !== IMMORTAL_REALM_INDEX || !state.ascensionCount || state.ascensionResult || state.refiningTrial || state.refiningResult) return null;
+  return resetEpoch(state, base, validEpochInheritance(state, state.epochInheritance), false);
+}
+
+export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {
+  return Math.floor(talent.baseCost * (1 + rank * .8));
+}
+
+export function buyImmortalTalent(state: GameState, id: string): Pick<GameState, 'immortalSource' | 'immortalTalents'> | null {
+  const talent = Object.hasOwn(IMMORTAL_TALENT_MAP, id) ? IMMORTAL_TALENT_MAP[id] : undefined;
+  if (!state.ascensionCount || !talent) return null;
+  const rank = immortalTalentRank(state, id);
+  const cost = immortalTalentCost(talent, rank);
+  return rank < talent.maxRank && state.immortalSource >= cost
+    ? { immortalSource: state.immortalSource - cost, immortalTalents: { ...state.immortalTalents, [id]: rank + 1 } } : null;
+}
+
+export function divinedEssence(state: GameState, seconds: number) {
+  return state.ascensionCount ? creditDaoEssence(state.daoEssence, seconds * .002 * immortalTalentRank(state, 'dao_divination')) : state.daoEssence;
+}
+
+export function immortalRank(state: Pick<GameState, 'abyssBestWave'>) {
+  return 1 + Math.floor(Math.max(0, state.abyssBestWave - (ABYSS_START - 1)) / ABYSS_BAND_SIZE);
+}
+
+export function astralPower(state: GameState): number {
+  return 1 + .48 * softcap(immortalRank(state) - 1, 30, .54) + .27 * softcap(Math.max(0, state.ascensionCount - 1), 8, .6);
+}
+
+export function immortalProtection(state: GameState) {
+  const vigor = 1 + .12 * immortalTalentRank(state, 'immortal_vigor');
+  return vigor * (state.realmIndex === IMMORTAL_REALM_INDEX ? 2.25 + (astralPower(state) - 1) * .07 : 1);
+}
+
+export function recordAbyssProgress(state: GameState, clearedWave: number): Pick<GameState, 'abyssBestWave' | 'immortalSource'> {
+  const best = Math.floor(Math.min(Number.MAX_SAFE_INTEGER, clearedWave));
+  if (!state.ascensionCount || !Number.isFinite(clearedWave) || best < ABYSS_START || best <= state.abyssBestWave) {
+    return { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
+  }
+  const advanced = immortalRank({ abyssBestWave: best }) - immortalRank(state);
+  const source = advanced * 8 + (state.abyssBestWave < ABYSS_START ? 3 : 0);
+  return { abyssBestWave: best, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + source) };
+}
+
+export function rollUpperRelic(
+  state: Pick<GameState, 'ascensionCount' | 'immortalTalents'>, wave: number, owned: ReadonlySet<string>,
+  baseChance: number, random = Math.random,
+) {
+  if (!state.ascensionCount || wave < ABYSS_START) return;
+  const available = RELICS.filter((relic) => relic.upperRealm && relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
+  const chance = Math.min(.92, baseChance + .08 * immortalTalentRank(state, 'treasure_luck'));
+  if (available.length && random() < chance) return available[Math.floor(random() * available.length)];
+}

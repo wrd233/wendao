@@ -11,6 +11,7 @@ export const HERBS: HerbConfig[] = [
     seedCostStones: 8,
     sellValue: 18,
     mutatesIntoId: 'jade_dew_orchid',
+    ascendedMutationId: 'pearl_fern',
     codexId: 'codex_herb_green',
     description: '最常见的基础灵草，1 分钟成熟，聚气丹主药。',
   },
@@ -53,6 +54,7 @@ export const HERBS: HerbConfig[] = [
     sellValue: 1400,
     mutatesIntoId: 'star_purple_lingzhi',
     codexId: 'codex_herb_ancient_lotus',
+    ascendedMutationId: 'heaven_orchid',
     description: '【过夜大菜】需 8 小时沉淀，睡醒收获海量灵药与极高变异概率！',
   },
   // 变异稀有产出（无种子，靠五行相生灵田或秘境掉落）
@@ -123,7 +125,49 @@ export const HERBS: HerbConfig[] = [
     seedUnlockCodexId: 'codex_world_moon_ferry', mutatesIntoId: 'jade_dew_orchid', mutationChance: .18,
     codexId: 'codex_herb_moon_rice', description: '月渡游历得来的稻种，四小时成熟，可变异出凝露兰。',
   },
+  {
+    id: 'heaven_reed', name: '太清天芒', rarity: 'epic', element: 'metal', upperRealm: true,
+    growthSec: 900, seedCostStones: 240, sellValue: 630, dropWave: 61,
+    ascendedMutationId: 'pearl_fern', codexId: 'codex_herb_heaven_reed',
+    description: '细芒映出仙门微光，可培育成星露蕨。',
+    acquisition: '飞升后初破深渊第 61 层，或由更高层掉落与扫荡取得。',
+  },
+  {
+    id: 'cloud_lotus', name: '天游仙莲', rarity: 'mythic', element: 'water', upperRealm: true,
+    growthSec: 14400, seedCostStones: 680, sellValue: 3600, dropWave: 76,
+    ascendedMutationId: 'heaven_orchid', codexId: 'codex_herb_cloud_lotus',
+    description: '清辉如水，四小时一熟，偶有虚空兰伴生。',
+    acquisition: '飞升后由深渊第 76 层起掉落，可在同层拓印扫荡。',
+  },
+  {
+    id: 'pearl_fern', name: '星露蕨', rarity: 'epic', element: 'wood', upperRealm: true,
+    growthSec: 1800, seedCostStones: 300, sellValue: 900,
+    codexId: 'codex_herb_pearl_fern', description: '幼芽沾有星露，枝尖微明。',
+    acquisition: '飞升后从青灵草或太清天芒的灵田异变取得。',
+  },
+  {
+    id: 'heaven_orchid', name: '虚空兰', rarity: 'mythic', element: 'water', upperRealm: true,
+    growthSec: 28800, seedCostStones: 880, sellValue: 5600,
+    codexId: 'codex_herb_heaven_orchid', description: '一蕊藏于虚空，入夜呈紫。',
+    acquisition: '飞升后从太古星辰莲或天游仙莲的灵田异变取得。',
+  },
+  {
+    id: 'immortal_peach', name: '长生蟠桃', rarity: 'mythic', element: 'wood', upperRealm: true,
+    growthSec: 21600, seedCostStones: 820, sellValue: 4600,
+    codexId: 'codex_herb_immortal_peach', description: '长生果木结下的仙桃，六小时一熟。',
+    acquisition: '飞升后每第四趟分身游历带回仙草，与混元云茶轮换。',
+  },
+  {
+    id: 'chaos_tea', name: '混元云茶', rarity: 'epic', element: 'earth', upperRealm: true,
+    growthSec: 3600, seedCostStones: 410, sellValue: 1600,
+    codexId: 'codex_herb_chaos_tea', description: '嫩叶卷成淡墨云纹，味有回甘。',
+    acquisition: '飞升后每第四趟分身游历带回仙草，与长生蟠桃轮换。',
+  },
 ];
 
 export const PLANTABLE_HERBS = HERBS.filter((h) => h.seedCostStones > 0);
 export const HERB_MAP: Record<string, HerbConfig> = Object.fromEntries(HERBS.map((h) => [h.id, h]));
+
+export function towerHerbs(wave: number, ascended: boolean) {
+  return HERBS.filter((herb) => herb.dropWave !== undefined && herb.dropWave <= wave && (!herb.upperRealm || ascended));
+}

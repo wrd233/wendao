@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Activity, Droplets, ScrollText, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
-import { getRealmByIndex, REALMS } from '../../data/realms';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
 import { canUnlockMeridian } from '../../engine/meridianEngine';
@@ -31,7 +31,7 @@ function describeModifier({ stat, bucket, value }: StatModifier): string {
   return `${STAT_LABELS[stat] ?? stat} ${amount}${perSecond ? '/秒' : ''}`;
 }
 
-export function MeridianPanel() {
+export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }) {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const stats = computeDerivedStats(state);
@@ -135,8 +135,8 @@ export function MeridianPanel() {
             <span><ScrollText size={20} aria-hidden="true" /></span>乘区
           </button>
           {nextRealm && <button className="scene-seal" data-guide="breakthrough" data-ready={canBreakthrough}
-            aria-label={canBreakthrough ? `${nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '查看破境条件'}
-            onClick={() => canBreakthrough ? state.attemptBreakthrough() : openSheet('shell:gates')}>
+            aria-label={canBreakthrough ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '查看破境条件'}
+            onClick={() => canBreakthrough ? onBreakthrough() : openSheet('shell:gates')}>
             <span><Zap size={20} aria-hidden="true" /></span>破境
           </button>}
         </div>

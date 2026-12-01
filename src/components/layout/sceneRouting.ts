@@ -32,6 +32,9 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
     case 'laws':
       return anchor === 'law-essence' ? 'laws:income' :
         anchor.startsWith('law-weave-') ? `laws:seal:${anchor.slice('law-weave-'.length)}` : null;
+    case 'prestige':
+      return anchor === 'ascend-start' ? 'prestige:ascension:start' : anchor.startsWith('immortal-talent-')
+        ? `prestige:ascension:talent:${anchor.slice('immortal-talent-'.length)}` : null;
     default:
       return null;
   }

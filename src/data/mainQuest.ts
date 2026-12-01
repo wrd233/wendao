@@ -54,6 +54,10 @@ export const QUEST_VOLUMES = [
   ] },
   { name: '卷七 · 飞升无尽', realm: CONCORD_REALM_INDEX, steps: [
     { id: 'mahayana_realm', title: '渡九雷，证得大乘圆满', system: 'meridian', reward: { kind: 'dew', amount: 3 } },
+    { id: 'ascend_immortal', title: '渡过九霄仙劫，飞升上界', system: 'prestige', reward: { kind: 'dew', amount: 3 } },
+    { id: 'immortal_talent', title: '将一道仙源天赋铭入纪元', system: 'prestige', reward: { kind: 'stones', amount: 6000 } },
+    { id: 'abyss_first', title: '破开无尽深渊第 61 层', system: 'combat', reward: { kind: 'dew', amount: 4 } },
+    { id: 'abyss_imprint', title: '将深渊战绩拓入闭关玉简', system: 'combat', reward: { kind: 'stones', amount: 16_000 } },
   ] },
 ] as const satisfies readonly { name: string; realm: number; steps: readonly QuestStep[] }[];
 

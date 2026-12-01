@@ -1,10 +1,11 @@
 import { inkSynth } from '../../audio/inkSynth';
-import { HERBS } from '../../data/herbs';
-import { BOON_MAP } from '../../data/roguelike';
+import { towerHerbs } from '../../data/herbs';
+import { ABYSS_START } from '../../data/abyss';
+import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
 import { towerEssence } from '../lawEngine';
-import { effectiveDropRate, effectiveToxicity } from '../mathCurves';
+import { effectiveDropRate, effectiveToxicity, softcap } from '../mathCurves';
 import {
   BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
 } from './bossHazards';
@@ -196,7 +197,8 @@ export class CombatEngine {
     this.damageRolling = 0;
     this.dpsEstimate = 0;
     this.particles = [];
-    this.playerMaxHp = 150 + this.callbacks.getProfile().realmIndex * 33;
+    const profile = this.callbacks.getProfile();
+    this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1));
     this.playerHp = this.playerMaxHp;
     this.ultimateCharge = 50;
     this.swordIntentStacks = 0;
@@ -805,7 +807,9 @@ export class CombatEngine {
       y = Math.random() * ARENA_HEIGHT;
     }
 
-    const hpScale = 28 * Math.pow(1.17, Math.min(200, this.wave - 1));
+    const abyss = getTowerSegment(this.wave).abyss;
+    const depth = abyss ? (1 + .32 * softcap(abyss.band, 16, .54)) * (1 + (this.wave - abyss.minWave) * .019) * abyss.threat.vitality : 1;
+    const hpScale = 28 * Math.pow(1.17, Math.min(ABYSS_START - 1, this.wave - 1)) * depth;
     const maxHp = isBoss ? hpScale * 6.5 : hpScale;
     this.enemies.push({
       id: this.nextEnemyId++,
@@ -814,7 +818,7 @@ export class CombatEngine {
       hp: maxHp,
       maxHp,
       radius: isBoss ? 24 : 13,
-      speed: isBoss ? 48 : 58 + Math.min(55, this.wave * 2),
+      speed: (isBoss ? 48 : 58 + Math.min(55, this.wave * 2)) * (abyss?.threat.speed ?? 1),
       isBoss,
       hitFlash: 0,
       telegraphCooldown: 0.85,
@@ -956,7 +960,7 @@ export class CombatEngine {
     const stoneDrop = Math.floor((enemy.isBoss ? 35 + this.wave * 10 : 5 + this.wave * 2) * stats.dropRate);
     this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
     if (enemy.isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
-      const herbs = HERBS.filter((herb) => herb.dropWave !== undefined && this.wave >= herb.dropWave);
+      const herbs = towerHerbs(this.wave, this.callbacks.getProfile().ascended === true);
       const herb = herbs[Math.floor(Math.random() * herbs.length)];
       this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
     }
@@ -993,7 +997,8 @@ export class CombatEngine {
   }
 
   private damagePlayer(amount: number): void {
-    this.playerHp = Math.max(0, this.playerHp - amount);
+    const danger = getTowerSegment(this.wave).abyss?.threat.danger ?? 1;
+    this.playerHp = Math.max(0, this.playerHp - amount * danger);
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp <= 0) {

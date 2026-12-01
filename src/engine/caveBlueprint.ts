@@ -1,3 +1,4 @@
+import { immortalTalentRank } from '../data/ascension';
 import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import type { CaveBlueprint, CaveCellState, GameState } from '../types/game';
 
@@ -10,8 +11,13 @@ export function buildCaveCell(row: number, col: number, buildingId: string, now:
   };
 }
 
+export function canUseCaveBlueprint(state: GameState) {
+  return state.unlockedSystems.includes('cave') && ((state.daoUpgrades.dao_cave_blueprint ?? 0) > 0 ||
+    immortalTalentRank(state, 'everlasting_chart') > 0);
+}
+
 export function captureCaveBlueprint(state: GameState): CaveBlueprint | null {
-  if (!state.daoUpgrades.dao_cave_blueprint || !state.unlockedSystems.includes('cave')) return null;
+  if (!canUseCaveBlueprint(state)) return null;
   const blueprint = state.caveGrid.map((row) => row.map((cell) => cell.buildingId === POCKET_CORE_BUILDING ? null : cell.buildingId));
   return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
 }
@@ -23,7 +29,7 @@ export function planCaveRestoration(state: GameState) {
   let totalCost = 0;
   let cost = 0;
   const blueprint = state.caveBlueprint;
-  if (!blueprint || !state.daoUpgrades.dao_cave_blueprint || !state.unlockedSystems.includes('cave')) {
+  if (!blueprint || !canUseCaveBlueprint(state)) {
     return { placements, missing, conflicts, totalCost, cost };
   }
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {

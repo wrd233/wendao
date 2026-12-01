@@ -63,7 +63,7 @@ export function SystemNavigation({ active, unlocked, attention, onNavigate }: Sy
             <button key={system} className="system-nav-button" aria-current={active === system ? 'page' : undefined}
               onClick={() => onNavigate(system)}>
               <Icon size={14} aria-hidden="true" />
-              {label}
+              {system === 'prestige' && unlocked.includes('laws') ? '兵解与飞升' : label}
               <NavSignal items={attention.systems[system]} />
             </button>
           );

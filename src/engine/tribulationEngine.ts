@@ -47,7 +47,8 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
 
 export function meetsBreakthroughRequirements(state: GameState, gates = breakthroughGates(state)): boolean {
   return !!REALMS[state.realmIndex + 1] && !state.tribulation && !state.tribulationResult &&
-    !state.refiningTrial && !state.refiningResult && gates.every((gate) => gate.current >= gate.required);
+    !state.refiningTrial && !state.refiningResult && !state.ascensionTrial && !state.ascensionResult &&
+    gates.every((gate) => gate.current >= gate.required);
 }
 
 export function strikeDuration(strike: number): number {
@@ -81,7 +82,8 @@ export function advanceLightning<T extends LightningState>(trial: T, lightning: 
   }
 
   const attack = (lightning[trial.strike] ?? 0) + strain;
-  const absorbed = trial.guard === 'relic' ? attack : trial.guard === 'spirit' ? Math.ceil(attack * 0.68) : 0;
+  const absorbed = trial.guard === 'relic' ? attack : trial.guard === 'law' ? Math.ceil(attack * .9) :
+    trial.guard === 'spirit' ? Math.ceil(attack * 0.68) : 0;
   const hp = Math.max(0, trial.hp - attack + absorbed);
   const strike = trial.strike + 1;
   const next = {
@@ -90,7 +92,7 @@ export function advanceLightning<T extends LightningState>(trial: T, lightning: 
     strike,
     strikeTimeLeft: strikeDuration(strike),
     guard: null,
-    insight: trial.insight + (trial.guard === 'relic' ? 3 : trial.guard === 'spirit' ? 2 : 0),
+    insight: trial.insight + (trial.guard === 'relic' || trial.guard === 'law' ? 3 : trial.guard === 'spirit' ? 2 : 0),
     lastHit: { damage: attack - absorbed, absorbed },
   };
   const outcome = hp <= 0 ? 'failed' : strike >= lightning.length ? 'success' : 'struck';

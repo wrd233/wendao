@@ -1,22 +1,25 @@
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
+import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
 import { POCKET_CORE_LIMIT } from '../data/balance';
 import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
-import { LAW_MAP } from '../data/laws';
+import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
-import { REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { AlchemyBatch, CaveBlueprint, FireMode, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe } from './alchemyEngine';
+import { validEpochInheritance } from './ascensionEngine';
 import { createCloneState } from './cloneEngine';
 import { createSectState } from './sectEngine';
-import type { CloneJob, CloneState, DiscipleJob, LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
+import type { AscensionTrial, CloneJob, CloneState, DiscipleJob, EpochInheritance,
+  LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { lawSlots } from './lawEngine';
@@ -108,6 +111,13 @@ export function createInitialState(now = Date.now()): GameState {
     pendingDestinyChoices: [],
     inheritedRelicIds: [],
     trials: { activeId: null, completed: [] },
+    ascensionCount: 0,
+    immortalSource: 0,
+    immortalTalents: {},
+    abyssBestWave: 0,
+    epochInheritance: null,
+    ascensionTrial: null,
+    ascensionResult: null,
 
     pendingOfflineSummary: null,
     logs: [makeLog('info', '初入仙途，一盏玄灯伴身。先引气冲开穴位，或前往秘境试剑！')],
@@ -286,15 +296,35 @@ function normalizeBatch(value: unknown): AlchemyBatch | null {
   };
 }
 
-function normalizeLightning(trial: Record<string, unknown>, strikes: number, maxHp: number): LightningState {
+function normalizeLightning(trial: Record<string, unknown>, strikes: number, maxHp: number, allowLaw = false): LightningState {
   const strike = Math.floor(number(trial.strike, 0, strikes - 1));
   const hit = trial.lastHit ? object(trial.lastHit) : null;
   return {
     strike, strikeTimeLeft: number(trial.strikeTimeLeft, strikeDuration(strike), strikeDuration(strike)),
     hp: number(trial.hp, maxHp, maxHp), relicCharges: Math.floor(number(trial.relicCharges, 0, 3)),
-    guard: trial.guard === 'spirit' || trial.guard === 'relic' ? trial.guard : null,
+    guard: trial.guard === 'spirit' || trial.guard === 'relic' || (allowLaw && trial.guard === 'law') ? trial.guard : null,
     insight: number(trial.insight, 0, 27),
     lastHit: hit ? { damage: number(hit.damage, 0), absorbed: number(hit.absorbed, 0) } : null,
+  };
+}
+
+function normalizeInheritance(value: unknown, state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'>): EpochInheritance | null {
+  if (!value || typeof value !== 'object') return null;
+  const choice = object(value);
+  if (choice.kind === 'core' && typeof choice.id === 'number') return validEpochInheritance(state, { kind: 'core', id: choice.id });
+  if (choice.kind === 'relic' && typeof choice.id === 'string') return validEpochInheritance(state, { kind: 'relic', id: choice.id });
+  return null;
+}
+
+function normalizeAscension(value: unknown, state: GameState): AscensionTrial | null {
+  if (value == null) return null;
+  if (state.realmIndex !== MAHAYANA_REALM_INDEX || state.tribulation || state.refiningTrial) throw new Error('Invalid ascension ritual');
+  const trial = object(value);
+  const maxHp = Math.max(ASCENSION_RITE.baseHp, number(trial.maxHp, ASCENSION_RITE.baseHp, ASCENSION_RITE.baseHp + 24));
+  return {
+    ...normalizeLightning(trial, ASCENSION_RITE.lightning.length, maxHp, true),
+    maxHp, lawCharges: Math.floor(number(trial.lawCharges, 0, 4)), strain: Math.floor(number(trial.strain, 0, 6)),
+    inheritance: normalizeInheritance(trial.inheritance, state),
   };
 }
 
@@ -348,8 +378,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const learnedRecipes = ids(data.learnedRecipes, PILL_MAP).filter((id) => PILL_MAP[id].hidden);
     const unlockedSystems = [...REALMS[index].unlocksSystems];
     const reincarnationCount = Math.floor(number(data.reincarnationCount, 0));
-    const discoveredCodex = ids(data.discoveredCodex, CODEX_MAP, initial.discoveredCodex);
-    if (reincarnationCount && !unlockedSystems.includes('prestige')) unlockedSystems.push('prestige');
+    const ascensionCount = data.schemaVersion >= 9 ? Math.floor(number(data.ascensionCount, 0)) : 0;
+    if (index === IMMORTAL_REALM_INDEX && ascensionCount === 0) return null;
+    if ((reincarnationCount || ascensionCount) && !unlockedSystems.includes('prestige')) unlockedSystems.push('prestige');
     const unlockedTechniques = ids(data.unlockedTechniques, TECHNIQUE_MAP, initial.unlockedTechniques);
     const ownedRelics = ids(data.ownedRelics, RELIC_MAP, initial.ownedRelics);
     const rawTrials = data.trials === undefined ? {} : object(data.trials);
@@ -358,11 +389,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const inheritedRelicIds = ids(data.inheritedRelicIds, RELIC_MAP, legacyRelic ? [legacyRelic] : [])
       .filter((id) => ownedRelics.includes(id)).slice(0, inheritanceSlots({ trials }));
     const daoUpgrades = inventory(data.daoUpgrades, DAO_UPGRADE_MAP);
-    const bestTowerWave = Math.floor(number(data.bestTowerWave, 0, 9999));
+    const bestTowerWave = Math.floor(number(data.bestTowerWave, 0));
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
     const pocketCores = data.schemaVersion >= 9 ? normalizePocketCores(data.pocketCores) : [];
     const learnedLaws = data.schemaVersion >= 9 ? ids(data.learnedLaws, LAW_MAP) : [];
+    const discoveredCodex = [...new Set([...ids(data.discoveredCodex, CODEX_MAP, initial.discoveredCodex), ...learnedLaws.map(lawCodexId)])];
+    const immortalTalents = ascensionCount ? Object.fromEntries(Object.entries(inventory(data.immortalTalents, IMMORTAL_TALENT_MAP))
+      .map(([id, rank]) => [id, Math.min(IMMORTAL_TALENT_MAP[id].maxRank, Math.floor(rank))])) : {};
     const selectedBuilding = data.selectedBuildingId === POCKET_CORE_BUILDING ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP);
 
     const tribulation = normalizeTrial(data.tribulation, index);
@@ -397,7 +431,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       daoEssence: data.schemaVersion >= 9 ? number(data.daoEssence, 0) : 0,
       learnedLaws,
       equippedLaws: data.schemaVersion >= 9 ? ids(data.equippedLaws, LAW_MAP)
-        .filter((id) => learnedLaws.includes(id)).slice(0, lawSlots({ realmIndex: index })) : [],
+        .filter((id) => learnedLaws.includes(id)).slice(0, lawSlots({ realmIndex: index, immortalTalents })) : [],
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
       pills: inventory(data.pills, PILL_MAP),
       learnedRecipes,
@@ -425,8 +459,14 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       activeDestinyId: ownId(data.activeDestinyId, DESTINY_MAP),
       pendingDestinyChoices: unlockedSystems.includes('prestige') ? pending : [],
       inheritedRelicIds, trials,
+      ascensionCount,
+      immortalSource: ascensionCount ? number(data.immortalSource, 0) : 0,
+      immortalTalents,
+      abyssBestWave: ascensionCount ? Math.floor(number(data.abyssBestWave, 0)) : 0,
       logs: normalizeLogs(data.logs, initial.logs),
     };
+    migrated.epochInheritance = data.schemaVersion >= 9 ? normalizeInheritance(data.epochInheritance, migrated) : null;
+    migrated.ascensionTrial = data.schemaVersion >= 9 ? normalizeAscension(data.ascensionTrial, migrated) : null;
     const { spiritMax } = computeDerivedStats(migrated);
     migrated.spirit = Math.min(migrated.spirit, spiritMax);
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
@@ -442,7 +482,7 @@ export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object.fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
   return JSON.stringify({
     ...values, schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
-    pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, logs: state.logs.slice(0, 25),
+    pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, ascensionResult: null, logs: state.logs.slice(0, 25),
   });
 }
 

@@ -1,5 +1,6 @@
 import type { MainQuestProgress } from '../data/mainQuest';
-import type { CloneReport, CloneState, LightningState, PracticeTrialState, RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
+import type { AscensionResult, AscensionTrial, CloneReport, CloneState, EpochInheritance, LightningState, PracticeTrialState,
+  RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
 export type SystemId =
@@ -110,12 +111,15 @@ export interface HerbConfig {
   growthSec: number; // 短/中/长周期（含 8 小时过夜太古灵药）
   seedCostStones: number;
   seedUnlockCodexId?: string;
+  upperRealm?: true;
   sellValue: number;
   isToxic?: boolean;
   dropWave?: number;
   mutationChance?: number;
   mutatesIntoId?: string;
+  ascendedMutationId?: string;
   codexId: string;
+  acquisition?: string;
   description: string;
 }
 
@@ -145,6 +149,7 @@ export interface RelicConfig {
   codexId: string;
   dropWave?: number;
   sweepMinWave?: number;
+  upperRealm?: true;
   acquisition?: string;
   description: string;
   modifiers: StatModifier[];
@@ -169,7 +174,7 @@ export interface TechniqueConfig {
 
 export interface CodexEntryConfig {
   id: string;
-  category: 'herb' | 'relic' | 'technique' | 'event' | 'recipe' | 'trial';
+  category: 'herb' | 'relic' | 'technique' | 'event' | 'recipe' | 'trial' | 'law' | 'upper';
   name: string;
   rarity: 'common' | 'rare' | 'epic' | 'mythic';
   description: string;
@@ -331,6 +336,15 @@ export interface GameState {
   pendingDestinyChoices: string[];
   inheritedRelicIds: string[];
   trials: PracticeTrialState;
+
+  // 上界与纪元传承
+  ascensionCount: number;
+  immortalSource: number;
+  immortalTalents: Record<string, number>;
+  abyssBestWave: number;
+  epochInheritance: EpochInheritance | null;
+  ascensionTrial: AscensionTrial | null;
+  ascensionResult: AscensionResult | null;
 
   // UI 通知与日志
   pendingOfflineSummary: OfflineSummary | null;

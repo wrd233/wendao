@@ -3,7 +3,7 @@ import {
 } from '../data/clones';
 import type { AuthorityRequirement, AuctionEvent, JourneyReward } from '../data/clones';
 import { destinyBonuses, sectResonance } from '../data/destinies';
-import { HERBS, HERB_MAP } from '../data/herbs';
+import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
@@ -58,7 +58,7 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
   if (!capacity || !(elapsedSec > 0) || !Number.isFinite(elapsedSec)) return { report, nextState };
 
   const wave = state.imprintedSweepWave;
-  const forage = HERBS.filter((herb) => herb.dropWave && herb.dropWave <= wave);
+  const forage = towerHerbs(wave, !!state.ascensionCount);
   const addHerb = (id: string) => { report.herbs[id] = (report.herbs[id] ?? 0) + 1; };
   let changed = false;
   const slots = state.clones.slots.map((slot, index) => {
@@ -94,6 +94,7 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     report.stones += 65;
     addHerb(serial % 2 === 0 ? 'snowbell' : 'crimson_ginseng');
     if (giftEvery && serial % giftEvery === 0) addHerb('ancient_star_lotus');
+    if (state.ascensionCount && serial % 4 === 0) addHerb(serial % 8 === 4 ? 'immortal_peach' : 'chaos_tea');
     if (notices.length >= MAX_JOURNEY_NOTICES) continue;
     const event = journeyForTrip(serial);
     notices.push({ serial, eventId: event.id });

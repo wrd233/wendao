@@ -1,4 +1,5 @@
 import { getActiveSynergies } from '../data/codex';
+import { immortalTalentRank } from '../data/ascension';
 import { destinyBonuses } from '../data/destinies';
 import type { GameState, HerbConfig } from '../types/game';
 
@@ -17,6 +18,26 @@ export function rollMutations(harvests: number, chance: number, random = Math.ra
   return mutations;
 }
 
-export function canPlantHerb(herb: HerbConfig | undefined, discovered: readonly string[]): herb is HerbConfig {
-  return !!herb?.seedCostStones && (!herb.seedUnlockCodexId || discovered.includes(herb.seedUnlockCodexId));
+type SeedState = Pick<GameState, 'discoveredCodex' | 'ascensionCount' | 'immortalTalents'>;
+
+export function rollFarmMutations(
+  state: SeedState, herb: HerbConfig, harvests: number, neighbors: number, bonus: number, random = Math.random,
+): { id: string; count: number }[] {
+  const mutations: { id: string; count: number }[] = [];
+  if (herb.mutatesIntoId) {
+    const count = rollMutations(harvests, mutationChance(herb, neighbors, bonus), random);
+    if (count > 0) mutations.push({ id: herb.mutatesIntoId, count });
+  }
+  if (state.ascensionCount && herb.ascendedMutationId) {
+    const garden = immortalTalentRank(state, 'heavenly_garden');
+    const count = rollMutations(harvests, Math.min(.45, .05 + .04 * neighbors + .12 * garden + bonus), random);
+    if (count > 0) mutations.push({ id: herb.ascendedMutationId, count });
+  }
+  return mutations;
+}
+
+export function canPlantHerb(herb: HerbConfig | undefined, state: SeedState): herb is HerbConfig {
+  return !!herb?.seedCostStones &&
+    (!herb.upperRealm || (!!state.ascensionCount && immortalTalentRank(state, 'heavenly_garden') > 0)) &&
+    (!herb.seedUnlockCodexId || state.discoveredCodex.includes(herb.seedUnlockCodexId));
 }

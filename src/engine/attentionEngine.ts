@@ -1,9 +1,10 @@
 import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
-import { REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
+import { canStartAscension, immortalRank } from './ascensionEngine';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
@@ -25,14 +26,15 @@ type AttentionMap<Id extends string> = Partial<Record<Id, AttentionItem[]>>;
 export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const next = REALMS[state.realmIndex + 1];
   const gates = breakthroughGates(state, caveQiPerSec);
-  const ready = meetsBreakthroughRequirements(state, gates);
-  const ritualInProgress = !!(state.tribulation || state.refiningTrial);
+  const requiresAscension = next?.index === IMMORTAL_REALM_INDEX;
+  const ready = requiresAscension ? canStartAscension(state) : meetsBreakthroughRequirements(state, gates);
+  const ritualInProgress = !!(state.tribulation || state.refiningTrial || state.ascensionTrial);
   const trial = activePracticeTrial(state);
   const progress = practiceTrialProgress(state, trial);
   const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
   let missing = gates.filter((gate) => gate.current < gate.required);
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
-  let detail = next ? '' : '已达本世最高境界，可继续挑战锁妖塔或兵解。';
+  let detail = next ? '' : `太初仙阶 ${immortalRank(state)} 重。深渊每进一域，道身随之精进。`;
 
   if (trial && progress && !rewardEarned && progress.progress < progress.target) {
     title = `当前试炼 · ${trial.name}`;
@@ -58,7 +60,8 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
     missing: missing.slice(0, 3),
     hiddenCount: Math.max(0, missing.length - 3),
     ready,
-    requiresLightning: !!next?.tribulation,
+    requiresLightning: !!next?.tribulation || requiresAscension,
+    requiresAscension,
     ritualInProgress,
   };
 }
@@ -73,7 +76,8 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
     if (unlocked.has(system) && count > 0) (level === 'focus' ? focus : todo).push({ system, label, count, level });
   };
 
-  add('focus', 'meridian', '可破境', Number(breakthroughReady));
+  const ascensionReady = REALMS[state.realmIndex + 1]?.index === IMMORTAL_REALM_INDEX;
+  add('focus', ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '可破境', Number(breakthroughReady));
   add('focus', 'sect', '可法相降临', Number(canManifestAtVein(state, stats)));
   add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit)));
   add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0));

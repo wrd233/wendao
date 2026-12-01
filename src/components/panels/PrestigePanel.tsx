@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Crown, Gem, RotateCcw, Sparkles } from 'lucide-react';
+import { Crown, Gem, Orbit, RotateCcw, Sparkles } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINY_MAP } from '../../data/destinies';
 import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
-import { REALMS } from '../../data/realms';
+import { MAHAYANA_REALM_INDEX, REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { canReincarnate, prestigeBreakdown } from '../../engine/prestigeEngine';
@@ -12,11 +12,13 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, InkGlyph, relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { AscensionScene } from './AscensionScene';
 
 export function PrestigePanel() {
   const state = useGameStore();
-  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [selectedTrial, setSelectedTrial] = useState<string | null>(null);
+  const [showAscension, setShowAscension] = useState(state.realmIndex >= MAHAYANA_REALM_INDEX);
   const currentTrial = activePracticeTrial(state);
   const progress = practiceTrialProgress(state);
   const carryLimit = inheritanceSlots(state);
@@ -28,6 +30,11 @@ export function PrestigePanel() {
   const upgrade = sheet?.startsWith('prestige:upgrade:') ? DAO_UPGRADE_MAP[sheet.slice('prestige:upgrade:'.length)] : undefined;
   const level = upgrade ? state.daoUpgrades[upgrade.id] ?? 0 : 0;
   const cost = upgrade ? daoUpgradeCost(upgrade, level) : 0;
+  const unlockedAscension = state.realmIndex >= MAHAYANA_REALM_INDEX || state.ascensionCount > 0;
+
+  if (!pending && unlockedAscension && guide?.anchor !== 'prestige-rebirth' && (showAscension || sheet?.startsWith('prestige:ascension:'))) {
+    return <AscensionScene onReturn={() => { closeSheet(); setShowAscension(false); }} />;
+  }
 
   return (
     <SceneFrame variant="prestige" title={pending ? '择先天命格' : '轮回台'} status={<span className="ink-tag ink-tag-violet">
@@ -38,6 +45,7 @@ export function PrestigePanel() {
       <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}><Crown size={15} aria-hidden="true" />道果树</button>
       <button className="ink-primary" data-guide="prestige-rebirth" disabled={!available}
         onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />兵解重修</button>
+      {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />飞升</button>}
     </>}>
       {pending ? <div className="destiny-podium" data-guide="destiny-choice">
         {state.pendingDestinyChoices.map((id) => {

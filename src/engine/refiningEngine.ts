@@ -19,6 +19,7 @@ export function refiningCosts(state: Pick<GameState, 'activeDestinyId'>, tier: R
 }
 
 export function canBeginRefining(state: GameState, relicId: string, tier: RefiningTier, payment: RefiningPayment) {
+  if (state.ascensionTrial || state.ascensionResult) return false;
   const cost = refiningCosts(state, tier);
   return state.realmIndex >= tier.realmIndex && state.ownedRelics.includes(relicId) && state.spirit >= cost.minSpirit &&
     !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult &&

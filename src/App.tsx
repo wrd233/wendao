@@ -7,6 +7,7 @@ import { SystemNavigation } from './components/layout/SystemNavigation';
 import { SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
+import { AscensionModal } from './components/modals/AscensionModal';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { RefiningPanel } from './components/panels/RefiningPanel';
 import { SaveModal } from './components/modals/SaveModal';
@@ -14,12 +15,10 @@ import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { AlchemyPanel } from './components/panels/AlchemyPanel';
-import { CodexPanel } from './components/panels/CodexPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
-import { PrestigePanel } from './components/panels/PrestigePanel';
 import { ClonePanel } from './components/panels/ClonePanel';
 import { GearPanel } from './components/panels/GearPanel';
-import { getRealmByIndex } from './data/realms';
+import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
@@ -33,6 +32,8 @@ const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({
 const CavePanel = lazy(() => import('./components/panels/CavePanel').then(({ CavePanel }) => ({ default: CavePanel })));
 const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(({ LawsPanel }) => ({ default: LawsPanel })));
 const SectPanel = lazy(() => import('./components/panels/SectPanel').then(({ SectPanel }) => ({ default: SectPanel })));
+const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(({ PrestigePanel }) => ({ default: PrestigePanel })));
+const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(({ CodexPanel }) => ({ default: CodexPanel })));
 
 export default function App() {
   const state = useGameStore();
@@ -47,7 +48,8 @@ export default function App() {
   const quest = mainQuestView(state, cave, goal.gates);
   const attention = gameAttention(state, stats, goal.ready);
   const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - 60;
-  const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult);
+  const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
+    state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
   const blocking = ritual || (!!state.pendingOfflineSummary && !showSave);
   const sheet = !blocking && sheetBelongsToScene(sheetRequest, state.activeTab) ? sheetRequest : null;
@@ -76,6 +78,15 @@ export default function App() {
     state.setActiveTab(target.system);
     setSheet(next);
     setGuide({ ...target, sheet: next, epoch: state.saveEpoch });
+  };
+
+  const attemptRite = () => {
+    if (state.realmIndex === MAHAYANA_REALM_INDEX) {
+      followGuide({ system: 'prestige', anchor: 'ascend-start', hint: '选纪元传承，叩仙门' });
+      return;
+    }
+    closeSheet();
+    state.attemptBreakthrough();
   };
 
   const clearGuide = useCallback((request: SpotlightRequest) => setGuide((current) => current === request ? null : current), []);
@@ -162,12 +173,9 @@ export default function App() {
       </header>
 
       <GoalCompass key={`quest-${state.saveEpoch}`} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
-        onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={() => {
-          closeSheet();
-          state.attemptBreakthrough();
-        }} />
+        onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={attemptRite} />
       <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={`stage-${state.saveEpoch}`}>
-          {state.activeTab === 'meridian' && <MeridianPanel />}
+          {state.activeTab === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
             <CombatPanel suspended={!!sheet || showSave || blocking} />
           </Suspense>}
@@ -182,7 +190,9 @@ export default function App() {
             <SectPanel />
           </Suspense>}
           {state.activeTab === 'refining' && <RefiningPanel />}
-          {state.activeTab === 'prestige' && <PrestigePanel />}
+          {state.activeTab === 'prestige' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">轮回台开启中…</p>}>
+            <PrestigePanel />
+          </Suspense>}
           {state.activeTab === 'laws' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">星盘开启中…</p>}>
             <LawsPanel />
           </Suspense>}
@@ -195,6 +205,7 @@ export default function App() {
       {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
       <TribulationModal />
       <RefiningModal />
+      <AscensionModal onNavigate={navigateToGoal} />
     </div>
     </SceneUiContext.Provider>
   );

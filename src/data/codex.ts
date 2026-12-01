@@ -1,9 +1,12 @@
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
 import type { StatId } from '../types/modifiers';
+import { ABYSS_CODEX_MILESTONES } from './abyss';
+import { ASCENSION_CODEX_ID } from './ascension';
 import { HIDDEN_PILLS } from './pills';
 import { PRACTICE_TRIALS } from './trials';
 import { JOURNEY_EVENTS } from './clones';
 import { HERBS } from './herbs';
+import { LAWS, LAW_SCHOOLS, lawCodexId } from './laws';
 import { CAVE_OVERLOAD, LIFE_LEECH, RELICS, TECHNIQUES, THUNDERSTORM, VOID_SWORD } from './relicsAndTechniques';
 import { ENCOUNTERS, TOWER_CODEX_MILESTONES } from './roguelike';
 
@@ -141,13 +144,17 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
     const acquisition = herb.seedCostStones > 0
       ? `${herb.seedUnlockCodexId ? '游历解锁种子后可种植' : '灵田种植'}${herb.dropWave ? `，或锁妖塔第 ${herb.dropWave} 层起掉落` : ''}`
       : `${parent?.name ?? '灵药'}变异`;
-    return expandEntry(herb.codexId, 'herb', herb.name, herb.rarity, herb.description, acquisition,
+    return expandEntry(herb.codexId, herb.upperRealm ? 'upper' : 'herb', herb.name, herb.rarity, herb.description,
+      herb.acquisition ?? acquisition,
       herb.isToxic ? 'poisonDamageMultiplier' : 'herbGrowthSpeed', .06);
   }),
-  ...RELICS.map((relic) => expandEntry(relic.codexId, 'relic', relic.name, relic.rarity, relic.description,
-    relic.acquisition ?? (relic.dropWave ? `首次攻破锁妖塔第 ${relic.dropWave} 层` :
-      relic.sweepMinWave ? `拓印锁妖塔第 ${relic.sweepMinWave} 层或以上，闭关扫荡取得` : '入门本命法宝'),
-    'swordDamage', .05)),
+  ...RELICS.map((relic) => {
+    const place = relic.upperRealm ? '飞升后在深渊' : '锁妖塔';
+    return expandEntry(relic.codexId, relic.upperRealm ? 'upper' : 'relic', relic.name, relic.rarity, relic.description,
+      relic.acquisition ?? (relic.dropWave ? `攻破${place}第 ${relic.dropWave} 层` :
+        relic.sweepMinWave ? `${place}第 ${relic.sweepMinWave} 层起，可由${relic.upperRealm ? '首领掉落或' : ''}拓印扫荡取得。` : '入门本命法宝'),
+      'swordDamage', .05);
+  }),
   ...TECHNIQUES.map((technique) => expandEntry(technique.codexId, 'technique', technique.name, 'epic', technique.description,
     technique.unlockCostStones ? `藏剑道法 · ${technique.unlockCostStones} 灵石参悟${technique.unlockWave ? `，须破第 ${technique.unlockWave} 层` : ''}` : '入门功法',
     'spiritPerSec', .06)),
@@ -161,6 +168,12 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
     trial.rewardText, `挑战轮回 · ${trial.goalText}`, 'spiritPerSec', .02)),
   ...TOWER_CODEX_MILESTONES.map((event) => expandEntry(event.id, 'event', event.name, 'epic', event.description,
     `首次攻破锁妖塔第 ${event.wave} 层`, 'spiritPerSec', .10)),
+  ...LAWS.map((law) => expandEntry(lawCodexId(law.id), 'law', law.name, 'mythic', law.effect,
+    `合体初期 · ${LAW_SCHOOLS[law.school]} · 星盘以 ${law.cost} 道韵领悟`, 'spiritMax', .025)),
+  expandEntry(ASCENSION_CODEX_ID, 'upper', '九霄飞升', 'mythic', '九道仙雷尽过，踏入第一重仙门。',
+    '通过九霄飞升仙劫', 'qiPerSec', .14),
+  ...ABYSS_CODEX_MILESTONES.map((event) => expandEntry(event.id, 'upper', event.name, 'mythic', event.description,
+    `飞升后攻破无尽混沌深渊第 ${event.wave} 层`, 'swordDamage', .08)),
 ];
 
 export const CODEX_MAP = Object.fromEntries(CODEX_ENTRIES.map((entry) => [entry.id, entry]));
@@ -253,6 +266,34 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
     description: '每三束星轨光束化作一次范围真伤星陨。',
     modifiers: [],
     triggers: [CAVE_OVERLOAD],
+  },
+  {
+    id: 'syn_immortal_garden', name: '仙圃长春',
+    requiredCodexIds: ['codex_herb_pearl_fern', 'codex_herb_immortal_peach', lawCodexId('emerald_rebirth')],
+    description: '灵田生长 +45%，灵草异变率 +12 个百分点。',
+    modifiers: [{ id: 'syn_ig_g', source: '仙圃长春', stat: 'herbGrowthSpeed', bucket: 'additive', value: .45 }],
+    mutationChanceBonus: .12,
+  },
+  {
+    id: 'syn_primordial_sword', name: '开天一剑',
+    requiredCodexIds: ['codex_relic_taichu_edge', lawCodexId('double_pupil'), 'codex_event_abyss_61'],
+    description: '剑伤独立 ×1.25。即使换下太初剑，五次暴击仍会唤出虚空剑影。',
+    modifiers: [{ id: 'syn_ps_d', source: '开天一剑', stat: 'swordDamage', bucket: 'more', value: 1.25 }],
+    triggers: [VOID_SWORD],
+  },
+  {
+    id: 'syn_constellation', name: '星河游仙',
+    requiredCodexIds: ['codex_relic_star_palace', 'codex_herb_cloud_lotus', lawCodexId('astral_echo')],
+    description: '星轨伤害独立 ×1.48，五行相生一律提高至 +85%。',
+    modifiers: [{ id: 'syn_st_l', source: '星河游仙', stat: 'caveLaserDps', bucket: 'more', value: 1.48 }],
+    elementBoost: true,
+  },
+  {
+    id: 'syn_eternal_thunder', name: '九霄不灭',
+    requiredCodexIds: ['codex_relic_heaven_drum', ASCENSION_CODEX_ID, lawCodexId('thunder_reprise')],
+    description: '老祖神通伤害独立 ×1.3，释放时降下天雷。',
+    modifiers: [{ id: 'syn_et_t', source: '九霄不灭', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.3 }],
+    triggers: [THUNDERSTORM],
   },
 ];
 

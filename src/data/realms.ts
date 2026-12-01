@@ -3,6 +3,7 @@ import type { RealmConfig } from '../types/game';
 export const VOID_REALM_INDEX = 8;
 export const CONCORD_REALM_INDEX = 9;
 export const MAHAYANA_REALM_INDEX = 10;
+export const IMMORTAL_REALM_INDEX = 11;
 
 /** 境界的破境资源、试炼与系统解锁。 */
 export const REALMS: RealmConfig[] = [
@@ -162,7 +163,15 @@ export const REALMS: RealmConfig[] = [
       lightning: [16, 18, 20, 23, 24, 26, 28, 32, 37],
       unlockHint: '已晋大乘。天道星盘开放第三枚承载槽。',
     },
-    breakthroughReq: { qi: 2_800_000_000, spiritMin: 0 },
+    breakthroughReq: { qi: 2_200_000_000, spiritMin: 14_200, minTowerWave: 60, minPocketGeneration: 2,
+      minEquippedLaws: 2, spiritStones: 150_000 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+  },
+  {
+    id: 'primordial_immortal', index: IMMORTAL_REALM_INDEX, name: '太初真仙', stageLabel: '仙道无尽',
+    description: '登临上界，深渊纪录推进仙阶。也可开新一轮下界修行。',
+    qiCap: 12_000_000_000, spiritCapBonus: 23_500, cultivationMultiplier: 72,
+    breakthroughReq: { qi: 12_000_000_000, spiritMin: 0 },
     unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
 ];

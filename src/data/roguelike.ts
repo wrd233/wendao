@@ -1,5 +1,6 @@
 import type { CombatEncounter, RoguelikeBoon } from '../types/combat';
 import type { ArchetypeTag } from '../types/game';
+import { ABYSS_START, abyssAffixes } from './abyss';
 
 export const ARCHETYPE_LABEL: Record<ArchetypeTag, string> = {
   sword: '万剑', poison: '丹毒', formation: '灵脉', thunder: '焰雷', universal: '通用',
@@ -100,6 +101,7 @@ export interface TowerSegmentRule {
   armorReduction: number;
   poisonResist: number;
   glanceThreshold?: number;
+  abyss?: ReturnType<typeof abyssAffixes>;
 }
 
 export const TOWER_SEGMENTS: TowerSegmentRule[] = [
@@ -107,10 +109,19 @@ export const TOWER_SEGMENTS: TowerSegmentRule[] = [
   { minWave: 16, title: '玄铁重甲域', description: '普通剑伤 −45%。毒爆、星轨与雷击绕开护甲。', armorReduction: .45, poisonResist: 0 },
   { minWave: 31, title: '净世琉璃域', description: '毒伤 −60%，剑伤 −15%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .15, poisonResist: .6 },
   { minWave: 46, title: '不动明王域', description: '毒伤 −62%，低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .62, glanceThreshold: .06 },
-  { minWave: 61, title: '太古混沌渊', description: '剑伤 −35%，毒伤 −35%，低于气血 7% 的单次伤害再减 55%。', armorReduction: .35, poisonResist: .35, glanceThreshold: .07 },
 ];
 
 export function getTowerSegment(wave: number): TowerSegmentRule {
+  if (wave >= ABYSS_START) {
+    const abyss = abyssAffixes(wave);
+    const { band, ward, threat, minWave } = abyss;
+    return {
+      minWave, title: `深渊第 ${band + 1} 域`, abyss, ...ward,
+      description: `${ward.name} · ${threat.name}。剑伤减免 ${Math.round(ward.armorReduction * 100)}%，毒抗 ${Math.round(ward.poisonResist * 100)}%，` +
+        `低于气血 ${(ward.glanceThreshold * 100).toFixed(1)}% 的一击再减 55%。妖兽气血 ×${threat.vitality}、速度 ×${threat.speed}，` +
+        `接触与警兆伤害 ×${threat.danger}。`,
+    };
+  }
   for (let i = TOWER_SEGMENTS.length - 1; i > 0; i--) {
     if (wave >= TOWER_SEGMENTS[i].minWave) return TOWER_SEGMENTS[i];
   }

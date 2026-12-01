@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, MousePointer2, Play, ScrollText, Shield, Square, Stamp, Zap } from 'lucide-react';
+import { ABYSS_START } from '../../data/abyss';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL, getTowerSegment } from '../../data/roguelike';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
-import { encounterLock } from '../../engine/combat/runRules';
+import { checkpointUnlocked, encounterLock, towerCheckpoints } from '../../engine/combat/runRules';
+import { immortalProtection } from '../../engine/ascensionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { relicSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -24,6 +26,8 @@ function combatProfile(state: GameState): CombatProfile {
     realmIndex: state.realmIndex,
     spirit: state.spirit,
     spiritStones: state.spiritStones,
+    ascended: state.ascensionCount > 0,
+    immortalHpMultiplier: immortalProtection(state),
     archetypes: [
       ...state.equippedTechniques.map((id) => TECHNIQUE_MAP[id]?.archetype),
       ...state.equippedRelics.map((id) => RELIC_MAP[id]?.archetype),
@@ -53,11 +57,14 @@ const INITIAL_HUD: CombatHudSnapshot = {
 };
 
 export function CombatPanel({ suspended }: { suspended: boolean }) {
-  const { sheet, openSheet } = useSceneUi();
+  const { sheet, guide, openSheet } = useSceneUi();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
   const [hud, setHud] = useState<CombatHudSnapshot>(INITIAL_HUD);
-  const [checkpoint, setCheckpoint] = useState(1);
+  const [checkpoint, setCheckpoint] = useState(() => {
+    const state = useGameStore.getState();
+    return state.ascensionCount > 0 && state.bestTowerWave >= ABYSS_START - 1 ? ABYSS_START : 1;
+  });
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
@@ -127,9 +134,11 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
     engineRef.current.setCursorTarget({ x, y });
   };
 
-  const availableEntries = Array.from({ length: Math.floor(bestTowerWave / 5) + 1 }, (_, index) => index * 5 + 1);
-  const entry = availableEntries.includes(checkpoint) ? checkpoint : 1;
+  const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
+  const entry = abyssGuided ? ABYSS_START : checkpointUnlocked(checkpoint, bestTowerWave) ? checkpoint : 1;
+  const availableEntries = towerCheckpoints(bestTowerWave, entry);
   const segment = getTowerSegment(hud.running ? hud.wave : entry);
+  const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
 
   const automated = hud.controlMode === 'auto_pilot';
   const relic = sheet?.startsWith('combat:relic:') ? RELIC_MAP[sheet.slice('combat:relic:'.length)] : undefined;
@@ -137,7 +146,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
   const health = Math.round(hud.playerHp / Math.max(1, hud.playerMaxHp) * 100);
 
   return (
-    <SceneFrame variant="combat" title="锁妖塔" status={<>
+    <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
       <span className="ink-tag">{segment.title}</span>
       <span className="ink-tag ink-tag-gold">第 {hud.running ? hud.wave : entry} 层</span>
     </>} tools={<>
@@ -158,10 +167,14 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
       </button>}
     </>}>
       <div className="combat-stage">
-        <div className="arena-wrap" data-guide={hud.running ? 'tower-enter' : undefined}>
+        <div className="arena-wrap" data-guide={hud.running ? entryGuide : undefined}>
           <canvas ref={canvasRef} width={ARENA_WIDTH} height={ARENA_HEIGHT} aria-label="锁妖塔战斗画布，空格释放老祖神通"
             tabIndex={0} onPointerDown={handlePointerMove} onPointerMove={handlePointerMove}
             onPointerLeave={() => engineRef.current?.setCursorTarget(null)} className="tower-canvas" />
+          {segment.abyss && <div className="arena-affixes" aria-label="当前深渊词缀">
+            <span className="ink-tag ink-tag-violet">{segment.abyss.ward.name}</span>
+            <span className="ink-tag ink-tag-violet">{segment.abyss.threat.name}</span>
+          </div>}
           {hud.running ? <>
             <div className="arena-health" aria-label={`护体气血 ${hud.playerHp} / ${hud.playerMaxHp}`}>
               <Shield size={15} aria-hidden="true" />
@@ -172,8 +185,8 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
               <Zap size={16} aria-hidden="true" /><span>{hud.ultimateCharge}%</span>
             </button>
           </> : <div className="arena-opening">
-            <button data-guide="tower-enter" className="ink-primary" onClick={() => engineRef.current?.startRun(entry)}>
-              <Play size={16} aria-hidden="true" />进入锁妖塔
+            <button data-guide={entryGuide} className="ink-primary" onClick={() => engineRef.current?.startRun(entry)}>
+              <Play size={16} aria-hidden="true" />{segment.abyss ? '踏入混沌深渊' : '进入锁妖塔'}
             </button>
           </div>}
         </div>
@@ -233,6 +246,16 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
             {availableEntries.map((wave) => <option key={wave} value={wave}>从第 {wave} 层入塔</option>)}
           </select>
         </label>
+        {bestTowerWave >= 100 && <form className="sheet-actions" onSubmit={(event) => {
+          event.preventDefault();
+          const floor = Number(new FormData(event.currentTarget).get('floor'));
+          if (checkpointUnlocked(floor, bestTowerWave)) setCheckpoint(floor);
+        }}>
+          <label className="sheet-field">指定已解锁段首
+            <input name="floor" className="ink-select" inputMode="numeric" type="number" min={1} max={Math.floor(bestTowerWave / 5) * 5 + 1} step={5} required />
+          </label>
+          <button className="ink-action self-end" type="submit">选定层数</button>
+        </form>}
         <p>已拓 {imprintedSweepWave} 层 · 最高 {bestTowerWave} 层。拓印后，闭关可按新层数扫荡。</p>
         <h3>入塔法宝 · {equippedRelics.length}/{relicLimit}</h3>
         <div className="tile-grid">

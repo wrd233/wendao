@@ -4,12 +4,14 @@ import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP, sectResonance } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
-import { getRealmByIndex } from '../data/realms';
+import { immortalTalentRank } from '../data/ascension';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier, TriggerRule } from '../types/modifiers';
 import { relicSpiritLevel } from './progressionEngine';
 import { evaluateGameCave } from './caveGrid';
+import { astralPower } from './ascensionEngine';
 import { activeLaws, lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 
@@ -65,6 +67,27 @@ export function computeDerivedStats(
   const rules = lawRules(state);
 
   const realm = getRealmByIndex(state.realmIndex);
+  const vigor = immortalTalentRank(state, 'immortal_vigor');
+  const immortal = state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0;
+  const celestialMight = (immortal ? astralPower(state) : 1) * (1 + .28 * vigor);
+  if (immortal) {
+    modifiers.push(
+      { id: 'immortal_sword', source: '太初道身', stat: 'swordDamage', bucket: 'flat', value: 5400 },
+      { id: 'immortal_swords', source: '太初道身', stat: 'swordCount', bucket: 'flat', value: 5 },
+      { id: 'immortal_rapidity', source: '太初道身', stat: 'swordAttackSpeed', bucket: 'flat', value: .95 },
+      { id: 'immortal_laser', source: '太初道身', stat: 'caveLaserDps', bucket: 'flat', value: 1800 },
+      { id: 'immortal_breath', source: '太初道身', stat: 'qiPerSec', bucket: 'flat', value: 1250 },
+    );
+  }
+  if (celestialMight > 1) {
+    for (const stat of ['swordDamage', 'caveLaserDps', 'thunderDamageMultiplier', 'ultimateDamageMultiplier'] as const) {
+      modifiers.push({ id: `ascendant_${stat}`, source: '仙阶与不朽道体', stat, bucket: 'more', value: celestialMight });
+    }
+  }
+  const tide = immortalTalentRank(state, 'mortal_tide');
+  if (tide && state.realmIndex < IMMORTAL_REALM_INDEX) {
+    modifiers.push({ id: 'mortal_tide', source: '仙源·返照人间', stat: 'qiPerSec', bucket: 'more', value: 1 + tide * 1.2 });
+  }
   modifiers.push({
     id: 'realm_spirit_cap',
     source: realm.name,
@@ -284,7 +307,7 @@ export function computeDerivedStats(
   const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers);
 
   const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
-    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1);
+    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight;
   const sect = sectFormationBasis(state, sectMore);
   const combatLayers: CombatLayers = {
     sword: statLayers('swordDamage', modifiers),

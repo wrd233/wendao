@@ -39,6 +39,12 @@ const ART = {
     <path d="m32 21 3 8 8 3-8 3-3 8-3-8-8-3 8-3z" className="glyph-rune" />
     <path d="m12 18 7 4m26 0 7-4m-7 24 7 4m-40 0 7-4" className="glyph-detail" />
   </>,
+  heavenGate: <>
+    <path d="M5 45 15 31l5 4 6-20 7 12 7-16 9 23 5-3 5 14-7 8H12z" fillOpacity=".52" />
+    <path d="M15 24h34l-5-5-6 1-6-9-6 9-6-1zM18 26h5v22h-5zm23 0h5v22h-5zM13 49h38l4 6H9z" />
+    <path d="M26 48V34a6 6 0 0 1 12 0v14zm3 1v-13m6 13v-13M13 45h6m27 0h6" className="glyph-detail" />
+    <path d="m32 4 2 4-2 3-2-3zm15 5 4 2-4 1-1-1zm-29-1 2 2-2 3-2-3z" className="glyph-rune" />
+  </>,
   book: <><path d="m13 14 33-5 8 7-4 35-32 5-7-6zM13 14l7 7 34-5M20 21l-2 35" /><path className="glyph-detail" d="m23 25 22-4-2 25-22 4zm5 7 11-2m-11 7 6-1m-19-12-6-1m6 9-6-1m5 9-6-1m16 11 21-3" /></>,
   spring: <><path d="M8 41q1-16 24-19 19-1 25 15-1 13-25 15-20 0-24-11z" /><path className="glyph-detail" d="M11 40q20-8 41-3m-33 5q15-4 22 0m-29 3q20 7 39-4M24 35l-3-20 10 6 6-12 5 21" /><path d="m25 34 6-16 9 13-8 8z" /></>,
   field: <><path d="m7 37 25-15 25 15-25 15zM7 37v7l25 13 25-13v-7" /><path className="glyph-detail" d="m14 34 26 14m-19-19 26 15m-24 3 26-16M32 44V27" /><path d="M32 33q-12-4-11-14 10 0 11 10 2-11 11-12-1 11-11 16" /></>,

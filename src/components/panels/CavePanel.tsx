@@ -3,7 +3,7 @@ import { Droplets, Grid2X2, Orbit, Plus, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
 import { VOID_REALM_INDEX } from '../../data/realms';
-import { planCaveRestoration } from '../../engine/caveBlueprint';
+import { canUseCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import { caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder, type GridPosition } from '../../engine/caveGrid';
 import { canPlantHerb } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
@@ -69,7 +69,7 @@ export function CavePanel() {
   }
 
   function canSow(cell: CaveCellState) {
-    return !removing && cell.buildingId === 'herb_plot' && canPlantHerb(seed, state.discoveredCodex) &&
+    return !removing && cell.buildingId === 'herb_plot' && canPlantHerb(seed, state) &&
       cell.farm?.herbId !== seed.id && state.spiritStones >= seed.seedCostStones;
   }
 
@@ -113,7 +113,7 @@ export function CavePanel() {
             state.selectBuilding(removing ? lastBuilding.current : null);
           }}><Trash2 size={15} aria-hidden="true" />拆除</button>
           <button className="ink-action" onClick={() => openSheet('cave:layout')}><Grid2X2 size={15} aria-hidden="true" />阵谱</button>
-          {state.daoUpgrades.dao_cave_blueprint > 0 && <button className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>}
+          {canUseCaveBlueprint(state) && <button className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>}
           {canSeePocket && <button className="ink-action" aria-label="掌中洞天" aria-pressed={pocketPlacement !== null}
             onClick={() => openSheet('cave:pocket')}><Orbit size={15} aria-hidden="true" />洞天核</button>}
         </div>
@@ -176,7 +176,7 @@ export function CavePanel() {
       </InkSheet>}
       {sheet === 'cave:seeds' && <InkSheet id="cave:seeds" title="灵田种子">
         <div className="tile-grid">
-          {PLANTABLE_HERBS.filter((herb) => canPlantHerb(herb, state.discoveredCodex)).map((herb) => (
+          {PLANTABLE_HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
             <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
               badge={state.herbs[herb.id] ?? 0} marked={state.selectedSeedId === herb.id ? 'active' : undefined}
               onClick={() => openSheet(`cave:seed:${herb.id}`)} />

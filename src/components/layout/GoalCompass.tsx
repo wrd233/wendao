@@ -44,6 +44,7 @@ export function GoalCompass({ quest, goal, shortcut, onGuide, onNavigate, onGate
   const gateStatus = goal.gates.map((gate) => Number(gate.current >= gate.required)).join('');
   const breakthroughFlash = useMilestoneFlash(`${goal.realmName}|${gateStatus}`, crossedGate);
   const percent = Math.round((quest?.progress ?? 1) * 100);
+  const actionLabel = goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '引雷破境' : '凝气破境';
   const caption = quest?.ready ? '已达成' : quest?.lockedUntil ? `修至${quest.lockedUntil}后继续` : quest?.route?.hint;
 
   useEffect(() => {
@@ -96,7 +97,7 @@ export function GoalCompass({ quest, goal, shortcut, onGuide, onNavigate, onGate
           <span className="breakthrough-entry-name">破境</span>
         </button>
         {goal.ready && <button type="button" className="breakthrough-quick" onClick={onBreakthrough}
-          aria-label={goal.requiresLightning ? '引雷破境' : '凝气破境'} title={goal.requiresLightning ? '引雷破境' : '凝气破境'}>
+          aria-label={actionLabel} title={actionLabel}>
           <Zap size={17} aria-hidden="true" />
         </button>}
       </div>
@@ -124,7 +125,7 @@ export function GoalCompass({ quest, goal, shortcut, onGuide, onNavigate, onGate
                 onGuide({ system: 'prestige', anchor: 'prestige-rebirth', hint: '预览兵解与传承' });
               }}>查看兵解与传承 <ArrowUpRight size={15} aria-hidden="true" /></button>
             )}
-            {goal.ready && <button className="ink-primary" onClick={onBreakthrough}><Zap size={16} aria-hidden="true" />{goal.requiresLightning ? '引雷破境' : '凝气破境'}</button>}
+            {goal.ready && <button className="ink-primary" onClick={onBreakthrough}><Zap size={16} aria-hidden="true" />{actionLabel}</button>}
           </div>
         </InkSheet>
       )}

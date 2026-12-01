@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
 import { SYSTEM_DOMAINS } from '../data/navigation';
 import { PILL_MAP } from '../data/pills';
-import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { VEIN_MAP } from '../data/sect';
 import { CAVE_LOOP } from '../test/lifeSimulation';
 import type { GameState } from '../types/game';
@@ -118,7 +118,9 @@ describe('问道罗盘与行动信号', () => {
     state.tribulation = startTribulation(state);
     expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
     expect(attention(state).focus).toEqual([]);
-    expect(cultivationGoal(atRealm(MAHAYANA_REALM_INDEX))).toMatchObject({ ready: false, missing: [], hiddenCount: 0 });
+    expect(cultivationGoal({ ...atRealm(IMMORTAL_REALM_INDEX), ascensionCount: 1 })).toMatchObject({
+      ready: false, missing: [], hiddenCount: 0, detail: expect.stringContaining('太初仙阶 1 重'),
+    });
     const early = { ...atRealm(0), qi: REALMS[0].breakthroughReq.qi };
     expect(cultivationGoal(early)).toMatchObject({ ready: true, requiresLightning: false });
     expect(breakthroughGates(atRealm(7)).map(({ system }) => system)).toEqual([

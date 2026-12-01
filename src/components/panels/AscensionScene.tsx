@@ -1,0 +1,130 @@
+import { Crown, Gem, Mountain, RotateCcw, Zap } from 'lucide-react';
+import { IMMORTAL_TALENTS, IMMORTAL_TALENT_MAP, immortalTalentRank } from '../../data/ascension';
+import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../../data/realms';
+import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { ascensionReward, canStartAscension, immortalRank, immortalTalentCost, inheritanceLabel, validEpochInheritance } from '../../engine/ascensionEngine';
+import { breakthroughGates } from '../../engine/tribulationEngine';
+import { useGameStore } from '../../store/useGameStore';
+import type { EpochInheritance } from '../../types/longLife';
+import { formatNumber } from '../../utils/format';
+import { GateProgress } from '../layout/GoalCompass';
+import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from '../modals/InkSheet';
+import { InkGlyph, relicGlyph } from '../visuals/InkGlyph';
+import { ItemTile, SheetItem } from '../visuals/ItemTile';
+
+const heaven = { kind: 'heavenGate', tone: 'frost' } as const;
+const cosmos = { kind: 'cosmos', tone: 'violet' } as const;
+const talentGlyph = { kind: 'sigil', tone: 'gold' } as const;
+const START = 'prestige:ascension:start';
+const HERITAGE = 'prestige:ascension:inherit';
+const TALENTS = 'prestige:ascension:talents';
+const MORTAL = 'prestige:ascension:mortal';
+
+export function AscensionScene({ onReturn }: { onReturn: () => void }) {
+  const state = useGameStore();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const ascended = state.ascensionCount > 0;
+  const immortal = state.realmIndex === IMMORTAL_REALM_INDEX;
+  const ready = canStartAscension(state);
+  const mayAscend = state.realmIndex === MAHAYANA_REALM_INDEX;
+  const choice = validEpochInheritance(state, state.epochInheritance);
+  const picked = inheritanceLabel(state, choice);
+  const chosenTalent = sheet?.startsWith('prestige:ascension:talent:')
+    ? IMMORTAL_TALENT_MAP[sheet.slice('prestige:ascension:talent:'.length)] : undefined;
+  const rank = chosenTalent ? immortalTalentRank(state, chosenTalent.id) : 0;
+  const price = chosenTalent ? immortalTalentCost(chosenTalent, rank) : 0;
+
+  function choose(next: EpochInheritance) {
+    state.chooseEpochInheritance(choice?.kind === next.kind && choice.id === next.id ? null : next);
+  }
+
+  return (
+    <SceneFrame variant="ascension" title={immortal ? '太初仙门' : '飞升上界'} status={
+      <span className="ink-tag ink-tag-violet">{ascended ? `第 ${formatNumber(state.ascensionCount)} 纪元` : '大乘圆满'}</span>
+    } tools={<>
+      <button className="ink-action" onClick={onReturn}><RotateCcw size={15} aria-hidden="true" />轮回台</button>
+      {(mayAscend || immortal) && <button className="ink-action" onClick={() => openSheet(HERITAGE)}><Gem size={15} aria-hidden="true" />传承</button>}
+      {ascended && <button className="ink-action" onClick={() => openSheet(TALENTS)}><Crown size={15} aria-hidden="true" />仙源天赋</button>}
+      {immortal && <button className="ink-action" onClick={() => openSheet(MORTAL)}><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
+      {mayAscend && <button className="ink-primary" onClick={() => openSheet(START)}><Zap size={15} aria-hidden="true" />叩仙门</button>}
+    </>}>
+      <div className="relic-altar ascension-altar">
+        <svg className="altar-orbit" viewBox="0 0 320 250" aria-hidden="true">
+          <ellipse cx="160" cy="154" rx="138" ry="56" stroke="#ad9bd565" strokeDasharray="2 5" fill="#a185c319" />
+          <path d="M19 164l41-40 22 14 33-48m186 74-41-40-22 14-33-48M53 193q107 42 214 0"
+            fill="none" stroke="#adc7d390" strokeWidth=".9" />
+        </svg>
+        <button className="altar-relic" onClick={() => openSheet(mayAscend ? START : TALENTS)} aria-label={mayAscend ? '查看飞升仪式' : '查看上界天赋'}>
+          <InkGlyph {...heaven} />
+          <strong>{immortal ? `太初仙阶 ${formatNumber(immortalRank(state))} 重` : mayAscend ? '九霄仙门' : '上界纪元'}</strong>
+          <span className="ink-tag ink-tag-gold">{ascended ? `仙源 ${formatNumber(state.immortalSource)}` : ready ? '仙门待启' : '待蓄底蕴'}</span>
+        </button>
+      </div>
+
+      {sheet === START && <InkSheet id={START} title="飞升上界" eyebrow="九霄飞升仙劫">
+        <SheetItem glyph={heaven}><p>九雷共三重。可用神识、法宝与已织法则护法。</p></SheetItem>
+        <dl className="sheet-metrics">
+          <div><dt>飞升仙源</dt><dd>至少 {formatNumber(ascensionReward(state))}</dd></div>
+          <div><dt>纪元传承</dt><dd>{picked ?? '尚未选择'}</dd></div>
+        </dl>
+        {!ready && <ul className="sheet-list" aria-label="未达飞升门槛">
+          {breakthroughGates(state).filter((gate) => gate.current < gate.required).map((gate) => <li key={gate.id}><GateProgress gate={gate} /></li>)}
+        </ul>}
+        <p>成功后以太初道身开启新纪元，当世阵盘与普通资源重开。仙录、试炼勋章、法则图谱和所选传承随身。</p>
+        <div className="sheet-actions">
+          <button className="ink-action" onClick={() => openSheet(HERITAGE)}>选择纪元传承</button>
+          <button className="ink-primary" data-guide="ascend-start" disabled={!ready}
+            onClick={() => { if (state.beginAscension()) closeSheet(); }}><Zap size={16} aria-hidden="true" />引九霄仙劫</button>
+        </div>
+      </InkSheet>}
+      {sheet === HERITAGE && <InkSheet id={HERITAGE} title="上界纪元传承" eyebrow={`${choice ? 1 : 0}/1 席`}>
+        <p>择一件玄品以上淬铭法宝，或将一枚洞天核带作雏形。洞天雏形保留 62% 产出。</p>
+        <div className="tile-grid">
+          {state.ownedRelics.filter((id) => validEpochInheritance(state, { kind: 'relic', id })).map((id) => {
+            const item = RELIC_MAP[id];
+            const selected = choice?.kind === 'relic' && choice.id === id;
+            return <ItemTile key={id} name={item.name} glyph={relicGlyph(item)} rank={item.rarity} aria-pressed={selected}
+              badge={selected ? '✓' : '淬铭'} onClick={() => choose({ kind: 'relic', id })} />;
+          })}
+          {state.pocketCores.map((core) => {
+            const selected = choice?.kind === 'core' && choice.id === core.id;
+            return <ItemTile key={`core-${core.id}`} name={`第 ${core.id} 槽洞天核，第 ${core.generation} 代`} short={`洞天 ${core.id}`}
+              glyph={cosmos} rank="epic" aria-pressed={selected} badge={selected ? '✓' : `${core.generation}代`}
+              onClick={() => choose({ kind: 'core', id: core.id })} />;
+          })}
+        </div>
+        {mayAscend && <button className="ink-action justify-self-start" onClick={() => openSheet(START)}>返回仙门</button>}
+      </InkSheet>}
+      {sheet === TALENTS && <InkSheet id={TALENTS} title="仙源天赋" eyebrow={`仙源 ${formatNumber(state.immortalSource)}`}>
+        <div className="tile-grid">
+          {IMMORTAL_TALENTS.map((talent) => {
+            const level = immortalTalentRank(state, talent.id);
+            return <ItemTile key={talent.id} name={talent.name} glyph={talentGlyph} rank={level ? 'mythic' : 'epic'} badge={`${level}/${talent.maxRank}`}
+              marked={level < talent.maxRank && state.immortalSource >= immortalTalentCost(talent, level) ? 'ready' : undefined}
+              onClick={() => openSheet(`prestige:ascension:talent:${talent.id}`)} />;
+          })}
+        </div>
+      </InkSheet>}
+      {sheet && chosenTalent && <InkSheet id={sheet} title={chosenTalent.name} eyebrow={`第 ${rank}/${chosenTalent.maxRank} 阶`}>
+        <SheetItem glyph={talentGlyph}><p>{chosenTalent.description}</p></SheetItem>
+        <div className="sheet-actions">
+          <button className="ink-primary" data-guide={`immortal-talent-${chosenTalent.id}`}
+            disabled={!ascended || rank >= chosenTalent.maxRank || price > state.immortalSource}
+            onClick={() => {
+              if (state.learnImmortalTalent(chosenTalent.id) && guide?.anchor === `immortal-talent-${chosenTalent.id}`) closeSheet();
+            }}>{rank < chosenTalent.maxRank ? `铭刻 · ${price} 仙源` : '天赋圆满'}</button>
+          <button className="ink-action" onClick={() => openSheet(TALENTS)}>回天赋图</button>
+        </div>
+      </InkSheet>}
+      {sheet === MORTAL && <InkSheet id={MORTAL} title="重入凡尘">
+        <p>以炼气道身重开下界修行。仙源、天赋、法则图谱、仙录、试炼勋章与深渊纪录跨纪元保留。</p>
+        <p>随身传承 · {picked ?? '尚未选择'}。下一次成功飞升会开启下一纪元。</p>
+        <div className="sheet-actions">
+          <button className="ink-action" onClick={() => openSheet(HERITAGE)}>调整传承</button>
+          <button className="ink-primary" onClick={() => { if (state.beginMortalEpoch()) closeSheet(); }}>确认重入凡尘</button>
+        </div>
+      </InkSheet>}
+    </SceneFrame>
+  );
+}

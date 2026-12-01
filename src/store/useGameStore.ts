@@ -1,28 +1,32 @@
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
+import { ABYSS_CODEX_MILESTONES, ABYSS_START } from '../data/abyss';
+import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
 import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
-import { LAW_MAP } from '../data/laws';
+import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { canUnlockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
-import { getRealmByIndex } from '../data/realms';
+import { getRealmByIndex, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
-import { canPlantHerb, mutationBonus, mutationChance, rollMutations } from '../engine/farmEngine';
+import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
+  rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
+import { canPlantHerb, mutationBonus, rollFarmMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
-import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
+import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
@@ -169,6 +173,12 @@ export interface GameActions {
   beginRefinement: (relicId: string, tierId: string, payment: RefiningPayment) => void;
   defendRefinement: (guard: 'spirit' | 'relic') => void;
   dismissRefinementResult: () => void;
+  chooseEpochInheritance: (choice: EpochInheritance | null) => void;
+  beginAscension: () => boolean;
+  defendAscension: (guard: 'spirit' | 'relic' | 'law') => void;
+  dismissAscensionResult: () => void;
+  beginMortalEpoch: () => boolean;
+  learnImmortalTalent: (id: string) => boolean;
 
   // 存档管理
   saveNow: () => void;
@@ -213,14 +223,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           if (harvests > 0) {
             herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests * (rules.cropCopies ?? 1);
             discovered.add(herb.codexId);
-            if (herb.mutatesIntoId) {
-              const chance = mutationChance(herb, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus);
-              const mutations = rollMutations(harvests, chance);
-              const variant = HERB_MAP[herb.mutatesIntoId];
-              if (variant && mutations > 0) {
-                herbs[variant.id] = (herbs[variant.id] ?? 0) + mutations;
-                discovered.add(variant.codexId);
-              }
+            for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus)) {
+              herbs[id] = (herbs[id] ?? 0) + count;
+              discovered.add(HERB_MAP[id].codexId);
             }
             return { ...cell, farm: { ...cell.farm, progressSec: nextProg % herb.growthSec } };
           }
@@ -260,6 +265,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const dispatched = { ...production, ...clones.nextState };
       const sect = advanceSect({ ...state, ...dispatched }, dtSec);
       const updated = { ...dispatched, ...sect.nextState };
+      if (state.ascensionCount) updated.daoEssence = divinedEssence({ ...state, ...updated }, dtSec);
       if (sect.report.securedVeinId) {
         updated.logs = [makeLog('loot', `弟子攻占【${VEIN_MAP[sect.report.securedVeinId].name}】。`), ...updated.logs].slice(0, 40);
       }
@@ -269,6 +275,26 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return updated;
     });
     const state = get();
+    if (state.ascensionTrial) {
+      const { trial, outcome } = advanceAscension(state.ascensionTrial, dtSec);
+      if (outcome === 'success') {
+        const next = completeAscension({ ...state, mainQuest: rememberBeforeRebirth(state) }, trial, createInitialState());
+        if (next) {
+          set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+            `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
+          inkSynth.playBreakthrough();
+        }
+      } else if (outcome === 'failed') {
+        set({ qi: Math.max(0, state.qi - getRealmByIndex(state.realmIndex).breakthroughReq.qi * ASCENSION_RITE.failedQiFraction),
+          ascensionTrial: null, ascensionResult: { success: false, era: state.ascensionCount, source: 0, inheritance: null } });
+        inkSynth.playThunder();
+      } else {
+        set({ ascensionTrial: trial });
+        if (outcome === 'struck') inkSynth.playThunder();
+      }
+      if (outcome !== 'waiting') get().saveNow();
+      return;
+    }
     if (state.refiningTrial) {
       const { nextState, result, struck } = advanceRefining(state, dtSec);
       if (result) {
@@ -372,7 +398,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   attemptBreakthrough: () => {
     const state = get();
-    if (!meetsBreakthroughRequirements(state)) return;
+    if (state.realmIndex === MAHAYANA_REALM_INDEX || !meetsBreakthroughRequirements(state)) return;
     const next = getRealmByIndex(state.realmIndex + 1);
     if (next.tribulation) {
       set({ tribulation: startTribulation(state) });
@@ -428,7 +454,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
-        if (!canPlantHerb(herb, s.discoveredCodex) || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
+        if (!canPlantHerb(herb, s) || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
         const nextGrid = s.caveGrid.map((r, ri) =>
           r.map((c, ci) =>
             ri === row && ci === col
@@ -522,6 +548,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const updates = learnLaw(state, id);
     if (!updates) return false;
     set({ ...updates,
+      discoveredCodex: [...new Set([...state.discoveredCodex, lawCodexId(id)])],
       mainQuest: updates.equippedLaws?.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest,
       logs: [makeLog('breakthrough', `领悟天道法则【${LAW_MAP[id].name}】。`), ...state.logs].slice(0, 40),
     });
@@ -700,20 +727,38 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
       for (const [id, count] of Object.entries(loot.herbs)) {
         const herb = HERB_MAP[id];
-        if (!herb) continue;
+        if (!herb || (herb.upperRealm && !state.ascensionCount)) continue;
         herbs[id] = (herbs[id] ?? 0) + count;
         discovered.add(herb.codexId);
       }
       const owned = new Set(state.ownedRelics);
       const logs = [...state.logs];
       for (const relic of RELICS) {
-        if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id)) continue;
+        if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
+          (relic.upperRealm && !state.ascensionCount)) continue;
         owned.add(relic.id);
         discovered.add(relic.codexId);
         logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
       }
       for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
+      if (state.ascensionCount && waveReached >= ABYSS_START) {
+        const reed = HERB_MAP.heaven_reed;
+        if (state.abyssBestWave < ABYSS_START && !discovered.has(reed.codexId)) {
+          herbs[reed.id] = (herbs[reed.id] ?? 0) + 1;
+          discovered.add(reed.codexId);
+        }
+        for (const milestone of ABYSS_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
+        if (waveReached % 5 === 0 && (loot.daoEssence ?? 0) > 0) {
+          const relic = rollUpperRelic(state, waveReached, owned, .15);
+          if (relic) {
+            owned.add(relic.id);
+            discovered.add(relic.codexId);
+            logs.unshift(makeLog('loot', `混沌深渊第 ${waveReached} 层首领掉落【${relic.name}】。`));
+          }
+        }
+      }
       return withPracticeTrial(state, {
+        ...recordAbyssProgress(state, waveReached),
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
@@ -833,6 +878,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         daoUpgrades: s.daoUpgrades,
         learnedLaws: s.learnedLaws,
         daoEssence: s.daoEssence,
+        ascensionCount: s.ascensionCount,
+        immortalSource: s.immortalSource,
+        immortalTalents: s.immortalTalents,
+        abyssBestWave: s.abyssBestWave,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
@@ -961,6 +1010,52 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   dismissRefinementResult: () => set({ refiningResult: null }),
+
+  chooseEpochInheritance: (choice) => {
+    const state = get();
+    if (state.ascensionTrial || (state.realmIndex < MAHAYANA_REALM_INDEX && !state.ascensionCount) ||
+      (choice && !validEpochInheritance(state, choice))) return;
+    set({ epochInheritance: choice });
+    get().saveNow();
+  },
+
+  beginAscension: () => {
+    const trial = startAscension(get());
+    if (!trial) return false;
+    set({ ascensionTrial: trial });
+    inkSynth.playChime(1);
+    get().saveNow();
+    return true;
+  },
+
+  defendAscension: (guard) => {
+    const defense = guardAscension(get(), guard);
+    if (!defense) return;
+    set(defense);
+    inkSynth.playChime(3);
+    get().saveNow();
+  },
+
+  dismissAscensionResult: () => set({ ascensionResult: null }),
+
+  beginMortalEpoch: () => {
+    const state = get();
+    const next = returnToMortalRealm({ ...state, mainQuest: rememberBeforeRebirth(state) }, createInitialState());
+    if (!next) return false;
+    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige', '仙人再履凡尘。纪元天赋与太初法则随身。')] });
+    get().saveNow();
+    return true;
+  },
+
+  learnImmortalTalent: (id) => {
+    const state = get();
+    const upgrades = buyImmortalTalent(state, id);
+    if (!upgrades) return false;
+    set({ ...upgrades, logs: [makeLog('prestige', `铭入上界天赋【${IMMORTAL_TALENT_MAP[id].name}】。`), ...state.logs].slice(0, 40) });
+    inkSynth.playChime(5);
+    get().saveNow();
+    return true;
+  },
 
   saveNow: () => {
     const state = get();

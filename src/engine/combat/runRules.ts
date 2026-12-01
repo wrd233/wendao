@@ -44,6 +44,19 @@ export function resolveEncounter(choice: EncounterChoice, random = Math.random) 
 
 export type DamageKind = 'sword' | 'poison' | 'true';
 
+export function checkpointUnlocked(wave: number, bestWave: number) {
+  return Number.isSafeInteger(wave) && wave >= 1 && (wave - 1) % 5 === 0 && wave - 1 <= bestWave;
+}
+
+export function towerCheckpoints(bestWave: number, include: number) {
+  const checkpoint = Math.floor(bestWave / 5);
+  const indices = [...Array.from({ length: Math.min(13, checkpoint + 1) }, (_, index) => index),
+    ...Array.from({ length: Math.min(8, checkpoint + 1) }, (_, index) => checkpoint - index)];
+  const entries = indices.map((index) => index * 5 + 1).filter((wave) => checkpointUnlocked(wave, bestWave));
+  if (checkpointUnlocked(include, bestWave)) entries.push(include);
+  return [...new Set(entries)].sort((a, b) => a - b);
+}
+
 export function towerDamage(wave: number, raw: number, maxHp: number, kind: DamageKind, wardBreak = 0): number {
   const segment = getTowerSegment(wave);
   const ward = 1 - wardBreak;

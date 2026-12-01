@@ -375,6 +375,7 @@ body { min-height: 0; }
 .arena-opening button { pointer-events: auto; box-shadow: 0 .28rem 1rem #080f1aa8; }
 .arena-health { position: absolute; inset: .48rem auto auto .5rem; width: min(38%, 10rem); display: flex; align-items: center; gap: .3rem; color: #a4e2bd; }
 .arena-health .ink-meter { width: 100%; border: 1px solid #85cbb35c; height: .55rem; }
+.arena-affixes { position: absolute; top: .48rem; right: .48rem; z-index: 1; display: flex; gap: .22rem; pointer-events: none; }
 .arena-ultimate { position: absolute; bottom: .5rem; right: .52rem; padding: .28rem .52rem; }
 .tower-retreat { color: #f4a98d; border-color: #db79577f; }
 
@@ -399,7 +400,7 @@ body { min-height: 0; }
   position: relative; width: min(100%, 53rem); justify-self: center;
   min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .5rem;
 }
-.codex-volumes { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .27rem; }
+.codex-volumes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .27rem; }
 .codex-volumes .ink-action { min-height: 2.25rem; padding: .22rem .18rem; font-size: .82rem; white-space: nowrap; }
 .codex-stage .scene-library { --tile-width: 5.6rem; }
 .clone-podium, .destiny-podium {
@@ -469,6 +470,11 @@ body { min-height: 0; }
 }
 .law-slot.item-tile:disabled { opacity: .65; cursor: default; }
 .law-library { --tile-width: 5rem; border-top: 1px solid #c4a6755c; }
+
+.game-scene[data-scene="ascension"] { --scene-pigment: #675c916d; }
+.ascension-altar .altar-relic > .ink-glyph { width: min(58cqw, 52cqh, 15rem); }
+.ascension-ritual .tribulation-halo { background: radial-gradient(ellipse, #d7d4ff54, #aea9ef35 40%, transparent 72%); }
+.ascension-ritual .tribulation-seal { color: #e7dcff; text-shadow: 0 0 1.35rem #b6a8ff; border-color: #d1c1ff98; }
 
 @media (max-height: 41rem) and (orientation: landscape) {
   .law-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }

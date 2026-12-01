@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link2 } from 'lucide-react';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
 import { HERBS } from '../../data/herbs';
+import { CONCORD_REALM_INDEX } from '../../data/realms';
 import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
 import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
@@ -10,7 +11,7 @@ import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
-const VOLUMES = { herb: '百草', relic: '法宝', technique: '功法', event: '奇遇', recipe: '丹方', trial: '道果' };
+const VOLUMES = { herb: '百草', relic: '法宝', technique: '功法', event: '奇遇', recipe: '丹方', trial: '道果', law: '天道', upper: '上界' };
 const ART_BY_CODEX = Object.fromEntries([
   ...HERBS.map((herb) => [herb.codexId, herbGlyph(herb)] as const),
   ...RELICS.map((relic) => [relic.codexId, relicGlyph(relic)] as const),
@@ -19,14 +20,19 @@ const ART_BY_CODEX = Object.fromEntries([
 
 function codexGlyph(entry: CodexEntryConfig): GlyphSpec {
   return ART_BY_CODEX[entry.id] ?? (entry.category === 'recipe' ? { kind: 'bottle', tone: 'violet' } :
-    entry.category === 'trial' ? { kind: 'seal', tone: 'gold' } : { kind: 'scroll', tone: 'jade' });
+    entry.category === 'trial' ? { kind: 'seal', tone: 'gold' } :
+    entry.category === 'law' ? { kind: 'sigil', tone: 'violet' } :
+    entry.category === 'upper' ? { kind: 'heavenGate', tone: 'frost' } : { kind: 'scroll', tone: 'jade' });
 }
 
 export function CodexPanel() {
   const discovered = useGameStore((s) => s.discoveredCodex);
+  const showUpper = useGameStore((s) => s.ascensionCount > 0);
+  const showLaws = useGameStore((s) => s.realmIndex >= CONCORD_REALM_INDEX || s.learnedLaws.length > 0);
   const { sheet, openSheet } = useSceneUi();
   const discoveredSet = new Set(discovered);
   const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
+  const volumes = Object.entries(VOLUMES).filter(([id]) => (id !== 'law' || showLaws) && (id !== 'upper' || showUpper));
   const entries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
   const selected = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
   const known = selected && discoveredSet.has(selected.id);
@@ -37,7 +43,7 @@ export function CodexPanel() {
       tools={<button className="ink-action" onClick={() => openSheet('codex:synergies')}><Link2 size={15} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}</button>}>
       <div className="codex-stage" data-guide="codex-collection">
         <div className="codex-volumes" role="group" aria-label="图鉴分卷">
-          {Object.entries(VOLUMES).map(([id, title]) => (
+          {volumes.map(([id, title]) => (
             <button key={id} className="ink-action" aria-pressed={id === volume}
               onClick={() => setVolume(id as CodexEntryConfig['category'])}>{title}</button>
           ))}
