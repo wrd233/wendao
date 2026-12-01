@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { BookOpen, Gem, Plus, ScrollText, Sword, Zap } from 'lucide-react';
+import { MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
 import { RELICS, RELIC_MAP, TECHNIQUES, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
+import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
@@ -13,7 +15,28 @@ import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, relicGlyph } from '../visuals/InkGlyph';
-import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
+import { ItemStars, ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
+
+function StarPowerBanner({ stars }: { stars: number }) {
+  const current = Math.max(1, Math.min(MAX_ITEM_STARS, stars));
+  const bonusPct = Math.round((itemStarMultiplier(current) - 1) * 100);
+  const nextPct = current < MAX_ITEM_STARS ? Math.round((itemStarMultiplier(current + 1) - 1) * 100) : null;
+  return (
+    <div className="star-power-card" data-max={current >= MAX_ITEM_STARS ? 'true' : undefined}>
+      <div className="star-power-head">
+        <ItemStars stars={current} max={MAX_ITEM_STARS} />
+        <strong className="num-tabular">{bonusPct > 0 ? `词条效能 +${bonusPct}%` : '基础词条效能'}</strong>
+      </div>
+      <p>
+        <TermText text={
+          nextPct !== null
+            ? `问剑寻宝重复获取可升至 ${current + 1} 星（效能 +${nextPct}%；三星、五星含阶跃增幅）。`
+            : '已臻五星圆满，再次重复获取将自动转化为天机碎片。'
+        } />
+      </p>
+    </div>
+  );
+}
 
 function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rarity: keyof typeof RANK_NAMES }) {
   const level = relicSpiritLevel(exp);
@@ -54,11 +77,14 @@ export function GearPanel() {
 
   const owned = relic && state.ownedRelics.includes(relic.id);
   const equippedRelic = relic && state.equippedRelics.includes(relic.id);
+  const relicStars = relic ? (state.relicStars[relic.id] ?? 1) : 1;
   const exp = relic ? state.relicSpiritExp[relic.id] ?? 0 : 0;
   const level = relicSpiritLevel(exp);
   const inscription = relic && state.relicInscriptions[relic.id];
   const learned = technique && state.unlockedTechniques.includes(technique.id);
   const equippedTechnique = technique && state.equippedTechniques.includes(technique.id);
+  const techStars = technique ? (state.techniqueStars[technique.id] ?? 1) : 1;
+  const techRank = technique ? TECHNIQUE_TREASURE_RARITIES[technique.id] : undefined;
   const canLearn = !!technique && canLearnTechnique(state, technique);
   const canRun = equippedTechnique || state.equippedTechniques.length < techniqueLimit;
 
@@ -71,6 +97,7 @@ export function GearPanel() {
             {Array.from({ length: relicLimit }, (_, index) => {
               const item = RELIC_MAP[state.equippedRelics[index]];
               return item ? <ItemTile key={index} name={item.name} glyph={relicGlyph(item)} rank={item.rarity} marked="active"
+                stars={state.relicStars[item.id] ?? 1}
                 badge={state.relicInscriptions[item.id] ? <Zap size={13} aria-label="天劫铭文" /> : undefined}
                 data-guide={index === 0 ? 'gear-inspect' : undefined} onClick={() => inspect(item.id)} /> :
                 <button key={index} className="empty-slot" aria-label={`空法宝槽 ${index + 1}，查看法宝`} onClick={() => setTab('relic')}><Plus size={20} aria-hidden="true" /></button>;
@@ -80,6 +107,7 @@ export function GearPanel() {
             {Array.from({ length: techniqueLimit }, (_, index) => {
               const item = TECHNIQUE_MAP[state.equippedTechniques[index]];
               return item ? <ItemTile key={index} name={item.name} glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
+                rank={TECHNIQUE_TREASURE_RARITIES[item.id]} stars={state.techniqueStars[item.id] ?? 1}
                 marked="active" onClick={() => openSheet(`gear:technique:${item.id}`)} /> :
                 <button key={index} className="empty-slot" aria-label={`空功法槽 ${index + 1}，查看功法`} onClick={() => setTab('technique')}><Plus size={20} aria-hidden="true" /></button>;
             })}
@@ -94,6 +122,7 @@ export function GearPanel() {
             const has = state.ownedRelics.includes(item.id);
             const active = state.equippedRelics.includes(item.id);
             return <ItemTile key={item.id} name={item.name} glyph={relicGlyph(item)} rank={item.rarity}
+              stars={has ? (state.relicStars[item.id] ?? 1) : undefined}
               marked={active ? 'active' : has ? state.equippedRelics.length < relicLimit ? 'ready' : undefined : 'locked'}
               badge={has ? `阶${relicSpiritLevel(state.relicSpiritExp[item.id] ?? 0)}` : '锁'}
               data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined} onClick={() => inspect(item.id)} />;
@@ -102,14 +131,16 @@ export function GearPanel() {
             const ready = canLearnTechnique(state, item);
             const has = state.unlockedTechniques.includes(item.id);
             return <ItemTile key={item.id} name={item.name} glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
+              rank={TECHNIQUE_TREASURE_RARITIES[item.id]} stars={has ? (state.techniqueStars[item.id] ?? 1) : undefined}
               marked={active ? 'active' : ready ? 'ready' : has ? undefined : 'locked'}
               badge={active ? '运转' : ready ? '可悟' : has ? undefined : '锁'} onClick={() => openSheet(`gear:technique:${item.id}`)} />;
           })}
         </div>
       </div>
-      {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={RANK_NAMES[relic.rarity]}>
+      {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={`${RANK_NAMES[relic.rarity]} · ${ARCHETYPE_LABEL[relic.archetype]}`}>
         <SheetItem glyph={relicGlyph(relic)}><p><TermText text={relic.description} /></p></SheetItem>
         {owned ? <>
+          <StarPowerBanner stars={relicStars} />
           <div className="relic-detail-level">
             <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
             <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25} 进阶` : ' · 器灵圆满'}</span>
@@ -126,9 +157,10 @@ export function GearPanel() {
           </div>
         </> : <p><TermText text={relic.acquisition ?? (relic.sweepMinWave ? `拓印 ${relic.sweepMinWave} 层扫荡` : `第 ${relic.dropWave} 层掉落`)} /></p>}
       </InkSheet>}
-      {sheet && technique && <InkSheet id={sheet} title={technique.name} eyebrow={ARCHETYPE_LABEL[technique.archetype]}>
+      {sheet && technique && <InkSheet id={sheet} title={technique.name}
+        eyebrow={`${techRank ? `${RANK_NAMES[techRank]} · ` : ''}${ARCHETYPE_LABEL[technique.archetype]}`}>
         <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p><TermText text={technique.description} /></p></SheetItem>
-        {!learned && <dl className="sheet-metrics">
+        {learned ? <StarPowerBanner stars={techStars} /> : <dl className="sheet-metrics">
           <div><dt>参悟费用</dt><dd>{technique.treasureOnly ? '问剑寻宝' : `${technique.unlockCostStones} 灵石`}</dd></div>
           {technique.unlockWave && <div><dt>塔层门槛</dt><dd>{technique.unlockWave} 层</dd></div>}
           <div><dt>境界</dt><dd>{(technique.minRealmIndex ?? 4) < 4 ? '筑基' : '金丹'}</dd></div>

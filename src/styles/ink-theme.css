@@ -629,53 +629,266 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
 .ink-meter > .ink-meter-violet { background: #b992f2; }
 
 .tribulation-scene {
+  --charge: 0;
   position: relative;
   display: grid;
   justify-items: center;
   align-items: end;
   isolation: isolate;
   overflow: hidden;
-  height: 9.5rem;
-  background: radial-gradient(ellipse at bottom, #463755 0%, #252332 37%, #11141b 75%);
+  height: 10.75rem;
+  border-bottom: 1px solid #b898ea2e;
+  background: radial-gradient(ellipse at 50% 108%, #4b3460 0%, #242134 42%, #0e1119 82%);
+  transition: background .25s ease;
+}
+
+.tribulation-scene[data-window="open"] {
+  background: radial-gradient(ellipse at 50% 105%, #6a4468 0%, #2c203c 44%, #10121c 82%);
+  box-shadow: inset 0 0 2.4rem #e8b55d29;
+}
+
+.tribulation-scene.ascension-ritual {
+  background: radial-gradient(ellipse at 50% 108%, #5b3e6e 0%, #242038 45%, #0d1018 84%);
+}
+
+.tribulation-clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.tribulation-cloud-layer {
+  position: absolute;
+  inset: -18% -35% 32%;
+  border-radius: 50%;
+  filter: blur(18px);
+}
+
+.tribulation-cloud-layer.is-back {
+  background:
+    radial-gradient(ellipse at 26% 32%, #4a3568aa 0%, transparent 56%),
+    radial-gradient(ellipse at 74% 26%, #2f385ea8 0%, transparent 58%),
+    radial-gradient(ellipse at 50% 16%, #181a28e0 0%, transparent 65%);
+  animation: tribulation-cloud-drift 7.5s ease-in-out infinite alternate;
+}
+
+.tribulation-cloud-layer.is-front {
+  background:
+    radial-gradient(ellipse at 50% 24%, #8861c74d 0%, transparent 50%),
+    radial-gradient(ellipse at 34% 44%, #5e3d7c66 0%, transparent 54%),
+    radial-gradient(ellipse at 68% 42%, #3a466e66 0%, transparent 52%);
+  opacity: calc(.42 + var(--charge) * .52);
+  animation: tribulation-cloud-surge 4.4s ease-in-out infinite alternate;
+}
+
+.tribulation-scene[data-window="open"] .tribulation-cloud-layer.is-front {
+  background:
+    radial-gradient(ellipse at 50% 22%, #f4c86d66 0%, transparent 46%),
+    radial-gradient(ellipse at 32% 40%, #a56de875 0%, transparent 54%),
+    radial-gradient(ellipse at 70% 38%, #8f5fd970 0%, transparent 52%);
+}
+
+.tribulation-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tribulation-arc {
+  fill: none;
+  stroke: #d7b8ff;
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #b884ff);
+  opacity: 0;
+  animation: tribulation-arc-flicker 1.9s linear infinite;
+}
+
+.tribulation-arc.is-b { animation-delay: .42s; animation-duration: 1.7s; }
+.tribulation-arc.is-c { stroke: #f7df9d; stroke-width: 1.85; filter: drop-shadow(0 0 6px #f1c05f); animation-delay: .85s; animation-duration: 1.45s; }
+.tribulation-arc.is-d { animation-delay: 1.15s; animation-duration: 2.1s; }
+.tribulation-arc.is-e { animation-delay: .22s; animation-duration: 1.85s; }
+
+.tribulation-scene[data-window="open"] .tribulation-arc {
+  stroke: #ffe5a3;
+  filter: drop-shadow(0 0 7px #f4be58);
+  animation-duration: .88s;
 }
 
 .tribulation-halo {
   position: absolute;
-  bottom: -3rem;
-  width: 75%;
-  height: 7rem;
-  border: 1px solid #b193de63;
+  bottom: -3.2rem;
+  width: 78%;
+  height: 7.4rem;
+  border: 1px solid #b193de6e;
   border-radius: 50%;
-  box-shadow: 0 0 0 13px #b193de12, 0 0 0 29px #b193de0a, inset 0 0 30px #b193de30;
+  box-shadow: 0 0 0 13px #b193de14, 0 0 0 29px #b193de0b, inset 0 0 34px #b193de38;
+  transform: scale(calc(.94 + var(--charge) * .09));
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.tribulation-scene[data-window="open"] .tribulation-halo {
+  border-color: #f3c86ea8;
+  box-shadow: 0 0 0 14px #f3c86e1c, 0 0 0 30px #b98df016, inset 0 0 42px #e9ba5c4a;
+}
+
+.tribulation-seal-wrap {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  margin-bottom: 1.05rem;
 }
 
 .tribulation-seal {
   position: relative;
-  margin-bottom: .9rem;
+  z-index: 2;
   display: grid;
   place-items: center;
   width: 3.75rem;
   aspect-ratio: 1;
-  border: 1px solid #dbc8fe8c;
-  border-radius: 8%;
-  background: #211b29;
-  color: #e7d2ff;
-  text-shadow: 0 0 12px #c299ff;
+  border: 1px solid #dbc8fe94;
+  border-radius: 10%;
+  background: radial-gradient(circle at 35% 30%, #342844, #1c1724 78%);
+  color: #ebdbff;
+  text-shadow: 0 0 14px #c299ff;
   font-size: 1.8rem;
+  box-shadow: 0 0 18px #996fd838;
+}
+
+.tribulation-scene[data-window="open"] .tribulation-seal {
+  border-color: #f7d589;
+  color: #fff0c4;
+  text-shadow: 0 0 16px #f3c057;
+  box-shadow: 0 0 24px #e9b95655;
+}
+
+.tribulation-ward {
+  position: absolute;
+  z-index: 1;
+  width: 6.4rem;
+  height: 6.4rem;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  animation: tribulation-ward-pop .28s ease-out both;
+}
+
+.tribulation-ward-ring,
+.tribulation-ward-rune {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.tribulation-ward-ring {
+  border: 2px solid #f5cf74;
+  background: radial-gradient(circle, #f3cb6c26 0%, #f3cb6c0a 56%, transparent 72%);
+  box-shadow: 0 0 20px #f2c35a88, inset 0 0 18px #f6d57f66;
+  animation: tribulation-ward-pulse 1.25s ease-in-out infinite alternate;
+}
+
+.tribulation-ward-rune {
+  inset: .42rem;
+  border: 1.5px dashed #ffe6a8b8;
+  animation: tribulation-ward-spin 6.5s linear infinite;
+}
+
+.tribulation-ward.is-spirit .tribulation-ward-ring {
+  border-color: #7ee3c3;
+  background: radial-gradient(circle, #6ad7b726 0%, #f2cd7214 55%, transparent 72%);
+  box-shadow: 0 0 20px #63d5b47a, inset 0 0 18px #f5d48052;
+}
+
+.tribulation-ward.is-law .tribulation-ward-ring {
+  border-color: #d6a6ff;
+  background: radial-gradient(circle, #c894ff2e 0%, #f4ca6c1a 55%, transparent 72%);
+  box-shadow: 0 0 22px #be87ff8c, inset 0 0 18px #f6d68755;
+}
+
+.tribulation-guard-tag {
+  position: absolute;
+  top: .65rem;
+  left: .8rem;
+  z-index: 3;
+  padding: .16rem .5rem;
+  border: 1px solid #f4cc728a;
+  border-radius: 999px;
+  background: #231c12d4;
+  color: #fce4a6;
+  font-size: .72rem;
+  letter-spacing: .06em;
+  box-shadow: 0 0 12px #e8b9543d;
+}
+
+.tribulation-strike-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.tribulation-flash {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, #fff5d8a8 0%, #bd8aff52 46%, transparent 76%);
+  animation: tribulation-flash-burst .68s ease-out both;
+}
+
+.tribulation-strike-fx.is-guarded .tribulation-flash {
+  background: radial-gradient(ellipse at 50% 56%, #fff1c2b8 0%, #f0be5952 46%, transparent 76%);
+}
+
+.tribulation-pillar {
+  position: absolute;
+  top: 0;
+  bottom: 1.6rem;
+  width: min(5.4rem, 22%);
+  background: linear-gradient(90deg, transparent, #c795ff88 22%, #fff3cf 50%, #e7b95c96 78%, transparent);
+  filter: blur(2px) drop-shadow(0 0 16px #d5a3ff);
+  animation: tribulation-pillar-drop .66s ease-out both;
+}
+
+.tribulation-strike-fx.is-guarded .tribulation-pillar {
+  background: linear-gradient(90deg, transparent, #f3be5a7d 22%, #fff8de 50%, #f3be5a7d 78%, transparent);
+  filter: blur(2px) drop-shadow(0 0 18px #f5ca69);
 }
 
 .tribulation-bolt {
   position: absolute;
   top: 0;
-  bottom: 3rem;
-  width: min(8rem, 30%);
-  background: #e6d7ff;
+  bottom: 2.3rem;
+  width: min(8.2rem, 31%);
+  background: linear-gradient(180deg, #fff8de 0%, #ebd6ff 48%, #f5cd74 100%);
   clip-path: polygon(10% 0, 62% 0, 49% 30%, 89% 26%, 61% 58%, 70% 57%, 47% 100%, 54% 63%, 28% 67%, 47% 42%, 19% 44%, 39% 13%);
-  animation: ink-lightning .7s ease-out both;
+  filter: drop-shadow(0 0 12px #d8adff);
+  animation: ink-lightning .72s ease-out both;
 }
 
-.tribulation-bolt.guarded { background: #ffe3a5; }
-.tribulation-impact { position: absolute; bottom: 1rem; right: 1rem; color: #f6d7bd; font-size: .76rem; }
+.tribulation-bolt.guarded {
+  background: linear-gradient(180deg, #fffbe8 0%, #ffe39b 58%, #f2b74c 100%);
+  filter: drop-shadow(0 0 14px #f5c969);
+}
+
+.tribulation-impact {
+  position: absolute;
+  z-index: 4;
+  bottom: .95rem;
+  right: 1rem;
+  padding: .16rem .48rem;
+  border-radius: .3rem;
+  background: #12151ec4;
+  border: 1px solid #f3c49a40;
+  color: #f8ddbf;
+  font-size: .78rem;
+  animation: tribulation-impact-rise .45s ease-out both;
+}
 .tribulation-cleared { background: radial-gradient(ellipse at bottom, #735123, #392c21 45%, #161821 81%); }
 .tribulation-cleared .tribulation-halo {
   border-color: #e5b95ca8;
@@ -683,7 +896,53 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
   animation: ink-open-sky .9s ease-out both;
 }
 .tribulation-cleared .tribulation-seal { color: #f9e0a0; border-color: #d4ad5a; background: #2d2319; text-shadow: 0 0 18px #d8a64c; }
-@keyframes ink-lightning { from { opacity: .95; } 28% { opacity: .72; } to { opacity: 0; } }
+@keyframes ink-lightning {
+  0% { opacity: 0; transform: scaleY(.35) translateY(-14%); }
+  14% { opacity: 1; transform: scaleY(1.04) translateY(0); }
+  36% { opacity: .82; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(.98); }
+}
+@keyframes tribulation-pillar-drop {
+  0% { opacity: 0; transform: scaleX(.35); }
+  16% { opacity: .96; transform: scaleX(1.18); }
+  45% { opacity: .62; transform: scaleX(.92); }
+  100% { opacity: 0; transform: scaleX(.55); }
+}
+@keyframes tribulation-flash-burst {
+  0% { opacity: .92; }
+  35% { opacity: .34; }
+  100% { opacity: 0; }
+}
+@keyframes tribulation-cloud-drift {
+  from { transform: translateX(-4%) scale(1); }
+  to { transform: translateX(4%) scale(1.06); }
+}
+@keyframes tribulation-cloud-surge {
+  from { transform: translateY(-3%) scale(.97); }
+  to { transform: translateY(4%) scale(1.05); }
+}
+@keyframes tribulation-arc-flicker {
+  0%, 62%, 100% { opacity: 0; }
+  66% { opacity: .92; }
+  71% { opacity: .2; }
+  76% { opacity: .85; }
+  84% { opacity: 0; }
+}
+@keyframes tribulation-ward-pop {
+  from { opacity: 0; transform: scale(.64); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes tribulation-ward-pulse {
+  from { transform: scale(.97); opacity: .86; }
+  to { transform: scale(1.04); opacity: 1; }
+}
+@keyframes tribulation-ward-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes tribulation-impact-rise {
+  from { opacity: 0; transform: translateY(.35rem); }
+  to { opacity: 1; transform: none; }
+}
 @keyframes ink-open-sky { from { opacity: .3; transform: scale(.68); } to { opacity: 1; transform: scale(1); } }
 
 .meridian-map {
@@ -1156,6 +1415,9 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .dantian-mote, .dantian-ripple { display: none; }
+  .tribulation-arcs, .tribulation-flash { display: none; }
+  .tribulation-scene[data-window="open"] .tribulation-seal { outline: 2px solid #f7d589; outline-offset: 2px; }
+  .tribulation-ward-ring { opacity: 1; }
   .glow-gold-ready { outline: 1px solid var(--glow-gold); outline-offset: 1px; }
   .glow-jade-action { border-color: var(--glow-jade); }
   .glow-milestone-flash::before { border: 1px solid var(--glow-gold); background: none; }

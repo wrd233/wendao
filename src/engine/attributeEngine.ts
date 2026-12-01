@@ -19,9 +19,15 @@ import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 import { towerBenefits } from './towerProgress';
 
+export function itemStarMultiplier(stars = 1): number {
+  const clamped = Math.max(1, Math.floor(stars));
+  if (clamped === 1) return 1;
+  return 1 + (clamped - 1) * .12 + (clamped >= 3 ? .12 : 0) + (clamped >= 5 ? .18 : 0);
+}
+
 function starredModifiers(modifiers: StatModifier[], stars = 1): StatModifier[] {
-  if (stars === 1) return modifiers;
-  const scale = 1 + (stars - 1) * .12 + (stars >= 3 ? .12 : 0) + (stars >= 5 ? .18 : 0);
+  const scale = itemStarMultiplier(stars);
+  if (scale === 1) return modifiers;
   return modifiers.map((modifier) => ({
     ...modifier,
     value: modifier.bucket === 'more' ? 1 + (modifier.value - 1) * scale : modifier.value * scale,
