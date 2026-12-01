@@ -1,8 +1,9 @@
 import { useId, type CSSProperties } from 'react';
-import { Check, Flag, LockKeyhole, Mountain, ShieldAlert } from 'lucide-react';
+import { Check, Flag, LockKeyhole, ShieldAlert } from 'lucide-react';
 import { SPIRIT_VEINS } from '../../data/sect';
 import type { SectState } from '../../types/longLife';
 import { useMilestoneFlash } from '../layout/useMilestoneFlash';
+import { InkGlyph } from './InkGlyph';
 
 const VIEW = { width: 600, height: 240 };
 const LOCATIONS: Readonly<Record<string, readonly [number, number]>> = {
@@ -44,13 +45,16 @@ export function SpiritVeinMap({ sect, selected, onSelect }: { sect: SectState; s
         const available = vein.prerequisite.every((prior) => owned.has(prior));
         const variant = held ? 'held' : contested ? 'contested' : marching ? 'marching' : available ? 'available' : 'closed';
         const label = { held: '已占领', contested: '强敌拦路', marching: '出征中', available: '可争夺', closed: '待开路' }[variant];
-        const Icon = held ? Check : contested ? ShieldAlert : marching ? Flag : available ? Mountain : LockKeyhole;
+        const Icon = held ? Check : contested ? ShieldAlert : marching ? Flag : available ? null : LockKeyhole;
         return (
           <button type="button" key={vein.id} data-guide={`sect-node-${vein.id}`} data-state={variant}
             className={`vein-node ${held && vein.id === sect.controlledVeins.at(-1) ? flash : ''}`}
             style={{ left: `${x / VIEW.width * 100}%`, top: `${y / VIEW.height * 100}%` } as CSSProperties}
             aria-pressed={vein.id === selected} onClick={() => onSelect(vein.id)}>
-            <span className="vein-crest"><Icon size={19} aria-hidden="true" /></span>
+            <span className="vein-crest">
+              <InkGlyph kind="peak" tone={held ? 'gold' : contested ? 'red' : 'jade'} />
+              {Icon && <Icon size={13} className="vein-state-icon" aria-hidden="true" />}
+            </span>
             <strong>{vein.name}</strong><span className="vein-status">{label}</span>
           </button>
         );

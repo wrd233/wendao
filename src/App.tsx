@@ -1,9 +1,12 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Gem, Hourglass, Settings2 } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Gem, Hourglass, ScrollText, Settings2 } from 'lucide-react';
 import { GoalCompass } from './components/layout/GoalCompass';
 import { ResourceJade } from './components/layout/ResourceJade';
 import { JadeDispatch } from './components/layout/JadeDispatch';
 import { SystemNavigation } from './components/layout/SystemNavigation';
+import { SceneUiContext } from './components/layout/SceneUi';
+import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
+import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { RefiningPanel } from './components/panels/RefiningPanel';
 import { SectPanel } from './components/panels/SectPanel';
@@ -32,79 +35,50 @@ const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({
 
 export default function App() {
   const state = useGameStore();
-  const [showSave, setShowSave] = useState(false);
-  const [guide, setGuide] = useState<(QuestRoute & { epoch: number }) | null>(null);
+  const [sheetRequest, setSheet] = useState<SceneSheet | null>(null);
+  const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
+  const shell = useRef<HTMLDivElement>(null);
+  const main = useRef<HTMLElement>(null);
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const realm = getRealmByIndex(state.realmIndex);
   const goal = cultivationGoal(state, stats.caveQiPerSec);
   const quest = mainQuestView(state, cave, goal.gates);
   const attention = gameAttention(state, stats, goal.ready);
-  const main = useRef<HTMLElement>(null);
   const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - 60;
+  const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult);
+  const showSave = sheetRequest === 'shell:save';
+  const blocking = ritual || (!!state.pendingOfflineSummary && !showSave);
+  const sheet = !blocking && sheetBelongsToScene(sheetRequest, state.activeTab) ? sheetRequest : null;
+  const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideRequest.system === state.activeTab &&
+    guideRequest.sheet === sheet ? guideRequest : null;
 
-  const navigateToGoal = (system: SystemId) => {
+  const openSheet = (next: SceneSheet) => {
     setGuide(null);
+    setSheet(next);
+  };
+  const closeSheet = () => {
+    setSheet(null);
+    setGuide(null);
+  };
+  const navigate = (system: SystemId) => {
+    closeSheet();
     state.setActiveTab(system);
-    window.requestAnimationFrame(() => main.current?.focus());
+  };
+  const navigateToGoal = (system: SystemId) => {
+    navigate(system);
+    window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
   };
 
   const followGuide = (target: QuestRoute) => {
+    const next = sheetForGuide(target);
     state.setActiveTab(target.system);
-    setGuide({ ...target, epoch: state.saveEpoch });
+    setSheet(next);
+    setGuide({ ...target, sheet: next, epoch: state.saveEpoch });
   };
 
-  useEffect(() => {
-    if (!guide || guide.epoch !== state.saveEpoch || state.activeTab !== guide.system) return;
-    const page = main.current;
-    if (!page) return;
-    let cleanup: (() => void) | undefined;
-    const reveal = () => {
-      if (page.querySelector('.panel-loading')) return;
-      observer.disconnect();
-      const target = page.querySelector<HTMLElement>(`[data-guide="${CSS.escape(guide.anchor)}"]`) ?? page;
-      const container = target.tagName === 'SUMMARY' ? target.parentElement?.parentElement : target.parentElement;
-      for (let details = container?.closest('details'); details; details = details.parentElement?.closest('details')) {
-        details.open = true;
-      }
-      target.classList.add('guide-spotlight');
-      target.dataset.guideHint = guide.hint;
-      if (target.getBoundingClientRect().left > window.innerWidth * .52) target.dataset.guideEdge = 'right';
-      const badge = document.createElement('span');
-      badge.className = 'guide-spotlight-label';
-      badge.setAttribute('aria-hidden', 'true');
-      badge.textContent = guide.hint;
-      target.append(badge);
-      const focusable = 'button:not(:disabled), summary, input:not(:disabled), select:not(:disabled), [tabindex]';
-      (target.matches(focusable) ? target : target.querySelector<HTMLElement>(focusable))?.focus({ preventScroll: true });
-      const context = target.closest<HTMLElement>('[data-guide-context]') ?? target;
-      const block = context !== target && window.matchMedia('(max-width: 39rem)').matches ? 'start' : 'nearest';
-      context.scrollIntoView({ block, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-      const clear = () => setGuide((current) => current === guide ? null : current);
-      const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') clear(); };
-      const timer = window.setTimeout(clear, 7600);
-      target.addEventListener('click', clear, true);
-      target.addEventListener('change', clear, true);
-      target.addEventListener('keydown', escape);
-      cleanup = () => {
-        window.clearTimeout(timer);
-        target.classList.remove('guide-spotlight');
-        badge.remove();
-        delete target.dataset.guideHint;
-        delete target.dataset.guideEdge;
-        target.removeEventListener('click', clear, true);
-        target.removeEventListener('change', clear, true);
-        target.removeEventListener('keydown', escape);
-      };
-    };
-    const observer = new MutationObserver(reveal);
-    observer.observe(page, { childList: true, subtree: true });
-    reveal();
-    return () => {
-      observer.disconnect();
-      cleanup?.();
-    };
-  }, [guide, state.activeTab, state.saveEpoch]);
+  const clearGuide = useCallback((request: SpotlightRequest) => setGuide((current) => current === request ? null : current), []);
+  useSpotlight(shell, main, guide, clearGuide);
 
   useEffect(() => {
     inkSynth.enabled = state.soundEnabled;
@@ -154,14 +128,15 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <SceneUiContext.Provider value={{ sheet, guide, openSheet, closeSheet }}>
+    <div ref={shell} className="app-shell" data-quest-ready={!!quest?.ready}>
       <header className="app-masthead">
         <div className="masthead-content">
           <div className="masthead-brand">
             <span className="masthead-seal ink-seal" aria-hidden="true">长生</span>
             <div>
               <h1>问鼎长生录</h1>
-              <p><strong className="realm-name">{realm.name}</strong><span> · 第 {state.reincarnationCount + 1} 世</span></p>
+              <p><strong className="realm-name">{realm.name}</strong><span className="masthead-life"> · 第 {state.reincarnationCount + 1} 世</span></p>
             </div>
           </div>
           <div className="masthead-resources">
@@ -169,31 +144,31 @@ export default function App() {
             <ResourceJade kind="spirit" value={state.spirit} cap={stats.spiritMax} />
           </div>
           <div className="masthead-assets num-tabular">
-            <span className="masthead-stones"><Gem size={16} aria-hidden="true" /> 灵石 <strong>{formatNumber(state.spiritStones)}</strong></span>
+            <span className="masthead-stones" aria-label={`灵石 ${formatNumber(state.spiritStones)}`} title="灵石"><Gem size={15} aria-hidden="true" /><strong>{formatNumber(state.spiritStones)}</strong></span>
             <button type="button" onClick={state.useTimeDewWarp} disabled={!canWarp} className={`ink-action dew-button ${canWarp ? 'dew-ready' : ''}`}
-              title="消耗 1 滴岁月凝露开启 5× 流速 60 秒">
-              <Hourglass size={16} aria-hidden="true" /> 凝露 {Math.floor(state.timeDew)}
-              {state.timeWarpRemainingSec > 0 && <span>5× · {Math.ceil(state.timeWarpRemainingSec)}s</span>}
+              aria-label={`岁月凝露 ${Math.floor(state.timeDew)}`} title="消耗 1 滴岁月凝露开启 5× 流速 60 秒">
+              <Hourglass size={15} aria-hidden="true" /> {Math.floor(state.timeDew)}
+              {state.timeWarpRemainingSec > 0 && <span className="dew-time" aria-label={`五倍流速余 ${Math.ceil(state.timeWarpRemainingSec)} 秒`}>{Math.ceil(state.timeWarpRemainingSec)}s</span>}
+            </button>
+            <button type="button" className="masthead-icon" aria-label="玉简传书" title="玉简传书" onClick={() => openSheet('shell:dispatch')}>
+              <ScrollText size={16} aria-hidden="true" />
+            </button>
+            <button type="button" className="masthead-icon" aria-label="存档与设置" title="存档与设置" onClick={() => openSheet('shell:save')}>
+              <Settings2 size={16} aria-hidden="true" />
             </button>
           </div>
-          <button onClick={() => setShowSave(true)} className="ink-action masthead-settings">
-            <Settings2 size={16} aria-hidden="true" /> 存档与设置
-          </button>
         </div>
       </header>
 
-      <div className="app-workspace">
-        <GoalCompass key={state.saveEpoch} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
-          onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={state.attemptBreakthrough} />
-        <SystemNavigation active={state.activeTab} unlocked={state.unlockedSystems} attention={attention} onNavigate={(system) => {
-          setGuide(null);
-          state.setActiveTab(system);
+      <GoalCompass key={state.saveEpoch} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
+        onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={() => {
+          closeSheet();
+          state.attemptBreakthrough();
         }} />
-        <span className="sr-only" role="status">{guide?.system === state.activeTab && guide.epoch === state.saveEpoch ? guide.hint : ''}</span>
-        <main ref={main} tabIndex={-1} id="active-system">
+      <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={state.saveEpoch}>
           {state.activeTab === 'meridian' && <MeridianPanel />}
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
-            <CombatPanel key={state.saveEpoch} suspended={showSave || !!state.pendingOfflineSummary || !!state.tribulation || !!state.refiningTrial} />
+            <CombatPanel suspended={!!sheet || showSave || blocking} />
           </Suspense>}
           {state.activeTab === 'cave' && <CavePanel />}
           {state.activeTab === 'gear' && <GearPanel />}
@@ -203,14 +178,16 @@ export default function App() {
           {state.activeTab === 'sect' && <SectPanel />}
           {state.activeTab === 'refining' && <RefiningPanel />}
           {state.activeTab === 'prestige' && <PrestigePanel />}
-        </main>
-        <JadeDispatch logs={state.logs} />
-      </div>
+      </main>
+      <SystemNavigation active={state.activeTab} unlocked={state.unlockedSystems} attention={attention} onNavigate={navigate} />
+      <span className="sr-only" role="status">{guide?.hint}</span>
 
-      {showSave && <SaveModal onClose={() => setShowSave(false)} />}
-      {!showSave && !state.tribulation && !state.tribulationResult && !state.refiningTrial && !state.refiningResult && <OfflineBriefingModal onNavigate={navigateToGoal} />}
+      {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+      {showSave && !ritual && <SaveModal onClose={closeSheet} />}
+      {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
       <TribulationModal />
       <RefiningModal />
     </div>
+    </SceneUiContext.Provider>
   );
 }

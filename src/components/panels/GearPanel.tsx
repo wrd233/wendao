@@ -1,6 +1,7 @@
-import { BookOpen, Gem, Sparkles, Sword, Zap } from 'lucide-react';
+import { useState } from 'react';
+import { BookOpen, Gem, Plus, ScrollText, Sword, Zap } from 'lucide-react';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
-import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
+import { RELICS, RELIC_MAP, TECHNIQUES, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -8,10 +9,12 @@ import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engi
 import { relicSlots, techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { CombatLedger } from '../layout/CombatLedger';
+import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from '../modals/InkSheet';
+import { archetypeTones, relicGlyph } from '../visuals/InkGlyph';
+import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
-const RARITY_LABELS = { rare: '灵品', epic: '玄品', mythic: '天品' };
-
-function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rarity: keyof typeof RARITY_LABELS }) {
+function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rarity: keyof typeof RANK_NAMES }) {
   const level = relicSpiritLevel(exp);
   const percent = level >= MAX_RELIC_LEVEL ? 100 : (exp - level ** 2 * 25) / ((2 * level + 1) * 25) * 100;
   return (
@@ -29,106 +32,120 @@ function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rar
 
 export function GearPanel() {
   const state = useGameStore();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const [tab, setTab] = useState<'relic' | 'technique'>('relic');
   const cave = evaluateGameCave(state);
+  const stats = computeDerivedStats(state, cave);
   const relicLimit = relicSlots(state);
   const techniqueLimit = techniqueSlots(state);
-  const stats = computeDerivedStats(state, cave);
+  const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
+  const library = guide?.anchor === 'gear-inspect' ? 'relic' : tab;
+  const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
+  const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
   const techniques = [...TECHNIQUES].sort((a, b) => Number(canLearnTechnique(state, b)) - Number(canLearnTechnique(state, a)) ||
-    (a.minRealmIndex ?? 4) - (b.minRealmIndex ?? 4));
-  const owned = RELICS.filter((relic) => state.ownedRelics.includes(relic.id));
-  const missing = RELICS.filter((relic) => !state.ownedRelics.includes(relic.id));
-  const canEquipRelic = state.equippedRelics.length < relicLimit;
-  const canEquipTechnique = state.equippedTechniques.length < techniqueLimit;
+    Number(state.unlockedTechniques.includes(b.id)) - Number(state.unlockedTechniques.includes(a.id)));
+  const relics = [...RELICS].sort((a, b) => Number(state.ownedRelics.includes(b.id)) - Number(state.ownedRelics.includes(a.id)));
+
+  function inspect(id: string) {
+    state.inspectRelic(id);
+    openSheet(`gear:relic:${id}`);
+  }
+
+  const owned = relic && state.ownedRelics.includes(relic.id);
+  const equippedRelic = relic && state.equippedRelics.includes(relic.id);
+  const exp = relic ? state.relicSpiritExp[relic.id] ?? 0 : 0;
+  const level = relicSpiritLevel(exp);
+  const inscription = relic && state.relicInscriptions[relic.id];
+  const learned = technique && state.unlockedTechniques.includes(technique.id);
+  const equippedTechnique = technique && state.equippedTechniques.includes(technique.id);
+  const canLearn = !!technique && canLearnTechnique(state, technique);
+  const canRun = equippedTechnique || state.equippedTechniques.length < techniqueLimit;
+
   return (
-    <section className="space-y-4">
-      <header className="ink-panel rounded-xl p-4 panel-heading">
-        <div><h2><Sword size={19} aria-hidden="true" /> 藏剑道法</h2><p className="ink-intent">穿戴法宝，运转所学功法。</p></div>
-        <span className="ink-tag"><Gem size={14} aria-hidden="true" /> 剑池 {cave.swordPoolCount} 座</span>
-      </header>
-      <div className="grid gap-4 lg:grid-cols-2 items-start">
-        <section className="ink-panel rounded-xl p-4 space-y-3">
-          <div className="panel-heading">
-            <h3 className="gear-heading"><Sparkles size={17} aria-hidden="true" /> 本命法宝</h3>
-            <span className="ink-tag num-tabular">穿戴 {state.equippedRelics.length}/{relicLimit}</span>
+    <SceneFrame variant="gear" title="藏剑道法" status={<span className="ink-tag"><Gem size={14} aria-hidden="true" />剑池 {cave.swordPoolCount}</span>}
+      tools={<button className="ink-action" onClick={() => openSheet('gear:ledger')}><ScrollText size={15} aria-hidden="true" />乘区玉简</button>}>
+      <div className="gear-stage">
+        <div className="loadout-rack" aria-label="当前装配">
+          <div className="loadout-group" aria-label="法宝槽">
+            {Array.from({ length: relicLimit }, (_, index) => {
+              const item = RELIC_MAP[state.equippedRelics[index]];
+              return item ? <ItemTile key={index} name={item.name} glyph={relicGlyph(item)} rank={item.rarity} marked="active"
+                badge={state.relicInscriptions[item.id] ? <Zap size={13} aria-label="天劫铭文" /> : undefined}
+                data-guide={index === 0 ? 'gear-inspect' : undefined} onClick={() => inspect(item.id)} /> :
+                <button key={index} className="empty-slot" aria-label={`空法宝槽 ${index + 1}，查看法宝`} onClick={() => setTab('relic')}><Plus size={20} aria-hidden="true" /></button>;
+            })}
           </div>
-          {owned.map((relic, index) => {
-            const equipped = state.equippedRelics.includes(relic.id);
-            const exp = state.relicSpiritExp[relic.id] ?? 0;
-            const level = relicSpiritLevel(exp);
-            const inscription = state.relicInscriptions[relic.id];
-            return (
-              <article key={relic.id} className={`gear-card ${!equipped && canEquipRelic ? 'glow-jade-action' : ''}`} data-equipped={equipped}>
-                <div className="gear-relic-main">
-                  <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
-                  <div className="gear-card-name">
-                    <strong>{relic.name}</strong>
-                    <div className="ink-tags">
-                      <span className="ink-tag">{RARITY_LABELS[relic.rarity]}</span>
-                      {inscription && <span className="ink-tag ink-tag-violet" title={REFINING_TIER_MAP[inscription.tierId].name}>
-                        <Zap size={14} aria-hidden="true" /> {INSCRIPTION_MAP[inscription.id].name}
-                      </span>}
-                    </div>
-                  </div>
-                  <button onClick={() => state.toggleEquipRelic(relic.id)} aria-pressed={equipped}
-                    disabled={!equipped && !canEquipRelic} className="ink-action">
-                    {equipped ? '卸下' : '穿戴'}
-                  </button>
-                </div>
-                <details className="folded-detail" onToggle={(event) => {
-                  if (event.currentTarget.open) state.inspectRelic(relic.id);
-                }}>
-                  <summary data-guide={index === 0 ? 'gear-inspect' : undefined}>{relic.name} · 法宝详情</summary>
-                  <p>{relic.description}</p>
-                  <p>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25} 进阶` : ' · 器灵圆满'}</p>
-                  <p>装备后可由庚金剑池持续温养。</p>
-                  {inscription && <p>{INSCRIPTION_MAP[inscription.id].description} · {REFINING_TIER_MAP[inscription.tierId].name}</p>}
-                </details>
-              </article>
-            );
-          })}
-          <details className="folded-detail">
-            <summary>查找尚未收集的法宝 · {missing.length} 件</summary>
-            <ul className="gear-collection">
-              {missing.map((relic) => <li key={relic.id}><details>
-                <summary><strong>{relic.name}</strong>
-                  <span>{relic.acquisition ?? (relic.sweepMinWave ? `拓印 ${relic.sweepMinWave} 层扫荡` : `第 ${relic.dropWave} 层掉落`)}</span></summary>
-                <p>{relic.description}</p>
-              </details></li>)}
-            </ul>
-          </details>
-        </section>
-        <section className="ink-panel rounded-xl p-4 space-y-3">
-          <div className="panel-heading">
-            <h3 className="gear-heading"><BookOpen size={17} aria-hidden="true" /> 藏经阁</h3>
-            <span className="ink-tag num-tabular">运转 {state.equippedTechniques.length}/{techniqueLimit}</span>
+          <div className="loadout-group" aria-label="功法槽">
+            {Array.from({ length: techniqueLimit }, (_, index) => {
+              const item = TECHNIQUE_MAP[state.equippedTechniques[index]];
+              return item ? <ItemTile key={index} name={item.name} glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
+                marked="active" onClick={() => openSheet(`gear:technique:${item.id}`)} /> :
+                <button key={index} className="empty-slot" aria-label={`空功法槽 ${index + 1}，查看功法`} onClick={() => setTab('technique')}><Plus size={20} aria-hidden="true" /></button>;
+            })}
           </div>
-          {techniques.map((technique) => {
-            const unlocked = state.unlockedTechniques.includes(technique.id);
-            const equipped = state.equippedTechniques.includes(technique.id);
-            const canLearn = canLearnTechnique(state, technique);
-            const realmLocked = state.realmIndex < (technique.minRealmIndex ?? 4);
-            return (
-              <article key={technique.id} data-equipped={equipped} className={`gear-card ${canLearn ? 'glow-jade-action' : ''}`}>
-                <div className="gear-technique-main">
-                  <div className="gear-card-name">
-                    <strong>{technique.name}</strong>
-                    <span className="ink-tag">{ARCHETYPE_LABEL[technique.archetype]}</span>
-                  </div>
-                  <button data-guide={`gear-technique-${technique.id}`} className="ink-action"
-                    aria-pressed={unlocked ? equipped : undefined}
-                    onClick={() => unlocked ? state.toggleEquipTechnique(technique.id) : state.unlockTechnique(technique.id)}
-                    disabled={unlocked ? !equipped && !canEquipTechnique : !canLearn}>
-                    {equipped ? '卸下' : unlocked ? '运转此功' : realmLocked ? '金丹解锁' :
-                      state.bestTowerWave < (technique.unlockWave ?? 0) ? `需破第 ${technique.unlockWave} 层` : `参悟 · ${technique.unlockCostStones} 灵石`}
-                  </button>
-                </div>
-                <details className="folded-detail"><summary>功法效果</summary><p>{technique.description}</p></details>
-              </article>
-            );
+        </div>
+        <div className="scene-tool-row" role="group" aria-label="藏剑藏经">
+          <button className="ink-action" aria-pressed={library === 'relic'} onClick={() => setTab('relic')}><Sword size={14} aria-hidden="true" />法宝</button>
+          <button className="ink-action" aria-pressed={library === 'technique'} onClick={() => setTab('technique')}><BookOpen size={14} aria-hidden="true" />功法</button>
+        </div>
+        <div className="tile-grid scene-library" data-local-scroll aria-label={library === 'relic' ? '法宝图录' : '功法图录'}>
+          {library === 'relic' ? relics.map((item) => {
+            const has = state.ownedRelics.includes(item.id);
+            const active = state.equippedRelics.includes(item.id);
+            return <ItemTile key={item.id} name={item.name} glyph={relicGlyph(item)} rank={item.rarity}
+              marked={active ? 'active' : has ? state.equippedRelics.length < relicLimit ? 'ready' : undefined : 'locked'}
+              badge={has ? `阶${relicSpiritLevel(state.relicSpiritExp[item.id] ?? 0)}` : '锁'}
+              data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined} onClick={() => inspect(item.id)} />;
+          }) : techniques.map((item) => {
+            const active = state.equippedTechniques.includes(item.id);
+            const ready = canLearnTechnique(state, item);
+            const has = state.unlockedTechniques.includes(item.id);
+            return <ItemTile key={item.id} name={item.name} glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
+              marked={active ? 'active' : ready ? 'ready' : has ? undefined : 'locked'}
+              badge={active ? '运转' : ready ? '可悟' : has ? undefined : '锁'} onClick={() => openSheet(`gear:technique:${item.id}`)} />;
           })}
-        </section>
+        </div>
       </div>
-      <CombatLedger stats={stats} />
-    </section>
+      {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={RANK_NAMES[relic.rarity]}>
+        <SheetItem glyph={relicGlyph(relic)}><p>{relic.description}</p></SheetItem>
+        {owned ? <>
+          <div className="relic-detail-level">
+            <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
+            <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25} 进阶` : ' · 器灵圆满'}</span>
+          </div>
+          <p>穿戴后由庚金剑池温养。</p>
+          {inscription && <div className="sheet-inscription">
+            <strong><Zap size={15} aria-hidden="true" />{INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}</strong>
+            <p>{INSCRIPTION_MAP[inscription.id].description}</p>
+          </div>}
+          <div className="sheet-actions">
+            <button className="ink-primary" disabled={!equippedRelic && state.equippedRelics.length >= relicLimit}
+              onClick={() => state.toggleEquipRelic(relic.id)}>{equippedRelic ? '卸下法宝' : '穿戴法宝'}</button>
+            {!equippedRelic && state.equippedRelics.length >= relicLimit && <span>法宝槽已满</span>}
+          </div>
+        </> : <p>{relic.acquisition ?? (relic.sweepMinWave ? `拓印 ${relic.sweepMinWave} 层扫荡` : `第 ${relic.dropWave} 层掉落`)}</p>}
+      </InkSheet>}
+      {sheet && technique && <InkSheet id={sheet} title={technique.name} eyebrow={ARCHETYPE_LABEL[technique.archetype]}>
+        <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p>{technique.description}</p></SheetItem>
+        {!learned && <dl className="sheet-metrics">
+          <div><dt>参悟费用</dt><dd>{technique.unlockCostStones} 灵石</dd></div>
+          {technique.unlockWave && <div><dt>塔层门槛</dt><dd>{technique.unlockWave} 层</dd></div>}
+          <div><dt>境界</dt><dd>{(technique.minRealmIndex ?? 4) < 4 ? '筑基' : '金丹'}</dd></div>
+        </dl>}
+        <div className="sheet-actions">
+          <button data-guide={`gear-technique-${technique.id}`} className="ink-primary"
+            disabled={learned ? !canRun : !canLearn}
+            onClick={() => {
+              if (learned) state.toggleEquipTechnique(technique.id);
+              else state.unlockTechnique(technique.id);
+              if (guide?.anchor === `gear-technique-${technique.id}` && useGameStore.getState().equippedTechniques.includes(technique.id)) closeSheet();
+            }}>
+            {learned ? equippedTechnique ? '卸下功法' : '运转此功' : `参悟 · ${technique.unlockCostStones} 灵石`}
+          </button>
+          {learned && !canRun && <span>功法槽已满</span>}
+        </div>
+      </InkSheet>}
+      {sheet === 'gear:ledger' && <InkSheet id="gear:ledger" title="道体与流派乘区玉简"><CombatLedger stats={stats} /></InkSheet>}
+    </SceneFrame>
   );
 }

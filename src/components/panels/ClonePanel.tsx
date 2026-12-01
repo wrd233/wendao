@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Clock, Compass, Gavel, Gem, UsersRound } from 'lucide-react';
+import { Compass, Gavel, Gem } from 'lucide-react';
 import { CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../../data/clones';
 import type { AuthorityRequirement } from '../../data/clones';
 import { HERB_MAP } from '../../data/herbs';
@@ -9,7 +9,12 @@ import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, meetsAuthority, ri
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
-import { InkDialog } from '../modals/InkDialog';
+import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from '../modals/InkSheet';
+import { relicGlyph, type InkTone } from '../visuals/InkGlyph';
+import { ItemTile, SheetItem } from '../visuals/ItemTile';
+
+const JOB_TONES: Record<CloneJob, InkTone> = { idle: 'bone', tower: 'frost', furnace: 'red', travel: 'jade' };
 
 function authorityText(rule: AuthorityRequirement) {
   return `${REALMS[rule.realm].name} · 神识 ${rule.spirit} · 灵压 ${rule.pressure}`;
@@ -17,6 +22,7 @@ function authorityText(rule: AuthorityRequirement) {
 
 export function ClonePanel() {
   const state = useGameStore();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const capacity = cloneCapacity(state);
   const [selectedSerial, setSelectedSerial] = useState<number | null>(null);
   const [bid, setBid] = useState('');
@@ -27,83 +33,85 @@ export function ClonePanel() {
   const minimumBid = event?.kind === 'auction' && notice ? rivalBid(event, notice.serial) + event.increment : 0;
   const offer = Number(bid || minimumBid);
   const settle = (decision: JourneyDecision) => {
-    if (notice) state.settleJourney(notice.serial, decision);
+    if (!notice) return;
+    state.settleJourney(notice.serial, decision);
+    if (!useGameStore.getState().clones.notices.some((item) => item.serial === notice.serial)) {
+      closeSheet();
+      setSelectedSerial(null);
+    }
   };
 
+  const jobIndex = sheet?.startsWith('clones:job:') ? Number(sheet.slice('clones:job:'.length)) : -1;
+  const slot = jobIndex >= 0 && jobIndex < capacity ? state.clones.slots[jobIndex] : undefined;
+  const job = slot && CLONE_JOBS[slot.job];
+  const chosenForge = RELIC_MAP[FRAGMENT_RELIC];
+
   return (
-    <section className="ink-panel rounded-xl p-4 sm:p-5 space-y-4">
-      <header className="panel-heading">
-        <div>
-          <h2><UsersRound size={20} aria-hidden="true" /> 元婴分身</h2>
-          <p className="ink-intent">派分身代管杂务。</p>
-        </div>
-        <dl className="longlife-stats">
-          <div><dt>分身席位</dt><dd>{capacity} / 3</dd></div>
-          <div><dt>灵压</dt><dd>{spiritPressure(state)}</dd></div>
-          <div><dt>心魔</dt><dd>{formatNumber(state.heartDemon)}</dd></div>
-        </dl>
-      </header>
-
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        {state.clones.slots.slice(0, capacity).map((slot, index) => {
-          const job = CLONE_JOBS[slot.job];
-          const needsImprint = slot.job === 'tower' && state.imprintedSweepWave === 0;
-          const label = `分身 ${['一', '二', '三'][index]}`;
-          return (
-            <article key={label} className="longlife-card panel-rail">
-              <label className="grid gap-2 text-sm text-[#f1d49b]" data-guide={`clone-job-${index}`}>{label}
-                <select className="ink-select w-full" value={slot.job} onChange={(action) => state.assignCloneJob(index, action.target.value as CloneJob)}>
-                  {Object.entries(CLONE_JOBS).map(([id, role]) => (
-                    <option key={id} value={id} disabled={id === 'furnace' && slot.job !== id && state.clones.slots.slice(0, capacity).some((unit) => unit.job === id)}>{role.name}</option>
-                  ))}
-                </select>
-              </label>
-              {slot.job !== 'idle' && <details className="folded-detail">
-                <summary>岗位说明</summary>
-                <p>{job.description}</p>
-              </details>}
-              {needsImprint ? <p className="text-xs text-[#fec7a4]">先在秘境试剑拓印战绩。</p> : job.seconds > 0 && (
-                <div className="space-y-2 text-xs text-[#c1b69d] num-tabular">
-                  <div className="ink-meter" role="progressbar" aria-label={`${label}派遣进度`} aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
-                    <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
-                  </div>
-                  <div className="ink-tags">
-                    <span className="ink-tag"><Clock size={14} aria-hidden="true" /> 余 {formatDuration(Math.ceil((job.seconds - slot.progressSec) / cloneJobSpeed(state, slot.job)))}</span>
-                    <span className="ink-tag">已结算 {slot.cycles} 次</span>
-                  </div>
-                </div>
-              )}
-            </article>
-          );
-        })}
+    <SceneFrame variant="clones" title="元婴分身" status={<span className="ink-tag">{capacity}/3 席</span>} tools={<>
+      <button className={`ink-action ${state.clones.notices.length ? 'glow-jade-action' : ''}`} data-guide="journey-wait"
+        onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />信札 {state.clones.notices.length}</button>
+      <button className={`ink-action ${forgeReady ? 'glow-jade-action' : ''}`} onClick={() => openSheet('clones:forge')}>
+        <Gem size={15} aria-hidden="true" />拼合 {state.clones.fragments}/{FRAGMENTS_PER_RELIC}
+      </button>
+    </>}>
+      <div className="clone-podium" aria-label="分身岗位">
+        {state.clones.slots.slice(0, capacity).map((unit, index) => (
+          <ItemTile key={index} className="clone-tile" name={`分身 ${['一', '二', '三'][index]}`} short={CLONE_JOBS[unit.job].name}
+            aria-label={`分身 ${['一', '二', '三'][index]} · ${CLONE_JOBS[unit.job].name}`}
+            glyph={{ kind: 'figure', tone: JOB_TONES[unit.job] }} marked={unit.job === 'idle' ? undefined : 'active'}
+            badge={index + 1} onClick={() => openSheet(`clones:job:${index}`)} />
+        ))}
       </div>
-
-      <div className="grid gap-3 lg:grid-cols-[1.55fr_1fr]">
-        <section className="longlife-card panel-rail self-start" data-guide="journey-wait" tabIndex={-1}>
-          <h3><Compass size={16} /> 游历信札 <span className="longlife-count">{state.clones.notices.length} / {MAX_JOURNEY_NOTICES}</span></h3>
-          {state.clones.notices.length === 0 && <p className="ink-intent">游历归来会留下信札。</p>}
-          <div className="space-y-2">
-            {state.clones.notices.map((item, index) => {
-              const pending = JOURNEY_MAP[item.eventId];
-              return <button key={item.serial} data-guide={index === 0 ? 'journey-letter' : undefined}
-                onClick={() => { setSelectedSerial(item.serial); setBid(''); }} className="longlife-row glow-jade-action">
-                {pending.kind === 'auction' ? <Gavel size={15} /> : <Compass size={15} />}
-                <span>{pending.name}</span><span className="ml-auto ink-tag">待处理</span>
-              </button>;
-            })}
+      {sheet && slot && job && <InkSheet id={sheet} title={`分身 ${['一', '二', '三'][jobIndex]}`} eyebrow={job.name}>
+        <SheetItem glyph={{ kind: 'figure', tone: JOB_TONES[slot.job] }}><p>{job.description}</p></SheetItem>
+        <label className="sheet-field" data-guide={`clone-job-${jobIndex}`}>派遣岗位
+          <select className="ink-select" value={slot.job} onChange={(event) => {
+            const nextJob = event.target.value as CloneJob;
+            state.assignCloneJob(jobIndex, nextJob);
+            if (guide?.anchor === `clone-job-${jobIndex}` && nextJob !== 'idle') closeSheet();
+          }}>
+            {Object.entries(CLONE_JOBS).map(([id, role]) => (
+              <option key={id} value={id} disabled={id === 'furnace' && slot.job !== id &&
+                state.clones.slots.slice(0, capacity).some((unit) => unit.job === id)}>{role.name}</option>
+            ))}
+          </select>
+        </label>
+        {slot.job === 'tower' && state.imprintedSweepWave === 0 ? <p>先在锁妖塔拓印战绩。</p> : job.seconds > 0 && <>
+          <div className="ink-meter" role="progressbar" aria-label="派遣进度" aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
+            <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
           </div>
-        </section>
-        <details className={`folded-detail self-start ${forgeReady ? 'glow-jade-action' : ''}`}>
-          <summary><Gem size={16} aria-hidden="true" /> 古宝拼合 · {state.clones.fragments}/{FRAGMENTS_PER_RELIC} {forgeReady && '· 可合成'}</summary>
-          <p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p>
-          <button className="ink-action mt-2" disabled={!forgeReady}
-            onClick={state.forgeAncientRelic}>{state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}</button>
-        </details>
-      </div>
-
-      {event && notice && (
-        <InkDialog title={event.name} eyebrow="分身游历" onClose={() => setSelectedSerial(null)}>
-          <div className="ink-dialog-body space-y-4">
+          <dl className="sheet-metrics">
+            <div><dt>下次回报</dt><dd>{formatDuration(Math.ceil((job.seconds - slot.progressSec) / cloneJobSpeed(state, slot.job)))}</dd></div>
+            <div><dt>已结算</dt><dd>{slot.cycles} 次</dd></div>
+          </dl>
+        </>}
+      </InkSheet>}
+      {sheet === 'clones:letters' && <InkSheet id="clones:letters" title="游历信札" eyebrow={`${state.clones.notices.length}/${MAX_JOURNEY_NOTICES} 封`}>
+        <dl className="sheet-metrics">
+          <div><dt>灵压</dt><dd>{spiritPressure(state)}</dd></div><div><dt>心魔</dt><dd>{formatNumber(state.heartDemon)}</dd></div>
+        </dl>
+        {state.clones.notices.length === 0 && <p>游历归来会留下信札。</p>}
+        <div className="tile-grid">
+          {state.clones.notices.map((item, index) => {
+            const letter = JOURNEY_MAP[item.eventId];
+            return <ItemTile key={item.serial} name={letter.name} glyph={{ kind: 'scroll', tone: letter.kind === 'auction' ? 'gold' : 'jade' }}
+              badge={letter.kind === 'auction' ? <Gavel size={13} aria-label="拍卖" /> : '新'}
+              marked="ready" data-guide={index === 0 ? 'journey-letter' : undefined}
+              onClick={() => { setSelectedSerial(item.serial); setBid(''); openSheet('clones:letter'); }} />;
+          })}
+        </div>
+      </InkSheet>}
+      {sheet === 'clones:forge' && <InkSheet id="clones:forge" title="古宝拼合">
+        <SheetItem glyph={relicGlyph(chosenForge)}><p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p></SheetItem>
+        <div className="ink-meter" role="progressbar" aria-label="巡天道印碎片" aria-valuemax={FRAGMENTS_PER_RELIC} aria-valuenow={Math.min(state.clones.fragments, FRAGMENTS_PER_RELIC)}>
+          <div style={{ width: `${Math.min(1, state.clones.fragments / FRAGMENTS_PER_RELIC) * 100}%` }} />
+        </div>
+        <div className="sheet-actions"><button className="ink-primary" disabled={!forgeReady} onClick={state.forgeAncientRelic}>
+          {state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}
+        </button></div>
+      </InkSheet>}
+      {sheet === 'clones:letter' && event && notice && (
+        <InkSheet id="clones:letter" title={event.name} eyebrow={event.kind === 'auction' ? '黑市拍卖' : '分身游历'}>
             <p className="text-sm text-[#eae3d2]">{event.description}</p>
             {event.kind === 'journey' ? <div className="space-y-2">
               {event.choices.map((choice) => {
@@ -138,9 +146,9 @@ export function ClonePanel() {
               </>}
             </>}
             <button className="ink-action" onClick={() => settle({ pass: true })}>辞去本帖</button>
-          </div>
-        </InkDialog>
+          <button className="ink-action justify-self-start" onClick={() => openSheet('clones:letters')}>返回信札</button>
+        </InkSheet>
       )}
-    </section>
+    </SceneFrame>
   );
 }

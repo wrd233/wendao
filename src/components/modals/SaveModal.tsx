@@ -49,7 +49,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <InkDialog eyebrow="藏经玉匣" title="存档与设置" onClose={onClose}>
+    <InkDialog eyebrow="藏经玉匣" title="存档与设置" onClose={onClose} sheetId="shell:save">
       <div className="ink-dialog-body space-y-5">
         <div className="flex gap-2 flex-wrap">
           <button aria-pressed={soundEnabled} className="ink-action" onClick={useGameStore.getState().toggleSound}>
@@ -83,8 +83,8 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
         </section>
         {message && <p role="status" className="text-sm text-[#f1cc9c]">{message}</p>}
         {import.meta.env.DEV && (
-          <details className="save-reset">
-            <summary className="cursor-pointer text-[#c7c0b0] text-sm">调试 · 模拟闭关</summary>
+          <section className="save-reset">
+            <h3 className="text-[#c7c0b0] text-sm">调试 · 模拟闭关</h3>
             <div className="mt-2 flex flex-wrap gap-2">
               {[[1 / 6, '10 分钟'], [2, '2 小时'], [8, '8 小时'], [24, '24 小时']].map(([hours, label]) => (
                 <button key={label} className="ink-action" onClick={() => { useGameStore.getState().simulateOfflineHours(Number(hours)); onClose(); }}>
@@ -92,7 +92,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
                 </button>
               ))}
             </div>
-          </details>
+          </section>
         )}
         <div className="save-reset">
           {confirming ? (

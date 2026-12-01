@@ -1,0 +1,82 @@
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import type { ArchetypeTag, CaveBuildingConfig, HerbConfig, RelicConfig } from '../../types/game';
+
+const PIGMENTS = {
+  jade: ['#c4ecd1', '#5fa695', '#1f4848'],
+  gold: ['#fae2a4', '#ba8b4d', '#54392a'],
+  frost: ['#e2edf1', '#7da9c0', '#334765'],
+  red: ['#ffd2a2', '#b65f4e', '#582f37'],
+  violet: ['#e9cdff', '#a17cbf', '#49345e'],
+  bone: ['#ede6ca', '#a2a589', '#384d4b'],
+};
+
+export type InkTone = keyof typeof PIGMENTS;
+
+const ART = {
+  grass: <><path d="M31 52c1-14 5-32 15-42-1 15-4 24-12 31M31 46C22 38 13 33 11 21c13 0 21 9 22 17M33 43c9-10 15-12 23-11-6 10-14 14-24 16" /><path className="glyph-detail" d="M29 51q0-16-13-25m17 18 10-28m-8 27 15-7M18 53q13-4 27 0" /></>,
+  vine: <><path d="M17 52q2-14 20-20t7-17q-7-7-14 1-4 5 2 10 7 4 16-5" fill="none" strokeWidth="3.8" /><path d="M23 43Q10 44 8 32q12-3 17 7zm12-10q-3-13 8-17 5 9-4 15zm5 1q11-8 17-2-3 10-17 7z" /><path className="glyph-detail" d="m17 49-7 4m27-20-1 10m14-25 7 1" /></>,
+  root: <><path d="M28 25q-7 4-7 15t-7 11q13 1 17-10 1 9-2 15 11-3 11-14 6 8 12 7-5-6-6-14-2-8-9-9zM32 27Q19 24 16 15q13-1 16 9 0-11 9-16 5 9-4 17 8-8 16-4-5 7-17 7" /> <path className="glyph-detail" d="M26 31q6 5 7 10m3-11 4 6m-12 7 7-3" /></>,
+  lotus: <><path d="M12 33q10-3 20 5 10-8 21-5-4 12-21 13-16-1-20-13zM32 39Q18 27 31 11q15 14 1 28zm-4-3Q12 32 16 19q11 1 15 14m5 3q16-4 12-17-10 1-15 14" /><path className="glyph-detail" d="M32 44v7m-15 1q16-5 29 0M32 20v13" /></>,
+  bell: <><path className="glyph-detail" d="M23 55c2-18 0-37 13-41q11-3 12 11M24 45q-7-12-13-12m14 13q10-6 16-5" /><path d="M36 22q4-7 11-3l7 11q-10 7-18-3zM14 24q6-8 13-4l2 11q-10 7-16-1zM17 48q8-1 8 5-9 1-12-5z" /><path className="glyph-detail" d="m17 30 8 1m15-4 9 4" /></>,
+  fungus: <><path d="M24 32h17l-4 18q-4 5-10 1l-2-9zM10 33q4-16 22-20 15-2 24 14l-3 9q-22-7-43 3z"/><path className="glyph-detail" d="M30 35v13m-9-23 2-5m10 6 3-8m7 10 3-5M14 33q16-6 37 0" /></>,
+  reed: <><path d="M31 54V16q13 0 15-10 7 12-8 20v10q11-12 17-8-3 10-19 16l-2 10zM30 41q-13-5-18-19 14 6 20 14" /><path className="glyph-detail" d="m33 34 6-14m-6 19-16-14m26-8 6-6" /></>,
+  bottle: <><path d="M25 8h14l3 7-4 3v10q13 7 13 16-1 10-18 11T13 44q0-9 13-16V18l-4-3z" /><path className="glyph-detail" d="M26 17h12m-12 9h12m-20 14q13-6 28 0M19 46q2 5 10 6" /><path d="m32 37 7 7-7 7-7-7z" className="glyph-rune" /></>,
+  sword: <><path d="m25 38 9 8-4 4-5-3-8 9-5-1 1-6 8-7-3-5 4-4zM29 38 47 13l10-6-4 12-23 23z" /><path className="glyph-detail" d="M31 36 49 16m-34 37 9-11M39 17q10-7 18-9" /><path className="glyph-rune" d="m49 14 4-3-2 5z" /></>,
+  gourd: <><path d="M28 13q1-5 10-7l1 4-5 5q13 4 11 13l-3 8q11 9 6 16-9 9-26 4-11-4-6-15l9-10q-9-10 3-18z" /><path className="glyph-detail" d="M24 18q9 2 14-1m-14 13q12 4 19-3m-18 6q10 5 17 1m-23 13q3 8 12 8M38 7q-2-4-7-3" /><path className="glyph-rune" d="M32 39q8 6 1 13-6-3-5-7z" /></>,
+  disc: <><ellipse cx="32" cy="35" rx="24" ry="17" /><path d="m32 17 19 18-19 18-19-18z" fill="none" /><circle cx="32" cy="35" r="10" className="glyph-detail" /><path className="glyph-detail" d="M8 35h48M32 18v34m-17-7 35-20m-35 0 34 20" /><path className="glyph-rune" d="m32 29 6 6-6 6-6-6z" /></>,
+  seal: <><path d="m13 37 29-5 12 8-30 7zM13 37v11l11 8V47m0 9 30-7v-9M24 33q-5-9 0-14c3-3 3-7 8-8 8-2 10 6 7 12 5 2 5 6 2 10z" /><path className="glyph-detail" d="m28 24 2-7 6-2m-14 24 8 4 15-4m-18 12 22-5" /></>,
+  book: <><path d="m13 14 33-5 8 7-4 35-32 5-7-6zM13 14l7 7 34-5M20 21l-2 35" /><path className="glyph-detail" d="m23 25 22-4-2 25-22 4zm5 7 11-2m-11 7 6-1m-19-12-6-1m6 9-6-1m5 9-6-1m16 11 21-3" /></>,
+  spring: <><path d="M8 41q1-16 24-19 19-1 25 15-1 13-25 15-20 0-24-11z" /><path className="glyph-detail" d="M11 40q20-8 41-3m-33 5q15-4 22 0m-29 3q20 7 39-4M24 35l-3-20 10 6 6-12 5 21" /><path d="m25 34 6-16 9 13-8 8z" /></>,
+  field: <><path d="m7 37 25-15 25 15-25 15zM7 37v7l25 13 25-13v-7" /><path className="glyph-detail" d="m14 34 26 14m-19-19 26 15m-24 3 26-16M32 44V27" /><path d="M32 33q-12-4-11-14 10 0 11 10 2-11 11-12-1 11-11 16" /></>,
+  hearth: <><path d="m10 31 23-12 21 13-22 13zM10 31v10l22 15 22-13V32M32 45v10" /><path d="M22 34q-3-9 8-14 6-3 7-12 8 8 3 17 8-1 8 7-9 10-26 2z" /><path className="glyph-detail" d="m16 38 15 10 17-9M30 35q10-5 7-12" /></>,
+  mat: <><path d="M11 32q17-17 43 0v9q-9 14-40 8-7-3-3-17zM10 34q10 13 44-1" /><path className="glyph-detail" d="M17 30q13 7 30-1m-27 13 3 9m8-8v9m8-9-1 8m7-11-1 9" /><path className="glyph-rune" d="m26 31 6-5 7 4-7 5z" /></>,
+  pool: <><path d="m10 39 22-11 23 12-23 13zM10 39v7l22 11 23-11v-6" /><path className="glyph-detail" d="m18 41 16 8 13-8m-24-2 10 5 9-4" /><path d="m29 41 2-22-4-1 1-4 5 2 8-11 2 9-7 7 5 2-2 4-4-2-3 17z" /></>,
+  figure: <><path d="M22 24q4-5 6-12h9l7 11-4 4-15 1zM24 26q-4 8 9 13 10-4 8-12M30 15v-7l7 2 1 8zM24 35l-13 8-6 10q23 9 53 0l-9-11-14-7-5 7z" /><path className="glyph-detail" d="M23 24q10 3 20 0m-13 18 6 4-8 10m-5-14-5 10m23-10 4 10" /></>,
+  charm: <><path className="glyph-detail" d="M32 13q-10-6 1-10 10 6-1 10m0 39v8m-3-5-3 5m9-5 3 5" /><path d="M32 11q17 3 19 20-1 14-19 23Q13 44 13 29q3-14 19-18z" /><path className="glyph-detail" d="M32 18q11 2 13 13-2 10-13 16-12-7-13-18 3-9 13-11z" /><path className="glyph-rune" d="m32 22 3 7 7 3-7 3-3 8-3-8-7-3 7-3z" /></>,
+  peak: <><path d="M7 46 21 25l7 5 10-19 19 36-7 6-39-1z" /><path className="glyph-detail" d="m18 44 9-14 7 2 4-21m0 21 4-6 10 17M12 50q17-6 39 1" /></>,
+  scroll: <><path d="M15 14h34l5 6-1 23-6 6H17l-7-6V20z" /><path className="glyph-detail" d="M15 16q9 4 0 10m32-10q-7 4 1 10M19 27h22m-23 5h21m-21 6h14m-16 8h31" /><path className="glyph-rune" d="M37 34h8v8h-8z" /></>,
+} satisfies Record<string, ReactNode>;
+
+export type GlyphKind = keyof typeof ART;
+export interface GlyphSpec { kind: GlyphKind; tone: InkTone }
+
+const herbKinds: Readonly<Record<string, GlyphKind>> = {
+  corrosive_vine: 'vine', crimson_ginseng: 'root', scorpion_grass: 'vine', ancient_star_lotus: 'lotus',
+  jade_dew_orchid: 'bell', nether_lotus: 'lotus', star_purple_lingzhi: 'fungus', snowbell: 'bell',
+  thunder_fungus: 'fungus', black_jade_scales: 'root', frost_pollen: 'lotus',
+  moon_spirit_rice: 'reed',
+};
+const elementTones = { metal: 'bone', wood: 'jade', water: 'frost', fire: 'red', earth: 'gold', none: 'bone' } as const;
+export const archetypeTones: Record<ArchetypeTag, InkTone> = { sword: 'frost', poison: 'violet', formation: 'jade', thunder: 'red', universal: 'gold' };
+const buildings: Record<CaveBuildingConfig['role'], GlyphKind> = { qi: 'spring', farm: 'field', furnace: 'hearth', spirit: 'mat', pool: 'pool' };
+
+export function herbGlyph(herb: HerbConfig): GlyphSpec {
+  return { kind: herbKinds[herb.id] ?? 'grass', tone: elementTones[herb.element] };
+}
+
+export function relicGlyph(relic: RelicConfig): GlyphSpec {
+  const kind = /葫芦/.test(relic.name) ? 'gourd' : /阵盘|鉴|环/.test(relic.name) ? 'disc' :
+    /玉印|道印/.test(relic.name) ? 'seal' : /鼎/.test(relic.name) ? 'hearth' :
+      relic.archetype === 'sword' || /剑匣/.test(relic.name) ? 'sword' : 'charm';
+  return { kind, tone: archetypeTones[relic.archetype] };
+}
+
+export function buildingGlyph(building: CaveBuildingConfig): GlyphSpec {
+  return { kind: buildings[building.role], tone: elementTones[building.element] };
+}
+
+export function InkGlyph({ kind, tone, className = '' }: GlyphSpec & { className?: string }) {
+  const id = useId();
+  const [light, ink, shade] = PIGMENTS[tone];
+  return (
+    <svg viewBox="0 0 64 64" className={`ink-glyph ${className}`} aria-hidden="true" style={{ '--glyph-highlight': light } as CSSProperties}>
+      <defs>
+        <linearGradient id={id} x1=".1" x2=".85" y1=".08" y2="1">
+          <stop stopColor={light} /><stop offset=".48" stopColor={ink} /><stop offset="1" stopColor={shade} />
+        </linearGradient>
+      </defs>
+      <path d="M6 47q6-12 17-23T52 14m-3 41q7-1 10-9M9 53q9 4 19 6" fill="none" stroke={ink} opacity=".24" strokeWidth="1.2" strokeLinecap="round" />
+      <g fill={`url(#${id})`} stroke={light} strokeWidth="1" strokeLinejoin="round" strokeLinecap="round">{ART[kind]}</g>
+    </svg>
+  );
+}

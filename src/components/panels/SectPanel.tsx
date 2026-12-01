@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Crown, Flame, Landmark, Mountain, Shield, UsersRound } from 'lucide-react';
+import { Crown, Flame, Mountain, UsersRound } from 'lucide-react';
 import {
   DISCIPLE_JOBS, DISCIPLE_REALMS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES,
   SECT_CYCLE_SECONDS, SECT_FOUNDING_COST, SPIRIT_ROOTS, SPIRIT_VEINS, VEIN_MAP,
@@ -9,144 +9,142 @@ import { availableVein, canManifestAtVein, disciplePower, infusionCost, manifest
 import { useGameStore } from '../../store/useGameStore';
 import type { DiscipleJob } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
+import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from '../modals/InkSheet';
+import { InkGlyph, type InkTone } from '../visuals/InkGlyph';
+import { ItemTile, SheetItem } from '../visuals/ItemTile';
 import { SpiritVeinMap } from '../visuals/SpiritVeinMap';
+
+const ROOT_TONES = { metal: 'bone', wood: 'jade', water: 'frost', fire: 'red', earth: 'gold' } as const satisfies Record<keyof typeof SPIRIT_ROOTS, InkTone>;
 
 export function SectPanel() {
   const state = useGameStore();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [name, setName] = useState('问鼎宗');
   const [selectedGuard, setSelectedGuard] = useState(0);
-  const [selectedVein, setSelectedVein] = useState<string | null>(null);
-  const [disciplesOpen] = useState(() => !state.sect.disciples.some((disciple) => disciple.job === 'guard'));
   const stats = computeDerivedStats(state);
   const { sect } = state;
   const guards = sect.disciples.filter((disciple) => disciple.job === 'guard');
   const guardId = guards.some((disciple) => disciple.id === selectedGuard) ? selectedGuard : guards[0]?.id ?? 0;
   const expedition = sect.expedition;
-  const occupied = sect.controlledVeins.map((id) => VEIN_MAP[id]);
-  const faithRate = occupied.reduce((sum, vein) => sum + vein.faithRate * 60, 0);
-  const enemy = expedition ? VEIN_MAP[expedition.veinId] : null;
-  const chosenVein = VEIN_MAP[selectedVein ?? expedition?.veinId ?? SPIRIT_VEINS.find(({ id }) => availableVein(state, id))?.id ?? SPIRIT_VEINS[0].id];
-  const chosenHeld = sect.controlledVeins.includes(chosenVein.id);
-  const canDispatch = availableVein(state, chosenVein.id) && !expedition && guardId !== 0;
-  const avatarPower = manifestationPower(state, stats);
-  const avatarCost = manifestationCost(state);
+  const enemy = expedition && VEIN_MAP[expedition.veinId];
+  const chosenVein = sheet?.startsWith('sect:vein:') ? VEIN_MAP[sheet.slice('sect:vein:'.length)] : undefined;
+  const chosenHeld = !!chosenVein && sect.controlledVeins.includes(chosenVein.id);
+  const chosenDeployed = !!chosenVein && expedition?.veinId === chosenVein.id;
+  const chosenDisciple = sheet === 'sect:first-disciple' ? sect.disciples[0] :
+    sheet?.startsWith('sect:disciple:') ? sect.disciples.find((item) => item.id === Number(sheet.slice('sect:disciple:'.length))) : undefined;
+  const root = chosenDisciple ? chosenDisciple.root as keyof typeof SPIRIT_ROOTS : undefined;
+  const trait = chosenDisciple && DISCIPLE_TRAITS[chosenDisciple.trait];
   const avatarReady = canManifestAtVein(state, stats);
 
   return (
-    <section className="space-y-4">
-      <header className="panel-heading">
-        <div>
-          <h2><Landmark size={20} /> {sect.name ?? '开宗立派'}</h2>
-          <p className="ink-intent">{sect.name ? '遣弟子出征，夺灵脉供奉。' : '起一个名号，开山立宗。'}</p>
-        </div>
-        {sect.name && <dl className="longlife-stats">
-          <div><dt>香火愿力</dt><dd>{formatNumber(sect.faith)} / {formatNumber(FAITH_CAP)}</dd></div>
-          <div><dt>灵脉供奉</dt><dd>+{formatNumber(faithRate)} / 分</dd></div>
-          <div><dt>护宗合击</dt><dd>{formatNumber(stats.sectFormationDps)} 真伤 / 秒</dd></div>
-        </dl>}
-      </header>
-
+    <SceneFrame variant="sect" title={sect.name ?? '开宗立派'} status={sect.name && <span className="ink-tag ink-tag-gold">
+      <Flame size={14} aria-hidden="true" />香火 {formatNumber(sect.faith)}
+    </span>} tools={sect.name && <>
+      <button className="ink-action" onClick={() => openSheet('sect:disciples')}><UsersRound size={15} aria-hidden="true" />弟子 {sect.disciples.length}/{MAX_DISCIPLES}</button>
+      <button className="ink-action" onClick={() => openSheet('sect:income')}><Mountain size={15} aria-hidden="true" />灵脉 {sect.controlledVeins.length}/{SPIRIT_VEINS.length}</button>
+      {expedition && <button className={`ink-action ${avatarReady ? 'glow-gold-ready' : ''}`} onClick={() => openSheet('sect:expedition')}>
+        <Crown size={15} aria-hidden="true" />{expedition.contested ? '法相降临' : '出征中'}
+      </button>}
+    </>}>
       {!sect.name ? (
-        <form className="ink-panel longlife-card max-w-lg" onSubmit={(action) => { action.preventDefault(); state.establishSect(name); }}>
-          <label data-guide="sect-found" className="grid gap-2 text-sm text-[#f1d49b]">山门名号
-            <input className="ink-select" value={name} maxLength={16} onChange={(action) => setName(action.target.value)} />
-          </label>
-          <button className="ink-primary self-start" disabled={!name.trim() || state.spiritStones < SECT_FOUNDING_COST}>
-            开山立宗 · {formatNumber(SECT_FOUNDING_COST)} 灵石
-          </button>
-        </form>
-      ) : <>
-        <section className="ink-panel longlife-card">
-          <div className="flex items-center flex-wrap gap-2 justify-between">
-            <h3><Mountain size={17} /> 灵脉版图 <span className="longlife-count">{occupied.length} / {SPIRIT_VEINS.length}</span></h3>
-            {guards.length > 0 && <label className="flex items-center gap-2 text-xs text-[#ccbda2]">出征弟子
-              <select className="ink-select" value={guardId} onChange={(action) => setSelectedGuard(Number(action.target.value))}>
-                {guards.map((disciple) => <option key={disciple.id} value={disciple.id}>{disciple.name} · 战力 {disciplePower(disciple)}</option>)}
-              </select>
-            </label>}
-          </div>
-          <SpiritVeinMap sect={sect} selected={chosenVein.id} onSelect={setSelectedVein} />
-          {guards.length === 0 && <p className="ink-intent">先任命一位护宗战堂弟子。</p>}
-          {expedition && enemy && (
-            <div className={`longlife-option ${expedition.contested ? 'vein-contested' : ''}`} data-guide={expedition.contested ? 'sect-manifest' : undefined}>
-              <div>
-                <p className="flex items-center gap-1 text-sm text-[#efbf97]"><Shield size={15} /> {enemy.name} · {expedition.contested ? '强敌拦路' : `余 ${formatDuration(Math.ceil(expedition.remainingSec))}`}</p>
-                {expedition.contested && <div className="ink-tags mt-1">
-                  <span className="ink-tag">战力 {avatarPower} / {enemy.defense}</span>
-                  <span className="ink-tag">神识 {enemy.spiritMin}</span>
-                  <span className="ink-tag">灵气 {formatNumber(avatarCost)}</span>
-                </div>}
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {expedition.contested && <button className={`ink-primary ${avatarReady ? 'glow-gold-ready' : ''}`} disabled={!avatarReady}
-                  onClick={state.manifestSectAvatar}><Crown size={15} /> 法相降临</button>}
-                <button className="ink-action" onClick={state.withdrawSectExpedition}>召回弟子</button>
-              </div>
-            </div>
-          )}
-          <article className={`sect-territory ${chosenHeld ? 'is-held' : ''}`}>
-            <div className="panel-heading">
-              <div>
-                <h4><Mountain size={16} aria-hidden="true" /> {chosenVein.name}</h4>
-                <div className="ink-tags mt-1">
-                  <span className="ink-tag"><Shield size={14} aria-hidden="true" /> 守关 {chosenVein.defense}</span>
-                  <span className="ink-tag"><Flame size={14} aria-hidden="true" /> 香火 +{formatNumber(chosenVein.faithRate * 60)}/分</span>
-                </div>
-              </div>
-              {chosenHeld ? <span className="ink-tag ink-tag-gold">✓ 宗门领地</span> : (
-                <button className="ink-action" disabled={!canDispatch} onClick={() => state.dispatchVeinExpedition(chosenVein.id, guardId)}>
-                  出征 · {formatDuration(chosenVein.seconds)}
-                </button>
-              )}
-            </div>
-            <details className="folded-detail">
-              <summary>灵脉详情</summary>
-              <p>{chosenVein.description}</p>
-              {chosenVein.prerequisite.length > 0 && <p>须先占据 {chosenVein.prerequisite.map((id) => VEIN_MAP[id].name).join('、')}。</p>}
-            </details>
-          </article>
-        </section>
-        <details className="folded-detail" open={disciplesOpen}>
-          <summary><UsersRound size={17} aria-hidden="true" /> 弟子堂 <span className="longlife-count">{sect.disciples.length} / {MAX_DISCIPLES}</span></summary>
-          <div className="flex justify-end items-center gap-2 flex-wrap mb-2">
-            <button className="ink-action" data-guide="sect-recruit" disabled={sect.disciples.length >= MAX_DISCIPLES || state.spiritStones < recruitmentCost(state)} onClick={state.recruitSectDisciple}>
-              招纳弟子 · {formatNumber(recruitmentCost(state))} 灵石
+        <div className="sect-foundation">
+          <InkGlyph kind="peak" tone="gold" />
+          <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
+            <label data-guide="sect-found" className="sheet-field">山门名号
+              <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
+            </label>
+            <button className="ink-primary" disabled={!name.trim() || state.spiritStones < SECT_FOUNDING_COST}>
+              开山立宗 · {formatNumber(SECT_FOUNDING_COST)} 灵石
             </button>
+          </form>
+        </div>
+      ) : (
+        <div className="sect-map-stage">
+          <SpiritVeinMap sect={sect} selected={chosenVein?.id ?? expedition?.veinId ?? ''}
+            onSelect={(id) => openSheet(expedition?.veinId === id ? 'sect:expedition' : `sect:vein:${id}`)} />
+        </div>
+      )}
+      {sheet === 'sect:disciples' && <InkSheet id="sect:disciples" title="宗门弟子" eyebrow={`${sect.disciples.length}/${MAX_DISCIPLES} 席`}>
+        <div className="tile-grid">
+          {sect.disciples.map((disciple) => <ItemTile key={disciple.id} name={disciple.name}
+            glyph={{ kind: 'figure', tone: ROOT_TONES[disciple.root as keyof typeof ROOT_TONES] }}
+            badge={DISCIPLE_REALMS[disciple.rank - 1]} marked={disciple.job === 'guard' ? 'active' : undefined}
+            onClick={() => openSheet(`sect:disciple:${disciple.id}`)} />)}
+        </div>
+        <div className="sheet-actions">
+          <button className="ink-primary" data-guide="sect-recruit" disabled={sect.disciples.length >= MAX_DISCIPLES || state.spiritStones < recruitmentCost(state)}
+            onClick={() => {
+              state.recruitSectDisciple();
+              if (guide?.anchor === 'sect-recruit') closeSheet();
+            }}>招纳弟子 · {formatNumber(recruitmentCost(state))} 灵石</button>
+        </div>
+      </InkSheet>}
+      {sheet && chosenDisciple && root && trait && <InkSheet id={sheet} title={chosenDisciple.name} eyebrow={DISCIPLE_REALMS[chosenDisciple.rank - 1]}>
+        <SheetItem glyph={{ kind: 'figure', tone: ROOT_TONES[root] }}>
+          <strong>{SPIRIT_ROOTS[root].name} · {trait.name}</strong><p>{trait.note}</p>
+        </SheetItem>
+        <dl className="sheet-metrics"><div><dt>战力</dt><dd>{disciplePower(chosenDisciple)}</dd></div>
+          <div><dt>下次回报</dt><dd>{formatDuration(Math.ceil(SECT_CYCLE_SECONDS - chosenDisciple.progressSec))}</dd></div></dl>
+        <label className="sheet-field" data-guide={sheet === 'sect:first-disciple' ? 'sect-first-job' : undefined}>
+          {expedition?.discipleId === chosenDisciple.id ? '争夺灵脉中' : '弟子差事'}
+          <select className="ink-select" aria-label={`${chosenDisciple.name}差事`} disabled={expedition?.discipleId === chosenDisciple.id}
+            value={chosenDisciple.job} onChange={(event) => {
+              const job = event.target.value as DiscipleJob;
+              state.assignDiscipleJob(chosenDisciple.id, job);
+              if (guide?.anchor === 'sect-first-job' && job === 'guard') closeSheet();
+            }}>
+            {Object.entries(DISCIPLE_JOBS).map(([id, role]) => <option key={id} value={id}>{role.name}</option>)}
+          </select>
+        </label>
+        <p>{DISCIPLE_JOBS[chosenDisciple.job].note}</p>
+        <div className="sheet-actions">
+          <button className="ink-primary" disabled={chosenDisciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex) || state.qi < infusionCost(state, chosenDisciple)}
+            onClick={() => state.infuseSectDisciple(chosenDisciple.id)}>醍醐灌顶 · {formatNumber(infusionCost(state, chosenDisciple))} 灵气</button>
+          <button className="ink-action" onClick={() => openSheet('sect:disciples')}>回到弟子堂</button>
+        </div>
+      </InkSheet>}
+      {sheet && chosenVein && <InkSheet id={sheet} title={chosenVein.name} eyebrow={chosenHeld ? '宗门领地' : '灵脉'}>
+        <SheetItem glyph={{ kind: 'peak', tone: chosenHeld ? 'gold' : 'jade' }}><p>{chosenVein.description}</p></SheetItem>
+        <dl className="sheet-metrics"><div><dt>守关战力</dt><dd>{chosenVein.defense}</dd></div>
+          <div><dt>香火</dt><dd>+{formatNumber(chosenVein.faithRate * 60)}/分</dd></div></dl>
+        {chosenVein.prerequisite.length > 0 && <p>前路 · {chosenVein.prerequisite.map((id) => VEIN_MAP[id].name).join('、')}</p>}
+        {!chosenHeld && <>
+          {guards.length > 0 ? <label className="sheet-field">出征弟子
+            <select className="ink-select" value={guardId} onChange={(event) => setSelectedGuard(Number(event.target.value))}>
+              {guards.map((disciple) => <option key={disciple.id} value={disciple.id}>{disciple.name} · 战力 {disciplePower(disciple)}</option>)}
+            </select>
+          </label> : <p>出征前须任命一位护宗战堂弟子。</p>}
+          <div className="sheet-actions"><button className="ink-primary" disabled={!availableVein(state, chosenVein.id) || !!expedition || guardId === 0}
+            onClick={() => { state.dispatchVeinExpedition(chosenVein.id, guardId); closeSheet(); }}>出征 · {formatDuration(chosenVein.seconds)}</button>
+            {chosenDeployed && <button className="ink-action" onClick={() => openSheet('sect:expedition')}>出征战况</button>}
+            {!guards.length && <button className="ink-action" onClick={() => openSheet('sect:disciples')}>前往弟子堂</button>}
           </div>
-          {sect.disciples.length === 0 && <p className="ink-intent">招一位弟子守山门。</p>}
-          <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-            {sect.disciples.map((disciple, index) => {
-              const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
-              const trait = DISCIPLE_TRAITS[disciple.trait];
-              const cost = infusionCost(state, disciple);
-              const deployed = expedition?.discipleId === disciple.id;
-              const promotionLocked = disciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex);
-              return <article key={disciple.id} className="sect-disciple">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <strong className="text-[#f1d49b]">{disciple.name}</strong>
-                  <span className="text-xs text-[#b5dfc7]">{DISCIPLE_REALMS[disciple.rank - 1]} · 战力 {disciplePower(disciple)}</span>
-                </div>
-                <p className="text-xs text-[#d8c8a9]">{root.name} · {trait.name}</p>
-                <label data-guide={index === 0 ? 'sect-first-job' : undefined} className="grid gap-1 text-xs text-[#c1b69d]">
-                  {deployed ? '争夺灵脉中' : '弟子差事'}
-                  <select aria-label={`${disciple.name}差事`} className="ink-select" disabled={deployed} value={disciple.job}
-                    onChange={(action) => state.assignDiscipleJob(disciple.id, action.target.value as DiscipleJob)}>
-                    {Object.entries(DISCIPLE_JOBS).map(([id, job]) => <option key={id} value={id}>{job.name}</option>)}
-                  </select>
-                </label>
-                <details className="folded-detail">
-                  <summary>禀赋与差事</summary>
-                  <p>{trait.note}</p>
-                  <p>{DISCIPLE_JOBS[disciple.job].note} · 下次回报 {formatDuration(Math.ceil(SECT_CYCLE_SECONDS - disciple.progressSec))}</p>
-                </details>
-                <button className="ink-action" disabled={promotionLocked || state.qi < cost} onClick={() => state.infuseSectDisciple(disciple.id)}>
-                  {promotionLocked ? '已至当前灌顶上限' : `醍醐灌顶 · ${formatNumber(cost)} 灵气`}
-                </button>
-              </article>;
-            })}
+        </>}
+      </InkSheet>}
+      {sheet === 'sect:expedition' && <InkSheet id="sect:expedition" title={enemy?.name ?? '出征战况'} eyebrow={expedition?.contested ? '强敌拦路' : '宗门出征'}>
+        {expedition && enemy ? <>
+          {expedition.contested ? <dl className="sheet-metrics">
+            <div><dt>法相战力</dt><dd>{manifestationPower(state, stats)} / {enemy.defense}</dd></div>
+            <div><dt>神识需求</dt><dd>{enemy.spiritMin}</dd></div>
+            <div><dt>灵气消耗</dt><dd>{formatNumber(manifestationCost(state))}</dd></div>
+          </dl> : <p>余 {formatDuration(Math.ceil(expedition.remainingSec))}</p>}
+          <div className="sheet-actions" data-guide={expedition.contested ? 'sect-manifest' : undefined}>
+            {expedition.contested && <button className="ink-primary" disabled={!avatarReady} onClick={() => {
+              state.manifestSectAvatar();
+              closeSheet();
+            }}>法相降临</button>}
+            <button className="ink-action" onClick={() => { state.withdrawSectExpedition(); closeSheet(); }}>召回弟子</button>
           </div>
-        </details>
-      </>}
-    </section>
+        </> : <p>出征已结算。</p>}
+      </InkSheet>}
+      {sheet === 'sect:income' && <InkSheet id="sect:income" title="宗门供奉">
+        <dl className="sheet-metrics">
+          <div><dt>香火愿力</dt><dd>{formatNumber(sect.faith)} / {formatNumber(FAITH_CAP)}</dd></div>
+          <div><dt>灵脉供奉</dt><dd>+{formatNumber(sect.controlledVeins.reduce((total, id) => total + VEIN_MAP[id].faithRate * 60, 0))}/分</dd></div>
+          <div><dt>护宗合击</dt><dd>{formatNumber(stats.sectFormationDps)} 真伤/秒</dd></div>
+        </dl>
+      </InkSheet>}
+    </SceneFrame>
   );
 }

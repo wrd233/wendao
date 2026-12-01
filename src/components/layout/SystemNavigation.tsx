@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'react';
 import {
-  BookMarked, Compass, Flame, Grid2X2, Landmark, RotateCcw, Scroll, Sword, Swords,
+  BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, RotateCcw, Scroll, Sword, Swords,
   UsersRound, Wind, Zap, type LucideIcon,
 } from 'lucide-react';
 import { SYSTEM_DOMAINS, type DomainId } from '../../data/navigation';
@@ -46,38 +47,43 @@ interface SystemNavigationProps {
 }
 
 export function SystemNavigation({ active, unlocked, attention, onNavigate }: SystemNavigationProps) {
+  const lastScene = useRef<Partial<Record<DomainId, SystemId>>>({});
   const domains = SYSTEM_DOMAINS.map((domain) => ({
     ...domain, systems: [...domain.systems].filter((system) => unlocked.includes(system)),
-  })).filter((domain) => domain.systems.length > 0);
+  }));
   const current = domains.find((domain) => domain.systems.includes(active)) ?? domains[0];
+  useEffect(() => { lastScene.current[current.id] = active; }, [active, current.id]);
   return (
-    <div className="system-navigation">
-      <nav className="domain-nav" aria-label="修仙主域">
-        {domains.map(({ id, label, systems }) => {
-          const Icon = DOMAIN_ICONS[id];
-          return (
-            <button key={id} className="domain-nav-button" aria-current={current.id === id ? 'true' : undefined}
-              onClick={() => onNavigate(current.id === id ? active : systems[0])}>
-              <Icon size={17} aria-hidden="true" />
-              {label}
-              <NavSignal items={attention.domains[id]} />
-            </button>
-          );
-        })}
-      </nav>
-      <nav className="system-nav" aria-label={`${current.label}子页签`}>
+    <footer className="system-navigation">
+      {current.systems.length > 1 && <nav className="system-nav" aria-label={`${current.label}子页签`}>
         {current.systems.map((system) => {
           const { icon: Icon, label } = SYSTEM_NAV[system];
           return (
             <button key={system} className="system-nav-button" aria-current={active === system ? 'page' : undefined}
               onClick={() => onNavigate(system)}>
-              <Icon size={15} aria-hidden="true" />
+              <Icon size={14} aria-hidden="true" />
               {label}
               <NavSignal items={attention.systems[system]} />
             </button>
           );
         })}
+      </nav>}
+      <nav className="domain-nav" aria-label="修仙主域">
+        {domains.map(({ id, label, systems }) => {
+          const Icon = DOMAIN_ICONS[id];
+          const last = lastScene.current[id];
+          const target = systems.find((system) => system === last) ?? systems[0];
+          return (
+            <button key={id} className="domain-nav-button" aria-current={current.id === id ? 'true' : undefined}
+              aria-disabled={!target} aria-label={target ? undefined : `${label}（金丹解锁）`} title={target ? undefined : '金丹解锁'}
+              onClick={() => { if (target) onNavigate(current.id === id ? active : target); }}>
+              <span className="domain-glyph"><Icon size={20} aria-hidden="true" />{!target && <LockKeyhole size={10} aria-hidden="true" />}</span>
+              <span>{label}</span>
+              <NavSignal items={attention.domains[id]} />
+            </button>
+          );
+        })}
       </nav>
-    </div>
+    </footer>
   );
 }
