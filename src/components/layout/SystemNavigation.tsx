@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
-  BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, Orbit, RotateCcw, Scroll, Sword, Swords,
+  BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, Orbit, RotateCcw, Scroll, ShoppingBag, Sword, Swords,
   UsersRound, Wind, Zap, type LucideIcon,
 } from 'lucide-react';
 import { SYSTEM_DOMAINS, type DomainId } from '../../data/navigation';
@@ -17,6 +17,7 @@ const SYSTEM_NAV: Record<SystemId, { label: string; icon: LucideIcon }> = {
   gear: { label: '藏剑道法', icon: Sword },
   combat: { label: '锁妖塔秘境', icon: Swords },
   refining: { label: '引雷台淬宝', icon: Zap },
+  market: { label: '万宝仙坊', icon: ShoppingBag },
   alchemy: { label: '控火丹房', icon: Flame },
   clones: { label: '元婴分身', icon: UsersRound },
   sect: { label: '开宗立派', icon: Landmark },

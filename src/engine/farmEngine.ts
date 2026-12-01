@@ -38,8 +38,12 @@ export function rollFarmMutations(
   return mutations;
 }
 
-export function canPlantHerb(herb: HerbConfig | undefined, state: SeedState): herb is HerbConfig {
-  return !!herb?.seedCostStones &&
+export function canPlantHerb(herb: HerbConfig | undefined, state: SeedState & Pick<GameState, 'bazaar'>): herb is HerbConfig {
+  return !!herb && (state.bazaar.seeds[herb.id] > 0 || (herb.seedCostStones > 0 &&
     (!herb.upperRealm || (!!state.ascensionCount && immortalTalentRank(state, 'heavenly_garden') > 0)) &&
-    (!herb.seedUnlockCodexId || state.discoveredCodex.includes(herb.seedUnlockCodexId));
+    (!herb.seedUnlockCodexId || state.discoveredCodex.includes(herb.seedUnlockCodexId))));
+}
+
+export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'>): number {
+  return state.bazaar.seeds[herb.id] > 0 ? 0 : herb.seedCostStones;
 }

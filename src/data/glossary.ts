@@ -15,6 +15,26 @@ export interface GlossaryEntry {
 }
 
 const entries = {
+  bazaar: {
+    id: 'bazaar', term: '万宝仙坊', summary: '五格货架可用灵石或神识刷新，锁定的货品会保留。',
+    howToGain: '筑基初期开放。闭关满两小时恢复免费刷新并重置刷新费用。', system: 'market',
+  },
+  treasurePool: {
+    id: 'treasurePool', term: '问剑寻宝', summary: '以寻仙令或灵石抽取法宝和功法，分别在 10 抽与 50 抽内保底玄品及天品。',
+    howToGain: '进入万宝仙坊，选择单抽或十连。', system: 'market',
+  },
+  immortalSeekTokens: {
+    id: 'immortalSeekTokens', term: '寻仙令', summary: '每枚可在问剑寻宝抽取一次。',
+    howToGain: '首斩锁妖塔每五层妖王、闭关扫荡第 20 层以上、开启岁华匣或购买仙坊礼包。', system: 'market',
+  },
+  wishArchetype: {
+    id: 'wishArchetype', term: '道心牵引', summary: '本世可随时切换的流派心愿，对应流派在同次商品或奖品选择中的权重提高 35%。',
+    howToGain: '在万宝仙坊设置流派心愿。', system: 'market',
+  },
+  heavenShards: {
+    id: 'heavenShards', term: '天机碎片', summary: '用来定向兑换问剑寻宝池中的天品法宝或功法。',
+    howToGain: '重复获得已满五星的法宝或功法时转化。', system: 'market',
+  },
   qiPower: {
     id: 'qiPower', term: '灵力', summary: '道体的真元底蕴，提高吐纳与星轨伤害。',
     howToGain: '冲开吐纳经脉、布置聚灵阵或投入溢出灵气淬体。', system: 'meridian', readingKey: 'qiPower',
@@ -32,7 +52,7 @@ const entries = {
     howToGain: '贯通悟道经脉、布置蒲团、收录图鉴或进行万念推演。', system: 'meridian', readingKey: 'spiritSense',
   },
   fortune: {
-    id: 'fortune', term: '气运', summary: '增加灵田变异机会与基础掉落倍率。',
+    id: 'fortune', term: '气运', summary: '增加灵田变异机会、基础掉落倍率、仙坊高品与折扣机会，并略微提升寻宝玄品和天品机会。',
     howToGain: '攻破锁妖塔碑文首通、收录图鉴或进行万念推演。', system: 'codex', readingKey: 'fortune',
   },
   karmaBane: {

@@ -12,7 +12,7 @@ export const MAX_RELIC_LEVEL = 10;
 export const RELIC_MAX_EXP = MAX_RELIC_LEVEL ** 2 * 25;
 
 export function canLearnTechnique(state: GameState, technique: TechniqueConfig): boolean {
-  return !state.unlockedTechniques.includes(technique.id) && state.realmIndex >= (technique.minRealmIndex ?? 4) &&
+  return !technique.treasureOnly && !state.unlockedTechniques.includes(technique.id) && state.realmIndex >= (technique.minRealmIndex ?? 4) &&
     state.bestTowerWave >= (technique.unlockWave ?? 0) && state.spiritStones >= technique.unlockCostStones;
 }
 

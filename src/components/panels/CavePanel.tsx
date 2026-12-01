@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react';
 import { Droplets, Grid2X2, Orbit, Plus, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
-import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
+import { HERB_MAP, HERBS } from '../../data/herbs';
 import { VOID_REALM_INDEX } from '../../data/realms';
 import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import { caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder, type GridPosition } from '../../engine/caveGrid';
-import { canPlantHerb } from '../../engine/farmEngine';
+import { canPlantHerb, herbSeedPrice } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
 import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -71,7 +71,7 @@ export function CavePanel() {
 
   function canSow(cell: CaveCellState) {
     return !removing && cell.buildingId === 'herb_plot' && canPlantHerb(seed, state) &&
-      cell.farm?.herbId !== seed.id && state.spiritStones >= seed.seedCostStones;
+      cell.farm?.herbId !== seed.id && state.spiritStones >= herbSeedPrice(seed, state);
   }
 
   function actOnTile(cell: CaveCellState) {
@@ -177,7 +177,7 @@ export function CavePanel() {
       </InkSheet>}
       {sheet === 'cave:seeds' && <InkSheet id="cave:seeds" title="灵田种子">
         <div className="tile-grid">
-          {PLANTABLE_HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
+          {HERBS.filter((herb) => canPlantHerb(herb, state)).map((herb) => (
             <ItemTile key={herb.id} name={herb.name} glyph={herbGlyph(herb)} rank={herb.rarity}
               badge={state.herbs[herb.id] ?? 0} marked={state.selectedSeedId === herb.id ? 'active' : undefined}
               onClick={() => openSheet(`cave:seed:${herb.id}`)} />
@@ -186,10 +186,10 @@ export function CavePanel() {
       </InkSheet>}
       {sheet && seedDetail && <InkSheet id={sheet} title={seedDetail.name} eyebrow="灵田种子">
         <SheetItem glyph={herbGlyph(seedDetail)}><p><TermText text={seedDetail.description} /></p></SheetItem>
-        <dl className="sheet-metrics"><div><dt>播种费用</dt><dd>{seedDetail.seedCostStones} 灵石</dd></div>
+        <dl className="sheet-metrics"><div><dt>播种费用</dt><dd>{state.bazaar.seeds[seedDetail.id] > 0 ? '1 枚库存种子' : `${seedDetail.seedCostStones} 灵石`}</dd></div>
           <div><dt>成熟</dt><dd>{formatDuration(seedDetail.growthSec)}</dd></div><div><dt>灵草库存</dt><dd>{state.herbs[seedDetail.id] ?? 0}</dd></div></dl>
         <div className="sheet-actions"><button className="ink-primary" data-guide={`cave-seed-${seedDetail.id}`}
-          onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
+          disabled={!canPlantHerb(seedDetail, state)} onClick={() => chooseSeed(seedDetail.id)}>选择种子</button>
           <button className="ink-action" onClick={() => openSheet('cave:seeds')}>种子列表</button></div>
       </InkSheet>}
       {sheet === 'cave:cell' && selectedCell && <InkSheet id="cave:cell" title={cellHerb?.name ?? cellBuilding?.name ?? '空地'} eyebrow={`第 ${selectedCell.row + 1} 行 · 第 ${selectedCell.col + 1} 列`}>

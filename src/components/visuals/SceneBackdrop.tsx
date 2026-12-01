@@ -8,6 +8,7 @@ const PIGMENTS: Record<ArtScene, { wash: string; ink: string; moss: string; ligh
   combat: { wash: '#352c3b', ink: '#151321', moss: '#746175', light: '#cf7765' },
   cave: { wash: '#203c36', ink: '#0f211f', moss: '#4f816d', light: '#9acbb4' },
   gear: { wash: '#273845', ink: '#101e2a', moss: '#4b6a80', light: '#c9d9da' },
+  market: { wash: '#3e2b28', ink: '#21171e', moss: '#875246', light: '#f3ac6e' },
   alchemy: { wash: '#3e2b28', ink: '#21171e', moss: '#875246', light: '#f3ac6e' },
   clones: { wash: '#2b3148', ink: '#141b2d', moss: '#66678d', light: '#afb5df' },
   sect: { wash: '#34414a', ink: '#152530', moss: '#63808b', light: '#e2cb9c' },
@@ -105,6 +106,7 @@ function ScenePainting({ scene, glow }: { scene: ArtScene; glow: string }) {
         <ellipse cx="383" cy="360" rx="230" ry="23" className="landscape-line" opacity=".24" />
         <path d="M77 381q207-27 299 3t358-32" className="landscape-line" opacity=".25" />
       </>;
+    case 'market':
     case 'alchemy':
       return <>
         <ellipse cx="461" cy="339" rx="250" ry="144" fill={glow} opacity=".68" />

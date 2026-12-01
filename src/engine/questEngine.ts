@@ -13,7 +13,7 @@ import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine
 import { immortalTalentCost } from './ascensionEngine';
 import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
 import { checkpointUnlocked } from './combat/runRules';
-import { canPlantHerb } from './farmEngine';
+import { canPlantHerb, herbSeedPrice } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
 import { activeLaws, nextWeavableLaw } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -221,11 +221,11 @@ function plantRoute(state: GameState) {
   if (plot) {
     if (state.selectedBuildingId === null) return route('cave', 'cave-building-herb_plot', '退出拆除，选灵田');
     const herb = HERB_MAP[state.selectedSeedId];
-    if (canPlantHerb(herb, state) && state.spiritStones >= herb.seedCostStones && plot.farm?.herbId !== herb.id) {
+    if (canPlantHerb(herb, state) && state.spiritStones >= herbSeedPrice(herb, state) && plot.farm?.herbId !== herb.id) {
       return caveCellRoute(plot, `种下${herb.name}`);
     }
     const alternative = PLANTABLE_HERBS.find((seed) => seed.id !== plot.farm?.herbId &&
-      canPlantHerb(seed, state) && state.spiritStones >= seed.seedCostStones);
+      canPlantHerb(seed, state) && state.spiritStones >= herbSeedPrice(seed, state));
     return alternative ? route('cave', `cave-seed-${alternative.id}`, `选${alternative.name}种子`) : restoreStones();
   }
   const empty = cells.find((cell) => !cell.buildingId);

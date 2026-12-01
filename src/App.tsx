@@ -19,6 +19,7 @@ import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
+import { MarketPanel } from './components/panels/MarketPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
 import { isSceneIntroId } from './data/lore';
@@ -221,6 +222,7 @@ export default function App() {
       <GoalCompass key={`quest-${state.saveEpoch}`} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
         onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={attemptRite} />
       <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={`stage-${state.saveEpoch}`}>
+          {state.activeTab === 'market' && <MarketPanel />}
           {state.activeTab === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
             <CombatPanel suspended={!!sheet || showSave || blocking} />

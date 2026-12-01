@@ -69,8 +69,11 @@ export function computeDerivedStats(
 
   const spiritPerSec = computeStat('spiritPerSec', modifiers);
   const spiritMax = computeStat('spiritMax', modifiers);
-  const swordCount = Math.max(1, Math.floor(computeStat('swordCount', modifiers)));
-  const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier;
+  // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
+  const effectiveSwordCount = computeStat('swordCount', modifiers);
+  const swordCount = Math.max(1, Math.floor(effectiveSwordCount));
+  const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
+    (effectiveSwordCount / swordCount);
   const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus);
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus;
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers);

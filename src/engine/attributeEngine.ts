@@ -19,6 +19,15 @@ import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 import { towerBenefits } from './towerProgress';
 
+function starredModifiers(modifiers: StatModifier[], stars = 1): StatModifier[] {
+  if (stars === 1) return modifiers;
+  const scale = 1 + (stars - 1) * .12 + (stars >= 3 ? .12 : 0) + (stars >= 5 ? .18 : 0);
+  return modifiers.map((modifier) => ({
+    ...modifier,
+    value: modifier.bucket === 'more' ? 1 + (modifier.value - 1) * scale : modifier.value * scale,
+  }));
+}
+
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
   const modifiers: StatModifier[] = [];
   const activeTriggers: TriggerRule[] = [];
@@ -143,7 +152,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const tid of state.equippedTechniques) {
     const t = TECHNIQUE_MAP[tid];
     if (!t) continue;
-    modifiers.push(...t.modifiers);
+    modifiers.push(...starredModifiers(t.modifiers, state.techniqueStars[tid]));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
     if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
@@ -152,7 +161,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const rid of state.equippedRelics) {
     const r = RELIC_MAP[rid];
     if (!r) continue;
-    modifiers.push(...r.modifiers);
+    modifiers.push(...starredModifiers(r.modifiers, state.relicStars[rid]));
     if (r.triggers) activeTriggers.push(...r.triggers);
     const inscription = state.relicInscriptions[rid];
     if (inscription) {

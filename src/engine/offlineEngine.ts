@@ -1,3 +1,6 @@
+import { seededRandom } from '../utils/random';
+import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
+import { SWEEP_RUNS_PER_TOKEN, SWEEP_TOKEN_MIN_WAVE } from '../data/gacha';
 import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS } from '../data/balance';
 import { destinyBonuses } from '../data/destinies';
 import { LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../data/longevity';
@@ -92,14 +95,6 @@ export function offlineFollowUps(summary: OfflineSummary, unlocked: readonly Sys
   return options.filter((option) => option.relevant && unlocked.includes(option.system)).slice(0, 2);
 }
 
-function seededRandom(seed: number): () => number {
-  let value = Math.trunc(seed) >>> 0;
-  return () => {
-    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
-    return value / 4294967296;
-  };
-}
-
 export function calculateOfflineProgress(
   state: GameState,
   rawElapsedSec: number,
@@ -113,7 +108,7 @@ export function calculateOfflineProgress(
   const longevityChestProgressSec = accumulated % LONGEVITY_CHEST_INTERVAL_SEC;
   const summary: OfflineSummary = {
     elapsedSec, effectiveSec, overflowSec, longevityChestsGained, longevityChestProgressSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
-    spiritStonesGained: 0, daoEssenceGained: 0, lawBounty: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
+    spiritStonesGained: 0, daoEssenceGained: 0, immortalSeekTokensGained: 0, lawBounty: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
     pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], openedMeridians: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
   };
   if (elapsedSec === 0) return { nextState: {}, summary };
@@ -186,12 +181,14 @@ export function calculateOfflineProgress(
   }
 
   const owned = new Set(state.ownedRelics);
+  const relicStars = { ...state.relicStars };
   const wave = state.imprintedSweepWave;
   if (wave > 0) {
     const regularRuns = Math.floor(effectiveSec / SWEEP_INTERVAL_SEC);
     const runs = regularRuns + (rules.sweepEchoEvery ? Math.floor(regularRuns / rules.sweepEchoEvery) : 0);
     const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
+    if (wave >= SWEEP_TOKEN_MIN_WAVE) summary.immortalSeekTokensGained = Math.floor(runs / SWEEP_RUNS_PER_TOKEN);
     summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate * stats.tower.offlineRate);
     const forage = towerHerbs(wave, !!state.ascensionCount);
     if (forage.length > 0) {
@@ -201,12 +198,14 @@ export function calculateOfflineProgress(
     if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * dropRate))) {
       const picked = candidates[Math.floor(random() * candidates.length)];
       owned.add(picked.id);
+      relicStars[picked.id] = 1;
       discovered.add(picked.codexId);
       summary.relicDrops.push(picked.id);
     }
     const upperRelic = runs > 0 && rollUpperRelic(state, wave, owned, Math.min(.55, runs * .012), random);
     if (upperRelic) {
       owned.add(upperRelic.id);
+      relicStars[upperRelic.id] = 1;
       discovered.add(upperRelic.codexId);
       summary.relicDrops.push(upperRelic.id);
     }
@@ -219,11 +218,15 @@ export function calculateOfflineProgress(
       [state.realmIndex]: (state.longevityChests[state.realmIndex] ?? 0) + longevityChestsGained,
     } : state.longevityChests,
     spiritStones: state.spiritStones + summary.spiritStonesGained,
+    immortalSeekTokens: state.immortalSeekTokens + summary.immortalSeekTokensGained,
+    ...(elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market') ? {
+      bazaar: { ...state.bazaar, rerollCount: 0, freeRerolls: Math.max(state.bazaar.freeRerolls, BAZAAR_FREE_REROLLS) },
+    } : {}),
     daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
-    caveGrid, herbs, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
+    caveGrid, herbs, relicSpiritExp, relicStars, ownedRelics: [...owned], discoveredCodex: [...discovered],
   };
   const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };

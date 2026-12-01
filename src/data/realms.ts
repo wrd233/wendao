@@ -45,10 +45,10 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 140,
     tribulation: {
       lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
-      unlockHint: '洞府灵田与藏剑道法开启。装备古宝，并以剑池温养器灵。',
+      unlockHint: '洞府灵田、藏剑道法与万宝仙坊开启。装备古宝，并以剑池温养器灵。',
     },
     breakthroughReq: { qi: 6500, spiritMin: 95, minTowerWave: 5 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'codex'],
   },
   {
     id: 'foundation_2',
@@ -65,7 +65,7 @@ export const REALMS: RealmConfig[] = [
       minCaveQi: 45,
       spiritStones: 420,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'codex'],
   },
   {
     id: 'golden_core_1',
@@ -85,7 +85,7 @@ export const REALMS: RealmConfig[] = [
       minTowerWave: 20,
       spiritStones: 2400,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex'],
   },
   {
     id: 'nascent_soul_1',
@@ -106,7 +106,7 @@ export const REALMS: RealmConfig[] = [
       minCodexCount: 24,
       spiritStones: 12000,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige'],
   },
   {
     id: 'deity_1',
@@ -121,7 +121,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '宗门与引雷台开启。第三具分身亦可受命。',
     },
     breakthroughReq: { qi: 24000000, spiritMin: 1950, minTowerWave: 40, minFaith: 480, minControlledVeins: 1, spiritStones: 16000 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
     id: 'deity_2', index: 7, name: '化神圆满', stageLabel: '天脉问道',
@@ -131,7 +131,7 @@ export const REALMS: RealmConfig[] = [
       qi: 80000000, spiritMin: 3200, minTowerWave: 50, minCodexCount: 32, minFaith: 4500,
       minControlledVeins: 2, minInscribedRelics: 1, spiritStones: 32000,
     },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
     id: 'void_refiner_1', index: VOID_REALM_INDEX, name: '炼虚初期', stageLabel: '掌中洞天',
@@ -142,7 +142,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '已晋炼虚。前往洞府封装第一枚掌中洞天核。',
     },
     breakthroughReq: { qi: 180_000_000, spiritMin: 4500, minTowerWave: 55, minPocketGeneration: 1, spiritStones: 60_000 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
     id: 'concord_1', index: CONCORD_REALM_INDEX, name: '合体初期', stageLabel: '身合法则',
@@ -153,7 +153,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '已晋合体。大道开启天道法则编织，初有两枚承载槽。',
     },
     breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 60, minPocketGeneration: 2, minEquippedLaws: 2, spiritStones: 96_000 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
   {
     id: 'mahayana', index: MAHAYANA_REALM_INDEX, name: '大乘圆满', stageLabel: '九霄叩关',
@@ -165,14 +165,14 @@ export const REALMS: RealmConfig[] = [
     },
     breakthroughReq: { qi: 2_200_000_000, spiritMin: 14_200, minTowerWave: 60, minPocketGeneration: 2,
       minEquippedLaws: 2, spiritStones: 150_000 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
   {
     id: 'primordial_immortal', index: IMMORTAL_REALM_INDEX, name: '太初真仙', stageLabel: '仙道无尽',
     description: '登临上界，深渊纪录推进仙阶。也可开新一轮下界修行。',
     qiCap: 12_000_000_000, spiritCapBonus: 23_500, cultivationMultiplier: 72,
     breakthroughReq: { qi: 12_000_000_000, spiritMin: 0 },
-    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'market', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
 ];
 

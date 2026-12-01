@@ -15,8 +15,8 @@ afterEach(() => {
 });
 
 describe('初见开卷', () => {
-  it('十个核心系统各有一句境语和三步指引', () => {
-    expect(Object.keys(SCENE_LORE)).toHaveLength(10);
+  it('十一个核心系统各有一句境语和三步指引', () => {
+    expect(Object.keys(SCENE_LORE)).toHaveLength(11);
     expect(REALM_VERSES).toHaveLength(REALMS.length);
     for (const lore of Object.values(SCENE_LORE)) {
       expect([...lore.verse].length).toBeLessThanOrEqual(24);

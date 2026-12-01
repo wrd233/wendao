@@ -1,0 +1,42 @@
+export type MarketRarity = 'common' | 'rare' | 'epic' | 'mythic';
+export type TreasureKind = 'relic' | 'technique';
+export type TreasureCurrency = 'token' | 'stones';
+export type BazaarPayment = 'stones' | 'spirit';
+export type BazaarCategory = 'seed' | 'pill' | 'scroll' | 'technique' | 'token' | 'codex' | 'blueprint';
+
+export interface BazaarSlot {
+  productId: string;
+  category: BazaarCategory;
+  rarity: MarketRarity;
+  price: number;
+  discount: number;
+  bonusCopy: boolean;
+  locked: boolean;
+  sold: boolean;
+}
+
+export interface BazaarState {
+  slots: BazaarSlot[];
+  rerollCount: number;
+  freeRerolls: number;
+  seeds: Record<string, number>;
+  scrolls: Record<string, number>;
+  blueprints: Record<string, number>;
+}
+
+export interface GachaState {
+  pityEpic: number;
+  pityMythic: number;
+  totalDraws: number;
+  heavenShards: number;
+}
+
+export interface DrawResultItem {
+  itemId: string;
+  kind: TreasureKind;
+  rarity: MarketRarity;
+  isNew: boolean;
+  fromStar: number;
+  toStar: number;
+  shardsGained: number;
+}

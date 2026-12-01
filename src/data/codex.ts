@@ -156,7 +156,7 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
       'swordDamage', .05);
   }),
   ...TECHNIQUES.map((technique) => expandEntry(technique.codexId, 'technique', technique.name, 'epic', technique.description,
-    technique.unlockCostStones ? `藏剑道法 · ${technique.unlockCostStones} 灵石参悟${technique.unlockWave ? `，须破第 ${technique.unlockWave} 层` : ''}` : '入门功法',
+    technique.treasureOnly ? '问剑寻宝' : technique.unlockCostStones ? `藏剑道法 · ${technique.unlockCostStones} 灵石参悟${technique.unlockWave ? `，须破第 ${technique.unlockWave} 层` : ''}` : '入门功法',
     'spiritPerSec', .06)),
   ...HIDDEN_PILLS.map((pill) => expandEntry(pill.hidden!.codexId, 'recipe', pill.name, 'epic',
     pill.description, '丹房自由投药并成功出炉', 'alchemyQualityBonus', .015)),

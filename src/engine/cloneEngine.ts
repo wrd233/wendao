@@ -131,16 +131,18 @@ function creditReward(state: GameState, reward: JourneyReward, cost: number, cod
   const herbs = { ...state.herbs };
   const codex = new Set([...state.discoveredCodex, codexId]);
   const ownedRelics = new Set(state.ownedRelics);
+  let relicStars = state.relicStars;
   for (const [id, count] of Object.entries(reward.herbs ?? {})) {
     herbs[id] = (herbs[id] ?? 0) + count;
     codex.add(HERB_MAP[id].codexId);
   }
   if (reward.relicId && !ownedRelics.has(reward.relicId)) {
     ownedRelics.add(reward.relicId);
+    relicStars = { ...relicStars, [reward.relicId]: 1 };
     codex.add(RELIC_MAP[reward.relicId].codexId);
   }
   return {
-    herbs, ownedRelics: [...ownedRelics], discoveredCodex: [...codex],
+    herbs, relicStars, ownedRelics: [...ownedRelics], discoveredCodex: [...codex],
     spiritStones: state.spiritStones - cost + (reward.stones ?? 0),
     heartDemon: Math.max(0, state.heartDemon + (reward.heartDemon ?? 0)),
   };
@@ -189,6 +191,7 @@ export function forgeFragmentRelic(state: GameState) {
   if (!canForgeFragmentRelic(state)) return null;
   return {
     ownedRelics: [...state.ownedRelics, FRAGMENT_RELIC],
+    relicStars: { ...state.relicStars, [FRAGMENT_RELIC]: 1 },
     discoveredCodex: [...new Set([...state.discoveredCodex, RELIC_MAP[FRAGMENT_RELIC].codexId])],
     clones: { ...state.clones, fragments: state.clones.fragments - FRAGMENTS_PER_RELIC },
   };

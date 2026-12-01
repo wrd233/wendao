@@ -1,0 +1,82 @@
+import type { ArchetypeTag } from '../types/game';
+import type { BazaarCategory, MarketRarity } from '../types/market';
+import { CODEX_MAP } from './codex';
+import { HERB_MAP } from './herbs';
+import { PILL_MAP } from './pills';
+import { TECHNIQUE_MAP } from './relicsAndTechniques';
+
+export const BAZAAR_SLOT_COUNT = 5;
+export const BAZAAR_FREE_REROLLS = 1;
+export const BAZAAR_REFRESH_RESET_SEC = 2 * 3600;
+export const BAZAAR_REROLL_BASE = { stones: 55, spirit: 20 } as const;
+export const BAZAAR_DISCOUNT = .2;
+export const TECHNIQUE_SCROLLS_REQUIRED = 3;
+
+export interface BazaarProduct {
+  id: string;
+  name: string;
+  category: BazaarCategory;
+  rarity: MarketRarity;
+  price: number;
+  amount: number;
+  archetype: ArchetypeTag;
+  targetId: string;
+}
+
+function product(
+  category: BazaarCategory, targetId: string, name: string, rarity: MarketRarity,
+  price: number, archetype: ArchetypeTag, amount = 1,
+): BazaarProduct {
+  return { id: `${category}:${targetId}`, category, targetId, name, rarity, price, archetype, amount };
+}
+
+function seed(id: string, price: number, archetype: ArchetypeTag) {
+  return product('seed', id, `${HERB_MAP[id].name}种子`, HERB_MAP[id].rarity, price, archetype);
+}
+
+function pill(id: string, rarity: MarketRarity, price: number, archetype: ArchetypeTag) {
+  return product('pill', id, PILL_MAP[id].name, rarity, price, archetype);
+}
+
+function technique(category: 'scroll' | 'technique', id: string, rarity: MarketRarity, price: number) {
+  const item = TECHNIQUE_MAP[id];
+  return product(category, id, `${item.name}${category === 'scroll' ? '残卷' : ''}`, rarity, price, item.archetype);
+}
+
+function codex(id: string, price: number, archetype: ArchetypeTag) {
+  const item = CODEX_MAP[id];
+  return product('codex', id, `${item.name}定向匣`, item.rarity, price, archetype);
+}
+
+export const BAZAAR_PRODUCTS = [
+  product('token', 'small', '寻仙令小包', 'common', 260, 'universal'),
+  seed('crimson_ginseng', 45, 'universal'),
+  technique('scroll', 'tech_wind_edge', 'rare', 55),
+  pill('frost_thunder_pill', 'epic', 140, 'thunder'),
+  product('blueprint', 'wind_bell_pavilion', '听风剑阁图纸', 'rare', 135, 'sword'),
+  product('token', 'large', '寻仙令礼匣', 'epic', 680, 'universal', 3),
+  seed('ancient_star_lotus', 130, 'formation'),
+  seed('moon_spirit_rice', 155, 'formation'),
+  seed('jade_dew_orchid', 150, 'universal'),
+  seed('nether_lotus', 280, 'poison'),
+  pill('hidden_venom_pill', 'epic', 150, 'poison'),
+  pill('hidden_reverie_pill', 'mythic', 320, 'universal'),
+  pill('star_breakthrough_pill', 'epic', 220, 'formation'),
+  technique('scroll', 'tech_earth_manual', 'rare', 90),
+  technique('scroll', 'tech_toad_codex', 'rare', 95),
+  technique('scroll', 'tech_thunder_gate', 'epic', 210),
+  technique('technique', 'tech_quiet_light', 'epic', 540),
+  technique('technique', 'tech_sword_rain_intent', 'mythic', 880),
+  codex('codex_herb_jade_orchid', 175, 'formation'),
+  codex('codex_herb_nether_lotus', 290, 'poison'),
+  codex('codex_world_ink_library', 100, 'universal'),
+  codex('codex_tech_sword_rain', 410, 'sword'),
+  product('blueprint', 'thunder_pavilion', '引雷阁图纸', 'epic', 400, 'thunder'),
+  product('blueprint', 'celestial_observatory', '观星台图纸', 'mythic', 750, 'formation'),
+];
+
+export const BAZAAR_PRODUCT_MAP = Object.fromEntries(BAZAAR_PRODUCTS.map((item) => [item.id, item]));
+
+export function bazaarTargets(category: BazaarCategory) {
+  return Object.fromEntries(BAZAAR_PRODUCTS.filter((item) => item.category === category).map((item) => [item.targetId, item]));
+}

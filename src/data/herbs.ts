@@ -57,13 +57,13 @@ export const HERBS: HerbConfig[] = [
     ascendedMutationId: 'heaven_orchid',
     description: '【过夜大菜】需 8 小时沉淀，睡醒收获海量灵药与极高变异概率！',
   },
-  // 变异稀有产出（无种子，靠五行相生灵田或秘境掉落）
+  // 变异稀有产出，部分种子由万宝仙坊出售
   {
     id: 'jade_dew_orchid',
     name: '碧玉凝露兰',
     rarity: 'epic',
     element: 'water',
-    growthSec: 99999,
+    growthSec: 7200,
     seedCostStones: 0,
     sellValue: 220,
     codexId: 'codex_herb_jade_orchid',
@@ -74,7 +74,7 @@ export const HERBS: HerbConfig[] = [
     name: '九幽冥毒莲',
     rarity: 'mythic',
     element: 'water',
-    growthSec: 99999,
+    growthSec: 14400,
     seedCostStones: 0,
     sellValue: 550,
     isToxic: true,

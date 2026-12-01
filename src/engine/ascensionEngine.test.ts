@@ -12,7 +12,7 @@ import { canPlantHerb, rollFarmMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
 import { canReincarnate } from './prestigeEngine';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 function prepared(): GameState {
   const base = createInitialState(1000);
@@ -64,7 +64,7 @@ describe('九霄飞升与纪元', () => {
       towerPeakWave: undefined, towerRewardWave: undefined, sceneIntrosSeen: undefined });
     const upgraded = parseSave(raw, 1000)!;
     expect(upgraded).toMatchObject({
-      schemaVersion: 11, bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave,
+      schemaVersion: SCHEMA_VERSION, bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave,
       towerPeakWave: old.bestTowerWave, towerRewardWave: 0,
       daoFruits: old.daoFruits, spiritStones: old.spiritStones, spirit: guarded.spirit,
       pocketCores: old.pocketCores, epochInheritance: old.epochInheritance,

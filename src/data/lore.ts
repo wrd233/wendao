@@ -27,6 +27,10 @@ export const SCENE_LORE: Record<SceneIntroId, SceneLore> = {
     name: '深潭藏剑', verse: '剑沉幽潭多年，犹记仙门钟声。',
     steps: [['sword', '佩古宝'], ['scroll', '参悟剑诀'], ['spark', '蕴养器灵']],
   },
+  market: {
+    name: '仙坊开市', verse: '万宝随缘列架，一念牵引问剑。',
+    steps: [['cycle', '以灵石或神识刷新货架'], ['gem', '锁住心仪货品'], ['sword', '携寻仙令问剑寻宝']],
+  },
   alchemy: {
     name: '地火丹房', verse: '地火不辨仙凡，丹毒由人自择。',
     steps: [['leaf', '备齐灵草'], ['flame', '投药守火'], ['gem', '压炉收双丹']],

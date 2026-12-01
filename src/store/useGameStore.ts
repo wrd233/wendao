@@ -6,6 +6,7 @@ import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
+import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
@@ -22,7 +23,9 @@ import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startA
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
-import { canPlantHerb, rollFarmMutations } from '../engine/farmEngine';
+import { buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
+import { drawTreasurePool, exchangeHeavenShards } from '../engine/gachaEngine';
+import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
@@ -49,7 +52,8 @@ import {
   lightningGuard,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
-import type { FireMode, GameState, LongevityChestRewards, SceneIntroId, SystemId } from '../types/game';
+import type { BazaarPayment, DrawResultItem, TreasureCurrency, TreasureKind } from '../types/market';
+import type { ArchetypeTag, FireMode, GameState, LongevityChestRewards, SceneIntroId, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
@@ -143,6 +147,14 @@ export interface GameActions {
   attemptBreakthrough: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
   dismissTribulationResult: () => void;
+
+  // 万宝仙坊与问剑寻宝
+  setWishArchetype: (wish: ArchetypeTag | null) => void;
+  rerollBazaar: (payWith: BazaarPayment) => boolean;
+  toggleLockBazaarSlot: (index: number) => boolean;
+  buyBazaarSlot: (index: number) => boolean;
+  drawTreasurePool: (count: 1 | 10, currency: TreasureCurrency) => DrawResultItem[];
+  exchangeHeavenShards: (kind: TreasureKind, id: string) => DrawResultItem | null;
 
   // 洞府与灵田
   selectBuilding: (buildingId: string | null) => void;
@@ -376,6 +388,52 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (get().unlockedSystems.includes(tab)) set({ activeTab: tab });
   },
 
+  setWishArchetype: (wishArchetype) => {
+    if (get().wishArchetype === wishArchetype) return;
+    set({ wishArchetype });
+    get().saveNow();
+  },
+
+  rerollBazaar: (payWith) => {
+    const next = rerollBazaar(get(), payWith);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  toggleLockBazaarSlot: (index) => {
+    const next = toggleLockBazaarSlot(get(), index);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  buyBazaarSlot: (index) => {
+    const next = buyBazaarSlot(get(), index);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  drawTreasurePool: (count, currency) => {
+    const draw = drawTreasurePool(get(), count, currency);
+    if (!draw) return [];
+    set(draw.nextState);
+    get().saveNow();
+    return draw.items;
+  },
+
+  exchangeHeavenShards: (kind, id) => {
+    const exchange = exchangeHeavenShards(get(), kind, id);
+    if (!exchange) return null;
+    set(exchange.nextState);
+    get().saveNow();
+    return exchange.result;
+  },
+
   toggleSound: () => {
     const soundEnabled = !get().soundEnabled;
     inkSynth.enabled = soundEnabled;
@@ -508,7 +566,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
-        if (!canPlantHerb(herb, s) || s.spiritStones < herb.seedCostStones || cell.farm?.herbId === herb.id) return s;
+        if (!canPlantHerb(herb, s) || cell.farm?.herbId === herb.id) return s;
+        const seedPrice = herbSeedPrice(herb, s);
+        if (s.spiritStones < seedPrice) return s;
         const nextGrid = s.caveGrid.map((r, ri) =>
           r.map((c, ci) =>
             ri === row && ci === col
@@ -520,7 +580,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         return {
           caveGrid: nextGrid,
           mainQuest: rememberQuest(s.mainQuest, 'plant_herb'),
-          spiritStones: s.spiritStones - herb.seedCostStones,
+          spiritStones: s.spiritStones - seedPrice,
+          bazaar: seedPrice === 0 ? { ...s.bazaar, seeds: { ...s.bazaar.seeds, [herb.id]: s.bazaar.seeds[herb.id] - 1 } } : s.bazaar,
           logs: [makeLog('info', `灵田播下【${herb.name}】（成熟需 ${formatDuration(herb.growthSec)}）。`), ...s.logs].slice(0, 40),
         };
       }
@@ -740,6 +801,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return {
         spiritStones: s.spiritStones - tech.unlockCostStones,
         unlockedTechniques: [...s.unlockedTechniques, techId],
+        techniqueStars: { ...s.techniqueStars, [techId]: 1 },
         equippedTechniques,
         mainQuest: rememberTechnique(s.mainQuest, equippedTechniques),
         discoveredCodex: discovered,
@@ -785,11 +847,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         discovered.add(herb.codexId);
       }
       const owned = new Set(state.ownedRelics);
+      const relicStars = { ...state.relicStars };
       const logs = [...state.logs];
       for (const relic of RELICS) {
         if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
           (relic.upperRealm && !state.ascensionCount)) continue;
         owned.add(relic.id);
+        relicStars[relic.id] = 1;
         discovered.add(relic.codexId);
         logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
       }
@@ -805,6 +869,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           const relic = rollUpperRelic(state, waveReached, owned, .15);
           if (relic) {
             owned.add(relic.id);
+            relicStars[relic.id] = 1;
             discovered.add(relic.codexId);
             logs.unshift(makeLog('loot', `混沌深渊第 ${waveReached} 层首领掉落【${relic.name}】。`));
           }
@@ -817,7 +882,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         spiritStones: state.spiritStones + loot.spiritStones,
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
-        ownedRelics: [...owned],
+        ownedRelics: [...owned], relicStars,
         discoveredCodex: [...discovered],
         logs: logs.slice(0, 40),
       });
@@ -827,10 +892,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   recordTowerBossDefeat: (wave) => {
     const state = get();
-    if (wave > state.bestTowerWave + 1 || !towerMilestoneAt(wave)) return;
-    const patch = towerRewardUpdate(state, wave);
-    if (!patch) return;
-    set(patch);
+    if (wave <= 0 || wave % TOWER_BOSS_INTERVAL !== 0 || wave > state.bestTowerWave + 1) return;
+    const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
+    const firstBossDefeat = wave > state.towerTokenWave;
+    if (!patch && !firstBossDefeat) return;
+    set({
+      ...patch,
+      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + 1 } : {}),
+    });
     get().saveNow();
   },
 
@@ -969,6 +1038,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         abyssBestWave: s.abyssBestWave,
         towerPeakWave: towerHistory(s),
         towerRewardWave: s.towerRewardWave,
+        towerTokenWave: s.towerTokenWave,
+        gacha: s.gacha,
+        bazaar: { ...base.bazaar, blueprints: s.bazaar.blueprints },
         longevityChests: s.longevityChests,
         longevityChestProgressSec: s.longevityChestProgressSec,
         immortalSeekTokens: s.immortalSeekTokens,
@@ -977,6 +1049,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
         ownedRelics: keptRelics,
+        relicStars: { ...base.relicStars, ...Object.fromEntries(selectedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
         equippedRelics: equipped.slice(0, relicSlots({ trials })),
         relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,

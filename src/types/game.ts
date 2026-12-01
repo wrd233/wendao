@@ -1,3 +1,4 @@
+import type { BazaarState, GachaState } from './market';
 import type { MainQuestProgress } from '../data/mainQuest';
 import type { AscensionResult, AscensionTrial, CloneReport, CloneState, EpochInheritance, LightningState, PracticeTrialState,
   RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
@@ -8,6 +9,7 @@ export type SystemId =
   | 'combat'
   | 'cave'
   | 'alchemy'
+  | 'market'
   | 'gear'
   | 'clones'
   | 'sect'
@@ -166,6 +168,7 @@ export interface TechniqueConfig {
   archetype: ArchetypeTag;
   codexId: string;
   unlockCostStones: number;
+  treasureOnly?: true;
   unlockWave?: number;
   minRealmIndex?: number;
   description: string;
@@ -244,6 +247,7 @@ export interface OfflineSummary {
   timeDewGained: number;
   spiritStonesGained: number;
   daoEssenceGained: number;
+  immortalSeekTokensGained: number;
   lawBounty: number;
   herbsHarvested: Record<string, number>;
   mutatedHerbs: Record<string, number>;
@@ -305,6 +309,9 @@ export interface GameState {
   longevityChests: LongevityChests;
   longevityChestProgressSec: number;
   immortalSeekTokens: number;
+  wishArchetype: ArchetypeTag | null;
+  bazaar: BazaarState;
+  gacha: GachaState;
   spiritStones: number;
   pillToxicity: number;
   heartDemon: number;
@@ -344,6 +351,8 @@ export interface GameState {
   equippedTechniques: string[];
   ownedRelics: string[];
   equippedRelics: string[];
+  relicStars: Record<string, number>;
+  techniqueStars: Record<string, number>;
   relicSpiritExp: Record<string, number>; // 法宝温养灵性
 
   // 肉鸽秘境与锁妖塔拓印
@@ -351,6 +360,7 @@ export interface GameState {
   towerStartWave: number | null;
   towerPeakWave: number;
   towerRewardWave: number;
+  towerTokenWave: number;
   sceneIntrosSeen: SceneIntroId[];
   imprintedSweepWave: number;
   clones: CloneState;

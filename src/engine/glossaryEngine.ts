@@ -11,6 +11,7 @@ export const SYSTEM_LABELS: Record<SystemId, string> = {
   combat: '锁妖塔',
   cave: '五方洞府',
   alchemy: '控火丹房',
+  market: '万宝仙坊',
   gear: '藏剑道法',
   clones: '元婴分身',
   sect: '宗门灵脉',

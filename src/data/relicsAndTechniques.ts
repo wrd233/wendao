@@ -144,6 +144,11 @@ export const TECHNIQUES: TechniqueConfig[] = [
     [['spiritPerSec', 'additive', .38], ['spiritMax', 'flat', 90]]),
   technique('thunder_gate', '天门劫书', 'thunder', 21, 1100, '暴击率与倍率提高，神通引雷。',
     [['critChance', 'flat', .11], ['critMultiplier', 'flat', .53]], [THUNDERSTORM]),
+  {
+    ...technique('taixu_heart', '太虚观心录', 'universal', 0, 0, '凝练神识并增益神通。',
+      [['spiritPerSec', 'additive', .30], ['ultimateDamageMultiplier', 'more', 1.24]]),
+    unlockWave: undefined, treasureOnly: true,
+  },
 ];
 
 export const RELICS: RelicConfig[] = [
@@ -262,6 +267,11 @@ export const RELICS: RelicConfig[] = [
     ...relic('dusk_brocade', '归墟霞绫', 'mythic', 'universal', 0, '战利品 ×1.35，神识底蕴增加 1200。',
       [['dropRateMultiplier', 'more', 1.35], ['spiritMax', 'flat', 1200]]),
     upperRealm: true, dropWave: undefined, sweepMinWave: 91,
+  },
+  {
+    ...relic('jade_thunder_chime', '青霄引雷磬', 'epic', 'thunder', 0, '提高落雷伤害，神通引起雷火劫。',
+      [['thunderDamageMultiplier', 'more', 1.22], ['critMultiplier', 'flat', .30]], [THUNDERSTORM]),
+    dropWave: undefined, acquisition: '问剑寻宝',
   },
 ];
 

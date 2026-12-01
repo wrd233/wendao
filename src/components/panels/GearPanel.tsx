@@ -129,7 +129,7 @@ export function GearPanel() {
       {sheet && technique && <InkSheet id={sheet} title={technique.name} eyebrow={ARCHETYPE_LABEL[technique.archetype]}>
         <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p><TermText text={technique.description} /></p></SheetItem>
         {!learned && <dl className="sheet-metrics">
-          <div><dt>参悟费用</dt><dd>{technique.unlockCostStones} 灵石</dd></div>
+          <div><dt>参悟费用</dt><dd>{technique.treasureOnly ? '问剑寻宝' : `${technique.unlockCostStones} 灵石`}</dd></div>
           {technique.unlockWave && <div><dt>塔层门槛</dt><dd>{technique.unlockWave} 层</dd></div>}
           <div><dt>境界</dt><dd>{(technique.minRealmIndex ?? 4) < 4 ? '筑基' : '金丹'}</dd></div>
         </dl>}
@@ -141,7 +141,7 @@ export function GearPanel() {
               else state.unlockTechnique(technique.id);
               if (guide?.anchor === `gear-technique-${technique.id}` && useGameStore.getState().equippedTechniques.includes(technique.id)) closeSheet();
             }}>
-            {learned ? equippedTechnique ? '卸下功法' : '运转此功' : `参悟 · ${technique.unlockCostStones} 灵石`}
+            {learned ? equippedTechnique ? '卸下功法' : '运转此功' : technique.treasureOnly ? '问剑寻宝获取' : `参悟 · ${technique.unlockCostStones} 灵石`}
           </button>
           {learned && !canRun && <span>功法槽已满</span>}
         </div>

@@ -1,3 +1,9 @@
+import { BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
+import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
+import { ARCHETYPE_LABEL } from '../data/roguelike';
+import { seededRandom } from '../utils/random';
+import { createBazaarState, makeBazaarSlot } from './bazaarEngine';
+import { createGachaState } from './gachaEngine';
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
 import { POCKET_CORE_LIMIT } from '../data/balance';
@@ -32,7 +38,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 11;
+export const SCHEMA_VERSION = 12;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -67,6 +73,9 @@ export function createInitialState(now = Date.now()): GameState {
     longevityChests: {},
     longevityChestProgressSec: 0,
     immortalSeekTokens: 0,
+    wishArchetype: null,
+    bazaar: createBazaarState(seededRandom(now)),
+    gacha: createGachaState(),
     spiritStones: 75,
     pillToxicity: 0,
     heartDemon: 0,
@@ -99,12 +108,15 @@ export function createInitialState(now = Date.now()): GameState {
     equippedTechniques: ['tech_qingyun_sword'],
     ownedRelics: ['relic_wooden_sword'],
     equippedRelics: ['relic_wooden_sword'],
+    relicStars: { relic_wooden_sword: 1 },
+    techniqueStars: { tech_qingyun_sword: 1 },
     relicSpiritExp: { relic_wooden_sword: 0 },
 
     bestTowerWave: 0,
     towerStartWave: null,
     towerPeakWave: 0,
     towerRewardWave: 0,
+    towerTokenWave: 0,
     sceneIntrosSeen: [],
     imprintedSweepWave: 0,
     clones: createCloneState(),
@@ -168,6 +180,41 @@ function inventory(value: unknown, known: object, fallback: Record<string, numbe
   return Object.fromEntries(Object.entries(object(value))
     .filter(([id]) => Object.hasOwn(known, id))
     .map(([id, amount]) => [id, number(amount, 0)]));
+}
+
+function normalizeBazaar(value: unknown): GameState['bazaar'] {
+  const raw = object(value);
+  if (!Array.isArray(raw.slots) || raw.slots.length !== BAZAAR_SLOT_COUNT) throw new Error('Invalid bazaar shelf');
+  const slots = raw.slots.map((entry) => {
+    const slot = object(entry);
+    const id = ownId(slot.productId, BAZAAR_PRODUCT_MAP);
+    if (!id) throw new Error('Invalid bazaar product');
+    return {
+      ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[id], slot.discount === BAZAAR_DISCOUNT ? BAZAAR_DISCOUNT : 0, boolean(slot.bonusCopy, false)),
+      locked: boolean(slot.locked, false), sold: boolean(slot.sold, false),
+    };
+  });
+  return {
+    slots, rerollCount: Math.floor(number(raw.rerollCount, 0)),
+    freeRerolls: Math.floor(number(raw.freeRerolls, BAZAAR_FREE_REROLLS)),
+    seeds: inventory(raw.seeds, bazaarTargets('seed')), scrolls: inventory(raw.scrolls, bazaarTargets('scroll')),
+    blueprints: inventory(raw.blueprints, bazaarTargets('blueprint')),
+  };
+}
+
+function normalizeGacha(value: unknown): GameState['gacha'] {
+  const raw = object(value);
+  return {
+    pityEpic: Math.floor(number(raw.pityEpic, 0, EPIC_PITY - 1)),
+    pityMythic: Math.floor(number(raw.pityMythic, 0, MYTHIC_PITY - 1)),
+    totalDraws: Math.floor(number(raw.totalDraws, 0)),
+    heavenShards: Math.floor(number(raw.heavenShards, 0)),
+  };
+}
+
+function normalizeStars(owned: string[], value?: unknown) {
+  const raw = value === undefined ? {} : object(value);
+  return Object.fromEntries(owned.map((id) => [id, Math.max(1, Math.floor(number(raw[id], 1, MAX_ITEM_STARS)))]));
 }
 
 function normalizeLongevityChests(value: unknown): GameState['longevityChests'] {
@@ -413,7 +460,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       typeof data.qi !== 'number' || typeof data.lastSavedAt !== 'number' ||
       typeof data.spirit !== 'number' || typeof data.spiritStones !== 'number') return null;
 
-    const initial = createInitialState(now);
+    const savedAt = number(data.lastSavedAt, now);
+    const initial = createInitialState(savedAt);
+    const hasMarketData = data.schemaVersion >= 12;
     const alchemy = object(data.alchemy);
     const legacyWarmup = normalizeFurnaceWarmup(alchemy, data.schemaVersion);
     const recipe = ownId(alchemy.selectedRecipeId, PILL_MAP);
@@ -453,7 +502,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       ...initial, realmIndex: index, unlockedSystems,
       activeTab: pending.length > 0 && unlockedSystems.includes('prestige') ? 'prestige' :
         unlockedSystems.includes(activeTab) ? activeTab : initial.activeTab,
-      lastSavedAt: Math.min(now, number(data.lastSavedAt, now)),
+      lastSavedAt: Math.min(now, savedAt),
       soundEnabled: boolean(data.soundEnabled, initial.soundEnabled),
       screenShakeEnabled: boolean(data.screenShakeEnabled, initial.screenShakeEnabled),
       goldenCoreGrade: Math.floor(number(data.goldenCoreGrade, 0, 9)),
@@ -500,6 +549,13 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       equippedTechniques: ids(data.equippedTechniques, TECHNIQUE_MAP, initial.equippedTechniques)
         .filter((id) => unlockedTechniques.includes(id)).slice(0, techniqueSlots({ trials })),
       ownedRelics,
+      relicStars: normalizeStars(ownedRelics, hasMarketData ? data.relicStars : undefined),
+      techniqueStars: normalizeStars(unlockedTechniques, hasMarketData ? data.techniqueStars : undefined),
+      ...(hasMarketData ? {
+        wishArchetype: ownId(data.wishArchetype, ARCHETYPE_LABEL) as GameState['wishArchetype'],
+        bazaar: normalizeBazaar(data.bazaar),
+        gacha: normalizeGacha(data.gacha),
+      } : {}),
       equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
         .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
@@ -508,6 +564,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         && checkpointUnlocked(data.towerStartWave, bestTowerWave) ? data.towerStartWave : null,
       towerPeakWave,
       towerRewardWave: lastTowerMilestone(Math.min(savedReward, towerPeakWave + 1)),
+      towerTokenWave: TOWER_BOSS_INTERVAL * Math.floor((hasMarketData
+        ? number(data.towerTokenWave, 0, towerPeakWave + 1)
+        : Math.max(towerPeakWave, Math.min(savedReward, towerPeakWave + 1))) / TOWER_BOSS_INTERVAL),
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
       clones: normalizeClones(data.clones),
       sect: normalizeSect(data.sect), relicInscriptions: normalizeInscriptions(data.relicInscriptions, ownedRelics),

@@ -5,18 +5,18 @@ import { useGameStore } from '../store/useGameStore';
 import { computeSixAttributes } from './attributeEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, FULL_EFFICIENCY_CAP_SEC } from './offlineEngine';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 const get = useGameStore.getState;
 afterEach(() => useGameStore.setState(useGameStore.getInitialState(), true));
 
 describe('V4.1 道体与资源底座', () => {
-  it('V10 的超额储备可继续生产、投入淬体和推演，并无损写回 V11', () => {
+  it('V10 的超额储备可继续生产、投入淬体和推演，并无损写回当前存档', () => {
     const base = createInitialState(1000);
     const cap = REALMS[0].qiCap;
     const legacy = { ...base, schemaVersion: 10, qi: cap + 4000, spirit: 400 };
     const migrated = parseSave(JSON.stringify(legacy), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 11, qi: cap + 4000, spirit: 400,
+    expect(migrated).toMatchObject({ schemaVersion: SCHEMA_VERSION, qi: cap + 4000, spirit: 400,
       bodyTemperExp: 0, deductionPoints: 0, longevityChests: {}, longevityChestProgressSec: 0 });
     const offline = calculateOfflineProgress(migrated, 1).nextState;
     expect(offline.qi).toBeGreaterThan(migrated.qi);
