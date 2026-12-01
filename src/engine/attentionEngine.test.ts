@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
 import { SYSTEM_DOMAINS } from '../data/navigation';
 import { PILL_MAP } from '../data/pills';
-import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { VEIN_MAP } from '../data/sect';
 import { CAVE_LOOP } from '../test/lifeSimulation';
 import type { GameState } from '../types/game';
 import { alchemyPlan, canSuppress, suppressionCost } from './alchemyEngine';
+import { startAscension } from './ascensionEngine';
 import { cultivationGoal, gameAttention } from './attentionEngine';
 import { evaluateGameCave } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
@@ -146,6 +147,26 @@ describe('问道罗盘与行动信号', () => {
     expect(attention(ready).systems.laws).toBeUndefined();
     expect(breakthroughGates(ready).find(({ id }) => id === 'laws')).toMatchObject({ current: 2, required: 2 });
     expect(attention({ ...atRealm(VOID_REALM_INDEX), daoEssence: 100 }).systems.laws).toBeUndefined();
+  });
+
+  it('大乘备足底蕴时，大道只提示仙劫，承雷后清除焦点', () => {
+    const state = atRealm(MAHAYANA_REALM_INDEX);
+    const requirement = REALMS[state.realmIndex].breakthroughReq;
+    Object.assign(state, {
+      qi: requirement.qi, spirit: requirement.spiritMin, bestTowerWave: requirement.minTowerWave, spiritStones: requirement.spiritStones,
+      pocketCores: [{ id: 1, generation: 2, qiPerSec: 900, spiritPerSec: 70, relicExpPerSec: .4 }],
+      learnedLaws: ['wall_word', 'double_pupil'], equippedLaws: ['wall_word', 'double_pupil'],
+    });
+    expect(cultivationGoal(state)).toMatchObject({ ready: true, requiresLightning: true, requiresAscension: true });
+    expect(attention(state).focus).toEqual([{ system: 'prestige', label: '可飞升', count: 1, level: 'focus' }]);
+    expect(attention(state).domains.legacy).toContainEqual(attention(state).focus[0]);
+    expect(cultivationGoal({ ...state, equippedLaws: ['wall_word'] })).toMatchObject({
+      ready: false, missing: [expect.objectContaining({ id: 'laws', current: 1, required: 2 })],
+    });
+    state.ascensionTrial = startAscension(state);
+    expect(state.ascensionTrial).toBeTruthy();
+    expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
+    expect(attention(state).focus).toEqual([]);
   });
 
   it('进行中的试炼只有一个主目标，已达成后仍说明本世约束', () => {

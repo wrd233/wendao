@@ -4,10 +4,14 @@ import { CLONE_JOBS, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import type { GameState } from '../types/game';
-import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, immortalRank, recordAbyssProgress,
+import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, immortalRank, nextImmortalRankWave, recordAbyssProgress,
   returnToMortalRealm, rollUpperRelic, startAscension } from './ascensionEngine';
 import { advanceClones } from './cloneEngine';
+import { restoreCaveBlueprint } from './caveBlueprint';
 import { canPlantHerb, rollFarmMutations } from './farmEngine';
+import { computeDerivedStats } from './modifierEngine';
+import { calculateOfflineProgress } from './offlineEngine';
+import { canReincarnate } from './prestigeEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 function prepared(): GameState {
@@ -125,8 +129,25 @@ describe('九霄飞升与纪元', () => {
     const next = { ...cleared, ...recordAbyssProgress({ ...cleared, ...first }, 75) };
     expect(immortalRank(next)).toBe(2);
     expect(next.immortalSource - first.immortalSource).toBe(8);
+    expect(nextImmortalRankWave(next)).toBe(90);
     expect(recordAbyssProgress(next, 74)).toEqual({ abyssBestWave: 75, immortalSource: next.immortalSource });
     expect(immortalRank(recordAbyssProgress(next, 10_500))).toBeGreaterThan(600);
+  });
+
+  it('重入下界后的常驻天赋实际加快吐纳、自动冲穴和复阵', () => {
+    const first = withstandNineStrikes(prepared());
+    expect(canReincarnate(first)).toBe(false);
+    const origin = returnToMortalRealm({
+      ...first, ascensionResult: null, immortalTalents: { primordial_memory: 1, everlasting_chart: 1, mortal_tide: 1 },
+      caveBlueprint: [['spirit_spring', ...Array.from({ length: 4 }, () => null)], ...Array.from({ length: 4 }, () => Array(5).fill(null))],
+    }, createInitialState(1000))!;
+    const ordinary = { ...origin, immortalTalents: {} };
+    expect(computeDerivedStats(origin).qiPerSec).toBeCloseTo(computeDerivedStats(ordinary).qiPerSec * 2.2);
+    expect(calculateOfflineProgress(origin, 900).summary.openedMeridians.length).toBeGreaterThanOrEqual(1);
+    expect(calculateOfflineProgress(ordinary, 900).summary.openedMeridians).toEqual([]);
+    expect(restoreCaveBlueprint(origin, 1000)).toBeNull();
+    const openedCave = { ...origin, realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };
+    expect(restoreCaveBlueprint(openedCave, 1000)).toMatchObject({ restored: 1, cost: 40, spiritStones: 35 });
   });
 
   it('上界种庭和仙藏实际改变异变、种子和宝物概率，分身包裹独立于信札', () => {

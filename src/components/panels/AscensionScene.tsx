@@ -2,7 +2,8 @@ import { Crown, Gem, Mountain, RotateCcw, Zap } from 'lucide-react';
 import { IMMORTAL_TALENTS, IMMORTAL_TALENT_MAP, immortalTalentRank } from '../../data/ascension';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { ascensionReward, canStartAscension, immortalRank, immortalTalentCost, inheritanceLabel, validEpochInheritance } from '../../engine/ascensionEngine';
+import { ascensionReward, canStartAscension, immortalRank, immortalTalentCost, inheritanceLabel,
+  nextImmortalRankWave, validEpochInheritance } from '../../engine/ascensionEngine';
 import { breakthroughGates } from '../../engine/tribulationEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { EpochInheritance } from '../../types/longLife';
@@ -59,6 +60,7 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
           <InkGlyph {...heaven} />
           <strong>{immortal ? `太初仙阶 ${formatNumber(immortalRank(state))} 重` : mayAscend ? '九霄仙门' : '上界纪元'}</strong>
           <span className="ink-tag ink-tag-gold">{ascended ? `仙源 ${formatNumber(state.immortalSource)}` : ready ? '仙门待启' : '待蓄底蕴'}</span>
+          {immortal && <span className="ink-tag">下阶 · 深渊第 {nextImmortalRankWave(state)} 层</span>}
         </button>
       </div>
 

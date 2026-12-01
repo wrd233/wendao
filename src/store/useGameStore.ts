@@ -28,6 +28,7 @@ import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
+import { addUpToCap } from '../engine/mathCurves';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
@@ -604,11 +605,12 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
-    const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, destinyBonuses(state)?.furnaceSpeed);
+    const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
+      destinyBonuses(state)?.furnaceSpeed, state.alchemy.legacyWarmup);
     if (!started) return;
     set({
       herbs: started.herbs,
-      alchemy: { ...state.alchemy, batch: started.batch },
+      alchemy: { ...state.alchemy, batch: started.batch, legacyWarmup: started.legacyWarmup },
       logs: [makeLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(2);
@@ -662,7 +664,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
         qi: Math.min(realm.qiCap, state.qi + (pill.effects.qiGain ?? 0) * amount * effectiveness),
-        spirit: Math.min(stats.spiritMax, state.spirit + (pill.effects.spiritGain ?? 0) * amount * effectiveness),
+        spirit: addUpToCap(state.spirit, (pill.effects.spiritGain ?? 0) * amount * effectiveness, stats.spiritMax),
         pillToxicity: nextTox,
         logs: [makeLog('alchemy', `吞服【${pill.name}】×${amount}，当前丹毒 ${Math.floor(nextTox)} 层。`), ...state.logs].slice(0, 40),
       };

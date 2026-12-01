@@ -4,7 +4,7 @@ import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
-import { canStartAscension, immortalRank } from './ascensionEngine';
+import { canStartAscension, immortalRank, nextImmortalRankWave } from './ascensionEngine';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
@@ -34,7 +34,7 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
   let missing = gates.filter((gate) => gate.current < gate.required);
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
-  let detail = next ? '' : `太初仙阶 ${immortalRank(state)} 重。深渊每进一域，道身随之精进。`;
+  let detail = next ? '' : `太初仙阶 ${immortalRank(state)} 重。攻破深渊第 ${nextImmortalRankWave(state)} 层可再进一重。`;
 
   if (trial && progress && !rewardEarned && progress.progress < progress.target) {
     title = `当前试炼 · ${trial.name}`;

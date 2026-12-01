@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Crown, Gem, Orbit, RotateCcw, Sparkles } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINY_MAP } from '../../data/destinies';
 import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
-import { MAHAYANA_REALM_INDEX, REALMS } from '../../data/realms';
+import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { canReincarnate, prestigeBreakdown } from '../../engine/prestigeEngine';
@@ -31,6 +31,7 @@ export function PrestigePanel() {
   const level = upgrade ? state.daoUpgrades[upgrade.id] ?? 0 : 0;
   const cost = upgrade ? daoUpgradeCost(upgrade, level) : 0;
   const unlockedAscension = state.realmIndex >= MAHAYANA_REALM_INDEX || state.ascensionCount > 0;
+  const immortal = state.realmIndex === IMMORTAL_REALM_INDEX;
 
   if (!pending && unlockedAscension && guide?.anchor !== 'prestige-rebirth' && (showAscension || sheet?.startsWith('prestige:ascension:'))) {
     return <AscensionScene onReturn={() => { closeSheet(); setShowAscension(false); }} />;
@@ -43,9 +44,9 @@ export function PrestigePanel() {
       <button className="ink-action" onClick={() => openSheet('prestige:inherit')}><Gem size={15} aria-hidden="true" />护道</button>
       <button className="ink-action" onClick={() => openSheet('prestige:trials')}><Sparkles size={15} aria-hidden="true" />试炼</button>
       <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}><Crown size={15} aria-hidden="true" />道果树</button>
-      <button className="ink-primary" data-guide="prestige-rebirth" disabled={!available}
-        onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />兵解重修</button>
-      {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />飞升</button>}
+      {!immortal && <button className="ink-primary" data-guide="prestige-rebirth" disabled={!available}
+        onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />兵解重修</button>}
+      {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />{immortal ? '太初仙门' : '飞升'}</button>}
     </>}>
       {pending ? <div className="destiny-podium" data-guide="destiny-choice">
         {state.pendingDestinyChoices.map((id) => {
@@ -63,7 +64,7 @@ export function PrestigePanel() {
           aria-label={currentDestiny?.name ?? '轮回结算规则'}>
           <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
           <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
-          <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : '元婴可兵解'}</span>
+          <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
         </button>
         {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
       </div>}

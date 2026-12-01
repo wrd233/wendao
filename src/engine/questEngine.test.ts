@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, QUEST_VOLUMES } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
-import { REALMS } from '../data/realms';
+import { CONCORD_REALM_INDEX, REALMS } from '../data/realms';
 import type { GameState } from '../types/game';
 import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
@@ -33,6 +33,20 @@ describe('仙途主线', () => {
     state = { ...state, ...reward };
     expect(claimQuestReward(state, 'meditate', 100)).toBeNull();
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_meridian' }, position: 2, ready: true, progress: 1 });
+  });
+
+  it('真仙重开后先补足锁妖塔第 60 层，再聚光深渊入口', () => {
+    const beforeAbyss = MAIN_QUEST.findIndex(({ id }) => id === 'abyss_first');
+    const state: GameState = {
+      ...atRealm(CONCORD_REALM_INDEX), ascensionCount: 1, bestTowerWave: 55,
+      mainQuest: Object.fromEntries(MAIN_QUEST.slice(0, beforeAbyss).map(({ id }) => [id, 'claimed'])),
+    };
+    expect(mainQuestView(state)).toMatchObject({
+      step: { id: 'abyss_first' }, route: { system: 'combat', anchor: 'tower-enter' },
+    });
+    expect(mainQuestView({ ...state, bestTowerWave: 60 })).toMatchObject({
+      step: { id: 'abyss_first' }, route: { system: 'combat', anchor: 'abyss-enter' },
+    });
   });
 
   it('小周天在炼气灵气上限不足时指向实际破境按钮', () => {

@@ -1,3 +1,4 @@
+import { SOFT_CAPS } from '../data/balance';
 import { LAWS, LAW_MAP, type LawConfig, type LawRules } from '../data/laws';
 import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
 import type { GameState } from '../types/game';
@@ -50,7 +51,8 @@ export function nextWeavableLaw(state: LawState): LawConfig | undefined {
 }
 
 export function pocketEssence(generation: number) {
-  return Math.floor(32 + softcap(generation, 8, .55) * 10);
+  const { threshold, exponent } = SOFT_CAPS.pocketGeneration;
+  return Math.floor(32 + softcap(generation, threshold, exponent) * 10);
 }
 
 export function towerEssence(wave: number) {

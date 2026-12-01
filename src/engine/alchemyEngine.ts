@@ -1,7 +1,8 @@
 import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
-import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/game';
+import type { AlchemyBatch, FireMode, FurnaceWarmup, GameState, PillConfig } from '../types/game';
 import type { CaveEvalSummary } from './caveGrid';
+import { addUpToCap } from './mathCurves';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
@@ -25,11 +26,19 @@ export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number,
   };
 }
 
-export function startAlchemyBatch(recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary, speed = 1) {
+export function startAlchemyBatch(
+  recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
+  speed = 1, savedWarmup?: FurnaceWarmup,
+) {
   if (!hasIngredients(recipe, herbs)) return null;
   const stock = { ...herbs };
   for (const [id, count] of Object.entries(recipe.ingredients)) stock[id] -= count;
-  return { batch: alchemyPlan(recipe, fire, quality, cave, speed), herbs: stock };
+  const plan = alchemyPlan(recipe, fire, quality, cave, speed);
+  const warmup = savedWarmup?.recipeId === recipe.id ? savedWarmup : undefined;
+  const batch = warmup
+    ? { ...plan, elapsedSec: plan.durationSec * warmup.progress / 100, heatFloor: warmup.instability }
+    : plan;
+  return { batch, herbs: stock, legacyWarmup: warmup ? undefined : savedWarmup };
 }
 
 export function isKnownRecipe(recipe: PillConfig | undefined, learned: readonly string[]): recipe is PillConfig {
@@ -80,7 +89,8 @@ export function furnaceDanger(batch: AlchemyBatch): number {
   const progress = Math.min(1, batch.elapsedSec / batch.durationSec);
   const fire = FIRE_MODES[batch.fireMode];
   const wave = .57 * Math.sin(progress * Math.PI) ** 2 + .43 * Math.sin(progress * Math.PI * 2.33) ** 2;
-  return Math.min(100, (progress * .47 + wave * .76) * fire.peak + (batch.corrupted ? 9 : 0));
+  const heat = (progress * .47 + wave * .76) * fire.peak + (batch.corrupted ? 9 : 0);
+  return Math.min(100, Math.max(heat, batch.heatFloor ?? 0));
 }
 
 export function canSuppress(batch: AlchemyBatch | null, spirit: number): boolean {
@@ -125,7 +135,7 @@ interface FurnaceOutput extends AlchemyResult {
 
 function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, cap: number): number | null {
   const cost = suppressionCost(batch);
-  if (cap < cost || (spirit < cost && rate <= 0)) return null;
+  if (spirit < cost && (cap < cost || rate <= 0)) return null;
   const first = spirit >= cost ? 0 : (cost - spirit) / rate;
   const end = Math.min(seconds, batch.durationSec - batch.elapsedSec);
   // Sample the real danger curve inside this interval, including when an offline step crosses the window.
@@ -148,10 +158,11 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     let batch = current.batch;
     if (!batch && current.autoCraft) {
       const recipe = PILL_MAP[current.selectedRecipeId];
-      const started = isKnownRecipe(recipe, next.learnedRecipes) ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed) : null;
+      const started = isKnownRecipe(recipe, next.learnedRecipes)
+        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, current.legacyWarmup) : null;
       if (started) {
         batch = started.batch;
-        next = { ...next, herbs: started.herbs };
+        next = { ...next, herbs: started.herbs, alchemy: { ...current, legacyWarmup: started.legacyWarmup } };
       }
     }
     if (!batch) break;
@@ -161,8 +172,8 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       batch: null, result: suppressedAlchemyResult(batch, bonusPills), remainingSec: seconds - guardAt,
     };
     const gained = (seconds - advanced.remainingSec) * spiritRate;
-    spirit = Math.min(spiritMax, spirit + gained) - (guardAt === null ? 0 : suppressionCost(batch));
-    next = { ...next, alchemy: { ...current, batch: advanced.batch } };
+    spirit = addUpToCap(spirit, gained, spiritMax) - (guardAt === null ? 0 : suppressionCost(batch));
+    next = { ...next, alchemy: { ...next.alchemy, batch: advanced.batch } };
     if (advanced.result) {
       const credited = creditAlchemyResult(next, advanced.result);
       produced.push({ ...advanced.result, suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
@@ -170,5 +181,5 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: Math.min(spiritMax, spirit + seconds * spiritRate) }, produced };
+  return { state: { ...next, spirit: addUpToCap(spirit, seconds * spiritRate, spiritMax) }, produced };
 }

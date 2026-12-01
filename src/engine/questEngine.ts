@@ -1,3 +1,4 @@
+import { ABYSS_START } from '../data/abyss';
 import { IMMORTAL_TALENTS } from '../data/ascension';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
@@ -11,9 +12,11 @@ import type { GameState, SystemId } from '../types/game';
 import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine';
 import { immortalTalentCost } from './ascensionEngine';
 import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, type GridPosition } from './caveGrid';
+import { checkpointUnlocked } from './combat/runRules';
 import { canPlantHerb } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
 import { activeLaws, nextWeavableLaw } from './lawEngine';
+import { addUpToCap } from './mathCurves';
 import { highestPocketGeneration, inspectPocketSeal, installedPocketIds } from './pocketCosmosEngine';
 import { canLearnTechnique, TIME_DEW_CAP } from './progressionEngine';
 import { availableVein, recruitmentCost } from './sectEngine';
@@ -30,6 +33,9 @@ export interface QuestRoute {
 
 const route = (system: SystemId, anchor: string, hint: string): QuestRoute => ({ system, anchor, hint });
 const tower = (hint = '点击入塔试剑') => route('combat', 'tower-enter', hint);
+const abyss = (state: GameState) => checkpointUnlocked(ABYSS_START, state.bestTowerWave)
+  ? route('combat', 'abyss-enter', `从第 ${ABYSS_START} 层进入深渊`)
+  : tower(`先打通锁妖塔第 ${ABYSS_START - 1} 层`);
 const restoreStones = () => tower('入塔积攒灵石');
 const meditate = () => route('meridian', 'dantian', '点丹田吐纳');
 
@@ -155,9 +161,9 @@ function grantQuestReward(state: GameState, step: MainQuestStep, spiritMax: numb
   const { kind, amount } = step.reward;
   switch (kind) {
     case 'stones': return { mainQuest, spiritStones: state.spiritStones + amount };
-    case 'dew': return { mainQuest, timeDew: Math.min(TIME_DEW_CAP, state.timeDew + amount) };
+    case 'dew': return { mainQuest, timeDew: addUpToCap(state.timeDew, amount, TIME_DEW_CAP) };
     case 'grass': return { mainQuest, herbs: { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + amount } };
-    case 'spirit': return { mainQuest, spirit: Math.min(spiritMax, state.spirit + amount) };
+    case 'spirit': return { mainQuest, spirit: addUpToCap(state.spirit, amount, spiritMax) };
   }
 }
 
@@ -346,9 +352,9 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
     case 'immortal_talent': {
       const first = IMMORTAL_TALENTS.find((talent) => state.immortalSource >= immortalTalentCost(talent, 0));
       return first ? route('prestige', `immortal-talent-${first.id}`, '用仙源铭刻天赋')
-        : route('combat', 'abyss-enter', '破深渊新域收仙源');
+        : abyss(state);
     }
-    case 'abyss_first': return route('combat', 'abyss-enter', '从第 61 层进入深渊');
+    case 'abyss_first': return abyss(state);
     case 'abyss_imprint': return route('combat', 'tower-imprint', '点此拓印深渊战绩');
     case 'foundation':
     case 'golden_core':

@@ -1,5 +1,6 @@
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
+import { SOFT_CAPS } from '../data/balance';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
@@ -139,8 +140,15 @@ export function immortalRank(state: Pick<GameState, 'abyssBestWave'>) {
   return 1 + Math.floor(Math.max(0, state.abyssBestWave - (ABYSS_START - 1)) / ABYSS_BAND_SIZE);
 }
 
+export function nextImmortalRankWave(state: Pick<GameState, 'abyssBestWave'>) {
+  return ABYSS_START - 1 + immortalRank(state) * ABYSS_BAND_SIZE;
+}
+
 export function astralPower(state: GameState): number {
-  return 1 + .48 * softcap(immortalRank(state) - 1, 30, .54) + .27 * softcap(Math.max(0, state.ascensionCount - 1), 8, .6);
+  const rank = SOFT_CAPS.immortalRank;
+  const eras = SOFT_CAPS.ascensionCount;
+  return 1 + .48 * softcap(immortalRank(state) - 1, rank.threshold, rank.exponent) +
+    .27 * softcap(Math.max(0, state.ascensionCount - 1), eras.threshold, eras.exponent);
 }
 
 export function immortalProtection(state: GameState) {

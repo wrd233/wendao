@@ -3,6 +3,7 @@ import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
 import { lawRules } from './lawEngine';
+import { addUpToCap } from './mathCurves';
 
 export const TIME_DEW_CAP = 120;
 export const MAX_WARP_SECONDS = 300;
@@ -19,7 +20,7 @@ export function relicSpiritLevel(exp: number): number {
 }
 
 export function warmRelic(exp: number, rate: number, seconds: number): number {
-  return exp + Math.max(0, Math.min(RELIC_MAX_EXP - exp, seconds * rate));
+  return addUpToCap(exp, seconds * rate, RELIC_MAX_EXP);
 }
 
 export function toxicityDecayPerSec(state: GameState): number {
@@ -35,7 +36,7 @@ export function settleCultivation(state: GameState, qiRate: number, effectiveSec
   const qiGain = Math.min(production, Math.max(0, cap - state.qi));
   const excess = production - qiGain + qiRate * condensedSec;
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
-  const dewGain = Math.max(0, Math.min(TIME_DEW_CAP - state.timeDew, excess / dewCost *
-    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1)));
-  return { qi: Math.min(cap, state.qi + qiGain), timeDew: state.timeDew + dewGain };
+  const dewYield = excess / dewCost *
+    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1);
+  return { qi: Math.min(cap, state.qi + qiGain), timeDew: addUpToCap(state.timeDew, dewYield, TIME_DEW_CAP) };
 }

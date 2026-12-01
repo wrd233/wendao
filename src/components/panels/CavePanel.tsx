@@ -3,7 +3,7 @@ import { Droplets, Grid2X2, Orbit, Plus, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
 import { VOID_REALM_INDEX } from '../../data/realms';
-import { canUseCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
+import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import { caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder, type GridPosition } from '../../engine/caveGrid';
 import { canPlantHerb } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
@@ -238,7 +238,7 @@ export function CavePanel() {
         {state.caveBlueprint && <p>待建 {restoration.missing} 格 · 共 {restoration.totalCost} 灵石
           {restoration.conflicts > 0 && ` · ${restoration.conflicts} 格已占`}</p>}
         <div className="sheet-actions">
-          <button className="ink-action" disabled={!state.caveGrid.flat().some((cell) => cell.buildingId)}
+          <button className="ink-action" disabled={!captureCaveBlueprint(state)}
             onClick={state.saveCaveBlueprint}>{state.caveBlueprint ? '更新阵图' : '保存当前阵图'}</button>
           <button className="ink-primary" disabled={!restoration.placements.length} onClick={state.rebuildCaveBlueprint}>
             一键复原{restoration.placements.length > 0 && ` ${restoration.placements.length} 格 · ${restoration.cost} 灵石`}

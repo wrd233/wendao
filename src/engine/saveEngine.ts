@@ -13,7 +13,7 @@ import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import type { AlchemyBatch, CaveBlueprint, FireMode, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
+import type { AlchemyBatch, CaveBlueprint, FireMode, FurnaceWarmup, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe } from './alchemyEngine';
 import { validEpochInheritance } from './ascensionEngine';
 import { createCloneState } from './cloneEngine';
@@ -24,7 +24,6 @@ import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
-import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
 import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
 import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
@@ -267,7 +266,7 @@ function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['c
       const herbId = ownId(farm.herbId, HERB_MAP);
       return {
         row: r, col: c, buildingId,
-        farm: { herbId, progressSec: number(farm.progressSec, 0, herbId ? HERB_MAP[herbId].growthSec * 2 : 0), plantedAt: number(farm.plantedAt, 0) },
+        farm: { herbId, progressSec: number(farm.progressSec, 0, herbId ? Number.MAX_SAFE_INTEGER : 0), plantedAt: number(farm.plantedAt, 0) },
       };
     });
   });
@@ -293,7 +292,25 @@ function normalizeBatch(value: unknown): AlchemyBatch | null {
     recipeId, fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
     failChance: recipeId === 'waste_pill' ? 1 : number(batch.failChance, .95, .95),
     corrupted: boolean(batch.corrupted, false), ...(experiment ? { experiment: true as const } : {}),
+    ...(batch.heatFloor === undefined ? {} : { heatFloor: number(batch.heatFloor, 0, 100) }),
   };
+}
+
+function normalizeFurnaceWarmup(alchemy: Record<string, unknown>, schemaVersion: number): FurnaceWarmup | undefined {
+  if (schemaVersion === 1 && alchemy.batch == null) {
+    return furnaceWarmup(alchemy.selectedRecipeId, alchemy.craftProgress, alchemy.furnaceInstability);
+  }
+  if (schemaVersion < 9 || alchemy.legacyWarmup == null) return;
+  const warmup = object(alchemy.legacyWarmup);
+  return furnaceWarmup(warmup.recipeId, warmup.progress, warmup.instability);
+}
+
+function furnaceWarmup(recipe: unknown, rawProgress: unknown, rawInstability: unknown): FurnaceWarmup | undefined {
+  const recipeId = ownId(recipe, PILL_MAP);
+  if (!recipeId || PILL_MAP[recipeId].isWaste) return;
+  const progress = number(rawProgress, 0, 100);
+  const instability = number(rawInstability, 0, 100);
+  return progress > 0 || instability > 0 ? { recipeId, progress, instability } : undefined;
 }
 
 function normalizeLightning(trial: Record<string, unknown>, strikes: number, maxHp: number, allowLaw = false): LightningState {
@@ -374,6 +391,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
 
     const initial = createInitialState(now);
     const alchemy = object(data.alchemy);
+    const legacyWarmup = normalizeFurnaceWarmup(alchemy, data.schemaVersion);
     const recipe = ownId(alchemy.selectedRecipeId, PILL_MAP);
     const learnedRecipes = ids(data.learnedRecipes, PILL_MAP).filter((id) => PILL_MAP[id].hidden);
     const unlockedSystems = [...REALMS[index].unlocksSystems];
@@ -416,8 +434,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       spiritStones: number(data.spiritStones, initial.spiritStones),
       pillToxicity: number(data.pillToxicity, 0),
       heartDemon: number(data.heartDemon, 0),
-      timeDew: number(data.timeDew, initial.timeDew, TIME_DEW_CAP),
-      timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0, MAX_WARP_SECONDS),
+      timeDew: number(data.timeDew, initial.timeDew),
+      timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0),
       tribulationFoundation: number(data.tribulationFoundation, 0, REALMS.filter((realm) => realm.tribulation).length * 7),
       tribulation, refiningTrial,
       unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
@@ -440,6 +458,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         selectedRecipeId: recipe && isKnownRecipe(PILL_MAP[recipe], learnedRecipes) ? recipe : initial.alchemy.selectedRecipeId,
         autoCraft: boolean(alchemy.autoCraft, false),
         batch: normalizeBatch(alchemy.batch),
+        ...(legacyWarmup ? { legacyWarmup } : {}),
       },
       unlockedTechniques,
       equippedTechniques: ids(data.equippedTechniques, TECHNIQUE_MAP, initial.equippedTechniques)
@@ -467,10 +486,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     };
     migrated.epochInheritance = data.schemaVersion >= 9 ? normalizeInheritance(data.epochInheritance, migrated) : null;
     migrated.ascensionTrial = data.schemaVersion >= 9 ? normalizeAscension(data.ascensionTrial, migrated) : null;
-    const { spiritMax } = computeDerivedStats(migrated);
-    migrated.spirit = Math.min(migrated.spirit, spiritMax);
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
-    return data.schemaVersion < 9 && index >= VOID_REALM_INDEX ? reconcileLegacyVolumes(migrated, spiritMax) : migrated;
+    return data.schemaVersion < 9 && index >= VOID_REALM_INDEX
+      ? reconcileLegacyVolumes(migrated, computeDerivedStats(migrated).spiritMax)
+      : migrated;
   } catch {
     return null;
   }

@@ -1,20 +1,23 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
-import { CODEX_SYNERGIES } from '../data/codex';
+import { ABYSS_START } from '../data/abyss';
+import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../data/codex';
 import { DESTINIES } from '../data/destinies';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES } from '../data/pills';
-import { REALMS } from '../data/realms';
+import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { REFINING_TIER_MAP } from '../data/refining';
+import { getTowerSegment } from '../data/roguelike';
 import { useGameStore } from '../store/useGameStore';
 import { createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
 import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
 import type { ArchetypeTag, GameState } from '../types/game';
+import { immortalProtection } from './ascensionEngine';
 import { advanceClones, resolveJourney } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
 import { CombatEngine } from './combat/CombatEngine';
-import { towerDamage } from './combat/runRules';
+import { checkpointUnlocked, towerCheckpoints, towerDamage } from './combat/runRules';
 import { softcap } from './mathCurves';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, offlineEfficiencyCap } from './offlineEngine';
@@ -121,7 +124,8 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   let casts = 0;
   const engine = new CombatEngine(canvas, {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
-    getProfile: () => ({ archetypes: tags, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones }),
+    getProfile: () => ({ archetypes: tags, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones,
+      ascended: state.ascensionCount > 0, immortalHpMultiplier: immortalProtection(state) }),
     spendEncounterStones: () => false,
     onEnemyDamage(damage, isBoss) {
       if (!isBoss) return;
@@ -391,6 +395,9 @@ describe('V2.5 数值体检', () => {
     expect(calculatePrestigeDaoFruits(state)).toBeGreaterThan(calculatePrestigeDaoFruits(immature) + 140);
   });
 
+});
+
+describe('V3 终局数值体检', () => {
   it('洞天核反复套娃百代仍收敛，早期升代带来真实产出跃升', () => {
     let state = preparedRealm(8, 55);
     const firstCave = evaluateGameCave(state);
@@ -423,5 +430,93 @@ describe('V2.5 数值体检', () => {
     const breach = runFight({ ...woven, equippedLaws: ['wall_word'] }, 729, 50, 51, 60, false);
     expect(breach.combatCues).toContain('破壁真言');
     expect(breach.peak).toBeGreaterThan(ordinary.peak);
+  });
+
+  it('飞升前后八小时都有纳气、温养和扫荡收益，深一域还能提升闭关结算', () => {
+    const mortal = withSect(preparedRealm(VOID_REALM_INDEX, 56), 6200);
+    const sealed = sealPocketCosmos(mortal)!;
+    Object.assign(mortal, sealed);
+    mortal.caveGrid = placePocketCore(mortal, sealed.core.id, 1, 1)!;
+    for (const [row, col, id] of CAVE_LOOP) mortal.caveGrid[row][col].buildingId = id;
+    mortal.caveGrid[0][1].farm = { herbId: 'ancient_star_lotus', progressSec: 8000, plantedAt: mortal.lastSavedAt };
+    mortal.clones.slots[0].job = 'travel';
+    mortal.clones.slots[1].job = 'tower';
+    const night = 8 * 3600;
+    const before = calculateOfflineProgress(mortal, night, () => 0).summary;
+    expect(before.effectiveSec).toBe(night);
+    expect(before.qiGained).toBeGreaterThan(95_000_000);
+    expect(before.daoEssenceGained).toBeGreaterThan(96);
+    expect(before.relicGrowth[0].exp).toBeGreaterThan(200);
+    expect(before.spiritStonesGained).toBeGreaterThan(6000);
+    expect(before.mutatedHerbs.star_purple_lingzhi).toBeGreaterThan(0);
+    expect(before.newCodexUnlocked).not.toContain('codex_herb_immortal_peach');
+
+    const laws = ['sumeru_wheel', 'mirror_imprint'];
+    const upper = { ...mortal, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, bestTowerWave: 90, imprintedSweepWave: 75,
+      learnedLaws: laws, equippedLaws: laws, immortalTalents: { heavenly_garden: 1, dao_divination: 1 } };
+    upper.caveGrid[2][2].farm = { herbId: 'green_spirit_grass', progressSec: 0, plantedAt: upper.lastSavedAt };
+    const after = calculateOfflineProgress(upper, night, () => 0).summary;
+    expect(after.effectiveSec).toBe(night);
+    expect(after.qiGained).toBeGreaterThan(before.qiGained * 4);
+    expect(after.spiritStonesGained).toBeGreaterThan(before.spiritStonesGained);
+    expect(after.daoEssenceGained).toBeGreaterThan(before.daoEssenceGained);
+    expect(after.relicGrowth[0].exp).toBeGreaterThan(200);
+    expect(after.lawBounty).toBe(8);
+    expect(after.mutatedHerbs.pearl_fern).toBeGreaterThan(0);
+    expect(after.mutatedHerbs.heaven_orchid).toBeGreaterThan(0);
+    expect(after.clones.herbs).toMatchObject({ immortal_peach: 5, chaos_tea: 5 });
+    expect(after.relicDrops).toContain('relic_lucent_vessel');
+    const deeper = calculateOfflineProgress({ ...upper, imprintedSweepWave: 90 }, night, () => 0).summary;
+    expect(deeper.daoEssenceGained).toBeGreaterThan(after.daoEssenceGained);
+    expect(deeper.spiritStonesGained).toBeGreaterThan(after.spiritStonesGained);
+    expect(deeper.clones.stones).toBeGreaterThan(after.clones.stones);
+    console.info('八小时 · 炼虚 / 太初 75 层 / 太初 90 层', [before, after, deeper].map((report) => ({
+      qi: Math.round(report.qiGained), stones: report.spiritStonesGained, essence: Math.round(report.daoEssenceGained),
+    })));
+  });
+
+  it('深渊每十五层换词缀与实际抗性，太初道身可从 61 层杀入后续新域', () => {
+    expect(getTowerSegment(60).abyss).toBeUndefined();
+    expect(getTowerSegment(61)).toEqual(getTowerSegment(75));
+    const bands = [61, 76, 91].map((wave) => getTowerSegment(wave).abyss!);
+    expect(bands.map(({ minWave }) => minWave)).toEqual([61, 76, 91]);
+    expect(new Set(bands.map(({ ward, threat }) => `${ward.name}/${threat.name}`)).size).toBe(3);
+    expect(new Set(bands.map(({ minWave }) => towerDamage(minWave, 3000, 20_000, 'poison'))).size).toBe(3);
+    expect(towerCheckpoints(20_000, 756)).toContain(756);
+    expect(towerCheckpoints(20_000, 756)).toContain(20_001);
+    expect(towerCheckpoints(20_000, 756).length).toBeLessThanOrEqual(22);
+    expect(checkpointUnlocked(20_002, 20_000)).toBe(false);
+
+    const laws = ['wall_word', 'astral_echo', 'thunder_reprise'];
+    const ascended = { ...createInitialState(1000), realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1,
+      learnedLaws: laws, equippedLaws: laws, bestTowerWave: 60, imprintedSweepWave: 60 };
+    const first = runFight(ascended, 619, ABYSS_START, ABYSS_START, 120, true);
+    expect(first.cleared).toBe(ABYSS_START);
+    expect([...first.combatCues]).toEqual(expect.arrayContaining(['星轨回响', '雷池返照', '破壁真言']));
+    const next = { ...ascended, abyssBestWave: 75, bestTowerWave: 75, immortalTalents: { immortal_vigor: 1 } };
+    expect(runFight(next, 761, 76, 76, 180, true).cleared).toBe(76);
+    const third = { ...next, abyssBestWave: 90, bestTowerWave: 90, immortalTalents: { immortal_vigor: 2 } };
+    expect(runFight(third, 911, 91, 91, 180, true).cleared).toBe(91);
+    const deep = { ...third, abyssBestWave: 20_000, bestTowerWave: 20_000 };
+    expect(Number.isFinite(computeDerivedStats(deep).swordDamage)).toBe(true);
+    expect(computeDerivedStats(deep).swordDamage).toBeGreaterThan(computeDerivedStats(third).swordDamage * 4);
+  });
+
+  it('天道与上界档案、羁绊都使用唯一有效的实收条目', () => {
+    expect(CODEX_ENTRIES.length).toBeGreaterThanOrEqual(70);
+    expect(new Set(CODEX_ENTRIES.map(({ id }) => id)).size).toBe(CODEX_ENTRIES.length);
+    const celestial = CODEX_SYNERGIES.filter(({ requiredCodexIds }) => requiredCodexIds.some((id) => CODEX_MAP[id]?.category === 'upper'));
+    expect(celestial).toHaveLength(4);
+    const ordinary = loadout(preparedRealm(CONCORD_REALM_INDEX, 61), ['tech_five_elements_cannon'], ['relic_wooden_sword']);
+    for (const link of celestial) {
+      expect(link.requiredCodexIds.every((id) => Object.hasOwn(CODEX_MAP, id))).toBe(true);
+      const partial = { ...ordinary, discoveredCodex: link.requiredCodexIds.slice(1) };
+      const complete = { ...ordinary, discoveredCodex: link.requiredCodexIds };
+      expect(getActiveSynergies(partial.discoveredCodex)).not.toContain(link);
+      expect(getActiveSynergies(complete.discoveredCodex)).toContain(link);
+      for (const { stat } of link.modifiers) {
+        expect(computeDerivedStats(complete)[stat], link.name).toBeGreaterThan(computeDerivedStats(partial)[stat]);
+      }
+    }
   });
 });

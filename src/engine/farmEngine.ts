@@ -13,6 +13,8 @@ export function mutationChance(herb: HerbConfig, nurturingNeighbors: number, bon
 }
 
 export function rollMutations(harvests: number, chance: number, random = Math.random): number {
+  // Keep an imported backlog of millions of harvests from blocking the game clock.
+  if (harvests > 1_000_000) return Math.floor(harvests * chance + random());
   let mutations = 0;
   for (let i = 0; i < harvests; i++) if (random() < chance) mutations++;
   return mutations;

@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { PILL_MAP } from '../data/pills';
-import { REALMS } from '../data/realms';
-import { alchemyPlan } from './alchemyEngine';
+import { IMMORTAL_REALM_INDEX, REALMS } from '../data/realms';
+import { CAVE_LOOP } from '../test/lifeSimulation';
+import { alchemyPlan, furnaceDanger } from './alchemyEngine';
+import { buildCaveCell } from './caveBlueprint';
 import { evaluateCaveGrid } from './caveGrid';
+import { calculateOfflineProgress } from './offlineEngine';
+import { placePocketCore, sealPocketCosmos } from './pocketCosmosEngine';
 import { claimQuestReward, mainQuestView, rememberQuest } from './questEngine';
-import { createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, decodeSave, encodeSave, parseSave, resumeCultivation, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('本地存档和迁移', () => {
-  it('旧格式 Base64 兼容中文，未扣料的旧炉进度安全复位', () => {
+  it('旧格式 Base64 兼容中文，未扣料的丹炉可按原进度续炼一次', () => {
     const initial = createInitialState();
     const legacy = {
       ...initial, schemaVersion: 1, screenShakeEnabled: undefined, lifeStartCodexCount: undefined, caveBlueprint: undefined,
@@ -19,9 +23,51 @@ describe('本地存档和迁移', () => {
     expect(restored).toMatchObject({
       schemaVersion: SCHEMA_VERSION, realmIndex: 4, screenShakeEnabled: true, caveBlueprint: null,
       herbs: { green_spirit_grass: 40 }, lifeStartCodexCount: 3,
-      alchemy: { batch: null, autoCraft: true },
+      alchemy: { batch: null, autoCraft: true,
+        legacyWarmup: { recipeId: 'qi_gathering_pill', progress: 95, instability: 100 } },
     });
     expect(restored?.logs[0].text).toContain('初入仙途');
+    expect(restored?.herbs.green_spirit_grass).toBe(40);
+    const planned = calculateOfflineProgress(restored!, 1, () => .99);
+    expect(planned.summary.pillsCrafted.qi_gathering_pill).toBe(1);
+    expect(planned.nextState.herbs?.green_spirit_grass).toBe(36);
+    expect(planned.nextState.alchemy?.legacyWarmup).toBeUndefined();
+    const laterBatch = planned.nextState.alchemy?.batch;
+    expect(laterBatch?.elapsedSec).toBeLessThan(1);
+    expect(laterBatch?.heatFloor).toBeUndefined();
+
+    const paused = { ...restored!, alchemy: { ...restored!.alchemy, autoCraft: false } };
+    const roundTrip = parseSave(serializeSave(paused, 5000), 5000)!;
+    expect(roundTrip.alchemy).toEqual(paused.alchemy);
+    expect(calculateOfflineProgress(roundTrip, 1).nextState.herbs?.green_spirit_grass).toBe(40);
+  });
+
+  it('旧档超额凝露、加速、临时超额神识与多轮待收灵田按原量恢复', () => {
+    const initial = createInitialState(5000);
+    initial.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot',
+      farm: { herbId: 'green_spirit_grass', plantedAt: 3000, progressSec: 227 } };
+    const data = { ...initial, schemaVersion: 1, realmIndex: 6, spirit: 3170, timeDew: 2392, timeWarpRemainingSec: 540 };
+    const migrated = parseSave(JSON.stringify(data), 5000)!;
+    expect(migrated).toMatchObject({ spirit: 3170, timeDew: 2392, timeWarpRemainingSec: 540, caveGrid: initial.caveGrid });
+    expect(parseSave(serializeSave(migrated, 5000), 5000)).toEqual(migrated);
+    const resumed = resumeCultivation(migrated, 6000);
+    expect(resumed).toMatchObject({ spirit: 3170, timeDew: 2392, timeWarpRemainingSec: 539 });
+    expect(resumed.herbs.green_spirit_grass).toBeGreaterThanOrEqual(initial.herbs.green_spirit_grass + 3);
+  });
+
+  it('读取旧版丹火并写回格式九时，药材、火候与在炉时间只结算一次', () => {
+    const initial = createInitialState(5000);
+    const migrated = parseSave(JSON.stringify({
+      ...initial, schemaVersion: 1, realmIndex: 4, herbs: { green_spirit_grass: 2 },
+      alchemy: { ...initial.alchemy, autoCraft: true, craftProgress: 55, furnaceInstability: 88 },
+    }), 5000)!;
+    const advancing = { ...migrated, ...calculateOfflineProgress(migrated, 1, () => .99).nextState };
+    const roundTrip = parseSave(serializeSave(advancing, 6000), 6000)!;
+    expect(roundTrip.herbs.green_spirit_grass).toBe(0);
+    expect(roundTrip.alchemy.batch).toEqual(advancing.alchemy.batch);
+    expect(roundTrip.alchemy.batch?.elapsedSec).toBeCloseTo(7.2 * .55 + 1);
+    expect(furnaceDanger(roundTrip.alchemy.batch!)).toBeGreaterThanOrEqual(88);
+    expect(calculateOfflineProgress(roundTrip, 4, () => .99).summary.pillsCrafted.qi_gathering_pill).toBe(1);
   });
 
   it('V1.5 传承单槽升级为列表，保留装备灵性、经脉、货币和种植进度', () => {
@@ -120,6 +166,34 @@ describe('本地存档和迁移', () => {
     expect(upgraded.herbs.green_spirit_grass).toBe(old.herbs.green_spirit_grass + 3);
     expect(mainQuestView(upgraded)).toMatchObject({ step: { id: 'seal_pocket' } });
     expect(parseSave(serializeSave(upgraded, 5000), 5000)).toEqual(upgraded);
+  });
+
+  it('V8 炼虚在原洞府完成卷六首步，刷新后的洞天核与主线衔接一致', () => {
+    const old = { ...createInitialState(5000), schemaVersion: 8, realmIndex: 8, bestTowerWave: 52 };
+    for (const [row, col, id] of CAVE_LOOP) old.caveGrid[row][col] = buildCaveCell(row, col, id, 5000);
+    const legacy = parseSave(JSON.stringify(old), 5000)!;
+    const sealed = { ...legacy, ...sealPocketCosmos(legacy)! };
+    const claimed = { ...sealed, ...claimQuestReward(sealed, 'seal_pocket', 100)! };
+    const stored = parseSave(serializeSave(claimed, 5000), 5000)!;
+    expect(stored).toMatchObject({ realmIndex: 8, bestTowerWave: 52, mainQuest: { seal_pocket: 'claimed' }, pocketCores: sealed.pocketCores });
+    expect(mainQuestView(stored)).toMatchObject({ step: { id: 'place_pocket' }, route: { anchor: 'pocket-place-1' } });
+    const positioned = { ...stored, caveGrid: placePocketCore(stored, 1, 2, 2)! };
+    expect(parseSave(serializeSave(positioned, 5000), 5000)?.caveGrid[2][2].pocketCoreId).toBe(1);
+  });
+
+  it('上界长期战绩、仙源、天赋和有效法则跨档恢复', () => {
+    const immortal = { ...createInitialState(5000), realmIndex: IMMORTAL_REALM_INDEX, bestTowerWave: 12_051,
+      imprintedSweepWave: 12_041, ascensionCount: 4, immortalSource: 222, abyssBestWave: 12_051,
+      immortalTalents: { fourth_heaven: 1, immortal_vigor: 3 },
+      learnedLaws: ['wall_word', 'double_pupil', 'mirror_imprint', 'sumeru_wheel'],
+      equippedLaws: ['wall_word', 'double_pupil', 'mirror_imprint', 'sumeru_wheel'] };
+    const stored = parseSave(serializeSave(immortal, 5000), 5000)!;
+    expect(stored).toMatchObject({
+      bestTowerWave: 12_051, imprintedSweepWave: 12_041, ascensionCount: 4, immortalSource: 222, abyssBestWave: 12_051,
+      immortalTalents: immortal.immortalTalents, equippedLaws: immortal.equippedLaws, learnedLaws: immortal.learnedLaws,
+    });
+    expect(stored.discoveredCodex).toContain('codex_law_sumeru_wheel');
+    expect(parseSave(serializeSave(stored, 5000), 5000)).toEqual(stored);
   });
 
   it.each([1, 2, 3, 4, 5, 6, 7, 8])('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {

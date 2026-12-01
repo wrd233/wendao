@@ -38,6 +38,7 @@ export function AlchemyPanel() {
   const stats = computeDerivedStats(state, cave);
   const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
   const batch = state.alchemy.batch;
+  const warmup = state.alchemy.legacyWarmup?.recipeId === recipe.id ? state.alchemy.legacyWarmup : null;
   const destiny = destinyBonuses(state);
   const danger = batch ? furnaceDanger(batch) : 0;
   const goldenWindow = danger >= SUPPRESSION_THRESHOLD;
@@ -66,6 +67,7 @@ export function AlchemyPanel() {
             <div className="furnace-label">
               <strong>{batch?.experiment ? '试药中' : batch ? PILL_MAP[batch.recipeId].name : recipe.name}</strong>
               {batch && <span className="ink-tag">{goldenWindow ? '黄金窗口' : `${Math.ceil(batch.durationSec - batch.elapsedSec)} 秒`}</span>}
+              {!batch && warmup && <span className="ink-tag">续炼 {Math.floor(warmup.progress)}%</span>}
             </div>
             <div className="furnace-gauge" role="progressbar" aria-label="丹炉波动" aria-valuenow={Math.round(danger)}>
               <div style={{ width: `${danger}%` }} /><span style={{ left: `${SUPPRESSION_THRESHOLD}%` }} />

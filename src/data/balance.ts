@@ -8,6 +8,10 @@ export const SOFT_CAPS = {
   pocketQi: { threshold: 440, exponent: .42 },
   pocketSpirit: { threshold: 18, exponent: .46 },
   pocketWarming: { threshold: .2, exponent: .48 },
+  pocketGeneration: { threshold: 8, exponent: .55 },
+  abyssDepth: { threshold: 16, exponent: .54 },
+  immortalRank: { threshold: 30, exponent: .54 },
+  ascensionCount: { threshold: 8, exponent: .6 },
 } as const;
 
 export const RELIC_POOL_EXP_PER_SEC = .045;

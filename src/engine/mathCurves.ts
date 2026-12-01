@@ -1,5 +1,9 @@
 import { POCKET_YIELD, SOFT_CAPS } from '../data/balance';
 
+export function addUpToCap(current: number, earned: number, cap: number): number {
+  return current + Math.max(0, Math.min(earned, cap - current));
+}
+
 /** Compresses a positive curve past its threshold with the same slope (1) on both sides. */
 export function softcap(value: number, threshold: number, exponent: number): number {
   if (value <= threshold) return value;

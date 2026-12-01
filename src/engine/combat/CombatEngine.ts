@@ -1,6 +1,7 @@
 import { inkSynth } from '../../audio/inkSynth';
 import { towerHerbs } from '../../data/herbs';
 import { ABYSS_START } from '../../data/abyss';
+import { SOFT_CAPS } from '../../data/balance';
 import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
@@ -808,7 +809,10 @@ export class CombatEngine {
     }
 
     const abyss = getTowerSegment(this.wave).abyss;
-    const depth = abyss ? (1 + .32 * softcap(abyss.band, 16, .54)) * (1 + (this.wave - abyss.minWave) * .019) * abyss.threat.vitality : 1;
+    const { threshold, exponent } = SOFT_CAPS.abyssDepth;
+    const depth = abyss
+      ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (this.wave - abyss.minWave) * .019) * abyss.threat.vitality
+      : 1;
     const hpScale = 28 * Math.pow(1.17, Math.min(ABYSS_START - 1, this.wave - 1)) * depth;
     const maxHp = isBoss ? hpScale * 6.5 : hpScale;
     this.enemies.push({

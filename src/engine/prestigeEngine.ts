@@ -1,8 +1,9 @@
 import { DESTINIES } from '../data/destinies';
+import { IMMORTAL_REALM_INDEX } from '../data/realms';
 import type { GameState } from '../types/game';
 
 export function canReincarnate(state: GameState): boolean {
-  return state.realmIndex >= 5 && state.pendingDestinyChoices.length === 0 &&
+  return state.realmIndex >= 5 && state.realmIndex < IMMORTAL_REALM_INDEX && state.pendingDestinyChoices.length === 0 &&
     !state.tribulation && !state.refiningTrial && !state.ascensionTrial && !state.ascensionResult;
 }
 

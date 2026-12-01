@@ -14,7 +14,6 @@ import { SaveModal } from './components/modals/SaveModal';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
-import { AlchemyPanel } from './components/panels/AlchemyPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { ClonePanel } from './components/panels/ClonePanel';
 import { GearPanel } from './components/panels/GearPanel';
@@ -34,6 +33,7 @@ const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(({ Law
 const SectPanel = lazy(() => import('./components/panels/SectPanel').then(({ SectPanel }) => ({ default: SectPanel })));
 const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(({ PrestigePanel }) => ({ default: PrestigePanel })));
 const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(({ CodexPanel }) => ({ default: CodexPanel })));
+const AlchemyPanel = lazy(() => import('./components/panels/AlchemyPanel').then(({ AlchemyPanel }) => ({ default: AlchemyPanel })));
 
 export default function App() {
   const state = useGameStore();
@@ -183,8 +183,12 @@ export default function App() {
             <CavePanel />
           </Suspense>}
           {state.activeTab === 'gear' && <GearPanel />}
-          {state.activeTab === 'alchemy' && <AlchemyPanel />}
-          {state.activeTab === 'codex' && <CodexPanel />}
+          {state.activeTab === 'alchemy' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">丹房开启中…</p>}>
+            <AlchemyPanel />
+          </Suspense>}
+          {state.activeTab === 'codex' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">仙录展开中…</p>}>
+            <CodexPanel />
+          </Suspense>}
           {state.activeTab === 'clones' && <ClonePanel />}
           {state.activeTab === 'sect' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
             <SectPanel />

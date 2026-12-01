@@ -159,7 +159,10 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
         disabled={!canImprint} onClick={imprintBestWave} title={`已拓 ${imprintedSweepWave} 层，最高 ${bestTowerWave} 层`}>
         <Stamp size={15} aria-hidden="true" />拓印
       </button>
-      <button className="ink-action" onClick={() => openSheet(hud.running ? 'combat:status' : 'combat:prepare')}>
+      <button className="ink-action" onClick={() => {
+        if (!hud.running) setCheckpoint(entry);
+        openSheet(hud.running ? 'combat:status' : 'combat:prepare');
+      }}>
         <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '备战'}
       </button>
       {hud.running && <button className="ink-action tower-retreat" onClick={() => engineRef.current?.stopRun()} aria-label="撤退结算战利品">
@@ -185,7 +188,10 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
               <Zap size={16} aria-hidden="true" /><span>{hud.ultimateCharge}%</span>
             </button>
           </> : <div className="arena-opening">
-            <button data-guide={entryGuide} className="ink-primary" onClick={() => engineRef.current?.startRun(entry)}>
+            <button data-guide={entryGuide} className="ink-primary" onClick={() => {
+              setCheckpoint(entry);
+              engineRef.current?.startRun(entry);
+            }}>
               <Play size={16} aria-hidden="true" />{segment.abyss ? '踏入混沌深渊' : '进入锁妖塔'}
             </button>
           </div>}

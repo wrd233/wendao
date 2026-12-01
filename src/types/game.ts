@@ -249,6 +249,13 @@ export interface AlchemyBatch {
   failChance: number;
   corrupted: boolean;
   experiment?: true;
+  heatFloor?: number;
+}
+
+export interface FurnaceWarmup {
+  recipeId: string;
+  progress: number;
+  instability: number;
 }
 
 export interface LogEntry {
@@ -306,6 +313,7 @@ export interface GameState {
     selectedRecipeId: string;
     autoCraft: boolean;
     batch: AlchemyBatch | null;
+    legacyWarmup?: FurnaceWarmup;
   };
 
   // 功法、法宝与温养

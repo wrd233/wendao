@@ -28,6 +28,10 @@ describe('一屏场景与聚光灯', () => {
     ['refining', 'refine-start', 'refining:payment'],
     ['laws', 'law-weave-double_pupil', 'laws:seal:double_pupil'],
     ['laws', 'law-essence', 'laws:income'],
+    ['prestige', 'ascend-start', 'prestige:ascension:start'],
+    ['prestige', 'immortal-talent-primordial_memory', 'prestige:ascension:talent:primordial_memory'],
+    ['combat', 'abyss-enter', null],
+    ['combat', 'tower-imprint', null],
   ])('把 %s 的 %s 定位到正确的舞台或浮层', (system, anchor, expected) => {
     expect(sheetForGuide({ system, anchor, hint: '' })).toBe(expected);
   });
@@ -35,6 +39,8 @@ describe('一屏场景与聚光灯', () => {
   it('更换场景会关闭前一场景的详情，顶栏入口全局可用', () => {
     expect(sheetBelongsToScene('alchemy:recipes', 'alchemy')).toBe(true);
     expect(sheetBelongsToScene('alchemy:recipes', 'combat')).toBe(false);
+    expect(sheetBelongsToScene('prestige:ascension:start', 'prestige')).toBe(true);
+    expect(sheetBelongsToScene('prestige:ascension:talent:primordial_memory', 'laws')).toBe(false);
     expect(sheetBelongsToScene('shell:gates', 'combat')).toBe(true);
   });
 });

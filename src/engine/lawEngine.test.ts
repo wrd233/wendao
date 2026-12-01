@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LAWS, LAW_MAP } from '../data/laws';
-import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
+import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
 import { advanceClones } from './cloneEngine';
 import { towerDamage } from './combat/runRules';
@@ -38,6 +38,16 @@ describe('天道法则', () => {
     expect(restored.learnedLaws).toEqual(state.learnedLaws);
     expect(restored.daoEssence).toBe(17.5);
     expect(restored.equippedLaws).toEqual(['reverse_venom', 'inverted_elements']);
+  });
+
+  it('真仙开启四槽，四象天轮只将大乘提前扩为四槽', () => {
+    const equippedLaws = ['wall_word', 'double_pupil', 'astral_echo', 'mirror_imprint'];
+    const loadout = { ...weave(...equippedLaws), realmIndex: MAHAYANA_REALM_INDEX };
+    expect(activeLaws(loadout)).toHaveLength(3);
+    const early = { ...loadout, immortalTalents: { fourth_heaven: 1 } };
+    expect(activeLaws(early)).toHaveLength(4);
+    expect(activeLaws({ ...early, realmIndex: CONCORD_REALM_INDEX })).toHaveLength(2);
+    expect(activeLaws({ ...loadout, realmIndex: IMMORTAL_REALM_INDEX })).toHaveLength(4);
   });
 
   it('逆毒提高毒伤转化，倒悬把真实相克变为增益并保留废丹', () => {
