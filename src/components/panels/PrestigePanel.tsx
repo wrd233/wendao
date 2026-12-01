@@ -81,7 +81,7 @@ export function PrestigePanel() {
         {available && <dl className="sheet-metrics">
           <div><dt>境界</dt><dd>{prestige.realmScore}</dd></div><div><dt>塔层</dt><dd>{Math.round(prestige.towerScore)}</dd></div>
           <div><dt>本世图鉴</dt><dd>{prestige.codexScore}</dd></div><div><dt>灵脉</dt><dd>{prestige.veinScore}</dd></div>
-          <div><dt>淬铭</dt><dd>{prestige.inscriptionScore}</dd></div><div><dt>金丹乘区</dt><dd>×{prestige.coreMult.toFixed(1)}</dd></div>
+          <div><dt>淬铭</dt><dd>{prestige.inscriptionScore}</dd></div><div><dt>金丹增幅</dt><dd>×{prestige.coreMult.toFixed(1)}</dd></div>
         </dl>}
       </InkSheet>}
       {sheet === 'prestige:inherit' && <InkSheet id="prestige:inherit" title="护道传承" eyebrow={`${state.inheritedRelicIds.length}/${carryLimit} 席`}>

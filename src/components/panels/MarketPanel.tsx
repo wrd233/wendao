@@ -65,14 +65,14 @@ const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }>
 ];
 
 const CATEGORY_LABEL: Record<BazaarProduct['category'], string> = {
-  seed: '灵草种子',
-  pill: '仙坊灵丹',
-  scroll: '功法残卷',
-  technique: '完整功法',
-  token: '寻仙秘令',
-  codex: '图鉴定向匣',
-  curated: '师门定向匣',
-  blueprint: '奇观图纸',
+  seed: '种子',
+  pill: '灵丹',
+  scroll: '残卷',
+  technique: '功法',
+  token: '寻仙令',
+  codex: '图鉴匣',
+  curated: '择宝匣',
+  blueprint: '奇观图',
 };
 
 function productGlyph(product: BazaarProduct): GlyphSpec {
@@ -104,11 +104,11 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
       const herb = HERB_MAP[product.targetId];
       const bagCount = state.bazaar.seeds[product.targetId] ?? 0;
       return {
-        tag: `灵囊 ${bagCount}`,
+        tag: `囊 ${bagCount}`,
         desc: herb
-          ? `在洞府灵田播种【${herb.name}】时免灵石消耗（成熟需 ${formatDuration(herb.growthSec)}）。`
-          : '在洞府灵田播种时免灵石消耗。',
-        note: `本次购入获得 ${totalCount} 枚种子。`,
+          ? `洞府免灵石播种【${herb.name}】（成熟 ${formatDuration(herb.growthSec)}）。`
+          : '洞府免灵石播种。',
+        note: `获得 ${totalCount} 枚。`,
         blocked: false,
       };
     }
@@ -116,9 +116,9 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
       const pill = PILL_MAP[product.targetId];
       const owned = state.pills[product.targetId] ?? 0;
       return {
-        tag: `库存 ${owned}`,
-        desc: pill?.description ?? '仙坊精炼丹药，购入直接入囊。',
-        note: `本次购入获得 ${totalCount} 枚丹药。`,
+        tag: `存 ${owned}`,
+        desc: pill?.description ?? '精炼丹药，直接入囊。',
+        note: `获得 ${totalCount} 枚。`,
         blocked: false,
       };
     }
@@ -127,11 +127,9 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
       const current = state.bazaar.scrolls[product.targetId] ?? 0;
       const after = current + totalCount;
       return {
-        tag: `残卷 ${current}/${TECHNIQUE_SCROLLS_REQUIRED}`,
-        desc: tech?.description ?? '集齐三卷可合成完整功法。',
-        note: after >= TECHNIQUE_SCROLLS_REQUIRED
-          ? `购入即集齐 ${TECHNIQUE_SCROLLS_REQUIRED} 卷，立刻参悟或升星【${tech?.name ?? ''}】！`
-          : `集齐 ${TECHNIQUE_SCROLLS_REQUIRED} 卷可自动参悟或升星（当前 ${current}/${TECHNIQUE_SCROLLS_REQUIRED}）。`,
+        tag: `${current}/${TECHNIQUE_SCROLLS_REQUIRED}卷`,
+        desc: tech?.description ?? '集齐三卷合成完整功法。',
+        note: after >= TECHNIQUE_SCROLLS_REQUIRED ? '购入即合成或升星！' : `集齐 ${TECHNIQUE_SCROLLS_REQUIRED} 卷自动合成。`,
         blocked: false,
       };
     }
@@ -141,37 +139,37 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
       const stars = has ? (state.techniqueStars[product.targetId] ?? 1) : 0;
       const rarity = TECHNIQUE_TREASURE_RARITIES[product.targetId] ?? product.rarity;
       return {
-        tag: has ? `★${stars}` : '未收录',
-        desc: tech?.description ?? '仙坊珍藏完整剑诀典籍。',
+        tag: has ? `★${stars}` : '未录',
+        desc: tech?.description ?? '完整剑诀典籍。',
         note: !has
-          ? '购入即收录图鉴并解锁 1 星功法。'
+          ? '购入即参悟 1 星。'
           : stars < MAX_ITEM_STARS
-            ? `已收录：购入后升至 ★${stars + 1}（词条效能 +${Math.round((itemStarMultiplier(stars + 1) - 1) * 100)}%）。`
-            : `已满五星：购入后将转化为天机碎片 +${DUPLICATE_SHARDS[rarity]}。`,
+            ? `购入升至 ★${stars + 1}（+${Math.round((itemStarMultiplier(stars + 1) - 1) * 100)}%）。`
+            : `已满星，转化为天机碎片 +${DUPLICATE_SHARDS[rarity]}。`,
         blocked: false,
       };
     }
     case 'token':
       return {
         tag: `×${totalCount}`,
-        desc: '寻仙令可在问剑寻宝中抽取法宝与功法，累积玄品与天品保底。',
-        note: `本次购入直接获得 ${totalCount} 枚寻仙令。`,
+        desc: '用于问剑寻宝抽取法宝与功法。',
+        note: `获得 ${totalCount} 枚寻仙令。`,
         blocked: false,
       };
     case 'codex':
     case 'curated':
       return {
         tag: '三选一',
-        desc: '购入后立刻开启【天机择宝 · 三选一】，从三枚定向秘宝中任择其一。',
-        note: '候选倾向本世道心牵引或星盘主修旁系。',
+        desc: '购入即启【天机择宝】，三选一入囊。',
+        note: '偏向本世道心牵引。',
         blocked: false,
       };
     case 'blueprint': {
       const owned = state.bazaar.blueprints[product.targetId] ?? 0;
       return {
-        tag: owned > 0 ? `已藏 ${owned}` : '珍藏',
-        desc: '仙居奇观建制图纸，记入本命秘藏并随历世兵解永久保留。',
-        note: `当前藏有 ${owned} 份，本次购入 +${totalCount}。`,
+        tag: owned > 0 ? `藏 ${owned}` : '奇观',
+        desc: '解锁洞府奇观建筑，跨世永存。',
+        note: `当前藏 ${owned} 份，购入 +${totalCount}。`,
         blocked: false,
       };
     }
@@ -273,20 +271,11 @@ export function MarketPanel() {
 
   const statusBar = (
     <>
-      <span className="ink-tag market-stat-pill">
-        <ScrollText size={13} aria-hidden="true" />
-        <TermText text="寻仙令" />
-        <strong className="num-tabular">{formatNumber(state.immortalSeekTokens)}</strong>
+      <span className="ink-tag num-tabular">
+        <Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}
       </span>
-      <span className="ink-tag market-stat-pill">
-        <Gem size={13} aria-hidden="true" />
-        <TermText text="天机碎片" />
-        <strong className="num-tabular">{formatNumber(gacha.heavenShards)}</strong>
-      </span>
-      <span className="ink-tag market-stat-pill is-fortune">
-        <Sparkles size={13} aria-hidden="true" />
-        <TermText text="气运" />
-        <strong className="num-tabular">+{fortunePct}%</strong>
+      <span className="ink-tag ink-tag-gold num-tabular">
+        <ScrollText size={13} aria-hidden="true" />寻仙令 {formatNumber(state.immortalSeekTokens)}
       </span>
       {state.pendingCuratedPick && (
         <button
@@ -294,8 +283,7 @@ export function MarketPanel() {
           className="ink-action glow-gold-ready talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
-          <Sparkles size={13} aria-hidden="true" />
-          天机择宝 ×{1 + state.queuedCuratedPicks.length}
+          <Sparkles size={13} aria-hidden="true" />择宝 ×{1 + state.queuedCuratedPicks.length}
         </button>
       )}
     </>
@@ -303,14 +291,9 @@ export function MarketPanel() {
 
   const toolsBar = mode === 'bazaar' ? (
     <div className="bazaar-dock">
-      <div className="bazaar-dock-meta">
-        <span className={`bazaar-free-badge ${bazaar.freeRerolls > 0 ? 'is-ready' : ''}`}>
-          {bazaar.freeRerolls > 0 ? `免费刷新 ×${bazaar.freeRerolls}` : `本轮已刷 ${bazaar.rerollCount} 次`}
-        </span>
-        <span className="bazaar-dock-tip">
-          <TermText text={allLocked ? '货位皆已锁定，解锁后可继续刷新万宝仙坊。' : '闭关满 2 小时恢复免费刷新并重置灵石与神识费用。'} />
-        </span>
-      </div>
+      {bazaar.freeRerolls > 0 && (
+        <span className="bazaar-free-badge is-ready">免费 ×{bazaar.freeRerolls}</span>
+      )}
       <div className="bazaar-dock-actions">
         <button
           type="button"
@@ -318,9 +301,9 @@ export function MarketPanel() {
           disabled={!canRerollStones}
           onClick={() => handleReroll('stones')}
         >
-          <RefreshCw size={15} aria-hidden="true" />
+          <RefreshCw size={14} aria-hidden="true" />
           <span>灵石刷新</span>
-          <small className="num-tabular">{stoneRerollCost === 0 ? '免费' : `${formatNumber(stoneRerollCost)} 灵石`}</small>
+          <small className="num-tabular">{stoneRerollCost === 0 ? '免费' : formatNumber(stoneRerollCost)}</small>
         </button>
         <button
           type="button"
@@ -328,9 +311,9 @@ export function MarketPanel() {
           disabled={!canRerollSpirit}
           onClick={() => handleReroll('spirit')}
         >
-          <Sparkles size={15} aria-hidden="true" />
+          <Sparkles size={14} aria-hidden="true" />
           <span>神识刷新</span>
-          <small className="num-tabular">{spiritRerollCost === 0 ? '免费' : `${formatNumber(spiritRerollCost)} 神识`}</small>
+          <small className="num-tabular">{spiritRerollCost === 0 ? '免费' : `${formatNumber(spiritRerollCost)}神`}</small>
         </button>
       </div>
     </div>
@@ -342,12 +325,9 @@ export function MarketPanel() {
         onClick={() => openSheet('market:exchange')}
       >
         <Gift size={15} aria-hidden="true" />
-        <span>天机碎片自选兑换</span>
+        <span>天机碎片兑换</span>
         <small className="num-tabular">{gacha.heavenShards} / {HEAVEN_EXCHANGE_COST}</small>
       </button>
-      <span className="gacha-dock-tip">
-        <TermText text="满五星重复秘宝化为天机碎片，集齐 12 枚可自选天品。" />
-      </span>
     </div>
   );
 
@@ -355,7 +335,7 @@ export function MarketPanel() {
     <SceneFrame variant="market" title="万宝仙坊" status={statusBar} tools={toolsBar}>
       <div className="market-stage" data-mode={mode}>
         <div className="market-topbar">
-          <div className="market-mode-switch" role="tablist" aria-label="仙坊双态切换">
+          <div className="market-mode-switch" role="tablist" aria-label="仙坊切换">
             <button
               type="button"
               role="tab"
@@ -363,9 +343,8 @@ export function MarketPanel() {
               className="market-mode-pill"
               onClick={() => setMode('bazaar')}
             >
-              <Store size={15} aria-hidden="true" />
-              <span>万宝仙坊</span>
-              <small>刷新货架</small>
+              <Store size={14} aria-hidden="true" />
+              <span>仙坊货架</span>
               {bazaar.freeRerolls > 0 && <i className="market-pill-dot" aria-label="有免费刷新" />}
             </button>
             <button
@@ -375,18 +354,14 @@ export function MarketPanel() {
               className="market-mode-pill"
               onClick={() => setMode('gacha')}
             >
-              <Sword size={15} aria-hidden="true" />
+              <Sword size={14} aria-hidden="true" />
               <span>问剑寻宝</span>
-              <small>十连抽卡</small>
-              {(state.immortalSeekTokens >= 1 || canExchange) && <i className="market-pill-dot is-gold" aria-label="可寻宝或兑换" />}
+              {(state.immortalSeekTokens >= 1 || canExchange) && <i className="market-pill-dot is-gold" aria-label="可寻宝" />}
             </button>
           </div>
 
-          <div className="wish-strip" role="group" aria-label="本世道心牵引">
-            <span className="wish-label">
-              <Compass size={14} aria-hidden="true" />
-              <TermText text="道心牵引" />
-            </span>
+          <div className="wish-strip" role="group" aria-label="道心牵引">
+            <span className="wish-label"><Compass size={13} aria-hidden="true" />道心</span>
             <div className="wish-pills">
               {WISH_OPTIONS.map((option) => {
                 const active = state.wishArchetype === option.value;
@@ -434,9 +409,7 @@ export function MarketPanel() {
                     data-wish={wishMatched ? 'true' : undefined}
                   >
                     {isSchoolSlot && schoolPrefix && (
-                      <span className="bazaar-school-seal" aria-label={`${SCHOOLS[state.activeSchoolId!].name}师门特供`}>
-                        {schoolPrefix}特供
-                      </span>
+                      <span className="bazaar-school-seal">{schoolPrefix}特供</span>
                     )}
                     <button
                       type="button"
@@ -444,21 +417,16 @@ export function MarketPanel() {
                       disabled={!slot.locked && (slot.sold || lockLimitReached)}
                       aria-pressed={slot.locked}
                       aria-label={slot.locked ? `解锁${product.name}` : `锁定${product.name}`}
-                      title={slot.locked ? '已锁定，刷新保留' : '锁定货品，刷新保留'}
                       onClick={() => handleToggleLock(index)}
                     >
-                      {slot.locked ? <Lock size={14} aria-hidden="true" /> : <Unlock size={14} aria-hidden="true" />}
+                      {slot.locked ? <Lock size={13} aria-hidden="true" /> : <Unlock size={13} aria-hidden="true" />}
                     </button>
 
                     {discountFold > 0 && !slot.sold && (
-                      <span className={`bazaar-discount-seal ${isSchoolSlot ? 'is-shifted' : ''}`} aria-label={`${discountFold}折优惠`}>
-                        {discountFold}折
-                      </span>
+                      <span className={`bazaar-discount-seal ${isSchoolSlot ? 'is-shifted' : ''}`}>{discountFold}折</span>
                     )}
                     {slot.bonusCopy && !slot.sold && (
-                      <span className={`bazaar-bonus-seal ${isSchoolSlot ? 'is-shifted' : ''}`} aria-label="气运双份">
-                        赠双份
-                      </span>
+                      <span className={`bazaar-bonus-seal ${isSchoolSlot ? 'is-shifted' : ''}`}>双份</span>
                     )}
 
                     <button
@@ -467,25 +435,19 @@ export function MarketPanel() {
                       onClick={() => openSheet(`market:slot:${index}`)}
                       aria-label={`${product.name}，${RANK_NAMES[slot.rarity]}，${slot.sold ? '已入囊' : `${slot.price} 灵石`}`}
                     >
-                      <div className="bazaar-card-head">
-                        <span className="bazaar-rank-pill">{RANK_NAMES[slot.rarity]}</span>
-                        <span className="bazaar-arch-pill">{ARCHETYPE_LABEL[product.archetype]}</span>
-                      </div>
-
                       <div className="bazaar-glyph-wrap">
                         <InkGlyph {...glyph} className="bazaar-glyph" />
                       </div>
 
                       <div className="bazaar-card-copy">
                         <strong className="bazaar-card-name">{product.name}</strong>
-                        <span className="bazaar-card-meta">{index === BAZAAR_SLOT_COUNT ? '师门特供' : CATEGORY_LABEL[product.category]} · {info.tag}</span>
+                        <span className="bazaar-card-meta">{CATEGORY_LABEL[product.category]} · {info.tag}</span>
                       </div>
 
                       <div className={`bazaar-price-bar num-tabular ${!affordable && !slot.sold ? 'is-short' : ''}`}>
-                        <Coins size={13} aria-hidden="true" />
+                        <Coins size={12} aria-hidden="true" />
                         {slot.discount > 0 && <s className="bazaar-origin-price">{formatNumber(product.price)}</s>}
                         <strong>{formatNumber(slot.price)}</strong>
-                        <span>灵石</span>
                       </div>
                     </button>
 
@@ -504,32 +466,18 @@ export function MarketPanel() {
             <div className="gacha-altar">
               <div className="gacha-altar-head">
                 <div className="gacha-altar-title">
-                  <span className="gacha-altar-eyebrow">
-                    <TermText text={state.wishArchetype
-                      ? `本世道心牵引：${ARCHETYPE_LABEL[state.wishArchetype]}流派权重 +35%`
-                      : '道心牵引未择 · 诸般法宝功法随缘感应'} />
-                  </span>
-                  <h3>问剑寻宝池 · 累计 {formatNumber(gacha.totalDraws)} 抽</h3>
-                </div>
-                <div className="gacha-counters">
-                  <div className="gacha-counter-box">
-                    <span><TermText text="寻仙令" /></span>
-                    <strong className="num-tabular">{formatNumber(state.immortalSeekTokens)}</strong>
-                  </div>
-                  <div className="gacha-counter-box is-shard">
-                    <span><TermText text="天机碎片" /></span>
-                    <strong className="num-tabular">{formatNumber(gacha.heavenShards)} / {HEAVEN_EXCHANGE_COST}</strong>
-                  </div>
+                  <h3>问剑寻宝 · {formatNumber(gacha.totalDraws)} 抽</h3>
+                  <span className="gacha-altar-eyebrow">气运 +{fortunePct}% · 重复秘宝自动升星</span>
                 </div>
               </div>
 
               <div className="gacha-pity-grid">
                 <div className={`gacha-pity-card is-epic ${epicLeft === 1 ? 'is-imminent' : ''}`}>
                   <div className="gacha-pity-label num-tabular">
-                    <span>距玄品保底 <strong>{epicLeft}</strong> 抽</span>
-                    <small>{gacha.pityEpic} / {pity.epic}</small>
+                    <span>玄品保底 · 余 <strong>{epicLeft}</strong> 抽</span>
+                    <small>{gacha.pityEpic}/{pity.epic}</small>
                   </div>
-                  <div className="ink-meter" role="progressbar" aria-label="玄品保底进度"
+                  <div className="ink-meter" role="progressbar" aria-label="玄品保底"
                     aria-valuenow={gacha.pityEpic} aria-valuemax={pity.epic}>
                     <div className="ink-meter-violet" style={{ width: `${(gacha.pityEpic / pity.epic) * 100}%` }} />
                   </div>
@@ -537,42 +485,37 @@ export function MarketPanel() {
 
                 <div className={`gacha-pity-card is-mythic ${mythicLeft <= 3 ? 'is-imminent' : ''}`}>
                   <div className="gacha-pity-label num-tabular">
-                    <span>距天品保底 <strong>{mythicLeft}</strong> 抽</span>
-                    <small>{gacha.pityMythic} / {pity.mythic}</small>
+                    <span>天品保底 · 余 <strong>{mythicLeft}</strong> 抽</span>
+                    <small>{gacha.pityMythic}/{pity.mythic}</small>
                   </div>
-                  <div className="ink-meter" role="progressbar" aria-label="天品保底进度"
+                  <div className="ink-meter" role="progressbar" aria-label="天品保底"
                     aria-valuenow={gacha.pityMythic} aria-valuemax={pity.mythic}>
                     <div className="gacha-meter-gold" style={{ width: `${(gacha.pityMythic / pity.mythic) * 100}%` }} />
                   </div>
                 </div>
               </div>
 
-              <div className="gacha-currency-row">
-                <div className="gacha-currency-switch" role="group" aria-label="寻宝消耗方式">
-                  <button
-                    type="button"
-                    className="gacha-currency-pill"
-                    aria-pressed={currency === 'token'}
-                    onClick={() => setCurrency('token')}
-                  >
-                    <ScrollText size={14} aria-hidden="true" />
-                    <span>寻仙令</span>
-                    <small className="num-tabular">余 {formatNumber(state.immortalSeekTokens)}</small>
-                  </button>
-                  <button
-                    type="button"
-                    className="gacha-currency-pill"
-                    aria-pressed={currency === 'stones'}
-                    onClick={() => setCurrency('stones')}
-                  >
-                    <Coins size={14} aria-hidden="true" />
-                    <span>灵石</span>
-                    <small className="num-tabular">余 {formatNumber(state.spiritStones)}</small>
-                  </button>
-                </div>
-                <p className="gacha-fortune-note">
-                  <TermText text={`当前气运加持 +${fortunePct}%，玄品与天品感应概率提升；重复秘宝自动升星。`} />
-                </p>
+              <div className="gacha-currency-switch" role="group" aria-label="消耗方式">
+                <button
+                  type="button"
+                  className="gacha-currency-pill"
+                  aria-pressed={currency === 'token'}
+                  onClick={() => setCurrency('token')}
+                >
+                  <ScrollText size={14} aria-hidden="true" />
+                  <span>寻仙令</span>
+                  <small className="num-tabular">{formatNumber(state.immortalSeekTokens)}</small>
+                </button>
+                <button
+                  type="button"
+                  className="gacha-currency-pill"
+                  aria-pressed={currency === 'stones'}
+                  onClick={() => setCurrency('stones')}
+                >
+                  <Coins size={14} aria-hidden="true" />
+                  <span>灵石</span>
+                  <small className="num-tabular">{formatNumber(state.spiritStones)}</small>
+                </button>
               </div>
 
               <div className="gacha-draw-actions">
@@ -585,7 +528,7 @@ export function MarketPanel() {
                   <Sparkles size={16} aria-hidden="true" />
                   <span className="gacha-btn-text">
                     <strong>单抽问剑</strong>
-                    <small className="num-tabular">{formatNumber(singleCost)} {currency === 'token' ? '寻仙令' : '灵石'}</small>
+                    <small className="num-tabular">{formatNumber(singleCost)} {currency === 'token' ? '令' : '灵石'}</small>
                   </span>
                 </button>
 
@@ -598,9 +541,7 @@ export function MarketPanel() {
                   <Sword size={18} aria-hidden="true" />
                   <span className="gacha-btn-text">
                     <strong>十连寻宝</strong>
-                    <small className="num-tabular">
-                      {formatNumber(tenCost)} {currency === 'token' ? '寻仙令' : '灵石'} · 必得玄品以上
-                    </small>
+                    <small className="num-tabular">{formatNumber(tenCost)} {currency === 'token' ? '令' : '灵石'} · 必得玄品</small>
                   </span>
                 </button>
               </div>
@@ -613,31 +554,23 @@ export function MarketPanel() {
         <InkSheet
           id={sheet}
           title={activeProduct.name}
-          eyebrow={`${RANK_NAMES[activeSlot.rarity]} · ${CATEGORY_LABEL[activeProduct.category]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}
+          eyebrow={`${RANK_NAMES[activeSlot.rarity]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}
         >
           <SheetItem glyph={productGlyph(activeProduct)}>
             <p><TermText text={activeSummary.desc} /></p>
           </SheetItem>
           <dl className="sheet-metrics">
             <div>
-              <dt>当前售价</dt>
+              <dt>售价</dt>
               <dd className="num-tabular">
                 {formatNumber(activeSlot.price)} 灵石
                 {activeSlot.discount > 0 && `（原 ${formatNumber(activeProduct.price)}）`}
               </dd>
             </div>
-            <div>
-              <dt>持有状态</dt>
-              <dd>{activeSummary.tag}</dd>
-            </div>
-            {activeSlot.bonusCopy && (
-              <div>
-                <dt>气运加赠</dt>
-                <dd>双份入囊</dd>
-              </div>
-            )}
+            <div><dt>持有</dt><dd>{activeSummary.tag}</dd></div>
+            {activeSlot.bonusCopy && <div><dt>气运</dt><dd>双份</dd></div>}
           </dl>
-          <p><TermText text={activeSummary.note} /></p>
+          <p>{activeSummary.note}</p>
           <div className="sheet-actions">
             <button
               type="button"
@@ -645,13 +578,7 @@ export function MarketPanel() {
               disabled={activeSlot.sold || activeSummary.blocked || state.spiritStones < activeSlot.price}
               onClick={() => handleBuy(activeSlotIndex)}
             >
-              {activeSlot.sold
-                ? '已入囊'
-                : activeSummary.blocked
-                  ? '图鉴已收录'
-                  : state.spiritStones < activeSlot.price
-                    ? `灵石不足（需 ${formatNumber(activeSlot.price)}）`
-                    : `购入 · ${formatNumber(activeSlot.price)} 灵石`}
+              {activeSlot.sold ? '已入囊' : state.spiritStones < activeSlot.price ? '灵石不足' : `购入 · ${formatNumber(activeSlot.price)} 灵石`}
             </button>
             {(!activeSlot.sold || activeSlot.locked) && (
               <button
@@ -661,7 +588,7 @@ export function MarketPanel() {
                 onClick={() => handleToggleLock(activeSlotIndex)}
               >
                 {activeSlot.locked ? <Unlock size={15} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}
-                {activeSlot.locked ? '解除锁定' : '锁定保留'}
+                {activeSlot.locked ? '解锁' : '锁定'}
               </button>
             )}
           </div>
@@ -671,13 +598,10 @@ export function MarketPanel() {
       {sheet === 'market:exchange' && (
         <InkSheet
           id="market:exchange"
-          title="天机碎片自选兑换"
-          eyebrow={`当前持有 ${formatNumber(gacha.heavenShards)} / 每次需 ${HEAVEN_EXCHANGE_COST} 枚`}
+          title="天机碎片兑换"
+          eyebrow={`持有 ${formatNumber(gacha.heavenShards)} · 需 ${HEAVEN_EXCHANGE_COST} 枚`}
           wide
         >
-          <p>
-            <TermText text={`消耗 ${HEAVEN_EXCHANGE_COST} 枚天机碎片，可从问剑寻宝池中自选一件未满五星的天品法宝或功法（直接收录或升星）。`} />
-          </p>
           <ul className="sheet-list exchange-list">
             {exchangePool.map((entry) => {
               const isRelic = entry.kind === 'relic';
@@ -702,8 +626,8 @@ export function MarketPanel() {
                   <div className="exchange-copy">
                     <div className="exchange-title">
                       <strong>{name}</strong>
-                      <span className="ink-tag">{ARCHETYPE_LABEL[entry.archetype]} · {isRelic ? '法宝' : '功法'}</span>
-                      {owned ? <ItemStars stars={stars} compact /> : <span className="exchange-new-tag">未收录</span>}
+                      <span className="ink-tag">{ARCHETYPE_LABEL[entry.archetype]}</span>
+                      {owned ? <ItemStars stars={stars} compact /> : <span className="exchange-new-tag">未录</span>}
                     </div>
                     <p><TermText text={description} /></p>
                   </div>
@@ -713,7 +637,7 @@ export function MarketPanel() {
                     disabled={!canExchange || maxed}
                     onClick={() => handleExchange(entry.kind, entry.itemId)}
                   >
-                    {maxed ? '五星圆满' : owned ? `升至 ★${stars + 1}` : `兑换 (${HEAVEN_EXCHANGE_COST})`}
+                    {maxed ? '满星' : owned ? `★${stars + 1}` : `兑换`}
                   </button>
                 </li>
               );
@@ -725,8 +649,8 @@ export function MarketPanel() {
       {reveal && (
         <GachaRevealModal
           items={reveal.items}
-          heading={reveal.source === 'exchange' ? '天机换宝 · 启封' : undefined}
-          eyebrow={reveal.source === 'exchange' ? '天机碎片定向显化' : undefined}
+          heading={reveal.source === 'exchange' ? '天机换宝' : undefined}
+          eyebrow={reveal.source === 'exchange' ? '天机显化' : undefined}
           drawAgainLabel={reveal.count === 10 ? '再抽十连' : '再来一抽'}
           drawAgainCost={revealRepeatLabel}
           canDrawAgain={canRevealAgain}

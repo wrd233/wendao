@@ -9,8 +9,8 @@ import { useGlossary } from './GlossaryContext';
 import { TermText } from './TermText';
 
 const QUICK_SHEET_LABELS = {
-  'shell:daobody': '查看道体总览',
-  'shell:temper': '前往淬体推演',
+  'shell:daobody': '查看道体玉简',
+  'shell:temper': '前往丹田淬体',
   'shell:chests': '开启岁华匣',
 } as const;
 
@@ -136,7 +136,7 @@ export function GlossaryPopover() {
           </div>
 
           <div className="glossary-actions">
-            {quickSheet && (
+            {quickSheet && !(entry.id === 'myriadDeduce' && state.unlockedSystems.includes('talents')) && (
               <button
                 type="button"
                 className="ink-primary glossary-jump"
@@ -145,7 +145,15 @@ export function GlossaryPopover() {
                 {QUICK_SHEET_LABELS[quickSheet]} <ArrowUpRight size={14} aria-hidden="true" />
               </button>
             )}
-            {systemUnlocked ? (
+            {entry.id === 'myriadDeduce' && state.unlockedSystems.includes('talents') ? (
+              <button
+                type="button"
+                className="ink-primary glossary-jump"
+                onClick={() => glossary.navigateToSystem('talents')}
+              >
+                前往星盘燃念悟道 <ArrowUpRight size={14} aria-hidden="true" />
+              </button>
+            ) : systemUnlocked ? (
               <button
                 type="button"
                 className={quickSheet ? 'ink-action glossary-jump' : 'ink-primary glossary-jump'}

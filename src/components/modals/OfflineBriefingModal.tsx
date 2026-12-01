@@ -51,7 +51,7 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
         <p className="text-sm text-[#e4d9c3]">
           闭关 {formatDuration(summary.elapsedSec)}
           {summary.overflowSec > 0 && (
-            <> · 满效 {formatDuration(summary.effectiveSec)}，<TermText text="余时自动凝结长生岁华匣" /></>
+            <> · 满效 {formatDuration(summary.effectiveSec)}，余时已凝岁华匣</>
           )}
         </p>
         <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">

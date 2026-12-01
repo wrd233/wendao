@@ -150,9 +150,7 @@ export function CuratedPickModal() {
       onClose={closeSheet}
     >
       <div className="ink-dialog-body curated-modal-body">
-        <p className="curated-modal-lead">
-          <TermText text="天机垂象，三枚秘宝齐现墨卷。择定其一即刻入囊，定向积攒本世流派优势。" />
-        </p>
+        <p className="curated-modal-lead">三枚秘宝齐现，择一入囊。</p>
 
         <div className="curated-pick-grid" role="list" aria-label="天机择宝三枚候选秘宝">
           {pick.optionIds.map((optionId) => {

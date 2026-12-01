@@ -1,22 +1,24 @@
-import { REALM_VERSES } from '../../data/lore';
 import { useRef, useState } from 'react';
 import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
-import { ATTRIBUTE_LABELS, DEDUCTION_SPIRIT_COST } from '../../data/attributes';
+import { ATTRIBUTE_LABELS } from '../../data/attributes';
+import { REALM_VERSES } from '../../data/lore';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
-import { overflowQiAmount, totalLongevityChests } from '../../engine/glossaryEngine';
-import { computeDerivedStats } from '../../engine/modifierEngine';
-import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import { computeSixAttributes } from '../../engine/attributeEngine';
+import { evaluateGameCave } from '../../engine/caveGrid';
+import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
-import { TermText } from '../glossary/TermText';
+import { computeDerivedStats } from '../../engine/modifierEngine';
+import { temperBody as previewTemper } from '../../engine/progressionEngine';
+import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import { useGameStore } from '../../store/useGameStore';
+import type { StatId, StatModifier } from '../../types/modifiers';
+import { formatNumber } from '../../utils/format';
 import { CombatLedger } from '../layout/CombatLedger';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { DantianVessel } from '../visuals/DantianVessel';
-import type { StatId, StatModifier } from '../../types/modifiers';
-import { useGameStore } from '../../store/useGameStore';
-import { formatNumber } from '../../utils/format';
 
 const STAT_LABELS: Partial<Record<StatId, string>> = {
   qiPerSec: '吐纳灵气',
@@ -39,16 +41,16 @@ function describeModifier({ stat, bucket, value }: StatModifier): string {
 export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }) {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
-  const stats = computeDerivedStats(state);
+  const cave = evaluateGameCave(state);
+  const stats = computeDerivedStats(state, cave);
   const realm = getRealmByIndex(state.realmIndex);
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const gates = breakthroughGates(state, stats.caveQiPerSec);
   const canBreakthrough = meetsBreakthroughRequirements(state, gates);
   const overflowQi = overflowQiAmount(state);
-  const pendingChests = totalLongevityChests(state.longevityChests);
-  const canSink = overflowQi > 0 || state.spirit >= DEDUCTION_SPIRIT_COST || pendingChests > 0;
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
+  const [temperNote, setTemperNote] = useState<string | null>(null);
   const meditate = useRef<HTMLButtonElement>(null);
   const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
   const unlocked = new Set(state.unlockedMeridians);
@@ -65,6 +67,19 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
 
   function handleOverclock() {
     if (state.overclockMeridian()) inkSynth.playChime(4);
+  }
+
+  function handleDirectTemper() {
+    const next = previewTemper(state, 1);
+    if (!next) return;
+    const before = computeSixAttributes(state, cave);
+    const after = computeSixAttributes({ ...state, ...next }, cave);
+    if (!state.temperBody(1)) return;
+    inkSynth.playChime(4);
+    const dq = Math.max(0.1, after.qiPower.value - before.qiPower.value);
+    const dp = Math.max(0.1, after.physique.value - before.physique.value);
+    setTemperNote(`灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)} · 根骨 +${dp < 10 ? dp.toFixed(1) : formatNumber(dp)}`);
+    window.setTimeout(() => setTemperNote(null), 1600);
   }
 
   const map = (
@@ -118,19 +133,13 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           </button>
         );
       })}
-
     </div>
   );
 
   return (
-    <SceneFrame variant="meridian" title="气海丹田" status={<>
-      <span className="ink-tag"><Droplets size={14} aria-hidden="true" /> +{formatNumber(stats.qiPerSec)}/秒</span>
-      {state.goldenCoreGrade > 0 && <span className="ink-tag ink-tag-gold">{state.goldenCoreGrade}品金丹</span>}
-      {overclockLevel > 0 && (
-        <button type="button" className="ink-tag meridian-overclock-tag" onClick={() => openSheet('meridian:overclock')}>
-          <Sparkles size={12} aria-hidden="true" />灵纹 Lv.{overclockLevel}
-        </button>
-      )}
+    <SceneFrame variant="meridian" title="经脉气海" status={<>
+      <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />{formatNumber(state.qi)}</span>
+      <span className="ink-tag num-tabular">+{formatNumber(stats.qiPerSec)}/秒</span>
     </>} tools={
       <div className="flow-controls" role="group" aria-label="周天导流">
         {([
@@ -146,20 +155,22 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
       </div>
     }>
       <div className="meditation-space">
-        <p className="realm-verse">{REALM_VERSES[state.realmIndex]}</p>
+        <p className="realm-verse">{temperNote ?? REALM_VERSES[state.realmIndex]}</p>
         <DantianVessel fill={state.qi / realm.qiCap} gain={Math.max(6, stats.qiPerSec * 1.4)}
           ready={canBreakthrough} buttonRef={meditate} onMeditate={state.manualMeditate} />
         <div className="meditation-seals" role="group" aria-label="修行法门">
-          <button className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体六维总览与流派乘区">
+          <button className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体玉简">
             <span><Hexagon size={20} aria-hidden="true" /></span>道体
           </button>
           <button className="scene-seal" onClick={() => openSheet('meridian:map')} aria-label="经脉周天图">
             <span><Activity size={20} aria-hidden="true" /></span>经脉
           </button>
-          <button className="scene-seal" data-action-ready={canSink} onClick={() => openSheet('shell:temper')}
-            aria-label={canSink ? '淬体推演与岁华匣（有可用资源）' : '淬体推演与岁华匣'}>
-            <span><Flame size={20} aria-hidden="true" /></span>淬炼
-          </button>
+          {overflowQi > 0 && (
+            <button className="scene-seal" data-ready="true" onClick={handleDirectTemper}
+              aria-label={`灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵`}>
+              <span><Flame size={20} aria-hidden="true" /></span>淬体
+            </button>
+          )}
           {nextRealm && <button className="scene-seal" data-guide="breakthrough" data-ready={canBreakthrough}
             aria-label={canBreakthrough ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '查看破境条件'}
             onClick={() => canBreakthrough ? onBreakthrough() : openSheet('shell:gates')}>
@@ -171,10 +182,10 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
             <button type="button" className="meridian-overclock-info" onClick={() => openSheet('meridian:overclock')}>
               <strong>
                 <Sparkles size={13} aria-hidden="true" />
-                经脉灵纹注能 <em>Lv.{overclockLevel}</em>
+                经脉灵纹 <em>Lv.{overclockLevel}</em>
               </strong>
               <span>
-                导流·{focusAttrLabel} <b>+{Math.round(currOverclock[focusAttrKey])}</b>
+                {focusAttrLabel} <b>+{Math.round(currOverclock[focusAttrKey])}</b>
                 <i className="overclock-delta"> (+{Math.round(focusDelta)})</i>
               </span>
             </button>
@@ -195,25 +206,27 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           </div>
         )}
       </div>
+
       {sheet === 'meridian:map' && (
-        <InkSheet id="meridian:map" title="经脉周天图" eyebrow={cycleOpen ? '小周天已贯通' : '三脉汇于百会'}>
+        <InkSheet id="meridian:map" title="经脉周天图" eyebrow={cycleOpen ? '小周天已通' : '三脉汇百会'}>
           {map}
           <div id="meridian-detail" className="meridian-reading">
             {inspected ? <>
               <strong>{inspected.name}</strong>
-              <span><TermText text={inspected.modifiers.map(describeModifier).join('、')} /></span>
+              <span>{inspected.modifiers.map(describeModifier).join('、')}</span>
               <span>{unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
                 {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
                   const parent = MERIDIAN_NODES.find((node) => node.id === id)!;
                   return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
                 }).join('、')}`}</span>
-            </> : <span>点亮穴位。小周天吐纳 ×1.6。</span>}
+            </> : <span>点亮穴位；小周天吐纳 ×1.6。</span>}
           </div>
         </InkSheet>
       )}
+
       {sheet === 'meridian:overclock' && overclockUnlocked && (
-        <InkSheet id="meridian:overclock" title="经脉灵纹注能" eyebrow={`Lv.${overclockLevel} · 当前导流主脉【${focusAttrLabel}】`}>
-          <p><TermText text="经脉注能将多余灵气与神识凝入周天灵纹。当前导流方向获 100% 满额六维抬升，其余两脉获 25% 辅脉共振；切换下方周天导流可即时转移主脉权重。" /></p>
+        <InkSheet id="meridian:overclock" title="经脉灵纹" eyebrow={`Lv.${overclockLevel} · 主脉【${focusAttrLabel}】`}>
+          <p>注能灵气与神识入纹，主脉满额增益、两辅脉共振。</p>
           <div className="overclock-attr-grid">
             {([
               { key: 'qiPower', focus: 'qi', label: ATTRIBUTE_LABELS.qiPower },
@@ -227,35 +240,31 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
                 <div key={key} className={`overclock-attr-card ${activeFocus ? 'is-focus' : ''}`}>
                   <header>
                     <strong>{label}</strong>
-                    <span>{activeFocus ? '主脉 100%' : '辅脉 25%'}</span>
+                    <span>{activeFocus ? '主脉' : '辅脉'}</span>
                   </header>
                   <div className="overclock-attr-val">
                     <b>+{Math.round(curr)}</b>
-                    <em>下级 +{Math.round(delta)}</em>
+                    <em>+{Math.round(delta)}</em>
                   </div>
                 </div>
               );
             })}
           </div>
-          <dl className="sheet-metrics">
-            <div><dt>下级灵气消耗</dt><dd>{formatNumber(overclockCost.qi)}</dd></div>
-            <div><dt>下级神识消耗</dt><dd>{formatNumber(overclockCost.spirit)}</dd></div>
-            <div><dt>当前灵纹等级</dt><dd>Lv.{overclockLevel}</dd></div>
-          </dl>
           <div className="sheet-actions">
             {cycleOpen ? (
               <button type="button" className="ink-primary" disabled={!canOverclock} onClick={handleOverclock}>
-                注入灵纹至 Lv.{overclockLevel + 1}
+                注能至 Lv.{overclockLevel + 1}（{formatNumber(overclockCost.qi)}气 / {overclockCost.spirit}神）
               </button>
             ) : (
               <button type="button" className="ink-primary" onClick={() => openSheet('meridian:map')}>
-                前往经脉图贯通小周天
+                先贯小周天
               </button>
             )}
           </div>
         </InkSheet>
       )}
-      {sheet === 'meridian:ledger' && <InkSheet id="meridian:ledger" title="道体与流派乘区玉简"><CombatLedger stats={stats} /></InkSheet>}
+
+      {sheet === 'meridian:ledger' && <InkSheet id="meridian:ledger" title="战力明细"><CombatLedger stats={stats} /></InkSheet>}
     </SceneFrame>
   );
 }

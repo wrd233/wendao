@@ -190,7 +190,6 @@ export function CavePanel() {
   const [selected, setSelected] = useState<GridPosition | null>(null);
   const [planting, setPlanting] = useState(false);
   const [pocketPlacement, setPocketPlacement] = useState<number | null>(null);
-  const [dockTab, setDockTab] = useState<'basic' | 'wonder'>('basic');
   const [drag, setDrag] = useState<ActiveDrag | null>(null);
 
   const boardRef = useRef<HTMLDivElement>(null);
@@ -224,13 +223,10 @@ export function CavePanel() {
     return map;
   }, [cave.formations]);
 
-  const basicBuildings = useMemo(() => CAVE_BUILDINGS.filter((b) => !b.blueprint), []);
-  const allWonderBuildings = useMemo(() => CAVE_BUILDINGS.filter((b) => b.blueprint), []);
-  const unlockedWonderBuildings = useMemo(
-    () => allWonderBuildings.filter((b) => canBuildCaveBuilding(state, b.id)),
-    [allWonderBuildings, state.bazaar.blueprints],
+  const dockBuildings = useMemo(
+    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || canBuildCaveBuilding(state, b.id)),
+    [state.bazaar.blueprints],
   );
-  const dockBuildings = dockTab === 'basic' ? basicBuildings : unlockedWonderBuildings;
 
   const canSeePocket = state.realmIndex >= VOID_REALM_INDEX || state.pocketCores.length > 0;
   const seed = HERB_MAP[state.selectedSeedId];
@@ -630,7 +626,7 @@ export function CavePanel() {
     if (pocketPlacement !== null) return { tone: 'ready' as const, text: '点选空地嵌入掌中洞天核' };
     if (planting) return { tone: 'ready' as const, text: `待播 · ${seed.name}（点灵田即种）` };
     const chosen = CAVE_BUILDING_MAP[state.selectedBuildingId ?? lastBuilding.current];
-    return { tone: 'neutral' as const, text: `拖放布阵 · 轻点升阶 · 当前【${chosen?.name ?? '玄阴灵泉'}】` };
+    return { tone: 'neutral' as const, text: `布阵 · ${BUILDING_SHORT_NAMES[chosen?.id ?? ''] ?? chosen?.name ?? '灵泉'}` };
   })();
 
   const ghostBuilding = drag ? CAVE_BUILDING_MAP[drag.source.buildingId] : null;
@@ -640,37 +636,23 @@ export function CavePanel() {
 
   return (
     <SceneFrame variant="cave" title="五方洞府" status={<>
-      <span className="ink-tag"><Droplets size={14} aria-hidden="true" />+{formatNumber(cave.totalQiPerSec)}/秒</span>
-      {cave.totalStonesPerSec > 0 && (
-        <span className="ink-tag"><Gem size={13} aria-hidden="true" />+{cave.totalStonesPerSec.toFixed(1)}/秒</span>
-      )}
-      {cave.formations.map(({ id }) => (
-        <button key={id} type="button" className={`ink-tag cave-formation-tag is-${id === 'five_element_cycle' || id === 'celestial_palace' ? 'gold' : id === 'reverse_bane' ? 'violet' : 'jade'}`}
-          onClick={() => openSheet('cave:layout')} title="点击查看阵谱详情">
-          <Sparkles size={12} aria-hidden="true" />
-          {CAVE_FORMATIONS[id].name}
-          {id === 'five_element_cycle' ? ` ×${cave.cycleMultiplier.toFixed(1)}` : ''}
+      <span className="ink-tag num-tabular"><Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}</span>
+      <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />+{formatNumber(cave.totalQiPerSec)}/秒</span>
+      {cave.formations.length > 0 && (
+        <button type="button" className="ink-tag ink-tag-gold cave-formation-tag"
+          onClick={() => openSheet('cave:layout')} title="查看已激活阵法">
+          <Sparkles size={12} aria-hidden="true" />{cave.formations.length} 阵
         </button>
-      ))}
+      )}
     </>} tools={
       <div className="cave-toolset" ref={dockRef}>
         <div className="cave-dock-bar">
-          <div className="cave-dock-tabs" role="tablist" aria-label="建筑图录分类">
-            <button type="button" role="tab" aria-selected={dockTab === 'basic'}
-              className={`cave-tab-pill ${dockTab === 'basic' ? 'is-active' : ''}`}
-              onClick={() => setDockTab('basic')}>基础五行</button>
-            <button type="button" role="tab" aria-selected={dockTab === 'wonder'}
-              className={`cave-tab-pill ${dockTab === 'wonder' ? 'is-active' : ''}`}
-              onClick={() => setDockTab('wonder')}>
-              奇观图纸<em>{unlockedWonderBuildings.length}/{allWonderBuildings.length}</em>
-            </button>
-          </div>
           <div className="cave-dock-actions">
             <button type="button" className="ink-action" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
               <Sprout size={14} aria-hidden="true" />种子
             </button>
             <button type="button" className="ink-action" onClick={() => openSheet('cave:layout')}>
-              <Grid2X2 size={14} aria-hidden="true" />阵谱
+              <Grid2X2 size={14} aria-hidden="true" />阵谱{cave.formations.length > 0 ? ` ${cave.formations.length}` : ''}
             </button>
             {canUseCaveBlueprint(state) && (
               <button type="button" className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>
@@ -688,12 +670,12 @@ export function CavePanel() {
               <Trash2 size={18} aria-hidden="true" />
               <span>
                 {drag.source.buildingId === POCKET_CORE_BUILDING
-                  ? '拖至此或移出阵盘 · 收起洞天核（无损）'
-                  : `拖至此或移出阵盘 · 回收返石（+${formatNumber(dragRefund)} 灵石）`}
+                  ? '移出阵盘 · 收起洞天核'
+                  : `移出阵盘 · 返还 +${formatNumber(dragRefund)} 灵石`}
               </span>
             </div>
-          ) : dockBuildings.length > 0 ? (
-            <div className={`cave-tools-strip ${dockTab === 'basic' ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
+          ) : (
+            <div className={`cave-tools-strip ${dockBuildings.length <= 5 ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
               {dockBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
                 const cost = caveBuildCost(state, building.id);
@@ -703,7 +685,7 @@ export function CavePanel() {
                   <ItemTile
                     key={building.id}
                     glyph={buildingGlyph(building)}
-                    name={`${building.name}（${cost}灵石，按住拖拽建造）`}
+                    name={`${building.name}（${cost}灵石）`}
                     short={BUILDING_SHORT_NAMES[building.id] ?? building.name}
                     badge={cost}
                     rank={building.secondaryElement ? 'mythic' : building.blueprint ? 'epic' : undefined}
@@ -715,10 +697,6 @@ export function CavePanel() {
                   />
                 );
               })}
-            </div>
-          ) : (
-            <div className="cave-wonder-empty">
-              <span>尚未研习奇观图纸，可前往万宝仙坊淘换或镇妖获取。</span>
             </div>
           )}
         </div>
@@ -1097,7 +1075,6 @@ export function CavePanel() {
             <div><dt>相克废丹</dt><dd>+{Math.round(cave.wastePillToxicityBonus * 100)}%</dd></div>
           </dl>
           {rules.reversed && <p>本世逆行五行试炼生效。</p>}
-          <p><TermText text="直接拖拽底栏建筑落位、拖盘内建筑换位、拖出阵盘即拆除；轻点已建建筑可进行建筑升阶并查看先天灵脉地眼加成。" /></p>
         </InkSheet>
       )}
 

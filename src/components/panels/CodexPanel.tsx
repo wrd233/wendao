@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BookMarked, Link2 } from 'lucide-react';
+import { BookMarked, Eye, Link2 } from 'lucide-react';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
 import { HERBS } from '../../data/herbs';
 import { CONCORD_REALM_INDEX } from '../../data/realms';
@@ -8,7 +8,6 @@ import { towerKingAt } from '../../data/towerBestiary';
 import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
 import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
-import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
@@ -35,7 +34,7 @@ function TowerChronicles() {
   const end = Math.max(0, count - offset);
   const entries = Array.from({ length: Math.min(pageSize, end) }, (_, i) => towerChronicleWave(end - i - 1));
   return (
-    <InkSheet id="codex:tower-kings" title="妖王录" eyebrow={`镇妖碑 · 已收录 ${count} 尊`}>
+    <InkSheet id="codex:tower-kings" title="妖王录" eyebrow={`镇妖碑 · ${count} 尊`}>
       {entries.length === 0 && <p>首破第 50 层妖王后开卷。</p>}
       <ul className="sheet-list">
         {entries.map((wave) => {
@@ -48,8 +47,8 @@ function TowerChronicles() {
         })}
       </ul>
       {count > pageSize && <div className="sheet-actions">
-        <button className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近战绩</button>
-        <button className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早战绩</button>
+        <button className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近</button>
+        <button className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早</button>
       </div>}
     </InkSheet>
   );
@@ -62,8 +61,17 @@ export function CodexPanel() {
   const { sheet, openSheet } = useSceneUi();
   const discoveredSet = new Set(discovered);
   const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
+  const [showMissing, setShowMissing] = useState(false);
+
   const volumes = Object.entries(VOLUMES).filter(([id]) => (id !== 'law' || showLaws) && (id !== 'upper' || showUpper));
-  const entries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
+  const allEntries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
+  const discoveredEntries = allEntries.filter((entry) => discoveredSet.has(entry.id));
+  const missingEntries = allEntries.filter((entry) => !discoveredSet.has(entry.id));
+  // Show discovered first; reveal missing entries if none discovered yet in this volume or toggled open
+  const entries = (showMissing || discoveredEntries.length === 0)
+    ? [...discoveredEntries, ...missingEntries]
+    : discoveredEntries;
+
   const selected = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
   const known = selected && discoveredSet.has(selected.id);
   const synergies = CODEX_SYNERGIES.filter((link) => link.requiredCodexIds.every((id) => discoveredSet.has(id))).length;
@@ -71,6 +79,11 @@ export function CodexPanel() {
   return (
     <SceneFrame variant="codex" title="万象仙录" status={<span className="ink-tag num-tabular">{discovered.length}/{CODEX_ENTRIES.length}</span>}
       tools={<>
+        {missingEntries.length > 0 && discoveredEntries.length > 0 && (
+          <button type="button" className="ink-action" aria-pressed={showMissing} onClick={() => setShowMissing((v) => !v)}>
+            <Eye size={14} aria-hidden="true" />{showMissing ? '收起未录' : `未录 (${missingEntries.length})`}
+          </button>
+        )}
         <button className="ink-action" onClick={() => openSheet('codex:synergies')}><Link2 size={15} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}</button>
         <button className="ink-action" onClick={() => openSheet('codex:tower-kings')}><BookMarked size={15} aria-hidden="true" />妖王录</button>
       </>}>
@@ -85,21 +98,23 @@ export function CodexPanel() {
           {entries.map((entry) => {
             const unlocked = discoveredSet.has(entry.id);
             return <ItemTile key={entry.id} name={entry.name} glyph={codexGlyph(entry)} rank={entry.rarity}
-              marked={unlocked ? 'active' : 'locked'} badge={unlocked ? '✓' : '锁'} onClick={() => openSheet(`codex:entry:${entry.id}`)} />;
+              marked={unlocked ? 'active' : 'locked'} badge={unlocked ? '✓' : undefined} onClick={() => openSheet(`codex:entry:${entry.id}`)} />;
           })}
         </div>
       </div>
-      {sheet && selected && <InkSheet id={sheet} title={selected.name} eyebrow={`${RANK_NAMES[selected.rarity]} · ${known ? '已收录' : '待收录'}`}>
-        <SheetItem glyph={codexGlyph(selected)}><p><TermText text={known ? selected.description : selected.acquisition ?? '有缘可遇。'} /></p></SheetItem>
-        {known && selected.acquisition && <p>出处 · <TermText text={selected.acquisition} /></p>}
+
+      {sheet && selected && <InkSheet id={sheet} title={selected.name} eyebrow={`${RANK_NAMES[selected.rarity]} · ${known ? '已收录' : '未收录'}`}>
+        <SheetItem glyph={codexGlyph(selected)}><p>{known ? selected.description : selected.acquisition ?? '有缘可遇。'}</p></SheetItem>
+        {known && selected.acquisition && <p>出处 · {selected.acquisition}</p>}
       </InkSheet>}
+
       {sheet === 'codex:synergies' && <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies} 组`}>
-        <p>收录跨世保留。每收录一条，暴击伤害倍率 +0.04。</p>
+        <p>每收录一条，暴伤 +0.04，跨世保留。</p>
         <ul className="sheet-list">
           {CODEX_SYNERGIES.map((link) => (
             <li key={link.id}>
               <strong>{link.name}</strong>
-              <p><TermText text={link.description} /></p>
+              <p>{link.description}</p>
               <div className="ink-tags mt-1">
                 {link.requiredCodexIds.map((id) => (
                   <span className={`ink-tag ${discoveredSet.has(id) ? '' : 'ink-tag-gold'}`} key={id}>
@@ -111,6 +126,7 @@ export function CodexPanel() {
           ))}
         </ul>
       </InkSheet>}
+
       {sheet === 'codex:tower-kings' && <TowerChronicles />}
     </SceneFrame>
   );

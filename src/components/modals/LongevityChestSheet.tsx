@@ -8,7 +8,6 @@ import { totalLongevityChests } from '../../engine/glossaryEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { LongevityChestRewards } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { InkSheet } from './InkSheet';
 
 export function LongevityRewardCard({ rewards }: { rewards: LongevityChestRewards }) {
@@ -51,9 +50,7 @@ export function LongevityChestSheet() {
 
   return (
     <InkSheet id="shell:chests" title="长生岁华匣" eyebrow={`待开 ${total} 匣 · 寻仙令 ${formatNumber(state.immortalSeekTokens)}`}>
-      <p>
-        <TermText text="满效闭关（基础 24 小时）之外的全部离线时光绝不浪费，每满 4 小时自动凝成 1 只长生岁华匣，按凝成时的境界给付灵石、神识、异变灵草、岁月凝露与寻仙令。" />
-      </p>
+      <p>满效闭关之外的离线时光，每 4 小时凝结 1 只岁华匣。</p>
 
       <div className="chest-progress-card">
         <div className="chest-progress-head num-tabular">

@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import { ArrowUpRight, Award, Compass, Flame, ScrollText, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Award, Compass, ScrollText, Sparkles } from 'lucide-react';
 import { DESTINY_MAP } from '../../data/destinies';
-import { GLOSSARY } from '../../data/glossary';
 import { getRealmByIndex } from '../../data/realms';
 import { SCHOOL_LIST, SCHOOLS, type SchoolId } from '../../data/schools';
 import { TALENT_BRANCHES, TALENT_MAP, TALENT_NODES, type TalentBranch } from '../../data/talents';
@@ -14,7 +13,6 @@ import { useGameStore } from '../../store/useGameStore';
 import type { AttributeId } from '../../types/attributes';
 import type { SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { CombatLedger } from '../layout/CombatLedger';
 import { useSceneUi } from '../layout/SceneUi';
 import { SCHOOL_THEME } from '../panels/SchoolPanel';
@@ -25,12 +23,10 @@ const ATTRIBUTE_TARGET_SYSTEM: Record<AttributeId, SystemId> = {
   qiPower: 'meridian',
   physique: 'meridian',
   swordDao: 'gear',
-  spiritSense: 'meridian',
+  spiritSense: 'talents',
   fortune: 'codex',
   karmaBane: 'alchemy',
 };
-
-const TEMPERABLE_ATTRIBUTES = new Set<AttributeId>(['qiPower', 'physique', 'spiritSense', 'fortune']);
 
 function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentBranch, 'path'>; count: number } | null {
   const counts = new Map<Exclude<TalentBranch, 'path'>, { cost: number; count: number }>();
@@ -46,7 +42,7 @@ function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentB
 
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
-  const { openSheet, closeSheet } = useSceneUi();
+  const { closeSheet } = useSceneUi();
   const [view, setView] = useState<'attributes' | 'ledger'>('attributes');
   const [selected, setSelected] = useState<AttributeId>('qiPower');
 
@@ -80,7 +76,9 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
     ? SCHOOL_LIST.filter(([id]) => admissionsBySchool[id].eligible).length
     : 0;
 
-  const relatedSchools = SCHOOL_LIST.filter(([, entry]) => entry.requirements[selected] !== undefined);
+  const relatedSchools = canJumpSchool && !state.activeSchoolId
+    ? SCHOOL_LIST.filter(([, entry]) => entry.requirements[selected] !== undefined)
+    : [];
 
   function jumpTo(system: SystemId) {
     closeSheet();
@@ -88,7 +86,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
   }
 
   return (
-    <InkSheet id="shell:daobody" title="道体总览玉简" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
+    <InkSheet id="shell:daobody" title="道体玉简" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
       <div className="daobody-tabs" role="tablist" aria-label="玉简视图">
         <button
           type="button"
@@ -106,7 +104,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
           className="ink-action"
           onClick={() => setView('ledger')}
         >
-          <ScrollText size={14} aria-hidden="true" />流派乘区
+          <ScrollText size={14} aria-hidden="true" />战力明细
         </button>
       </div>
 
@@ -122,61 +120,41 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
                 <strong className="num-tabular">{formatNumber(totalDaoPower)}</strong>
               </div>
               <div className="ink-tags">
-                <span className="ink-tag ink-tag-gold">{realm.name}</span>
                 {state.goldenCoreGrade > 0 && <span className="ink-tag ink-tag-gold">{state.goldenCoreGrade}品金丹</span>}
                 {state.ascensionCount > 0 && <span className="ink-tag ink-tag-violet">第 {state.ascensionCount} 纪元</span>}
                 {destiny && <span className="ink-tag">{destiny.name}</span>}
-                {trial && <span className="ink-tag ink-tag-violet">试炼 · {trial.name}</span>}
+                {trial && <span className="ink-tag ink-tag-violet">{trial.name}</span>}
               </div>
 
-              <div className="daobody-build-strip" aria-label="师门与旁系主修摘要">
-                <button
-                  type="button"
-                  className={`daobody-build-chip ${eligibleSchoolCount > 0 ? 'is-ready' : ''}`}
-                  style={activeSchoolTheme ? ({ '--chip-pigment': activeSchoolTheme.pigment } as CSSProperties) : undefined}
-                  disabled={!canJumpSchool}
-                  onClick={() => jumpTo('school')}
-                >
-                  <span className="daobody-chip-eyebrow">
-                    <Award size={12} aria-hidden="true" />当前门派
-                  </span>
-                  <strong>
-                    {activeSchool
-                      ? activeSchool.name
-                      : eligibleSchoolCount > 0
-                        ? `可拜入 ${eligibleSchoolCount} 门`
-                        : '尚未拜师'}
-                  </strong>
-                  <small className="num-tabular">
-                    {activeSchool
-                      ? `跨世道印 ${state.earnedSchoolSeals.length}/5`
-                      : canJumpSchool ? '前往天下名门 →' : '筑基初期开启'}
-                  </small>
-                </button>
+              {(canJumpSchool || canJumpTalents) && (
+                <div className="daobody-build-strip" aria-label="师门与星盘摘要">
+                  {canJumpSchool && (
+                    <button
+                      type="button"
+                      className={`daobody-build-chip ${eligibleSchoolCount > 0 ? 'is-ready' : ''}`}
+                      style={activeSchoolTheme ? ({ '--chip-pigment': activeSchoolTheme.pigment } as CSSProperties) : undefined}
+                      onClick={() => jumpTo('school')}
+                    >
+                      <span className="daobody-chip-eyebrow"><Award size={12} aria-hidden="true" />门派</span>
+                      <strong>{activeSchool ? activeSchool.name : eligibleSchoolCount > 0 ? `可入 ${eligibleSchoolCount} 门` : '未拜师'}</strong>
+                    </button>
+                  )}
+                  {canJumpTalents && (
+                    <button
+                      type="button"
+                      className={`daobody-build-chip ${state.talentPoints > 0 ? 'is-ready' : ''}`}
+                      onClick={() => jumpTo('talents')}
+                    >
+                      <span className="daobody-chip-eyebrow"><Compass size={12} aria-hidden="true" />星盘</span>
+                      <strong>
+                        {sideMajor ? TALENT_BRANCHES[sideMajor.branch].name : `${state.unlockedTalents.length}/${TALENT_NODES.length} 星`}
+                      </strong>
+                    </button>
+                  )}
+                </div>
+              )}
 
-                <button
-                  type="button"
-                  className={`daobody-build-chip ${state.talentPoints > 0 && canJumpTalents ? 'is-ready' : ''}`}
-                  disabled={!canJumpTalents}
-                  onClick={() => jumpTo('talents')}
-                >
-                  <span className="daobody-chip-eyebrow">
-                    <Compass size={12} aria-hidden="true" />旁系主修
-                  </span>
-                  <strong>
-                    {sideMajor ? TALENT_BRANCHES[sideMajor.branch].name : '未择旁系'}
-                  </strong>
-                  <small className="num-tabular">
-                    {canJumpTalents
-                      ? state.talentPoints > 0
-                        ? `待悟 ${state.talentPoints} 点 · ${state.unlockedTalents.length}/${TALENT_NODES.length}`
-                        : `已悟 ${state.unlockedTalents.length}/${TALENT_NODES.length} 星`
-                      : '炼气圆满开启'}
-                  </small>
-                </button>
-              </div>
-
-              <div className="daobody-grid" role="group" aria-label="选择道体属性查看溯源">
+              <div className="daobody-grid" role="group" aria-label="选择道体属性">
                 {ATTRIBUTE_ORDER.map((id) => {
                   const item = stats.attributes[id];
                   const isSelected = id === selected;
@@ -198,115 +176,74 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
             </div>
           </div>
 
-          <section className="daobody-detail" aria-live="polite" aria-label={`${reading.label}溯源与效用`}>
+          <section className="daobody-detail" aria-live="polite" aria-label={`${reading.label}详情`}>
             <header className="daobody-detail-head">
-              <div>
-                <h3 style={{ color: meta.color }}>
-                  {reading.label}
-                  <span>{meta.subtitle}</span>
-                </h3>
-              </div>
+              <h3 style={{ color: meta.color }}>
+                {reading.label}
+                <span>{meta.subtitle}</span>
+              </h3>
               <strong className="daobody-detail-score num-tabular">{formatNumber(Math.round(reading.value))}</strong>
             </header>
 
-            <div className="daobody-effect-box">
-              <span className="daobody-box-label">有何实效</span>
-              <p><TermText text={reading.summary} /></p>
-            </div>
+            <p className="daobody-effect-line">{reading.summary}</p>
 
             {relatedSchools.length > 0 && (
-              <div className="daobody-school-gates">
-                <span className="daobody-box-label">名门准入感应</span>
-                <div className="daobody-school-gate-list">
-                  {relatedSchools.map(([schoolId, entry]) => {
-                    const req = entry.requirements[selected]!;
-                    const current = reading.value;
-                    const metThis = current >= req;
-                    const pct = Math.min(100, Math.round((current / Math.max(1, req)) * 100));
-                    const admission = admissionsBySchool[schoolId];
-                    const theme = SCHOOL_THEME[schoolId];
-                    const isJoinedThis = state.activeSchoolId === schoolId;
-
-                    return (
-                      <div
-                        key={schoolId}
-                        className={`daobody-school-gate-row ${admission.eligible ? 'is-eligible' : ''}`}
-                        style={{ '--school-pigment': theme.pigment } as CSSProperties}
-                      >
-                        <div className="daobody-school-gate-copy">
-                          <div className="daobody-school-gate-top">
-                            <strong>{entry.name}</strong>
-                            <span className="num-tabular">
-                              {isJoinedThis
-                                ? '本世已拜入'
-                                : metThis
-                                  ? `${reading.label}已达标（${Math.floor(current)}/${req}）`
-                                  : `距准入差 ${Math.ceil(req - current)}（${Math.floor(current)}/${req}）`}
-                            </span>
-                          </div>
-                          <div className="school-gate-track" aria-hidden="true">
-                            <span style={{ width: `${pct}%` }} />
-                          </div>
+              <div className="daobody-school-gate-list">
+                {relatedSchools.map(([schoolId, entry]) => {
+                  const req = entry.requirements[selected]!;
+                  const pct = Math.min(100, Math.round((reading.value / Math.max(1, req)) * 100));
+                  const admission = admissionsBySchool[schoolId];
+                  const theme = SCHOOL_THEME[schoolId];
+                  return (
+                    <div
+                      key={schoolId}
+                      className={`daobody-school-gate-row ${admission.eligible ? 'is-eligible' : ''}`}
+                      style={{ '--school-pigment': theme.pigment } as CSSProperties}
+                    >
+                      <div className="daobody-school-gate-copy">
+                        <div className="daobody-school-gate-top">
+                          <strong>{entry.name}</strong>
+                          <span className="num-tabular">{Math.floor(reading.value)}/{req}</span>
                         </div>
-
-                        {!state.activeSchoolId && admission.eligible && canJumpSchool && (
-                          <button
-                            type="button"
-                            className="ink-primary glow-gold-ready daobody-join-jump"
-                            onClick={() => jumpTo('school')}
-                          >
-                            前往拜师 <ArrowUpRight size={13} aria-hidden="true" />
-                          </button>
-                        )}
+                        <div className="school-gate-track" aria-hidden="true">
+                          <span style={{ width: `${pct}%` }} />
+                        </div>
                       </div>
-                    );
-                  })}
-                </div>
+                      {admission.eligible && (
+                        <button type="button" className="ink-primary daobody-join-jump" onClick={() => jumpTo('school')}>
+                          拜师 <ArrowUpRight size={13} aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
 
-            <div className="daobody-sources-box">
-              <div className="daobody-sources-head">
-                <span className="daobody-box-label">从何而来</span>
-                <span className="ink-caption">按各系统贡献占比排列</span>
-              </div>
-              <ul className="daobody-source-list num-tabular">
-                {positiveSources.slice(0, 8).map((source) => {
-                  const share = Math.max(1, Math.round((source.value / positiveSum) * 100));
-                  return (
-                    <li key={source.label} className="daobody-source-row">
-                      <div className="daobody-source-meta">
-                        <span className="daobody-source-name"><TermText text={source.label} /></span>
-                        <span className="daobody-source-val">+{formatNumber(source.value)} <b>{share}%</b></span>
-                      </div>
-                      <div className="daobody-source-track" aria-hidden="true">
-                        <span style={{ width: `${Math.min(100, share)}%`, backgroundColor: meta.color }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-              <p className="ink-caption daobody-hint">
-                提升指引：<TermText text={GLOSSARY[selected].howToGain} />
-              </p>
-            </div>
+            <ul className="daobody-source-list num-tabular">
+              {positiveSources.slice(0, 6).map((source) => {
+                const share = Math.max(1, Math.round((source.value / positiveSum) * 100));
+                return (
+                  <li key={source.label} className="daobody-source-row">
+                    <div className="daobody-source-meta">
+                      <span className="daobody-source-name">{source.label}</span>
+                      <span className="daobody-source-val">+{formatNumber(source.value)} <b>{share}%</b></span>
+                    </div>
+                    <div className="daobody-source-track" aria-hidden="true">
+                      <span style={{ width: `${Math.min(100, share)}%`, backgroundColor: meta.color }} />
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
 
-            <div className="sheet-actions">
-              {TEMPERABLE_ATTRIBUTES.has(selected) && (
-                <button type="button" className="ink-primary" onClick={() => openSheet('shell:temper')}>
-                  <Flame size={14} aria-hidden="true" />前往淬体与推演
-                </button>
-              )}
-              {canJumpSystem && (
-                <button
-                  type="button"
-                  className="ink-action"
-                  onClick={() => jumpTo(targetSystem)}
-                >
+            {canJumpSystem && (
+              <div className="sheet-actions">
+                <button type="button" className="ink-action" onClick={() => jumpTo(targetSystem)}>
                   前往{SYSTEM_LABELS[targetSystem]} <ArrowUpRight size={14} aria-hidden="true" />
                 </button>
-              )}
-            </div>
+              </div>
+            )}
           </section>
         </div>
       )}

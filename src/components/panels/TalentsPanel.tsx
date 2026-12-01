@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { Check, Compass, Lock, RotateCcw, Sparkles } from 'lucide-react';
+import { Check, Compass, Flame, Lock, RotateCcw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
+import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { getRealmByIndex } from '../../data/realms';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import {
@@ -16,7 +17,6 @@ import {
 import {
   deductionTalentCost,
   hasTalent,
-  primaryTalentWish,
   talentRespecCost,
   talentUnlockStatus,
 } from '../../engine/talentEngine';
@@ -36,13 +36,13 @@ interface StarCoord {
 
 const SIDE_BRANCH_ORDER: readonly SideBranch[] = ['cave', 'sword', 'alchemy', 'fortune', 'spirit'];
 
-const BRANCH_STYLE: Record<TalentBranch, { short: string; motif: string; pigment: string; glow: string; rune: string }> = {
-  path: { short: '主干', motif: '大道脊柱 · 贯通诸境', pigment: '#f3cb74', glow: '#f3cb7455', rune: '道' },
-  cave: { short: '洞天', motif: '五方阵眼 · 洞天即身', pigment: '#6fd8b4', glow: '#5fcfa855', rune: '阵' },
-  sword: { short: '剑道', motif: '青锋伐戮 · 剑意无垠', pigment: '#7fd4f5', glow: '#6cc8ee55', rune: '剑' },
-  alchemy: { short: '丹毒', motif: '丹火异煞 · 以煞养道', pigment: '#c397f7', glow: '#b280ee55', rune: '丹' },
-  fortune: { short: '天机', motif: '气运筹算 · 气运加身', pigment: '#f2c464', glow: '#eab44c55', rune: '机' },
-  spirit: { short: '神念', motif: '万念分身 · 万念归一', pigment: '#9da4fa', glow: '#8b92f055', rune: '念' },
+const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; glow: string; rune: string }> = {
+  path: { short: '主干', pigment: '#f3cb74', glow: '#f3cb7455', rune: '道' },
+  cave: { short: '洞天', pigment: '#6fd8b4', glow: '#5fcfa855', rune: '阵' },
+  sword: { short: '剑道', pigment: '#7fd4f5', glow: '#6cc8ee55', rune: '剑' },
+  alchemy: { short: '丹毒', pigment: '#c397f7', glow: '#b280ee55', rune: '丹' },
+  fortune: { short: '天机', pigment: '#f2c464', glow: '#eab44c55', rune: '机' },
+  spirit: { short: '神念', pigment: '#9da4fa', glow: '#8b92f055', rune: '念' },
 };
 
 const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }> = [
@@ -65,41 +65,11 @@ const PATH_COORDS: readonly StarCoord[] = [
 ];
 
 const SIDE_COORDS: Record<SideBranch, readonly StarCoord[]> = {
-  cave: [
-    { x: 14, y: 72 },
-    { x: 32, y: 42 },
-    { x: 51, y: 66 },
-    { x: 69, y: 38 },
-    { x: 86, y: 26 },
-  ],
-  sword: [
-    { x: 13, y: 74 },
-    { x: 31, y: 56 },
-    { x: 49, y: 44 },
-    { x: 68, y: 32 },
-    { x: 86, y: 22 },
-  ],
-  alchemy: [
-    { x: 14, y: 68 },
-    { x: 32, y: 38 },
-    { x: 50, y: 62 },
-    { x: 68, y: 36 },
-    { x: 86, y: 26 },
-  ],
-  fortune: [
-    { x: 14, y: 70 },
-    { x: 32, y: 52 },
-    { x: 51, y: 34 },
-    { x: 69, y: 54 },
-    { x: 86, y: 24 },
-  ],
-  spirit: [
-    { x: 14, y: 66 },
-    { x: 32, y: 36 },
-    { x: 50, y: 56 },
-    { x: 68, y: 30 },
-    { x: 86, y: 24 },
-  ],
+  cave: [{ x: 14, y: 72 }, { x: 32, y: 42 }, { x: 51, y: 66 }, { x: 69, y: 38 }, { x: 86, y: 26 }],
+  sword: [{ x: 13, y: 74 }, { x: 31, y: 56 }, { x: 49, y: 44 }, { x: 68, y: 32 }, { x: 86, y: 22 }],
+  alchemy: [{ x: 14, y: 68 }, { x: 32, y: 38 }, { x: 50, y: 62 }, { x: 68, y: 36 }, { x: 86, y: 26 }],
+  fortune: [{ x: 14, y: 70 }, { x: 32, y: 52 }, { x: 51, y: 34 }, { x: 69, y: 54 }, { x: 86, y: 24 }],
+  spirit: [{ x: 14, y: 66 }, { x: 32, y: 36 }, { x: 50, y: 56 }, { x: 68, y: 30 }, { x: 86, y: 24 }],
 };
 
 function defaultSideBranch(unlocked: string[], wish: ArchetypeTag | null): SideBranch {
@@ -121,6 +91,7 @@ export function TalentsPanel() {
     hasTalent(state, 'path_breath') ? defaultSideBranch(state.unlockedTalents, state.wishArchetype) : 'path',
   );
   const [litPulseId, setLitPulseId] = useState<string | null>(null);
+  const [enlightFlash, setEnlightFlash] = useState<string | null>(null);
 
   useEffect(() => {
     if (!litPulseId) return;
@@ -128,30 +99,29 @@ export function TalentsPanel() {
     return () => window.clearTimeout(timer);
   }, [litPulseId]);
 
+  useEffect(() => {
+    if (!enlightFlash) return;
+    const timer = window.setTimeout(() => setEnlightFlash(null), 2200);
+    return () => window.clearTimeout(timer);
+  }, [enlightFlash]);
+
   const nodesByBranch = useMemo(() => {
     const grouped: Record<TalentBranch, TalentNode[]> = {
-      path: [],
-      cave: [],
-      sword: [],
-      alchemy: [],
-      fortune: [],
-      spirit: [],
+      path: [], cave: [], sword: [], alchemy: [], fortune: [], spirit: [],
     };
     for (const node of TALENT_NODES) grouped[node.branch].push(node);
     return grouped;
   }, []);
 
   const conversionCost = deductionTalentCost(state);
-  const canConvert =
-    state.realmIndex >= 1 &&
-    state.deductionPoints >= conversionCost &&
-    state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT &&
-    state.talentPointsEarned < TALENT_POINT_LIMIT;
+  const exchangesRemaining = state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT && state.talentPointsEarned < TALENT_POINT_LIMIT;
+  const canBurnSpirit = state.spirit >= DEDUCTION_SPIRIT_COST;
+  const canConvertNow = state.realmIndex >= 1 && exchangesRemaining && state.deductionPoints >= conversionCost;
+  const canEnlighten = canBurnSpirit || canConvertNow;
 
   const respecCost = talentRespecCost(state);
   const canRespec = state.unlockedTalents.length > 0 && state.spirit >= respecCost;
   const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
-  const mainWish = primaryTalentWish(state);
 
   const activeNodeId = sheet?.startsWith('talents:node:') ? sheet.slice('talents:node:'.length) : null;
   const activeNode = activeNodeId ? TALENT_MAP[activeNodeId] : null;
@@ -170,9 +140,38 @@ export function TalentsPanel() {
     inkSynth.playChime(1);
   }
 
-  function handleConvert() {
-    if (!state.convertDeductionToTalentPoint()) return;
-    inkSynth.playChime(4);
+  // Unified one-click 燃念悟道: burns Spirit into starlight deduction & immediately crystallizes a talent point when ready.
+  function handleEnlighten() {
+    let burned = false;
+    let gainedPoint = false;
+    const beforeDeduce = useGameStore.getState().deductionPoints;
+
+    if (useGameStore.getState().spirit >= DEDUCTION_SPIRIT_COST) {
+      burned = state.myriadDeduce(1);
+    }
+
+    const fresh = useGameStore.getState();
+    const cost = deductionTalentCost(fresh);
+    if (
+      fresh.realmIndex >= 1 &&
+      fresh.deductionPoints >= cost &&
+      fresh.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT &&
+      fresh.talentPointsEarned < TALENT_POINT_LIMIT
+    ) {
+      gainedPoint = state.convertDeductionToTalentPoint();
+    }
+
+    if (!burned && !gainedPoint) return;
+
+    if (gainedPoint) {
+      inkSynth.playBreakthrough();
+      setEnlightFlash('星光凝成 · 悟道点 +1');
+    } else {
+      inkSynth.playChime(4);
+      const after = useGameStore.getState();
+      const delta = after.deductionPoints - beforeDeduce;
+      setEnlightFlash(`神识化星 +${delta.toFixed(1)} · 神识与气运精进`);
+    }
   }
 
   function handleWish(next: ArchetypeTag | null) {
@@ -205,14 +204,12 @@ export function TalentsPanel() {
         style={{ '--branch-pigment': style.pigment, '--branch-glow': style.glow } as CSSProperties}
       >
         <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {/* Decorative celestial rings */}
           {!compactSpine && (
             <>
               <circle cx="86" cy="24" r="14" className="talent-constellation-halo" vectorEffect="non-scaling-stroke" />
               <circle cx="86" cy="24" r="22" className="talent-constellation-halo is-outer" vectorEffect="non-scaling-stroke" />
             </>
           )}
-          {/* Root tether for side branches */}
           {!compactSpine && coords[0] && (
             <line
               x1="0"
@@ -248,12 +245,6 @@ export function TalentsPanel() {
           })}
         </svg>
 
-        {!compactSpine && (
-          <div className={`talent-root-anchor ${rootUnlocked ? 'is-lit' : ''}`} aria-hidden="true">
-            <span>{rootUnlocked ? '一炁已通' : '需先悟「一炁开天」'}</span>
-          </div>
-        )}
-
         {nodes.map((node, index) => {
           const coord = coords[index];
           const status = talentUnlockStatus(state, node);
@@ -270,7 +261,7 @@ export function TalentsPanel() {
               data-status={status}
               style={{ left: `${coord.x}%`, top: `${coord.y}%` }}
               onClick={() => openSheet(`talents:node:${node.id}`)}
-              aria-label={`${node.name}，${TALENT_BRANCHES[node.branch].name}，${node.keystone ? '终极质变大节点，' : ''}${
+              aria-label={`${node.name}，${TALENT_BRANCHES[node.branch].name}，${
                 isLit ? '已参悟' : isReady ? `可参悟，消耗 ${node.cost} 悟道点` : `未解锁，需 ${realmName}`
               }`}
             >
@@ -300,53 +291,48 @@ export function TalentsPanel() {
     );
   }
 
-  const activeSideMeta = BRANCH_STYLE[sideBranch];
-  const activeSideStats = branchStats(sideBranch);
   const pathStats = branchStats('path');
 
   const statusBar = (
     <>
       <span className="ink-tag ink-tag-gold talent-points-pill num-tabular">
         <Sparkles size={13} aria-hidden="true" />
-        <TermText text="悟道点" />
-        <strong>{state.talentPoints}</strong>
-        <small>/{state.talentPointsEarned}</small>
+        悟道点 <strong>{state.talentPoints}</strong>
       </span>
-      <span className="ink-tag num-tabular">
-        已悟 {state.unlockedTalents.length}/{TALENT_NODES.length}
-      </span>
+      <span className="ink-tag num-tabular">神识 {formatNumber(state.spirit)}</span>
       {pendingPicks > 0 && (
         <button
           type="button"
           className="ink-action glow-gold-ready talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
-          <Sparkles size={13} aria-hidden="true" />
-          天机择宝 ×{pendingPicks}
+          <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
         </button>
       )}
     </>
   );
 
+  const enlightenSub = canConvertNow
+    ? '凝 +1 点'
+    : exchangesRemaining
+      ? `${state.deductionPoints.toFixed(1)}/${conversionCost}`
+      : '化神识';
+
   return (
-    <SceneFrame variant="talents" title="问道天赋星盘" status={statusBar}>
+    <SceneFrame variant="talents" title="问道星盘" status={statusBar}>
       <div className="talent-stage">
         <div className="talent-control-bar">
           <div className="talent-control-actions">
             <button
               type="button"
-              className={`ink-action talent-convert-btn ${canConvert ? 'glow-jade-action' : ''}`}
-              disabled={!canConvert}
-              onClick={handleConvert}
-              title={`消耗 ${conversionCost} 推演点换取 1 悟道点（当前推演点 ${formatNumber(state.deductionPoints)}）`}
+              className={`ink-action talent-convert-btn ${canConvertNow ? 'glow-gold-ready' : canBurnSpirit ? 'glow-jade-action' : ''}`}
+              disabled={!canEnlighten}
+              onClick={handleEnlighten}
+              title="将神识化作星光与悟道点，并提升神识与气运"
             >
-              <Sparkles size={14} aria-hidden="true" />
-              <span>万念化悟道点</span>
-              <small className="num-tabular">
-                {state.deductionTalentExchanges >= DEDUCTION_EXCHANGE_LIMIT
-                  ? '已满'
-                  : `${conversionCost}推演 · ${state.deductionTalentExchanges}/${DEDUCTION_EXCHANGE_LIMIT}`}
-              </small>
+              <Flame size={14} aria-hidden="true" />
+              <span>燃念悟道</span>
+              <small className="num-tabular">{enlightenSub}</small>
             </button>
 
             <button
@@ -354,18 +340,16 @@ export function TalentsPanel() {
               className="ink-action talent-respec-btn"
               disabled={!state.unlockedTalents.length}
               onClick={() => openSheet('talents:respec')}
-              title={respecCost ? `洗点返还全部悟道点，需 ${respecCost} 神识` : '本世首次洗点免费'}
+              title={respecCost ? `归元洗点需 ${respecCost} 神识` : '本世首次免费'}
             >
               <RotateCcw size={13} aria-hidden="true" />
-              <span>归元洗点</span>
-              <small className="num-tabular">{respecCost ? `${respecCost}神识` : '免费'}</small>
+              <span>洗点</span>
             </button>
           </div>
 
-          <div className="wish-strip talent-wish-strip" role="group" aria-label="本世道心牵引">
+          <div className="wish-strip talent-wish-strip" role="group" aria-label="道心牵引">
             <span className="wish-label">
-              <Compass size={14} aria-hidden="true" />
-              <TermText text="道心牵引" />
+              <Compass size={13} aria-hidden="true" />道心
             </span>
             <div className="wish-pills">
               {WISH_OPTIONS.map((option) => {
@@ -378,7 +362,7 @@ export function TalentsPanel() {
                     data-archetype={option.value ?? 'none'}
                     aria-pressed={active}
                     disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
-                    title={state.wishArchetype && !active ? `更换牵引需 ${WISH_CHANGE_SPIRIT} 神识` : undefined}
+                    title={state.wishArchetype && !active ? `更换需 ${WISH_CHANGE_SPIRIT} 神识` : undefined}
                     onClick={() => handleWish(option.value)}
                   >
                     {option.label}
@@ -389,8 +373,13 @@ export function TalentsPanel() {
           </div>
         </div>
 
-        {/* Mobile 6-branch switcher (hidden on wide desktop where spine + side split) */}
-        <div className="talent-mobile-tabs" role="tablist" aria-label="切换星盘分枝">
+        {enlightFlash && (
+          <p className="talent-enlight-flash num-tabular" role="status">
+            <Sparkles size={13} aria-hidden="true" />{enlightFlash}
+          </p>
+        )}
+
+        <div className="talent-mobile-tabs" role="tablist" aria-label="切换星枝">
           {(['path', ...SIDE_BRANCH_ORDER] as const).map((branch) => {
             const meta = BRANCH_STYLE[branch];
             const info = branchStats(branch);
@@ -411,35 +400,30 @@ export function TalentsPanel() {
               >
                 <span>{meta.short}</span>
                 <em className="num-tabular">{info.lit}/{info.total}</em>
-                {info.ready && <i className="talent-pill-dot" aria-label="有可点亮星点" />}
+                {info.ready && <i className="talent-pill-dot" aria-label="可点亮" />}
               </button>
             );
           })}
         </div>
 
         <div className="talent-constellation-grid" data-mobile-branch={mobileBranch}>
-          {/* Spine column: always shown on desktop, toggled on mobile */}
           <section
             className={`talent-pane talent-spine-pane ${mobileBranch === 'path' ? 'is-mobile-active' : ''}`}
-            aria-label="主干大道星枝"
+            aria-label="主干大道"
           >
             <header className="talent-pane-head">
-              <div>
-                <h3>主干大道</h3>
-                <span className="talent-pane-sub">{BRANCH_STYLE.path.motif}</span>
-              </div>
+              <h3>主干大道</h3>
               <span className="ink-tag ink-tag-gold num-tabular">{pathStats.lit}/{pathStats.total}</span>
             </header>
             {renderConstellation('path', PATH_COORDS, true)}
           </section>
 
-          {/* Side branch column */}
           <section
             className={`talent-pane talent-side-pane ${mobileBranch !== 'path' ? 'is-mobile-active' : ''}`}
-            aria-label={`${TALENT_BRANCHES[sideBranch].name}星枝`}
+            aria-label={TALENT_BRANCHES[sideBranch].name}
           >
             <header className="talent-pane-head is-side">
-              <div className="talent-side-tabs" role="tablist" aria-label="切换五大旁系星枝">
+              <div className="talent-side-tabs" role="tablist" aria-label="五大旁系">
                 {SIDE_BRANCH_ORDER.map((branch) => {
                   const meta = BRANCH_STYLE[branch];
                   const info = branchStats(branch);
@@ -456,28 +440,14 @@ export function TalentsPanel() {
                     >
                       <span>{meta.short}</span>
                       <em className="num-tabular">{info.lit}/{info.total}</em>
-                      {info.ready && <i className="talent-pill-dot" aria-label="有可点亮星点" />}
+                      {info.ready && <i className="talent-pill-dot" aria-label="可点亮" />}
                     </button>
                   );
                 })}
               </div>
-              <div className="talent-side-caption">
-                <strong style={{ color: activeSideMeta.pigment }}>{TALENT_BRANCHES[sideBranch].name}</strong>
-                <span>{activeSideMeta.motif}</span>
-                <em className="num-tabular">{activeSideStats.lit}/{activeSideStats.total}</em>
-              </div>
             </header>
 
             {renderConstellation(sideBranch, SIDE_COORDS[sideBranch], false)}
-
-            <footer className="talent-pane-foot">
-              <span>点击任意星印查勘前置并参悟；末端菱形大星印为<strong>质变星印</strong>。</span>
-              {mainWish && (
-                <span className="talent-main-wish">
-                  当前主修感应：<b>{ARCHETYPE_LABEL[mainWish]}</b>
-                </span>
-              )}
-            </footer>
           </section>
         </div>
       </div>
@@ -486,7 +456,7 @@ export function TalentsPanel() {
         <InkSheet
           id={sheet}
           title={activeNode.name}
-          eyebrow={`${TALENT_BRANCHES[activeNode.branch].name} · ${activeNode.keystone ? '终极质变星印' : '星盘星点'} · ${getRealmByIndex(activeNode.minRealm).name}`}
+          eyebrow={`${TALENT_BRANCHES[activeNode.branch].name} · ${getRealmByIndex(activeNode.minRealm).name}`}
         >
           <div
             className={`talent-sheet-hero ${activeNode.keystone ? 'is-keystone' : ''}`}
@@ -498,10 +468,9 @@ export function TalentsPanel() {
             <div className="talent-sheet-copy">
               <div className="ink-tags">
                 <span className={`ink-tag ${activeNode.keystone ? 'ink-tag-gold' : ''}`}>
-                  {activeNode.keystone ? '质变大节点' : '基础星点'}
+                  {activeNode.keystone ? '质变星印' : `${activeNode.cost} 悟道点`}
                 </span>
-                <span className="ink-tag num-tabular">消耗 {activeNode.cost} 悟道点</span>
-                {activeNodeStatus === 'unlocked' && <span className="ink-tag ink-tag-jade">已参悟点亮</span>}
+                {activeNodeStatus === 'unlocked' && <span className="ink-tag ink-tag-jade">已参悟</span>}
               </div>
               <p className="talent-sheet-desc">
                 <TermText text={activeNode.description} />
@@ -511,29 +480,25 @@ export function TalentsPanel() {
 
           <ul className="talent-req-list num-tabular">
             <li className={state.realmIndex >= activeNode.minRealm ? 'is-met' : 'is-short'}>
-              <span>境界要求</span>
-              <strong>{getRealmByIndex(activeNode.minRealm).name}（{state.realmIndex >= activeNode.minRealm ? '已达标' : '未达标'}）</strong>
+              <span>境界</span>
+              <strong>{getRealmByIndex(activeNode.minRealm).name}</strong>
             </li>
             {activeNode.requires && (
               <li className={hasTalent(state, activeNode.requires) ? 'is-met' : 'is-short'}>
-                <span>前置星印</span>
-                <strong>
-                  {TALENT_MAP[activeNode.requires].name}（{hasTalent(state, activeNode.requires) ? '已点亮' : '未参悟'}）
-                </strong>
+                <span>前置</span>
+                <strong>{TALENT_MAP[activeNode.requires].name}</strong>
               </li>
             )}
             <li className={state.talentPoints >= activeNode.cost || activeNodeStatus === 'unlocked' ? 'is-met' : 'is-short'}>
-              <span>悟道点储备</span>
-              <strong>
-                {activeNodeStatus === 'unlocked' ? '已消耗入盘' : `${state.talentPoints} / ${activeNode.cost} 点`}
-              </strong>
+              <span>悟道点</span>
+              <strong>{activeNodeStatus === 'unlocked' ? '已入盘' : `${state.talentPoints} / ${activeNode.cost}`}</strong>
             </li>
           </ul>
 
           <div className="sheet-actions">
             {activeNodeStatus === 'unlocked' ? (
               <button type="button" className="ink-action" disabled>
-                <Check size={15} aria-hidden="true" /> 已参悟点亮
+                <Check size={15} aria-hidden="true" /> 已参悟
               </button>
             ) : (
               <button
@@ -544,12 +509,12 @@ export function TalentsPanel() {
               >
                 <Sparkles size={15} aria-hidden="true" />
                 {activeNodeStatus === 'available'
-                  ? `参悟点亮（消耗 ${activeNode.cost} 悟道点）`
+                  ? `参悟点亮 (${activeNode.cost}点)`
                   : activeNodeStatus === 'realm'
-                    ? `需先突破至${getRealmByIndex(activeNode.minRealm).name}`
+                    ? `需${getRealmByIndex(activeNode.minRealm).name}`
                     : activeNodeStatus === 'prerequisite'
-                      ? `需先点亮【${TALENT_MAP[activeNode.requires!].name}】`
-                      : `悟道点不足（需 ${activeNode.cost} 点）`}
+                      ? `先悟${TALENT_MAP[activeNode.requires!].name}`
+                      : `悟道点不足`}
               </button>
             )}
           </div>
@@ -557,35 +522,18 @@ export function TalentsPanel() {
       )}
 
       {sheet === 'talents:respec' && (
-        <InkSheet
-          id="talents:respec"
-          title="归元洗点 · 重演星盘"
-          eyebrow={`返还全部 ${state.talentPointsEarned} 悟道点`}
-        >
-          <p>
-            <TermText text="洗点将清空本世已点亮的全部星印，并全额返还悟道点以便改换流派构筑。" />
-          </p>
+        <InkSheet id="talents:respec" title="归元洗点" eyebrow={`返还 ${state.talentPointsEarned} 悟道点`}>
+          <p>清空本世星印并全额返还悟道点。</p>
           <dl className="sheet-metrics num-tabular">
-            <div>
-              <dt>当前已点亮</dt>
-              <dd>{state.unlockedTalents.length} 枚星印</dd>
-            </div>
-            <div>
-              <dt>洗点消耗</dt>
-              <dd>{respecCost === 0 ? '本世首次免费' : `${formatNumber(respecCost)} 神识（当前 ${formatNumber(state.spirit)}）`}</dd>
-            </div>
+            <div><dt>已点亮</dt><dd>{state.unlockedTalents.length} 枚</dd></div>
+            <div><dt>消耗</dt><dd>{respecCost === 0 ? '首次免费' : `${formatNumber(respecCost)} 神识`}</dd></div>
           </dl>
           <div className="sheet-actions">
-            <button
-              type="button"
-              className="ink-primary"
-              disabled={!canRespec}
-              onClick={handleRespec}
-            >
+            <button type="button" className="ink-primary" disabled={!canRespec} onClick={handleRespec}>
               <RotateCcw size={14} aria-hidden="true" />
-              {canRespec ? '确认归元洗点' : `神识不足（需 ${formatNumber(respecCost)}）`}
+              {canRespec ? '确认洗点' : '神识不足'}
             </button>
-            <button type="button" className="ink-action" onClick={closeSheet}>暂且保留</button>
+            <button type="button" className="ink-action" onClick={closeSheet}>保留</button>
           </div>
         </InkSheet>
       )}

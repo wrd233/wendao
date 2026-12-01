@@ -55,7 +55,10 @@ export function AlchemyPanel() {
   const count = inventory.reduce((total, pill) => total + (state.pills[pill.id] ?? 0), 0);
 
   return (
-    <SceneFrame variant="alchemy" title="控火丹房" status={<span className="ink-tag ink-tag-violet"><Skull size={14} aria-hidden="true" />丹毒 {formatNumber(state.pillToxicity)}</span>}
+    <SceneFrame variant="alchemy" title="控火丹房" status={<>
+      <span className="ink-tag num-tabular">神识 {formatNumber(state.spirit)}</span>
+      <span className="ink-tag ink-tag-violet num-tabular"><Skull size={13} aria-hidden="true" />丹毒 {formatNumber(state.pillToxicity)}</span>
+    </>}
       tools={<>
         <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}><BookOpen size={15} aria-hidden="true" />丹方</button>
         <button className="ink-action" onClick={() => openSheet('alchemy:experiment')}><Leaf size={15} aria-hidden="true" />试药</button>
@@ -183,7 +186,7 @@ export function AlchemyPanel() {
           <div><dt>压炉</dt><dd>{suppressionCost(preview)} 神识</dd></div>
           <div><dt>毒伤</dt><dd>×{stats.poisonDamageMultiplier.toFixed(2)}</dd></div>
         </dl>
-        <p><TermText text={`丹毒折算 ${formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))}（含软上限）。压炉成丹可收 ${2 + (destiny?.bonusPills ?? 0)} 枚，试药需配伍正确。`} /></p>
+        <p>压炉成丹收 {2 + (destiny?.bonusPills ?? 0)} 枚 · 有效丹毒 {formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))}。</p>
         {preview.corrupted && <p>本炉炸炉会留下 2 枚淬煞废丹。</p>}
         {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
         <div className="sheet-actions"><button className="ink-action" aria-pressed={state.alchemy.autoCraft} onClick={state.toggleAutoCraft}>
