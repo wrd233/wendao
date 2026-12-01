@@ -94,6 +94,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     towerTokenWave: state.towerTokenWave,
     gacha: state.gacha,
     ...schoolLegacy(state, base),
+    defeatedMasters: state.defeatedMasters,
     pendingCuratedPick: state.pendingCuratedPick,
     queuedCuratedPicks: state.queuedCuratedPicks,
     relicStars: carriedRelic ? { ...base.relicStars, [carriedRelic]: state.relicStars[carriedRelic] ?? 1 } : base.relicStars,

@@ -16,6 +16,7 @@ export const SYSTEM_GUIDES: Record<SystemId, readonly SystemGuideSegment[]> = {
   ],
   meridian: [{ text: '吐纳与冲穴积攒' }, { text: '灵气、神识', tone: 'jade' },
     { text: '，供' }, { text: '破境、淬体与推演', tone: 'gold' }, { text: '。前世道忆可自动冲穴', tone: 'violet' }],
+  arena: [{ text: '选高手上擂台，冲刺躲招攒怒气，首胜加六维并领秘宝。' }],
   combat: [{ text: '锁妖塔掉落' }, { text: '灵石与古宝', tone: 'jade' },
     { text: '，供' }, { text: '布阵与藏剑', tone: 'gold' }, { text: '。拓印可在闭关中扫荡', tone: 'violet' }],
   cave: [{ text: '相生洞府产' }, { text: '灵气、神识与灵草', tone: 'jade' },

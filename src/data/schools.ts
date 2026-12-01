@@ -1,3 +1,4 @@
+import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { CaveEvalSummary } from '../engine/caveGrid';
 import { PILL_MAP } from './pills';
 import { RELIC_MAP, TECHNIQUE_MAP } from './relicsAndTechniques';
@@ -90,3 +91,74 @@ function swordStar(state: GameState) {
     ...state.equippedRelics.filter((id) => RELIC_MAP[id].archetype === 'sword').map((id) => state.relicStars[id] ?? 1),
     ...state.equippedTechniques.filter((id) => TECHNIQUE_MAP[id].archetype === 'sword').map((id) => state.techniqueStars[id] ?? 1));
 }
+
+export const SCHOOL_RANK_TITLES = ['外门', '内门', '真传', '首席', '护法长老'] as const;
+export type SchoolRank = 1 | 2 | 3 | 4 | 5;
+export const MAX_SCHOOL_RANK = 5;
+export const schoolRankScale = (rank: SchoolRank | 0) => 1 + .25 * Math.max(0, rank - 1);
+
+type RankGate = readonly [name: string, openingLine: string, awakeningLine: string, patterns: DuelOpponent['patterns']];
+
+const SCHOOL_GATES = {
+  qingyun: [
+    ['师兄宋闻松', '接我三剑，便可入内门。', '你的剑很稳。我再快一分。', ['blink_slash', 'spiral_barrage', 'cross_grid']],
+    ['教习裴照水', '真传要会接阵中之剑。', '听水剑阵，起！', ['cross_grid', 'blink_slash', 'golden_reflect']],
+    ['首席葛青垣', '你能从万剑中辨出真锋吗？', '这一剑，我留了三年。', ['spiral_barrage', 'blink_slash', 'cross_grid', 'turret_summon']],
+    ['执剑长老谢停云', '护住自己的阵脚，再来接剑。', '开剑冢，取我的本命剑。', ['blink_slash', 'cross_grid', 'golden_reflect', 'spiral_barrage']],
+  ],
+  baicao: [
+    ['师姐柳青艾', '试试你认不认得谷里的药火。', '认得药，还得躲得过毒。', ['hazard_zones', 'spiral_barrage', 'blink_slash']],
+    ['掌炉师兄许丹岑', '炉火未定，先留意脚下。', '这炉改用猛火。', ['hazard_zones', 'turret_summon', 'cross_grid']],
+    ['首席姜紫苓', '三片药圃，只留一条走道。', '我再添几株见血藤。', ['turret_summon', 'hazard_zones', 'spiral_barrage', 'golden_reflect']],
+    ['执炉长老白苍术', '能守住这台，才可替谷中护炉。', '百草同燃，火走八方。', ['hazard_zones', 'cross_grid', 'turret_summon', 'blink_slash']],
+  ],
+  xuantian: [
+    ['师兄程守方', '找出两架墨傀的夹角。', '换阵眼，看你跟不跟得上。', ['turret_summon', 'cross_grid', 'spiral_barrage']],
+    ['教习祝九宫', '九宫阵中只留一个生门。', '生门易位，你再找一次。', ['cross_grid', 'hazard_zones', 'turret_summon']],
+    ['首席周移斗', '打碎阵脚之前，休想近身。', '阵脚已破，我身即阵眼。', ['turret_summon', 'golden_reflect', 'cross_grid', 'blink_slash']],
+    ['执阵长老梁定枢', '护法须能在乱阵之中辨位。', '四象齐动，一步都不能错。', ['cross_grid', 'spiral_barrage', 'turret_summon', 'hazard_zones']],
+  ],
+  wanbao: [
+    ['师姐钱袖珠', '一进一退，算清再出手。', '我拿出压箱的那口钟。', ['golden_reflect', 'blink_slash', 'spiral_barrage']],
+    ['掌柜穆青筹', '账簿合上，咱们按擂台规矩来。', '我还有两架宝傀压阵。', ['turret_summon', 'golden_reflect', 'cross_grid']],
+    ['首席阮藏锋', '见过法器，也得知道怎么拆招。', '那就轮到我的镇楼宝了。', ['golden_reflect', 'hazard_zones', 'turret_summon', 'blink_slash']],
+    ['护楼长老金停秤', '想替万宝楼护货，先接一趟劫镖。', '满匣法宝，现在一并开封。', ['turret_summon', 'golden_reflect', 'spiral_barrage', 'cross_grid']],
+  ],
+  jiuyou: [
+    ['师兄屠夜舟', '受不得魔息，就早些退下。', '还站着？把剩的煞气也接住。', ['hazard_zones', 'blink_slash', 'spiral_barrage']],
+    ['教习虞骨灯', '这台四角都有我的灯。', '灭灯之后，你还能辨路么？', ['spiral_barrage', 'hazard_zones', 'golden_reflect']],
+    ['首席宁沉鸦', '我的步法专找你的盲侧。', '再看看我真正的身法。', ['blink_slash', 'hazard_zones', 'turret_summon', 'cross_grid']],
+    ['执法长老殷无烛', '过了这一场，九幽殿门由你亲守。', '殿中积煞，尽听号令。', ['hazard_zones', 'golden_reflect', 'cross_grid', 'blink_slash']],
+  ],
+} satisfies Record<SchoolId, readonly [RankGate, RankGate, RankGate, RankGate]>;
+
+const RANK_DUEL_STATS = [
+  { maxHp: 760, damage: 26, speed: 99, talentPoints: 1, tokens: 2 },
+  { maxHp: 1700, damage: 43, speed: 111, talentPoints: 2, tokens: 3 },
+  { maxHp: 3850, damage: 69, speed: 124, talentPoints: 3, tokens: 5 },
+  { maxHp: 8200, damage: 112, speed: 137, talentPoints: 4, tokens: 8 },
+] as const;
+
+const SCHOOL_RANGES = { qingyun: 145, baicao: 270, xuantian: 285, wanbao: 220, jiuyou: 180 };
+
+interface SchoolRankDuel extends DuelOpponent {
+  nextRank: Exclude<SchoolRank, 1>;
+  talentPoints: number;
+  tokens: number;
+}
+
+function rankDuels(school: SchoolId): SchoolRankDuel[] {
+  return SCHOOL_GATES[school].map(([name, openingLine, awakeningLine, patterns], index) => {
+    const nextRank = (index + 2) as SchoolRankDuel['nextRank'];
+    return { ...RANK_DUEL_STATS[index], id: `${school}:rank:${nextRank}`, name, openingLine, awakeningLine,
+      patterns, preferredRange: SCHOOL_RANGES[school], nextRank };
+  });
+}
+
+export const SCHOOL_RANK_DUELS: Record<SchoolId, readonly SchoolRankDuel[]> = {
+  qingyun: rankDuels('qingyun'),
+  baicao: rankDuels('baicao'),
+  xuantian: rankDuels('xuantian'),
+  wanbao: rankDuels('wanbao'),
+  jiuyou: rankDuels('jiuyou'),
+};

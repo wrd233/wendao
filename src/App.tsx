@@ -19,6 +19,7 @@ import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { MarketPanel } from './components/panels/MarketPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
+import { ArenaPanel } from './components/panels/ArenaPanel';
 import { SchoolPanel } from './components/panels/SchoolPanel';
 import { TalentsPanel } from './components/panels/TalentsPanel';
 import { isSceneIntroId } from './data/lore';
@@ -282,6 +283,7 @@ export default function App() {
               <>
                 {activeView === 'talents' && <TalentsPanel />}
                 {activeView === 'school' && <SchoolPanel />}
+                {activeView === 'arena' && <ArenaPanel />}
                 {activeView === 'market' && <MarketPanel />}
                 {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
                 {activeView === 'combat' && (

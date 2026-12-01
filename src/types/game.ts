@@ -1,4 +1,5 @@
-import type { SchoolId } from '../data/schools';
+import type { MasterId } from '../data/arena';
+import type { SchoolId, SchoolRank } from '../data/schools';
 import type { CuratedPick } from './market';
 import type { AttributeId } from './attributes';
 import type { BazaarState, GachaState } from './market';
@@ -10,6 +11,7 @@ import type { StatModifier, TriggerRule } from './modifiers';
 export type SystemId =
   | 'meridian'
   | 'combat'
+  | 'arena'
   | 'cave'
   | 'alchemy'
   | 'market'
@@ -23,7 +25,7 @@ export type SystemId =
   | 'talents'
   | 'school';
 
-export type SceneIntroId = Exclude<SystemId, 'codex' | 'talents' | 'school'>;
+export type SceneIntroId = Exclude<SystemId, 'codex'>;
 
 export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
 
@@ -333,7 +335,9 @@ export interface GameState {
   rewardedTalentKeystones: string[];
   talentRespecs: number;
   deductionTalentExchanges: number;
+  defeatedMasters: MasterId[];
   activeSchoolId: SchoolId | null;
+  schoolRank: SchoolRank | 0;
   claimedSchoolTrials: string[];
   earnedSchoolSeals: SchoolId[];
   lifeStartTreasureDraws: number;

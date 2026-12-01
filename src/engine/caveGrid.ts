@@ -1,3 +1,4 @@
+import { schoolRankScale } from '../data/schools';
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
 import {
   buildingUpgradeCost, buildingBlueprintMultiplier, buildingLevelMultiplier, CAVE_BUILDING_MAP, ELEMENT_META,
@@ -94,21 +95,21 @@ export function caveRules(state: GameState): CaveRules {
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
     blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
     leylineAmplification: hasTalent(state, 'cave_eye') ? 1.75 : 1,
-    formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + .15 * Number(state.activeSchoolId === 'xuantian'),
+    formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + .15 * Number(state.activeSchoolId === 'xuantian') * schoolRankScale(state.schoolRank),
     doublePillBonus: hasTalent(state, 'alchemy_fire') ? .30 : 0,
     warmthBonus: hasTalent(state, 'sword_warmth') ? 1.80 : 1,
   };
 }
 
-export function caveBuildCost(state: Pick<GameState, 'activeSchoolId'>, buildingId: string) {
-  return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? .8 : 1));
+export function caveBuildCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank'>, buildingId: string) {
+  return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1));
 }
 
-export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'unlockedTalents'>, buildingId: string, level: number) {
+export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents'>, buildingId: string, level: number) {
   const base = buildingUpgradeCost(buildingId, level);
   const discount = hasTalent(state, 'cave_mason') ? .75 : 1;
   return { qi: Math.ceil(base.qi * discount),
-    stones: Math.ceil(base.stones * discount * (state.activeSchoolId === 'xuantian' ? .8 : 1)) };
+    stones: Math.ceil(base.stones * discount * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1)) };
 }
 
 export function evaluateGameCave(state: GameState): CaveEvalSummary {

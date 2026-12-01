@@ -1,3 +1,4 @@
+import { schoolRankScale } from '../data/schools';
 import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
 import type { AlchemyBatch, FireMode, FurnaceWarmup, GameState, PillConfig } from '../types/game';
@@ -12,7 +13,7 @@ export function alchemyPrivileges(state: GameState) {
     saveHerb: hasTalent(state, 'alchemy_herbs'),
     purifyWaste: hasTalent(state, 'alchemy_waste'),
     protectMainHerb: state.activeSchoolId === 'baicao',
-    spiritPerPill: state.activeSchoolId === 'baicao' ? 28 : 0,
+    spiritPerPill: state.activeSchoolId === 'baicao' ? 28 * schoolRankScale(state.schoolRank) : 0,
   };
 }
 

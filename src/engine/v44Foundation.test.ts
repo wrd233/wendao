@@ -144,11 +144,11 @@ describe('V4.4 问道星盘与师门', () => {
     expect(carried.bazaar.freeRerolls).toBe(base.bazaar.freeRerolls + 2);
   });
 
-  it('V13 无损补发已有境界及塔层奖励，V14 往返保留师门特供和待择宝', () => {
+  it('V13 无损补发已有境界及塔层奖励，当前版本往返保留师门特供和待择宝', () => {
     const state = { ...setup(4), activeTab: 'cave', bestTowerWave: 14, bodyTemperExp: 500_000,
       deductionPoints: 25, gacha: { pityEpic: 7, pityMythic: 31, totalDraws: 31, heavenShards: 3 } };
     const migrated = parseSave(JSON.stringify({ ...state, schemaVersion: 13 }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 14, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
+    expect(migrated).toMatchObject({ schemaVersion: 15, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
       deductionPoints: 25, caveLeylines: state.caveLeylines, gacha: state.gacha, bazaar: state.bazaar });
     expect(migrated.unlockedSystems).toEqual(expect.arrayContaining(['talents', 'school']));
     set({ ...migrated, spiritStones: 3_000, deductionPointsEarned: 100 });

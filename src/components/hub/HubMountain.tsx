@@ -48,6 +48,14 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     reveal: (s) => s.unlockedMeridians.length > 1 || s.bestTowerWave > 0 || s.realmIndex > 0 || s.reincarnationCount > 0,
   },
   {
+    id: 'arena',
+    label: '天骄论道',
+    icon: Swords,
+    x: 62,
+    y: 50,
+    reveal: () => true,
+  },
+  {
     id: 'cave',
     label: '五方洞府',
     icon: Grid2X2,

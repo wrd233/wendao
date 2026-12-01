@@ -2,7 +2,7 @@ import {
   BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCTS, BAZAAR_PRODUCT_MAP, BAZAAR_REROLL_BASE, BAZAAR_SLOT_COUNT,
   TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct,
 } from '../data/bazaar';
-import { SCHOOLS, type SchoolId } from '../data/schools';
+import { SCHOOLS, type SchoolId, type SchoolRank } from '../data/schools';
 import { queueCuratedPick } from './curatedPickEngine';
 import { hasTalent } from './talentEngine';
 import { TECHNIQUE_TREASURE_RARITIES } from '../data/gacha';
@@ -16,6 +16,25 @@ export function makeBazaarSlot(product: BazaarProduct, discount = 0, bonusCopy =
     price: Math.ceil(product.price * (100 - Math.round(discount * 100)) / 100), discount, bonusCopy, locked: false, sold: false };
 }
 
+export function schoolBazaarDiscount(school: SchoolId | null, rank: SchoolRank | 0) {
+  return school === 'wanbao' ? (15 + 3 * Math.max(0, rank - 1)) / 100 : 0;
+}
+
+export function combineBazaarDiscount(discount: number, schoolDiscount: number) {
+  return Math.round((1 - (1 - discount) * (1 - schoolDiscount)) * 100) / 100;
+}
+
+export function repriceSchoolBazaar(state: GameState, rank: SchoolRank): BazaarState {
+  const previous = schoolBazaarDiscount(state.activeSchoolId, state.schoolRank);
+  const next = schoolBazaarDiscount(state.activeSchoolId, rank);
+  const onSale = combineBazaarDiscount(BAZAAR_DISCOUNT, previous);
+  return { ...state.bazaar, slots: state.bazaar.slots.map((slot) => {
+    const discount = slot.discount === onSale ? combineBazaarDiscount(BAZAAR_DISCOUNT, next) : next;
+    return { ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], discount, slot.bonusCopy),
+      locked: slot.locked, sold: slot.sold };
+  }) };
+}
+
 function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortune = 0, wish: ArchetypeTag | null = null, schoolDiscount = 0) {
   const weights = { common: 12, rare: 7, epic: 3 + 3 * fortune, mythic: .7 + 1.6 * fortune };
   const product = pickWeighted(remaining, (item) => weights[item.rarity] * wishWeight(item.archetype, wish), random);
@@ -23,7 +42,7 @@ function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortun
   const discount = random() < .12 + .24 * fortune ? BAZAAR_DISCOUNT : 0;
   const bonusCopy = (product.category === 'seed' || product.category === 'pill' || product.category === 'token') &&
     random() < .03 + .09 * fortune;
-  return makeBazaarSlot(product, Math.round((1 - (1 - discount) * (1 - schoolDiscount)) * 100) / 100, bonusCopy);
+  return makeBazaarSlot(product, combineBazaarDiscount(discount, schoolDiscount), bonusCopy);
 }
 
 export function createBazaarState(random: () => number): BazaarState {
@@ -40,9 +59,9 @@ export function bazaarLockLimit(state: GameState) {
 
 export function addSchoolBazaarSlot(state: GameState, id: SchoolId, random = Math.random): BazaarState {
   const school = SCHOOLS[id];
-  const discount = id === 'wanbao' ? .15 : 0;
+  const discount = schoolBazaarDiscount(id, state.schoolRank);
   const slots = discount ? state.bazaar.slots.map((slot) => ({
-    ...slot, ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], slot.discount === BAZAAR_DISCOUNT ? .32 : .15, slot.bonusCopy),
+    ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], combineBazaarDiscount(slot.discount, discount), slot.bonusCopy),
     locked: slot.locked, sold: slot.sold,
   })) : state.bazaar.slots;
   const onShelf = new Set(slots.map((slot) => slot.productId));
@@ -63,7 +82,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   if (state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const locked = new Set(bazaar.slots.filter((slot) => slot.locked).map((slot) => slot.productId));
-  const discount = state.activeSchoolId === 'wanbao' ? .15 : 0;
+  const discount = schoolBazaarDiscount(state.activeSchoolId, state.schoolRank);
   let specialty = bazaar.slots[BAZAAR_SLOT_COUNT];
   if (state.activeSchoolId && !specialty.locked) {
     const stock = SCHOOLS[state.activeSchoolId].stock.filter((id) => !locked.has(id)).map((id) => BAZAAR_PRODUCT_MAP[id]);

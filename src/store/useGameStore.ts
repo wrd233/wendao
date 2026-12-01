@@ -1,6 +1,9 @@
+import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
+import { duelPlayerStats, recordMasterVictory } from '../engine/arenaEngine';
+import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
-import { claimSchoolTrial, joinSchool, schoolLegacy } from '../engine/schoolEngine';
+import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank, schoolLegacy } from '../engine/schoolEngine';
 import { convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
@@ -144,6 +147,10 @@ export interface GameActions {
   unlockTalent: (nodeId: string) => boolean;
   respecTalents: () => boolean;
   convertDeductionToTalentPoint: () => boolean;
+  createMasterDuel: (masterId: MasterId, options?: DuelOptions) => DuelEngine | null;
+  createSchoolDuel: (options?: DuelOptions) => DuelEngine | null;
+  recordMasterVictory: (masterId: MasterId) => boolean;
+  promoteSchoolRank: (gateId?: string) => boolean;
   joinSchool: (schoolId: SchoolId) => boolean;
   claimSchoolTrial: (trialId: string) => boolean;
   resolveCuratedPick: (optionId: string) => boolean;
@@ -430,6 +437,49 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   convertDeductionToTalentPoint: () => {
     const next = convertDeductionToTalentPoint(get());
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  createMasterDuel: (masterId, options) => {
+    const state = get();
+    if (state.realmIndex < ARENA_UNLOCK_REALM) return null;
+    return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId);
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  createSchoolDuel: (options) => {
+    const state = get();
+    const gate = nextSchoolDuel(state);
+    if (!gate) return null;
+    return new DuelEngine(gate, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.promoteSchoolRank(gate.id);
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  recordMasterVictory: (masterId) => {
+    const next = recordMasterVictory(get(), masterId);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  promoteSchoolRank: (gateId) => {
+    const next = promoteSchoolRank(get(), gateId);
     if (!next) return false;
     set(next);
     get().saveNow();
@@ -1159,6 +1209,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         towerTokenWave: s.towerTokenWave,
         gacha: s.gacha,
         ...schoolLegacy(s, base),
+        defeatedMasters: s.defeatedMasters,
         pendingCuratedPick: s.pendingCuratedPick,
         queuedCuratedPicks: s.queuedCuratedPicks,
         longevityChests: s.longevityChests,

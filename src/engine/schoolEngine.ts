@@ -1,8 +1,9 @@
-import { SCHOOLS, type SchoolId } from '../data/schools';
+import { MAX_SCHOOL_RANK, SCHOOL_RANK_DUELS, SCHOOLS, type SchoolId } from '../data/schools';
 import type { AttributeId, SixAttributes } from '../types/attributes';
 import type { GameState } from '../types/game';
 import { computeSixAttributes } from './attributeEngine';
 import { evaluateGameCave, generateCaveLeylines } from './caveGrid';
+import { repriceSchoolBazaar } from './bazaarEngine';
 import { talentPointGrant } from './talentEngine';
 
 export function schoolAdmission(state: GameState, id: SchoolId, cave = evaluateGameCave(state), attributes: SixAttributes = computeSixAttributes(state, cave)) {
@@ -19,7 +20,24 @@ export function schoolAdmission(state: GameState, id: SchoolId, cave = evaluateG
 
 export function joinSchool(state: GameState, id: SchoolId) {
   if (state.activeSchoolId || state.realmIndex < 2 || !Object.hasOwn(SCHOOLS, id) || !schoolAdmission(state, id).eligible) return null;
-  return { activeSchoolId: id };
+  return { activeSchoolId: id, schoolRank: 1 as const };
+}
+
+export function nextSchoolDuel({ activeSchoolId, schoolRank }: Pick<GameState, 'activeSchoolId' | 'schoolRank'>) {
+  return activeSchoolId && schoolRank > 0 && schoolRank < MAX_SCHOOL_RANK
+    ? SCHOOL_RANK_DUELS[activeSchoolId][schoolRank - 1] : null;
+}
+
+export function promoteSchoolRank(state: GameState, gateId?: string): Partial<GameState> | null {
+  const gate = nextSchoolDuel(state);
+  if (!gate || (gateId !== undefined && gate.id !== gateId)) return null;
+  const schoolRank = gate.nextRank;
+  return {
+    schoolRank,
+    immortalSeekTokens: state.immortalSeekTokens + gate.tokens,
+    ...talentPointGrant(state, gate.talentPoints),
+    ...(state.activeSchoolId === 'wanbao' && { bazaar: repriceSchoolBazaar(state, schoolRank) }),
+  };
 }
 
 export function schoolTrialProgress(state: GameState, cave = evaluateGameCave(state)) {

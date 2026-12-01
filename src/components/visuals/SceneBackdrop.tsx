@@ -7,6 +7,7 @@ const PIGMENTS: Record<ArtScene, { wash: string; ink: string; moss: string; ligh
   talents: { wash: '#263b3d', ink: '#0e1e25', moss: '#52716b', light: '#ecc17e' },
   school: { wash: '#34414a', ink: '#152530', moss: '#63808b', light: '#e2cb9c' },
   meridian: { wash: '#263b3d', ink: '#0e1e25', moss: '#52716b', light: '#ecc17e' },
+  arena: { wash: '#352c3b', ink: '#151321', moss: '#746175', light: '#cf7765' },
   combat: { wash: '#352c3b', ink: '#151321', moss: '#746175', light: '#cf7765' },
   cave: { wash: '#203c36', ink: '#0f211f', moss: '#4f816d', light: '#9acbb4' },
   gear: { wash: '#273845', ink: '#101e2a', moss: '#4b6a80', light: '#c9d9da' },
@@ -71,6 +72,7 @@ function ScenePainting({ scene, glow }: { scene: ArtScene; glow: string }) {
         <path d="M614 327q-6-8 2-15 4 11-2 15" className="landscape-light" />
         <path d="M713 344q3-41-9-79m-42 28 50 14 46-29m-52 5-32-19m25-19 14 23 24-5" className="landscape-line" opacity=".38" strokeWidth="2" />
       </>;
+    case 'arena':
     case 'combat':
       return <>
         <circle cx="580" cy="173" r="152" fill={glow} opacity=".55" />
@@ -132,6 +134,7 @@ function ScenePainting({ scene, glow }: { scene: ArtScene; glow: string }) {
           className="landscape-mid" opacity=".74" />
         <path d="M160 284Q285 244 400 280T640 266M206 309q102-28 200-7t203-5" className="landscape-line" opacity=".42" />
       </>;
+    case 'school':
     case 'sect':
       return <>
         <circle cx="533" cy="103" r="123" fill={glow} opacity=".41" />
@@ -154,6 +157,7 @@ function ScenePainting({ scene, glow }: { scene: ArtScene; glow: string }) {
         <ellipse cx="400" cy="345" rx="151" ry="25" className="landscape-line" opacity=".43" />
         <ellipse cx="400" cy="345" rx="99" ry="15" className="landscape-line" opacity=".36" />
       </>;
+    case 'talents':
     case 'laws':
       return <>
         <circle cx="407" cy="210" r="204" fill={glow} opacity=".42" />

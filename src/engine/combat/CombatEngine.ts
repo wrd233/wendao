@@ -269,9 +269,9 @@ export class CombatEngine {
     const dpr = window.devicePixelRatio || 1;
     // Round to a multiple of five to preserve the logical 5:3 arena exactly.
     const width = Math.max(5, Math.min(ARENA_WIDTH * 2, Math.round(cssWidth * dpr / 5) * 5));
-    const height = width * ARENA_HEIGHT / ARENA_WIDTH;
-    if (canvas.width === width && canvas.height === height) return;
     this.pixelScale = width / ARENA_WIDTH;
+    const height = Math.round(ARENA_HEIGHT * this.pixelScale);
+    if (canvas.width === width && canvas.height === height) return;
     canvas.width = width;
     canvas.height = height;
     this.render(this.lastTime / 1000);
@@ -1527,7 +1527,8 @@ export class CombatEngine {
 
   private render(timeSec: number): void {
     const ctx = this.ctx;
-    ctx.setTransform(this.pixelScale, 0, 0, this.pixelScale, 0, 0);
+    const scale = this.ctx.canvas.width / ARENA_WIDTH;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.drawImage(this.backdrop, 0, 0);
     if (!this.running) return;
     if (!this.reducedMotion) drawArenaDrift(ctx, this.segment.biome, timeSec, ARENA_WIDTH, ARENA_HEIGHT);

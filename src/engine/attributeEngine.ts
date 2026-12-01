@@ -1,3 +1,5 @@
+import { PRESTIGE_PER_MASTER } from '../data/arena';
+import { schoolRankScale } from '../data/schools';
 import { TALENT_MAP } from '../data/talents';
 import { SOFT_CAPS } from '../data/balance';
 import { hasTalent, spiritResonance } from './talentEngine';
@@ -42,7 +44,7 @@ function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): Stat
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
   const modifiers: StatModifier[] = state.unlockedTalents.flatMap((id) => TALENT_MAP[id].modifiers);
   if (state.activeSchoolId === 'qingyun') modifiers.push({
-    id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1.18,
+    id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1 + .18 * schoolRankScale(state.schoolRank),
   });
   const activeTriggers: TriggerRule[] = [];
   let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || state.activeSchoolId === 'jiuyou';
@@ -374,13 +376,15 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     add('swordDao', '以煞养道', 60 * Math.log1p(baneReserve / 45));
   }
   if (state.activeSchoolId === 'jiuyou') {
-    add('swordDao', '九幽魔殿', 45 * Math.log1p(baneReserve / 65));
-    add('qiPower', '九幽魔殿', 55 * Math.log1p(baneReserve / 65));
+    const conversion = Math.log1p(baneReserve / 65) * schoolRankScale(state.schoolRank);
+    add('swordDao', '九幽魔殿', 45 * conversion);
+    add('qiPower', '九幽魔殿', 55 * conversion);
   }
 
   function reading(id: AttributeId) {
+    add(id, '天骄威望', state.defeatedMasters.length * PRESTIGE_PER_MASTER);
     const total = () => ATTRIBUTE_BASE + [...sources[id].values()].reduce((sum, value) => sum + value, 0);
-    if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12);
+    if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12 * schoolRankScale(state.schoolRank));
     if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05);
     if (hasTalent(state, 'cave_body')) add(id, '洞天即身', total() * (1.06 ** active.size - 1));
     const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));

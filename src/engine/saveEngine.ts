@@ -1,4 +1,5 @@
-import { SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId } from '../data/schools';
+import { ARENA_MASTER_MAP, type MasterId } from '../data/arena';
+import { MAX_SCHOOL_RANK, SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId, type SchoolRank } from '../data/schools';
 import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
 import { CURATED_OPTION_MAP } from './curatedPickEngine';
 import { realmTalentMilestones, towerTalentMilestones } from './talentEngine';
@@ -6,7 +7,7 @@ import { BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_C
 import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { ARCHETYPE_LABEL } from '../data/roguelike';
 import { seededRandom } from '../utils/random';
-import { createBazaarState, makeBazaarSlot } from './bazaarEngine';
+import { combineBazaarDiscount, createBazaarState, makeBazaarSlot, schoolBazaarDiscount } from './bazaarEngine';
 import { createGachaState } from './gachaEngine';
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
@@ -43,7 +44,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 14;
+export const SCHEMA_VERSION = 15;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -81,7 +82,9 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     rewardedTalentKeystones: [],
     talentRespecs: 0,
     deductionTalentExchanges: 0,
+    defeatedMasters: [],
     activeSchoolId: null,
+    schoolRank: 0,
     claimedSchoolTrials: [],
     earnedSchoolSeals: [],
     lifeStartTreasureDraws: 0,
@@ -201,16 +204,18 @@ function inventory(value: unknown, known: object, fallback: Record<string, numbe
     .map(([id, amount]) => [id, number(amount, 0)]));
 }
 
-function normalizeBazaar(value: unknown, school: SchoolId | null): GameState['bazaar'] {
+function normalizeBazaar(value: unknown, school: SchoolId | null, rank: SchoolRank | 0): GameState['bazaar'] {
   const raw = object(value);
   if (!Array.isArray(raw.slots) || raw.slots.length !== BAZAAR_SLOT_COUNT + Number(!!school)) throw new Error('Invalid bazaar shelf');
+  const schoolDiscount = schoolBazaarDiscount(school, rank);
+  const saleDiscount = combineBazaarDiscount(BAZAAR_DISCOUNT, schoolDiscount);
   const slots = raw.slots.map((entry, index) => {
     const slot = object(entry);
     const id = ownId(slot.productId, BAZAAR_PRODUCT_MAP);
     if (!id || (school && index === BAZAAR_SLOT_COUNT ? !SCHOOLS[school].stock.includes(id) : BAZAAR_PRODUCT_MAP[id].category === 'curated')) {
       throw new Error('Invalid bazaar product');
     }
-    const discount = school === 'wanbao' ? (slot.discount === .32 ? .32 : .15) : (slot.discount === BAZAAR_DISCOUNT ? BAZAAR_DISCOUNT : 0);
+    const discount = slot.discount === saleDiscount ? saleDiscount : schoolDiscount;
     return {
       ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[id], discount, boolean(slot.bonusCopy, false)),
       locked: boolean(slot.locked, false), sold: boolean(slot.sold, false),
@@ -574,6 +579,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     if (tribulation && refiningTrial) return null;
 
     const activeSchoolId = data.schemaVersion >= 14 && index >= 2 ? ownId(data.activeSchoolId, SCHOOLS) as SchoolId | null : null;
+    const schoolRank = activeSchoolId
+      ? Math.max(1, Math.floor(number(data.schemaVersion >= 15 ? data.schoolRank : undefined, 1, MAX_SCHOOL_RANK))) as SchoolRank
+      : 0;
     const earnedSchoolSeals = data.schemaVersion >= 14 ? ids(data.earnedSchoolSeals, SCHOOLS) as SchoolId[] : [];
     const gacha = hasMarketData ? normalizeGacha(data.gacha) : initial.gacha;
     const migrated: GameState = {
@@ -633,10 +641,12 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       techniqueStars: normalizeStars(unlockedTechniques, hasMarketData ? data.techniqueStars : undefined),
       ...(hasMarketData ? {
         wishArchetype: ownId(data.wishArchetype, ARCHETYPE_LABEL) as GameState['wishArchetype'],
-        bazaar: normalizeBazaar(data.bazaar, activeSchoolId),
+        bazaar: normalizeBazaar(data.bazaar, activeSchoolId, schoolRank),
         gacha,
       } : {}),
       ...normalizeV44(data, index, bestTowerWave, gacha.totalDraws, activeSchoolId, earnedSchoolSeals),
+      schoolRank,
+      defeatedMasters: data.schemaVersion >= 15 ? ids(data.defeatedMasters, ARENA_MASTER_MAP) as MasterId[] : [],
       equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
         .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),

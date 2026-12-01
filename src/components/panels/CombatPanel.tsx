@@ -207,7 +207,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     </>}>
       <div className="combat-stage">
         <div className="arena-wrap" data-biome={segment.biome} data-guide={hud.running ? entryGuide : undefined}>
-          <canvas ref={canvasRef} width={ARENA_WIDTH} height={ARENA_HEIGHT} aria-label="锁妖塔战斗画布，空格释放老祖神通"
+          <canvas ref={canvasRef} aria-label="锁妖塔战斗画布，空格释放老祖神通"
             tabIndex={0} onPointerDown={handlePointerMove} onPointerMove={handlePointerMove}
             onPointerLeave={() => engineRef.current?.setCursorTarget(null)} className="tower-canvas" />
           {segment.abyss && <div className="arena-affixes" aria-label="当前深渊词缀">

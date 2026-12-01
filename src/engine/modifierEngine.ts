@@ -1,3 +1,4 @@
+import { schoolRankScale } from '../data/schools';
 import { BODY_TEMPER_SCALE, fortunePotential } from '../data/attributes';
 import { hasTalent, spiritResonance } from './talentEngine';
 import { CAVE_FORMATIONS } from '../data/formations';
@@ -112,7 +113,7 @@ export function computeDerivedStats(
     playerDamageReduction: physique.effects.damageReduction,
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
-      .08 * Number(hasTalent(state, 'alchemy_herbs')) + .16 * Number(state.activeSchoolId === 'baicao') +
+      .08 * Number(hasTalent(state, 'alchemy_herbs')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
       .03 * Number(state.earnedSchoolSeals.includes('baicao')),
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,

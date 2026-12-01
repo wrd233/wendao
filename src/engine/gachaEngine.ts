@@ -1,3 +1,4 @@
+import { schoolRankScale } from '../data/schools';
 import { pickWeighted } from '../utils/random';
 import { fortunePotential } from '../data/attributes';
 import {
@@ -81,7 +82,7 @@ export function drawTreasurePool(
     const rarity = rollRarity(gacha, fortune, elevated, limits, random);
     const item = pickWeighted(pool.filter((candidate) => candidate.rarity === rarity),
       (candidate) => wishWeight(candidate.archetype, state.wishArchetype) *
-        (state.activeSchoolId === 'qingyun' && candidate.archetype === 'sword' ? 1.45 : 1), random);
+        (state.activeSchoolId === 'qingyun' && candidate.archetype === 'sword' ? 1 + .45 * schoolRankScale(state.schoolRank) : 1), random);
     const grant = grantTreasure(current, item);
     items.push(grant.result);
     nextState = {

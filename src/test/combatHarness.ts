@@ -18,12 +18,13 @@ export function createCombatTestEnvironment(onText?: (text: string) => void) {
   vi.stubGlobal('cancelAnimationFrame', () => { nextFrame = null; });
   const context = new Proxy({}, {
     get: (_, property) => {
+      if (property === 'canvas') return canvas;
       if (property === 'createRadialGradient') return () => ({ addColorStop() {} });
       if (property === 'fillText' && onText) return onText;
       return () => {};
     },
   });
-  const canvas = { getContext: () => context, getBoundingClientRect: () => ({ width: 800 }) } as unknown as HTMLCanvasElement;
+  const canvas = { width: 800, height: 480, getContext: () => context, getBoundingClientRect: () => ({ width: 800 }) } as unknown as HTMLCanvasElement;
   vi.stubGlobal('document', { createElement: () => canvas });
   vi.stubGlobal('window', {
     devicePixelRatio: 1, matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),

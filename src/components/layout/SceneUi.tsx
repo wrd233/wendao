@@ -39,19 +39,10 @@ const SCENE_ART: Record<SystemId | 'ascension', string> = {
   clones: '/art/scene-sanctuary.jpg',
   meridian: '/art/hub-mountain.jpg',
   combat: '/art/hub-mountain.jpg',
+  arena: '/art/hub-mountain.jpg',
 };
 
 const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {
-  talents: [
-    '破境、镇妖首通、燃念悟道与师门秘试皆可得悟道点。',
-    '先启主干星点，再入旁系点亮末端大星印，可触发天机择宝。',
-    '道心牵引可令仙坊与寻宝更偏向所选流派。',
-  ],
-  school: [
-    '五大名门凭道体六维拜师，每世只入一派。',
-    '每阶师门秘试赠悟道点与天机择宝；三阶圆满刻录跨世道印。',
-    '兵解重修后可改投他派，历世五印叠加生效。',
-  ],
   codex: [
     '收录百草、法宝、功法与古方跨世永存，每条提升暴击伤害。',
     '凑齐同卷羁绊可激活跨系统永久增益。',
