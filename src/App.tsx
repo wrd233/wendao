@@ -1,13 +1,10 @@
-import { TalentsPanel } from './components/panels/TalentsPanel';
-import { SchoolPanel } from './components/panels/SchoolPanel';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Gem, Gift, Hourglass, ScrollText, Settings2, Sparkles } from 'lucide-react';
+import { inkSynth } from './audio/inkSynth';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
 import { GlossaryPopover } from './components/glossary/GlossaryPopover';
-import { GoalCompass } from './components/layout/GoalCompass';
-import { ResourceJade } from './components/layout/ResourceJade';
+import { HubMountain } from './components/hub/HubMountain';
+import { BreakthroughGatesSheet } from './components/layout/GoalCompass';
 import { JadeDispatch } from './components/layout/JadeDispatch';
-import { SystemNavigation } from './components/layout/SystemNavigation';
 import { SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
@@ -15,27 +12,26 @@ import { AscensionModal } from './components/modals/AscensionModal';
 import { CuratedPickModal } from './components/modals/CuratedPickModal';
 import { DaoBodySheet } from './components/modals/DaoBodySheet';
 import { LongevityChestSheet } from './components/modals/LongevityChestSheet';
+import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { RefiningModal } from './components/modals/RefiningModal';
-import { ResourceSinkSheet } from './components/modals/ResourceSinkSheet';
 import { SaveModal } from './components/modals/SaveModal';
 import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
-import { inkSynth } from './audio/inkSynth';
-import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { MarketPanel } from './components/panels/MarketPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
-import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
+import { SchoolPanel } from './components/panels/SchoolPanel';
+import { TalentsPanel } from './components/panels/TalentsPanel';
 import { isSceneIntroId } from './data/lore';
-import { totalLongevityChests } from './engine/glossaryEngine';
-import { MAX_WARP_SECONDS } from './engine/progressionEngine';
-import { computeDerivedStats } from './engine/modifierEngine';
+import { MAHAYANA_REALM_INDEX } from './data/realms';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
+import { totalLongevityChests } from './engine/glossaryEngine';
+import { computeDerivedStats } from './engine/modifierEngine';
+import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useGameStore } from './store/useGameStore';
 import type { SceneIntroId, SystemId } from './types/game';
-import { formatNumber } from './utils/format';
 
 const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({ CombatPanel }) => ({ default: CombatPanel })));
 const CavePanel = lazy(() => import('./components/panels/CavePanel').then(({ CavePanel }) => ({ default: CavePanel })));
@@ -48,16 +44,21 @@ const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(({ C
 const GearPanel = lazy(() => import('./components/panels/GearPanel').then(({ GearPanel }) => ({ default: GearPanel })));
 const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(({ RefiningPanel }) => ({ default: RefiningPanel })));
 
+export type ActiveView = 'hub' | SystemId;
+
 export default function App() {
   const state = useGameStore();
+  const [activeView, setActiveView] = useState<ActiveView>(() =>
+    state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
+  );
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(null);
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
+
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
-  const realm = getRealmByIndex(state.realmIndex);
   const goal = cultivationGoal(state, stats.caveQiPerSec);
   const quest = mainQuestView(state, cave, goal.gates);
   const attention = gameAttention(state, stats, goal.ready);
@@ -68,26 +69,80 @@ export default function App() {
     state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
   const blocking = ritual || (!!state.pendingOfflineSummary && !showSave);
-  const canArrive = !blocking && !showSave && state.pendingDestinyChoices.length === 0;
+  const inScene = activeView !== 'hub';
+  const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro(state) : null;
-  const autoIntro = firstIntro || (canArrive && arriving?.scene === state.activeTab && arriving.epoch === state.saveEpoch
+  const autoIntro = firstIntro || (canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
-    : !blocking && sheetBelongsToScene(sheetRequest, state.activeTab) ? sheetRequest : null;
-  const introScene = isSceneIntroId(state.activeTab) && sheet === `${state.activeTab}:intro` ? state.activeTab : null;
-  const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideRequest.system === state.activeTab &&
+    : !blocking && sheetRequest && (
+      sheetRequest.startsWith('shell:') || (inScene && sheetBelongsToScene(sheetRequest, activeView))
+    ) ? sheetRequest : null;
+  const introScene = inScene && isSceneIntroId(activeView) && sheet === `${activeView}:intro` ? activeView : null;
+  const guideMatchesView = !!guideRequest && (
+    (inScene && guideRequest.system === activeView) ||
+    (!inScene && guideRequest.system === 'meridian' && (guideRequest.anchor === 'dantian' || guideRequest.anchor === 'breakthrough'))
+  );
+  const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideMatchesView &&
     guideRequest.sheet === sheet ? guideRequest : null;
 
-  const openSheet = useCallback((next: SceneSheet) => {
+  const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
+
+  // Return cleanly to panoramic mountain whenever save epoch resets/imports
+  const prevEpochRef = useRef(saveEpoch);
+  useEffect(() => {
+    if (prevEpochRef.current === saveEpoch) return;
+    prevEpochRef.current = saveEpoch;
+    setSheet(null);
     setGuide(null);
-    setSheet(next);
-  }, []);
+    setActiveView(useGameStore.getState().pendingDestinyChoices.length > 0 ? 'prestige' : 'hub');
+  }, [saveEpoch]);
+
+  // Auto-open prestige scene if player just reincarnated and must choose innate destiny
+  useEffect(() => {
+    if (state.pendingDestinyChoices.length > 0 && activeView === 'hub') {
+      setActiveTab('prestige');
+      setActiveView('prestige');
+    }
+  }, [state.pendingDestinyChoices.length, activeView, setActiveTab]);
+
   const closeSheet = useCallback(() => {
     setSheet(null);
     setGuide(null);
   }, []);
-  const sceneUi = useMemo(() => ({ sheet, guide, openSheet, closeSheet }), [sheet, guide, openSheet, closeSheet]);
-  const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
+
+  const returnToHub = useCallback(() => {
+    closeSheet();
+    setActiveView('hub');
+  }, [closeSheet]);
+
+  const navigate = useCallback((system: SystemId) => {
+    closeSheet();
+    setActiveTab(system);
+    setActiveView(system);
+  }, [closeSheet, setActiveTab]);
+
+  const navigateToGoal = useCallback((system: SystemId) => {
+    navigate(system);
+    window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
+  }, [navigate]);
+
+  const openSheet = useCallback((next: SceneSheet) => {
+    if (next === 'shell:temper') {
+      setGuide(null);
+      setSheet(null);
+      setActiveView('hub');
+      return;
+    }
+    setGuide(null);
+    setSheet(next);
+  }, []);
+
+  const sceneUi = useMemo(
+    () => ({ sheet, guide, openSheet, closeSheet, returnToHub, navigateTo: navigate }),
+    [sheet, guide, openSheet, closeSheet, returnToHub, navigate],
+  );
+
   const prevCuratedRef = useRef(state.pendingCuratedPick);
   useEffect(() => {
     const prev = prevCuratedRef.current;
@@ -96,26 +151,40 @@ export default function App() {
       setSheet('shell:curated');
     }
   }, [state.pendingCuratedPick, blocking, showSave, autoIntro]);
+
   useLayoutEffect(() => {
     if (!firstIntro) return;
     setArriving({ scene: firstIntro, epoch: saveEpoch });
     rememberSceneIntro(firstIntro);
   }, [firstIntro, rememberSceneIntro, saveEpoch]);
-  const navigate = useCallback((system: SystemId) => {
-    closeSheet();
-    setActiveTab(system);
-  }, [closeSheet, setActiveTab]);
-  const navigateToGoal = useCallback((system: SystemId) => {
-    navigate(system);
-    window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
-  }, [navigate]);
 
-  const followGuide = (target: QuestRoute) => {
+  // Esc in an uncluttered sub-scene returns smoothly to the mountain Hub
+  useEffect(() => {
+    if (!inScene) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (sheet || showSave || blocking || document.querySelector('dialog[open]')) return;
+      if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLSelectElement) return;
+      returnToHub();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inScene, sheet, showSave, blocking, returnToHub]);
+
+  const followGuide = useCallback((target: QuestRoute) => {
+    const stayOnHub = !inScene && target.system === 'meridian' &&
+      (target.anchor === 'dantian' || target.anchor === 'breakthrough');
+    if (stayOnHub) {
+      setSheet(null);
+      setGuide({ ...target, sheet: null, epoch: state.saveEpoch });
+      return;
+    }
     const next = sheetForGuide(target);
-    state.setActiveTab(target.system);
+    setActiveTab(target.system);
+    setActiveView(target.system);
     setSheet(next);
     setGuide({ ...target, sheet: next, epoch: state.saveEpoch });
-  };
+  }, [inScene, setActiveTab, state.saveEpoch]);
 
   const attemptRite = () => {
     if (state.realmIndex === MAHAYANA_REALM_INDEX) {
@@ -178,126 +247,129 @@ export default function App() {
 
   return (
     <GlossaryProvider onNavigate={navigateToGoal} onOpenSheet={openSheet}>
-    <SceneUiContext.Provider value={sceneUi}>
-    <div ref={shell} className="app-shell" data-quest-ready={!!quest?.ready}>
-      <header className="app-masthead">
-        <div className="masthead-content">
-          <button
-            type="button"
-            className="masthead-brand masthead-brand-btn"
-            onClick={() => openSheet('shell:daobody')}
-            aria-label={`打开道体总览玉简，当前 ${realm.name}，第 ${state.reincarnationCount + 1} 世`}
-            title="查看道体六维总览与属性溯源"
+      <SceneUiContext.Provider value={sceneUi}>
+        <div
+          ref={shell}
+          className="app-shell v5-shell"
+          data-view={activeView}
+          data-quest-ready={!!quest?.ready}
+        >
+          <main
+            ref={main}
+            tabIndex={-1}
+            id="active-system"
+            className="app-stage v5-stage"
+            data-system={activeView}
+            key={`stage-${state.saveEpoch}`}
           >
-            <span className="masthead-seal ink-seal" aria-hidden="true">长生</span>
-            <div>
-              <h1>问鼎长生录</h1>
-              <p>
-                <strong className="realm-name">{realm.name}</strong>
-                <span className="masthead-life"> · 第 {state.reincarnationCount + 1} 世</span>
-                <span className="masthead-daobody-cue" aria-hidden="true">道体</span>
-              </p>
-            </div>
-          </button>
-          <div className="masthead-resources">
-            <ResourceJade kind="qi" value={state.qi} cap={realm.qiCap} rate={stats.qiPerSec} onClick={() => openSheet('shell:temper')} />
-            <ResourceJade kind="spirit" value={state.spirit} cap={stats.spiritMax} onClick={() => openSheet('shell:temper')} />
-          </div>
-          <div className="masthead-assets num-tabular">
-            <span className="masthead-stones" aria-label={`灵石 ${formatNumber(state.spiritStones)}`} title="灵石"><Gem size={15} aria-hidden="true" /><strong>{formatNumber(state.spiritStones)}</strong></span>
-            {pendingPicks > 0 && (
-              <button
-                type="button"
-                onClick={() => openSheet('shell:curated')}
-                className="ink-action dew-button chest-button curated-masthead-btn glow-gold-ready"
-                aria-label={`天机择宝，待择 ${pendingPicks} 匣`}
-                title="开启天机择宝 · 三选一"
-              >
-                <Sparkles size={15} aria-hidden="true" /> {pendingPicks}
-              </button>
+            {activeView === 'hub' ? (
+              <HubMountain
+                cave={cave}
+                stats={stats}
+                goal={goal}
+                quest={quest}
+                attention={attention}
+                pendingChests={pendingChests}
+                pendingPicks={pendingPicks}
+                canWarp={canWarp}
+                onEnterScene={navigate}
+                onOpenSheet={openSheet}
+                onGuide={followGuide}
+                onClaimQuest={state.claimMainQuest}
+                onBreakthrough={attemptRite}
+              />
+            ) : (
+              <>
+                {activeView === 'talents' && <TalentsPanel />}
+                {activeView === 'school' && <SchoolPanel />}
+                {activeView === 'market' && <MarketPanel />}
+                {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
+                {activeView === 'combat' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
+                    <CombatPanel suspended={!!sheet || showSave || blocking} />
+                  </Suspense>
+                )}
+                {activeView === 'cave' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">洞府开启中…</p>}>
+                    <CavePanel />
+                  </Suspense>
+                )}
+                {activeView === 'gear' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">剑匣开启中…</p>}>
+                    <GearPanel />
+                  </Suspense>
+                )}
+                {activeView === 'alchemy' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">丹房开启中…</p>}>
+                    <AlchemyPanel />
+                  </Suspense>
+                )}
+                {activeView === 'codex' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">仙录展开中…</p>}>
+                    <CodexPanel />
+                  </Suspense>
+                )}
+                {activeView === 'clones' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">元婴出窍中…</p>}>
+                    <ClonePanel />
+                  </Suspense>
+                )}
+                {activeView === 'sect' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
+                    <SectPanel />
+                  </Suspense>
+                )}
+                {activeView === 'refining' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">引雷台开启中…</p>}>
+                    <RefiningPanel />
+                  </Suspense>
+                )}
+                {activeView === 'prestige' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">轮回台开启中…</p>}>
+                    <PrestigePanel />
+                  </Suspense>
+                )}
+                {activeView === 'laws' && (
+                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">星盘开启中…</p>}>
+                    <LawsPanel />
+                  </Suspense>
+                )}
+              </>
             )}
-            {pendingChests > 0 && (
-              <button
-                type="button"
-                onClick={() => openSheet('shell:chests')}
-                className="ink-action dew-button chest-button chest-ready"
-                aria-label={`长生岁华匣，待开 ${pendingChests} 匣`}
-                title="开启长生岁华匣"
-              >
-                <Gift size={15} aria-hidden="true" /> {pendingChests}
-              </button>
-            )}
-            <button type="button" onClick={state.useTimeDewWarp} disabled={!canWarp} className={`ink-action dew-button ${canWarp ? 'dew-ready' : ''}`}
-              aria-label={`岁月凝露 ${Math.floor(state.timeDew)}`} title="消耗 1 滴岁月凝露开启 5× 流速 60 秒">
-              <Hourglass size={15} aria-hidden="true" /> {Math.floor(state.timeDew)}
-              {state.timeWarpRemainingSec > 0 && <span className="dew-time" aria-label={`五倍流速余 ${Math.ceil(state.timeWarpRemainingSec)} 秒`}>{Math.ceil(state.timeWarpRemainingSec)}s</span>}
-            </button>
-            <button type="button" className="masthead-icon" aria-label="玉简传书" title="玉简传书" onClick={() => openSheet('shell:dispatch')}>
-              <ScrollText size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="masthead-icon" aria-label="存档与设置" title="存档与设置" onClick={() => openSheet('shell:save')}>
-              <Settings2 size={16} aria-hidden="true" />
-            </button>
-          </div>
+          </main>
+
+          <span className="sr-only" role="status">{guide?.hint}</span>
+
+          {sheet === 'shell:gates' && (
+            <BreakthroughGatesSheet
+              quest={quest}
+              goal={goal}
+              shortcut={attention.shortcut}
+              onGuide={followGuide}
+              onNavigate={navigateToGoal}
+              onGate={(gate) => followGuide(gateRoute(state, gate))}
+              onBreakthrough={attemptRite}
+            />
+          )}
+          {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+          {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
+          {sheet === 'shell:chests' && <LongevityChestSheet />}
+          {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}
+          {introScene && (
+            <SceneIntroSheet
+              key={`${introScene}-${saveEpoch}`}
+              scene={introScene}
+              onClose={autoIntro ? () => setArriving(null) : closeSheet}
+            />
+          )}
+          {showSave && !ritual && <SaveModal onClose={closeSheet} />}
+          {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
+          <TribulationModal />
+          <RefiningModal />
+          <AscensionModal onNavigate={navigateToGoal} />
+          <GlossaryPopover />
         </div>
-      </header>
-
-      <GoalCompass key={`quest-${state.saveEpoch}`} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
-        onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={attemptRite} />
-      <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={`stage-${state.saveEpoch}`}>
-          {state.activeTab === 'talents' && <TalentsPanel />}
-          {state.activeTab === 'school' && <SchoolPanel />}
-          {state.activeTab === 'market' && <MarketPanel />}
-          {state.activeTab === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
-          {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
-            <CombatPanel suspended={!!sheet || showSave || blocking} />
-          </Suspense>}
-          {state.activeTab === 'cave' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">洞府开启中…</p>}>
-            <CavePanel />
-          </Suspense>}
-          {state.activeTab === 'gear' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">剑匣开启中…</p>}>
-            <GearPanel />
-          </Suspense>}
-          {state.activeTab === 'alchemy' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">丹房开启中…</p>}>
-            <AlchemyPanel />
-          </Suspense>}
-          {state.activeTab === 'codex' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">仙录展开中…</p>}>
-            <CodexPanel />
-          </Suspense>}
-          {state.activeTab === 'clones' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">元婴出窍中…</p>}>
-            <ClonePanel />
-          </Suspense>}
-          {state.activeTab === 'sect' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
-            <SectPanel />
-          </Suspense>}
-          {state.activeTab === 'refining' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">引雷台开启中…</p>}>
-            <RefiningPanel />
-          </Suspense>}
-          {state.activeTab === 'prestige' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">轮回台开启中…</p>}>
-            <PrestigePanel />
-          </Suspense>}
-          {state.activeTab === 'laws' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">星盘开启中…</p>}>
-            <LawsPanel />
-          </Suspense>}
-      </main>
-      <SystemNavigation active={state.activeTab} unlocked={state.unlockedSystems} attention={attention} onNavigate={navigate} />
-      <span className="sr-only" role="status">{guide?.hint}</span>
-
-      {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
-      {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
-      {sheet === 'shell:temper' && <ResourceSinkSheet />}
-      {sheet === 'shell:chests' && <LongevityChestSheet />}
-      {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}
-      {introScene && <SceneIntroSheet key={`${introScene}-${saveEpoch}`} scene={introScene}
-        onClose={autoIntro ? () => setArriving(null) : closeSheet} />}
-      {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-      {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
-      <TribulationModal />
-      <RefiningModal />
-      <AscensionModal onNavigate={navigateToGoal} />
-      <GlossaryPopover />
-    </div>
-    </SceneUiContext.Provider>
+      </SceneUiContext.Provider>
     </GlossaryProvider>
   );
 }
