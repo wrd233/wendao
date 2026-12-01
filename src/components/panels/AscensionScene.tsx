@@ -1,9 +1,10 @@
 import { Crown, Gem, Mountain, RotateCcw, Zap } from 'lucide-react';
+import { IMMORTAL_RANKS, immortalRankName, rankGateWave } from '../../data/heartDemon';
 import { IMMORTAL_TALENTS, IMMORTAL_TALENT_MAP, immortalTalentRank } from '../../data/ascension';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { ascensionReward, canStartAscension, immortalRank, immortalTalentCost, inheritanceLabel,
-  nextImmortalRankWave, validEpochInheritance } from '../../engine/ascensionEngine';
+import { ascensionReward, canStartAscension, immortalTalentCost, inheritanceLabel,
+  validEpochInheritance } from '../../engine/ascensionEngine';
 import { breakthroughGates } from '../../engine/tribulationEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { EpochInheritance } from '../../types/longLife';
@@ -28,7 +29,8 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const ascended = state.ascensionCount > 0;
   const immortal = state.realmIndex === IMMORTAL_REALM_INDEX;
-  const ready = canStartAscension(state);
+  const ready = canStartAscension(state) && state.realmSubStage === 2;
+  const nextRank = IMMORTAL_RANKS[state.immortalRank];
   const mayAscend = state.realmIndex === MAHAYANA_REALM_INDEX;
   const choice = validEpochInheritance(state, state.epochInheritance);
   const picked = inheritanceLabel(state, choice);
@@ -48,6 +50,8 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
       <button className="ink-action" onClick={onReturn}><RotateCcw size={15} aria-hidden="true" />轮回台</button>
       {(mayAscend || immortal) && <button className="ink-action" onClick={() => openSheet(HERITAGE)}><Gem size={15} aria-hidden="true" />传承</button>}
       {ascended && <button className="ink-action" onClick={() => openSheet(TALENTS)}><Crown size={15} aria-hidden="true" />仙源天赋</button>}
+      {immortal && nextRank && state.abyssBestWave >= rankGateWave(state.immortalRank + 1) &&
+        <button className="ink-primary" onClick={() => openSheet('shell:rank-duel')}>叩仙阶</button>}
       {immortal && <button className="ink-action" onClick={() => openSheet(MORTAL)}><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
       {mayAscend && <button className="ink-primary" onClick={() => openSheet(START)}><Zap size={15} aria-hidden="true" />叩仙门</button>}
     </>}>
@@ -59,9 +63,9 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
         </svg>
         <button className="altar-relic" onClick={() => openSheet(mayAscend ? START : TALENTS)} aria-label={mayAscend ? '查看飞升仪式' : '查看上界天赋'}>
           <InkGlyph {...heaven} />
-          <strong>{immortal ? `太初仙阶 ${formatNumber(immortalRank(state))} 重` : mayAscend ? '九霄仙门' : '上界纪元'}</strong>
+          <strong>{immortal ? immortalRankName(state.immortalRank) : mayAscend ? '九霄仙门' : '上界纪元'}</strong>
           <span className="ink-tag ink-tag-gold">{ascended ? `仙源 ${formatNumber(state.immortalSource)}` : ready ? '仙门待启' : '待蓄底蕴'}</span>
-          {immortal && <span className="ink-tag">下阶 · 深渊第 {nextImmortalRankWave(state)} 层</span>}
+          {immortal && nextRank && <span className="ink-tag">{nextRank[0]} · 深渊 {rankGateWave(state.immortalRank + 1)} 层</span>}
         </button>
       </div>
 
@@ -78,7 +82,10 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet(HERITAGE)}>选择纪元传承</button>
           <button className="ink-primary" data-guide="ascend-start" disabled={!ready}
-            onClick={() => { if (state.beginAscension()) closeSheet(); }}><Zap size={16} aria-hidden="true" />引九霄仙劫</button>
+            onClick={() => {
+              if (!state.ascensionMirrorCleared) openSheet('shell:mirror-duel');
+              else if (state.beginAscension()) closeSheet();
+            }}><Zap size={16} aria-hidden="true" />{state.ascensionMirrorCleared ? '引九霄仙劫' : '先斩心魔'}</button>
         </div>
       </InkSheet>}
       {sheet === HERITAGE && <InkSheet id={HERITAGE} title="上界纪元传承" eyebrow={`${choice ? 1 : 0}/1 席`}>

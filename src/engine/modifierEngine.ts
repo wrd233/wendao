@@ -1,3 +1,4 @@
+import { realmForce } from '../data/heartDemon';
 import { schoolRankScale } from '../data/schools';
 import { BODY_TEMPER_SCALE, fortunePotential } from '../data/attributes';
 import { hasTalent, spiritResonance } from './talentEngine';
@@ -104,7 +105,7 @@ export function computeDerivedStats(
     laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * resonance * temperedMight),
     thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus)),
     sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
-      compression: sect.compression, result: sect.damage },
+      compression: sect.compression, result: sect.damage * realmForce(state.realmIndex) ** .48 },
   };
 
   return {

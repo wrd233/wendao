@@ -18,7 +18,7 @@ function prepared(): GameState {
   const base = createInitialState(1000);
   const realm = REALMS[MAHAYANA_REALM_INDEX];
   return {
-    ...base, realmIndex: realm.index, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
+    ...base, realmIndex: realm.index, realmSubStage: 2, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
     spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
     imprintedSweepWave: 60, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
@@ -125,7 +125,7 @@ describe('九霄飞升与纪元', () => {
     expect(mortal.equippedLaws).toEqual([]);
     const ready = prepared();
     const next = withstandNineStrikes({
-      ...mortal, realmIndex: ready.realmIndex, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
+      ...mortal, realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
       spirit: ready.spirit, spiritStones: ready.spiritStones, bestTowerWave: ready.bestTowerWave,
       equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
     });

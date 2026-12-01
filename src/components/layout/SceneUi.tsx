@@ -49,12 +49,13 @@ const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {
   ],
 };
 
-export function SceneFrame({ variant, title, status, children, tools }: {
+export function SceneFrame({ variant, title, status, children, tools, onBack }: {
   variant: SystemId | 'ascension';
   title: string;
   status?: ReactNode;
   children: ReactNode;
   tools?: ReactNode;
+  onBack?: () => void;
 }) {
   const { sheet, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
@@ -81,7 +82,7 @@ export function SceneFrame({ variant, title, status, children, tools }: {
           <button
             type="button"
             className="scene-back-btn"
-            onClick={returnToHub}
+            onClick={onBack ?? returnToHub}
             aria-label="返回仙山全景画卷"
           >
             <ArrowLeft size={15} aria-hidden="true" />

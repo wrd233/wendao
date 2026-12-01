@@ -50,7 +50,7 @@ function loadout(state: GameState, techniques: string[], relics: string[], syner
 
 function preparedRealm(realmIndex: number, wave: number) {
   const state: GameState = {
-    ...createInitialState(1_790_000_000_000), realmIndex, unlockedSystems: REALMS[realmIndex].unlocksSystems,
+    ...createInitialState(1_790_000_000_000), realmIndex, realmSubStage: 2 as const, unlockedSystems: REALMS[realmIndex].unlocksSystems,
     goldenCoreGrade: 4, spirit: realmIndex >= 6 ? 2100 : 400,
     bestTowerWave: wave - 1, imprintedSweepWave: wave - 1,
     unlockedMeridians: MERIDIAN_NODES.map((node) => node.id), meridianFlowFocus: 'sword',
@@ -320,7 +320,7 @@ describe('V2.5 数值体检', () => {
     expect(revived.qi).toBeGreaterThanOrEqual(1100);
     useGameStore.setState({ qi: revived.qi, spirit: revived.spirit, unlockedMeridians: revived.unlockedMeridians });
     store().recordCombatProgress(2, { spiritStones: 220, herbs: {}, newCodexIds: [] });
-    store().attemptBreakthrough();
+    for (let pass = 0; pass < 3; pass++) store().attemptBreakthrough();
     for (let step = 0; step < 200 && store().tribulation; step++) {
       const trial = store().tribulation!;
       if (trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {

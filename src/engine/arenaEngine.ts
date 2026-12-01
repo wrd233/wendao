@@ -42,6 +42,11 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
   return { ...next, ...item, ...queueCuratedPick({ ...state, ...item }, style, random) };
 }
 
+export function battlePower(stats: DerivedStats): number {
+  return stats.swordDamage * stats.swordAttackSpeed * stats.swordCount *
+    (1 + stats.critChance * (stats.critMultiplier - 1)) + stats.caveLaserDps;
+}
+
 export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPlayerStats {
   const swordDps = stats.swordDamage * stats.swordAttackSpeed * Math.sqrt(stats.swordCount) *
     (1 + stats.critChance * (stats.critMultiplier - 1));

@@ -13,7 +13,7 @@ import { meetsBreakthroughRequirements } from './tribulationEngine';
 import type { GameState } from '../types/game';
 
 function deity(index = 6): GameState {
-  return { ...createInitialState(), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems,
+  return { ...createInitialState(), realmIndex: index, realmSubStage: 2, unlockedSystems: REALMS[index].unlocksSystems,
     qi: REALMS[index].qiCap, spirit: 3250, spiritStones: 80000, bestTowerWave: 52, imprintedSweepWave: 44 };
 }
 

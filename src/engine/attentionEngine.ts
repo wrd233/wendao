@@ -7,7 +7,8 @@ import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
-import { canStartAscension, immortalRank, nextImmortalRankWave } from './ascensionEngine';
+import { canStartAscension } from './ascensionEngine';
+import { immortalRankName, isGreaterPass, rankGateWave, SUB_STAGE_NAMES } from '../data/heartDemon';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
@@ -29,7 +30,8 @@ type AttentionMap<Id extends string> = Partial<Record<Id, AttentionItem[]>>;
 export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const next = REALMS[state.realmIndex + 1];
   const gates = breakthroughGates(state, caveQiPerSec);
-  const requiresAscension = next?.index === IMMORTAL_REALM_INDEX;
+  const minor = isGreaterPass(state.realmIndex) && state.realmSubStage < 2;
+  const requiresAscension = !minor && next?.index === IMMORTAL_REALM_INDEX;
   const ready = requiresAscension ? canStartAscension(state) : meetsBreakthroughRequirements(state, gates);
   const ritualInProgress = !!(state.tribulation || state.refiningTrial || state.ascensionTrial);
   const trial = activePracticeTrial(state);
@@ -37,7 +39,9 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
   let missing = gates.filter((gate) => gate.current < gate.required);
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
-  let detail = next ? '' : `太初仙阶 ${immortalRank(state)} 重。攻破深渊第 ${nextImmortalRankWave(state)} 层可再进一重。`;
+  const minorLabel = SUB_STAGE_NAMES[state.realmSubStage + 1];
+  if (minor) title = `境内冲关 · ${minorLabel}`;
+  let detail = next ? '' : `${immortalRankName(state.immortalRank)} · ${state.immortalRank < 5 ? `深渊 ${rankGateWave(state.immortalRank + 1)} 层可叩关` : '五阶圆满'}`;
 
   if (trial && progress && !rewardEarned && progress.progress < progress.target) {
     title = `当前试炼 · ${trial.name}`;
@@ -63,7 +67,8 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
     missing: missing.slice(0, 3),
     hiddenCount: Math.max(0, missing.length - 3),
     ready,
-    requiresLightning: !!next?.tribulation || requiresAscension,
+    requiresLightning: !minor && (!!next?.tribulation || requiresAscension),
+    minor,
     requiresAscension,
     ritualInProgress,
   };

@@ -7,7 +7,8 @@ import {
 import { inkSynth } from '../../audio/inkSynth';
 import { ARENA_MASTERS, ARENA_UNLOCK_REALM } from '../../data/arena';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
-import { getRealmByIndex, REALMS } from '../../data/realms';
+import { immortalRankName, isGreaterPass, SUB_STAGE_NAMES } from '../../data/heartDemon';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import type { cultivationGoal, gameAttention } from '../../engine/attentionEngine';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
@@ -296,7 +297,8 @@ export function HubMountain({
             aria-label={`打开道体玉简，当前 ${realm.name}`}
           >
             <span className="hub-seal-stamp" aria-hidden="true">道</span>
-            <strong className="realm-name">{realm.name}</strong>
+            <strong className="realm-name">{state.immortalRank && state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name}</strong>
+            {isGreaterPass(state.realmIndex) && <span className="ink-tag">{SUB_STAGE_NAMES[state.realmSubStage]}</span>}
             {state.reincarnationCount > 0 && (
               <span className="hub-life-tag num-tabular">第{state.reincarnationCount + 1}世</span>
             )}

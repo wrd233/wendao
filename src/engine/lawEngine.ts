@@ -4,7 +4,7 @@ import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, VOID_REALM_INDEX } from '../
 import type { GameState } from '../types/game';
 import { effectiveSweepWave, softcap } from './mathCurves';
 
-type LawCapacity = Pick<GameState, 'realmIndex'> & Partial<Pick<GameState, 'immortalTalents'>>;
+type LawCapacity = Pick<GameState, 'realmIndex'> & Partial<Pick<GameState, 'immortalTalents' | 'immortalRank'>>;
 type LawLoadout = LawCapacity & Pick<GameState, 'learnedLaws' | 'equippedLaws'>;
 type LawState = LawLoadout & Pick<GameState, 'daoEssence'>;
 
@@ -22,7 +22,13 @@ export function activeLaws(state: LawLoadout): LawConfig[] {
 }
 
 export function lawRules(state: LawLoadout): LawRules {
-  return Object.assign({}, ...activeLaws(state).map((law) => law.rules));
+  const rules: LawRules = Object.assign({}, ...activeLaws(state).map((law) => law.rules));
+  const scale = 1 + .08 * (state.immortalRank ?? 0);
+  if (rules.laserEcho) rules.laserEcho *= scale;
+  if (rules.redCrit) rules.redCrit = { ...rules.redCrit, damage: rules.redCrit.damage * scale };
+  if (rules.dewYield) rules.dewYield *= scale;
+  if (rules.counterResonance) rules.counterResonance *= scale;
+  return rules;
 }
 
 export function canLearnLaw(state: LawState, law: LawConfig) {

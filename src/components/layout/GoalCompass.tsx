@@ -34,7 +34,7 @@ export function BreakthroughGatesSheet({
   onGate,
   onBreakthrough,
 }: BreakthroughGatesSheetProps) {
-  const actionLabel = goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '引雷破境' : '凝气破境';
+  const actionLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '引雷破境' : '凝气破境';
 
   return (
     <InkSheet id="shell:gates" eyebrow="破境总览" title={goal.title}>

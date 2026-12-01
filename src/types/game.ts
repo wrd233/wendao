@@ -320,6 +320,10 @@ export interface GameState {
 
   // 核心境界与资源
   realmIndex: number;
+  realmSubStage: 0 | 1 | 2;
+  ascensionMirrorCleared: boolean;
+  immortalRank: number;
+  realmCelebration: { before: number; after: number } | null;
   goldenCoreGrade: number; // 0 未结丹, 1..9 (1 = 一品天道金丹)
   tribulationFoundation: number;
   tribulation: TribulationState | null;

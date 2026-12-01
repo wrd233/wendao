@@ -27,7 +27,7 @@ export function inheritanceLabel(state: Pick<GameState, 'pocketCores'>, choice: 
 }
 
 export function canStartAscension(state: GameState) {
-  return state.realmIndex === MAHAYANA_REALM_INDEX && !state.pendingDestinyChoices.length && meetsBreakthroughRequirements(state);
+  return state.realmIndex === MAHAYANA_REALM_INDEX && state.realmSubStage === 2 && !state.pendingDestinyChoices.length && meetsBreakthroughRequirements(state);
 }
 
 export function startAscension(state: GameState): AscensionTrial | null {
@@ -89,6 +89,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     immortalSource: state.immortalSource,
     immortalTalents: state.immortalTalents,
     abyssBestWave: state.abyssBestWave,
+    immortalRank: state.immortalRank,
     towerPeakWave: towerHistory(state),
     towerRewardWave: state.towerRewardWave,
     towerTokenWave: state.towerTokenWave,
@@ -162,7 +163,7 @@ export function nextImmortalRankWave(state: Pick<GameState, 'abyssBestWave'>) {
 export function astralPower(state: GameState): number {
   const rank = SOFT_CAPS.immortalRank;
   const eras = SOFT_CAPS.ascensionCount;
-  return 1 + .48 * softcap(immortalRank(state) - 1, rank.threshold, rank.exponent) +
+  return 1 + .28 * state.immortalRank + .48 * softcap(immortalRank(state) - 1, rank.threshold, rank.exponent) +
     .27 * softcap(Math.max(0, state.ascensionCount - 1), eras.threshold, eras.exponent);
 }
 
@@ -177,7 +178,7 @@ export function recordAbyssProgress(state: GameState, clearedWave: number): Pick
     return { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
   }
   const advanced = immortalRank({ abyssBestWave: best }) - immortalRank(state);
-  const source = advanced * 8 + (state.abyssBestWave < ABYSS_START ? 3 : 0);
+  const source = Math.floor((advanced * 8 + (state.abyssBestWave < ABYSS_START ? 3 : 0)) * (1 + .15 * state.immortalRank));
   return { abyssBestWave: best, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + source) };
 }
 

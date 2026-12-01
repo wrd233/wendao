@@ -1,3 +1,4 @@
+import { isGreaterPass, subStageCost } from '../data/heartDemon';
 import { REALMS } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
 import { activeLaws } from './lawEngine';
@@ -20,6 +21,9 @@ export interface BreakthroughGate {
 export function breakthroughGates(state: GameState, caveQiPerSec?: number): BreakthroughGate[] {
   const current = REALMS[state.realmIndex];
   if (!current || !REALMS[state.realmIndex + 1]) return [];
+  if (isGreaterPass(state.realmIndex) && state.realmSubStage < 2) {
+    return [{ id: 'qi', label: '灵气', system: 'meridian', current: state.qi, required: subStageCost(state) }];
+  }
   const req = current.breakthroughReq;
   const make = (id: string, label: string, system: SystemId, current: number, required = 0, unit?: string) =>
     ({ id, label, system, current, required, unit });

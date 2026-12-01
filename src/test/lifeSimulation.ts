@@ -18,6 +18,17 @@ export const CAVE_LOOP = [
 ] as const;
 
 
+export function fightMirror() {
+  const duel = get().createCultivationDuel('mirror');
+  if (!duel) return null;
+  duel.setAssist(true);
+  for (let frame = 0; frame < 60 * 110 && !duel.getHud().result; frame++) {
+    duel.step();
+    if (duel.getHud().dashCooldown < .02) duel.triggerDash();
+  }
+  return duel.getHud().result;
+}
+
 export function simulateFirstLife(seed: number, layout: readonly (readonly [number, number, string])[] = CAVE_LOOP, stopAtRealm = 5) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(seed);
@@ -51,6 +62,7 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
     if (i % 30 === 0) {
       const state = get();
       if (state.tribulationResult) state.dismissTribulationResult();
+      if (state.realmCelebration) state.dismissRealmCelebration();
       for (const node of meridians) state.unlockMeridian(node.id);
       if (state.realmIndex >= 2) {
         const position = layout.find(([row, col]) => !state.caveGrid[row][col].buildingId);
@@ -76,7 +88,7 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
         engine.startRun(Math.floor(state.bestTowerWave / 5) * 5 + 1);
       }
       state.setMeridianFlowFocus(hud?.running ? 'sword' : 'qi');
-      if (!hud?.running) state.attemptBreakthrough();
+      if (!hud?.running && state.attemptBreakthrough() === 'mirror') fightMirror();
     }
     if (i % 5 === 0) stats = computeDerivedStats(get());
     frame();

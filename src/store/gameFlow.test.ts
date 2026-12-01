@@ -10,7 +10,7 @@ import { TRIBULATION_GUARD_WINDOW } from '../engine/tribulationEngine';
 import type { CombatHudSnapshot } from '../types/combat';
 import type { GameState } from '../types/game';
 import { useGameStore } from './useGameStore';
-import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
+import { CAVE_LOOP, fightMirror, simulateFirstLife } from '../test/lifeSimulation';
 import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
 
 const get = useGameStore.getState;
@@ -97,7 +97,7 @@ describe('修仙主线与存档动作', () => {
     const { canvas, frame } = createCombatTestEnvironment();
     seedCombatRandom(729);
     const state = {
-      ...createInitialState(), realmIndex: 7, goldenCoreGrade: 1, qi: 90_000_000, spirit: 4100, spiritStones: 100_000,
+      ...createInitialState(), realmIndex: 7, realmSubStage: 2 as const, goldenCoreGrade: 1, qi: 90_000_000, spirit: 4100, spiritStones: 100_000,
       bestTowerWave: 30, imprintedSweepWave: 30, tribulationFoundation: 22,
       unlockedSystems: REALMS[7].unlocksSystems, discoveredCodex: CODEX_ENTRIES.slice(0, 38).map((entry) => entry.id),
       unlockedMeridians: MERIDIAN_NODES.map((node) => node.id), daoUpgrades: { dao_sword_mult: 5 },
@@ -142,7 +142,8 @@ describe('修仙主线与存档动作', () => {
     get().attemptBreakthrough();
     expect(get().tribulation).toBeNull();
     useGameStore.setState({ sect });
-    get().attemptBreakthrough();
+    expect(get().attemptBreakthrough()).toBe('mirror');
+    expect(fightMirror()).toBe('victory');
     expect(get().tribulation?.targetRealmIndex).toBe(8);
     for (let tick = 0; tick < 200 && get().tribulation; tick++) {
       const trial = get().tribulation!;
@@ -152,7 +153,7 @@ describe('修仙主线与存档动作', () => {
       get().tick(.1);
     }
     expect(get().realmIndex).toBe(8);
-    expect(get().tribulationResult?.success).toBe(true);
+    expect(get().realmCelebration?.after).toBeGreaterThan(get().realmCelebration!.before);
     expect(get().sect.controlledVeins).toEqual(sect.controlledVeins);
   });
 

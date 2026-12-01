@@ -18,7 +18,7 @@ import { manifestationCost, manifestationPower } from './sectEngine';
 import { breakthroughGates, startTribulation } from './tribulationEngine';
 
 function atRealm(index: number): GameState {
-  return { ...createInitialState(), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems };
+  return { ...createInitialState(), realmIndex: index, realmSubStage: 2, unlockedSystems: REALMS[index].unlocksSystems };
 }
 
 function attention(state: GameState) {
@@ -58,7 +58,8 @@ describe('问道罗盘与行动信号', () => {
     state.clones.slots[1].job = 'furnace';
     state.clones.notices = [];
     state.ownedRelics.push(FRAGMENT_RELIC);
-    expect(attention(state).todo).toEqual([]);
+    expect(attention(state).domains.retreat).toBeUndefined();
+    expect(attention(state).domains.adventure).toBeUndefined();
   });
 
   it('只在黄金窗口和支付得起时提示压炉，锁定系统不冒出徽章', () => {
@@ -120,7 +121,7 @@ describe('问道罗盘与行动信号', () => {
     expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
     expect(attention(state).focus).toEqual([]);
     expect(cultivationGoal({ ...atRealm(IMMORTAL_REALM_INDEX), ascensionCount: 1 })).toMatchObject({
-      ready: false, missing: [], hiddenCount: 0, detail: expect.stringContaining('太初仙阶 1 重'),
+      ready: false, missing: [], hiddenCount: 0, detail: expect.stringContaining('太初真仙'),
     });
     const early = { ...atRealm(0), qi: REALMS[0].breakthroughReq.qi };
     expect(cultivationGoal(early)).toMatchObject({ ready: true, requiresLightning: false });

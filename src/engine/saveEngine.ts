@@ -67,6 +67,10 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     mainQuest: {},
 
     realmIndex: 0,
+    realmSubStage: 0,
+    ascensionMirrorCleared: false,
+    immortalRank: 0,
+    realmCelebration: null,
     goldenCoreGrade: 0,
     tribulationFoundation: 0,
     tribulation: null,
@@ -586,6 +590,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const gacha = hasMarketData ? normalizeGacha(data.gacha) : initial.gacha;
     const migrated: GameState = {
       ...initial, realmIndex: index, unlockedSystems,
+      realmSubStage: data.realmSubStage === 0 || data.realmSubStage === 1 || data.realmSubStage === 2 ? data.realmSubStage : index > 0 ? 2 : 0,
+      ascensionMirrorCleared: index === MAHAYANA_REALM_INDEX && data.ascensionMirrorCleared === true,
+      immortalRank: ascensionCount ? Math.min(5, Math.floor(number(data.immortalRank, 0))) : 0,
       activeTab: pending.length > 0 && unlockedSystems.includes('prestige') ? 'prestige' :
         unlockedSystems.includes(activeTab) ? activeTab : initial.activeTab,
       lastSavedAt: Math.min(now, savedAt),
@@ -692,7 +699,7 @@ export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object.fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
   return JSON.stringify({
     ...values, schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
-    pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, ascensionResult: null, logs: state.logs.slice(0, 25),
+    realmCelebration: null, pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, ascensionResult: null, logs: state.logs.slice(0, 25),
   });
 }
 

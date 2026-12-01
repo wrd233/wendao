@@ -1,3 +1,4 @@
+import { realmForce } from './heartDemon';
 import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { ArchetypeTag } from '../types/game';
 import type { TreasureItem } from './gacha';
@@ -107,6 +108,8 @@ const masters = {
 export type MasterId = keyof typeof masters;
 export const ARENA_MASTERS = Object.entries(masters).map(([id, master]): ArenaMaster & { id: MasterId } => ({
   id: id as MasterId, ...master,
+  maxHp: Math.round(master.maxHp * realmForce(master.realmIndex) ** .43),
+  damage: Math.round(master.damage * realmForce(master.realmIndex) ** .12),
 }));
 export const ARENA_MASTER_MAP = Object.fromEntries(ARENA_MASTERS.map((master) => [master.id, master])) as
   Record<MasterId, (typeof ARENA_MASTERS)[number]>;

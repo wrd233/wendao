@@ -6616,3 +6616,16 @@ body { min-height: 0; }
     animation: none;
   }
 }
+
+.realm-celebration {
+  display: grid;
+  justify-items: center;
+  gap: .85rem;
+  padding-block: 1.1rem;
+  text-align: center;
+  color: #ebe4d5;
+}
+.realm-celebration h3 {
+  font: 700 clamp(1.75rem, 6vw, 3.1rem) var(--font-display);
+  color: var(--ink-gold);
+}

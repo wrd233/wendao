@@ -1,5 +1,6 @@
+import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
-import { duelPlayerStats, recordMasterVictory } from '../engine/arenaEngine';
+import { battlePower, duelPlayerStats, recordMasterVictory } from '../engine/arenaEngine';
 import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
@@ -23,14 +24,14 @@ import { MERIDIAN_NODES } from '../data/meridians';
 import { canUnlockMeridian, overclockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
-import { getRealmByIndex, MAHAYANA_REALM_INDEX } from '../data/realms';
+import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
-import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
+import { canStartAscension, advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards } from '../engine/gachaEngine';
@@ -128,8 +129,9 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
     : state.goldenCoreGrade;
   const foundationGain = next.tribulation ? 1 + Math.min(6, Math.floor(insight / 3)) : 0;
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
-  return withPracticeTrial(state, {
+  const patch = withPracticeTrial(state, {
     realmIndex: next.index,
+    realmSubStage: isGreaterPass(state.realmIndex) ? 0 : state.realmSubStage,
     ...talentPointGrant(state, realmTalentMilestones(next.index) - realmTalentMilestones(state.realmIndex)),
     goldenCoreGrade: grade,
     qi: Math.max(0, state.qi - current.breakthroughReq.qi * 0.65),
@@ -137,9 +139,35 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
     unlockedSystems: Array.from(new Set([...state.unlockedSystems, ...next.unlocksSystems])),
     tribulationFoundation: state.tribulationFoundation + foundationGain,
     tribulation: null,
-    tribulationResult: next.tribulation ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
+    tribulationResult: next.tribulation && !isGreaterPass(state.realmIndex) ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
     logs: [makeLog('breakthrough', `晋升【${next.name}】！${coreMessage}`), ...state.logs].slice(0, 40),
   });
+  return isGreaterPass(state.realmIndex) ? { ...patch, realmCelebration: celebration(state, { ...state, ...patch }) } : patch;
+}
+
+function celebration(before: GameState, after: GameState) {
+  return { before: battlePower(computeDerivedStats(before)), after: battlePower(computeDerivedStats(after)) };
+}
+
+function finishRite(state: GameState) {
+  const next = getRealmByIndex(state.realmIndex + 1);
+  if (next.tribulation) return { tribulation: startTribulation(state) };
+  return finishBreakthrough(state, 0);
+}
+
+export type CultivationDuelKind = 'mirror' | 'rank';
+
+export function cultivationOpponent(state: GameState, kind: CultivationDuelKind) {
+  if (kind === 'rank') {
+    const rank = state.immortalRank + 1;
+    return state.realmIndex === IMMORTAL_REALM_INDEX && state.abyssBestWave >= rankGateWave(rank)
+      ? immortalRankChallenger(rank) : null;
+  }
+  if (state.realmSubStage !== 2 || !isGreaterPass(state.realmIndex) || state.realmIndex + 1 < GOLDEN_CORE_REALM_INDEX ||
+    state.ascensionMirrorCleared || !meetsBreakthroughRequirements(state)) return null;
+  const style = state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((tag) => tag !== 'universal') ??
+    state.equippedRelics.map((id) => RELIC_MAP[id].archetype).find((tag) => tag !== 'universal') ?? 'body';
+  return heartDemonChallenger(state.realmIndex, style);
 }
 
 export interface GameActions {
@@ -165,7 +193,9 @@ export interface GameActions {
   unlockMeridian: (nodeId: string) => void;
   overclockMeridian: () => boolean;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
-  attemptBreakthrough: () => void;
+  attemptBreakthrough: () => 'mirror' | 'ascension' | undefined;
+  createCultivationDuel: (kind: CultivationDuelKind, options?: DuelOptions) => DuelEngine | null;
+  dismissRealmCelebration: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
   dismissTribulationResult: () => void;
 
@@ -349,7 +379,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (outcome === 'success') {
         const next = completeAscension({ ...state, mainQuest: rememberBeforeRebirth(state) }, trial, createInitialState(Date.now(), Math.random));
         if (next) {
-          set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+          set({ ...next, realmCelebration: celebration(state, next), saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
             `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
           inkSynth.playBreakthrough();
         }
@@ -645,17 +675,48 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   attemptBreakthrough: () => {
     const state = get();
-    if (state.realmIndex === MAHAYANA_REALM_INDEX || !meetsBreakthroughRequirements(state)) return;
-    const next = getRealmByIndex(state.realmIndex + 1);
-    if (next.tribulation) {
-      set({ tribulation: startTribulation(state) });
-      inkSynth.playChime(1);
+    if (!meetsBreakthroughRequirements(state) || state.realmCelebration) return;
+    if (isGreaterPass(state.realmIndex) && state.realmSubStage < 2) {
+      set({ realmSubStage: state.realmSubStage === 0 ? 1 : 2, qi: state.qi - subStageCost(state) });
+      inkSynth.playChime(4);
+    } else if (state.realmIndex === MAHAYANA_REALM_INDEX) {
+      return 'ascension';
+    } else if (cultivationOpponent(state, 'mirror')) {
+      return 'mirror';
     } else {
-      set(finishBreakthrough(state, 0));
-      inkSynth.playBreakthrough();
+      set(finishRite(state));
+      inkSynth.playChime(4);
     }
     get().saveNow();
+    return;
   },
+
+  createCultivationDuel: (kind, options) => {
+    const state = get();
+    const opponent = cultivationOpponent(state, kind);
+    if (!opponent || state.realmCelebration) return null;
+    return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && current.saveEpoch === state.saveEpoch && cultivationOpponent(current, kind)?.id === opponent.id) {
+          if (kind === 'rank') {
+            const rank = current.immortalRank + 1;
+            set({ immortalRank: rank, immortalSource: current.immortalSource + 20 * rank,
+              logs: [makeLog('breakthrough', `登临【${immortalRankName(rank)}】！`), ...current.logs].slice(0, 40) });
+          } else if (current.realmIndex === MAHAYANA_REALM_INDEX) {
+            set({ ascensionMirrorCleared: true });
+          } else {
+            set(finishRite(current));
+          }
+          get().saveNow();
+        }
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  dismissRealmCelebration: () => set({ realmCelebration: null }),
 
   guardTribulation: (guard) => {
     const state = get();
@@ -1204,6 +1265,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         immortalSource: s.immortalSource,
         immortalTalents: s.immortalTalents,
         abyssBestWave: s.abyssBestWave,
+        immortalRank: s.immortalRank,
         towerPeakWave: towerHistory(s),
         towerRewardWave: s.towerRewardWave,
         towerTokenWave: s.towerTokenWave,
@@ -1355,7 +1417,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   beginAscension: () => {
-    const trial = startAscension(get());
+    const state = get();
+    if (!canStartAscension(state) || !state.ascensionMirrorCleared) return false;
+    const trial = startAscension(state);
     if (!trial) return false;
     set({ ascensionTrial: trial });
     inkSynth.playChime(1);

@@ -1,3 +1,4 @@
+import { realmForce } from '../data/heartDemon';
 import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
 import { TALENT_MAP } from '../data/talents';
@@ -88,11 +89,9 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     modifiers.push({ id: 'realm_cultivation', source: realm.name, stat: 'qiPerSec', bucket: 'more', value: realm.cultivationMultiplier });
   }
 
-  if (state.realmIndex >= 2) {
-    modifiers.push({
-      id: 'realm_sword_more', source: realm.name, stat: 'swordDamage', bucket: 'more',
-      value: 1 + .15 * (state.realmIndex - 1),
-    });
+  const force = realmForce(state.realmIndex) * (1 + .12 * state.realmSubStage);
+  for (const stat of ['swordDamage', 'caveLaserDps'] as const) {
+    modifiers.push({ id: `realm_${stat}`, source: realm.name, stat, bucket: 'more', value: force });
   }
 
   // 金丹品阶加成（1品最佳 ×2.0，9品 ×1.15）
@@ -350,6 +349,10 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const [id, value] of Object.entries(meridianOverclockAttributes(state))) add(id as AttributeId, '经脉注能', value);
   add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
+  for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
+    add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
+    add(id, '上界道果', state.immortalRank * 110);
+  }
   add('physique', '九霄渡劫', 6 * state.tribulationFoundation);
   add('physique', '宗门香火', 12 * Math.log1p(state.sect.faith / 480));
   add('swordDao', '宗门香火合击', 9 * Math.log1p(context.sectDamage / 100));

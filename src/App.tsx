@@ -23,7 +23,10 @@ import { ArenaPanel } from './components/panels/ArenaPanel';
 import { SchoolPanel } from './components/panels/SchoolPanel';
 import { TalentsPanel } from './components/panels/TalentsPanel';
 import { isSceneIntroId } from './data/lore';
-import { MAHAYANA_REALM_INDEX } from './data/realms';
+import { getRealmByIndex } from './data/realms';
+import { formatNumber } from './utils/format';
+import { InkSheet } from './components/modals/InkSheet';
+import { CultivationDuel } from './components/panels/CultivationDuel';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
 import { totalLongevityChests } from './engine/glossaryEngine';
@@ -66,13 +69,14 @@ export default function App() {
   const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - 60;
   const pendingChests = totalLongevityChests(state.longevityChests);
   const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
-  const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
+  const ritual = !!(state.realmCelebration || state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
     state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
   const blocking = ritual || (!!state.pendingOfflineSummary && !showSave);
   const inScene = activeView !== 'hub';
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro(state) : null;
+  const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : null);
   const autoIntro = firstIntro || (canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
@@ -188,12 +192,13 @@ export default function App() {
   }, [inScene, setActiveTab, state.saveEpoch]);
 
   const attemptRite = () => {
-    if (state.realmIndex === MAHAYANA_REALM_INDEX) {
+    const rite = state.attemptBreakthrough();
+    if (rite === 'ascension') {
       followGuide({ system: 'prestige', anchor: 'ascend-start', hint: '选纪元传承，叩仙门' });
       return;
     }
     closeSheet();
-    state.attemptBreakthrough();
+    if (rite === 'mirror') setSheet('shell:mirror-duel');
   };
 
   const clearGuide = useCallback((request: SpotlightRequest) => setGuide((current) => current === request ? null : current), []);
@@ -263,7 +268,7 @@ export default function App() {
             data-system={activeView}
             key={`stage-${state.saveEpoch}`}
           >
-            {activeView === 'hub' ? (
+            {duelKind ? <CultivationDuel kind={duelKind} onExit={closeSheet} /> : activeView === 'hub' ? (
               <HubMountain
                 cave={cave}
                 stats={stats}
@@ -366,6 +371,16 @@ export default function App() {
           )}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
           {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
+          {state.realmCelebration && !state.ascensionResult && (
+            <InkSheet id="shell:realm-celebration" title="破云成境" eyebrow="修行有成" onClose={state.dismissRealmCelebration}>
+              <div className="realm-celebration">
+                <h3>{getRealmByIndex(state.realmIndex).name}</h3>
+                <p>一剑开云见九霄</p>
+                <p className="num-tabular">战力 {formatNumber(state.realmCelebration.before)} → {formatNumber(state.realmCelebration.after)}</p>
+                <button className="ink-primary" onClick={state.dismissRealmCelebration}>收卷</button>
+              </div>
+            </InkSheet>
+          )}
           <TribulationModal />
           <RefiningModal />
           <AscensionModal onNavigate={navigateToGoal} />

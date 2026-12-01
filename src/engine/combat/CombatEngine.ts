@@ -550,7 +550,9 @@ export class CombatEngine {
     const depth = abyss
       ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (waveNum - abyss.minWave) * .019) * abyss.threat.vitality
       : 1;
-    this.waveVitality = 28 * Math.pow(1.17, Math.min(ABYSS_START - 1, waveNum - 1)) * depth;
+    const mortalWave = Math.min(ABYSS_START - 1, waveNum - 1);
+    const midTower = 1.052 ** Math.max(0, mortalWave - 5);
+    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * (abyss ? 1 + .11 * abyss.band : 1);
     this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
@@ -1455,7 +1457,7 @@ export class CombatEngine {
 
   private damagePlayer(amount: number, stats: CombatStats): void {
     const danger = this.segment.abyss?.threat.danger ?? 1;
-    this.playerHp = Math.max(0, this.playerHp - amount * danger * (1 - stats.damageReduction));
+    this.playerHp = Math.max(0, this.playerHp - amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction));
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp <= 0) {
