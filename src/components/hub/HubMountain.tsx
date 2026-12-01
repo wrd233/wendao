@@ -5,6 +5,7 @@ import {
   UsersRound, Zap, type LucideIcon,
 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
+import { ARENA_MASTERS, ARENA_UNLOCK_REALM } from '../../data/arena';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
 import { getRealmByIndex, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
@@ -49,11 +50,11 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
   },
   {
     id: 'arena',
-    label: '天骄论道',
+    label: '论道台',
     icon: Swords,
-    x: 62,
-    y: 50,
-    reveal: () => true,
+    x: 84,
+    y: 79,
+    reveal: (s) => s.realmIndex >= ARENA_UNLOCK_REALM,
   },
   {
     id: 'cave',
@@ -218,6 +219,8 @@ export function HubMountain({
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
   );
+  const hasArenaChallenger = state.realmIndex >= ARENA_UNLOCK_REALM &&
+    ARENA_MASTERS.some((m) => m.realmIndex <= state.realmIndex && !state.defeatedMasters.includes(m.id));
 
   useEffect(() => {
     if (!questSeal) return;
@@ -444,16 +447,17 @@ export function HubMountain({
           {visibleLandmarks.map((item) => {
             const Icon = item.icon;
             const signals = attention.systems[item.id];
+            const arenaReady = item.id === 'arena' && hasArenaChallenger;
             const hasFocus = signals?.some((sig) => sig.level === 'focus');
-            const hasTodo = !!signals?.length;
+            const hasTodo = !!signals?.length || arenaReady;
             const label = item.altLabel ? item.altLabel(state) : item.label;
-            const signalHint = signals?.map((sig) => sig.label).join('、');
+            const signalHint = signals?.map((sig) => sig.label).join('、') || (arenaReady ? '有同阶天骄可挑战' : '');
 
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`hub-landmark ${hasFocus ? 'is-focus' : hasTodo ? 'is-todo' : ''}`}
+                className={`hub-landmark ${hasFocus ? 'is-focus' : hasTodo ? 'is-todo' : ''} ${arenaReady ? 'is-arena-glint' : ''}`}
                 style={{ '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
                 onClick={() => onEnterScene(item.id)}
                 title={signalHint ? `${label} · ${signalHint}` : label}

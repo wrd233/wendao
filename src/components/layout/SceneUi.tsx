@@ -23,7 +23,7 @@ export function useSceneUi() {
   return value;
 }
 
-const SCENE_ART: Record<SystemId | 'ascension', string> = {
+export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   cave: '/art/scene-cave.jpg',
   alchemy: '/art/scene-alchemy.jpg',
   refining: '/art/scene-alchemy.jpg',
@@ -39,7 +39,7 @@ const SCENE_ART: Record<SystemId | 'ascension', string> = {
   clones: '/art/scene-sanctuary.jpg',
   meridian: '/art/hub-mountain.jpg',
   combat: '/art/hub-mountain.jpg',
-  arena: '/art/hub-mountain.jpg',
+  arena: '/art/scene-sanctuary.jpg',
 };
 
 const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {

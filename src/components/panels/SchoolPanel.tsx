@@ -1,14 +1,18 @@
 import { useEffect, useState, type CSSProperties } from 'react';
-import { Award, Check, Compass, ScrollText, ShieldCheck, Sparkles, Store } from 'lucide-react';
+import { Award, Check, Compass, Crown, ScrollText, ShieldCheck, Sparkles, Store, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
 import { BAZAAR_PRODUCT_MAP } from '../../data/bazaar';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
-import { SCHOOL_LIST, SCHOOLS, type SchoolId } from '../../data/schools';
+import {
+  MAX_SCHOOL_RANK, SCHOOL_LIST, SCHOOL_RANK_TITLES, SCHOOLS, schoolRankScale,
+  type SchoolId, type SchoolRank,
+} from '../../data/schools';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
-import { schoolAdmission, schoolTrialProgress } from '../../engine/schoolEngine';
+import { nextSchoolDuel, schoolAdmission, schoolTrialProgress } from '../../engine/schoolEngine';
 import { useGameStore } from '../../store/useGameStore';
+import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
@@ -56,10 +60,23 @@ export const SCHOOL_THEME: Record<SchoolId, SchoolTheme> = {
 
 const TIER_NAMES = ['一阶', '二阶', '三阶'] as const;
 
+interface ActiveSchoolDuel {
+  runKey: number;
+  gateId: string;
+  gateName: string;
+  nextRank: Exclude<SchoolRank, 1>;
+  talentPoints: number;
+  tokens: number;
+  prevScale: number;
+  nextScale: number;
+}
+
 export function SchoolPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
   const [justJoined, setJustJoined] = useState(false);
+  const [justPromoted, setJustPromoted] = useState(false);
+  const [activeDuel, setActiveDuel] = useState<ActiveSchoolDuel | null>(null);
 
   useEffect(() => {
     if (!justJoined) return;
@@ -67,11 +84,21 @@ export function SchoolPanel() {
     return () => window.clearTimeout(timer);
   }, [justJoined]);
 
+  useEffect(() => {
+    if (!justPromoted) return;
+    const timer = window.setTimeout(() => setJustPromoted(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [justPromoted]);
+
   const cave = evaluateGameCave(state);
   const attributes = computeSixAttributes(state, cave);
   const activeId = state.activeSchoolId;
   const activeSchool = activeId ? SCHOOLS[activeId] : null;
   const activeTheme = activeId ? SCHOOL_THEME[activeId] : null;
+  const currentRank = (activeId ? Math.max(1, state.schoolRank) : 0) as SchoolRank | 0;
+  const currentRankTitle = currentRank > 0 ? SCHOOL_RANK_TITLES[currentRank - 1] : null;
+  const currentScale = schoolRankScale(currentRank);
+  const nextDuel = nextSchoolDuel(state);
   const trials = schoolTrialProgress(state, cave);
   const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
 
@@ -92,6 +119,26 @@ export function SchoolPanel() {
     if (useGameStore.getState().pendingCuratedPick) {
       openSheet('shell:curated');
     }
+  }
+
+  function handleStartRankDuel() {
+    const gate = nextSchoolDuel(useGameStore.getState());
+    if (!gate) return;
+    const curRank = Math.max(1, useGameStore.getState().schoolRank) as SchoolRank;
+    setActiveDuel((prev) => ({
+      runKey: (prev?.runKey ?? 0) + 1,
+      gateId: gate.id,
+      gateName: gate.name,
+      nextRank: gate.nextRank,
+      talentPoints: gate.talentPoints,
+      tokens: gate.tokens,
+      prevScale: schoolRankScale(curRank),
+      nextScale: schoolRankScale(gate.nextRank),
+    }));
+  }
+
+  function handleExitRankDuel() {
+    setActiveDuel(null);
   }
 
   const sealsDock = (
@@ -128,10 +175,10 @@ export function SchoolPanel() {
   const statusBar = (
     <>
       <span className={`ink-tag ${activeSchool ? 'ink-tag-gold' : ''}`}>
-        {activeSchool ? activeSchool.name : '未拜师'}
+        {activeSchool ? `${activeSchool.name}${currentRankTitle ? ` · ${currentRankTitle}` : ''}` : '未拜师'}
       </span>
       <span className="ink-tag num-tabular">道印 {state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</span>
-      {pendingPicks > 0 && (
+      {pendingPicks > 0 && !activeDuel && (
         <button
           type="button"
           className="ink-action glow-gold-ready talent-curated-btn num-tabular"
@@ -142,6 +189,37 @@ export function SchoolPanel() {
       )}
     </>
   );
+
+  if (activeDuel && activeSchool) {
+    const nextRankTitle = SCHOOL_RANK_TITLES[activeDuel.nextRank - 1];
+    return (
+      <SceneFrame variant="school" title={`${activeSchool.name} · 门派大比`} status={statusBar}>
+        <DuelStage
+          battleKey={`${activeDuel.gateId}:${activeDuel.runKey}`}
+          createEngine={(options) => useGameStore.getState().createSchoolDuel(options)}
+          opponentName={activeDuel.gateName}
+          opponentTitle={`${activeSchool.name}守关`}
+          opponentTag={`晋升 ${nextRankTitle}`}
+          victoryStamp="晋阶"
+          victoryHeadline={`大比告捷 · 晋升「${nextRankTitle}」`}
+          victorySubline={`本门特权倍率由 ×${activeDuel.prevScale.toFixed(2)} 跃升至 ×${activeDuel.nextScale.toFixed(2)}！`}
+          victoryBadges={[
+            `职阶：${nextRankTitle}`,
+            `特权 ×${activeDuel.nextScale.toFixed(2)}`,
+            `悟道点 +${activeDuel.talentPoints}`,
+            `寻仙令 +${activeDuel.tokens}`,
+          ]}
+          defeatTip="守关同门招式颇急，可先归山淬体、调洞府剑阵或温养法宝后再来大比。"
+          exitLabel="返回门派主殿"
+          onRematch={handleStartRankDuel}
+          onExit={handleExitRankDuel}
+          onResult={(outcome) => {
+            if (outcome === 'victory') setJustPromoted(true);
+          }}
+        />
+      </SceneFrame>
+    );
+  }
 
   return (
     <SceneFrame variant="school" title="天下名门" status={statusBar} tools={sealsDock}>
@@ -226,9 +304,12 @@ export function SchoolPanel() {
               <div className="school-hall-heading">
                 <div className="school-hall-title-row">
                   <h3>{activeSchool.name}</h3>
-                  <span className={`school-joined-stamp ${justJoined ? 'is-stamping' : ''}`}>归宗</span>
+                  <span className={`school-joined-stamp ${justJoined || justPromoted ? 'is-stamping' : ''}`}>
+                    {currentRankTitle ?? '归宗'}
+                  </span>
+                  <span className="ink-tag ink-tag-gold num-tabular">特权 ×{currentScale.toFixed(2)}</span>
                   {state.earnedSchoolSeals.includes(activeId) && (
-                    <span className="ink-tag ink-tag-gold">道印成</span>
+                    <span className="ink-tag ink-tag-jade">道印成</span>
                   )}
                 </div>
                 <p className="school-hall-epithet"><TermText text={activeSchool.privileges} /></p>
@@ -241,6 +322,77 @@ export function SchoolPanel() {
                 <Compass size={14} aria-hidden="true" />五门录
               </button>
             </div>
+          </section>
+
+          <section className="school-rank-section" aria-label="门派五阶大比">
+            <div className="school-rank-head">
+              <h4><Crown size={14} aria-hidden="true" />五阶大比</h4>
+              <span className="school-rank-scale num-tabular">
+                当前职阶 <strong>{currentRankTitle}</strong> · 本门特权 <strong>×{currentScale.toFixed(2)}</strong>
+              </span>
+            </div>
+
+            <ol className="school-rank-ladder" aria-label="职阶阶梯">
+              {SCHOOL_RANK_TITLES.map((title, idx) => {
+                const rankNum = (idx + 1) as SchoolRank;
+                const reached = currentRank >= rankNum;
+                const isCurrent = currentRank === rankNum;
+                const isNext = nextDuel?.nextRank === rankNum;
+                const scale = schoolRankScale(rankNum);
+                return (
+                  <li
+                    key={title}
+                    className={`school-rank-step ${reached ? 'is-reached' : ''} ${isCurrent ? 'is-current' : ''} ${isNext ? 'is-next' : ''}`}
+                  >
+                    <span className="school-rank-node" aria-hidden="true">
+                      {reached ? <Check size={12} /> : rankNum}
+                    </span>
+                    <strong>{title}</strong>
+                    <small className="num-tabular">×{scale.toFixed(2)}</small>
+                  </li>
+                );
+              })}
+            </ol>
+
+            {nextDuel ? (
+              <div className="school-duel-bar">
+                <div className="school-duel-copy">
+                  <div className="school-duel-meta">
+                    <span className="school-duel-next-tag">
+                      晋升 {SCHOOL_RANK_TITLES[nextDuel.nextRank - 1]}
+                    </span>
+                    <strong>守关：{nextDuel.name}</strong>
+                    <span className="school-duel-boost num-tabular">
+                      特权 ×{currentScale.toFixed(2)} → ×{schoolRankScale(nextDuel.nextRank).toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="school-duel-sub">
+                    <span className="school-duel-rewards num-tabular">
+                      首胜：悟道点 +{nextDuel.talentPoints} · 寻仙令 +{nextDuel.tokens}
+                    </span>
+                    <div className="school-duel-patterns">
+                      {nextDuel.patterns.map((p) => (
+                        <span key={p} className="school-duel-pattern">{DUEL_PATTERN_LABEL[p]}</span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="ink-primary glow-gold-ready school-duel-btn"
+                  onClick={handleStartRankDuel}
+                >
+                  <Swords size={15} aria-hidden="true" />登台大比
+                </button>
+              </div>
+            ) : (
+              <div className="school-duel-bar is-maxed">
+                <span className="school-rank-max-seal">
+                  <Crown size={14} aria-hidden="true" />
+                  已登「{SCHOOL_RANK_TITLES[MAX_SCHOOL_RANK - 1]}」· 本门特权 ×{schoolRankScale(MAX_SCHOOL_RANK).toFixed(2)} 圆满
+                </span>
+              </div>
+            )}
           </section>
 
           <section className="school-trials-section" aria-label="三阶秘试">

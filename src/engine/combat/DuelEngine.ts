@@ -27,7 +27,7 @@ export type DuelResult = 'victory' | 'defeat';
 type ShotKind = 'sword' | 'enemy' | 'reflection';
 type Actor = DuelPoint & { hp: number };
 type Shot = DuelPoint & { vx: number; vy: number; damage: number; kind: ShotKind; radius: number };
-type Turret = Actor & { shotIn: number; timeLeft: number };
+type Turret = Actor & { maxHp: number; shotIn: number; timeLeft: number };
 type HazardPlan = NonNullable<DuelPatternPlan['hazards']>[number];
 
 export interface DuelHud {
@@ -57,6 +57,9 @@ export interface DuelView {
   hazards: readonly { shape: DuelHazardShape; warning: boolean }[];
   dashTrail: readonly DuelPoint[];
   dashTrailTimeLeft: number;
+  elapsed: number;
+  ultimateFlash: number;
+  hitGrace: number;
 }
 
 export interface DuelOptions {
@@ -128,6 +131,7 @@ export class DuelEngine {
   private turrets: Turret[] = [];
   private dashTrail: DuelPoint[] = [];
   private dashTrailTimeLeft = 0;
+  private ultimateFlash = 0;
   private assisted = false;
   private elapsed = 0;
   private facing = 0;
@@ -221,6 +225,7 @@ export class DuelEngine {
   castUltimate(): boolean {
     if (this.result || this.rage < 100) return false;
     this.rage = 0;
+    this.ultimateFlash = .42;
     if (this.cast) {
       this.cast = null;
       this.stunTimeLeft = 1.15;
@@ -252,6 +257,7 @@ export class DuelEngine {
       hud: this.getHud(), player: this.player, opponent: this.opponent,
       shots: this.shots, turrets: this.turrets, hazards: this.hazardViews(),
       dashTrail: this.dashTrail, dashTrailTimeLeft: this.dashTrailTimeLeft,
+      elapsed: this.elapsed, ultimateFlash: this.ultimateFlash, hitGrace: this.hitGrace,
     };
   }
 
@@ -259,6 +265,7 @@ export class DuelEngine {
   step(): void {
     if (this.result) return;
     this.perfectDodgeFlash = Math.max(0, this.perfectDodgeFlash - STEP);
+    this.ultimateFlash = Math.max(0, this.ultimateFlash - STEP);
     if (this.hitStop > 0) {
       this.hitStop = Math.max(0, this.hitStop - STEP);
       return;
@@ -354,9 +361,12 @@ export class DuelEngine {
       if (plan.hazards) this.hazards.push(...plan.hazards.map((hazard) => ({ ...hazard, age: 0 })));
       if (plan.volleys) this.volleys.push(...plan.volleys);
       if (plan.reflectDuration) this.reflectTimeLeft = plan.reflectDuration;
-      if (plan.turrets) this.turrets = plan.turrets.map((point) => ({
-        ...point, hp: this.challenger.maxHp * .065, timeLeft: 6.5, shotIn: .38,
-      }));
+      if (plan.turrets) {
+        const turretHp = this.challenger.maxHp * .065;
+        this.turrets = plan.turrets.map((point) => ({
+          ...point, hp: turretHp, maxHp: turretHp, timeLeft: 6.5, shotIn: .38,
+        }));
+      }
       this.patternIn = this.phase === 1 ? 1.7 : 1.08;
       return;
     }
@@ -596,37 +606,439 @@ export class DuelEngine {
 }
 
 function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
-  function circle(point: DuelPoint, radius: number, color: string) {
-    ctx.fillStyle = color;
+  const { hud, player, opponent, elapsed } = view;
+  const cx = DUEL_WIDTH / 2;
+  const cy = DUEL_HEIGHT / 2;
+
+  // 1. Dark ink stone arena floor + circular dueling ring
+  const floorGrad = ctx.createRadialGradient(cx, cy, 24, cx, cy, 430);
+  floorGrad.addColorStop(0, '#1c242e');
+  floorGrad.addColorStop(.55, '#131922');
+  floorGrad.addColorStop(1, '#090d13');
+  ctx.fillStyle = floorGrad;
+  ctx.fillRect(0, 0, DUEL_WIDTH, DUEL_HEIGHT);
+
+  // Subtle circular stone platform + Eight-Trigram compass rings
+  ctx.save();
+  ctx.strokeStyle = 'rgba(218, 188, 128, 0.14)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 345, 208, 0, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(130, 188, 172, 0.10)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([7, 9]);
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, 224, 134, 0, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Center Taiji / ink compass emblem
+  ctx.strokeStyle = 'rgba(218, 188, 128, 0.12)';
+  ctx.beginPath();
+  ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4 + elapsed * .06;
     ctx.beginPath();
-    ctx.arc(point.x, point.y, radius, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.moveTo(cx + Math.cos(a) * 52, cy + Math.sin(a) * 52);
+    ctx.lineTo(cx + Math.cos(a) * 66, cy + Math.sin(a) * 66);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Subtle border vignette
+  ctx.strokeStyle = hud.phase === 2 ? 'rgba(232, 114, 88, 0.28)' : 'rgba(214, 184, 124, 0.18)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(6, 6, DUEL_WIDTH - 12, DUEL_HEIGHT - 12);
+
+  // 2. Hazards (telegraph lines + poison/fire zones)
+  const pulse = .5 + .5 * Math.sin(elapsed * 18);
+  for (const { shape, warning } of view.hazards) {
+    ctx.save();
+    if (shape.kind === 'zone') {
+      const isPoison = shape.color === 'poison';
+      if (warning) {
+        ctx.fillStyle = isPoison ? 'rgba(164, 96, 224, 0.16)' : 'rgba(236, 92, 72, 0.18)';
+        ctx.beginPath();
+        ctx.arc(shape.center.x, shape.center.y, shape.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isPoison ? `rgba(212, 152, 255, ${.52 + pulse * .35})` : `rgba(255, 136, 112, ${.56 + pulse * .35})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        const zGrad = ctx.createRadialGradient(
+          shape.center.x, shape.center.y, shape.radius * .12,
+          shape.center.x, shape.center.y, shape.radius,
+        );
+        if (isPoison) {
+          zGrad.addColorStop(0, 'rgba(182, 108, 246, 0.56)');
+          zGrad.addColorStop(.7, 'rgba(118, 52, 178, 0.36)');
+          zGrad.addColorStop(1, 'rgba(84, 34, 130, 0.08)');
+        } else {
+          zGrad.addColorStop(0, 'rgba(255, 154, 96, 0.62)');
+          zGrad.addColorStop(.68, 'rgba(216, 66, 52, 0.42)');
+          zGrad.addColorStop(1, 'rgba(146, 32, 28, 0.08)');
+        }
+        ctx.fillStyle = zGrad;
+        ctx.beginPath();
+        ctx.arc(shape.center.x, shape.center.y, shape.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = isPoison ? '#dfadff' : '#ff9b7d';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    } else {
+      ctx.lineCap = 'round';
+      if (warning) {
+        // Wide faint danger lane + razor-sharp pulsing crimson laser sightline
+        ctx.strokeStyle = `rgba(238, 86, 76, ${.18 + pulse * .12})`;
+        ctx.lineWidth = shape.radius * 2;
+        ctx.beginPath();
+        ctx.moveTo(shape.from.x, shape.from.y);
+        ctx.lineTo(shape.to.x, shape.to.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = `rgba(255, 120, 106, ${.72 + pulse * .28})`;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([12, 7]);
+        ctx.beginPath();
+        ctx.moveTo(shape.from.x, shape.from.y);
+        ctx.lineTo(shape.to.x, shape.to.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // Active slash beam: glowing crimson sheath + blazing white core
+        ctx.strokeStyle = 'rgba(246, 88, 72, 0.72)';
+        ctx.lineWidth = shape.radius * 2;
+        ctx.beginPath();
+        ctx.moveTo(shape.from.x, shape.from.y);
+        ctx.lineTo(shape.to.x, shape.to.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fff3e8';
+        ctx.lineWidth = Math.max(4, shape.radius * .65);
+        ctx.beginPath();
+        ctx.moveTo(shape.from.x, shape.from.y);
+        ctx.lineTo(shape.to.x, shape.to.y);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
   }
 
-  const { hud, player, opponent } = view;
-  ctx.fillStyle = '#171c24';
-  ctx.fillRect(0, 0, DUEL_WIDTH, DUEL_HEIGHT);
-  for (const { shape, warning } of view.hazards) {
-    if (shape.kind === 'zone') {
-      circle(shape.center, shape.radius, warning ? '#a8464d66' : shape.color === 'poison' ? '#824ba485' : '#ce4a3685');
-    } else {
-      ctx.strokeStyle = warning ? '#a8464d86' : '#ee6958';
-      ctx.lineWidth = shape.radius * 2;
-      ctx.beginPath();
-      ctx.moveTo(shape.from.x, shape.from.y);
-      ctx.lineTo(shape.to.x, shape.to.y);
-      ctx.stroke();
+  // 3. Ink-Puppet Turrets with independent mini HP bars
+  for (const turret of view.turrets) {
+    ctx.save();
+    // Soft shadow
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    ctx.beginPath();
+    ctx.ellipse(turret.x, turret.y + 13, 14, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Octagonal puppet body
+    ctx.translate(turret.x, turret.y);
+    ctx.rotate(elapsed * .85);
+    ctx.fillStyle = '#33273e';
+    ctx.strokeStyle = '#c496ea';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const rx = Math.cos(a) * TURRET_RADIUS;
+      const ry = Math.sin(a) * TURRET_RADIUS;
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
     }
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Glowing violet core
+    ctx.fillStyle = '#f3d8ff';
+    ctx.beginPath();
+    ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Independent mini HP bar
+    const ratio = Math.max(0, Math.min(1, turret.hp / Math.max(1, turret.maxHp)));
+    const bw = 34;
+    const bh = 4.5;
+    const bx = turret.x - bw / 2;
+    const by = turret.y - TURRET_RADIUS - 11;
+    ctx.fillStyle = 'rgba(10, 12, 18, 0.86)';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+    ctx.fillStyle = '#c98cf4';
+    ctx.fillRect(bx, by, bw * ratio, bh);
   }
-  for (const turret of view.turrets) circle(turret, TURRET_RADIUS, '#8a718a');
-  for (const shot of view.shots) circle(shot, shot.radius,
-    shot.kind === 'sword' ? '#c5eadb' : shot.kind === 'reflection' ? REFLECT_COLOR : '#916c9d');
-  ctx.globalAlpha = view.dashTrailTimeLeft * 2.2;
-  if (view.dashTrailTimeLeft > 0) {
-    for (const point of view.dashTrail) circle(point, PLAYER_RADIUS, '#527783');
+
+  // 4. Dash jade-ink afterimages
+  if (view.dashTrailTimeLeft > 0 && view.dashTrail.length > 0) {
+    ctx.save();
+    const trailScale = Math.min(1, view.dashTrailTimeLeft / .23);
+    view.dashTrail.forEach((point, i) => {
+      const frac = (i + 1) / view.dashTrail.length;
+      ctx.globalAlpha = trailScale * frac * .55;
+      ctx.fillStyle = '#6fe3c6';
+      ctx.beginPath();
+      ctx.arc(point.x, point.y, PLAYER_RADIUS * (.65 + frac * .42), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d4fff3';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    });
+    ctx.restore();
   }
-  ctx.globalAlpha = 1;
-  if (hud.reflectTimeLeft > 0) circle(opponent, ENEMY_RADIUS + 8, '#b69653');
-  circle(opponent, ENEMY_RADIUS, hud.phase === 2 ? '#e4846e' : '#ae7671');
-  circle(player, PLAYER_RADIUS, hud.perfectDodgeFlash > 0 ? '#f4dd9e' : '#93c4b8');
+
+  // 5. Ultimate shockwave ring
+  if (view.ultimateFlash > 0) {
+    const progress = 1 - view.ultimateFlash / .42;
+    ctx.save();
+    ctx.strokeStyle = `rgba(248, 214, 134, ${(1 - progress) * .85})`;
+    ctx.lineWidth = 6 * (1 - progress) + 1.5;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 26 + progress * 116, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = `rgba(130, 232, 206, ${(1 - progress) * .6})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, 16 + progress * 86, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 6. High-contrast projectiles (swords + white-core enemy/reflect bullets)
+  for (const shot of view.shots) {
+    ctx.save();
+    if (shot.kind === 'sword') {
+      const angle = Math.atan2(shot.vy, shot.vx);
+      ctx.translate(shot.x, shot.y);
+      ctx.rotate(angle);
+      // Sleek flying sword blade + jade glow
+      ctx.fillStyle = 'rgba(116, 224, 198, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-3, 0, 13, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#e7fff8';
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-4, -3.2);
+      ctx.lineTo(-9, 0);
+      ctx.lineTo(-4, 3.2);
+      ctx.closePath();
+      ctx.fill();
+    } else if (shot.kind === 'reflection') {
+      ctx.fillStyle = 'rgba(246, 178, 72, 0.34)';
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius + 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = REFLECT_COLOR;
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius + .8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff9e6';
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius * .52, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Enemy bullet: vivid crimson/violet halo + crisp white core
+      const outer = hud.phase === 2 ? '#ef6258' : '#b76ee6';
+      const glow = hud.phase === 2 ? 'rgba(244, 96, 84, 0.34)' : 'rgba(186, 114, 240, 0.34)';
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius + 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = outer;
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius + .6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(shot.x, shot.y, shot.radius * .54, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 7. Opponent actor + Phase-2 aura + Charge telegraph + Golden Reflect Shield
+  ctx.save();
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+  ctx.beginPath();
+  ctx.ellipse(opponent.x, opponent.y + 18, 20, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Phase 2 fiery awakening ring
+  if (hud.phase === 2) {
+    ctx.strokeStyle = `rgba(246, 118, 86, ${.42 + pulse * .25})`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 7 + pulse * 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Charging interruptible telegraph ring
+  if (hud.charging) {
+    ctx.strokeStyle = `rgba(255, 198, 108, ${.65 + pulse * .35})`;
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 14 - pulse * 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Stunned ring
+  if (hud.stunTimeLeft > 0) {
+    ctx.strokeStyle = '#9fe9d4';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 11, elapsed * 5, elapsed * 5 + Math.PI * 1.3);
+    ctx.stroke();
+  }
+
+  // Golden Reflect Shield: luminous layered gold ripples + overhead text callout
+  if (hud.reflectTimeLeft > 0) {
+    const wave = (elapsed * 2.2) % 1;
+    const bellGrad = ctx.createRadialGradient(
+      opponent.x, opponent.y, ENEMY_RADIUS * .6,
+      opponent.x, opponent.y, ENEMY_RADIUS + 17,
+    );
+    bellGrad.addColorStop(0, 'rgba(255, 224, 130, 0.14)');
+    bellGrad.addColorStop(.68, 'rgba(242, 192, 74, 0.36)');
+    bellGrad.addColorStop(1, 'rgba(242, 192, 74, 0.04)');
+    ctx.fillStyle = bellGrad;
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffd978';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 11, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = `rgba(255, 226, 138, ${1 - wave})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS + 11 + wave * 18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Overhead warning banner
+    const labelY = Math.max(24, opponent.y - ENEMY_RADIUS - 26);
+    ctx.font = '700 13px "Noto Serif SC", "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const text = '金钟反伤 · 暂避锋芒！';
+    const tw = ctx.measureText(text).width + 18;
+    ctx.fillStyle = 'rgba(42, 30, 12, 0.9)';
+    ctx.strokeStyle = '#f4c864';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(opponent.x - tw / 2, labelY - 12, tw, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffe9a8';
+    ctx.fillText(text, opponent.x, labelY + .5);
+  }
+
+  // Opponent body
+  const enemyGrad = ctx.createRadialGradient(
+    opponent.x - 5, opponent.y - 5, 2,
+    opponent.x, opponent.y, ENEMY_RADIUS,
+  );
+  if (hud.phase === 2) {
+    enemyGrad.addColorStop(0, '#ffd4be');
+    enemyGrad.addColorStop(.55, '#df634e');
+    enemyGrad.addColorStop(1, '#7a2520');
+  } else {
+    enemyGrad.addColorStop(0, '#f4cfc4');
+    enemyGrad.addColorStop(.55, '#b65b55');
+    enemyGrad.addColorStop(1, '#582529');
+  }
+  ctx.fillStyle = enemyGrad;
+  ctx.beginPath();
+  ctx.arc(opponent.x, opponent.y, ENEMY_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = hud.phase === 2 ? '#ffbe94' : '#e6a694';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  // 8. Player actor + Counter buff aura + Hit flash
+  ctx.save();
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+  ctx.beginPath();
+  ctx.ellipse(player.x, player.y + 12, 12, 4.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (hud.counterTimeLeft > 0) {
+    ctx.strokeStyle = `rgba(248, 214, 124, ${.55 + pulse * .35})`;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, PLAYER_RADIUS + 8, elapsed * 4, elapsed * 4 + Math.PI * 1.5);
+    ctx.stroke();
+  }
+
+  if (view.hitGrace > .18) {
+    ctx.strokeStyle = 'rgba(245, 96, 86, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, PLAYER_RADIUS + 6, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  const playerGrad = ctx.createRadialGradient(
+    player.x - 3, player.y - 3, 1.5,
+    player.x, player.y, PLAYER_RADIUS,
+  );
+  if (hud.perfectDodgeFlash > 0) {
+    playerGrad.addColorStop(0, '#ffffff');
+    playerGrad.addColorStop(.55, '#fae19a');
+    playerGrad.addColorStop(1, '#c8983e');
+  } else {
+    playerGrad.addColorStop(0, '#ecfff9');
+    playerGrad.addColorStop(.55, '#76d8be');
+    playerGrad.addColorStop(1, '#2f7268');
+  }
+  ctx.fillStyle = playerGrad;
+  ctx.beginPath();
+  ctx.arc(player.x, player.y, PLAYER_RADIUS, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = hud.perfectDodgeFlash > 0 ? '#fff6d6' : '#d6fff4';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.restore();
+
+  // 9. Perfect Dodge "破绽！" floating ink seal & brief screen glow
+  if (hud.perfectDodgeFlash > 0) {
+    const t = Math.min(1, hud.perfectDodgeFlash / .32);
+    ctx.save();
+    // Subtle gold-jade edge flash
+    ctx.strokeStyle = `rgba(248, 216, 134, ${t * .55})`;
+    ctx.lineWidth = 10;
+    ctx.strokeRect(5, 5, DUEL_WIDTH - 10, DUEL_HEIGHT - 10);
+
+    // Bold floating calligraphy stamp near player
+    const sx = Math.max(82, Math.min(DUEL_WIDTH - 82, player.x));
+    const sy = Math.max(46, player.y - 38 - (1 - t) * 18);
+    ctx.globalAlpha = Math.min(1, t * 1.45);
+    ctx.fillStyle = 'rgba(26, 20, 14, 0.88)';
+    ctx.strokeStyle = '#f6cc70';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(sx - 44, sy - 18, 88, 36, 7);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffeab2';
+    ctx.font = '700 20px "Noto Serif SC", "Songti SC", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('破绽！', sx, sy + 1);
+    ctx.restore();
+  }
 }
