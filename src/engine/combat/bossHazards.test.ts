@@ -24,4 +24,12 @@ describe('锁妖塔首领预警', () => {
     expect(hazardHits(ring, { x: 0, y: 0 }, ring.windup + 0.4, 10)).toBe(false);
     expect(hazardHits(ring, { x: 280, y: 0 }, ring.windup + 0.4, 10)).toBe(false);
   });
+
+  it('冲锋沿预警走廊扫过，提前横移可无伤', () => {
+    const charge = struck('charge', .17);
+    const previous = charge.windup + .08;
+    expect(hazardHits(charge, { x: 150, y: 0 }, previous, 10)).toBe(true);
+    expect(hazardHits(charge, { x: 150, y: 40 }, previous, 10)).toBe(false);
+    expect(hazardHits(charge, { x: 260, y: 0 }, previous, 10)).toBe(false);
+  });
 });

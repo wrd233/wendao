@@ -21,6 +21,7 @@ import { createSectState } from './sectEngine';
 import type { AscensionTrial, CloneJob, CloneState, DiscipleJob, EpochInheritance,
   LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
+import { checkpointUnlocked } from './combat/runRules';
 import { computeDerivedStats } from './modifierEngine';
 import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -29,7 +30,7 @@ import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 9;
+export const SCHEMA_VERSION = 10;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -93,6 +94,7 @@ export function createInitialState(now = Date.now()): GameState {
     relicSpiritExp: { relic_wooden_sword: 0 },
 
     bestTowerWave: 0,
+    towerStartWave: null,
     imprintedSweepWave: 0,
     clones: createCloneState(),
     sect: createSectState(),
@@ -468,6 +470,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
       bestTowerWave,
+      towerStartWave: data.schemaVersion >= 10 && typeof data.towerStartWave === 'number'
+        && checkpointUnlocked(data.towerStartWave, bestTowerWave) ? data.towerStartWave : null,
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
       clones: normalizeClones(data.clones),
       sect: normalizeSect(data.sect), relicInscriptions: normalizeInscriptions(data.relicInscriptions, ownedRelics),

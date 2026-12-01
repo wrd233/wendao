@@ -49,6 +49,14 @@ export function checkpointUnlocked(wave: number, bestWave: number) {
   return Number.isSafeInteger(wave) && wave >= 1 && (wave - 1) % 5 === 0 && wave - 1 <= bestWave;
 }
 
+export function latestTowerCheckpoint(bestWave: number) {
+  return Math.floor(bestWave / 5) * 5 + 1;
+}
+
+export function openingBoonCount(wave: number) {
+  return Math.min(3, Math.max(0, Math.floor((wave - 1) / 5)));
+}
+
 export function towerCheckpoints(bestWave: number, include: number) {
   const checkpoint = Math.floor(bestWave / 5);
   const indices = [...Array.from({ length: Math.min(13, checkpoint + 1) }, (_, index) => index),

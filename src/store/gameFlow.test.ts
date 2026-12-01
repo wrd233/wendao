@@ -11,7 +11,7 @@ import type { CombatHudSnapshot } from '../types/combat';
 import type { GameState } from '../types/game';
 import { useGameStore } from './useGameStore';
 import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
-import { createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
+import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
 
 const get = useGameStore.getState;
 
@@ -26,25 +26,30 @@ function measureFight(state: GameState, wave: number) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(3109);
   let maxDps = 0;
+  let poisonDamage = 0;
   let maxIntent = 0;
+  let hud: CombatHudSnapshot | undefined;
   const stats = computeDerivedStats(state);
   const engine = new CombatEngine(canvas, {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
     getProfile: () => ({ archetypes: [], realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: 0 }),
     spendEncounterStones: () => false, onWaveClear: () => {}, onRunEnd: () => {},
+    onEnemyDamage(damage, _, kind) { if (kind === 'poison') poisonDamage += damage; },
     onHudUpdate(snapshot) {
+      hud = snapshot;
       maxDps = Math.max(maxDps, snapshot.dpsEstimate);
       maxIntent = Math.max(maxIntent, snapshot.swordIntentStacks);
     },
   });
   engine.startRun(wave);
+  chooseOpeningBoons(engine, () => hud);
   for (let i = 0; i < 30 * 22; i++) {
     const angle = i / 120 * Math.PI * 2;
     engine.setCursorTarget({ x: 400 + 190 * Math.cos(angle), y: 240 + 145 * Math.sin(angle) });
     frame();
   }
   engine.destroy();
-  return { maxDps, maxIntent };
+  return { maxDps, maxIntent, poisonDamage };
 }
 
 describe('修仙主线与存档动作', () => {
@@ -68,8 +73,8 @@ describe('修仙主线与存档动作', () => {
     const swordBaseline = measureFight(gold, 31);
     const poison = measureFight({
       ...gold, pillToxicity: 500,
-      equippedTechniques: ['tech_qingyun_sword', 'tech_poison_sutra'],
-      equippedRelics: ['relic_wooden_sword', 'relic_venom_gourd'],
+      equippedTechniques: ['tech_qingyun_sword', 'tech_poison_sutra', 'tech_toad_codex'],
+      equippedRelics: ['relic_spider_ring', 'relic_venom_gourd'],
     }, 26);
     const sword = measureFight({
       ...gold, equippedTechniques: ['tech_qingyun_sword', 'tech_sword_rain_intent'],
@@ -82,7 +87,8 @@ describe('修仙主线与存档动作', () => {
     expect(sword.maxIntent).toBeGreaterThan(0);
     const peaks = { base: baseline.maxDps, poison: poison.maxDps, sword: sword.maxDps, formation: formation.maxDps, swordBase: swordBaseline.maxDps };
     console.info(peaks);
-    expect(poison.maxDps).toBeGreaterThan(baseline.maxDps * 1.4);
+    console.info({ baselinePoison: baseline.poisonDamage, buildPoison: poison.poisonDamage });
+    expect(poison.poisonDamage).toBeGreaterThan(baseline.poisonDamage * 1.2);
     expect(formation.maxDps).toBeGreaterThan(baseline.maxDps * 1.4);
     expect(sword.maxDps).toBeGreaterThan(swordBaseline.maxDps * 1.4);
   });

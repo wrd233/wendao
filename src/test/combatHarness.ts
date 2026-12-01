@@ -1,5 +1,13 @@
 import { vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
+import type { CombatEngine } from '../engine/combat/CombatEngine';
+import type { CombatHudSnapshot } from '../types/combat';
+
+export function chooseOpeningBoons(engine: CombatEngine, snapshot: () => CombatHudSnapshot | undefined) {
+  for (let pick = snapshot(); pick?.openingPicksLeft && pick.pendingBoonChoices.length; pick = snapshot()) {
+    engine.pickBoon(pick.pendingBoonChoices[0].id);
+  }
+}
 
 export function createCombatTestEnvironment(onText?: (text: string) => void) {
   // Keep the game clock and canvas independent of the test runner's wall time.

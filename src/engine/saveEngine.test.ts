@@ -158,7 +158,7 @@ describe('本地存档和迁移', () => {
     old.alchemy.batch = { ...alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', .03, evaluateCaveGrid(old.caveGrid), 1.5), elapsedSec: 2.75 };
     const upgraded = parseSave(JSON.stringify(old), 5000)!;
     expect(upgraded).toMatchObject({
-      schemaVersion: 9, realmIndex: 8, activeTab: 'cave', qi: old.qi, spirit: old.spirit, spiritStones: old.spiritStones,
+      schemaVersion: SCHEMA_VERSION, realmIndex: 8, activeTab: 'cave', qi: old.qi, spirit: old.spirit, spiritStones: old.spiritStones,
       bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave, activeDestinyId: old.activeDestinyId,
       alchemy: old.alchemy, caveGrid: old.caveGrid,
       pocketCores: [], mainQuest: { meditate: 'claimed', plant_herb: 'claimed', void_refiner: 'archived' },
@@ -196,7 +196,7 @@ describe('本地存档和迁移', () => {
     expect(parseSave(serializeSave(stored, 5000), 5000)).toEqual(stored);
   });
 
-  it.each([1, 2, 3, 4, 5, 6, 7, 8])('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {
+  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {
     const initial = createInitialState(5000);
     const legacy = { ...initial, schemaVersion, realmIndex: 2, activeTab: 'cave', qi: 3128, spirit: 112.25, spiritStones: 553.2,
       bestTowerWave: 8, imprintedSweepWave: 6, caveGrid: initial.caveGrid, mainQuest: undefined, pocketCores: undefined };
@@ -206,9 +206,21 @@ describe('本地存档和迁移', () => {
     const actual = parseSave(JSON.stringify(legacy), 5000);
     expect(SAVE_KEY).toBe('wendao_changsheng_save_v1');
     expect(actual).toMatchObject({
-      schemaVersion: 9, realmIndex: legacy.realmIndex, qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones,
+      schemaVersion: 10, realmIndex: legacy.realmIndex, qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones,
       activeTab: legacy.activeTab, caveGrid: legacy.caveGrid, bestTowerWave: 8, imprintedSweepWave: 6, pocketCores: [],
     });
+  });
+
+  it('入塔偏好兼容没有该字段的 V9 档，V10 只恢复已解锁段首', () => {
+    const state = { ...createInitialState(5000), bestTowerWave: 23, imprintedSweepWave: 20 };
+    const v9 = { ...state, schemaVersion: 9, towerStartWave: undefined };
+    expect(parseSave(JSON.stringify(v9), 5000)).toMatchObject({ towerStartWave: null, bestTowerWave: 23, imprintedSweepWave: 20 });
+    for (const entry of [1, 6, 21]) {
+      expect(parseSave(serializeSave({ ...state, towerStartWave: entry }, 5000), 5000)?.towerStartWave).toBe(entry);
+    }
+    for (const entry of [0, 3, 26, 6.5]) {
+      expect(parseSave(serializeSave({ ...state, towerStartWave: entry }, 5000), 5000)?.towerStartWave).toBeNull();
+    }
   });
 
   it('往返保留设置、装备、已投药炉与时间戳，剥离运行时动作', () => {

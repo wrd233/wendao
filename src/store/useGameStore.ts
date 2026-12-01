@@ -30,6 +30,7 @@ import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '.
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { addUpToCap } from '../engine/mathCurves';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
+import { checkpointUnlocked } from '../engine/combat/runRules';
 import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
@@ -147,6 +148,7 @@ export interface GameActions {
 
   // 秘境战斗结算与拓印
   recordCombatProgress: (waveReached: number, loot: CombatLoot) => void;
+  chooseTowerStart: (wave: number | null) => void;
   spendEncounterStones: (cost: number) => boolean;
   imprintBestWave: () => void;
 
@@ -770,6 +772,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         logs: logs.slice(0, 40),
       });
     });
+    get().saveNow();
+  },
+
+  chooseTowerStart: (wave) => {
+    const state = get();
+    if (wave === state.towerStartWave || (wave !== null && !checkpointUnlocked(wave, state.bestTowerWave))) return;
+    set({ towerStartWave: wave });
     get().saveNow();
   },
 

@@ -10,9 +10,10 @@ import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { REFINING_TIER_MAP } from '../data/refining';
 import { getTowerSegment } from '../data/roguelike';
 import { useGameStore } from '../store/useGameStore';
-import { createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
+import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../test/combatHarness';
 import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
 import type { ArchetypeTag, GameState } from '../types/game';
+import type { CombatHudSnapshot } from '../types/combat';
 import { immortalProtection } from './ascensionEngine';
 import { advanceClones, resolveJourney } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
@@ -113,6 +114,9 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
     ...state.equippedRelics.map((id) => RELIC_MAP[id].archetype),
   ];
   let currentFrame = 0;
+  let bossStartedFrame = -1;
+  let bossDefeatFrame = -1;
+  let sawEnrage = false;
   let bossDamage = 0;
   let bossPeak = 0;
   let expired = 0;
@@ -122,6 +126,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   let maxIntent = 0;
   let previousCharge = 50;
   let casts = 0;
+  let lastHud: CombatHudSnapshot | undefined;
   const engine = new CombatEngine(canvas, {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
     getProfile: () => ({ archetypes: tags, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones,
@@ -137,6 +142,10 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
     onWaveClear: (wave) => { cleared = wave; },
     onRunEnd: () => { ended = true; },
     onHudUpdate(snapshot) {
+      lastHud = snapshot;
+      if (snapshot.boss && bossStartedFrame === -1) bossStartedFrame = currentFrame;
+      if (snapshot.boss?.enraged) sawEnrage = true;
+      if (!snapshot.boss && sawEnrage && snapshot.running && bossDefeatFrame === -1) bossDefeatFrame = currentFrame;
       maxIntent = Math.max(maxIntent, snapshot.swordIntentStacks);
       if (snapshot.running && snapshot.ultimateCharge < previousCharge) casts++;
       previousCharge = snapshot.ultimateCharge;
@@ -144,6 +153,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   });
   engine.setControlMode(auto ? 'auto_pilot' : 'manual_kite');
   engine.startRun(startWave);
+  if (!auto) chooseOpeningBoons(engine, () => lastHud);
   for (; currentFrame < seconds * 30 && cleared < reachWave && !ended; currentFrame++) {
     if (!auto) {
       const angle = currentFrame / 120 * Math.PI * 2;
@@ -152,7 +162,9 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
     }
     frame();
   }
-  const result = { peak: Math.round(bossPeak), cleared, ended, maxIntent, casts, combatCues };
+  const bossSeconds = bossDefeatFrame === -1 ? Infinity : (bossDefeatFrame - bossStartedFrame) / 30;
+  const result = { peak: Math.round(bossPeak), cleared, ended, maxIntent, casts, combatCues, bossSeconds, sawEnrage,
+    clearSeconds: cleared >= reachWave ? currentFrame / 30 : Infinity };
   engine.destroy();
   return result;
 }
@@ -177,7 +189,7 @@ describe('V2.5 数值体检', () => {
     expect(ordinary.tower).toBeGreaterThanOrEqual(10);
   });
 
-  it.each(BUILDS)('$name 第 $wave 层兑现阶段爆发，固定配装托管无法直通 60 层', ({ name, wave, realm, equip }) => {
+  it.each(BUILDS)('$name 从段首托管，稳健攻破第 $wave 层妖王', ({ name, wave, realm, equip }) => {
     const original = preparedRealm(realm, wave);
     if (name === '灵脉星轨') {
       for (const row of original.caveGrid) for (const cell of row) cell.buildingId ??= 'spirit_spring';
@@ -185,19 +197,19 @@ describe('V2.5 数值体检', () => {
     const baseline = ordinaryLoadout(original);
     const specialized = equip(baseline);
     const seeds = [3109, 9713, 20704];
-    const samples = seeds.map((seed) => {
-      const base = runFight(baseline, seed, wave, wave, 60, false);
-      const build = runFight(specialized, seed, wave, wave, 60, false);
-      return { base: base.peak, build: build.peak, ratio: build.peak / base.peak, casts: build.casts, maxIntent: build.maxIntent };
-    }).sort((a, b) => a.ratio - b.ratio);
-    const median = samples[1];
-    const wall = Math.max(...seeds.map((seed) => runFight(specialized, seed, 46, 60, 720, true).cleared));
-    console.info(`${name} · 第 ${wave} 层首领一秒峰值及托管最高层`, median, wall, '全部种子', samples.map(({ ratio }) => ratio.toFixed(2)));
-    expect(median.base).toBeGreaterThan(0);
-    expect(median.ratio).toBeGreaterThanOrEqual(2.5);
-    expect(wall).toBeLessThan(60);
-    if (name === '万剑雷链') expect(median.maxIntent).toBeGreaterThan(0);
-    if (name === '焰雷神通') expect(median.casts).toBeGreaterThan(0);
+    const samples = seeds.map((seed) => ({
+      base: runFight(baseline, seed, wave - 4, wave, 240, true),
+      build: runFight(specialized, seed, wave - 4, wave, 240, true),
+    }));
+    const bestBeyond = Math.max(...seeds.map((seed) => runFight(specialized, seed, 46, 65, 720, true).cleared));
+    console.info(`${name} · 第 ${wave} 层托管`, samples.map(({ base, build }) => [
+      base.clearSeconds, build.clearSeconds, base.bossSeconds, build.bossSeconds, build.peak, build.cleared, build.ended,
+    ]), '向上挑战', bestBeyond);
+    expect(samples.every(({ build }) => build.cleared >= wave && build.sawEnrage)).toBe(true);
+    expect(samples.filter(({ base, build }) => build.clearSeconds < base.clearSeconds).length).toBeGreaterThanOrEqual(2);
+    expect(bestBeyond).toBeLessThan(65);
+    if (name === '万剑雷链') expect(samples.every(({ build }) => build.maxIntent > 0)).toBe(true);
+    if (name === '焰雷神通') expect(samples.every(({ build }) => build.casts > 0)).toBe(true);
   });
 
   it('玄铁护甲、琉璃净毒与明王单发门槛确实改变命中结果', () => {

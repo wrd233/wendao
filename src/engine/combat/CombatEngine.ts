@@ -3,17 +3,19 @@ import { towerHerbs } from '../../data/herbs';
 import { ABYSS_START } from '../../data/abyss';
 import { SOFT_CAPS } from '../../data/balance';
 import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
+import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiary';
+import type { TowerBeast, TowerBiome } from '../../data/towerBestiary';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats, TriggerRule } from '../../types/modifiers';
 import { towerEssence } from '../lawEngine';
 import { effectiveDropRate, effectiveToxicity, softcap } from '../mathCurves';
 import {
-  BOSS_PATTERN, BOSS_SKILLS, hazardClearance, hazardHits, LIGHTNING_LOCK, RING_DURATION,
+  BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
 import type { BossHazard } from './bossHazards';
-import { drawHazard, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
-import type { InkParticle } from './InkRenderer';
-import { damageInSegment, encounterLock, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
+import { drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
+import type { EnemyShot, InkParticle } from './InkRenderer';
+import { damageInSegment, encounterLock, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
 
 interface Enemy {
@@ -24,9 +26,19 @@ interface Enemy {
   maxHp: number;
   radius: number;
   speed: number;
-  isBoss: boolean;
+  kind: TowerBeast | 'boss';
+  summoned: boolean;
   hitFlash: number;
   telegraphCooldown: number;
+}
+
+interface TowerBoss {
+  enemy: Enemy;
+  identity: ReturnType<typeof towerKingAt>;
+  introLeft: number;
+  enraged: boolean;
+  phaseGuard: number;
+  stagger: number;
   casts: number;
 }
 
@@ -82,7 +94,7 @@ interface DropOrb {
 
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
-  onEnemyDamage?: (appliedDamage: number, isBoss: boolean) => void;
+  onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -100,6 +112,10 @@ const MAX_SWORDS = 112;
 const MAX_EFFECTS = 40;
 const MAX_DAMAGE_NUMBERS = 32;
 const MAX_INK_PARTICLES = 96;
+const MAX_ENEMY_SHOTS = 64;
+const MAX_ENEMIES = 42;
+const BOSS_INTRO_SECONDS = 1.5;
+const BOSS_PHASE_GUARD = .68;
 const DAMAGE_NUMBER_LIFE = .55;
 const DAMAGE_MERGE_WINDOW = .16;
 
@@ -147,6 +163,7 @@ export class CombatEngine {
   private ctx: CanvasRenderingContext2D;
   private callbacks: CombatCallbacks;
   private backdrop: HTMLCanvasElement;
+  private arenaImages = new Map<TowerBiome, HTMLCanvasElement>();
   private pixelScale: number;
   private motionPreference: MediaQueryList;
   private reducedMotion: boolean;
@@ -163,6 +180,7 @@ export class CombatEngine {
   private encounterOutcome: string | null = null;
   private seenEncounters = new Set<string>();
   private autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
+  private openingPicksLeft = 0;
 
   private rafId: number | null = null;
   private lastTime = 0;
@@ -176,6 +194,8 @@ export class CombatEngine {
   private player: Vec2 = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
   private playerTrail: (Vec2 & { facing: number; life: number })[] = [];
   private cursorTarget: Vec2 | null = null;
+  private autoTarget: Vec2 | null = null;
+  private autoPlanTimer = 0;
   private playerHp = 120;
   private playerMaxHp = 120;
   private invulnTimer = 0;
@@ -185,6 +205,8 @@ export class CombatEngine {
   private segment = getTowerSegment(1);
   private herbDrops = towerHerbs(1, false);
   private ascended = false;
+  private waveVitality = 28;
+  private waveSpawns = 0;
   private maxWaveReached = 0;
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
@@ -200,6 +222,8 @@ export class CombatEngine {
 
   private nextEnemyId = 1;
   private enemies = new Map<number, Enemy>();
+  private boss: TowerBoss | null = null;
+  private enemyShots: EnemyShot[] = [];
   private areaTargets: Enemy[][] = Array.from({ length: MAX_CHAIN_DEPTH + 1 }, () => []);
   private projectiles: SwordProj[] = [];
   private telegraphs: BossHazard[] = [];
@@ -216,7 +240,7 @@ export class CombatEngine {
     if (!ctx) throw new Error('Canvas 2D context unavailable');
     this.ctx = ctx;
     this.callbacks = callbacks;
-    this.backdrop = paintArena(ARENA_WIDTH, ARENA_HEIGHT);
+    this.backdrop = this.arenaImage(this.segment.biome);
     this.pixelScale = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = ARENA_WIDTH * this.pixelScale;
     canvas.height = ARENA_HEIGHT * this.pixelScale;
@@ -238,6 +262,21 @@ export class CombatEngine {
   public setScreenShakeEnabled(enabled: boolean): void {
     this.screenShake = enabled;
     if (!enabled) this.shake = 0;
+  }
+
+  private arenaImage(biome: TowerBiome): HTMLCanvasElement {
+    const cached = this.arenaImages.get(biome);
+    if (cached) return cached;
+    const image = paintArena(ARENA_WIDTH, ARENA_HEIGHT, biome);
+    this.arenaImages.set(biome, image);
+    return image;
+  }
+
+  public setPreviewWave(wave: number): void {
+    if (this.running) return;
+    this.segment = getTowerSegment(wave);
+    this.backdrop = this.arenaImage(this.segment.biome);
+    this.render(0);
   }
 
   public startRun(startWave = 1): void {
@@ -273,6 +312,10 @@ export class CombatEngine {
     this.swordIntentStacks = 0;
     this.kills = 0;
     this.enemies.clear();
+    this.boss = null;
+    this.enemyShots.length = 0;
+    this.autoTarget = null;
+    this.autoPlanTimer = 0;
     this.projectiles = [];
     this.telegraphs = [];
     this.effects = [];
@@ -284,6 +327,8 @@ export class CombatEngine {
     this.runLoot = emptyLoot();
 
     this.setupWave(this.wave);
+    this.openingPicksLeft = openingBoonCount(startWave);
+    if (this.openingPicksLeft > 0) this.openBoonChoices();
     inkSynth.playChime(0);
     this.lastTime = performance.now();
     this.emitHud();
@@ -298,6 +343,8 @@ export class CombatEngine {
       this.pausedForBoon = false;
       this.encounter = null;
       this.pendingBoonChoices = [];
+      this.openingPicksLeft = 0;
+      this.boss = null;
       const loot = this.runLoot;
       this.runLoot = emptyLoot();
       this.callbacks.onRunEnd(this.maxWaveReached, loot);
@@ -306,7 +353,10 @@ export class CombatEngine {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
-    if (emit) this.emitHud();
+    if (emit) {
+      this.render(0);
+      this.emitHud();
+    }
   }
 
   public destroy(): void {
@@ -330,6 +380,7 @@ export class CombatEngine {
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
     this.cursorTarget = null;
+    this.autoPlanTimer = 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
     this.emitHud();
   }
@@ -371,11 +422,23 @@ export class CombatEngine {
     return this.running && this.pausedForBoon;
   }
 
+  private openBoonChoices(): void {
+    this.pendingBoonChoices = rollBoonChoices(this.wave, this.callbacks.getProfile(), this.activeBoons);
+    this.pausedForBoon = this.pendingBoonChoices.length > 0;
+    this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
+  }
+
   private resumeAfterChoice(): void {
     this.pendingBoonChoices = [];
     this.encounter = null;
     this.pausedForBoon = false;
     inkSynth.playChime(4);
+    if (this.openingPicksLeft > 0) {
+      this.openingPicksLeft -= 1;
+      if (this.openingPicksLeft > 0) this.openBoonChoices();
+      this.emitHud();
+      return;
+    }
     this.wave += 1;
     this.setupWave(this.wave);
     this.emitHud();
@@ -405,6 +468,14 @@ export class CombatEngine {
       maxLife: 0.45,
     });
     inkSynth.playBreakthrough();
+    const boss = this.boss;
+    if (boss && this.telegraphs.some((hazard) => hazard.timer < hazard.windup)) {
+      prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup);
+      boss.stagger = .7;
+      boss.enemy.telegraphCooldown = Math.max(boss.enemy.telegraphCooldown, 1.4);
+      this.announceLaw(boss.enemy, '神通断法', '#f5d599');
+    }
+    prune(this.enemyShots, (shot) => distanceSquared(shot.x, shot.y, this.player.x, this.player.y) > 260 ** 2);
     const targetCount = this.enemies.size;
     this.damageArea(this.player, Infinity, Infinity, ultDmg, true, 'true', '#e5b95c', stats);
     const refund = stats.laws.ultimateRefund;
@@ -424,15 +495,24 @@ export class CombatEngine {
 
   private setupWave(waveNum: number): void {
     this.segment = getTowerSegment(waveNum);
+    this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
+    const abyss = this.segment.abyss;
+    const { threshold, exponent } = SOFT_CAPS.abyssDepth;
+    const depth = abyss
+      ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (waveNum - abyss.minWave) * .019) * abyss.threat.vitality
+      : 1;
+    this.waveVitality = 28 * Math.pow(1.17, Math.min(ABYSS_START - 1, waveNum - 1)) * depth;
     this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
+    this.enemyShots.length = 0;
+    this.autoPlanTimer = 0;
+    this.waveSpawns = 0;
     const isBossWave = waveNum % 5 === 0;
     this.enemiesRemainingToSpawn = isBossWave ? 5 + Math.min(7, waveNum) : 5 + Math.min(16, waveNum * 2);
     this.spawnTimer = 0.2;
-    // 每波小幅回血维持节奏
-    const heal = .12 + this.activeBoons.reduce((sum, boon) => sum + (boon.effect.waveHeal ?? 0), 0);
+    const heal = .07 + this.activeBoons.reduce((sum, boon) => sum + (boon.effect.waveHeal ?? 0), 0);
     this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * heal);
   }
 
@@ -525,7 +605,9 @@ export class CombatEngine {
     const stats = this.getEffectiveCombatStats();
     this.shake = this.shake > .05 ? this.shake * Math.exp(-17 * dt) : 0;
     this.soundCooldown = Math.max(0, this.soundCooldown - dt);
-    if (this.controlMode === 'auto_pilot' && this.enemies.size > 0 && this.ultimateCharge === 100) this.releaseUltimate(stats);
+    if (this.controlMode === 'auto_pilot' && this.ultimateCharge === 100 && this.shouldAutoCast()) {
+      this.releaseUltimate(stats);
+    }
 
     // 1. 主角移动（轻鼠标走位 或 一键自动托管）
     this.updatePlayerMovement(dt);
@@ -535,8 +617,10 @@ export class CombatEngine {
     if (this.enemiesRemainingToSpawn > 0) {
       this.spawnTimer -= dt;
       if (this.spawnTimer <= 0) {
-        const spawnBoss = this.wave % 5 === 0 && this.enemiesRemainingToSpawn === 1;
-        this.spawnEnemy(spawnBoss);
+        const kind = this.wave % 5 === 0 && this.enemiesRemainingToSpawn === 1
+          ? 'boss' : towerBeastAt(this.wave, this.waveSpawns, this.segment.biome);
+        this.spawnEnemy(kind);
+        this.waveSpawns += 1;
         this.enemiesRemainingToSpawn -= 1;
         this.spawnTimer = Math.max(0.22, 0.72 - this.wave * 0.02);
       }
@@ -629,74 +713,12 @@ export class CombatEngine {
       }
     }
 
-    // 6. 更新敌人移动、撞击与红圈预警
-    for (const e of this.enemies.values()) {
-      if (e.hitFlash > 0) e.hitFlash -= dt;
-      const dx = this.player.x - e.x;
-      const dy = this.player.y - e.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      const windup = e.isBoss && this.telegraphs.some((hazard) => hazard.timer < hazard.windup);
-      const speed = e.speed * (windup ? 0.3 : 1);
-      e.x += (dx / dist) * speed * dt;
-      e.y += (dy / dist) * speed * dt;
-
-      if (dist < e.radius + 14 && this.invulnTimer <= 0) {
-        this.damagePlayer(e.isBoss ? 18 : 9, stats);
-        if (!this.running) return;
-      }
-
-      if (e.isBoss) {
-        e.telegraphCooldown -= dt;
-        if (e.telegraphCooldown <= 0) {
-          const kind = BOSS_PATTERN[e.casts++ % BOSS_PATTERN.length];
-          const skill = BOSS_SKILLS[kind];
-          e.telegraphCooldown = this.wave < 15 ? 3.5 : 2.95;
-          this.telegraphs.push({
-            kind,
-            origin: kind === 'lightning' ? { ...this.player } : { x: e.x, y: e.y },
-            angle: Math.atan2(dy, dx),
-            timer: 0,
-            radius: skill.radius,
-            windup: skill.windup,
-            damage: skill.damage * (1 + Math.min(1.3, this.wave * 0.018)),
-            hit: false,
-            rewardGiven: false,
-          });
-        }
-      }
-    }
-
-    for (let i = this.telegraphs.length - 1; i >= 0; i--) {
-      const hazard = this.telegraphs[i];
-      const previousTimer = hazard.timer;
-      hazard.timer += dt;
-      if (hazard.kind === 'lightning' && previousTimer < hazard.windup * LIGHTNING_LOCK) {
-        hazard.origin = { ...this.player };
-      }
-      if (!hazard.hit && hazardHits(hazard, this.player, previousTimer, 10)) {
-        hazard.hit = true;
-        if (this.invulnTimer <= 0) {
-          this.damagePlayer(hazard.damage, stats);
-          if (!this.running) return;
-        }
-      }
-
-      if (previousTimer < hazard.windup && hazard.timer >= hazard.windup) {
-        if (hazard.kind === 'lightning') this.thunderFeedback(hazard.origin, 3.5);
-        else this.addShake(2);
-      }
-      const finishTime = hazard.windup + (hazard.kind === 'ring' ? RING_DURATION : 0);
-      if (hazard.timer >= finishTime && !hazard.rewardGiven) {
-        hazard.rewardGiven = true;
-        if (!hazard.hit) {
-          this.ultimateCharge = Math.min(100, this.ultimateCharge + 9);
-          this.playerHp = Math.min(this.playerMaxHp, this.playerHp + 6);
-        }
-      }
-      if (hazard.timer >= finishTime + (hazard.kind === 'ring' ? 0 : 0.11)) {
-        this.telegraphs.splice(i, 1);
-      }
-    }
+    this.updateEnemies(dt, stats);
+    if (!this.running) return;
+    this.updateHazards(dt, stats);
+    if (!this.running) return;
+    this.updateEnemyShots(dt, stats);
+    if (!this.running) return;
 
     // 8. 拾取灵珠磁吸
     for (let i = this.orbs.length - 1; i >= 0; i--) {
@@ -748,7 +770,7 @@ export class CombatEngine {
         if (this.encounter) this.seenEncounters.add(this.encounter.id);
       }
       if (this.wave % 2 === 0 && !this.encounter) {
-        this.pendingBoonChoices = rollBoonChoices(this.wave, this.callbacks.getProfile(), this.activeBoons);
+        this.openBoonChoices();
       }
       if (this.encounter || this.pendingBoonChoices.length > 0) {
         this.pausedForBoon = true;
@@ -767,9 +789,180 @@ export class CombatEngine {
     }
   }
 
+  private shouldAutoCast(): boolean {
+    if (!this.enemies.size) return false;
+    if (!this.boss) return this.wave % 5 !== 0 || this.enemiesRemainingToSpawn !== 1 || this.enemies.size >= 4;
+    if (this.boss.phaseGuard > 0 || this.boss.introLeft > 0) return this.enemyShots.length >= 7 && this.playerHp < this.playerMaxHp * .24;
+    return this.telegraphs.some((hazard) => hazard.timer < hazard.windup)
+      || this.enemyShots.length >= 7 || this.playerHp < this.playerMaxHp * .24;
+  }
+
+  private updateEnemies(dt: number, stats: CombatStats): void {
+    for (const enemy of this.enemies.values()) {
+      enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+      const dx = this.player.x - enemy.x;
+      const dy = this.player.y - enemy.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      if (enemy.kind === 'boss') {
+        if (this.boss) this.updateBoss(this.boss, dx, dy, distance, dt);
+      } else {
+        let forward = 1;
+        let flank = 0;
+        if (enemy.kind === 'wolf' && distance > 34) {
+          flank = (enemy.id % 2 ? 1 : -1) * Math.min(.9, (distance - 34) / 130);
+          forward = .8;
+        } else if (enemy.kind === 'archer') {
+          forward = distance > 238 ? 1 : distance < 126 ? -.65 : 0;
+          enemy.telegraphCooldown -= dt;
+          if (distance <= 320 && enemy.telegraphCooldown <= 0) {
+            this.fireEnemyShot(enemy.x, enemy.y, Math.atan2(dy, dx), 124, 6, 12);
+            enemy.telegraphCooldown = 2.25 + .15 * (enemy.id % 4);
+          }
+        }
+        const step = enemy.speed * dt / distance;
+        enemy.x += (dx * forward - dy * flank) * step;
+        enemy.y += (dy * forward + dx * flank) * step;
+        if (enemy.kind === 'archer' && forward < 0) {
+          enemy.x = Math.max(12, Math.min(ARENA_WIDTH - 12, enemy.x));
+          enemy.y = Math.max(12, Math.min(ARENA_HEIGHT - 12, enemy.y));
+        }
+      }
+      if (distanceSquared(this.player.x, this.player.y, enemy.x, enemy.y) < (enemy.radius + 11) ** 2
+        && this.invulnTimer <= 0 && !(enemy.kind === 'boss' && this.boss?.stagger)) {
+        this.damagePlayer(enemy.kind === 'boss' ? (this.boss?.enraged ? 24 : 18) : TOWER_BEASTS[enemy.kind].touch, stats);
+        if (!this.running) return;
+      }
+    }
+  }
+
+  private updateBoss(boss: TowerBoss, dx: number, dy: number, distance: number, dt: number): void {
+    const enemy = boss.enemy;
+    const wasIntro = boss.introLeft > 0;
+    boss.introLeft = Math.max(0, boss.introLeft - dt);
+    boss.phaseGuard = Math.max(0, boss.phaseGuard - dt);
+    this.ultimateCharge = Math.min(100, this.ultimateCharge + dt * 2.2);
+    boss.stagger = Math.max(0, boss.stagger - dt);
+    if (wasIntro && boss.introLeft === 0) this.emitHud();
+    if (boss.stagger > 0 || boss.introLeft > 0) return;
+    const charging = this.telegraphs.some((hazard) => hazard.kind === 'charge');
+    const windingUp = this.telegraphs.some((hazard) => hazard.timer < hazard.windup);
+    if (!charging) {
+      const step = enemy.speed * dt / distance * (windingUp ? .24 : boss.enraged ? 1.48 : 1);
+      enemy.x += dx * step;
+      enemy.y += dy * step;
+    }
+    enemy.telegraphCooldown -= dt;
+    if (enemy.telegraphCooldown > 0) return;
+    const pattern = boss.enraged ? ENRAGED_PATTERN : BOSS_PATTERN;
+    const kind = pattern[boss.casts++ % pattern.length];
+    const skill = BOSS_SKILLS[kind];
+    const angle = Math.atan2(dy, dx);
+    const origin = kind === 'lightning' ? { ...this.player } : { x: enemy.x, y: enemy.y };
+    let radius = skill.radius;
+    if (kind === 'charge') {
+      const vx = Math.cos(angle);
+      const vy = Math.sin(angle);
+      const xWall = vx > 0 ? ARENA_WIDTH - 26 - origin.x : 26 - origin.x;
+      const yWall = vy > 0 ? ARENA_HEIGHT - 26 - origin.y : 26 - origin.y;
+      radius = Math.max(0, Math.min(skill.radius, vx === 0 ? Infinity : xWall / vx, vy === 0 ? Infinity : yWall / vy));
+    }
+    enemy.telegraphCooldown = boss.enraged ? 2.02 : this.wave < 15 ? 3.5 : 2.95;
+    this.telegraphs.push({
+      kind, origin, angle, timer: 0, radius,
+      windup: skill.windup,
+      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)),
+      hit: false, rewardGiven: false,
+    });
+    this.autoPlanTimer = 0;
+  }
+
+  private updateHazards(dt: number, stats: CombatStats): void {
+    for (let i = this.telegraphs.length - 1; i >= 0; i--) {
+      const hazard = this.telegraphs[i];
+      const previousTimer = hazard.timer;
+      hazard.timer += dt;
+      if (hazard.kind === 'lightning' && previousTimer < hazard.windup * LIGHTNING_LOCK) {
+        hazard.origin.x = this.player.x;
+        hazard.origin.y = this.player.y;
+      }
+      if (hazard.kind === 'charge' && this.boss && hazard.timer >= hazard.windup) {
+        const distance = chargeDistance(hazard);
+        this.boss.enemy.x = hazard.origin.x + Math.cos(hazard.angle) * distance;
+        this.boss.enemy.y = hazard.origin.y + Math.sin(hazard.angle) * distance;
+      }
+      if (!hazard.hit && hazardHits(hazard, this.player, previousTimer, 10)) {
+        hazard.hit = true;
+        if (this.invulnTimer <= 0) {
+          this.damagePlayer(hazard.damage, stats);
+          if (!this.running) return;
+        }
+      }
+      if (previousTimer < hazard.windup && hazard.timer >= hazard.windup) this.releaseHazard(hazard);
+      const duration = hazardActiveDuration(hazard.kind);
+      const finishTime = hazard.windup + duration;
+      if (hazard.timer >= finishTime && !hazard.rewardGiven) {
+        hazard.rewardGiven = true;
+        if (!hazard.hit && hazard.kind !== 'summon' && hazard.kind !== 'barrage') {
+          this.ultimateCharge = Math.min(100, this.ultimateCharge + 9);
+        }
+      }
+      if (hazard.timer >= finishTime + (duration > 0 ? 0 : .11)) this.telegraphs.splice(i, 1);
+    }
+  }
+
+  private releaseHazard(hazard: BossHazard): void {
+    const { x, y } = hazard.origin;
+    if (hazard.kind === 'lightning') {
+      this.thunderFeedback(hazard.origin, 3.5);
+    } else if (hazard.kind === 'barrage') {
+      const count = this.wave < 30 ? 10 : 14;
+      const overflow = this.enemyShots.length + count - MAX_ENEMY_SHOTS;
+      if (overflow > 0) this.enemyShots.splice(0, overflow);
+      for (let i = 0; i < count; i++) {
+        const angle = hazard.angle + (i + .5) * Math.PI * 2 / count;
+        this.fireEnemyShot(x + Math.cos(angle) * 27, y + Math.sin(angle) * 27, angle, 192, 8, hazard.damage);
+      }
+    } else if (hazard.kind === 'summon') {
+      let guards = 0;
+      for (const enemy of this.enemies.values()) if (enemy.kind === 'shield' && enemy.summoned) guards++;
+      for (let i = guards; i < 2; i++) {
+        this.spawnEnemy('shield', { x: Math.max(24, Math.min(ARENA_WIDTH - 24, x + (i ? 48 : -48))),
+          y: Math.max(24, Math.min(ARENA_HEIGHT - 24, y)) }, true);
+      }
+    } else {
+      this.addShake(2);
+    }
+  }
+
+  private fireEnemyShot(x: number, y: number, angle: number, speed: number, radius: number, damage: number): void {
+    if (this.enemyShots.length >= MAX_ENEMY_SHOTS) return;
+    this.enemyShots.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, radius, damage, life: 4 });
+  }
+
+  private updateEnemyShots(dt: number, stats: CombatStats): void {
+    prune(this.enemyShots, (shot) => {
+      shot.x += shot.vx * dt;
+      shot.y += shot.vy * dt;
+      shot.life -= dt;
+      if (distanceSquared(this.player.x, this.player.y, shot.x, shot.y) <= (shot.radius + 10) ** 2) {
+        if (this.invulnTimer <= 0 && this.running) this.damagePlayer(shot.damage, stats);
+        return false;
+      }
+      return shot.life > 0 && shot.x > -20 && shot.y > -20 && shot.x < ARENA_WIDTH + 20 && shot.y < ARENA_HEIGHT + 20;
+    });
+  }
+
   private updatePlayerMovement(dt: number): void {
     const moveSpeed = this.controlMode === 'auto_pilot' ? 193 : 228;
-    const target = this.controlMode === 'auto_pilot' ? this.autoKiteTarget(moveSpeed) : this.cursorTarget;
+    let target = this.cursorTarget;
+    if (this.controlMode === 'auto_pilot') {
+      this.autoPlanTimer -= dt;
+      if (this.autoPlanTimer <= 0) {
+        this.autoTarget = this.autoKiteTarget(moveSpeed);
+        this.autoPlanTimer = .065;
+      }
+      target = this.autoTarget;
+    }
     const dx = (target?.x ?? this.player.x) - this.player.x;
     const dy = (target?.y ?? this.player.y) - this.player.y;
     const scale = Math.min(moveSpeed / (Math.hypot(dx, dy) || 1), 12);
@@ -794,9 +987,15 @@ export class CombatEngine {
   }
 
   private autoKiteTarget(moveSpeed: number): Vec2 {
-    const orbit = this.orbs.reduce<DropOrb | null>((closest, orb) =>
-      !closest || Math.hypot(orb.x - this.player.x, orb.y - this.player.y) <
-        Math.hypot(closest.x - this.player.x, closest.y - this.player.y) ? orb : closest, null);
+    let orbit: DropOrb | null = null;
+    let orbDistance = Infinity;
+    for (const orb of this.orbs) {
+      const distance = distanceSquared(this.player.x, this.player.y, orb.x, orb.y);
+      if (distance < orbDistance) {
+        orbDistance = distance;
+        orbit = orb;
+      }
+    }
     const center = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
     const preferred = orbit ?? center;
     const distanceTo = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -805,13 +1004,17 @@ export class CombatEngine {
       let score = 0;
       for (const hazard of this.telegraphs) {
         const untilStrike = hazard.windup - hazard.timer;
-        if (untilStrike < -0.12 && hazard.kind !== 'ring') continue;
+        if (untilStrike < -0.12 && hazardActiveDuration(hazard.kind) === 0) continue;
         const clearance = hazardClearance(hazard, point, Math.max(future, untilStrike));
         const urgency = Math.max(0, 1 - Math.max(0, untilStrike - future) / 0.9);
         score += Math.min(0, clearance - 24) * 6 * urgency;
       }
       const enemy = this.findNearestEnemy(point.x, point.y);
       if (enemy) score += Math.min(0, distanceTo(point, enemy) - 105) * 2.4;
+      for (const shot of this.enemyShots) {
+        const distance = Math.sqrt(distanceSquared(point.x, point.y, shot.x + shot.vx * future, shot.y + shot.vy * future));
+        score += Math.min(0, distance - shot.radius - 25) * 5;
+      }
       return score;
     };
     let best = this.player;
@@ -834,45 +1037,43 @@ export class CombatEngine {
     return best;
   }
 
-  private spawnEnemy(isBoss: boolean): void {
-    const edge = Math.floor(Math.random() * 4);
-    let x = 0;
-    let y = 0;
-    if (edge === 0) {
-      x = Math.random() * ARENA_WIDTH;
-      y = -20;
-    } else if (edge === 1) {
-      x = ARENA_WIDTH + 20;
-      y = Math.random() * ARENA_HEIGHT;
-    } else if (edge === 2) {
-      x = Math.random() * ARENA_WIDTH;
-      y = ARENA_HEIGHT + 20;
-    } else {
-      x = -20;
-      y = Math.random() * ARENA_HEIGHT;
-    }
-
-    const abyss = this.segment.abyss;
-    const { threshold, exponent } = SOFT_CAPS.abyssDepth;
-    const depth = abyss
-      ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (this.wave - abyss.minWave) * .019) * abyss.threat.vitality
-      : 1;
-    const hpScale = 28 * Math.pow(1.17, Math.min(ABYSS_START - 1, this.wave - 1)) * depth;
-    const maxHp = isBoss ? hpScale * 6.5 : hpScale;
+  private spawnEnemy(kind: Enemy['kind'], at?: Vec2, summoned = false): void {
+    if (this.enemies.size >= MAX_ENEMIES - (kind === 'boss' ? 0 : 1)) return;
+    const beast = kind === 'boss' ? null : TOWER_BEASTS[kind];
+    const point = at ?? this.spawnPoint(kind === 'boss' ? 44 : -20);
+    const extra = summoned && kind === 'shield' ? .38 : 1;
+    const bossVitality = this.wave <= 15 ? 8 : this.wave <= 50 ? 9.5 : 11;
+    const maxHp = this.waveVitality * (beast ? beast.vitality * extra : bossVitality);
     const id = this.nextEnemyId++;
-    this.enemies.set(id, {
-      id,
-      x,
-      y,
+    const enemy: Enemy = {
+      id, ...point, kind, summoned,
       hp: maxHp,
       maxHp,
-      radius: isBoss ? 24 : 13,
-      speed: (isBoss ? 48 : 58 + Math.min(55, this.wave * 2)) * (abyss?.threat.speed ?? 1),
-      isBoss,
+      radius: beast?.radius ?? 29,
+      speed: (beast ? (58 + Math.min(55, this.wave * 2)) * beast.speed : 51) * (this.segment.abyss?.threat.speed ?? 1),
       hitFlash: 0,
-      telegraphCooldown: 0.85,
-      casts: (Math.floor(this.wave / 5) + BOSS_PATTERN.length - 1) % BOSS_PATTERN.length,
-    });
+      telegraphCooldown: beast ? .9 : .24,
+    };
+    this.enemies.set(id, enemy);
+    if (kind === 'boss') {
+      this.boss = {
+        enemy, identity: towerKingAt(this.wave), introLeft: BOSS_INTRO_SECONDS,
+        enraged: false, phaseGuard: 0, stagger: 0, casts: (Math.floor(this.wave / 5) - 1) % BOSS_PATTERN.length,
+      };
+      this.emitHud();
+    }
+  }
+
+  private spawnPoint(margin: number): Vec2 {
+    const edge = Math.floor(Math.random() * 4);
+    const offset = Math.random();
+    const inset = Math.max(0, margin);
+    const x = inset + offset * (ARENA_WIDTH - inset * 2);
+    const y = inset + offset * (ARENA_HEIGHT - inset * 2);
+    if (edge === 0) return { x, y: margin };
+    if (edge === 1) return { x: ARENA_WIDTH - margin, y };
+    if (edge === 2) return { x, y: ARENA_HEIGHT - margin };
+    return { x: margin, y };
   }
 
   private enemyAt(index: number): Enemy | undefined {
@@ -1014,9 +1215,15 @@ export class CombatEngine {
     chainDepth = 0,
   ): void {
     if (enemy.hp <= 0) return;
+    const boss = this.boss?.enemy === enemy ? this.boss : null;
+    if (boss && boss.phaseGuard > 0) return;
     const wardBreak = stats.laws.towerWardBreak;
-    const finalDmg = damageInSegment(this.segment, rawDmg, enemy.maxHp, kind, wardBreak);
-    if (wardBreak && finalDmg > damageInSegment(this.segment, rawDmg, enemy.maxHp, kind)) {
+    const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
+    const finalDmg = damageInSegment(this.segment, localDamage, enemy.maxHp, kind, wardBreak);
+    const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
+    const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
+    if (appliedDamage <= 0) return;
+    if (wardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
 
@@ -1027,14 +1234,25 @@ export class CombatEngine {
         this.soundCooldown = 0.14;
       }
     }
-    const appliedDamage = Math.min(enemy.hp, finalDmg);
     this.damageRolling += appliedDamage;
-    this.callbacks.onEnemyDamage?.(appliedDamage, enemy.isBoss);
-    enemy.hp -= finalDmg;
+    this.callbacks.onEnemyDamage?.(appliedDamage, !!boss, kind);
+    enemy.hp -= appliedDamage;
     enemy.hitFlash = 0.09;
 
     this.showDamage(enemy, appliedDamage, isCrit, color);
+    if (boss && !boss.enraged && boss.introLeft === 0 && enemy.hp <= enemy.maxHp * .5) this.enrageBoss(boss);
     if (enemy.hp <= 0) this.handleEnemyKilled(enemy, stats, chainDepth);
+  }
+
+  private enrageBoss(boss: TowerBoss): void {
+    boss.enraged = true;
+    boss.phaseGuard = BOSS_PHASE_GUARD;
+    boss.casts = 0;
+    boss.enemy.telegraphCooldown = .28;
+    prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup && hazard.kind !== 'charge');
+    this.announceLaw(boss.enemy, '妖相暴走', '#ffad78');
+    this.addShake(4);
+    this.emitHud();
   }
 
   private showDamage(enemy: Enemy, damage: number, critical: boolean, color: string): void {
@@ -1078,28 +1296,43 @@ export class CombatEngine {
 
   private handleEnemyKilled(enemy: Enemy, stats: CombatStats, chainDepth: number): void {
     if (!this.enemies.delete(enemy.id)) return;
+    const isBoss = enemy.kind === 'boss';
+    if (isBoss) {
+      this.boss = null;
+      this.telegraphs.length = 0;
+      this.enemyShots.length = 0;
+    }
+    if (enemy.kind === 'brood') {
+      const count = 2 + enemy.id % 2;
+      for (let i = 0; i < count; i++) {
+        const angle = i * Math.PI * 2 / count;
+        this.spawnEnemy('mite', { x: enemy.x + 16 * Math.cos(angle), y: enemy.y + 16 * Math.sin(angle) }, true);
+      }
+    }
     this.kills += 1;
-    const burstCount = this.reducedMotion ? 3 : enemy.isBoss ? 18 : 9;
+    const burstCount = this.reducedMotion ? 3 : isBoss ? 18 : enemy.kind === 'mite' ? 4 : 9;
     for (let i = 0; i < burstCount && this.particles.length < MAX_INK_PARTICLES; i++) {
       const angle = (i * 2.39996 + enemy.id) % (Math.PI * 2);
       const speed = 31 + (i % 5) * 19;
       const life = 0.42 + (i % 7) * 0.052;
-      const tone = i % 4 ? 'ink' : enemy.isBoss ? 'ember' : 'ash';
+      const tone = i % 4 ? 'ink' : isBoss ? 'ember' : 'ash';
       this.particles.push({
         x: enemy.x, y: enemy.y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
         radius: 2 + i % 6, growth: 5 + i % 4, life, maxLife: life, tone,
       });
     }
-    this.ultimateCharge = Math.min(100, this.ultimateCharge + (enemy.isBoss ? 30 : 6));
+    this.ultimateCharge = Math.min(100, this.ultimateCharge + (isBoss ? 30 : enemy.summoned ? 2 : 6));
 
-    const stoneDrop = Math.floor((enemy.isBoss ? 35 + this.wave * 10 : 5 + this.wave * 2) * stats.dropRate);
-    this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
-    if (enemy.isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
-      const herb = this.herbDrops[Math.floor(Math.random() * this.herbDrops.length)];
-      this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
+    if (!enemy.summoned) {
+      const stoneDrop = Math.floor((isBoss ? 35 + this.wave * 10 : 5 + this.wave * 2) * stats.dropRate);
+      this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
+      if (isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
+        const herb = this.herbDrops[Math.floor(Math.random() * this.herbDrops.length)];
+        this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
+      }
     }
     if (stats.triggers.has('combat_leech')) {
-      this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (enemy.isBoss ? 9 : 1.5));
+      this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (isBoss ? 6 : enemy.summoned ? .5 : 1.5));
     }
 
     // 触发器：击杀毒爆传染！
@@ -1125,6 +1358,7 @@ export class CombatEngine {
       }
       this.damageArea(enemy, radius, mastery ? 4 : 2, novaDmg, false, 'poison', '#c084fc', stats, chainDepth + 1);
     }
+    if (isBoss) this.emitHud();
   }
 
   private damagePlayer(amount: number, stats: CombatStats): void {
@@ -1164,6 +1398,7 @@ export class CombatEngine {
   }
 
   private emitHud(): void {
+    const boss = this.boss;
     this.callbacks.onHudUpdate({
       running: this.running,
       pausedForBoon: this.pausedForBoon,
@@ -1179,6 +1414,12 @@ export class CombatEngine {
       controlMode: this.controlMode,
       activeBoons: [...this.activeBoons],
       pendingBoonChoices: [...this.pendingBoonChoices],
+      openingPicksLeft: this.openingPicksLeft,
+      boss: boss ? {
+        ...boss.identity,
+        health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),
+        enraged: boss.enraged, entering: boss.introLeft > 0,
+      } : null,
       encounter: this.encounter,
       encounterOutcome: this.encounterOutcome,
       autoChoiceTimeLeft: this.isChoosing() && this.controlMode === 'auto_pilot' ? this.autoChoiceTimeLeft : null,
@@ -1194,6 +1435,8 @@ export class CombatEngine {
     const ctx = this.ctx;
     ctx.setTransform(this.pixelScale, 0, 0, this.pixelScale, 0, 0);
     ctx.drawImage(this.backdrop, 0, 0);
+    if (!this.running) return;
+    if (!this.reducedMotion) drawArenaDrift(ctx, this.segment.biome, timeSec, ARENA_WIDTH, ARENA_HEIGHT);
     ctx.save();
     if (this.shake > 0 && this.screenShake && !this.reducedMotion) {
       ctx.translate(Math.sin(timeSec * 94) * this.shake, Math.cos(timeSec * 81) * this.shake * 0.62);
@@ -1209,39 +1452,11 @@ export class CombatEngine {
       ctx.fill();
     }
 
-    // 4. 妖兽敌人
-    for (const e of this.enemies.values()) {
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.rotate(Math.atan2(this.player.y - e.y, this.player.x - e.x));
-      const r = e.radius;
-      ctx.fillStyle = e.hitFlash > 0 ? '#fff5e1' : e.isBoss ? '#462127' : '#252232';
-      ctx.strokeStyle = e.isBoss ? '#ee8070' : '#9b839f';
-      ctx.lineWidth = e.isBoss ? 2.25 : 1.25;
-      ctx.beginPath();
-      ctx.moveTo(r, 0);
-      ctx.quadraticCurveTo(r * .6, r * .62, -r * .48, r);
-      ctx.lineTo(-r * .26, r * .48);
-      ctx.lineTo(-r, r * .52);
-      ctx.quadraticCurveTo(-r * .55, 0, -r, -r * .52);
-      ctx.lineTo(-r * .26, -r * .48);
-      ctx.lineTo(-r * .48, -r);
-      ctx.quadraticCurveTo(r * .6, -r * .62, r, 0);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#eac9ad';
-      ctx.fillRect(r * .26, -r * .27, r * .27, 2);
-      ctx.fillRect(r * .26, r * .27, r * .27, 2);
-      ctx.restore();
-
-      // 血条
-      const bw = e.radius * 2.2;
-      const ratio = Math.max(0, e.hp / e.maxHp);
-      ctx.fillStyle = 'rgba(0,0,0,0.6)';
-      ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw, 4);
-      ctx.fillStyle = e.isBoss ? '#e5534b' : '#c084fc';
-      ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw * ratio, 4);
+    for (const enemy of this.enemies.values()) {
+      const facing = Math.atan2(this.player.y - enemy.y, this.player.x - enemy.x);
+      drawEnemy(ctx, enemy, facing, enemy === this.boss?.enemy && this.boss.enraged);
     }
+    drawEnemyShots(ctx, this.enemyShots);
 
     if (this.cursorTarget && this.controlMode === 'manual_kite' && this.running) {
       const { x, y } = this.clampToArena(this.cursorTarget);

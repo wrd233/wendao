@@ -4,8 +4,9 @@ import { Bot, MousePointer2, Play, ScrollText, Shield, Square, Stamp, Zap } from
 import { ABYSS_START } from '../../data/abyss';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL, getTowerSegment } from '../../data/roguelike';
+import { TOWER_BIOMES } from '../../data/towerBestiary';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
-import { checkpointUnlocked, encounterLock, towerCheckpoints } from '../../engine/combat/runRules';
+import { checkpointUnlocked, encounterLock, latestTowerCheckpoint, openingBoonCount, towerCheckpoints } from '../../engine/combat/runRules';
 import { immortalProtection } from '../../engine/ascensionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { relicSlots } from '../../engine/trialEngine';
@@ -51,6 +52,8 @@ const INITIAL_HUD: CombatHudSnapshot = {
   controlMode: 'manual_kite',
   activeBoons: [],
   pendingBoonChoices: [],
+  openingPicksLeft: 0,
+  boss: null,
   encounter: null,
   encounterOutcome: null,
   autoChoiceTimeLeft: null,
@@ -62,10 +65,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
   const [hud, setHud] = useState<CombatHudSnapshot>(INITIAL_HUD);
-  const [checkpoint, setCheckpoint] = useState(() => {
-    const state = useGameStore.getState();
-    return state.ascensionCount > 0 && state.bestTowerWave >= ABYSS_START - 1 ? ABYSS_START : 1;
-  });
+  const checkpoint = useGameStore((s) => s.towerStartWave);
+  const chooseTowerStart = useGameStore((s) => s.chooseTowerStart);
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
@@ -134,6 +135,17 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     engineRef.current?.setSuspended(suspended);
   }, [suspended]);
 
+  const latest = latestTowerCheckpoint(bestTowerWave);
+  const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
+  const entry = abyssGuided ? ABYSS_START : checkpoint ?? latest;
+  const availableEntries = towerCheckpoints(bestTowerWave, entry);
+  const segment = getTowerSegment(hud.running ? hud.wave : entry);
+  const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
+
+  useEffect(() => {
+    if (!hud.running) engineRef.current?.setPreviewWave(entry);
+  }, [entry, hud.running]);
+
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas || !engineRef.current) return;
@@ -143,20 +155,21 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     engineRef.current.setCursorTarget({ x, y });
   };
 
-  const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
-  const entry = abyssGuided ? ABYSS_START : checkpointUnlocked(checkpoint, bestTowerWave) ? checkpoint : 1;
-  const availableEntries = towerCheckpoints(bestTowerWave, entry);
-  const segment = getTowerSegment(hud.running ? hud.wave : entry);
-  const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
-
   const automated = hud.controlMode === 'auto_pilot';
   const relic = sheet?.startsWith('combat:relic:') ? RELIC_MAP[sheet.slice('combat:relic:'.length)] : undefined;
   const equipped = relic && equippedRelics.includes(relic.id);
   const health = Math.round(hud.playerHp / Math.max(1, hud.playerMaxHp) * 100);
+  const start = (floor: number, preferred: number | null) => {
+    chooseTowerStart(preferred);
+    engineRef.current?.startRun(floor);
+  };
+  const latestLabel = `从最新段首（第 ${latest} 层）续战`;
+  const entryLabel = abyssGuided ? '踏入混沌深渊' : entry === latest && latest > 1 ? latestLabel :
+    entry === 1 ? (latest > 1 ? '从第 1 层刷签' : '进入锁妖塔') : `从第 ${entry} 层入塔`;
 
   return (
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
-      <span className="ink-tag">{segment.title}</span>
+      <span className="ink-tag" title={segment.title}>{TOWER_BIOMES[segment.biome].name}</span>
       <span className="ink-tag ink-tag-gold">第 {hud.running ? hud.wave : entry} 层</span>
     </>} tools={<>
       <button className="ink-action" aria-label={automated ? '切换到手动走位' : '开启全自动托管'} aria-pressed={automated}
@@ -168,10 +181,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         disabled={!canImprint} onClick={imprintBestWave} title={`已拓 ${imprintedSweepWave} 层，最高 ${bestTowerWave} 层`}>
         <Stamp size={15} aria-hidden="true" />拓印
       </button>
-      <button className="ink-action" onClick={() => {
-        if (!hud.running) setCheckpoint(entry);
-        openSheet(hud.running ? 'combat:status' : 'combat:prepare');
-      }}>
+      <button className="ink-action" onClick={() => openSheet(hud.running ? 'combat:status' : 'combat:prepare')}>
         <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '备战'}
       </button>
       {hud.running && <button className="ink-action tower-retreat" onClick={() => engineRef.current?.stopRun()} aria-label="撤退结算战利品">
@@ -179,7 +189,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       </button>}
     </>}>
       <div className="combat-stage">
-        <div className="arena-wrap" data-guide={hud.running ? entryGuide : undefined}>
+        <div className="arena-wrap" data-biome={segment.biome} data-guide={hud.running ? entryGuide : undefined}>
           <canvas ref={canvasRef} width={ARENA_WIDTH} height={ARENA_HEIGHT} aria-label="锁妖塔战斗画布，空格释放老祖神通"
             tabIndex={0} onPointerDown={handlePointerMove} onPointerMove={handlePointerMove}
             onPointerLeave={() => engineRef.current?.setCursorTarget(null)} className="tower-canvas" />
@@ -192,24 +202,37 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
               <Shield size={15} aria-hidden="true" />
               <div className="ink-meter" role="progressbar" aria-label="护体气血" aria-valuenow={health}><div style={{ width: `${health}%` }} /></div>
             </div>
+            {hud.boss && <div className="arena-boss" data-enraged={hud.boss.enraged}>
+              <div className="arena-boss-name"><strong>{hud.boss.name}</strong>{hud.boss.enraged && <span>妖相暴走</span>}</div>
+              <div className="arena-boss-meter" role="progressbar" aria-label={`${hud.boss.name}气血`} aria-valuenow={hud.boss.health}>
+                <div style={{ width: `${hud.boss.health}%` }} /><i aria-hidden="true" />
+              </div>
+            </div>}
+            {hud.boss?.entering && <div className="arena-boss-banner" role="status">
+              <span className="ink-seal" aria-hidden="true">镇妖</span>
+              <div><strong>{hud.boss.name}</strong><p>{hud.boss.verse}</p></div>
+            </div>}
             <button className="ink-primary arena-ultimate" disabled={hud.pausedForBoon || hud.ultimateCharge < 100}
               onClick={() => engineRef.current?.castUltimate()} aria-label={`老祖神通 ${hud.ultimateCharge}%`} aria-keyshortcuts="Space">
               <Zap size={16} aria-hidden="true" /><span>{hud.ultimateCharge}%</span>
             </button>
           </> : <div className="arena-opening">
-            <button data-guide={entryGuide} className="ink-primary" onClick={() => {
-              setCheckpoint(entry);
-              engineRef.current?.startRun(entry);
-            }}>
-              <Play size={16} aria-hidden="true" />{segment.abyss ? '踏入混沌深渊' : '进入锁妖塔'}
-            </button>
+            <div className="arena-entry-actions">
+              <button data-guide={entryGuide} className="ink-primary" onClick={() => start(entry, entry === latest ? null : entry)}>
+                <Play size={16} aria-hidden="true" />{entryLabel}
+              </button>
+              {entry > 1 && <span className="arena-entry-boons">前尘机缘 · {openingBoonCount(entry)} 次补抽</span>}
+              {latest > 1 && entry !== latest && <button className="ink-action" onClick={() => start(latest, null)}>{latestLabel}</button>}
+              {entry > 1 && <button className="ink-action" onClick={() => start(1, 1)}>从第 1 层刷签</button>}
+            </div>
           </div>}
         </div>
       </div>
       {hud.pausedForBoon && (
-          <InkDialog eyebrow={`锁妖塔第 ${hud.wave} 层`} title={encounter?.name ?? '神通机缘三选一'}>
+          <InkDialog eyebrow={`锁妖塔第 ${hud.wave} 层`} title={encounter?.name ?? (hud.openingPicksLeft ? '前尘机缘补抽' : '神通机缘三选一')}>
             <div className="ink-dialog-body space-y-4">
               {encounter && <p className="text-sm text-[#cfc6b4]">{encounter.description}</p>}
+              {hud.openingPicksLeft > 0 && <p className="text-sm text-[#cfc6b4]">尚有 {hud.openingPicksLeft} 次补抽。择签后从第 {hud.wave} 层开战。</p>}
               {hud.autoChoiceTimeLeft !== null && (
                 <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后选择第一项。</p>
               )}
@@ -255,16 +278,18 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       </InkSheet>}
       {sheet === 'combat:prepare' && <InkSheet id="combat:prepare" title="入塔准备">
         <p>{segment.description}</p>
-        <p>移动指针御风。躲开扇斩、落雷与扩散妖环可回复气血。按空格或触碰神通按钮可释放充满的老祖神通。</p>
+        <p>移动指针御风。躲开妖王的扇斩、落雷、妖环与冲锋可蓄积神通。妖王剩半血时会暴走。按空格或点按充满的神通可打断蓄势，并驱散近身妖弹。</p>
+        <p>疾影妖狼从侧翼逼近，玄甲盾妖抵御剑伤。朱焰妖师停步发射慢弹，噬灵蛊母倒下后会放出小蛊。</p>
         <label className="sheet-field">入塔起始层
-          <select className="ink-select" value={entry} onChange={(event) => setCheckpoint(Number(event.target.value))}>
+          <select className="ink-select" value={checkpoint ?? ''} onChange={(event) => chooseTowerStart(event.target.value ? Number(event.target.value) : null)}>
+            <option value="">自动续战 · 第 {latest} 层</option>
             {availableEntries.map((wave) => <option key={wave} value={wave}>从第 {wave} 层入塔</option>)}
           </select>
         </label>
         {bestTowerWave >= 100 && <form className="sheet-actions" onSubmit={(event) => {
           event.preventDefault();
           const floor = Number(new FormData(event.currentTarget).get('floor'));
-          if (checkpointUnlocked(floor, bestTowerWave)) setCheckpoint(floor);
+          chooseTowerStart(floor);
         }}>
           <label className="sheet-field">指定已解锁段首
             <input name="floor" className="ink-select" inputMode="numeric" type="number" min={1} max={Math.floor(bestTowerWave / 5) * 5 + 1} step={5} required />

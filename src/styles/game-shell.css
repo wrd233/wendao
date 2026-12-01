@@ -372,7 +372,32 @@ body { min-height: 0; }
   position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit;
   background: radial-gradient(ellipse, #181a29a3, #0e171858 56%, #08111977); pointer-events: none;
 }
-.arena-opening button { pointer-events: auto; box-shadow: 0 .28rem 1rem #080f1aa8; }
+.arena-entry-actions { display: grid; justify-items: center; gap: .38rem; padding: .55rem; }
+.arena-opening button { pointer-events: auto; box-shadow: 0 .28rem 1rem #080f1aa8; min-height: 2.65rem; }
+.arena-entry-boons { font-size: .78rem; color: #e1cfaa; text-shadow: 0 1px 4px #000; }
+.arena-boss {
+  position: absolute; left: 50%; top: 2.05rem; transform: translateX(-50%); width: min(78%, 27rem);
+  padding: .23rem .45rem .34rem; border: 1px solid #c47a5863; border-radius: .29rem;
+  background: linear-gradient(90deg, #1c131ded, #2b1a20f0, #1c131ded); color: #ffe3bc; pointer-events: none;
+}
+.arena-boss-name { display: flex; align-items: baseline; justify-content: center; gap: .55rem; font-family: var(--font-display); font-size: .82rem; }
+.arena-boss-name span { color: #ffc387; font-size: .72rem; }
+.arena-boss-meter { position: relative; background: #0f1119; height: .39rem; margin-top: .21rem; border-radius: .1rem; }
+.arena-boss-meter div { height: 100%; background: linear-gradient(90deg, #a54145, #ee9a6a); }
+.arena-boss[data-enraged="true"] .arena-boss-meter div { background: linear-gradient(90deg, #d44c43, #ffc27b); }
+.arena-boss-meter i { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 2px; background: #ffe8ba; }
+.arena-boss-banner {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(88%, 24rem);
+  display: flex; align-items: center; justify-content: center; gap: .76rem; padding: .6rem .4rem;
+  background: linear-gradient(90deg, #17101868, #21151eee 20% 80%, #17101868);
+  border-block: 1px solid #c8856344; color: #ffe6be; pointer-events: none;
+  animation: boss-seal-in .22s ease-out both;
+}
+.arena-boss-banner strong { font-family: var(--font-display); font-size: clamp(1.06rem, 3.5cqw, 1.55rem); letter-spacing: .12em; }
+.arena-boss-banner p { font-size: .76rem; margin-top: .14rem; color: #e7c7af; }
+.arena-boss-banner .ink-seal { flex: none; color: #ffdbac; font-size: .7rem; background: #8e423a; padding: .32rem .23rem; }
+@keyframes boss-seal-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .arena-boss-banner { animation: none; } }
 .arena-health { position: absolute; inset: .48rem auto auto .5rem; width: min(38%, 10rem); display: flex; align-items: center; gap: .3rem; color: #a4e2bd; }
 .arena-health .ink-meter { width: 100%; border: 1px solid #85cbb35c; height: .55rem; }
 .arena-affixes { position: absolute; top: .48rem; right: .48rem; z-index: 1; display: flex; gap: .22rem; pointer-events: none; }

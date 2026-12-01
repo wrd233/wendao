@@ -95,6 +95,8 @@ export interface CombatHudSnapshot {
   controlMode: CombatControlMode;
   activeBoons: RoguelikeBoon[];
   pendingBoonChoices: RoguelikeBoon[];
+  openingPicksLeft: number;
+  boss: { name: string; verse: string; health: number; enraged: boolean; entering: boolean } | null;
   encounter: CombatEncounter | null;
   encounterOutcome: string | null;
   autoChoiceTimeLeft: number | null;

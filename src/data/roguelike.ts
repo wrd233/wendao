@@ -100,15 +100,16 @@ export interface TowerSegmentRule {
   description: string;
   armorReduction: number;
   poisonResist: number;
+  biome: import('./towerBestiary').TowerBiome;
   glanceThreshold?: number;
   abyss?: ReturnType<typeof abyssAffixes>;
 }
 
 export const TOWER_SEGMENTS: TowerSegmentRule[] = [
-  { minWave: 1, title: '青冥外域', description: '妖兽尚无法则。试剑、拾取灵草，补足开荒灵石。', armorReduction: 0, poisonResist: 0 },
-  { minWave: 16, title: '玄铁重甲域', description: '普通剑伤 −45%。毒爆、星轨与雷击绕开护甲。', armorReduction: .45, poisonResist: 0 },
-  { minWave: 31, title: '净世琉璃域', description: '毒伤 −60%，剑伤 −15%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .15, poisonResist: .6 },
-  { minWave: 46, title: '不动明王域', description: '毒伤 −62%，低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .62, glanceThreshold: .06 },
+  { minWave: 1, biome: 'verdant', title: '青冥外域', description: '妖兽尚无法则。试剑、拾取灵草，补足开荒灵石。', armorReduction: 0, poisonResist: 0 },
+  { minWave: 16, biome: 'iron', title: '玄铁重甲域', description: '普通剑伤 −45%。毒爆、星轨与雷击绕开护甲。', armorReduction: .45, poisonResist: 0 },
+  { minWave: 31, biome: 'glaze', title: '净世琉璃域', description: '毒伤 −60%，剑伤 −15%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .15, poisonResist: .6 },
+  { minWave: 46, biome: 'king', title: '不动明王域', description: '毒伤 −62%，低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .62, glanceThreshold: .06 },
 ];
 
 export function getTowerSegment(wave: number): TowerSegmentRule {
@@ -116,7 +117,7 @@ export function getTowerSegment(wave: number): TowerSegmentRule {
     const abyss = abyssAffixes(wave);
     const { band, ward, threat, minWave } = abyss;
     return {
-      minWave, title: `深渊第 ${band + 1} 域`, abyss, ...ward,
+      minWave, title: `深渊第 ${band + 1} 域`, biome: band === 0 ? 'chaos' : 'abyss', abyss, ...ward,
       description: `${ward.name} · ${threat.name}。剑伤减免 ${Math.round(ward.armorReduction * 100)}%，毒抗 ${Math.round(ward.poisonResist * 100)}%，` +
         `低于气血 ${(ward.glanceThreshold * 100).toFixed(1)}% 的一击再减 55%。妖兽气血 ×${threat.vitality}、速度 ×${threat.speed}，` +
         `接触与警兆伤害 ×${threat.danger}。`,

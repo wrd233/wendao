@@ -1,0 +1,148 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { inkSynth } from '../../audio/inkSynth';
+import { getTowerSegment } from '../../data/roguelike';
+import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiary';
+import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../../test/combatHarness';
+import type { CombatHudSnapshot } from '../../types/combat';
+import type { DerivedStats } from '../../types/modifiers';
+import { computeDerivedStats } from '../modifierEngine';
+import { createInitialState } from '../saveEngine';
+import { CombatEngine } from './CombatEngine';
+import { latestTowerCheckpoint } from './runRules';
+
+const disposables: CombatEngine[] = [];
+
+function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0) {
+  const { canvas, frame } = createCombatTestEnvironment();
+  seedCombatRandom(73);
+  const stats = { ...computeDerivedStats(createInitialState()), swordCount: 0, ...overrides };
+  let hud: CombatHudSnapshot;
+  const getStats = vi.fn(() => stats);
+  const onWaveClear = vi.fn();
+  const engine = new CombatEngine(canvas, {
+    getStats, onWaveClear, getToxicity: () => toxicity, screenShakeEnabled: () => false,
+    getProfile: () => ({ realmIndex: 6, spirit: 2000, spiritStones: 1000, archetypes: ['sword'] }),
+    spendEncounterStones: () => false, onRunEnd: () => {},
+    onHudUpdate(snapshot) { hud = snapshot; },
+  });
+  disposables.push(engine);
+  return {
+    engine, getStats, onWaveClear, hud: () => hud,
+    frames: (count: number) => { for (let i = 0; i < count; i++) frame(); },
+  };
+}
+
+afterEach(() => {
+  for (const engine of disposables.splice(0)) engine.destroy();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  inkSynth.enabled = true;
+});
+
+describe('前尘机缘', () => {
+  it.each([[1, 0], [6, 1], [11, 2], [16, 3], [81, 3]])('第 %i 层开战前补抽 %i 张，不多清一层', (floor, count) => {
+    const { engine, hud, frames, onWaveClear } = combat();
+    engine.startRun(floor);
+    expect(hud()).toMatchObject({ wave: floor, openingPicksLeft: count, pausedForBoon: count > 0 });
+    if (count) {
+      frames(60);
+      expect(engine['enemies'].size).toBe(0);
+    }
+    chooseOpeningBoons(engine, hud);
+    expect(hud()).toMatchObject({ wave: floor, openingPicksLeft: 0, pausedForBoon: false });
+    expect(new Set(hud().activeBoons.map(({ id }) => id)).size).toBe(count);
+    expect(onWaveClear).not.toHaveBeenCalled();
+  });
+
+  it('23 层默认续战 21 层，恰破 25 层则开放 26 层', () => {
+    expect(latestTowerCheckpoint(23)).toBe(21);
+    expect(latestTowerCheckpoint(25)).toBe(26);
+  });
+});
+
+describe('妖兽生态和妖王两相', () => {
+  it('六境有不同阵式，前十五尊妖王具名且深层轮换升阶', () => {
+    expect([1, 16, 31, 46, 61, 76].map((floor) => getTowerSegment(floor).biome))
+      .toEqual(['verdant', 'iron', 'glaze', 'king', 'chaos', 'abyss']);
+    const monsters = new Set(Array.from({ length: 7 }, (_, i) => towerBeastAt(17, i, 'iron')));
+    expect(monsters).toEqual(new Set(['grunt', 'wolf', 'shield', 'archer', 'brood']));
+    const kings = Array.from({ length: 15 }, (_, i) => towerKingAt((i + 1) * 5).name);
+    expect(new Set(kings).size).toBe(15);
+    expect(towerKingAt(80).name).toContain(kings[0]);
+  });
+
+  it('狼从侧翼逼近，射手在中距停步，朱砂妖弹实际扣血', () => {
+    const { engine, hud, frames } = combat();
+    engine.startRun(11);
+    chooseOpeningBoons(engine, hud);
+    engine['activeBoons'].length = 0;
+    engine['enemiesRemainingToSpawn'] = 0;
+    engine['spawnEnemy']('archer', { x: 210, y: 240 });
+    engine['spawnEnemy']('wolf', { x: 640, y: 240 });
+    const [archer, wolf] = [...engine['enemies'].values()];
+    frames(12);
+    expect(archer.x).toBe(210);
+    expect(wolf.y).not.toBe(240);
+    engine['enemies'].delete(wolf.id);
+    frames(80);
+    expect(hud().playerHp).toBeLessThan(hud().playerMaxHp);
+  });
+
+  it('玄甲抗剑，蛊母死后分裂两到三只小蛊并可连锁毒爆', () => {
+    const { engine, hud } = combat({
+      poisonDamageMultiplier: 4,
+      activeTriggers: [{ id: 'nova', name: '毒爆', effectKey: 'poison_explode_spread', event: 'onKill', description: '' }],
+    }, 300);
+    engine.startRun(16);
+    chooseOpeningBoons(engine, hud);
+    const stats = engine['getEffectiveCombatStats']();
+    engine['spawnEnemy']('shield', { x: 600, y: 240 });
+    engine['spawnEnemy']('brood', { x: 400, y: 240 });
+    const [shield, brood] = [...engine['enemies'].values()];
+    engine['damageEnemy'](shield, 30, false, 'sword', '#fff', stats);
+    expect(shield.maxHp - shield.hp).toBeCloseTo(30 * TOWER_BEASTS.shield.swordFactor * .55);
+    engine['damageEnemy'](brood, 1e6, false, 'true', '#fff', stats);
+    expect(engine['kills']).toBeGreaterThanOrEqual(3);
+    expect(engine['effects'].some(({ kind }) => kind === 'poison_nova')).toBe(true);
+    expect(engine['orbs'].filter(({ kind }) => kind === 'stone')).toHaveLength(1);
+  });
+
+  it('1.5 秒亮相，跨过半血进入暴走，蓄力斩可被神通截断', () => {
+    const { engine, hud, frames, onWaveClear } = combat();
+    engine.startRun(5);
+    engine['enemiesRemainingToSpawn'] = 1;
+    frames(8);
+    expect(hud().boss).toMatchObject({ name: '玄鳞妖蟒', entering: true, health: 100, enraged: false });
+    const enemy = engine['boss']!.enemy;
+    const stats = engine['getEffectiveCombatStats']();
+    engine['damageEnemy'](enemy, 1e6, true, 'true', '#fff', stats);
+    expect(enemy.hp / enemy.maxHp).toBeCloseTo(.51);
+    frames(40);
+    expect(hud().boss?.entering).toBe(true);
+    frames(6);
+    expect(hud().boss?.entering).toBe(false);
+    engine['damageEnemy'](enemy, 1e6, true, 'true', '#fff', stats);
+    expect(hud().boss).toMatchObject({ health: 50, enraged: true });
+    frames(11);
+    expect(engine['telegraphs'].map(({ kind }) => kind)).toContain('charge');
+    engine['ultimateCharge'] = 100;
+    engine.castUltimate();
+    expect(engine['telegraphs']).toHaveLength(0);
+    expect(engine['boss']?.stagger).toBeGreaterThan(0);
+    expect(onWaveClear).not.toHaveBeenCalled();
+  });
+
+  it('暴走弹幕实际产生妖弹，召唤会加入两只护法', () => {
+    const { engine, hud, frames } = combat();
+    engine.startRun(20);
+    chooseOpeningBoons(engine, hud);
+    engine['enemiesRemainingToSpawn'] = 1;
+    frames(60);
+    const boss = engine['boss']!;
+    engine['damageEnemy'](boss.enemy, boss.enemy.maxHp, false, 'true', '#fff', engine['getEffectiveCombatStats']());
+    frames(110);
+    expect(engine['enemyShots'].length).toBeGreaterThanOrEqual(6);
+    frames(64);
+    expect([...engine['enemies'].values()].filter(({ kind, summoned }) => kind === 'shield' && summoned)).toHaveLength(2);
+  });
+});
