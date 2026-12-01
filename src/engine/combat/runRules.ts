@@ -1,4 +1,5 @@
 import { ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
+import type { TowerSegmentRule } from '../../data/roguelike';
 import type { CombatProfile, EncounterChoice, RoguelikeBoon } from '../../types/combat';
 
 const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
@@ -28,7 +29,7 @@ export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = 
   return pool[Math.floor(random() * pool.length)] ?? null;
 }
 
-export function encounterLock(choice: EncounterChoice, profile: CombatProfile): string | null {
+export function encounterLock(choice: EncounterChoice, profile: Pick<CombatProfile, 'realmIndex' | 'spirit' | 'spiritStones'>): string | null {
   if (profile.realmIndex < (choice.realmMin ?? 0)) {
     return choice.realmMin === 2 ? '需要筑基境界' : '需要金丹境界';
   }
@@ -58,7 +59,10 @@ export function towerCheckpoints(bestWave: number, include: number) {
 }
 
 export function towerDamage(wave: number, raw: number, maxHp: number, kind: DamageKind, wardBreak = 0): number {
-  const segment = getTowerSegment(wave);
+  return damageInSegment(getTowerSegment(wave), raw, maxHp, kind, wardBreak);
+}
+
+export function damageInSegment(segment: TowerSegmentRule, raw: number, maxHp: number, kind: DamageKind, wardBreak = 0): number {
   const ward = 1 - wardBreak;
   let damage = raw;
   if (kind === 'sword') damage *= 1 - segment.armorReduction * ward;

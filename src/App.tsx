@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gem, Hourglass, ScrollText, Settings2 } from 'lucide-react';
 import { GoalCompass } from './components/layout/GoalCompass';
 import { ResourceJade } from './components/layout/ResourceJade';
@@ -56,14 +56,15 @@ export default function App() {
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideRequest.system === state.activeTab &&
     guideRequest.sheet === sheet ? guideRequest : null;
 
-  const openSheet = (next: SceneSheet) => {
+  const openSheet = useCallback((next: SceneSheet) => {
     setGuide(null);
     setSheet(next);
-  };
-  const closeSheet = () => {
+  }, []);
+  const closeSheet = useCallback(() => {
     setSheet(null);
     setGuide(null);
-  };
+  }, []);
+  const sceneUi = useMemo(() => ({ sheet, guide, openSheet, closeSheet }), [sheet, guide, openSheet, closeSheet]);
   const navigate = (system: SystemId) => {
     closeSheet();
     state.setActiveTab(system);
@@ -140,7 +141,7 @@ export default function App() {
   }, []);
 
   return (
-    <SceneUiContext.Provider value={{ sheet, guide, openSheet, closeSheet }}>
+    <SceneUiContext.Provider value={sceneUi}>
     <div ref={shell} className="app-shell" data-quest-ready={!!quest?.ready}>
       <header className="app-masthead">
         <div className="masthead-content">

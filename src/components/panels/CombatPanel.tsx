@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Bot, MousePointer2, Play, ScrollText, Shield, Square, Stamp, Zap } from 'lucide-react';
 import { ABYSS_START } from '../../data/abyss';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
@@ -56,7 +57,7 @@ const INITIAL_HUD: CombatHudSnapshot = {
   runLoot: { spiritStones: 0, herbs: {}, newCodexIds: [] },
 };
 
-export function CombatPanel({ suspended }: { suspended: boolean }) {
+export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended: boolean }) {
   const { sheet, guide, openSheet } = useSceneUi();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
@@ -73,8 +74,9 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
   const ownedRelics = useGameStore((s) => s.ownedRelics);
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
-  const profile = combatProfile(useGameStore());
   const encounter = hud.encounter;
+  const encounterLocks = useGameStore(useShallow((state) =>
+    encounter?.choices.map((choice) => encounterLock(choice, state)) ?? []));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -95,7 +97,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
         }
         return stats;
       },
-      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
       getToxicity: () => useGameStore.getState().pillToxicity,
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
@@ -104,6 +106,12 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
       onRunEnd: settle,
     });
     engineRef.current = engine;
+    let shakeEnabled = useGameStore.getState().screenShakeEnabled;
+    const unsubscribe = useGameStore.subscribe((state) => {
+      if (state.screenShakeEnabled === shakeEnabled) return;
+      shakeEnabled = state.screenShakeEnabled;
+      engine.setScreenShakeEnabled(shakeEnabled);
+    });
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.code === 'Space' && engine.isFighting() &&
@@ -114,6 +122,7 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      unsubscribe();
       window.removeEventListener('keydown', handleKeyDown);
       engine.stopRun(false);
       engine.destroy();
@@ -205,8 +214,8 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
                 <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后选择第一项。</p>
               )}
               <div className="run-choices">
-                {encounter ? encounter.choices.map((choice) => {
-                  const locked = encounterLock(choice, profile);
+                {encounter ? encounter.choices.map((choice, index) => {
+                  const locked = encounterLocks[index];
                   return (
                     <button key={choice.id} className="run-choice" disabled={!!locked} onClick={() => engineRef.current?.pickEncounter(choice.id)}>
                       <strong>{choice.name}</strong>
@@ -283,4 +292,4 @@ export function CombatPanel({ suspended }: { suspended: boolean }) {
       </InkSheet>}
     </SceneFrame>
   );
-}
+});

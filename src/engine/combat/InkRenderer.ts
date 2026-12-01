@@ -62,52 +62,40 @@ export function paintArena(width: number, height: number): HTMLCanvasElement {
 }
 
 export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
-  vx: number; vy: number; trail: Vec2[]; isCrit: boolean;
+  vx: number; vy: number; tailX: number; tailY: number; bendX: number; bendY: number;
+  critCount: number; count: number;
 }) {
-  const ink = sword.isCrit ? '#e3a74c' : '#60d7c0';
-  ctx.save();
-  ctx.lineCap = 'round';
-  for (let i = 1; i < sword.trail.length; i++) {
-    const tail = sword.trail[i - 1];
-    const head = sword.trail[i];
-    const ramp = i / sword.trail.length;
-    ctx.globalAlpha = ramp * .4;
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 1 + ramp * 6;
-    ctx.beginPath();
-    ctx.moveTo(tail.x, tail.y);
-    ctx.lineTo(head.x, head.y);
-    ctx.stroke();
-    ctx.globalAlpha = ramp * .56;
-    ctx.strokeStyle = '#e9fff2';
-    ctx.lineWidth = ramp * 1.65;
-    ctx.stroke();
-  }
-  ctx.globalAlpha = 1;
-  ctx.translate(sword.x, sword.y);
-  ctx.rotate(Math.atan2(sword.vy, sword.vx));
-  if (sword.isCrit) ctx.scale(1.2, 1.2);
-  ctx.fillStyle = ink;
+  const critical = sword.critCount > 0;
+  const width = Math.min(2.2, 1 + .16 * (sword.count - 1));
+  const { x, y, vx, vy } = sword;
+  ctx.strokeStyle = critical ? '#e3a74c6b' : '#60d7c066';
+  ctx.lineWidth = 5 * width;
   ctx.beginPath();
-  ctx.moveTo(17, 0);
-  ctx.lineTo(8, -3);
-  ctx.lineTo(-7, -2.6);
-  ctx.lineTo(-7, 2.6);
-  ctx.lineTo(8, 3);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#edf7e5';
+  ctx.moveTo(sword.tailX, sword.tailY);
+  ctx.quadraticCurveTo(sword.bendX, sword.bendY, x, y);
+  ctx.stroke();
+  ctx.lineWidth = 1.3 * width;
+  ctx.strokeStyle = '#e9fff298';
+  ctx.stroke();
+
+  const speed = Math.sqrt(vx * vx + vy * vy) || 1;
+  const ux = vx / speed;
+  const uy = vy / speed;
+  const tip = critical ? 20 : 17;
+  const edge = (critical ? 4 : 3) * width;
+  ctx.fillStyle = critical ? '#e3a74c' : '#60d7c0';
   ctx.beginPath();
-  ctx.moveTo(17, 0);
-  ctx.lineTo(-7, 0);
-  ctx.lineTo(-7, -1.8);
-  ctx.closePath();
+  ctx.moveTo(x + tip * ux, y + tip * uy);
+  ctx.lineTo(x + 6 * ux - edge * uy, y + 6 * uy + edge * ux);
+  ctx.lineTo(x - 8 * ux - edge * uy, y - 8 * uy + edge * ux);
+  ctx.lineTo(x - 8 * ux + edge * uy, y - 8 * uy - edge * ux);
+  ctx.lineTo(x + 6 * ux + edge * uy, y + 6 * uy - edge * ux);
   ctx.fill();
-  ctx.fillStyle = '#40301e';
-  ctx.fillRect(-13, -1.55, 7, 3.1);
-  ctx.fillStyle = '#ebc989';
-  ctx.fillRect(-8.5, -4.4, 2.2, 8.8);
-  ctx.restore();
+  ctx.strokeStyle = '#eafbdf';
+  ctx.beginPath();
+  ctx.moveTo(x + tip * ux, y + tip * uy);
+  ctx.lineTo(x - 7 * ux, y - 7 * uy);
+  ctx.stroke();
 }
 
 export function drawWanderer(ctx: CanvasRenderingContext2D, player: Vec2, facing: number, alpha: number, wounded = false) {
@@ -145,16 +133,35 @@ export interface InkParticle extends Vec2 {
   growth: number;
   life: number;
   maxLife: number;
-  tone: string;
+  tone: 'ink' | 'ember' | 'ash';
 }
 
-export function drawInkParticle(ctx: CanvasRenderingContext2D, particle: InkParticle) {
-  const age = 1 - particle.life / particle.maxLife;
-  ctx.globalAlpha = (1 - age) ** 2 * .68;
-  ctx.fillStyle = particle.tone;
-  ctx.beginPath();
-  ctx.ellipse(particle.x, particle.y, particle.radius + age * particle.growth, particle.radius * .65 + age * particle.growth, Math.atan2(particle.vy, particle.vx), 0, TAU);
-  ctx.fill();
+const PARTICLE_COLORS = { ink: '#0a0e17', ember: '#e08565', ash: '#9e93a5' } as const;
+const PARTICLE_TONES = ['ink', 'ember', 'ash'] as const;
+const PARTICLE_OPACITIES = [.09, .32, .57];
+
+export function drawInkParticles(ctx: CanvasRenderingContext2D, particles: readonly InkParticle[]) {
+  if (!particles.length) return;
+  for (const tone of PARTICLE_TONES) {
+    ctx.fillStyle = PARTICLE_COLORS[tone];
+    for (let band = 0; band < PARTICLE_OPACITIES.length; band++) {
+      let hasPath = false;
+      for (const particle of particles) {
+        if (particle.tone !== tone) continue;
+        const remaining = particle.life / particle.maxLife;
+        if (Math.min(2, Math.floor(remaining * 3)) !== band) continue;
+        if (!hasPath) ctx.beginPath();
+        const radius = particle.radius + (1 - remaining) * particle.growth;
+        ctx.moveTo(particle.x + radius, particle.y);
+        ctx.ellipse(particle.x, particle.y, radius, radius * .74, 0, 0, TAU);
+        hasPath = true;
+      }
+      if (hasPath) {
+        ctx.globalAlpha = PARTICLE_OPACITIES[band];
+        ctx.fill();
+      }
+    }
+  }
   ctx.globalAlpha = 1;
 }
 

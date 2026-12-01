@@ -17,7 +17,9 @@ export function createCombatTestEnvironment(onText?: (text: string) => void) {
   });
   const canvas = { getContext: () => context } as unknown as HTMLCanvasElement;
   vi.stubGlobal('document', { createElement: () => canvas });
-  vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => ({ matches: true }) });
+  vi.stubGlobal('window', {
+    devicePixelRatio: 1, matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),
+  });
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', { setItem: (key: string, value: string) => storage.set(key, value), getItem: (key: string) => storage.get(key) ?? null });
   vi.spyOn(Date, 'now').mockImplementation(() => 1_790_000_000_000 + Math.floor(milliseconds));
