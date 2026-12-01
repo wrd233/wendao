@@ -1,3 +1,4 @@
+import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
@@ -30,13 +31,27 @@ export function toxicityDecayPerSec(state: GameState): number {
   return alchemyBridge || relicBridge || destiny ? .08 : .65;
 }
 
-export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number, condensedSec = 0) {
+export type InvestmentFraction = 0.25 | 1;
+
+export function temperBody(state: GameState, fraction: InvestmentFraction) {
+  const spent = Math.max(0, state.qi - getRealmByIndex(state.realmIndex).qiCap) * fraction;
+  return spent > 0 ? { qi: state.qi - spent, bodyTemperExp: state.bodyTemperExp + spent } : null;
+}
+
+export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
+  const spent = state.spirit * fraction;
+  if (spent <= 0) return null;
+  const earned = spent / DEDUCTION_SPIRIT_COST;
+  return { spirit: state.spirit - spent, deductionPoints: state.deductionPoints + earned,
+    deductionPointsEarned: state.deductionPointsEarned + earned };
+}
+
+export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number) {
   const cap = getRealmByIndex(state.realmIndex).qiCap;
   const production = qiRate * effectiveSec;
-  const qiGain = Math.min(production, Math.max(0, cap - state.qi));
-  const excess = production - qiGain + qiRate * condensedSec;
+  const excess = Math.max(0, production - Math.max(0, cap - state.qi));
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewYield = excess / dewCost *
     (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1);
-  return { qi: Math.min(cap, state.qi + qiGain), timeDew: addUpToCap(state.timeDew, dewYield, TIME_DEW_CAP) };
+  return { qi: state.qi + production, timeDew: addUpToCap(state.timeDew, dewYield, TIME_DEW_CAP) };
 }

@@ -51,7 +51,8 @@ describe('本地存档和迁移', () => {
     expect(migrated).toMatchObject({ spirit: 3170, timeDew: 2392, timeWarpRemainingSec: 540, caveGrid: initial.caveGrid });
     expect(parseSave(serializeSave(migrated, 5000), 5000)).toEqual(migrated);
     const resumed = resumeCultivation(migrated, 6000);
-    expect(resumed).toMatchObject({ spirit: 3170, timeDew: 2392, timeWarpRemainingSec: 539 });
+    expect(resumed).toMatchObject({ timeDew: 2392, timeWarpRemainingSec: 539 });
+    expect(resumed.spirit).toBeGreaterThan(3170);
     expect(resumed.herbs.green_spirit_grass).toBeGreaterThanOrEqual(initial.herbs.green_spirit_grass + 3);
   });
 
@@ -129,15 +130,15 @@ describe('本地存档和迁移', () => {
       meditate: 'archived', foundation: 'archived', first_generation: 'archived', plant_herb: 'archived',
       tower_ten: 'archived', imprint_ten: 'archived',
     });
-    expect(claimQuestReward(restored, 'imprint_ten', 100)).toBeNull();
+    expect(claimQuestReward(restored, 'imprint_ten')).toBeNull();
     expect(mainQuestView(restored)).toMatchObject({ step: { id: 'inspect_sword' }, route: { system: 'gear' } });
     const inspected = { ...restored, mainQuest: rememberQuest(restored.mainQuest, 'inspect_sword') };
-    const saved = { ...inspected, ...claimQuestReward(inspected, 'inspect_sword', 100) };
+    const saved = { ...inspected, ...claimQuestReward(inspected, 'inspect_sword') };
     const reloaded = parseSave(serializeSave(saved, 5000), 5000)!;
     expect(reloaded.spiritStones).toBe(437);
     expect(reloaded.mainQuest.inspect_sword).toBe('claimed');
     expect(mainQuestView(reloaded)?.step.id).toBe('golden_core');
-    expect(claimQuestReward(reloaded, 'inspect_sword', 100)).toBeNull();
+    expect(claimQuestReward(reloaded, 'inspect_sword')).toBeNull();
   });
 
   it('炼虚旧档直接收卷，当前格式仅接受已知的主线状态', () => {
@@ -174,7 +175,7 @@ describe('本地存档和迁移', () => {
     for (const [row, col, id] of CAVE_LOOP) old.caveGrid[row][col] = buildCaveCell(row, col, id, 5000);
     const legacy = parseSave(JSON.stringify(old), 5000)!;
     const sealed = { ...legacy, ...sealPocketCosmos(legacy)! };
-    const claimed = { ...sealed, ...claimQuestReward(sealed, 'seal_pocket', 100)! };
+    const claimed = { ...sealed, ...claimQuestReward(sealed, 'seal_pocket')! };
     const stored = parseSave(serializeSave(claimed, 5000), 5000)!;
     expect(stored).toMatchObject({ realmIndex: 8, bestTowerWave: 52, mainQuest: { seal_pocket: 'claimed' }, pocketCores: sealed.pocketCores });
     expect(mainQuestView(stored)).toMatchObject({ step: { id: 'place_pocket' }, route: { anchor: 'pocket-place-1' } });
@@ -207,7 +208,7 @@ describe('本地存档和迁移', () => {
     const actual = parseSave(JSON.stringify(legacy), 5000);
     expect(SAVE_KEY).toBe('wendao_changsheng_save_v1');
     expect(actual).toMatchObject({
-      schemaVersion: 10, realmIndex: legacy.realmIndex, qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones,
+      schemaVersion: SCHEMA_VERSION, realmIndex: legacy.realmIndex, qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones,
       activeTab: legacy.activeTab, caveGrid: legacy.caveGrid, bestTowerWave: 8, imprintedSweepWave: 6, pocketCores: [],
     });
   });

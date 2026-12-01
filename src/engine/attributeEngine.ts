@@ -1,0 +1,377 @@
+import { ATTRIBUTE_BASE, ATTRIBUTE_LABELS, ATTRIBUTE_STAT_WEIGHTS, BODY_TEMPER_SCALE } from '../data/attributes';
+import { POCKET_CORE_BUILDING } from '../data/buildings';
+import type { AttributeId, AttributeSource, SixAttributes } from '../types/attributes';
+import { INSCRIPTION_MAP } from '../data/refining';
+import { inscriptionModifiers } from './refiningEngine';
+import { sectFormationBasis } from './sectEngine';
+import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
+import { DESTINY_MAP, sectResonance } from '../data/destinies';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { immortalTalentRank } from '../data/ascension';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../data/realms';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
+import type { StatModifier, TriggerRule } from '../types/modifiers';
+import { relicSpiritLevel } from './progressionEngine';
+import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
+import { astralPower } from './ascensionEngine';
+import { lawRules } from './lawEngine';
+import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
+import { towerBenefits } from './towerProgress';
+
+export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
+  const modifiers: StatModifier[] = [];
+  const activeTriggers: TriggerRule[] = [];
+  let hasPoisonBridge = false;
+  let hasCaveLaserBridge = false;
+  const rules = lawRules(state);
+
+  const realm = getRealmByIndex(state.realmIndex);
+  const vigor = immortalTalentRank(state, 'immortal_vigor');
+  const immortal = state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0;
+  const celestialMight = (immortal ? astralPower(state) : 1) * (1 + .28 * vigor);
+  if (immortal) {
+    modifiers.push(
+      { id: 'immortal_sword', source: '太初道身', stat: 'swordDamage', bucket: 'flat', value: 5400 },
+      { id: 'immortal_swords', source: '太初道身', stat: 'swordCount', bucket: 'flat', value: 5 },
+      { id: 'immortal_rapidity', source: '太初道身', stat: 'swordAttackSpeed', bucket: 'flat', value: .95 },
+      { id: 'immortal_laser', source: '太初道身', stat: 'caveLaserDps', bucket: 'flat', value: 1800 },
+      { id: 'immortal_breath', source: '太初道身', stat: 'qiPerSec', bucket: 'flat', value: 1250 },
+    );
+  }
+  if (celestialMight > 1) {
+    for (const stat of ['swordDamage', 'caveLaserDps', 'thunderDamageMultiplier', 'ultimateDamageMultiplier'] as const) {
+      modifiers.push({ id: `ascendant_${stat}`, source: '仙阶与不朽道体', stat, bucket: 'more', value: celestialMight });
+    }
+  }
+  const tide = immortalTalentRank(state, 'mortal_tide');
+  if (tide && state.realmIndex < IMMORTAL_REALM_INDEX) {
+    modifiers.push({ id: 'mortal_tide', source: '仙源·返照人间', stat: 'qiPerSec', bucket: 'more', value: 1 + tide * 1.2 });
+  }
+  modifiers.push({
+    id: 'realm_spirit_cap',
+    source: realm.name,
+    stat: 'spiritMax',
+    bucket: 'flat',
+    value: realm.spiritCapBonus,
+  });
+  if (realm.cultivationMultiplier) {
+    modifiers.push({ id: 'realm_cultivation', source: realm.name, stat: 'qiPerSec', bucket: 'more', value: realm.cultivationMultiplier });
+  }
+
+  if (state.realmIndex >= 2) {
+    modifiers.push({
+      id: 'realm_sword_more', source: realm.name, stat: 'swordDamage', bucket: 'more',
+      value: 1 + .15 * (state.realmIndex - 1),
+    });
+  }
+
+  // 金丹品阶加成（1品最佳 ×2.0，9品 ×1.15）
+  if (state.goldenCoreGrade > 0) {
+    const coreMult = 1.15 + ((9 - state.goldenCoreGrade) / 8) * 0.85;
+    modifiers.push({
+      id: 'core_qi_more',
+      source: `${state.goldenCoreGrade}品金丹`,
+      stat: 'qiPerSec',
+      bucket: 'more',
+      value: coreMult,
+    });
+    modifiers.push({
+      id: 'core_sw_more',
+      source: `${state.goldenCoreGrade}品金丹`,
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: coreMult,
+    });
+  }
+
+  if (state.tribulationFoundation > 0) {
+    modifiers.push({
+      id: 'tribulation_foundation',
+      source: '九霄渡劫',
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: 1 + state.tribulationFoundation * 0.015,
+    });
+  }
+
+  // 1. 经脉与分流聚焦
+  for (const node of MERIDIAN_NODES) {
+    if (state.unlockedMeridians.includes(node.id)) {
+      modifiers.push(...node.modifiers);
+    }
+  }
+  if (state.meridianFlowFocus === 'qi') {
+    modifiers.push({ id: 'focus_qi', source: '经脉导流·吐纳', stat: 'qiPerSec', bucket: 'additive', value: 0.35 });
+  } else if (state.meridianFlowFocus === 'sword') {
+    modifiers.push({ id: 'focus_sw', source: '经脉导流·剑心', stat: 'swordDamage', bucket: 'additive', value: 0.4 });
+  } else {
+    modifiers.push({ id: 'focus_sp', source: '经脉导流·悟道', stat: 'spiritPerSec', bucket: 'additive', value: 0.5 });
+  }
+
+  // 2. 洞府五行阵产出
+  const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
+  if (caveEval.totalQiPerSec > 0) {
+    modifiers.push({
+      id: 'cave_qi',
+      source: '洞府五行阵',
+      stat: 'qiPerSec',
+      bucket: 'flat',
+      value: caveInfusionRate(caveEval.totalQiPerSec),
+    });
+  }
+  if (caveEval.totalSpiritPerSec > 0) {
+    modifiers.push({
+      id: 'cave_sp',
+      source: '洞府蒲团',
+      stat: 'spiritPerSec',
+      bucket: 'flat',
+      value: caveEval.totalSpiritPerSec,
+    });
+  }
+  if (caveEval.furnaceQualityBonus > 0) {
+    modifiers.push({
+      id: 'cave_alch',
+      source: '洞府丹台',
+      stat: 'alchemyQualityBonus',
+      bucket: 'flat',
+      value: caveEval.furnaceQualityBonus,
+    });
+  }
+
+  // 3. 功法与法宝（含法宝温养灵性成长）
+  for (const tid of state.equippedTechniques) {
+    const t = TECHNIQUE_MAP[tid];
+    if (!t) continue;
+    modifiers.push(...t.modifiers);
+    if (t.triggers) activeTriggers.push(...t.triggers);
+    if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
+    if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
+  }
+
+  for (const rid of state.equippedRelics) {
+    const r = RELIC_MAP[rid];
+    if (!r) continue;
+    modifiers.push(...r.modifiers);
+    if (r.triggers) activeTriggers.push(...r.triggers);
+    const inscription = state.relicInscriptions[rid];
+    if (inscription) {
+      modifiers.push(...inscriptionModifiers(rid, inscription));
+      const triggers = INSCRIPTION_MAP[inscription.id].triggers;
+      if (triggers) activeTriggers.push(...triggers);
+    }
+    if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
+    if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
+
+    const spiritExp = state.relicSpiritExp[rid] ?? 0;
+    const spiritLevel = relicSpiritLevel(spiritExp);
+    if (spiritLevel > 0) {
+      modifiers.push({
+        id: `relic_lvl_${rid}`,
+        source: `${r.name}·器灵Lv.${spiritLevel}`,
+        stat: 'swordDamage',
+        bucket: 'additive',
+        value: spiritLevel * 0.12,
+      });
+    }
+  }
+
+  // 4. 《万象仙录》图鉴被动与套装羁绊
+  const discoveredSet = new Set(state.discoveredCodex);
+  for (const entry of CODEX_ENTRIES) {
+    if (discoveredSet.has(entry.id)) {
+      modifiers.push(entry.passiveModifier);
+    }
+  }
+  const synergies = getActiveSynergies(state.discoveredCodex);
+  for (const synergy of synergies) {
+    modifiers.push(...synergy.modifiers);
+    if (synergy.triggers) activeTriggers.push(...synergy.triggers);
+  }
+  const codexCritBonus = discoveredSet.size * 0.04;
+  if (codexCritBonus > 0) {
+    modifiers.push({
+      id: 'codex_crit_scale',
+      source: '万象图鉴底蕴',
+      stat: 'critMultiplier',
+      bucket: 'flat',
+      value: codexCritBonus,
+    });
+  }
+
+  // 5. 先天命格与永久道果
+  if (destiny) {
+    modifiers.push(...destiny.modifiers);
+    if (destiny.specialFlags?.toxicImmunityAndBoost) hasPoisonBridge = true;
+  }
+
+  const daoQiLv = state.daoUpgrades.dao_qi_mult ?? 0;
+  if (daoQiLv > 0) {
+    modifiers.push({
+      id: 'dao_qi',
+      source: '道果·太初引灵',
+      stat: 'qiPerSec',
+      bucket: 'more',
+      value: Math.pow(1.35, daoQiLv),
+    });
+  }
+  const daoSwLv = state.daoUpgrades.dao_sword_mult ?? 0;
+  const daoSwordMultiplier = 1.3 ** daoSwLv;
+  if (daoSwLv > 0) {
+    modifiers.push({
+      id: 'dao_sw',
+      source: '道果·历世剑魂',
+      stat: 'swordDamage',
+      bucket: 'more',
+      value: daoSwordMultiplier,
+    });
+    modifiers.push({
+      id: 'dao_laser', source: '道果·历世剑魂', stat: 'caveLaserDps',
+      bucket: 'more', value: daoSwordMultiplier,
+    });
+  }
+  const daoSpLv = state.daoUpgrades.dao_spirit_cap ?? 0;
+  if (daoSpLv > 0) {
+    modifiers.push({
+      id: 'dao_sp',
+      source: '道果·紫府扩容',
+      stat: 'spiritMax',
+      bucket: 'flat',
+      value: daoSpLv * 80,
+    });
+  }
+
+  // === 计算基础导出属性 ===
+  const tower = towerBenefits(state);
+  modifiers.push(
+    { id: 'tower_qi', source: '镇妖碑', stat: 'qiPerSec', bucket: 'more', value: tower.qiRate },
+    { id: 'tower_spirit', source: '镇妖碑', stat: 'spiritPerSec', bucket: 'more', value: tower.spiritRate },
+    { id: 'tower_herbs', source: '镇妖碑', stat: 'herbGrowthSpeed', bucket: 'more', value: tower.farmRate },
+  );
+  const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
+    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight;
+  const sect = sectFormationBasis(state, sectMore);
+  const baneToxicity = effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
+  const baneHeartDemon = effectiveHeartDemon(state.heartDemon);
+  const attributes = readAttributes(state, caveEval, modifiers, {
+    baneToxicity, baneHeartDemon, tower, sectDamage: sect.damage,
+    codexCount: discoveredSet.size, destiny, synergies,
+  });
+  return { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
+    baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny };
+}
+
+export function computeSixAttributes(state: GameState, caveEval = evaluateGameCave(state)): SixAttributes {
+  return computeAttributeBasis(state, caveEval).attributes;
+}
+
+function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: StatModifier[], context: {
+  baneToxicity: number;
+  baneHeartDemon: number;
+  tower: ReturnType<typeof towerBenefits>;
+  sectDamage: number;
+  codexCount: number;
+  destiny: (typeof DESTINY_MAP)[string] | null;
+  synergies: ReturnType<typeof getActiveSynergies>;
+}): SixAttributes {
+  const sources = {
+    qiPower: new Map<string, number>(), physique: new Map<string, number>(), swordDao: new Map<string, number>(),
+    spiritSense: new Map<string, number>(), fortune: new Map<string, number>(), karmaBane: new Map<string, number>(),
+  };
+  const add = (id: AttributeId, label: string, value: number) => {
+    if (value) sources[id].set(label, (sources[id].get(label) ?? 0) + value);
+  };
+  for (const { id: modifierId, source, stat, bucket, value } of modifiers) {
+    const weight = ATTRIBUTE_STAT_WEIGHTS[stat];
+    if (!weight || modifierId === 'cave_qi' || modifierId === 'cave_sp') continue;
+    const [id, reference] = weight;
+    const normalized = bucket === 'flat' ? Math.log1p(value / reference) :
+      bucket === 'more' ? Math.log(value) : Math.log1p(value);
+    add(id, source, 50 * normalized);
+  }
+
+  let pocketQi = 0;
+  let pocketSpirit = 0;
+  let meditationMats = 0;
+  for (const row of cave.cells) {
+    for (const cell of row) {
+      const building = state.caveGrid[cell.row][cell.col].buildingId;
+      if (building === POCKET_CORE_BUILDING) {
+        pocketQi += cell.qiPerSec;
+        pocketSpirit += cell.spiritPerSec;
+      }
+      if (building === 'meditation_mat') meditationMats += cell.efficiencyMult;
+    }
+  }
+  const caveQiPoints = 50 * Math.log1p(caveInfusionRate(cave.totalQiPerSec) / 12);
+  const qiShare = cave.totalQiPerSec > 0 ? pocketQi / cave.totalQiPerSec : 0;
+  const caveSpiritPoints = 50 * Math.log1p(cave.totalSpiritPerSec / 2);
+  const spiritShare = cave.totalSpiritPerSec > 0 ? pocketSpirit / cave.totalSpiritPerSec : 0;
+  add('qiPower', '洞府五行阵', caveQiPoints * (1 - qiShare));
+  add('qiPower', '掌中洞天', caveQiPoints * qiShare);
+  add('spiritSense', '洞府蒲团', caveSpiritPoints * (1 - spiritShare));
+  add('spiritSense', '掌中洞天', caveSpiritPoints * spiritShare);
+  add('physique', '洞府蒲团', 10 * Math.log1p(meditationMats));
+  add('swordDao', '洞府剑池', 10 * cave.swordPoolCount);
+  add('karmaBane', '丹台聚煞', 20 * cave.wastePillToxicityBonus);
+  add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
+  add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
+  add('physique', '九霄渡劫', 6 * state.tribulationFoundation);
+  add('physique', '宗门香火', 12 * Math.log1p(state.sect.faith / 480));
+  add('swordDao', '宗门香火合击', 9 * Math.log1p(context.sectDamage / 100));
+  add('fortune', '万象图鉴底蕴', context.codexCount * 1.5);
+  add('fortune', '镇妖碑首通', 10 * Math.log1p(context.tower.achieved / 5) + context.tower.mutChance * 80);
+  if (context.destiny?.bonuses?.mutationChance) add('fortune', context.destiny.name, context.destiny.bonuses.mutationChance * 80);
+  for (const synergy of context.synergies) add('fortune', synergy.name, (synergy.mutationChanceBonus ?? 0) * 80);
+
+  const temper = powerGrowth(state.bodyTemperExp / BODY_TEMPER_SCALE);
+  const deduction = powerGrowth(state.deductionPointsEarned);
+  add('qiPower', '灵力淬体', 24 * temper);
+  add('physique', '灵力淬体', 36 * temper);
+  add('spiritSense', '万念推演', 25 * deduction);
+  add('fortune', '万念推演', 16 * deduction);
+
+  function reading(id: AttributeId) {
+    const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));
+    entries.sort((a, b) => b.value - a.value);
+    const growth = entries.reduce((sum, entry) => sum + entry.value, 0);
+    const positiveGrowth = Math.max(0, growth);
+    return {
+      reading: { label: ATTRIBUTE_LABELS[id], value: ATTRIBUTE_BASE + growth,
+        sources: [{ label: '先天底蕴', value: ATTRIBUTE_BASE }, ...entries] },
+      // Scores can grow indefinitely. Their added combat and production layers approach a modest ceiling.
+      weight: positiveGrowth / (800 + positiveGrowth),
+    };
+  }
+
+  const qi = reading('qiPower');
+  const body = reading('physique');
+  const sword = reading('swordDao');
+  const spirit = reading('spiritSense');
+  const luck = reading('fortune');
+  const bane = reading('karmaBane');
+  const heatRelief = spirit.weight * 8;
+  return {
+    qiPower: { ...qi.reading,
+      effects: { qiRateMultiplier: 1 + qi.weight * .22, laserMultiplier: 1 + qi.weight * .15 },
+      summary: `吐纳 +${percent(qi.weight * .22)}，星轨伤害 +${percent(qi.weight * .15)}` },
+    physique: { ...body.reading,
+      effects: { healthMultiplier: 1 + body.weight * .30, damageReduction: body.weight * .16 },
+      summary: `锁妖塔气血 +${percent(body.weight * .30)}，受击减伤 ${percent(body.weight * .16)}` },
+    swordDao: { ...sword.reading,
+      effects: { swordDamageMultiplier: 1 + sword.weight * .18, attackSpeedMultiplier: 1 + sword.weight * .10 },
+      summary: `飞剑伤害 +${percent(sword.weight * .18)}，攻速 +${percent(sword.weight * .10)}` },
+    spiritSense: { ...spirit.reading,
+      effects: { critChanceBonus: spirit.weight * .06, critMultiplierBonus: spirit.weight * .15, suppressionHeatRelief: heatRelief },
+      summary: `暴击率 +${percent(spirit.weight * .06)}，暴伤 +${percent(spirit.weight * .15)}，压炉火候门槛 −${heatRelief.toFixed(1)}` },
+    fortune: { ...luck.reading,
+      effects: { mutationChanceBonus: luck.weight * .08, dropRateMultiplier: 1 + luck.weight * .20 },
+      summary: `灵田变异率 +${percent(luck.weight * .08)}，基础掉落倍率 +${percent(luck.weight * .20)}` },
+    karmaBane: { ...bane.reading,
+      effects: { poisonMultiplier: 1 + bane.weight * .22, thunderMultiplier: 1 + bane.weight * .18, ultimateMultiplier: 1 + bane.weight * .15 },
+      summary: `毒爆 +${percent(bane.weight * .22)}，落雷 +${percent(bane.weight * .18)}，神通 +${percent(bane.weight * .15)}` },
+  };
+}
+
+const powerGrowth = (investment: number) => Math.expm1(.30 * Math.log1p(investment));
+const percent = (value: number) => `${(100 * value).toFixed(1)}%`;

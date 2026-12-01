@@ -220,12 +220,27 @@ export interface DestinyConfig {
   };
 }
 
+/** Counts by the realm index at which the chests condensed. */
+export type LongevityChests = Partial<Record<number, number>>;
+
+export interface LongevityChestRewards {
+  count: number;
+  spiritStones: number;
+  spirit: number;
+  mutatedHerbs: Record<string, number>;
+  timeDew: number;
+  daoEssence: number;
+  immortalSeekTokens: number;
+}
+
 export interface OfflineSummary {
   elapsedSec: number;
   effectiveSec: number;
   qiGained: number;
   spiritGained: number;
-  condensedSec: number;
+  overflowSec: number;
+  longevityChestsGained: number;
+  longevityChestProgressSec: number;
   timeDewGained: number;
   spiritStonesGained: number;
   daoEssenceGained: number;
@@ -284,6 +299,12 @@ export interface GameState {
   tribulationResult: { targetRealmIndex: number; success: boolean; foundationGain: number } | null;
   qi: number;
   spirit: number;
+  bodyTemperExp: number;
+  deductionPoints: number;
+  deductionPointsEarned: number; // 当世累计，用于推演属性成长
+  longevityChests: LongevityChests;
+  longevityChestProgressSec: number;
+  immortalSeekTokens: number;
   spiritStones: number;
   pillToxicity: number;
   heartDemon: number;

@@ -90,7 +90,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     y: 40,
     parents: ['spirit_1'],
     qiCost: 160,
-    description: '神识上限 +60，炼丹品质与神识压炉效率提升。',
+    description: '神识底蕴 +60，炼丹品质与神识压炉效率提升。',
     modifiers: [
       { id: 'm_sp2_m', source: '泥丸宫', stat: 'spiritMax', bucket: 'flat', value: 60 },
       { id: 'm_sp2_a', source: '泥丸宫', stat: 'alchemyQualityBonus', bucket: 'flat', value: 0.15 },

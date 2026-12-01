@@ -56,15 +56,15 @@ describe('元婴分身', () => {
     expect(night.summary.clones.stones).toBeGreaterThan(night.summary.spiritStonesGained);
     expect(night.nextState.pills?.qi_gathering_pill).toBe(8);
     expect(night.nextState.herbs?.green_spirit_grass).toBeLessThan(night.summary.clones.towerRuns);
-    const fourteenHours = calculateOfflineProgress(state, 14 * 3600, () => 0);
-    expect(calculateOfflineProgress(state, 86400, () => 0).summary.clones).toEqual(fourteenHours.summary.clones);
+    const atLimit = calculateOfflineProgress(state, 26 * 3600, () => 0);
+    expect(calculateOfflineProgress(state, 30 * 3600, () => 0).summary.clones).toEqual(atLimit.summary.clones);
   });
 
   it('跨过黄金窗口时能一次压炉，神识不足时继续走原炼丹判定', () => {
     const state = nascent();
     const cave = evaluateCaveGrid(state.caveGrid);
     const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', 0, cave);
-    const conditions = { enabled: true, autoGuard: true, seconds: 20, spiritRate: 0, spiritMax: 1500, quality: 0, cave };
+    const conditions = { enabled: true, autoGuard: true, seconds: 20, spiritRate: 0, quality: 0, cave };
     const source = { ...state, spirit: 30, alchemy: { ...state.alchemy, batch } };
     const success = advanceFurnace(source, conditions, () => 0);
     expect(success.produced).toEqual([{ pillId: 'qi_gathering_pill', count: 2, suppression: true, discovery: false }]);

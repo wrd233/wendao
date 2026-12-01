@@ -32,19 +32,19 @@ describe('昨夜闭关', () => {
     expect(resumeCultivation(state, state.lastSavedAt + 600_000).pendingOfflineSummary?.elapsedSec).toBe(600);
   });
 
-  it.each([[600, 2], [7200, 30], [28800, 120], [86400, 180]])('%s 秒按满效时长结算 %s 次拓印', (seconds, runs) => {
+  it.each([[600, 2], [7200, 30], [28800, 120], [86400, 360]])('%s 秒按满效时长结算 %s 次拓印', (seconds, runs) => {
     const state = sleepingState();
     const { summary, nextState } = calculateOfflineProgress(state, seconds, () => .07);
     expect(summary.sweepRuns).toBe(runs);
-    expect(summary.relicGrowth[0].exp).toBeCloseTo(Math.min(seconds, 43200) * .045 * towerPressure(10).offline);
+    expect(summary.relicGrowth[0].exp).toBeCloseTo(Math.min(2500, seconds * .045 * towerPressure(10).offline));
     expect(summary.spiritStonesGained).toBeGreaterThan(0);
-    expect(nextState.qi).toBeLessThanOrEqual(REALMS[4].qiCap);
+    expect(nextState.qi).toBeCloseTo(state.qi + summary.qiGained);
     expect(nextState).not.toHaveProperty('realmIndex');
     expect(nextState).not.toHaveProperty('bestTowerWave');
     expect(summary.relicDrops).toEqual(seconds >= 7200 ? ['relic_moon_bell'] : []);
   });
 
-  it('种植、变异、器灵和扫荡古宝确定性结算，超出 12 小时只增加凝露', () => {
+  it('种植、变异、器灵和扫荡古宝确定性结算，满效后余时凝结岁华匣', () => {
     const state = sleepingState();
     const night = calculateOfflineProgress(state, 28800, () => .03);
     expect(night.summary.herbsHarvested.ancient_star_lotus).toBeGreaterThanOrEqual(1);
@@ -53,13 +53,14 @@ describe('昨夜闭关', () => {
     expect(night.summary.newCodexUnlocked).toContain('codex_relic_moon_bell');
     expect(calculateOfflineProgress(state, 28800)).toEqual(calculateOfflineProgress(state, 28800));
 
-    const half = calculateOfflineProgress(state, 43200, () => .03);
-    const full = calculateOfflineProgress(state, 86400, () => .03);
-    expect(full.summary.condensedSec).toBeCloseTo(15120);
+    const half = calculateOfflineProgress(state, 86400, () => .03);
+    const full = calculateOfflineProgress(state, 86400 + 5 * 3600, () => .03);
+    expect(full.summary).toMatchObject({ overflowSec: 5 * 3600, longevityChestsGained: 1, longevityChestProgressSec: 3600 });
+    expect(full.nextState.longevityChests).toEqual({ 4: 1 });
     expect(full.summary.herbsHarvested).toEqual(half.summary.herbsHarvested);
     expect(full.summary.relicGrowth).toEqual(half.summary.relicGrowth);
     expect(full.summary.relicDrops).toEqual(half.summary.relicDrops);
-    expect(full.summary.timeDewGained).toBeGreaterThan(half.summary.timeDewGained);
+    expect(full.summary.timeDewGained).toBe(half.summary.timeDewGained);
     expect(calculateOfflineProgress({ ...state, timeDew: 119.75 }, 1e8).nextState.timeDew).toBe(TIME_DEW_CAP);
   });
 

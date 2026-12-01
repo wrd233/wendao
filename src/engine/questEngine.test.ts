@@ -24,14 +24,14 @@ describe('仙途主线', () => {
     expect(mainQuestView({ ...state, qi: 150 })).toMatchObject({
       step: { id: 'meditate' }, ready: false, route: { system: 'meridian', anchor: 'dantian' },
     });
-    expect(claimQuestReward(state, 'meditate', 100)).toBeNull();
+    expect(claimQuestReward(state, 'meditate')).toBeNull();
     state.mainQuest = rememberQuest(state.mainQuest, 'meditate');
     state.unlockedMeridians.push('qi_1');
-    expect(claimQuestReward(state, 'first_meridian', 100)).toBeNull();
-    const reward = claimQuestReward(state, 'meditate', 100);
+    expect(claimQuestReward(state, 'first_meridian')).toBeNull();
+    const reward = claimQuestReward(state, 'meditate');
     expect(reward).toMatchObject({ spiritStones: 83, mainQuest: { meditate: 'claimed' } });
     state = { ...state, ...reward };
-    expect(claimQuestReward(state, 'meditate', 100)).toBeNull();
+    expect(claimQuestReward(state, 'meditate')).toBeNull();
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_meridian' }, position: 2, ready: true, progress: 1 });
   });
 
@@ -69,7 +69,7 @@ describe('仙途主线', () => {
     caveGrid[0][1].buildingId = 'pill_furnace_node';
     state.mainQuest = rememberCaveGeneration(state, caveGrid);
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_generation' }, ready: true });
-    expect(claimQuestReward(state, 'first_generation', 100)?.spiritStones).toBe(2020);
+    expect(claimQuestReward(state, 'first_generation')?.spiritStones).toBe(2020);
   });
 
   it('出关炼成丹药会记入主线，废丹和单纯投料不会', () => {
@@ -102,14 +102,14 @@ describe('仙途主线', () => {
     const reborn = { ...atRealm(0), mainQuest: rememberBeforeRebirth(state), reincarnationCount: 1,
       unlockedSystems: [...REALMS[0].unlocksSystems, 'prestige'] as GameState['unlockedSystems'],
       pendingDestinyChoices: ['destiny_thunder_body'] };
-    const storyReward = claimQuestReward(reborn, 'deity_or_rebirth', 100);
+    const storyReward = claimQuestReward(reborn, 'deity_or_rebirth');
     const returned = { ...reborn, ...storyReward };
     expect(returned.mainQuest).toMatchObject({ dispatch_clone: 'claimed', journey_letter: 'claimed', deity_or_rebirth: 'claimed' });
     expect(mainQuestView(returned)).toMatchObject({
       step: { id: 'found_sect' }, lockedUntil: '化神尊者', route: { system: 'prestige', anchor: 'destiny-choice' },
     });
     expect(mainQuestView({ ...returned, pendingDestinyChoices: [] })?.route?.system).toBe('meridian');
-    expect(claimQuestReward(returned, 'deity_or_rebirth', 100)).toBeNull();
+    expect(claimQuestReward(returned, 'deity_or_rebirth')).toBeNull();
   });
 
   it('前五卷二十四步按已有实绩结算后接入卷六', () => {
@@ -124,7 +124,7 @@ describe('仙途主线', () => {
     };
     for (const [index, step] of MAIN_QUEST.slice(0, 24).entries()) {
       expect(mainQuestView(state)).toMatchObject({ step: { id: step.id }, position: index + 1, ready: true });
-      const reward = claimQuestReward(state, step.id, 200);
+      const reward = claimQuestReward(state, step.id);
       expect(reward?.mainQuest?.[step.id]).toBe('claimed');
       state = { ...state, ...reward };
     }

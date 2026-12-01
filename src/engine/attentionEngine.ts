@@ -79,7 +79,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   const ascensionReady = REALMS[state.realmIndex + 1]?.index === IMMORTAL_REALM_INDEX;
   add('focus', ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '可破境', Number(breakthroughReady));
   add('focus', 'sect', '可法相降临', Number(canManifestAtVein(state, stats)));
-  add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit)));
+  add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief)));
   add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0));
 
   add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);

@@ -53,7 +53,7 @@ export const DESTINIES: DestinyConfig[] = [
   },
   {
     id: 'destiny_pill_master', name: '丹道宗师', archetype: 'poison',
-    description: '炼丹速度 ×1.5，正常试药或神识压炉成丹额外 +1 枚，神识上限 ×1.25。',
+    description: '炼丹速度 ×1.5，正常试药或神识压炉成丹额外 +1 枚，神识底蕴 ×1.25。',
     modifiers: [{ id: 'dst_pm_spirit', source: '命格·丹道宗师', stat: 'spiritMax', bucket: 'more', value: 1.25 }],
     bonuses: { furnaceSpeed: 1.5, bonusPills: 1 },
   },
@@ -107,7 +107,7 @@ export const DAO_UPGRADES: DaoUpgradeConfig[] = [
     maxLevel: 8,
     baseCost: 5,
     costMult: 1.75,
-    description: '每级永久增加 +80 神识上限与 +25% 离线岁月凝露转换效率。',
+    description: '每级永久增加 +80 神识底蕴与 +25% 溢出灵气的凝露转化效率。',
   },
   {
     id: 'dao_auto_meridian', name: '前世道忆', maxLevel: 1, baseCost: 36, costMult: 1,
@@ -119,7 +119,7 @@ export const DAO_UPGRADES: DaoUpgradeConfig[] = [
   },
   {
     id: 'dao_offline_extend', name: '须弥纳岁', maxLevel: 3, baseCost: 68, costMult: 1.75,
-    description: '每级使满效闭关延长 4 小时（最高 24 小时），本体拓印掉落倍率 ×1.12。',
+    description: '每级使满效闭关延长 4 小时，本体拓印掉落倍率 ×1.12。',
   },
   {
     id: 'dao_sect_resonance', name: '祖庭薪火', maxLevel: 5, baseCost: 90, costMult: 1.7,

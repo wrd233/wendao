@@ -64,7 +64,7 @@ describe('九霄飞升与纪元', () => {
       towerPeakWave: undefined, towerRewardWave: undefined, sceneIntrosSeen: undefined });
     const upgraded = parseSave(raw, 1000)!;
     expect(upgraded).toMatchObject({
-      schemaVersion: 10, bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave,
+      schemaVersion: 11, bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave,
       towerPeakWave: old.bestTowerWave, towerRewardWave: 0,
       daoFruits: old.daoFruits, spiritStones: old.spiritStones, spirit: guarded.spirit,
       pocketCores: old.pocketCores, epochInheritance: old.epochInheritance,
@@ -162,7 +162,10 @@ describe('九霄飞升与纪元', () => {
       caveBlueprint: [['spirit_spring', ...Array.from({ length: 4 }, () => null)], ...Array.from({ length: 4 }, () => Array(5).fill(null))],
     }, createInitialState(1000))!;
     const ordinary = { ...origin, immortalTalents: {} };
-    expect(computeDerivedStats(origin).qiPerSec).toBeCloseTo(computeDerivedStats(ordinary).qiPerSec * 2.2);
+    const awakened = computeDerivedStats(origin);
+    const plain = computeDerivedStats(ordinary);
+    expect(awakened.qiPerSec / awakened.attributes.qiPower.effects.qiRateMultiplier)
+      .toBeCloseTo(plain.qiPerSec / plain.attributes.qiPower.effects.qiRateMultiplier * 2.2);
     expect(calculateOfflineProgress(origin, 900).summary.openedMeridians.length).toBeGreaterThanOrEqual(1);
     expect(calculateOfflineProgress(ordinary, 900).summary.openedMeridians).toEqual([]);
     expect(restoreCaveBlueprint(origin, 1000)).toBeNull();

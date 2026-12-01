@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { OFFLINE_OVERFLOW_EFFICIENCY } from '../../data/balance';
+import { LONGEVITY_CHEST_INTERVAL_SEC } from '../../data/longevity';
 import { CODEX_MAP } from '../../data/codex';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
@@ -28,7 +28,7 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
       <div className="ink-dialog-body space-y-4">
         <p className="text-sm text-[#e4d9c3]">
           闭关 {formatDuration(summary.elapsedSec)}
-          {summary.condensedSec > 0 && ` · 满效 ${formatDuration(summary.effectiveSec)}，余时以 ${OFFLINE_OVERFLOW_EFFICIENCY * 100}% 效率化为凝露`}
+          {summary.overflowSec > 0 && ` · 满效 ${formatDuration(summary.effectiveSec)}，余时凝结长生岁华匣`}
         </p>
         <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">
           {[
@@ -40,6 +40,8 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
             <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>
           ))}
         </dl>
+        {summary.overflowSec > 0 && <p>长生岁华匣 +{summary.longevityChestsGained}
+          {' · '}下只进度 {formatDuration(summary.longevityChestProgressSec)} / {formatDuration(LONGEVITY_CHEST_INTERVAL_SEC)}</p>}
         {summary.daoEssenceGained > 0 && <p>道韵 +{formatNumber(summary.daoEssenceGained)}</p>}
         {summary.lawBounty > 0 && <p>须弥岁轮额外收获灵材 {summary.lawBounty} 份。</p>}
         {summary.openedMeridians.length > 0 && <p className="text-xs text-[#9de0ca]">前世道忆 · {summary.openedMeridians.join('、')}</p>}

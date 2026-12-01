@@ -1,12 +1,16 @@
+import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS } from '../data/balance';
+import { destinyBonuses } from '../data/destinies';
+import { LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../data/longevity';
+import { REALMS } from '../data/realms';
 import { towerBenefits } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
-import type { GameState, OfflineSummary, SystemId } from '../types/game';
+import type { GameState, LongevityChestRewards, OfflineSummary, SystemId } from '../types/game';
 import { advanceFurnace } from './alchemyEngine';
 import { divinedEssence, rollUpperRelic } from './ascensionEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
-import { mutationBonus, rollFarmMutations } from './farmEngine';
+import { rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
@@ -29,8 +33,51 @@ export interface OfflineApplyResult {
 export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId' | 'realmIndex' | 'learnedLaws' | 'equippedLaws'> & Parameters<typeof towerBenefits>[0]): number {
   const daoHours = (state.daoUpgrades.dao_offline_extend ?? 0) * OFFLINE_EXTENSION_HOURS;
   const destinyHours = destinyBonuses(state)?.offlineHours ?? 0;
-  const mortalCap = Math.min(OFFLINE_MAX_HOURS * 3600, FULL_EFFICIENCY_CAP_SEC + (daoHours + destinyHours) * 3600);
-  return mortalCap + ((lawRules(state).offlineHours ?? 0) + towerBenefits(state).offlineHours) * 3600;
+  return FULL_EFFICIENCY_CAP_SEC + (daoHours + destinyHours + (lawRules(state).offlineHours ?? 0) +
+    towerBenefits(state).offlineHours) * 3600;
+}
+
+export function redeemLongevityChests(state: GameState, all = false) {
+  const rewards: LongevityChestRewards = {
+    count: 0, spiritStones: 0, spirit: 0, mutatedHerbs: {}, timeDew: 0, daoEssence: 0, immortalSeekTokens: 0,
+  };
+  const longevityChests = { ...state.longevityChests };
+  for (const { index } of REALMS) {
+    const available = longevityChests[index];
+    if (!available) continue;
+    const count = all ? available : 1;
+    const contents = longevityChestContents(index);
+    if (count === available) delete longevityChests[index];
+    else longevityChests[index] = available - count;
+    rewards.count += count;
+    rewards.spiritStones += contents.spiritStones * count;
+    rewards.spirit += contents.spirit * count;
+    rewards.timeDew += contents.timeDew * count;
+    rewards.daoEssence += contents.daoEssence * count;
+    rewards.immortalSeekTokens += contents.immortalSeekTokens * count;
+    rewards.mutatedHerbs[contents.herbId] = (rewards.mutatedHerbs[contents.herbId] ?? 0) + contents.herbCount * count;
+    if (!all) break;
+  }
+  if (!rewards.count) return null;
+
+  const herbs = { ...state.herbs };
+  const discovered = new Set(state.discoveredCodex);
+  for (const [id, count] of Object.entries(rewards.mutatedHerbs)) {
+    herbs[id] = (herbs[id] ?? 0) + count;
+    discovered.add(HERB_MAP[id].codexId);
+  }
+  const daoEssence = creditDaoEssence(state.daoEssence, rewards.daoEssence);
+  rewards.daoEssence = daoEssence - state.daoEssence;
+  return {
+    rewards,
+    nextState: {
+      longevityChests, herbs, daoEssence, discoveredCodex: [...discovered],
+      spirit: state.spirit + rewards.spirit,
+      spiritStones: state.spiritStones + rewards.spiritStones,
+      timeDew: state.timeDew + rewards.timeDew,
+      immortalSeekTokens: state.immortalSeekTokens + rewards.immortalSeekTokens,
+    },
+  };
 }
 
 export function offlineFollowUps(summary: OfflineSummary, unlocked: readonly SystemId[]) {
@@ -60,9 +107,12 @@ export function calculateOfflineProgress(
 ): OfflineApplyResult {
   const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, Math.floor(rawElapsedSec)) : 0;
   const effectiveSec = Math.min(elapsedSec, offlineEfficiencyCap(state));
-  const condensedSec = (elapsedSec - effectiveSec) * OFFLINE_OVERFLOW_EFFICIENCY;
+  const overflowSec = elapsedSec - effectiveSec;
+  const accumulated = state.longevityChestProgressSec + overflowSec;
+  const longevityChestsGained = Math.floor(accumulated / LONGEVITY_CHEST_INTERVAL_SEC);
+  const longevityChestProgressSec = accumulated % LONGEVITY_CHEST_INTERVAL_SEC;
   const summary: OfflineSummary = {
-    elapsedSec, effectiveSec, condensedSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
+    elapsedSec, effectiveSec, overflowSec, longevityChestsGained, longevityChestProgressSec, qiGained: 0, spiritGained: 0, timeDewGained: 0,
     spiritStonesGained: 0, daoEssenceGained: 0, lawBounty: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
     pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], openedMeridians: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
   };
@@ -74,7 +124,7 @@ export function calculateOfflineProgress(
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = (effectiveSec + warpSeconds) * stats.tower.offlineRate;
   const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
-    (current) => computeDerivedStats(current, cave).qiPerSec, condensedSec);
+    (current) => computeDerivedStats(current, cave).qiPerSec);
   summary.openedMeridians = opened.map((node) => node.name);
   const destiny = destinyBonuses(state);
   const herbs = { ...state.herbs };
@@ -85,7 +135,6 @@ export function calculateOfflineProgress(
     discovered.add(HERB_MAP[id].codexId);
   };
 
-  const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0) + stats.tower.mutChance;
   const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
     const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
     if (!herb || !cell.farm) return cell;
@@ -94,7 +143,7 @@ export function calculateOfflineProgress(
     const harvests = Math.floor(progress / herb.growthSec);
     if (harvests > 0) {
       recordHerb(herb.id, harvests * (rules.cropCopies ?? 1));
-      for (const { id, count } of rollFarmMutations(state, herb, harvests, cellEval.generatesBonusCount, farmMutationBonus, random)) {
+      for (const { id, count } of rollFarmMutations(state, herb, harvests, cellEval.generatesBonusCount, stats.farmMutationBonus, random)) {
         recordHerb(id, count);
         summary.mutatedHerbs[id] = (summary.mutatedHerbs[id] ?? 0) + count;
       }
@@ -127,7 +176,7 @@ export function calculateOfflineProgress(
     learnedRecipes: state.learnedRecipes, discoveredCodex: [...discovered],
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
-    seconds: productionSec, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
+    seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
     quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
   }, random);
   Object.assign(herbs, furnace.state.herbs);
@@ -164,7 +213,12 @@ export function calculateOfflineProgress(
   }
 
   const production: Partial<GameState> = {
-    ...furnace.state, ...cultivation, spiritStones: state.spiritStones + summary.spiritStonesGained,
+    ...furnace.state, ...cultivation, longevityChestProgressSec,
+    longevityChests: longevityChestsGained ? {
+      ...state.longevityChests,
+      [state.realmIndex]: (state.longevityChests[state.realmIndex] ?? 0) + longevityChestsGained,
+    } : state.longevityChests,
+    spiritStones: state.spiritStones + summary.spiritStonesGained,
     daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
@@ -192,5 +246,3 @@ export function calculateOfflineProgress(
   summary.newCodexUnlocked = (nextState.discoveredCodex ?? []).filter((id) => !state.discoveredCodex.includes(id));
   return { nextState, summary };
 }
-import { OFFLINE_BASE_HOURS, OFFLINE_EXTENSION_HOURS, OFFLINE_MAX_HOURS, OFFLINE_OVERFLOW_EFFICIENCY } from '../data/balance';
-import { destinyBonuses } from '../data/destinies';

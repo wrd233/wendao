@@ -22,20 +22,19 @@ import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startA
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
-import { canPlantHerb, mutationBonus, rollFarmMutations } from '../engine/farmEngine';
+import { canPlantHerb, rollFarmMutations } from '../engine/farmEngine';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
-import { addUpToCap } from '../engine/mathCurves';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked } from '../engine/combat/runRules';
 import { achievedTowerMilestone, towerHistory, towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
-import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
+import { canLearnTechnique, MAX_WARP_SECONDS, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
-import { calculateOfflineProgress } from '../engine/offlineEngine';
+import { calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
 import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
@@ -50,7 +49,7 @@ import {
   lightningGuard,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
-import type { FireMode, GameState, SceneIntroId, SystemId } from '../types/game';
+import type { FireMode, GameState, LongevityChestRewards, SceneIntroId, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
@@ -135,6 +134,9 @@ export interface GameActions {
   toggleSound: () => void;
   toggleScreenShake: () => void;
   manualMeditate: () => void;
+  temperBody: (fraction: InvestmentFraction) => boolean;
+  myriadDeduce: (fraction: InvestmentFraction) => boolean;
+  openLongevityChest: (all?: boolean) => LongevityChestRewards | null;
   claimMainQuest: (id: MainQuestId) => boolean;
   unlockMeridian: (nodeId: string) => void;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
@@ -239,7 +241,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
-      const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0) + stats.tower.mutChance;
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
         row.map((cell, c) => {
@@ -253,7 +254,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           if (harvests > 0) {
             herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests * (rules.cropCopies ?? 1);
             discovered.add(herb.codexId);
-            for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, farmMutationBonus)) {
+            for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, stats.farmMutationBonus)) {
               herbs[id] = (herbs[id] ?? 0) + count;
               discovered.add(HERB_MAP[id].codexId);
             }
@@ -276,7 +277,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         discoveredCodex: [...discovered], spirit: state.spirit,
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
-        seconds: effDt, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
+        seconds: effDt, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
         quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
       });
       const logs = furnace.produced.map((result) => {
@@ -390,16 +391,39 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   manualMeditate: () => {
     set((s) => {
       const stats = computeDerivedStats(s);
-      const realm = getRealmByIndex(s.realmIndex);
-      const gain = Math.max(6, stats.qiPerSec * 1.4);
+      const seconds = Math.max(6 / stats.qiPerSec, 1.4);
       inkSynth.playChime(0);
-      return { qi: Math.min(realm.qiCap, s.qi + gain), mainQuest: rememberQuest(s.mainQuest, 'meditate') };
+      return { ...settleCultivation(s, stats.qiPerSec, seconds), mainQuest: rememberQuest(s.mainQuest, 'meditate') };
     });
+  },
+
+  temperBody: (fraction) => {
+    const updates = temperBody(get(), fraction);
+    if (!updates) return false;
+    set(updates);
+    get().saveNow();
+    return true;
+  },
+
+  myriadDeduce: (fraction) => {
+    const updates = myriadDeduce(get(), fraction);
+    if (!updates) return false;
+    set(updates);
+    get().saveNow();
+    return true;
+  },
+
+  openLongevityChest: (all = false) => {
+    const opened = redeemLongevityChests(get(), all);
+    if (!opened) return null;
+    set(opened.nextState);
+    get().saveNow();
+    return opened.rewards;
   },
 
   claimMainQuest: (id) => {
     const state = get();
-    const updates = claimQuestReward(state, id, computeDerivedStats(state).spiritMax);
+    const updates = claimQuestReward(state, id);
     const step = MAIN_QUEST.find((candidate) => candidate.id === id);
     if (!updates || !step) return false;
     set({ ...updates, logs: [makeLog('loot', `仙途已成【${step.title}】 · ${questRewardLabel(step.reward)}。`), ...state.logs].slice(0, 40) });
@@ -661,7 +685,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   suppressFurnaceWithSpirit: () => {
     const state = get();
     const { batch } = state.alchemy;
-    if (!batch || !canSuppress(batch, state.spirit)) return;
+    if (!batch || !canSuppress(batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return;
     const result = suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
@@ -684,16 +708,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const pill = PILL_MAP[pillId];
       const amount = Math.min(Math.max(0, Math.floor(count)), state.pills[pillId] ?? 0);
       if (!pill || !amount) return state;
-      const realm = getRealmByIndex(state.realmIndex);
-      const stats = computeDerivedStats(state);
       const effectiveness = pillMultiplier(state);
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
       const nextTox = Math.max(0, state.pillToxicity + tox * amount);
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
-        qi: Math.min(realm.qiCap, state.qi + (pill.effects.qiGain ?? 0) * amount * effectiveness),
-        spirit: addUpToCap(state.spirit, (pill.effects.spiritGain ?? 0) * amount * effectiveness, stats.spiritMax),
+        qi: state.qi + (pill.effects.qiGain ?? 0) * amount * effectiveness,
+        spirit: state.spirit + (pill.effects.spiritGain ?? 0) * amount * effectiveness,
         pillToxicity: nextTox,
         logs: [makeLog('alchemy', `吞服【${pill.name}】×${amount}，当前丹毒 ${Math.floor(nextTox)} 层。`), ...state.logs].slice(0, 40),
       };
@@ -947,6 +969,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         abyssBestWave: s.abyssBestWave,
         towerPeakWave: towerHistory(s),
         towerRewardWave: s.towerRewardWave,
+        longevityChests: s.longevityChests,
+        longevityChestProgressSec: s.longevityChestProgressSec,
+        immortalSeekTokens: s.immortalSeekTokens,
         sceneIntrosSeen: s.sceneIntrosSeen,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,

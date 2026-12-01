@@ -41,7 +41,7 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
         <div><dt>基础</dt><dd>{formatNumber(layer.flat)}</dd></div>
         <div><dt>加算</dt><dd>{factor(layer.additive)}</dd></div>
         <div><dt>独立</dt><dd>{factor(layer.more)}</dd></div>
-        <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat ? `基础 +${formatNumber(layer.bridgeFlat)}` : factor(layer.bridgeMore)}</dd></div>
+        <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat > 0 && `基础 +${formatNumber(layer.bridgeFlat)} · `}{factor(layer.bridgeMore)}</dd></div>
       </dl>
       <p>{bridgeNote[selected]}{layer.compression !== undefined && layer.compression < 1 && ` 当前软上限折算 ${factor(layer.compression)}。`}</p>
       <TowerPressure tower={stats.tower} />

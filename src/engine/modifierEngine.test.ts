@@ -11,7 +11,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.goldenCoreGrade = 1;
     state.daoUpgrades.dao_qi_mult = 1;
     const stats = computeDerivedStats(state);
-    expect(stats.qiPerSec).toBeCloseTo((1.5 + 4 + 6 + 12) * (1 + .35 + .45 + .05) * 1.6 * 2 * 1.35);
+    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 12) * (1 + .35 + .45 + .05) * 1.6 * 2 * 1.35);
     expect(stats.caveQiPerSec).toBe(12);
   });
 
@@ -23,7 +23,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.equippedRelics.push('relic_venom_gourd');
     const stats = computeDerivedStats(state);
     expect(stats.bridges.poisonMultiplierFromToxicity).toBeCloseTo(1 + .09 * 500 ** .75);
-    expect(stats.poisonDamageMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * 1.4 * 1.8);
+    expect(stats.poisonDamageMultiplier / stats.attributes.karmaBane.effects.poisonMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * 1.4 * 1.8);
     expect(stats.activeTriggers.some((trigger) => trigger.effectKey === 'poison_explode_spread')).toBe(true);
     expect(computeDerivedStats({ ...state, pillToxicity: 3000 }).poisonDamageMultiplier)
       .toBeGreaterThan(computeDerivedStats({ ...state, pillToxicity: 900 }).poisonDamageMultiplier);
@@ -39,7 +39,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.equippedRelics.push('relic_star_cannon');
     const stats = computeDerivedStats(state);
     expect(stats.bridges.laserDpsFromCaveQi).toBeCloseTo((12 + 5 * 1.85) * .85);
-    expect(stats.caveLaserDps).toBeCloseTo(stats.bridges.laserDpsFromCaveQi * 2.2);
+    expect(stats.caveLaserDps / stats.attributes.qiPower.effects.laserMultiplier).toBeCloseTo(stats.bridges.laserDpsFromCaveQi * 2.2);
   });
 
   it('万剑功法接通暴击、雷击和剑雨，器灵达到等级上限后不会无限叠伤', () => {

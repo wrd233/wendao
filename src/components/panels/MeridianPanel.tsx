@@ -21,7 +21,7 @@ const STAT_LABELS: Partial<Record<StatId, string>> = {
   swordAttackSpeed: '飞剑攻速',
   critChance: '暴击率',
   spiritPerSec: '神识恢复',
-  spiritMax: '神识上限',
+  spiritMax: '神识底蕴',
   alchemyQualityBonus: '成丹率',
 };
 

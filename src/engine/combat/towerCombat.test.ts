@@ -184,6 +184,8 @@ describe('战斗同屏预算', () => {
   it('每帧只取一次快照，连锁击杀不会二次计算，特效与跳字有预算', () => {
     const { engine, getStats, frames } = combat({ caveLaserDps: 100_000 });
     engine.startRun(1);
+    expect(getStats).toHaveBeenCalledTimes(1);
+    getStats.mockClear();
     engine['spawnEnemy']('grunt', { x: 410, y: 240 });
     frames(1);
     expect(engine['kills']).toBe(1);

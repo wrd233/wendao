@@ -51,7 +51,7 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     costStones: 70,
     baseQiPerSec: 8,
     baseSpiritPerSec: 2.2,
-    description: '【土】稳固道心、快速增长神识上限与回复，生金。',
+    description: '【土】稳固道心、提供神识底蕴与回复，生金。',
   },
   {
     id: 'sword_pool',

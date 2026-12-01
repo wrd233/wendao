@@ -259,7 +259,7 @@ export const RELICS: RelicConfig[] = [
     upperRealm: true, dropWave: undefined, sweepMinWave: 76, bridgeEffect: 'toxicity_to_damage',
   },
   {
-    ...relic('dusk_brocade', '归墟霞绫', 'mythic', 'universal', 0, '战利品 ×1.35，神识上限增加 1200。',
+    ...relic('dusk_brocade', '归墟霞绫', 'mythic', 'universal', 0, '战利品 ×1.35，神识底蕴增加 1200。',
       [['dropRateMultiplier', 'more', 1.35], ['spiritMax', 'flat', 1200]]),
     upperRealm: true, dropWave: undefined, sweepMinWave: 91,
   },

@@ -1,3 +1,4 @@
+import type { SixAttributes } from './attributes';
 import type { LawRules } from '../data/laws';
 import type { towerBenefits } from '../engine/towerProgress';
 
@@ -74,10 +75,15 @@ export interface TriggerRule {
 }
 
 export interface DerivedStats {
+  attributes: SixAttributes;
+  playerHealthMultiplier: number;
+  playerDamageReduction: number;
+  suppressionHeatRelief: number;
+  farmMutationBonus: number;
   qiPerSec: number;
   caveQiPerSec: number;
   spiritPerSec: number;
-  spiritMax: number;
+  spiritMax: number; // 神识强度参考线，储备可超过此值
   swordDamage: number;
   swordCount: number;
   swordAttackSpeed: number;

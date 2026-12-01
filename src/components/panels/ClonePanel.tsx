@@ -102,7 +102,7 @@ export function ClonePanel() {
         </div>
       </InkSheet>}
       {sheet === 'clones:forge' && <InkSheet id="clones:forge" title="古宝拼合">
-        <SheetItem glyph={relicGlyph(chosenForge)}><p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识上限。</p></SheetItem>
+        <SheetItem glyph={relicGlyph(chosenForge)}><p>拓印第 12 层起可获碎片。巡天道印提高掉落与神识底蕴。</p></SheetItem>
         <div className="ink-meter" role="progressbar" aria-label="巡天道印碎片" aria-valuemax={FRAGMENTS_PER_RELIC} aria-valuenow={Math.min(state.clones.fragments, FRAGMENTS_PER_RELIC)}>
           <div style={{ width: `${Math.min(1, state.clones.fragments / FRAGMENTS_PER_RELIC) * 100}%` }} />
         </div>

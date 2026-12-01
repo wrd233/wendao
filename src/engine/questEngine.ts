@@ -16,6 +16,7 @@ import { checkpointUnlocked } from './combat/runRules';
 import { canPlantHerb } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
 import { activeLaws, nextWeavableLaw } from './lawEngine';
+import { computeDerivedStats } from './modifierEngine';
 import { addUpToCap } from './mathCurves';
 import { highestPocketGeneration, inspectPocketSeal, installedPocketIds } from './pocketCosmosEngine';
 import { canLearnTechnique, TIME_DEW_CAP } from './progressionEngine';
@@ -150,29 +151,29 @@ const currentStep = (state: GameState) => MAIN_QUEST.find((step) => {
   return status !== 'claimed' && status !== 'archived';
 });
 
-export function claimQuestReward(state: GameState, id: MainQuestId, spiritMax: number): Partial<GameState> | null {
+export function claimQuestReward(state: GameState, id: MainQuestId): Partial<GameState> | null {
   const step = currentStep(state);
   if (step?.id !== id || !accomplished(state, step, evaluateGameCave(state))) return null;
-  return grantQuestReward(state, step, spiritMax);
+  return grantQuestReward(state, step);
 }
 
-function grantQuestReward(state: GameState, step: MainQuestStep, spiritMax: number): Partial<GameState> {
+function grantQuestReward(state: GameState, step: MainQuestStep): Partial<GameState> {
   const mainQuest: MainQuestProgress = { ...state.mainQuest, [step.id]: 'claimed' };
   const { kind, amount } = step.reward;
   switch (kind) {
     case 'stones': return { mainQuest, spiritStones: state.spiritStones + amount };
     case 'dew': return { mainQuest, timeDew: addUpToCap(state.timeDew, amount, TIME_DEW_CAP) };
     case 'grass': return { mainQuest, herbs: { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + amount } };
-    case 'spirit': return { mainQuest, spirit: addUpToCap(state.spirit, amount, spiritMax) };
+    case 'spirit': return { mainQuest, spirit: state.spirit + amount };
   }
 }
 
-export function reconcileLegacyVolumes(state: GameState, spiritMax: number): GameState {
+export function reconcileLegacyVolumes(state: GameState): GameState {
   let next = state;
   for (const step of MAIN_QUEST) {
     if (step.realm >= VOID_REALM_INDEX) break;
     const status = next.mainQuest[step.id];
-    if (status === 'complete') next = { ...next, ...grantQuestReward(next, step, spiritMax) };
+    if (status === 'complete') next = { ...next, ...grantQuestReward(next, step) };
     if (!status) next = { ...next, mainQuest: { ...next.mainQuest, [step.id]: 'archived' } };
   }
   return next;
@@ -305,7 +306,7 @@ function nextBreakthroughRoute(state: GameState, gates: BreakthroughGate[]) {
 }
 
 function furnaceRoute(state: GameState, experiment: boolean) {
-  if (canSuppress(state.alchemy.batch, state.spirit)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
+  if (state.alchemy.batch && canSuppress(state.alchemy.batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
   if (state.alchemy.batch) return route('alchemy', 'furnace', '等炉火升起');
   if (experiment) {
     const match = HIDDEN_PILLS.find((pill) => Object.entries(pill.ingredients).every(([id, count]) => (state.herbs[id] ?? 0) >= count));

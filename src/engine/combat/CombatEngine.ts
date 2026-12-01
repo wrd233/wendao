@@ -127,6 +127,7 @@ interface CombatStats {
   critChance: number;
   critMult: number;
   poisonMult: number;
+  damageReduction: number;
   toxicity: number;
   caveLaserDps: number;
   sectFormationDps: number;
@@ -327,7 +328,8 @@ export class CombatEngine {
     this.particles = [];
     const profile = this.callbacks.getProfile();
     this.ascended = profile.ascended === true;
-    this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1));
+    this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1)
+      * this.callbacks.getStats().playerHealthMultiplier);
     this.playerHp = this.playerMaxHp;
     this.ultimateCharge = 50;
     this.swordIntentStacks = 0;
@@ -601,6 +603,7 @@ export class CombatEngine {
       critChance,
       critMult,
       poisonMult,
+      damageReduction: base.playerDamageReduction,
       toxicity: Math.max(toxicity, primer),
       caveLaserDps: laserFlat * laserMore,
       sectFormationDps: base.sectFormationDps,
@@ -1407,7 +1410,7 @@ export class CombatEngine {
 
   private damagePlayer(amount: number, stats: CombatStats): void {
     const danger = this.segment.abyss?.threat.danger ?? 1;
-    this.playerHp = Math.max(0, this.playerHp - amount * danger);
+    this.playerHp = Math.max(0, this.playerHp - amount * danger * (1 - stats.damageReduction));
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp <= 0) {

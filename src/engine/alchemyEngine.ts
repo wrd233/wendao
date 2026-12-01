@@ -2,7 +2,6 @@ import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
 import type { AlchemyBatch, FireMode, FurnaceWarmup, GameState, PillConfig } from '../types/game';
 import type { CaveEvalSummary } from './caveGrid';
-import { addUpToCap } from './mathCurves';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
@@ -93,9 +92,9 @@ export function furnaceDanger(batch: AlchemyBatch): number {
   return Math.min(100, Math.max(heat, batch.heatFloor ?? 0));
 }
 
-export function canSuppress(batch: AlchemyBatch | null, spirit: number): boolean {
+export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatRelief = 0): boolean {
   return !!batch && batch.elapsedSec < batch.durationSec &&
-    spirit >= suppressionCost(batch) && furnaceDanger(batch) >= SUPPRESSION_THRESHOLD;
+    spirit >= suppressionCost(batch) && furnaceDanger(batch) >= SUPPRESSION_THRESHOLD - heatRelief;
 }
 
 export function resolveAlchemyBatch(batch: AlchemyBatch, random = Math.random, bonusPills = 0): AlchemyResult {
@@ -121,7 +120,7 @@ export interface FurnaceConditions {
   autoGuard: boolean;
   seconds: number;
   spiritRate: number;
-  spiritMax: number;
+  heatRelief?: number;
   quality: number;
   cave: CaveEvalSummary;
   speed?: number;
@@ -133,21 +132,21 @@ interface FurnaceOutput extends AlchemyResult {
   discovery: boolean;
 }
 
-function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, cap: number): number | null {
+function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, heatRelief: number): number | null {
   const cost = suppressionCost(batch);
-  if (spirit < cost && (cap < cost || rate <= 0)) return null;
+  if (spirit < cost && rate <= 0) return null;
   const first = spirit >= cost ? 0 : (cost - spirit) / rate;
   const end = Math.min(seconds, batch.durationSec - batch.elapsedSec);
   // Sample the real danger curve inside this interval, including when an offline step crosses the window.
   for (let time = first; time <= end && batch.elapsedSec + time < batch.durationSec; time = Math.min(end, time + .02)) {
-    if (furnaceDanger({ ...batch, elapsedSec: batch.elapsedSec + time }) >= SUPPRESSION_THRESHOLD) return time;
+    if (canSuppress({ ...batch, elapsedSec: batch.elapsedSec + time }, cost, heatRelief)) return time;
     if (time === end) break;
   }
   return null;
 }
 
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
-  const { enabled, autoGuard, spiritRate, spiritMax, quality, cave, speed, bonusPills } = conditions;
+  const { enabled, autoGuard, spiritRate, heatRelief = 0, quality, cave, speed, bonusPills } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
@@ -167,12 +166,13 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     if (!batch) break;
 
-    const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritMax) : null;
+    const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
     const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random, bonusPills) : {
       batch: null, result: suppressedAlchemyResult(batch, bonusPills), remainingSec: seconds - guardAt,
     };
-    const gained = (seconds - advanced.remainingSec) * spiritRate;
-    spirit = addUpToCap(spirit, gained, spiritMax) - (guardAt === null ? 0 : suppressionCost(batch));
+    spirit = guardAt === null
+      ? spirit + (seconds - advanced.remainingSec) * spiritRate
+      : Math.max(0, spirit + guardAt * spiritRate - suppressionCost(batch));
     next = { ...next, alchemy: { ...next.alchemy, batch: advanced.batch } };
     if (advanced.result) {
       const credited = creditAlchemyResult(next, advanced.result);
@@ -181,5 +181,5 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: addUpToCap(spirit, seconds * spiritRate, spiritMax) }, produced };
+  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced };
 }

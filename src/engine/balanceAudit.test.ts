@@ -271,11 +271,11 @@ describe('V2.5 数值体检', () => {
     gold.qi = REALMS[4].breakthroughReq.qi - 1;
     const waking = { ...gold, ...calculateOfflineProgress(gold, 8 * 3600).nextState };
     expect(waking.realmIndex).toBe(4);
-    expect(waking.qi).toBe(REALMS[4].qiCap);
+    expect(waking.qi).toBeGreaterThan(REALMS[4].qiCap);
     expect(waking.bestTowerWave).toBe(16);
     expect(meetsBreakthroughRequirements(waking)).toBe(false);
-    expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 1 } })).toBe(16 * 3600);
-    expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 3 }, activeDestinyId: 'destiny_year_walker' })).toBe(24 * 3600);
+    expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 1 } })).toBe(28 * 3600);
+    expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 3 }, activeDestinyId: 'destiny_year_walker' })).toBe(42 * 3600);
   });
 
   it('前世道忆与阵图铭心经正常购买和兵解入口生效，复原只支付实际落位的建筑', () => {
@@ -303,7 +303,7 @@ describe('V2.5 数值体检', () => {
     expect(store().caveGrid.flat().every((cell) => cell.buildingId === null)).toBe(true);
     store().rebuildCaveBlueprint();
     expect(store().spiritStones).toBe(75);
-    for (let step = 0; step < 1500; step++) store().tick(.1);
+    for (let step = 0; step < 1500 && (store().unlockedMeridians.length < 7 || store().qi < 150); step++) store().tick(.1);
     expect(store().unlockedMeridians).toEqual(['dantian', 'qi_1', 'spirit_1', 'sword_1', 'qi_2', 'spirit_2', 'sword_2']);
     store().attemptBreakthrough();
     expect(store().realmIndex).toBe(1);
@@ -349,8 +349,9 @@ describe('V2.5 数值体检', () => {
     expect(refiningCosts(thunder, tier)).toEqual({ stones: 4760, karma: 53, minSpirit: 434, guardCost: 20 });
     expect(startRefining(thunder, thunder.ownedRelics[0], tier.id, 'stones', () => 0)?.spiritStones).toBe(2040);
     const thunderStats = computeDerivedStats(thunder);
-    expect(thunderStats.thunderDamageMultiplier).toBeCloseTo(computeDerivedStats(trialState).thunderDamageMultiplier * 1.65);
-    expect(thunderStats.ultimateDamageMultiplier).toBeCloseTo(1.65);
+    const bane = thunderStats.attributes.karmaBane.effects;
+    expect(thunderStats.thunderDamageMultiplier / bane.thunderMultiplier).toBeCloseTo(1.65);
+    expect(thunderStats.ultimateDamageMultiplier / bane.ultimateMultiplier).toBeCloseTo(1.65);
 
     const master = preparedRealm(5, 28);
     master.activeDestinyId = 'destiny_pill_master';
@@ -380,7 +381,7 @@ describe('V2.5 数值体检', () => {
     year.qi = REALMS[4].qiCap;
     year.caveGrid[0][1].farm = { herbId: 'ancient_star_lotus', plantedAt: year.lastSavedAt, progressSec: 0 };
     const traveler = { ...year, activeDestinyId: 'destiny_year_walker' };
-    expect(offlineEfficiencyCap(traveler)).toBe(18 * 3600);
+    expect(offlineEfficiencyCap(traveler)).toBe(30 * 3600);
     const ordinary = calculateOfflineProgress(year, 8 * 3600, () => .40);
     const special = calculateOfflineProgress(traveler, 8 * 3600, () => .40);
     expect(Object.keys(ordinary.summary.mutatedHerbs)).toHaveLength(0);

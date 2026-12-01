@@ -6,6 +6,7 @@ import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
+import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
@@ -22,7 +23,6 @@ import type { AscensionTrial, CloneJob, CloneState, DiscipleJob, EpochInheritanc
   LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
 import { createEmptyCaveGrid } from './caveGrid';
 import { checkpointUnlocked } from './combat/runRules';
-import { computeDerivedStats } from './modifierEngine';
 import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
@@ -32,7 +32,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 10;
+export const SCHEMA_VERSION = 11;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -61,6 +61,12 @@ export function createInitialState(now = Date.now()): GameState {
     tribulationResult: null,
     qi: 20,
     spirit: 10,
+    bodyTemperExp: 0,
+    deductionPoints: 0,
+    deductionPointsEarned: 0,
+    longevityChests: {},
+    longevityChestProgressSec: 0,
+    immortalSeekTokens: 0,
     spiritStones: 75,
     pillToxicity: 0,
     heartDemon: 0,
@@ -162,6 +168,17 @@ function inventory(value: unknown, known: object, fallback: Record<string, numbe
   return Object.fromEntries(Object.entries(object(value))
     .filter(([id]) => Object.hasOwn(known, id))
     .map(([id, amount]) => [id, number(amount, 0)]));
+}
+
+function normalizeLongevityChests(value: unknown): GameState['longevityChests'] {
+  if (value === undefined) return {};
+  const record = object(value);
+  const counts: GameState['longevityChests'] = {};
+  for (const { index } of REALMS) {
+    const count = Math.floor(number(record[index], 0));
+    if (count > 0) counts[index] = count;
+  }
+  return counts;
 }
 
 function normalizeClones(value: unknown): CloneState {
@@ -440,8 +457,16 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       soundEnabled: boolean(data.soundEnabled, initial.soundEnabled),
       screenShakeEnabled: boolean(data.screenShakeEnabled, initial.screenShakeEnabled),
       goldenCoreGrade: Math.floor(number(data.goldenCoreGrade, 0, 9)),
-      qi: number(data.qi, initial.qi, REALMS[index].qiCap),
-      spirit: number(data.spirit, initial.spirit),
+      qi: number(data.qi, initial.qi, Infinity),
+      spirit: number(data.spirit, initial.spirit, Infinity),
+      ...(data.schemaVersion >= 11 ? {
+        bodyTemperExp: number(data.bodyTemperExp, 0, Infinity),
+        deductionPoints: number(data.deductionPoints, 0, Infinity),
+        deductionPointsEarned: number(data.deductionPointsEarned, 0, Infinity),
+        longevityChests: normalizeLongevityChests(data.longevityChests),
+        longevityChestProgressSec: Math.floor(number(data.longevityChestProgressSec, 0, LONGEVITY_CHEST_INTERVAL_SEC - 1)),
+        immortalSeekTokens: Math.floor(number(data.immortalSeekTokens, 0)),
+      } : {}),
       spiritStones: number(data.spiritStones, initial.spiritStones),
       pillToxicity: number(data.pillToxicity, 0),
       heartDemon: number(data.heartDemon, 0),
@@ -504,7 +529,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
     migrated.sceneIntrosSeen = data.schemaVersion < 10 ? legacySceneIntros(migrated) : normalizeSceneIntros(data.sceneIntrosSeen);
     return data.schemaVersion < 9 && index >= VOID_REALM_INDEX
-      ? reconcileLegacyVolumes(migrated, computeDerivedStats(migrated).spiritMax)
+      ? reconcileLegacyVolumes(migrated)
       : migrated;
   } catch {
     return null;
