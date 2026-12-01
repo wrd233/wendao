@@ -1,7 +1,7 @@
 import { TalentsPanel } from './components/panels/TalentsPanel';
 import { SchoolPanel } from './components/panels/SchoolPanel';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Gem, Gift, Hourglass, ScrollText, Settings2 } from 'lucide-react';
+import { Gem, Gift, Hourglass, ScrollText, Settings2, Sparkles } from 'lucide-react';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
 import { GlossaryPopover } from './components/glossary/GlossaryPopover';
 import { GoalCompass } from './components/layout/GoalCompass';
@@ -12,6 +12,7 @@ import { SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
+import { CuratedPickModal } from './components/modals/CuratedPickModal';
 import { DaoBodySheet } from './components/modals/DaoBodySheet';
 import { LongevityChestSheet } from './components/modals/LongevityChestSheet';
 import { RefiningModal } from './components/modals/RefiningModal';
@@ -62,6 +63,7 @@ export default function App() {
   const attention = gameAttention(state, stats, goal.ready);
   const canWarp = state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - 60;
   const pendingChests = totalLongevityChests(state.longevityChests);
+  const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
   const ritual = !!(state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
     state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
@@ -86,6 +88,14 @@ export default function App() {
   }, []);
   const sceneUi = useMemo(() => ({ sheet, guide, openSheet, closeSheet }), [sheet, guide, openSheet, closeSheet]);
   const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
+  const prevCuratedRef = useRef(state.pendingCuratedPick);
+  useEffect(() => {
+    const prev = prevCuratedRef.current;
+    prevCuratedRef.current = state.pendingCuratedPick;
+    if (!prev && state.pendingCuratedPick && !blocking && !showSave && !autoIntro) {
+      setSheet('shell:curated');
+    }
+  }, [state.pendingCuratedPick, blocking, showSave, autoIntro]);
   useLayoutEffect(() => {
     if (!firstIntro) return;
     setArriving({ scene: firstIntro, epoch: saveEpoch });
@@ -195,6 +205,17 @@ export default function App() {
           </div>
           <div className="masthead-assets num-tabular">
             <span className="masthead-stones" aria-label={`灵石 ${formatNumber(state.spiritStones)}`} title="灵石"><Gem size={15} aria-hidden="true" /><strong>{formatNumber(state.spiritStones)}</strong></span>
+            {pendingPicks > 0 && (
+              <button
+                type="button"
+                onClick={() => openSheet('shell:curated')}
+                className="ink-action dew-button chest-button curated-masthead-btn glow-gold-ready"
+                aria-label={`天机择宝，待择 ${pendingPicks} 匣`}
+                title="开启天机择宝 · 三选一"
+              >
+                <Sparkles size={15} aria-hidden="true" /> {pendingPicks}
+              </button>
+            )}
             {pendingChests > 0 && (
               <button
                 type="button"
@@ -266,6 +287,7 @@ export default function App() {
       {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
       {sheet === 'shell:temper' && <ResourceSinkSheet />}
       {sheet === 'shell:chests' && <LongevityChestSheet />}
+      {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}
       {introScene && <SceneIntroSheet key={`${introScene}-${saveEpoch}`} scene={introScene}
         onClose={autoIntro ? () => setArriving(null) : closeSheet} />}
       {showSave && !ritual && <SaveModal onClose={closeSheet} />}

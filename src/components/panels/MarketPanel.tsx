@@ -29,6 +29,7 @@ import {
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
+import { SCHOOLS } from '../../data/schools';
 import { WISH_CHANGE_SPIRIT } from '../../data/talents';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
@@ -159,8 +160,12 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
       };
     case 'codex':
     case 'curated':
-      return { tag: '三选一', desc: '购入后获得一次定向择宝，可在问道天赋星盘选取一件收集品。',
-        note: '候选倾向本世心愿或主修旁系。', blocked: false };
+      return {
+        tag: '三选一',
+        desc: '购入后立刻开启【天机择宝 · 三选一】，从三枚定向秘宝中任择其一。',
+        note: '候选倾向本世道心牵引或星盘主修旁系。',
+        blocked: false,
+      };
     case 'blueprint': {
       const owned = state.bazaar.blueprints[product.targetId] ?? 0;
       return {
@@ -232,12 +237,17 @@ export function MarketPanel() {
   }
 
   function handleBuy(index: number) {
+    const hadPick = !!state.pendingCuratedPick;
     const ok = state.buyBazaarSlot(index);
     if (!ok) return;
     setBoughtPulse(index);
     inkSynth.playChime(3);
     window.setTimeout(() => inkSynth.playChime(5), 75);
-    closeSheet();
+    if (!hadPick && useGameStore.getState().pendingCuratedPick) {
+      openSheet('shell:curated');
+    } else {
+      closeSheet();
+    }
   }
 
   function handleDraw(count: 1 | 10, drawCurrency = currency) {
@@ -278,6 +288,16 @@ export function MarketPanel() {
         <TermText text="气运" />
         <strong className="num-tabular">+{fortunePct}%</strong>
       </span>
+      {state.pendingCuratedPick && (
+        <button
+          type="button"
+          className="ink-action glow-gold-ready talent-curated-btn num-tabular"
+          onClick={() => openSheet('shell:curated')}
+        >
+          <Sparkles size={13} aria-hidden="true" />
+          天机择宝 ×{1 + state.queuedCuratedPicks.length}
+        </button>
+      )}
     </>
   );
 
@@ -400,16 +420,24 @@ export function MarketPanel() {
                 const affordable = state.spiritStones >= slot.price;
                 const discountFold = slot.discount > 0 ? Math.round((1 - slot.discount) * 100) / 10 : 0;
                 const wishMatched = state.wishArchetype !== null && product.archetype === state.wishArchetype;
+                const isSchoolSlot = index === BAZAAR_SLOT_COUNT && !!state.activeSchoolId;
+                const schoolPrefix = isSchoolSlot && state.activeSchoolId ? SCHOOLS[state.activeSchoolId].name.slice(0, 2) : null;
 
                 return (
                   <article
                     key={slot.locked ? `locked-${index}-${slot.productId}` : `roll-${bazaar.rerollCount}-${index}-${slot.productId}`}
-                    className={`bazaar-card ${boughtPulse === index && slot.sold ? 'is-just-bought' : ''}`}
+                    className={`bazaar-card ${boughtPulse === index && slot.sold ? 'is-just-bought' : ''} ${isSchoolSlot ? 'is-school-special' : ''}`}
                     data-rank={slot.rarity}
+                    data-school-slot={isSchoolSlot ? state.activeSchoolId : undefined}
                     data-locked={slot.locked ? 'true' : undefined}
                     data-sold={slot.sold ? 'true' : undefined}
                     data-wish={wishMatched ? 'true' : undefined}
                   >
+                    {isSchoolSlot && schoolPrefix && (
+                      <span className="bazaar-school-seal" aria-label={`${SCHOOLS[state.activeSchoolId!].name}师门特供`}>
+                        {schoolPrefix}特供
+                      </span>
+                    )}
                     <button
                       type="button"
                       className="bazaar-lock-btn"
@@ -423,12 +451,12 @@ export function MarketPanel() {
                     </button>
 
                     {discountFold > 0 && !slot.sold && (
-                      <span className="bazaar-discount-seal" aria-label={`${discountFold}折优惠`}>
+                      <span className={`bazaar-discount-seal ${isSchoolSlot ? 'is-shifted' : ''}`} aria-label={`${discountFold}折优惠`}>
                         {discountFold}折
                       </span>
                     )}
                     {slot.bonusCopy && !slot.sold && (
-                      <span className="bazaar-bonus-seal" aria-label="气运双份">
+                      <span className={`bazaar-bonus-seal ${isSchoolSlot ? 'is-shifted' : ''}`} aria-label="气运双份">
                         赠双份
                       </span>
                     )}
