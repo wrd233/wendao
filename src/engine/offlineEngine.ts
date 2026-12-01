@@ -173,7 +173,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, spiritFire: state.spiritFire ?? undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));

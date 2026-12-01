@@ -1,3 +1,4 @@
+import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
 import {
   confineDuelPoint, duelAngle, DUEL_HEIGHT, DUEL_WIDTH, planDuelPattern,
   type DuelHazardShape, type DuelOpponent, type DuelPatternId, type DuelPatternPlan, type DuelPoint,
@@ -23,6 +24,7 @@ export interface DuelPlayerStats {
   damageReduction: number;
   style?: import('../../types/modifiers').DerivedStats['style'];
   thunderPower?: number;
+  critChance?: number;
   poisonPower?: number;
 }
 
@@ -66,6 +68,7 @@ export interface DuelView {
 }
 
 export interface DuelOptions {
+  onStart?: () => BattleMedicine | undefined;
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
   render?: (ctx: CanvasRenderingContext2D, view: DuelView) => void;
@@ -121,6 +124,9 @@ export class DuelEngine {
   private counterTimeLeft = 0;
   private hitGrace = 0;
   private firstStrike = true;
+  private medicine = NO_MEDICINE;
+  private started = false;
+  private savedByPill = false;
   private landedSwords = 0;
   private attackIn = .22;
   private patternIn = 1.15;
@@ -215,7 +221,7 @@ export class DuelEngine {
     const target = this.manualTarget();
     if (target && distance(from, target) > 1) this.facing = duelAngle(from, target);
     const to = confineDuelPoint(move(from, this.facing, DASH_DISTANCE));
-    this.dashCooldown = DASH_COOLDOWN;
+    this.dashCooldown = DASH_COOLDOWN * (1 - this.medicine.wind) * (1 - (this.stats.style?.affixWind ?? 0));
     this.dashImmunity = DASH_IMMUNITY;
     this.perfectOnDash = false;
     this.dashTrailTimeLeft = .23;
@@ -242,7 +248,7 @@ export class DuelEngine {
       turret.hp -= this.stats.ultimateDamage * this.damageBonus;
     }
     this.turrets = this.turrets.filter(({ hp }) => hp > 0);
-    this.damageOpponent(this.stats.ultimateDamage * (this.reflectTimeLeft > 0 ? .5 : 1));
+    this.damageOpponent(this.stats.ultimateDamage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1));
     return true;
   }
 
@@ -270,6 +276,11 @@ export class DuelEngine {
   /** One fixed 60 Hz tick. Canvas rendering and DOM input are optional. */
   step(): void {
     if (this.result) return;
+    if (!this.started) {
+      this.started = true;
+      this.medicine = this.options.onStart?.() ?? NO_MEDICINE;
+      if (this.medicine.focus) this.rage = 100;
+    }
     this.perfectDodgeFlash = Math.max(0, this.perfectDodgeFlash - STEP);
     this.ultimateFlash = Math.max(0, this.ultimateFlash - STEP);
     if (this.hitStop > 0) {
@@ -417,8 +428,10 @@ export class DuelEngine {
     if (style?.heavySword && this.shots.some((shot) => shot.kind === 'sword')) return;
     const aim = duelAngle(this.player, target);
     const count = style?.heavySword ? 1 : 1 + (style?.extraSwords ?? 0);
+    const fury = this.medicine.fury > 0 && this.elapsed <= 35 && Math.random() < (this.stats.critChance ?? 0)
+      ? this.medicine.fury : 0;
     for (let i = 0; i < count; i++) {
-      this.fire(this.player, aim + (i - (count - 1) / 2) * .045, 680, this.stats.swordDamage / count ** .65, 'sword', style?.heavySword ? 14 : 4);
+      this.fire(this.player, aim + (i - (count - 1) / 2) * .045, 680, this.stats.swordDamage * (1 + fury) / count ** .65, 'sword', style?.heavySword ? 14 : 4);
     }
   }
 
@@ -444,7 +457,7 @@ export class DuelEngine {
         }
         if (distanceToSegment(this.opponent, from, shot) <= ENEMY_RADIUS + shot.radius) {
           const style = this.stats.style;
-          const reflect = this.reflectTimeLeft > 0 && !style?.heavySword;
+          const reflect = this.reflectTimeLeft > 0 && !style?.heavySword && !this.medicine.pierce;
           if (reflect) this.fire(this.opponent,
             duelAngle(this.opponent, this.player), 345, this.challenger.damage * 1.1, 'reflection', 6);
           this.rage = Math.min(100, this.rage + 4);
@@ -452,8 +465,8 @@ export class DuelEngine {
           const thunder = style?.thunderChains && this.landedSwords % 4 === 0
             ? shot.damage * .5 * style.thunderChains * (this.stats.thunderPower ?? 1) : 0;
           const storm = style?.stormChance && Math.random() < style.stormChance ? shot.damage * .9 : 0;
-          const poison = style?.plague ? shot.damage * .24 * (this.stats.poisonPower ?? 1) : 0;
-          this.damageOpponent(shot.damage * (reflect ? .24 : 1) + thunder + storm + poison);
+          const poison = style?.plague || style?.duskPoison ? shot.damage * .24 * (this.stats.poisonPower ?? 1) : 0;
+          this.damageOpponent(shot.damage * (reflect ? .24 + .76 * (style?.affixPierce ?? 0) : 1) + thunder + storm + poison);
           if (style?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * (style.frenzy ? .014 : .008));
           if (this.result) return;
           continue;
@@ -518,6 +531,10 @@ export class DuelEngine {
     if (this.hitGrace > 0) return;
     this.player.hp = Math.max(0, this.player.hp - damage * (1 - this.stats.damageReduction));
     this.hitGrace = .34;
+    if (this.player.hp <= 0 && this.medicine.revive && !this.savedByPill) {
+      this.savedByPill = true;
+      this.player.hp = this.stats.maxHp * this.medicine.revive;
+    }
     if (this.player.hp <= 0) this.finish('defeat');
     else if (this.stats.style?.rebound) this.damageOpponent(this.stats.swordDamage * this.stats.style.rebound);
   }
@@ -525,7 +542,7 @@ export class DuelEngine {
   private damageOpponent(damage: number) {
     const opening = this.firstStrike ? this.stats.style?.openingStrike ?? 1 : 1;
     this.firstStrike = false;
-    this.opponent.hp = Math.max(0, this.opponent.hp - damage * this.damageBonus * opening);
+    this.opponent.hp = Math.max(0, this.opponent.hp - damage * this.damageBonus * opening * (1 + (this.stats.style?.affixHunter ?? 0)));
     if (this.opponent.hp <= 0) {
       this.finish('victory');
     } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {
@@ -851,7 +868,7 @@ function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
       ctx.moveTo(10, 0);
       ctx.lineTo(-4, -3.2);
       ctx.lineTo(-9, 0);
-      ctx.lineTo(-4, 3.2);
+      ctx.lineTo(shot.radius > 4 ? -14 : -4, shot.radius > 4 ? 8 : 3.2);
       ctx.closePath();
       ctx.fill();
     } else if (shot.kind === 'reflection') {

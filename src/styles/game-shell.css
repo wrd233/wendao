@@ -6658,3 +6658,33 @@ body { min-height: 0; }
 .school-v5-plaque.is-veiled svg { opacity: .38; filter: grayscale(1); }
 .school-seals-row { overflow-x: auto; }
 .school-seals-row .item-tile { flex: none; }
+
+.furnace-glade:has(.furnace-v5-slots) { grid-template-rows: minmax(0, 1fr) auto; }
+.furnace-glade:has(.furnace-v5-slots) .furnace-art {
+  width: min(94cqw, calc((100cqh - 13.5rem) * 1.36), 30rem);
+}
+.furnace-v5-slots, .v5-combo-dock {
+  display: flex;
+  justify-content: center;
+  gap: .45rem;
+  width: 100%;
+}
+.furnace-v5-slots .item-tile, .v5-combo-dock .item-tile {
+  width: 4.2rem;
+  min-height: 3.3rem;
+  padding: .12rem;
+}
+.furnace-v5-slots .ink-glyph, .v5-combo-dock .ink-glyph { width: 1.7rem; height: 1.7rem; }
+.furnace-v5-slots .item-name, .v5-combo-dock .item-name { font-size: 13px; }
+.v5-veiled-item .ink-glyph { opacity: .45; filter: grayscale(1); }
+.gear-stage.has-combos { grid-template-rows: auto auto auto minmax(0, 1fr); }
+.reforge-v5-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+.reforge-v5-strip { background: #0d11188f; padding: .65rem; font-size: 13px; }
+.reforge-v5-strip h3 { font: 600 1rem var(--font-display); margin-bottom: .35rem; }
+.reforge-v5-strip li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .6rem; }
+.reforge-v5-strip [data-grade="0"] strong { color: var(--ink-jade); }
+.reforge-v5-strip [data-grade="1"] strong { color: var(--ink-gold); }
+.reforge-v5-strip [data-grade="2"] strong { color: var(--ink-poison); }
+@media (max-width: 34rem) {
+  .reforge-v5-comparison { grid-template-columns: minmax(0, 1fr); }
+}

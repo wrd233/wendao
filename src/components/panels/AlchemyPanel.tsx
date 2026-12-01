@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { BookOpen, FlaskConical, Flame, Leaf, ShieldAlert, Skull, Sparkles } from 'lucide-react';
+import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { CODEX_MAP } from '../../data/codex';
 import { destinyBonuses } from '../../data/destinies';
 import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
-import { alchemyPlan, alchemyPrivileges, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
+import { alchemyMaterials, alchemyPlan, alchemyPrivileges, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
@@ -51,7 +52,13 @@ export function AlchemyPanel() {
   const selectedRecipe = sheet?.startsWith('alchemy:recipe:') ? PILL_MAP[sheet.slice('alchemy:recipe:'.length)] : undefined;
   const selectedPill = sheet?.startsWith('alchemy:pill:') ? PILL_MAP[sheet.slice('alchemy:pill:'.length)] : undefined;
   const qty = selectedPill ? state.pills[selectedPill.id] ?? 0 : 0;
-  const inventory = PILLS.filter((pill) => !pill.hidden || state.learnedRecipes.includes(pill.id));
+  const fire = state.spiritFire ?? undefined;
+  const fireConfig = fire ? SPIRIT_FIRES[fire] : null;
+  const furnaceFire = batch?.spiritFire ? SPIRIT_FIRES[batch.spiritFire] : batch ? null : fireConfig;
+  const inventory = PILLS.filter((pill) => (!pill.basePillId && (!pill.hidden || state.learnedRecipes.includes(pill.id))) || state.pills[pill.id]);
+  const slotIndex = sheet === 'alchemy:battle:0' ? 0 : sheet === 'alchemy:battle:1' ? 1 : null;
+  const fireId = sheet?.startsWith('alchemy:fire:') ? sheet.slice('alchemy:fire:'.length) as SpiritFireId : null;
+  const inspectedFire = fireId ? SPIRIT_FIRES[fireId] : null;
   const count = inventory.reduce((total, pill) => total + (state.pills[pill.id] ?? 0), 0);
 
   return (
@@ -67,7 +74,16 @@ export function AlchemyPanel() {
       </>}>
         <div className={`furnace-altar ${goldenWindow ? 'furnace-danger' : ''} ${windowFlash}`} data-guide="furnace" tabIndex={-1}>
           <div className="furnace-glade">
-            <BronzeFurnace fire={preview.fireMode} burning={!!batch} windowOpen={goldenWindow} />
+            <BronzeFurnace fire={preview.fireMode} burning={!!batch} windowOpen={goldenWindow} flame={(fireConfig ?? furnaceFire)?.hue} />
+            <div className="furnace-v5-slots" aria-label="炉旁战备">
+              <ItemTile name={fireConfig?.name ?? '异火槽'} short={fireConfig?.short ?? '异火'} glyph={{ kind: 'hearth', tone: fire ? 'violet' : 'gold' }}
+                badge={fire ? '在炉' : '空'} onClick={() => openSheet('alchemy:fires')} />
+              {state.battlePillSlots.map((id, index) => (
+                <ItemTile key={index} name={id ? PILL_MAP[id].name : `战备丹位 ${index + 1}`} short={id ? PILL_MAP[id].name.replace(/^.*·/, '').slice(0, 2) : `丹位 ${index + 1}`}
+                  glyph={{ kind: 'bottle', tone: id ? 'jade' : 'gold' }} badge={id ? state.pills[id] ?? 0 : '空'}
+                  onClick={() => openSheet(`alchemy:battle:${index}`)} />
+              ))}
+            </div>
           </div>
           <div className="furnace-altar-control">
             <div className="furnace-label">
@@ -87,7 +103,7 @@ export function AlchemyPanel() {
             </div>
             <div className="scene-tool-row furnace-actions">
               <button className="ink-primary" disabled={!!batch} data-guide="furnace-start"
-                onClick={() => hasIngredients(recipe, state.herbs, privileges.saveHerb) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
+                onClick={() => hasIngredients(recipe, state.herbs, privileges.saveHerb, fire) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
                 <Flame size={15} aria-hidden="true" />投药开炉
               </button>
               <button className={`ink-action ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
@@ -100,8 +116,8 @@ export function AlchemyPanel() {
         <div className="tile-grid">
           {known.map((pill) => (
             <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
-              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb) ? 'ready' : undefined}
-              badge={hasIngredients(pill, state.herbs, privileges.saveHerb) ? '齐' : '缺'}
+              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb, fire) ? 'ready' : undefined}
+              badge={hasIngredients(pill, state.herbs, privileges.saveHerb, fire) ? '齐' : '缺'}
               data-guide={pill.id === recipe.id ? 'furnace-ingredients' : undefined}
               onClick={() => openSheet(`alchemy:recipe:${pill.id}`)} />
           ))}
@@ -110,7 +126,7 @@ export function AlchemyPanel() {
       {sheet && selectedRecipe && <InkSheet id={sheet} title={selectedRecipe.name} eyebrow="丹方">
         <SheetItem glyph={bottle(selectedRecipe)}><p><TermText text={selectedRecipe.description} /></p></SheetItem>
         <ul className="sheet-list" aria-label="丹方所需灵材">
-          {Object.entries(selectedRecipe.ingredients).map(([id, needed]) => (
+          {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire).map(([id, needed]) => (
             <li key={id} className="recipe-material">
               <span><strong>{HERB_MAP[id].name}</strong><span className="ink-caption">{CODEX_MAP[HERB_MAP[id].codexId].acquisition}</span></span>
               <b>{state.herbs[id] ?? 0}/{needed}</b>
@@ -175,10 +191,40 @@ export function AlchemyPanel() {
         {trial?.rules.forbidPills && <p className="ink-tag ink-tag-gold">绝丹证道 · 禁服丹药</p>}
         {medicineBonus > 1 && <p>永久丹药药效 +{Math.round((medicineBonus - 1) * 100)}%</p>}
         <div className="sheet-actions">
-          <button className="ink-primary" disabled={qty <= 0 || trial?.rules.forbidPills} onClick={() => state.consumePill(selectedPill.id)}>服用</button>
-          {qty >= 5 && <button className="ink-action" disabled={trial?.rules.forbidPills} onClick={() => state.consumePill(selectedPill.id, 5)}>服用 ×5</button>}
+          {selectedPill.battleOnly ?
+            <button className="ink-primary" onClick={() => openSheet('alchemy:battle:0')}>装入战备</button> :
+            <button className="ink-primary" disabled={qty <= 0 || trial?.rules.forbidPills} onClick={() => state.consumePill(selectedPill.id)}>服用</button>}
+          {!selectedPill.battleOnly && qty >= 5 && <button className="ink-action" disabled={trial?.rules.forbidPills} onClick={() => state.consumePill(selectedPill.id, 5)}>服用 ×5</button>}
           <button className="ink-action" onClick={() => openSheet('alchemy:pills')}>玉瓶</button>
         </div>
+      </InkSheet>}
+      {sheet === 'alchemy:fires' && <InkSheet id="alchemy:fires" title="异火匣">
+        <div className="tile-grid">
+          {(Object.keys(SPIRIT_FIRES) as SpiritFireId[]).map((id) => {
+            const item = SPIRIT_FIRES[id];
+            const owned = state.spiritFires.includes(id);
+            return <ItemTile key={id} name={item.name} short={item.short} glyph={{ kind: 'hearth', tone: owned ? 'violet' : 'gold' }}
+              className={owned ? undefined : 'v5-veiled-item'} badge={id === fire ? '在炉' : owned ? '已得' : '未见'} onClick={() => openSheet(`alchemy:fire:${id}`)} />;
+          })}
+        </div>
+        {fire && <button className="ink-action" onClick={() => { state.setSpiritFire(null); closeSheet(); }}>收起炉火</button>}
+      </InkSheet>}
+      {sheet && fireId && inspectedFire && <InkSheet id={sheet} title={inspectedFire.name} eyebrow={inspectedFire.hint}>
+        <SheetItem glyph={{ kind: 'hearth', tone: 'violet' }}><p>{inspectedFire.effect}</p></SheetItem>
+        {state.spiritFires.includes(fireId) && <button className="ink-primary" onClick={() => { state.setSpiritFire(fireId); closeSheet(); }}>引火入炉</button>}
+        {batch && <p>此炉已定火候，下炉起用。</p>}
+      </InkSheet>}
+      {sheet && slotIndex !== null && <InkSheet id={sheet} title={`战备丹位 ${slotIndex + 1}`}>
+        <p>登塔或上擂台时，各丹位耗用一枚。相同药效取较强者。</p>
+        <div className="tile-grid">
+          {inventory.filter((pill) => pill.battleOnly && state.pills[pill.id]).map((pill) => (
+            <ItemTile key={pill.id} name={pill.name} glyph={bottle(pill)} badge={state.pills[pill.id]}
+              title={pill.description} marked={state.battlePillSlots[slotIndex] === pill.id ? 'active' : undefined}
+              onClick={() => { state.setBattlePill(slotIndex, pill.id); closeSheet(); }} />
+          ))}
+        </div>
+        {!inventory.some((pill) => pill.battleOnly && state.pills[pill.id]) && <p>丹匣空着。可先去丹方簿投药开炉。</p>}
+        {state.battlePillSlots[slotIndex] && <button className="ink-action" onClick={() => { state.setBattlePill(slotIndex, null); closeSheet(); }}>卸下此丹</button>}
       </InkSheet>}
       {sheet === 'alchemy:settings' && <InkSheet id="alchemy:settings" title="火候与丹毒">
         <dl className="sheet-metrics">

@@ -1,3 +1,6 @@
+import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
+import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
+import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
 import { battlePower, duelPlayerStats, recordMasterVictory } from '../engine/arenaEngine';
@@ -28,7 +31,7 @@ import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYAN
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceFurnace, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { canStartAscension, advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
@@ -110,6 +113,7 @@ function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> |
   ].filter(Boolean);
   return {
     towerRewardWave: payout.through,
+    ...(wave >= 15 && !state.spiritFires.includes('lotus') ? { spiritFires: [...state.spiritFires, 'lotus' as const] } : {}),
     spiritStones: state.spiritStones + payout.stones,
     timeDew: state.timeDew + payout.dew,
     daoEssence: creditDaoEssence(state.daoEssence, payout.essence),
@@ -226,6 +230,11 @@ export interface GameActions {
   changeLaw: (id: string) => boolean;
 
   // 炼丹与丹毒
+  setSpiritFire: (id: SpiritFireId | null) => boolean;
+  setBattlePill: (slot: 0 | 1, id: string | null) => boolean;
+  consumeBattlePills: () => BattleMedicine;
+  rollRelicReforge: (id: string, boosted?: boolean) => boolean;
+  settleRelicReforge: (accept: boolean) => boolean;
   setFireMode: (mode: FireMode) => void;
   selectRecipe: (pillId: string) => void;
   toggleAutoCraft: () => void;
@@ -346,7 +355,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
         seconds: effDt, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, spiritFire: state.spiritFire ?? undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
       });
       const logs = furnace.produced.map((result) => {
         const message = result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
@@ -479,6 +488,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (state.realmIndex < ARENA_UNLOCK_REALM) return null;
     return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId);
@@ -493,6 +503,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!gate) return null;
     return new DuelEngine(gate, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.promoteSchoolRank(gate.id);
@@ -698,6 +709,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!opponent || state.realmCelebration) return null;
     return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch && cultivationOpponent(current, kind)?.id === opponent.id) {
@@ -930,6 +942,50 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
+  setSpiritFire: (id) => {
+    const state = get();
+    if (!state.unlockedSystems.includes('alchemy') || id !== null && !state.spiritFires.includes(id)) return false;
+    set({ spiritFire: id });
+    get().saveNow();
+    return true;
+  },
+
+  setBattlePill: (slot, id) => {
+    const battlePillSlots = equipBattlePill(get(), slot, id);
+    if (!battlePillSlots) return false;
+    set({ battlePillSlots });
+    get().saveNow();
+    return true;
+  },
+
+  consumeBattlePills: () => {
+    const state = get();
+    const { effects, pills, spent } = prepareBattleMedicine(state);
+    if (spent.length) {
+      set({ pills, logs: [makeLog('alchemy', `战前服下 ${spent.map((id) => PILL_MAP[id].name).join('、')}。`), ...state.logs].slice(0, 40) });
+      get().saveNow();
+    }
+    return effects;
+  },
+
+  rollRelicReforge: (id, boosted = false) => {
+    const state = get();
+    if (!state.unlockedSystems.includes('gear')) return false;
+    const patch = startRelicReforge(state, id, boosted);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  settleRelicReforge: (accept) => {
+    const patch = chooseRelicReforge(get(), accept);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
   setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
   selectRecipe: (pillId) => {
     if (Object.hasOwn(PILL_MAP, pillId) && isKnownRecipe(PILL_MAP[pillId], get().learnedRecipes)) set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId } }));
@@ -944,7 +1000,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
-      stats.furnaceSpeed, state.alchemy.legacyWarmup, alchemyPrivileges(state).saveHerb);
+      stats.furnaceSpeed, state.alchemy.legacyWarmup, alchemyPrivileges(state).saveHerb, state.spiritFire ?? undefined);
     if (!started) return;
     set({
       herbs: started.herbs,
@@ -960,7 +1016,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
-    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed, alchemyPrivileges(state).protectMainHerb);
+    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed, alchemyPrivileges(state).protectMainHerb, state.spiritFire ?? undefined);
     if (!started) return;
     set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
     inkSynth.playChime(2);
@@ -982,7 +1038,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set({
       ...credited,
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
-      spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count),
+      spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result)),
       alchemy: { ...state.alchemy, batch: null },
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
@@ -995,8 +1051,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (activePracticeTrial(state)?.rules.forbidPills || !Number.isFinite(count)) return state;
       const pill = PILL_MAP[pillId];
       const amount = Math.min(Math.max(0, Math.floor(count)), state.pills[pillId] ?? 0);
-      if (!pill || !amount) return state;
-      const effectiveness = pillMultiplier(state);
+      if (!pill || pill.battleOnly || !amount) return state;
+      const effectiveness = pillMultiplier(state) * (pill.potency ?? 1);
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
       const wastePotency = pill.isWaste && evaluateGameCave(state).formations.some(({ id }) => id === 'reverse_bane')
         ? CAVE_FORMATIONS.reverse_bane.wastePotencyMultiplier : 1;
@@ -1255,6 +1311,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         mainQuest: rememberBeforeRebirth(s),
         discoveredCodex: s.discoveredCodex,
         learnedRecipes: s.learnedRecipes,
+        spiritFires: s.spiritFires,
+        spiritFire: s.spiritFire,
         reincarnationCount: s.reincarnationCount + 1,
         lifeStartCodexCount: s.discoveredCodex.length,
         saveEpoch: s.saveEpoch + 1,
@@ -1283,6 +1341,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
         ownedRelics: keptRelics,
+        relicAffixes: Object.fromEntries(keptRelics.filter((id) => s.relicAffixes[id]).map((id) => [id, s.relicAffixes[id]])),
+        reforgeStones: s.reforgeStones,
         relicStars: { ...base.relicStars, ...Object.fromEntries(selectedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
         equippedRelics: equipped.slice(0, relicSlots({ trials })),
         relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),

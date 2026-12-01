@@ -1,3 +1,5 @@
+import type { SpiritFireId } from '../data/alchemyDepth';
+import type { RelicAffixes } from '../data/gearDepth';
 import type { MasterId } from '../data/arena';
 import type { SchoolId, SchoolRank } from '../data/schools';
 import type { CuratedPick } from './market';
@@ -165,6 +167,9 @@ export interface PillConfig {
     tempBreakthroughBonus?: number;
   };
   isWaste?: boolean;
+  battleOnly?: boolean;
+  basePillId?: string;
+  potency?: number;
   hidden?: { codexId: string; hint: string; byproductHerbId?: string };
 }
 
@@ -293,6 +298,7 @@ export interface AlchemyBatch {
   failChance: number;
   corrupted: boolean;
   experiment?: true;
+  spiritFire?: SpiritFireId;
   heatFloor?: number;
 }
 
@@ -381,6 +387,9 @@ export interface GameState {
   herbs: Record<string, number>;
   pills: Record<string, number>;
   learnedRecipes: string[];
+  spiritFires: SpiritFireId[];
+  spiritFire: SpiritFireId | null;
+  battlePillSlots: [string | null, string | null];
   alchemy: {
     fireMode: FireMode;
     selectedRecipeId: string;
@@ -395,6 +404,9 @@ export interface GameState {
   ownedRelics: string[];
   equippedRelics: string[];
   relicStars: Record<string, number>;
+  relicAffixes: Record<string, RelicAffixes>;
+  pendingRelicRoll: { relicId: string; affixes: RelicAffixes } | null;
+  reforgeStones: number;
   techniqueStars: Record<string, number>;
   relicSpiritExp: Record<string, number>; // 法宝温养灵性
 

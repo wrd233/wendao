@@ -1,3 +1,5 @@
+import { REFORGE_AFFIXES, REFORGE_GRADES, TECHNIQUE_COMBOS, activeTechniqueCombos, affixValue, type RelicAffixes } from '../../data/gearDepth';
+import { reforgeCost } from '../../engine/gearDepthEngine';
 import { useState } from 'react';
 import { BookOpen, Eye, Gem, Plus, ScrollText, Sword, Zap } from 'lucide-react';
 import { MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
@@ -59,7 +61,13 @@ export function GearPanel() {
   const techniqueLimit = techniqueSlots(state);
   const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
   const library = guide?.anchor === 'gear-inspect' ? 'relic' : tab;
+  const combos = activeTechniqueCombos(state.equippedTechniques);
+  const selectedCombo = TECHNIQUE_COMBOS.find(({ id }) => sheet === `gear:combo:${id}`);
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
+  const pendingRoll = state.pendingRelicRoll;
+  const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
+  const reforgePrice = relic ? reforgeCost(relic.id) : null;
+  const canReforge = reforgePrice && state.spirit >= reforgePrice.spirit && state.spiritStones >= reforgePrice.stones;
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 
   // Prioritize owned & currently learnable items; hide distant locked items unless toggled
@@ -104,6 +112,7 @@ export function GearPanel() {
       <span className="ink-tag num-tabular"><Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}</span>
       <span className="ink-tag num-tabular">剑池 {cave.swordPoolCount}</span>
     </>} tools={<>
+      {pendingRoll && <button className="ink-action" onClick={() => openSheet(`gear:relic:${pendingRoll.relicId}`)}>待定洗练</button>}
       {hiddenCount > 0 && (
         <button type="button" className="ink-action" aria-pressed={showUnobtained} onClick={() => setShowUnobtained((v) => !v)}>
           <Eye size={14} aria-hidden="true" />{showUnobtained ? '仅看已得' : `未得 (${hiddenCount})`}
@@ -111,7 +120,11 @@ export function GearPanel() {
       )}
       <button className="ink-action" onClick={() => openSheet('gear:ledger')}><ScrollText size={15} aria-hidden="true" />战力明细</button>
     </>}>
-      <div className="gear-stage">
+      <div className={`gear-stage ${combos.length ? 'has-combos' : ''}`}>
+        {combos.length > 0 && <div className="v5-combo-dock" role="group" aria-label="运转中的合击">
+          {combos.map((combo) => <ItemTile key={combo.id} name={combo.name} short={combo.name.slice(0, 4)} rank="epic"
+            glyph={{ kind: 'sigil', tone: 'jade' }} badge="合击" marked="active" onClick={() => openSheet(`gear:combo:${combo.id}`)} />)}
+        </div>}
         <div className="loadout-rack" aria-label="当前装配">
           <div className="loadout-group" aria-label="法宝槽">
             {Array.from({ length: relicLimit }, (_, index) => {
@@ -158,6 +171,10 @@ export function GearPanel() {
         </div>
       </div>
 
+      {sheet && selectedCombo && <InkSheet id={sheet} title={selectedCombo.name} eyebrow="功法合击">
+        <p>{selectedCombo.effect}</p>
+        <p>{selectedCombo.pair.map((id) => TECHNIQUE_MAP[id].name).join(' · ')}</p>
+      </InkSheet>}
       {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={`${RANK_NAMES[relic.rarity]} · ${ARCHETYPE_LABEL[relic.archetype]}`}>
         <SheetItem glyph={relicGlyph(relic)}><p><TermText text={relic.description} /></p></SheetItem>
         {owned ? <>
@@ -166,6 +183,28 @@ export function GearPanel() {
             <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
             <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25}` : ' · 圆满'}</span>
           </div>
+          {comparison ? (
+            <>
+              <div className="reforge-v5-comparison">
+                <AffixStrip title="原副词条" affixes={state.relicAffixes[relic.id]} />
+                <AffixStrip title="新副词条" affixes={comparison} />
+              </div>
+              <div className="sheet-actions">
+                <button className="ink-action" onClick={() => state.settleRelicReforge(false)}>保留原词条</button>
+                <button className="ink-primary" onClick={() => state.settleRelicReforge(true)}>换用新词条</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <AffixStrip title="副词条" affixes={state.relicAffixes[relic.id]} />
+              <div className="sheet-actions">
+                <button className="ink-action" disabled={!canReforge || !!pendingRoll}
+                  onClick={() => state.rollRelicReforge(relic.id)}>洗练 · {reforgePrice?.stones} 灵石 / {reforgePrice?.spirit} 神识</button>
+                {state.reforgeStones > 0 && <button className="ink-action" disabled={!canReforge || !!pendingRoll}
+                  onClick={() => state.rollRelicReforge(relic.id, true)}>加用洗练石 · {state.reforgeStones}</button>}
+              </div>
+            </>
+          )}
           {inscription && <div className="sheet-inscription">
             <strong><Zap size={15} aria-hidden="true" />{INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}</strong>
             <p><TermText text={INSCRIPTION_MAP[inscription.id].description} /></p>
@@ -202,4 +241,19 @@ export function GearPanel() {
       {sheet === 'gear:ledger' && <InkSheet id="gear:ledger" title="战力明细"><CombatLedger stats={stats} /></InkSheet>}
     </SceneFrame>
   );
+}
+
+function AffixStrip({ title, affixes }: { title: string; affixes: RelicAffixes | undefined }) {
+  return <section className="reforge-v5-strip">
+    <h3>{title}</h3>
+    {affixes ? <ul className="sheet-list">
+      {affixes.map((affix) => {
+        const rule = REFORGE_AFFIXES[affix.id];
+        const grade = REFORGE_GRADES[affix.grade];
+        const value = affixValue(affix);
+        return <li key={affix.id} data-grade={affix.grade}><strong>{grade.name} · {rule.name}</strong>
+          <span>{rule.effect} +{value < 1 ? `${(value * 100).toFixed(1)}%` : value.toFixed(0)}</span></li>;
+      })}
+    </ul> : <p>尚无副词条</p>}
+  </section>;
 }

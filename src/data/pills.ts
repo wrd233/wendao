@@ -1,3 +1,4 @@
+import { BATTLE_RECIPES, fireGradePills } from './alchemyDepth';
 import type { FireMode } from '../types/game';
 import type { PillConfig } from '../types/game';
 
@@ -7,7 +8,7 @@ export const FIRE_MODES: Record<FireMode, { seconds: number; risk: number; peak:
   demonic: { seconds: 5.5, risk: .55, peak: 100, extraYield: .28 },
 };
 
-export const PILLS: PillConfig[] = [
+const BASE_PILLS: PillConfig[] = [
   {
     id: 'qi_gathering_pill',
     name: '聚气丹',
@@ -104,6 +105,8 @@ export const PILLS: PillConfig[] = [
   },
 ];
 
-export const CRAFTABLE_PILLS = PILLS.filter((p) => !p.isWaste);
+const recipes = [...BASE_PILLS, ...BATTLE_RECIPES];
+export const PILLS = [...recipes, ...recipes.flatMap(fireGradePills)];
+export const CRAFTABLE_PILLS = recipes.filter((p) => !p.isWaste);
 export const HIDDEN_PILLS = CRAFTABLE_PILLS.filter((pill) => pill.hidden);
 export const PILL_MAP: Record<string, PillConfig> = Object.fromEntries(PILLS.map((p) => [p.id, p]));

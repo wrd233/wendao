@@ -1,3 +1,5 @@
+import { activeTechniqueCombos } from '../data/gearDepth';
+import { equippedAffixes } from './gearDepthEngine';
 import { realmForce } from '../data/heartDemon';
 import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
@@ -44,6 +46,12 @@ function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): Stat
 
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
   const modifiers: StatModifier[] = state.unlockedTalents.flatMap((id) => TALENT_MAP[id].modifiers);
+  for (const combo of activeTechniqueCombos(state.equippedTechniques)) modifiers.push({
+    id: combo.id, source: combo.name, stat: combo.stat, bucket: 'more', value: combo.scale,
+  });
+  for (const { rule, value } of equippedAffixes(state)) if ('stat' in rule) modifiers.push({
+    id: `reforge_${rule.stat}`, source: rule.name, stat: rule.stat, bucket: 'flat', value,
+  });
   if (state.activeSchoolId === 'qingyun') modifiers.push({
     id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1 + .18 * schoolRankScale(state.schoolRank),
   });
@@ -349,6 +357,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const [id, value] of Object.entries(meridianOverclockAttributes(state))) add(id as AttributeId, '经脉注能', value);
   add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
+  for (const { rule, value } of equippedAffixes(state)) if ('attribute' in rule) add(rule.attribute, rule.name, value);
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
     add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
     add(id, '上界道果', state.immortalRank * 110);

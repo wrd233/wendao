@@ -1,10 +1,10 @@
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 import type { FireMode } from '../../types/game';
 
-export function BronzeFurnace({ fire, burning, windowOpen }: { fire: FireMode; burning: boolean; windowOpen: boolean }) {
+export function BronzeFurnace({ fire, burning, windowOpen, flame }: { fire: FireMode; burning: boolean; windowOpen: boolean; flame?: string }) {
   const id = useId();
   return (
-    <div className="furnace-art" data-fire={fire} data-burning={burning} data-window={windowOpen} aria-hidden="true">
+    <div className="furnace-art" data-fire={fire} data-burning={burning} data-window={windowOpen} style={flame ? { '--furnace-flame': flame, '--furnace-flame-core': flame } as CSSProperties : undefined} aria-hidden="true">
       <svg viewBox="0 0 270 198">
         <defs>
           <linearGradient id={`${id}-bronze`} x2="1" y2="1">

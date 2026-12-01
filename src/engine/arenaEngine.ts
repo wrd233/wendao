@@ -27,6 +27,7 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
   if (state.realmIndex < ARENA_UNLOCK_REALM || state.defeatedMasters.includes(masterId)) return null;
   const { style, reward: { stones, tokens, prize } } = ARENA_MASTER_MAP[masterId];
   const next = {
+    ...(masterId === 'lei_zhaoheng' && !state.spiritFires.includes('thunder') ? { spiritFires: [...state.spiritFires, 'thunder' as const] } : {}),
     defeatedMasters: [...state.defeatedMasters, masterId],
     spiritStones: state.spiritStones + stones,
     immortalSeekTokens: state.immortalSeekTokens + tokens,
@@ -58,6 +59,7 @@ export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPl
     damageReduction: stats.playerDamageReduction,
     swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
+    critChance: stats.critChance,
     thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
     poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),
     swordInterval: Math.max(.38, .68 / Math.pow(stats.swordAttackSpeed / 1.1, .4)),

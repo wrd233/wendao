@@ -27,6 +27,7 @@ function measureFight(state: GameState, wave: number) {
   seedCombatRandom(3109);
   let maxDps = 0;
   let poisonDamage = 0;
+  let trueDamage = 0;
   let maxIntent = 0;
   let hud: CombatHudSnapshot | undefined;
   const stats = computeDerivedStats(state);
@@ -34,7 +35,8 @@ function measureFight(state: GameState, wave: number) {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
     getProfile: () => ({ archetypes: [], realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: 0 }),
     spendEncounterStones: () => false, onWaveClear: () => {}, onRunEnd: () => {},
-    onEnemyDamage(damage, _, kind) { if (kind === 'poison') poisonDamage += damage; },
+    onEnemyDamage(damage, _, kind) { if (kind === 'poison') poisonDamage += damage;
+      if (kind === 'true') trueDamage += damage; },
     onHudUpdate(snapshot) {
       hud = snapshot;
       maxDps = Math.max(maxDps, snapshot.dpsEstimate);
@@ -49,7 +51,7 @@ function measureFight(state: GameState, wave: number) {
     frame();
   }
   engine.destroy();
-  return { maxDps, maxIntent, poisonDamage };
+  return { maxDps, maxIntent, poisonDamage, trueDamage };
 }
 
 describe('修仙主线与存档动作', () => {
@@ -89,7 +91,7 @@ describe('修仙主线与存档动作', () => {
     console.info(peaks);
     console.info({ baselinePoison: baseline.poisonDamage, buildPoison: poison.poisonDamage });
     expect(poison.poisonDamage).toBeGreaterThan(baseline.poisonDamage * 1.2);
-    expect(formation.maxDps).toBeGreaterThan(baseline.maxDps * 1.35);
+    expect(formation.trueDamage).toBeGreaterThan(baseline.trueDamage * 1.35);
     expect(sword.maxDps).toBeGreaterThan(swordBaseline.maxDps * 1.4);
   });
 

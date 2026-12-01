@@ -1,0 +1,34 @@
+import { NO_MEDICINE, type BattleMedicine } from '../data/alchemyDepth';
+import { PILL_MAP } from '../data/pills';
+import type { GameState } from '../types/game';
+import { activePracticeTrial, pillMultiplier } from './trialEngine';
+
+export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | null) {
+  if (!state.unlockedSystems.includes('alchemy') || (pillId !== null && (!PILL_MAP[pillId]?.battleOnly || !state.pills[pillId]))) return null;
+  const battlePillSlots: GameState['battlePillSlots'] = [...state.battlePillSlots];
+  battlePillSlots[slot] = pillId;
+  return battlePillSlots;
+}
+
+export function prepareBattleMedicine(state: GameState) {
+  const effects: BattleMedicine = { ...NO_MEDICINE };
+  const spent: string[] = [];
+  const pills = { ...state.pills };
+  if (activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
+  const potency = pillMultiplier(state);
+  for (const id of state.battlePillSlots) {
+    if (!id || !pills[id] || !PILL_MAP[id]?.battleOnly) continue;
+    const pill = PILL_MAP[id];
+    const scale = potency * (pill.potency ?? 1);
+    switch (pill.basePillId ?? id) {
+      case 'battle_fury': effects.fury = Math.max(effects.fury, .65 * scale); break;
+      case 'battle_life': effects.revive = Math.max(effects.revive, Math.min(1, .45 * scale)); break;
+      case 'battle_wind': effects.wind = Math.max(effects.wind, Math.min(.7, .35 * scale)); break;
+      case 'battle_pierce': effects.pierce = Math.max(effects.pierce, Math.min(1, .55 * scale)); break;
+      case 'battle_focus': effects.focus = true; break;
+    }
+    pills[id]--;
+    spent.push(id);
+  }
+  return { effects, pills, spent };
+}

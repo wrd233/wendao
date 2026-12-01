@@ -106,6 +106,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         }
         return stats;
       },
+      consumeBattlePills: () => useGameStore.getState().consumeBattlePills(),
       screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
       getToxicity: () => useGameStore.getState().pillToxicity,
       getProfile: () => combatProfile(useGameStore.getState()),

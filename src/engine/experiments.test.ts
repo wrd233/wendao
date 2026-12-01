@@ -76,7 +76,7 @@ describe('自由投药与藏剑道法', () => {
     expect(learnedRecipes).toBeUndefined();
     expect(inheritedRelicIds).toBeUndefined();
     expect(migrated.inheritedRelicIds).toEqual([inheritedRelicId]);
-    expect(migrated).toMatchObject({ ...expected, towerPeakWave: legacy.bestTowerWave, towerTokenWave: 25, talentPoints: 9, talentPointsEarned: 9,
+    expect(migrated).toMatchObject({ ...expected, spiritFires: ['lotus'], towerPeakWave: legacy.bestTowerWave, towerTokenWave: 25, talentPoints: 9, talentPointsEarned: 9,
       sceneIntrosSeen: ['alchemy', 'meridian', 'combat', 'gear', 'prestige'] });
     expect(migrated.schemaVersion).toBe(SCHEMA_VERSION);
     expect(migrated.unlockedSystems).toContain('gear');

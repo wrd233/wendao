@@ -1,3 +1,5 @@
+import { SPIRIT_FIRES, type SpiritFireId } from '../data/alchemyDepth';
+import { REFORGE_AFFIXES, type RelicAffix, type RelicAffixes } from '../data/gearDepth';
 import { ARENA_MASTER_MAP, type MasterId } from '../data/arena';
 import { MAX_SCHOOL_RANK, SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId, type SchoolRank } from '../data/schools';
 import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
@@ -123,6 +125,9 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
     pills: {},
     learnedRecipes: [],
+    spiritFires: [],
+    spiritFire: null,
+    battlePillSlots: [null, null],
     alchemy: {
       fireMode: 'gentle',
       selectedRecipeId: 'qi_gathering_pill',
@@ -134,6 +139,9 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     equippedTechniques: ['tech_qingyun_sword'],
     ownedRelics: ['relic_wooden_sword'],
     equippedRelics: ['relic_wooden_sword'],
+    relicAffixes: {},
+    pendingRelicRoll: null,
+    reforgeStones: 0,
     relicStars: { relic_wooden_sword: 1 },
     techniqueStars: { tech_qingyun_sword: 1 },
     relicSpiritExp: { relic_wooden_sword: 0 },
@@ -398,18 +406,30 @@ function normalizeBlueprint(value: unknown): CaveBlueprint | null {
   return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
 }
 
+function normalizeRelicAffixes(value: unknown): RelicAffixes | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const read = (entry: unknown): RelicAffix | null => {
+    const { id, grade } = object(entry);
+    const known = ownId(id, REFORGE_AFFIXES) as RelicAffix['id'] | null;
+    return known && (grade === 0 || grade === 1 || grade === 2) ? { id: known, grade } : null;
+  };
+  const [first, second] = value.map(read);
+  return first && second && first.id !== second.id ? [first, second] : null;
+}
+
 function normalizeBatch(value: unknown): AlchemyBatch | null {
   if (value == null) return null;
   const batch = object(value);
   const recipeId = ownId(batch.recipeId, PILL_MAP);
+  const spiritFire = ownId(batch.spiritFire, SPIRIT_FIRES) as SpiritFireId | null;
   const fire = ownId(batch.fireMode, FIRE_MODES) as FireMode | null;
   const experiment = batch.experiment === true;
-  if (!recipeId || (PILL_MAP[recipeId].isWaste && !(recipeId === 'waste_pill' && experiment)) || !fire) throw new Error('Invalid alchemy batch');
+  if (!recipeId || PILL_MAP[recipeId].basePillId || (PILL_MAP[recipeId].isWaste && !(recipeId === 'waste_pill' && experiment)) || !fire) throw new Error('Invalid alchemy batch');
   const baseDuration = FIRE_MODES[fire].seconds;
   const durationSec = number(batch.durationSec, baseDuration, baseDuration * 2);
   if (durationSec <= 0) throw new Error('Invalid alchemy duration');
   return {
-    recipeId, fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
+    recipeId, ...(spiritFire && recipeId !== 'waste_pill' ? { spiritFire } : {}), fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
     failChance: recipeId === 'waste_pill' ? 1 : number(batch.failChance, .95, .95),
     corrupted: boolean(batch.corrupted, false), ...(experiment ? { experiment: true as const } : {}),
     ...(batch.heatFloor === undefined ? {} : { heatFloor: number(batch.heatFloor, 0, 100) }),
@@ -587,6 +607,22 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       ? Math.max(SCHOOLS[activeSchoolId].minRealm ? 0 : 1, Math.floor(number(data.schemaVersion >= 15 ? data.schoolRank : undefined, 1, MAX_SCHOOL_RANK))) as SchoolRank | 0
       : 0;
     const earnedSchoolSeals = data.schemaVersion >= 14 ? ids(data.earnedSchoolSeals, SCHOOLS) as SchoolId[] : [];
+    const spiritFires = ids(data.spiritFires, SPIRIT_FIRES) as SpiritFireId[];
+    if ((savedReward >= 15 || bestTowerWave >= 15) && !spiritFires.includes('lotus')) spiritFires.push('lotus');
+    const spiritFire = spiritFires.includes(data.spiritFire as SpiritFireId) ? data.spiritFire as SpiritFireId : null;
+    const savedSlots = Array.isArray(data.battlePillSlots) ? data.battlePillSlots : [];
+    const pillSlot = (index: number) => {
+      const id = ownId(savedSlots[index], PILL_MAP);
+      return id && PILL_MAP[id].battleOnly ? id : null;
+    };
+    const savedAffixes = data.relicAffixes ? object(data.relicAffixes) : {};
+    const relicAffixes = Object.fromEntries(ownedRelics.flatMap((id) => {
+      const affixes = normalizeRelicAffixes(savedAffixes[id]);
+      return affixes ? [[id, affixes]] : [];
+    }));
+    const pendingRoll = data.pendingRelicRoll ? object(data.pendingRelicRoll) : {};
+    const pendingId = typeof pendingRoll.relicId === 'string' && ownedRelics.includes(pendingRoll.relicId) ? pendingRoll.relicId : null;
+    const pendingAffixes = normalizeRelicAffixes(pendingRoll.affixes);
     const gacha = hasMarketData ? normalizeGacha(data.gacha) : initial.gacha;
     const migrated: GameState = {
       ...initial, realmIndex: index, unlockedSystems,
@@ -632,6 +668,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         .filter((id) => learnedLaws.includes(id)).slice(0, lawSlots({ realmIndex: index, immortalTalents })) : [],
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
       pills: inventory(data.pills, PILL_MAP),
+      spiritFires, spiritFire, battlePillSlots: [pillSlot(0), pillSlot(1)],
+      relicAffixes, pendingRelicRoll: pendingId && pendingAffixes ? { relicId: pendingId, affixes: pendingAffixes } : null,
+      reforgeStones: Math.floor(number(data.reforgeStones, 0)),
       learnedRecipes,
       alchemy: {
         fireMode: (ownId(alchemy.fireMode, FIRE_MODES) ?? initial.alchemy.fireMode) as FireMode,

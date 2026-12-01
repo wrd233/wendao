@@ -186,7 +186,9 @@ export function resolveJourney(state: GameState, serial: JourneyNotice['serial']
     }
   }
   if (state.spiritStones < cost) return null;
-  return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones }, text: `【${event.name}】${action}。` };
+  const spiritFires = event.id === 'moon_ferry' && !state.spiritFires.includes('moon')
+    ? [...state.spiritFires, 'moon' as const] : state.spiritFires;
+  return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones, spiritFires }, text: `【${event.name}】${action}。` };
 }
 
 export function canForgeFragmentRelic(state: GameState): boolean {

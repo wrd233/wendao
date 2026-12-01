@@ -1,3 +1,4 @@
+import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
 import { inkSynth } from '../../audio/inkSynth';
 import { towerHerbs } from '../../data/herbs';
 import { ABYSS_START } from '../../data/abyss';
@@ -95,6 +96,7 @@ interface DropOrb {
 
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
+  consumeBattlePills?: () => BattleMedicine;
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   onBossDefeat?: (wave: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
@@ -222,6 +224,9 @@ export class CombatEngine {
   private spawnTimer = 0;
   private attackTimer = 0;
   private openingBossHit = true;
+  private medicine = NO_MEDICINE;
+  private furyLeft = 0;
+  private savedByPill = false;
   private laserTimer = 0;
   private sectTimer = 0;
   private ultimateCharge = 35;
@@ -311,6 +316,9 @@ export class CombatEngine {
   public startRun(startWave = 1): void {
     if (this.running) return;
     this.running = true;
+    this.medicine = this.callbacks.consumeBattlePills?.() ?? NO_MEDICINE;
+    this.furyLeft = this.medicine.fury ? 35 : 0;
+    this.savedByPill = false;
     this.encounter = null;
     this.encounterOutcome = null;
     this.seenEncounters.clear();
@@ -339,7 +347,7 @@ export class CombatEngine {
     this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1)
       * stats.playerHealthMultiplier);
     this.playerHp = this.playerMaxHp;
-    this.ultimateCharge = 50;
+    this.ultimateCharge = this.medicine.focus ? 100 : 50;
     this.swordIntentStacks = stats.talentCombat.openingSwordIntent;
     this.talentKillStreak = 0;
     this.talentKillTimer = 0;
@@ -534,7 +542,7 @@ export class CombatEngine {
       this.ultimateCharge = Math.min(100, this.ultimateCharge + Math.min(refund.max, targetCount * refund.perTarget));
       this.announceLaw(this.player, '雷池返照', '#cddffd');
     }
-    if (stats.triggers.has('ultimate_thunderstorm')) {
+    if (stats.style?.thunderCombo || stats.triggers.has('ultimate_thunderstorm')) {
       let count = 0;
       for (const target of this.enemies.values()) {
         this.spawnThunder(target, ultDmg * .65, stats);
@@ -582,7 +590,7 @@ export class CombatEngine {
     let swordCount = base.swordCount;
     const swordSpeed = base.swordAttackSpeed;
     let critChance = base.critChance;
-    let critMult = base.critMultiplier;
+    let critMult = base.critMultiplier * (this.furyLeft > 0 ? 1 + this.medicine.fury : 1);
     let poisonMult = base.poisonDamageMultiplier;
     let laserFlat = base.caveLaserDps;
     let laserMore = 1;
@@ -676,7 +684,11 @@ export class CombatEngine {
     }
 
     // 1. 主角移动（轻鼠标走位 或 一键自动托管）
-    this.updatePlayerMovement(dt);
+    if (this.furyLeft > 0) {
+      this.furyLeft = Math.max(0, this.furyLeft - dt);
+      if (!this.furyLeft) this.statsCache = undefined;
+    }
+    this.updatePlayerMovement(dt, stats);
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
 
     // 2. 刷怪逻辑
@@ -714,7 +726,7 @@ export class CombatEngine {
           this.castBeam(echo, beamDmg * echoScale, stats, target, '#8ce8bf');
           this.announceLaw(echo, '星轨回响', '#8ce8bf');
         }
-        if (stats.triggers.has('cave_overload') && ++this.laserShots % 3 === 0) {
+        if (stats.triggers.has('cave_overload') && ++this.laserShots % (stats.style?.earthStars ? 2 : 3) === 0) {
           this.addEffect({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 110, life: .36, maxLife: .36 });
           this.addShake(4);
           this.damageArea(target, 110, Infinity, beamDmg * 3.1, true, 'true', '#f3d480', stats);
@@ -1019,8 +1031,8 @@ export class CombatEngine {
     });
   }
 
-  private updatePlayerMovement(dt: number): void {
-    const moveSpeed = this.controlMode === 'auto_pilot' ? 193 : 228;
+  private updatePlayerMovement(dt: number, stats: CombatStats): void {
+    const moveSpeed = (this.controlMode === 'auto_pilot' ? 193 : 228) * (1 + .45 * this.medicine.wind + (stats.style?.affixWind ?? 0));
     let target = this.cursorTarget;
     if (this.controlMode === 'auto_pilot') {
       this.autoPlanTimer -= dt;
@@ -1196,7 +1208,7 @@ export class CombatEngine {
       this.spawnThunder(enemy, sword.damage * .52, stats);
       this.spawnThunder(enemy, sword.damage * .52, stats);
     }
-    if (stats.style?.plague) this.damageEnemy(enemy, sword.damage * .32 * stats.poisonMult, false, 'poison', '#a855f7', stats);
+    if (stats.style?.plague || stats.style?.duskPoison) this.damageEnemy(enemy, sword.damage * .32 * stats.poisonMult, false, 'poison', '#a855f7', stats);
     this.damageEnemy(enemy, sword.damage, critical, 'sword', critical ? '#e5b95c' : '#4fd1c5', stats);
     const redCrit = stats.laws.redCrit;
     if (redCrit) {
@@ -1311,16 +1323,17 @@ export class CombatEngine {
     if (enemy.hp <= 0) return;
     const boss = this.boss?.enemy === enemy ? this.boss : null;
     if (boss && boss.phaseGuard > 0) return;
-    const lawWardBreak = stats.laws.towerWardBreak ?? 0;
+    const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) *
+      (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
     const wardBreak = kind === 'sword' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss && this.openingBossHit ? stats.style?.openingStrike ?? 1 : 1;
-    const finalDmg = damageInSegment(this.segment, localDamage * firstHit, enemy.maxHp, kind, wardBreak);
+    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * (boss ? 1 + (stats.style?.affixHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
     if (boss) this.openingBossHit = false;
-    if (lawWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
+    if (stats.laws.towerWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
 
@@ -1479,6 +1492,11 @@ export class CombatEngine {
     this.addShake(2.8);
     if (this.playerHp > 0 && stats.style?.rebound) {
       this.damageArea(this.player, 145, 4, stats.swordDamage * stats.style.rebound, false, 'true', '#e5b95c', stats);
+    }
+    if (this.playerHp <= 0 && this.medicine.revive && !this.savedByPill) {
+      this.savedByPill = true;
+      this.playerHp = this.playerMaxHp * this.medicine.revive;
+      this.announceLaw(this.player, '替死玉露', '#4fd1c5');
     }
     if (this.playerHp <= 0) {
       const cost = stats.laws.lifeGuardCharge;
