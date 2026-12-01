@@ -160,12 +160,12 @@ export default function App() {
         </div>
       </header>
 
-      <GoalCompass key={state.saveEpoch} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
+      <GoalCompass key={`quest-${state.saveEpoch}`} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
         onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={() => {
           closeSheet();
           state.attemptBreakthrough();
         }} />
-      <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={state.saveEpoch}>
+      <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={`stage-${state.saveEpoch}`}>
           {state.activeTab === 'meridian' && <MeridianPanel />}
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
             <CombatPanel suspended={!!sheet || showSave || blocking} />
