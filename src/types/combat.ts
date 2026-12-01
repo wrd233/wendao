@@ -38,6 +38,7 @@ export interface RoguelikeBoon {
 export interface CombatProfile {
   ascended?: boolean;
   immortalHpMultiplier?: number;
+  boonRerolls?: number;
   archetypes: ArchetypeTag[];
   realmIndex: number;
   spirit: number;
@@ -96,6 +97,7 @@ export interface CombatHudSnapshot {
   activeBoons: RoguelikeBoon[];
   pendingBoonChoices: RoguelikeBoon[];
   openingPicksLeft: number;
+  boonRerollsLeft: number;
   boss: { name: string; verse: string; health: number; enraged: boolean; entering: boolean } | null;
   encounter: CombatEncounter | null;
   encounterOutcome: string | null;

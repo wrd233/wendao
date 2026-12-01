@@ -9,10 +9,12 @@ import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/Com
 import { checkpointUnlocked, encounterLock, latestTowerCheckpoint, openingBoonCount, towerCheckpoints } from '../../engine/combat/runRules';
 import { immortalProtection } from '../../engine/ascensionEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { achievedTowerMilestone, towerMilestoneAt } from '../../engine/towerProgress';
 import { relicSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { InkDialog } from '../modals/InkDialog';
 import { InkSheet } from '../modals/InkSheet';
+import { TowerMilestoneSheet } from '../modals/TowerMilestoneSheet';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
@@ -30,6 +32,7 @@ function combatProfile(state: GameState): CombatProfile {
     spiritStones: state.spiritStones,
     ascended: state.ascensionCount > 0,
     immortalHpMultiplier: immortalProtection(state),
+    boonRerolls: achievedTowerMilestone(state) >= 10 ? 1 : 0,
     archetypes: [
       ...state.equippedTechniques.map((id) => TECHNIQUE_MAP[id]?.archetype),
       ...state.equippedRelics.map((id) => RELIC_MAP[id]?.archetype),
@@ -53,6 +56,7 @@ const INITIAL_HUD: CombatHudSnapshot = {
   activeBoons: [],
   pendingBoonChoices: [],
   openingPicksLeft: 0,
+  boonRerollsLeft: 0,
   boss: null,
   encounter: null,
   encounterOutcome: null,
@@ -69,9 +73,11 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const chooseTowerStart = useGameStore((s) => s.chooseTowerStart);
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
+  const paidThrough = useGameStore((s) => s.towerRewardWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
   const canImprint = bestTowerWave > imprintedSweepWave;
   const imprintFlash = useMilestoneFlash(canImprint ? bestTowerWave : null);
+  const rewardFlash = useMilestoneFlash(paidThrough || null);
   const ownedRelics = useGameStore((s) => s.ownedRelics);
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
@@ -103,6 +109,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
       onWaveClear: settle,
+      onBossDefeat: (wave) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.recordTowerBossDefeat(wave);
+      },
       onHudUpdate: (snap) => setHud(snap),
       onRunEnd: settle,
     });
@@ -137,7 +147,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
 
   const latest = latestTowerCheckpoint(bestTowerWave);
   const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
-  const entry = abyssGuided ? ABYSS_START : checkpoint ?? latest;
+  const entry = abyssGuided ? ABYSS_START : checkpoint !== null && checkpointUnlocked(checkpoint, bestTowerWave) ? checkpoint : latest;
   const availableEntries = towerCheckpoints(bestTowerWave, entry);
   const segment = getTowerSegment(hud.running ? hud.wave : entry);
   const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
@@ -184,6 +194,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       <button className="ink-action" onClick={() => openSheet(hud.running ? 'combat:status' : 'combat:prepare')}>
         <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '备战'}
       </button>
+      {!hud.running && <button className={`ink-action ${rewardFlash}`} onClick={() => openSheet('combat:milestones')}>镇妖碑</button>}
       {hud.running && <button className="ink-action tower-retreat" onClick={() => engineRef.current?.stopRun()} aria-label="撤退结算战利品">
         <Square size={14} aria-hidden="true" />撤退
       </button>}
@@ -216,9 +227,12 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
               onClick={() => engineRef.current?.castUltimate()} aria-label={`老祖神通 ${hud.ultimateCharge}%`} aria-keyshortcuts="Space">
               <Zap size={16} aria-hidden="true" /><span>{hud.ultimateCharge}%</span>
             </button>
+            {rewardFlash && towerMilestoneAt(paidThrough) && <p className="arena-treasure ink-tag ink-tag-gold" role="status">
+              首通秘宝「{towerMilestoneAt(paidThrough)?.title}」已入库
+            </p>}
           </> : <div className="arena-opening">
             <div className="arena-entry-actions">
-              <button data-guide={entryGuide} className="ink-primary" onClick={() => start(entry, entry === latest ? null : entry)}>
+              <button data-guide={entryGuide} className="ink-primary" onClick={() => start(entry, abyssGuided ? entry : checkpoint)}>
                 <Play size={16} aria-hidden="true" />{entryLabel}
               </button>
               {entry > 1 && <span className="arena-entry-boons">前尘机缘 · {openingBoonCount(entry)} 次补抽</span>}
@@ -255,6 +269,9 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
                 ))}
               </div>
               <div className="flex flex-wrap gap-2">
+                {!encounter && hud.boonRerollsLeft > 0 && <button className="ink-action" onClick={() => engineRef.current?.rerollBoons()}>
+                  换签 · 余 {hud.boonRerollsLeft} 次
+                </button>}
                 {hud.controlMode === 'auto_pilot' && <button className="ink-action" onClick={() => engineRef.current?.setControlMode('manual_kite')}>暂停托管，自己选</button>}
                 <button className="ink-action" onClick={() => engineRef.current?.stopRun()}>撤退</button>
               </div>
@@ -277,6 +294,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         ))}</ul> : <p>每破 2 层抽取一枚机缘签。</p>}
       </InkSheet>}
       {sheet === 'combat:prepare' && <InkSheet id="combat:prepare" title="入塔准备">
+        <button className="ink-action" onClick={() => openSheet('combat:milestones')}><Stamp size={15} aria-hidden="true" />查看镇妖碑秘宝</button>
         <p>{segment.description}</p>
         <p>移动指针御风。躲开妖王的扇斩、落雷、妖环与冲锋可蓄积神通。妖王剩半血时会暴走。按空格或点按充满的神通可打断蓄势，并驱散近身妖弹。</p>
         <p>疾影妖狼从侧翼逼近，玄甲盾妖抵御剑伤。朱焰妖师停步发射慢弹，噬灵蛊母倒下后会放出小蛊。</p>
@@ -307,6 +325,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
           })}
         </div>
       </InkSheet>}
+      {sheet === 'combat:milestones' && <TowerMilestoneSheet />}
       {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow="入塔法宝">
         <SheetItem glyph={relicGlyph(relic)}><p>{relic.description}</p></SheetItem>
         <div className="sheet-actions">

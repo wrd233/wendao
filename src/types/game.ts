@@ -326,6 +326,8 @@ export interface GameState {
   // 肉鸽秘境与锁妖塔拓印
   bestTowerWave: number;
   towerStartWave: number | null;
+  towerPeakWave: number;
+  towerRewardWave: number;
   imprintedSweepWave: number;
   clones: CloneState;
   sect: SectState;

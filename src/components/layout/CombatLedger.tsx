@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LAW_MAP } from '../../data/laws';
 import type { CombatLayers, DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
+import { TowerPressure } from './TowerPressure';
 
 const DAMAGE_ROWS = [
   { id: 'sword', title: '飞剑', unit: '伤/剑' },
@@ -43,6 +44,7 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
         <div><dt>跨系统桥接</dt><dd>{layer.bridgeFlat ? `基础 +${formatNumber(layer.bridgeFlat)}` : factor(layer.bridgeMore)}</dd></div>
       </dl>
       <p>{bridgeNote[selected]}{layer.compression !== undefined && layer.compression < 1 && ` 当前软上限折算 ${factor(layer.compression)}。`}</p>
+      <TowerPressure tower={stats.tower} />
       {!!stats.activeLawIds?.length && <>
         <h3>生效法则</h3>
         <ul className="sheet-list">{stats.activeLawIds.map((id) => (

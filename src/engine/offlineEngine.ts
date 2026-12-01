@@ -1,3 +1,4 @@
+import { towerBenefits } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary, SystemId } from '../types/game';
@@ -25,11 +26,11 @@ export interface OfflineApplyResult {
   summary: OfflineSummary;
 }
 
-export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId' | 'realmIndex' | 'learnedLaws' | 'equippedLaws'>): number {
+export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId' | 'realmIndex' | 'learnedLaws' | 'equippedLaws'> & Parameters<typeof towerBenefits>[0]): number {
   const daoHours = (state.daoUpgrades.dao_offline_extend ?? 0) * OFFLINE_EXTENSION_HOURS;
   const destinyHours = destinyBonuses(state)?.offlineHours ?? 0;
   const mortalCap = Math.min(OFFLINE_MAX_HOURS * 3600, FULL_EFFICIENCY_CAP_SEC + (daoHours + destinyHours) * 3600);
-  return mortalCap + (lawRules(state).offlineHours ?? 0) * 3600;
+  return mortalCap + ((lawRules(state).offlineHours ?? 0) + towerBenefits(state).offlineHours) * 3600;
 }
 
 export function offlineFollowUps(summary: OfflineSummary, unlocked: readonly SystemId[]) {
@@ -71,7 +72,7 @@ export function calculateOfflineProgress(
   const stats = computeDerivedStats(state, cave);
   const rules = stats.lawRules ?? {};
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
-  const productionSec = effectiveSec + warpSeconds;
+  const productionSec = (effectiveSec + warpSeconds) * stats.tower.offlineRate;
   const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
     (current) => computeDerivedStats(current, cave).qiPerSec, condensedSec);
   summary.openedMeridians = opened.map((node) => node.name);
@@ -84,7 +85,7 @@ export function calculateOfflineProgress(
     discovered.add(HERB_MAP[id].codexId);
   };
 
-  const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0);
+  const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0) + stats.tower.mutChance;
   const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
     const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
     if (!herb || !cell.farm) return cell;
@@ -115,7 +116,7 @@ export function calculateOfflineProgress(
   const relicSpiritExp = { ...state.relicSpiritExp };
   for (const id of state.equippedRelics) {
     const before = relicSpiritExp[id] ?? 0;
-    const after = warmRelic(before, cave.relicExpPerSec, productionSec);
+    const after = warmRelic(before, cave.relicExpPerSec * stats.tower.relicRate, productionSec);
     if (after <= before) continue;
     relicSpiritExp[id] = after;
     summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });
@@ -127,7 +128,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
-    quality: stats.alchemyQualityBonus, cave, speed: destiny?.furnaceSpeed, bonusPills: destiny?.bonusPills,
+    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -142,7 +143,7 @@ export function calculateOfflineProgress(
     const runs = regularRuns + (rules.sweepEchoEvery ? Math.floor(regularRuns / rules.sweepEchoEvery) : 0);
     const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
-    summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate);
+    summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate * stats.tower.offlineRate);
     const forage = towerHerbs(wave, !!state.ascensionCount);
     if (forage.length > 0) {
       for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);
@@ -164,9 +165,9 @@ export function calculateOfflineProgress(
 
   const production: Partial<GameState> = {
     ...furnace.state, ...cultivation, spiritStones: state.spiritStones + summary.spiritStonesGained,
-    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns)),
+    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
-    pillToxicity: Math.max(0, state.pillToxicity - productionSec * toxicityDecayPerSec(state)),
+    pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
     caveGrid, herbs, relicSpiritExp, ownedRelics: [...owned], discoveredCodex: [...discovered],
   };

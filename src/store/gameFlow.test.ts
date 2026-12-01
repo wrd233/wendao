@@ -119,6 +119,7 @@ describe('修仙主线与存档动作', () => {
       getProfile: () => ({ archetypes: ['sword', 'formation'], realmIndex: 7, spirit: state.spirit, spiritStones: get().spiritStones }),
       spendEncounterStones: (cost) => get().spendEncounterStones(cost),
       onWaveClear: (wave, loot) => get().recordCombatProgress(wave, loot),
+      onBossDefeat: (wave) => get().recordTowerBossDefeat(wave),
       onRunEnd: (wave, loot) => get().recordCombatProgress(wave, loot),
       onHudUpdate: (snapshot) => { current = snapshot; },
     });

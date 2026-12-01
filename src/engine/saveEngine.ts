@@ -28,6 +28,7 @@ import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
 import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
+import { lastTowerMilestone } from './towerProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
 export const SCHEMA_VERSION = 10;
@@ -95,6 +96,8 @@ export function createInitialState(now = Date.now()): GameState {
 
     bestTowerWave: 0,
     towerStartWave: null,
+    towerPeakWave: 0,
+    towerRewardWave: 0,
     imprintedSweepWave: 0,
     clones: createCloneState(),
     sect: createSectState(),
@@ -410,6 +413,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       .filter((id) => ownedRelics.includes(id)).slice(0, inheritanceSlots({ trials }));
     const daoUpgrades = inventory(data.daoUpgrades, DAO_UPGRADE_MAP);
     const bestTowerWave = Math.floor(number(data.bestTowerWave, 0));
+    const abyssBestWave = ascensionCount ? Math.floor(number(data.abyssBestWave, 0)) : 0;
+    const towerPeakWave = Math.max(bestTowerWave, abyssBestWave,
+      data.schemaVersion >= 10 ? Math.floor(number(data.towerPeakWave, 0)) : 0);
+    const savedReward = data.schemaVersion >= 10 ? Math.floor(number(data.towerRewardWave, 0)) : 0;
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
     const pocketCores = data.schemaVersion >= 9 ? normalizePocketCores(data.pocketCores) : [];
@@ -472,6 +479,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       bestTowerWave,
       towerStartWave: data.schemaVersion >= 10 && typeof data.towerStartWave === 'number'
         && checkpointUnlocked(data.towerStartWave, bestTowerWave) ? data.towerStartWave : null,
+      towerPeakWave,
+      towerRewardWave: lastTowerMilestone(Math.min(savedReward, towerPeakWave + 1)),
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
       clones: normalizeClones(data.clones),
       sect: normalizeSect(data.sect), relicInscriptions: normalizeInscriptions(data.relicInscriptions, ownedRelics),
@@ -485,7 +494,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       ascensionCount,
       immortalSource: ascensionCount ? number(data.immortalSource, 0) : 0,
       immortalTalents,
-      abyssBestWave: ascensionCount ? Math.floor(number(data.abyssBestWave, 0)) : 0,
+      abyssBestWave,
       logs: normalizeLogs(data.logs, initial.logs),
     };
     migrated.epochInheritance = data.schemaVersion >= 9 ? normalizeInheritance(data.epochInheritance, migrated) : null;

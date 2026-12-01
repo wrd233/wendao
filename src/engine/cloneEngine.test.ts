@@ -56,8 +56,8 @@ describe('元婴分身', () => {
     expect(night.summary.clones.stones).toBeGreaterThan(night.summary.spiritStonesGained);
     expect(night.nextState.pills?.qi_gathering_pill).toBe(8);
     expect(night.nextState.herbs?.green_spirit_grass).toBeLessThan(night.summary.clones.towerRuns);
-    const twelveHours = calculateOfflineProgress(state, 43200, () => 0);
-    expect(calculateOfflineProgress(state, 86400, () => 0).summary.clones).toEqual(twelveHours.summary.clones);
+    const fourteenHours = calculateOfflineProgress(state, 14 * 3600, () => 0);
+    expect(calculateOfflineProgress(state, 86400, () => 0).summary.clones).toEqual(fourteenHours.summary.clones);
   });
 
   it('跨过黄金窗口时能一次压炉，神识不足时继续走原炼丹判定', () => {

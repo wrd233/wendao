@@ -402,6 +402,27 @@ body { min-height: 0; }
 .arena-health .ink-meter { width: 100%; border: 1px solid #85cbb35c; height: .55rem; }
 .arena-affixes { position: absolute; top: .48rem; right: .48rem; z-index: 1; display: flex; gap: .22rem; pointer-events: none; }
 .arena-ultimate { position: absolute; bottom: .5rem; right: .52rem; padding: .28rem .52rem; }
+.arena-treasure { position: absolute; bottom: .5rem; left: .52rem; pointer-events: none; }
+.tower-pressure { display: grid; gap: .46rem; }
+.tower-pressure h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.tower-pressure p, .tower-treasure-state { font-size: .78rem; color: var(--ink-muted); }
+.tower-next-treasure {
+  display: grid; align-items: start; grid-template-columns: auto minmax(0, 1fr); gap: .45rem .65rem;
+  padding: .62rem .72rem; color: #efce96; border: 1px solid #dcad6270; border-radius: .43rem;
+  background: linear-gradient(120deg, #45332664, #1b2229 68%);
+}
+.tower-next-treasure > svg { margin-top: .15rem; color: #ecbc73; }
+.tower-next-treasure h3 span { font: 400 .77rem var(--font-ui); margin-left: .55rem; color: #d8b18e; }
+.tower-next-treasure p { font-size: .8rem; }
+.tower-next-treasure .tower-boon-label { color: #aee0c3; margin-block: .18rem; }
+.tower-next-treasure .ink-meter { grid-column: 1 / -1; }
+.tower-milestone-strip { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; }
+.tower-milestone-strip li {
+  display: grid; justify-items: center; gap: .18rem; padding: .45rem .28rem; border-radius: .36rem;
+  border: 1px solid #a388543b; color: #d7cbaa; background: #162128; font-size: .76rem;
+}
+.tower-milestone-strip li[data-next="true"] { border-color: #e6b870a6; color: #f9d599; }
+.tower-treasure-list li { display: grid; grid-template-columns: auto 1fr auto; gap: .43rem; align-items: start; }
 .tower-retreat { color: #f4a98d; border-color: #db79577f; }
 
 @media (max-width: 44rem) {

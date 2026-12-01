@@ -68,7 +68,7 @@ describe('天道法则', () => {
     const state = weave('sumeru_wheel', 'mirror_imprint');
     state.daoUpgrades.dao_offline_extend = 3;
     const ordinary = { ...state, equippedLaws: [] };
-    expect(offlineEfficiencyCap(state)).toBe(36 * 3600);
+    expect(offlineEfficiencyCap(state)).toBe(38 * 3600);
     const night = calculateOfflineProgress(state, 8 * 3600, () => .1).summary;
     const unenriched = calculateOfflineProgress(ordinary, 8 * 3600, () => .1).summary;
     expect(night.lawBounty).toBe(8);
@@ -76,10 +76,10 @@ describe('天道法则', () => {
     expect(night.daoEssenceGained).toBeGreaterThan(unenriched.daoEssenceGained);
     expect(night.spiritStonesGained).toBeGreaterThan(unenriched.spiritStonesGained);
     const fullyCultivated = { ...state, qi: 860_000_000 };
-    const unwind = calculateOfflineProgress(fullyCultivated, 38 * 3600, () => .1).summary;
-    expect(unwind.effectiveSec).toBe(36 * 3600);
+    const unwind = calculateOfflineProgress(fullyCultivated, 40 * 3600, () => .1).summary;
+    expect(unwind.effectiveSec).toBe(38 * 3600);
     expect(unwind.condensedSec).toBeCloseTo(2 * 3600 * .35);
-    expect(unwind.timeDewGained).toBeGreaterThan(calculateOfflineProgress({ ...fullyCultivated, equippedLaws: [] }, 38 * 3600, () => .1).summary.timeDewGained);
+    expect(unwind.timeDewGained).toBeGreaterThan(calculateOfflineProgress({ ...fullyCultivated, equippedLaws: [] }, 40 * 3600, () => .1).summary.timeDewGained);
   });
 
   it('甲木改变实际采收，归途在满信札时仍另收高阶灵材', () => {

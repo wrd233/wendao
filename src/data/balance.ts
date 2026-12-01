@@ -10,6 +10,8 @@ export const SOFT_CAPS = {
   pocketWarming: { threshold: .2, exponent: .48 },
   pocketGeneration: { threshold: 8, exponent: .55 },
   abyssDepth: { threshold: 16, exponent: .54 },
+  towerPressure: { threshold: 50, exponent: .6 },
+  towerSeals: { threshold: 8, exponent: .55 },
   immortalRank: { threshold: 30, exponent: .54 },
   ascensionCount: { threshold: 8, exponent: .6 },
 } as const;

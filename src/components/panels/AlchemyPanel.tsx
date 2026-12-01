@@ -44,7 +44,7 @@ export function AlchemyPanel() {
   const goldenWindow = danger >= SUPPRESSION_THRESHOLD;
   const pressureReady = canSuppress(batch, state.spirit);
   const windowFlash = useMilestoneFlash(goldenWindow);
-  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, destiny?.furnaceSpeed);
+  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
   const selectedRecipe = sheet?.startsWith('alchemy:recipe:') ? PILL_MAP[sheet.slice('alchemy:recipe:'.length)] : undefined;
   const selectedPill = sheet?.startsWith('alchemy:pill:') ? PILL_MAP[sheet.slice('alchemy:pill:'.length)] : undefined;
   const qty = selectedPill ? state.pills[selectedPill.id] ?? 0 : 0;
@@ -75,7 +75,7 @@ export function AlchemyPanel() {
             <div className="scene-tool-row heat-control" role="group" aria-label="火候">
               {(Object.keys(FIRE_LABELS) as FireMode[]).map((fire) => (
                 <button key={fire} type="button" className="ink-action" aria-pressed={state.alchemy.fireMode === fire}
-                  title={`${FIRE_MODES[fire].seconds / (destiny?.furnaceSpeed ?? 1)} 秒`}
+                  title={`${FIRE_MODES[fire].seconds / stats.furnaceSpeed} 秒`}
                   onClick={() => state.setFireMode(fire)}>{FIRE_LABELS[fire]}</button>
               ))}
             </div>

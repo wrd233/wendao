@@ -1,0 +1,70 @@
+import { Crown, Gem, LockKeyhole, ScrollText, Stamp } from 'lucide-react';
+import { TOWER_MILESTONES } from '../../data/towerMilestones';
+import { towerKingAt } from '../../data/towerBestiary';
+import { nextTowerMilestone, towerBenefits, towerMilestoneAt } from '../../engine/towerProgress';
+import { useGameStore } from '../../store/useGameStore';
+import { TowerPressure } from '../layout/TowerPressure';
+import { useSceneUi } from '../layout/SceneUi';
+import { InkSheet } from './InkSheet';
+import { formatNumber } from '../../utils/format';
+
+export function TowerMilestoneSheet() {
+  const { openSheet } = useSceneUi();
+  const recorded = useGameStore((s) => s.towerPeakWave);
+  const best = useGameStore((s) => s.bestTowerWave);
+  const abyss = useGameStore((s) => s.abyssBestWave);
+  const paid = useGameStore((s) => s.towerRewardWave);
+  const ascended = useGameStore((s) => s.ascensionCount > 0);
+  const claim = useGameStore((s) => s.claimLegacyTowerTreasures);
+  const tower = towerBenefits({ bestTowerWave: best, abyssBestWave: abyss, towerPeakWave: recorded, towerRewardWave: paid });
+  const next = nextTowerMilestone(tower.achieved);
+  const following = next ? nextTowerMilestone(next.wave) : undefined;
+  const strip = [towerMilestoneAt(tower.achieved), next, following].filter((item) => item !== undefined);
+  const gifts = next ? [
+    next.stones && `${formatNumber(next.stones)} 灵石`,
+    next.dew && `${next.dew} 凝露`,
+    next.essence && `${formatNumber(next.essence)} 道韵`,
+    ascended && next.source && `${next.source} 仙源`,
+  ].filter(Boolean) : [];
+  const percent = next ? Math.floor(Math.min(1, (tower.peak - Math.min(tower.peak, tower.achieved)) /
+    (next.wave - tower.achieved)) * 100) : 100;
+
+  return (
+    <InkSheet id="combat:milestones" title="镇妖碑">
+      {next && <section className="tower-next-treasure">
+        <Crown size={23} aria-hidden="true" />
+        <div>
+          <p>下一座首通秘宝 · 第 {next.wave} 层</p>
+          <h3>{next.title}<span>{towerKingAt(next.wave).name}</span></h3>
+          <p className="tower-boon-label">{next.boon}</p>
+          {gifts.length > 0 && <p>{gifts.join(' · ')}</p>}
+        </div>
+        <div className="ink-meter" role="progressbar" aria-label="距下一座秘宝进度" aria-valuenow={percent}>
+          <div style={{ width: `${percent}%` }} />
+        </div>
+      </section>}
+      <ol className="tower-milestone-strip">
+        {strip.map((item) => {
+          const Icon = item.wave <= paid ? Stamp : item.wave <= tower.achieved ? ScrollText : item.wave === next?.wave ? Gem : LockKeyhole;
+          return <li key={item.wave} data-next={item.wave === next?.wave}>
+            <Icon size={17} aria-hidden="true" />
+            <strong>{item.wave} 层</strong>
+            <span>{item.title}</span>
+          </li>;
+        })}
+      </ol>
+      {tower.achieved > paid && <button className="ink-primary" onClick={claim}>补领旧绩秘宝</button>}
+      <TowerPressure tower={tower} />
+      <h3>镇碑铭录</h3>
+      <ul className="sheet-list tower-treasure-list">{TOWER_MILESTONES.map((item) => (
+        <li key={item.wave}>
+          <span className="ink-tag">{item.wave} 层</span>
+          <div><strong>{item.title}</strong><p>{item.boon}</p></div>
+          <span className="tower-treasure-state">{item.wave <= paid ? '已入库' : item.wave <= tower.achieved ? '可补领' : '待首通'}</span>
+        </li>
+      ))}</ul>
+      <p>第 75 层起每 15 层立一枚深渊道印。第 50 层起的秘宝妖王收录于万象仙录。</p>
+      <button className="ink-action" onClick={() => openSheet('combat:prepare')}>查看入塔准备</button>
+    </InkSheet>
+  );
+}

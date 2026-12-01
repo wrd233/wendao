@@ -12,7 +12,7 @@ import { latestTowerCheckpoint } from './runRules';
 
 const disposables: CombatEngine[] = [];
 
-function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0) {
+function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0, boonRerolls = 0) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(73);
   const stats = { ...computeDerivedStats(createInitialState()), swordCount: 0, ...overrides };
@@ -21,7 +21,7 @@ function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0) {
   const onWaveClear = vi.fn();
   const engine = new CombatEngine(canvas, {
     getStats, onWaveClear, getToxicity: () => toxicity, screenShakeEnabled: () => false,
-    getProfile: () => ({ realmIndex: 6, spirit: 2000, spiritStones: 1000, archetypes: ['sword'] }),
+    getProfile: () => ({ realmIndex: 6, spirit: 2000, spiritStones: 1000, archetypes: ['sword'], boonRerolls }),
     spendEncounterStones: () => false, onRunEnd: () => {},
     onHudUpdate(snapshot) { hud = snapshot; },
   });
@@ -57,6 +57,25 @@ describe('前尘机缘', () => {
   it('23 层默认续战 21 层，恰破 25 层则开放 26 层', () => {
     expect(latestTowerCheckpoint(23)).toBe(21);
     expect(latestTowerCheckpoint(25)).toBe(26);
+  });
+
+  it('镇妖碑换签每局一次，补抽不重复已有签，重入塔恢复次数', () => {
+    const { engine, hud } = combat({}, 0, 1);
+    engine.startRun(21);
+    const originals = hud().pendingBoonChoices.map(({ id }) => id);
+    expect(hud().boonRerollsLeft).toBe(1);
+    engine.rerollBoons();
+    const replacements = hud().pendingBoonChoices.map(({ id }) => id);
+    expect(replacements.every((id) => !originals.includes(id))).toBe(true);
+    expect(hud().boonRerollsLeft).toBe(0);
+    engine.rerollBoons();
+    expect(hud().pendingBoonChoices.map(({ id }) => id)).toEqual(replacements);
+    engine.pickBoon(replacements[0]);
+    expect(hud().boonRerollsLeft).toBe(0);
+    expect(hud().pendingBoonChoices.every(({ id }) => id !== replacements[0])).toBe(true);
+    engine.stopRun();
+    engine.startRun(21);
+    expect(hud().boonRerollsLeft).toBe(1);
   });
 });
 

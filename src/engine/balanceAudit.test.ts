@@ -381,8 +381,8 @@ describe('V2.5 数值体检', () => {
     year.caveGrid[0][1].farm = { herbId: 'ancient_star_lotus', plantedAt: year.lastSavedAt, progressSec: 0 };
     const traveler = { ...year, activeDestinyId: 'destiny_year_walker' };
     expect(offlineEfficiencyCap(traveler)).toBe(18 * 3600);
-    const ordinary = calculateOfflineProgress(year, 8 * 3600, () => .30);
-    const special = calculateOfflineProgress(traveler, 8 * 3600, () => .30);
+    const ordinary = calculateOfflineProgress(year, 8 * 3600, () => .40);
+    const special = calculateOfflineProgress(traveler, 8 * 3600, () => .40);
     expect(Object.keys(ordinary.summary.mutatedHerbs)).toHaveLength(0);
     expect(special.summary.mutatedHerbs.star_purple_lingzhi).toBeGreaterThan(0);
     expect(special.summary.timeDewGained).toBeCloseTo(ordinary.summary.timeDewGained * 1.6);

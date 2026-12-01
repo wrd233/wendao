@@ -4,6 +4,7 @@ import { SOFT_CAPS } from '../data/balance';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
+import { towerHistory } from './towerProgress';
 import type { AscensionTrial, EpochInheritance } from '../types/longLife';
 import { activeLaws, creditDaoEssence } from './lawEngine';
 import { effectiveSweepWave, softcap } from './mathCurves';
@@ -87,6 +88,8 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     immortalSource: state.immortalSource,
     immortalTalents: state.immortalTalents,
     abyssBestWave: state.abyssBestWave,
+    towerPeakWave: towerHistory(state),
+    towerRewardWave: state.towerRewardWave,
     discoveredCodex: state.discoveredCodex,
     learnedRecipes: state.learnedRecipes,
     learnedLaws: state.learnedLaws,

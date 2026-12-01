@@ -35,6 +35,7 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
     onHudUpdate: (snapshot) => { hud = snapshot; },
     onRunEnd: (wave, loot) => get().recordCombatProgress(wave, loot),
     onWaveClear: (wave, loot) => get().recordCombatProgress(wave, loot),
+    onBossDefeat: (wave) => get().recordTowerBossDefeat(wave),
   });
   engine.setControlMode('auto_pilot');
 

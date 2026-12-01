@@ -1,4 +1,5 @@
 import type { LawRules } from '../data/laws';
+import type { towerBenefits } from '../engine/towerProgress';
 
 export type StatId =
   | 'qiPerSec'
@@ -89,6 +90,8 @@ export interface DerivedStats {
   ultimateDamageMultiplier: number;
   swordTrueFraction: number;
   herbGrowthSpeed: number;
+  furnaceSpeed: number;
+  tower: ReturnType<typeof towerBenefits>;
   alchemyQualityBonus: number;
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;

@@ -24,6 +24,11 @@ export function rollBoonChoices(
   return choices;
 }
 
+export function hasRerollChoice(wave: number, taken: readonly RoguelikeBoon[], shown: readonly RoguelikeBoon[]): boolean {
+  return shown.length > 0 && ROGUELIKE_BOONS.some((boon) => wave >= (boon.minWave ?? 1) &&
+    !taken.includes(boon) && !shown.includes(boon));
+}
+
 export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = Math.random) {
   const pool = ENCOUNTERS.filter((event) => wave >= event.minWave && !seen.has(event.id));
   return pool[Math.floor(random() * pool.length)] ?? null;

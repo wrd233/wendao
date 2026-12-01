@@ -14,6 +14,7 @@ import { evaluateGameCave } from './caveGrid';
 import { astralPower } from './ascensionEngine';
 import { activeLaws, lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
+import { towerBenefits } from './towerProgress';
 
 const BASE_STATS: Record<StatId, number> = {
   qiPerSec: 1.5,
@@ -281,6 +282,12 @@ export function computeDerivedStats(
   }
 
   // === 计算基础导出属性 ===
+  const tower = towerBenefits(state);
+  modifiers.push(
+    { id: 'tower_qi', source: '镇妖碑', stat: 'qiPerSec', bucket: 'more', value: tower.qiRate },
+    { id: 'tower_spirit', source: '镇妖碑', stat: 'spiritPerSec', bucket: 'more', value: tower.spiritRate },
+    { id: 'tower_herbs', source: '镇妖碑', stat: 'herbGrowthSpeed', bucket: 'more', value: tower.farmRate },
+  );
   const qiPerSec = computeStat('qiPerSec', modifiers);
 
   // 6. 跨系统黑科技桥接（Cross-System Bridges）
@@ -335,6 +342,8 @@ export function computeDerivedStats(
     ultimateDamageMultiplier: computeStat('ultimateDamageMultiplier', modifiers),
     swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
     herbGrowthSpeed,
+    furnaceSpeed: (destiny?.bonuses?.furnaceSpeed ?? 1) * tower.furnaceRate,
+    tower,
     alchemyQualityBonus,
     breakthroughSuccessBonus,
     dropRateMultiplier,

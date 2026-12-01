@@ -112,7 +112,7 @@ describe('本地存档和迁移', () => {
     const { caveBlueprint, ...fields } = v2;
     expect(caveBlueprint).toBeNull();
     const restored = parseSave(JSON.stringify({ ...fields, schemaVersion: 6 }), 5000);
-    expect({ ...restored, mainQuest: {} }).toEqual({ ...v2, schemaVersion: SCHEMA_VERSION });
+    expect({ ...restored, mainQuest: {} }).toEqual({ ...v2, schemaVersion: SCHEMA_VERSION, towerPeakWave: v2.bestTowerWave });
     expect(mainQuestView(restored!)).toMatchObject({ step: { id: 'void_refiner' } });
   });
 

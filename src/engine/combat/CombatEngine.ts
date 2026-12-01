@@ -15,7 +15,7 @@ import {
 import type { BossHazard } from './bossHazards';
 import { drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
 import type { EnemyShot, InkParticle } from './InkRenderer';
-import { damageInSegment, encounterLock, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
+import { damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
 
 interface Enemy {
@@ -95,6 +95,7 @@ interface DropOrb {
 export interface CombatCallbacks {
   getStats: () => DerivedStats;
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
+  onBossDefeat?: (wave: number) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -181,6 +182,9 @@ export class CombatEngine {
   private seenEncounters = new Set<string>();
   private autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
   private openingPicksLeft = 0;
+  private rerollsUsed = 0;
+  private rerollsAllowed = 0;
+  private hasRerollChoice = false;
 
   private rafId: number | null = null;
   private lastTime = 0;
@@ -322,6 +326,8 @@ export class CombatEngine {
     this.floatingNums = [];
     this.orbs = [];
     this.activeBoons = [];
+    this.rerollsUsed = 0;
+    this.rerollsAllowed = profile.boonRerolls ?? 0;
     this.statsCache = undefined;
     this.pendingBoonChoices = [];
     this.runLoot = emptyLoot();
@@ -397,6 +403,16 @@ export class CombatEngine {
     this.resumeAfterChoice();
   }
 
+  public rerollBoons(): void {
+    if (!this.isChoosing() || this.encounter || this.rerollsUsed >= this.rerollsAllowed || !this.hasRerollChoice) return;
+    const fresh = rollBoonChoices(this.wave, this.callbacks.getProfile(), [...this.activeBoons, ...this.pendingBoonChoices]);
+    if (!fresh.length) return;
+    this.pendingBoonChoices = [...fresh, ...this.pendingBoonChoices.slice(0, 3 - fresh.length)];
+    this.rerollsUsed += 1;
+    this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
+    this.emitHud();
+  }
+
   public pickEncounter(choiceId: string): void {
     const event = this.encounter;
     const choice = event?.choices.find((option) => option.id === choiceId);
@@ -423,7 +439,11 @@ export class CombatEngine {
   }
 
   private openBoonChoices(): void {
-    this.pendingBoonChoices = rollBoonChoices(this.wave, this.callbacks.getProfile(), this.activeBoons);
+    const profile = this.callbacks.getProfile();
+    this.rerollsAllowed = profile.boonRerolls ?? 0;
+    this.pendingBoonChoices = rollBoonChoices(this.wave, profile, this.activeBoons);
+    this.hasRerollChoice = this.rerollsAllowed > this.rerollsUsed &&
+      hasRerollChoice(this.wave, this.activeBoons, this.pendingBoonChoices);
     this.pausedForBoon = this.pendingBoonChoices.length > 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
   }
@@ -1301,6 +1321,7 @@ export class CombatEngine {
       this.boss = null;
       this.telegraphs.length = 0;
       this.enemyShots.length = 0;
+      this.callbacks.onBossDefeat?.(this.wave);
     }
     if (enemy.kind === 'brood') {
       const count = 2 + enemy.id % 2;
@@ -1415,6 +1436,8 @@ export class CombatEngine {
       activeBoons: [...this.activeBoons],
       pendingBoonChoices: [...this.pendingBoonChoices],
       openingPicksLeft: this.openingPicksLeft,
+      boonRerollsLeft: !this.pausedForBoon || this.encounter || !this.hasRerollChoice
+        ? 0 : Math.max(0, this.rerollsAllowed - this.rerollsUsed),
       boss: boss ? {
         ...boss.identity,
         health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),

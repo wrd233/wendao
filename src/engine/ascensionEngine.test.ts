@@ -19,7 +19,8 @@ function prepared(): GameState {
   const realm = REALMS[MAHAYANA_REALM_INDEX];
   return {
     ...base, realmIndex: realm.index, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
-    spiritStones: 310_000, bestTowerWave: 64, imprintedSweepWave: 60, daoFruits: 120,
+    spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
+    imprintedSweepWave: 60, daoFruits: 120,
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     learnedLaws: ['inverted_elements', 'double_pupil'], equippedLaws: ['inverted_elements', 'double_pupil'],
     pocketCores: [{ id: 2, generation: 3, qiPerSec: 850, spiritPerSec: 44, relicExpPerSec: .6 }],
@@ -60,6 +61,7 @@ describe('九霄飞升与纪元', () => {
       realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 0,
       learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
       bestTowerWave: 60, imprintedSweepWave: 60, ascensionTrial: null,
+      towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null,
       mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     });
     expect(state.immortalSource).toBeGreaterThan(30);
@@ -101,7 +103,7 @@ describe('九霄飞升与纪元', () => {
     const talent = buyImmortalTalent(first, 'mortal_tide')!;
     expect(returnToMortalRealm(first, createInitialState())).toBeNull();
     const mortal = returnToMortalRealm({ ...first, ...talent, ascensionResult: null }, createInitialState(1000))!;
-    expect(mortal).toMatchObject({ realmIndex: 0, bestTowerWave: 0, ascensionCount: 1, ...talent });
+    expect(mortal).toMatchObject({ realmIndex: 0, bestTowerWave: 0, towerPeakWave: 67, towerRewardWave: 60, ascensionCount: 1, ...talent });
     expect(mortal.equippedLaws).toEqual([]);
     const ready = prepared();
     const next = withstandNineStrikes({

@@ -4,6 +4,7 @@ import { REALMS } from '../data/realms';
 import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
+import { towerPressure } from './towerProgress';
 import { TIME_DEW_CAP } from './progressionEngine';
 import { createInitialState, resumeCultivation } from './saveEngine';
 
@@ -35,7 +36,7 @@ describe('昨夜闭关', () => {
     const state = sleepingState();
     const { summary, nextState } = calculateOfflineProgress(state, seconds, () => .07);
     expect(summary.sweepRuns).toBe(runs);
-    expect(summary.relicGrowth[0].exp).toBeCloseTo(Math.min(seconds, 43200) * .045);
+    expect(summary.relicGrowth[0].exp).toBeCloseTo(Math.min(seconds, 43200) * .045 * towerPressure(10).offline);
     expect(summary.spiritStonesGained).toBeGreaterThan(0);
     expect(nextState.qi).toBeLessThanOrEqual(REALMS[4].qiCap);
     expect(nextState).not.toHaveProperty('realmIndex');

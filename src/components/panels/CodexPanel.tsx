@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Link2 } from 'lucide-react';
+import { BookMarked, Link2 } from 'lucide-react';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
 import { HERBS } from '../../data/herbs';
 import { CONCORD_REALM_INDEX } from '../../data/realms';
 import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
+import { towerKingAt } from '../../data/towerBestiary';
+import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
 import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
@@ -25,6 +27,33 @@ function codexGlyph(entry: CodexEntryConfig): GlyphSpec {
     entry.category === 'upper' ? { kind: 'heavenGate', tone: 'frost' } : { kind: 'scroll', tone: 'jade' });
 }
 
+function TowerChronicles() {
+  const count = useGameStore((state) => towerChronicleCount(achievedTowerMilestone(state)));
+  const [offset, setOffset] = useState(0);
+  const pageSize = 6;
+  const end = Math.max(0, count - offset);
+  const entries = Array.from({ length: Math.min(pageSize, end) }, (_, i) => towerChronicleWave(end - i - 1));
+  return (
+    <InkSheet id="codex:tower-kings" title="妖王录" eyebrow={`镇妖碑 · 已收录 ${count} 尊`}>
+      {entries.length === 0 && <p>首破第 50 层妖王后开卷。</p>}
+      <ul className="sheet-list">
+        {entries.map((wave) => {
+          const king = towerKingAt(wave);
+          return <li key={wave}>
+            <span className="ink-tag ink-tag-gold">第 {wave} 层</span>
+            <strong> {king.name}</strong>
+            <p>{king.verse}</p>
+          </li>;
+        })}
+      </ul>
+      {count > pageSize && <div className="sheet-actions">
+        <button className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近战绩</button>
+        <button className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早战绩</button>
+      </div>}
+    </InkSheet>
+  );
+}
+
 export function CodexPanel() {
   const discovered = useGameStore((s) => s.discoveredCodex);
   const showUpper = useGameStore((s) => s.ascensionCount > 0);
@@ -40,7 +69,10 @@ export function CodexPanel() {
 
   return (
     <SceneFrame variant="codex" title="万象仙录" status={<span className="ink-tag num-tabular">{discovered.length}/{CODEX_ENTRIES.length}</span>}
-      tools={<button className="ink-action" onClick={() => openSheet('codex:synergies')}><Link2 size={15} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}</button>}>
+      tools={<>
+        <button className="ink-action" onClick={() => openSheet('codex:synergies')}><Link2 size={15} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}</button>
+        <button className="ink-action" onClick={() => openSheet('codex:tower-kings')}><BookMarked size={15} aria-hidden="true" />妖王录</button>
+      </>}>
       <div className="codex-stage" data-guide="codex-collection">
         <div className="codex-volumes" role="group" aria-label="图鉴分卷">
           {volumes.map(([id, title]) => (
@@ -78,6 +110,7 @@ export function CodexPanel() {
           ))}
         </ul>
       </InkSheet>}
+      {sheet === 'codex:tower-kings' && <TowerChronicles />}
     </SceneFrame>
   );
 }

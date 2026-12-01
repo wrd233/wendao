@@ -31,6 +31,7 @@ import { computeDerivedStats } from '../engine/modifierEngine';
 import { addUpToCap } from '../engine/mathCurves';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked } from '../engine/combat/runRules';
+import { achievedTowerMilestone, towerHistory, towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
 import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
@@ -81,6 +82,29 @@ function withPracticeTrial(state: GameState, updates: Partial<GameState>): Parti
   return {
     ...updates, ...completion.nextState,
     logs: [makeLog('prestige', `完成天道试炼【${completion.trial.name}】。永久获得${completion.trial.rewardText}。`), ...next.logs].slice(0, 40),
+  };
+}
+
+function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> | null {
+  const payout = towerTreasurePayout(state.towerRewardWave, wave, state.ascensionCount > 0);
+  if (!payout) return null;
+  const title = towerMilestoneAt(payout.through)?.title;
+  const items = [
+    payout.stones ? `灵石 +${payout.stones}` : '',
+    payout.dew ? `凝露 +${payout.dew}` : '',
+    payout.essence ? `道韵 +${payout.essence}` : '',
+    payout.source ? `仙源 +${payout.source}` : '',
+  ].filter(Boolean);
+  return {
+    towerRewardWave: payout.through,
+    spiritStones: state.spiritStones + payout.stones,
+    timeDew: state.timeDew + payout.dew,
+    daoEssence: creditDaoEssence(state.daoEssence, payout.essence),
+    immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + payout.source),
+    logs: [
+      makeLog('loot', `镇妖碑第 ${payout.through} 层 · 【${title}】等 ${payout.count} 份秘宝入库。\n${items.join(' · ')}`),
+      ...state.logs,
+    ].slice(0, 40),
   };
 }
 
@@ -148,6 +172,8 @@ export interface GameActions {
 
   // 秘境战斗结算与拓印
   recordCombatProgress: (waveReached: number, loot: CombatLoot) => void;
+  recordTowerBossDefeat: (wave: number) => void;
+  claimLegacyTowerTreasures: () => void;
   chooseTowerStart: (wave: number | null) => void;
   spendEncounterStones: (cost: number) => boolean;
   imprintBestWave: () => void;
@@ -212,7 +238,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
-      const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0);
+      const farmMutationBonus = mutationBonus(state) + (rules.mutationChance ?? 0) + stats.tower.mutChance;
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
         row.map((cell, c) => {
@@ -240,7 +266,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const relicSpiritExp = { ...state.relicSpiritExp };
       if (caveEval.relicExpPerSec > 0) {
         for (const rid of state.equippedRelics) {
-          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.relicExpPerSec, effDt);
+          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.relicExpPerSec * stats.tower.relicRate, effDt);
         }
       }
 
@@ -250,7 +276,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
         seconds: effDt, spiritRate: stats.spiritPerSec, spiritMax: stats.spiritMax,
-        quality: stats.alchemyQualityBonus, cave: caveEval, speed: destiny?.furnaceSpeed, bonusPills: destiny?.bonusPills,
+        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
       });
       const logs = furnace.produced.map((result) => {
         const message = result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
@@ -608,7 +634,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
-      destinyBonuses(state)?.furnaceSpeed, state.alchemy.legacyWarmup);
+      stats.furnaceSpeed, state.alchemy.legacyWarmup);
     if (!started) return;
     set({
       herbs: started.herbs,
@@ -623,8 +649,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
     const cave = evaluateGameCave(state);
-    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, computeDerivedStats(state, cave).alchemyQualityBonus, cave,
-      destinyBonuses(state)?.furnaceSpeed);
+    const stats = computeDerivedStats(state, cave);
+    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
     if (!started) return;
     set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
     inkSynth.playChime(2);
@@ -764,6 +790,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return withPracticeTrial(state, {
         ...recordAbyssProgress(state, waveReached),
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
+        towerPeakWave: Math.max(towerHistory(state), waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
@@ -772,6 +799,23 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         logs: logs.slice(0, 40),
       });
     });
+    get().saveNow();
+  },
+
+  recordTowerBossDefeat: (wave) => {
+    const state = get();
+    if (wave > state.bestTowerWave + 1 || !towerMilestoneAt(wave)) return;
+    const patch = towerRewardUpdate(state, wave);
+    if (!patch) return;
+    set(patch);
+    get().saveNow();
+  },
+
+  claimLegacyTowerTreasures: () => {
+    const state = get();
+    const patch = towerRewardUpdate(state, achievedTowerMilestone(state));
+    if (!patch) return;
+    set(patch);
     get().saveNow();
   },
 
@@ -893,6 +937,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         immortalSource: s.immortalSource,
         immortalTalents: s.immortalTalents,
         abyssBestWave: s.abyssBestWave,
+        towerPeakWave: towerHistory(s),
+        towerRewardWave: s.towerRewardWave,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
