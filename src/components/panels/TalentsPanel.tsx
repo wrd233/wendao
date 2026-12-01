@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Check, Compass, Flame, Lock, RotateCcw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
@@ -15,7 +15,7 @@ import {
   type TalentNode,
 } from '../../data/talents';
 import {
-  deductionTalentCost,
+  branchInvestment, deductionTalentCost,
   hasTalent,
   talentRespecCost,
   talentUnlockStatus,
@@ -23,27 +23,23 @@ import {
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 
-type SideBranch = Exclude<TalentBranch, 'path'>;
-
-interface StarCoord {
-  x: number;
-  y: number;
-}
-
-const SIDE_BRANCH_ORDER: readonly SideBranch[] = ['cave', 'sword', 'alchemy', 'fortune', 'spirit'];
-
-const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; glow: string; rune: string }> = {
-  path: { short: '主干', pigment: '#f3cb74', glow: '#f3cb7455', rune: '道' },
-  cave: { short: '洞天', pigment: '#6fd8b4', glow: '#5fcfa855', rune: '阵' },
-  sword: { short: '剑道', pigment: '#7fd4f5', glow: '#6cc8ee55', rune: '剑' },
-  alchemy: { short: '丹毒', pigment: '#c397f7', glow: '#b280ee55', rune: '丹' },
-  fortune: { short: '天机', pigment: '#f2c464', glow: '#eab44c55', rune: '机' },
-  spirit: { short: '神念', pigment: '#9da4fa', glow: '#8b92f055', rune: '念' },
+const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; rune: string }> = {
+  path: { short: '主干', pigment: '#e5b95c', rune: '道' },
+  cave: { short: '洞天', pigment: '#4fd1c5', rune: '阵' },
+  sword: { short: '剑道', pigment: '#ebe4d5', rune: '剑' },
+  alchemy: { short: '丹毒', pigment: '#a855f7', rune: '丹' },
+  fortune: { short: '天机', pigment: '#e5b95c', rune: '机' },
+  spirit: { short: '神念', pigment: '#a855f7', rune: '念' },
+  body: { short: '体修', pigment: '#e5534b', rune: '体' },
+  thunder: { short: '雷火', pigment: '#e5b95c', rune: '雷' },
+  hybrid: { short: '跨系融合', pigment: '#4fd1c5', rune: '合' },
 };
+
+const branchOrder = Object.keys(TALENT_BRANCHES) as TalentBranch[];
+const branches = Object.fromEntries(branchOrder.map((branch) => [branch, TALENT_NODES.filter((node) => node.branch === branch)])) as Record<TalentBranch, TalentNode[]>;
 
 const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }> = [
   { value: null, label: '随缘' },
@@ -54,42 +50,10 @@ const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }>
   { value: 'universal', label: ARCHETYPE_LABEL.universal },
 ];
 
-const PATH_COORDS: readonly StarCoord[] = [
-  { x: 50, y: 89 },
-  { x: 35, y: 76 },
-  { x: 64, y: 63 },
-  { x: 36, y: 50 },
-  { x: 64, y: 37 },
-  { x: 36, y: 24 },
-  { x: 50, y: 11 },
-];
-
-const SIDE_COORDS: Record<SideBranch, readonly StarCoord[]> = {
-  cave: [{ x: 14, y: 72 }, { x: 32, y: 42 }, { x: 51, y: 66 }, { x: 69, y: 38 }, { x: 86, y: 26 }],
-  sword: [{ x: 13, y: 74 }, { x: 31, y: 56 }, { x: 49, y: 44 }, { x: 68, y: 32 }, { x: 86, y: 22 }],
-  alchemy: [{ x: 14, y: 68 }, { x: 32, y: 38 }, { x: 50, y: 62 }, { x: 68, y: 36 }, { x: 86, y: 26 }],
-  fortune: [{ x: 14, y: 70 }, { x: 32, y: 52 }, { x: 51, y: 34 }, { x: 69, y: 54 }, { x: 86, y: 24 }],
-  spirit: [{ x: 14, y: 66 }, { x: 32, y: 36 }, { x: 50, y: 56 }, { x: 68, y: 30 }, { x: 86, y: 24 }],
-};
-
-function defaultSideBranch(unlocked: string[], wish: ArchetypeTag | null): SideBranch {
-  for (const branch of SIDE_BRANCH_ORDER) {
-    if (unlocked.some((id) => TALENT_MAP[id]?.branch === branch)) return branch;
-  }
-  if (wish) {
-    const match = SIDE_BRANCH_ORDER.find((branch) => TALENT_BRANCHES[branch].archetype === wish);
-    if (match) return match;
-  }
-  return 'sword';
-}
-
 export function TalentsPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
-  const [sideBranch, setSideBranch] = useState<SideBranch>(() => defaultSideBranch(state.unlockedTalents, state.wishArchetype));
-  const [mobileBranch, setMobileBranch] = useState<TalentBranch>(() =>
-    hasTalent(state, 'path_breath') ? defaultSideBranch(state.unlockedTalents, state.wishArchetype) : 'path',
-  );
+  const [branch, setBranch] = useState<TalentBranch>('path');
   const [litPulseId, setLitPulseId] = useState<string | null>(null);
   const [enlightFlash, setEnlightFlash] = useState<string | null>(null);
 
@@ -105,14 +69,6 @@ export function TalentsPanel() {
     return () => window.clearTimeout(timer);
   }, [enlightFlash]);
 
-  const nodesByBranch = useMemo(() => {
-    const grouped: Record<TalentBranch, TalentNode[]> = {
-      path: [], cave: [], sword: [], alchemy: [], fortune: [], spirit: [],
-    };
-    for (const node of TALENT_NODES) grouped[node.branch].push(node);
-    return grouped;
-  }, []);
-
   const conversionCost = deductionTalentCost(state);
   const exchangesRemaining = state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT && state.talentPointsEarned < TALENT_POINT_LIMIT;
   const canBurnSpirit = state.spirit >= DEDUCTION_SPIRIT_COST;
@@ -126,19 +82,6 @@ export function TalentsPanel() {
   const activeNodeId = sheet?.startsWith('talents:node:') ? sheet.slice('talents:node:'.length) : null;
   const activeNode = activeNodeId ? TALENT_MAP[activeNodeId] : null;
   const activeNodeStatus = activeNode ? talentUnlockStatus(state, activeNode) : null;
-
-  function branchStats(branch: TalentBranch) {
-    const nodes = nodesByBranch[branch];
-    const lit = nodes.filter((node) => hasTalent(state, node.id)).length;
-    const ready = nodes.some((node) => talentUnlockStatus(state, node) === 'available');
-    return { lit, total: nodes.length, ready };
-  }
-
-  function handleSelectSide(branch: SideBranch) {
-    setSideBranch(branch);
-    setMobileBranch(branch);
-    inkSynth.playChime(1);
-  }
 
   // Unified one-click 燃念悟道: burns Spirit into starlight deduction & immediately crystallizes a talent point when ready.
   function handleEnlighten() {
@@ -193,105 +136,54 @@ export function TalentsPanel() {
     closeSheet();
   }
 
-  function renderConstellation(branch: TalentBranch, coords: readonly StarCoord[], compactSpine = false) {
-    const nodes = nodesByBranch[branch];
-    const style = BRANCH_STYLE[branch];
-    const rootUnlocked = hasTalent(state, 'path_breath');
+  const nodes = branches[branch];
+  const style = BRANCH_STYLE[branch];
+  const common = nodes.filter((node) => !node.exclusiveGroup);
+  const coords = Object.fromEntries(nodes.map((node) => {
+    const index = common.indexOf(node);
+    if (branch === 'hybrid') return [node.id, { x: 21 + index % 3 * 29, y: index < 3 ? 29 : 69 }];
+    if (node.exclusiveGroup) {
+      const first = nodes.find((entry) => entry.exclusiveGroup === node.exclusiveGroup) === node;
+      return [node.id, { x: first ? 18 : 82, y: 43 }];
+    }
+    return [node.id, { x: index % 2 === 0 ? 43 : 57, y: 10 + index * (80 / (common.length - 1)) }];
+  }));
 
-    return (
-      <div
-        className={`talent-canvas ${compactSpine ? 'is-spine' : 'is-side'}`}
-        style={{ '--branch-pigment': style.pigment, '--branch-glow': style.glow } as CSSProperties}
-      >
-        <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {!compactSpine && (
-            <>
-              <circle cx="86" cy="24" r="14" className="talent-constellation-halo" vectorEffect="non-scaling-stroke" />
-              <circle cx="86" cy="24" r="22" className="talent-constellation-halo is-outer" vectorEffect="non-scaling-stroke" />
-            </>
-          )}
-          {!compactSpine && coords[0] && (
-            <line
-              x1="0"
-              y1={coords[0].y + 8}
-              x2={coords[0].x}
-              y2={coords[0].y}
-              className={`talent-edge ${rootUnlocked ? 'is-ready' : 'is-locked'}`}
-              vectorEffect="non-scaling-stroke"
-            />
-          )}
-          {nodes.map((node, index) => {
-            if (index === 0) return null;
-            const prev = coords[index - 1];
-            const curr = coords[index];
-            const prevLit = hasTalent(state, nodes[index - 1].id);
-            const currStatus = talentUnlockStatus(state, node);
-            const edgeState = currStatus === 'unlocked'
-              ? 'is-lit'
-              : prevLit && (currStatus === 'available' || currStatus === 'points')
-                ? 'is-ready'
-                : 'is-locked';
-            return (
-              <line
-                key={`${nodes[index - 1].id}-${node.id}`}
-                x1={prev.x}
-                y1={prev.y}
-                x2={curr.x}
-                y2={curr.y}
-                className={`talent-edge ${edgeState}`}
-                vectorEffect="non-scaling-stroke"
-              />
-            );
-          })}
-        </svg>
-
-        {nodes.map((node, index) => {
-          const coord = coords[index];
+  const constellation = (
+    <div className="talent-canvas talent-v5-stars" style={{
+      '--branch-pigment': style.pigment, '--branch-glow': `${style.pigment}55`,
+    } as CSSProperties}>
+      <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {nodes.map((node) => {
+          const from = node.requires && coords[node.requires];
+          const to = coords[node.id];
+          if (!from) return null;
           const status = talentUnlockStatus(state, node);
-          const isLit = status === 'unlocked';
-          const isReady = status === 'available';
-          const isPulse = litPulseId === node.id;
-          const realmName = getRealmByIndex(node.minRealm).name;
-
-          return (
-            <button
-              key={node.id}
-              type="button"
-              className={`talent-star-node ${node.keystone ? 'is-keystone' : ''} ${isPulse ? 'is-just-lit' : ''}`}
-              data-status={status}
-              style={{ left: `${coord.x}%`, top: `${coord.y}%` }}
-              onClick={() => openSheet(`talents:node:${node.id}`)}
-              aria-label={`${node.name}，${TALENT_BRANCHES[node.branch].name}，${
-                isLit ? '已参悟' : isReady ? `可参悟，消耗 ${node.cost} 悟道点` : `未解锁，需 ${realmName}`
-              }`}
-            >
-              <span className="talent-star-ring" aria-hidden="true">
-                <span className="talent-star-core">
-                  {isLit ? (
-                    <Check size={node.keystone ? 17 : 13} strokeWidth={2.6} />
-                  ) : status === 'realm' || status === 'prerequisite' ? (
-                    <Lock size={node.keystone ? 14 : 11} />
-                  ) : (
-                    <span className="talent-star-rune">{node.keystone ? style.rune : node.cost}</span>
-                  )}
-                </span>
-              </span>
-              <span className="talent-star-label">
-                <strong>{node.name}</strong>
-                {!isLit && (
-                  <small className="num-tabular">
-                    {status === 'realm' ? realmName.slice(0, 2) : `${node.cost}点`}
-                  </small>
-                )}
-              </span>
-            </button>
-          );
+          return <line key={node.id} x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+            className={`talent-edge ${status === 'unlocked' ? 'is-lit' : status === 'available' ? 'is-ready' : 'is-locked'}`}
+            vectorEffect="non-scaling-stroke" />;
         })}
-      </div>
-    );
-  }
-
-  const pathStats = branchStats('path');
+      </svg>
+      {nodes.map((node) => {
+        const point = coords[node.id];
+        const status = talentUnlockStatus(state, node);
+        const sealed = status === 'sealed';
+        return (
+          <button key={node.id} type="button" data-status={status}
+            className={`ink-action talent-star-node ${node.keystone ? 'is-keystone' : ''} ${litPulseId === node.id ? 'is-just-lit' : ''}`}
+            style={{ left: `${point.x}%`, top: `${point.y}%` }}
+            onClick={() => openSheet(`talents:node:${node.id}`)}
+            aria-label={`${node.name}，${sealed ? '已封缄' : status === 'unlocked' ? '已点亮' : '查看星印'}`}>
+            <span className="talent-star-ring" aria-hidden="true"><span className="talent-star-core">
+              {status === 'unlocked' ? <Check size={15} /> : sealed || status === 'realm' || status === 'fusion'
+                ? <Lock size={13} /> : <span className="talent-star-rune">{style.rune}</span>}
+            </span></span>
+            <span className="talent-star-label"><strong>{node.name}</strong>{sealed && <small>封缄</small>}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
   const statusBar = (
     <>
@@ -303,7 +195,7 @@ export function TalentsPanel() {
       {pendingPicks > 0 && (
         <button
           type="button"
-          className="ink-action glow-gold-ready talent-curated-btn num-tabular"
+          className="ink-action talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
           <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
@@ -325,7 +217,7 @@ export function TalentsPanel() {
           <div className="talent-control-actions">
             <button
               type="button"
-              className={`ink-action talent-convert-btn ${canConvertNow ? 'glow-gold-ready' : canBurnSpirit ? 'glow-jade-action' : ''}`}
+              className={`ink-action talent-convert-btn ${canBurnSpirit ? 'glow-jade-action' : ''}`}
               disabled={!canEnlighten}
               onClick={handleEnlighten}
               title="将神识化作星光与悟道点，并提升神识与气运"
@@ -358,7 +250,7 @@ export function TalentsPanel() {
                   <button
                     key={option.label}
                     type="button"
-                    className="wish-pill"
+                    className="ink-action wish-pill"
                     data-archetype={option.value ?? 'none'}
                     aria-pressed={active}
                     disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
@@ -373,83 +265,16 @@ export function TalentsPanel() {
           </div>
         </div>
 
-        {enlightFlash && (
-          <p className="talent-enlight-flash num-tabular" role="status">
-            <Sparkles size={13} aria-hidden="true" />{enlightFlash}
-          </p>
-        )}
+        {enlightFlash && <p className="sr-only" role="status">{enlightFlash}</p>}
 
-        <div className="talent-mobile-tabs" role="tablist" aria-label="切换星枝">
-          {(['path', ...SIDE_BRANCH_ORDER] as const).map((branch) => {
-            const meta = BRANCH_STYLE[branch];
-            const info = branchStats(branch);
-            const selected = mobileBranch === branch;
-            return (
-              <button
-                key={branch}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                className="talent-branch-pill"
-                style={{ '--branch-pigment': meta.pigment } as CSSProperties}
-                onClick={() => {
-                  setMobileBranch(branch);
-                  if (branch !== 'path') setSideBranch(branch);
-                  inkSynth.playChime(1);
-                }}
-              >
-                <span>{meta.short}</span>
-                <em className="num-tabular">{info.lit}/{info.total}</em>
-                {info.ready && <i className="talent-pill-dot" aria-label="可点亮" />}
-              </button>
-            );
-          })}
+        <div className="talent-v5-tabs" role="group" aria-label="切换星域" data-local-scroll>
+          {branchOrder.map((id) => (
+            <button key={id} type="button" aria-pressed={branch === id} className="ink-action talent-branch-pill"
+              style={{ '--branch-pigment': BRANCH_STYLE[id].pigment } as CSSProperties}
+              onClick={() => { setBranch(id); inkSynth.playChime(1); }}>{BRANCH_STYLE[id].short}</button>
+          ))}
         </div>
-
-        <div className="talent-constellation-grid" data-mobile-branch={mobileBranch}>
-          <section
-            className={`talent-pane talent-spine-pane ${mobileBranch === 'path' ? 'is-mobile-active' : ''}`}
-            aria-label="主干大道"
-          >
-            <header className="talent-pane-head">
-              <h3>主干大道</h3>
-              <span className="ink-tag ink-tag-gold num-tabular">{pathStats.lit}/{pathStats.total}</span>
-            </header>
-            {renderConstellation('path', PATH_COORDS, true)}
-          </section>
-
-          <section
-            className={`talent-pane talent-side-pane ${mobileBranch !== 'path' ? 'is-mobile-active' : ''}`}
-            aria-label={TALENT_BRANCHES[sideBranch].name}
-          >
-            <header className="talent-pane-head is-side">
-              <div className="talent-side-tabs" role="tablist" aria-label="五大旁系">
-                {SIDE_BRANCH_ORDER.map((branch) => {
-                  const meta = BRANCH_STYLE[branch];
-                  const info = branchStats(branch);
-                  const selected = sideBranch === branch;
-                  return (
-                    <button
-                      key={branch}
-                      type="button"
-                      role="tab"
-                      aria-selected={selected}
-                      className="talent-branch-pill"
-                      style={{ '--branch-pigment': meta.pigment } as CSSProperties}
-                      onClick={() => handleSelectSide(branch)}
-                    >
-                      <span>{meta.short}</span>
-                      <em className="num-tabular">{info.lit}/{info.total}</em>
-                      {info.ready && <i className="talent-pill-dot" aria-label="可点亮" />}
-                    </button>
-                  );
-                })}
-              </div>
-            </header>
-
-            {renderConstellation(sideBranch, SIDE_COORDS[sideBranch], false)}
-          </section>
-        </div>
+        {constellation}
       </div>
 
       {sheet && activeNode && activeNodeStatus && (
@@ -473,7 +298,7 @@ export function TalentsPanel() {
                 {activeNodeStatus === 'unlocked' && <span className="ink-tag ink-tag-jade">已参悟</span>}
               </div>
               <p className="talent-sheet-desc">
-                <TermText text={activeNode.description} />
+                {activeNode.description}
               </p>
             </div>
           </div>
@@ -489,6 +314,10 @@ export function TalentsPanel() {
                 <strong>{TALENT_MAP[activeNode.requires].name}</strong>
               </li>
             )}
+            {activeNode.hybridBranches?.map((id) => (
+              <li key={id}><span>{TALENT_BRANCHES[id].name}</span><strong>{branchInvestment(state.unlockedTalents, id)} / 3 星</strong></li>
+            ))}
+            {activeNodeStatus === 'sealed' && <li>另一星印已点亮，洗点后可重选。</li>}
             <li className={state.talentPoints >= activeNode.cost || activeNodeStatus === 'unlocked' ? 'is-met' : 'is-short'}>
               <span>悟道点</span>
               <strong>{activeNodeStatus === 'unlocked' ? '已入盘' : `${state.talentPoints} / ${activeNode.cost}`}</strong>
@@ -514,7 +343,7 @@ export function TalentsPanel() {
                     ? `需${getRealmByIndex(activeNode.minRealm).name}`
                     : activeNodeStatus === 'prerequisite'
                       ? `先悟${TALENT_MAP[activeNode.requires!].name}`
-                      : `悟道点不足`}
+                      : activeNodeStatus === 'sealed' ? '已封缄' : activeNodeStatus === 'fusion' ? '两系各需三星' : '悟道点不足'}
               </button>
             )}
           </div>

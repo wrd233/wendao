@@ -1,3 +1,4 @@
+import { hasTalent } from './talentEngine';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import type { RefiningTier } from '../data/refining';
 import type { GameState } from '../types/game';
@@ -8,13 +9,13 @@ import { advanceLightning, lightningGuard, strikeDuration } from './tribulationE
 
 export type RefiningPayment = 'stones' | 'karma';
 
-export function refiningCosts(state: Pick<GameState, 'activeDestinyId'>, tier: RefiningTier) {
-  const multiplier = destinyBonuses(state)?.refiningCost ?? 1;
+export function refiningCosts(state: Pick<GameState, 'activeDestinyId' | 'activeSchoolId' | 'unlockedTalents'>, tier: RefiningTier) {
+  const multiplier = (destinyBonuses(state)?.refiningCost ?? 1) * (state.activeSchoolId === 'taixu' ? .62 : 1);
   return {
     stones: Math.ceil(tier.stones * multiplier),
     karma: Math.ceil(tier.karma * multiplier),
     minSpirit: Math.ceil(tier.minSpirit * multiplier),
-    guardCost: Math.ceil(tier.guardCost * multiplier),
+    guardCost: Math.ceil(tier.guardCost * multiplier * (hasTalent(state, 'thunder_ward') ? .65 : 1)),
   };
 }
 

@@ -94,6 +94,9 @@ export const SCHOOL_CURATED_PRODUCTS = [
   product('curated', 'formation', '玄天定向匣', 'epic', 560, 'formation'),
   product('curated', 'fortune', '天机定向匣', 'mythic', 530, 'universal'),
   product('curated', 'bane', '九幽定向匣', 'epic', 520, 'poison'),
+  product('curated', 'vajra', '金刚秘藏', 'epic', 1900, 'universal'),
+  product('curated', 'storm', '太虚雷匣', 'epic', 2300, 'thunder'),
+  product('curated', 'astral', '古阁星匣', 'mythic', 2900, 'formation'),
 ];
 
 export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS].map((item) => [item.id, item]));

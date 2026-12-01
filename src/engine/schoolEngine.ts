@@ -1,4 +1,4 @@
-import { MAX_SCHOOL_RANK, SCHOOL_RANK_DUELS, SCHOOLS, type SchoolId } from '../data/schools';
+import { MAX_SCHOOL_RANK, SCHOOL_RANK_DUELS, schoolMinRealm, SCHOOLS, type SchoolId } from '../data/schools';
 import type { AttributeId, SixAttributes } from '../types/attributes';
 import type { GameState } from '../types/game';
 import { computeSixAttributes } from './attributeEngine';
@@ -15,17 +15,17 @@ export function schoolAdmission(state: GameState, id: SchoolId, cave = evaluateG
     gates.push({ id: 'formations', required: school.caveRequirement.formations, current: cave.formations.length },
       { id: 'buildings', required: school.caveRequirement.buildings, current: cave.cells.flat().filter((cell) => cell.effectiveLevel > 0).length });
   }
-  return { gates, eligible: state.realmIndex >= 2 && !state.activeSchoolId && gates.every(({ current, required }) => current >= required) };
+  return { gates, eligible: state.realmIndex >= schoolMinRealm(school) && !state.activeSchoolId && gates.every(({ current, required }) => current >= required) };
 }
 
 export function joinSchool(state: GameState, id: SchoolId) {
   if (state.activeSchoolId || state.realmIndex < 2 || !Object.hasOwn(SCHOOLS, id) || !schoolAdmission(state, id).eligible) return null;
-  return { activeSchoolId: id, schoolRank: 1 as const };
+  return { activeSchoolId: id, schoolRank: SCHOOLS[id].minRealm ? 0 as const : 1 as const };
 }
 
 export function nextSchoolDuel({ activeSchoolId, schoolRank }: Pick<GameState, 'activeSchoolId' | 'schoolRank'>) {
-  return activeSchoolId && schoolRank > 0 && schoolRank < MAX_SCHOOL_RANK
-    ? SCHOOL_RANK_DUELS[activeSchoolId][schoolRank - 1] : null;
+  if (!activeSchoolId || schoolRank >= MAX_SCHOOL_RANK) return null;
+  return SCHOOL_RANK_DUELS[activeSchoolId].find((gate) => gate.nextRank === schoolRank + 1) ?? null;
 }
 
 export function promoteSchoolRank(state: GameState, gateId?: string): Partial<GameState> | null {

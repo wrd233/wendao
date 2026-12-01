@@ -1,4 +1,5 @@
-import { ASCENSION_RITE } from '../../data/ascension';
+import { ASCENSION_RITE } from "../../data/ascension";
+import { ascensionSpiritCost } from '../../engine/ascensionEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { SystemId } from '../../types/game';
 import { InkDialog } from './InkDialog';
@@ -7,12 +8,13 @@ import { LightningRitual } from './LightningRitual';
 export function AscensionModal({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const trial = useGameStore((state) => state.ascensionTrial);
   const result = useGameStore((state) => state.ascensionResult);
+  const unlockedTalents = useGameStore((state) => state.unlockedTalents);
   const spirit = useGameStore((state) => state.spirit);
   const guard = useGameStore((state) => state.defendAscension);
   const dismiss = useGameStore((state) => state.dismissAscensionResult);
   if (trial) return (
     <LightningRitual title={ASCENSION_RITE.name} eyebrow="飞升上界" trial={trial} maxHp={trial.maxHp}
-      spirit={spirit} spiritCost={ASCENSION_RITE.spiritCost} onGuard={guard}
+      spirit={spirit} spiritCost={ascensionSpiritCost({ unlockedTalents })} onGuard={guard}
       hint="九雷三重。雷眼明亮时，可动用神识、法宝或已织法则。"
       ascension={{ phases: ASCENSION_RITE.phases, lawCharges: trial.lawCharges, onLawGuard: () => guard('law') }} />
   );

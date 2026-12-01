@@ -5,6 +5,7 @@ import { LightningRitual } from './LightningRitual';
 import { InkDialog } from './InkDialog';
 
 export function TribulationModal() {
+  const talents = useGameStore((state) => state.unlockedTalents);
   const trial = useGameStore((state) => state.tribulation);
   const result = useGameStore((state) => state.tribulationResult);
   const spirit = useGameStore((state) => state.spirit);
@@ -41,6 +42,6 @@ export function TribulationModal() {
 
   if (!trial) return null;
   return <LightningRitual eyebrow="九霄渡劫" title={`引雷 · ${realm.name}`} trial={trial} spirit={spirit} maxHp={100}
-    spiritCost={spiritGuardCost(trial.targetRealmIndex)} onGuard={guardTribulation}
+    spiritCost={spiritGuardCost(trial.targetRealmIndex, { unlockedTalents: talents })} onGuard={guardTribulation}
     hint="朱砂亮起时可护持。化去天雷可积攒渡劫底蕴。" />;
 }

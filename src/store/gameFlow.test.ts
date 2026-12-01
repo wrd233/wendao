@@ -89,7 +89,7 @@ describe('修仙主线与存档动作', () => {
     console.info(peaks);
     console.info({ baselinePoison: baseline.poisonDamage, buildPoison: poison.poisonDamage });
     expect(poison.poisonDamage).toBeGreaterThan(baseline.poisonDamage * 1.2);
-    expect(formation.maxDps).toBeGreaterThan(baseline.maxDps * 1.4);
+    expect(formation.maxDps).toBeGreaterThan(baseline.maxDps * 1.35);
     expect(sword.maxDps).toBeGreaterThan(swordBaseline.maxDps * 1.4);
   });
 

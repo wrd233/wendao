@@ -2,10 +2,12 @@ import { useEffect, useState, type CSSProperties } from 'react';
 import { Award, Check, Compass, Crown, ScrollText, ShieldCheck, Sparkles, Store, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
+import { getRealmByIndex } from '../../data/realms';
+import { ItemTile } from '../visuals/ItemTile';
 import { BAZAAR_PRODUCT_MAP } from '../../data/bazaar';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import {
-  MAX_SCHOOL_RANK, SCHOOL_LIST, SCHOOL_RANK_TITLES, SCHOOLS, schoolRankScale,
+  MAX_SCHOOL_RANK, SCHOOL_LIST, SCHOOL_RANK_TITLES, SCHOOLS, schoolMinRealm, schoolRankScale,
   type SchoolId, type SchoolRank,
 } from '../../data/schools';
 import { computeSixAttributes } from '../../engine/attributeEngine';
@@ -51,6 +53,9 @@ export const SCHOOL_THEME: Record<SchoolId, SchoolTheme> = {
     pigment: '#c797f7', glow: '#b07aeb55', bgTint: '#2d1c42b8',
     glyph: { kind: 'basin', tone: 'violet' },
   },
+  jingang: { short: '金刚', sealChar: '金', epithet: '不动如岳', pigment: '#e5b95c', glow: '#e5b95c55', bgTint: '#0d1118b8', glyph: { kind: 'stele', tone: 'gold' } },
+  taixu: { short: '太虚', sealChar: '雷', epithet: '万雷朝阙', pigment: '#a855f7', glow: '#a855f755', bgTint: '#0d1118b8', glyph: { kind: 'sigil', tone: 'violet' } },
+  xingqiong: { short: '星穹', sealChar: '星', epithet: '诸天垂象', pigment: '#4fd1c5', glow: '#4fd1c555', bgTint: '#0d1118b8', glyph: { kind: 'cosmos', tone: 'jade' } },
   jiuyou: {
     short: '九幽', sealChar: '煞', epithet: '以煞养道',
     pigment: '#f08270', glow: '#df614e55', bgTint: '#3f1b1ab8',
@@ -64,7 +69,7 @@ interface ActiveSchoolDuel {
   runKey: number;
   gateId: string;
   gateName: string;
-  nextRank: Exclude<SchoolRank, 1>;
+  nextRank: SchoolRank;
   talentPoints: number;
   tokens: number;
   prevScale: number;
@@ -95,7 +100,7 @@ export function SchoolPanel() {
   const activeId = state.activeSchoolId;
   const activeSchool = activeId ? SCHOOLS[activeId] : null;
   const activeTheme = activeId ? SCHOOL_THEME[activeId] : null;
-  const currentRank = (activeId ? Math.max(1, state.schoolRank) : 0) as SchoolRank | 0;
+  const currentRank = state.schoolRank;
   const currentRankTitle = currentRank > 0 ? SCHOOL_RANK_TITLES[currentRank - 1] : null;
   const currentScale = schoolRankScale(currentRank);
   const nextDuel = nextSchoolDuel(state);
@@ -124,7 +129,7 @@ export function SchoolPanel() {
   function handleStartRankDuel() {
     const gate = nextSchoolDuel(useGameStore.getState());
     if (!gate) return;
-    const curRank = Math.max(1, useGameStore.getState().schoolRank) as SchoolRank;
+    const curRank = useGameStore.getState().schoolRank;
     setActiveDuel((prev) => ({
       runKey: (prev?.runKey ?? 0) + 1,
       gateId: gate.id,
@@ -146,27 +151,12 @@ export function SchoolPanel() {
       <span className="school-seals-title">
         <Award size={13} aria-hidden="true" />道印 <b className="num-tabular">{state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</b>
       </span>
-      <div className="school-seals-row">
+      <div className="school-seals-row" data-local-scroll>
         {SCHOOL_LIST.map(([id, entry]) => {
           const theme = SCHOOL_THEME[id];
           const earned = state.earnedSchoolSeals.includes(id);
-          const isCurrent = activeId === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              className={`school-seal-slot ${earned ? 'is-earned' : 'is-unearned'} ${isCurrent ? 'is-current' : ''}`}
-              style={{ '--school-pigment': theme.pigment, '--school-glow': theme.glow } as CSSProperties}
-              onClick={() => openSheet(`school:detail:${id}`)}
-              title={`${entry.name}道印：${entry.seal}`}
-              aria-label={`${entry.name}道印，${earned ? '已刻' : '待拓'}`}
-            >
-              <span className="school-seal-carve" aria-hidden="true">{theme.sealChar}</span>
-              <span className="school-seal-copy">
-                <strong>{theme.short}</strong>
-              </span>
-            </button>
-          );
+          return <ItemTile key={id} name={`${entry.name}道印`} short={theme.short} glyph={theme.glyph}
+            rank={earned ? 'epic' : 'rare'} badge={earned ? '已刻' : '待拓'} onClick={() => openSheet(`school:detail:${id}`)} />;
         })}
       </div>
     </div>
@@ -224,67 +214,28 @@ export function SchoolPanel() {
   return (
     <SceneFrame variant="school" title="天下名门" status={statusBar} tools={sealsDock}>
       {!activeId || !activeSchool || !activeTheme ? (
-        <div className="school-gates-stage" data-local-scroll aria-label="五大名门">
-          <div className="school-gates-grid">
-            {SCHOOL_LIST.map(([id, entry]) => {
-              const theme = SCHOOL_THEME[id];
-              const { eligible, gates } = schoolAdmission(state, id, cave, attributes);
-              const earned = state.earnedSchoolSeals.includes(id);
-
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  className={`school-plaque-card ${eligible ? 'is-eligible' : ''}`}
-                  style={{
-                    '--school-pigment': theme.pigment,
-                    '--school-glow': theme.glow,
-                    '--school-tint': theme.bgTint,
-                  } as CSSProperties}
-                  onClick={() => openSheet(`school:detail:${id}`)}
-                  aria-label={`${entry.name}，${eligible ? '可拜入' : '查看门槛'}`}
-                >
-                  <div className="school-plaque-top">
-                    <span className="school-plaque-seal" aria-hidden="true">{theme.sealChar}</span>
-                    <div className="school-plaque-badges">
-                      {eligible ? (
-                        <span className="school-eligible-pill">可拜入</span>
-                      ) : (
-                        <span className="school-arch-pill">{ARCHETYPE_LABEL[entry.archetype]}</span>
-                      )}
-                      {earned && <span className="school-seal-done-tag">已印</span>}
-                    </div>
-                  </div>
-
-                  <div className="school-plaque-emblem">
-                    <InkGlyph {...theme.glyph} className="school-plaque-glyph" />
-                  </div>
-
-                  <div className="school-plaque-title">
-                    <h3>{entry.name}</h3>
-                  </div>
-
-                  <div className="school-gate-bars num-tabular">
-                    {gates.map(({ id: gateId, current, required }) => {
-                      const pct = Math.min(100, Math.round((current / Math.max(1, required)) * 100));
-                      const met = current >= required;
-                      return (
-                        <div key={gateId} className={`school-gate-row ${met ? 'is-met' : ''}`}>
-                          <div className="school-gate-meta">
-                            <span>{GATE_LABELS[gateId]}</span>
-                            <strong>{Math.floor(current)}/{required}</strong>
-                          </div>
-                          <div className="school-gate-track" aria-hidden="true">
-                            <span style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+        <div className="school-gates-stage" data-local-scroll aria-label="天下名门">
+          {[false, true].map((hidden) => (
+            <section key={String(hidden)} className="school-v5-group">
+              <h3>{hidden ? '隐世大宗' : '初阶名门'}</h3>
+              <div className="school-gates-grid">
+                {SCHOOL_LIST.filter(([, entry]) => !!entry.minRealm === hidden).map(([id, entry]) => {
+                  const theme = SCHOOL_THEME[id];
+                  const { eligible, gates } = schoolAdmission(state, id, cave, attributes);
+                  const veiled = hidden && state.realmIndex < schoolMinRealm(entry);
+                  const missing = gates.filter(({ current, required }) => current < required).map(({ id }) => GATE_LABELS[id]);
+                  return (
+                    <button key={id} type="button" className={`ink-action school-v5-plaque ${veiled ? 'is-veiled' : ''}`}
+                      onClick={() => openSheet(`school:detail:${id}`)}>
+                      <InkGlyph {...theme.glyph} />
+                      <strong>{entry.name}</strong>
+                      <span>{eligible ? '可拜入' : veiled ? `需${getRealmByIndex(schoolMinRealm(entry)).name}` : `待修${missing.join('、')}`}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
         </div>
       ) : (
         <div
@@ -312,14 +263,14 @@ export function SchoolPanel() {
                     <span className="ink-tag ink-tag-jade">道印成</span>
                   )}
                 </div>
-                <p className="school-hall-epithet"><TermText text={activeSchool.privileges} /></p>
+                <p className="school-hall-epithet">{activeTheme.epithet}</p>
               </div>
               <button
                 type="button"
                 className="ink-action school-directory-btn"
                 onClick={() => openSheet('school:directory')}
               >
-                <Compass size={14} aria-hidden="true" />五门录
+                <Compass size={14} aria-hidden="true" />八门录
               </button>
             </div>
           </section>
@@ -473,14 +424,14 @@ export function SchoolPanel() {
                 {activeId === detailId && <span className="ink-tag ink-tag-jade">已拜入</span>}
                 {state.earnedSchoolSeals.includes(detailId) && <span className="ink-tag ink-tag-gold">道印已刻</span>}
               </div>
-              <p><TermText text={detailSchool.privileges} /></p>
+              <p>{detailSchool.privileges}</p>
             </div>
           </div>
 
           <div className="school-sheet-sections">
             <div className="school-sheet-block">
               <h4><ShieldCheck size={13} aria-hidden="true" /> 准入门槛</h4>
-              {state.realmIndex < 2 && <p className="school-sheet-warn">需筑基初期。</p>}
+              {state.realmIndex < schoolMinRealm(detailSchool) && <p className="school-sheet-warn">需{getRealmByIndex(schoolMinRealm(detailSchool)).name}。</p>}
               <div className="school-sheet-gates num-tabular">
                 {detailAdmission.gates.map(({ id: gateId, current, required }) => {
                   const met = current >= required;

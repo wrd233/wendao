@@ -111,6 +111,7 @@ export interface DerivedStats {
     heartDemonPrimer: number;
     openingSwordIntent: number;
   };
+  style?: ReturnType<typeof import('../engine/combat/styleEffects').combatStyle>;
   lawRules?: LawRules;
   activeLawIds?: string[];
   /** 便于 UI 透明展示跨系统黑科技桥接数值 */

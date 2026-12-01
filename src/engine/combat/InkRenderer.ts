@@ -240,10 +240,10 @@ export function drawEnemyShots(ctx: CanvasRenderingContext2D, shots: readonly En
 
 export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
   vx: number; vy: number; tailX: number; tailY: number; bendX: number; bendY: number;
-  critCount: number; count: number;
+  critCount: number; count: number; heavy?: boolean;
 }) {
   const critical = sword.critCount > 0;
-  const width = Math.min(2.2, 1 + .16 * (sword.count - 1));
+  const width = sword.heavy ? 3 : Math.min(2.2, 1 + .16 * (sword.count - 1));
   const { x, y, vx, vy } = sword;
   ctx.strokeStyle = critical ? '#e3a74c6b' : '#60d7c066';
   ctx.lineWidth = 5 * width;
@@ -258,7 +258,7 @@ export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
   const speed = Math.sqrt(vx * vx + vy * vy) || 1;
   const ux = vx / speed;
   const uy = vy / speed;
-  const tip = critical ? 20 : 17;
+  const tip = sword.heavy ? 32 : critical ? 20 : 17;
   const edge = (critical ? 4 : 3) * width;
   ctx.fillStyle = critical ? '#e3a74c' : '#60d7c0';
   ctx.beginPath();

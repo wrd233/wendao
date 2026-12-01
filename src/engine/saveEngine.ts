@@ -2,7 +2,7 @@ import { ARENA_MASTER_MAP, type MasterId } from '../data/arena';
 import { MAX_SCHOOL_RANK, SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId, type SchoolRank } from '../data/schools';
 import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
 import { CURATED_OPTION_MAP } from './curatedPickEngine';
-import { realmTalentMilestones, towerTalentMilestones } from './talentEngine';
+import { talentBranchGate, realmTalentMilestones, towerTalentMilestones } from './talentEngine';
 import { BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
 import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { ARCHETYPE_LABEL } from '../data/roguelike';
@@ -506,12 +506,12 @@ function normalizeV44(data: Record<string, unknown>, realm: number, wave: number
   }
   const talentPointsEarned = Math.floor(number(data.talentPointsEarned, 0, TALENT_POINT_LIMIT));
   const selected = ids(data.unlockedTalents, TALENT_MAP);
-  const valid = new Set<string>();
+  const valid: string[] = [];
   let talentPoints = talentPointsEarned;
   for (const node of TALENT_NODES) {
     if (selected.includes(node.id) && realm >= node.minRealm && talentPoints >= node.cost &&
-      (!node.requires || valid.has(node.requires))) {
-      valid.add(node.id);
+      (!node.requires || valid.includes(node.requires)) && !talentBranchGate(valid, node)) {
+      valid.push(node.id);
       talentPoints -= node.cost;
     }
   }
@@ -524,7 +524,7 @@ function normalizeV44(data: Record<string, unknown>, realm: number, wave: number
   const queuedCuratedPicks = pendingCuratedPick && Array.isArray(data.queuedCuratedPicks)
     ? data.queuedCuratedPicks.map((wish) => ownId(wish, ARCHETYPE_LABEL) as GameState['wishArchetype']) : [];
   return {
-    talentPoints, talentPointsEarned, unlockedTalents: selected.filter((id) => valid.has(id)),
+    talentPoints, talentPointsEarned, unlockedTalents: selected.filter((id) => valid.includes(id)),
     rewardedTalentKeystones: ids(data.rewardedTalentKeystones, TALENT_MAP).filter((id) => TALENT_MAP[id].keystone),
     talentRespecs: Math.floor(number(data.talentRespecs, 0)),
     deductionTalentExchanges: Math.floor(number(data.deductionTalentExchanges, 0, DEDUCTION_EXCHANGE_LIMIT)),
@@ -584,7 +584,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
 
     const activeSchoolId = data.schemaVersion >= 14 && index >= 2 ? ownId(data.activeSchoolId, SCHOOLS) as SchoolId | null : null;
     const schoolRank = activeSchoolId
-      ? Math.max(1, Math.floor(number(data.schemaVersion >= 15 ? data.schoolRank : undefined, 1, MAX_SCHOOL_RANK))) as SchoolRank
+      ? Math.max(SCHOOLS[activeSchoolId].minRealm ? 0 : 1, Math.floor(number(data.schemaVersion >= 15 ? data.schoolRank : undefined, 1, MAX_SCHOOL_RANK))) as SchoolRank | 0
       : 0;
     const earnedSchoolSeals = data.schemaVersion >= 14 ? ids(data.earnedSchoolSeals, SCHOOLS) as SchoolId[] : [];
     const gacha = hasMarketData ? normalizeGacha(data.gacha) : initial.gacha;

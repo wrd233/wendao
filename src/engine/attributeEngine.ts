@@ -3,7 +3,7 @@ import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
 import { TALENT_MAP } from '../data/talents';
 import { SOFT_CAPS } from '../data/balance';
-import { hasTalent, spiritResonance } from './talentEngine';
+import { goldenPill, hasTalent, spiritResonance } from './talentEngine';
 import { ATTRIBUTE_BASE, ATTRIBUTE_LABELS, ATTRIBUTE_STAT_WEIGHTS, BODY_TEMPER_SCALE } from '../data/attributes';
 import { POCKET_CORE_BUILDING } from '../data/buildings';
 import type { AttributeId, AttributeSource, SixAttributes } from '../types/attributes';
@@ -48,7 +48,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1 + .18 * schoolRankScale(state.schoolRank),
   });
   const activeTriggers: TriggerRule[] = [];
-  let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || state.activeSchoolId === 'jiuyou';
+  let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || hasTalent(state, 'alchemy_plague') || state.activeSchoolId === 'jiuyou';
   let hasCaveLaserBridge = hasTalent(state, 'cave_ray');
   const currentLaws = lawRules(state);
   const baneSeal = state.earnedSchoolSeals.includes('jiuyou') ? 1.30 : 1;
@@ -279,7 +279,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
     (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight * spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
   const sect = sectFormationBasis(state, sectMore);
-  const baneToxicity = effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
+  const baneToxicity = goldenPill(state) ? 0 : effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
   const baneHeartDemon = effectiveHeartDemon(state.heartDemon, SOFT_CAPS.heartDemon.threshold * baneSeal);
   const attributes = readAttributes(state, caveEval, modifiers, {
     baneToxicity, baneHeartDemon, tower, sectDamage: sect.damage,
@@ -352,6 +352,9 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
     add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
     add(id, '上界道果', state.immortalRank * 110);
+    if (id === 'physique' && state.earnedSchoolSeals.includes('jingang')) add(id, '金刚道印', 95);
+    if (id === 'spiritSense' && state.earnedSchoolSeals.includes('taixu')) add(id, '太虚道印', 95);
+    if (id === 'fortune' && state.earnedSchoolSeals.includes('xingqiong')) add(id, '星穹道印', 95);
   }
   add('physique', '九霄渡劫', 6 * state.tribulationFoundation);
   add('physique', '宗门香火', 12 * Math.log1p(state.sect.faith / 480));

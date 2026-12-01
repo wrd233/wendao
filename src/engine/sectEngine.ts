@@ -126,7 +126,7 @@ export function advanceSect(state: GameState, elapsedSec: number) {
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
   const resonance = spiritResonance(state);
-  const faithMultiplier = resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
+  const faithMultiplier = (hasTalent(state, 'spirit_clones') ? 2 : 1) * resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {
     const vein = VEIN_MAP[id];

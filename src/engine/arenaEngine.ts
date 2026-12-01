@@ -56,7 +56,10 @@ export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPl
   return {
     maxHp: 106 * 1.16 ** (realmIndex - 1) * stats.playerHealthMultiplier,
     damageReduction: stats.playerDamageReduction,
-    swordDamage,
+    swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
+    style: stats.style,
+    thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
+    poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),
     swordInterval: Math.max(.38, .68 / Math.pow(stats.swordAttackSpeed / 1.1, .4)),
     ultimateDamage: swordDamage * 5.2 * Math.sqrt(stats.ultimateDamageMultiplier),
   };

@@ -95,7 +95,7 @@ export function caveRules(state: GameState): CaveRules {
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
     blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
     leylineAmplification: hasTalent(state, 'cave_eye') ? 1.75 : 1,
-    formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + .15 * Number(state.activeSchoolId === 'xuantian') * schoolRankScale(state.schoolRank),
+    formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + (.15 * Number(state.activeSchoolId === 'xuantian') + .26 * Number(state.activeSchoolId === 'xingqiong')) * schoolRankScale(state.schoolRank),
     doublePillBonus: hasTalent(state, 'alchemy_fire') ? .30 : 0,
     warmthBonus: hasTalent(state, 'sword_warmth') ? 1.80 : 1,
   };

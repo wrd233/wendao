@@ -1,3 +1,4 @@
+import { goldenPill, hasTalent } from './talentEngine';
 import { schoolLegacy } from './schoolEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
@@ -38,10 +39,13 @@ export function startAscension(state: GameState): AscensionTrial | null {
   return {
     ...trial, hp: maxHp, maxHp,
     lawCharges: activeLaws(state).length,
-    strain: state.activeSchoolId === 'jiuyou' ? 0 : Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
+    strain: state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
     inheritance: validEpochInheritance(state, state.epochInheritance),
   };
 }
+
+export const ascensionSpiritCost = (state: Pick<GameState, 'unlockedTalents'>) =>
+  Math.ceil(ASCENSION_RITE.spiritCost * (hasTalent(state, 'thunder_ward') ? .65 : 1));
 
 export function guardAscension(state: GameState, guard: 'spirit' | 'relic' | 'law'): Pick<GameState, 'ascensionTrial' | 'spirit'> | null {
   const trial = state.ascensionTrial;
@@ -50,7 +54,7 @@ export function guardAscension(state: GameState, guard: 'spirit' | 'relic' | 'la
     if (trial.lawCharges < 1) return null;
     return { ascensionTrial: { ...trial, guard, lawCharges: trial.lawCharges - 1 }, spirit: state.spirit };
   }
-  const defense = lightningGuard(trial, guard, state.spirit, ASCENSION_RITE.spiritCost);
+  const defense = lightningGuard(trial, guard, state.spirit, ascensionSpiritCost(state));
   return defense ? { ascensionTrial: defense.trial, spirit: defense.spirit } : null;
 }
 

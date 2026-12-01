@@ -72,7 +72,7 @@ export function drawTreasurePool(
   if (!state.unlockedSystems.includes('market') || state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const limits = treasurePityLimits(state);
-  const elevated = hasTalent(state, 'fortune_embodied') ? fortune : 0;
+  const elevated = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortune : 0;
   const pool = TREASURE_POOL.filter((item) => !item.upperRealm || state.ascensionCount > 0);
   const items: DrawResultItem[] = [];
   let nextState: Partial<TreasureInventory> = { gacha: state.gacha };

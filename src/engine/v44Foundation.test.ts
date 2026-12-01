@@ -27,9 +27,8 @@ const setup = (realmIndex: number, seed = 1000) => ({
 afterEach(() => set(useGameStore.getInitialState(), true));
 
 describe('V4.4 问道星盘与师门', () => {
-  it('破境与塔层只发当世点，五条旁系有前置，洗点退回投入且质变择宝发放一次', () => {
-    expect(TALENT_NODES).toHaveLength(32);
-    expect(TALENT_NODES.filter((node) => node.keystone)).toHaveLength(5);
+  it('破境与塔层只发当世点，旧剑道旁系有前置，洗点退回投入且质变择宝发放一次', () => {
+    expect(TALENT_NODES.filter((node) => node.branch === 'path')).toHaveLength(7);
     const first = { ...setup(0), qi: 200 };
     set(first);
     get().attemptBreakthrough();
@@ -43,7 +42,7 @@ describe('V4.4 问道星盘与师门', () => {
     expect(get().talentPoints).toBe(3);
 
     set({ ...setup(6), talentPoints: 12, talentPointsEarned: 12, deductionPoints: 50, spirit: 1_000 });
-    const sword = TALENT_NODES.filter((node) => node.branch === 'sword');
+    const sword = TALENT_NODES.filter((node) => node.branch === 'sword').slice(0, 5);
     expect(get().unlockTalent(sword[0].id)).toBe(false);
     expect(get().convertDeductionToTalentPoint()).toBe(true);
     expect(get().unlockTalent('path_breath')).toBe(true);
@@ -73,7 +72,7 @@ describe('V4.4 问道星盘与师门', () => {
     const layout = [...CAVE_LOOP, [0, 4, 'pill_furnace_node'], [4, 0, 'meditation_mat'], [4, 4, 'sword_pool']] as const;
     for (const [row, col, id] of layout) state.caveGrid[row][col] = buildCaveCell(row, col, id, 1000);
     state.discoveredCodex = [...state.discoveredCodex, ...Array.from({ length: 12 }, (_, index) => `fixture_${index}`)];
-    for (const [id, school] of SCHOOL_LIST) {
+    for (const [id, school] of SCHOOL_LIST.filter(([, school]) => !school.minRealm)) {
       const check = schoolAdmission(state, id);
       expect(check.gates.map((gate) => gate.id)).toEqual([
         ...Object.keys(school.requirements), ...('caveRequirement' in school ? ['formations', 'buildings'] : []),

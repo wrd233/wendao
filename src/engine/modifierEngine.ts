@@ -1,3 +1,4 @@
+import { combatStyle } from './combat/styleEffects';
 import { realmForce } from '../data/heartDemon';
 import { schoolRankScale } from '../data/schools';
 import { BODY_TEMPER_SCALE, fortunePotential } from '../data/attributes';
@@ -58,6 +59,7 @@ export function computeDerivedStats(
 ): DerivedStats & { combatLayers: CombatLayers } {
   const { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny } = computeAttributeBasis(state, caveEval);
+  const style = combatStyle(state);
   const active = new Set(caveEval.formations.map(({ id }) => id));
   const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
@@ -75,8 +77,8 @@ export function computeDerivedStats(
   }
 
   let laserDpsFromCaveQi = 0;
-  if (hasCaveLaserBridge && caveEval.totalQiPerSec > 0) {
-    const conversion = hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 : .85;
+  if ((hasCaveLaserBridge || hasTalent(state, 'cave_battle')) && caveEval.totalQiPerSec > 0) {
+    const conversion = hasTalent(state, 'cave_battle') ? 3 : hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 : .85;
     laserDpsFromCaveQi = caveEval.totalQiPerSec * conversion;
   }
 
@@ -84,10 +86,10 @@ export function computeDerivedStats(
   const spiritMax = computeStat('spiritMax', modifiers);
   // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
   const effectiveSwordCount = computeStat('swordCount', modifiers);
-  const swordCount = Math.max(1, Math.floor(effectiveSwordCount));
+  const swordCount = style.heavySword ? 1 : Math.max(1, Math.floor(effectiveSwordCount));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
-    (effectiveSwordCount / swordCount);
-  const fortuneConversion = hasTalent(state, 'fortune_embodied') ? fortunePotential(fortune.value) : 0;
+    (style.heavySword ? 1 : effectiveSwordCount / swordCount);
+  const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune.value) : 0;
   const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion);
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus + .95 * fortuneConversion;
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1);
@@ -99,6 +101,9 @@ export function computeDerivedStats(
   const temper = Math.sqrt(state.bodyTemperExp / BODY_TEMPER_SCALE);
   // 淬体直接增强飞剑和星轨，共用有上限的独立乘区。
   const temperedMight = 1 + .65 * temper / (3 + temper);
+  if (hasTalent(state, 'body_blood')) modifiers.push({
+    id: 'body_blood', source: '气血如洪', stat: 'swordDamage', bucket: 'flat', value: physique.value * .12,
+  });
   const combatLayers: CombatLayers = {
     sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * resonance * temperedMight),
     poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1)),
@@ -110,11 +115,11 @@ export function computeDerivedStats(
 
   return {
     attributes,
-    playerHealthMultiplier: physique.effects.healthMultiplier,
-    playerDamageReduction: physique.effects.damageReduction,
+    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1),
+    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard),
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
-      .08 * Number(hasTalent(state, 'alchemy_herbs')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
+      .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
       .03 * Number(state.earnedSchoolSeals.includes('baicao')),
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,
@@ -147,6 +152,7 @@ export function computeDerivedStats(
       heartDemonPrimer: baneTalent ? baneHeartDemon * .8 : 0,
       openingSwordIntent: state.activeSchoolId === 'qingyun' ? 1 : 0,
     },
+    style,
     lawRules: rules,
     activeLawIds: activeLaws(state).map((law) => law.id),
     combatLayers,

@@ -57,6 +57,7 @@ interface SwordProj {
   critDamage: number;
   count: number;
   targetId: number;
+  heavy?: boolean;
 }
 
 interface VisualEffect {
@@ -139,6 +140,7 @@ interface CombatStats {
   triggers: ReadonlySet<TriggerRule['effectKey']>;
   laws: NonNullable<DerivedStats['lawRules']>;
   talents: DerivedStats['talentCombat'];
+  style: DerivedStats['style'];
 }
 
 function distanceSquared(x: number, y: number, tx: number, ty: number): number {
@@ -219,6 +221,7 @@ export class CombatEngine {
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
+  private openingBossHit = true;
   private laserTimer = 0;
   private sectTimer = 0;
   private ultimateCharge = 35;
@@ -543,6 +546,7 @@ export class CombatEngine {
 
   private setupWave(waveNum: number): void {
     this.segment = getTowerSegment(waveNum);
+    this.openingBossHit = true;
     this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
     const abyss = this.segment.abyss;
@@ -614,7 +618,7 @@ export class CombatEngine {
 
     const stats = {
       swordDamage,
-      swordCount: Math.min(16, Math.floor(swordCount)),
+      swordCount: base.style?.heavySword ? 1 : Math.min(16, Math.floor(swordCount)),
       swordSpeed: Math.min(12, swordSpeed * (1 + swordSpeedAdditive)),
       critChance,
       critMult,
@@ -630,6 +634,7 @@ export class CombatEngine {
       triggers,
       laws: base.lawRules ?? {},
       talents: base.talentCombat,
+      style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
     return stats;
@@ -865,7 +870,7 @@ export class CombatEngine {
       const dy = this.player.y - enemy.y;
       const distance = Math.hypot(dx, dy) || 1;
       if (enemy.kind === 'boss') {
-        if (this.boss) this.updateBoss(this.boss, dx, dy, distance, dt);
+        if (this.boss) this.updateBoss(this.boss, dx, dy, distance, dt, stats);
       } else {
         let forward = 1;
         let flank = 0;
@@ -896,12 +901,12 @@ export class CombatEngine {
     }
   }
 
-  private updateBoss(boss: TowerBoss, dx: number, dy: number, distance: number, dt: number): void {
+  private updateBoss(boss: TowerBoss, dx: number, dy: number, distance: number, dt: number, stats: CombatStats): void {
     const enemy = boss.enemy;
     const wasIntro = boss.introLeft > 0;
     boss.introLeft = Math.max(0, boss.introLeft - dt);
     boss.phaseGuard = Math.max(0, boss.phaseGuard - dt);
-    this.ultimateCharge = Math.min(100, this.ultimateCharge + dt * 2.2);
+    this.ultimateCharge = Math.min(100, this.ultimateCharge + dt * 2.2 * (stats.style?.rageRate ?? 1));
     boss.stagger = Math.max(0, boss.stagger - dt);
     if (wasIntro && boss.introLeft === 0) this.emitHud();
     if (boss.stagger > 0 || boss.introLeft > 0) return;
@@ -965,6 +970,7 @@ export class CombatEngine {
         hazard.rewardGiven = true;
         if (!hazard.hit && hazard.kind !== 'summon' && hazard.kind !== 'barrage') {
           this.ultimateCharge = Math.min(100, this.ultimateCharge + 9);
+          if (stats.style?.rebound) this.damageArea(this.player, 160, 4, stats.swordDamage * stats.style.rebound, false, 'true', '#e5b95c', stats);
         }
       }
       if (hazard.timer >= finishTime + (duration > 0 ? 0 : .11)) this.telegraphs.splice(i, 1);
@@ -1144,6 +1150,8 @@ export class CombatEngine {
   }
 
   private fireSwords(stats: CombatStats): void {
+    const heavy = stats.style?.heavySword;
+    if (heavy && this.projectiles.length) return;
     const count = stats.swordCount;
     for (let i = 0; i < count; i++) {
       const target = this.enemyAt(i % this.enemies.size)!;
@@ -1177,13 +1185,18 @@ export class CombatEngine {
         x, y, vx: cos * 460, vy: sin * 460, tailX: x, tailY: y, bendX: x, bendY: y,
         life: 1.6,
         damage, count: 1, critCount: isCrit ? 1 : 0, critDamage: isCrit ? damage : 0,
-        targetId: target.id,
+        targetId: target.id, heavy,
       });
     }
   }
 
   private hitWithSword(enemy: Enemy, sword: SwordProj, stats: CombatStats): void {
     const critical = sword.critCount > 0;
+    if (stats.style?.stormChance && Math.random() < stats.style.stormChance) {
+      this.spawnThunder(enemy, sword.damage * .52, stats);
+      this.spawnThunder(enemy, sword.damage * .52, stats);
+    }
+    if (stats.style?.plague) this.damageEnemy(enemy, sword.damage * .32 * stats.poisonMult, false, 'poison', '#a855f7', stats);
     this.damageEnemy(enemy, sword.damage, critical, 'sword', critical ? '#e5b95c' : '#4fd1c5', stats);
     const redCrit = stats.laws.redCrit;
     if (redCrit) {
@@ -1216,6 +1229,7 @@ export class CombatEngine {
         }
       }
       if (stats.triggers.has('crit_spawn_thunder')) this.spawnThunder(enemy, stats.swordDamage * 1.5, stats);
+      for (let strike = 0; strike < (stats.style?.thunderChains ?? 0); strike++) this.spawnThunder(enemy, stats.swordDamage, stats);
       if (stats.triggers.has('inscribed_thunder')) this.spawnThunder(enemy, stats.swordDamage * .85, stats);
       if (stats.triggers.has('crit_void_sword') && ++this.critStreak % 5 === 0) {
         const target = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
@@ -1298,12 +1312,14 @@ export class CombatEngine {
     const boss = this.boss?.enemy === enemy ? this.boss : null;
     if (boss && boss.phaseGuard > 0) return;
     const lawWardBreak = stats.laws.towerWardBreak ?? 0;
-    const wardBreak = 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
+    const wardBreak = kind === 'sword' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
-    const finalDmg = damageInSegment(this.segment, localDamage, enemy.maxHp, kind, wardBreak);
+    const firstHit = boss && this.openingBossHit ? stats.style?.openingStrike ?? 1 : 1;
+    const finalDmg = damageInSegment(this.segment, localDamage * firstHit, enemy.maxHp, kind, wardBreak);
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
+    if (boss) this.openingBossHit = false;
     if (lawWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
@@ -1417,14 +1433,15 @@ export class CombatEngine {
         this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
       }
     }
+    if (stats.style?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * (stats.style.frenzy ? .025 : .013));
     if (stats.triggers.has('combat_leech')) {
       this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (isBoss ? 6 : enemy.summoned ? .5 : 1.5));
     }
 
     // 触发器：击杀毒爆传染！
     const toxicity = stats.toxicity;
-    if (toxicity > 10 && chainDepth < MAX_CHAIN_DEPTH && stats.triggers.has('poison_explode_spread')) {
-      const mastery = stats.triggers.has('poison_chain_mastery');
+    if ((stats.style?.plague || (toxicity > 10 && stats.triggers.has('poison_explode_spread'))) && chainDepth < MAX_CHAIN_DEPTH) {
+      const mastery = stats.style?.plague || stats.triggers.has('poison_chain_mastery');
       const radius = mastery ? 132 : 96;
       const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity, stats.laws.toxinThreshold) * .7 * stats.talents.spiritOutputMultiplier)
         * stats.poisonMult * Math.pow(.81, chainDepth);
@@ -1460,6 +1477,9 @@ export class CombatEngine {
     this.playerHp = Math.max(0, this.playerHp - amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction));
     this.invulnTimer = 0.45;
     this.addShake(2.8);
+    if (this.playerHp > 0 && stats.style?.rebound) {
+      this.damageArea(this.player, 145, 4, stats.swordDamage * stats.style.rebound, false, 'true', '#e5b95c', stats);
+    }
     if (this.playerHp <= 0) {
       const cost = stats.laws.lifeGuardCharge;
       if (cost && !this.lifeGuardUsed && this.ultimateCharge >= cost) {

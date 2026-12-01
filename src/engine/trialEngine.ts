@@ -1,3 +1,4 @@
+import { goldenPill } from './talentEngine';
 import { PRACTICE_TRIAL_MAP, PRACTICE_TRIALS } from '../data/trials';
 import type { GameState } from '../types/game';
 
@@ -14,7 +15,8 @@ function permanentBonus(state: TrialHistory, key: keyof (typeof PRACTICE_TRIALS)
 export const relicSlots = (state: TrialHistory) => activePracticeTrial(state)?.rules.maxEquippedRelics ?? 2;
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
-export const pillMultiplier = (state: TrialHistory) => 1 + permanentBonus(state, 'pillEffect');
+export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents'>) =>
+  (1 + permanentBonus(state, 'pillEffect')) * (goldenPill(state) ? 2.5 : 1);
 export const cycleBonus = (state: TrialHistory) => permanentBonus(state, 'cycleBonus');
 
 export function practiceTrialProgress(state: GameState, trial = activePracticeTrial(state)) {

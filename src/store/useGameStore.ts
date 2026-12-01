@@ -5,7 +5,7 @@ import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
 import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank, schoolLegacy } from '../engine/schoolEngine';
-import { convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { goldenPill, hasTalent, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
@@ -165,7 +165,8 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
   }
   if (state.realmSubStage !== 2 || !isGreaterPass(state.realmIndex) || state.realmIndex + 1 < GOLDEN_CORE_REALM_INDEX ||
     state.ascensionMirrorCleared || !meetsBreakthroughRequirements(state)) return null;
-  const style = state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((tag) => tag !== 'universal') ??
+  const style = hasTalent(state, 'body_reflect') || hasTalent(state, 'body_rage') ? 'body' :
+    hasTalent(state, 'thunder_chain') || hasTalent(state, 'thunder_nova') ? 'thunder' : state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((tag) => tag !== 'universal') ??
     state.equippedRelics.map((id) => RELIC_MAP[id].archetype).find((tag) => tag !== 'universal') ?? 'body';
   return heartDemonChallenger(state.realmIndex, style);
 }
@@ -412,8 +413,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return;
     }
     if (!previousTrial) return;
-    const immune = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
-    const strain = state.activeSchoolId === 'jiuyou' ? 0 : Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
+    const immune = goldenPill(state) || state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
+    const strain = state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
     const { trial, outcome } = advanceTribulation(previousTrial, dtSec, strain);
     if (outcome === 'waiting') {
@@ -722,7 +723,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const trial = state.tribulation;
     if (!trial) return;
-    const defense = lightningGuard(trial, guard, state.spirit, spiritGuardCost(trial.targetRealmIndex));
+    const defense = lightningGuard(trial, guard, state.spirit, spiritGuardCost(trial.targetRealmIndex, state));
     if (!defense) return;
     set({ spirit: defense.spirit, tribulation: defense.trial });
     inkSynth.playChime(3);
@@ -999,7 +1000,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
       const wastePotency = pill.isWaste && evaluateGameCave(state).formations.some(({ id }) => id === 'reverse_bane')
         ? CAVE_FORMATIONS.reverse_bane.wastePotencyMultiplier : 1;
-      const nextTox = Math.max(0, state.pillToxicity + tox * amount * wastePotency);
+      const nextTox = Math.max(0, state.pillToxicity + (goldenPill(state) ? Math.min(0, tox) : tox) * amount * wastePotency);
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },

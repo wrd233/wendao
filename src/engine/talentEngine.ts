@@ -20,10 +20,22 @@ export function realmTalentMilestones(realmIndex: number) {
   return [1, 2, 4, 5, 6, 8, 9, 10].filter((realm) => realmIndex >= realm).length;
 }
 
+export function branchInvestment(unlocked: readonly string[], branch: TalentBranch) {
+  return unlocked.filter((id) => TALENT_MAP[id].branch === branch).length;
+}
+
+export function talentBranchGate(unlocked: readonly string[], node: TalentNode) {
+  if (node.exclusiveGroup && unlocked.some((id) => TALENT_MAP[id].exclusiveGroup === node.exclusiveGroup)) return 'sealed';
+  if (node.hybridBranches?.some((branch) => branchInvestment(unlocked, branch) < 3)) return 'fusion';
+  return null;
+}
+
 export function talentUnlockStatus(state: GameState, node: TalentNode) {
   if (hasTalent(state, node.id)) return 'unlocked';
   if (state.realmIndex < node.minRealm) return 'realm';
   if (node.requires && !hasTalent(state, node.requires)) return 'prerequisite';
+  const branchGate = talentBranchGate(state.unlockedTalents, node);
+  if (branchGate) return branchGate;
   if (state.talentPoints < node.cost) return 'points';
   return 'available';
 }
@@ -58,7 +70,7 @@ export function primaryTalentWish(state: GameState) {
   const invested = new Map<TalentBranch, number>();
   for (const id of state.unlockedTalents) {
     const node = TALENT_MAP[id];
-    if (node.branch !== 'path') invested.set(node.branch, (invested.get(node.branch) ?? 0) + node.cost);
+    if (node.branch !== 'path' && node.branch !== 'hybrid') invested.set(node.branch, (invested.get(node.branch) ?? 0) + node.cost);
   }
   const main = [...invested].sort((left, right) => right[1] - left[1])[0];
   return main ? TALENT_BRANCHES[main[0]].archetype : null;
@@ -67,3 +79,5 @@ export function primaryTalentWish(state: GameState) {
 export function spiritResonance(state: GameState) {
   return hasTalent(state, 'spirit_unified') ? 1 + .12 * SPIRIT_RESONANCE_TIERS.filter((tier) => state.spirit >= tier).length : 1;
 }
+
+export const goldenPill = (state: Pick<GameState, 'unlockedTalents'>) => hasTalent(state, 'alchemy_gold');

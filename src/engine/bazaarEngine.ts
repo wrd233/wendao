@@ -54,7 +54,7 @@ export function createBazaarState(random: () => number): BazaarState {
 }
 
 export function bazaarLockLimit(state: GameState) {
-  return 2 + Number(hasTalent(state, 'fortune_lock')) + Number(state.activeSchoolId === 'wanbao');
+  return 2 + 2 * Number(hasTalent(state, 'fortune_broker')) + Number(hasTalent(state, 'fortune_lock')) + Number(state.activeSchoolId === 'wanbao');
 }
 
 export function addSchoolBazaarSlot(state: GameState, id: SchoolId, random = Math.random): BazaarState {
@@ -82,7 +82,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   if (state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const locked = new Set(bazaar.slots.filter((slot) => slot.locked).map((slot) => slot.productId));
-  const discount = schoolBazaarDiscount(state.activeSchoolId, state.schoolRank);
+  const discount = combineBazaarDiscount(schoolBazaarDiscount(state.activeSchoolId, state.schoolRank), hasTalent(state, 'fortune_broker') ? .20 : 0);
   let specialty = bazaar.slots[BAZAAR_SLOT_COUNT];
   if (state.activeSchoolId && !specialty.locked) {
     const stock = SCHOOLS[state.activeSchoolId].stock.filter((id) => !locked.has(id)).map((id) => BAZAAR_PRODUCT_MAP[id]);

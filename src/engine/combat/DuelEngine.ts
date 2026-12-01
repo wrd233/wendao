@@ -21,6 +21,9 @@ export interface DuelPlayerStats {
   swordInterval: number;
   ultimateDamage: number;
   damageReduction: number;
+  style?: import('../../types/modifiers').DerivedStats['style'];
+  thunderPower?: number;
+  poisonPower?: number;
 }
 
 export type DuelResult = 'victory' | 'defeat';
@@ -117,6 +120,8 @@ export class DuelEngine {
   private perfectDodgeFlash = 0;
   private counterTimeLeft = 0;
   private hitGrace = 0;
+  private firstStrike = true;
+  private landedSwords = 0;
   private attackIn = .22;
   private patternIn = 1.15;
   private blinkIn = 2.7;
@@ -216,6 +221,7 @@ export class DuelEngine {
     this.dashTrailTimeLeft = .23;
     this.dashTrail = Array.from({ length: 6 }, (_, i) => toward(from, to, distance(from, to) * i / 6));
     Object.assign(this.player, to);
+    if (this.stats.style?.rebound && distance(to, this.opponent) < 145) this.damageOpponent(this.stats.swordDamage * this.stats.style.rebound);
     if (this.shots.some((shot) => shot.kind !== 'sword' &&
       distanceToSegment(shot, from, to) <= PLAYER_RADIUS + shot.radius) ||
       this.hazardViews().some(({ shape }) => crossesHazard(from, to, shape))) this.perfectDodge();
@@ -272,7 +278,7 @@ export class DuelEngine {
     }
 
     this.elapsed += STEP;
-    this.rage = Math.min(100, this.rage + 3.4 * STEP);
+    this.rage = Math.min(100, this.rage + 3.4 * STEP * (this.stats.style?.rageRate ?? 1));
     this.dashCooldown = Math.max(0, this.dashCooldown - STEP);
     this.dashImmunity = Math.max(0, this.dashImmunity - STEP);
     this.counterTimeLeft = Math.max(0, this.counterTimeLeft - STEP);
@@ -407,7 +413,13 @@ export class DuelEngine {
     this.attackIn += this.stats.swordInterval;
     const target = this.turrets.reduce<Actor>((closest, turret) =>
       distance(this.player, turret) < distance(this.player, closest) ? turret : closest, this.opponent);
-    this.fire(this.player, duelAngle(this.player, target), 680, this.stats.swordDamage, 'sword', 4);
+    const style = this.stats.style;
+    if (style?.heavySword && this.shots.some((shot) => shot.kind === 'sword')) return;
+    const aim = duelAngle(this.player, target);
+    const count = style?.heavySword ? 1 : 1 + (style?.extraSwords ?? 0);
+    for (let i = 0; i < count; i++) {
+      this.fire(this.player, aim + (i - (count - 1) / 2) * .045, 680, this.stats.swordDamage / count ** .65, 'sword', style?.heavySword ? 14 : 4);
+    }
   }
 
   private fire(origin: DuelPoint, angle: number, speed: number, damage: number, kind: ShotKind, radius: number) {
@@ -431,10 +443,18 @@ export class DuelEngine {
           continue;
         }
         if (distanceToSegment(this.opponent, from, shot) <= ENEMY_RADIUS + shot.radius) {
-          if (this.reflectTimeLeft > 0) this.fire(this.opponent,
+          const style = this.stats.style;
+          const reflect = this.reflectTimeLeft > 0 && !style?.heavySword;
+          if (reflect) this.fire(this.opponent,
             duelAngle(this.opponent, this.player), 345, this.challenger.damage * 1.1, 'reflection', 6);
           this.rage = Math.min(100, this.rage + 4);
-          this.damageOpponent(shot.damage * (this.reflectTimeLeft > 0 ? .24 : 1));
+          this.landedSwords++;
+          const thunder = style?.thunderChains && this.landedSwords % 4 === 0
+            ? shot.damage * .5 * style.thunderChains * (this.stats.thunderPower ?? 1) : 0;
+          const storm = style?.stormChance && Math.random() < style.stormChance ? shot.damage * .9 : 0;
+          const poison = style?.plague ? shot.damage * .24 * (this.stats.poisonPower ?? 1) : 0;
+          this.damageOpponent(shot.damage * (reflect ? .24 : 1) + thunder + storm + poison);
+          if (style?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * (style.frenzy ? .014 : .008));
           if (this.result) return;
           continue;
         }
@@ -499,10 +519,13 @@ export class DuelEngine {
     this.player.hp = Math.max(0, this.player.hp - damage * (1 - this.stats.damageReduction));
     this.hitGrace = .34;
     if (this.player.hp <= 0) this.finish('defeat');
+    else if (this.stats.style?.rebound) this.damageOpponent(this.stats.swordDamage * this.stats.style.rebound);
   }
 
   private damageOpponent(damage: number) {
-    this.opponent.hp = Math.max(0, this.opponent.hp - damage * this.damageBonus);
+    const opening = this.firstStrike ? this.stats.style?.openingStrike ?? 1 : 1;
+    this.firstStrike = false;
+    this.opponent.hp = Math.max(0, this.opponent.hp - damage * this.damageBonus * opening);
     if (this.opponent.hp <= 0) {
       this.finish('victory');
     } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {

@@ -6629,3 +6629,32 @@ body { min-height: 0; }
   font: 700 clamp(1.75rem, 6vw, 3.1rem) var(--font-display);
   color: var(--ink-gold);
 }
+
+.v5-shell .talent-stage:has(.talent-v5-stars) {
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+.talent-v5-tabs {
+  display: flex;
+  gap: .35rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: .25rem;
+}
+.talent-v5-tabs button { flex: none; font: 13px var(--font-ui); }
+.talent-v5-stars { align-self: stretch; min-height: 0; margin: .3rem 0 1.25rem; }
+.talent-v5-stars .talent-star-node { padding: 0; background: transparent; border: 0; }
+.talent-v5-stars .talent-star-node[data-status="sealed"] { opacity: .56; filter: grayscale(1); }
+.talent-v5-stars .talent-star-label strong { font-size: 13px; }
+.school-v5-group { margin-block-end: .85rem; }
+.school-v5-group h3 { font: 600 1.12rem var(--font-display); margin-block-end: .4rem; }
+.school-v5-plaque { display: grid; place-items: center; align-content: center; gap: .36rem; min-height: 7.5rem; }
+.school-v5-plaque svg { inline-size: 2.45rem; block-size: 2.45rem; }
+.school-v5-plaque strong { font: 600 1rem var(--font-display); }
+.school-v5-plaque span { font-size: 13px; }
+.school-v5-plaque.is-veiled {
+  color: #ebe4d5;
+  background: radial-gradient(ellipse at 50% 32%, #ebe4d51f, #0d1118ce 68%);
+}
+.school-v5-plaque.is-veiled svg { opacity: .38; filter: grayscale(1); }
+.school-seals-row { overflow-x: auto; }
+.school-seals-row .item-tile { flex: none; }

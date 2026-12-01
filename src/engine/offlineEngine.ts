@@ -212,6 +212,8 @@ export function calculateOfflineProgress(
     }
   }
 
+  const astralSchool = state.activeSchoolId === 'xingqiong';
+  if (astralSchool) summary.immortalSeekTokensGained = Math.floor(summary.immortalSeekTokensGained * 1.75);
   const resetBazaar = elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market');
   const bonusRefresh = state.activeSchoolId === 'wanbao' && elapsedSec >= OFFLINE_NOTICE_SEC;
   const production: Partial<GameState> = {
@@ -228,7 +230,7 @@ export function calculateOfflineProgress(
         freeRerolls: Math.max(state.bazaar.freeRerolls, resetBazaar ? BAZAAR_FREE_REROLLS : 0) + Number(bonusRefresh),
       },
     } : {}),
-    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate),
+    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate * (astralSchool ? 1.75 : 1)),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
