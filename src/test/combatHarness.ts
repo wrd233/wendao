@@ -23,7 +23,7 @@ export function createCombatTestEnvironment(onText?: (text: string) => void) {
       return () => {};
     },
   });
-  const canvas = { getContext: () => context } as unknown as HTMLCanvasElement;
+  const canvas = { getContext: () => context, getBoundingClientRect: () => ({ width: 800 }) } as unknown as HTMLCanvasElement;
   vi.stubGlobal('document', { createElement: () => canvas });
   vi.stubGlobal('window', {
     devicePixelRatio: 1, matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }),

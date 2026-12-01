@@ -165,3 +165,38 @@ describe('妖兽生态和妖王两相', () => {
     expect([...engine['enemies'].values()].filter(({ kind, summoned }) => kind === 'shield' && summoned)).toHaveLength(2);
   });
 });
+
+describe('战斗同屏预算', () => {
+  it('飞剑溢出合入现有剑身，聚合伤害和暴击次数', () => {
+    const { engine, hud } = combat({ swordCount: 16, swordDamage: 85, critChance: 1, critMultiplier: 2 });
+    engine.startRun(1);
+    chooseOpeningBoons(engine, hud);
+    engine['spawnEnemy']('shield', { x: 760, y: 240 });
+    const stats = engine['getEffectiveCombatStats']();
+    for (let i = 0; i < 12; i++) engine['fireSwords'](stats);
+    const swords = engine['projectiles'];
+    expect(swords).toHaveLength(112);
+    expect(swords.reduce((sum, sword) => sum + sword.count, 0)).toBe(192);
+    expect(swords.reduce((sum, sword) => sum + sword.critCount, 0)).toBe(192);
+    expect(swords.reduce((sum, sword) => sum + sword.damage, 0)).toBe(192 * 170);
+  });
+
+  it('每帧只取一次快照，连锁击杀不会二次计算，特效与跳字有预算', () => {
+    const { engine, getStats, frames } = combat({ caveLaserDps: 100_000 });
+    engine.startRun(1);
+    engine['spawnEnemy']('grunt', { x: 410, y: 240 });
+    frames(1);
+    expect(engine['kills']).toBe(1);
+    expect(getStats).toHaveBeenCalledTimes(1);
+    for (let i = 0; i < 100; i++) engine['addEffect']({ kind: 'thunder', x: i, y: i, life: 1, maxLife: 1 });
+    expect(engine['effects']).toHaveLength(40);
+    for (let i = 0; i < 36; i++) engine['spawnEnemy']('grunt', { x: 50 + i, y: 160 });
+    const [first] = engine['enemies'].values();
+    engine['showDamage'](first, 5, false, '#fff');
+    engine['showDamage'](first, 7, true, '#fff');
+    const merged = engine['floatingNums'].filter((entry) => entry.enemyId === first.id);
+    expect(merged).toMatchObject([{ text: '暴 12', damage: 12 }]);
+    for (const enemy of engine['enemies'].values()) engine['showDamage'](enemy, 1, false, '#fff');
+    expect(engine['floatingNums']).toHaveLength(32);
+  });
+});

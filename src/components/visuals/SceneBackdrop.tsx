@@ -1,4 +1,4 @@
-import { memo, useId } from 'react';
+import { memo, useId, type CSSProperties } from 'react';
 import type { SystemId } from '../../types/game';
 
 type ArtScene = SystemId | 'ascension';
@@ -198,7 +198,7 @@ export const SceneBackdrop = memo(function SceneBackdrop({ scene, card = false }
   return (
     <svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMid slice" className={card ? 'scene-backdrop-card' : 'scene-backdrop'}
       data-ink-scene={scene} aria-hidden="true" focusable="false"
-      style={{ '--art-ink': ink, '--art-mid': moss, '--art-light': light } as React.CSSProperties}>
+      style={{ '--art-ink': ink, '--art-mid': moss, '--art-light': light } as CSSProperties}>
       <defs>
         <linearGradient id={`${id}-paper`} x2="0" y2="1">
           <stop stopColor={wash} /><stop offset="1" stopColor={ink} />

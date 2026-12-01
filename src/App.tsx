@@ -9,15 +9,12 @@ import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './component
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
 import { RefiningModal } from './components/modals/RefiningModal';
-import { RefiningPanel } from './components/panels/RefiningPanel';
 import { SaveModal } from './components/modals/SaveModal';
 import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { MeridianPanel } from './components/panels/MeridianPanel';
-import { ClonePanel } from './components/panels/ClonePanel';
-import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
 import { isSceneIntroId } from './data/lore';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
@@ -37,6 +34,9 @@ const SectPanel = lazy(() => import('./components/panels/SectPanel').then(({ Sec
 const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(({ PrestigePanel }) => ({ default: PrestigePanel })));
 const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(({ CodexPanel }) => ({ default: CodexPanel })));
 const AlchemyPanel = lazy(() => import('./components/panels/AlchemyPanel').then(({ AlchemyPanel }) => ({ default: AlchemyPanel })));
+const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(({ ClonePanel }) => ({ default: ClonePanel })));
+const GearPanel = lazy(() => import('./components/panels/GearPanel').then(({ GearPanel }) => ({ default: GearPanel })));
+const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(({ RefiningPanel }) => ({ default: RefiningPanel })));
 
 export default function App() {
   const state = useGameStore();
@@ -199,18 +199,24 @@ export default function App() {
           {state.activeTab === 'cave' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">洞府开启中…</p>}>
             <CavePanel />
           </Suspense>}
-          {state.activeTab === 'gear' && <GearPanel />}
+          {state.activeTab === 'gear' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">剑匣开启中…</p>}>
+            <GearPanel />
+          </Suspense>}
           {state.activeTab === 'alchemy' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">丹房开启中…</p>}>
             <AlchemyPanel />
           </Suspense>}
           {state.activeTab === 'codex' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">仙录展开中…</p>}>
             <CodexPanel />
           </Suspense>}
-          {state.activeTab === 'clones' && <ClonePanel />}
+          {state.activeTab === 'clones' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">元婴出窍中…</p>}>
+            <ClonePanel />
+          </Suspense>}
           {state.activeTab === 'sect' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
             <SectPanel />
           </Suspense>}
-          {state.activeTab === 'refining' && <RefiningPanel />}
+          {state.activeTab === 'refining' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">引雷台开启中…</p>}>
+            <RefiningPanel />
+          </Suspense>}
           {state.activeTab === 'prestige' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">轮回台开启中…</p>}>
             <PrestigePanel />
           </Suspense>}

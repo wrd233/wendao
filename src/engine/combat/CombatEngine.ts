@@ -165,7 +165,8 @@ export class CombatEngine {
   private callbacks: CombatCallbacks;
   private backdrop: HTMLCanvasElement;
   private arenaImages = new Map<TowerBiome, HTMLCanvasElement>();
-  private pixelScale: number;
+  private pixelScale = 1;
+  private resizeObserver: ResizeObserver | undefined;
   private motionPreference: MediaQueryList;
   private reducedMotion: boolean;
   private screenShake: boolean;
@@ -245,14 +246,30 @@ export class CombatEngine {
     this.ctx = ctx;
     this.callbacks = callbacks;
     this.backdrop = this.arenaImage(this.segment.biome);
-    this.pixelScale = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = ARENA_WIDTH * this.pixelScale;
-    canvas.height = ARENA_HEIGHT * this.pixelScale;
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionPreference.matches;
     this.motionPreference.addEventListener('change', this.updateMotionPreference);
     this.screenShake = callbacks.screenShakeEnabled();
+    this.resizeCanvas(canvas);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.resizeCanvas(canvas));
+      this.resizeObserver.observe(canvas);
+    }
     this.render(0);
+  }
+
+  private resizeCanvas(canvas: HTMLCanvasElement): void {
+    const cssWidth = canvas.getBoundingClientRect().width;
+    if (cssWidth <= 0) return;
+    const dpr = window.devicePixelRatio || 1;
+    // Round to a multiple of five to preserve the logical 5:3 arena exactly.
+    const width = Math.max(5, Math.min(ARENA_WIDTH * 2, Math.round(cssWidth * dpr / 5) * 5));
+    const height = width * ARENA_HEIGHT / ARENA_WIDTH;
+    if (canvas.width === width && canvas.height === height) return;
+    this.pixelScale = width / ARENA_WIDTH;
+    canvas.width = width;
+    canvas.height = height;
+    this.render(this.lastTime / 1000);
   }
 
   private updateMotionPreference = (event: MediaQueryListEvent): void => {
@@ -320,6 +337,7 @@ export class CombatEngine {
     this.enemyShots.length = 0;
     this.autoTarget = null;
     this.autoPlanTimer = 0;
+    this.cursorTarget = null;
     this.projectiles = [];
     this.telegraphs = [];
     this.effects = [];
@@ -366,6 +384,7 @@ export class CombatEngine {
   }
 
   public destroy(): void {
+    this.resizeObserver?.disconnect();
     this.motionPreference.removeEventListener('change', this.updateMotionPreference);
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -1186,7 +1205,7 @@ export class CombatEngine {
           kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: 0.46, maxLife: 0.46,
         });
         this.addShake(4);
-        inkSynth.playThunder();
+        this.playBattleThunder();
         this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8, true, 'true', '#4fd1c5', stats);
       }
     }
@@ -1219,6 +1238,10 @@ export class CombatEngine {
   private thunderFeedback(point: Vec2, strength: number): void {
     this.addEffect({ kind: 'thunder', x: point.x, y: point.y, life: 0.26, maxLife: 0.26 });
     this.addShake(strength);
+    this.playBattleThunder();
+  }
+
+  private playBattleThunder(): void {
     if (this.soundCooldown === 0) {
       inkSynth.playThunder();
       this.soundCooldown = 0.2;
