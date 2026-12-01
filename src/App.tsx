@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Gem, Hourglass, ScrollText, Settings2 } from 'lucide-react';
 import { GoalCompass } from './components/layout/GoalCompass';
 import { ResourceJade } from './components/layout/ResourceJade';
@@ -11,6 +11,7 @@ import { AscensionModal } from './components/modals/AscensionModal';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { RefiningPanel } from './components/panels/RefiningPanel';
 import { SaveModal } from './components/modals/SaveModal';
+import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
@@ -18,13 +19,15 @@ import { MeridianPanel } from './components/panels/MeridianPanel';
 import { ClonePanel } from './components/panels/ClonePanel';
 import { GearPanel } from './components/panels/GearPanel';
 import { getRealmByIndex, MAHAYANA_REALM_INDEX } from './data/realms';
+import { isSceneIntroId } from './data/lore';
 import { MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { computeDerivedStats } from './engine/modifierEngine';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
 import { gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
+import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useGameStore } from './store/useGameStore';
-import type { SystemId } from './types/game';
+import type { SceneIntroId, SystemId } from './types/game';
 import { formatNumber } from './utils/format';
 
 const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({ CombatPanel }) => ({ default: CombatPanel })));
@@ -39,6 +42,7 @@ export default function App() {
   const state = useGameStore();
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(null);
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
+  const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
   const cave = evaluateGameCave(state);
@@ -52,7 +56,13 @@ export default function App() {
     state.ascensionTrial || state.ascensionResult);
   const showSave = sheetRequest === 'shell:save';
   const blocking = ritual || (!!state.pendingOfflineSummary && !showSave);
-  const sheet = !blocking && sheetBelongsToScene(sheetRequest, state.activeTab) ? sheetRequest : null;
+  const canArrive = !blocking && !showSave && state.pendingDestinyChoices.length === 0;
+  const firstIntro = canArrive ? firstSceneIntro(state) : null;
+  const autoIntro = firstIntro || (canArrive && arriving?.scene === state.activeTab && arriving.epoch === state.saveEpoch
+    ? arriving.scene : null);
+  const sheet = autoIntro ? `${autoIntro}:intro` as const
+    : !blocking && sheetBelongsToScene(sheetRequest, state.activeTab) ? sheetRequest : null;
+  const introScene = isSceneIntroId(state.activeTab) && sheet === `${state.activeTab}:intro` ? state.activeTab : null;
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideRequest.system === state.activeTab &&
     guideRequest.sheet === sheet ? guideRequest : null;
 
@@ -65,6 +75,12 @@ export default function App() {
     setGuide(null);
   }, []);
   const sceneUi = useMemo(() => ({ sheet, guide, openSheet, closeSheet }), [sheet, guide, openSheet, closeSheet]);
+  const { rememberSceneIntro, saveEpoch } = state;
+  useLayoutEffect(() => {
+    if (!firstIntro) return;
+    setArriving({ scene: firstIntro, epoch: saveEpoch });
+    rememberSceneIntro(firstIntro);
+  }, [firstIntro, rememberSceneIntro, saveEpoch]);
   const navigate = (system: SystemId) => {
     closeSheet();
     state.setActiveTab(system);
@@ -206,6 +222,8 @@ export default function App() {
       <span className="sr-only" role="status">{guide?.hint}</span>
 
       {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+      {introScene && <SceneIntroSheet key={`${introScene}-${saveEpoch}`} scene={introScene}
+        onClose={autoIntro ? () => setArriving(null) : closeSheet} />}
       {showSave && !ritual && <SaveModal onClose={closeSheet} />}
       {!showSave && !ritual && <OfflineBriefingModal onNavigate={navigateToGoal} />}
       <TribulationModal />

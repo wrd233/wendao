@@ -90,6 +90,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     abyssBestWave: state.abyssBestWave,
     towerPeakWave: towerHistory(state),
     towerRewardWave: state.towerRewardWave,
+    sceneIntrosSeen: state.sceneIntrosSeen,
     discoveredCodex: state.discoveredCodex,
     learnedRecipes: state.learnedRecipes,
     learnedLaws: state.learnedLaws,

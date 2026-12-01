@@ -16,6 +16,8 @@ export type SystemId =
   | 'prestige'
   | 'laws';
 
+export type SceneIntroId = Exclude<SystemId, 'codex'>;
+
 export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
 
 export type FireMode = 'gentle' | 'fierce' | 'demonic';
@@ -328,6 +330,7 @@ export interface GameState {
   towerStartWave: number | null;
   towerPeakWave: number;
   towerRewardWave: number;
+  sceneIntrosSeen: SceneIntroId[];
   imprintedSweepWave: number;
   clones: CloneState;
   sect: SectState;

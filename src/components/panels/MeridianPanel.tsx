@@ -1,3 +1,4 @@
+import { REALM_VERSES } from '../../data/lore';
 import { useRef, useState } from 'react';
 import { Activity, Droplets, ScrollText, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { MERIDIAN_NODES } from '../../data/meridians';
@@ -120,11 +121,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
       </div>
     }>
       <div className="meditation-space">
-        <svg viewBox="0 0 720 260" preserveAspectRatio="xMidYMax slice" className="meditation-landscape" aria-hidden="true">
-          <path d="M0 199 61 160l31 4 49-39 37 25 21-17 63 41 55-46 36 19 70-59 38 39 26-17 57 55 53-36 72 43 51-14v102H0z" fill="#335653" fillOpacity=".35" stroke="#91bfa9" strokeOpacity=".24" />
-          <path d="M0 228q83-33 165-11t146-7 178 5 231-23v68H0z" fill="#14272c" fillOpacity=".68" />
-          <path d="M0 235q117-20 205-5t199-6 316-13M28 250q112-22 217-5t190-4 249-11" fill="none" stroke="#aaad84" strokeOpacity=".23" />
-        </svg>
+        <p className="realm-verse">{REALM_VERSES[state.realmIndex]}</p>
         <DantianVessel fill={state.qi / realm.qiCap} gain={Math.max(6, stats.qiPerSec * 1.4)}
           ready={canBreakthrough} buttonRef={meditate} onMeditate={state.manualMeditate} />
         <div className="meditation-seals" role="group" aria-label="修行法门">

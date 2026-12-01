@@ -29,6 +29,7 @@ import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './
 import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 import { lastTowerMilestone } from './towerProgress';
+import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
 export const SCHEMA_VERSION = 10;
@@ -98,6 +99,7 @@ export function createInitialState(now = Date.now()): GameState {
     towerStartWave: null,
     towerPeakWave: 0,
     towerRewardWave: 0,
+    sceneIntrosSeen: [],
     imprintedSweepWave: 0,
     clones: createCloneState(),
     sect: createSectState(),
@@ -500,6 +502,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     migrated.epochInheritance = data.schemaVersion >= 9 ? normalizeInheritance(data.epochInheritance, migrated) : null;
     migrated.ascensionTrial = data.schemaVersion >= 9 ? normalizeAscension(data.ascensionTrial, migrated) : null;
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
+    migrated.sceneIntrosSeen = data.schemaVersion < 10 ? legacySceneIntros(migrated) : normalizeSceneIntros(data.sceneIntrosSeen);
     return data.schemaVersion < 9 && index >= VOID_REALM_INDEX
       ? reconcileLegacyVolumes(migrated, computeDerivedStats(migrated).spiritMax)
       : migrated;

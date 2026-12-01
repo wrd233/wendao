@@ -50,7 +50,7 @@ import {
   lightningGuard,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
-import type { FireMode, GameState, SystemId } from '../types/game';
+import type { FireMode, GameState, SceneIntroId, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
@@ -175,6 +175,7 @@ export interface GameActions {
   recordTowerBossDefeat: (wave: number) => void;
   claimLegacyTowerTreasures: () => void;
   chooseTowerStart: (wave: number | null) => void;
+  rememberSceneIntro: (scene: SceneIntroId) => void;
   spendEncounterStones: (cost: number) => boolean;
   imprintBestWave: () => void;
 
@@ -826,6 +827,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
+  rememberSceneIntro: (scene) => {
+    const state = get();
+    if (scene !== state.activeTab || state.sceneIntrosSeen.includes(scene)) return;
+    set({ sceneIntrosSeen: [...state.sceneIntrosSeen, scene] });
+    get().saveNow();
+  },
+
   spendEncounterStones: (cost) => {
     const state = get();
     if (state.spiritStones < cost) return false;
@@ -939,6 +947,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         abyssBestWave: s.abyssBestWave,
         towerPeakWave: towerHistory(s),
         towerRewardWave: s.towerRewardWave,
+        sceneIntrosSeen: s.sceneIntrosSeen,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
         relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),

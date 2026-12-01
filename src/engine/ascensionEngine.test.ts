@@ -20,7 +20,7 @@ function prepared(): GameState {
   return {
     ...base, realmIndex: realm.index, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
     spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
-    imprintedSweepWave: 60, daoFruits: 120,
+    imprintedSweepWave: 60, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     learnedLaws: ['inverted_elements', 'double_pupil'], equippedLaws: ['inverted_elements', 'double_pupil'],
     pocketCores: [{ id: 2, generation: 3, qiPerSec: 850, spiritPerSec: 44, relicExpPerSec: .6 }],
@@ -61,7 +61,7 @@ describe('九霄飞升与纪元', () => {
       realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 0,
       learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
       bestTowerWave: 60, imprintedSweepWave: 60, ascensionTrial: null,
-      towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null,
+      towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
       mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     });
     expect(state.immortalSource).toBeGreaterThan(30);
