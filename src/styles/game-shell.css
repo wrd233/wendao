@@ -2324,12 +2324,680 @@ body { min-height: 0; }
   }
 }
 
+/* === V4.3 五方洞府 2.0 丝滑拖拽沙盘 · 地眼阵谱 · 经脉灵纹注能 === */
+
+.cave-formation-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.cave-formation-tag:hover { transform: translateY(-1px); }
+.cave-formation-tag.is-gold {
+  border-color: #f0c368b0;
+  background: linear-gradient(125deg, #5d44209c, #2d261a);
+  color: #ffe8ad;
+  box-shadow: 0 0 .55rem #e6b44d38;
+}
+.cave-formation-tag.is-jade {
+  border-color: #6bc9a8a8;
+  background: linear-gradient(125deg, #1d4a419c, #15272b);
+  color: #bdf4de;
+  box-shadow: 0 0 .5rem #5cc4a330;
+}
+.cave-formation-tag.is-violet {
+  border-color: #bc8de6a8;
+  background: linear-gradient(125deg, #43285c9c, #1c192b);
+  color: #e9ceff;
+  box-shadow: 0 0 .5rem #b07be636;
+}
+
+.cave-mode-banner {
+  min-height: 1.45rem;
+  padding: .1rem .55rem;
+  border-radius: 999px;
+  border: 1px solid #b59d6c40;
+  background: #101b22b8;
+  color: #e6d0a4;
+  font-size: .76rem;
+  line-height: 1.35;
+  text-align: center;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cave-mode-banner.is-ready {
+  border-color: #7cc9ae8c;
+  background: #153533cc;
+  color: #c7f7e4;
+}
+.cave-mode-banner.is-formation {
+  border-color: #f2c96ed0;
+  background: linear-gradient(90deg, #483516d9, #65471ad9, #483516d9);
+  color: #fff0c2;
+  box-shadow: 0 0 .75rem #eab84d45;
+}
+.cave-mode-banner.is-warn {
+  border-color: #e0a058a6;
+  background: #3d2815cc;
+  color: #ffd7a6;
+}
+.cave-mode-banner.is-danger {
+  border-color: #e06c58d0;
+  background: #4e1f1edd;
+  color: #ffd0c4;
+}
+
+.cave-stage .cave-board {
+  width: min(calc(100cqw - .3rem), calc(100cqh - 1.85rem), 28rem);
+}
+.cave-stage .cave-board.is-dragging {
+  touch-action: none;
+  user-select: none;
+}
+
+.cave-stage .cave-tile {
+  position: relative;
+  border: 1px solid #8c7b5944;
+  overflow: hidden;
+  transition: border-color .14s ease, box-shadow .14s ease, opacity .14s ease, transform .14s ease;
+}
+.cave-stage .cave-tile[data-tier="凡"] { border-color: #9e8d685c; }
+.cave-stage .cave-tile[data-tier="灵"] {
+  border-color: #6bc9a8b5;
+  box-shadow: inset 0 0 .5rem #5cc4a330;
+}
+.cave-stage .cave-tile[data-tier="玄"] {
+  border-color: #be8ef0c2;
+  box-shadow: inset 0 0 .65rem #b07ce83c;
+}
+.cave-stage .cave-tile[data-tier="天"] {
+  border-color: #f5ca6be0;
+  box-shadow: inset 0 0 .85rem #edb84c4d, 0 0 .45rem #e6b44d38;
+}
+.cave-stage .cave-tile.in-formation:not(.in-cycle) {
+  box-shadow: inset 0 0 0 1px #e8c37455, inset 0 0 .55rem #79c9ad28;
+}
+.cave-stage .cave-tile.is-drag-origin {
+  opacity: .38;
+  border-style: dashed;
+}
+.cave-stage .cave-tile.is-drop-target {
+  border-color: #8ee6c6;
+  box-shadow: inset 0 0 .95rem #67d4ae58, 0 0 .6rem #67d4ae45;
+  transform: scale(1.03);
+  z-index: 4;
+}
+.cave-stage .cave-tile.is-drop-invalid {
+  border-color: #e6705d;
+  box-shadow: inset 0 0 .8rem #d9554452;
+}
+
+.cave-tile-action.is-draggable {
+  touch-action: none;
+  cursor: grab;
+}
+.cave-tile-action.is-draggable:active { cursor: grabbing; }
+
+.cave-leyline-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 1;
+}
+.cave-leyline-svg {
+  width: 72%;
+  height: 72%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  opacity: .42;
+  animation: leyline-pulse 3.4s ease-in-out infinite alternate;
+}
+.cave-leyline-mark.is-occupied .cave-leyline-svg {
+  opacity: .24;
+  width: 88%;
+  height: 88%;
+}
+.cave-leyline-mark b {
+  position: absolute;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 4px #060d12;
+  opacity: .92;
+}
+.cave-leyline-dot {
+  position: absolute;
+  top: .16rem;
+  left: .16rem;
+  z-index: 4;
+  width: .38rem;
+  height: .38rem;
+  border-radius: 50%;
+  box-shadow: 0 0 .4rem currentColor;
+  pointer-events: none;
+}
+
+@keyframes leyline-pulse {
+  from { opacity: .28; transform: scale(.96); }
+  to { opacity: .58; transform: scale(1.03); }
+}
+
+.cave-element i {
+  font-style: normal;
+  margin-left: .04rem;
+}
+.cave-level-badge {
+  position: absolute;
+  z-index: 4;
+  left: .12rem;
+  bottom: .1rem;
+  padding: 0 .2rem;
+  border-radius: .2rem;
+  background: #091217d9;
+  border: 1px solid #a9956854;
+  color: #e6d7b7;
+  font-size: .64rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.cave-level-badge[data-tier="灵"] { border-color: #6bc9a888; color: #aef0d6; }
+.cave-level-badge[data-tier="玄"] { border-color: #be8ef09c; color: #e2c5ff; }
+.cave-level-badge[data-tier="天"] { border-color: #f5ca6bb8; color: #ffe7a8; }
+.cave-level-badge.is-aura { color: #96f2d0; border-color: #7ee3bd; }
+
+.cave-toolset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 35rem);
+  gap: .3rem;
+}
+.cave-dock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+.cave-dock-tabs {
+  display: inline-flex;
+  padding: .12rem;
+  border: 1px solid #ad976755;
+  border-radius: 999px;
+  background: #101920c8;
+  gap: .14rem;
+}
+.cave-tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  min-height: 1.82rem;
+  padding: .1rem .55rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #bcb6a2;
+  font-size: .75rem;
+  cursor: pointer;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+}
+.cave-tab-pill em {
+  font-style: normal;
+  font-size: .68rem;
+  opacity: .8;
+  font-variant-numeric: tabular-nums;
+}
+.cave-tab-pill.is-active {
+  border-color: #d9b5718c;
+  background: #5c45247a;
+  color: #fae0a8;
+}
+.cave-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: .26rem;
+}
+.cave-dock-actions .ink-action {
+  min-height: 1.92rem;
+  padding: .16rem .46rem;
+  font-size: .75rem;
+  gap: .2rem;
+}
+
+.cave-dock-stage {
+  min-height: 4.1rem;
+  display: grid;
+  align-items: stretch;
+}
+.cave-tools-strip.is-basic {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .27rem;
+}
+.cave-tools-strip.is-wonder {
+  display: flex;
+  gap: .28rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+  scrollbar-width: thin;
+  padding-bottom: .1rem;
+}
+.cave-tools-strip .item-tile {
+  --tile-glyph: 2.25rem;
+  min-height: 3.9rem;
+  user-select: none;
+}
+.cave-tools-strip.is-wonder .cave-dock-tile {
+  flex: 0 0 4.65rem;
+}
+.cave-dock-tile.is-dragging {
+  opacity: .42;
+}
+.cave-wonder-empty {
+  display: grid;
+  place-items: center;
+  padding: .5rem .8rem;
+  border: 1px dashed #a9936448;
+  border-radius: .46rem;
+  background: #10192090;
+  color: var(--ink-muted);
+  font-size: .78rem;
+  text-align: center;
+}
+
+.cave-recycle-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-height: 3.9rem;
+  padding: .45rem .8rem;
+  border: 1.5px dashed #d66d5ab8;
+  border-radius: .5rem;
+  background: linear-gradient(125deg, #4b1d1d99, #24151a99);
+  color: #f6bcb0;
+  font-size: .82rem;
+  font-weight: 600;
+  transition: background-color .14s ease, border-color .14s ease, box-shadow .14s ease, transform .14s ease;
+}
+.cave-recycle-zone.is-armed {
+  border-style: solid;
+  border-color: #ff8570;
+  background: linear-gradient(125deg, #7d2521d9, #49181bd9);
+  color: #ffe3db;
+  box-shadow: 0 0 1rem #e0524055, inset 0 0 .85rem #ff7d6640;
+  transform: scale(1.01);
+}
+
+.cave-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  width: 4.5rem;
+  margin-left: -2.25rem;
+  margin-top: -2.85rem;
+  padding: .28rem .24rem;
+  display: grid;
+  justify-items: center;
+  gap: .05rem;
+  border: 1px solid #ebd08ec8;
+  border-radius: .55rem;
+  background: radial-gradient(ellipse at 50% 36%, #5c4b2999, #152128e8 74%);
+  box-shadow: 0 .65rem 1.8rem #000b, 0 0 .9rem #e6be6c44;
+  color: #fae5b2;
+  pointer-events: none;
+  opacity: .92;
+  will-change: transform;
+}
+.cave-drag-ghost .ink-glyph { width: 2.35rem; }
+.cave-drag-ghost strong { font-size: .72rem; line-height: 1.15; white-space: nowrap; }
+.cave-drag-ghost span { font-size: .66rem; color: #c7ecd9; font-variant-numeric: tabular-nums; }
+.cave-drag-ghost.is-formation {
+  border-color: #ffd778;
+  box-shadow: 0 .65rem 1.8rem #000b, 0 0 1.25rem #f2c45780;
+}
+.cave-drag-ghost.is-recycle {
+  border-color: #ff7e68;
+  background: radial-gradient(ellipse at 50% 36%, #7d2924c8, #241316f0 74%);
+  box-shadow: 0 .65rem 1.8rem #000b, 0 0 1.1rem #e0524075;
+  color: #ffd7ce;
+}
+.cave-drag-ghost.is-recycle span { color: #ffb3a3; font-weight: 700; }
+
+/* Cave cell detail upgrade & bonuses */
+.cave-upgrade-card {
+  display: grid;
+  gap: .45rem;
+  padding: .62rem .72rem;
+  border: 1px solid #d5b26f5e;
+  border-radius: .48rem;
+  background: linear-gradient(135deg, #2d271c7a, #131e2499);
+}
+.cave-upgrade-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.cave-upgrade-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: #f6dc9c;
+  font-size: .86rem;
+}
+.cave-upgrade-cost {
+  font-size: .76rem;
+  color: #d6cba8;
+  font-variant-numeric: tabular-nums;
+}
+.cave-upgrade-gains {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .28rem .42rem;
+  font-size: .78rem;
+  color: var(--ink-soft);
+}
+.cave-upgrade-gains b {
+  padding: .08rem .35rem;
+  border-radius: .25rem;
+  background: #17342f99;
+  border: 1px solid #6dc7a855;
+  color: #baf2dc;
+  font-weight: 600;
+}
+.cave-upgrade-gains b.is-attr {
+  background: #3d311a99;
+  border-color: #e3bc6866;
+  color: #fbe1a1;
+}
+.cave-upgrade-max {
+  font-size: .8rem;
+  color: #f3d796;
+}
+
+.cave-cell-bonuses {
+  display: grid;
+  gap: .35rem;
+}
+.cave-bonus-pill {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem .5rem;
+  padding: .42rem .58rem;
+  border: 1px solid #a9936452;
+  border-radius: .4rem;
+  background: #121d24;
+  font-size: .79rem;
+  color: var(--ink-soft);
+}
+.cave-bonus-pill b { font-size: .76rem; color: #f2d494; }
+.cave-bonus-pill.is-formation {
+  border-color: #7cc9ae66;
+  background: #132829;
+}
+.cave-cell-footer {
+  padding-top: .25rem;
+  border-top: 1px solid #a992642a;
+}
+.cave-demolish-btn {
+  color: #f2a999;
+  border-color: #d46d5866;
+}
+.cave-demolish-btn:hover {
+  border-color: #f0836e;
+  color: #ffd3c8;
+}
+
+/* 7 Major Formations Compendium */
+.formation-codex-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+.formation-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .58rem;
+  padding: .55rem;
+  border: 1px solid #a8936744;
+  border-radius: .48rem;
+  background: #121c23;
+}
+.formation-card.is-active {
+  border-color: #e8c26ea8;
+  background: linear-gradient(135deg, #322a1c8a, #142228);
+  box-shadow: inset 0 0 .8rem #e0b44e24;
+}
+.formation-mini-grid {
+  display: grid;
+  gap: .14rem;
+  padding: .2rem;
+  border: 1px solid #96876640;
+  border-radius: .34rem;
+  background: #0c141a;
+}
+.formation-mini-grid.cols-3 { grid-template-columns: repeat(3, 1.32rem); }
+.formation-mini-grid.cols-4 { grid-template-columns: repeat(4, 1.16rem); }
+.formation-mini-cell {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: .18rem;
+  border: 1px solid #8c7d5e38;
+  background: #1c2830;
+  color: #e6d7b3;
+  font-size: .64rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.formation-mini-cell.is-dim {
+  background: #111920;
+  color: #636b70;
+  border-color: transparent;
+}
+.formation-mini-cell.is-core {
+  background: #5c42209e;
+  border-color: #f0c56aa8;
+  color: #ffe7a8;
+}
+.formation-mini-cell.is-sword { border-color: #bae6fd88; }
+.formation-mini-cell.is-bane {
+  background: #4e235c9c;
+  border-color: #c792f298;
+  color: #ebd0ff;
+}
+.formation-card-body {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+}
+.formation-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+.formation-card-head strong {
+  color: #f4d898;
+  font-size: .86rem;
+}
+.formation-state {
+  padding: .04rem .34rem;
+  border-radius: 999px;
+  border: 1px solid #8d847044;
+  background: #182128;
+  color: #9e9b8f;
+  font-size: .68rem;
+  white-space: nowrap;
+}
+.formation-state.is-active {
+  border-color: #77d4b39c;
+  background: #1b433b;
+  color: #bff5df;
+}
+.formation-cond {
+  font-size: .75rem;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+.formation-eff {
+  font-size: .76rem;
+  color: #d7ebd9;
+  line-height: 1.4;
+}
+
+/* Meridian Secondary Awakening (灵纹注能) */
+.meridian-overclock-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  border-color: #79cfb388;
+  background: #1735349c;
+  color: #bdf3df;
+  cursor: pointer;
+}
+.meditation-space:has(.meridian-overclock-bar) .dantian-vessel {
+  width: min(72cqw, 54cqh, 19.5rem);
+}
+.meridian-overclock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: min(100%, 28rem);
+  padding: .3rem .42rem .3rem .6rem;
+  border: 1px solid #b59a6458;
+  border-radius: .5rem;
+  background: linear-gradient(125deg, #1d2b2e9c, #131c23d9);
+  box-shadow: inset 0 1px #e7ca881e;
+}
+.meridian-overclock-bar.is-ready {
+  border-color: #78cfb19c;
+  box-shadow: inset 0 0 .7rem #5dc4a028, 0 0 .65rem #5dc4a025;
+}
+.meridian-overclock-info {
+  display: grid;
+  gap: .06rem;
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+  color: #e6d4ad;
+}
+.meridian-overclock-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  font-size: .78rem;
+  color: #f6dc9b;
+}
+.meridian-overclock-info em {
+  font-style: normal;
+  padding: .01rem .28rem;
+  border-radius: .24rem;
+  background: #46351c9c;
+  border: 1px solid #deb96e68;
+  color: #ffe8ae;
+  font-size: .68rem;
+}
+.meridian-overclock-info span {
+  font-size: .73rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meridian-overclock-info b { color: #b9f1dc; }
+.overclock-delta {
+  font-style: normal;
+  color: #f2cf7e;
+  font-weight: 600;
+}
+.meridian-overclock-btn {
+  flex: none;
+  min-height: 2.05rem;
+  padding: .2rem .55rem;
+  font-size: .74rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meridian-overclock-btn.is-ready {
+  border-color: #82d6b8;
+  background: linear-gradient(135deg, #24574a, #183a36);
+  color: #d9fced;
+}
+.overclock-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+.overclock-attr-card {
+  display: grid;
+  gap: .3rem;
+  padding: .5rem .55rem;
+  border: 1px solid #a9946848;
+  border-radius: .44rem;
+  background: #121c23;
+}
+.overclock-attr-card.is-focus {
+  border-color: #ecc56eb8;
+  background: linear-gradient(145deg, #3c301c8c, #152329);
+  box-shadow: inset 0 0 .7rem #e8be5e24;
+}
+.overclock-attr-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+}
+.overclock-attr-card strong { color: #f3d796; font-size: .82rem; }
+.overclock-attr-card header span { font-size: .68rem; color: var(--ink-muted); }
+.overclock-attr-card.is-focus header span { color: #9cead0; font-weight: 600; }
+.overclock-attr-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem;
+}
+.overclock-attr-val b { font-size: 1.02rem; color: #f7e4b6; font-variant-numeric: tabular-nums; }
+.overclock-attr-val em { font-style: normal; font-size: .72rem; color: #96e6c8; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 44rem) {
+  .cave-dock-bar { gap: .24rem; }
+  .cave-tab-pill { padding: .08rem .42rem; font-size: .72rem; }
+  .cave-dock-actions .ink-action { padding: .14rem .36rem; font-size: .72rem; }
+  .cave-tools-strip .item-tile { --tile-glyph: 2.05rem; min-height: 3.65rem; }
+  .cave-tools-strip.is-wonder .cave-dock-tile { flex: 0 0 4.2rem; }
+  .cave-dock-stage { min-height: 3.85rem; }
+  .cave-recycle-zone { min-height: 3.65rem; font-size: .76rem; }
+  .formation-codex-grid { grid-template-columns: minmax(0, 1fr); }
+  .meridian-overclock-bar { padding: .24rem .36rem .24rem .46rem; gap: .35rem; }
+  .meridian-overclock-btn { padding: .18rem .42rem; font-size: .7rem; }
+  .overclock-attr-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glossary-popover, .radar-shape, .masthead-brand-btn, .resource-jade.is-interactive, .daobody-attr-pill,
-  .bazaar-card, .bazaar-sold-stamp, .gacha-card, .gacha-pillar {
+  .bazaar-card, .bazaar-sold-stamp, .gacha-card, .gacha-pillar,
+  .cave-leyline-svg, .cave-tile, .cave-formation-tag, .cave-recycle-zone {
     animation: none !important;
     transition: none !important;
   }
   .chest-button.chest-ready { outline: 1px solid #f0ca78; outline-offset: 1px; }
   .gacha-card[data-rank="mythic"] { outline: 1px solid #f5c767; }
+  .cave-mode-banner.is-formation { outline: 1px solid #f2c96e; }
+  .meridian-overclock-bar.is-ready { outline: 1px solid #78cfb1; }
 }

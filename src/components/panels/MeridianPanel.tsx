@@ -1,13 +1,14 @@
 import { REALM_VERSES } from '../../data/lore';
 import { useRef, useState } from 'react';
 import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 'lucide-react';
-import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
+import { inkSynth } from '../../audio/inkSynth';
+import { ATTRIBUTE_LABELS, DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { MERIDIAN_NODES } from '../../data/meridians';
-import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
+import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { overflowQiAmount, totalLongevityChests } from '../../engine/glossaryEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
-import { canUnlockMeridian } from '../../engine/meridianEngine';
+import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
 import { TermText } from '../glossary/TermText';
 import { CombatLedger } from '../layout/CombatLedger';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
@@ -52,6 +53,19 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
   const unlocked = new Set(state.unlockedMeridians);
   const cycleOpen = unlocked.has('small_cycle');
+  const overclockUnlocked = state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
+  const overclockLevel = state.meridianOverclockLevel;
+  const overclockCost = meridianOverclockCost(overclockLevel);
+  const currOverclock = meridianOverclockAttributes(state);
+  const nextOverclock = meridianOverclockAttributes({ ...state, meridianOverclockLevel: overclockLevel + 1 });
+  const canOverclock = overclockUnlocked && cycleOpen && state.qi >= overclockCost.qi && state.spirit >= overclockCost.spirit;
+  const focusAttrKey = state.meridianFlowFocus === 'qi' ? 'qiPower' : state.meridianFlowFocus === 'sword' ? 'swordDao' : 'spiritSense';
+  const focusAttrLabel = ATTRIBUTE_LABELS[focusAttrKey];
+  const focusDelta = nextOverclock[focusAttrKey] - currOverclock[focusAttrKey];
+
+  function handleOverclock() {
+    if (state.overclockMeridian()) inkSynth.playChime(4);
+  }
 
   const map = (
     <div className="meridian-map">
@@ -112,6 +126,11 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
     <SceneFrame variant="meridian" title="气海丹田" status={<>
       <span className="ink-tag"><Droplets size={14} aria-hidden="true" /> +{formatNumber(stats.qiPerSec)}/秒</span>
       {state.goldenCoreGrade > 0 && <span className="ink-tag ink-tag-gold">{state.goldenCoreGrade}品金丹</span>}
+      {overclockLevel > 0 && (
+        <button type="button" className="ink-tag meridian-overclock-tag" onClick={() => openSheet('meridian:overclock')}>
+          <Sparkles size={12} aria-hidden="true" />灵纹 Lv.{overclockLevel}
+        </button>
+      )}
     </>} tools={
       <div className="flow-controls" role="group" aria-label="周天导流">
         {([
@@ -147,6 +166,34 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
             <span><Zap size={20} aria-hidden="true" /></span>破境
           </button>}
         </div>
+        {overclockUnlocked && (
+          <div className={`meridian-overclock-bar ${canOverclock ? 'is-ready' : ''}`}>
+            <button type="button" className="meridian-overclock-info" onClick={() => openSheet('meridian:overclock')}>
+              <strong>
+                <Sparkles size={13} aria-hidden="true" />
+                经脉灵纹注能 <em>Lv.{overclockLevel}</em>
+              </strong>
+              <span>
+                导流·{focusAttrLabel} <b>+{Math.round(currOverclock[focusAttrKey])}</b>
+                <i className="overclock-delta"> (+{Math.round(focusDelta)})</i>
+              </span>
+            </button>
+            {cycleOpen ? (
+              <button
+                type="button"
+                className={`ink-action meridian-overclock-btn ${canOverclock ? 'is-ready' : ''}`}
+                disabled={!canOverclock}
+                onClick={handleOverclock}
+              >
+                注能 · {formatNumber(overclockCost.qi)}气 / {overclockCost.spirit}神
+              </button>
+            ) : (
+              <button type="button" className="ink-action meridian-overclock-btn" onClick={() => openSheet('meridian:map')}>
+                先贯小周天
+              </button>
+            )}
+          </div>
+        )}
       </div>
       {sheet === 'meridian:map' && (
         <InkSheet id="meridian:map" title="经脉周天图" eyebrow={cycleOpen ? '小周天已贯通' : '三脉汇于百会'}>
@@ -161,6 +208,50 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
                   return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
                 }).join('、')}`}</span>
             </> : <span>点亮穴位。小周天吐纳 ×1.6。</span>}
+          </div>
+        </InkSheet>
+      )}
+      {sheet === 'meridian:overclock' && overclockUnlocked && (
+        <InkSheet id="meridian:overclock" title="经脉灵纹注能" eyebrow={`Lv.${overclockLevel} · 当前导流主脉【${focusAttrLabel}】`}>
+          <p><TermText text="经脉注能将多余灵气与神识凝入周天灵纹。当前导流方向获 100% 满额六维抬升，其余两脉获 25% 辅脉共振；切换下方周天导流可即时转移主脉权重。" /></p>
+          <div className="overclock-attr-grid">
+            {([
+              { key: 'qiPower', focus: 'qi', label: ATTRIBUTE_LABELS.qiPower },
+              { key: 'swordDao', focus: 'sword', label: ATTRIBUTE_LABELS.swordDao },
+              { key: 'spiritSense', focus: 'spirit', label: ATTRIBUTE_LABELS.spiritSense },
+            ] as const).map(({ key, focus, label }) => {
+              const activeFocus = state.meridianFlowFocus === focus;
+              const curr = currOverclock[key];
+              const delta = nextOverclock[key] - curr;
+              return (
+                <div key={key} className={`overclock-attr-card ${activeFocus ? 'is-focus' : ''}`}>
+                  <header>
+                    <strong>{label}</strong>
+                    <span>{activeFocus ? '主脉 100%' : '辅脉 25%'}</span>
+                  </header>
+                  <div className="overclock-attr-val">
+                    <b>+{Math.round(curr)}</b>
+                    <em>下级 +{Math.round(delta)}</em>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <dl className="sheet-metrics">
+            <div><dt>下级灵气消耗</dt><dd>{formatNumber(overclockCost.qi)}</dd></div>
+            <div><dt>下级神识消耗</dt><dd>{formatNumber(overclockCost.spirit)}</dd></div>
+            <div><dt>当前灵纹等级</dt><dd>Lv.{overclockLevel}</dd></div>
+          </dl>
+          <div className="sheet-actions">
+            {cycleOpen ? (
+              <button type="button" className="ink-primary" disabled={!canOverclock} onClick={handleOverclock}>
+                注入灵纹至 Lv.{overclockLevel + 1}
+              </button>
+            ) : (
+              <button type="button" className="ink-primary" onClick={() => openSheet('meridian:map')}>
+                前往经脉图贯通小周天
+              </button>
+            )}
           </div>
         </InkSheet>
       )}
