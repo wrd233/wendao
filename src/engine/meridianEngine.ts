@@ -1,5 +1,6 @@
 import { immortalTalentRank } from '../data/ascension';
 import { MERIDIAN_NODES } from '../data/meridians';
+import { GOLDEN_CORE_REALM_INDEX } from '../data/realms';
 import type { GameState, MeridianNodeConfig } from '../types/game';
 import { settleCultivation } from './progressionEngine';
 
@@ -16,6 +17,26 @@ export function canUnlockMeridian(
 
 export function affordableMeridians(state: Pick<GameState, 'qi' | 'unlockedMeridians'>) {
   return MERIDIAN_NODES.filter((node) => canUnlockMeridian(state, node));
+}
+
+export function meridianOverclockCost(level: number) {
+  return { qi: 2400 * (level + 1) ** 2, spirit: 45 + 18 * level };
+}
+
+export function overclockMeridian(state: GameState) {
+  if (state.realmIndex < GOLDEN_CORE_REALM_INDEX || !state.unlockedMeridians.includes('small_cycle')) return null;
+  const cost = meridianOverclockCost(state.meridianOverclockLevel);
+  if (state.qi < cost.qi || state.spirit < cost.spirit) return null;
+  return { qi: state.qi - cost.qi, spirit: state.spirit - cost.spirit, meridianOverclockLevel: state.meridianOverclockLevel + 1 };
+}
+
+export function meridianOverclockAttributes({ meridianFlowFocus: focus, meridianOverclockLevel: level }: GameState) {
+  const growth = 36 * level ** .75;
+  return {
+    qiPower: growth * (focus === 'qi' ? 1 : .25),
+    swordDao: growth * (focus === 'sword' ? 1 : .25),
+    spiritSense: growth * (focus === 'spirit' ? 1 : .25),
+  };
 }
 
 export function settleMeridianCultivation(

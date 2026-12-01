@@ -2,16 +2,17 @@ import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
 import { ABYSS_CODEX_MILESTONES, ABYSS_START } from '../data/abyss';
 import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
-import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
+import { buildingUpgradeCost, canBuildCaveBuilding, CAVE_BUILDING_MAP, MAX_BUILDING_LEVEL, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
+import { CAVE_FORMATIONS } from '../data/formations';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
-import { canUnlockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
+import { canUnlockMeridian, overclockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex, MAHAYANA_REALM_INDEX } from '../data/realms';
@@ -143,6 +144,7 @@ export interface GameActions {
   openLongevityChest: (all?: boolean) => LongevityChestRewards | null;
   claimMainQuest: (id: MainQuestId) => boolean;
   unlockMeridian: (nodeId: string) => void;
+  overclockMeridian: () => boolean;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
   attemptBreakthrough: () => void;
   guardTribulation: (guard: 'spirit' | 'relic') => void;
@@ -160,6 +162,10 @@ export interface GameActions {
   selectBuilding: (buildingId: string | null) => void;
   selectSeed: (herbId: string) => void;
   clickCaveCell: (row: number, col: number) => void;
+  placeCaveBuilding: (row: number, col: number, buildingId: string) => boolean;
+  moveOrSwapCaveCell: (fromRow: number, fromCol: number, toRow: number, toCol: number) => boolean;
+  demolishCaveCell: (row: number, col: number) => boolean;
+  upgradeCaveCell: (row: number, col: number) => boolean;
   infuseQiIntoFarm: (row: number, col: number) => void;
   saveCaveBlueprint: () => void;
   rebuildCaveBlueprint: () => void;
@@ -299,6 +305,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (opened.length) logs.push(makeLog('info', `前世道忆贯通 ${opened.map((node) => node.name).join('、')}。`));
       const production = {
         ...cultivation, ...furnace.state,
+        spiritStones: state.spiritStones + caveEval.totalStonesPerSec * effDt,
         mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
         pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
         caveGrid: gridChanged ? nextGrid : state.caveGrid, relicSpiritExp,
@@ -321,7 +328,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (state.ascensionTrial) {
       const { trial, outcome } = advanceAscension(state.ascensionTrial, dtSec);
       if (outcome === 'success') {
-        const next = completeAscension({ ...state, mainQuest: rememberBeforeRebirth(state) }, trial, createInitialState());
+        const next = completeAscension({ ...state, mainQuest: rememberBeforeRebirth(state) }, trial, createInitialState(Date.now(), Math.random));
         if (next) {
           set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
             `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
@@ -503,6 +510,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
+  overclockMeridian: () => {
+    const updates = overclockMeridian(get());
+    if (!updates) return false;
+    set(updates);
+    get().saveNow();
+    return true;
+  },
+
   setMeridianFlowFocus: (focus) => {
     inkSynth.playChime(1);
     set({ meridianFlowFocus: focus });
@@ -536,7 +551,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   dismissTribulationResult: () => set({ tribulationResult: null }),
 
   selectBuilding: (buildingId) => {
-    if (buildingId === null || (buildingId !== POCKET_CORE_BUILDING && Object.hasOwn(CAVE_BUILDING_MAP, buildingId))) {
+    if (buildingId === null || canBuildCaveBuilding(get(), buildingId)) {
       set({ selectedBuildingId: buildingId });
     }
   },
@@ -544,25 +559,17 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   clickCaveCell: (row, col) => {
     const state = get();
-    if (state.selectedBuildingId === null && state.caveGrid[row]?.[col]?.buildingId === POCKET_CORE_BUILDING) {
-      state.stowPocket(row, col);
+    const cell = state.caveGrid[row]?.[col];
+    if (!cell || !state.unlockedSystems.includes('cave')) return;
+    if (state.selectedBuildingId === null) {
+      state.demolishCaveCell(row, col);
+      return;
+    }
+    if (!cell.buildingId) {
+      if (state.placeCaveBuilding(row, col, state.selectedBuildingId)) inkSynth.playChime(4);
       return;
     }
     set((s) => {
-      if (!s.unlockedSystems.includes('cave')) return s;
-      const cell = s.caveGrid[row]?.[col];
-      if (!cell) return s;
-
-      // 拆除模式
-      if (s.selectedBuildingId === null) {
-        if (!cell.buildingId) return s;
-        const refund = Math.floor((CAVE_BUILDING_MAP[cell.buildingId]?.costStones ?? 0) * 0.6);
-        const nextGrid = s.caveGrid.map((r, ri) =>
-          r.map((c, ci) => (ri === row && ci === col ? { row, col, buildingId: null } : c)),
-        );
-        return { caveGrid: nextGrid, spiritStones: s.spiritStones + refund };
-      }
-
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
@@ -586,24 +593,59 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         };
       }
 
-      // 空格子建造建筑
-      if (!cell.buildingId && s.selectedBuildingId) {
-        const b = CAVE_BUILDING_MAP[s.selectedBuildingId];
-        if (!b || s.spiritStones < b.costStones) return s;
-        const nextGrid = s.caveGrid.map((r, ri) =>
-          r.map((c, ci) =>
-            ri === row && ci === col ? buildCaveCell(row, col, b.id, Date.now()) : c,
-          ),
-        );
-        inkSynth.playChime(4);
-        return {
-          caveGrid: nextGrid,
-          mainQuest: rememberCaveGeneration(s, nextGrid),
-          spiritStones: s.spiritStones - b.costStones,
-        };
-      }
       return s;
     });
+  },
+
+  placeCaveBuilding: (row, col, buildingId) => {
+    const state = get();
+    const cell = state.caveGrid[row]?.[col];
+    if (!state.unlockedSystems.includes('cave') || !cell || cell.buildingId || !canBuildCaveBuilding(state, buildingId)) return false;
+    const { costStones } = CAVE_BUILDING_MAP[buildingId];
+    if (state.spiritStones < costStones) return false;
+    const caveGrid = state.caveGrid.map((line) => [...line]);
+    caveGrid[row][col] = buildCaveCell(row, col, buildingId, Date.now());
+    set({ caveGrid, spiritStones: state.spiritStones - costStones, mainQuest: rememberCaveGeneration(state, caveGrid) });
+    return true;
+  },
+
+  moveOrSwapCaveCell: (fromRow, fromCol, toRow, toCol) => {
+    const state = get();
+    const from = state.caveGrid[fromRow]?.[fromCol];
+    const to = state.caveGrid[toRow]?.[toCol];
+    if (!state.unlockedSystems.includes('cave') || !from?.buildingId || !to || from === to) return false;
+    const caveGrid = state.caveGrid.map((line) => [...line]);
+    caveGrid[fromRow][fromCol] = { ...to, row: fromRow, col: fromCol };
+    caveGrid[toRow][toCol] = { ...from, row: toRow, col: toCol };
+    set({ caveGrid, mainQuest: rememberCaveGeneration(state, caveGrid) });
+    return true;
+  },
+
+  demolishCaveCell: (row, col) => {
+    const state = get();
+    const cell = state.caveGrid[row]?.[col];
+    if (!state.unlockedSystems.includes('cave') || !cell?.buildingId) return false;
+    if (cell.buildingId === POCKET_CORE_BUILDING) return state.stowPocket(row, col);
+    let spent = CAVE_BUILDING_MAP[cell.buildingId].costStones;
+    for (let level = 1; level < (cell.level ?? 1); level++) spent += buildingUpgradeCost(cell.buildingId, level).stones;
+    const caveGrid = state.caveGrid.map((line) => [...line]);
+    caveGrid[row][col] = { row, col, buildingId: null };
+    set({ caveGrid, spiritStones: state.spiritStones + Math.floor(spent * .6) });
+    return true;
+  },
+
+  upgradeCaveCell: (row, col) => {
+    const state = get();
+    const cell = state.caveGrid[row]?.[col];
+    const level = cell?.level ?? 1;
+    if (!state.unlockedSystems.includes('cave') || !cell?.buildingId || cell.buildingId === POCKET_CORE_BUILDING ||
+      level >= MAX_BUILDING_LEVEL) return false;
+    const cost = buildingUpgradeCost(cell.buildingId, level);
+    if (state.qi < cost.qi || state.spiritStones < cost.stones) return false;
+    const caveGrid = state.caveGrid.map((line) => [...line]);
+    caveGrid[row][col] = { ...cell, level: level + 1 };
+    set({ caveGrid, qi: state.qi - cost.qi, spiritStones: state.spiritStones - cost.stones });
+    return true;
   },
 
   saveCaveBlueprint: () => {
@@ -746,8 +788,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   suppressFurnaceWithSpirit: () => {
     const state = get();
     const { batch } = state.alchemy;
-    if (!batch || !canSuppress(batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return;
-    const result = suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills);
+    if (!batch) return;
+    const cave = evaluateGameCave(state);
+    if (!canSuppress(batch, state.spirit, computeDerivedStats(state, cave).suppressionHeatRelief)) return;
+    const result = suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
     const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
@@ -771,7 +815,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (!pill || !amount) return state;
       const effectiveness = pillMultiplier(state);
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
-      const nextTox = Math.max(0, state.pillToxicity + tox * amount);
+      const wastePotency = pill.isWaste && evaluateGameCave(state).formations.some(({ id }) => id === 'reverse_bane')
+        ? CAVE_FORMATIONS.reverse_bane.wastePotencyMultiplier : 1;
+      const nextTox = Math.max(0, state.pillToxicity + tox * amount * wastePotency);
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
@@ -1009,7 +1055,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set((s) => {
       if (!canReincarnate(s) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return s;
       const gained = calculatePrestigeDaoFruits(s);
-      const base = createInitialState();
+      const base = createInitialState(Date.now(), Math.random);
       const selectedRelics = s.inheritedRelicIds.filter((id) => s.ownedRelics.includes(id)).slice(0, inheritanceSlots(s));
       const keptRelics = [...new Set(['relic_wooden_sword', ...selectedRelics])];
       const equipped = [...new Set([...selectedRelics, ...keptRelics])];
@@ -1204,7 +1250,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   beginMortalEpoch: () => {
     const state = get();
-    const next = returnToMortalRealm({ ...state, mainQuest: rememberBeforeRebirth(state) }, createInitialState());
+    const next = returnToMortalRealm({ ...state, mainQuest: rememberBeforeRebirth(state) }, createInitialState(Date.now(), Math.random));
     if (!next) return false;
     set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige', '仙人再履凡尘。纪元天赋与太初法则随身。')] });
     get().saveNow();

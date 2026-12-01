@@ -21,7 +21,7 @@ export const CAVE_LOOP = [
 export function simulateFirstLife(seed: number, layout: readonly (readonly [number, number, string])[] = CAVE_LOOP, stopAtRealm = 5) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(seed);
-  useGameStore.setState(createInitialState());
+  useGameStore.setState(createInitialState(seed));
   const milestones = [0];
   let hud: CombatHudSnapshot | undefined;
   let plannedRelic = '';

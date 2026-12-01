@@ -66,8 +66,8 @@ export function suppressionCost(batch: AlchemyBatch): number {
   return batch.experiment ? EXPERIMENT_SPIRIT_COST : PILL_MAP[batch.recipeId].spiritCostToSuppress;
 }
 
-export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0): AlchemyResult {
-  if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0);
+export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0): AlchemyResult {
+  if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0, 0, { extraWastePills });
   return { pillId: batch.recipeId, count: 2 + bonusPills };
 }
 
@@ -97,20 +97,29 @@ export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatReli
     spirit >= suppressionCost(batch) && furnaceDanger(batch) >= SUPPRESSION_THRESHOLD - heatRelief;
 }
 
-export function resolveAlchemyBatch(batch: AlchemyBatch, random = Math.random, bonusPills = 0): AlchemyResult {
+type FormationYield = Partial<Pick<CaveEvalSummary, 'doublePillChance' | 'extraWastePills'>>;
+
+export function resolveAlchemyBatch(
+  batch: AlchemyBatch, random = Math.random, bonusPills = 0, { doublePillChance = 0, extraWastePills = 0 }: FormationYield = {},
+): AlchemyResult {
   if (random() < batch.failChance) {
-    return { pillId: batch.corrupted ? 'refined_waste_pill' : 'waste_pill', count: batch.corrupted ? 2 : 1 };
+    return { pillId: batch.corrupted ? 'refined_waste_pill' : 'waste_pill', count: (batch.corrupted ? 2 : 1) + extraWastePills };
   }
-  const count = random() < FIRE_MODES[batch.fireMode].extraYield ? 2 : 1;
+  const count = random() < FIRE_MODES[batch.fireMode].extraYield + doublePillChance ? 2 : 1;
   return { pillId: batch.recipeId, count: count + (batch.experiment ? bonusPills : 0) };
 }
 
-export function advanceAlchemyBatch(batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0) {
+export function advanceAlchemyBatch(
+  batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0, formation?: FormationYield,
+) {
   const elapsedSec = batch.elapsedSec + seconds;
   if (elapsedSec < batch.durationSec) {
     return { batch: { ...batch, elapsedSec }, result: null, remainingSec: 0 };
   }
-  return { batch: null, result: resolveAlchemyBatch(batch, random, bonusPills), remainingSec: elapsedSec - batch.durationSec };
+  return {
+    batch: null, result: resolveAlchemyBatch(batch, random, bonusPills, formation),
+    remainingSec: elapsedSec - batch.durationSec,
+  };
 }
 
 type FurnaceState = AlchemyInventory & Pick<GameState, 'alchemy' | 'spirit'>;
@@ -167,8 +176,8 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch) break;
 
     const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
-    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random, bonusPills) : {
-      batch: null, result: suppressedAlchemyResult(batch, bonusPills), remainingSec: seconds - guardAt,
+    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave) : {
+      batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills), remainingSec: seconds - guardAt,
     };
     spirit = guardAt === null
       ? spirit + (seconds - advanced.remainingSec) * spiritRate

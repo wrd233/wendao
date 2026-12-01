@@ -58,7 +58,7 @@ export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: Syst
           {[
             ['纳气', `${summary.qiGained >= 0 ? '+' : ''}${formatNumber(summary.qiGained)} 灵气`],
             ['温养', `${summary.spiritGained >= 0 ? '+' : ''}${formatNumber(summary.spiritGained)} 神识`],
-            [`拓印扫荡 · ${summary.sweepRuns} 次`, `+${formatNumber(summary.spiritStonesGained)} 灵石`],
+            [`灵石收益 · 扫荡 ${summary.sweepRuns} 次`, `+${formatNumber(summary.spiritStonesGained)} 灵石`],
             ['岁月凝露', `+${formatNumber(summary.timeDewGained)} 滴`],
           ].map(([label, value]) => (
             <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>

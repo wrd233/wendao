@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Droplets, Grid2X2, Orbit, Plus, Sprout, Trash2 } from 'lucide-react';
-import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
+import { canBuildCaveBuilding, CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, HERBS } from '../../data/herbs';
 import { VOID_REALM_INDEX } from '../../data/realms';
 import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
@@ -100,7 +100,7 @@ export function CavePanel() {
     </>} tools={
       <div className="cave-toolset">
         <div className="cave-tools-primary" aria-label="洞府建筑">
-          {CAVE_BUILDINGS.map((building) => (
+          {CAVE_BUILDINGS.filter(({ id }) => canBuildCaveBuilding(state, id)).map((building) => (
             <ItemTile key={building.id} glyph={buildingGlyph(building)} name={building.name} short={BUILDING_NAMES[building.role]}
               badge={building.costStones} marked={!planting && pocketPlacement === null && state.selectedBuildingId === building.id ? 'active' : undefined}
               onClick={() => openSheet(`cave:building:${building.id}`)} />
@@ -162,7 +162,7 @@ export function CavePanel() {
               const tipY = y + dy * .67;
               const tailX = tipX - dx * .07;
               const tailY = tipY - dy * .07;
-              return <path key={`${from.row}-${from.col}-${to.row}-${to.col}`} className={kind}
+              return <path key={`${from.row}-${from.col}-${to.row}-${to.col}-${kind}`} className={kind}
                 d={`M${x + dx * .31} ${y + dy * .31} L${tipX} ${tipY} M${tailX + dy * .04} ${tailY + dx * .04} L${tipX} ${tipY} L${tailX - dy * .04} ${tailY - dx * .04}`} />;
             })}
           </svg>
@@ -203,7 +203,7 @@ export function CavePanel() {
         <ul className="sheet-list" aria-label="相邻生克">
           {cave.relations.filter(({ from, to }) => (from.row === selectedCell.row && from.col === selectedCell.col) ||
             (to.row === selectedCell.row && to.col === selectedCell.col)).map(({ from, to, kind, delta }) => (
-            <li key={`${from.row}-${from.col}-${to.row}-${to.col}`}>{from.row + 1},{from.col + 1} → {to.row + 1},{to.col + 1} · {kind === 'generate' ? '相生 +' : kind === 'resonate' ? '共鸣 +' : '相克 −'}{Math.round(Math.abs(delta) * 100)}%</li>
+            <li key={`${from.row}-${from.col}-${to.row}-${to.col}-${kind}`}>{from.row + 1},{from.col + 1} → {to.row + 1},{to.col + 1} · {kind === 'generate' ? '相生 +' : kind === 'resonate' ? '共鸣 +' : '相克 −'}{Math.round(Math.abs(delta) * 100)}%</li>
           ))}
         </ul>
         {selectedCell.buildingId === 'herb_plot' && <div className="sheet-actions">

@@ -28,8 +28,8 @@ describe('掌中洞天', () => {
     expect(core.qiPerSec).toBeGreaterThan(before.totalQiPerSec * .7);
     expect(core.qiPerSec).toBeLessThanOrEqual(before.totalQiPerSec);
     const next = { ...state, ...sealed };
-    const placed = placePocketCore(next, core.id, 2, 2)!;
-    expect(placePocketCore({ ...next, caveGrid: placed }, core.id, 4, 4)).toBeNull();
+    const placed = placePocketCore(next, core.id, 4, 4)!;
+    expect(placePocketCore({ ...next, caveGrid: placed }, core.id, 2, 2)).toBeNull();
     const after = evaluateGameCave({ ...next, caveGrid: placed });
     expect(after.totalQiPerSec).toBe(core.qiPerSec);
     expect(after.totalSpiritPerSec).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-import type { CaveBuildingConfig, ElementType } from '../types/game';
+import type { CaveBuildingConfig, ElementType, GameState } from '../types/game';
 
 export const ELEMENT_META: Record<
   ElementType,
@@ -58,10 +58,66 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     name: '庚金剑池',
     element: 'metal',
     role: 'pool',
+    sword: true,
     costStones: 95,
     baseQiPerSec: 14,
     baseSpiritPerSec: 0.6,
     description: '【金】持续温养本命法宝灵性（离线照常涨灵性），并生水构成五行闭环！',
+  },
+  {
+    id: 'wind_bell_pavilion', name: '听风剑阁', element: 'metal', role: 'pool', sword: true, blueprint: true,
+    costStones: 150, baseQiPerSec: 18, baseSpiritPerSec: .5, attributes: { swordDao: 16 },
+    description: '【金】温养本命法宝并汇聚剑道，可用作两仪剑阵的阵翼。',
+  },
+  {
+    id: 'thunder_pavilion', name: '引雷阁', element: 'fire', role: 'qi', thunder: true, blueprint: true,
+    costStones: 420, baseQiPerSec: 22, baseSpiritPerSec: 1, attributes: { swordDao: 12 }, thunderDamageBonus: .12,
+    description: '【火】提升剑道与雷伤，可居两仪剑阵中位。',
+  },
+  {
+    id: 'celestial_observatory', name: '观星台', element: 'earth', role: 'spirit', blueprint: true,
+    costStones: 760, baseQiPerSec: 24, baseSpiritPerSec: 3, attributes: { fortune: 18, spiritSense: 10 },
+    description: '【土】观星推演，提升气运和神识。',
+  },
+  {
+    id: 'treasure_basin', name: '聚宝铜盆', element: 'metal', role: 'qi', blueprint: true,
+    costStones: 180, baseQiPerSec: 8, baseSpiritPerSec: 0, baseStonesPerSec: .12, attributes: { fortune: 12 },
+    description: '【金】持续产出灵石并提升气运。',
+  },
+  {
+    id: 'soul_stele', name: '镇魂古碑', element: 'earth', role: 'spirit', blueprint: true,
+    costStones: 250, baseQiPerSec: 12, baseSpiritPerSec: 2.6, attributes: { physique: 15, spiritSense: 10 },
+    description: '【土】凝练根骨与神识。',
+  },
+  {
+    id: 'aura_monolith', name: '传功道石', element: 'earth', role: 'qi', aura: true, blueprint: true,
+    costStones: 360, baseQiPerSec: 16, baseSpiritPerSec: .5, attributes: { qiPower: 8 },
+    description: '【土】令正交四邻的建筑等效等级提升两级。',
+  },
+  {
+    id: 'bane_banner', name: '聚煞魔幡', element: 'fire', role: 'qi', blueprint: true,
+    costStones: 300, baseQiPerSec: 10, baseSpiritPerSec: .3, attributes: { karmaBane: 20 },
+    description: '【火】克制任意有五行的相邻建筑，并开启逆行聚煞阵。',
+  },
+  {
+    id: 'jade_temper_pool', name: '灵韵温玉池', element: 'water', role: 'qi', blueprint: true,
+    costStones: 450, baseQiPerSec: 14, baseSpiritPerSec: .8, swordWarmthMultiplier: 2,
+    description: '【水】倍增全洞府法宝器灵温养。',
+  },
+  {
+    id: 'taiyin_pool', name: '太阴瑶池', element: 'water', secondaryElement: 'wood', role: 'qi', blueprint: true,
+    costStones: 780, baseQiPerSec: 34, baseSpiritPerSec: 1.8, attributes: { qiPower: 18, fortune: 14 },
+    description: '【水木】双属性奇观，可作天枢九宫阵的中心。',
+  },
+  {
+    id: 'bagua_furnace', name: '兜率八卦炉', element: 'fire', secondaryElement: 'earth', role: 'furnace', blueprint: true,
+    costStones: 850, baseQiPerSec: 25, baseSpiritPerSec: 2.4, attributes: { physique: 12, spiritSense: 18 },
+    description: '【火土】双属性奇观，可兼作丹台与天枢九宫阵的中心。',
+  },
+  {
+    id: 'sword_tomb', name: '太古剑冢', element: 'metal', secondaryElement: 'fire', role: 'pool', sword: true, blueprint: true,
+    costStones: 950, baseQiPerSec: 28, baseSpiritPerSec: 1.2, attributes: { swordDao: 30 },
+    description: '【金火】双属性奇观，可作两仪阵翼与天枢九宫阵的中心。',
   },
 ];
 
@@ -80,3 +136,29 @@ const pocketCore: CaveBuildingConfig = {
 export const CAVE_BUILDING_MAP: Record<string, CaveBuildingConfig> = Object.fromEntries(
   [...CAVE_BUILDINGS, pocketCore].map((b) => [b.id, b]),
 );
+
+export const MAX_BUILDING_LEVEL = 12;
+export const BUILDING_TIERS = ['凡', '灵', '玄', '天'] as const;
+
+export function buildingTier(level = 1) {
+  return BUILDING_TIERS[Math.floor((Math.min(MAX_BUILDING_LEVEL, level) - 1) / 3)];
+}
+
+export function buildingLevelMultiplier(level = 1) {
+  return 1 + (level - 1) * .18 + Math.floor((level - 1) / 3) * .2;
+}
+
+/** 从当前等级升到下一级的费用。 */
+export function buildingUpgradeCost(buildingId: string, level: number) {
+  const stones = CAVE_BUILDING_MAP[buildingId].costStones;
+  return { qi: Math.ceil(160 * level ** 2 + stones * level), stones: Math.ceil(stones * (.45 + .25 * level)) };
+}
+
+export function canBuildCaveBuilding(state: Pick<GameState, 'bazaar'>, buildingId: string) {
+  if (!Object.hasOwn(CAVE_BUILDING_MAP, buildingId) || buildingId === POCKET_CORE_BUILDING) return false;
+  return !CAVE_BUILDING_MAP[buildingId].blueprint || (state.bazaar.blueprints[buildingId] ?? 0) > 0;
+}
+
+export function buildingBlueprintMultiplier(copies = 0) {
+  return 1 + .12 * Math.log2(Math.max(1, copies));
+}

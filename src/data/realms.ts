@@ -1,5 +1,6 @@
 import type { RealmConfig } from '../types/game';
 
+export const GOLDEN_CORE_REALM_INDEX = 4;
 export const VOID_REALM_INDEX = 8;
 export const CONCORD_REALM_INDEX = 9;
 export const MAHAYANA_REALM_INDEX = 10;
@@ -69,7 +70,7 @@ export const REALMS: RealmConfig[] = [
   },
   {
     id: 'golden_core_1',
-    index: 4,
+    index: GOLDEN_CORE_REALM_INDEX,
     name: '金丹大道',
     stageLabel: '流派觉醒',
     description: '在丹房选定流派。拓印塔层与温养器灵，可为碎丹成婴备足资源。',

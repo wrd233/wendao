@@ -1,10 +1,10 @@
 import { immortalTalentRank } from '../data/ascension';
-import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
+import { canBuildCaveBuilding, CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import type { CaveBlueprint, CaveCellState, GameState } from '../types/game';
 
 export function buildCaveCell(row: number, col: number, buildingId: string, now: number): CaveCellState {
   return {
-    row, col, buildingId,
+    row, col, buildingId, level: 1,
     farm: CAVE_BUILDING_MAP[buildingId].role === 'farm'
       ? { herbId: 'green_spirit_grass', plantedAt: now, progressSec: 0 }
       : undefined,
@@ -33,7 +33,7 @@ export function planCaveRestoration(state: GameState) {
     return { placements, missing, conflicts, totalCost, cost };
   }
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
-    if (!buildingId || buildingId === POCKET_CORE_BUILDING) return;
+    if (!buildingId || !canBuildCaveBuilding(state, buildingId)) return;
     const existing = state.caveGrid[r][c].buildingId;
     if (existing === buildingId) return;
     if (existing) {

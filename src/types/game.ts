@@ -1,3 +1,4 @@
+import type { AttributeId } from './attributes';
 import type { BazaarState, GachaState } from './market';
 import type { MainQuestProgress } from '../data/mainQuest';
 import type { AscensionResult, AscensionTrial, CloneReport, CloneState, EpochInheritance, LightningState, PracticeTrialState,
@@ -76,6 +77,15 @@ export interface CaveBuildingConfig {
   id: string;
   name: string;
   element: ElementType;
+  secondaryElement?: Exclude<ElementType, 'none'>;
+  blueprint?: boolean;
+  sword?: boolean;
+  thunder?: boolean;
+  aura?: boolean;
+  baseStonesPerSec?: number;
+  attributes?: Partial<Record<AttributeId, number>>;
+  swordWarmthMultiplier?: number;
+  thunderDamageBonus?: number;
   role: 'qi' | 'farm' | 'furnace' | 'pool' | 'spirit' | 'pocket';
   costStones: number;
   baseQiPerSec: number;
@@ -93,8 +103,15 @@ export interface CaveCellState {
   row: number;
   col: number;
   buildingId: string | null;
+  level?: number;
   farm?: FarmPlotState;
   pocketCoreId?: number;
+}
+
+export interface CaveLeyline {
+  row: number;
+  col: number;
+  kind: 'qi' | 'sword' | 'fortune' | 'spirit';
 }
 
 export interface PocketCore {
@@ -321,9 +338,11 @@ export interface GameState {
   // 经脉系统
   unlockedMeridians: string[];
   meridianFlowFocus: 'qi' | 'sword' | 'spirit';
+  meridianOverclockLevel: number;
 
   // 5x5 洞府与灵田
   caveGrid: CaveCellState[][];
+  caveLeylines: CaveLeyline[];
   caveBlueprint: CaveBlueprint | null;
   pocketCores: PocketCore[];
   selectedBuildingId: string | null;

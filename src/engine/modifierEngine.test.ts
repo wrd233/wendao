@@ -5,7 +5,7 @@ import { createInitialState } from './saveEngine';
 
 describe('分层乘区与跨系统桥接', () => {
   it('基础和固定值先求和，加算层相加，金丹、周天和道果独立相乘', () => {
-    const state = createInitialState();
+    const state = createInitialState(42);
     state.caveGrid[0][0].buildingId = 'spirit_spring';
     state.unlockedMeridians = ['dantian', 'qi_1', 'qi_2', 'small_cycle'];
     state.goldenCoreGrade = 1;
@@ -30,7 +30,7 @@ describe('分层乘区与跨系统桥接', () => {
   });
 
   it('五行圆满和星轨阵盘使用实际洞府产量，断开阵盘取消桥接', () => {
-    const state = createInitialState();
+    const state = createInitialState(42);
     const synergy = CODEX_SYNERGIES.find((option) => option.id === 'syn_five_elements')!;
     state.discoveredCodex = [...new Set([...state.discoveredCodex, ...synergy.requiredCodexIds])];
     state.caveGrid[0][0].buildingId = 'spirit_spring';
@@ -43,7 +43,7 @@ describe('分层乘区与跨系统桥接', () => {
   });
 
   it('万剑功法接通暴击、雷击和剑雨，器灵达到等级上限后不会无限叠伤', () => {
-    const state = createInitialState();
+    const state = createInitialState(42);
     state.equippedTechniques.push('tech_sword_rain_intent');
     const stats = computeDerivedStats(state);
     expect(stats.activeTriggers.map((trigger) => trigger.effectKey)).toEqual(expect.arrayContaining([

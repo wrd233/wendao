@@ -1,3 +1,4 @@
+import { CAVE_FORMATIONS } from '../data/formations';
 import type { GameState } from '../types/game';
 import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier } from '../types/modifiers';
 import { computeAttributeBasis } from './attributeEngine';
@@ -52,6 +53,10 @@ export function computeDerivedStats(
 ): DerivedStats & { combatLayers: CombatLayers } {
   const { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny } = computeAttributeBasis(state, caveEval);
+  const active = new Set(caveEval.formations.map(({ id }) => id));
+  const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
+  const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
+  const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
   const { qiPower, physique, swordDao, spiritSense, fortune, karmaBane } = attributes;
   const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier;
 
@@ -74,18 +79,18 @@ export function computeDerivedStats(
   const swordCount = Math.max(1, Math.floor(effectiveSwordCount));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
     (effectiveSwordCount / swordCount);
-  const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus);
+  const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0));
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus;
-  const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers);
+  const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1);
   const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
   const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier;
 
   const combatLayers: CombatLayers = {
     sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier),
-    poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier),
+    poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1)),
     laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier),
-    thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier),
+    thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus)),
     sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
       compression: sect.compression, result: sect.damage },
   };
@@ -95,7 +100,7 @@ export function computeDerivedStats(
     playerHealthMultiplier: physique.effects.healthMultiplier,
     playerDamageReduction: physique.effects.damageReduction,
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
-    farmMutationBonus: mutationBonus(state) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus,
+    farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus,
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,
     spiritPerSec,

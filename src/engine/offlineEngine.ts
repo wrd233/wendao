@@ -118,6 +118,7 @@ export function calculateOfflineProgress(
   const rules = stats.lawRules ?? {};
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = (effectiveSec + warpSeconds) * stats.tower.offlineRate;
+  summary.spiritStonesGained = cave.totalStonesPerSec * productionSec;
   const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
     (current) => computeDerivedStats(current, cave).qiPerSec);
   summary.openedMeridians = opened.map((node) => node.name);
@@ -189,7 +190,7 @@ export function calculateOfflineProgress(
     const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
     if (wave >= SWEEP_TOKEN_MIN_WAVE) summary.immortalSeekTokensGained = Math.floor(runs / SWEEP_RUNS_PER_TOKEN);
-    summary.spiritStonesGained = Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate * stats.tower.offlineRate);
+    summary.spiritStonesGained += Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate * stats.tower.offlineRate);
     const forage = towerHerbs(wave, !!state.ascensionCount);
     if (forage.length > 0) {
       for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);

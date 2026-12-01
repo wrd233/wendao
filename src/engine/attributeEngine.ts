@@ -6,6 +6,7 @@ import { inscriptionModifiers } from './refiningEngine';
 import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP, sectResonance } from '../data/destinies';
+import { CAVE_FORMATIONS } from '../data/formations';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { immortalTalentRank } from '../data/ascension';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../data/realms';
@@ -17,6 +18,7 @@ import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { astralPower } from './ascensionEngine';
 import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
+import { meridianOverclockAttributes } from './meridianEngine';
 import { towerBenefits } from './towerProgress';
 
 export function itemStarMultiplier(stars = 1): number {
@@ -305,30 +307,35 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     add(id, source, 50 * normalized);
   }
 
-  let pocketQi = 0;
-  let pocketSpirit = 0;
-  let meditationMats = 0;
+  const active = new Set(cave.formations.map(({ id }) => id));
+  const fourSymbols = active.has('four_symbols') ? CAVE_FORMATIONS.four_symbols.attributeMultiplier : 1;
+  const addCave = (id: AttributeId, label: string, points: number) => {
+    add(id, label, points * (id === 'qiPower' || id === 'physique' ? fourSymbols : 1));
+  };
+  const caveQiPoints = 50 * Math.log1p(caveInfusionRate(cave.totalQiPerSec) / 12);
+  const caveSpiritPoints = 50 * Math.log1p(cave.totalSpiritPerSec / 2);
+  let meditation = 0;
+  let weightedMeditation = 0;
   for (const row of cave.cells) {
     for (const cell of row) {
-      const building = state.caveGrid[cell.row][cell.col].buildingId;
-      if (building === POCKET_CORE_BUILDING) {
-        pocketQi += cell.qiPerSec;
-        pocketSpirit += cell.spiritPerSec;
+      const buildingId = state.caveGrid[cell.row][cell.col].buildingId;
+      const caveLabel = buildingId === POCKET_CORE_BUILDING ? '掌中洞天' : '洞府五行阵';
+      const { attributeMultiplier: multiplier } = cell;
+      if (buildingId === 'meditation_mat') {
+        meditation += cell.efficiencyMult;
+        weightedMeditation += cell.efficiencyMult * multiplier;
       }
-      if (building === 'meditation_mat') meditationMats += cell.efficiencyMult;
+      if (cell.qiPerSec) addCave('qiPower', caveLabel, caveQiPoints * (cell.qiPerSec / cave.totalQiPerSec) * multiplier);
+      if (cell.spiritPerSec) addCave('spiritSense', caveLabel, caveSpiritPoints * (cell.spiritPerSec / cave.totalSpiritPerSec) * multiplier);
+      for (const [id, points] of Object.entries(cell.attributes)) addCave(id as AttributeId, caveLabel, points * multiplier);
     }
   }
-  const caveQiPoints = 50 * Math.log1p(caveInfusionRate(cave.totalQiPerSec) / 12);
-  const qiShare = cave.totalQiPerSec > 0 ? pocketQi / cave.totalQiPerSec : 0;
-  const caveSpiritPoints = 50 * Math.log1p(cave.totalSpiritPerSec / 2);
-  const spiritShare = cave.totalSpiritPerSec > 0 ? pocketSpirit / cave.totalSpiritPerSec : 0;
-  add('qiPower', '洞府五行阵', caveQiPoints * (1 - qiShare));
-  add('qiPower', '掌中洞天', caveQiPoints * qiShare);
-  add('spiritSense', '洞府蒲团', caveSpiritPoints * (1 - spiritShare));
-  add('spiritSense', '掌中洞天', caveSpiritPoints * spiritShare);
-  add('physique', '洞府蒲团', 10 * Math.log1p(meditationMats));
-  add('swordDao', '洞府剑池', 10 * cave.swordPoolCount);
-  add('karmaBane', '丹台聚煞', 20 * cave.wastePillToxicityBonus);
+  if (meditation) addCave('physique', '洞府蒲团', 10 * Math.log1p(meditation) * (weightedMeditation / meditation));
+  if (active.has('water_wood')) addCave('qiPower', CAVE_FORMATIONS.water_wood.name, CAVE_FORMATIONS.water_wood.qiPower);
+  if (active.has('yin_yang_swords')) addCave('swordDao', CAVE_FORMATIONS.yin_yang_swords.name, CAVE_FORMATIONS.yin_yang_swords.swordDao);
+  if (active.has('samadhi_fire')) addCave('spiritSense', CAVE_FORMATIONS.samadhi_fire.name, CAVE_FORMATIONS.samadhi_fire.spiritSense);
+  if (active.has('reverse_bane')) addCave('karmaBane', CAVE_FORMATIONS.reverse_bane.name, CAVE_FORMATIONS.reverse_bane.karmaBane);
+  for (const [id, value] of Object.entries(meridianOverclockAttributes(state))) add(id as AttributeId, '经脉注能', value);
   add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
   add('physique', '九霄渡劫', 6 * state.tribulationFoundation);

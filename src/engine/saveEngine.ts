@@ -7,9 +7,10 @@ import { createGachaState } from './gachaEngine';
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
 import { POCKET_CORE_LIMIT } from '../data/balance';
-import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
+import { CAVE_BUILDING_MAP, MAX_BUILDING_LEVEL, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
+import { CAVE_LEYLINES, CAVE_LEYLINE_COUNT } from '../data/formations';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
@@ -20,14 +21,14 @@ import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import type { AlchemyBatch, CaveBlueprint, FireMode, FurnaceWarmup, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
+import type { AlchemyBatch, CaveBlueprint, CaveLeyline, FireMode, FurnaceWarmup, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe } from './alchemyEngine';
 import { validEpochInheritance } from './ascensionEngine';
 import { createCloneState } from './cloneEngine';
 import { createSectState } from './sectEngine';
 import type { AscensionTrial, CloneJob, CloneState, DiscipleJob, EpochInheritance,
   LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
-import { createEmptyCaveGrid } from './caveGrid';
+import { CAVE_GRID_SIZE, createEmptyCaveGrid, generateCaveLeylines } from './caveGrid';
 import { checkpointUnlocked } from './combat/runRules';
 import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -38,7 +39,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 12;
+export const SCHEMA_VERSION = 13;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -50,7 +51,7 @@ export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
   };
 }
 
-export function createInitialState(now = Date.now()): GameState {
+export function createInitialState(now = Date.now(), leylineRandom = seededRandom(now)): GameState {
   return {
     schemaVersion: SCHEMA_VERSION,
     lastSavedAt: now,
@@ -84,8 +85,10 @@ export function createInitialState(now = Date.now()): GameState {
 
     unlockedMeridians: ['dantian'],
     meridianFlowFocus: 'qi',
+    meridianOverclockLevel: 0,
 
-    caveGrid: createEmptyCaveGrid(5),
+    caveGrid: createEmptyCaveGrid(),
+    caveLeylines: generateCaveLeylines(leylineRandom),
     caveBlueprint: null,
     pocketCores: [],
     selectedBuildingId: 'spirit_spring',
@@ -326,21 +329,39 @@ function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['c
     return row.map((rawCell, c) => {
       const cell = object(rawCell);
       const buildingId = ownId(cell.buildingId, CAVE_BUILDING_MAP);
+      if (!buildingId) return { row: r, col: c, buildingId };
+      const level = Math.max(1, Math.floor(number(cell.level, 1, MAX_BUILDING_LEVEL)));
       if (buildingId === POCKET_CORE_BUILDING) {
         const core = cores.find((entry) => entry.id === cell.pocketCoreId);
         if (!core || installed.has(core.id)) return { row: r, col: c, buildingId: null };
         installed.add(core.id);
-        return { row: r, col: c, buildingId, pocketCoreId: core.id };
+        return { row: r, col: c, buildingId, level, pocketCoreId: core.id };
       }
-      if (buildingId !== 'herb_plot' || !cell.farm) return { row: r, col: c, buildingId };
+      if (buildingId !== 'herb_plot' || !cell.farm) return { row: r, col: c, buildingId, level };
       const farm = object(cell.farm);
       const herbId = ownId(farm.herbId, HERB_MAP);
       return {
-        row: r, col: c, buildingId,
+        row: r, col: c, buildingId, level,
         farm: { herbId, progressSec: number(farm.progressSec, 0, herbId ? Number.MAX_SAFE_INTEGER : 0), plantedAt: number(farm.plantedAt, 0) },
       };
     });
   });
+}
+
+function normalizeLeylines(value: unknown, seed: number): CaveLeyline[] {
+  const leylines: CaveLeyline[] = [];
+  if (Array.isArray(value)) {
+    for (const entry of value) {
+      const { row, col, kind } = object(entry);
+      if (typeof row !== 'number' || typeof col !== 'number' || !Number.isInteger(row) || !Number.isInteger(col) ||
+        row < 0 || col < 0 || row >= CAVE_GRID_SIZE || col >= CAVE_GRID_SIZE ||
+        leylines.some((line) => line.row === row && line.col === col)) continue;
+      const validKind = ownId(kind, CAVE_LEYLINES) as CaveLeyline['kind'] | null;
+      if (validKind) leylines.push({ row, col, kind: validKind });
+      if (leylines.length === CAVE_LEYLINE_COUNT) break;
+    }
+  }
+  return generateCaveLeylines(seededRandom(seed), leylines);
 }
 
 function normalizeBlueprint(value: unknown): CaveBlueprint | null {
@@ -526,7 +547,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
       meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
         ? data.meridianFlowFocus : 'qi',
+      meridianOverclockLevel: data.schemaVersion >= 13 ? Math.floor(number(data.meridianOverclockLevel, 0)) : 0,
       caveGrid: normalizeGrid(data.caveGrid, pocketCores),
+      caveLeylines: data.schemaVersion >= 13 ? normalizeLeylines(data.caveLeylines, savedAt) : initial.caveLeylines,
       caveBlueprint: data.schemaVersion >= 7 ? normalizeBlueprint(data.caveBlueprint) : initial.caveBlueprint,
       pocketCores,
       selectedBuildingId: data.selectedBuildingId === null ? null : selectedBuilding ?? initial.selectedBuildingId,

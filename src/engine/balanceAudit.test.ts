@@ -191,6 +191,12 @@ describe('V2.5 数值体检', () => {
 
   it.each(BUILDS)('$name 从段首托管，稳健攻破第 $wave 层妖王', ({ name, wave, realm, equip }) => {
     const original = preparedRealm(realm, wave);
+    if (name === '废丹毒爆') {
+      // Keep the reference poison loadout's cave free of leyline bonuses.
+      original.caveLeylines = [
+        { row: 4, col: 0, kind: 'qi' }, { row: 4, col: 2, kind: 'qi' }, { row: 4, col: 4, kind: 'qi' },
+      ];
+    }
     if (name === '灵脉星轨') {
       for (const row of original.caveGrid) for (const cell of row) cell.buildingId ??= 'spirit_spring';
     }

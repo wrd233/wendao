@@ -54,7 +54,7 @@ export function placePocketCore(state: GameState, id: number, row: number, col: 
   const cell = state.caveGrid[row]?.[col];
   if (!state.unlockedSystems.includes('cave') || !cell || cell.buildingId ||
     !state.pocketCores.some((core) => core.id === id) || installedPocketIds(state.caveGrid).has(id)) return null;
-  return replaceCell(state.caveGrid, { row, col, buildingId: POCKET_CORE_BUILDING, pocketCoreId: id });
+  return replaceCell(state.caveGrid, { row, col, buildingId: POCKET_CORE_BUILDING, level: 1, pocketCoreId: id });
 }
 
 export function stowPocketCore(state: GameState, row: number, col: number): CaveCellState[][] | null {

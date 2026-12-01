@@ -21,7 +21,7 @@ export interface BazaarState {
   freeRerolls: number;
   seeds: Record<string, number>;
   scrolls: Record<string, number>;
-  blueprints: Record<string, number>;
+  blueprints: Record<string, number>; // 首份解锁建造，复本增加对应建筑产出
 }
 
 export interface GachaState {

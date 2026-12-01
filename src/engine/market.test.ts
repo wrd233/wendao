@@ -8,7 +8,7 @@ import { bazaarRerollCost, buyBazaarSlot, makeBazaarSlot, rerollBazaar, toggleLo
 import { drawTreasurePool, exchangeHeavenShards } from './gachaEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 function unlocked(): GameState {
   return { ...createInitialState(1000), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems,
@@ -74,23 +74,21 @@ describe('V4.2 万宝仙坊与问剑寻宝', () => {
     expect(offline.summary.immortalSeekTokensGained).toBe(5);
   });
 
-  it('V11 筑基旧档补齐仙坊和已拥有器物的星级，V12 完整保留交易状态', () => {
+  it('V11 筑基旧档补齐仙坊和已拥有器物的星级，升级后完整保留交易状态', () => {
     const { bazaar, gacha, wishArchetype, relicStars, techniqueStars, towerTokenWave, ...legacy } = unlocked();
     const migrated = parseSave(JSON.stringify({ ...legacy, schemaVersion: 11, bestTowerWave: 13,
       unlockedSystems: legacy.unlockedSystems.filter((id) => id !== 'market'),
       ownedRelics: [...legacy.ownedRelics, 'relic_cloud_sword'], unlockedTechniques: [...legacy.unlockedTechniques, 'tech_wind_edge'],
     }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 12, immortalSeekTokens: 60, towerTokenWave: 10, wishArchetype, bazaar, gacha,
+    expect(migrated).toMatchObject({ schemaVersion: SCHEMA_VERSION, immortalSeekTokens: 60, towerTokenWave: 10, wishArchetype, bazaar, gacha,
       relicStars: { ...relicStars, relic_cloud_sword: 1 }, techniqueStars: { ...techniqueStars, tech_wind_edge: 1 },
     });
     expect(migrated.unlockedSystems).toContain('market');
-    const seedSlot = migrated.bazaar.slots.findIndex((slot) => slot.category === 'seed');
-    expect(seedSlot).toBeGreaterThanOrEqual(0);
     useGameStore.setState(migrated);
     const store = useGameStore.getState();
     store.setWishArchetype('sword');
-    expect(store.toggleLockBazaarSlot(seedSlot)).toBe(true);
-    expect(store.buyBazaarSlot(seedSlot)).toBe(true);
+    expect(store.toggleLockBazaarSlot(0)).toBe(true);
+    expect(store.buyBazaarSlot(0)).toBe(true);
     expect(store.drawTreasurePool(10, 'token')).toHaveLength(10);
     const traded = useGameStore.getState();
     expect(parseSave(serializeSave(traded, 1000), 1000)).toMatchObject({

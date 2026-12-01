@@ -15,6 +15,30 @@ export interface GlossaryEntry {
 }
 
 const entries = {
+  caveLeylines: {
+    id: 'caveLeylines', term: '先天灵脉地眼', summary: '建筑落在地眼上时产出 ×1.5，并获得地眼对应的道体属性。',
+    howToGain: '每世开局生成三个固定地眼。', system: 'cave',
+  },
+  yinYangSwords: {
+    id: 'yinYangSwords', term: '两仪剑阵', summary: '提升剑道与飞剑暴击。',
+    howToGain: '用两座剑类建筑夹住水系建筑或引雷阁，可成直线或直角。', system: 'cave',
+  },
+  reverseBane: {
+    id: 'reverseBane', term: '逆行聚煞阵', summary: '提升异煞、废丹产量与毒爆威力。',
+    howToGain: '令同一座建筑承受至少两处相克，或放置聚煞魔幡。', system: 'cave',
+  },
+  celestialPalace: {
+    id: 'celestialPalace', term: '天枢九宫阵', summary: '阵内建筑的六维属性贡献 ×1.8。',
+    howToGain: '填满任意三乘三方阵，并在中心放置光环建筑、奇观或掌中洞天核。', system: 'cave',
+  },
+  buildingUpgrade: {
+    id: 'buildingUpgrade', term: '建筑升阶', summary: '提高单座建筑的产出与功能，最高十二级，每三等级一个品阶。',
+    howToGain: '用灵气和灵石升阶。同一图纸的复本可提高对应建筑产出。', system: 'cave',
+  },
+  meridianOverclock: {
+    id: 'meridianOverclock', term: '经脉注能', summary: '提升灵力、剑道与神识，当前导流对应的属性增幅最高。',
+    howToGain: '达到金丹并贯通小周天后，用灵气和神识持续注能。', system: 'meridian',
+  },
   bazaar: {
     id: 'bazaar', term: '万宝仙坊', summary: '五格货架可用灵石或神识刷新，锁定的货品会保留。',
     howToGain: '筑基初期开放。闭关满两小时恢复免费刷新并重置刷新费用。', system: 'market',

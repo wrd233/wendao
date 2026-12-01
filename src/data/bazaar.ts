@@ -1,5 +1,6 @@
 import type { ArchetypeTag } from '../types/game';
 import type { BazaarCategory, MarketRarity } from '../types/market';
+import { CAVE_BUILDING_MAP } from './buildings';
 import { CODEX_MAP } from './codex';
 import { HERB_MAP } from './herbs';
 import { PILL_MAP } from './pills';
@@ -48,12 +49,16 @@ function codex(id: string, price: number, archetype: ArchetypeTag) {
   return product('codex', id, `${item.name}定向匣`, item.rarity, price, archetype);
 }
 
+function blueprint(id: string, rarity: MarketRarity, price: number, archetype: ArchetypeTag) {
+  return product('blueprint', id, `${CAVE_BUILDING_MAP[id].name}图纸`, rarity, price, archetype);
+}
+
 export const BAZAAR_PRODUCTS = [
   product('token', 'small', '寻仙令小包', 'common', 260, 'universal'),
   seed('crimson_ginseng', 45, 'universal'),
   technique('scroll', 'tech_wind_edge', 'rare', 55),
   pill('frost_thunder_pill', 'epic', 140, 'thunder'),
-  product('blueprint', 'wind_bell_pavilion', '听风剑阁图纸', 'rare', 135, 'sword'),
+  blueprint('wind_bell_pavilion', 'rare', 135, 'sword'),
   product('token', 'large', '寻仙令礼匣', 'epic', 680, 'universal', 3),
   seed('ancient_star_lotus', 130, 'formation'),
   seed('moon_spirit_rice', 155, 'formation'),
@@ -71,8 +76,16 @@ export const BAZAAR_PRODUCTS = [
   codex('codex_herb_nether_lotus', 290, 'poison'),
   codex('codex_world_ink_library', 100, 'universal'),
   codex('codex_tech_sword_rain', 410, 'sword'),
-  product('blueprint', 'thunder_pavilion', '引雷阁图纸', 'epic', 400, 'thunder'),
-  product('blueprint', 'celestial_observatory', '观星台图纸', 'mythic', 750, 'formation'),
+  blueprint('thunder_pavilion', 'epic', 400, 'thunder'),
+  blueprint('celestial_observatory', 'mythic', 750, 'formation'),
+  blueprint('treasure_basin', 'rare', 165, 'universal'),
+  blueprint('soul_stele', 'rare', 225, 'universal'),
+  blueprint('aura_monolith', 'epic', 360, 'formation'),
+  blueprint('bane_banner', 'epic', 290, 'poison'),
+  blueprint('jade_temper_pool', 'epic', 430, 'sword'),
+  blueprint('taiyin_pool', 'mythic', 720, 'formation'),
+  blueprint('bagua_furnace', 'mythic', 795, 'formation'),
+  blueprint('sword_tomb', 'mythic', 900, 'sword'),
 ];
 
 export const BAZAAR_PRODUCT_MAP = Object.fromEntries(BAZAAR_PRODUCTS.map((item) => [item.id, item]));

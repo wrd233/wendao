@@ -1,10 +1,17 @@
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
-import { CAVE_BUILDING_MAP, ELEMENT_META, POCKET_CORE_BUILDING } from '../data/buildings';
+import {
+  buildingBlueprintMultiplier, buildingLevelMultiplier, CAVE_BUILDING_MAP, ELEMENT_META,
+  POCKET_CORE_BUILDING,
+} from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
+import {
+  CAVE_FORMATIONS, CAVE_LEYLINES, CAVE_LEYLINE_COUNT, CAVE_LEYLINE_KINDS, LEYLINE_OUTPUT_MULTIPLIER, type CaveFormationId,
+} from '../data/formations';
+import type { AttributeId } from '../types/attributes';
+import type { CaveCellState, CaveLeyline, ElementType, GameState, PocketCore } from '../types/game';
 import { lawRules } from './lawEngine';
 import { activePracticeTrial, cycleBonus } from './trialEngine';
-import type { CaveCellState, ElementType, GameState, PocketCore } from '../types/game';
 
 export interface GridPosition {
   row: number;
@@ -22,33 +29,43 @@ export interface CellEvalResult extends GridPosition {
   generatesBonusCount: number;
   counteredCount: number;
   efficiencyMult: number;
+  effectiveLevel: number;
+  attributeMultiplier: number;
+  attributes: Partial<Record<AttributeId, number>>;
   qiPerSec: number;
   spiritPerSec: number;
+  stonesPerSec: number;
+}
+
+export interface ActiveCaveFormation {
+  id: CaveFormationId;
+  patterns: GridPosition[][];
 }
 
 export interface CaveEvalSummary {
   cells: CellEvalResult[][];
+  formations: ActiveCaveFormation[];
   hasFiveElementCycle: boolean;
   cycle: GridPosition[];
   cycleMultiplier: number;
   relations: CellRelation[];
   totalQiPerSec: number;
   totalSpiritPerSec: number;
+  totalStonesPerSec: number;
   furnaceQualityBonus: number;
-  /** 水克火时催生的废丹与丹毒增益（邪修毒爆流钩子） */
+  doublePillChance: number;
+  extraWastePills: number;
+  /** 相克丹台和逆行聚煞阵带来的废丹增益 */
   wastePillToxicityBonus: number;
+  thunderDamageBonus: number;
   swordPoolCount: number;
   relicExpPerSec: number;
 }
 
-const DIRS = [
-  [-1, 0],
-  [1, 0],
-  [0, -1],
-  [0, 1],
-] as const;
+const DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]] as const;
 
-export const CYCLE_MULTIPLIER = 2.2;
+export const CAVE_GRID_SIZE = 5;
+export const CYCLE_MULTIPLIER = CAVE_FORMATIONS.five_element_cycle.outputMultiplier;
 const CYCLE_ORDER: readonly ElementType[] = ['water', 'wood', 'fire', 'earth', 'metal'];
 const REVERSED_CYCLE: readonly ElementType[] = ['water', 'fire', 'metal', 'wood', 'earth'];
 
@@ -57,6 +74,8 @@ export interface CaveRules {
   reversed: boolean;
   cycleBonus: number;
   pocketCores?: readonly PocketCore[];
+  caveLeylines?: readonly CaveLeyline[];
+  blueprints?: Record<string, number>;
   counterResonance?: number;
 }
 
@@ -67,9 +86,8 @@ export function generationOrder(reversed = false) {
 export function caveRules(state: GameState): CaveRules {
   return {
     boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
-    cycleBonus: cycleBonus(state),
-    pocketCores: state.pocketCores,
-    counterResonance: lawRules(state).counterResonance,
+    cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
+    blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
   };
 }
 
@@ -86,150 +104,217 @@ export function hasElementBoost(state: Pick<GameState, 'activeDestinyId' | 'disc
     getActiveSynergies(state.discoveredCodex).some((synergy) => synergy.elementBoost);
 }
 
-function elementAt(grid: CaveCellState[][], row: number, col: number): ElementType {
-  return CAVE_BUILDING_MAP[grid[row]?.[col]?.buildingId ?? '']?.element ?? 'none';
-}
-
-export function createEmptyCaveGrid(size = 5): CaveCellState[][] {
+export function createEmptyCaveGrid(size = CAVE_GRID_SIZE): CaveCellState[][] {
   return Array.from({ length: size }, (_, row) =>
-    Array.from({ length: size }, (_, col) => ({
-      row,
-      col,
-      buildingId: null,
-    })),
+    Array.from({ length: size }, (_, col) => ({ row, col, buildingId: null })),
   );
 }
 
-export function findFiveElementCycle(grid: CaveCellState[][], order = CYCLE_ORDER): GridPosition[] {
-  // 正交闭环只能有偶数格。五行顺序重复两轮才有最短的十格闭环。
-  const maxLength = Math.floor(grid.flat().length / 10) * 10;
+const positionKey = ({ row, col }: GridPosition) => `${row}:${col}`;
+const positionOf = ({ row, col }: GridPosition) => ({ row, col });
+
+export function generateCaveLeylines(random = Math.random, existing: CaveLeyline[] = []): CaveLeyline[] {
+  const occupied = new Set(existing.map(positionKey));
+  const available = createEmptyCaveGrid().flat().map(positionOf).filter((cell) => !occupied.has(positionKey(cell)));
+  const leylines = [...existing];
+  while (leylines.length < CAVE_LEYLINE_COUNT) {
+    const [position] = available.splice(Math.floor(random() * available.length), 1);
+    leylines.push({
+      ...position,
+      kind: CAVE_LEYLINE_KINDS[Math.floor(random() * CAVE_LEYLINE_KINDS.length)],
+    });
+  }
+  return leylines;
+}
+
+function caveLayout(grid: CaveCellState[][], pocketCores: readonly PocketCore[] = []) {
+  return grid.map((row, r) => row.map((cell, c) => {
+    const building = cell.buildingId ? CAVE_BUILDING_MAP[cell.buildingId] : undefined;
+    if (!building) return null;
+    const core = building.id === POCKET_CORE_BUILDING ? pocketCores.find(({ id }) => id === cell.pocketCoreId) : undefined;
+    if (building.id === POCKET_CORE_BUILDING && !core) return null;
+    const elements = core ? [] : building.secondaryElement ? [building.element, building.secondaryElement] : [building.element];
+    return { row: r, col: c, building, core, elements, level: cell.level ?? 1 };
+  }));
+}
+
+type CaveLayout = ReturnType<typeof caveLayout>;
+type PlacedBuilding = NonNullable<CaveLayout[number][number]>;
+
+function neighborsOf(layout: CaveLayout, { row, col }: GridPosition) {
+  return DIRS.flatMap(([dr, dc]) => {
+    const neighbor = layout[row + dr]?.[col + dc];
+    return neighbor ? [neighbor] : [];
+  });
+}
+
+export function findFiveElementCycle(grid: CaveCellState[][], order = CYCLE_ORDER, pocketCores?: readonly PocketCore[]) {
+  return findCycle(caveLayout(grid, pocketCores), order);
+}
+
+function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosition[] {
+  // 五行顺序最短要走两轮，才能在正交棋盘上首尾相接。
+  const maxLength = Math.floor(layout.flat().filter(Boolean).length / 10) * 10;
+  if (!maxLength) return [];
   const path: GridPosition[] = [];
-  const used = new Set<CaveCellState>();
-  const visit = (row: number, col: number): boolean => {
-    const cell = grid[row][col];
-    path.push({ row, col });
+  const used = new Set<PlacedBuilding>();
+  const matches = (cell: PlacedBuilding, element: ElementType) => !!cell.core || cell.elements.includes(element);
+  const visit = (cell: PlacedBuilding): boolean => {
+    path.push(positionOf(cell));
     used.add(cell);
     const start = path[0];
     if (path.length >= 10 && path.length % 10 === 0 &&
-      Math.abs(row - start.row) + Math.abs(col - start.col) === 1) return true;
+      Math.abs(cell.row - start.row) + Math.abs(cell.col - start.col) === 1) return true;
     const next = order[path.length % order.length];
-    for (const [dr, dc] of DIRS) {
-      const nr = row + dr;
-      const nc = col + dc;
-      const neighbor = grid[nr]?.[nc];
-      if (path.length < maxLength && neighbor && !used.has(neighbor) &&
-        elementAt(grid, nr, nc) === next && visit(nr, nc)) return true;
+    if (path.length < maxLength) {
+      for (const neighbor of neighborsOf(layout, cell)) {
+        if (!used.has(neighbor) && matches(neighbor, next) && visit(neighbor)) return true;
+      }
     }
     used.delete(cell);
     path.pop();
     return false;
   };
 
-  for (const [row, cells] of grid.entries()) {
-    for (const col of cells.keys()) {
-      if (elementAt(grid, row, col) === 'water' && visit(row, col)) return path;
-    }
+  for (const row of layout) {
+    for (const cell of row) if (cell && matches(cell, order[0]) && visit(cell)) return path;
   }
   return [];
 }
 
 export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | boolean = false): CaveEvalSummary {
-  const rules = typeof options === 'boolean' ? { boosted: options, reversed: false, cycleBonus: 0 } : options;
-  const cycle = findFiveElementCycle(grid, generationOrder(rules.reversed));
+  const rules: CaveRules = typeof options === 'boolean' ? { boosted: options, reversed: false, cycleBonus: 0 } : options;
+  const layout = caveLayout(grid, rules.pocketCores);
+  const cycle = findCycle(layout, generationOrder(rules.reversed));
   const hasFiveElementCycle = cycle.length > 0;
   const cycleMultiplier = CYCLE_MULTIPLIER + rules.cycleBonus;
   const cycleMult = hasFiveElementCycle ? cycleMultiplier : 1;
   const genStep = elementGenerationBonus(rules.boosted);
   const counterStep = rules.counterResonance ?? -.35;
   const relations: CellRelation[] = [];
+  const formations = new Map<CaveFormationId, GridPosition[][]>();
+  const addFormation = (id: CaveFormationId, cells: GridPosition[]) => {
+    const pattern = cells.map(positionOf);
+    const existing = formations.get(id);
+    if (existing) existing.push(pattern);
+    else formations.set(id, [pattern]);
+  };
+
+  const corners = [layout[0]?.[0], layout[0]?.at(-1), layout.at(-1)?.[0], layout.at(-1)?.at(-1)];
+  if (layout.length >= 2 && layout[0].length >= 2 && corners.every((cell) => cell != null) &&
+    (new Set(corners.flatMap((cell) => cell.elements)).size >= 3 || corners.every((cell) => cell.level >= 7))) {
+    addFormation('four_symbols', corners);
+  }
+  if (hasFiveElementCycle) addFormation('five_element_cycle', cycle);
+
+  const palaceCells = new Set<PlacedBuilding>();
+  for (const center of layout.flat()) {
+    if (!center || !(center.building.aura || center.building.secondaryElement || center.core)) continue;
+    const { row, col } = center;
+    if (row < 1 || col < 1) continue;
+    const square = layout.slice(row - 1, row + 2).flatMap((line) => line.slice(col - 1, col + 2));
+    if (square.length !== 9 || !square.every((cell) => cell !== null)) continue;
+    addFormation('celestial_palace', square);
+    for (const cell of square) palaceCells.add(cell);
+  }
 
   let totalQiPerSec = 0;
   let totalSpiritPerSec = 0;
+  let totalStonesPerSec = 0;
   let furnaceQualityBonus = 0;
   let wastePillToxicityBonus = 0;
+  let thunderDamageBonus = 0;
   let swordPoolCount = 0;
-  let pocketExp = 0;
-  const coreAt = (cell: CaveCellState | undefined) => cell?.buildingId === POCKET_CORE_BUILDING
-    ? rules.pocketCores?.find((core) => core.id === cell.pocketCoreId) : undefined;
+  let relicExpPerSec = 0;
+  let warmthMultiplier = 1;
+  const leylines = new Map(rules.caveLeylines?.map((line) => [positionKey(line), line.kind]));
 
-  const cells: CellEvalResult[][] = grid.map((row, r) =>
-    row.map((cell, c) => {
-      const b = cell.buildingId ? CAVE_BUILDING_MAP[cell.buildingId] : null;
-      const core = coreAt(cell);
-      if (!b || (b.role === 'pocket' && !core)) {
-        return {
-          row: r,
-          col: c,
-          generatesBonusCount: 0,
-          counteredCount: 0,
-          efficiencyMult: 1,
-          qiPerSec: 0,
-          spiritPerSec: 0,
-        };
+  const cells: CellEvalResult[][] = layout.map((row, r) => row.map((cell, c) => {
+    const to = { row: r, col: c };
+    const attributes: CellEvalResult['attributes'] = {};
+    if (!cell) return {
+      ...to, attributes, generatesBonusCount: 0, counteredCount: 0, efficiencyMult: 1,
+      effectiveLevel: 0, attributeMultiplier: 1, qiPerSec: 0, spiritPerSec: 0, stonesPerSec: 0,
+    };
+    const { building, core, elements, level } = cell;
+    const neighbors = neighborsOf(layout, cell);
+    const wood = neighbors.filter((neighbor) => neighbor.elements.includes('wood'));
+    if (elements.includes('water') && wood.length >= 2) addFormation('water_wood', [cell, ...wood]);
+    if (elements.includes('water') || building.thunder) {
+      const swords = neighbors.filter((neighbor) => neighbor.building.sword);
+      if (swords.length >= 2) addFormation('yin_yang_swords', [cell, ...swords]);
+    }
+    if (building.role === 'furnace' && wood.length >= 2) addFormation('samadhi_fire', [cell, ...wood]);
+
+    let generatesBonusCount = 0;
+    const counters: PlacedBuilding[] = [];
+    for (const neighbor of neighbors) {
+      const from = positionOf(neighbor);
+      const sharesPocket = !!core !== !!neighbor.core;
+      if (sharesPocket || neighbor.elements.some((element) =>
+        elements.some((own) => ELEMENT_META[element][rules.reversed ? 'counters' : 'generates'] === own))) {
+        generatesBonusCount++;
+        relations.push({ from, to, kind: 'generate', delta: genStep });
       }
-
-      let generatesBonusCount = 0;
-      let counteredCount = 0;
-
-      for (const [dr, dc] of DIRS) {
-        const from = { row: r + dr, col: c + dc };
-        const to = { row: r, col: c };
-        const element = elementAt(grid, from.row, from.col);
-        const neighbor = ELEMENT_META[element];
-        const sharesPocket = (core && element !== 'none') || (b.element !== 'none' && coreAt(grid[from.row]?.[from.col]));
-        if (sharesPocket || (rules.reversed ? neighbor.counters : neighbor.generates) === b.element) {
-          generatesBonusCount += 1;
-          relations.push({ from, to, kind: 'generate', delta: genStep });
-        }
-        if ((rules.reversed ? neighbor.generates : neighbor.counters) === b.element) {
-          counteredCount += 1;
-          relations.push({ from, to, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
-        }
+      if ((neighbor.building.id === 'bane_banner' && elements.length > 0) || neighbor.elements.some((element) =>
+        elements.some((own) => ELEMENT_META[element][rules.reversed ? 'generates' : 'counters'] === own))) {
+        counters.push(neighbor);
+        relations.push({ from, to, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
       }
+    }
+    if (counters.length >= 2 || building.id === 'bane_banner') addFormation('reverse_bane', [cell, ...counters]);
 
-      const rawMult = Math.max(0.25, 1 + generatesBonusCount * genStep + counteredCount * counterStep);
-      const efficiencyMult = rawMult * cycleMult;
-      const qiPerSec = (core?.qiPerSec ?? b.baseQiPerSec) * efficiencyMult;
-      const spiritPerSec = (core?.spiritPerSec ?? b.baseSpiritPerSec) * efficiencyMult;
+    const effectiveLevel = level + 2 * neighbors.filter((n) => n.building.aura).length;
+    const growth = buildingLevelMultiplier(effectiveLevel) * buildingBlueprintMultiplier(rules.blueprints?.[building.id]);
+    const eye = leylines.get(positionKey(cell));
+    const eyeMult = eye ? LEYLINE_OUTPUT_MULTIPLIER : 1;
+    const adjacency = Math.max(.25, 1 + generatesBonusCount * genStep + counters.length * counterStep);
+    const efficiencyMult = adjacency * cycleMult * growth * eyeMult;
+    const attributeMultiplier = palaceCells.has(cell) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
+    const qiPerSec = (core?.qiPerSec ?? building.baseQiPerSec) * efficiencyMult;
+    const spiritPerSec = (core?.spiritPerSec ?? building.baseSpiritPerSec) * efficiencyMult;
+    const stonesPerSec = (building.baseStonesPerSec ?? 0) * efficiencyMult;
+    totalQiPerSec += qiPerSec;
+    totalSpiritPerSec += spiritPerSec;
+    totalStonesPerSec += stonesPerSec;
 
-      totalQiPerSec += qiPerSec;
-      totalSpiritPerSec += spiritPerSec;
+    for (const [stat, points] of Object.entries(building.attributes ?? {})) {
+      attributes[stat as AttributeId] = points * efficiencyMult;
+    }
+    if (eye) {
+      const { attribute, points } = CAVE_LEYLINES[eye];
+      attributes[attribute] = (attributes[attribute] ?? 0) + points * growth;
+    }
+    if (building.sword) attributes.swordDao = (attributes.swordDao ?? 0) + 10 * growth * eyeMult;
+    if (building.role === 'furnace') {
+      furnaceQualityBonus += .08 * efficiencyMult;
+      const waste = .45 * counters.length * growth * eyeMult;
+      wastePillToxicityBonus += waste;
+      attributes.karmaBane = (attributes.karmaBane ?? 0) + 20 * waste;
+    }
+    if (building.role === 'pool') {
+      swordPoolCount++;
+      relicExpPerSec += RELIC_POOL_EXP_PER_SEC * growth * eyeMult;
+    }
+    if (core) relicExpPerSec += core.relicExpPerSec * efficiencyMult;
+    if (building.swordWarmthMultiplier) warmthMultiplier += (building.swordWarmthMultiplier - 1) * efficiencyMult;
+    thunderDamageBonus += (building.thunderDamageBonus ?? 0) * efficiencyMult;
 
-      if (b.role === 'furnace') {
-        furnaceQualityBonus += 0.08 * efficiencyMult;
-        if (counteredCount > 0) {
-          // 相克丹台易炸炉并淬炼高纯丹毒。
-          wastePillToxicityBonus += 0.45 * counteredCount;
-        }
-      }
-      if (b.role === 'pool') {
-        swordPoolCount += 1;
-      }
-      if (core) pocketExp += core.relicExpPerSec * efficiencyMult;
+    return {
+      ...to, attributes, generatesBonusCount, counteredCount: counters.length, efficiencyMult,
+      effectiveLevel, attributeMultiplier, qiPerSec, spiritPerSec, stonesPerSec,
+    };
+  }));
 
-      return {
-        row: r,
-        col: c,
-        generatesBonusCount,
-        counteredCount,
-        efficiencyMult,
-        qiPerSec,
-        spiritPerSec,
-      };
-    }),
-  );
-
+  const samadhi = formations.has('samadhi_fire') ? CAVE_FORMATIONS.samadhi_fire : null;
+  const bane = formations.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
   return {
-    cells,
-    hasFiveElementCycle,
-    cycle,
-    cycleMultiplier,
-    relations,
-    totalQiPerSec,
-    totalSpiritPerSec,
-    furnaceQualityBonus,
-    wastePillToxicityBonus,
-    swordPoolCount,
-    relicExpPerSec: swordPoolCount * RELIC_POOL_EXP_PER_SEC + pocketExp,
+    cells, formations: Array.from(formations, ([id, patterns]) => ({ id, patterns })),
+    hasFiveElementCycle, cycle, cycleMultiplier, relations,
+    totalQiPerSec, totalSpiritPerSec, totalStonesPerSec,
+    furnaceQualityBonus: furnaceQualityBonus + (samadhi?.furnaceQualityBonus ?? 0),
+    doublePillChance: samadhi?.doublePillChance ?? 0, extraWastePills: bane?.extraWastePills ?? 0,
+    wastePillToxicityBonus: wastePillToxicityBonus + (bane?.wastePillToxicityBonus ?? 0),
+    thunderDamageBonus, swordPoolCount, relicExpPerSec: relicExpPerSec * warmthMultiplier,
   };
 }
