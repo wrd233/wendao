@@ -25,6 +25,14 @@ const ART = {
   gourd: <><path d="M28 13q1-5 10-7l1 4-5 5q13 4 11 13l-3 8q11 9 6 16-9 9-26 4-11-4-6-15l9-10q-9-10 3-18z" /><path className="glyph-detail" d="M24 18q9 2 14-1m-14 13q12 4 19-3m-18 6q10 5 17 1m-23 13q3 8 12 8M38 7q-2-4-7-3" /><path className="glyph-rune" d="M32 39q8 6 1 13-6-3-5-7z" /></>,
   disc: <><ellipse cx="32" cy="35" rx="24" ry="17" /><path d="m32 17 19 18-19 18-19-18z" fill="none" /><circle cx="32" cy="35" r="10" className="glyph-detail" /><path className="glyph-detail" d="M8 35h48M32 18v34m-17-7 35-20m-35 0 34 20" /><path className="glyph-rune" d="m32 29 6 6-6 6-6-6z" /></>,
   seal: <><path d="m13 37 29-5 12 8-30 7zM13 37v11l11 8V47m0 9 30-7v-9M24 33q-5-9 0-14c3-3 3-7 8-8 8-2 10 6 7 12 5 2 5 6 2 10z" /><path className="glyph-detail" d="m28 24 2-7 6-2m-14 24 8 4 15-4m-18 12 22-5" /></>,
+  cosmos: <>
+    <path d="m11 42 22-9 20 9-20 9zM11 42v9l22 8 20-9v-8M33 51v8" />
+    <circle cx="32" cy="25" r="16" fillOpacity=".72" />
+    <ellipse cx="32" cy="24" rx="25" ry="8" transform="rotate(-25 32 24)" className="glyph-detail" />
+    <path d="m32 16 2.5 6.5L41 25l-6.5 2.5L32 34l-2.5-6.5L23 25l6.5-2.5z" className="glyph-rune" />
+    <path d="m13 17 3 1.5-3 1.5-1.5-1.5zm36 13 4 1-2 3-2-1zM21 8l2 1-1 3-2-2z" className="glyph-rune" />
+    <path d="m19 48 7 3m14 0 6-3" className="glyph-detail" />
+  </>,
   book: <><path d="m13 14 33-5 8 7-4 35-32 5-7-6zM13 14l7 7 34-5M20 21l-2 35" /><path className="glyph-detail" d="m23 25 22-4-2 25-22 4zm5 7 11-2m-11 7 6-1m-19-12-6-1m6 9-6-1m5 9-6-1m16 11 21-3" /></>,
   spring: <><path d="M8 41q1-16 24-19 19-1 25 15-1 13-25 15-20 0-24-11z" /><path className="glyph-detail" d="M11 40q20-8 41-3m-33 5q15-4 22 0m-29 3q20 7 39-4M24 35l-3-20 10 6 6-12 5 21" /><path d="m25 34 6-16 9 13-8 8z" /></>,
   field: <><path d="m7 37 25-15 25 15-25 15zM7 37v7l25 13 25-13v-7" /><path className="glyph-detail" d="m14 34 26 14m-19-19 26 15m-24 3 26-16M32 44V27" /><path d="M32 33q-12-4-11-14 10 0 11 10 2-11 11-12-1 11-11 16" /></>,
@@ -48,7 +56,7 @@ const herbKinds: Readonly<Record<string, GlyphKind>> = {
 };
 const elementTones = { metal: 'bone', wood: 'jade', water: 'frost', fire: 'red', earth: 'gold', none: 'bone' } as const;
 export const archetypeTones: Record<ArchetypeTag, InkTone> = { sword: 'frost', poison: 'violet', formation: 'jade', thunder: 'red', universal: 'gold' };
-const buildings: Record<CaveBuildingConfig['role'], GlyphKind> = { qi: 'spring', farm: 'field', furnace: 'hearth', spirit: 'mat', pool: 'pool' };
+const buildings: Record<CaveBuildingConfig['role'], GlyphKind> = { qi: 'spring', farm: 'field', furnace: 'hearth', spirit: 'mat', pool: 'pool', pocket: 'cosmos' };
 
 export function herbGlyph(herb: HerbConfig): GlyphSpec {
   return { kind: herbKinds[herb.id] ?? 'grass', tone: elementTones[herb.element] };
@@ -62,7 +70,7 @@ export function relicGlyph(relic: RelicConfig): GlyphSpec {
 }
 
 export function buildingGlyph(building: CaveBuildingConfig): GlyphSpec {
-  return { kind: buildings[building.role], tone: elementTones[building.element] };
+  return { kind: buildings[building.role], tone: building.role === 'pocket' ? 'violet' : elementTones[building.element] };
 }
 
 export function InkGlyph({ kind, tone, className = '' }: GlyphSpec & { className?: string }) {

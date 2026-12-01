@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
-import { CAVE_BUILDING_MAP } from '../data/buildings';
+import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { TOWER_CODEX_MILESTONES } from '../data/roguelike';
 import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '../data/destinies';
@@ -24,6 +24,7 @@ import type { CloneJob, DiscipleJob, JourneyDecision } from '../types/longLife';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { canLearnTechnique, MAX_WARP_SECONDS, toxicityDecayPerSec, warmRelic } from '../engine/progressionEngine';
+import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { calculateOfflineProgress } from '../engine/offlineEngine';
 import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
@@ -116,6 +117,9 @@ export interface GameActions {
   infuseQiIntoFarm: (row: number, col: number) => void;
   saveCaveBlueprint: () => void;
   rebuildCaveBlueprint: () => void;
+  sealPocket: (slot?: number) => boolean;
+  installPocket: (id: number, row: number, col: number) => boolean;
+  stowPocket: (row: number, col: number) => boolean;
 
   // 炼丹与丹毒
   setFireMode: (mode: FireMode) => void;
@@ -221,9 +225,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
       // 剑池法宝灵性温养
       const relicSpiritExp = { ...state.relicSpiritExp };
-      if (caveEval.swordPoolCount > 0) {
+      if (caveEval.relicExpPerSec > 0) {
         for (const rid of state.equippedRelics) {
-          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.swordPoolCount, effDt);
+          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.relicExpPerSec, effDt);
         }
       }
 
@@ -388,10 +392,19 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   dismissTribulationResult: () => set({ tribulationResult: null }),
 
-  selectBuilding: (buildingId) => set({ selectedBuildingId: buildingId }),
+  selectBuilding: (buildingId) => {
+    if (buildingId === null || (buildingId !== POCKET_CORE_BUILDING && Object.hasOwn(CAVE_BUILDING_MAP, buildingId))) {
+      set({ selectedBuildingId: buildingId });
+    }
+  },
   selectSeed: (herbId) => set({ selectedSeedId: herbId }),
 
   clickCaveCell: (row, col) => {
+    const state = get();
+    if (state.selectedBuildingId === null && state.caveGrid[row]?.[col]?.buildingId === POCKET_CORE_BUILDING) {
+      state.stowPocket(row, col);
+      return;
+    }
     set((s) => {
       if (!s.unlockedSystems.includes('cave')) return s;
       const cell = s.caveGrid[row]?.[col];
@@ -462,6 +475,39 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const { restored: count, cost, ...updates } = restored;
     set({ ...updates, mainQuest: rememberCaveGeneration(state, updates.caveGrid), logs: [makeLog('info', `阵图复原 ${count} 格，耗用 ${cost} 灵石。`), ...state.logs].slice(0, 40) });
     get().saveNow();
+  },
+
+  sealPocket: (slot) => {
+    const state = get();
+    const sealed = sealPocketCosmos(state, slot);
+    if (!sealed) return false;
+    const { core, ...updates } = sealed;
+    const progress = rememberQuest(state.mainQuest, 'seal_pocket');
+    set({
+      ...updates, mainQuest: core.generation >= 2 ? rememberQuest(progress, 'nest_pocket') : progress,
+      logs: [makeLog('breakthrough', `封装第 ${core.generation} 代掌中洞天，核心归入第 ${core.id} 槽。`), ...state.logs].slice(0, 40),
+    });
+    inkSynth.playBreakthrough();
+    get().saveNow();
+    return true;
+  },
+
+  installPocket: (id, row, col) => {
+    const state = get();
+    const caveGrid = placePocketCore(state, id, row, col);
+    if (!caveGrid) return false;
+    set({ caveGrid, mainQuest: rememberQuest(rememberCaveGeneration(state, caveGrid), 'place_pocket') });
+    inkSynth.playChime(4);
+    get().saveNow();
+    return true;
+  },
+
+  stowPocket: (row, col) => {
+    const caveGrid = stowPocketCore(get(), row, col);
+    if (!caveGrid) return false;
+    set({ caveGrid });
+    get().saveNow();
+    return true;
   },
 
   infuseQiIntoFarm: (row, col) => {

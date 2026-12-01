@@ -1,4 +1,4 @@
-import { CAVE_BUILDING_MAP } from '../data/buildings';
+import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import type { CaveBlueprint, CaveCellState, GameState } from '../types/game';
 
 export function buildCaveCell(row: number, col: number, buildingId: string, now: number): CaveCellState {
@@ -12,7 +12,7 @@ export function buildCaveCell(row: number, col: number, buildingId: string, now:
 
 export function captureCaveBlueprint(state: GameState): CaveBlueprint | null {
   if (!state.daoUpgrades.dao_cave_blueprint || !state.unlockedSystems.includes('cave')) return null;
-  const blueprint = state.caveGrid.map((row) => row.map((cell) => cell.buildingId));
+  const blueprint = state.caveGrid.map((row) => row.map((cell) => cell.buildingId === POCKET_CORE_BUILDING ? null : cell.buildingId));
   return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
 }
 
@@ -27,7 +27,7 @@ export function planCaveRestoration(state: GameState) {
     return { placements, missing, conflicts, totalCost, cost };
   }
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
-    if (!buildingId) return;
+    if (!buildingId || buildingId === POCKET_CORE_BUILDING) return;
     const existing = state.caveGrid[r][c].buildingId;
     if (existing === buildingId) return;
     if (existing) {

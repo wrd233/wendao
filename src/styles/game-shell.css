@@ -310,6 +310,9 @@ body { min-height: 0; }
   border: 0; border-radius: .4rem; background: #0e171d;
 }
 .cave-stage .cave-tile { min-width: 0; min-height: 0; margin: .09rem; border-radius: .26rem; background: #172228; }
+.cave-stage .cave-tile.pocket-cell { border-color: #ad91c5b8; background: radial-gradient(ellipse, #4b4168, #1e272f 72%); }
+.cave-stage .cave-tile.pocket-target { border-color: #78bb9a80; }
+.pocket-generation { color: #e8caff; }
 .cave-stage .cave-tile-action { position: relative; height: 100%; width: 100%; min-height: 0; display: grid; place-items: center; padding: 0; gap: 0; }
 .cave-tile-action > .ink-glyph { width: 70%; max-height: 85%; position: relative; z-index: 3; }
 .cave-tile-action > .farm-sprout { width: 62%; position: relative; z-index: 3; }

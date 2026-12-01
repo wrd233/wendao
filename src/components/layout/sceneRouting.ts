@@ -9,6 +9,8 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
     case 'meridian':
       return anchor.startsWith('meridian-') && anchor !== 'meridian-spirit' ? 'meridian:map' : null;
     case 'cave':
+      if (anchor === 'pocket-seal' || anchor === 'pocket-prepare') return 'cave:pocket';
+      if (anchor.startsWith('pocket-place-')) return `cave:pocket-core:${anchor.slice('pocket-place-'.length)}`;
       if (anchor.startsWith('cave-building-')) return `cave:building:${anchor.slice('cave-building-'.length)}`;
       if (anchor.startsWith('cave-seed-')) return `cave:seed:${anchor.slice('cave-seed-'.length)}`;
       return null;

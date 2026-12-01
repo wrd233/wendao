@@ -104,7 +104,7 @@ export function calculateOfflineProgress(
   const relicSpiritExp = { ...state.relicSpiritExp };
   for (const id of state.equippedRelics) {
     const before = relicSpiritExp[id] ?? 0;
-    const after = warmRelic(before, cave.swordPoolCount, productionSec);
+    const after = warmRelic(before, cave.relicExpPerSec, productionSec);
     if (after <= before) continue;
     relicSpiritExp[id] = after;
     summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });

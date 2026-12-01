@@ -65,6 +65,18 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
   },
 ];
 
+export const POCKET_CORE_BUILDING = 'pocket_core';
+const pocketCore: CaveBuildingConfig = {
+  id: POCKET_CORE_BUILDING,
+  name: '掌中洞天核',
+  element: 'none',
+  role: 'pocket',
+  costStones: 0,
+  baseQiPerSec: 0,
+  baseSpiritPerSec: 0,
+  description: '封存一座洞府，与正交相邻的五行建筑互相引灵。',
+};
+
 export const CAVE_BUILDING_MAP: Record<string, CaveBuildingConfig> = Object.fromEntries(
-  CAVE_BUILDINGS.map((b) => [b.id, b]),
+  [...CAVE_BUILDINGS, pocketCore].map((b) => [b.id, b]),
 );

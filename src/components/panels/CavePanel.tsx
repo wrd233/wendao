@@ -1,11 +1,13 @@
 import { useRef, useState } from 'react';
-import { Droplets, Grid2X2, Plus, Sprout, Trash2 } from 'lucide-react';
+import { Droplets, Grid2X2, Orbit, Plus, Sprout, Trash2 } from 'lucide-react';
 import { CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META } from '../../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../../data/herbs';
+import { VOID_REALM_INDEX } from '../../data/realms';
 import { planCaveRestoration } from '../../engine/caveBlueprint';
 import { caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder, type GridPosition } from '../../engine/caveGrid';
 import { canPlantHerb } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
+import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { CaveCellState } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -14,8 +16,9 @@ import { InkSheet } from '../modals/InkSheet';
 import { FarmSprout } from '../visuals/FarmSprout';
 import { buildingGlyph, herbGlyph, InkGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { PocketCosmosSheet } from './PocketCosmosSheet';
 
-const BUILDING_NAMES = { qi: '灵泉', farm: '灵田', furnace: '丹台', spirit: '蒲团', pool: '剑池' };
+const BUILDING_NAMES = { qi: '灵泉', farm: '灵田', furnace: '丹台', spirit: '蒲团', pool: '剑池', pocket: '洞天核' };
 
 export function CavePanel() {
   const state = useGameStore();
@@ -23,6 +26,7 @@ export function CavePanel() {
   const [hovered, setHovered] = useState<GridPosition | null>(null);
   const [selected, setSelected] = useState<GridPosition | null>(null);
   const [planting, setPlanting] = useState(false);
+  const [pocketPlacement, setPocketPlacement] = useState<number | null>(null);
   const lastBuilding = useRef(state.selectedBuildingId ?? 'spirit_spring');
   const rules = caveRules(state);
   const cave = evaluateCaveGrid(state.caveGrid, rules);
@@ -31,13 +35,15 @@ export function CavePanel() {
   const active = hovered ?? selected;
   const atActive = (position: GridPosition) => active?.row === position.row && active?.col === position.col;
   const activeCell = active && state.caveGrid[active.row][active.col];
-  const preview = active && !activeCell?.buildingId && state.selectedBuildingId && !planting
+  const corePreview = active && pocketPlacement !== null ? placePocketCore(state, pocketPlacement, active.row, active.col) : null;
+  const preview = corePreview ? evaluateCaveGrid(corePreview, rules) : active && !activeCell?.buildingId && state.selectedBuildingId && !planting && pocketPlacement === null
     ? evaluateCaveGrid(state.caveGrid.map((row, r) => row.map((cell, c) =>
       r === active.row && c === active.col ? { ...cell, buildingId: state.selectedBuildingId } : cell,
     )), rules) : cave;
   const relations = preview.relations.filter(({ from, to }) => atActive(from) || atActive(to));
   const cycle = cave.cycle.map(({ row, col }) => `${col + .5},${row + .5}`).join(' ');
   const removing = state.selectedBuildingId === null;
+  const canSeePocket = state.realmIndex >= VOID_REALM_INDEX || state.pocketCores.length > 0;
   const seed = HERB_MAP[state.selectedSeedId];
   const selectedCell = selected && state.caveGrid[selected.row][selected.col];
   const cellBuilding = CAVE_BUILDING_MAP[selectedCell?.buildingId ?? ''];
@@ -49,6 +55,7 @@ export function CavePanel() {
   function chooseBuilding(id: string) {
     lastBuilding.current = id;
     setPlanting(false);
+    setPocketPlacement(null);
     state.selectBuilding(id);
     closeSheet();
   }
@@ -57,6 +64,7 @@ export function CavePanel() {
     if (removing) state.selectBuilding(lastBuilding.current);
     state.selectSeed(id);
     setPlanting(true);
+    setPocketPlacement(null);
     closeSheet();
   }
 
@@ -69,6 +77,14 @@ export function CavePanel() {
     const { row, col } = cell;
     setSelected(cell);
     const guided = guide?.anchor === `cave-cell-${row}-${col}`;
+    if (pocketPlacement !== null && !cell.buildingId) {
+      if (state.installPocket(pocketPlacement, row, col)) setPocketPlacement(null);
+      return;
+    }
+    if (cell.pocketCoreId !== undefined && !removing) {
+      openSheet(`cave:pocket-core:${cell.pocketCoreId}`);
+      return;
+    }
     if (removing || (!cell.buildingId && (!planting || guided)) || ((planting || guided) && canSow(cell))) {
       state.clickCaveCell(row, col);
     } else {
@@ -85,7 +101,7 @@ export function CavePanel() {
         <div className="cave-tools-primary" aria-label="洞府建筑">
           {CAVE_BUILDINGS.map((building) => (
             <ItemTile key={building.id} glyph={buildingGlyph(building)} name={building.name} short={BUILDING_NAMES[building.role]}
-              badge={building.costStones} marked={!planting && state.selectedBuildingId === building.id ? 'active' : undefined}
+              badge={building.costStones} marked={!planting && pocketPlacement === null && state.selectedBuildingId === building.id ? 'active' : undefined}
               onClick={() => openSheet(`cave:building:${building.id}`)} />
           ))}
         </div>
@@ -93,28 +109,32 @@ export function CavePanel() {
           <button className="ink-action" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}><Sprout size={15} aria-hidden="true" />种子</button>
           <button className="ink-action" data-guide="cave-remove" aria-pressed={removing} title="拆除返还 60% 灵石" onClick={() => {
             setPlanting(false);
+            setPocketPlacement(null);
             state.selectBuilding(removing ? lastBuilding.current : null);
           }}><Trash2 size={15} aria-hidden="true" />拆除</button>
           <button className="ink-action" onClick={() => openSheet('cave:layout')}><Grid2X2 size={15} aria-hidden="true" />阵谱</button>
           {state.daoUpgrades.dao_cave_blueprint > 0 && <button className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>}
+          {canSeePocket && <button className="ink-action" aria-label="掌中洞天" aria-pressed={pocketPlacement !== null}
+            onClick={() => openSheet('cave:pocket')}><Orbit size={15} aria-hidden="true" />洞天核</button>}
         </div>
       </div>
     }>
       <div className="cave-stage">
-        <span className="cave-mode">{removing ? '点建筑拆除' : planting ? `待播 · ${seed.name}` : `待建 · ${CAVE_BUILDING_MAP[state.selectedBuildingId!].name}`}</span>
+        <span className="cave-mode">{pocketPlacement !== null ? '点空格嵌入洞天核' : removing ? '点建筑拆除' : planting ? `待播 · ${seed.name}` : `待建 · ${CAVE_BUILDING_MAP[state.selectedBuildingId!].name}`}</span>
         <div className="cave-board" data-guide="cave-grid" tabIndex={-1} aria-label="五行阵盘">
           <div className="cave-grid">
             {state.caveGrid.flat().map((cell) => {
               const { row, col } = cell;
               const building = CAVE_BUILDING_MAP[cell.buildingId ?? ''];
-              const element = building ? ELEMENT_META[building.element] : null;
+              const core = cell.pocketCoreId === undefined ? null : state.pocketCores.find((entry) => entry.id === cell.pocketCoreId);
+              const element = building && !core ? ELEMENT_META[building.element] : null;
               const farm = HERB_MAP[cell.farm?.herbId ?? ''];
               const progress = farm && cell.farm ? Math.min(1, cell.farm.progressSec / farm.growthSec) : 0;
               const inCycle = cave.cycle.some((member) => member.row === row && member.col === col);
               const relation = relations.find(({ from, to }) => !atActive(cell) &&
                 ((from.row === row && from.col === col) || (to.row === row && to.col === col)));
               return (
-                <div key={`${row}-${col}`} className={`cave-tile ${atActive(cell) ? 'is-active' : ''} ${relation?.kind ?? ''} ${inCycle ? 'in-cycle' : ''}`}
+                <div key={`${row}-${col}`} className={`cave-tile ${atActive(cell) ? 'is-active' : ''} ${relation?.kind ?? ''} ${inCycle ? 'in-cycle' : ''} ${core ? 'pocket-cell' : ''} ${pocketPlacement !== null && !building ? 'pocket-target' : ''}`}
                   style={{ backgroundColor: element?.bg }} onPointerEnter={() => setHovered(cell)} onPointerLeave={() => setHovered(null)}>
                   <button type="button" onFocus={() => setSelected(cell)} onClick={() => actOnTile(cell)}
                     aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building?.name ?? '空地'}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${inCycle ? '，大周天阵位' : ''}`}
@@ -124,6 +144,7 @@ export function CavePanel() {
                       <span className="ink-meter cave-farm-meter" aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></span>
                     </> : building ? <InkGlyph {...buildingGlyph(building)} /> : <Plus size={17} className="cave-empty-mark" aria-hidden="true" />}
                     {element && <span className="cave-element" style={{ color: element.color }}>{element.label}</span>}
+                    {core && <span className="cave-element pocket-generation">{core.generation}代</span>}
                   </button>
                 </div>
               );
@@ -224,6 +245,12 @@ export function CavePanel() {
           </button>
         </div>
       </InkSheet>}
+      {sheet?.startsWith('cave:pocket') && <PocketCosmosSheet cave={cave} onChooseCore={(id) => {
+        if (removing) state.selectBuilding(lastBuilding.current);
+        setPlanting(false);
+        setPocketPlacement(id);
+        closeSheet();
+      }} />}
     </SceneFrame>
   );
 }

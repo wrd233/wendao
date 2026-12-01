@@ -1,5 +1,6 @@
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
-import { CAVE_BUILDING_MAP } from '../data/buildings';
+import { POCKET_CORE_LIMIT } from '../data/balance';
+import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { CODEX_MAP } from '../data/codex';
 import { DAO_UPGRADE_MAP, DESTINY_MAP } from '../data/destinies';
 import { HERB_MAP } from '../data/herbs';
@@ -8,9 +9,9 @@ import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
-import { REALMS } from '../data/realms';
+import { REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import type { AlchemyBatch, CaveBlueprint, FireMode, GameState, LogEntry, SystemId, TribulationState } from '../types/game';
+import type { AlchemyBatch, CaveBlueprint, FireMode, GameState, LogEntry, PocketCore, SystemId, TribulationState } from '../types/game';
 import { isKnownRecipe } from './alchemyEngine';
 import { createCloneState } from './cloneEngine';
 import { createSectState } from './sectEngine';
@@ -19,12 +20,12 @@ import { createEmptyCaveGrid } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { MAX_WARP_SECONDS, TIME_DEW_CAP } from './progressionEngine';
-import { migrateMainQuest, normalizeMainQuest } from './questEngine';
+import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
 import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 8;
+export const SCHEMA_VERSION = 9;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -64,6 +65,7 @@ export function createInitialState(now = Date.now()): GameState {
 
     caveGrid: createEmptyCaveGrid(5),
     caveBlueprint: null,
+    pocketCores: [],
     selectedBuildingId: 'spirit_spring',
     selectedSeedId: 'green_spirit_grass',
 
@@ -216,13 +218,35 @@ function normalizeInscriptions(raw: unknown, owned: readonly string[]) {
   return records;
 }
 
-function normalizeGrid(raw: unknown): GameState['caveGrid'] {
+function normalizePocketCores(raw: unknown): PocketCore[] {
+  if (!Array.isArray(raw)) return [];
+  const cores: PocketCore[] = [];
+  for (const value of raw.slice(0, POCKET_CORE_LIMIT)) {
+    const core = object(value);
+    const id = number(core.id, 0);
+    const generation = number(core.generation, 0);
+    if (!Number.isInteger(id) || id < 1 || id > POCKET_CORE_LIMIT || cores.some((entry) => entry.id === id) ||
+      !Number.isInteger(generation) || generation < 1) continue;
+    cores.push({ id, generation, qiPerSec: number(core.qiPerSec, 0),
+      spiritPerSec: number(core.spiritPerSec, 0), relicExpPerSec: number(core.relicExpPerSec, 0) });
+  }
+  return cores;
+}
+
+function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['caveGrid'] {
   if (!Array.isArray(raw) || raw.length !== 5) throw new Error('Invalid cave grid');
+  const installed = new Set<number>();
   return raw.map((row, r) => {
     if (!Array.isArray(row) || row.length !== 5) throw new Error('Invalid cave row');
     return row.map((rawCell, c) => {
       const cell = object(rawCell);
       const buildingId = ownId(cell.buildingId, CAVE_BUILDING_MAP);
+      if (buildingId === POCKET_CORE_BUILDING) {
+        const core = cores.find((entry) => entry.id === cell.pocketCoreId);
+        if (!core || installed.has(core.id)) return { row: r, col: c, buildingId: null };
+        installed.add(core.id);
+        return { row: r, col: c, buildingId, pocketCoreId: core.id };
+      }
       if (buildingId !== 'herb_plot' || !cell.farm) return { row: r, col: c, buildingId };
       const farm = object(cell.farm);
       const herbId = ownId(farm.herbId, HERB_MAP);
@@ -236,7 +260,7 @@ function normalizeGrid(raw: unknown): GameState['caveGrid'] {
 
 function normalizeBlueprint(value: unknown): CaveBlueprint | null {
   if (!Array.isArray(value) || value.length !== 5 || value.some((row) => !Array.isArray(row) || row.length !== 5)) return null;
-  const blueprint = value.map((row) => (row as unknown[]).map((id) => ownId(id, CAVE_BUILDING_MAP)));
+  const blueprint = value.map((row) => (row as unknown[]).map((id) => id === POCKET_CORE_BUILDING ? null : ownId(id, CAVE_BUILDING_MAP)));
   return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
 }
 
@@ -247,7 +271,9 @@ function normalizeBatch(value: unknown): AlchemyBatch | null {
   const fire = ownId(batch.fireMode, FIRE_MODES) as FireMode | null;
   const experiment = batch.experiment === true;
   if (!recipeId || (PILL_MAP[recipeId].isWaste && !(recipeId === 'waste_pill' && experiment)) || !fire) throw new Error('Invalid alchemy batch');
-  const durationSec = FIRE_MODES[fire].seconds;
+  const baseDuration = FIRE_MODES[fire].seconds;
+  const durationSec = number(batch.durationSec, baseDuration, baseDuration * 2);
+  if (durationSec <= 0) throw new Error('Invalid alchemy duration');
   return {
     recipeId, fireMode: fire, durationSec, elapsedSec: number(batch.elapsedSec, 0, durationSec),
     failChance: recipeId === 'waste_pill' ? 1 : number(batch.failChance, .95, .95),
@@ -330,6 +356,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const bestTowerWave = Math.floor(number(data.bestTowerWave, 0, 9999));
     const pending = ids(data.pendingDestinyChoices, DESTINY_MAP).slice(0, 3);
     const activeTab = data.activeTab as SystemId;
+    const pocketCores = data.schemaVersion >= 9 ? normalizePocketCores(data.pocketCores) : [];
+    const selectedBuilding = data.selectedBuildingId === POCKET_CORE_BUILDING ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP);
 
     const tribulation = normalizeTrial(data.tribulation, index);
     const refiningTrial = normalizeRefining(data.refiningTrial, index, ownedRelics);
@@ -350,14 +378,15 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       heartDemon: number(data.heartDemon, 0),
       timeDew: number(data.timeDew, initial.timeDew, TIME_DEW_CAP),
       timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0, MAX_WARP_SECONDS),
-      tribulationFoundation: number(data.tribulationFoundation, 0, 35),
+      tribulationFoundation: number(data.tribulationFoundation, 0, REALMS.filter((realm) => realm.tribulation).length * 7),
       tribulation, refiningTrial,
       unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
       meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
         ? data.meridianFlowFocus : 'qi',
-      caveGrid: normalizeGrid(data.caveGrid),
+      caveGrid: normalizeGrid(data.caveGrid, pocketCores),
       caveBlueprint: data.schemaVersion >= 7 ? normalizeBlueprint(data.caveBlueprint) : initial.caveBlueprint,
-      selectedBuildingId: data.selectedBuildingId === null ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP) ?? initial.selectedBuildingId,
+      pocketCores,
+      selectedBuildingId: data.selectedBuildingId === null ? null : selectedBuilding ?? initial.selectedBuildingId,
       selectedSeedId: ownId(data.selectedSeedId, HERB_MAP) ?? initial.selectedSeedId,
       herbs: inventory(data.herbs, HERB_MAP, initial.herbs),
       pills: inventory(data.pills, PILL_MAP),
@@ -388,9 +417,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       inheritedRelicIds, trials,
       logs: normalizeLogs(data.logs, initial.logs),
     };
-    migrated.spirit = Math.min(migrated.spirit, computeDerivedStats(migrated).spiritMax);
+    const { spiritMax } = computeDerivedStats(migrated);
+    migrated.spirit = Math.min(migrated.spirit, spiritMax);
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
-    return migrated;
+    return data.schemaVersion < 9 && index >= VOID_REALM_INDEX ? reconcileLegacyVolumes(migrated, spiritMax) : migrated;
   } catch {
     return null;
   }

@@ -17,8 +17,8 @@ export function relicSpiritLevel(exp: number): number {
   return Math.min(MAX_RELIC_LEVEL, Math.floor(Math.sqrt(Math.max(0, exp) / 25)));
 }
 
-export function warmRelic(exp: number, pools: number, seconds: number): number {
-  return exp + Math.max(0, Math.min(RELIC_MAX_EXP - exp, seconds * pools * .045));
+export function warmRelic(exp: number, rate: number, seconds: number): number {
+  return exp + Math.max(0, Math.min(RELIC_MAX_EXP - exp, seconds * rate));
 }
 
 export function toxicityDecayPerSec(state: GameState): number {

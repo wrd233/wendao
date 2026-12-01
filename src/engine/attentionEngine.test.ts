@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
 import { SYSTEM_DOMAINS } from '../data/navigation';
 import { PILL_MAP } from '../data/pills';
-import { REALMS } from '../data/realms';
+import { MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { VEIN_MAP } from '../data/sect';
+import { CAVE_LOOP } from '../test/lifeSimulation';
 import type { GameState } from '../types/game';
 import { alchemyPlan, canSuppress, suppressionCost } from './alchemyEngine';
 import { cultivationGoal, gameAttention } from './attentionEngine';
 import { evaluateGameCave } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, offlineFollowUps } from './offlineEngine';
+import { sealPocketCosmos } from './pocketCosmosEngine';
 import { createInitialState } from './saveEngine';
 import { manifestationCost, manifestationPower } from './sectEngine';
 import { breakthroughGates, startTribulation } from './tribulationEngine';
@@ -116,12 +118,23 @@ describe('问道罗盘与行动信号', () => {
     state.tribulation = startTribulation(state);
     expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
     expect(attention(state).focus).toEqual([]);
-    expect(cultivationGoal(atRealm(8))).toMatchObject({ ready: false, missing: [], hiddenCount: 0 });
+    expect(cultivationGoal(atRealm(MAHAYANA_REALM_INDEX))).toMatchObject({ ready: false, missing: [], hiddenCount: 0 });
     const early = { ...atRealm(0), qi: REALMS[0].breakthroughReq.qi };
     expect(cultivationGoal(early)).toMatchObject({ ready: true, requiresLightning: false });
     expect(breakthroughGates(atRealm(7)).map(({ system }) => system)).toEqual([
       'meridian', 'meridian', 'combat', 'codex', 'sect', 'sect', 'refining', 'combat',
     ]);
+  });
+
+  it('洞天大周天达标时只提示青玉待办，封装后由合体门槛读取核心', () => {
+    const state = atRealm(VOID_REALM_INDEX);
+    for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col].buildingId = id;
+    expect(attention({ ...state, realmIndex: 7 }).systems.cave).toBeUndefined();
+    expect(attention(state).systems.cave).toEqual([{ system: 'cave', label: '可封装洞天', count: 1, level: 'todo' }]);
+    const result = sealPocketCosmos(state)!;
+    const next = { ...state, ...result };
+    expect(attention(next).systems.cave).toBeUndefined();
+    expect(breakthroughGates(next).find(({ id }) => id === 'pocket')).toMatchObject({ current: 1, required: 1 });
   });
 
   it('进行中的试炼只有一个主目标，已达成后仍说明本世约束', () => {

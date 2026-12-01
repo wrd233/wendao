@@ -1,6 +1,10 @@
 import type { RealmConfig } from '../types/game';
 
-/** 炼气至炼虚的破境资源、试炼与系统解锁。 */
+export const VOID_REALM_INDEX = 8;
+export const CONCORD_REALM_INDEX = 9;
+export const MAHAYANA_REALM_INDEX = 10;
+
+/** 境界的破境资源、试炼与系统解锁。 */
 export const REALMS: RealmConfig[] = [
   {
     id: 'qi_1',
@@ -129,14 +133,36 @@ export const REALMS: RealmConfig[] = [
     unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
-    id: 'void_refiner_1', index: 8, name: '炼虚初期', stageLabel: '大道叩门',
-    description: '本世已入炼虚，仍可继续征伐天脉、淬炼本命法宝与挑战轮回。',
-    qiCap: 240000000, spiritCapBonus: 7200,
+    id: 'void_refiner_1', index: VOID_REALM_INDEX, name: '炼虚初期', stageLabel: '掌中洞天',
+    description: '可将五行大周天封作洞天核，在新阵中继续养出下一代。',
+    qiCap: 240_000_000, spiritCapBonus: 7200, cultivationMultiplier: 7,
     tribulation: {
       lightning: [11, 12, 13, 14, 15, 16, 17, 19, 24],
-      unlockHint: '已晋炼虚。祖庭和本命法宝仍可继续成长。',
+      unlockHint: '已晋炼虚。前往洞府封装第一枚掌中洞天核。',
     },
-    breakthroughReq: { qi: 240000000, spiritMin: 0 },
+    breakthroughReq: { qi: 180_000_000, spiritMin: 4500, minTowerWave: 55, minPocketGeneration: 1, spiritStones: 60_000 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+  },
+  {
+    id: 'concord_1', index: CONCORD_REALM_INDEX, name: '合体初期', stageLabel: '身合法则',
+    description: '混元归一，炼化洞天之中的洞天。',
+    qiCap: 860_000_000, spiritCapBonus: 10_000, cultivationMultiplier: 18,
+    tribulation: {
+      lightning: [13, 14, 15, 17, 18, 20, 22, 25, 31],
+      unlockHint: '已晋合体。以旧洞天为内核重建五行阵，炼化二代洞天。',
+    },
+    breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 60, minPocketGeneration: 2, spiritStones: 96_000 },
+    unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
+  },
+  {
+    id: 'mahayana', index: MAHAYANA_REALM_INDEX, name: '大乘圆满', stageLabel: '九霄叩关',
+    description: '人间道身圆满。待九霄雷劫，登临上界。',
+    qiCap: 2_800_000_000, spiritCapBonus: 16_000, cultivationMultiplier: 45,
+    tribulation: {
+      lightning: [16, 18, 20, 23, 24, 26, 28, 32, 37],
+      unlockHint: '已晋大乘。掌中洞天与人间修行仍可精进。',
+    },
+    breakthroughReq: { qi: 2_800_000_000, spiritMin: 0 },
     unlocksSystems: ['meridian', 'combat', 'cave', 'gear', 'alchemy', 'codex', 'clones', 'prestige', 'sect', 'refining'],
   },
 ];

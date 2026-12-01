@@ -61,7 +61,7 @@ export function GoalCompass({ quest, goal, shortcut, onGuide, onNavigate, onGate
             <span className="quest-prefix">仙途</span>
             {quest && <><span className="quest-volume" title={quest.step.volume}>{quest.step.volume.split(' · ')[0]}</span><span className="num-tabular quest-position">{quest.position}/{quest.total}</span></>}
           </div>
-          <div aria-live="polite"><h2 key={quest?.step.id ?? 'finish'}>{quest?.step.title ?? '五卷仙途已成'}</h2></div>
+          <div aria-live="polite"><h2 key={quest?.step.id ?? 'finish'}>{quest?.step.title ?? '仙途主线已成'}</h2></div>
           {(quest || seal) && (
             <div className="quest-progress-row">
               {quest && <div className="quest-track" role="progressbar" aria-label="本步主线进度" aria-valuenow={percent}>

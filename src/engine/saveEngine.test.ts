@@ -4,7 +4,7 @@ import { REALMS } from '../data/realms';
 import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
 import { claimQuestReward, mainQuestView, rememberQuest } from './questEngine';
-import { createInitialState, decodeSave, encodeSave, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('本地存档和迁移', () => {
   it('旧格式 Base64 兼容中文，未扣料的旧炉进度安全复位', () => {
@@ -96,10 +96,45 @@ describe('本地存档和迁移', () => {
   it('炼虚旧档直接收卷，当前格式仅接受已知的主线状态', () => {
     const initial = createInitialState(5000);
     const veteran = parseSave(JSON.stringify({ ...initial, realmIndex: 8, schemaVersion: 7 }), 5000)!;
-    expect(mainQuestView(veteran)).toBeNull();
+    expect(mainQuestView(veteran)).toMatchObject({ step: { id: 'seal_pocket' } });
     expect(veteran.spiritStones).toBe(initial.spiritStones);
     const raw = JSON.stringify({ ...initial, mainQuest: { meditate: 'complete', tower_two: true, unknown: 'claimed' } });
     expect(parseSave(raw, 5000)?.mainQuest).toEqual({ meditate: 'complete' });
+  });
+
+  it('V8 炼虚旧档保留当世数值、灵田与在炉进度，前五卷一次接续', () => {
+    const old = createInitialState(5000);
+    Object.assign(old, { schemaVersion: 8, realmIndex: 8, unlockedSystems: REALMS[8].unlocksSystems,
+      activeTab: 'cave', qi: 92_000_000, spirit: 5100, spiritStones: 50_500, bestTowerWave: 53, imprintedSweepWave: 50,
+      mainQuest: { meditate: 'claimed', plant_herb: 'complete' }, activeDestinyId: 'destiny_pill_master' });
+    old.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'herb_plot',
+      farm: { herbId: 'green_spirit_grass', plantedAt: 3000, progressSec: 42 } };
+    old.alchemy.batch = { ...alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', .03, evaluateCaveGrid(old.caveGrid), 1.5), elapsedSec: 2.75 };
+    const upgraded = parseSave(JSON.stringify(old), 5000)!;
+    expect(upgraded).toMatchObject({
+      schemaVersion: 9, realmIndex: 8, activeTab: 'cave', qi: old.qi, spirit: old.spirit, spiritStones: old.spiritStones,
+      bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave, activeDestinyId: old.activeDestinyId,
+      alchemy: old.alchemy, caveGrid: old.caveGrid,
+      pocketCores: [], mainQuest: { meditate: 'claimed', plant_herb: 'claimed', void_refiner: 'archived' },
+    });
+    expect(upgraded.herbs.green_spirit_grass).toBe(old.herbs.green_spirit_grass + 3);
+    expect(mainQuestView(upgraded)).toMatchObject({ step: { id: 'seal_pocket' } });
+    expect(parseSave(serializeSave(upgraded, 5000), 5000)).toEqual(upgraded);
+  });
+
+  it.each([1, 2, 3, 4, 5, 6, 7, 8])('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {
+    const initial = createInitialState(5000);
+    const legacy = { ...initial, schemaVersion, realmIndex: 2, activeTab: 'cave', qi: 3128, spirit: 112.25, spiritStones: 553.2,
+      bestTowerWave: 8, imprintedSweepWave: 6, caveGrid: initial.caveGrid, mainQuest: undefined, pocketCores: undefined };
+    legacy.caveGrid[2][2] = {
+      row: 2, col: 2, buildingId: 'herb_plot', farm: { herbId: 'corrosive_vine', plantedAt: 4500, progressSec: 41 },
+    };
+    const actual = parseSave(JSON.stringify(legacy), 5000);
+    expect(SAVE_KEY).toBe('wendao_changsheng_save_v1');
+    expect(actual).toMatchObject({
+      schemaVersion: 9, realmIndex: legacy.realmIndex, qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones,
+      activeTab: legacy.activeTab, caveGrid: legacy.caveGrid, bestTowerWave: 8, imprintedSweepWave: 6, pocketCores: [],
+    });
   });
 
   it('往返保留设置、装备、已投药炉与时间戳，剥离运行时动作', () => {
@@ -117,7 +152,7 @@ describe('本地存档和迁移', () => {
   it('坏结构、未来版本、非法资源值和畸形 Base64 拒绝加载', () => {
     const state = createInitialState();
     for (const data of [
-      null, { realmIndex: 5 }, { ...state, schemaVersion: 9 }, { ...state, qi: -1 },
+      null, { realmIndex: 5 }, { ...state, schemaVersion: SCHEMA_VERSION + 1 }, { ...state, qi: -1 },
       { ...state, caveGrid: [[], [], [], [], []] }, { ...state, equippedRelics: 'relic_wooden_sword' },
     ]) expect(parseSave(JSON.stringify(data))).toBeNull();
     expect(decodeSave('无效存档')).toBeNull();

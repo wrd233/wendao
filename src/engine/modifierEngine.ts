@@ -70,6 +70,9 @@ export function computeDerivedStats(
     bucket: 'flat',
     value: realm.spiritCapBonus,
   });
+  if (realm.cultivationMultiplier) {
+    modifiers.push({ id: 'realm_cultivation', source: realm.name, stat: 'qiPerSec', bucket: 'more', value: realm.cultivationMultiplier });
+  }
 
   if (state.realmIndex >= 2) {
     modifiers.push({

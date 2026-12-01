@@ -28,6 +28,7 @@ export interface RealmConfig {
   description: string;
   qiCap: number;
   spiritCapBonus: number;
+  cultivationMultiplier?: number;
   breakthroughReq: {
     qi: number;
     spiritMin: number;
@@ -37,6 +38,7 @@ export interface RealmConfig {
     minFaith?: number;
     minControlledVeins?: number;
     minInscribedRelics?: number;
+    minPocketGeneration?: number;
     requireSmallCycle?: boolean;
     spiritStones?: number;
   };
@@ -67,7 +69,7 @@ export interface CaveBuildingConfig {
   id: string;
   name: string;
   element: ElementType;
-  role: 'qi' | 'farm' | 'furnace' | 'pool' | 'spirit';
+  role: 'qi' | 'farm' | 'furnace' | 'pool' | 'spirit' | 'pocket';
   costStones: number;
   baseQiPerSec: number;
   baseSpiritPerSec: number;
@@ -85,6 +87,15 @@ export interface CaveCellState {
   col: number;
   buildingId: string | null;
   farm?: FarmPlotState;
+  pocketCoreId?: number;
+}
+
+export interface PocketCore {
+  id: number;
+  generation: number;
+  qiPerSec: number;
+  spiritPerSec: number;
+  relicExpPerSec: number;
 }
 
 export type CaveBlueprint = (string | null)[][];
@@ -268,6 +279,7 @@ export interface GameState {
   // 5x5 洞府与灵田
   caveGrid: CaveCellState[][];
   caveBlueprint: CaveBlueprint | null;
+  pocketCores: PocketCore[];
   selectedBuildingId: string | null;
   selectedSeedId: string;
 

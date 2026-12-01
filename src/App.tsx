@@ -15,7 +15,6 @@ import { TribulationModal } from './components/modals/TribulationModal';
 import { inkSynth } from './audio/inkSynth';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
 import { AlchemyPanel } from './components/panels/AlchemyPanel';
-import { CavePanel } from './components/panels/CavePanel';
 import { CodexPanel } from './components/panels/CodexPanel';
 import { MeridianPanel } from './components/panels/MeridianPanel';
 import { PrestigePanel } from './components/panels/PrestigePanel';
@@ -32,6 +31,7 @@ import type { SystemId } from './types/game';
 import { formatNumber } from './utils/format';
 
 const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({ CombatPanel }) => ({ default: CombatPanel })));
+const CavePanel = lazy(() => import('./components/panels/CavePanel').then(({ CavePanel }) => ({ default: CavePanel })));
 
 export default function App() {
   const state = useGameStore();
@@ -170,7 +170,9 @@ export default function App() {
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
             <CombatPanel suspended={!!sheet || showSave || blocking} />
           </Suspense>}
-          {state.activeTab === 'cave' && <CavePanel />}
+          {state.activeTab === 'cave' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">洞府开启中…</p>}>
+            <CavePanel />
+          </Suspense>}
           {state.activeTab === 'gear' && <GearPanel />}
           {state.activeTab === 'alchemy' && <AlchemyPanel />}
           {state.activeTab === 'codex' && <CodexPanel />}

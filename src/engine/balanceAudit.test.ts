@@ -12,11 +12,13 @@ import { createCombatTestEnvironment, seedCombatRandom } from '../test/combatHar
 import { CAVE_LOOP, simulateFirstLife } from '../test/lifeSimulation';
 import type { ArchetypeTag, GameState } from '../types/game';
 import { advanceClones, resolveJourney } from './cloneEngine';
+import { evaluateGameCave } from './caveGrid';
 import { CombatEngine } from './combat/CombatEngine';
 import { towerDamage } from './combat/runRules';
 import { softcap } from './mathCurves';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, offlineEfficiencyCap } from './offlineEngine';
+import { placePocketCore, sealPocketCosmos } from './pocketCosmosEngine';
 import { calculatePrestigeDaoFruits, prestigeBreakdown, rollDestinyChoices } from './prestigeEngine';
 import { refiningCosts, startRefining } from './refiningEngine';
 import { createInitialState, decodeSave, resumeCultivation } from './saveEngine';
@@ -385,5 +387,26 @@ describe('V2.5 数值体检', () => {
     expect(report).toMatchObject({ veinScore: 84, inscriptionScore: 24 });
     const immature = { ...state, realmIndex: 5, sect: { ...state.sect, controlledVeins: [] }, relicInscriptions: {} };
     expect(calculatePrestigeDaoFruits(state)).toBeGreaterThan(calculatePrestigeDaoFruits(immature) + 140);
+  });
+
+  it('洞天核反复套娃百代仍收敛，早期升代带来真实产出跃升', () => {
+    let state = preparedRealm(8, 55);
+    const firstCave = evaluateGameCave(state);
+    const rates: number[] = [];
+    for (let generation = 1; generation <= 100; generation++) {
+      const sealed = sealPocketCosmos(state)!;
+      expect(sealed.core.generation).toBe(generation);
+      for (const rate of [sealed.core.qiPerSec, sealed.core.spiritPerSec, sealed.core.relicExpPerSec]) {
+        expect(Number.isFinite(rate)).toBe(true);
+      }
+      rates.push(sealed.core.qiPerSec);
+      state = { ...state, ...sealed };
+      state.caveGrid = placePocketCore(state, sealed.core.id, 1, 1)!;
+      for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col].buildingId = id;
+    }
+    expect(rates[1]).toBeGreaterThan(rates[0] * 1.7);
+    expect(rates.at(-1)!).toBeLessThan(1_000_000);
+    expect(rates.at(-1)!).toBeCloseTo(rates[85], 4);
+    expect(evaluateGameCave(state).totalQiPerSec).toBeGreaterThan(firstCave.totalQiPerSec);
   });
 });

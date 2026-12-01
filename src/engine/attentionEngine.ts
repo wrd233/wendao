@@ -1,11 +1,12 @@
 import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
-import { REALMS } from '../data/realms';
+import { REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { affordableMeridians } from './meridianEngine';
+import { inspectPocketSeal } from './pocketCosmosEngine';
 import { canLearnTechnique } from './progressionEngine';
 import { canManifestAtVein } from './sectEngine';
 import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
@@ -82,6 +83,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length);
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
+  add('todo', 'cave', '可封装洞天', Number(state.realmIndex >= VOID_REALM_INDEX && !inspectPocketSeal(state).reason));
 
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
   for (const domain of SYSTEM_DOMAINS) {

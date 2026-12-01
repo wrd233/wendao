@@ -1,8 +1,9 @@
-import { CAVE_BUILDING_MAP, ELEMENT_META } from '../data/buildings';
+import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
+import { CAVE_BUILDING_MAP, ELEMENT_META, POCKET_CORE_BUILDING } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
 import { activePracticeTrial, cycleBonus } from './trialEngine';
-import type { CaveCellState, ElementType, GameState } from '../types/game';
+import type { CaveCellState, ElementType, GameState, PocketCore } from '../types/game';
 
 export interface GridPosition {
   row: number;
@@ -36,6 +37,7 @@ export interface CaveEvalSummary {
   /** 水克火时催生的废丹与丹毒增益（邪修毒爆流钩子） */
   wastePillToxicityBonus: number;
   swordPoolCount: number;
+  relicExpPerSec: number;
 }
 
 const DIRS = [
@@ -53,6 +55,7 @@ export interface CaveRules {
   boosted: boolean;
   reversed: boolean;
   cycleBonus: number;
+  pocketCores?: readonly PocketCore[];
 }
 
 export function generationOrder(reversed = false) {
@@ -63,6 +66,7 @@ export function caveRules(state: GameState): CaveRules {
   return {
     boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state),
+    pocketCores: state.pocketCores,
   };
 }
 
@@ -140,11 +144,15 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
   let furnaceQualityBonus = 0;
   let wastePillToxicityBonus = 0;
   let swordPoolCount = 0;
+  let pocketExp = 0;
+  const coreAt = (cell: CaveCellState | undefined) => cell?.buildingId === POCKET_CORE_BUILDING
+    ? rules.pocketCores?.find((core) => core.id === cell.pocketCoreId) : undefined;
 
   const cells: CellEvalResult[][] = grid.map((row, r) =>
     row.map((cell, c) => {
       const b = cell.buildingId ? CAVE_BUILDING_MAP[cell.buildingId] : null;
-      if (!b) {
+      const core = coreAt(cell);
+      if (!b || (b.role === 'pocket' && !core)) {
         return {
           row: r,
           col: c,
@@ -162,8 +170,10 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
       for (const [dr, dc] of DIRS) {
         const from = { row: r + dr, col: c + dc };
         const to = { row: r, col: c };
-        const neighbor = ELEMENT_META[elementAt(grid, from.row, from.col)];
-        if ((rules.reversed ? neighbor.counters : neighbor.generates) === b.element) {
+        const element = elementAt(grid, from.row, from.col);
+        const neighbor = ELEMENT_META[element];
+        const sharesPocket = (core && element !== 'none') || (b.element !== 'none' && coreAt(grid[from.row]?.[from.col]));
+        if (sharesPocket || (rules.reversed ? neighbor.counters : neighbor.generates) === b.element) {
           generatesBonusCount += 1;
           relations.push({ from, to, kind: 'generate', delta: genStep });
         }
@@ -175,8 +185,8 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
 
       const rawMult = Math.max(0.25, 1 + generatesBonusCount * genStep - counteredCount * 0.35);
       const efficiencyMult = rawMult * cycleMult;
-      const qiPerSec = b.baseQiPerSec * efficiencyMult;
-      const spiritPerSec = b.baseSpiritPerSec * efficiencyMult;
+      const qiPerSec = (core?.qiPerSec ?? b.baseQiPerSec) * efficiencyMult;
+      const spiritPerSec = (core?.spiritPerSec ?? b.baseSpiritPerSec) * efficiencyMult;
 
       totalQiPerSec += qiPerSec;
       totalSpiritPerSec += spiritPerSec;
@@ -191,6 +201,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
       if (b.role === 'pool') {
         swordPoolCount += 1;
       }
+      if (core) pocketExp += core.relicExpPerSec * efficiencyMult;
 
       return {
         row: r,
@@ -215,5 +226,6 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     furnaceQualityBonus,
     wastePillToxicityBonus,
     swordPoolCount,
+    relicExpPerSec: swordPoolCount * RELIC_POOL_EXP_PER_SEC + pocketExp,
   };
 }

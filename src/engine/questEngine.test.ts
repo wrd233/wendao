@@ -18,9 +18,9 @@ function atRealm(index: number): GameState {
 describe('仙途主线', () => {
   it('新档要求实际吐纳，按顺序且每步仅领一次', () => {
     let state = createInitialState(1000);
-    expect(QUEST_VOLUMES).toHaveLength(5);
-    expect(MAIN_QUEST).toHaveLength(24);
-    expect(new Set(MAIN_QUEST.map(({ id }) => id)).size).toBe(24);
+    expect(QUEST_VOLUMES).toHaveLength(7);
+    expect(MAIN_QUEST.length).toBeGreaterThan(24);
+    expect(new Set(MAIN_QUEST.map(({ id }) => id)).size).toBe(MAIN_QUEST.length);
     expect(mainQuestView({ ...state, qi: 150 })).toMatchObject({
       step: { id: 'meditate' }, ready: false, route: { system: 'meridian', anchor: 'dantian' },
     });
@@ -98,7 +98,7 @@ describe('仙途主线', () => {
     expect(claimQuestReward(returned, 'deity_or_rebirth', 100)).toBeNull();
   });
 
-  it('主线共二十四步，在已有实绩的各卷顺序结算后结束', () => {
+  it('前五卷二十四步按已有实绩结算后接入卷六', () => {
     let state = atRealm(8);
     state = {
       ...state, bestTowerWave: 52, imprintedSweepWave: 51, unlockedMeridians: MERIDIAN_NODES.map(({ id }) => id),
@@ -108,13 +108,15 @@ describe('仙途主线', () => {
         journey_letter: 'complete', dispatch_clone: 'complete', recruit_disciple: 'complete' },
       sect: { ...state.sect, name: '问鼎宗', controlledVeins: ['jade_spring', 'ember_valley'] },
     };
-    for (const [index, step] of MAIN_QUEST.entries()) {
+    for (const [index, step] of MAIN_QUEST.slice(0, 24).entries()) {
       expect(mainQuestView(state)).toMatchObject({ step: { id: step.id }, position: index + 1, ready: true });
       const reward = claimQuestReward(state, step.id, 200);
       expect(reward?.mainQuest?.[step.id]).toBe('claimed');
       state = { ...state, ...reward };
     }
     expect(Object.values(state.mainQuest)).toEqual(Array(24).fill('claimed'));
-    expect(mainQuestView(state)).toBeNull();
+    expect(mainQuestView(state)).toMatchObject({
+      step: { id: 'seal_pocket', volume: '卷六 · 洞天法则' }, route: { system: 'cave', anchor: 'pocket-prepare' },
+    });
   });
 });
