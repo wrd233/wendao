@@ -1,3 +1,4 @@
+import { caveBuildCost } from './caveGrid';
 import { immortalTalentRank } from '../data/ascension';
 import { canBuildCaveBuilding, CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import type { CaveBlueprint, CaveCellState, GameState } from '../types/game';
@@ -40,7 +41,7 @@ export function planCaveRestoration(state: GameState) {
       conflicts++;
       return;
     }
-    const price = CAVE_BUILDING_MAP[buildingId].costStones;
+    const price = caveBuildCost(state, buildingId);
     missing++;
     totalCost += price;
     if (cost + price <= state.spiritStones) {

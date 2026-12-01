@@ -96,6 +96,7 @@ export interface CombatCallbacks {
   getStats: () => DerivedStats;
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   onBossDefeat?: (wave: number) => void;
+  onTalentSwordRain?: (qi: number, spirit: number) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -137,6 +138,7 @@ interface CombatStats {
   dropRate: number;
   triggers: ReadonlySet<TriggerRule['effectKey']>;
   laws: NonNullable<DerivedStats['lawRules']>;
+  talents: DerivedStats['talentCombat'];
 }
 
 function distanceSquared(x: number, y: number, tx: number, ty: number): number {
@@ -221,6 +223,8 @@ export class CombatEngine {
   private sectTimer = 0;
   private ultimateCharge = 35;
   private swordIntentStacks = 0;
+  private talentKillStreak = 0;
+  private talentKillTimer = 0;
   private kills = 0;
   private damageRolling = 0;
   private dpsEstimate = 0;
@@ -328,11 +332,14 @@ export class CombatEngine {
     this.particles = [];
     const profile = this.callbacks.getProfile();
     this.ascended = profile.ascended === true;
+    const stats = this.callbacks.getStats();
     this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1)
-      * this.callbacks.getStats().playerHealthMultiplier);
+      * stats.playerHealthMultiplier);
     this.playerHp = this.playerMaxHp;
     this.ultimateCharge = 50;
-    this.swordIntentStacks = 0;
+    this.swordIntentStacks = stats.talentCombat.openingSwordIntent;
+    this.talentKillStreak = 0;
+    this.talentKillTimer = 0;
     this.kills = 0;
     this.enemies.clear();
     this.boss = null;
@@ -576,9 +583,16 @@ export class CombatEngine {
     let thunderMult = base.thunderDamageMultiplier;
     let ultimateMult = base.ultimateDamageMultiplier;
     let dropRate = base.dropRateMultiplier;
-    let primer = 0;
+    let primer = base.talentCombat.heartDemonPrimer;
     let swordSpeedAdditive = 0;
     const triggers = new Set(base.activeTriggers.map((t) => t.effectKey));
+
+    if (base.talentCombat.infiniteSword) {
+      triggers.add('crit_spawn_thunder');
+      triggers.add('thunder_gain_sword_intent');
+      triggers.add('intent_release_sword_rain');
+    }
+    if (base.talentCombat.baneTalent) triggers.add('poison_explode_spread');
 
     for (const b of this.activeBoons) {
       if (b.effect.swordDamageMore) swordDamage *= b.effect.swordDamageMore;
@@ -613,6 +627,7 @@ export class CombatEngine {
       dropRate: effectiveDropRate(dropRate),
       triggers,
       laws: base.lawRules ?? {},
+      talents: base.talentCombat,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
     return stats;
@@ -647,6 +662,8 @@ export class CombatEngine {
     const stats = this.getEffectiveCombatStats();
     this.shake = this.shake > .05 ? this.shake * Math.exp(-17 * dt) : 0;
     this.soundCooldown = Math.max(0, this.soundCooldown - dt);
+    this.talentKillTimer = Math.max(0, this.talentKillTimer - dt);
+    if (this.talentKillTimer === 0) this.talentKillStreak = 0;
     if (this.controlMode === 'auto_pilot' && this.ultimateCharge === 100 && this.shouldAutoCast()) {
       this.releaseUltimate(stats);
     }
@@ -808,7 +825,7 @@ export class CombatEngine {
       this.orbs = [];
       this.settleWaveLoot(towerEssence(this.wave));
       if (this.wave % 4 === 0) {
-        this.encounter = rollEncounter(this.wave, this.seenEncounters);
+        this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
         if (this.encounter) this.seenEncounters.add(this.encounter.id);
       }
       if (this.wave % 2 === 0 && !this.encounter) {
@@ -1129,7 +1146,7 @@ export class CombatEngine {
     for (let i = 0; i < count; i++) {
       const target = this.enemyAt(i % this.enemies.size)!;
       const isCrit = Math.random() < stats.critChance;
-      const damage = stats.swordDamage * (isCrit ? stats.critMult : 1);
+      const damage = stats.swordDamage * (isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
       if (this.projectiles.length === MAX_SWORDS) {
         const index = this.projectiles.length - 1 - i;
         let existing = this.projectiles[index];
@@ -1182,6 +1199,20 @@ export class CombatEngine {
       this.damageEnemy(enemy, sword.damage * .25 * (stats.poisonMult - 1), false, 'poison', '#c084fc', stats);
     }
     for (let i = 0; i < sword.critCount; i++) {
+      if (stats.talents.redCrit && Math.random() < .22) {
+        const target = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
+        if (target) {
+          this.announceLaw(target, '赤锋红暴', '#ff9069');
+          this.damageEnemy(target, sword.critDamage / sword.critCount * .85, true, 'sword', '#ff9069', stats);
+        }
+      }
+      if (stats.talents.infiniteSword && Math.random() < .30) {
+        const target = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
+        if (target) {
+          this.announceLaw(target, '双剑齐鸣', '#bff9dd');
+          this.damageEnemy(target, sword.critDamage / sword.critCount * .75, true, 'sword', '#bff9dd', stats);
+        }
+      }
       if (stats.triggers.has('crit_spawn_thunder')) this.spawnThunder(enemy, stats.swordDamage * 1.5, stats);
       if (stats.triggers.has('inscribed_thunder')) this.spawnThunder(enemy, stats.swordDamage * .85, stats);
       if (stats.triggers.has('crit_void_sword') && ++this.critStreak % 5 === 0) {
@@ -1209,7 +1240,8 @@ export class CombatEngine {
         });
         this.addShake(4);
         this.playBattleThunder();
-        this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8, true, 'true', '#4fd1c5', stats);
+        this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8 * (1 + .04 * this.talentKillStreak), true, 'true', '#4fd1c5', stats);
+        if (stats.talents.infiniteSword) this.callbacks.onTalentSwordRain?.(30 + 6 * this.wave, 5 + Math.floor(this.wave / 5));
       }
     }
   }
@@ -1263,13 +1295,14 @@ export class CombatEngine {
     if (enemy.hp <= 0) return;
     const boss = this.boss?.enemy === enemy ? this.boss : null;
     if (boss && boss.phaseGuard > 0) return;
-    const wardBreak = stats.laws.towerWardBreak;
+    const lawWardBreak = stats.laws.towerWardBreak ?? 0;
+    const wardBreak = 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const finalDmg = damageInSegment(this.segment, localDamage, enemy.maxHp, kind, wardBreak);
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
-    if (wardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
+    if (lawWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
 
@@ -1357,6 +1390,10 @@ export class CombatEngine {
       }
     }
     this.kills += 1;
+    if (stats.talents.killStreak && !enemy.summoned) {
+      this.talentKillStreak = Math.min(12, this.talentKillStreak + 1);
+      this.talentKillTimer = 5;
+    }
     const burstCount = this.reducedMotion ? 3 : isBoss ? 18 : enemy.kind === 'mite' ? 4 : 9;
     for (let i = 0; i < burstCount && this.particles.length < MAX_INK_PARTICLES; i++) {
       const angle = (i * 2.39996 + enemy.id) % (Math.PI * 2);
@@ -1387,7 +1424,7 @@ export class CombatEngine {
     if (toxicity > 10 && chainDepth < MAX_CHAIN_DEPTH && stats.triggers.has('poison_explode_spread')) {
       const mastery = stats.triggers.has('poison_chain_mastery');
       const radius = mastery ? 132 : 96;
-      const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity, stats.laws.toxinThreshold) * .7)
+      const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity, stats.laws.toxinThreshold) * .7 * stats.talents.spiritOutputMultiplier)
         * stats.poisonMult * Math.pow(.81, chainDepth);
       this.addShake(3.2);
       this.addEffect({
@@ -1404,6 +1441,14 @@ export class CombatEngine {
         this.announceLaw(enemy, '逆毒化道', '#d9affb');
       }
       this.damageArea(enemy, radius, mastery ? 4 : 2, novaDmg, false, 'poison', '#c084fc', stats, chainDepth + 1);
+      if (stats.talents.baneTalent) {
+        this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * .025);
+        const target = chainDepth === 0 ? this.findNearestEnemy(enemy.x, enemy.y) : null;
+        if (target) {
+          this.thunderFeedback(target, 2);
+          this.damageEnemy(target, (novaDmg * .32) * stats.thunderMult, false, 'true', '#c084fc', stats, chainDepth + 1);
+        }
+      }
     }
     if (isBoss) this.emitHud();
   }

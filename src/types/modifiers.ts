@@ -102,6 +102,15 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  talentCombat: {
+    redCrit: boolean;
+    killStreak: boolean;
+    infiniteSword: boolean;
+    baneTalent: boolean;
+    spiritOutputMultiplier: number;
+    heartDemonPrimer: number;
+    openingSwordIntent: number;
+  };
   lawRules?: LawRules;
   activeLawIds?: string[];
   /** 便于 UI 透明展示跨系统黑科技桥接数值 */

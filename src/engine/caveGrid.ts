@@ -1,6 +1,6 @@
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
 import {
-  buildingBlueprintMultiplier, buildingLevelMultiplier, CAVE_BUILDING_MAP, ELEMENT_META,
+  buildingUpgradeCost, buildingBlueprintMultiplier, buildingLevelMultiplier, CAVE_BUILDING_MAP, ELEMENT_META,
   POCKET_CORE_BUILDING,
 } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
@@ -10,6 +10,7 @@ import {
 } from '../data/formations';
 import type { AttributeId } from '../types/attributes';
 import type { CaveCellState, CaveLeyline, ElementType, GameState, PocketCore } from '../types/game';
+import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
 import { activePracticeTrial, cycleBonus } from './trialEngine';
 
@@ -77,6 +78,10 @@ export interface CaveRules {
   caveLeylines?: readonly CaveLeyline[];
   blueprints?: Record<string, number>;
   counterResonance?: number;
+  leylineAmplification?: number;
+  formationResonance?: number;
+  doublePillBonus?: number;
+  warmthBonus?: number;
 }
 
 export function generationOrder(reversed = false) {
@@ -88,7 +93,22 @@ export function caveRules(state: GameState): CaveRules {
     boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
     blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
+    leylineAmplification: hasTalent(state, 'cave_eye') ? 1.75 : 1,
+    formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + .15 * Number(state.activeSchoolId === 'xuantian'),
+    doublePillBonus: hasTalent(state, 'alchemy_fire') ? .30 : 0,
+    warmthBonus: hasTalent(state, 'sword_warmth') ? 1.80 : 1,
   };
+}
+
+export function caveBuildCost(state: Pick<GameState, 'activeSchoolId'>, buildingId: string) {
+  return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? .8 : 1));
+}
+
+export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'unlockedTalents'>, buildingId: string, level: number) {
+  const base = buildingUpgradeCost(buildingId, level);
+  const discount = hasTalent(state, 'cave_mason') ? .75 : 1;
+  return { qi: Math.ceil(base.qi * discount),
+    stones: Math.ceil(base.stones * discount * (state.activeSchoolId === 'xuantian' ? .8 : 1)) };
 }
 
 export function evaluateGameCave(state: GameState): CaveEvalSummary {
@@ -113,11 +133,11 @@ export function createEmptyCaveGrid(size = CAVE_GRID_SIZE): CaveCellState[][] {
 const positionKey = ({ row, col }: GridPosition) => `${row}:${col}`;
 const positionOf = ({ row, col }: GridPosition) => ({ row, col });
 
-export function generateCaveLeylines(random = Math.random, existing: CaveLeyline[] = []): CaveLeyline[] {
+export function generateCaveLeylines(random = Math.random, existing: CaveLeyline[] = [], extra = 0): CaveLeyline[] {
   const occupied = new Set(existing.map(positionKey));
   const available = createEmptyCaveGrid().flat().map(positionOf).filter((cell) => !occupied.has(positionKey(cell)));
   const leylines = [...existing];
-  while (leylines.length < CAVE_LEYLINE_COUNT) {
+  while (leylines.length < CAVE_LEYLINE_COUNT + extra) {
     const [position] = available.splice(Math.floor(random() * available.length), 1);
     leylines.push({
       ...position,
@@ -229,6 +249,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
   let warmthMultiplier = 1;
   const leylines = new Map(rules.caveLeylines?.map((line) => [positionKey(line), line.kind]));
 
+  const leylineAmplification = rules.leylineAmplification ?? 1;
   const cells: CellEvalResult[][] = layout.map((row, r) => row.map((cell, c) => {
     const to = { row: r, col: c };
     const attributes: CellEvalResult['attributes'] = {};
@@ -267,7 +288,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     const effectiveLevel = level + 2 * neighbors.filter((n) => n.building.aura).length;
     const growth = buildingLevelMultiplier(effectiveLevel) * buildingBlueprintMultiplier(rules.blueprints?.[building.id]);
     const eye = leylines.get(positionKey(cell));
-    const eyeMult = eye ? LEYLINE_OUTPUT_MULTIPLIER : 1;
+    const eyeMult = eye ? 1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * leylineAmplification : 1;
     const adjacency = Math.max(.25, 1 + generatesBonusCount * genStep + counters.length * counterStep);
     const efficiencyMult = adjacency * cycleMult * growth * eyeMult;
     const attributeMultiplier = palaceCells.has(cell) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
@@ -283,7 +304,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     }
     if (eye) {
       const { attribute, points } = CAVE_LEYLINES[eye];
-      attributes[attribute] = (attributes[attribute] ?? 0) + points * growth;
+      attributes[attribute] = (attributes[attribute] ?? 0) + points * growth * leylineAmplification;
     }
     if (building.sword) attributes.swordDao = (attributes.swordDao ?? 0) + 10 * growth * eyeMult;
     if (building.role === 'furnace') {
@@ -308,13 +329,24 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
 
   const samadhi = formations.has('samadhi_fire') ? CAVE_FORMATIONS.samadhi_fire : null;
   const bane = formations.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
+  const resonance = 1 + Math.max(0, formations.size - 1) * (rules.formationResonance ?? 0);
+  if (resonance > 1) {
+    for (const cell of cells.flat()) {
+      if (!cell.effectiveLevel) continue;
+      cell.qiPerSec *= resonance;
+      cell.spiritPerSec *= resonance;
+      cell.stonesPerSec *= resonance;
+      cell.efficiencyMult *= resonance;
+      for (const stat of Object.keys(cell.attributes) as AttributeId[]) cell.attributes[stat]! *= resonance;
+    }
+  }
   return {
     cells, formations: Array.from(formations, ([id, patterns]) => ({ id, patterns })),
     hasFiveElementCycle, cycle, cycleMultiplier, relations,
-    totalQiPerSec, totalSpiritPerSec, totalStonesPerSec,
-    furnaceQualityBonus: furnaceQualityBonus + (samadhi?.furnaceQualityBonus ?? 0),
-    doublePillChance: samadhi?.doublePillChance ?? 0, extraWastePills: bane?.extraWastePills ?? 0,
+    totalQiPerSec: totalQiPerSec * resonance, totalSpiritPerSec: totalSpiritPerSec * resonance, totalStonesPerSec: totalStonesPerSec * resonance,
+    furnaceQualityBonus: furnaceQualityBonus * resonance + (samadhi?.furnaceQualityBonus ?? 0),
+    doublePillChance: (samadhi?.doublePillChance ?? 0) + (rules.doublePillBonus ?? 0), extraWastePills: bane?.extraWastePills ?? 0,
     wastePillToxicityBonus: wastePillToxicityBonus + (bane?.wastePillToxicityBonus ?? 0),
-    thunderDamageBonus, swordPoolCount, relicExpPerSec: relicExpPerSec * warmthMultiplier,
+    thunderDamageBonus: thunderDamageBonus * resonance, swordPoolCount, relicExpPerSec: relicExpPerSec * warmthMultiplier * resonance * (rules.warmthBonus ?? 1),
   };
 }

@@ -15,6 +15,26 @@ export interface GlossaryEntry {
 }
 
 const entries = {
+  talentBoard: {
+    id: 'talentBoard', term: '问道天赋星盘', summary: '沿主干大道与五条旁系配置当世天赋，首洗免费。',
+    howToGain: '炼气圆满开启。破境、镇妖塔首通、万念推演兑换与师门秘试可得悟道点。', system: 'talents',
+  },
+  talentKeystone: {
+    id: 'talentKeystone', term: '质变节点', summary: '每条旁系末端的天赋，可打开新的跨系统联动，并首次赠予定向择宝。',
+    howToGain: '点亮该旁系前置天赋，达成境界后投入 3 点悟道点。', system: 'talents',
+  },
+  schools: {
+    id: 'schools', term: '五大名门', summary: '青云剑宗、百草丹谷、玄天阵阁、万宝天机楼与九幽魔殿。',
+    howToGain: '筑基后可查阅全部准入门槛。每世只拜入一派，拜师可开启仙坊师门特供。', system: 'school',
+  },
+  schoolSeal: {
+    id: 'schoolSeal', term: '师门道印', summary: '完成同一门派三阶秘试后永久刻印，随兵解与飞升保留。',
+    howToGain: '拜师后依次完成秘试并领取奖励。', system: 'school',
+  },
+  curatedPick: {
+    id: 'curatedPick', term: '定向择宝', summary: '三选一收集倾向本世心愿或主修天赋，候选包括图纸、升星碎片、灵种与图鉴。碎片可解锁对应器物或提升一星。',
+    howToGain: '首次点亮质变节点、领师门秘试奖励或购入仙坊定向匣。', system: 'talents',
+  },
   caveLeylines: {
     id: 'caveLeylines', term: '先天灵脉地眼', summary: '建筑落在地眼上时产出 ×1.5，并获得地眼对应的道体属性。',
     howToGain: '每世开局生成三个固定地眼。', system: 'cave',

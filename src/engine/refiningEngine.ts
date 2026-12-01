@@ -37,7 +37,7 @@ export function startRefining(state: GameState, relicId: string, tierId: string,
   const refiningTrial: RefiningTrial = {
     relicId, tierId, affixId: affix.id, maxHp, hp: maxHp, strike: 0, strikeTimeLeft: strikeDuration(0),
     relicCharges: 1 + Math.floor(level / 4), guard: null, insight: 0, lastHit: null,
-    strain: Math.min(2, Math.floor(state.heartDemon / 120)) + Number(payment === 'karma'),
+    strain: state.activeSchoolId === 'jiuyou' ? 0 : Math.min(2, Math.floor(state.heartDemon / 120)) + Number(payment === 'karma'),
   };
   return {
     refiningTrial,

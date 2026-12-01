@@ -1,15 +1,26 @@
 import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
 import type { AlchemyBatch, FireMode, FurnaceWarmup, GameState, PillConfig } from '../types/game';
+import { hasTalent } from './talentEngine';
 import type { CaveEvalSummary } from './caveGrid';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
 type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex'>;
+export function alchemyPrivileges(state: GameState) {
+  return {
+    saveHerb: hasTalent(state, 'alchemy_herbs'),
+    purifyWaste: hasTalent(state, 'alchemy_waste'),
+    protectMainHerb: state.activeSchoolId === 'baicao',
+    spiritPerPill: state.activeSchoolId === 'baicao' ? 28 : 0,
+  };
+}
+
 export interface AlchemyResult { pillId: string; count: number }
 
-export function hasIngredients(recipe: PillConfig, herbs: Readonly<Record<string, number>>): boolean {
-  return !recipe.isWaste && Object.entries(recipe.ingredients).every(([id, count]) => (herbs[id] ?? 0) >= count);
+export function hasIngredients(recipe: PillConfig, herbs: Readonly<Record<string, number>>, saveHerb = false): boolean {
+  return !recipe.isWaste && Object.entries(recipe.ingredients).every(([id, count], index) =>
+    (herbs[id] ?? 0) >= Math.max(1, count - Number(saveHerb && index === 0)));
 }
 
 export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number, cave: CaveEvalSummary, speed = 1): AlchemyBatch {
@@ -27,11 +38,13 @@ export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number,
 
 export function startAlchemyBatch(
   recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
-  speed = 1, savedWarmup?: FurnaceWarmup,
+  speed = 1, savedWarmup?: FurnaceWarmup, saveHerb = false,
 ) {
-  if (!hasIngredients(recipe, herbs)) return null;
+  if (!hasIngredients(recipe, herbs, saveHerb)) return null;
   const stock = { ...herbs };
-  for (const [id, count] of Object.entries(recipe.ingredients)) stock[id] -= count;
+  const [main, ...others] = Object.entries(recipe.ingredients);
+  stock[main[0]] -= main[1] - Number(saveHerb);
+  for (const [id, count] of others) stock[id] -= count;
   const plan = alchemyPlan(recipe, fire, quality, cave, speed);
   const warmup = savedWarmup?.recipeId === recipe.id ? savedWarmup : undefined;
   const batch = warmup
@@ -44,19 +57,19 @@ export function isKnownRecipe(recipe: PillConfig | undefined, learned: readonly 
   return !!recipe && !recipe.isWaste && (!recipe.hidden || learned.includes(recipe.id));
 }
 
-export function canExperiment(herbs: Readonly<Record<string, number>>, first: string, second: string): boolean {
+export function canExperiment(herbs: Readonly<Record<string, number>>, first: string, second: string, protectMainHerb = false): boolean {
   return Object.hasOwn(HERB_MAP, first) && Object.hasOwn(HERB_MAP, second) &&
-    (herbs[first] ?? 0) >= (first === second ? 2 : 1) && (herbs[second] ?? 0) >= 1;
+    (herbs[first] ?? 0) >= (first === second && !protectMainHerb ? 2 : 1) && (herbs[second] ?? 0) >= 1;
 }
 
 export function startExperiment(
-  first: string, second: string, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary, speed = 1,
+  first: string, second: string, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary, speed = 1, protectMainHerb = false,
 ) {
-  if (!canExperiment(herbs, first, second)) return null;
+  if (!canExperiment(herbs, first, second, protectMainHerb)) return null;
   const recipe = CRAFTABLE_PILLS.find((pill) => Object.values(pill.ingredients).reduce((sum, count) => sum + count, 0) === 2 &&
     pill.ingredients[first] === (first === second ? 2 : 1) && (first === second || pill.ingredients[second] === 1));
   const stock = { ...herbs };
-  stock[first]--;
+  if (!protectMainHerb) stock[first]--;
   stock[second]--;
   const plan = alchemyPlan(recipe ?? PILL_MAP.waste_pill, fire, quality, cave, speed);
   return { batch: { ...plan, failChance: recipe ? plan.failChance : 1, experiment: true as const }, herbs: stock };
@@ -69,6 +82,11 @@ export function suppressionCost(batch: AlchemyBatch): number {
 export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0): AlchemyResult {
   if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0, 0, { extraWastePills });
   return { pillId: batch.recipeId, count: 2 + bonusPills };
+}
+
+export function purifyAlchemyResult(result: AlchemyResult, enabled = false): AlchemyResult {
+  if (!enabled || !PILL_MAP[result.pillId].isWaste) return result;
+  return { pillId: 'refined_waste_pill', count: result.count + 1 };
 }
 
 export function creditAlchemyResult(state: AlchemyInventory, { pillId, count }: AlchemyResult) {
@@ -134,6 +152,7 @@ export interface FurnaceConditions {
   cave: CaveEvalSummary;
   speed?: number;
   bonusPills?: number;
+  privileges?: ReturnType<typeof alchemyPrivileges>;
 }
 
 interface FurnaceOutput extends AlchemyResult {
@@ -155,7 +174,7 @@ function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rat
 }
 
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
-  const { enabled, autoGuard, spiritRate, heatRelief = 0, quality, cave, speed, bonusPills } = conditions;
+  const { enabled, autoGuard, spiritRate, heatRelief = 0, quality, cave, speed, bonusPills, privileges } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
@@ -167,7 +186,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch && current.autoCraft) {
       const recipe = PILL_MAP[current.selectedRecipeId];
       const started = isKnownRecipe(recipe, next.learnedRecipes)
-        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, current.legacyWarmup) : null;
+        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, current.legacyWarmup, privileges?.saveHerb) : null;
       if (started) {
         batch = started.batch;
         next = { ...next, herbs: started.herbs, alchemy: { ...current, legacyWarmup: started.legacyWarmup } };
@@ -184,8 +203,10 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       : Math.max(0, spirit + guardAt * spiritRate - suppressionCost(batch));
     next = { ...next, alchemy: { ...next.alchemy, batch: advanced.batch } };
     if (advanced.result) {
-      const credited = creditAlchemyResult(next, advanced.result);
-      produced.push({ ...advanced.result, suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
+      const result = purifyAlchemyResult(advanced.result, privileges?.purifyWaste);
+      const credited = creditAlchemyResult(next, result);
+      if (!PILL_MAP[result.pillId].isWaste) spirit += (privileges?.spiritPerPill ?? 0) * result.count;
+      produced.push({ ...result, suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
       next = { ...next, ...credited };
     }
     seconds = advanced.remainingSec;

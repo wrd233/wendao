@@ -1,5 +1,8 @@
+import { pickWeighted } from '../../utils/random';
+import { WISH_WEIGHT } from '../../data/gacha';
 import { ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
 import type { TowerSegmentRule } from '../../data/roguelike';
+import type { ArchetypeTag } from '../../types/game';
 import type { CombatProfile, EncounterChoice, RoguelikeBoon } from '../../types/combat';
 
 const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
@@ -15,7 +18,8 @@ export function rollBoonChoices(
   while (choices.length < 3 && pool.length > 0) {
     const weights = pool.map((boon) => {
       const matching = profile.archetypes.filter((tag) => tag !== 'universal' && tag === boon.archetype).length;
-      return RARITY_WEIGHT[boon.rarity] * (1 + Math.min(3, matching) * .15);
+      return RARITY_WEIGHT[boon.rarity] * (1 + Math.min(3, matching) * .15) *
+        (boon.archetype === profile.wishArchetype ? WISH_WEIGHT : 1);
     });
     let ticket = random() * weights.reduce((sum, weight) => sum + weight, 0);
     const index = weights.findIndex((weight) => (ticket -= weight) < 0);
@@ -29,9 +33,9 @@ export function hasRerollChoice(wave: number, taken: readonly RoguelikeBoon[], s
     !taken.includes(boon) && !shown.includes(boon));
 }
 
-export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = Math.random) {
+export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = Math.random, wish?: ArchetypeTag | null) {
   const pool = ENCOUNTERS.filter((event) => wave >= event.minWave && !seen.has(event.id));
-  return pool[Math.floor(random() * pool.length)] ?? null;
+  return pool.length ? pickWeighted(pool, (event) => event.archetype === wish ? WISH_WEIGHT : 1, random) : null;
 }
 
 export function encounterLock(choice: EncounterChoice, profile: Pick<CombatProfile, 'realmIndex' | 'spirit' | 'spiritStones'>): string | null {

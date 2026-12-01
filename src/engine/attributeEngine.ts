@@ -1,3 +1,6 @@
+import { TALENT_MAP } from '../data/talents';
+import { SOFT_CAPS } from '../data/balance';
+import { hasTalent, spiritResonance } from './talentEngine';
 import { ATTRIBUTE_BASE, ATTRIBUTE_LABELS, ATTRIBUTE_STAT_WEIGHTS, BODY_TEMPER_SCALE } from '../data/attributes';
 import { POCKET_CORE_BUILDING } from '../data/buildings';
 import type { AttributeId, AttributeSource, SixAttributes } from '../types/attributes';
@@ -27,8 +30,8 @@ export function itemStarMultiplier(stars = 1): number {
   return 1 + (clamped - 1) * .12 + (clamped >= 3 ? .12 : 0) + (clamped >= 5 ? .18 : 0);
 }
 
-function starredModifiers(modifiers: StatModifier[], stars = 1): StatModifier[] {
-  const scale = itemStarMultiplier(stars);
+function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): StatModifier[] {
+  const scale = 1 + (itemStarMultiplier(stars) - 1) * bonus;
   if (scale === 1) return modifiers;
   return modifiers.map((modifier) => ({
     ...modifier,
@@ -37,11 +40,18 @@ function starredModifiers(modifiers: StatModifier[], stars = 1): StatModifier[] 
 }
 
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
-  const modifiers: StatModifier[] = [];
+  const modifiers: StatModifier[] = state.unlockedTalents.flatMap((id) => TALENT_MAP[id].modifiers);
+  if (state.activeSchoolId === 'qingyun') modifiers.push({
+    id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1.18,
+  });
   const activeTriggers: TriggerRule[] = [];
-  let hasPoisonBridge = false;
-  let hasCaveLaserBridge = false;
-  const rules = lawRules(state);
+  let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || state.activeSchoolId === 'jiuyou';
+  let hasCaveLaserBridge = hasTalent(state, 'cave_ray');
+  const currentLaws = lawRules(state);
+  const baneSeal = state.earnedSchoolSeals.includes('jiuyou') ? 1.30 : 1;
+  const rules = baneSeal > 1 ? {
+    ...currentLaws, toxinThreshold: (currentLaws.toxinThreshold ?? SOFT_CAPS.toxicity.threshold) * baneSeal,
+  } : currentLaws;
 
   const realm = getRealmByIndex(state.realmIndex);
   const vigor = immortalTalentRank(state, 'immortal_vigor');
@@ -169,7 +179,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const rid of state.equippedRelics) {
     const r = RELIC_MAP[rid];
     if (!r) continue;
-    modifiers.push(...starredModifiers(r.modifiers, state.relicStars[rid]));
+    modifiers.push(...starredModifiers(r.modifiers, state.relicStars[rid], hasTalent(state, 'alchemy_stars') ? 1.65 : 1));
     if (r.triggers) activeTriggers.push(...r.triggers);
     const inscription = state.relicInscriptions[rid];
     if (inscription) {
@@ -266,10 +276,10 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     { id: 'tower_herbs', source: '镇妖碑', stat: 'herbGrowthSpeed', bucket: 'more', value: tower.farmRate },
   );
   const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
-    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight;
+    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight * spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
   const sect = sectFormationBasis(state, sectMore);
   const baneToxicity = effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
-  const baneHeartDemon = effectiveHeartDemon(state.heartDemon);
+  const baneHeartDemon = effectiveHeartDemon(state.heartDemon, SOFT_CAPS.heartDemon.threshold * baneSeal);
   const attributes = readAttributes(state, caveEval, modifiers, {
     baneToxicity, baneHeartDemon, tower, sectDamage: sect.damage,
     codexCount: discoveredSet.size, destiny, synergies,
@@ -353,7 +363,26 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   add('spiritSense', '万念推演', 25 * deduction);
   add('fortune', '万念推演', 16 * deduction);
 
+  if (hasTalent(state, 'path_foundation')) add('physique', '百脉筑基', 35);
+  if (hasTalent(state, 'path_heaven')) {
+    for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) add(id, '天门问道', 45);
+  }
+  if (hasTalent(state, 'fortune_luck')) add('fortune', '福星入命', 65);
+  const baneReserve = context.baneToxicity + context.baneHeartDemon;
+  if (hasTalent(state, 'alchemy_bane')) {
+    add('karmaBane', '以煞养道', 75 * Math.log1p(baneReserve / 45));
+    add('swordDao', '以煞养道', 60 * Math.log1p(baneReserve / 45));
+  }
+  if (state.activeSchoolId === 'jiuyou') {
+    add('swordDao', '九幽魔殿', 45 * Math.log1p(baneReserve / 65));
+    add('qiPower', '九幽魔殿', 55 * Math.log1p(baneReserve / 65));
+  }
+
   function reading(id: AttributeId) {
+    const total = () => ATTRIBUTE_BASE + [...sources[id].values()].reduce((sum, value) => sum + value, 0);
+    if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12);
+    if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05);
+    if (hasTalent(state, 'cave_body')) add(id, '洞天即身', total() * (1.06 ** active.size - 1));
     const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));
     entries.sort((a, b) => b.value - a.value);
     const growth = entries.reduce((sum, entry) => sum + entry.value, 0);

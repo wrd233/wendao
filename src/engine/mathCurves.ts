@@ -12,7 +12,7 @@ export function softcap(value: number, threshold: number, exponent: number): num
 }
 export const effectiveToxicity = (value: number, threshold: number = SOFT_CAPS.toxicity.threshold) =>
   softcap(value, threshold, SOFT_CAPS.toxicity.exponent);
-export const effectiveHeartDemon = (value: number) => softcap(value, SOFT_CAPS.heartDemon.threshold, SOFT_CAPS.heartDemon.exponent);
+export const effectiveHeartDemon = (value: number, threshold: number = SOFT_CAPS.heartDemon.threshold) => softcap(value, threshold, SOFT_CAPS.heartDemon.exponent);
 export const effectiveSweepWave = (value: number) => softcap(value, SOFT_CAPS.sweepWave.threshold, SOFT_CAPS.sweepWave.exponent);
 export const effectiveDropRate = (value: number) => softcap(value, SOFT_CAPS.dropRate.threshold, SOFT_CAPS.dropRate.exponent);
 export const caveInfusionRate = (value: number) => softcap(value, SOFT_CAPS.caveInfusion.threshold, SOFT_CAPS.caveInfusion.exponent);

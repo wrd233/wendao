@@ -4,6 +4,8 @@ import type { SystemId } from '../../types/game';
 type ArtScene = SystemId | 'ascension';
 
 const PIGMENTS: Record<ArtScene, { wash: string; ink: string; moss: string; light: string }> = {
+  talents: { wash: '#263b3d', ink: '#0e1e25', moss: '#52716b', light: '#ecc17e' },
+  school: { wash: '#34414a', ink: '#152530', moss: '#63808b', light: '#e2cb9c' },
   meridian: { wash: '#263b3d', ink: '#0e1e25', moss: '#52716b', light: '#ecc17e' },
   combat: { wash: '#352c3b', ink: '#151321', moss: '#746175', light: '#cf7765' },
   cave: { wash: '#203c36', ink: '#0f211f', moss: '#4f816d', light: '#9acbb4' },

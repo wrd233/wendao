@@ -40,6 +40,7 @@ export interface CombatProfile {
   immortalHpMultiplier?: number;
   boonRerolls?: number;
   archetypes: ArchetypeTag[];
+  wishArchetype?: ArchetypeTag | null;
   realmIndex: number;
   spirit: number;
   spiritStones: number;
@@ -70,6 +71,7 @@ export interface CombatEncounter {
   name: string;
   description: string;
   minWave: number;
+  archetype: ArchetypeTag;
   codexId: string;
   choices: readonly [EncounterChoice, EncounterChoice, EncounterChoice];
 }

@@ -1,3 +1,5 @@
+import { TalentsPanel } from './components/panels/TalentsPanel';
+import { SchoolPanel } from './components/panels/SchoolPanel';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Gem, Gift, Hourglass, ScrollText, Settings2 } from 'lucide-react';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
@@ -222,6 +224,8 @@ export default function App() {
       <GoalCompass key={`quest-${state.saveEpoch}`} quest={quest} goal={goal} shortcut={attention.shortcut} onNavigate={navigateToGoal}
         onGuide={followGuide} onGate={(gate) => followGuide(gateRoute(state, gate))} onClaim={state.claimMainQuest} onBreakthrough={attemptRite} />
       <main ref={main} tabIndex={-1} id="active-system" className="app-stage" data-system={state.activeTab} key={`stage-${state.saveEpoch}`}>
+          {state.activeTab === 'talents' && <TalentsPanel />}
+          {state.activeTab === 'school' && <SchoolPanel />}
           {state.activeTab === 'market' && <MarketPanel />}
           {state.activeTab === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
           {state.activeTab === 'combat' && <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>

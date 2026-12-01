@@ -1,3 +1,4 @@
+import { caveBuildCost, caveUpgradeCost } from '../../engine/caveGrid';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpCircle, Droplets, Gem, Grid2X2, Orbit, Plus, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -488,7 +489,7 @@ export function CavePanel() {
     if (level >= MAX_BUILDING_LEVEL) {
       return { level, maxed: true as const, currEval };
     }
-    const cost = buildingUpgradeCost(selectedCell.buildingId, level);
+    const cost = caveUpgradeCost(state, selectedCell.buildingId, level);
     const simGrid = state.caveGrid.map((line, r) => line.map((c, ci) => (
       r === selectedCell.row && ci === selectedCell.col ? { ...c, level: level + 1 } : c
     )));
@@ -607,8 +608,8 @@ export function CavePanel() {
       if (drag.source.kind === 'palette' && drag.target) {
         const occupied = !!state.caveGrid[drag.target.row][drag.target.col].buildingId;
         if (occupied) return { tone: 'warn' as const, text: '该格已有建筑，请拖至空地' };
-        if (b && state.spiritStones < b.costStones) return { tone: 'warn' as const, text: `灵石不足（需 ${b.costStones}）` };
-        return { tone: 'ready' as const, text: `松手建造【${b?.name}】· ${b?.costStones} 灵石` };
+        if (b && state.spiritStones < caveBuildCost(state, b.id)) return { tone: 'warn' as const, text: `灵石不足（需 ${caveBuildCost(state, b.id)}）` };
+        return { tone: 'ready' as const, text: `松手建造【${b?.name}】· ${b && caveBuildCost(state, b.id)} 灵石` };
       }
       if (drag.source.kind === 'cell') {
         const swapped = drag.target && state.caveGrid[drag.target.row][drag.target.col].buildingId &&
@@ -695,15 +696,16 @@ export function CavePanel() {
             <div className={`cave-tools-strip ${dockTab === 'basic' ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
               {dockBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
-                const affordable = state.spiritStones >= building.costStones;
+                const cost = caveBuildCost(state, building.id);
+                const affordable = state.spiritStones >= cost;
                 const selectedNow = !planting && pocketPlacement === null && state.selectedBuildingId === building.id;
                 return (
                   <ItemTile
                     key={building.id}
                     glyph={buildingGlyph(building)}
-                    name={`${building.name}（${building.costStones}灵石，按住拖拽建造）`}
+                    name={`${building.name}（${cost}灵石，按住拖拽建造）`}
                     short={BUILDING_SHORT_NAMES[building.id] ?? building.name}
-                    badge={building.costStones}
+                    badge={cost}
                     rank={building.secondaryElement ? 'mythic' : building.blueprint ? 'epic' : undefined}
                     marked={selectedNow ? 'active' : !affordable ? 'locked' : undefined}
                     className={`cave-dock-tile ${drag?.source.kind === 'palette' && drag.source.buildingId === building.id ? 'is-dragging' : ''}`}
@@ -856,7 +858,7 @@ export function CavePanel() {
               ? (drag.source.buildingId === POCKET_CORE_BUILDING ? '收起' : `+${formatNumber(dragRefund)}石`)
               : drag.source.kind === 'cell' && drag.source.level
                 ? `Lv.${drag.source.level}`
-                : `${ghostBuilding.costStones}石`}
+                : `${caveBuildCost(state, ghostBuilding.id)}石`}
           </span>
         </div>
       )}
@@ -872,7 +874,7 @@ export function CavePanel() {
             <p><TermText text={buildingDetail.description} /></p>
           </SheetItem>
           <dl className="sheet-metrics">
-            <div><dt>造价</dt><dd>{buildingDetail.costStones} 灵石</dd></div>
+            <div><dt>造价</dt><dd>{caveBuildCost(state, buildingDetail.id)} 灵石</dd></div>
             <div><dt>聚灵</dt><dd>+{buildingDetail.baseQiPerSec}/秒</dd></div>
             <div><dt>温养神识</dt><dd>+{buildingDetail.baseSpiritPerSec}/秒</dd></div>
             {buildingDetail.baseStonesPerSec && <div><dt>产灵石</dt><dd>+{buildingDetail.baseStonesPerSec}/秒</dd></div>}

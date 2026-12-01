@@ -9,7 +9,7 @@ import { towerBenefits } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
 import type { GameState, LongevityChestRewards, OfflineSummary, SystemId } from '../types/game';
-import { advanceFurnace } from './alchemyEngine';
+import { advanceFurnace, alchemyPrivileges } from './alchemyEngine';
 import { divinedEssence, rollUpperRelic } from './ascensionEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
@@ -173,7 +173,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
+    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -212,6 +212,8 @@ export function calculateOfflineProgress(
     }
   }
 
+  const resetBazaar = elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market');
+  const bonusRefresh = state.activeSchoolId === 'wanbao' && elapsedSec >= OFFLINE_NOTICE_SEC;
   const production: Partial<GameState> = {
     ...furnace.state, ...cultivation, longevityChestProgressSec,
     longevityChests: longevityChestsGained ? {
@@ -220,8 +222,11 @@ export function calculateOfflineProgress(
     } : state.longevityChests,
     spiritStones: state.spiritStones + summary.spiritStonesGained,
     immortalSeekTokens: state.immortalSeekTokens + summary.immortalSeekTokensGained,
-    ...(elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market') ? {
-      bazaar: { ...state.bazaar, rerollCount: 0, freeRerolls: Math.max(state.bazaar.freeRerolls, BAZAAR_FREE_REROLLS) },
+    ...(resetBazaar || bonusRefresh ? {
+      bazaar: { ...state.bazaar,
+        rerollCount: resetBazaar ? 0 : state.bazaar.rerollCount,
+        freeRerolls: Math.max(state.bazaar.freeRerolls, resetBazaar ? BAZAAR_FREE_REROLLS : 0) + Number(bonusRefresh),
+      },
     } : {}),
     daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
@@ -245,6 +250,7 @@ export function calculateOfflineProgress(
   const nextState = { ...settled, ...completion?.nextState };
   summary.qiGained = cultivation.qi - state.qi;
   summary.spiritGained = furnace.state.spirit - state.spirit;
+  summary.immortalSeekTokensGained = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) - state.immortalSeekTokens;
   summary.timeDewGained = cultivation.timeDew - state.timeDew;
   summary.daoEssenceGained = (nextState.daoEssence ?? state.daoEssence) - state.daoEssence;
   summary.newCodexUnlocked = (nextState.discoveredCodex ?? []).filter((id) => !state.discoveredCodex.includes(id));

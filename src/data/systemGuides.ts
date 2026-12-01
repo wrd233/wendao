@@ -6,6 +6,14 @@ export interface SystemGuideSegment {
 }
 
 export const SYSTEM_GUIDES: Record<SystemId, readonly SystemGuideSegment[]> = {
+  talents: [
+    { text: '破境、镇妖塔首通、万念推演和师门秘试皆可获悟道点。', tone: 'jade' },
+    { text: '沿主干点亮旁系，凝成质变节点可获一次定向择宝。', tone: 'gold' },
+  ],
+  school: [
+    { text: '五大名门凭道体六维拜师，每世只入一派。', tone: 'jade' },
+    { text: '领完三阶秘试，师门道印可跨世生效。', tone: 'gold' },
+  ],
   meridian: [{ text: '吐纳与冲穴积攒' }, { text: '灵气、神识', tone: 'jade' },
     { text: '，供' }, { text: '破境、淬体与推演', tone: 'gold' }, { text: '。前世道忆可自动冲穴', tone: 'violet' }],
   combat: [{ text: '锁妖塔掉落' }, { text: '灵石与古宝', tone: 'jade' },

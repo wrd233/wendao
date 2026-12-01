@@ -1,3 +1,4 @@
+import { hasTalent, spiritResonance } from './talentEngine';
 import {
   CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_EVENTS, JOURNEY_MAP, MAX_JOURNEY_NOTICES,
 } from '../data/clones';
@@ -28,9 +29,10 @@ export function hasFurnaceClone(state: GameState): boolean {
 }
 
 export function cloneJobSpeed(state: GameState, job: CloneJob): number {
-  if (job !== 'tower' && job !== 'travel') return 1;
+  const speed = spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1);
+  if (job !== 'tower' && job !== 'travel') return job === 'furnace' ? speed : 1;
   const resonance = sectResonance(state.daoUpgrades.dao_sect_resonance);
-  return job === 'travel' ? resonance * (destinyBonuses(state)?.travelSpeed ?? 1) : resonance;
+  return speed * resonance * (job === 'travel' ? (destinyBonuses(state)?.travelSpeed ?? 1) : 1);
 }
 
 export function assignClone(state: GameState, index: number, job: CloneJob): CloneState | null {
@@ -60,6 +62,8 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
   const wave = state.imprintedSweepWave;
   const forage = towerHerbs(wave, !!state.ascensionCount);
   const addHerb = (id: string) => { report.herbs[id] = (report.herbs[id] ?? 0) + 1; };
+  let tokens = 0;
+  const seekTokens = hasTalent(state, 'spirit_echo');
   let changed = false;
   const slots = state.clones.slots.map((slot, index) => {
     const interval = CLONE_JOBS[slot.job].seconds;
@@ -67,6 +71,7 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     changed = true;
     const elapsed = slot.progressSec + elapsedSec * cloneJobSpeed(state, slot.job);
     const completed = Math.floor((elapsed + 1e-7) / interval);
+    if (seekTokens) tokens += Math.floor((slot.cycles + completed) / 6) - Math.floor(slot.cycles / 6);
     if (slot.job === 'travel') {
       report.trips += completed;
     } else {
@@ -101,6 +106,7 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     report.notices.push(event.name);
   }
   nextState.clones = { slots, trips: state.clones.trips + report.trips, notices, fragments: state.clones.fragments + report.fragments };
+  if (tokens) nextState.immortalSeekTokens = state.immortalSeekTokens + tokens;
   if (report.stones) nextState.spiritStones = state.spiritStones + report.stones;
   if (Object.keys(report.herbs).length) {
     const herbs = { ...state.herbs };

@@ -1,3 +1,6 @@
+import { SCHOOL_LIST } from '../data/schools';
+import { schoolAdmission, schoolTrialProgress } from './schoolEngine';
+import { evaluateGameCave } from './caveGrid';
 import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
 import { IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
@@ -89,6 +92,13 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
   add('todo', 'cave', '可封装洞天', Number(state.realmIndex >= VOID_REALM_INDEX && !inspectPocketSeal(state).reason));
+  add('todo', 'talents', '可分配悟道点', state.talentPoints);
+  add('todo', 'talents', '待定向择宝', Number(!!state.pendingCuratedPick));
+  if (unlocked.has('school')) {
+    const cave = evaluateGameCave(state);
+    if (state.activeSchoolId) add('todo', 'school', '师门秘试可领赏', schoolTrialProgress(state, cave).filter((trial) => trial.claimable).length);
+    else add('todo', 'school', '可拜入门派', SCHOOL_LIST.filter(([id]) => schoolAdmission(state, id, cave, stats.attributes).eligible).length);
+  }
   add('todo', 'laws', '可织入法则', Number(!!nextWeavableLaw(state)));
 
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);

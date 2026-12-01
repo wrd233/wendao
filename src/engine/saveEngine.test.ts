@@ -114,6 +114,7 @@ describe('本地存档和迁移', () => {
     expect(caveBlueprint).toBeNull();
     const restored = parseSave(JSON.stringify({ ...fields, schemaVersion: 6 }), 5000);
     expect({ ...restored, mainQuest: {} }).toEqual({ ...v2, schemaVersion: SCHEMA_VERSION, towerPeakWave: v2.bestTowerWave, towerTokenWave: 35,
+      talentPoints: 12, talentPointsEarned: 12,
       sceneIntrosSeen: ['sect', 'meridian', 'combat', 'alchemy', 'clones', 'refining'] });
     expect(mainQuestView(restored!)).toMatchObject({ step: { id: 'void_refiner' } });
   });

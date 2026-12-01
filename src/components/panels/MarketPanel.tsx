@@ -14,17 +14,14 @@ import {
 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import {
-  BAZAAR_PRODUCT_MAP,
+  BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT,
   TECHNIQUE_SCROLLS_REQUIRED,
   type BazaarProduct,
 } from '../../data/bazaar';
-import { CODEX_MAP } from '../../data/codex';
 import {
   DUPLICATE_SHARDS,
-  EPIC_PITY,
   HEAVEN_EXCHANGE_COST,
   MAX_ITEM_STARS,
-  MYTHIC_PITY,
   TECHNIQUE_TREASURE_RARITIES,
   TREASURE_DRAW_COST,
   TREASURE_POOL,
@@ -32,10 +29,11 @@ import {
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
+import { WISH_CHANGE_SPIRIT } from '../../data/talents';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
-import { bazaarRerollCost } from '../../engine/bazaarEngine';
-import { marketFortune } from '../../engine/gachaEngine';
+import { bazaarLockLimit, bazaarRerollCost } from '../../engine/bazaarEngine';
+import { marketFortune, treasurePityLimits } from '../../engine/gachaEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
 import type { BazaarPayment, BazaarSlot, DrawResultItem, TreasureCurrency } from '../../types/market';
@@ -72,6 +70,7 @@ const CATEGORY_LABEL: Record<BazaarProduct['category'], string> = {
   technique: '完整功法',
   token: '寻仙秘令',
   codex: '图鉴定向匣',
+  curated: '师门定向匣',
   blueprint: '奇观图纸',
 };
 
@@ -90,6 +89,7 @@ function productGlyph(product: BazaarProduct): GlyphSpec {
     case 'token':
       return { kind: 'charm', tone: 'gold' };
     case 'codex':
+    case 'curated':
       return { kind: 'sigil', tone: archetypeTones[product.archetype] };
     case 'blueprint':
       return { kind: 'peak', tone: archetypeTones[product.archetype] };
@@ -157,16 +157,10 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
         note: `本次购入直接获得 ${totalCount} 枚寻仙令。`,
         blocked: false,
       };
-    case 'codex': {
-      const entry = CODEX_MAP[product.targetId];
-      const discovered = state.discoveredCodex.includes(product.targetId);
-      return {
-        tag: discovered ? '已收录' : '未收录',
-        desc: entry?.description ?? '开启后立刻点亮对应图鉴条目，获得永久被动加成。',
-        note: discovered ? '此图鉴已收录，无需重复购买。' : '购入立刻点亮图鉴，计入气运与图鉴共鸣。',
-        blocked: discovered,
-      };
-    }
+    case 'codex':
+    case 'curated':
+      return { tag: '三选一', desc: '购入后获得一次定向择宝，可在问道天赋星盘选取一件收集品。',
+        note: '候选倾向本世心愿或主修旁系。', blocked: false };
     case 'blueprint': {
       const owned = state.bazaar.blueprints[product.targetId] ?? 0;
       return {
@@ -191,8 +185,9 @@ export function MarketPanel() {
   const fortunePct = Math.round(fortune * 100);
   const { bazaar, gacha } = state;
 
-  const stoneRerollCost = bazaarRerollCost(bazaar, 'stones');
-  const spiritRerollCost = bazaarRerollCost(bazaar, 'spirit');
+  const stoneRerollCost = bazaarRerollCost(bazaar, 'stones', state);
+  const spiritRerollCost = bazaarRerollCost(bazaar, 'spirit', state);
+  const lockLimitReached = bazaar.slots.filter((slot) => slot.locked).length >= bazaarLockLimit(state);
   const allLocked = bazaar.slots.every((slot) => slot.locked);
   const canRerollStones = !allLocked && state.spiritStones >= stoneRerollCost;
   const canRerollSpirit = !allLocked && state.spirit >= spiritRerollCost;
@@ -202,8 +197,9 @@ export function MarketPanel() {
   const activeProduct = activeSlot ? BAZAAR_PRODUCT_MAP[activeSlot.productId] : undefined;
   const activeSummary = activeSlot && activeProduct ? productSummary(activeProduct, activeSlot, state) : null;
 
-  const epicLeft = Math.max(1, EPIC_PITY - gacha.pityEpic);
-  const mythicLeft = Math.max(1, MYTHIC_PITY - gacha.pityMythic);
+  const pity = treasurePityLimits(state);
+  const epicLeft = Math.max(1, pity.epic - gacha.pityEpic);
+  const mythicLeft = Math.max(1, pity.mythic - gacha.pityMythic);
   const singleCost = TREASURE_DRAW_COST[currency];
   const tenCost = singleCost * 10;
   const walletBalance = currency === 'token' ? state.immortalSeekTokens : state.spiritStones;
@@ -217,8 +213,7 @@ export function MarketPanel() {
 
   function handleWishChange(nextWish: ArchetypeTag | null) {
     if (state.wishArchetype === nextWish) return;
-    state.setWishArchetype(nextWish);
-    inkSynth.playChime(nextWish ? 3 : 1);
+    if (state.setWishArchetype(nextWish)) inkSynth.playChime(nextWish ? 3 : 1);
   }
 
   function handleReroll(payWith: BazaarPayment) {
@@ -230,7 +225,7 @@ export function MarketPanel() {
 
   function handleToggleLock(index: number) {
     const slot = bazaar.slots[index];
-    if (!slot || slot.sold) return;
+    if (!slot || (slot.sold && !slot.locked)) return;
     const ok = state.toggleLockBazaarSlot(index);
     if (!ok) return;
     inkSynth.playChime(slot.locked ? 1 : 4);
@@ -293,7 +288,7 @@ export function MarketPanel() {
           {bazaar.freeRerolls > 0 ? `免费刷新 ×${bazaar.freeRerolls}` : `本轮已刷 ${bazaar.rerollCount} 次`}
         </span>
         <span className="bazaar-dock-tip">
-          <TermText text={allLocked ? '五格皆已锁定，解锁后可继续刷新万宝仙坊。' : '闭关满 2 小时恢复免费刷新并重置灵石与神识费用。'} />
+          <TermText text={allLocked ? '货位皆已锁定，解锁后可继续刷新万宝仙坊。' : '闭关满 2 小时恢复免费刷新并重置灵石与神识费用。'} />
         </span>
       </div>
       <div className="bazaar-dock-actions">
@@ -382,6 +377,8 @@ export function MarketPanel() {
                     className="wish-pill"
                     data-archetype={option.value ?? 'none'}
                     aria-pressed={active}
+                    disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
+                    title={state.wishArchetype && !active ? `消耗 ${WISH_CHANGE_SPIRIT} 神识` : undefined}
                     onClick={() => handleWishChange(option.value)}
                   >
                     {option.label}
@@ -394,14 +391,14 @@ export function MarketPanel() {
 
         {mode === 'bazaar' ? (
           <div className="bazaar-arena" data-local-scroll aria-label="万宝仙坊货架">
-            <div className="bazaar-shelf">
+            <div className="bazaar-shelf" data-school={state.activeSchoolId ?? undefined}>
               {bazaar.slots.map((slot, index) => {
                 const product = BAZAAR_PRODUCT_MAP[slot.productId];
                 if (!product) return null;
                 const info = productSummary(product, slot, state);
                 const glyph = productGlyph(product);
                 const affordable = state.spiritStones >= slot.price;
-                const discountFold = slot.discount > 0 ? Math.round((1 - slot.discount) * 10) : 0;
+                const discountFold = slot.discount > 0 ? Math.round((1 - slot.discount) * 100) / 10 : 0;
                 const wishMatched = state.wishArchetype !== null && product.archetype === state.wishArchetype;
 
                 return (
@@ -416,7 +413,7 @@ export function MarketPanel() {
                     <button
                       type="button"
                       className="bazaar-lock-btn"
-                      disabled={slot.sold}
+                      disabled={!slot.locked && (slot.sold || lockLimitReached)}
                       aria-pressed={slot.locked}
                       aria-label={slot.locked ? `解锁${product.name}` : `锁定${product.name}`}
                       title={slot.locked ? '已锁定，刷新保留' : '锁定货品，刷新保留'}
@@ -453,7 +450,7 @@ export function MarketPanel() {
 
                       <div className="bazaar-card-copy">
                         <strong className="bazaar-card-name">{product.name}</strong>
-                        <span className="bazaar-card-meta">{CATEGORY_LABEL[product.category]} · {info.tag}</span>
+                        <span className="bazaar-card-meta">{index === BAZAAR_SLOT_COUNT ? '师门特供' : CATEGORY_LABEL[product.category]} · {info.tag}</span>
                       </div>
 
                       <div className={`bazaar-price-bar num-tabular ${!affordable && !slot.sold ? 'is-short' : ''}`}>
@@ -502,22 +499,22 @@ export function MarketPanel() {
                 <div className={`gacha-pity-card is-epic ${epicLeft === 1 ? 'is-imminent' : ''}`}>
                   <div className="gacha-pity-label num-tabular">
                     <span>距玄品保底 <strong>{epicLeft}</strong> 抽</span>
-                    <small>{gacha.pityEpic} / {EPIC_PITY}</small>
+                    <small>{gacha.pityEpic} / {pity.epic}</small>
                   </div>
                   <div className="ink-meter" role="progressbar" aria-label="玄品保底进度"
-                    aria-valuenow={gacha.pityEpic} aria-valuemax={EPIC_PITY}>
-                    <div className="ink-meter-violet" style={{ width: `${(gacha.pityEpic / EPIC_PITY) * 100}%` }} />
+                    aria-valuenow={gacha.pityEpic} aria-valuemax={pity.epic}>
+                    <div className="ink-meter-violet" style={{ width: `${(gacha.pityEpic / pity.epic) * 100}%` }} />
                   </div>
                 </div>
 
                 <div className={`gacha-pity-card is-mythic ${mythicLeft <= 3 ? 'is-imminent' : ''}`}>
                   <div className="gacha-pity-label num-tabular">
                     <span>距天品保底 <strong>{mythicLeft}</strong> 抽</span>
-                    <small>{gacha.pityMythic} / {MYTHIC_PITY}</small>
+                    <small>{gacha.pityMythic} / {pity.mythic}</small>
                   </div>
                   <div className="ink-meter" role="progressbar" aria-label="天品保底进度"
-                    aria-valuenow={gacha.pityMythic} aria-valuemax={MYTHIC_PITY}>
-                    <div className="gacha-meter-gold" style={{ width: `${(gacha.pityMythic / MYTHIC_PITY) * 100}%` }} />
+                    aria-valuenow={gacha.pityMythic} aria-valuemax={pity.mythic}>
+                    <div className="gacha-meter-gold" style={{ width: `${(gacha.pityMythic / pity.mythic) * 100}%` }} />
                   </div>
                 </div>
               </div>
@@ -628,10 +625,11 @@ export function MarketPanel() {
                     ? `灵石不足（需 ${formatNumber(activeSlot.price)}）`
                     : `购入 · ${formatNumber(activeSlot.price)} 灵石`}
             </button>
-            {!activeSlot.sold && (
+            {(!activeSlot.sold || activeSlot.locked) && (
               <button
                 type="button"
                 className="ink-action"
+                disabled={!activeSlot.locked && lockLimitReached}
                 onClick={() => handleToggleLock(activeSlotIndex)}
               >
                 {activeSlot.locked ? <Unlock size={15} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}

@@ -7,6 +7,8 @@ import type { DerivedStats } from '../types/modifiers';
 import { formatDuration, formatNumber } from '../utils/format';
 
 export const SYSTEM_LABELS: Record<SystemId, string> = {
+  talents: '问道天赋星盘',
+  school: '五大名门',
   meridian: '气海丹田',
   combat: '锁妖塔',
   cave: '五方洞府',

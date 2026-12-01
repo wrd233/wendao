@@ -1,3 +1,7 @@
+import { SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId } from '../data/schools';
+import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
+import { CURATED_OPTION_MAP } from './curatedPickEngine';
+import { realmTalentMilestones, towerTalentMilestones } from './talentEngine';
 import { BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
 import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { ARCHETYPE_LABEL } from '../data/roguelike';
@@ -39,7 +43,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 13;
+export const SCHEMA_VERSION = 14;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -71,6 +75,18 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     bodyTemperExp: 0,
     deductionPoints: 0,
     deductionPointsEarned: 0,
+    talentPoints: 0,
+    talentPointsEarned: 0,
+    unlockedTalents: [],
+    rewardedTalentKeystones: [],
+    talentRespecs: 0,
+    deductionTalentExchanges: 0,
+    activeSchoolId: null,
+    claimedSchoolTrials: [],
+    earnedSchoolSeals: [],
+    lifeStartTreasureDraws: 0,
+    pendingCuratedPick: null,
+    queuedCuratedPicks: [],
     longevityChests: {},
     longevityChestProgressSec: 0,
     immortalSeekTokens: 0,
@@ -185,15 +201,18 @@ function inventory(value: unknown, known: object, fallback: Record<string, numbe
     .map(([id, amount]) => [id, number(amount, 0)]));
 }
 
-function normalizeBazaar(value: unknown): GameState['bazaar'] {
+function normalizeBazaar(value: unknown, school: SchoolId | null): GameState['bazaar'] {
   const raw = object(value);
-  if (!Array.isArray(raw.slots) || raw.slots.length !== BAZAAR_SLOT_COUNT) throw new Error('Invalid bazaar shelf');
-  const slots = raw.slots.map((entry) => {
+  if (!Array.isArray(raw.slots) || raw.slots.length !== BAZAAR_SLOT_COUNT + Number(!!school)) throw new Error('Invalid bazaar shelf');
+  const slots = raw.slots.map((entry, index) => {
     const slot = object(entry);
     const id = ownId(slot.productId, BAZAAR_PRODUCT_MAP);
-    if (!id) throw new Error('Invalid bazaar product');
+    if (!id || (school && index === BAZAAR_SLOT_COUNT ? !SCHOOLS[school].stock.includes(id) : BAZAAR_PRODUCT_MAP[id].category === 'curated')) {
+      throw new Error('Invalid bazaar product');
+    }
+    const discount = school === 'wanbao' ? (slot.discount === .32 ? .32 : .15) : (slot.discount === BAZAAR_DISCOUNT ? BAZAAR_DISCOUNT : 0);
     return {
-      ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[id], slot.discount === BAZAAR_DISCOUNT ? BAZAAR_DISCOUNT : 0, boolean(slot.bonusCopy, false)),
+      ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[id], discount, boolean(slot.bonusCopy, false)),
       locked: boolean(slot.locked, false), sold: boolean(slot.sold, false),
     };
   });
@@ -348,7 +367,7 @@ function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['c
   });
 }
 
-function normalizeLeylines(value: unknown, seed: number): CaveLeyline[] {
+function normalizeLeylines(value: unknown, seed: number, extra: number): CaveLeyline[] {
   const leylines: CaveLeyline[] = [];
   if (Array.isArray(value)) {
     for (const entry of value) {
@@ -358,10 +377,10 @@ function normalizeLeylines(value: unknown, seed: number): CaveLeyline[] {
         leylines.some((line) => line.row === row && line.col === col)) continue;
       const validKind = ownId(kind, CAVE_LEYLINES) as CaveLeyline['kind'] | null;
       if (validKind) leylines.push({ row, col, kind: validKind });
-      if (leylines.length === CAVE_LEYLINE_COUNT) break;
+      if (leylines.length === CAVE_LEYLINE_COUNT + extra) break;
     }
   }
-  return generateCaveLeylines(seededRandom(seed), leylines);
+  return generateCaveLeylines(seededRandom(seed), leylines, extra);
 }
 
 function normalizeBlueprint(value: unknown): CaveBlueprint | null {
@@ -470,6 +489,41 @@ function normalizeLogs(value: unknown, fallback: LogEntry[]): LogEntry[] {
 
 const MERIDIAN_IDS = Object.fromEntries(MERIDIAN_NODES.map((node) => [node.id, true]));
 
+function normalizeV44(data: Record<string, unknown>, realm: number, wave: number, totalDraws: number,
+  activeSchoolId: SchoolId | null, earnedSchoolSeals: SchoolId[]) {
+  const historicalPoints = Math.min(TALENT_POINT_LIMIT, realmTalentMilestones(realm) + towerTalentMilestones(wave));
+  if (Number(data.schemaVersion) < 14) {
+    return { talentPoints: historicalPoints, talentPointsEarned: historicalPoints, lifeStartTreasureDraws: totalDraws };
+  }
+  const talentPointsEarned = Math.floor(number(data.talentPointsEarned, 0, TALENT_POINT_LIMIT));
+  const selected = ids(data.unlockedTalents, TALENT_MAP);
+  const valid = new Set<string>();
+  let talentPoints = talentPointsEarned;
+  for (const node of TALENT_NODES) {
+    if (selected.includes(node.id) && realm >= node.minRealm && talentPoints >= node.cost &&
+      (!node.requires || valid.has(node.requires))) {
+      valid.add(node.id);
+      talentPoints -= node.cost;
+    }
+  }
+  const claimed = ids(data.claimedSchoolTrials, SCHOOL_TRIAL_MAP);
+  const claimedSchoolTrials = activeSchoolId ? SCHOOLS[activeSchoolId].trials.map(({ id }) => id)
+    .filter((_, index, all) => all.slice(0, index + 1).every((id) => claimed.includes(id))) : [];
+  const pending = data.pendingCuratedPick ? ids(object(data.pendingCuratedPick).optionIds, CURATED_OPTION_MAP) : [];
+  const [first, second, third] = pending;
+  const pendingCuratedPick: GameState['pendingCuratedPick'] = pending.length === 3 ? { optionIds: [first, second, third] } : null;
+  const queuedCuratedPicks = pendingCuratedPick && Array.isArray(data.queuedCuratedPicks)
+    ? data.queuedCuratedPicks.map((wish) => ownId(wish, ARCHETYPE_LABEL) as GameState['wishArchetype']) : [];
+  return {
+    talentPoints, talentPointsEarned, unlockedTalents: selected.filter((id) => valid.has(id)),
+    rewardedTalentKeystones: ids(data.rewardedTalentKeystones, TALENT_MAP).filter((id) => TALENT_MAP[id].keystone),
+    talentRespecs: Math.floor(number(data.talentRespecs, 0)),
+    deductionTalentExchanges: Math.floor(number(data.deductionTalentExchanges, 0, DEDUCTION_EXCHANGE_LIMIT)),
+    activeSchoolId, earnedSchoolSeals, claimedSchoolTrials, pendingCuratedPick, queuedCuratedPicks,
+    lifeStartTreasureDraws: Math.floor(number(data.lifeStartTreasureDraws, 0, totalDraws)),
+  };
+}
+
 export function parseSave(raw: string, now = Date.now()): GameState | null {
   if (raw.length > MAX_BACKUP_SIZE) return null;
   try {
@@ -519,6 +573,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const refiningTrial = normalizeRefining(data.refiningTrial, index, ownedRelics);
     if (tribulation && refiningTrial) return null;
 
+    const activeSchoolId = data.schemaVersion >= 14 && index >= 2 ? ownId(data.activeSchoolId, SCHOOLS) as SchoolId | null : null;
+    const earnedSchoolSeals = data.schemaVersion >= 14 ? ids(data.earnedSchoolSeals, SCHOOLS) as SchoolId[] : [];
+    const gacha = hasMarketData ? normalizeGacha(data.gacha) : initial.gacha;
     const migrated: GameState = {
       ...initial, realmIndex: index, unlockedSystems,
       activeTab: pending.length > 0 && unlockedSystems.includes('prestige') ? 'prestige' :
@@ -549,7 +606,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         ? data.meridianFlowFocus : 'qi',
       meridianOverclockLevel: data.schemaVersion >= 13 ? Math.floor(number(data.meridianOverclockLevel, 0)) : 0,
       caveGrid: normalizeGrid(data.caveGrid, pocketCores),
-      caveLeylines: data.schemaVersion >= 13 ? normalizeLeylines(data.caveLeylines, savedAt) : initial.caveLeylines,
+      caveLeylines: data.schemaVersion >= 13 ? normalizeLeylines(data.caveLeylines, savedAt, Number(earnedSchoolSeals.includes('xuantian'))) : initial.caveLeylines,
       caveBlueprint: data.schemaVersion >= 7 ? normalizeBlueprint(data.caveBlueprint) : initial.caveBlueprint,
       pocketCores,
       selectedBuildingId: data.selectedBuildingId === null ? null : selectedBuilding ?? initial.selectedBuildingId,
@@ -576,9 +633,10 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       techniqueStars: normalizeStars(unlockedTechniques, hasMarketData ? data.techniqueStars : undefined),
       ...(hasMarketData ? {
         wishArchetype: ownId(data.wishArchetype, ARCHETYPE_LABEL) as GameState['wishArchetype'],
-        bazaar: normalizeBazaar(data.bazaar),
-        gacha: normalizeGacha(data.gacha),
+        bazaar: normalizeBazaar(data.bazaar, activeSchoolId),
+        gacha,
       } : {}),
+      ...normalizeV44(data, index, bestTowerWave, gacha.totalDraws, activeSchoolId, earnedSchoolSeals),
       equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
         .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),

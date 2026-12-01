@@ -15,7 +15,7 @@ import { createEmptyCaveGrid, evaluateCaveGrid, evaluateGameCave } from './caveG
 import { meridianOverclockCost } from './meridianEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 const core: PocketCore = { id: 1, generation: 2, qiPerSec: 30, spiritPerSec: 2, relicExpPerSec: 1 };
 const get = useGameStore.getState;
@@ -136,7 +136,7 @@ describe('V4.3 洞府与经脉', () => {
     expect(get().overclockMeridian()).toBe(false);
   });
 
-  it('V12 迁移确定性补齐三个地眼，保留灵田与洞天核，V13 往返保留新增字段', () => {
+  it('V12 迁移确定性补齐三个地眼，保留灵田与洞天核，当前版本往返保留新增字段', () => {
     const state = ready();
     const farm = buildCaveCell(0, 0, 'herb_plot', 1000).farm!;
     state.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot', farm: { ...farm, progressSec: 35 } };
@@ -145,7 +145,7 @@ describe('V4.3 洞府与经脉', () => {
     state.bazaar.blueprints = { thunder_pavilion: 2 };
     const v12 = JSON.stringify({ ...state, schemaVersion: 12, caveLeylines: undefined, meridianOverclockLevel: undefined });
     const migrated = parseSave(v12, 2000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 13, meridianOverclockLevel: 0, pocketCores: [core], bazaar: state.bazaar });
+    expect(migrated).toMatchObject({ schemaVersion: SCHEMA_VERSION, meridianOverclockLevel: 0, pocketCores: [core], bazaar: state.bazaar });
     expect(migrated.caveGrid[0][0]).toMatchObject({ level: 1, farm: { progressSec: 35 } });
     expect(migrated.caveGrid[1][1]).toMatchObject({ level: 1, pocketCoreId: core.id });
     expect(new Set(migrated.caveLeylines.map(({ row, col }) => `${row}:${col}`)).size).toBe(3);

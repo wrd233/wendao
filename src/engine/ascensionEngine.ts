@@ -1,3 +1,4 @@
+import { schoolLegacy } from './schoolEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
@@ -37,7 +38,7 @@ export function startAscension(state: GameState): AscensionTrial | null {
   return {
     ...trial, hp: maxHp, maxHp,
     lawCharges: activeLaws(state).length,
-    strain: Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
+    strain: state.activeSchoolId === 'jiuyou' ? 0 : Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
     inheritance: validEpochInheritance(state, state.epochInheritance),
   };
 }
@@ -92,7 +93,9 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     towerRewardWave: state.towerRewardWave,
     towerTokenWave: state.towerTokenWave,
     gacha: state.gacha,
-    bazaar: { ...base.bazaar, blueprints: state.bazaar.blueprints },
+    ...schoolLegacy(state, base),
+    pendingCuratedPick: state.pendingCuratedPick,
+    queuedCuratedPicks: state.queuedCuratedPicks,
     relicStars: carriedRelic ? { ...base.relicStars, [carriedRelic]: state.relicStars[carriedRelic] ?? 1 } : base.relicStars,
     longevityChests: state.longevityChests,
     longevityChestProgressSec: state.longevityChestProgressSec,

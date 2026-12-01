@@ -29,3 +29,8 @@ export const ATTRIBUTE_STAT_WEIGHTS: Partial<Record<StatId, [AttributeId, flatRe
   thunderDamageMultiplier: ['karmaBane', 1],
   ultimateDamageMultiplier: ['karmaBane', 1],
 };
+
+export function fortunePotential(score: number) {
+  const growth = Math.max(0, score - ATTRIBUTE_BASE);
+  return growth / (200 + growth);
+}

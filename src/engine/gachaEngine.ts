@@ -1,5 +1,5 @@
 import { pickWeighted } from '../utils/random';
-import { ATTRIBUTE_BASE } from '../data/attributes';
+import { fortunePotential } from '../data/attributes';
 import {
   DUPLICATE_SHARDS, EPIC_PITY, HEAVEN_EXCHANGE_COST, MAX_ITEM_STARS, MYTHIC_PITY, TREASURE_BASE_WEIGHTS,
   TREASURE_DRAW_COST, TREASURE_POOL, TREASURE_RARITIES, WISH_WEIGHT, type TreasureItem,
@@ -7,13 +7,13 @@ import {
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { ArchetypeTag, GameState } from '../types/game';
 import type { DrawResultItem, GachaState, MarketRarity, TreasureCurrency, TreasureKind } from '../types/market';
+import { hasTalent } from './talentEngine';
 import { computeSixAttributes } from './attributeEngine';
 
 export const createGachaState = (): GachaState => ({ pityEpic: 0, pityMythic: 0, totalDraws: 0, heavenShards: 0 });
 
 export function marketFortune(state: GameState) {
-  const growth = Math.max(0, computeSixAttributes(state).fortune.value - ATTRIBUTE_BASE);
-  return growth / (200 + growth);
+  return fortunePotential(computeSixAttributes(state).fortune.value);
 }
 
 export function wishWeight(archetype: ArchetypeTag, wish: ArchetypeTag | null) {
@@ -47,12 +47,20 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, rarity }
   };
 }
 
-function rollRarity(gacha: GachaState, fortune: number, random: () => number): MarketRarity {
-  if (gacha.pityMythic + 1 >= MYTHIC_PITY) return 'mythic';
-  const candidates = gacha.pityEpic + 1 >= EPIC_PITY ? TREASURE_RARITIES.slice(2) : TREASURE_RARITIES;
+export function treasurePityLimits(state: GameState) {
+  return hasTalent(state, 'fortune_pity') ? { epic: 8, mythic: 40 } : { epic: EPIC_PITY, mythic: MYTHIC_PITY };
+}
+
+function rollRarity(gacha: GachaState, fortune: number, elevated: number, limits: ReturnType<typeof treasurePityLimits>, random: () => number): MarketRarity {
+  if (gacha.pityMythic + 1 >= limits.mythic) return 'mythic';
+  const candidates = gacha.pityEpic + 1 >= limits.epic ? TREASURE_RARITIES.slice(2) : TREASURE_RARITIES;
   const weights = { ...TREASURE_BASE_WEIGHTS, epic: TREASURE_BASE_WEIGHTS.epic + 4 * fortune,
     mythic: TREASURE_BASE_WEIGHTS.mythic + fortune };
-  return pickWeighted(candidates, (rarity) => weights[rarity], random);
+  const rolled = pickWeighted(candidates, (rarity) => weights[rarity], random);
+  if (elevated > 0 && rolled !== 'mythic' && random() < .24 * elevated) {
+    return TREASURE_RARITIES[TREASURE_RARITIES.indexOf(rolled) + 1];
+  }
+  return rolled;
 }
 
 export function drawTreasurePool(
@@ -62,15 +70,18 @@ export function drawTreasurePool(
   const cost = count * TREASURE_DRAW_COST[currency];
   if (!state.unlockedSystems.includes('market') || state[wallet] < cost) return null;
   const fortune = marketFortune(state);
+  const limits = treasurePityLimits(state);
+  const elevated = hasTalent(state, 'fortune_embodied') ? fortune : 0;
   const pool = TREASURE_POOL.filter((item) => !item.upperRealm || state.ascensionCount > 0);
   const items: DrawResultItem[] = [];
   let nextState: Partial<TreasureInventory> = { gacha: state.gacha };
   for (let index = 0; index < count; index++) {
     const current = { ...state, ...nextState };
     const { gacha } = current;
-    const rarity = rollRarity(gacha, fortune, random);
+    const rarity = rollRarity(gacha, fortune, elevated, limits, random);
     const item = pickWeighted(pool.filter((candidate) => candidate.rarity === rarity),
-      (candidate) => wishWeight(candidate.archetype, state.wishArchetype), random);
+      (candidate) => wishWeight(candidate.archetype, state.wishArchetype) *
+        (state.activeSchoolId === 'qingyun' && candidate.archetype === 'sword' ? 1.45 : 1), random);
     const grant = grantTreasure(current, item);
     items.push(grant.result);
     nextState = {

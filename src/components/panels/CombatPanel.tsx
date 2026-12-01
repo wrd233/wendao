@@ -34,6 +34,7 @@ function combatProfile(state: GameState): CombatProfile {
     ascended: state.ascensionCount > 0,
     immortalHpMultiplier: immortalProtection(state),
     boonRerolls: achievedTowerMilestone(state) >= 10 ? 1 : 0,
+    wishArchetype: state.wishArchetype,
     archetypes: [
       ...state.equippedTechniques.map((id) => TECHNIQUE_MAP[id]?.archetype),
       ...state.equippedRelics.map((id) => RELIC_MAP[id]?.archetype),
@@ -110,6 +111,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
       onWaveClear: settle,
+      onTalentSwordRain: (qi, spirit) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) useGameStore.setState({ qi: state.qi + qi, spirit: state.spirit + spirit });
+      },
       onBossDefeat: (wave) => {
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) state.recordTowerBossDefeat(wave);

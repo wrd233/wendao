@@ -88,7 +88,15 @@ export const BAZAAR_PRODUCTS = [
   blueprint('sword_tomb', 'mythic', 900, 'sword'),
 ];
 
-export const BAZAAR_PRODUCT_MAP = Object.fromEntries(BAZAAR_PRODUCTS.map((item) => [item.id, item]));
+export const SCHOOL_CURATED_PRODUCTS = [
+  product('curated', 'sword', '青云定向匣', 'epic', 510, 'sword'),
+  product('curated', 'medicine', '百草定向匣', 'epic', 480, 'poison'),
+  product('curated', 'formation', '玄天定向匣', 'epic', 560, 'formation'),
+  product('curated', 'fortune', '天机定向匣', 'mythic', 530, 'universal'),
+  product('curated', 'bane', '九幽定向匣', 'epic', 520, 'poison'),
+];
+
+export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS].map((item) => [item.id, item]));
 
 export function bazaarTargets(category: BazaarCategory) {
   return Object.fromEntries(BAZAAR_PRODUCTS.filter((item) => item.category === category).map((item) => [item.targetId, item]));

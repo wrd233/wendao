@@ -52,7 +52,7 @@ export const BOON_MAP = Object.fromEntries(ROGUELIKE_BOONS.map((boon) => [boon.i
 
 export const ENCOUNTERS: CombatEncounter[] = [
   {
-    id: 'ancient_remains', name: '古修遗骸', minWave: 4, codexId: 'codex_event_remains',
+    id: 'ancient_remains', name: '古修遗骸', minWave: 4, archetype: 'sword', codexId: 'codex_event_remains',
     description: '曲折甬道尽头，一具银骨拢着发烫的玉简。封禁随脚步震鸣。',
     choices: [
       { id: 'pay_respect', name: '行礼收殓', description: '取 70 灵石，回复 24% 气血。', reward: { stones: 70, heal: .24 } },
@@ -61,7 +61,7 @@ export const ENCOUNTERS: CombatEncounter[] = [
     ],
   },
   {
-    id: 'stone_altar', name: '赌石祭坛', minWave: 8, codexId: 'codex_event_stone',
+    id: 'stone_altar', name: '赌石祭坛', minWave: 8, archetype: 'formation', codexId: 'codex_event_stone',
     description: '祭坛上三块顽石，无风自响。隐约有星芒顺着玉皮游动。',
     choices: [
       { id: 'take_shards', name: '收走边角', description: '取两株赤血参。', reward: { herb: ['crimson_ginseng', 2] } },
@@ -70,7 +70,7 @@ export const ENCOUNTERS: CombatEncounter[] = [
     ],
   },
   {
-    id: 'black_market', name: '黑市灵商', minWave: 12, codexId: 'codex_event_market',
+    id: 'black_market', name: '黑市灵商', minWave: 12, archetype: 'thunder', codexId: 'codex_event_market',
     description: '披蓑人挑着烛灯而来，灯影里浮出价签与丹匣。',
     choices: [
       { id: 'tea', name: '饮下一盏', description: '回复 38% 气血，神通充能 +20。', reward: { heal: .38, charge: 20 } },
@@ -79,7 +79,7 @@ export const ENCOUNTERS: CombatEncounter[] = [
     ],
   },
   {
-    id: 'demon_deal', name: '魔尊交易', minWave: 16, codexId: 'codex_event_demon',
+    id: 'demon_deal', name: '魔尊交易', minWave: 16, archetype: 'poison', codexId: 'codex_event_demon',
     description: '血玉镜中传来笑声。镜后魔尊愿以一缕旧业，换你一口精血。',
     choices: [
       { id: 'seal', name: '封镜息魔', description: '神通充能 +45，取 120 灵石。', reward: { charge: 45, stones: 120 } },

@@ -2,7 +2,7 @@ export type MarketRarity = 'common' | 'rare' | 'epic' | 'mythic';
 export type TreasureKind = 'relic' | 'technique';
 export type TreasureCurrency = 'token' | 'stones';
 export type BazaarPayment = 'stones' | 'spirit';
-export type BazaarCategory = 'seed' | 'pill' | 'scroll' | 'technique' | 'token' | 'codex' | 'blueprint';
+export type BazaarCategory = 'seed' | 'pill' | 'scroll' | 'technique' | 'token' | 'codex' | 'blueprint' | 'curated';
 
 export interface BazaarSlot {
   productId: string;
@@ -39,4 +39,8 @@ export interface DrawResultItem {
   fromStar: number;
   toStar: number;
   shardsGained: number;
+}
+
+export interface CuratedPick {
+  optionIds: [string, string, string];
 }

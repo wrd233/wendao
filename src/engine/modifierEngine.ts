@@ -1,8 +1,11 @@
+import { BODY_TEMPER_SCALE, fortunePotential } from '../data/attributes';
+import { hasTalent, spiritResonance } from './talentEngine';
 import { CAVE_FORMATIONS } from '../data/formations';
 import type { GameState } from '../types/game';
 import type { CombatLayers, DerivedStats, StatId, StatLayers, StatModifier } from '../types/modifiers';
 import { computeAttributeBasis } from './attributeEngine';
 import { evaluateGameCave } from './caveGrid';
+import { cloneJobSpeed, hasFurnaceClone } from './cloneEngine';
 import { mutationBonus } from './farmEngine';
 import { activeLaws } from './lawEngine';
 
@@ -61,15 +64,18 @@ export function computeDerivedStats(
   const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier;
 
   // 跨系统桥接
+  const baneTalent = hasTalent(state, 'alchemy_bane');
+  const toxinFuel = baneToxicity + (baneTalent ? .8 * baneHeartDemon : 0);
   let poisonMultiplierFromToxicity = 1;
-  if (hasPoisonBridge && state.pillToxicity > 0) {
+  if (hasPoisonBridge && toxinFuel > 0) {
     const demonicFocus = 1 + baneHeartDemon / 800;
-    poisonMultiplierFromToxicity = 1 + 0.09 * baneToxicity ** .75 * demonicFocus;
+    poisonMultiplierFromToxicity = 1 + (baneTalent ? .14 : .09) * toxinFuel ** .75 * demonicFocus;
   }
 
   let laserDpsFromCaveQi = 0;
   if (hasCaveLaserBridge && caveEval.totalQiPerSec > 0) {
-    laserDpsFromCaveQi = caveEval.totalQiPerSec * 0.85;
+    const conversion = hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 : .85;
+    laserDpsFromCaveQi = caveEval.totalQiPerSec * conversion;
   }
 
   const spiritPerSec = computeStat('spiritPerSec', modifiers);
@@ -79,17 +85,22 @@ export function computeDerivedStats(
   const swordCount = Math.max(1, Math.floor(effectiveSwordCount));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
     (effectiveSwordCount / swordCount);
-  const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0));
-  const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus;
+  const fortuneConversion = hasTalent(state, 'fortune_embodied') ? fortunePotential(fortune.value) : 0;
+  const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion);
+  const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus + .95 * fortuneConversion;
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1);
   const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
   const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier;
 
+  const resonance = spiritResonance(state);
+  const temper = Math.sqrt(state.bodyTemperExp / BODY_TEMPER_SCALE);
+  // 淬体直接增强飞剑和星轨，共用有上限的独立乘区。
+  const temperedMight = 1 + .65 * temper / (3 + temper);
   const combatLayers: CombatLayers = {
-    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier),
+    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * resonance * temperedMight),
     poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1)),
-    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier),
+    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * resonance * temperedMight),
     thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus)),
     sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
       compression: sect.compression, result: sect.damage },
@@ -100,7 +111,9 @@ export function computeDerivedStats(
     playerHealthMultiplier: physique.effects.healthMultiplier,
     playerDamageReduction: physique.effects.damageReduction,
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
-    farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus,
+    farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
+      .08 * Number(hasTalent(state, 'alchemy_herbs')) + .16 * Number(state.activeSchoolId === 'baicao') +
+      .03 * Number(state.earnedSchoolSeals.includes('baicao')),
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,
     spiritPerSec,
@@ -117,12 +130,21 @@ export function computeDerivedStats(
     ultimateDamageMultiplier: computeStat('ultimateDamageMultiplier', modifiers) * karmaBane.effects.ultimateMultiplier,
     swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
     herbGrowthSpeed,
-    furnaceSpeed: (destiny?.bonuses?.furnaceSpeed ?? 1) * tower.furnaceRate,
+    furnaceSpeed: (destiny?.bonuses?.furnaceSpeed ?? 1) * tower.furnaceRate * (hasFurnaceClone(state) ? cloneJobSpeed(state, 'furnace') : 1),
     tower,
     alchemyQualityBonus,
     breakthroughSuccessBonus,
     dropRateMultiplier,
     activeTriggers,
+    talentCombat: {
+      redCrit: hasTalent(state, 'sword_break'),
+      killStreak: hasTalent(state, 'sword_streak'),
+      infiniteSword: hasTalent(state, 'sword_infinite'),
+      baneTalent,
+      spiritOutputMultiplier: resonance,
+      heartDemonPrimer: baneTalent ? baneHeartDemon * .8 : 0,
+      openingSwordIntent: state.activeSchoolId === 'qingyun' ? 1 : 0,
+    },
     lawRules: rules,
     activeLawIds: activeLaws(state).map((law) => law.id),
     combatLayers,

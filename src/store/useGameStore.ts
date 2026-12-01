@@ -1,3 +1,8 @@
+import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
+import { SCHOOLS, type SchoolId } from '../data/schools';
+import { claimSchoolTrial, joinSchool, schoolLegacy } from '../engine/schoolEngine';
+import { convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
 import { ABYSS_CODEX_MILESTONES, ABYSS_START } from '../data/abyss';
@@ -19,15 +24,15 @@ import { getRealmByIndex, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceFurnace, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
-  suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
+import { advanceFurnace, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+  purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
-import { buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
+import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
-import { evaluateGameCave } from '../engine/caveGrid';
+import { caveBuildCost, caveUpgradeCost, evaluateGameCave } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
@@ -122,6 +127,7 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
   return withPracticeTrial(state, {
     realmIndex: next.index,
+    ...talentPointGrant(state, realmTalentMilestones(next.index) - realmTalentMilestones(state.realmIndex)),
     goldenCoreGrade: grade,
     qi: Math.max(0, state.qi - current.breakthroughReq.qi * 0.65),
     spiritStones: state.spiritStones - (current.breakthroughReq.spiritStones ?? 0),
@@ -135,6 +141,12 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
 
 export interface GameActions {
   tick: (dtSec: number) => void;
+  unlockTalent: (nodeId: string) => boolean;
+  respecTalents: () => boolean;
+  convertDeductionToTalentPoint: () => boolean;
+  joinSchool: (schoolId: SchoolId) => boolean;
+  claimSchoolTrial: (trialId: string) => boolean;
+  resolveCuratedPick: (optionId: string) => boolean;
   setActiveTab: (tab: SystemId) => void;
   toggleSound: () => void;
   toggleScreenShake: () => void;
@@ -151,7 +163,7 @@ export interface GameActions {
   dismissTribulationResult: () => void;
 
   // 万宝仙坊与问剑寻宝
-  setWishArchetype: (wish: ArchetypeTag | null) => void;
+  setWishArchetype: (wish: ArchetypeTag | null) => boolean;
   rerollBazaar: (payWith: BazaarPayment) => boolean;
   toggleLockBazaarSlot: (index: number) => boolean;
   buyBazaarSlot: (index: number) => boolean;
@@ -296,7 +308,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
         seconds: effDt, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills,
+        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
       });
       const logs = furnace.produced.map((result) => {
         const message = result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
@@ -364,7 +376,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     }
     if (!previousTrial) return;
     const immune = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
-    const strain = Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
+    const strain = state.activeSchoolId === 'jiuyou' ? 0 : Math.max(0, Math.min(4, Math.floor(((immune ? 0 : state.pillToxicity) + state.heartDemon) / 120))
       - Math.floor(state.tribulationFoundation / 4));
     const { trial, outcome } = advanceTribulation(previousTrial, dtSec, strain);
     if (outcome === 'waiting') {
@@ -395,10 +407,68 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (get().unlockedSystems.includes(tab)) set({ activeTab: tab });
   },
 
-  setWishArchetype: (wishArchetype) => {
-    if (get().wishArchetype === wishArchetype) return;
-    set({ wishArchetype });
+  unlockTalent: (nodeId) => {
+    const state = get();
+    const next = unlockTalent(state, nodeId);
+    if (!next) return false;
+    const node = TALENT_MAP[nodeId];
+    if (node.keystone && !state.rewardedTalentKeystones.includes(nodeId)) {
+      set({ ...next, rewardedTalentKeystones: [...state.rewardedTalentKeystones, nodeId],
+        ...queueCuratedPick({ ...state, ...next }, TALENT_BRANCHES[node.branch].archetype) });
+    } else set(next);
     get().saveNow();
+    return true;
+  },
+
+  respecTalents: () => {
+    const next = respecTalents(get());
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  convertDeductionToTalentPoint: () => {
+    const next = convertDeductionToTalentPoint(get());
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  joinSchool: (id) => {
+    const state = get();
+    const next = joinSchool(state, id);
+    if (!next) return false;
+    set({ ...next, bazaar: addSchoolBazaarSlot({ ...state, ...next }, next.activeSchoolId) });
+    get().saveNow();
+    return true;
+  },
+
+  claimSchoolTrial: (trialId) => {
+    const state = get();
+    const next = claimSchoolTrial(state, trialId);
+    if (!next) return false;
+    set({ ...next, ...queueCuratedPick(state, SCHOOLS[state.activeSchoolId!].archetype) });
+    get().saveNow();
+    return true;
+  },
+
+  resolveCuratedPick: (optionId) => {
+    const next = resolveCuratedPick(get(), optionId);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  setWishArchetype: (wishArchetype) => {
+    const state = get();
+    const cost = state.wishArchetype ? WISH_CHANGE_SPIRIT : 0;
+    if (state.wishArchetype === wishArchetype || state.realmIndex < 1 || state.spirit < cost) return false;
+    set({ wishArchetype, spirit: state.spirit - cost });
+    get().saveNow();
+    return true;
   },
 
   rerollBazaar: (payWith) => {
@@ -601,7 +671,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const cell = state.caveGrid[row]?.[col];
     if (!state.unlockedSystems.includes('cave') || !cell || cell.buildingId || !canBuildCaveBuilding(state, buildingId)) return false;
-    const { costStones } = CAVE_BUILDING_MAP[buildingId];
+    const costStones = caveBuildCost(state, buildingId);
     if (state.spiritStones < costStones) return false;
     const caveGrid = state.caveGrid.map((line) => [...line]);
     caveGrid[row][col] = buildCaveCell(row, col, buildingId, Date.now());
@@ -640,7 +710,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const level = cell?.level ?? 1;
     if (!state.unlockedSystems.includes('cave') || !cell?.buildingId || cell.buildingId === POCKET_CORE_BUILDING ||
       level >= MAX_BUILDING_LEVEL) return false;
-    const cost = buildingUpgradeCost(cell.buildingId, level);
+    const cost = caveUpgradeCost(state, cell.buildingId, level);
     if (state.qi < cost.qi || state.spiritStones < cost.stones) return false;
     const caveGrid = state.caveGrid.map((line) => [...line]);
     caveGrid[row][col] = { ...cell, level: level + 1 };
@@ -762,7 +832,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
-      stats.furnaceSpeed, state.alchemy.legacyWarmup);
+      stats.furnaceSpeed, state.alchemy.legacyWarmup, alchemyPrivileges(state).saveHerb);
     if (!started) return;
     set({
       herbs: started.herbs,
@@ -778,7 +848,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
-    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
+    const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed, alchemyPrivileges(state).protectMainHerb);
     if (!started) return;
     set({ herbs: started.herbs, alchemy: { ...state.alchemy, batch: started.batch } });
     inkSynth.playChime(2);
@@ -791,7 +861,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!batch) return;
     const cave = evaluateGameCave(state);
     if (!canSuppress(batch, state.spirit, computeDerivedStats(state, cave).suppressionHeatRelief)) return;
-    const result = suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills);
+    const privileges = alchemyPrivileges(state);
+    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills), privileges.purifyWaste);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
     const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
@@ -799,7 +870,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set({
       ...credited,
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
-      spirit: state.spirit - suppressionCost(batch),
+      spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count),
       alchemy: { ...state.alchemy, batch: null },
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
@@ -924,6 +995,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return withPracticeTrial(state, {
         ...recordAbyssProgress(state, waveReached),
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
+        ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
         towerPeakWave: Math.max(towerHistory(state), waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
@@ -1086,7 +1158,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         towerRewardWave: s.towerRewardWave,
         towerTokenWave: s.towerTokenWave,
         gacha: s.gacha,
-        bazaar: { ...base.bazaar, blueprints: s.bazaar.blueprints },
+        ...schoolLegacy(s, base),
+        pendingCuratedPick: s.pendingCuratedPick,
+        queuedCuratedPicks: s.queuedCuratedPicks,
         longevityChests: s.longevityChests,
         longevityChestProgressSec: s.longevityChestProgressSec,
         immortalSeekTokens: s.immortalSeekTokens,

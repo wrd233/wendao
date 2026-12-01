@@ -1,3 +1,5 @@
+import { ScrollText } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import {
   BookMarked, Compass, Flame, Grid2X2, Landmark, LockKeyhole, Orbit, RotateCcw, Scroll, ShoppingBag, Sword, Swords,
@@ -12,6 +14,8 @@ const DOMAIN_ICONS: Record<DomainId, LucideIcon> = {
 };
 
 const SYSTEM_NAV: Record<SystemId, { label: string; icon: LucideIcon }> = {
+  talents: { label: '天赋星盘', icon: Sparkles },
+  school: { label: '五大名门', icon: ScrollText },
   meridian: { label: '经脉破境', icon: Wind },
   cave: { label: '洞府灵田', icon: Grid2X2 },
   gear: { label: '藏剑道法', icon: Sword },

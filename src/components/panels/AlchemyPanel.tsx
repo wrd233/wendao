@@ -4,7 +4,7 @@ import { CODEX_MAP } from '../../data/codex';
 import { destinyBonuses } from '../../data/destinies';
 import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
-import { alchemyPlan, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
+import { alchemyPlan, alchemyPrivileges, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
@@ -31,6 +31,7 @@ export function AlchemyPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
   const trial = activePracticeTrial(state);
+  const privileges = alchemyPrivileges(state);
   const medicineBonus = pillMultiplier(state);
   const [first, setFirst] = useState('green_spirit_grass');
   const [second, setSecond] = useState('green_spirit_grass');
@@ -83,7 +84,7 @@ export function AlchemyPanel() {
             </div>
             <div className="scene-tool-row furnace-actions">
               <button className="ink-primary" disabled={!!batch} data-guide="furnace-start"
-                onClick={() => hasIngredients(recipe, state.herbs) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
+                onClick={() => hasIngredients(recipe, state.herbs, privileges.saveHerb) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
                 <Flame size={15} aria-hidden="true" />投药开炉
               </button>
               <button className={`ink-action ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
@@ -96,8 +97,8 @@ export function AlchemyPanel() {
         <div className="tile-grid">
           {known.map((pill) => (
             <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
-              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs) ? 'ready' : undefined}
-              badge={hasIngredients(pill, state.herbs) ? '齐' : '缺'}
+              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb) ? 'ready' : undefined}
+              badge={hasIngredients(pill, state.herbs, privileges.saveHerb) ? '齐' : '缺'}
               data-guide={pill.id === recipe.id ? 'furnace-ingredients' : undefined}
               onClick={() => openSheet(`alchemy:recipe:${pill.id}`)} />
           ))}
@@ -134,7 +135,7 @@ export function AlchemyPanel() {
           ))}
         </div>
         <div className="sheet-actions">
-          <button className="ink-primary" disabled={!!batch || !canExperiment(state.herbs, first, second)}
+          <button className="ink-primary" disabled={!!batch || !canExperiment(state.herbs, first, second, privileges.protectMainHerb)}
             onClick={() => { state.experimentPill(first, second); closeSheet(); }}>投两味灵草</button>
           <button className="ink-action" onClick={() => openSheet('alchemy:clues')}>残卷线索 {state.learnedRecipes.length}/{HIDDEN_PILLS.length}</button>
         </div>

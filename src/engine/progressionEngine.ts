@@ -3,6 +3,7 @@ import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { getRealmByIndex } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
+import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
 import { addUpToCap } from './mathCurves';
 
@@ -28,7 +29,7 @@ export function toxicityDecayPerSec(state: GameState): number {
   const alchemyBridge = state.equippedTechniques.some((id) => TECHNIQUE_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
   const relicBridge = state.equippedRelics.some((id) => RELIC_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
   const destiny = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
-  return alchemyBridge || relicBridge || destiny ? .08 : .65;
+  return state.activeSchoolId === 'jiuyou' || hasTalent(state, 'alchemy_bane') ? .03 : alchemyBridge || relicBridge || destiny ? .08 : .65;
 }
 
 export type InvestmentFraction = 0.25 | 1;
@@ -41,7 +42,7 @@ export function temperBody(state: GameState, fraction: InvestmentFraction) {
 export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
   const spent = state.spirit * fraction;
   if (spent <= 0) return null;
-  const earned = spent / DEDUCTION_SPIRIT_COST;
+  const earned = spent / DEDUCTION_SPIRIT_COST * (hasTalent(state, 'spirit_deduce') ? 1.60 : 1);
   return { spirit: state.spirit - spent, deductionPoints: state.deductionPoints + earned,
     deductionPointsEarned: state.deductionPointsEarned + earned };
 }

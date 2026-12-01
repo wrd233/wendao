@@ -1,3 +1,4 @@
+import { hasTalent, spiritResonance } from './talentEngine';
 import { HERB_MAP } from '../data/herbs';
 import { SOFT_CAPS } from '../data/balance';
 import { destinyBonuses } from '../data/destinies';
@@ -53,7 +54,7 @@ export function assignDisciple(state: GameState, id: number, job: DiscipleJob): 
 }
 
 export function infusionCost(state: GameState, disciple: Disciple) {
-  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * (.055 + .032 * (disciple.rank - 1)));
+  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * (.055 + .032 * (disciple.rank - 1)) * (hasTalent(state, 'spirit_infusion') ? .60 : 1));
 }
 
 export function infuseDisciple(state: GameState, id: number) {
@@ -124,11 +125,13 @@ export function advanceSect(state: GameState, elapsedSec: number) {
 
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
+  const resonance = spiritResonance(state);
+  const faithMultiplier = resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {
     const vein = VEIN_MAP[id];
-    report.stones += seconds * vein.stonesRate;
-    report.veinFaith += seconds * vein.faithRate;
+    report.stones += seconds * vein.stonesRate * resonance;
+    report.veinFaith += seconds * vein.faithRate * faithMultiplier;
   };
 
   for (const id of controlledVeins) produceVein(id, elapsedSec);
@@ -155,7 +158,7 @@ export function advanceSect(state: GameState, elapsedSec: number) {
   const addHerbs = (id: string, count: number) => { report.herbs[id] = (report.herbs[id] ?? 0) + count; };
   let guardFaith = 0;
   const disciples = state.sect.disciples.map((disciple) => {
-    const elapsed = disciple.progressSec + elapsedSec;
+    const elapsed = disciple.progressSec + elapsedSec * resonance;
     const cycles = Math.floor((elapsed + 1e-7) / SECT_CYCLE_SECONDS);
     if (cycles > 0) {
       const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
@@ -163,7 +166,7 @@ export function advanceSect(state: GameState, elapsedSec: number) {
         (DISCIPLE_TRAITS[disciple.trait].output[disciple.job] ?? 1);
       switch (disciple.job) {
         case 'mine': {
-          const before = Math.min(cycles, Math.floor((disciple.progressSec + captureSec + 1e-7) / SECT_CYCLE_SECONDS));
+          const before = Math.min(cycles, Math.floor((disciple.progressSec + captureSec * resonance + 1e-7) / SECT_CYCLE_SECONDS));
           report.stones += before * Math.round(rate * (190 + state.sect.controlledVeins.length * 32));
           report.stones += (cycles - before) * Math.round(rate * (190 + controlledVeins.length * 32));
           break;
@@ -174,7 +177,7 @@ export function advanceSect(state: GameState, elapsedSec: number) {
           addHerbs('scorpion_grass', cycles * Math.max(1, Math.floor(rate)));
           if (disciple.rank >= 3 && state.imprintedSweepWave >= 12) report.fragments += cycles;
           break;
-        case 'guard': guardFaith += cycles * Math.round(rate * 21); break;
+        case 'guard': guardFaith += cycles * Math.round(rate * 21) * (hasTalent(state, 'spirit_faith') ? 1.65 : 1); break;
       }
     }
     return { ...disciple, progressSec: Math.max(0, elapsed - cycles * SECT_CYCLE_SECONDS) };

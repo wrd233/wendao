@@ -1,3 +1,5 @@
+import type { SchoolId } from '../data/schools';
+import type { CuratedPick } from './market';
 import type { AttributeId } from './attributes';
 import type { BazaarState, GachaState } from './market';
 import type { MainQuestProgress } from '../data/mainQuest';
@@ -17,9 +19,11 @@ export type SystemId =
   | 'refining'
   | 'codex'
   | 'prestige'
-  | 'laws';
+  | 'laws'
+  | 'talents'
+  | 'school';
 
-export type SceneIntroId = Exclude<SystemId, 'codex'>;
+export type SceneIntroId = Exclude<SystemId, 'codex' | 'talents' | 'school'>;
 
 export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
 
@@ -323,6 +327,18 @@ export interface GameState {
   bodyTemperExp: number;
   deductionPoints: number;
   deductionPointsEarned: number; // 当世累计，用于推演属性成长
+  talentPoints: number;
+  talentPointsEarned: number;
+  unlockedTalents: string[];
+  rewardedTalentKeystones: string[];
+  talentRespecs: number;
+  deductionTalentExchanges: number;
+  activeSchoolId: SchoolId | null;
+  claimedSchoolTrials: string[];
+  earnedSchoolSeals: SchoolId[];
+  lifeStartTreasureDraws: number;
+  pendingCuratedPick: CuratedPick | null;
+  queuedCuratedPicks: (ArchetypeTag | null)[];
   longevityChests: LongevityChests;
   longevityChestProgressSec: number;
   immortalSeekTokens: number;

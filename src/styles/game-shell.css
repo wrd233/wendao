@@ -1401,6 +1401,12 @@ body { min-height: 0; }
   min-width: 0;
 }
 
+@media (min-width: 60.01rem) {
+  .bazaar-shelf[data-school] {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
 .bazaar-card {
   --card-edge: #b9ab8a4a;
   --card-glow: #8f9e9e1a;
