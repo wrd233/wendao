@@ -32,7 +32,7 @@ export function canStartAscension(state: GameState) {
 }
 
 export function startAscension(state: GameState): AscensionTrial | null {
-  if (!canStartAscension(state)) return null;
+  if (!canStartAscension(state) || !state.ascensionMirrorCleared) return null;
   const foundation = Math.min(24, Math.floor(state.tribulationFoundation * .6));
   const maxHp = ASCENSION_RITE.baseHp + foundation;
   const { targetRealmIndex: _target, ...trial } = startTribulation(state);
@@ -160,18 +160,14 @@ export function divinedEssence(state: GameState, seconds: number) {
   return state.ascensionCount ? creditDaoEssence(state.daoEssence, seconds * .002 * immortalTalentRank(state, 'dao_divination')) : state.daoEssence;
 }
 
-export function immortalRank(state: Pick<GameState, 'abyssBestWave'>) {
+export function abyssRewardBand(state: Pick<GameState, 'abyssBestWave'>) {
   return 1 + Math.floor(Math.max(0, state.abyssBestWave - (ABYSS_START - 1)) / ABYSS_BAND_SIZE);
-}
-
-export function nextImmortalRankWave(state: Pick<GameState, 'abyssBestWave'>) {
-  return ABYSS_START - 1 + immortalRank(state) * ABYSS_BAND_SIZE;
 }
 
 export function astralPower(state: GameState): number {
   const rank = SOFT_CAPS.immortalRank;
   const eras = SOFT_CAPS.ascensionCount;
-  return 1 + .28 * state.immortalRank + .48 * softcap(immortalRank(state) - 1, rank.threshold, rank.exponent) +
+  return 1 + .28 * state.immortalRank + .48 * softcap(abyssRewardBand(state) - 1, rank.threshold, rank.exponent) +
     .27 * softcap(Math.max(0, state.ascensionCount - 1), eras.threshold, eras.exponent);
 }
 
@@ -185,7 +181,7 @@ export function recordAbyssProgress(state: GameState, clearedWave: number): Pick
   if (!state.ascensionCount || !Number.isFinite(clearedWave) || best < ABYSS_START || best <= state.abyssBestWave) {
     return { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
   }
-  const advanced = immortalRank({ abyssBestWave: best }) - immortalRank(state);
+  const advanced = abyssRewardBand({ abyssBestWave: best }) - abyssRewardBand(state);
   const source = Math.floor((advanced * 8 + (state.abyssBestWave < ABYSS_START ? 3 : 0)) * (1 + .15 * state.immortalRank));
   return { abyssBestWave: best, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + source) };
 }

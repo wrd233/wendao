@@ -12,6 +12,13 @@ export const ELEMENT_META: Record<
   none: { label: '无', color: '#948e82', bg: 'rgba(148,142,130,0.1)', generates: null, counters: null },
 };
 
+export const WONDER_SOURCES = {
+  sword_corridor: '墨玄机首胜 · 黑市',
+  thunder_hall: '白问山首胜 · 黑市 · 宗门救援',
+  taiji_pool: '黑市 · 分身救援',
+} as const;
+export const WONDER_IDS = Object.keys(WONDER_SOURCES) as (keyof typeof WONDER_SOURCES)[];
+
 export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
   {
     id: 'spirit_spring',
@@ -118,6 +125,24 @@ export const CAVE_BUILDINGS: CaveBuildingConfig[] = [
     id: 'sword_tomb', name: '太古剑冢', element: 'metal', secondaryElement: 'fire', role: 'pool', sword: true, blueprint: true,
     costStones: 950, baseQiPerSec: 28, baseSpiritPerSec: 1.2, attributes: { swordDao: 30 },
     description: '【金火】双属性奇观，可作两仪阵翼与天枢九宫阵的中心。',
+  },
+  {
+    id: 'sword_corridor', name: '剑魄长廊', element: 'metal', secondaryElement: 'earth', role: 'pool',
+    footprint: { rows: 1, cols: 2 }, blueprint: true, sword: true, outwardResonance: .15,
+    costStones: 7200, baseQiPerSec: 26, baseSpiritPerSec: 3, attributes: { swordDao: 105 },
+    swordWarmthMultiplier: 1.24, description: '占横向两格。蓄剑养灵，相生之气沿长廊传向邻格。',
+  },
+  {
+    id: 'thunder_hall', name: '九霄引雷殿', element: 'fire', secondaryElement: 'wood', role: 'qi',
+    footprint: { rows: 2, cols: 1 }, blueprint: true, thunder: true,
+    costStones: 9800, baseQiPerSec: 76, baseSpiritPerSec: 9, attributes: { qiPower: 115 },
+    thunderDamageBonus: .42, description: '占纵向两格。为洞府引灵，令战阵中的天雷更烈。',
+  },
+  {
+    id: 'taiji_pool', name: '太极造化池', element: 'water', secondaryElement: 'earth', role: 'spirit',
+    footprint: { rows: 2, cols: 2 }, blueprint: true, allElements: true, outwardResonance: .34,
+    costStones: 16_000, baseQiPerSec: 120, baseSpiritPerSec: 16, attributes: { qiPower: 85, spiritSense: 50 },
+    description: '占四格。五行俱全，八方正邻皆可受其相生之气。',
   },
 ];
 

@@ -49,13 +49,14 @@ const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {
   ],
 };
 
-export function SceneFrame({ variant, title, status, children, tools, onBack }: {
+export function SceneFrame({ variant, title, status, children, tools, onBack, onInfo }: {
   variant: SystemId | 'ascension';
   title: string;
   status?: ReactNode;
   children: ReactNode;
   tools?: ReactNode;
   onBack?: () => void;
+  onInfo?: () => void;
 }) {
   const { sheet, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
@@ -93,11 +94,11 @@ export function SceneFrame({ variant, title, status, children, tools, onBack }: 
 
         <div className="scene-topbar-right">
           {status && <div className="scene-status">{status}</div>}
-          {infoSheetId && (
+          {(infoSheetId || onInfo) && (
             <button
               type="button"
               className="scene-info-btn"
-              onClick={() => openSheet(infoSheetId)}
+              onClick={onInfo ?? (() => { if (infoSheetId) openSheet(infoSheetId); })}
               aria-label={`查看${title}简要说明`}
               title="场景说明"
             >

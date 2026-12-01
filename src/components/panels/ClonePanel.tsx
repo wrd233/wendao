@@ -88,6 +88,7 @@ export function ClonePanel() {
         </>}
       </InkSheet>}
       {sheet === 'clones:letters' && <InkSheet id="clones:letters" title="游历信札" eyebrow={`${state.clones.notices.length}/${MAX_JOURNEY_NOTICES} 封`}>
+        {state.rescueEvent?.source === 'clones' && <button className="ink-primary" onClick={() => openSheet('shell:rescue-duel')}>劫渡求援 · 老祖救场</button>}
         <dl className="sheet-metrics">
           <div><dt>灵压</dt><dd>{spiritPressure(state)}</dd></div><div><dt>心魔</dt><dd>{formatNumber(state.heartDemon)}</dd></div>
         </dl>

@@ -4,7 +4,7 @@ import { CLONE_JOBS, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import type { GameState } from '../types/game';
-import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, immortalRank, nextImmortalRankWave, recordAbyssProgress,
+import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, abyssRewardBand, recordAbyssProgress,
   returnToMortalRealm, rollUpperRelic, startAscension } from './ascensionEngine';
 import { advanceClones } from './cloneEngine';
 import { restoreCaveBlueprint } from './caveBlueprint';
@@ -18,7 +18,7 @@ function prepared(): GameState {
   const base = createInitialState(1000);
   const realm = REALMS[MAHAYANA_REALM_INDEX];
   return {
-    ...base, realmIndex: realm.index, realmSubStage: 2, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
+    ...base, realmIndex: realm.index, realmSubStage: 2, ascensionMirrorCleared: true, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
     spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
     imprintedSweepWave: 60, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
@@ -95,7 +95,7 @@ describe('九霄飞升与纪元', () => {
     for (const missing of [
       { realmIndex: 9 }, { qi: 2_199_999_999 }, { spirit: 14_199 }, { bestTowerWave: 59 }, { pocketCores: [] },
       { equippedLaws: ['inverted_elements', 'inverted_elements'] }, { spiritStones: 149_999 },
-      { pendingDestinyChoices: ['destiny_sword_fetus'] },
+      { pendingDestinyChoices: ['destiny_sword_fetus'] }, { ascensionMirrorCleared: false },
     ]) expect(startAscension({ ...state, ...missing })).toBeNull();
     let trial = startAscension(state)!;
     const battling = { ...state, ascensionTrial: trial };
@@ -125,7 +125,7 @@ describe('九霄飞升与纪元', () => {
     expect(mortal.equippedLaws).toEqual([]);
     const ready = prepared();
     const next = withstandNineStrikes({
-      ...mortal, realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
+      ...mortal, realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, ascensionMirrorCleared: ready.ascensionMirrorCleared, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
       spirit: ready.spirit, spiritStones: ready.spiritStones, bestTowerWave: ready.bestTowerWave,
       equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
     });
@@ -147,11 +147,10 @@ describe('九霄飞升与纪元', () => {
     const first = recordAbyssProgress(cleared, 61);
     expect(first).toEqual({ abyssBestWave: 61, immortalSource: cleared.immortalSource + 3 });
     const next = { ...cleared, ...recordAbyssProgress({ ...cleared, ...first }, 75) };
-    expect(immortalRank(next)).toBe(2);
+    expect(abyssRewardBand(next)).toBe(2);
     expect(next.immortalSource - first.immortalSource).toBe(8);
-    expect(nextImmortalRankWave(next)).toBe(90);
     expect(recordAbyssProgress(next, 74)).toEqual({ abyssBestWave: 75, immortalSource: next.immortalSource });
-    expect(immortalRank(recordAbyssProgress(next, 10_500))).toBeGreaterThan(600);
+    expect(abyssRewardBand(recordAbyssProgress(next, 10_500))).toBeGreaterThan(600);
   });
 
   it('重入下界后的常驻天赋实际加快吐纳、自动冲穴和复阵', () => {

@@ -144,6 +144,7 @@ export class DuelEngine {
   private dashTrailTimeLeft = 0;
   private ultimateFlash = 0;
   private assisted = false;
+  private paused = false;
   private elapsed = 0;
   private facing = 0;
   private cursor: DuelPoint | null = null;
@@ -211,12 +212,17 @@ export class DuelEngine {
     this.movement = direction;
   }
 
+  setPaused(paused: boolean) {
+    this.paused = paused;
+    if (paused) this.clearMovement();
+  }
+
   setAssist(enabled: boolean) {
     this.assisted = enabled;
   }
 
   triggerDash(): boolean {
-    if (this.result || this.dashCooldown > 0) return false;
+    if (this.paused || this.result || this.dashCooldown > 0) return false;
     const from = { x: this.player.x, y: this.player.y };
     const target = this.manualTarget();
     if (target && distance(from, target) > 1) this.facing = duelAngle(from, target);
@@ -235,7 +241,7 @@ export class DuelEngine {
   }
 
   castUltimate(): boolean {
-    if (this.result || this.rage < 100) return false;
+    if (this.paused || this.result || this.rage < 100) return false;
     this.rage = 0;
     this.ultimateFlash = .42;
     if (this.cast) {
@@ -275,7 +281,7 @@ export class DuelEngine {
 
   /** One fixed 60 Hz tick. Canvas rendering and DOM input are optional. */
   step(): void {
-    if (this.result) return;
+    if (this.paused || this.result) return;
     if (!this.started) {
       this.started = true;
       this.medicine = this.options.onStart?.() ?? NO_MEDICINE;
@@ -542,7 +548,8 @@ export class DuelEngine {
   private damageOpponent(damage: number) {
     const opening = this.firstStrike ? this.stats.style?.openingStrike ?? 1 : 1;
     this.firstStrike = false;
-    this.opponent.hp = Math.max(0, this.opponent.hp - damage * this.damageBonus * opening * (1 + (this.stats.style?.affixHunter ?? 0)));
+    const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : 0;
+    this.opponent.hp = Math.max(floor, this.opponent.hp - damage * this.damageBonus * opening * (1 + (this.stats.style?.affixHunter ?? 0)));
     if (this.opponent.hp <= 0) {
       this.finish('victory');
     } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {

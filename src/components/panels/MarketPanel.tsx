@@ -1,3 +1,4 @@
+import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { useMemo, useState } from 'react';
 import {
   Compass,
@@ -14,7 +15,7 @@ import {
 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import {
-  BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT,
+  BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, ODDITY_SLOT_INDEX,
   TECHNIQUE_SCROLLS_REQUIRED,
   type BazaarProduct,
 } from '../../data/bazaar';
@@ -33,7 +34,7 @@ import { SCHOOLS } from '../../data/schools';
 import { WISH_CHANGE_SPIRIT } from '../../data/talents';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
-import { bazaarLockLimit, bazaarRerollCost } from '../../engine/bazaarEngine';
+import { bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
 import { marketFortune, treasurePityLimits } from '../../engine/gachaEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
@@ -44,7 +45,7 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { GachaRevealModal } from '../modals/GachaRevealModal';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, InkGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
-import { ItemStars, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
+import { ItemStars, ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
 type MarketMode = 'bazaar' | 'gacha';
 
@@ -73,6 +74,9 @@ const CATEGORY_LABEL: Record<BazaarProduct['category'], string> = {
   codex: '图鉴匣',
   curated: '择宝匣',
   blueprint: '奇观图',
+  'spirit-fire': '异火',
+  'reforge-stone': '洗练石',
+  'relic-blank': '器胚',
 };
 
 function productGlyph(product: BazaarProduct): GlyphSpec {
@@ -92,6 +96,12 @@ function productGlyph(product: BazaarProduct): GlyphSpec {
     case 'codex':
     case 'curated':
       return { kind: 'sigil', tone: archetypeTones[product.archetype] };
+    case 'spirit-fire':
+      return { kind: 'hearth', tone: 'violet' };
+    case 'reforge-stone':
+      return { kind: 'sigil', tone: 'violet' };
+    case 'relic-blank':
+      return relicGlyph(RELIC_MAP[product.targetId]);
     case 'blueprint':
       return { kind: 'peak', tone: archetypeTones[product.archetype] };
   }
@@ -164,6 +174,15 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
         note: '偏向本世道心牵引。',
         blocked: false,
       };
+    case 'spirit-fire': {
+      const id = product.targetId as SpiritFireId;
+      const owned = state.spiritFires.includes(id);
+      return { tag: owned ? '已收服' : '未收服', desc: SPIRIT_FIRES[id].effect, note: '购入后可装入丹炉。', blocked: owned };
+    }
+    case 'reforge-stone':
+      return { tag: `藏 ${state.reforgeStones}`, desc: '在藏剑阁洗练时提高副词条品阶。', note: `获得 ${totalCount} 枚。`, blocked: false };
+    case 'relic-blank':
+      return { tag: '双天品铭', desc: '购入即获法宝。已有者升星，已刻副词条照旧。', note: '首次得到这件器胚时自带两条天品词条。', blocked: false };
     case 'blueprint': {
       const owned = state.bazaar.blueprints[product.targetId] ?? 0;
       return {
@@ -190,13 +209,16 @@ export function MarketPanel() {
 
   const stoneRerollCost = bazaarRerollCost(bazaar, 'stones', state);
   const spiritRerollCost = bazaarRerollCost(bazaar, 'spirit', state);
-  const lockLimitReached = bazaar.slots.filter((slot) => slot.locked).length >= bazaarLockLimit(state);
-  const allLocked = bazaar.slots.every((slot) => slot.locked);
+  const lockLimitReached = lockedBazaarSlots(bazaar) >= bazaarLockLimit(state);
+  const allLocked = bazaar.slots.every((slot) => slot.locked) && (state.realmIndex < 4 || bazaar.oddity?.slot.locked);
   const canRerollStones = !allLocked && state.spiritStones >= stoneRerollCost;
   const canRerollSpirit = !allLocked && state.spirit >= spiritRerollCost;
 
   const activeSlotIndex = sheet?.startsWith('market:slot:') ? Number(sheet.slice('market:slot:'.length)) : -1;
-  const activeSlot = activeSlotIndex >= 0 ? bazaar.slots[activeSlotIndex] : undefined;
+  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex) : undefined;
+  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX);
+  const oddityProduct = oddity ? BAZAAR_PRODUCT_MAP[oddity.productId] : null;
+  const oddityTime = oddity?.locked ? '已留宝' : bazaar.oddity ? formatDuration(Math.max(0, (bazaar.oddity.expiresAt - Date.now()) / 1000)) : '';
   const activeProduct = activeSlot ? BAZAAR_PRODUCT_MAP[activeSlot.productId] : undefined;
   const activeSummary = activeSlot && activeProduct ? productSummary(activeProduct, activeSlot, state) : null;
 
@@ -227,7 +249,7 @@ export function MarketPanel() {
   }
 
   function handleToggleLock(index: number) {
-    const slot = bazaar.slots[index];
+    const slot = marketSlot(bazaar, index);
     if (!slot || (slot.sold && !slot.locked)) return;
     const ok = state.toggleLockBazaarSlot(index);
     if (!ok) return;
@@ -280,7 +302,7 @@ export function MarketPanel() {
       {state.pendingCuratedPick && (
         <button
           type="button"
-          className="ink-action glow-gold-ready talent-curated-btn num-tabular"
+          className="ink-action talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
           <Sparkles size={13} aria-hidden="true" />择宝 ×{1 + state.queuedCuratedPicks.length}
@@ -459,6 +481,9 @@ export function MarketPanel() {
                   </article>
                 );
               })}
+              {oddity && oddityProduct && <ItemTile className="bazaar-oddity" name={oddityProduct.name} rank={oddity.rarity}
+                glyph={productGlyph(oddityProduct)} badge={oddity.sold ? '入囊' : oddity.locked ? '留宝' : '奇货'}
+                onClick={() => openSheet(`market:slot:${ODDITY_SLOT_INDEX}`)} />}
             </div>
           </div>
         ) : (
@@ -554,10 +579,10 @@ export function MarketPanel() {
         <InkSheet
           id={sheet}
           title={activeProduct.name}
-          eyebrow={`${RANK_NAMES[activeSlot.rarity]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}
+          eyebrow={activeSlotIndex === ODDITY_SLOT_INDEX ? `黑市奇货 · ${oddityTime}` : `${RANK_NAMES[activeSlot.rarity]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}
         >
           <SheetItem glyph={productGlyph(activeProduct)}>
-            <p><TermText text={activeSummary.desc} /></p>
+            <p>{activeSummary.desc}</p>
           </SheetItem>
           <dl className="sheet-metrics">
             <div>
@@ -588,7 +613,7 @@ export function MarketPanel() {
                 onClick={() => handleToggleLock(activeSlotIndex)}
               >
                 {activeSlot.locked ? <Unlock size={15} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}
-                {activeSlot.locked ? '解锁' : '锁定'}
+                {activeSlot.locked ? '解锁' : activeSlotIndex === ODDITY_SLOT_INDEX ? '锁定留宝' : '锁定'}
               </button>
             )}
           </div>

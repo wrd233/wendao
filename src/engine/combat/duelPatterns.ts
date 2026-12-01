@@ -17,6 +17,7 @@ export interface DuelOpponent {
     readonly [DuelPatternId, DuelPatternId, DuelPatternId, DuelPatternId];
   openingLine: string;
   awakeningLine: string;
+  forceAwakening?: boolean;
 }
 
 export type DuelHazardShape =

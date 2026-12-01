@@ -1,4 +1,7 @@
+import type { SpiritFireId } from '../data/alchemyDepth';
+import { rollRelicAffixes } from './gearDepthEngine';
 import {
+  BLACK_MARKET_PRODUCTS, ODDITY_LIFETIME_MS, ODDITY_SLOT_INDEX,
   BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCTS, BAZAAR_PRODUCT_MAP, BAZAAR_REROLL_BASE, BAZAAR_SLOT_COUNT,
   TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct,
 } from '../data/bazaar';
@@ -74,9 +77,31 @@ export function bazaarRerollCost(bazaar: BazaarState, payWith: BazaarPayment, st
     (state && hasTalent(state, 'fortune_reroll') ? .70 : 1));
 }
 
-export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = Math.random): Partial<GameState> | null {
+export function marketSlot(bazaar: BazaarState, index: number, now = Date.now()) {
+  if (index !== ODDITY_SLOT_INDEX) return bazaar.slots[index];
+  const oddity = bazaar.oddity;
+  return oddity && (oddity.slot.locked || oddity.expiresAt > now) ? oddity.slot : undefined;
+}
+
+export function lockedBazaarSlots(bazaar: BazaarState) {
+  return bazaar.slots.filter((slot) => slot.locked).length + Number(bazaar.oddity?.slot.locked ?? false);
+}
+
+export function oddityChance(state: GameState, fortune: number) {
+  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1));
+}
+
+function rollOddity(state: GameState, fortune: number, discount: number, random: () => number, now: number) {
+  if (state.bazaar.oddity?.slot.locked) return state.bazaar.oddity;
+  if (state.realmIndex < 4 || random() >= oddityChance(state, fortune)) return undefined;
+  const available = BLACK_MARKET_PRODUCTS.filter(({ category, targetId }) =>
+    category !== 'spirit-fire' || !state.spiritFires.includes(targetId as SpiritFireId));
+  return { slot: rollBazaarSlot(available, random, fortune, state.wishArchetype, discount), expiresAt: now + ODDITY_LIFETIME_MS };
+}
+
+export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = Math.random, now = Date.now()): Partial<GameState> | null {
   const { bazaar } = state;
-  if (!state.unlockedSystems.includes('market') || bazaar.slots.every((slot) => slot.locked)) return null;
+  if (!state.unlockedSystems.includes('market') || (bazaar.slots.every((slot) => slot.locked) && (state.realmIndex < 4 || bazaar.oddity?.slot.locked))) return null;
   const wallet = payWith === 'stones' ? 'spiritStones' : 'spirit';
   const cost = bazaarRerollCost(bazaar, payWith, state);
   if (state[wallet] < cost) return null;
@@ -95,28 +120,47 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   return {
     [wallet]: state[wallet] - cost,
     bazaar: { ...bazaar, slots, rerollCount: bazaar.rerollCount + 1,
-      freeRerolls: bazaar.freeRerolls - Number(cost === 0) },
+      freeRerolls: bazaar.freeRerolls - Number(cost === 0), oddity: rollOddity(state, fortune, discount, random, now) },
   };
 }
 
-export function toggleLockBazaarSlot(state: GameState, index: number): Partial<GameState> | null {
-  const slot = state.bazaar.slots[index];
+export function toggleLockBazaarSlot(state: GameState, index: number, now = Date.now()): Partial<GameState> | null {
+  const slot = marketSlot(state.bazaar, index, now);
   if (!state.unlockedSystems.includes('market') || !slot) return null;
-  if (!slot.locked && (slot.sold || state.bazaar.slots.filter((item) => item.locked).length >= bazaarLockLimit(state))) return null;
+  if (!slot.locked && (slot.sold || lockedBazaarSlots(state.bazaar) >= bazaarLockLimit(state))) return null;
+  if (index === ODDITY_SLOT_INDEX) {
+    return { bazaar: { ...state.bazaar, oddity: {
+      slot: { ...slot, locked: !slot.locked }, expiresAt: slot.locked ? now + ODDITY_LIFETIME_MS : state.bazaar.oddity!.expiresAt,
+    } } };
+  }
   const slots = state.bazaar.slots.map((slot, position) => index === position ? { ...slot, locked: !slot.locked } : slot);
   return { bazaar: { ...state.bazaar, slots } };
 }
 
-export function buyBazaarSlot(state: GameState, index: number): Partial<GameState> | null {
-  const slot = state.bazaar.slots[index];
+export function buyBazaarSlot(state: GameState, index: number, now = Date.now(), random = Math.random): Partial<GameState> | null {
+  const slot = marketSlot(state.bazaar, index, now);
   if (!state.unlockedSystems.includes('market') || !slot || slot.sold || state.spiritStones < slot.price) return null;
   const { category, targetId, amount } = BAZAAR_PRODUCT_MAP[slot.productId];
 
+  if (category === 'spirit-fire' && state.spiritFires.includes(targetId as SpiritFireId)) return null;
   const count = amount * (slot.bonusCopy ? 2 : 1);
-  const bazaar = { ...state.bazaar, slots: state.bazaar.slots.map((item, position) =>
+  const bazaar = index === ODDITY_SLOT_INDEX ? {
+    ...state.bazaar, oddity: { ...state.bazaar.oddity!, slot: { ...slot, sold: true, locked: false } },
+  } : { ...state.bazaar, slots: state.bazaar.slots.map((item, position) =>
     position === index ? { ...item, sold: true } : item) };
   const payment = { bazaar, spiritStones: state.spiritStones - slot.price };
   switch (category) {
+    case 'spirit-fire':
+      return { ...payment, spiritFires: [...state.spiritFires, targetId as SpiritFireId] };
+    case 'reforge-stone':
+      return { ...payment, reforgeStones: state.reforgeStones + count };
+    case 'relic-blank': {
+      const granted = grantTreasure(state, { kind: 'relic', itemId: targetId, rarity: slot.rarity });
+      return { ...payment, ...granted.nextState,
+        relicAffixes: state.relicAffixes[targetId] ? state.relicAffixes : {
+          ...state.relicAffixes, [targetId]: rollRelicAffixes(random, true).map((affix) => ({ ...affix, grade: 2 })) as ReturnType<typeof rollRelicAffixes>,
+        } };
+    }
     case 'seed':
       bazaar.seeds = { ...bazaar.seeds, [targetId]: (bazaar.seeds[targetId] ?? 0) + count };
       return payment;

@@ -5,11 +5,11 @@ import { MAX_SCHOOL_RANK, SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId, type SchoolR
 import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
 import { CURATED_OPTION_MAP } from './curatedPickEngine';
 import { talentBranchGate, realmTalentMilestones, towerTalentMilestones } from './talentEngine';
-import { BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
+import { BLACK_MARKET_PRODUCT_MAP, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
 import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { ARCHETYPE_LABEL } from '../data/roguelike';
 import { seededRandom } from '../utils/random';
-import { combineBazaarDiscount, createBazaarState, makeBazaarSlot, schoolBazaarDiscount } from './bazaarEngine';
+import { createBazaarState, makeBazaarSlot, schoolBazaarDiscount } from './bazaarEngine';
 import { createGachaState } from './gachaEngine';
 import { CLONE_JOBS, JOURNEY_MAP, MAX_JOURNEY_NOTICES } from '../data/clones';
 import { ASCENSION_RITE, IMMORTAL_TALENT_MAP } from '../data/ascension';
@@ -35,6 +35,7 @@ import { createCloneState } from './cloneEngine';
 import { createSectState } from './sectEngine';
 import type { AscensionTrial, CloneJob, CloneState, DiscipleJob, EpochInheritance,
   LightningState, RefiningTrial, RelicInscription, SectState } from '../types/longLife';
+import { CAVE_EXPANSION, hasValidFootprints } from './caveFootprint';
 import { CAVE_GRID_SIZE, createEmptyCaveGrid, generateCaveLeylines } from './caveGrid';
 import { checkpointUnlocked } from './combat/runRules';
 import { lawSlots } from './lawEngine';
@@ -46,7 +47,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 15;
+export const SCHEMA_VERSION = 16;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -141,6 +142,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     equippedRelics: ['relic_wooden_sword'],
     relicAffixes: {},
     pendingRelicRoll: null,
+    rescueEvent: null,
     reforgeStones: 0,
     relicStars: { relic_wooden_sword: 1 },
     techniqueStars: { tech_qingyun_sword: 1 },
@@ -220,20 +222,28 @@ function normalizeBazaar(value: unknown, school: SchoolId | null, rank: SchoolRa
   const raw = object(value);
   if (!Array.isArray(raw.slots) || raw.slots.length !== BAZAAR_SLOT_COUNT + Number(!!school)) throw new Error('Invalid bazaar shelf');
   const schoolDiscount = schoolBazaarDiscount(school, rank);
-  const saleDiscount = combineBazaarDiscount(BAZAAR_DISCOUNT, schoolDiscount);
+
   const slots = raw.slots.map((entry, index) => {
     const slot = object(entry);
     const id = ownId(slot.productId, BAZAAR_PRODUCT_MAP);
-    if (!id || (school && index === BAZAAR_SLOT_COUNT ? !SCHOOLS[school].stock.includes(id) : BAZAAR_PRODUCT_MAP[id].category === 'curated')) {
+    if (!id || (school && index === BAZAAR_SLOT_COUNT ? !SCHOOLS[school].stock.includes(id) : BAZAAR_PRODUCT_MAP[id].category === 'curated' || Object.hasOwn(BLACK_MARKET_PRODUCT_MAP, id))) {
       throw new Error('Invalid bazaar product');
     }
-    const discount = slot.discount === saleDiscount ? saleDiscount : schoolDiscount;
+    const discount = number(slot.discount, schoolDiscount, .62);
     return {
       ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[id], discount, boolean(slot.bonusCopy, false)),
       locked: boolean(slot.locked, false), sold: boolean(slot.sold, false),
     };
   });
+  const oddity = raw.oddity ? object(raw.oddity) : {};
+  const odditySlot = oddity.slot ? object(oddity.slot) : {};
+  const oddityId = ownId(odditySlot.productId, BLACK_MARKET_PRODUCT_MAP);
   return {
+    ...(oddityId ? { oddity: {
+      expiresAt: number(oddity.expiresAt, 0),
+      slot: { ...makeBazaarSlot(BLACK_MARKET_PRODUCT_MAP[oddityId], number(odditySlot.discount, 0, .62)),
+        locked: boolean(odditySlot.locked, false), sold: boolean(odditySlot.sold, false) },
+    } } : {}),
     slots, rerollCount: Math.floor(number(raw.rerollCount, 0)),
     freeRerolls: Math.floor(number(raw.freeRerolls, BAZAAR_FREE_REROLLS)),
     seeds: inventory(raw.seeds, bazaarTargets('seed')), scrolls: inventory(raw.scrolls, bazaarTargets('scroll')),
@@ -358,10 +368,10 @@ function normalizePocketCores(raw: unknown): PocketCore[] {
 }
 
 function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['caveGrid'] {
-  if (!Array.isArray(raw) || raw.length !== 5) throw new Error('Invalid cave grid');
+  if (!Array.isArray(raw) || (raw.length !== CAVE_GRID_SIZE && raw.length !== CAVE_EXPANSION.size)) throw new Error('Invalid cave grid');
   const installed = new Set<number>();
-  return raw.map((row, r) => {
-    if (!Array.isArray(row) || row.length !== 5) throw new Error('Invalid cave row');
+  const grid = raw.map((row, r) => {
+    if (!Array.isArray(row) || row.length !== raw.length) throw new Error('Invalid cave row');
     return row.map((rawCell, c) => {
       const cell = object(rawCell);
       const buildingId = ownId(cell.buildingId, CAVE_BUILDING_MAP);
@@ -382,6 +392,8 @@ function normalizeGrid(raw: unknown, cores: readonly PocketCore[]): GameState['c
       };
     });
   });
+  if (!hasValidFootprints(grid)) throw new Error('Invalid cave footprint');
+  return grid;
 }
 
 function normalizeLeylines(value: unknown, seed: number, extra: number): CaveLeyline[] {
@@ -401,7 +413,8 @@ function normalizeLeylines(value: unknown, seed: number, extra: number): CaveLey
 }
 
 function normalizeBlueprint(value: unknown): CaveBlueprint | null {
-  if (!Array.isArray(value) || value.length !== 5 || value.some((row) => !Array.isArray(row) || row.length !== 5)) return null;
+  if (!Array.isArray(value) || (value.length !== CAVE_GRID_SIZE && value.length !== CAVE_EXPANSION.size) ||
+    value.some((row) => !Array.isArray(row) || row.length !== value.length)) return null;
   const blueprint = value.map((row) => (row as unknown[]).map((id) => id === POCKET_CORE_BUILDING ? null : ownId(id, CAVE_BUILDING_MAP)));
   return blueprint.some((row) => row.some(Boolean)) ? blueprint : null;
 }
@@ -724,6 +737,24 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     migrated.ascensionTrial = data.schemaVersion >= 9 ? normalizeAscension(data.ascensionTrial, migrated) : null;
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);
     migrated.sceneIntrosSeen = data.schemaVersion < 10 ? legacySceneIntros(migrated) : normalizeSceneIntros(data.sceneIntrosSeen);
+    if (data.rescueEvent) {
+      const rescue = object(data.rescueEvent);
+      if (rescue.source === 'clones' && index >= 5 && migrated.clones.notices.some(({ eventId, serial }) =>
+        eventId === 'robber_pass' && serial === rescue.serial)) {
+        migrated.rescueEvent = { source: 'clones', serial: Number(rescue.serial) };
+      } else if (rescue.source === 'sect') {
+        const expedition = migrated.sect.expedition;
+        if (expedition?.contested && expedition.veinId === rescue.veinId && expedition.discipleId === rescue.discipleId) {
+          migrated.rescueEvent = { source: 'sect', veinId: expedition.veinId, discipleId: expedition.discipleId };
+        }
+      }
+    }
+    if (data.schemaVersion < 16) {
+      if (migrated.defeatedMasters.includes('mo_xuanji')) migrated.bazaar.blueprints.sword_corridor ??= 1;
+      if (migrated.defeatedMasters.includes('bai_wenshan')) migrated.bazaar.blueprints.thunder_hall ??= 1;
+    }
+    if (migrated.defeatedMasters.includes('lei_zhaoheng') && !migrated.spiritFires.includes('thunder')) migrated.spiritFires.push('thunder');
+    if (migrated.discoveredCodex.includes('codex_world_moon_ferry') && !migrated.spiritFires.includes('moon')) migrated.spiritFires.push('moon');
     return data.schemaVersion < 9 && index >= VOID_REALM_INDEX
       ? reconcileLegacyVolumes(migrated)
       : migrated;

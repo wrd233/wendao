@@ -25,9 +25,9 @@ export function arenaStandings(state: Pick<GameState, 'defeatedMasters'>) {
 
 export function recordMasterVictory(state: GameState, masterId: MasterId, random = Math.random): Partial<GameState> | null {
   if (state.realmIndex < ARENA_UNLOCK_REALM || state.defeatedMasters.includes(masterId)) return null;
-  const { style, reward: { stones, tokens, prize } } = ARENA_MASTER_MAP[masterId];
+  const { style, reward: { stones, tokens, prize, bonusBlueprint, spiritFire } } = ARENA_MASTER_MAP[masterId];
   const next = {
-    ...(masterId === 'lei_zhaoheng' && !state.spiritFires.includes('thunder') ? { spiritFires: [...state.spiritFires, 'thunder' as const] } : {}),
+    ...(spiritFire && !state.spiritFires.includes(spiritFire) ? { spiritFires: [...state.spiritFires, spiritFire] } : {}),
     defeatedMasters: [...state.defeatedMasters, masterId],
     spiritStones: state.spiritStones + stones,
     immortalSeekTokens: state.immortalSeekTokens + tokens,
@@ -36,6 +36,7 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
   if (prize.kind === 'blueprint') {
     const { bazaar } = state;
     const blueprints = { ...bazaar.blueprints, [prize.itemId]: (bazaar.blueprints[prize.itemId] ?? 0) + 1 };
+    if (bonusBlueprint) blueprints[bonusBlueprint] = (blueprints[bonusBlueprint] ?? 0) + 1;
     const updatedBazaar = { ...bazaar, blueprints };
     return { ...next, bazaar: updatedBazaar, ...queueCuratedPick({ ...state, bazaar: updatedBazaar }, style, random) };
   }

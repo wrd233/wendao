@@ -23,13 +23,14 @@ const START = 'prestige:ascension:start';
 const HERITAGE = 'prestige:ascension:inherit';
 const TALENTS = 'prestige:ascension:talents';
 const MORTAL = 'prestige:ascension:mortal';
+const RANKS = 'prestige:ascension:ranks';
 
 export function AscensionScene({ onReturn }: { onReturn: () => void }) {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const ascended = state.ascensionCount > 0;
   const immortal = state.realmIndex === IMMORTAL_REALM_INDEX;
-  const ready = canStartAscension(state) && state.realmSubStage === 2;
+  const ready = canStartAscension(state);
   const nextRank = IMMORTAL_RANKS[state.immortalRank];
   const mayAscend = state.realmIndex === MAHAYANA_REALM_INDEX;
   const choice = validEpochInheritance(state, state.epochInheritance);
@@ -61,7 +62,7 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
           <path d="M19 164l41-40 22 14 33-48m186 74-41-40-22 14-33-48M53 193q107 42 214 0"
             fill="none" stroke="#adc7d390" strokeWidth=".9" />
         </svg>
-        <button className="altar-relic" onClick={() => openSheet(mayAscend ? START : TALENTS)} aria-label={mayAscend ? '查看飞升仪式' : '查看上界天赋'}>
+        <button className="altar-relic" onClick={() => openSheet(immortal ? RANKS : mayAscend ? START : TALENTS)} aria-label={immortal ? '查看上界仙阶' : mayAscend ? '查看飞升仪式' : '查看上界天赋'}>
           <InkGlyph {...heaven} />
           <strong>{immortal ? immortalRankName(state.immortalRank) : mayAscend ? '九霄仙门' : '上界纪元'}</strong>
           <span className="ink-tag ink-tag-gold">{ascended ? `仙源 ${formatNumber(state.immortalSource)}` : ready ? '仙门待启' : '待蓄底蕴'}</span>
@@ -69,12 +70,25 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
         </button>
       </div>
 
+      {sheet === RANKS && <InkSheet id={RANKS} title="上界五重仙阶" eyebrow={immortalRankName(state.immortalRank)}>
+        <ul className="sheet-list">
+          {IMMORTAL_RANKS.map(([name, title, keeper], index) => (
+            <li key={name}><strong>{name} · {title}</strong><span>
+              {state.immortalRank > index ? '已受封' : state.immortalRank === index ? `深渊 ${rankGateWave(index + 1)} 层 · ${keeper}` : '云遮仙山'}
+            </span></li>
+          ))}
+        </ul>
+        <p>每一阶皆赐六维道果，法则与仙源随之增强。</p>
+        {nextRank && state.abyssBestWave >= rankGateWave(state.immortalRank + 1) &&
+          <button className="ink-primary" onClick={() => openSheet('shell:rank-duel')}>叩仙阶</button>}
+      </InkSheet>}
       {sheet === START && <InkSheet id={START} title="飞升上界" eyebrow="九霄飞升仙劫">
         <SheetItem glyph={heaven}><p>九雷共三重。可用神识、法宝与已织法则护法。</p></SheetItem>
         <dl className="sheet-metrics">
           <div><dt>飞升仙源</dt><dd>至少 {formatNumber(ascensionReward(state))}</dd></div>
           <div><dt>纪元传承</dt><dd>{picked ?? '尚未选择'}</dd></div>
         </dl>
+        {state.realmSubStage < 2 && <p>先回丹田冲关至圆满。</p>}
         {!ready && <ul className="sheet-list" aria-label="未达飞升门槛">
           {breakthroughGates(state).filter((gate) => gate.current < gate.required).map((gate) => <li key={gate.id}><GateProgress gate={gate} /></li>)}
         </ul>}

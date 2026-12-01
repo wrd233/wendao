@@ -4,7 +4,7 @@ export const SPIRIT_FIRES = {
   lotus: { name: '青莲地心火', short: '青莲', hue: '#4fd1c5', hint: '锁妖塔第 15 层', effect: '成丹必出上品，每枚返还 22 神识。' },
   nether: { name: '幽冥毒火', short: '幽冥', hue: '#a855f7', hint: '黑市奇货', effect: '废丹翻倍，服其所炼的淬煞废丹可得双份异煞。' },
   thunder: { name: '紫霄雷火', short: '紫霄', hue: '#e5534b', hint: '击败天骄雷照衡', effect: '双丹机会提高 35 个百分点。' },
-  moon: { name: '太阴寒焰', short: '太阴', hue: '#ebe4d5', hint: '分身访太阴遗府', effect: '普通炉方每味灵草减半，余数向上取整。' },
+  moon: { name: '太阴寒焰', short: '太阴', hue: '#ebe4d5', hint: '分身游历 · 月渡寻种', effect: '普通炉方每味灵草减半，余数向上取整。' },
   chaos: { name: '混沌神火', short: '混沌', hue: '#e5b95c', hint: '黑市奇货', effect: '每炉有四分之一机会引动丹劫，出炉两枚仙品丹。' },
 } as const;
 export type SpiritFireId = keyof typeof SPIRIT_FIRES;

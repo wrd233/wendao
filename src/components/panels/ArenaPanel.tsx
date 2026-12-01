@@ -1,3 +1,4 @@
+import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import { useMemo, useState } from 'react';
 import { Award, Flame, Gem, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
 import { ARENA_MASTERS, ARENA_MASTER_MAP, PRESTIGE_PER_MASTER, type MasterId } from '../../data/arena';
@@ -26,6 +27,12 @@ function prizeLabel(prize: ArenaMasterEntry['reward']['prize']): string | null {
   }
   const name = TECHNIQUE_MAP[prize.itemId]?.name ?? prize.itemId;
   return `功法「${name}」`;
+}
+
+function specialRewards({ reward }: ArenaMasterEntry) {
+  const { prize, bonusBlueprint, spiritFire } = reward;
+  return [prizeLabel(prize), bonusBlueprint && `${CAVE_BUILDING_MAP[bonusBlueprint].name}图`, spiritFire && SPIRIT_FIRES[spiritFire].name]
+    .filter((entry): entry is string => !!entry);
 }
 
 function defeatAdvice(master: ArenaMasterEntry, playerRealm: number): string {
@@ -78,7 +85,7 @@ export function ArenaPanel() {
   const selectedMaster = ARENA_MASTER_MAP[selectedId] ?? nextUndefeated;
   const selectedDefeated = defeatedSet.has(selectedMaster.id);
   const selectedRank = rankById[selectedMaster.id];
-  const selectedPrize = prizeLabel(selectedMaster.reward.prize);
+  const selectedPrizes = specialRewards(selectedMaster);
   const selectedRealm = getRealmByIndex(selectedMaster.realmIndex);
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
 
@@ -107,7 +114,7 @@ export function ArenaPanel() {
       {pendingPicks > 0 && !activeDuel && (
         <button
           type="button"
-          className="ink-action glow-gold-ready talent-curated-btn num-tabular"
+          className="ink-action talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
           <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
@@ -119,14 +126,14 @@ export function ArenaPanel() {
   if (activeDuel) {
     const master = ARENA_MASTER_MAP[activeDuel.masterId];
     const masterRealm = getRealmByIndex(master.realmIndex);
-    const specialPrize = prizeLabel(master.reward.prize);
+    const specialPrizes = specialRewards(master);
     const victoryBadges = activeDuel.wasFirstWin
       ? [
           `灵石 +${formatNumber(master.reward.stones)}`,
           `寻仙令 +${master.reward.tokens}`,
           `永久威望 +${PRESTIGE_PER_MASTER}`,
           '天机择宝 ×1',
-          ...(specialPrize ? [specialPrize] : []),
+          ...specialPrizes,
         ]
       : ['切磋得胜 · 剑心愈明'];
 
@@ -247,11 +254,9 @@ export function ArenaPanel() {
               <span className="arena-prize-pill">
                 <Flame size={13} aria-hidden="true" />天机择宝 ×1
               </span>
-              {selectedPrize && (
-                <span className="arena-prize-pill is-featured">
-                  <Sparkles size={13} aria-hidden="true" />{selectedPrize}
-                </span>
-              )}
+              {selectedPrizes.map((prize) => <span key={prize} className="arena-prize-pill is-featured">
+                <Sparkles size={13} aria-hidden="true" />{prize}
+              </span>)}
             </div>
           </div>
 

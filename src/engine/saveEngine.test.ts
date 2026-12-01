@@ -199,7 +199,7 @@ describe('本地存档和迁移', () => {
     expect(parseSave(serializeSave(stored, 5000), 5000)).toEqual(stored);
   });
 
-  it.each([1, 2, 3, 4, 5, 6, 7, 8, 9])('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {
+  it.each(Array.from({ length: 15 }, (_, index) => index + 1))('版本 %i 使用原键名，并原样保留已有的当世进度', (schemaVersion) => {
     const initial = createInitialState(5000);
     const legacy = { ...initial, schemaVersion, realmIndex: 2, activeTab: 'cave', qi: 3128, spirit: 112.25, spiritStones: 553.2,
       bestTowerWave: 8, imprintedSweepWave: 6, caveGrid: initial.caveGrid, mainQuest: undefined, pocketCores: undefined };

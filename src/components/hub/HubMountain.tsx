@@ -7,7 +7,7 @@ import {
 import { inkSynth } from '../../audio/inkSynth';
 import { ARENA_MASTERS, ARENA_UNLOCK_REALM } from '../../data/arena';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
-import { immortalRankName, isGreaterPass, SUB_STAGE_NAMES } from '../../data/heartDemon';
+import { immortalRankName, isGreaterPass, rankGateWave, SUB_STAGE_NAMES } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import type { cultivationGoal, gameAttention } from '../../engine/attentionEngine';
@@ -215,7 +215,7 @@ export function HubMountain({
   const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
   const startedCultivating = state.qi > 0 || state.realmIndex > 0 || state.unlockedMeridians.length > 1;
   const reachedGates = goal.gates.filter((gate) => gate.current >= gate.required).length;
-  const riteLabel = goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
+  const riteLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
 
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
@@ -294,7 +294,7 @@ export function HubMountain({
             type="button"
             className="hub-realm-seal"
             onClick={() => onOpenSheet('shell:daobody')}
-            aria-label={`打开道体玉简，当前 ${realm.name}`}
+            aria-label={`打开道体玉简，当前 ${state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name}`}
           >
             <span className="hub-seal-stamp" aria-hidden="true">道</span>
             <strong className="realm-name">{state.immortalRank && state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name}</strong>
@@ -388,7 +388,7 @@ export function HubMountain({
             data-guide="breakthrough"
             className={`hub-breakthrough-seal ${!quest?.ready ? 'glow-gold-ready' : ''}`}
             onClick={onBreakthrough}
-            aria-label={`${riteLabel}，晋升 ${nextRealm.name}`}
+            aria-label={goal.minor ? goal.title : `${riteLabel}，晋升 ${nextRealm.name}`}
           >
             <Zap size={14} aria-hidden="true" />
             <span>{riteLabel}</span>
@@ -405,6 +405,12 @@ export function HubMountain({
           </button>
         ) : null)}
 
+        {state.realmIndex === IMMORTAL_REALM_INDEX && (
+          <button className="ink-action hub-gate-chip" onClick={() => {
+            if (state.immortalRank < 5 && state.abyssBestWave >= rankGateWave(state.immortalRank + 1)) onOpenSheet('shell:rank-duel');
+            else onOpenSheet('shell:gates');
+          }}>上界仙阶</button>
+        )}
         <div className="hub-dantian-core">
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
@@ -449,19 +455,20 @@ export function HubMountain({
           {visibleLandmarks.map((item) => {
             const Icon = item.icon;
             const signals = attention.systems[item.id];
+            const needsRescue = state.rescueEvent?.source === item.id;
             const arenaReady = item.id === 'arena' && hasArenaChallenger;
             const hasFocus = signals?.some((sig) => sig.level === 'focus');
             const hasTodo = !!signals?.length || arenaReady;
             const label = item.altLabel ? item.altLabel(state) : item.label;
-            const signalHint = signals?.map((sig) => sig.label).join('、') || (arenaReady ? '有同阶天骄可挑战' : '');
+            const signalHint = needsRescue ? '禁地遇险，待老祖驰援' : signals?.map((sig) => sig.label).join('、') || (arenaReady ? '有同阶天骄可挑战' : '');
 
             return (
               <button
                 key={item.id}
                 type="button"
-                className={`hub-landmark ${hasFocus ? 'is-focus' : hasTodo ? 'is-todo' : ''} ${arenaReady ? 'is-arena-glint' : ''}`}
+                className={`hub-landmark ${hasFocus ? 'is-focus' : hasTodo ? 'is-todo' : ''} ${arenaReady ? 'is-arena-glint' : ''} ${needsRescue ? 'is-rescue' : ''}`}
                 style={{ '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
-                onClick={() => onEnterScene(item.id)}
+                onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
                 title={signalHint ? `${label} · ${signalHint}` : label}
                 aria-label={signalHint ? `进入${label}（${signalHint}）` : `进入${label}`}
               >
@@ -469,7 +476,7 @@ export function HubMountain({
                   <Icon size={14} />
                 </span>
                 <span className="hub-landmark-name">{label}</span>
-                {hasTodo && <i className={`hub-landmark-dot ${hasFocus ? 'is-focus' : ''}`} aria-hidden="true" />}
+                {(hasTodo || needsRescue) && <i className={`hub-landmark-dot ${hasFocus ? 'is-focus' : ''}`} aria-hidden="true" />}
               </button>
             );
           })}

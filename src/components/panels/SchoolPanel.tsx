@@ -15,7 +15,6 @@ import { evaluateGameCave } from '../../engine/caveGrid';
 import { nextSchoolDuel, schoolAdmission, schoolTrialProgress } from '../../engine/schoolEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
-import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
@@ -171,7 +170,7 @@ export function SchoolPanel() {
       {pendingPicks > 0 && !activeDuel && (
         <button
           type="button"
-          className="ink-action glow-gold-ready talent-curated-btn num-tabular"
+          className="ink-action talent-curated-btn num-tabular"
           onClick={() => openSheet('shell:curated')}
         >
           <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
@@ -369,7 +368,7 @@ export function SchoolPanel() {
                       </span>
                     </div>
 
-                    <p className="school-trial-desc"><TermText text={trial.label} /></p>
+                    <p className="school-trial-desc">{trial.label}</p>
 
                     <div className="school-trial-progress num-tabular">
                       <div className="school-trial-meter" role="progressbar" aria-valuenow={Math.min(trial.target, Math.floor(trial.current))} aria-valuemax={trial.target}>
@@ -384,7 +383,7 @@ export function SchoolPanel() {
                       ) : (
                         <button
                           type="button"
-                          className={trial.claimable ? 'ink-primary glow-gold-ready' : 'ink-action'}
+                          className={trial.claimable ? 'ink-primary' : 'ink-action'}
                           disabled={!trial.claimable}
                           onClick={() => handleClaimTrial(trial.id)}
                         >
@@ -463,7 +462,7 @@ export function SchoolPanel() {
 
             <div className="school-sheet-block">
               <h4>跨世道印</h4>
-              <p className="school-sheet-seal-note"><TermText text={detailSchool.seal} /></p>
+              <p className="school-sheet-seal-note">{detailSchool.seal}</p>
             </div>
           </div>
 
@@ -508,8 +507,8 @@ export function SchoolPanel() {
                       {isCurrent && <span className="ink-tag ink-tag-jade">归宗</span>}
                       {earned && <span className="ink-tag ink-tag-gold">已印</span>}
                     </div>
-                    <p><TermText text={entry.privileges} /></p>
-                    <small>道印：<TermText text={entry.seal} /></small>
+                    <p>{entry.privileges}</p>
+                    <small>道印：{entry.seal}</small>
                   </div>
                   <button type="button" className="ink-action" onClick={() => openSheet(`school:detail:${id}`)}>
                     详览

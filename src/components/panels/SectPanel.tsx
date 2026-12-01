@@ -122,7 +122,11 @@ export function SectPanel() {
           </div>
         </>}
       </InkSheet>}
-      {sheet === 'sect:expedition' && <InkSheet id="sect:expedition" title={enemy?.name ?? '出征战况'} eyebrow={expedition?.contested ? '强敌拦路' : '宗门出征'}>
+      {sheet === 'sect:expedition' && state.rescueEvent?.source === 'sect' && <InkSheet id="sect:expedition" title="禁地遇险">
+        <p>弟子求援。劫修仍在灵脉关口。</p>
+        <button className="ink-primary" onClick={() => openSheet('shell:rescue-duel')}>老祖救场</button>
+      </InkSheet>}
+      {sheet === 'sect:expedition' && state.rescueEvent?.source !== 'sect' && <InkSheet id="sect:expedition" title={enemy?.name ?? '出征战况'} eyebrow={expedition?.contested ? '强敌拦路' : '宗门出征'}>
         {expedition && enemy ? <>
           {expedition.contested ? <dl className="sheet-metrics">
             <div><dt>法相战力</dt><dd>{manifestationPower(state, stats)} / {enemy.defense}</dd></div>

@@ -1,3 +1,4 @@
+import { SPIRIT_FIRES } from './alchemyDepth';
 import type { ArchetypeTag } from '../types/game';
 import type { BazaarCategory, MarketRarity } from '../types/market';
 import { CAVE_BUILDING_MAP } from './buildings';
@@ -7,6 +8,8 @@ import { PILL_MAP } from './pills';
 import { TECHNIQUE_MAP } from './relicsAndTechniques';
 
 export const BAZAAR_SLOT_COUNT = 5;
+export const ODDITY_SLOT_INDEX = BAZAAR_SLOT_COUNT + 1;
+export const ODDITY_LIFETIME_MS = 45 * 60 * 1000;
 export const BAZAAR_FREE_REROLLS = 1;
 export const BAZAAR_REFRESH_RESET_SEC = 2 * 3600;
 export const BAZAAR_REROLL_BASE = { stones: 55, spirit: 20 } as const;
@@ -99,8 +102,19 @@ export const SCHOOL_CURATED_PRODUCTS = [
   product('curated', 'astral', '古阁星匣', 'mythic', 2900, 'formation'),
 ];
 
-export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS].map((item) => [item.id, item]));
+export const BLACK_MARKET_PRODUCTS = [
+  product('spirit-fire', 'nether', SPIRIT_FIRES.nether.name, 'mythic', 19_000, 'poison'),
+  product('spirit-fire', 'chaos', SPIRIT_FIRES.chaos.name, 'mythic', 65_000, 'universal'),
+  blueprint('sword_corridor', 'mythic', 16_000, 'sword'),
+  blueprint('thunder_hall', 'mythic', 24_000, 'thunder'),
+  blueprint('taiji_pool', 'mythic', 40_000, 'formation'),
+  product('reforge-stone', 'superb', '极品洗练石', 'epic', 5200, 'universal', 2),
+  product('relic-blank', 'relic_thunder_box', '噬雷剑匣器胚', 'mythic', 32_000, 'thunder'),
+];
+export const BLACK_MARKET_PRODUCT_MAP = Object.fromEntries(BLACK_MARKET_PRODUCTS.map((item) => [item.id, item]));
+
+export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS, ...BLACK_MARKET_PRODUCTS].map((item) => [item.id, item]));
 
 export function bazaarTargets(category: BazaarCategory) {
-  return Object.fromEntries(BAZAAR_PRODUCTS.filter((item) => item.category === category).map((item) => [item.targetId, item]));
+  return Object.fromEntries([...BAZAAR_PRODUCTS, ...BLACK_MARKET_PRODUCTS].filter((item) => item.category === category).map((item) => [item.targetId, item]));
 }

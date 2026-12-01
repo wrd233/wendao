@@ -14,7 +14,6 @@ import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { FireMode, PillConfig } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { useMilestoneFlash } from '../layout/useMilestoneFlash';
 import { InkSheet } from '../modals/InkSheet';
@@ -124,7 +123,7 @@ export function AlchemyPanel() {
         </div>
       </InkSheet>}
       {sheet && selectedRecipe && <InkSheet id={sheet} title={selectedRecipe.name} eyebrow="丹方">
-        <SheetItem glyph={bottle(selectedRecipe)}><p><TermText text={selectedRecipe.description} /></p></SheetItem>
+        <SheetItem glyph={bottle(selectedRecipe)}><p>{selectedRecipe.description}</p></SheetItem>
         <ul className="sheet-list" aria-label="丹方所需灵材">
           {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire).map(([id, needed]) => (
             <li key={id} className="recipe-material">
@@ -187,7 +186,7 @@ export function AlchemyPanel() {
         </div>
       </InkSheet>}
       {sheet && selectedPill && <InkSheet id={sheet} title={selectedPill.name} eyebrow={`库存 ${qty} 枚`}>
-        <SheetItem glyph={bottle(selectedPill)}><p><TermText text={selectedPill.description} /></p></SheetItem>
+        <SheetItem glyph={bottle(selectedPill)}><p>{selectedPill.description}</p></SheetItem>
         {trial?.rules.forbidPills && <p className="ink-tag ink-tag-gold">绝丹证道 · 禁服丹药</p>}
         {medicineBonus > 1 && <p>永久丹药药效 +{Math.round((medicineBonus - 1) * 100)}%</p>}
         <div className="sheet-actions">

@@ -39,6 +39,11 @@ describe('丹火战备与剑炉洗练', () => {
     useGameStore.setState(state);
     const duel = useGameStore.getState().createMasterDuel('lu_qingsong')!;
     expect(useGameStore.getState().pills).toEqual(state.pills);
+    duel.setPaused(true);
+    duel.step();
+    expect(duel.triggerDash()).toBe(false);
+    expect(useGameStore.getState().pills).toEqual(state.pills);
+    duel.setPaused(false);
     duel.step();
     expect(duel.getHud().rage).toBe(100);
     expect(useGameStore.getState().pills).toEqual({ battle_focus: 0, battle_life: 0 });

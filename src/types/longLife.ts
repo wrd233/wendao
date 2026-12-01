@@ -28,6 +28,9 @@ export interface CloneReport {
   suppressions: number;
 }
 
+export type RescueEvent = { source: 'clones'; serial: number } |
+  { source: 'sect'; veinId: string; discipleId: number };
+
 export type JourneyDecision = { choice: string } | { bid: number } | { pressure: true } | { pass: true };
 
 export interface PracticeTrialState {

@@ -80,7 +80,7 @@ describe('V4.3 洞府与经脉', () => {
     const blueprint = BAZAAR_PRODUCT_MAP['blueprint:treasure_basin'];
     state.bazaar.slots[0] = makeBazaarSlot(blueprint);
     set(state);
-    expect(CAVE_BUILDINGS).toHaveLength(16);
+    expect(CAVE_BUILDINGS.filter((building) => !building.footprint)).toHaveLength(16);
     expect(get().placeCaveBuilding(2, 2, 'treasure_basin')).toBe(false);
     expect(get().buyBazaarSlot(0)).toBe(true);
     expect(get().placeCaveBuilding(2, 2, 'treasure_basin')).toBe(true);

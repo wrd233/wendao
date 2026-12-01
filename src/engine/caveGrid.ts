@@ -1,3 +1,4 @@
+import { caveOccupants, cavePositionKey, footprintAt } from './caveFootprint';
 import { schoolRankScale } from '../data/schools';
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
 import {
@@ -149,13 +150,16 @@ export function generateCaveLeylines(random = Math.random, existing: CaveLeyline
 }
 
 function caveLayout(grid: CaveCellState[][], pocketCores: readonly PocketCore[] = []) {
-  return grid.map((row, r) => row.map((cell, c) => {
+  const occupants = caveOccupants(grid);
+  return grid.map((row, r) => row.map((_, c) => {
+    const cell = occupants.get(cavePositionKey({ row: r, col: c }));
+    if (!cell) return null;
     const building = cell.buildingId ? CAVE_BUILDING_MAP[cell.buildingId] : undefined;
     if (!building) return null;
     const core = building.id === POCKET_CORE_BUILDING ? pocketCores.find(({ id }) => id === cell.pocketCoreId) : undefined;
     if (building.id === POCKET_CORE_BUILDING && !core) return null;
-    const elements = core ? [] : building.secondaryElement ? [building.element, building.secondaryElement] : [building.element];
-    return { row: r, col: c, building, core, elements, level: cell.level ?? 1 };
+    const elements = core ? [] : building.allElements ? [...CYCLE_ORDER] : building.secondaryElement ? [building.element, building.secondaryElement] : [building.element];
+    return { row: r, col: c, anchor: cell, building, core, elements, level: cell.level ?? 1 };
   }));
 }
 
@@ -189,7 +193,7 @@ function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosit
     const next = order[path.length % order.length];
     if (path.length < maxLength) {
       for (const neighbor of neighborsOf(layout, cell)) {
-        if (!used.has(neighbor) && matches(neighbor, next) && visit(neighbor)) return true;
+        if (neighbor.anchor !== cell.anchor && !used.has(neighbor) && matches(neighbor, next) && visit(neighbor)) return true;
       }
     }
     used.delete(cell);
@@ -254,12 +258,18 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
   const cells: CellEvalResult[][] = layout.map((row, r) => row.map((cell, c) => {
     const to = { row: r, col: c };
     const attributes: CellEvalResult['attributes'] = {};
-    if (!cell) return {
+    if (!cell || cell.anchor.row !== r || cell.anchor.col !== c) return {
       ...to, attributes, generatesBonusCount: 0, counteredCount: 0, efficiencyMult: 1,
       effectiveLevel: 0, attributeMultiplier: 1, qiPerSec: 0, spiritPerSec: 0, stonesPerSec: 0,
     };
     const { building, core, elements, level } = cell;
-    const neighbors = neighborsOf(layout, cell);
+    const footprint = footprintAt(building.id, cell);
+    const contacts = footprint.flatMap((target) => neighborsOf(layout, target).map((neighbor) => ({ target, neighbor })));
+    const unique = new Map<CaveCellState, (typeof contacts)[number]>();
+    for (const contact of contacts) if (contact.neighbor.anchor !== cell.anchor && !unique.has(contact.neighbor.anchor)) {
+      unique.set(contact.neighbor.anchor, contact);
+    }
+    const neighbors = [...unique.values()].map(({ neighbor }) => neighbor);
     const wood = neighbors.filter((neighbor) => neighbor.elements.includes('wood'));
     if (elements.includes('water') && wood.length >= 2) addFormation('water_wood', [cell, ...wood]);
     if (elements.includes('water') || building.thunder) {
@@ -269,30 +279,33 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     if (building.role === 'furnace' && wood.length >= 2) addFormation('samadhi_fire', [cell, ...wood]);
 
     let generatesBonusCount = 0;
+    let generationBonus = 0;
     const counters: PlacedBuilding[] = [];
-    for (const neighbor of neighbors) {
+    for (const { neighbor, target } of unique.values()) {
       const from = positionOf(neighbor);
       const sharesPocket = !!core !== !!neighbor.core;
       if (sharesPocket || neighbor.elements.some((element) =>
         elements.some((own) => ELEMENT_META[element][rules.reversed ? 'counters' : 'generates'] === own))) {
         generatesBonusCount++;
-        relations.push({ from, to, kind: 'generate', delta: genStep });
+        const delta = genStep + (neighbor.building.outwardResonance ?? 0);
+        generationBonus += delta;
+        relations.push({ from, to: target, kind: 'generate', delta });
       }
-      if ((neighbor.building.id === 'bane_banner' && elements.length > 0) || neighbor.elements.some((element) =>
-        elements.some((own) => ELEMENT_META[element][rules.reversed ? 'generates' : 'counters'] === own))) {
+      if ((neighbor.building.id === 'bane_banner' && elements.length > 0) || (!building.allElements && !neighbor.building.allElements &&
+        neighbor.elements.some((element) => elements.some((own) => ELEMENT_META[element][rules.reversed ? 'generates' : 'counters'] === own)))) {
         counters.push(neighbor);
-        relations.push({ from, to, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
+        relations.push({ from, to: target, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
       }
     }
     if (counters.length >= 2 || building.id === 'bane_banner') addFormation('reverse_bane', [cell, ...counters]);
 
     const effectiveLevel = level + 2 * neighbors.filter((n) => n.building.aura).length;
     const growth = buildingLevelMultiplier(effectiveLevel) * buildingBlueprintMultiplier(rules.blueprints?.[building.id]);
-    const eye = leylines.get(positionKey(cell));
+    const eye = footprint.map((position) => leylines.get(positionKey(position))).find(Boolean);
     const eyeMult = eye ? 1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * leylineAmplification : 1;
-    const adjacency = Math.max(.25, 1 + generatesBonusCount * genStep + counters.length * counterStep);
+    const adjacency = Math.max(.25, 1 + generationBonus + counters.length * counterStep);
     const efficiencyMult = adjacency * cycleMult * growth * eyeMult;
-    const attributeMultiplier = palaceCells.has(cell) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
+    const attributeMultiplier = footprint.some(({ row, col }) => palaceCells.has(layout[row][col]!)) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
     const qiPerSec = (core?.qiPerSec ?? building.baseQiPerSec) * efficiencyMult;
     const spiritPerSec = (core?.spiritPerSec ?? building.baseSpiritPerSec) * efficiencyMult;
     const stonesPerSec = (building.baseStonesPerSec ?? 0) * efficiencyMult;

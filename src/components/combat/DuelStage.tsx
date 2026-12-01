@@ -18,6 +18,7 @@ const DASH_COOLDOWN_MAX = 1.6;
 
 export interface DuelStageProps {
   battleKey: string;
+  paused?: boolean;
   createEngine: (options: DuelOptions) => DuelEngine | null;
   opponentName: string;
   opponentTitle?: string;
@@ -37,6 +38,7 @@ export interface DuelStageProps {
 
 export function DuelStage({
   battleKey,
+  paused = false,
   createEngine,
   opponentName,
   opponentTitle,
@@ -116,6 +118,10 @@ export function DuelStage({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [battleKey]);
+
+  useEffect(() => {
+    engineRef.current?.setPaused(paused);
+  }, [battleKey, paused]);
 
   function toggleAssist() {
     const next = !assisted;

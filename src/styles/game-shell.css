@@ -6688,3 +6688,25 @@ body { min-height: 0; }
 @media (max-width: 34rem) {
   .reforge-v5-comparison { grid-template-columns: minmax(0, 1fr); }
 }
+
+.cave-wonder-tile .cave-tile-action { background: radial-gradient(ellipse, #e5b95c25, #0d1118b8); }
+.cave-wonder-name { position: absolute; inset: auto .2rem .15rem; color: #ebe4d5; font: 600 13px var(--font-display); }
+.cave-wonder-tile .cave-level-badge { top: .16rem; bottom: auto; }
+.item-tile.bazaar-oddity {
+  border: 1px solid #e5b95c8c;
+  color: #ebe4d5;
+  background: radial-gradient(ellipse at center, #a855f728, #0d1118df 80%);
+  min-height: 4.2rem;
+}
+.item-tile.bazaar-oddity .item-name { font-size: 13px; }
+.hub-landmark.is-rescue .hub-landmark-icon { color: var(--ink-cinnabar); box-shadow: 0 0 .85rem #e5534b55; }
+.hub-landmark.is-rescue .hub-landmark-dot { background: var(--ink-cinnabar); }
+
+.v5-shell:has(dialog[open]) .glow-gold-ready:not(dialog[open] *) {
+  animation: none;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v5-shell .glow-gold-ready { animation: none !important; }
+}

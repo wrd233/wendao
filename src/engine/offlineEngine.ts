@@ -236,11 +236,11 @@ export function calculateOfflineProgress(
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
     caveGrid, herbs, relicSpiritExp, relicStars, ownedRelics: [...owned], discoveredCodex: [...discovered],
   };
-  const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier);
+  const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier, random);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
 
   const dispatched = { ...state, ...production, ...clones.nextState };
-  const sect = advanceSect(dispatched, effectiveSec);
+  const sect = advanceSect(dispatched, effectiveSec, random);
   summary.sect = sect.report;
   const refining = advanceRefining(dispatched, effectiveSec);
   summary.refining = refining.result;

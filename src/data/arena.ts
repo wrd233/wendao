@@ -1,3 +1,4 @@
+import type { SpiritFireId } from './alchemyDepth';
 import { realmForce } from './heartDemon';
 import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { ArchetypeTag } from '../types/game';
@@ -9,7 +10,7 @@ interface ArenaMaster extends DuelOpponent {
   title: string;
   realmIndex: number;
   style: ArchetypeTag;
-  reward: { stones: number; tokens: number; prize?: MasterPrize };
+  reward: { stones: number; tokens: number; prize?: MasterPrize; bonusBlueprint?: string; spiritFire?: SpiritFireId };
 }
 
 const masters = {
@@ -41,7 +42,7 @@ const masters = {
     name: '墨玄机', title: '机关傀儡师', realmIndex: 4, style: 'formation',
     maxHp: 1650, damage: 42, speed: 101, preferredRange: 290, patterns: ['turret_summon', 'cross_grid', 'golden_reflect'],
     openingLine: '我的傀儡只认阵位。请站稳。', awakeningLine: '坏了一架就再起两架，接好了。',
-    reward: { stones: 4200, tokens: 4, prize: { kind: 'blueprint', itemId: 'taiyin_pool' } },
+    reward: { stones: 4200, tokens: 4, bonusBlueprint: 'sword_corridor', prize: { kind: 'blueprint', itemId: 'taiyin_pool' } },
   },
   shen_zhuyu: {
     name: '沈逐雨', title: '寒江快剑', realmIndex: 4, style: 'sword',
@@ -53,7 +54,7 @@ const masters = {
     name: '雷照衡', title: '掌雷真人', realmIndex: 5, style: 'thunder',
     maxHp: 2750, damage: 58, speed: 113, preferredRange: 220, patterns: ['cross_grid', 'spiral_barrage', 'hazard_zones'],
     openingLine: '见红线就走，雷到时再走可晚了。', awakeningLine: '三重雷阵，落！',
-    reward: { stones: 8500, tokens: 5, prize: { kind: 'technique', itemId: 'tech_thunder_gate', rarity: 'mythic' } },
+    reward: { stones: 8500, tokens: 5, spiritFire: 'thunder', prize: { kind: 'technique', itemId: 'tech_thunder_gate', rarity: 'mythic' } },
   },
   yue_hongqu: {
     name: '越红渠', title: '九幽魔殿护法', realmIndex: 5, style: 'poison',
@@ -101,7 +102,7 @@ const masters = {
     name: '白问山', title: '隐世散仙', realmIndex: 10, style: 'universal',
     maxHp: 18_500, damage: 192, speed: 150, preferredRange: 205, patterns: ['golden_reflect', 'cross_grid', 'blink_slash', 'hazard_zones'],
     openingLine: '山里清静了百年。今日劳你陪我动动手。', awakeningLine: '请再退半步，我要借这半座山的灵气。',
-    reward: { stones: 150_000, tokens: 12, prize: { kind: 'blueprint', itemId: 'celestial_observatory' } },
+    reward: { stones: 150_000, tokens: 12, bonusBlueprint: 'thunder_hall', prize: { kind: 'blueprint', itemId: 'celestial_observatory' } },
   },
 } satisfies Record<string, Omit<ArenaMaster, 'id'>>;
 

@@ -2,7 +2,7 @@ export type MarketRarity = 'common' | 'rare' | 'epic' | 'mythic';
 export type TreasureKind = 'relic' | 'technique';
 export type TreasureCurrency = 'token' | 'stones';
 export type BazaarPayment = 'stones' | 'spirit';
-export type BazaarCategory = 'seed' | 'pill' | 'scroll' | 'technique' | 'token' | 'codex' | 'blueprint' | 'curated';
+export type BazaarCategory = 'seed' | 'pill' | 'scroll' | 'technique' | 'token' | 'codex' | 'blueprint' | 'curated' | 'spirit-fire' | 'reforge-stone' | 'relic-blank';
 
 export interface BazaarSlot {
   productId: string;
@@ -17,6 +17,7 @@ export interface BazaarSlot {
 
 export interface BazaarState {
   slots: BazaarSlot[];
+  oddity?: { slot: BazaarSlot; expiresAt: number };
   rerollCount: number;
   freeRerolls: number;
   seeds: Record<string, number>;

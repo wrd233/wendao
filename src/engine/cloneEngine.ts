@@ -53,7 +53,7 @@ export function journeyForTrip(serial: number) {
   return serial % 3 === 0 ? auctions[(auctionsHeld - 1) % auctions.length] : tours[(serial - auctionsHeld - 1) % tours.length];
 }
 
-export function advanceClones(state: GameState, elapsedSec: number, dropMultiplier: number) {
+export function advanceClones(state: GameState, elapsedSec: number, dropMultiplier: number, random = Math.random) {
   const report = emptyCloneReport();
   const nextState: Partial<GameState> = {};
   const capacity = cloneCapacity(state);
@@ -102,8 +102,12 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     if (state.ascensionCount && serial % 4 === 0) addHerb(serial % 8 === 4 ? 'immortal_peach' : 'chaos_tea');
     if (notices.length >= MAX_JOURNEY_NOTICES) continue;
     const event = journeyForTrip(serial);
+    if (!state.rescueEvent && !nextState.rescueEvent && event.id === 'robber_pass' && state.bestTowerWave >= 20 && random() < .24) {
+      nextState.rescueEvent = { source: 'clones', serial };
+    }
     notices.push({ serial, eventId: event.id });
-    report.notices.push(event.name);
+    report.notices.push(nextState.rescueEvent?.source === 'clones' && nextState.rescueEvent.serial === serial
+      ? '断潮古渡求援' : event.name);
   }
   nextState.clones = { slots, trips: state.clones.trips + report.trips, notices, fragments: state.clones.fragments + report.fragments };
   if (tokens) nextState.immortalSeekTokens = state.immortalSeekTokens + tokens;
@@ -156,6 +160,7 @@ function creditReward(state: GameState, reward: JourneyReward, cost: number, cod
 
 export function resolveJourney(state: GameState, serial: JourneyNotice['serial'], decision: JourneyDecision): { nextState: Partial<GameState>; text: string } | null {
   if (!cloneCapacity(state)) return null;
+  if (state.rescueEvent?.source === 'clones' && state.rescueEvent.serial === serial) return null;
   const notice = state.clones.notices.find((item) => item.serial === serial);
   if (!notice) return null;
   const event = JOURNEY_MAP[notice.eventId];

@@ -13,7 +13,6 @@ import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engi
 import { relicSlots, techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
 import { CombatLedger } from '../layout/CombatLedger';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
@@ -176,7 +175,7 @@ export function GearPanel() {
         <p>{selectedCombo.pair.map((id) => TECHNIQUE_MAP[id].name).join(' · ')}</p>
       </InkSheet>}
       {sheet && relic && <InkSheet id={sheet} title={relic.name} eyebrow={`${RANK_NAMES[relic.rarity]} · ${ARCHETYPE_LABEL[relic.archetype]}`}>
-        <SheetItem glyph={relicGlyph(relic)}><p><TermText text={relic.description} /></p></SheetItem>
+        <SheetItem glyph={relicGlyph(relic)}><p>{relic.description}</p></SheetItem>
         {owned ? <>
           <StarPowerBanner stars={relicStars} />
           <div className="relic-detail-level">
@@ -207,7 +206,7 @@ export function GearPanel() {
           )}
           {inscription && <div className="sheet-inscription">
             <strong><Zap size={15} aria-hidden="true" />{INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}</strong>
-            <p><TermText text={INSCRIPTION_MAP[inscription.id].description} /></p>
+            <p>{INSCRIPTION_MAP[inscription.id].description}</p>
           </div>}
           <div className="sheet-actions">
             <button className="ink-primary" disabled={!equippedRelic && state.equippedRelics.length >= relicLimit}
@@ -219,7 +218,7 @@ export function GearPanel() {
 
       {sheet && technique && <InkSheet id={sheet} title={technique.name}
         eyebrow={`${techRank ? `${RANK_NAMES[techRank]} · ` : ''}${ARCHETYPE_LABEL[technique.archetype]}`}>
-        <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p><TermText text={technique.description} /></p></SheetItem>
+        <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}><p>{technique.description}</p></SheetItem>
         {learned ? <StarPowerBanner stars={techStars} /> : <dl className="sheet-metrics">
           <div><dt>获取</dt><dd>{technique.treasureOnly ? '问剑寻宝' : `${technique.unlockCostStones} 灵石`}</dd></div>
           {technique.unlockWave && <div><dt>塔层</dt><dd>{technique.unlockWave} 层</dd></div>}

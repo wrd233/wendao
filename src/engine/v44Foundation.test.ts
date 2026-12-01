@@ -147,7 +147,7 @@ describe('V4.4 问道星盘与师门', () => {
     const state = { ...setup(4), activeTab: 'cave', bestTowerWave: 14, bodyTemperExp: 500_000,
       deductionPoints: 25, gacha: { pityEpic: 7, pityMythic: 31, totalDraws: 31, heavenShards: 3 } };
     const migrated = parseSave(JSON.stringify({ ...state, schemaVersion: 13 }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 15, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
+    expect(migrated).toMatchObject({ schemaVersion: 16, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
       deductionPoints: 25, caveLeylines: state.caveLeylines, gacha: state.gacha, bazaar: state.bazaar });
     expect(migrated.unlockedSystems).toEqual(expect.arrayContaining(['talents', 'school']));
     set({ ...migrated, spiritStones: 3_000, deductionPointsEarned: 100 });

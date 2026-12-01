@@ -76,7 +76,7 @@ export default function App() {
   const inScene = activeView !== 'hub';
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro(state) : null;
-  const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : null);
+  const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
   const autoIntro = firstIntro || (canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
@@ -115,6 +115,11 @@ export default function App() {
     setSheet(null);
     setGuide(null);
   }, []);
+
+  const closeDuel = useCallback(() => {
+    closeSheet();
+    requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
+  }, [closeSheet]);
 
   const returnToHub = useCallback(() => {
     closeSheet();
@@ -268,7 +273,7 @@ export default function App() {
             data-system={activeView}
             key={`stage-${state.saveEpoch}`}
           >
-            {duelKind ? <CultivationDuel kind={duelKind} onExit={closeSheet} /> : activeView === 'hub' ? (
+            {duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} /> : activeView === 'hub' ? (
               <HubMountain
                 cave={cave}
                 stats={stats}
@@ -383,7 +388,7 @@ export default function App() {
           )}
           <TribulationModal />
           <RefiningModal />
-          <AscensionModal onNavigate={navigateToGoal} />
+          <AscensionModal />
           <GlossaryPopover />
         </div>
       </SceneUiContext.Provider>

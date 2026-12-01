@@ -75,7 +75,7 @@ describe('元婴分身', () => {
 
   it('威压需要实力，拍卖按实付结算且券只结算一次', () => {
     const start = nascent(['travel']);
-    const { nextState } = advanceClones(start, 2160, 1);
+    const { nextState } = advanceClones(start, 2160, 1, () => .99);
     const state = { ...start, ...nextState };
     expect(resolveJourney({ ...state, spirit: 849 }, 1, { choice: 'dominate' })).toBeNull();
     const plunder = resolveJourney(state, 1, { choice: 'dominate' })!;

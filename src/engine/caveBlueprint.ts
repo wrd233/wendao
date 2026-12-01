@@ -1,3 +1,4 @@
+import { canPlaceFootprint } from './caveFootprint';
 import { caveBuildCost } from './caveGrid';
 import { immortalTalentRank } from '../data/ascension';
 import { canBuildCaveBuilding, CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
@@ -33,11 +34,12 @@ export function planCaveRestoration(state: GameState) {
   if (!blueprint || !canUseCaveBlueprint(state)) {
     return { placements, missing, conflicts, totalCost, cost };
   }
+  const staged = state.caveGrid.map((row) => [...row]);
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
     if (!buildingId || !canBuildCaveBuilding(state, buildingId)) return;
-    const existing = state.caveGrid[r][c].buildingId;
+    const existing = staged[r]?.[c]?.buildingId;
     if (existing === buildingId) return;
-    if (existing) {
+    if (!canPlaceFootprint(staged, buildingId, { row: r, col: c })) {
       conflicts++;
       return;
     }
@@ -46,6 +48,7 @@ export function planCaveRestoration(state: GameState) {
     totalCost += price;
     if (cost + price <= state.spiritStones) {
       placements.push({ row: r, col: c, buildingId });
+      staged[r][c] = buildCaveCell(r, c, buildingId, state.lastSavedAt);
       cost += price;
     }
   }));

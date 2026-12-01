@@ -31,7 +31,7 @@ const mirrors: Record<string, PatternSet> = {
 
 export function scalingChallenger(id: string, name: string, title: string, might: number, patterns: PatternSet): DuelOpponent & { title: string } {
   return { id, name, title, maxHp: Math.round(680 * might ** .86), damage: Math.round(28 * might ** .24),
-    speed: 110, preferredRange: 175, patterns: [...patterns],
+    speed: 110, preferredRange: 175, forceAwakening: id.startsWith('mirror-') || id.startsWith('immortal-'), patterns: [...patterns],
     openingLine: '此关，唯胜者可过。', awakeningLine: '且试我真正的手段。' };
 }
 export const heartDemonChallenger = (realm: number, style: string) =>

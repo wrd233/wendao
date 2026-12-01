@@ -1,3 +1,4 @@
+import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
 import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine';
@@ -34,11 +35,12 @@ import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
-import { canStartAscension, advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
+import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
+import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildCost, caveUpgradeCost, evaluateGameCave } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
@@ -159,9 +161,10 @@ function finishRite(state: GameState) {
   return finishBreakthrough(state, 0);
 }
 
-export type CultivationDuelKind = 'mirror' | 'rank';
+export type CultivationDuelKind = 'mirror' | 'rank' | 'rescue';
 
 export function cultivationOpponent(state: GameState, kind: CultivationDuelKind) {
+  if (kind === 'rescue') return rescueChallenger(state);
   if (kind === 'rank') {
     const rank = state.immortalRank + 1;
     return state.realmIndex === IMMORTAL_REALM_INDEX && state.abyssBestWave >= rankGateWave(rank)
@@ -216,6 +219,7 @@ export interface GameActions {
   selectBuilding: (buildingId: string | null) => void;
   selectSeed: (herbId: string) => void;
   clickCaveCell: (row: number, col: number) => void;
+  expandCave: () => boolean;
   placeCaveBuilding: (row: number, col: number, buildingId: string) => boolean;
   moveOrSwapCaveCell: (fromRow: number, fromCol: number, toRow: number, toCol: number) => boolean;
   demolishCaveCell: (row: number, col: number) => boolean;
@@ -304,6 +308,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   saveEpoch: 0,
 
   tick: (dtSec) => {
+    const currentRescue = get().rescueEvent;
     const previousTrial = get().tribulation;
     set((state) => {
       const effDt = dtSec + Math.min(dtSec, state.timeWarpRemainingSec) * 4;
@@ -384,6 +389,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return updated;
     });
     const state = get();
+    if (state.rescueEvent && !currentRescue) state.saveNow();
     if (state.ascensionTrial) {
       const { trial, outcome } = advanceAscension(state.ascensionTrial, dtSec);
       if (outcome === 'success') {
@@ -713,7 +719,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch && cultivationOpponent(current, kind)?.id === opponent.id) {
-          if (kind === 'rank') {
+          if (kind === 'rescue') {
+            const rescue = settleRescue(current, opponent.id);
+            if (rescue && current.rescueEvent) set({ ...rescue,
+              logs: [makeLog('loot', `老祖护回${rescueSite(current.rescueEvent)}同门，双份珍宝入囊。`), ...current.logs].slice(0, 40) });
+          } else if (kind === 'rank') {
             const rank = current.immortalRank + 1;
             set({ immortalRank: rank, immortalSource: current.immortalSource + 20 * rank,
               logs: [makeLog('breakthrough', `登临【${immortalRankName(rank)}】！`), ...current.logs].slice(0, 40) });
@@ -791,34 +801,40 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
+  expandCave: () => {
+    const patch = expandCave(get());
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
   placeCaveBuilding: (row, col, buildingId) => {
     const state = get();
     const cell = state.caveGrid[row]?.[col];
     if (!state.unlockedSystems.includes('cave') || !cell || cell.buildingId || !canBuildCaveBuilding(state, buildingId)) return false;
     const costStones = caveBuildCost(state, buildingId);
     if (state.spiritStones < costStones) return false;
-    const caveGrid = state.caveGrid.map((line) => [...line]);
-    caveGrid[row][col] = buildCaveCell(row, col, buildingId, Date.now());
+    const caveGrid = withPlacement(state.caveGrid, buildCaveCell(row, col, buildingId, Date.now()));
+    if (!caveGrid) return false;
     set({ caveGrid, spiritStones: state.spiritStones - costStones, mainQuest: rememberCaveGeneration(state, caveGrid) });
     return true;
   },
 
   moveOrSwapCaveCell: (fromRow, fromCol, toRow, toCol) => {
     const state = get();
-    const from = state.caveGrid[fromRow]?.[fromCol];
-    const to = state.caveGrid[toRow]?.[toCol];
-    if (!state.unlockedSystems.includes('cave') || !from?.buildingId || !to || from === to) return false;
-    const caveGrid = state.caveGrid.map((line) => [...line]);
-    caveGrid[fromRow][fromCol] = { ...to, row: fromRow, col: fromCol };
-    caveGrid[toRow][toCol] = { ...from, row: toRow, col: toCol };
+    if (!state.unlockedSystems.includes('cave')) return false;
+    const caveGrid = moveCaveFootprint(state.caveGrid, { row: fromRow, col: fromCol }, { row: toRow, col: toCol });
+    if (!caveGrid) return false;
     set({ caveGrid, mainQuest: rememberCaveGeneration(state, caveGrid) });
     return true;
   },
 
   demolishCaveCell: (row, col) => {
     const state = get();
-    const cell = state.caveGrid[row]?.[col];
+    const cell = caveOccupants(state.caveGrid).get(cavePositionKey({ row, col }));
     if (!state.unlockedSystems.includes('cave') || !cell?.buildingId) return false;
+    ({ row, col } = cell);
     if (cell.buildingId === POCKET_CORE_BUILDING) return state.stowPocket(row, col);
     let spent = CAVE_BUILDING_MAP[cell.buildingId].costStones;
     for (let level = 1; level < (cell.level ?? 1); level++) spent += buildingUpgradeCost(cell.buildingId, level).stones;
@@ -1479,7 +1495,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   beginAscension: () => {
     const state = get();
-    if (!canStartAscension(state) || !state.ascensionMirrorCleared) return false;
     const trial = startAscension(state);
     if (!trial) return false;
     set({ ascensionTrial: trial });
@@ -1496,7 +1511,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
-  dismissAscensionResult: () => set({ ascensionResult: null }),
+  dismissAscensionResult: () => set({ ascensionResult: null, realmCelebration: null }),
 
   beginMortalEpoch: () => {
     const state = get();

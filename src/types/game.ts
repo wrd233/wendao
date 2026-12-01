@@ -1,4 +1,5 @@
 import type { SpiritFireId } from '../data/alchemyDepth';
+import type { RescueEvent } from './longLife';
 import type { RelicAffixes } from '../data/gearDepth';
 import type { MasterId } from '../data/arena';
 import type { SchoolId, SchoolRank } from '../data/schools';
@@ -86,6 +87,9 @@ export interface CaveBuildingConfig {
   name: string;
   element: ElementType;
   secondaryElement?: Exclude<ElementType, 'none'>;
+  footprint?: { rows: number; cols: number };
+  allElements?: boolean;
+  outwardResonance?: number;
   blueprint?: boolean;
   sword?: boolean;
   thunder?: boolean;
@@ -448,5 +452,6 @@ export interface GameState {
 
   // UI 通知与日志
   pendingOfflineSummary: OfflineSummary | null;
+  rescueEvent: RescueEvent | null;
   logs: LogEntry[];
 }

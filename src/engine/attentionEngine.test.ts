@@ -164,7 +164,7 @@ describe('问道罗盘与行动信号', () => {
     expect(cultivationGoal({ ...state, equippedLaws: ['wall_word'] })).toMatchObject({
       ready: false, missing: [expect.objectContaining({ id: 'laws', current: 1, required: 2 })],
     });
-    state.ascensionTrial = startAscension(state);
+    state.ascensionTrial = startAscension({ ...state, ascensionMirrorCleared: true });
     expect(state.ascensionTrial).toBeTruthy();
     expect(cultivationGoal(state)).toMatchObject({ ritualInProgress: true, ready: false });
     expect(attention(state).focus).toEqual([]);

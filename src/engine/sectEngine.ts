@@ -95,6 +95,7 @@ export function manifestationCost(state: GameState) {
 
 export function canManifestAtVein(state: GameState, stats: DerivedStats): boolean {
   const expedition = state.sect.expedition;
+  if (state.rescueEvent?.source === 'sect') return false;
   if (state.realmIndex < 6 || !state.sect.name || !expedition?.contested || !availableVein(state, expedition.veinId)) return false;
   const vein = VEIN_MAP[expedition.veinId];
   return manifestationPower(state, stats) >= vein.defense && state.spirit >= vein.spiritMin && state.qi >= manifestationCost(state);
@@ -118,15 +119,15 @@ export function sectFormationBasis(state: GameState, more: number) {
   return { flat, bridge, compression: raw > 0 ? damage / raw : 1, damage };
 }
 
-export function advanceSect(state: GameState, elapsedSec: number) {
+export function advanceSect(state: GameState, elapsedSec: number, random = Math.random) {
   const report = emptySectReport();
   const nextState: Partial<GameState> = {};
   if (state.realmIndex < 6 || !state.sect.name || !(elapsedSec > 0) || !Number.isFinite(elapsedSec)) return { report, nextState };
 
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
-  const resonance = spiritResonance(state);
-  const faithMultiplier = (hasTalent(state, 'spirit_clones') ? 2 : 1) * resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
+  const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1);
+  const faithMultiplier = resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {
     const vein = VEIN_MAP[id];
@@ -151,6 +152,9 @@ export function advanceSect(state: GameState, elapsedSec: number) {
       } else {
         expedition = { ...expedition, remainingSec: 0, contested: true };
         report.contestedVeinId = vein.id;
+        if (!state.rescueEvent && disciple && vein.defense >= 870 && random() < .42) {
+          nextState.rescueEvent = { source: 'sect', veinId: vein.id, discipleId: disciple.id };
+        }
       }
     }
   }
