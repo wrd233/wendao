@@ -16,6 +16,13 @@ export const DUEL_PATTERN_LABEL: Record<DuelPatternId, string> = {
 
 const DASH_COOLDOWN_MAX = 1.6;
 
+export function DaoPressureBadge({ pressure }: { pressure: DuelHud['daoPressure'] }) {
+  if (!pressure.tier) return null;
+  return <span className={pressure.gap ? 'ink-tag ink-tag-danger' : 'ink-tag ink-tag-jade'}>
+    {pressure.gap ? <>太古道压 {pressure.tier} 重 · 破压 {pressure.power.toFixed(1)}/{pressure.required.toFixed(1)}</> : '道压已破'}
+  </span>;
+}
+
 export interface DuelStageProps {
   battleKey: string;
   paused?: boolean;
@@ -163,6 +170,7 @@ export function DuelStage({
             {opponentTitle && <span className="duel-boss-title">{opponentTitle}</span>}
             <strong>{opponentName}</strong>
             {opponentTag && <span className="ink-tag">{opponentTag}</span>}
+            {hud && <DaoPressureBadge pressure={hud.daoPressure} />}
           </div>
           <div className="duel-boss-alerts">
             {hud?.phase === 2 && <span className="duel-pill is-awakened">二阶段觉醒</span>}

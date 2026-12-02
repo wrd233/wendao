@@ -224,7 +224,7 @@ export function HubMountain({
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
   );
   const hasArenaChallenger = state.realmIndex >= ARENA_UNLOCK_REALM &&
-    ARENA_MASTERS.some((m) => m.realmIndex <= state.realmIndex && !state.defeatedMasters.includes(m.id));
+    ARENA_MASTERS.some((m) => m.realmIndex <= state.realmIndex && !state.lifeDefeatedMasters.includes(m.id));
   const hasStoryAction = storyChaptersView(state).some((c) => (c.ready && !c.choice) || c.challengeReady) ||
     sideQuestView(state).some((q) => q.ready);
 

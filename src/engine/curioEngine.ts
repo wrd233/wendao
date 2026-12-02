@@ -5,7 +5,7 @@ import { starCoreCodexId, type StarCoreId } from '../data/starCores';
 import { constellationCodexId } from '../data/constellations';
 import type { GameState } from '../types/game';
 import { grantStarCore } from './constellationEngine';
-import { collectRelics } from './equipmentCollection';
+import { collectRelics, holdsTrueRelic } from './equipmentCollection';
 
 export const CODEX_MILESTONE_STEP = 20;
 export const CODEX_MILESTONES = Array.from({ length: Math.floor(CODEX_ENTRIES.length / CODEX_MILESTONE_STEP) }, (_, i) => ({
@@ -69,8 +69,12 @@ export function reconcileCurios(state: GameState, mutations: readonly string[] =
     alchemy: HIDDEN_PILLS.filter((pill) => state.learnedRecipes.includes(pill.id)).length,
     abyss: state.abyssBestWave,
   };
-  const found = CURIOS.filter(({ source, threshold, id, codexId }) =>
-    milestones[source] >= threshold && !state.ownedCurios.includes(id) && !state.discoveredCodex.includes(codexId));
+  const lifeMilestones = { ...milestones,
+    tower: state.bestTowerWave, arena: state.lifeDefeatedMasters.length, abyss: state.bestTowerWave,
+    mutation: 0, alchemy: 0,
+  };
+  const found = CURIOS.filter(({ source, threshold, id, codexId }) => !state.ownedCurios.includes(id) &&
+    (state.discoveredCodex.includes(codexId) ? lifeMilestones[source] : milestones[source]) >= threshold);
   const ownedCurios = found.length ? [...state.ownedCurios, ...found.map(({ id }) => id)] : state.ownedCurios;
   const entries = [
     ...ownedCurios.map((id) => CURIO_MAP[id].codexId),
@@ -86,7 +90,7 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
   if (state.realmIndex < recipe.realm) return null;
   const [kind, target] = recipe.output;
   if ((kind === 'core' && state.ownedStarCores.includes(target as StarCoreId)) ||
-      (kind === 'relic' && state.ownedRelics.includes(target as string) && !state.phantomRelicIds.includes(target as string)) ||
+      (kind === 'relic' && holdsTrueRelic(state, target as string)) ||
       (kind === 'curio' && state.ownedCurios.includes(target as CurioId))) return null;
 
   const next = { ...state, herbs: { ...state.herbs }, clones: { ...state.clones },

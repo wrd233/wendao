@@ -24,6 +24,7 @@ import type { GameState } from '../../types/game';
 import type { CombatHudSnapshot, CombatProfile, BoonRarity } from '../../types/combat';
 import { formatNumber } from '../../utils/format';
 import { useMilestoneFlash } from '../layout/useMilestoneFlash';
+import { DaoPressureBadge } from '../combat/DuelStage';
 
 const RARITY_LABEL: Record<BoonRarity, string> = { common: '凡品', rare: '灵品', epic: '玄品', mythic: '天品' };
 
@@ -224,6 +225,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
             </div>
             {hud.boss && <div className="arena-boss" data-enraged={hud.boss.enraged}>
               <div className="arena-boss-name"><strong>{hud.boss.name}</strong>{hud.boss.enraged && <span>妖相暴走</span>}</div>
+              {hud.boss.daoPressure && <DaoPressureBadge pressure={hud.boss.daoPressure} />}
               <div className="arena-boss-meter" role="progressbar" aria-label={`${hud.boss.name}气血`} aria-valuenow={hud.boss.health}>
                 <div style={{ width: `${hud.boss.health}%` }} /><i aria-hidden="true" />
               </div>

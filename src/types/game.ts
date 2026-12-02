@@ -344,6 +344,7 @@ export interface GameState {
   sectDefenseWins: number;
   sectInvasion: { veinId: string; serial: number } | null;
   arenaGauntletWins: number;
+  lifeGauntletWins: number;
   clearedSpecialFloors: number[];
   starCoreShards: number;
 
@@ -375,6 +376,7 @@ export interface GameState {
   talentRespecs: number;
   deductionTalentExchanges: number;
   defeatedMasters: MasterId[];
+  lifeDefeatedMasters: MasterId[];
   activeSchoolId: SchoolId | null;
   schoolRank: SchoolRank | 0;
   claimedSchoolTrials: string[];
@@ -417,6 +419,7 @@ export interface GameState {
   pills: Record<string, number>;
   learnedRecipes: string[];
   spiritFires: SpiritFireId[];
+  discoveredSpiritFires: SpiritFireId[];
   spiritFire: SpiritFireId | null;
   battlePillSlots: [string | null, string | null];
   alchemy: {
@@ -434,6 +437,7 @@ export interface GameState {
   equippedBySlot: EquippedBySlot;
   historicalRelics: string[];
   historicalTechniques: string[];
+  starterReplicaIds: string[];
   phantomRelicIds: string[];
   relicStars: Record<string, number>;
   relicRefineLevels: Record<string, number>;

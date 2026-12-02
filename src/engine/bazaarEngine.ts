@@ -20,6 +20,7 @@ import type { BazaarPayment, BazaarSlot, BazaarState } from '../types/market';
 import { pickWeighted } from '../utils/random';
 import { grantTreasure, marketFortune, wishWeight } from './gachaEngine';
 import { calamityModifiers } from './karmaEngine';
+import { collectSpiritFire } from './alchemyEngine';
 
 export function makeBazaarSlot(product: BazaarProduct, discount = 0, bonusCopy = false): BazaarSlot {
   return { productId: product.id, category: product.category, rarity: product.rarity,
@@ -172,7 +173,7 @@ export function buyBazaarSlot(state: GameState, index: number, now = Date.now(),
       return { ...payment, ownedStarCores, ...reconcileCurios({ ...state, ownedStarCores }) };
     }
     case 'spirit-fire':
-      return { ...payment, spiritFires: [...state.spiritFires, targetId as SpiritFireId] };
+      return { ...payment, ...collectSpiritFire(state, targetId as SpiritFireId) };
     case 'reforge-stone':
       return { ...payment, reforgeStones: state.reforgeStones + count };
     case 'relic-blank': {

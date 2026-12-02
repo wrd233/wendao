@@ -91,6 +91,7 @@ button, input, select, textarea, summary { font-family: var(--font-ui); }
 .ink-tag svg { flex-shrink: 0; }
 .ink-tag-gold { border-color: #d2ad665a; background: #dfb86b15; color: #f2d9a5; }
 .ink-tag-violet { border-color: #b889e65c; background: #ba8ee821; color: #e4cbf5; }
+.ink-tag-danger { border-color: #e5534b80; background: #e5534b21; color: #ffc0b8; }
 
 button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, canvas:focus-visible {
   outline: 2px solid var(--ink-jade);

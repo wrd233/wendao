@@ -11,6 +11,14 @@ import { hasKarmaClear } from '../data/karmaRealms';
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
 type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex'>;
+
+export function collectSpiritFire(state: Pick<GameState, 'spiritFires' | 'discoveredSpiritFires'>, id: SpiritFireId) {
+  return {
+    spiritFires: state.spiritFires.includes(id) ? state.spiritFires : [...state.spiritFires, id],
+    discoveredSpiritFires: state.discoveredSpiritFires.includes(id) ? state.discoveredSpiritFires : [...state.discoveredSpiritFires, id],
+  };
+}
+
 export function alchemyPrivileges(state: GameState) {
   return {
     saveHerb: hasTalent(state, 'alchemy_herbs'),

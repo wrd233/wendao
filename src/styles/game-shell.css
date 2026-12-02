@@ -439,6 +439,8 @@ body { min-height: 0; }
   border-radius: .4rem; color: #e6d8c3; background: #171f26; cursor: pointer;
 }
 .trial-choice input { margin-top: .27rem; }
+.calamity-picker { flex-wrap: wrap; align-items: center; }
+.calamity-picker select { min-height: 2rem; padding-inline: .45rem; }
 .trial-choice > span { display: grid; gap: .11rem; }
 .trial-choice strong, .sheet-list strong { color: #eed6a2; }
 .sheet-list p { color: var(--ink-soft); }

@@ -6,6 +6,7 @@ import { HERB_MAP } from '../../data/herbs';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
+import { holdsTrueRelic } from '../../engine/equipmentCollection';
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
@@ -30,7 +31,7 @@ export function ClonePanel() {
   const forgeReady = canForgeFragmentRelic(state);
   const notice = state.clones.notices.find((item) => item.serial === selectedSerial);
   const event = notice ? JOURNEY_MAP[notice.eventId] : null;
-  const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && state.ownedRelics.includes(event.reward.relicId);
+  const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && holdsTrueRelic(state, event.reward.relicId);
   const minimumBid = event?.kind === 'auction' && notice ? rivalBid(event, notice.serial) + event.increment : 0;
   const offer = Number(bid || minimumBid);
   const settle = (decision: JourneyDecision) => {
@@ -109,7 +110,7 @@ export function ClonePanel() {
           <div style={{ width: `${Math.min(1, state.clones.fragments / FRAGMENTS_PER_RELIC) * 100}%` }} />
         </div>
         <div className="sheet-actions"><button className="ink-primary" disabled={!forgeReady} onClick={state.forgeAncientRelic}>
-          {state.ownedRelics.includes(FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}
+          {holdsTrueRelic(state, FRAGMENT_RELIC) ? '已得巡天道印' : '合成巡天道印'}
         </button></div>
       </InkSheet>}
       {sheet === 'clones:letter' && event && notice && (

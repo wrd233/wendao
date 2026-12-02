@@ -30,6 +30,9 @@ export function reincarnationBagLimits(state: Pick<GameState, 'daoUpgrades' | 't
   };
 }
 
+export const canInheritRelic = (state: Pick<GameState, 'ownedRelics' | 'starterReplicaIds'>, id: string) =>
+  state.ownedRelics.includes(id) && !state.starterReplicaIds.includes(id);
+
 export function prestigeBreakdown(state: GameState) {
   const realmScore = state.realmIndex ** 2 * 3;
   const towerScore = state.bestTowerWave ** 1.35;
@@ -76,7 +79,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     sideQuestProgress: state.sideQuestProgress,
     discoveredCodex: state.discoveredCodex, lifeStartCodexCount: state.discoveredCodex.length,
     claimedCodexMilestones: state.claimedCodexMilestones, farmMutationRecords: state.farmMutationRecords,
-    learnedRecipes: state.learnedRecipes, learnedLaws: state.learnedLaws, daoEssence: state.daoEssence,
+    learnedRecipes: state.learnedRecipes, discoveredSpiritFires: state.discoveredSpiritFires, learnedLaws: state.learnedLaws, daoEssence: state.daoEssence,
     daoFruits: state.daoFruits, daoUpgrades: state.daoUpgrades,
     ascensionCount: state.ascensionCount, immortalSource: state.immortalSource, immortalTalents: state.immortalTalents,
     immortalRank: state.immortalRank, abyssBestWave: state.abyssBestWave,
@@ -102,9 +105,13 @@ export function retainRelicTraits(state: GameState, ids: readonly string[]) {
   };
 }
 
+export function starterReplicas(base: GameState, carriedRelics: readonly string[]) {
+  return [...base.ownedRelics.filter((id) => !carriedRelics.includes(id)), ...base.unlockedTechniques];
+}
+
 export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number): GameState {
   const limits = reincarnationBagLimits(state);
-  const inheritedRelicIds = state.inheritedRelicIds.filter((id) => state.ownedRelics.includes(id)).slice(0, limits.relics);
+  const inheritedRelicIds = state.inheritedRelicIds.filter((id) => canInheritRelic(state, id)).slice(0, limits.relics);
   const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
   const inheritedCurios = state.inheritedCurios.filter((id) => state.ownedCurios.includes(id)).slice(0, limits.curios);
   const inheritedSpiritFire = state.inheritedSpiritFire && state.spiritFires.includes(state.inheritedSpiritFire)
@@ -117,6 +124,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
     ...startingEquipment({ realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
     ownedRelics: [...new Set([...base.ownedRelics, ...inheritedRelicIds])],
+    starterReplicaIds: starterReplicas(base, inheritedRelicIds),
     phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],

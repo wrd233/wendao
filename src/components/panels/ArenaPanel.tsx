@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
 import { Award, Flame, Gem, Heart, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
 import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import {
@@ -13,11 +14,12 @@ import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { getRealmByIndex } from '../../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
-import { arenaStandings, type ArenaGauntlet } from '../../engine/arenaEngine';
+import { arenaStandings, gauntletPayout, type ArenaGauntlet } from '../../engine/arenaEngine';
+import { calamityTokenReward, daoPressure, karmaBattleProfile } from '../../engine/karmaEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
-import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
+import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 
 type ArenaMasterEntry = (typeof ARENA_MASTERS)[number];
@@ -36,11 +38,13 @@ function prizeLabel(prize: ArenaMasterEntry['reward']['prize']): string | null {
   return `功法「${name}」`;
 }
 
-function specialRewards({ reward }: ArenaMasterEntry) {
+function specialRewards({ reward }: ArenaMasterEntry, firstEver: boolean) {
   const { prize, bonusBlueprint, spiritFire } = reward;
-  return [prizeLabel(prize), bonusBlueprint && `${CAVE_BUILDING_MAP[bonusBlueprint].name}图`, spiritFire && SPIRIT_FIRES[spiritFire].name].filter(
-    (entry): entry is string => !!entry,
-  );
+  return [
+    firstEver || prize?.kind !== 'blueprint' ? prizeLabel(prize) : null,
+    firstEver && bonusBlueprint && `${CAVE_BUILDING_MAP[bonusBlueprint].name}图`,
+    firstEver && spiritFire && SPIRIT_FIRES[spiritFire].name,
+  ].filter((entry): entry is string => !!entry);
 }
 
 function defeatAdvice(master: ArenaMasterEntry, playerRealm: number): string {
@@ -67,6 +71,7 @@ interface ActiveDuelState {
   masterId: MasterId;
   runKey: number;
   wasFirstWin: boolean;
+  wasFirstEver: boolean;
   rankBefore: number;
 }
 
@@ -74,6 +79,7 @@ interface ActiveGauntletState {
   runKey: number;
   stage: number;
   wasFirstClear: boolean;
+  payout: ReturnType<typeof gauntletPayout>;
   opponents: readonly ArenaMasterEntry[];
 }
 
@@ -81,15 +87,18 @@ export function ArenaPanel() {
   const { openSheet } = useSceneUi();
   const realmIndex = useGameStore((s) => s.realmIndex);
   const defeatedMasters = useGameStore((s) => s.defeatedMasters);
-  const gauntletWins = useGameStore((s) => s.arenaGauntletWins);
+  const lifeDefeatedMasters = useGameStore((s) => s.lifeDefeatedMasters);
+  const gauntletWins = useGameStore((s) => s.lifeGauntletWins);
+  const totalGauntletWins = useGameStore((s) => s.arenaGauntletWins);
+  const karma = useGameStore(useShallow(karmaBattleProfile));
   const pendingPicks = useGameStore((s) => (s.pendingCuratedPick ? 1 + s.queuedCuratedPicks.length : 0));
 
-  const standings = useMemo(() => arenaStandings({ defeatedMasters }), [defeatedMasters]);
+  const standings = useMemo(() => arenaStandings({ defeatedMasters, lifeDefeatedMasters }), [defeatedMasters, lifeDefeatedMasters]);
   const rankById = useMemo(
     () => Object.fromEntries(standings.masters.map((m) => [m.id, m.rank])) as Record<MasterId, number>,
     [standings],
   );
-  const defeatedSet = useMemo(() => new Set<MasterId>(defeatedMasters), [defeatedMasters]);
+  const defeatedSet = useMemo(() => new Set<MasterId>(lifeDefeatedMasters), [lifeDefeatedMasters]);
   const nextUndefeated = useMemo(
     () => ARENA_MASTERS.find((m) => !defeatedSet.has(m.id)) ?? ARENA_MASTERS[ARENA_MASTERS.length - 1],
     [defeatedSet],
@@ -105,12 +114,15 @@ export function ArenaPanel() {
 
   const selectedMaster = ARENA_MASTER_MAP[selectedId] ?? nextUndefeated;
   const selectedDefeated = defeatedSet.has(selectedMaster.id);
+  const selectedHistoricalVictory = defeatedMasters.includes(selectedMaster.id);
   const selectedRank = rankById[selectedMaster.id];
-  const selectedPrizes = specialRewards(selectedMaster);
+  const selectedPrizes = specialRewards(selectedMaster, !selectedHistoricalVictory);
+  const selectedPressure = daoPressure(selectedMaster.daoPressureTier ?? 0, karma);
   const selectedRealm = getRealmByIndex(selectedMaster.realmIndex);
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
 
   const gauntletUnlocked = realmIndex >= ARENA_GAUNTLET.unlockRealm;
+  const nextPayout = gauntletPayout(realmIndex, gauntletWins, karma.calamityLevel);
   const gauntletLineup = useMemo(() => arenaGauntletOpponents(realmIndex), [realmIndex]);
 
   function startDuel(masterId: MasterId) {
@@ -119,12 +131,13 @@ export function ArenaPanel() {
       masterId,
       runKey: (prev?.runKey ?? 0) + 1,
       wasFirstWin: !defeatedSet.has(masterId),
+      wasFirstEver: !defeatedMasters.includes(masterId),
       rankBefore: standings.playerRank,
     }));
   }
 
   function exitDuel() {
-    const nextTarget = ARENA_MASTERS.find((m) => !useGameStore.getState().defeatedMasters.includes(m.id));
+    const nextTarget = ARENA_MASTERS.find((m) => !useGameStore.getState().lifeDefeatedMasters.includes(m.id));
     if (nextTarget) setSelectedId(nextTarget.id);
     setActiveDuel(null);
   }
@@ -138,6 +151,7 @@ export function ArenaPanel() {
       runKey: (prev?.runKey ?? 0) + 1,
       stage: 0,
       wasFirstClear: useGameStore.getState().arenaGauntletWins === 0,
+      payout: nextPayout,
       opponents: arenaGauntletOpponents(useGameStore.getState().realmIndex),
     }));
   }
@@ -173,9 +187,11 @@ export function ArenaPanel() {
     const master = activeGauntlet.opponents[stage] ?? activeGauntlet.opponents[total - 1];
     const isFinalStage = stage >= total - 1;
     const nextOpponent = !isFinalStage ? activeGauntlet.opponents[stage + 1] : null;
-    const clearBadges = activeGauntlet.wasFirstClear
-      ? ['星核 · 曙光星核', '奇珍 · 群英旧旗', '寻仙令 +20', '悟道点 +3']
-      : ['寻仙令 +8', '群英连斩大捷'];
+    const clearBadges = [
+      '灵石 +' + formatNumber(activeGauntlet.payout.stones), '寻仙令 +' + activeGauntlet.payout.tokens,
+      '天机择宝 ×1', '星核 · 曙光星核', '奇珍 · 群英旧旗',
+      ...(activeGauntlet.wasFirstClear ? ['悟道点 +3'] : []),
+    ];
 
     return (
       <SceneFrame
@@ -209,7 +225,7 @@ export function ArenaPanel() {
                   label: `续战第 ${stage + 2} 阵 · ${nextOpponent.name}`,
                   onClick: () => setActiveGauntlet((prev) => (prev ? { ...prev, stage: prev.stage + 1 } : null)),
                 }
-              : undefined
+              : { label: '开启天机择宝', onClick: () => { exitGauntlet(); openSheet('shell:curated'); } }
           }
           allowRematchOnVictory={isFinalStage}
           exitLabel="返回群英台"
@@ -224,12 +240,12 @@ export function ArenaPanel() {
   if (activeDuel) {
     const master = ARENA_MASTER_MAP[activeDuel.masterId];
     const masterRealm = getRealmByIndex(master.realmIndex);
-    const specialPrizes = specialRewards(master);
+    const specialPrizes = specialRewards(master, activeDuel.wasFirstEver);
     const victoryBadges = activeDuel.wasFirstWin
       ? [
           `灵石 +${formatNumber(master.reward.stones)}`,
-          `寻仙令 +${master.reward.tokens}`,
-          `永久威望 +${PRESTIGE_PER_MASTER}`,
+          `寻仙令 +${calamityTokenReward(master.reward.tokens, karma.calamityLevel)}`,
+          ...(activeDuel.wasFirstEver ? [`永久威望 +${PRESTIGE_PER_MASTER}`] : []),
           '天机择宝 ×1',
           ...specialPrizes,
         ]
@@ -319,7 +335,8 @@ export function ArenaPanel() {
                   <span className="ink-tag ink-tag-jade">
                     <Heart size={11} aria-hidden="true" /> 血量继承 · 胜回 30%
                   </span>
-                  {gauntletWins > 0 && <span className="ink-tag num-tabular">已通 {gauntletWins} 轮</span>}
+                  {gauntletWins > 0 && <span className="ink-tag num-tabular">本世已通 {gauntletWins} 轮</span>}
+                  {totalGauntletWins > 0 && <span className="ink-tag">历世首通已录</span>}
                 </div>
                 <h3>
                   群英连斩车轮战
@@ -355,9 +372,11 @@ export function ArenaPanel() {
                   <Award size={13} aria-hidden="true" />奇珍 · 群英旧旗
                 </span>
                 <span className="arena-prize-pill">
-                  <Flame size={13} aria-hidden="true" />寻仙令 +{gauntletWins === 0 ? 20 : 8}
+                  <Flame size={13} aria-hidden="true" />寻仙令 +{nextPayout.tokens}
                 </span>
-                {gauntletWins === 0 && (
+                <span className="arena-prize-pill"><Gem size={13} aria-hidden="true" />灵石 +{formatNumber(nextPayout.stones)}</span>
+                <span className="arena-prize-pill"><Trophy size={13} aria-hidden="true" />天机择宝 ×1</span>
+                {totalGauntletWins === 0 && (
                   <span className="arena-prize-pill is-featured">
                     <Sparkles size={13} aria-hidden="true" />首通悟道点 +3
                   </span>
@@ -392,6 +411,8 @@ export function ArenaPanel() {
                 <div className="arena-focus-badges">
                   <span className="ink-tag ink-tag-gold">{selectedRealm.name}</span>
                   <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
+                  {selectedHistoricalVictory && <span className="ink-tag">历世首胜已录</span>}
+                  <DaoPressureBadge pressure={selectedPressure} />
                   {selectedMaster.id === nextUndefeated.id && !selectedDefeated && (
                     <span className="arena-next-pill">下一战</span>
                   )}
@@ -404,7 +425,7 @@ export function ArenaPanel() {
               {selectedDefeated && <span className="arena-defeated-stamp" aria-label="已击败">已败</span>}
             </div>
 
-            <blockquote className="arena-taunt-quote">「{selectedMaster.openingLine}」</blockquote>
+            <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
 
             <div className="arena-section-block">
               <span className="arena-block-label">
@@ -422,17 +443,17 @@ export function ArenaPanel() {
             <div className="arena-section-block arena-prize-block">
               <span className="arena-block-label">
                 <Trophy size={13} aria-hidden="true" />
-                {selectedDefeated ? '首胜战利（已领）' : '首胜夺宝'}
+                {selectedDefeated ? '本世战利已领' : '本世胜赏'}
               </span>
               <div className={`arena-prize-grid num-tabular ${selectedDefeated ? 'is-claimed' : ''}`}>
                 <span className="arena-prize-pill">
                   <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedMaster.reward.stones)}
                 </span>
                 <span className="arena-prize-pill">
-                  <Sparkles size={13} aria-hidden="true" />寻仙令 +{selectedMaster.reward.tokens}
+                  <Sparkles size={13} aria-hidden="true" />寻仙令 +{calamityTokenReward(selectedMaster.reward.tokens, karma.calamityLevel)}
                 </span>
                 <span className="arena-prize-pill">
-                  <Award size={13} aria-hidden="true" />永久威望 +{PRESTIGE_PER_MASTER}
+                  <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '永久威望已录' : '永久威望 +' + PRESTIGE_PER_MASTER}
                 </span>
                 <span className="arena-prize-pill">
                   <Flame size={13} aria-hidden="true" />天机择宝 ×1
@@ -465,14 +486,15 @@ export function ArenaPanel() {
           <aside className="arena-roster-pane" aria-label="天骄论道榜">
             <div className="arena-roster-head">
               <h4>论道榜 · 十五天骄</h4>
-              <span className="num-tabular">已胜 {defeatedMasters.length} / {ARENA_MASTERS.length}</span>
+              <span className="num-tabular">本世已胜 {lifeDefeatedMasters.length} / {ARENA_MASTERS.length}</span>
             </div>
             <div className="arena-roster-list" data-local-scroll>
               {ARENA_MASTERS.map((master) => {
                 const isDefeated = defeatedSet.has(master.id);
                 const isSelected = master.id === selectedMaster.id;
                 const isNext = master.id === nextUndefeated.id && !isDefeated;
-                const prize = prizeLabel(master.reward.prize);
+                const historicalVictory = defeatedMasters.includes(master.id);
+                const prize = historicalVictory && master.reward.prize?.kind === 'blueprint' ? null : prizeLabel(master.reward.prize);
                 const realm = getRealmByIndex(master.realmIndex);
                 const rank = rankById[master.id];
 
@@ -493,6 +515,7 @@ export function ArenaPanel() {
                       <div className="arena-roster-meta">
                         <span>{realm.name}</span>
                         {prize && <em className="arena-roster-prize">赠 {prize}</em>}
+                        {historicalVictory && <span>历世首胜已录</span>}
                       </div>
                     </div>
                     {isDefeated ? (

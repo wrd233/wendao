@@ -10,13 +10,14 @@ import { talentPointGrant } from './talentEngine';
 import { queueCuratedPick } from './curatedPickEngine';
 import { grantTreasure } from './gachaEngine';
 import { calamityTokenReward, type KarmaBattleProfile } from './karmaEngine';
+import { collectSpiritFire } from './alchemyEngine';
 
 export function arenaPrestige(state: Pick<GameState, 'defeatedMasters'>): number {
   return state.defeatedMasters.length * PRESTIGE_PER_MASTER;
 }
 
-export function arenaStandings(state: Pick<GameState, 'defeatedMasters'>) {
-  const defeated = new Set(state.defeatedMasters);
+export function arenaStandings(state: Pick<GameState, 'defeatedMasters' | 'lifeDefeatedMasters'>) {
+  const defeated = new Set(state.lifeDefeatedMasters);
   const ordered = ARENA_MASTERS.slice().reverse();
   const best = ordered.findIndex(({ id }) => defeated.has(id));
   const playerRank = best < 0 ? ordered.length + 1 : best + 1;
@@ -25,21 +26,24 @@ export function arenaStandings(state: Pick<GameState, 'defeatedMasters'>) {
     prestige: arenaPrestige(state),
     masters: ordered.map((master, index) => ({
       ...master, rank: index + 1 + Number(index + 1 >= playerRank), defeated: defeated.has(master.id),
+      historicalVictory: state.defeatedMasters.includes(master.id),
     })),
   };
 }
 
 export function recordMasterVictory(state: GameState, masterId: MasterId, random = Math.random): Partial<GameState> | null {
-  if (state.realmIndex < ARENA_UNLOCK_REALM || state.defeatedMasters.includes(masterId)) return null;
+  if (state.realmIndex < ARENA_UNLOCK_REALM || state.lifeDefeatedMasters.includes(masterId)) return null;
   const { style, reward: { stones, tokens, prize, bonusBlueprint, spiritFire } } = ARENA_MASTER_MAP[masterId];
+  const firstEver = !state.defeatedMasters.includes(masterId);
   const next = {
-    ...(spiritFire && !state.spiritFires.includes(spiritFire) ? { spiritFires: [...state.spiritFires, spiritFire] } : {}),
-    ownedStarCores: grantStarCore(state, state.defeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core'),
-    defeatedMasters: [...state.defeatedMasters, masterId],
+    ...(firstEver && spiritFire ? collectSpiritFire(state, spiritFire) : {}),
+    ownedStarCores: grantStarCore(state, state.lifeDefeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core'),
+    ...(firstEver ? { defeatedMasters: [...state.defeatedMasters, masterId] } : {}),
+    lifeDefeatedMasters: [...state.lifeDefeatedMasters, masterId],
     spiritStones: state.spiritStones + stones + (gearCombat(state).stoneRain ? Math.ceil(stones * .18) : 0),
     immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(tokens, state.calamityLevel),
   };
-  if (!prize) return { ...next, ...queueCuratedPick(state, style, random) };
+  if (!prize || (prize.kind === 'blueprint' && !firstEver)) return { ...next, ...queueCuratedPick(state, style, random) };
   if (prize.kind === 'blueprint') {
     const { bazaar } = state;
     const blueprints = { ...bazaar.blueprints, [prize.itemId]: (bazaar.blueprints[prize.itemId] ?? 0) + 1 };
@@ -131,10 +135,23 @@ export class ArenaGauntlet {
   }
 }
 
-export function gauntletReward(state: GameState): Partial<GameState> {
-  const first = state.arenaGauntletWins === 0;
-  return { ...grantCurio(state, 'arena_banner'), ...talentPointGrant(state, first ? 3 : 0),
-    arenaGauntletWins: state.arenaGauntletWins + 1, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(first ? 20 : 8, state.calamityLevel),
-    spiritStones: state.spiritStones + (gearCombat(state).stoneRain ? 180 * state.realmIndex : 0),
-    ownedStarCores: grantStarCore(state, 'dawn_core') };
+export function gauntletPayout(realmIndex: number, lifeGauntletWins: number, calamityLevel: number) {
+  const firstThisLife = lifeGauntletWins === 0;
+  return {
+    stones: (firstThisLife ? 900 : 450) * realmIndex,
+    tokens: calamityTokenReward(firstThisLife ? 20 : 8, calamityLevel),
+  };
+}
+
+export function gauntletReward(state: GameState, random = Math.random): Partial<GameState> {
+  const { stones, tokens } = gauntletPayout(state.realmIndex, state.lifeGauntletWins, state.calamityLevel);
+  const curio = grantCurio(state, 'arena_banner');
+  return {
+    ...curio, ...talentPointGrant(state, state.arenaGauntletWins === 0 ? 3 : 0),
+    ...queueCuratedPick({ ...state, ...curio }, null, random),
+    arenaGauntletWins: state.arenaGauntletWins + 1, lifeGauntletWins: state.lifeGauntletWins + 1,
+    immortalSeekTokens: state.immortalSeekTokens + tokens,
+    spiritStones: state.spiritStones + stones + (gearCombat(state).stoneRain ? 180 * state.realmIndex : 0),
+    ownedStarCores: grantStarCore(state, 'dawn_core'),
+  };
 }

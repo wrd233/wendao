@@ -11,10 +11,9 @@ import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
 import { lawRules } from './lawEngine';
-import { collectRelics } from './equipmentCollection';
+import { collectRelics, holdsTrueRelic } from './equipmentCollection';
 import { legacyUnsealScale, scaleBonus } from './phantomEngine';
-
-const holdsTrueRelic = (state: GameState, id: string) => state.ownedRelics.includes(id) && !state.phantomRelicIds.includes(id);
+import { collectSpiritFire } from './alchemyEngine';
 
 export function createCloneState(): CloneState {
   return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
@@ -190,9 +189,8 @@ export function resolveJourney(state: GameState, serial: JourneyNotice['serial']
     }
   }
   if (state.spiritStones < cost) return null;
-  const spiritFires = event.id === 'moon_ferry' && !state.spiritFires.includes('moon')
-    ? [...state.spiritFires, 'moon' as const] : state.spiritFires;
-  return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones, spiritFires }, text: `【${event.name}】${action}。` };
+  const fire = event.id === 'moon_ferry' ? collectSpiritFire(state, 'moon') : {};
+  return { nextState: { ...creditReward(state, reward, cost, event.codexId), clones, ...fire }, text: `【${event.name}】${action}。` };
 }
 
 export function canForgeFragmentRelic(state: GameState): boolean {

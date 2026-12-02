@@ -3,6 +3,7 @@ import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
 import { activeTechniqueCombos } from '../data/gearDepth';
 import { equippedAffixes } from './gearDepthEngine';
+import { equipmentTraining } from './equipmentCollection';
 import { natalRelicBonus } from './gearSetEngine';
 import { hasKarmaClear } from '../data/karmaRealms';
 import { realmForce } from '../data/heartDemon';
@@ -179,7 +180,8 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const tid of state.equippedTechniques) {
     const t = TECHNIQUE_MAP[tid];
     if (!t) continue;
-    const scale = itemStarMultiplier(state.techniqueStars[tid]) * refineMultiplier(state.techniqueRefineLevels[tid]);
+    const { stars, refinement } = equipmentTraining(state, 'technique', tid);
+    const scale = itemStarMultiplier(stars) * refineMultiplier(refinement);
     modifiers.push(...t.modifiers.map((modifier) => scaleModifier(modifier, scale)));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
@@ -190,10 +192,11 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const r = RELIC_MAP[rid];
     if (!r) continue;
     const stage = phantomStage(state, rid);
-    const starBonus = stage >= 2 ? itemStarMultiplier(state.relicStars[rid]) - 1 : 0;
+    const training = equipmentTraining(state, 'relic', rid);
+    const starBonus = stage >= 2 ? itemStarMultiplier(training.stars) - 1 : 0;
     const natal = natalRelicBonus(state, rid);
     const natalScale = natal ? 1.20 : 1;
-    const refinement = stage === 4 ? refineMultiplier((state.relicRefineLevels[rid] ?? 0) + (natal ? 2 : 0)) : 1;
+    const refinement = stage === 4 ? refineMultiplier(training.refinement + (natal ? 2 : 0)) : 1;
     const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
       refinement * natalScale;
     modifiers.push(...r.modifiers.map((modifier) => scaleModifier(modifier, scale)));

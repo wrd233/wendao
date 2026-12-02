@@ -1,6 +1,6 @@
 import { startingEquipment } from './gearSetEngine';
 import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
-import { canReturnToMortalRealm, rebirthLegacy, resetMortalLife, retainRelicTraits } from './prestigeEngine';
+import { canReturnToMortalRealm, rebirthLegacy, resetMortalLife, retainRelicTraits, starterReplicas } from './prestigeEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
@@ -87,6 +87,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     activeTab: 'prestige',
     qi: 42_000_000, spirit: 9500, spiritStones: 30_000, bestTowerWave: 60, imprintedSweepWave: 60,
     ownedRelics, phantomRelicIds: carriedRelics.filter((id) => state.phantomRelicIds.includes(id)),
+    starterReplicaIds: starterReplicas(base, carriedRelics),
     inheritedRelicIds: state.inheritedRelicIds.filter((id) => ownedRelics.includes(id)),
     inheritedStarCores: state.inheritedStarCores, inheritedCurios: state.inheritedCurios, inheritedSpiritFire: state.inheritedSpiritFire,
     spiritFires: state.spiritFires, spiritFire: state.spiritFire,
@@ -100,6 +101,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     reincarnationCount: state.reincarnationCount,
     calamityLevel: state.calamityLevel,
     activeDestinyId: state.activeDestinyId,
+    lifeDefeatedMasters: state.lifeDefeatedMasters, lifeGauntletWins: state.lifeGauntletWins,
   };
 }
 

@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
+import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { HERB_MAP } from '../../data/herbs';
 import { STORY_CHAPTER_MAP, type StoryChapterId } from '../../data/mainQuest';
+import { KARMA_REALM_MAP, hasKarmaClear, type KarmaRealmId } from '../../data/karmaRealms';
+import { daoPressure, karmaBattleProfile } from '../../engine/karmaEngine';
 import { rescueRewards } from '../../engine/rescueEngine';
 import { cultivationOpponent, useGameStore, type CultivationDuelKind } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
@@ -13,6 +15,7 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
   const [run, setRun] = useState(0);
   const [showHelp, setShowHelp] = useState(false);
   const [opponent] = useState(() => cultivationOpponent(useGameStore.getState(), kind));
+  const [pressure] = useState(() => daoPressure(opponent?.daoPressureTier ?? 0, karmaBattleProfile(useGameStore.getState())));
   const [event] = useState(() => useGameStore.getState().rescueEvent);
   const rescue = kind === 'rescue' && event ? rescueRewards(event) : null;
   const createDuel = useGameStore((state) => state.createCultivationDuel);
@@ -33,6 +36,7 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
       {run === 0 ? (
         <InkSheet id="arena:cultivation" title={rescue ? '禁地遇险' : opponent.name} eyebrow={opponent.title} onClose={exit}>
           <p>{mirror ? '心魔照见主修道法。胜后叩关，败可归山再备。' : rescue ? '同门被劫修截下。扫清险地，带同门归山。' : '守关仙尊立于云巅。胜则受封，仙阶道果永存。'}</p>
+          <DaoPressureBadge pressure={pressure} />
           <ul className="sheet-list">{opponent.patterns.map((pattern) => <li key={pattern}>{DUEL_PATTERN_LABEL[pattern]}</li>)}</ul>
           <button className="ink-primary" onClick={() => setRun(1)}>{rescue ? '老祖救场' : '登台'}</button>
         </InkSheet>
@@ -57,6 +61,33 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
       </InkSheet>}
     </SceneFrame>
   );
+}
+
+export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void }) {
+  const [run, setRun] = useState(0);
+  const [showHelp, setShowHelp] = useState(false);
+  const [firstClear] = useState(() => !hasKarmaClear(useGameStore.getState(), id));
+  const createDuel = useGameStore((state) => state.createKarmaDuel);
+  const { name, opponent, reward } = KARMA_REALM_MAP[id];
+
+  useEffect(() => {
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) onExit();
+    };
+    window.addEventListener('keydown', exitOnEscape);
+    return () => window.removeEventListener('keydown', exitOnEscape);
+  }, [onExit]);
+
+  return <SceneFrame variant="arena" title={name} onInfo={() => setShowHelp(true)}>
+    <DuelStage battleKey={id + '-' + run} paused={showHelp} createEngine={(options) => createDuel(id, options)} opponentName={opponent.name} opponentTitle={name}
+      victoryStamp="破因果" victoryHeadline={firstClear ? '因果首破' : '再破因果'} victorySubline={firstClear ? reward : '首破秘传已刻入历世道果碑。'}
+      victoryBadges={[]} defeatTip="查看当前破压底蕴，历经轮回或完成试炼后再战。"
+      exitLabel="返回因果秘境" onExit={onExit} onRematch={() => setRun(run + 1)} />
+    {showHelp && <InkSheet id="arena:karma-help" title="守关要诀" onClose={() => setShowHelp(false)}>
+      <p>飞剑自动出击。用 Shift 或右键闪避，按空格释放神通。</p>
+      <p>轮回、试炼和秘境首破都可累积破压底蕴。</p>
+    </InkSheet>}
+  </SceneFrame>;
 }
 
 export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; onExit: () => void }) {

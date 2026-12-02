@@ -46,13 +46,13 @@ import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYAN
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
-import { drawTreasurePool, exchangeHeavenShards } from '../engine/gachaEngine';
+import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildCost, caveUpgradeCost, evaluateGameCave } from '../engine/caveGrid';
@@ -72,7 +72,7 @@ import { appointChiefDisciple, sectInvasionOpponent, recordSectDefense, advanceS
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
-import { canReincarnate, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
+import { canInheritRelic, canReincarnate, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
   resetMortalLife } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
@@ -136,7 +136,7 @@ function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> |
   ].filter(Boolean);
   return {
     towerRewardWave: payout.through,
-    ...(wave >= 15 && !state.spiritFires.includes('lotus') ? { spiritFires: [...state.spiritFires, 'lotus' as const] } : {}),
+    ...(wave >= 15 && !state.spiritFires.includes('lotus') ? collectSpiritFire(state, 'lotus') : {}),
     spiritStones: state.spiritStones + payout.stones,
     timeDew: state.timeDew + payout.dew,
     daoEssence: creditDaoEssence(state.daoEssence, payout.essence),
@@ -249,6 +249,7 @@ export interface GameActions {
   toggleLockBazaarSlot: (index: number) => boolean;
   buyBazaarSlot: (index: number) => boolean;
   drawTreasurePool: (count: 1 | 10, currency: TreasureCurrency) => DrawResultItem[];
+  setTreasureUp: (kind: TreasureKind, id: string | null) => boolean;
   exchangeHeavenShards: (kind: TreasureKind, id: string) => DrawResultItem | null;
 
   // 洞府与灵田
@@ -700,6 +701,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set(draw.nextState);
     get().saveNow();
     return draw.items;
+  },
+
+  setTreasureUp: (kind, id) => {
+    const next = setTreasureUp(get(), kind, id);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
   },
 
   exchangeHeavenShards: (kind, id) => {
@@ -1303,19 +1312,20 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   unlockTechnique: (techId) => {
-    set((s) => {
-      const tech = TECHNIQUE_MAP[techId];
-      if (!tech || !canLearnTechnique(s, tech)) return s;
-      const equippedTechniques = s.equippedTechniques.length < techniqueSlots(s) ? [...s.equippedTechniques, techId] : s.equippedTechniques;
-      inkSynth.playBreakthrough();
-      return {
-        spiritStones: s.spiritStones - tech.unlockCostStones,
-        ...collectTechniques(s, [techId]),
-        equippedTechniques,
-        mainQuest: rememberTechnique(s.mainQuest, equippedTechniques),
-        logs: [makeLog('loot', `参悟功法【${tech.name}】并收录《万象仙录》！`), ...s.logs].slice(0, 40),
-      };
+    const state = get();
+    const tech = TECHNIQUE_MAP[techId];
+    if (!tech || !canLearnTechnique(state, tech)) return;
+    const equippedTechniques = state.equippedTechniques.length < techniqueSlots(state)
+      ? [...state.equippedTechniques, techId] : state.equippedTechniques;
+    inkSynth.playBreakthrough();
+    set({
+      spiritStones: state.spiritStones - tech.unlockCostStones,
+      ...collectTechniques(state, [techId]),
+      equippedTechniques,
+      mainQuest: rememberTechnique(state.mainQuest, equippedTechniques),
+      logs: [makeLog('loot', `参悟功法【${tech.name}】并收录《万象仙录》！`), ...state.logs].slice(0, 40),
     });
+    get().saveNow();
   },
 
   toggleEquipTechnique: (techId) => {
@@ -1444,9 +1454,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
     const firstBossDefeat = wave > state.towerTokenWave;
     const core = TOWER_STAR_CORES[wave];
-    if (!patch && !firstBossDefeat && !core) return;
+    const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
+    if (!patch && !firstBossDefeat && !core && !rekindleLotus) return;
     set({
       ...patch,
+      ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
       ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
       ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(1, state.calamityLevel) } : {}),
     });
@@ -1548,6 +1560,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   toggleInheritedRelic: (id) => {
     const state = get();
+    if (!canInheritRelic(state, id)) return;
     const selected = toggleBagSelection(state.inheritedRelicIds, state.ownedRelics, id, reincarnationBagLimits(state).relics);
     if (!selected) return;
     set({ inheritedRelicIds: selected });
@@ -1767,7 +1780,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   saveNow: () => {
     const current = get();
     const collection = reconcileCurios(current);
-    if (collection.discoveredCodex !== current.discoveredCodex) set(collection);
+    if (collection.discoveredCodex !== current.discoveredCodex || collection.ownedCurios !== current.ownedCurios) set(collection);
     const state = get();
     if (typeof window === 'undefined' || state.saveStatus === 'invalid') return;
     try {

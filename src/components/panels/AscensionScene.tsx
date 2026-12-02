@@ -22,10 +22,9 @@ const talentGlyph = { kind: 'sigil', tone: 'gold' } as const;
 const START = 'prestige:ascension:start';
 const HERITAGE = 'prestige:ascension:inherit';
 const TALENTS = 'prestige:ascension:talents';
-const MORTAL = 'prestige:ascension:mortal';
 const RANKS = 'prestige:ascension:ranks';
 
-export function AscensionScene({ onReturn }: { onReturn: () => void }) {
+export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; onRebirth: () => void }) {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const ascended = state.ascensionCount > 0;
@@ -53,7 +52,7 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
       {ascended && <button className="ink-action" onClick={() => openSheet(TALENTS)}><Crown size={15} aria-hidden="true" />仙源天赋</button>}
       {immortal && nextRank && state.abyssBestWave >= rankGateWave(state.immortalRank + 1) &&
         <button className="ink-primary" onClick={() => openSheet('shell:rank-duel')}>叩仙阶</button>}
-      {immortal && <button className="ink-action" onClick={() => openSheet(MORTAL)}><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
+      {immortal && <button className="ink-action" onClick={onRebirth}><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
       {mayAscend && <button className="ink-primary" onClick={() => openSheet(START)}><Zap size={15} aria-hidden="true" />叩仙门</button>}
     </>}>
       <div className="relic-altar ascension-altar">
@@ -139,14 +138,6 @@ export function AscensionScene({ onReturn }: { onReturn: () => void }) {
               if (state.learnImmortalTalent(chosenTalent.id) && guide?.anchor === `immortal-talent-${chosenTalent.id}`) closeSheet();
             }}>{rank < chosenTalent.maxRank ? `铭刻 · ${price} 仙源` : '天赋圆满'}</button>
           <button className="ink-action" onClick={() => openSheet(TALENTS)}>回天赋图</button>
-        </div>
-      </InkSheet>}
-      {sheet === MORTAL && <InkSheet id={MORTAL} title="重入凡尘">
-        <p>以炼气道身重开下界修行。仙源、天赋、法则图谱、仙录、试炼勋章与深渊纪录跨纪元保留。</p>
-        <p>随身传承 · {picked ?? '尚未选择'}。下一次成功飞升会开启下一纪元。</p>
-        <div className="sheet-actions">
-          <button className="ink-action" onClick={() => openSheet(HERITAGE)}>调整传承</button>
-          <button className="ink-primary" onClick={() => { if (state.beginMortalEpoch()) closeSheet(); }}>确认重入凡尘</button>
         </div>
       </InkSheet>}
     </SceneFrame>

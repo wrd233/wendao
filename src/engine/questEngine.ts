@@ -422,7 +422,7 @@ export function recordStoryVictory(state: GameState, id: StoryChapterId): Partia
 export function sideQuestView(state: GameState) {
   const countSet = (id: 'qingming' | 'jiuyou') => state.ownedRelics.filter((relic) => RELIC_MAP[relic]?.gearSet === id).length;
   const metrics = {
-    fires: state.spiritFires.length, qingming: countSet('qingming'), constellations: state.litConstellations.length,
+    fires: state.discoveredSpiritFires.length, qingming: countSet('qingming'), constellations: state.litConstellations.length,
     jiuyou: countSet('jiuyou'), curios: state.ownedCurios.length, disciples: state.sect.disciples.length,
     meridians: state.unlockedMeridians.length, veins: state.sect.controlledVeins.length, journeys: state.clones.trips,
     masters: state.defeatedMasters.length, depth: state.abyssBestWave, recipes: state.learnedRecipes.length,

@@ -83,7 +83,7 @@ export function GachaRevealModal({
     for (const item of items) {
       if (item.rarity === 'mythic') mythic += 1;
       else if (item.rarity === 'epic') epic += 1;
-      if (item.isNew) newCount += 1;
+      if (item.isNew && !item.recalled) newCount += 1;
       else if (item.toStar > item.fromStar) starUps += 1;
       shards += item.shardsGained;
     }
@@ -166,7 +166,9 @@ export function GachaRevealModal({
                   <>
                     <div className="gacha-card-top">
                       <span className="gacha-rank-tag">{RANK_NAMES[item.rarity]}</span>
-                      {item.isNew && <span className="gacha-seal-new">新</span>}
+                      {item.isNew && !item.recalled && <span className="gacha-seal-new">新</span>}
+                      {item.recalled && <span className="gacha-seal-new">召回</span>}
+                      {item.brokePhantom && <span className="gacha-seal-new">破影</span>}
                       {isStarUp && <span className="gacha-seal-starup">升星</span>}
                       {item.shardsGained > 0 && <span className="gacha-seal-shard">满星</span>}
                     </div>
@@ -174,7 +176,9 @@ export function GachaRevealModal({
                     <strong className="gacha-card-name">{meta.name}</strong>
                     <span className="gacha-card-sub">{meta.archetypeLabel} · {meta.kindLabel}</span>
                     {item.shardsGained > 0 ? (
-                      <span className="gacha-outcome-pill is-shard num-tabular">天机碎片 +{item.shardsGained}</span>
+                      <span className="gacha-outcome-pill is-shard num-tabular">
+                        {item.toRefine > item.fromRefine ? '淬锋 +' + item.toRefine : '天机碎片 +' + item.shardsGained}
+                      </span>
                     ) : isStarUp ? (
                       <span className="gacha-outcome-pill is-starup num-tabular">
                         ★{item.fromStar} → ★{item.toStar}{deltaPct > 0 ? ` (+${deltaPct}%)` : ''}
@@ -200,6 +204,10 @@ export function GachaRevealModal({
               <strong>{inspectedMeta.name}</strong>
               <span className="ink-tag">{RANK_NAMES[inspected.rarity]} · {inspectedMeta.archetypeLabel}{inspectedMeta.kindLabel}</span>
               <ItemStars stars={inspected.toStar} />
+              {inspected.onTarget && <span className="ink-tag ink-tag-gold">天命定轨</span>}
+              {inspected.recalled && <span className="ink-tag">前世召回</span>}
+              {inspected.brokePhantom && <span className="ink-tag">破影显真</span>}
+              {inspected.toRefine > 0 && <span className="ink-tag ink-tag-jade">淬锋 +{inspected.toRefine}</span>}
             </div>
             <p><TermText text={inspectedMeta.description} /></p>
           </div>

@@ -53,7 +53,7 @@ describe('V6.4 长生志与江湖', () => {
   });
 
   it('支线按阶段领奖，终赏只收录一次', () => {
-    let state: GameState = { ...base(), spiritFires: ['lotus', 'thunder', 'moon', 'nether', 'chaos'] };
+    let state: GameState = { ...base(), discoveredSpiritFires: ['lotus', 'thunder', 'moon', 'nether', 'chaos'] };
     for (let stage = 1; stage <= 3; stage++) {
       state = { ...state, ...claimSideQuestStage(state, 'five_fires') };
       expect(state.sideQuestProgress.five_fires).toBe(stage);

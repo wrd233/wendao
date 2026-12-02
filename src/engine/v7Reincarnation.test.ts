@@ -3,15 +3,25 @@ import { CODEX_SYNERGIES } from '../data/codex';
 import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX } from '../data/realms';
 import { KARMA_REALM_MAP } from '../data/karmaRealms';
 import { NO_MEDICINE } from '../data/alchemyDepth';
+import { PILL_MAP } from '../data/pills';
+import { RELICS, TECHNIQUES } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
+import { gauntletReward, recordMasterVictory } from './arenaEngine';
+import { alchemyPlan, alchemyPrivileges, resolveAlchemyBatch } from './alchemyEngine';
+import { prepareBattleMedicine } from './battleMedicine';
+import { evaluateGameCave } from './caveGrid';
 import { DuelEngine } from './combat/DuelEngine';
 import { constellationSlots, talentPointLimit } from './constellationEngine';
+import { equipmentTraining } from './equipmentCollection';
 import { equippedAffixes } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
+import { drawTreasurePool, grantTreasure, setTreasureUp } from './gachaEngine';
 import { karmaBattleProfile, karmaRealmStatus, maxSelectableCalamity, recordKarmaVictory } from './karmaEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { activeRelicInscription, legacyUnsealScale, phantomStage } from './phantomEngine';
 import { calculatePrestigeDaoFruits } from './prestigeEngine';
+import { startRefining } from './refiningEngine';
 import { createInitialState } from './saveEngine';
 
 it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上界 %s）', (upperRealm) => {
@@ -21,6 +31,7 @@ it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上�
     ...base, realmIndex: upperRealm ? IMMORTAL_REALM_INDEX : 5, ascensionCount: Number(upperRealm),
     ownedRelics: [...base.ownedRelics, 'relic_thunder_box', 'relic_venom_gourd'],
     unlockedTechniques: [...base.unlockedTechniques, 'tech_wind_edge'],
+    techniqueStars: { tech_qingyun_sword: 5 }, techniqueRefineLevels: { tech_qingyun_sword: 8 },
     ownedStarCores: ['sword_core', 'cave_core'], ownedCurios: ['merchant_weights', 'jade_calculator'],
     spiritFires: ['moon', 'nether'], spiritFire: 'nether',
     daoUpgrades: { dao_core_pouch: 1 }, daoFruits: 50,
@@ -41,6 +52,9 @@ it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上�
     ownedCurios: ['merchant_weights'], spiritFires: ['moon'], spiritFire: null,
   });
   expect(get().setSpiritFire('moon')).toBe(false);
+  expect(equipmentTraining(get(), 'technique', 'tech_qingyun_sword')).toEqual({ stars: 1, refinement: 0 });
+  const recall = grantTreasure(get(), { kind: 'technique', itemId: 'tech_qingyun_sword', rarity: 'common' });
+  expect(recall.result).toMatchObject({ recalled: true, toStar: 5, toRefine: 8 });
   const fruits = get().daoFruits;
   expect(get().rerollDestinyChoices()).toBe(true);
   expect(new Set(get().pendingDestinyChoices).size).toBe(3);
@@ -69,6 +83,7 @@ it('神器随境解封副词条、套装与淬铭，战利品破影并保留星�
   useGameStore.getState().recordCombatProgress(60, { spiritStones: 0, herbs: {}, newCodexIds: [] });
   expect(useGameStore.getState().phantomRelicIds).not.toContain(id);
   expect(useGameStore.getState().relicStars[id]).toBe(5);
+  expect(useGameStore.getState().historicalRelics).toContain(id);
 });
 
 it('历世底蕴逐境恢复，开天一剑到元婴方能触发', () => {
@@ -98,6 +113,15 @@ it('因果严格校验，守关胜利只入账一次并扩大对应系统', () =
 
   const cave = { ...state, trials: { activeId: null, completed: ['reversed_elements'] } };
   expect(recordKarmaVictory(cave, 'five_ruins', () => .5)?.caveLeylines).toHaveLength(base.caveLeylines.length + 1);
+  const venom: GameState = { ...state, activeDestinyId: 'destiny_toxic_body', pills: { battle_fury: 1 }, battlePillSlots: ['battle_fury', null] };
+  const venomClear = { ...venom, ...recordKarmaVictory(venom, 'venom_chasm') };
+  const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'gentle', 0, evaluateGameCave(venom), 1, 'chaos');
+  const { firePower, celestialRate } = alchemyPrivileges(venomClear);
+  expect(resolveAlchemyBatch(batch, () => .4, 0, {}, firePower, celestialRate).pillId).toBe('qi_gathering_pill_celestial');
+  expect(prepareBattleMedicine(venomClear).effects.fury).toBeCloseTo(.65 * 1.35);
+  const thunder = { ...state, activeDestinyId: 'destiny_thunder_body', spirit: 900, spiritStones: 10_000 };
+  const thunderClear = { ...thunder, ...recordKarmaVictory(thunder, 'thunder_pool') };
+  expect(startRefining(thunderClear, 'relic_wooden_sword', 'silver', 'stones', () => .45)?.refiningTrial.affixId).toBe('set_wildcard');
   const stars = { ...state, litConstellations: ['ziwei', 'pojun', 'qisha'] } satisfies typeof base;
   expect(karmaRealmStatus({ ...stars, reincarnationCount: 1 }, 'astral_palace').canEnter).toBe(false);
   const chart = { ...stars, ...recordKarmaVictory(stars, 'astral_palace') };
@@ -122,4 +146,57 @@ it('太古道压改变实战命中与敌伤，元婴兵解的道果和下一世�
   expect(reborn.getHud().opponentMaxHp - reborn.getHud().opponentHp).toBeCloseTo(100);
   expect(calculatePrestigeDaoFruits(base)).toBe(Math.floor(75 * 1.9));
   expect(maxSelectableCalamity(base)).toBe(3);
+});
+
+it('全器谱双席各保底，召回沿用星阶与淬锋，满星真身重复淬锋至 +10', () => {
+  const base = createInitialState(1);
+  const relic = 'relic_moon_bell';
+  const tech = 'tech_moon_guard';
+  let state: GameState = { ...base, unlockedSystems: ['market'], immortalSeekTokens: 10,
+    historicalRelics: RELICS.map(({ id }) => id), historicalTechniques: TECHNIQUES.map(({ id }) => id),
+    relicStars: { [relic]: 5 }, relicRefineLevels: { [relic]: 9 }, techniqueStars: { [tech]: 5 }, techniqueRefineLevels: { [tech]: 4 } };
+  expect([RELICS.length, TECHNIQUES.length]).toEqual([48, 18]);
+  for (const { id } of RELICS) expect(setTreasureUp(state, 'relic', id)?.gacha.upRelicId).toBe(id);
+  for (const { id } of TECHNIQUES) expect(setTreasureUp(state, 'technique', id)?.gacha.upTechniqueId).toBe(id);
+  state = { ...state, ...setTreasureUp(state, 'relic', relic) };
+  state = { ...state, ...setTreasureUp(state, 'technique', tech) };
+  const drawEpic = (...values: number[]) => {
+    const sample = { ...state, gacha: { ...state.gacha, pityEpic: 9 } };
+    const result = drawTreasurePool(sample, 1, 'token', () => values.shift() ?? .99)!;
+    state = { ...state, ...result.nextState };
+    return result.items[0];
+  };
+  expect(drawEpic(0, 0, .65).itemId).not.toBe(relic);
+  expect(state.gacha.upMissRelic).toBe(1);
+  expect(drawEpic(0, .999, .99)).toMatchObject({ itemId: relic, onTarget: true, recalled: true, toStar: 5, toRefine: 9 });
+  expect(state.gacha.upMissTechnique).toBe(0);
+  expect(drawEpic(0, .999, .64)).toMatchObject({ itemId: tech, onTarget: true, recalled: true, toStar: 5, toRefine: 4 });
+  expect(state.gacha.upMissRelic).toBe(0);
+  expect(drawEpic(0, 0, 0)).toMatchObject({ itemId: relic, shardsGained: 3, toRefine: 10 });
+  expect(drawEpic(0, 0, 0).toRefine).toBe(10);
+});
+
+it('天骄和群英连斩每世重领奖励，历世异火、图纸与首胜只登记一次', () => {
+  const base = { ...createInitialState(1), realmIndex: 10 };
+  const thunder = recordMasterVictory(base, 'lei_zhaoheng', () => .5)!;
+  const winner = { ...base, ...thunder };
+  const elder = { ...winner, ...recordMasterVictory(winner, 'bai_wenshan', () => .5) };
+  const champ = { ...elder, ...gauntletReward(elder, () => .5) };
+  expect(champ).toMatchObject({ lifeGauntletWins: 1, spiritFires: ['thunder'], historicalTechniques: ['tech_qingyun_sword', 'tech_thunder_gate'] });
+  useGameStore.setState(champ);
+  const get = useGameStore.getState;
+  expect(get().performReincarnation()).toBe(true);
+  expect(get()).toMatchObject({ lifeGauntletWins: 0, lifeDefeatedMasters: [], defeatedMasters: ['lei_zhaoheng', 'bai_wenshan'] });
+  get().chooseDestiny(get().pendingDestinyChoices[0]);
+  useGameStore.setState({ realmIndex: 10 });
+  const reborn = get();
+  expect(get().recordMasterVictory('lei_zhaoheng')).toBe(true);
+  expect(get().recordMasterVictory('bai_wenshan')).toBe(true);
+  expect(get().recordMasterVictory('bai_wenshan')).toBe(false);
+  expect(get()).toMatchObject({ spiritFires: [], discoveredSpiritFires: ['thunder'], immortalSeekTokens: reborn.immortalSeekTokens + 17,
+    bazaar: { blueprints: { celestial_observatory: 1 } } });
+  const rematch = { ...get(), ...gauntletReward(get(), () => .5) };
+  expect(rematch).toMatchObject({ lifeGauntletWins: 1, arenaGauntletWins: 2 });
+  expect(rematch.spiritStones).toBeGreaterThan(get().spiritStones);
+  expect(rematch.queuedCuratedPicks.length).toBe(get().queuedCuratedPicks.length + 1);
 });

@@ -34,20 +34,23 @@ import { SCHOOLS } from '../../data/schools';
 import { WISH_CHANGE_SPIRIT } from '../../data/talents';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
+import { equipmentTraining } from '../../engine/equipmentCollection';
 import { bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
-import { marketFortune, treasurePityLimits } from '../../engine/gachaEngine';
+import { marketFortune, treasurePityLimits, treasureUpStatus } from '../../engine/gachaEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
-import type { BazaarPayment, BazaarSlot, DrawResultItem, TreasureCurrency } from '../../types/market';
+import type { BazaarPayment, BazaarSlot, DrawResultItem, TreasureCurrency, TreasureKind } from '../../types/market';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { GachaRevealModal } from '../modals/GachaRevealModal';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, InkGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
-import { ItemStars, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
+import { ItemStars, ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
 type MarketMode = 'bazaar' | 'gacha';
+const UP_KINDS: readonly TreasureKind[] = ['relic', 'technique'];
+const UP_LABEL = { relic: '法宝', technique: '功法' } as const;
 
 interface RevealSession {
   items: DrawResultItem[];
@@ -150,7 +153,7 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
     case 'technique': {
       const tech = TECHNIQUE_MAP[product.targetId];
       const has = state.unlockedTechniques.includes(product.targetId);
-      const stars = has ? (state.techniqueStars[product.targetId] ?? 1) : 0;
+      const stars = has ? equipmentTraining(state, 'technique', product.targetId).stars : 0;
       const rarity = TECHNIQUE_TREASURE_RARITIES[product.targetId] ?? product.rarity;
       return {
         tag: has ? `★${stars}` : '未录',
@@ -216,6 +219,8 @@ export function MarketPanel() {
   const fortune = marketFortune(state);
   const fortunePct = Math.round(fortune * 100);
   const { bazaar, gacha } = state;
+  const upKind = sheet === 'market:up:relic' ? 'relic' : sheet === 'market:up:technique' ? 'technique' : null;
+  const upTarget = upKind ? treasureUpStatus(state, upKind) : null;
 
   const stoneRerollCost = bazaarRerollCost(bazaar, 'stones', state);
   const spiritRerollCost = bazaarRerollCost(bazaar, 'spirit', state);
@@ -506,6 +511,16 @@ export function MarketPanel() {
                 </div>
               </div>
 
+              <section className="gacha-pity-grid" aria-label="天命定轨">
+                {UP_KINDS.map((kind) => {
+                  const target = treasureUpStatus(state, kind);
+                  return <button key={kind} type="button" className="ink-action" onClick={() => openSheet(`market:up:${kind}`)}>
+                    {UP_LABEL[kind]}定轨 · {target ? target.name : '未设定'}
+                    {target && <small>{RANK_NAMES[target.rarity]} · {target.missed ? '下一次必得' : '两次必中'}</small>}
+                  </button>;
+                })}
+              </section>
+
               <div className="gacha-pity-grid">
                 <div className={`gacha-pity-card is-epic ${epicLeft === 1 ? 'is-imminent' : ''}`}>
                   <div className="gacha-pity-label num-tabular">
@@ -630,6 +645,23 @@ export function MarketPanel() {
         </InkSheet>
       )}
 
+      {sheet && upKind && <InkSheet id={sheet} title={UP_LABEL[upKind] + '定轨'} eyebrow="历世器谱">
+        <p>抽中同品阶时，有 65% 机缘得所选器物。偏离一次，下次同品阶优先必中。双席同阶且无必中进度时，按当次抽中的器物类别选席。</p>
+        <div className="tile-grid">
+          {(upKind === 'relic' ? state.historicalRelics : state.historicalTechniques).map((id) => {
+            const relic = upKind === 'relic' ? RELIC_MAP[id] : undefined;
+            const item = relic ?? TECHNIQUE_MAP[id];
+            const picked = upTarget?.itemId === id;
+            return <ItemTile key={id} name={item.name} rank={relic?.rarity ?? TECHNIQUE_TREASURE_RARITIES[id]}
+              glyph={relic ? relicGlyph(relic) : { kind: 'book', tone: archetypeTones[item.archetype] }}
+              aria-pressed={picked} badge={picked ? '已定轨' : undefined}
+              onClick={() => { if (state.setTreasureUp(upKind, id)) closeSheet(); }} />;
+          })}
+        </div>
+        {upTarget && <button type="button" className="ink-action" onClick={() => {
+          if (state.setTreasureUp(upKind, null)) closeSheet();
+        }}>解除定轨</button>}
+      </InkSheet>}
       {sheet === 'market:exchange' && (
         <InkSheet
           id="market:exchange"

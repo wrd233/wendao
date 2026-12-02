@@ -10,7 +10,7 @@ import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { createSectState } from './sectEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 17;
+export const SCHEMA_VERSION = 18;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
   return {
@@ -32,7 +32,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     sideQuestProgress: {}, sideQuestBest: {},
     greaterMeridianRoute: null,
     chiefDiscipleId: null, sectDefenseWins: 0, sectInvasion: null,
-    arenaGauntletWins: 0,
+    arenaGauntletWins: 0, lifeGauntletWins: 0,
     clearedSpecialFloors: [],
     starCoreShards: 0,
     realmIndex: 0, realmSubStage: 0, ascensionMirrorCleared: false, immortalRank: 0,
@@ -46,7 +46,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     starCoreSockets: emptyStarCoreSockets(),
     talentPresets: Array(TALENT_PRESET_LIMIT).fill(null),
     rewardedTalentKeystones: [], talentRespecs: 0, deductionTalentExchanges: 0,
-    defeatedMasters: [],
+    defeatedMasters: [], lifeDefeatedMasters: [],
     activeSchoolId: null, schoolRank: 0, claimedSchoolTrials: [], earnedSchoolSeals: [],
     lifeStartTreasureDraws: 0,
     pendingCuratedPick: null, queuedCuratedPicks: [],
@@ -68,7 +68,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     selectedSeedId: 'green_spirit_grass',
     daoEssence: 0, learnedLaws: [], equippedLaws: [],
     herbs: { green_spirit_grass: 4, corrosive_vine: 2 },
-    pills: {}, learnedRecipes: [], spiritFires: [], spiritFire: null,
+    pills: {}, learnedRecipes: [], spiritFires: [], discoveredSpiritFires: [], spiritFire: null,
     battlePillSlots: [null, null],
     alchemy: {
       fireMode: 'gentle', selectedRecipeId: 'qi_gathering_pill', autoCraft: false, batch: null,
@@ -77,7 +77,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     equippedTechniques: ['tech_qingyun_sword'],
     ownedRelics: ['relic_wooden_sword'],
     ...equipmentPatch({ weapon: 'relic_wooden_sword', armor: null, artifact: null, ornament: null, natal: null }),
-    historicalRelics: ['relic_wooden_sword'], historicalTechniques: ['tech_qingyun_sword'], phantomRelicIds: [],
+    historicalRelics: ['relic_wooden_sword'], historicalTechniques: ['tech_qingyun_sword'], starterReplicaIds: [], phantomRelicIds: [],
     relicAffixes: {}, pendingRelicRoll: null, rescueEvent: null, reforgeStones: 0,
     relicStars: { relic_wooden_sword: 1 },
     techniqueStars: { tech_qingyun_sword: 1 },

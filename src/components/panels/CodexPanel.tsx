@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
-import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
+import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../../data/codex';
 import {
   CURIOS,
   CURIO_MAP,
@@ -23,6 +23,8 @@ import {
   codexMilestones,
   curioSlots,
 } from '../../engine/curioEngine';
+import { holdsTrueRelic } from '../../engine/equipmentCollection';
+import { legacyUnsealScale } from '../../engine/phantomEngine';
 import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
 import { useGameStore } from '../../store/useGameStore';
 import type { CodexEntryConfig, GameState } from '../../types/game';
@@ -171,7 +173,7 @@ function materialStatus(state: GameState, mat: (typeof SYNTHESIS_RECIPES)[number
 function recipeAlreadyOwned(state: GameState, output: (typeof SYNTHESIS_RECIPES)[number]['output']) {
   const [kind, target] = output;
   if (kind === 'core') return state.ownedStarCores.includes(target as StarCoreId);
-  if (kind === 'relic') return state.ownedRelics.includes(target as string);
+  if (kind === 'relic') return holdsTrueRelic(state, target as string);
   if (kind === 'curio') return state.ownedCurios.includes(target as CurioId);
   return false;
 }
@@ -226,7 +228,7 @@ export function CodexPanel() {
 
   const milestones = codexMilestones(state);
   const claimableMilestones = milestones.filter((m) => m.reached && !m.claimed).length;
-  const synergies = CODEX_SYNERGIES.filter((link) => link.requiredCodexIds.every((id) => discoveredSet.has(id))).length;
+  const synergies = getActiveSynergies(state.discoveredCodex, state.realmIndex).length;
 
   const rackLimit = curioSlots(state);
   const resonances = activeCurioResonances(state);
@@ -469,11 +471,12 @@ export function CodexPanel() {
       {/* 图鉴羁绊 */}
       {sheet === 'codex:synergies' && (
         <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies}/${CODEX_SYNERGIES.length} 组`}>
-          <p>每收录一条，暴伤 +0.04，跨世保留。</p>
+          <p>每条仙录圆满时增加 0.04 暴伤。当世境界已唤醒 {Math.round(100 * legacyUnsealScale(state.realmIndex))}% 底蕴。</p>
           <ul className="sheet-list">
             {CODEX_SYNERGIES.map((link) => (
               <li key={link.id}>
                 <strong>{link.name}</strong>
+                {link.minRealm !== undefined && state.realmIndex < link.minRealm && <span className="ink-tag">元婴唤醒</span>}
                 <p>{link.description}</p>
                 <div className="ink-tags mt-1">
                   {link.requiredCodexIds.map((id) => (

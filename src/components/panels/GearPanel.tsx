@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Eye, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Zap } from 'lucide-react';
-import { MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
+import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
   REFORGE_AFFIXES,
   REFORGE_GRADES,
@@ -22,8 +22,10 @@ import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { reforgeCost } from '../../engine/gearDepthEngine';
-import { activeGearSets, gearSlots } from '../../engine/gearSetEngine';
+import { equipmentTraining } from '../../engine/equipmentCollection';
+import { activeGearSets, gearSlots, natalRelicBonus } from '../../engine/gearSetEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { activeRelicInscription, PHANTOM_STAGES, phantomStage, refineMultiplier } from '../../engine/phantomEngine';
 import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { techniqueSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -64,7 +66,7 @@ const RELIC_FILTERS: ReadonlyArray<{ id: RelicFilter; label: string }> = [
 
 const GEAR_SET_MAP = Object.fromEntries(GEAR_SETS.map((set) => [set.id, set]));
 
-function StarPowerBanner({ stars }: { stars: number }) {
+function StarPowerBanner({ stars, refinement }: { stars: number; refinement: number }) {
   const current = Math.max(1, Math.min(MAX_ITEM_STARS, stars));
   const bonusPct = Math.round((itemStarMultiplier(current) - 1) * 100);
   return (
@@ -73,7 +75,8 @@ function StarPowerBanner({ stars }: { stars: number }) {
         <ItemStars stars={current} max={MAX_ITEM_STARS} />
         <strong className="num-tabular">{bonusPct > 0 ? `效能 +${bonusPct}%` : '一星初成'}</strong>
       </div>
-      <p>{current < MAX_ITEM_STARS ? '问剑寻宝重复获取可升星。' : '已满五星，重复化为天机碎片。'}</p>
+      <p>{current < MAX_ITEM_STARS ? '问剑寻宝重复获取可升星。' : '满五星后，重复获得天机碎片并提升淬锋。'}</p>
+      {current === MAX_ITEM_STARS && <p>淬锋 +{refinement}/{MAX_ITEM_REFINE} · 效能 ×{refineMultiplier(refinement).toFixed(2)}</p>}
     </div>
   );
 }
@@ -123,7 +126,8 @@ export function GearPanel() {
   const library = guide?.anchor === 'gear-inspect' ? 'relic' : tab;
 
   const sets = activeGearSets(state);
-  const hasWildcard = state.equippedRelics.some((id) => state.relicInscriptions[id]?.id === 'set_wildcard');
+  const hasWildcard = state.equippedRelics.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard');
+  const phantomBadge = (id: string) => state.phantomRelicIds.includes(id) ? '虚影 ' + phantomStage(state, id) + '/4' : undefined;
   const fourThreshold = hasWildcard ? 3 : 4;
   const combos = activeTechniqueCombos(state.equippedTechniques);
 
@@ -177,7 +181,8 @@ export function GearPanel() {
   const equippedSlot = relic
     ? EQUIPMENT_SLOTS.find((slot) => state.equippedBySlot[slot] === relic.id) ?? null
     : null;
-  const relicStars = relic ? (state.relicStars[relic.id] ?? 1) : 1;
+  const relicTraining = relic ? equipmentTraining(state, 'relic', relic.id) : null;
+  const phantom = relic && state.phantomRelicIds.includes(relic.id) ? phantomStage(state, relic.id) : null;
   const exp = relic ? state.relicSpiritExp[relic.id] ?? 0 : 0;
   const level = relicSpiritLevel(exp);
   const inscription = relic && state.relicInscriptions[relic.id];
@@ -188,7 +193,7 @@ export function GearPanel() {
 
   const learned = technique && state.unlockedTechniques.includes(technique.id);
   const equippedTechnique = technique && state.equippedTechniques.includes(technique.id);
-  const techStars = technique ? (state.techniqueStars[technique.id] ?? 1) : 1;
+  const techTraining = technique ? equipmentTraining(state, 'technique', technique.id) : null;
   const techRank = technique ? TECHNIQUE_TREASURE_RARITIES[technique.id] : undefined;
   const canLearn = !!technique && canLearnTechnique(state, technique);
   const canRun = equippedTechnique || state.equippedTechniques.length < techniqueLimit;
@@ -274,13 +279,13 @@ export function GearPanel() {
                       glyph={relicGlyph(item)}
                       rank={item.rarity}
                       marked="active"
-                      stars={state.relicStars[item.id] ?? 1}
+                      stars={equipmentTraining(state, 'relic', item.id).stars}
                       badge={
-                        state.relicInscriptions[item.id]?.id === 'set_wildcard'
+                        phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
                           ? '万象'
                           : state.relicInscriptions[item.id]
                             ? <Zap size={12} aria-label="天劫铭文" />
-                            : undefined
+                            : undefined)
                       }
                       data-guide={slot === firstEquippedSlot ? 'gear-inspect' : undefined}
                       onClick={() => inspect(item.id)}
@@ -317,7 +322,7 @@ export function GearPanel() {
                   name={item.name}
                   glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                   rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
-                  stars={state.techniqueStars[item.id] ?? 1}
+                  stars={equipmentTraining(state, 'technique', item.id).stars}
                   marked="active"
                   onClick={() => openSheet(`gear:technique:${item.id}`)}
                 />
@@ -375,9 +380,9 @@ export function GearPanel() {
                     name={item.name}
                     glyph={relicGlyph(item)}
                     rank={item.rarity}
-                    stars={has ? (state.relicStars[item.id] ?? 1) : undefined}
+                    stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
                     marked={active ? 'active' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
-                    badge={item.gearSet ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot]}
+                    badge={phantomBadge(item.id) ?? (item.gearSet ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])}
                     data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined}
                     onClick={() => inspect(item.id)}
                   />
@@ -393,7 +398,7 @@ export function GearPanel() {
                     name={item.name}
                     glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                     rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
-                    stars={has ? (state.techniqueStars[item.id] ?? 1) : undefined}
+                    stars={has ? equipmentTraining(state, 'technique', item.id).stars : undefined}
                     marked={active ? 'active' : ready ? 'ready' : has ? undefined : 'locked'}
                     badge={active ? '运转' : ready ? '可悟' : undefined}
                     onClick={() => openSheet(`gear:technique:${item.id}`)}
@@ -484,7 +489,15 @@ export function GearPanel() {
 
           {owned ? (
             <>
-              <StarPowerBanner stars={relicStars} />
+              {phantom && <div className="sheet-inscription">
+                <strong>神器虚影 · {PHANTOM_STAGES[phantom].name} {phantom}/4</strong>
+                <progress value={phantom} max={4} aria-label="神器虚影解封进度" />
+                <p>残影 · 凝形 · 灵醒 · 真身。重新获得同一件法宝可立即破影。</p>
+                <p>{phantom === 1 ? '当前仅有基础属性。' : phantom === 2 ? '已启星阶与首条副词条。' :
+                  phantom === 3 ? '已启双词条、传奇与套装。' : '器灵、天劫铭文与淬锋均已苏醒。'}</p>
+              </div>}
+              {relicTraining && <StarPowerBanner {...relicTraining} />}
+              {natalRelicBonus(state, relic.id) && <p>剑冢秘传 · 本命位效能 +20% · 额外淬锋 +2</p>}
               <div className="relic-detail-level">
                 <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
                 <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25}` : ' · 圆满'}</span>
@@ -532,6 +545,7 @@ export function GearPanel() {
                   <strong>
                     <Zap size={15} aria-hidden="true" />
                     {INSCRIPTION_MAP[inscription.id].name} · {REFINING_TIER_MAP[inscription.tierId].name}
+                    {phantom && phantom < 4 && <span className="ink-tag">未解封</span>}
                     {inscription.id === 'set_wildcard' && <span className="ink-tag ink-tag-gold">神铭</span>}
                   </strong>
                   <p>{INSCRIPTION_MAP[inscription.id].description}</p>
@@ -585,8 +599,8 @@ export function GearPanel() {
           <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}>
             <p>{technique.description}</p>
           </SheetItem>
-          {learned ? (
-            <StarPowerBanner stars={techStars} />
+          {learned && techTraining ? (
+            <StarPowerBanner {...techTraining} />
           ) : (
             <dl className="sheet-metrics">
               <div><dt>获取</dt><dd>{technique.treasureOnly ? '问剑寻宝' : `${technique.unlockCostStones} 灵石`}</dd></div>

@@ -30,6 +30,10 @@ export interface GachaState {
   pityMythic: number;
   totalDraws: number;
   heavenShards: number;
+  upRelicId: string | null;
+  upTechniqueId: string | null;
+  upMissRelic: number;
+  upMissTechnique: number;
 }
 
 export interface DrawResultItem {
@@ -40,6 +44,11 @@ export interface DrawResultItem {
   fromStar: number;
   toStar: number;
   shardsGained: number;
+  recalled: boolean;
+  brokePhantom: boolean;
+  fromRefine: number;
+  toRefine: number;
+  onTarget?: true;
 }
 
 export interface CuratedPick {
