@@ -11,7 +11,7 @@ interface QuestStep {
   reward: QuestReward;
 }
 
-export const QUEST_VOLUMES = [
+const QUEST_VOLUMES = [
   { name: '卷一 · 初入仙途', realm: 0, steps: [
     { id: 'meditate', title: '吐纳一口天地灵气', system: 'meridian', reward: { kind: 'stones', amount: 8 } },
     { id: 'first_meridian', title: '冲开第一处穴位', system: 'meridian', reward: { kind: 'stones', amount: 10 } },

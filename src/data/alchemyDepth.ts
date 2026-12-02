@@ -16,7 +16,6 @@ export const BATTLE_PILLS = {
   battle_pierce: { name: '破甲震岳丹', short: '震岳', effect: '无视金钟反伤，打穿部分妖甲。', herb: 'thunder_fungus' },
   battle_focus: { name: '凝神天元丹', short: '凝神', effect: '开局蓄满神通。', herb: 'ancient_star_lotus' },
 } as const;
-export type BattlePillId = keyof typeof BATTLE_PILLS;
 
 export const BATTLE_RECIPES: PillConfig[] = Object.entries(BATTLE_PILLS).map(([id, pill]) => ({
   id, name: pill.name, description: pill.effect, ingredients: { green_spirit_grass: 4, [pill.herb]: 2 },

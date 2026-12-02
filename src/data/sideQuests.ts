@@ -22,5 +22,4 @@ const SIDE_ROWS = [
 
 export type SideQuestId = typeof SIDE_ROWS[number][0];
 export const SIDE_QUESTS = SIDE_ROWS.map(([id, name, metric, goals, reward]) => ({ id, name, metric, goals, reward, codexId: 'codex_side_' + id }));
-export const SIDE_QUEST_MAP = Object.fromEntries(SIDE_QUESTS.map((quest) => [quest.id, quest])) as Record<SideQuestId, typeof SIDE_QUESTS[number]>;
 export type SideQuestProgress = Partial<Record<SideQuestId, number>>;

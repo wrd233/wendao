@@ -22,7 +22,7 @@ export function caveOccupants(grid: CaveCellState[][]) {
   return owners;
 }
 
-export function hasValidFootprints(grid: CaveCellState[][]) {
+function hasValidFootprints(grid: CaveCellState[][]) {
   const seen = new Set<string>();
   for (const cell of grid.flat()) {
     if (!cell.buildingId) continue;

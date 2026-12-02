@@ -11,7 +11,7 @@ type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equi
 export const gearSlots = (realm: number, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
   .filter((slot) => realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
 
-export const emptyEquipment = (): EquippedBySlot => ({ weapon: null, armor: null, artifact: null, ornament: null, natal: null });
+const emptyEquipment = (): EquippedBySlot => ({ weapon: null, armor: null, artifact: null, ornament: null, natal: null });
 
 export function equipmentPatch(equippedBySlot: EquippedBySlot) {
   const equippedRelics = EQUIPMENT_SLOTS.flatMap((slot) => equippedBySlot[slot] ? [equippedBySlot[slot]] : []);

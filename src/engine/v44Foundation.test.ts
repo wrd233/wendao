@@ -83,14 +83,15 @@ describe('V4.4 问道星盘与师门', () => {
       expect(school.stock).toContain(get().bazaar.slots[5].productId);
       expect(get().joinSchool(id === 'qingyun' ? 'wanbao' : 'qingyun')).toBe(false);
     }
-    set({ ...state, activeSchoolId: 'xuantian', unlockedTalents: ['cave_mason'] });
+    set({ ...state, activeSchoolId: 'xuantian', unlockedTalents: ['cave_mason'], talentRanks: { cave_mason: 1 } });
     expect(caveBuildCost(get(), 'spirit_spring')).toBe(32);
     expect(caveUpgradeCost(get(), 'spirit_spring', 1)).toEqual({ qi: 150, stones: 17 });
     expect(evaluateGameCave(get()).totalQiPerSec).toBeGreaterThan(evaluateGameCave(state).totalQiPerSec);
     const caveState = get();
     const cave = evaluateGameCave(caveState);
-    const noKeystone = { ...caveState, unlockedTalents: ['cave_mason', 'cave_ray'] };
-    const keystone = { ...noKeystone, unlockedTalents: [...noKeystone.unlockedTalents, 'cave_body'] };
+    const noKeystone = { ...caveState, unlockedTalents: ['cave_mason', 'cave_ray'], talentRanks: { cave_mason: 1, cave_ray: 1 } };
+    const keystone = { ...noKeystone, unlockedTalents: [...noKeystone.unlockedTalents, 'cave_body'],
+      talentRanks: { ...noKeystone.talentRanks, cave_body: 1 } };
     const baseAttributes = computeSixAttributes(noKeystone);
     const boostedAttributes = computeSixAttributes(keystone);
     for (const attribute of Object.keys(baseAttributes) as (keyof typeof baseAttributes)[]) {
@@ -165,7 +166,7 @@ describe('V4.4 问道星盘与师门', () => {
     for (const seed of [1000, 2026, 3900]) {
       const state = { ...setup(2, seed), qi: 6_000, spirit: 100, spiritStones: 20, bestTowerWave: 4,
         imprintedSweepWave: 4, talentPoints: 0, talentPointsEarned: 2,
-        unlockedTalents: ['path_breath', 'path_foundation'] };
+        unlockedTalents: ['path_breath', 'path_foundation'], talentRanks: { path_breath: 1, path_foundation: 1 } };
       state.caveGrid[0][0] = buildCaveCell(0, 0, 'spirit_spring', seed);
       state.caveGrid[0][1] = buildCaveCell(0, 1, 'herb_plot', seed);
       set(state);

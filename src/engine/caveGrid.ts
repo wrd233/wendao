@@ -173,10 +173,6 @@ function neighborsOf(layout: CaveLayout, { row, col }: GridPosition) {
   });
 }
 
-export function findFiveElementCycle(grid: CaveCellState[][], order = CYCLE_ORDER, pocketCores?: readonly PocketCore[]) {
-  return findCycle(caveLayout(grid, pocketCores), order);
-}
-
 function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosition[] {
   // 五行顺序最短要走两轮，才能在正交棋盘上首尾相接。
   const maxLength = Math.floor(layout.flat().filter(Boolean).length / 10) * 10;

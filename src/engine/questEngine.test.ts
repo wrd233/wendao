@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAIN_QUEST, QUEST_VOLUMES, type MainQuestId } from '../data/mainQuest';
+import { MAIN_QUEST, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, REALMS } from '../data/realms';
@@ -21,7 +21,6 @@ const claimedBefore = (id: MainQuestId): GameState['mainQuest'] =>
 describe('仙途主线', () => {
   it('新档要求实际吐纳，按顺序且每步仅领一次', () => {
     let state = createInitialState(1000);
-    expect(QUEST_VOLUMES).toHaveLength(7);
     expect(MAIN_QUEST.length).toBeGreaterThan(24);
     expect(new Set(MAIN_QUEST.map(({ id }) => id)).size).toBe(MAIN_QUEST.length);
     expect(mainQuestView({ ...state, qi: 150 })).toMatchObject({

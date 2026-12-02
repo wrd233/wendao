@@ -14,7 +14,7 @@ export function towerHistory(state: TowerRecord): number {
   return Math.max(state.towerPeakWave, state.bestTowerWave, state.abyssBestWave);
 }
 
-export function lastTowerMilestone(wave: number): number {
+function lastTowerMilestone(wave: number): number {
   if (wave <= LAST_MORTAL_MILESTONE) return Math.floor(wave / LAST_MILESTONE_INTERVAL) * LAST_MILESTONE_INTERVAL;
   return LAST_MORTAL_MILESTONE + abyssTreasureCount(wave) * ABYSS_BAND_SIZE;
 }

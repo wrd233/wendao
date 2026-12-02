@@ -4,7 +4,7 @@ import {
 } from '../data/talents';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { CONSTELLATION_POINT_COST } from '../data/constellations';
-import { constellationSlots, hasStarCore, normalizeStarCoreSockets, palaceAmplification, palaceInvestment, starRank,
+import { hasStarCore, palaceAmplification, palaceInvestment, starRank,
   TALENT_PRESET_LIMIT, type TalentPreset } from './constellationEngine';
 import type { GameState } from '../types/game';
 
@@ -23,11 +23,7 @@ export function realmTalentMilestones(realmIndex: number) {
   return [1, 2, 4, 5, 6, 8, 9, 10, 11].filter((realm) => realmIndex >= realm).length;
 }
 
-export function branchInvestment(unlocked: readonly string[], branch: TalentBranch) {
-  return unlocked.filter((id) => TALENT_MAP[id]?.branch === branch).length;
-}
-
-export function talentBranchGate(state: GameState, node: TalentNode) {
+function talentBranchGate(state: GameState, node: TalentNode) {
   if (node.exclusiveGroup && state.unlockedTalents.some((id) => id !== node.id && TALENT_MAP[id]?.exclusiveGroup === node.exclusiveGroup)) return 'sealed';
   if (node.hybridBranches?.some((branch) => palaceInvestment(state, branch) < 5)) return 'fusion';
   return null;
@@ -66,11 +62,11 @@ export function unlockTalent(state: GameState, nodeId: string) {
 }
 
 function normalizeTalentAllocation(state: GameState, ranks: Record<string, number>) {
-  let next = { ...state, talentRanks: {}, unlockedTalents: [],
-    talentPoints: Math.max(0, state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST) } as GameState;
+  let next: GameState = { ...state, talentRanks: {}, unlockedTalents: [],
+    talentPoints: Math.max(0, state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST) };
   const pending = Object.values(TALENT_MAP).filter((node) => ranks[node.id] >= 1);
   const restore = (node: TalentNode) => {
-    const target = Math.min(node.maxRank, Math.floor(ranks[node.id]));
+    const target = ranks[node.id];
     while (starRank(next, node.id) < target) {
       const allocation = unlockTalent(next, node.id);
       if (!allocation) break;
@@ -124,10 +120,9 @@ export function renameTalentPreset(state: GameState, index: number, name: string
 export function applyTalentPreset(state: GameState, index: number) {
   const preset = state.talentPresets[index];
   if (!preset) return null;
-  const starCoreSockets = normalizeStarCoreSockets(state, preset.starCoreSockets);
+  const { activeConstellations, starCoreSockets } = preset;
   const allocation = normalizeTalentAllocation({ ...state, starCoreSockets }, preset.talentRanks);
   if (Object.entries(preset.talentRanks).some(([id, rank]) => allocation.talentRanks[id] !== rank)) return null;
-  const activeConstellations = preset.activeConstellations.filter((id) => state.litConstellations.includes(id)).slice(0, constellationSlots(state));
   return { ...allocation, activeConstellations, starCoreSockets };
 }
 

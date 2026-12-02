@@ -117,10 +117,5 @@ export const BLACK_MARKET_PRODUCTS = [
   ...([ 'fortune_core', 'alchemy_core', 'constellation_core' ] as const).map((id, index) =>
     product('star-core', id, STAR_CORE_MAP[id].name, 'mythic', 14000 + 5000 * index, 'universal')),
 ];
-export const BLACK_MARKET_PRODUCT_MAP = Object.fromEntries(BLACK_MARKET_PRODUCTS.map((item) => [item.id, item]));
 
 export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS, ...BLACK_MARKET_PRODUCTS].map((item) => [item.id, item]));
-
-export function bazaarTargets(category: BazaarCategory) {
-  return Object.fromEntries([...BAZAAR_PRODUCTS, ...BLACK_MARKET_PRODUCTS].filter((item) => item.category === category).map((item) => [item.targetId, item]));
-}

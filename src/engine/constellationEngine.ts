@@ -14,8 +14,8 @@ export interface TalentPreset {
 export const TALENT_PRESET_LIMIT = 3;
 export const emptyStarCoreSockets = (): (StarCoreId | null)[] => STAR_CORE_REALMS.map(() => null);
 
-export function starRank(state: Pick<GameState, 'talentRanks' | 'unlockedTalents'>, id: string) {
-  return state.talentRanks[id] ?? Number(state.unlockedTalents.includes(id));
+export function starRank(state: Pick<GameState, 'talentRanks'>, id: string) {
+  return state.talentRanks[id] ?? 0;
 }
 
 export function palaceInvestment(state: Pick<GameState, 'talentRanks' | 'unlockedTalents'>, palace: TalentBranch) {
@@ -53,16 +53,6 @@ export const hasStarCore = (state: Pick<GameState, 'starCoreSockets'>, id: StarC
 
 export function grantStarCore(state: Pick<GameState, 'ownedStarCores'>, id: StarCoreId) {
   return state.ownedStarCores.includes(id) ? state.ownedStarCores : [...state.ownedStarCores, id];
-}
-
-export function normalizeStarCoreSockets(state: Pick<GameState, 'realmIndex' | 'ownedStarCores'>, sockets: readonly unknown[]) {
-  const used = new Set<StarCoreId>();
-  return STAR_CORE_REALMS.map((realm, index): StarCoreId | null => {
-    const id = sockets[index] as StarCoreId;
-    if (state.realmIndex < realm || !state.ownedStarCores.includes(id) || used.has(id)) return null;
-    used.add(id);
-    return id;
-  });
 }
 
 export function socketStarCore(state: GameState, index: number, id: StarCoreId | null) {

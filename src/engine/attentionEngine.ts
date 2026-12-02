@@ -1,7 +1,6 @@
 import { SCHOOL_LIST } from '../data/schools';
 import { schoolAdmission, schoolTrialProgress } from './schoolEngine';
 import { evaluateGameCave } from './caveGrid';
-import { SYSTEM_DOMAINS, type DomainId } from '../data/navigation';
 import { IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
@@ -25,19 +24,16 @@ export interface AttentionItem {
   level: 'focus' | 'todo';
 }
 
-type AttentionMap<Id extends string> = Partial<Record<Id, AttentionItem[]>>;
-
 export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const next = REALMS[state.realmIndex + 1];
   const gates = breakthroughGates(state, caveQiPerSec);
   const minor = isGreaterPass(state.realmIndex) && state.realmSubStage < 2;
   const requiresAscension = !minor && next?.index === IMMORTAL_REALM_INDEX;
   const ready = requiresAscension ? canStartAscension(state) : meetsBreakthroughRequirements(state, gates);
-  const ritualInProgress = !!(state.tribulation || state.refiningTrial || state.ascensionTrial);
   const trial = activePracticeTrial(state);
   const progress = practiceTrialProgress(state, trial);
   const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
-  let missing = gates.filter((gate) => gate.current < gate.required);
+  let trialGate: BreakthroughGate | undefined;
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
   if (minor) {
     const stage = realmStageDisplay(REALMS[state.realmIndex].name, state.realmSubStage === 0 ? 1 : 2);
@@ -51,10 +47,9 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
       ? `${trial.goalText} · 下一境 ${next.name}`
       : trial.goalText;
     if ('tower' in trial.target) {
-      const towerGate: BreakthroughGate = {
+      trialGate = {
         id: 'trial_tower', label: '锁妖塔', system: 'combat', current: progress.progress, required: progress.target, unit: '层',
       };
-      missing = [towerGate];
     }
   } else if (trial) {
     detail = rewardEarned ? '试炼道果已入碑，本世规则仍生效。' : '试炼目标已达成，等待道果结算。';
@@ -63,23 +58,18 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   return {
     title,
     detail,
-    realmName: next?.name ?? REALMS[state.realmIndex].name,
     gates,
-    trialGate: missing.find((gate) => gate.id === 'trial_tower'),
-    missing: missing.slice(0, 3),
-    hiddenCount: Math.max(0, missing.length - 3),
+    trialGate,
     ready,
     requiresLightning: !minor && (!!next?.tribulation || requiresAscension),
     minor,
     requiresAscension,
-    ritualInProgress,
   };
 }
 
 export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean) {
   const unlocked = new Set(state.unlockedSystems);
-  const systems: AttentionMap<SystemId> = {};
-  const domains: AttentionMap<DomainId> = {};
+  const systems: Partial<Record<SystemId, AttentionItem[]>> = {};
   const focus: AttentionItem[] = [];
   const todo: AttentionItem[] = [];
   const add = (level: AttentionItem['level'], system: SystemId, label: string, count: number) => {
@@ -109,12 +99,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'laws', '可织入法则', Number(!!nextWeavableLaw(state)));
 
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
-  for (const domain of SYSTEM_DOMAINS) {
-    const items = [...domain.systems].flatMap((system) => systems[system] ?? []);
-    if (items.length > 0) domains[domain.id] = items;
-  }
-
   const shortcut = focus.find((item) => item.system !== 'meridian') ??
     todo.find((item) => item.system === 'clones' && item.label === '待办游历与拍卖信札');
-  return { systems, domains, focus, todo, shortcut };
+  return { systems, shortcut };
 }

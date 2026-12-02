@@ -116,7 +116,6 @@ export type SchoolId = keyof typeof schools;
 export const SCHOOLS: Record<SchoolId, School> = schools;
 export const schoolMinRealm = (school: School) => school.minRealm ?? 2;
 export const SCHOOL_LIST = Object.entries(SCHOOLS) as [SchoolId, School][];
-export const SCHOOL_TRIAL_MAP = Object.fromEntries(SCHOOL_LIST.flatMap(([, school]) => school.trials.map((trial) => [trial.id, trial])));
 
 function swordStar(state: GameState) {
   return Math.max(0,
