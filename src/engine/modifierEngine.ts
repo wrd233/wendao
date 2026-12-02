@@ -1,3 +1,4 @@
+import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
 import { realmForce } from '../data/heartDemon';
 import { schoolRankScale } from '../data/schools';
@@ -65,7 +66,10 @@ export function computeDerivedStats(
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
   const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
   const { qiPower, physique, swordDao, spiritSense, fortune, karmaBane } = attributes;
-  const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier;
+  const star = (id: Parameters<typeof hasConstellation>[1]) => hasConstellation(state, id);
+  const tianfu = star('tianfu') ? 1.12 ** active.size : 1;
+  const dual = hasStarCore(state, 'dual_core');
+  const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
 
   // 跨系统桥接
   const baneTalent = hasTalent(state, 'alchemy_bane');
@@ -86,16 +90,18 @@ export function computeDerivedStats(
   const spiritMax = computeStat('spiritMax', modifiers);
   // 升星带来的小数剑数转入攻速，使整柄飞剑之间仍有成长。
   const effectiveSwordCount = computeStat('swordCount', modifiers);
-  const swordCount = style.heavySword ? 1 : Math.max(1, Math.floor(effectiveSwordCount));
+  const swordCount = style.heavySword ? 1 : Math.max(1, Math.floor(effectiveSwordCount / (star('qisha') ? 2 : 1)));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
-    (style.heavySword ? 1 : effectiveSwordCount / swordCount);
+    (style.heavySword ? 1 : effectiveSwordCount / ((star('qisha') ? 2 : 1) * swordCount)) * (star('qisha') ? 1.85 : 1);
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune.value) : 0;
-  const critChance = Math.min(0.95, computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion);
+  const rawCrit = computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
+  const critChance = Math.min(.95, rawCrit);
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus + .95 * fortuneConversion;
-  const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1);
+  const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1) * (star('qinglong') ? 1.50 : 1) *
+    (hasStarCore(state, 'dawn_core') ? 1 + .25 * spiritMax / (spiritMax + 500) : 1);
   const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
-  const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier;
+  const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier * (star('tanlang') ? 2 : 1);
 
   const resonance = spiritResonance(state);
   const temper = Math.sqrt(state.bodyTemperExp / BODY_TEMPER_SCALE);
@@ -104,18 +110,19 @@ export function computeDerivedStats(
   if (hasTalent(state, 'body_blood')) modifiers.push({
     id: 'body_blood', source: '气血如洪', stat: 'swordDamage', bucket: 'flat', value: physique.value * .12,
   });
+  if (dual) modifiers.push({ id: 'dual_core', source: '双轨星核', stat: 'swordDamage', bucket: 'flat', value: .06 * spiritMax });
   const combatLayers: CombatLayers = {
-    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * resonance * temperedMight),
-    poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1)),
-    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * resonance * temperedMight),
-    thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus)),
+    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * resonance * temperedMight * tianfu),
+    poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1) * tianfu),
+    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * resonance * temperedMight * tianfu),
+    thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus) * tianfu),
     sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
-      compression: sect.compression, result: sect.damage * realmForce(state.realmIndex) ** .48 },
+      compression: sect.compression, result: sect.damage * realmForce(state.realmIndex) ** .48 * tianfu },
   };
 
   return {
     attributes,
-    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1),
+    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1),
     playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard),
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
@@ -134,8 +141,9 @@ export function computeDerivedStats(
     caveLaserDps: combatLayers.laser.result,
     sectFormationDps: combatLayers.sect.result,
     thunderDamageMultiplier: combatLayers.thunder.result,
-    ultimateDamageMultiplier: computeStat('ultimateDamageMultiplier', modifiers) * karmaBane.effects.ultimateMultiplier,
-    swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers)),
+    ultimateDamageMultiplier: computeStat('ultimateDamageMultiplier', modifiers) * karmaBane.effects.ultimateMultiplier * tianfu * (star('ziwei') ? 1.15 + state.realmIndex * .03 : 1),
+    swordTrueFraction: Math.min(.6, computeStat('swordTrueFraction', modifiers) + (star('qisha') ? .30 : 0) + (dual ? .10 : 0) +
+      (hasStarCore(state, 'eclipse_core') ? .06 * Math.min(4, computeStat('ultimateDamageMultiplier', modifiers)) : 0)),
     herbGrowthSpeed,
     furnaceSpeed: (destiny?.bonuses?.furnaceSpeed ?? 1) * tower.furnaceRate * (hasFurnaceClone(state) ? cloneJobSpeed(state, 'furnace') : 1),
     tower,
@@ -143,6 +151,7 @@ export function computeDerivedStats(
     breakthroughSuccessBonus,
     dropRateMultiplier,
     activeTriggers,
+    stars: constellationCombat(state, Math.max(0, rawCrit - .95)),
     talentCombat: {
       redCrit: hasTalent(state, 'sword_break'),
       killStreak: hasTalent(state, 'sword_streak'),

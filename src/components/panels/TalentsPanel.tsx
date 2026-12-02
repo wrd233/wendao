@@ -36,6 +36,7 @@ const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; rune:
   spirit: { short: '神念', pigment: '#a855f7', rune: '念' },
   body: { short: '体修', pigment: '#e5534b', rune: '体' },
   thunder: { short: '雷火', pigment: '#e5b95c', rune: '雷' },
+  outer: { short: '辅星', pigment: '#b9c9ed', rune: '垣' },
   hybrid: { short: '跨系融合', pigment: '#4fd1c5', rune: '合' },
 };
 

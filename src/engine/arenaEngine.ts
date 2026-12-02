@@ -1,3 +1,4 @@
+import { grantStarCore } from './constellationEngine';
 import { ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, PRESTIGE_PER_MASTER, type MasterId } from '../data/arena';
 import type { GameState } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
@@ -28,6 +29,7 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
   const { style, reward: { stones, tokens, prize, bonusBlueprint, spiritFire } } = ARENA_MASTER_MAP[masterId];
   const next = {
     ...(spiritFire && !state.spiritFires.includes(spiritFire) ? { spiritFires: [...state.spiritFires, spiritFire] } : {}),
+    ownedStarCores: grantStarCore(state, state.defeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core'),
     defeatedMasters: [...state.defeatedMasters, masterId],
     spiritStones: state.spiritStones + stones,
     immortalSeekTokens: state.immortalSeekTokens + tokens,
@@ -60,6 +62,7 @@ export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPl
     damageReduction: stats.playerDamageReduction,
     swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
+    stars: stats.stars,
     critChance: stats.critChance,
     thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
     poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),

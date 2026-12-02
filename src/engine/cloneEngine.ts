@@ -1,3 +1,4 @@
+import { hasConstellation } from './constellationEngine';
 import { hasTalent, spiritResonance } from './talentEngine';
 import {
   CLONE_JOBS, FRAGMENT_RELIC, FRAGMENTS_PER_RELIC, JOURNEY_EVENTS, JOURNEY_MAP, MAX_JOURNEY_NOTICES,
@@ -29,7 +30,7 @@ export function hasFurnaceClone(state: GameState): boolean {
 }
 
 export function cloneJobSpeed(state: GameState, job: CloneJob): number {
-  const speed = (hasTalent(state, 'spirit_clones') ? 2 : 1) * spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1);
+  const speed = (hasTalent(state, 'spirit_clones') ? 2 : 1) * spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1);
   if (job !== 'tower' && job !== 'travel') return job === 'furnace' ? speed : 1;
   const resonance = sectResonance(state.daoUpgrades.dao_sect_resonance);
   return speed * resonance * (job === 'travel' ? (destinyBonuses(state)?.travelSpeed ?? 1) : 1);

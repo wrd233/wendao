@@ -1,3 +1,7 @@
+import type { ConstellationId } from '../data/constellations';
+import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
+import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
+import { isBattleActive } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
@@ -9,7 +13,7 @@ import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
 import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank, schoolLegacy } from '../engine/schoolEngine';
-import { goldenPill, hasTalent, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, hasTalent, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
@@ -181,6 +185,12 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
 export interface GameActions {
   tick: (dtSec: number) => void;
   unlockTalent: (nodeId: string) => boolean;
+  lightConstellation: (id: ConstellationId) => boolean;
+  setConstellationActive: (id: ConstellationId, active: boolean) => boolean;
+  socketStarCore: (slot: number, id: StarCoreId | null) => boolean;
+  saveTalentPreset: (slot: number, name: string) => boolean;
+  renameTalentPreset: (slot: number, name: string) => boolean;
+  applyTalentPreset: (slot: number) => boolean;
   respecTalents: () => boolean;
   convertDeductionToTalentPoint: () => boolean;
   createMasterDuel: (masterId: MasterId, options?: DuelOptions) => DuelEngine | null;
@@ -469,6 +479,58 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       set({ ...next, rewardedTalentKeystones: [...state.rewardedTalentKeystones, nodeId],
         ...queueCuratedPick({ ...state, ...next }, TALENT_BRANCHES[node.branch].archetype) });
     } else set(next);
+    get().saveNow();
+    return true;
+  },
+
+  lightConstellation: (id) => {
+    const next = lightConstellation(get(), id);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  setConstellationActive: (id, active) => {
+    if (isBattleActive()) return false;
+    const next = setConstellationActive(get(), id, active);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  socketStarCore: (slot, id) => {
+    const state = get();
+    if (isBattleActive()) return false;
+    const next = socketStarCore(state, slot, id);
+    if (!next || !validTalentConnections({ ...state, ...next })) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  saveTalentPreset: (slot, name) => {
+    const next = saveTalentPreset(get(), slot, name);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  renameTalentPreset: (slot, name) => {
+    const next = renameTalentPreset(get(), slot, name);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  applyTalentPreset: (slot) => {
+    if (isBattleActive()) return false;
+    const next = applyTalentPreset(get(), slot);
+    if (!next) return false;
+    set(next);
     get().saveNow();
     return true;
   },
@@ -1197,9 +1259,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (wave <= 0 || wave % TOWER_BOSS_INTERVAL !== 0 || wave > state.bestTowerWave + 1) return;
     const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
     const firstBossDefeat = wave > state.towerTokenWave;
-    if (!patch && !firstBossDefeat) return;
+    const core = TOWER_STAR_CORES[wave];
+    if (!patch && !firstBossDefeat && !core) return;
     set({
       ...patch,
+      ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
       ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + 1 } : {}),
     });
     get().saveNow();
@@ -1339,6 +1403,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ascensionCount: s.ascensionCount,
         immortalSource: s.immortalSource,
         immortalTalents: s.immortalTalents,
+        ownedStarCores: s.ownedStarCores,
         abyssBestWave: s.abyssBestWave,
         immortalRank: s.immortalRank,
         towerPeakWave: towerHistory(s),

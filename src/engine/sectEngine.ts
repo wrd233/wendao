@@ -1,3 +1,4 @@
+import { hasConstellation } from './constellationEngine';
 import { hasTalent, spiritResonance } from './talentEngine';
 import { HERB_MAP } from '../data/herbs';
 import { SOFT_CAPS } from '../data/balance';
@@ -126,7 +127,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
 
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
-  const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1);
+  const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1);
   const faithMultiplier = resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {

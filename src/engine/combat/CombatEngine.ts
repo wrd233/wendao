@@ -1,3 +1,5 @@
+import { StarBattle } from './starBattle';
+import { setBattleActive } from './battleActivity';
 import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
 import { inkSynth } from '../../audio/inkSynth';
 import { towerHerbs } from '../../data/herbs';
@@ -141,6 +143,7 @@ interface CombatStats {
   dropRate: number;
   triggers: ReadonlySet<TriggerRule['effectKey']>;
   laws: NonNullable<DerivedStats['lawRules']>;
+  stars: DerivedStats['stars'];
   talents: DerivedStats['talentCombat'];
   style: DerivedStats['style'];
 }
@@ -231,6 +234,8 @@ export class CombatEngine {
   private sectTimer = 0;
   private ultimateCharge = 35;
   private swordIntentStacks = 0;
+  private starBattle = new StarBattle();
+  private constellationFirstStrike = true;
   private talentKillStreak = 0;
   private talentKillTimer = 0;
   private kills = 0;
@@ -316,6 +321,9 @@ export class CombatEngine {
   public startRun(startWave = 1): void {
     if (this.running) return;
     this.running = true;
+    setBattleActive(this, true);
+    this.starBattle = new StarBattle();
+    this.constellationFirstStrike = true;
     this.medicine = this.callbacks.consumeBattlePills?.() ?? NO_MEDICINE;
     this.furyLeft = this.medicine.fury ? 35 : 0;
     this.savedByPill = false;
@@ -384,6 +392,7 @@ export class CombatEngine {
   public stopRun(emit = true): void {
     if (this.running) {
       this.running = false;
+      setBattleActive(this, false);
       this.pausedForBoon = false;
       this.encounter = null;
       this.pendingBoonChoices = [];
@@ -411,6 +420,7 @@ export class CombatEngine {
       this.rafId = null;
     }
     this.running = false;
+    setBattleActive(this, false);
   }
 
   public isFighting(): boolean {
@@ -642,6 +652,7 @@ export class CombatEngine {
       triggers,
       laws: base.lawRules ?? {},
       talents: base.talentCombat,
+      stars: base.stars,
       style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
@@ -675,6 +686,13 @@ export class CombatEngine {
 
   private update(dt: number): void {
     const stats = this.getEffectiveCombatStats();
+    if (this.starBattle.advance(dt, stats.stars, this.playerMaxHp)) {
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      if (target) {
+        this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 110, life: .4, maxLife: .4 });
+        this.damageArea(target, 110, 6, stats.swordDamage * 3.5, false, 'true', '#bff9dd', stats);
+      }
+    }
     this.shake = this.shake > .05 ? this.shake * Math.exp(-17 * dt) : 0;
     this.soundCooldown = Math.max(0, this.soundCooldown - dt);
     this.talentKillTimer = Math.max(0, this.talentKillTimer - dt);
@@ -795,7 +813,7 @@ export class CombatEngine {
     if (!this.running) return;
     this.updateHazards(dt, stats);
     if (!this.running) return;
-    this.updateEnemyShots(dt, stats);
+    if (!this.starBattle.frozen) this.updateEnemyShots(dt, stats);
     if (!this.running) return;
 
     // 8. 拾取灵珠磁吸
@@ -1221,6 +1239,19 @@ export class CombatEngine {
         }
       }
     }
+    const stars = stats.stars;
+    if (stars?.firstStrike && stars.firstStrike > 1 && this.constellationFirstStrike) {
+      this.constellationFirstStrike = false;
+      this.damageEnemy(enemy, sword.damage * (stars.firstStrike - 1), false, 'true', '#ff9069', stats);
+    }
+    if (stars?.burn) this.damageEnemy(enemy, sword.damage * stars.burn, false, 'true', '#f17842', stats);
+    if (stars?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * stars.leech);
+    if (sword.critCount && stars?.lightning) {
+      const nearby = this.findNearestEnemy(enemy.x, enemy.y);
+      this.spawnThunder(enemy, stats.swordDamage * .7, stats);
+      if (nearby && nearby !== enemy) this.spawnThunder(nearby, stats.swordDamage * .7, stats);
+    }
+    if (sword.critCount && stars?.redCrit) this.damageEnemy(enemy, sword.critDamage * .48, true, 'true', '#ff9069', stats);
     if (stats.swordTrueFraction > 0) this.damageEnemy(enemy, sword.damage * stats.swordTrueFraction, false, 'true', '#f4deaf', stats);
     if (stats.toxicity > 5 && stats.poisonMult > 1.05) {
       this.damageEnemy(enemy, sword.damage * .25 * (stats.poisonMult - 1), false, 'poison', '#c084fc', stats);
@@ -1487,7 +1518,10 @@ export class CombatEngine {
 
   private damagePlayer(amount: number, stats: CombatStats): void {
     const danger = this.segment.abyss?.threat.danger ?? 1;
-    this.playerHp = Math.max(0, this.playerHp - amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction));
+    const damage = amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
+    const absorbed = this.starBattle.absorb(damage);
+    this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
+    if (absorbed > 0) this.damageArea(this.player, 155, 5, stats.swordDamage * .65, false, 'true', '#4fd1c5', stats);
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp > 0 && stats.style?.rebound) {

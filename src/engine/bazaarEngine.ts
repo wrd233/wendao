@@ -1,3 +1,4 @@
+import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { rollRelicAffixes } from './gearDepthEngine';
 import {
@@ -88,7 +89,7 @@ export function lockedBazaarSlots(bazaar: BazaarState) {
 }
 
 export function oddityChance(state: GameState, fortune: number) {
-  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1));
+  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1) * (hasConstellation(state, 'tianji') ? 2 : 1));
 }
 
 function rollOddity(state: GameState, fortune: number, discount: number, random: () => number, now: number) {
@@ -107,7 +108,8 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   if (state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const locked = new Set(bazaar.slots.filter((slot) => slot.locked).map((slot) => slot.productId));
-  const discount = combineBazaarDiscount(schoolBazaarDiscount(state.activeSchoolId, state.schoolRank), hasTalent(state, 'fortune_broker') ? .20 : 0);
+  const discount = combineBazaarDiscount(combineBazaarDiscount(schoolBazaarDiscount(state.activeSchoolId, state.schoolRank),
+    hasTalent(state, 'fortune_broker') ? .20 : 0), hasConstellation(state, 'tianji') ? .15 : 0);
   let specialty = bazaar.slots[BAZAAR_SLOT_COUNT];
   if (state.activeSchoolId && !specialty.locked) {
     const stock = SCHOOLS[state.activeSchoolId].stock.filter((id) => !locked.has(id)).map((id) => BAZAAR_PRODUCT_MAP[id]);

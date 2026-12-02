@@ -3,6 +3,9 @@ import {
   type TalentBranch, type TalentNode,
 } from '../data/talents';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
+import { CONSTELLATION_POINT_COST } from '../data/constellations';
+import { constellationSlots, hasStarCore, normalizeStarCoreSockets, palaceAmplification, palaceInvestment, starRank,
+  TALENT_PRESET_LIMIT, type TalentPreset } from './constellationEngine';
 import type { GameState } from '../types/game';
 
 export const hasTalent = (state: Pick<GameState, 'unlockedTalents'>, id: string) => state.unlockedTalents.includes(id);
@@ -21,30 +24,105 @@ export function realmTalentMilestones(realmIndex: number) {
 }
 
 export function branchInvestment(unlocked: readonly string[], branch: TalentBranch) {
-  return unlocked.filter((id) => TALENT_MAP[id].branch === branch).length;
+  return unlocked.filter((id) => TALENT_MAP[id]?.branch === branch).length;
 }
 
-export function talentBranchGate(unlocked: readonly string[], node: TalentNode) {
-  if (node.exclusiveGroup && unlocked.some((id) => TALENT_MAP[id].exclusiveGroup === node.exclusiveGroup)) return 'sealed';
-  if (node.hybridBranches?.some((branch) => branchInvestment(unlocked, branch) < 3)) return 'fusion';
+export function talentBranchGate(state: GameState, node: TalentNode, fusionThreshold = 5) {
+  if (node.exclusiveGroup && state.unlockedTalents.some((id) => id !== node.id && TALENT_MAP[id]?.exclusiveGroup === node.exclusiveGroup)) return 'sealed';
+  if (node.hybridBranches?.some((branch) => palaceInvestment(state, branch) < fusionThreshold)) return 'fusion';
   return null;
 }
 
-export function talentUnlockStatus(state: GameState, node: TalentNode) {
-  if (hasTalent(state, node.id)) return 'unlocked';
+function connected(state: GameState, node: TalentNode) {
+  return (!node.requires || hasTalent(state, node.requires)) &&
+    (!node.requiresAny || node.requiresAny.some((id) => hasTalent(state, id)));
+}
+
+function canSkipConnection(state: GameState, node: TalentNode) {
+  return !node.apex && hasStarCore(state, 'boundary_core') &&
+    state.unlockedTalents.every((id) => id === node.id || connected(state, TALENT_MAP[id]));
+}
+
+export function talentUnlockStatus(state: GameState, node: TalentNode, fusionThreshold = 5) {
+  if (starRank(state, node.id) >= node.maxRank) return 'unlocked';
   if (state.realmIndex < node.minRealm) return 'realm';
-  if (node.requires && !hasTalent(state, node.requires)) return 'prerequisite';
-  const branchGate = talentBranchGate(state.unlockedTalents, node);
+  if (!connected(state, node) && !canSkipConnection(state, node)) return 'prerequisite';
+  const branchGate = talentBranchGate(state, node, fusionThreshold);
   if (branchGate) return branchGate;
   if (state.talentPoints < node.cost) return 'points';
   return 'available';
 }
 
-export function unlockTalent(state: GameState, nodeId: string) {
+export function unlockTalent(state: GameState, nodeId: string, fusionThreshold = 5) {
   if (!Object.hasOwn(TALENT_MAP, nodeId)) return null;
   const node = TALENT_MAP[nodeId];
-  if (talentUnlockStatus(state, node) !== 'available') return null;
-  return { talentPoints: state.talentPoints - node.cost, unlockedTalents: [...state.unlockedTalents, node.id] };
+  if (talentUnlockStatus(state, node, fusionThreshold) !== 'available') return null;
+  return {
+    talentPoints: state.talentPoints - node.cost,
+    talentRanks: { ...state.talentRanks, [nodeId]: starRank(state, nodeId) + 1 },
+    unlockedTalents: hasTalent(state, nodeId) ? state.unlockedTalents : [...state.unlockedTalents, nodeId],
+  };
+}
+
+const legacyFusions = new Set(['fusion_venom', 'fusion_cave', 'fusion_body', 'fusion_sword', 'fusion_alchemy', 'fusion_spirit']);
+
+export function normalizeTalentAllocation(state: GameState, ranks: Record<string, number>, legacyCompatible = true) {
+  let next = { ...state, talentRanks: {}, unlockedTalents: [],
+    talentPoints: Math.max(0, state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST) } as GameState;
+  // Try connected nodes first so a saved break in the graph does not consume an extra bypass.
+  for (const useBypass of [false, true]) {
+    for (const node of Object.values(TALENT_MAP)) {
+      if (!useBypass && !connected(next, node)) continue;
+      const target = Math.min(node.maxRank, Math.floor(ranks[node.id] ?? 0));
+      for (let rank = starRank(next, node.id); rank < target; rank++) {
+        const allocation = unlockTalent(next, node.id, legacyCompatible && legacyFusions.has(node.id) ? 3 : 5);
+        if (!allocation) break;
+        next = { ...next, ...allocation };
+      }
+    }
+  }
+  return { talentPoints: next.talentPoints, talentRanks: next.talentRanks, unlockedTalents: next.unlockedTalents };
+}
+
+export function talentModifiers(state: GameState) {
+  return state.unlockedTalents.flatMap((id) => {
+    const node = TALENT_MAP[id];
+    const scale = starRank(state, id) * palaceAmplification(state, node.branch);
+    return node.modifiers.map((mod) => ({
+      ...mod, value: mod.bucket === 'more' ? 1 + (mod.value - 1) * scale : mod.value * scale,
+    }));
+  });
+}
+
+export function saveTalentPreset(state: GameState, index: number, name: string) {
+  if (!Number.isInteger(index) || index < 0 || index >= TALENT_PRESET_LIMIT || !name.trim()) return null;
+  const preset: TalentPreset = {
+    name: name.trim().slice(0, 32), talentRanks: Object.fromEntries(state.unlockedTalents.map((id) => [id, starRank(state, id)])),
+    activeConstellations: [...state.activeConstellations], starCoreSockets: [...state.starCoreSockets],
+  };
+  return { talentPresets: state.talentPresets.map((current, slot) => slot === index ? preset : current) };
+}
+
+export function renameTalentPreset(state: GameState, index: number, name: string) {
+  const preset = state.talentPresets[index];
+  return preset && name.trim() ? {
+    talentPresets: state.talentPresets.map((current, slot) => slot === index ? { ...preset, name: name.trim().slice(0, 32) } : current),
+  } : null;
+}
+
+export function applyTalentPreset(state: GameState, index: number) {
+  const preset = state.talentPresets[index];
+  if (!preset) return null;
+  const starCoreSockets = normalizeStarCoreSockets(state, preset.starCoreSockets);
+  const allocation = normalizeTalentAllocation({ ...state, starCoreSockets }, preset.talentRanks);
+  if (Object.entries(preset.talentRanks).some(([id, rank]) => allocation.talentRanks[id] !== rank)) return null;
+  const activeConstellations = preset.activeConstellations.filter((id) => state.litConstellations.includes(id)).slice(0, constellationSlots(state));
+  return { ...allocation, activeConstellations, starCoreSockets };
+}
+
+export function validTalentConnections(state: GameState) {
+  const unconnected = state.unlockedTalents.filter((id) => !connected(state, TALENT_MAP[id]));
+  return !unconnected.length || (unconnected.length === 1 && canSkipConnection(state, TALENT_MAP[unconnected[0]]));
 }
 
 export const deductionTalentCost = (state: GameState) => 12 * (1 + state.deductionTalentExchanges);
@@ -62,7 +140,7 @@ export const talentRespecCost = (state: GameState) => state.talentRespecs === 0 
 export function respecTalents(state: GameState) {
   const cost = talentRespecCost(state);
   if (!state.unlockedTalents.length || state.spirit < cost) return null;
-  return { spirit: state.spirit - cost, talentPoints: state.talentPointsEarned, unlockedTalents: [],
+  return { spirit: state.spirit - cost, talentPoints: state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST, unlockedTalents: [], talentRanks: {},
     talentRespecs: state.talentRespecs + 1 };
 }
 
@@ -70,7 +148,7 @@ export function primaryTalentWish(state: GameState) {
   const invested = new Map<TalentBranch, number>();
   for (const id of state.unlockedTalents) {
     const node = TALENT_MAP[id];
-    if (node.branch !== 'path' && node.branch !== 'hybrid') invested.set(node.branch, (invested.get(node.branch) ?? 0) + node.cost);
+    if (node.branch !== 'path' && node.branch !== 'hybrid' && node.branch !== 'outer') invested.set(node.branch, (invested.get(node.branch) ?? 0) + node.cost * starRank(state, id));
   }
   const main = [...invested].sort((left, right) => right[1] - left[1])[0];
   return main ? TALENT_BRANCHES[main[0]].archetype : null;

@@ -1,0 +1,91 @@
+import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
+import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
+import { IMMORTAL_REALM_INDEX } from '../data/realms';
+import { TALENT_MAP, type TalentBranch } from '../data/talents';
+import type { GameState } from '../types/game';
+
+export interface TalentPreset {
+  name: string;
+  talentRanks: Record<string, number>;
+  activeConstellations: ConstellationId[];
+  starCoreSockets: (StarCoreId | null)[];
+}
+
+export const TALENT_PRESET_LIMIT = 3;
+export const emptyStarCoreSockets = (): (StarCoreId | null)[] => STAR_CORE_REALMS.map(() => null);
+
+export function starRank(state: Pick<GameState, 'talentRanks' | 'unlockedTalents'>, id: string) {
+  return state.talentRanks[id] ?? Number(state.unlockedTalents.includes(id));
+}
+
+export function palaceInvestment(state: Pick<GameState, 'talentRanks' | 'unlockedTalents'>, palace: TalentBranch) {
+  return state.unlockedTalents.reduce((ranks, id) => ranks + (TALENT_MAP[id]?.branch === palace ? starRank(state, id) : 0), 0);
+}
+
+export function constellationAffinity(state: GameState): Record<ConstellationId, number> {
+  return Object.fromEntries(CONSTELLATIONS.map(({ id, palaces }) =>
+    [id, palaces.reduce((sum, palace) => sum + palaceInvestment(state, palace), 0)])) as Record<ConstellationId, number>;
+}
+
+export const constellationSlots = (state: Pick<GameState, 'realmIndex' | 'ascensionCount'>) =>
+  state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0 ? 4 : 3;
+
+export const hasConstellation = (state: Pick<GameState, 'activeConstellations'>, id: ConstellationId) =>
+  state.activeConstellations.includes(id);
+
+export function lightConstellation(state: GameState, id: ConstellationId) {
+  if (!Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
+      state.talentPoints < CONSTELLATION_POINT_COST || constellationAffinity(state)[id] < CONSTELLATION_MAP[id].affinity) return null;
+  return { talentPoints: state.talentPoints - CONSTELLATION_POINT_COST, litConstellations: [...state.litConstellations, id] };
+}
+
+export function setConstellationActive(state: GameState, id: ConstellationId, active: boolean) {
+  if (!active) return { activeConstellations: state.activeConstellations.filter((star) => star !== id) };
+  if (!state.litConstellations.includes(id) || state.activeConstellations.includes(id) ||
+      state.activeConstellations.length >= constellationSlots(state)) return null;
+  return { activeConstellations: [...state.activeConstellations, id] };
+}
+
+export const hasStarCore = (state: Pick<GameState, 'starCoreSockets'>, id: StarCoreId) => state.starCoreSockets.includes(id);
+
+export function grantStarCore(state: Pick<GameState, 'ownedStarCores'>, id: StarCoreId) {
+  return state.ownedStarCores.includes(id) ? state.ownedStarCores : [...state.ownedStarCores, id];
+}
+
+export function normalizeStarCoreSockets(state: Pick<GameState, 'realmIndex' | 'ownedStarCores'>, sockets: readonly unknown[]) {
+  const used = new Set<StarCoreId>();
+  return STAR_CORE_REALMS.map((realm, index): StarCoreId | null => {
+    const id = sockets[index] as StarCoreId;
+    if (state.realmIndex < realm || !state.ownedStarCores.includes(id) || used.has(id)) return null;
+    used.add(id);
+    return id;
+  });
+}
+
+export function socketStarCore(state: GameState, index: number, id: StarCoreId | null) {
+  if (STAR_CORE_REALMS[index] === undefined || state.realmIndex < STAR_CORE_REALMS[index] ||
+      (id && (!Object.hasOwn(STAR_CORE_MAP, id) || !state.ownedStarCores.includes(id)))) return null;
+  const starCoreSockets = state.starCoreSockets.map((core, slot) => slot === index ? id : id === core ? null : core);
+  return { starCoreSockets };
+}
+
+export function palaceAmplification(state: GameState, palace: TalentBranch) {
+  return STAR_CORES.some((core) => 'palace' in core && core.palace === palace && hasStarCore(state, core.id)) ? 1.25 : 1;
+}
+
+export function constellationCombat(state: GameState, overflowCrit: number) {
+  const active = (id: ConstellationId) => hasConstellation(state, id);
+  const pace = hasStarCore(state, 'constellation_core') ? 1.45 : 1;
+  return {
+    swordRainInterval: active('pojun') ? 8 / pace : 0,
+    freezeInterval: active('taiyin') ? 14 / pace : 0,
+    shieldInterval: active('xuanwu') ? 12 / pace : 0,
+    quickDash: active('taiyin') ? .25 : 0,
+    shieldFraction: active('xuanwu') ? .18 : 0,
+    leech: active('tanlang') ? Math.min(.12, overflowCrit * .25) : 0,
+    lightning: active('qinglong'),
+    burn: active('zhuque') ? (state.spiritFire ? .27 : .18) : 0,
+    firstStrike: active('baihu') ? 1.65 : 1,
+    redCrit: active('baihu'),
+  };
+}

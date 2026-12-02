@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BAZAAR_PRODUCT_MAP } from '../data/bazaar';
 import { REALMS } from '../data/realms';
 import { SCHOOL_LIST, SCHOOL_RANK_DUELS, SCHOOLS, type SchoolId } from '../data/schools';
-import { TALENT_BRANCHES, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
+import { STAR_PALACES, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
 import type { GameState } from '../types/game';
 import { addSchoolBazaarSlot } from './bazaarEngine';
 import { computeDerivedStats } from './modifierEngine';
@@ -26,14 +26,15 @@ function advanceStars(state: GameState, ...ids: string[]) {
 
 describe('七脉星盘与隐世山门', () => {
   it('七条星枝各有互斥选择，保存封缄并洗点重选', () => {
-    expect(TALENT_POINT_LIMIT).toBe(44);
-    const sides = Object.keys(TALENT_BRANCHES).filter((branch) => branch !== 'path' && branch !== 'hybrid');
+    expect(TALENT_POINT_LIMIT).toBe(96);
+    const sides = STAR_PALACES;
     expect(sides).toHaveLength(7);
     for (const branch of sides) {
       const nodes = TALENT_NODES.filter((node) => node.branch === branch);
-      expect(nodes).toHaveLength(8);
+      expect(nodes).toHaveLength(16);
       const [a, b] = nodes.filter((node) => node.exclusiveGroup);
-      const prerequisites = ['path_breath', ...nodes.filter((node) => !node.exclusiveGroup).slice(0, 3).map((node) => node.id)];
+      const prerequisites: string[] = [];
+      for (let id = a.requires; id; id = TALENT_MAP[id].requires) prerequisites.unshift(id);
       const state = advanceStars(base(), ...prerequisites, a.id);
       expect(talentUnlockStatus(state, b)).toBe('sealed');
       expect(unlockTalent(state, b.id)).toBeNull();
@@ -46,11 +47,11 @@ describe('七脉星盘与隐世山门', () => {
     }
   });
 
-  it('跨系各需三星，独孤重剑与九转金丹改变实际数值', () => {
-    expect(TALENT_NODES.filter(({ branch }) => branch === 'hybrid')).toHaveLength(6);
-    const sword = advanceStars(base(), 'path_breath', 'sword_pair', 'sword_warmth', 'sword_break');
+  it('跨系各需五重，独孤重剑与九转金丹改变实际数值', () => {
+    expect(TALENT_NODES.filter(({ branch }) => branch === 'hybrid')).toHaveLength(10);
+    const sword = advanceStars(base(), 'path_breath', 'sword_pair', 'sword_warmth', 'sword_break', 'sword_streak', 'sword_infinite');
     expect(talentUnlockStatus(sword, TALENT_MAP.fusion_venom)).toBe('fusion');
-    const combined = advanceStars(sword, 'alchemy_fire', 'alchemy_herbs', 'alchemy_stars', 'fusion_venom');
+    const combined = advanceStars(sword, 'alchemy_fire', 'alchemy_herbs', 'alchemy_stars', 'alchemy_waste', 'alchemy_bane', 'fusion_venom');
     const heavy = advanceStars(combined, 'sword_great', 'alchemy_gold');
     const before = computeDerivedStats(combined);
     const after = computeDerivedStats(heavy);

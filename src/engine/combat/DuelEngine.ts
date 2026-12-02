@@ -1,3 +1,5 @@
+import { StarBattle } from './starBattle';
+import { setBattleActive } from './battleActivity';
 import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
 import {
   confineDuelPoint, duelAngle, DUEL_HEIGHT, DUEL_WIDTH, planDuelPattern,
@@ -18,6 +20,7 @@ const TURRET_RADIUS = 15;
 
 export interface DuelPlayerStats {
   maxHp: number;
+  stars?: import('../../types/modifiers').DerivedStats['stars'];
   swordDamage: number;
   swordInterval: number;
   ultimateDamage: number;
@@ -111,6 +114,7 @@ const MOVEMENT_KEYS = {
 type MovementKey = keyof typeof MOVEMENT_KEYS;
 
 export class DuelEngine {
+  private readonly starBattle = new StarBattle();
   private player: Actor;
   private opponent: Actor;
   private result: DuelResult | null = null;
@@ -181,10 +185,14 @@ export class DuelEngine {
     this.resizeObserver = new ResizeObserver(this.resizeCanvas);
     this.resizeObserver.observe(canvas);
     this.resizeCanvas();
-    if (!this.result) this.frameId = requestAnimationFrame(this.animate);
+    if (!this.result) {
+      setBattleActive(this, true);
+      this.frameId = requestAnimationFrame(this.animate);
+    }
   }
 
   stop() {
+    setBattleActive(this, false);
     if (!this.ctx) return;
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
@@ -227,7 +235,7 @@ export class DuelEngine {
     const target = this.manualTarget();
     if (target && distance(from, target) > 1) this.facing = duelAngle(from, target);
     const to = confineDuelPoint(move(from, this.facing, DASH_DISTANCE));
-    this.dashCooldown = DASH_COOLDOWN * (1 - this.medicine.wind) * (1 - (this.stats.style?.affixWind ?? 0));
+    this.dashCooldown = DASH_COOLDOWN * (1 - (this.stats.stars?.quickDash ?? 0)) * (1 - this.medicine.wind) * (1 - (this.stats.style?.affixWind ?? 0));
     this.dashImmunity = DASH_IMMUNITY;
     this.perfectOnDash = false;
     this.dashTrailTimeLeft = .23;
@@ -295,6 +303,11 @@ export class DuelEngine {
     }
 
     this.elapsed += STEP;
+    if (this.starBattle.advance(STEP, this.stats.stars, this.stats.maxHp)) {
+      this.damageOpponent(this.stats.swordDamage * 3.5);
+      this.ultimateFlash = .25;
+      if (this.result) return;
+    }
     this.rage = Math.min(100, this.rage + 3.4 * STEP * (this.stats.style?.rageRate ?? 1));
     this.dashCooldown = Math.max(0, this.dashCooldown - STEP);
     this.dashImmunity = Math.max(0, this.dashImmunity - STEP);
@@ -449,6 +462,10 @@ export class DuelEngine {
     const shots = this.shots;
     this.shots = [];
     for (const shot of shots) {
+      if (shot.kind !== 'sword' && this.starBattle.frozen) {
+        this.shots.push(shot);
+        continue;
+      }
       const from = { x: shot.x, y: shot.y };
       shot.x += shot.vx * STEP;
       shot.y += shot.vy * STEP;
@@ -472,7 +489,12 @@ export class DuelEngine {
             ? shot.damage * .5 * style.thunderChains * (this.stats.thunderPower ?? 1) : 0;
           const storm = style?.stormChance && Math.random() < style.stormChance ? shot.damage * .9 : 0;
           const poison = style?.plague || style?.duskPoison ? shot.damage * .24 * (this.stats.poisonPower ?? 1) : 0;
-          this.damageOpponent(shot.damage * (reflect ? .24 + .76 * (style?.affixPierce ?? 0) : 1) + thunder + storm + poison);
+          const stars = this.stats.stars;
+          const starCrit = (stars?.lightning || stars?.redCrit) && Math.random() < (this.stats.critChance ?? 0);
+          const starDamage = shot.damage * ((stars?.burn ?? 0) +
+            (starCrit ? (stars?.lightning ? .55 : 0) + (stars?.redCrit ? .48 : 0) : 0));
+          if (stars?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + shot.damage * stars.leech);
+          this.damageOpponent(starDamage + shot.damage * (reflect ? .24 + .76 * (style?.affixPierce ?? 0) : 1) + thunder + storm + poison);
           if (style?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * (style.frenzy ? .014 : .008));
           if (this.result) return;
           continue;
@@ -535,18 +557,20 @@ export class DuelEngine {
       return;
     }
     if (this.hitGrace > 0) return;
-    this.player.hp = Math.max(0, this.player.hp - damage * (1 - this.stats.damageReduction));
+    const reduced = damage * (1 - this.stats.damageReduction);
+    const absorbed = this.starBattle.absorb(reduced);
+    this.player.hp = Math.max(0, this.player.hp - reduced + absorbed);
     this.hitGrace = .34;
     if (this.player.hp <= 0 && this.medicine.revive && !this.savedByPill) {
       this.savedByPill = true;
       this.player.hp = this.stats.maxHp * this.medicine.revive;
     }
     if (this.player.hp <= 0) this.finish('defeat');
-    else if (this.stats.style?.rebound) this.damageOpponent(this.stats.swordDamage * this.stats.style.rebound);
+    else if (absorbed || this.stats.style?.rebound) this.damageOpponent(this.stats.swordDamage * ((absorbed ? .65 : 0) + (this.stats.style?.rebound ?? 0)));
   }
 
   private damageOpponent(damage: number) {
-    const opening = this.firstStrike ? this.stats.style?.openingStrike ?? 1 : 1;
+    const opening = this.firstStrike ? (this.stats.style?.openingStrike ?? 1) * (this.stats.stars?.firstStrike ?? 1) : 1;
     this.firstStrike = false;
     const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : 0;
     this.opponent.hp = Math.max(floor, this.opponent.hp - damage * this.damageBonus * opening * (1 + (this.stats.style?.affixHunter ?? 0)));
@@ -562,6 +586,7 @@ export class DuelEngine {
 
   private finish(result: DuelResult) {
     this.result = result;
+    setBattleActive(this, false);
     this.options.onHud?.(this.getHud());
     this.options.onEnd?.(result);
   }

@@ -1,10 +1,13 @@
+import { CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
+import { STAR_CORE_MAP, type StarCoreId } from '../data/starCores';
+import { constellationSlots, emptyStarCoreSockets, normalizeStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
 import { SPIRIT_FIRES, type SpiritFireId } from '../data/alchemyDepth';
 import { REFORGE_AFFIXES, type RelicAffix, type RelicAffixes } from '../data/gearDepth';
 import { ARENA_MASTER_MAP, type MasterId } from '../data/arena';
 import { MAX_SCHOOL_RANK, SCHOOL_TRIAL_MAP, SCHOOLS, type SchoolId, type SchoolRank } from '../data/schools';
-import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_NODES, TALENT_POINT_LIMIT } from '../data/talents';
+import { DEDUCTION_EXCHANGE_LIMIT, TALENT_MAP, TALENT_POINT_LIMIT } from '../data/talents';
 import { CURATED_OPTION_MAP } from './curatedPickEngine';
-import { talentBranchGate, realmTalentMilestones, towerTalentMilestones } from './talentEngine';
+import { normalizeTalentAllocation, realmTalentMilestones, towerTalentMilestones } from './talentEngine';
 import { BLACK_MARKET_PRODUCT_MAP, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, bazaarTargets } from '../data/bazaar';
 import { EPIC_PITY, MAX_ITEM_STARS, MYTHIC_PITY, TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { ARCHETYPE_LABEL } from '../data/roguelike';
@@ -86,6 +89,12 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     talentPoints: 0,
     talentPointsEarned: 0,
     unlockedTalents: [],
+    talentRanks: {},
+    litConstellations: [],
+    activeConstellations: [],
+    ownedStarCores: [],
+    starCoreSockets: emptyStarCoreSockets(),
+    talentPresets: Array(TALENT_PRESET_LIMIT).fill(null),
     rewardedTalentKeystones: [],
     talentRespecs: 0,
     deductionTalentExchanges: 0,
@@ -532,22 +541,37 @@ function normalizeLogs(value: unknown, fallback: LogEntry[]): LogEntry[] {
 const MERIDIAN_IDS = Object.fromEntries(MERIDIAN_NODES.map((node) => [node.id, true]));
 
 function normalizeV44(data: Record<string, unknown>, realm: number, wave: number, totalDraws: number,
-  activeSchoolId: SchoolId | null, earnedSchoolSeals: SchoolId[]) {
+  activeSchoolId: SchoolId | null, earnedSchoolSeals: SchoolId[], initial: GameState, ascensionCount: number) {
   const historicalPoints = Math.min(TALENT_POINT_LIMIT, realmTalentMilestones(realm) + towerTalentMilestones(wave));
   if (Number(data.schemaVersion) < 14) {
     return { talentPoints: historicalPoints, talentPointsEarned: historicalPoints, lifeStartTreasureDraws: totalDraws };
   }
   const talentPointsEarned = Math.floor(number(data.talentPointsEarned, 0, TALENT_POINT_LIMIT));
+  const ownedStarCores = ids(data.ownedStarCores, STAR_CORE_MAP) as StarCoreId[];
+  const slotsState = { realmIndex: realm, ownedStarCores, ascensionCount };
+  const starCoreSockets = normalizeStarCoreSockets(slotsState, Array.isArray(data.starCoreSockets) ? data.starCoreSockets : []);
+  const litConstellations = (ids(data.litConstellations, CONSTELLATION_MAP) as ConstellationId[])
+    .slice(0, Math.floor(talentPointsEarned / CONSTELLATION_POINT_COST));
+  const normalizeStars = (value: unknown) => (ids(value, CONSTELLATION_MAP) as ConstellationId[])
+    .filter((id) => litConstellations.includes(id)).slice(0, constellationSlots(slotsState));
+  const activeConstellations = normalizeStars(data.activeConstellations);
   const selected = ids(data.unlockedTalents, TALENT_MAP);
-  const valid: string[] = [];
-  let talentPoints = talentPointsEarned;
-  for (const node of TALENT_NODES) {
-    if (selected.includes(node.id) && realm >= node.minRealm && talentPoints >= node.cost &&
-      (!node.requires || valid.includes(node.requires)) && !talentBranchGate(valid, node)) {
-      valid.push(node.id);
-      talentPoints -= node.cost;
-    }
-  }
+  const ranks = data.talentRanks === undefined
+    ? Object.fromEntries(selected.map((id) => [id, 1])) : inventory(data.talentRanks, TALENT_MAP);
+  const allocation = normalizeTalentAllocation({ ...initial, ...slotsState, talentPointsEarned, litConstellations, starCoreSockets }, ranks);
+  const unlockedTalents = Object.keys(allocation.talentRanks).sort((a, b) => selected.indexOf(a) - selected.indexOf(b));
+  const presets = Array.isArray(data.talentPresets) ? data.talentPresets : [];
+  const talentPresets = Array.from({ length: TALENT_PRESET_LIMIT }, (_, index) => {
+    const preset = presets[index] ? object(presets[index]) : {};
+    if (typeof preset.name !== 'string' || !preset.name.trim()) return null;
+    return {
+      name: preset.name.trim().slice(0, 32),
+      talentRanks: Object.fromEntries(Object.entries(inventory(preset.talentRanks, TALENT_MAP))
+        .map(([id, rank]) => [id, Math.min(TALENT_MAP[id].maxRank, Math.floor(rank))]).filter(([, rank]) => Number(rank) >= 1)),
+      activeConstellations: normalizeStars(preset.activeConstellations),
+      starCoreSockets: normalizeStarCoreSockets(slotsState, Array.isArray(preset.starCoreSockets) ? preset.starCoreSockets : []),
+    };
+  });
   const claimed = ids(data.claimedSchoolTrials, SCHOOL_TRIAL_MAP);
   const claimedSchoolTrials = activeSchoolId ? SCHOOLS[activeSchoolId].trials.map(({ id }) => id)
     .filter((_, index, all) => all.slice(0, index + 1).every((id) => claimed.includes(id))) : [];
@@ -557,7 +581,7 @@ function normalizeV44(data: Record<string, unknown>, realm: number, wave: number
   const queuedCuratedPicks = pendingCuratedPick && Array.isArray(data.queuedCuratedPicks)
     ? data.queuedCuratedPicks.map((wish) => ownId(wish, ARCHETYPE_LABEL) as GameState['wishArchetype']) : [];
   return {
-    talentPoints, talentPointsEarned, unlockedTalents: selected.filter((id) => valid.includes(id)),
+    ...allocation, talentPointsEarned, unlockedTalents, litConstellations, activeConstellations, ownedStarCores, starCoreSockets, talentPresets,
     rewardedTalentKeystones: ids(data.rewardedTalentKeystones, TALENT_MAP).filter((id) => TALENT_MAP[id].keystone),
     talentRespecs: Math.floor(number(data.talentRespecs, 0)),
     deductionTalentExchanges: Math.floor(number(data.deductionTalentExchanges, 0, DEDUCTION_EXCHANGE_LIMIT)),
@@ -703,7 +727,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         bazaar: normalizeBazaar(data.bazaar, activeSchoolId, schoolRank),
         gacha,
       } : {}),
-      ...normalizeV44(data, index, bestTowerWave, gacha.totalDraws, activeSchoolId, earnedSchoolSeals),
+      ...normalizeV44(data, index, bestTowerWave, gacha.totalDraws, activeSchoolId, earnedSchoolSeals, initial, ascensionCount),
       schoolRank,
       defeatedMasters: data.schemaVersion >= 15 ? ids(data.defeatedMasters, ARENA_MASTER_MAP) as MasterId[] : [],
       equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)

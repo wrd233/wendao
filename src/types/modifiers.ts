@@ -102,6 +102,7 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  stars?: ReturnType<typeof import('../engine/constellationEngine').constellationCombat>;
   talentCombat: {
     redCrit: boolean;
     killStreak: boolean;

@@ -96,6 +96,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     ascensionCount: state.ascensionCount,
     immortalSource: state.immortalSource,
     immortalTalents: state.immortalTalents,
+    ownedStarCores: state.ownedStarCores,
     abyssBestWave: state.abyssBestWave,
     immortalRank: state.immortalRank,
     towerPeakWave: towerHistory(state),

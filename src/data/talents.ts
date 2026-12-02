@@ -10,6 +10,7 @@ export const TALENT_BRANCHES = {
   spirit: { name: '神念御世', archetype: 'thunder' },
   body: { name: '体修霸体', archetype: 'universal' },
   thunder: { name: '雷火天劫', archetype: 'thunder' },
+  outer: { name: '外垣辅星', archetype: null },
   hybrid: { name: '跨系融合', archetype: null },
 } as const satisfies Record<string, { name: string; archetype: ArchetypeTag | null }>;
 
@@ -25,6 +26,11 @@ export interface TalentNode {
   exclusiveGroup?: string;
   hybridBranches?: readonly [TalentBranch, TalentBranch];
   keystone: boolean;
+  apex?: boolean;
+  requiresAny?: readonly string[];
+  x: number;
+  y: number;
+  maxRank: 1 | 3;
   modifiers: StatModifier[];
 }
 
@@ -35,7 +41,7 @@ function branch(id: TalentBranch, root: string | null, steps: Step[]): TalentNod
   return steps.map(([key, name, minRealm, description, bonuses = []], index) => {
     const keystone = id !== 'path' && index === steps.length - 1;
     return {
-      id: key, name, branch: id, description, minRealm, keystone,
+      id: key, name, branch: id, description, minRealm, keystone, maxRank: 1, x: 50, y: 50,
       requires: index === 0 ? root : steps[index - 1][0],
       cost: keystone ? 3 : id !== 'path' && index === 3 ? 2 : 1,
       modifiers: bonuses.map(([stat, bucket, value]) => ({ id: key, source: name, stat, bucket, value })),
@@ -51,7 +57,9 @@ const CLASSIC_NODES = [
     ['path_soul', '元神出窍', 5, '神识产出 ×1.45，掉落 ×1.25。', [['spiritPerSec', 'more', 1.45], ['dropRateMultiplier', 'more', 1.25]]],
     ['path_deity', '万法朝元', 6, '飞剑、星轨、落雷和毒伤 ×1.25。', [['swordDamage', 'more', 1.25], ['caveLaserDps', 'more', 1.25], ['thunderDamageMultiplier', 'more', 1.25], ['poisonDamageMultiplier', 'more', 1.25]]],
     ['path_void', '虚室生白', 8, '吐纳 ×1.50，神识产出 ×1.40。', [['qiPerSec', 'more', 1.50], ['spiritPerSec', 'more', 1.40]]],
+    ['path_concord', '合道织星', 9, '洞天星轨与落雷提高两成。', [['caveLaserDps', 'more', 1.2], ['thunderDamageMultiplier', 'more', 1.2]]],
     ['path_heaven', '天门问道', 10, '飞剑与神通 ×1.35，六维各 +45。', [['swordDamage', 'more', 1.35], ['ultimateDamageMultiplier', 'more', 1.35]]],
+    ['path_immortal', '太初星海', 11, '神识产出与神通提高三成。', [['spiritPerSec', 'more', 1.3], ['ultimateDamageMultiplier', 'more', 1.3]]],
   ]),
   ...branch('cave', 'path_breath', [
     ['cave_mason', '地脉营造', 2, '建筑升阶灵石与灵气费用各减 25%。'],
@@ -140,7 +148,8 @@ const FORKS = [
   ]],
 ] satisfies [TalentBranch, string, [Step, Step], Step?][];
 
-const existing = [...CLASSIC_NODES, ...NEW_NODES];
+const existing = [...CLASSIC_NODES, ...NEW_NODES].map((node) =>
+  node.id === 'path_heaven' ? { ...node, requires: 'path_void' } : node);
 const depth = FORKS.flatMap(([id, root, choices, extension]) => [
   ...choices.map((step) => ({ ...branch(id, root, [step])[0], exclusiveGroup: id, cost: 2 })),
   ...(extension ? branch(id, existing.filter((node) => node.branch === id).at(-1)!.id, [extension]) : []),
@@ -153,16 +162,70 @@ const FUSIONS: [TalentBranch, TalentBranch, Step][] = [
   ['sword', 'spirit', ['fusion_sword', '剑神分影', 5, '多御一剑，出剑加快三成。', [['swordCount', 'flat', 1], ['swordAttackSpeed', 'more', 1.3]]]],
   ['alchemy', 'body', ['fusion_alchemy', '毒骨霸体', 5, '毒伤提高五成，斩敌回复气血。', [['poisonDamageMultiplier', 'more', 1.5]]]],
   ['fortune', 'spirit', ['fusion_spirit', '天机衍道', 5, '神识产出提高八成，寻宝掉落提高三成。', [['spiritPerSec', 'more', 1.8], ['dropRateMultiplier', 'more', 1.3]]]],
+  ['cave', 'thunder', ['fusion_storm', '九宫雷阵', 6, '星轨及落雷各提高四成。', [['caveLaserDps', 'more', 1.4], ['thunderDamageMultiplier', 'more', 1.4]]]],
+  ['sword', 'body', ['fusion_iron', '金身化剑', 6, '飞剑获得额外真伤。', [['swordTrueFraction', 'flat', .15]]]],
+  ['alchemy', 'spirit', ['fusion_elixir', '神炼化丹', 6, '神识上限和成丹品质提高。', [['spiritMax', 'more', 1.3], ['alchemyQualityBonus', 'flat', .12]]]],
+  ['fortune', 'thunder', ['fusion_luck', '劫市寻珍', 6, '掉落与神通威力提高四成。', [['dropRateMultiplier', 'more', 1.4], ['ultimateDamageMultiplier', 'more', 1.4]]]],
 ];
 
-export const TALENT_NODES: TalentNode[] = [...existing, ...depth,
-  ...FUSIONS.map(([first, second, step]) => ({
-    ...branch('hybrid', null, [step])[0], hybridBranches: [first, second] as const,
+export const STAR_PALACES = ['cave', 'sword', 'alchemy', 'fortune', 'spirit', 'body', 'thunder'] as const;
+export type StarPalace = typeof STAR_PALACES[number];
+
+const PALACE_TRACKS = {
+  cave: ['斗柄', '坤维', '地极', '玄垣', 'qiPerSec', 'caveLaserDps'],
+  sword: ['剑脊', '寒芒', '玉锋', '剑阙', 'swordDamage', 'swordAttackSpeed'],
+  alchemy: ['文火', '玄毒', '九转', '丹霞', 'herbGrowthSpeed', 'poisonDamageMultiplier'],
+  fortune: ['天钱', '金匮', '嘉兆', '福垣', 'dropRateMultiplier', 'qiPerSec'],
+  spirit: ['照念', '游魂', '心台', '御神', 'spiritPerSec', 'spiritMax'],
+  body: ['铸骨', '气海', '金刚', '龙象', 'swordDamage', 'swordTrueFraction'],
+  thunder: ['紫电', '轰雷', '雷鼓', '天威', 'thunderDamageMultiplier', 'ultimateDamageMultiplier'],
+} as const satisfies Record<StarPalace, readonly [string, string, string, string, StatId, StatId]>;
+
+function expandPalace(palace: StarPalace): TalentNode[] {
+  const chain = [...existing, ...depth].filter((node) => node.branch === palace && !node.exclusiveGroup);
+  const firstFork = depth.filter((node) => node.exclusiveGroup === palace);
+  const [upper, lower, merge, apexName, firstStat, secondStat] = PALACE_TRACKS[palace];
+  const stem = chain.at(-1)!.id;
+  const node = (suffix: string, name: string, requires: string, x: number, y: number, stat: StatId, value: number, maxRank: 1 | 3 = 1): TalentNode => ({
+    ...branch(palace, requires, [[palace + '_' + suffix, name, suffix === 'apex' ? 8 : 5,
+      stat === 'swordTrueFraction' ? '增加飞剑真伤。' : '每重提升对应星脉的收益。',
+      [[stat, stat === 'swordTrueFraction' ? 'flat' : 'more', stat === 'swordTrueFraction' ? .05 : value]]]])[0],
+    x, y, maxRank, cost: suffix === 'apex' ? 3 : 1, keystone: suffix === 'apex',
+  });
+  const upperTrack = node('upper', upper, stem, 52, 24, firstStat, 1.08, 3);
+  const lowerTrack = node('lower', lower, stem, 52, 76, secondStat, 1.08, 3);
+  const focus = { ...node('focus', merge, stem, 64, 50, firstStat, 1.15),
+    requiresAny: [upperTrack.id, lowerTrack.id] };
+  const secondGroup = palace + '_late';
+  const upperFork = { ...node('zenith', upper + '凌霄', focus.id, 76, 28, firstStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
+  const lowerFork = { ...node('nadir', lower + '通幽', focus.id, 76, 72, secondStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
+  return [
+    ...chain.map((old, i) => ({ ...old, x: 5 + i * 7, y: i === 0 || i === chain.length - 1 ? 50 : i % 2 ? 30 : 70 })),
+    ...firstFork.map((old, i) => ({ ...old, x: 31, y: i ? 91 : 9 })),
+    upperTrack, lowerTrack, focus, upperFork, lowerFork,
+    node('orbit', merge + '巡天', focus.id, 81, 50, firstStat, 1.10, 3),
+    node('vault', merge + '照玄', focus.id, 88, 50, secondStat, 1.10, 3),
+    { ...node('apex', apexName, palace + '_vault', 98, 50, firstStat, 1.45), apex: true,
+      requiresAny: [upperFork.id, lowerFork.id] },
+  ];
+}
+
+export const TALENT_NODES: TalentNode[] = [
+  ...existing.filter(({ branch }) => branch === 'path').map((node, i) => ({ ...node, x: 6 + i * 11, y: 50 })),
+  ...STAR_PALACES.flatMap(expandPalace),
+  ...FUSIONS.map(([first, second, step], i) => ({
+    ...branch('hybrid', null, [step])[0], hybridBranches: [first, second] as const, x: 10 + i % 5 * 20, y: i < 5 ? 30 : 70,
   })),
+  ...branch('outer', 'path_foundation', [
+    ['outer_east', '东垣照野', 2, '灵草生长加快一成。', [['herbGrowthSpeed', 'more', 1.1]]],
+    ['outer_south', '南垣映火', 4, '神通伤害增加一成。', [['ultimateDamageMultiplier', 'more', 1.1]]],
+    ['outer_west', '西垣引剑', 5, '飞剑伤害增加一成。', [['swordDamage', 'more', 1.1]]],
+    ['outer_north', '北垣归元', 6, '神识产出增加一成。', [['spiritPerSec', 'more', 1.1]]],
+  ]).map((node, i) => ({ ...node, keystone: false, cost: 1, x: [84, 50, 16, 50][i], y: [50, 84, 50, 16][i] })),
 ];
 
 export const TALENT_MAP = Object.fromEntries(TALENT_NODES.map((node) => [node.id, node]));
-export const TALENT_POINT_LIMIT = 44;
+export const TALENT_POINT_LIMIT = 96;
 export const WISH_CHANGE_SPIRIT = 60;
-export const DEDUCTION_EXCHANGE_LIMIT = 8;
+export const DEDUCTION_EXCHANGE_LIMIT = 16;
 export const SPIRIT_RESONANCE_TIERS = [500, 2_000, 8_000, 32_000];

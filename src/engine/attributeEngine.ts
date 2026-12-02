@@ -1,11 +1,11 @@
+import { hasConstellation } from './constellationEngine';
 import { activeTechniqueCombos } from '../data/gearDepth';
 import { equippedAffixes } from './gearDepthEngine';
 import { realmForce } from '../data/heartDemon';
 import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
-import { TALENT_MAP } from '../data/talents';
 import { SOFT_CAPS } from '../data/balance';
-import { goldenPill, hasTalent, spiritResonance } from './talentEngine';
+import { goldenPill, hasTalent, spiritResonance, talentModifiers } from './talentEngine';
 import { ATTRIBUTE_BASE, ATTRIBUTE_LABELS, ATTRIBUTE_STAT_WEIGHTS, BODY_TEMPER_SCALE } from '../data/attributes';
 import { POCKET_CORE_BUILDING } from '../data/buildings';
 import type { AttributeId, AttributeSource, SixAttributes } from '../types/attributes';
@@ -45,7 +45,7 @@ function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): Stat
 }
 
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
-  const modifiers: StatModifier[] = state.unlockedTalents.flatMap((id) => TALENT_MAP[id].modifiers);
+  const modifiers: StatModifier[] = talentModifiers(state);
   for (const combo of activeTechniqueCombos(state.equippedTechniques)) modifiers.push({
     id: combo.id, source: combo.name, stat: combo.stat, bucket: 'more', value: combo.scale,
   });
@@ -359,6 +359,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
   for (const { rule, value } of equippedAffixes(state)) if ('attribute' in rule) add(rule.attribute, rule.name, value);
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
+    if (hasConstellation(state, 'ziwei')) add(id, '紫微帝星', 30 + state.realmIndex * 10);
     add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
     add(id, '上界道果', state.immortalRank * 110);
     if (id === 'physique' && state.earnedSchoolSeals.includes('jingang')) add(id, '金刚道印', 95);

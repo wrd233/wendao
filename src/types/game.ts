@@ -1,3 +1,6 @@
+import type { ConstellationId } from '../data/constellations';
+import type { StarCoreId } from '../data/starCores';
+import type { TalentPreset } from '../engine/constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import type { RescueEvent } from './longLife';
 import type { RelicAffixes } from '../data/gearDepth';
@@ -346,6 +349,12 @@ export interface GameState {
   talentPoints: number;
   talentPointsEarned: number;
   unlockedTalents: string[];
+  talentRanks: Record<string, number>;
+  litConstellations: ConstellationId[];
+  activeConstellations: ConstellationId[];
+  ownedStarCores: StarCoreId[];
+  starCoreSockets: (StarCoreId | null)[];
+  talentPresets: (TalentPreset | null)[];
   rewardedTalentKeystones: string[];
   talentRespecs: number;
   deductionTalentExchanges: number;
