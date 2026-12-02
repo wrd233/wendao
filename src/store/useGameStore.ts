@@ -1,3 +1,4 @@
+import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
 import { awakenSingularity, toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, SINGULARITIES, singularityActive } from '../data/singularities';
@@ -25,7 +26,7 @@ import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngi
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
 import {
-  chooseRelicReforge, deduceTechniqueMastery, dissolveIdleRelic, grantCombatTechniqueMastery,
+  chooseRelicReforge, deduceTechniqueMastery, dissolveIdleMinorRelics, dissolveIdleRelic, grantCombatTechniqueMastery,
   selectTechniqueBranch, setMainTechnique, setNatalWeapon, startRelicReforge, toggleLockAffix, upgradeNatalWeapon,
 } from '../engine/gearDepthEngine';
 import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
@@ -118,6 +119,7 @@ interface GameSession {
   nextLifeDoctrine: LifeDoctrine;
   saveStatus: SaveStatus;
   saveEpoch: number;
+  trackedGearSetId: GearSetId | null;
 }
 
 function toggleBagSelection<T>(selected: T[], owned: T[], id: T, limit: number) {
@@ -297,9 +299,11 @@ export interface GameActions {
 
   // 功法与法宝
   setGearFocusPath: (path: GearFocusPath) => void;
+  trackGearSet: (id: GearSetId | null) => void;
   setNatalWeapon: (relicId: string) => boolean;
   upgradeNatalWeapon: (relicId: string) => boolean;
   dissolveIdleRelic: (relicId: string) => boolean;
+  dissolveIdleMinorRelics: () => boolean;
   toggleLockAffix: (relicId: string, index: 0 | 1) => boolean;
   setMainTechnique: (techId: string) => boolean;
   selectTechniqueBranch: (techId: string, branch: TechniqueBranchChoice) => boolean;
@@ -374,6 +378,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   nextLifeDoctrine: 'free',
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
+  trackedGearSetId: null,
 
   tick: (dtSec) => {
     const currentRescue = get().rescueEvent;
@@ -1374,6 +1379,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
+  trackGearSet: (trackedGearSetId) => set({ trackedGearSetId }),
+
   setGearFocusPath: (gearFocusPath) => {
     set({ gearFocusPath });
     get().saveNow();
@@ -1403,6 +1410,16 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set(patch);
     inkSynth.playForge();
     get().saveNow();
+    return true;
+  },
+
+  dissolveIdleMinorRelics: () => {
+    const state = get();
+    const patch = dissolveIdleMinorRelics(state, state.trackedGearSetId);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playForge();
+    state.saveNow();
     return true;
   },
 
@@ -1968,14 +1985,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, nextLifeDoctrine: 'free', saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
+    set({ ...next, nextLifeDoctrine: 'free', trackedGearSetId: null, saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
     return true;
   },
 
   hardReset: () => {
     const initial = createInitialState();
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, nextLifeDoctrine: 'free', saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
+    set({ ...initial, nextLifeDoctrine: 'free', trackedGearSetId: null, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
     get().saveNow();
   },
 }));

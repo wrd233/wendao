@@ -1,3 +1,4 @@
+import { TOWER_EVENT_BOON_LABELS } from '../../data/towerEvents';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Bot, MousePointer2, Play, ScrollText, Shield, Square, Stamp, Zap } from 'lucide-react';
@@ -194,6 +195,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const automated = hud.controlMode === 'auto_pilot';
   const relic = sheet?.startsWith('combat:relic:') ? RELIC_MAP[sheet.slice('combat:relic:'.length)] : undefined;
   const equipped = relic && equippedRelics.includes(relic.id);
+  const eventBoons = hud.activeBoons.flatMap(({ id }) => TOWER_EVENT_BOON_LABELS[id] ?? []);
   const health = Math.round(hud.playerHp / Math.max(1, hud.playerMaxHp) * 100);
   const start = (floor: number, preferred: number | null) => {
     chooseTowerStart(preferred);
@@ -214,6 +216,12 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
       <span className="ink-tag" title={segment.title}>{TOWER_BIOMES[segment.biome].name}</span>
       <span className="ink-tag ink-tag-gold">第 {hud.running ? hud.wave : entry} 层</span>
+      {hud.running && eventBoons.length > 0 && (
+        <span className="ink-tag ink-tag-jade tower-event-boons" title={eventBoons.join(' · ')}
+          aria-label={`本趟奇遇增益：${eventBoons.join('、')}`}>
+          奇遇 · {eventBoons[0]}{eventBoons.length > 1 ? ` +${eventBoons.length - 1}` : ''}
+        </span>
+      )}
     </>} tools={<>
       <button className="ink-action" aria-label={automated ? '切换到手动走位' : '开启全自动托管'} aria-pressed={automated}
         onClick={() => engineRef.current?.setControlMode(automated ? 'manual_kite' : 'auto_pilot')}>
@@ -271,6 +279,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
                 {openEvent === eventOffer.wave && (
                   <div className="tower-event-card ink-panel" id="tower-event-choices">
                     <p>{eventOffer.event.scene}</p>
+                    <p className="tower-event-note">推塔不中断，点选即结算。</p>
                     {eventOffer.event.choices.map(({ label, result, risk }, index) => (
                       <button type="button" key={label} className="ink-action tower-event-choice" onClick={() => chooseEvent(eventOffer.wave, index === 0 ? 0 : 1)}>
                         <strong>{label}</strong>

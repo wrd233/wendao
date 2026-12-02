@@ -484,7 +484,6 @@ export class CombatEngine {
 
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
-    if (mode === 'auto_pilot') this.towerEvent = null;
     this.cursorTarget = null;
     this.autoPlanTimer = 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
@@ -559,7 +558,6 @@ export class CombatEngine {
     if (!this.callbacks.onTowerEventReward || this.wave < this.nextEventWave ||
       this.wave % TOWER_BOSS_INTERVAL === 0 || this.towerEvent) return;
     this.nextEventWave = this.wave + 4;
-    if (this.controlMode === 'auto_pilot') return;
     this.towerEvent = rollTowerEvent(this.wave, this.lastTowerEventId, this.activeBoons);
     this.lastTowerEventId = this.towerEvent.event.id;
     this.towerEventSeconds = 18;

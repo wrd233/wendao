@@ -102,3 +102,8 @@ export function rollTowerEvent(wave: number, lastId: string | null, boons: reado
     !event.choices.some(({ reward }) => boons.some(({ id }) => id === reward.boon?.id)));
   return { event: pool[Math.floor(random() * pool.length)], wave };
 }
+
+
+export const TOWER_EVENT_BOON_LABELS: Readonly<Partial<Record<string, string>>> = {
+  event_traveling_blade: '剑伤×1.4', event_spring_mercy: '每层气血+18%', event_drum_echo: '神通×1.6',
+};

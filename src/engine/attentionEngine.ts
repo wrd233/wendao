@@ -1,5 +1,8 @@
+import { SINGULARITIES } from '../data/singularities';
+import { singularityStatus } from './singularityEngine';
+import type { SingularityId } from '../types/game';
 import { SCHOOL_LIST } from '../data/schools';
-import { schoolAdmission, schoolTrialProgress } from './schoolEngine';
+import { schoolAdmission, schoolDuelStatus, schoolTrialProgress } from './schoolEngine';
 import { evaluateGameCave } from './caveGrid';
 import { IMMORTAL_REALM_INDEX, REALMS } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
@@ -101,5 +104,18 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
   const shortcut = focus.find((item) => item.system !== 'meridian') ??
     todo.find((item) => item.system === 'clones' && item.label === '待办游历与拍卖信札');
-  return { systems, shortcut };
+  const landmarks: Partial<Record<SystemId, AttentionItem>> = {};
+  const mark = (system: SystemId, label: string) => {
+    if (unlocked.has(system)) landmarks[system] = { system, label, count: 1, level: 'focus' };
+  };
+  for (const id of Object.keys(SINGULARITIES) as SingularityId[]) {
+    const { system } = SINGULARITIES[id];
+    if (!unlocked.has(system) || state.awakenedSingularities.includes(id)) continue;
+    if (singularityStatus(state, id).ready) mark(system, '极境可觉醒');
+  }
+  const exam = schoolDuelStatus(state);
+  if (exam.unlocked && exam.gate?.isGrandmaster) mark('school', '掌门可考校');
+  if (breakthroughReady) mark(ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '破境就绪');
+  if (state.rescueEvent?.source === 'clones') mark('clones', '分身求援');
+  return { systems, shortcut, landmarks };
 }

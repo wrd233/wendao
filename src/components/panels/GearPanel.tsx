@@ -32,6 +32,7 @@ import {
   canLockAffix,
   canSetNatalWeapon,
   gearFocusSummary,
+  idleMinorRelics,
   natalForgeTier,
   natalUpgradeCost,
   reforgeCost,
@@ -80,6 +81,11 @@ const RELIC_FILTERS: ReadonlyArray<{ id: RelicFilter; label: string }> = [
   { id: 'ornament', label: '佩饰' },
   { id: 'sets', label: '套装' },
 ];
+
+const SET_SHORT_NAME: Record<GearSetId, string> = {
+  qingming: '青冥', jiuyou: '万蛊', zhoutian: '太初', jiuxiao: '九霄', mingwang: '伏魔',
+  danhuo: '丹火', tianji: '天机', shennian: '神念', taixu: '太虚',
+};
 
 const GEAR_SET_MAP = Object.fromEntries(GEAR_SETS.map((set) => [set.id, set]));
 
@@ -159,9 +165,10 @@ export function GearPanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
-  const [relicFilter, setRelicFilter] = useState<RelicFilter>('all');
-  const [showUnobtained, setShowUnobtained] = useState(false);
-  const [trackedSetId, setTrackedSetId] = useState<GearSetId | null>(null);
+  const trackedSetId = state.trackedGearSetId;
+  const activeTracking = state.gearFocusPath === 'set' ? trackedSetId : null;
+  const [relicFilter, setRelicFilter] = useState<RelicFilter>(activeTracking ? 'sets' : 'all');
+  const [showUnobtained, setShowUnobtained] = useState(!!activeTracking);
 
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
@@ -187,8 +194,12 @@ export function GearPanel() {
   const canReforge = reforgePrice && state.spirit >= reforgePrice.spirit && state.spiritStones >= reforgePrice.stones;
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 
+  const tracks = (item: typeof RELICS[number]) => activeTracking !== null && item.gearSet === activeTracking;
+  const minorRelics = idleMinorRelics(state, trackedSetId);
+  const minorEssence = minorRelics.reduce((sum, id) => sum + relicDissolveEssence(state, id), 0);
+
   const sortedRelics = [...RELICS].sort(
-    (a, b) => Number(state.ownedRelics.includes(b.id)) - Number(state.ownedRelics.includes(a.id)),
+    (a, b) => Number(tracks(b)) - Number(tracks(a)) || Number(state.ownedRelics.includes(b.id)) - Number(state.ownedRelics.includes(a.id)),
   );
   const filteredRelics = sortedRelics.filter((item) => {
     if (relicFilter === 'sets') return !!item.gearSet;
@@ -295,6 +306,12 @@ export function GearPanel() {
               </button>
             ))}
           </div>
+          {setAndRefineUnlocked && library === 'relic' && (
+            <button type="button" className="ink-action gear-bulk-dissolve" disabled={minorRelics.length === 0}
+              onClick={() => openSheet('gear:dissolve-idle')}>
+              <Flame size={13} aria-hidden="true" />一键炼魄闲置凡/灵器
+            </button>
+          )}
           <div className={`gear-focus-progress ${focusSummary.ready ? 'is-ready' : ''}`}>
             <Compass size={13} aria-hidden="true" />
             <span>{focusSummary.label}</span>
@@ -453,7 +470,8 @@ export function GearPanel() {
                 const has = state.ownedRelics.includes(item.id);
                 const active = state.equippedRelics.includes(item.id);
                 const slotFree = openSlots.includes(item.slot) && !state.equippedBySlot[item.slot];
-                const isTrackedMissing = !has && trackedSetId !== null && item.gearSet === trackedSetId;
+                const tracked = tracks(item);
+                const setName = item.gearSet ? SET_SHORT_NAME[item.gearSet] : null;
                 return (
                   <ItemTile
                     key={item.id}
@@ -462,13 +480,15 @@ export function GearPanel() {
                     rank={item.rarity}
                     phantom={state.phantomRelicIds.includes(item.id)}
                     stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
-                    marked={active ? 'active' : isTrackedMissing ? 'ready' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
+                    className={tracked ? 'is-tracked-set' : activeTracking ? 'is-untracked-set' : ''}
+                    title={setName ? `${item.name} · ${setName}套${has ? '' : ' · 缺件'}` : item.name}
+                    marked={active ? 'active' : tracked || (has && slotFree) ? 'ready' : has ? undefined : 'locked'}
                     badge={
                       state.natalWeaponId === item.id
                         ? `本命·${NATAL_FORGE_TIERS[natalForgeTier(state, item.id)].short}`
-                        : isTrackedMissing
-                          ? (item.dropWave ? `缺·${item.dropWave}层` : '缺件')
-                          : phantomBadge(item.id) ?? (item.gearSet && setAndRefineUnlocked ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])
+                        : setName && setAndRefineUnlocked
+                          ? `${setName}${has ? '' : '·缺'}`
+                          : phantomBadge(item.id) ?? SLOT_LABEL[item.slot]
                     }
                     data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined}
                     onClick={() => inspect(item.id)}
@@ -496,6 +516,18 @@ export function GearPanel() {
         </div>
       </div>
 
+      {sheet === 'gear:dissolve-idle' && (
+        <InkSheet id="gear:dissolve-idle" title="炼魄闲置凡/灵器">
+          <p>炼化 {minorRelics.length} 件闲置法宝，可得 {minorEssence} 器魄。保留图鉴与寻宝定轨资格。</p>
+          <p>穿戴中、待定洗练、本命道兵及追踪套装件将跳过。</p>
+          <div className="sheet-actions">
+            <button type="button" className="ink-action" onClick={closeSheet}>取消</button>
+            <button type="button" className="ink-primary" disabled={minorRelics.length === 0}
+              onClick={() => { if (state.dissolveIdleMinorRelics()) closeSheet(); }}>确认炼魄</button>
+          </div>
+        </InkSheet>
+      )}
+
       {/* 套装详情抽屉 */}
       {sheet && setAndRefineUnlocked && selectedSet && (() => {
         const active = sets.find((s) => s.id === selectedSet.id);
@@ -518,8 +550,8 @@ export function GearPanel() {
                 className={trackedSetId === selectedSet.id ? 'ink-primary' : 'ink-action'}
                 onClick={() => {
                   const next = trackedSetId === selectedSet.id ? null : selectedSet.id;
-                  setTrackedSetId(next);
-                  if (next) { state.setGearFocusPath('set'); setShowUnobtained(true); setRelicFilter('sets'); }
+                  state.trackGearSet(next);
+                  if (next) { state.setGearFocusPath('set'); setShowUnobtained(true); setRelicFilter('sets'); setTab('relic'); closeSheet(); }
                 }}
               >
                 <Compass size={14} aria-hidden="true" />{trackedSetId === selectedSet.id ? '取消追踪此套' : '追踪此套缺件'}

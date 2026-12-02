@@ -14,7 +14,7 @@ import { CAVE_FORMATIONS, CAVE_LEYLINES, LEYLINE_OUTPUT_MULTIPLIER, type CaveFor
 import { HERB_MAP, HERBS } from '../../data/herbs';
 import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import {
-  caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder,
+  cavePlacementHints, caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder,
   type CaveEvalSummary, type GridPosition,
 } from '../../engine/caveGrid';
 import { canPlantHerb, herbSeedPrice } from '../../engine/farmEngine';
@@ -206,6 +206,10 @@ export function CavePanel() {
   const rules = caveRules(state);
   const cave = evaluateCaveGrid(state.caveGrid, rules);
   const boardSize = state.caveGrid.length;
+  const buildSelection = !planting && pocketPlacement === null ? state.selectedBuildingId : null;
+  const placementHints = useMemo(() => buildSelection
+    ? cavePlacementHints(state.caveGrid, buildSelection, rules.reversed, state.pocketCores) : null,
+    [state.caveGrid, buildSelection, rules.reversed, state.pocketCores]);
   const occupied = useMemo(() => caveOccupants(state.caveGrid), [state.caveGrid]);
   const roomTitle = boardSize === 6 ? '六方阵盘' : '拓宽洞府';
   const order = generationOrder(rules.reversed);
@@ -747,10 +751,13 @@ export function CavePanel() {
                 ? `linear-gradient(135deg, ${element.bg} 0%, ${secondaryElement.bg} 100%)`
                 : element?.bg ?? leyMeta?.bg;
 
+              const hint = placementHints?.get(cavePositionKey(cell));
+              const hintLabel = hint === 'formation' ? '成阵' : '相生';
               return (
                 <div
                   key={`${row}-${col}`}
                   data-tier={tier}
+                  data-placement={hint}
                   data-leyline={leyline?.kind}
                   className={[
                     'cave-tile', footprint ? 'cave-wonder-tile' : '',
@@ -783,7 +790,7 @@ export function CavePanel() {
                     onPointerDown={(event) => startCellPointer(event, cell)}
                     onFocus={() => setSelected(cell)}
                     onClick={() => actOnTile(cell)}
-                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` Lv.${level}` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${inCycle ? '，大周天阵位' : ''}`}
+                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` Lv.${level}` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}`}
                     data-guide={`cave-cell-${row}-${col}`}
                     className={`cave-tile-action ${building ? 'is-draggable' : ''}`}
                   >
@@ -799,6 +806,7 @@ export function CavePanel() {
                       <Plus size={16} className="cave-empty-mark" aria-hidden="true" />
                     ) : null}
 
+                    {hint && <span className="cave-placement-hint" aria-hidden="true">{hintLabel}</span>}
                     {element && (
                       <span className="cave-element" style={{ color: element.color }}>
                         {element.label}

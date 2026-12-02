@@ -1,3 +1,4 @@
+import type { GearSetId } from '../data/gearSets';
 import { doctrineCost } from '../data/singularities';
 import {
   CORE_TECHNIQUE_SECRETS, DISSOLVE_RELIC_ESSENCE, MAX_WEAPON_FORGE_TIER, NATAL_FORGE_TIERS, NATAL_UNLOCK_REALM,
@@ -67,18 +68,32 @@ export function canDissolveRelic(state: Pick<GameState, 'ownedRelics' | 'equippe
     !state.equippedRelics.includes(relicId) && state.natalWeaponId !== relicId;
 }
 
-export function dissolveIdleRelic(state: GameState, relicId: string): Partial<GameState> | null {
-  if (!canDissolveRelic(state, relicId)) return null;
-  const gain = relicDissolveEssence(state, relicId);
-  const ownedRelics = state.ownedRelics.filter((id) => id !== relicId);
-  const phantomRelicIds = state.phantomRelicIds.filter((id) => id !== relicId);
-  const inheritedRelicIds = state.inheritedRelicIds.filter((id) => id !== relicId);
+export function idleMinorRelics(state: GameState, trackedSetId: GearSetId | null) {
+  return state.ownedRelics.filter((id) => {
+    const { rarity, gearSet } = RELIC_MAP[id];
+    return rarity === 'rare' && state.pendingRelicRoll?.relicId !== id &&
+      (trackedSetId === null || gearSet !== trackedSetId) && canDissolveRelic(state, id);
+  }).slice(0, state.ownedRelics.length - 1);
+}
+
+function dissolveRelics(state: GameState, relicIds: readonly string[]): Partial<GameState> {
+  const removed = new Set(relicIds);
+  const keep = (id: string) => !removed.has(id);
   return {
-    ownedRelics,
-    phantomRelicIds,
-    inheritedRelicIds,
-    relicEssence: (state.relicEssence ?? 0) + gain,
+    ownedRelics: state.ownedRelics.filter(keep),
+    phantomRelicIds: state.phantomRelicIds.filter(keep),
+    inheritedRelicIds: state.inheritedRelicIds.filter(keep),
+    relicEssence: state.relicEssence + relicIds.reduce((sum, id) => sum + relicDissolveEssence(state, id), 0),
   };
+}
+
+export function dissolveIdleRelic(state: GameState, relicId: string): Partial<GameState> | null {
+  return canDissolveRelic(state, relicId) ? dissolveRelics(state, [relicId]) : null;
+}
+
+export function dissolveIdleMinorRelics(state: GameState, trackedSetId: GearSetId | null) {
+  const ids = idleMinorRelics(state, trackedSetId);
+  return ids.length > 0 ? dissolveRelics(state, ids) : null;
 }
 
 export function canLockAffix(state: Pick<GameState, 'weaponForgeTier' | 'relicAffixes' | 'natalWeaponId'>, relicId: string) {

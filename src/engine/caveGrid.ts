@@ -1,5 +1,5 @@
 import { doctrineCost, singularityActive } from '../data/singularities';
-import { caveOccupants, cavePositionKey, footprintAt } from './caveFootprint';
+import { caveOccupants, cavePositionKey, footprintAt, withPlacement } from './caveFootprint';
 import { schoolRankScale } from '../data/schools';
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
 import {
@@ -377,4 +377,25 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     wastePillToxicityBonus: wastePillToxicityBonus + (bane?.wastePillToxicityBonus ?? 0),
     thunderDamageBonus: thunderDamageBonus * resonance, swordPoolCount, relicExpPerSec: relicExpPerSec * warmthMultiplier * resonance * (rules.warmthBonus ?? 1),
   };
+}
+
+
+export function cavePlacementHints(grid: CaveCellState[][], buildingId: string, reversed: boolean,
+  pocketCores: readonly PocketCore[]) {
+  const rules: CaveRules = { boosted: false, reversed, cycleBonus: 0, pocketCores };
+  const hints = new Map<string, 'generate' | 'formation'>();
+  for (const cell of grid.flat()) {
+    const placed = withPlacement(grid, { row: cell.row, col: cell.col, buildingId, level: 1 });
+    if (!placed) continue;
+    const anchor = cavePositionKey(cell);
+    const footprint = new Set(footprintAt(buildingId, cell).map(cavePositionKey));
+    const { formations, relations } = evaluateCaveGrid(placed, rules);
+    if (formations.some(({ patterns }) => patterns.some((pattern) => pattern.some((pos) => footprint.has(cavePositionKey(pos)))))) {
+      hints.set(anchor, 'formation');
+    } else if (relations.some(({ kind, from, to }) => kind === 'generate' &&
+      (footprint.has(cavePositionKey(from)) || footprint.has(cavePositionKey(to))))) {
+      hints.set(anchor, 'generate');
+    }
+  }
+  return hints;
 }

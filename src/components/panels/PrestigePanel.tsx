@@ -13,7 +13,7 @@ import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../../data/r
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { calamityModifiers, karmaBreakPower, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
-import { canInheritRelic, canReincarnate, canReturnToMortalRealm, DESTINY_DESIGNATION_COST, DESTINY_REROLL_COST, prestigeBreakdown,
+import { canInheritRelic, canReincarnate, canReturnToMortalRealm, chronicleTotals, lifeEpithet, DESTINY_DESIGNATION_COST, DESTINY_REROLL_COST, prestigeBreakdown,
   reincarnationBagLimits } from '../../engine/prestigeEngine';
 import { activePracticeTrial, practiceTrialProgress } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -65,6 +65,8 @@ export function PrestigePanel() {
     state.inheritedStarCores.length +
     Number(!!state.inheritedSpiritFire) +
     state.inheritedCurios.length;
+
+  const chronicle = sheet === 'prestige:chronicle' ? chronicleTotals(state) : null;
 
   const DOCTRINE_IDS = Object.keys(LIFE_DOCTRINES) as LifeDoctrine[];
 
@@ -477,17 +479,24 @@ export function PrestigePanel() {
         {calamityDial}
         {available && <button className="ink-action" onClick={() => openSheet('prestige:confirm')}>回到轮回结算</button>}
       </InkSheet>}
-      {sheet === 'prestige:chronicle' && (
+      {chronicle && (
         <InkSheet id="prestige:chronicle" title="历世长卷" eyebrow="道果编年">
+          <p className="chronicle-summary num-tabular">
+            <strong>长生总纪</strong>
+            <span>轮回 {chronicle.reincarnations} 世</span>
+            <span>飞升 {chronicle.ascensions} 次</span>
+            <span>最高 {chronicle.peakTower} 层</span>
+            <span>觉醒 {chronicle.awakenings} 种极境</span>
+          </p>
           {state.reincarnationChronicle.length === 0 ? <p>此卷尚空，待兵解或飞升后落下第一笔。</p> : (
             <ol className="sheet-list">
               {[...state.reincarnationChronicle].reverse().map((entry) => (
                 <li key={entry.lifeNumber} className="v9-depth-card">
                   <div className="v9-depth-head">
                     <strong>第 {entry.lifeNumber} 世 · {LIFE_DOCTRINES[entry.doctrine]}</strong>
-                    <span className="ink-tag ink-tag-gold">{entry.ending === 'ascension' ? '九霄飞升' : '兵解轮回'}</span>
+                    <span className="ink-tag ink-tag-gold" title="世评谥号">{lifeEpithet(entry)}</span>
                   </div>
-                  <p>{entry.destinyId ? DESTINY_MAP[entry.destinyId].name : '无先天命格'}</p>
+                  <p>{entry.ending === 'ascension' ? '九霄飞升' : '兵解轮回'} · {entry.destinyId ? DESTINY_MAP[entry.destinyId].name : '无先天命格'}</p>
                   <dl className="sheet-metrics">
                     <div><dt>最高境界</dt><dd>{REALMS[entry.peakRealmIndex].name}</dd></div>
                     <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>

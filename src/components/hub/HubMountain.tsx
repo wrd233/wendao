@@ -4,8 +4,8 @@ import {
   Orbit, RotateCcw, ScrollText, Settings2, ShoppingBag, Sparkles, Sword, Swords,
   UsersRound, Zap, type LucideIcon,
 } from 'lucide-react';
+import { ARENA_UNLOCK_REALM } from '../../data/arena';
 import { inkSynth } from '../../audio/inkSynth';
-import { ARENA_MASTERS, ARENA_UNLOCK_REALM } from '../../data/arena';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
 import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
@@ -14,7 +14,7 @@ import type { cultivationGoal, gameAttention } from '../../engine/attentionEngin
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { temperBody as previewTemper } from '../../engine/progressionEngine';
-import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
+import { type mainQuestView, type QuestRoute } from '../../engine/questEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { GameState, SystemId } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
@@ -205,6 +205,7 @@ export function HubMountain({
   const floatSeq = useRef(0);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
+  const [allLandmarks, setAllLandmarks] = useState(false);
   const [questSeal, setQuestSeal] = useState<{ id: MainQuestId; reward: string } | null>(null);
 
   const realm = getRealmByIndex(state.realmIndex);
@@ -222,11 +223,7 @@ export function HubMountain({
 
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
-  );
-  const hasArenaChallenger = state.realmIndex >= ARENA_UNLOCK_REALM &&
-    ARENA_MASTERS.some((m) => m.realmIndex <= state.realmIndex && !state.lifeDefeatedMasters.includes(m.id));
-  const hasStoryAction = storyChaptersView(state).some((c) => (c.ready && !c.choice) || c.challengeReady) ||
-    sideQuestView(state).some((q) => q.ready);
+  ).sort((a, b) => Number(!!attention.landmarks[b.id]) - Number(!!attention.landmarks[a.id]));
 
   useEffect(() => {
     if (!questSeal) return;
@@ -456,36 +453,39 @@ export function HubMountain({
 
       {/* Desktop mountain landmarks (strict progressive cloud-parting reveal, zero locked pins) */}
       {visibleLandmarks.length > 0 && (
-        <nav className="hub-landmarks" aria-label="仙山境地">
-          {visibleLandmarks.map((item) => {
-            const Icon = item.icon;
-            const signals = attention.systems[item.id];
-            const needsRescue = state.rescueEvent?.source === item.id;
-            const arenaReady = item.id === 'arena' && hasArenaChallenger;
-            const hasFocus = signals?.some((sig) => sig.level === 'focus');
-            const hasTodo = !!signals?.length || arenaReady;
-            const label = item.altLabel ? item.altLabel(state) : item.label;
-            const signalHint = needsRescue ? '禁地遇险，待老祖驰援' : signals?.map((sig) => sig.label).join('、') || (arenaReady ? '有同阶天骄可挑战' : '');
+        <div className={`hub-landmark-menu ${allLandmarks ? 'show-all' : ''}`}>
+          <nav className="hub-landmarks" id="hub-landmarks" aria-label="仙山境地" data-local-scroll>
+            {visibleLandmarks.map((item) => {
+              const Icon = item.icon;
+              const signal = attention.landmarks[item.id];
+              const needsRescue = state.rescueEvent?.source === item.id;
+              const label = item.altLabel ? item.altLabel(state) : item.label;
+              const signalHint = signal?.label;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`hub-landmark ${hasFocus ? 'is-focus' : hasTodo ? 'is-todo' : ''} ${arenaReady ? 'is-arena-glint' : ''} ${needsRescue ? 'is-rescue' : ''}`}
-                style={{ '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
-                onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
-                title={signalHint ? `${label} · ${signalHint}` : label}
-                aria-label={signalHint ? `进入${label}（${signalHint}）` : `进入${label}`}
-              >
-                <span className="hub-landmark-icon" aria-hidden="true">
-                  <Icon size={14} />
-                </span>
-                <span className="hub-landmark-name">{label}</span>
-                {(hasTodo || needsRescue) && <i className={`hub-landmark-dot ${hasFocus ? 'is-focus' : ''}`} aria-hidden="true" />}
-              </button>
-            );
-          })}
-        </nav>
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`hub-landmark ${signal ? 'is-focus' : ''} ${signal && needsRescue ? 'is-rescue' : ''}`}
+                  style={{ '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
+                  onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
+                  title={signalHint ? `${label} · ${signalHint}` : label}
+                  aria-label={signalHint ? `进入${label}（${signalHint}）` : `进入${label}`}
+                >
+                  <span className="hub-landmark-icon" aria-hidden="true">
+                    <Icon size={14} />
+                  </span>
+                  <span className="hub-landmark-name">{label}</span>
+                  {signal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </nav>
+          <button type="button" className="ink-action hub-landmark-toggle" aria-expanded={allLandmarks}
+            aria-controls="hub-landmarks" onClick={() => setAllLandmarks(!allLandmarks)}>
+            <Grid2X2 size={13} aria-hidden="true" />{allLandmarks ? '收起全览' : '山门全览'}
+          </button>
+        </div>
       )}
 
       {/* Bottom single-sentence rice-paper quest slip + lightweight 仙途录 scroll trigger */}
@@ -513,14 +513,13 @@ export function HubMountain({
         )}
         <button
           type="button"
-          className={`hub-story-trigger ${hasStoryAction ? 'has-ready' : ''}`}
+          className="hub-story-trigger"
           onClick={() => onOpenSheet('shell:story')}
-          aria-label={hasStoryAction ? '打开长生仙途录（有待办抉择或领赏）' : '打开长生仙途录'}
+          aria-label="打开长生仙途录"
           title="长生仙途录 · 十二章正传与江湖奇闻"
         >
           <BookMarked size={14} aria-hidden="true" />
           <span>仙途录</span>
-          {hasStoryAction && <i className="hub-story-dot" aria-hidden="true" />}
         </button>
       </div>
     </section>
