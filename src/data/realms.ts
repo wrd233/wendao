@@ -60,7 +60,7 @@ export const REALMS: RealmConfig[] = [
     qiCap: 310000,
     spiritCapBonus: 260,
     breakthroughReq: {
-      qi: 120000,
+      qi: 46800,
       spiritMin: 190,
       minTowerWave: 10,
       minCaveQi: 45,

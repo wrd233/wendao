@@ -72,18 +72,18 @@ const masters = {
     maxHp: 440, damage: 19, speed: 102, preferredRange: 145, arenaTheme: 'sword',
     patterns: ['blink_slash', 'spiral_barrage', 'orbit_blades', 'sword_rain'],
     openingLine: '我只出三剑。接得住，再来请教。', awakeningLine: '三剑已过，接我听松第四式！',
-    reward: { stones: 450, tokens: 2 },
+    reward: { stones: 520, tokens: 2 },
   },
   tang_luoyi: {
     name: '唐落衣', title: '赤砂游侠', tier: 'ren', realmIndex: 2, style: 'thunder',
     maxHp: 590, damage: 22, speed: 115, preferredRange: 245, arenaTheme: 'ember',
     patterns: ['hazard_zones', 'spiral_barrage', 'sword_rain', 'expanding_rings'],
     openingLine: '鞋底沾上赤砂，就别在原地站着。', awakeningLine: '风起了，看我把这台子烧到哪头。',
-    reward: { stones: 700, tokens: 2 },
+    reward: { stones: 780, tokens: 2 },
   },
   shi_wulei: {
     name: '石无垒', title: '金刚体修', tier: 'ren', realmIndex: 3, style: 'universal',
-    maxHp: 850, damage: 28, speed: 88, preferredRange: 125, arenaTheme: 'stone',
+    maxHp: 850, damage: 25, speed: 88, preferredRange: 125, arenaTheme: 'stone',
     patterns: ['golden_reflect', 'quake_slam', 'expanding_rings', 'cross_grid'],
     openingLine: '你先出剑，我的金钟接得住。', awakeningLine: '好剑！现在轮到我撞钟了。',
     reward: { stones: 1200, tokens: 3, prize: { kind: 'relic', itemId: 'relic_cloud_sword', rarity: 'epic' } },
@@ -205,9 +205,10 @@ export const ARENA_MASTERS = masterEntries.map(([id, master]): ArenaMaster & { i
   id: id as MasterId, ...master,
   daoPressureTier: master.tier === 'xian' ? 3 : master.tier === 'tian' && master.realmIndex >= 8 ? 2 : 0,
   maxHp: Math.round(3300 * (master.maxHp / 440) ** .68 * realmForce(master.realmIndex) ** .20 *
+    (master.tier === 'xian' ? 5.2 : 1) *
     (master.realmIndex === 5 && master.style === 'thunder' ? 1.24 : master.realmIndex === 4 && master.style === 'formation' ? 1.16 : 1)),
   damage: Math.round(12.2 * (master.damage / 19) ** .78 * realmForce(master.realmIndex) ** .025 *
-    (master.arenaTheme === 'venom' ? .83 : 1)),
+    (master.arenaTheme === 'venom' ? .83 : master.tier === 'xian' ? .74 : 1)),
 }));
 export const MORTAL_MASTERS = ARENA_MASTERS.filter((m) => m.tier !== 'xian');
 export const XIAN_MASTERS = ARENA_MASTERS.filter((m) => m.tier === 'xian');

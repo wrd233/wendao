@@ -20,6 +20,7 @@ export function createCombatTestEnvironment(onText?: (text: string) => void) {
     get: (_, property) => {
       if (property === 'canvas') return canvas;
       if (property === 'createRadialGradient') return () => ({ addColorStop() {} });
+      if (property === 'measureText') return (text: string) => ({ width: text.length * 8, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 3 });
       if (property === 'fillText' && onText) return onText;
       return () => {};
     },

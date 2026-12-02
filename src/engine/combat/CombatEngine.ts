@@ -21,7 +21,7 @@ import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
 import type { BossHazard } from './bossHazards';
-import { drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
+import { canvasTextPoint, drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
 import type { EnemyShot, InkParticle } from './InkRenderer';
 import { damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
@@ -197,6 +197,7 @@ export class CombatEngine {
   private screenShake: boolean;
   private statsCache: { base: DerivedStats; boons: number; primer: number; stats: CombatStats } | undefined;
   private shake = 0;
+  private robeStyle: Parameters<typeof drawWanderer>[5] = 'body';
   private soundCooldown = 0;
   private facing = -Math.PI / 2;
   private velocity: Vec2 = { x: 0, y: 0 };
@@ -389,8 +390,12 @@ export class CombatEngine {
     this.dpsEstimate = 0;
     this.particles = [];
     const profile = this.callbacks.getProfile();
+    const styles = profile.archetypes.filter((style) => style !== 'universal');
     this.ascended = profile.ascended === true;
     const stats = this.callbacks.getStats();
+    this.robeStyle = stats.talentCombat.bodyApex ? 'body' :
+      styles.reduce<NonNullable<typeof this.robeStyle>>((best, style) =>
+        styles.filter((tag) => tag === style).length > styles.filter((tag) => tag === best).length ? style : best, 'body');
     this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1)
       * stats.playerHealthMultiplier);
     this.playerHp = this.playerMaxHp;
@@ -1910,13 +1915,17 @@ export class CombatEngine {
       ctx.fillStyle = '#dcfff0';
       ctx.fillRect(x - 1, y - 1, 2, 2);
     }
-    for (const trail of this.playerTrail) drawWanderer(ctx, trail, trail.facing, trail.life * 0.88);
-    drawWanderer(ctx, this.player, this.facing, 1, this.invulnTimer > 0);
-    if (this.running && this.statsCache?.stats.chief) {
-      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y + 21 }, this.facing, .72);
-      ctx.fillStyle = '#9decdb';
-      ctx.font = '12px serif';
-      ctx.fillText('护', this.player.x - 30, this.player.y + 4);
+    for (const trail of this.playerTrail) drawWanderer(ctx, trail, trail.facing, trail.life * 0.64, false, this.robeStyle, .8, timeSec);
+    drawWanderer(ctx, this.player, this.facing, 1, this.invulnTimer > 0, this.robeStyle, this.reducedMotion ? 0 : .65, this.reducedMotion ? 0 : timeSec);
+    const chief = this.statsCache?.stats.chief;
+    if (chief) {
+      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y + 21 }, this.facing, .62, false,
+        chief.style === 'thunder' ? 'thunder' : 'sword', 0, 0, .86);
+    }
+    if (this.statsCache?.stats.natalSpirit) {
+      const spiritSway = this.reducedMotion ? 0 : Math.sin(timeSec * 4) * 5;
+      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y - 22 + spiritSway }, this.facing,
+        .66, false, 'spirit', 0, 0, .85);
     }
     for (const projectile of this.projectiles) drawSword(ctx, projectile);
 
@@ -1972,12 +1981,17 @@ export class CombatEngine {
       }
     }
 
+    ctx.restore();
+    ctx.save();
+    for (const hazard of this.telegraphs) drawHazardLabel(ctx, hazard, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.textAlign = 'center';
     // 8. 分级伤害飘字
     for (const f of this.floatingNums) {
       ctx.font = f.font;
       ctx.fillStyle = f.color;
       ctx.globalAlpha = Math.min(1, f.life * 2);
-      ctx.fillText(f.text, f.x, f.y);
+      const { x, y } = canvasTextPoint(ctx, f.text, f.x, f.y, ARENA_WIDTH, ARENA_HEIGHT);
+      ctx.fillText(f.text, x, y);
     }
     ctx.restore();
   }

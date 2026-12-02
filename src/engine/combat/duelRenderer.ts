@@ -1,3 +1,4 @@
+import { canvasTextPoint, drawWanderer, ROBE_INK } from './InkRenderer';
 import type { DuelView } from './DuelEngine';
 import { ROD_CAPTURE_RADIUS, type DuelArenaSpotKind } from './duelArena';
 import { DUEL_HIT_TONE, POJUN_FALL_TIME, type DuelEffect } from './duelFeedback';
@@ -69,7 +70,30 @@ function arenaCompass(ctx: CanvasRenderingContext2D, elapsed: number, theme: Due
   ctx.ellipse(CENTER.x, CENTER.y, 224, 134, 0, 0, TAU);
   ctx.stroke();
   ctx.setLineDash([]);
-  sigil(ctx, CENTER, 43, elapsed * .06, PALETTES[theme][3]);
+  sigil(ctx, CENTER, 43, 0, PALETTES[theme][3]);
+  ctx.save();
+  ctx.translate(CENTER.x, CENTER.y);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = PALETTES[theme][3];
+  for (let i = 0; i < 8; i++) {
+    ctx.save();
+    ctx.rotate(i * TAU / 8);
+    for (let bar = 0; bar < 3; bar++) {
+      const y = -58 - bar * 6;
+      if (i & (1 << bar)) {
+        line(ctx, { x: -12, y }, { x: -3, y });
+        line(ctx, { x: 3, y }, { x: 12, y });
+      } else line(ctx, { x: -12, y }, { x: 12, y });
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+  ctx.fillStyle = PALETTES[theme][3];
+  for (let i = 0; i < 27; i++) {
+    const x = (i * 167 + elapsed * (4 + i % 4)) % DUEL_WIDTH;
+    const y = (i * 89 + elapsed * 3) % DUEL_HEIGHT;
+    ctx.fillRect(x, y, 2 + i % 4, 1);
+  }
 }
 
 function sigil(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: number, angle: number, color: string) {
@@ -240,6 +264,15 @@ function drawEffect(ctx: CanvasRenderingContext2D, effect: DuelEffect) {
   ctx.save();
   ctx.globalAlpha = Math.min(1, (1 - t) * 1.75);
   ctx.lineCap = 'round';
+  if (effect.kind === 'parry' || effect.kind === 'break') {
+    const slash = radius * (1 + t * .36);
+    ctx.fillStyle = effect.kind === 'parry' ? JADE : GOLD;
+    ctx.beginPath();
+    ctx.moveTo(x - slash, y + slash * .46);
+    ctx.quadraticCurveTo(x - slash * .13, y - slash * .19, x + slash, y - slash * .6);
+    ctx.quadraticCurveTo(x + slash * .13, y - slash * .01, x - slash, y + slash * .46);
+    ctx.fill();
+  }
   switch (effect.kind) {
     case 'thunder':
       ctx.strokeStyle = '#a586fd9c';
@@ -346,29 +379,6 @@ function drawEffect(ctx: CanvasRenderingContext2D, effect: DuelEffect) {
   ctx.restore();
 }
 
-function drawFighter(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: number, color: string, tilt: number) {
-  ctx.save();
-  ctx.translate(point.x, point.y);
-  ctx.fillStyle = '#050a0e8a';
-  ctx.beginPath();
-  ctx.ellipse(0, radius * .80, radius * 1.1, radius * .38, 0, 0, TAU);
-  ctx.fill();
-  ctx.rotate(tilt);
-  ctx.fillStyle = color;
-  ctx.strokeStyle = '#e2f5e7c9';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(0, -radius * .40);
-  ctx.quadraticCurveTo(-radius * .74, -radius * .15, -radius * .91, radius * .64);
-  ctx.quadraticCurveTo(-radius * .2, radius * .85, 0, radius * .5);
-  ctx.quadraticCurveTo(radius * .44, radius * .74, radius * .83, radius * .52);
-  ctx.quadraticCurveTo(radius * .67, -radius * .18, 0, -radius * .40);
-  ctx.fill();
-  ctx.stroke();
-  circle(ctx, 0, -radius * .55, radius * .31, true);
-  ctx.restore();
-}
-
 function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number], bossAwake: boolean, elapsed: number) {
   ctx.save();
   ctx.translate(shot.x, shot.y);
@@ -460,11 +470,13 @@ function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number]
 
 function drawTurret(ctx: CanvasRenderingContext2D, turret: DuelView['turrets'][number], elapsed: number) {
   const { x, y } = turret;
-  if (turret.kind === 'clone') {
+  if (turret.kind === 'twin') {
+    drawWanderer(ctx, turret, Math.PI, 1, false, 'sword', .45, elapsed, 1.05, GOLD);
+  } else if (turret.kind === 'clone') {
     sigil(ctx, turret, TURRET_RADIUS + 6, elapsed * -.6, '#c092e8a6');
     ctx.save();
     ctx.globalAlpha = .68;
-    drawFighter(ctx, turret, ENEMY_RADIUS, '#b57ba6', .12);
+    drawWanderer(ctx, turret, -Math.PI, .68, false, 'poison');
     ctx.restore();
   } else {
     sigil(ctx, turret, TURRET_RADIUS, elapsed * .9, VIOLET);
@@ -510,7 +522,8 @@ function drawArenaSpot(ctx: CanvasRenderingContext2D, spot: NonNullable<DuelView
   }
   ctx.font = '700 13px "Songti SC", serif';
   ctx.textAlign = 'center';
-  ctx.fillText(label, x, y + radius + 21);
+  const labelPoint = canvasTextPoint(ctx, label, x, y + radius + 21, DUEL_WIDTH, DUEL_HEIGHT);
+  ctx.fillText(label, labelPoint.x, labelPoint.y);
   ctx.restore();
 }
 
@@ -554,10 +567,10 @@ function drawDamage(ctx: CanvasRenderingContext2D, view: DuelView) {
     const red = tone === 'red';
     const size = red ? 24 : tone === 'critical' ? 21 : 15;
     const lift = 1 - life / duration;
-    const px = Math.max(38, Math.min(DUEL_WIDTH - 38, x));
-    const py = Math.max(21, y - 25 - (view.reducedMotion ? 0 : lift * 33));
     ctx.globalAlpha = Math.min(1, life * 5);
     ctx.font = `700 ${size}px "Songti SC", "Noto Serif SC", serif`;
+    const { x: px, y: py } = canvasTextPoint(ctx, text, x, y - 25 - (view.reducedMotion ? 0 : lift * 33),
+      DUEL_WIDTH, DUEL_HEIGHT, size * .7, size * .7, red ? 7 : 2);
     ctx.fillStyle = DUEL_HIT_TONE[tone];
     ctx.strokeStyle = INK;
     ctx.lineWidth = 3.5;
@@ -595,24 +608,28 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
     if (view.dashTrailTimeLeft > 0) {
       const trail = view.dashTrail;
       for (let i = 0; i < trail.length; i++) {
-        ctx.globalAlpha = view.dashTrailTimeLeft / .23 * (i + 1) / trail.length * .5;
-        drawFighter(ctx, trail[i], PLAYER_RADIUS, JADE, .25);
+        drawWanderer(ctx, trail[i], 0, view.dashTrailTimeLeft / .23 * (i + 1) / trail.length * .36, false, view.playerStyle, 1, ambient);
       }
     }
     for (const actor of [player, opponent]) {
+      if (!actor.hp) continue;
       const pace = Math.hypot(actor.vx, actor.vy);
       if (pace < 5) continue;
-      ctx.globalAlpha = Math.min(.36, pace / 850);
+      const alpha = Math.min(.27, pace / 850);
       const lag = Math.min(.085, 23 / pace);
-      drawFighter(ctx, { x: actor.x - actor.vx * lag, y: actor.y - actor.vy * lag },
-        actor === player ? PLAYER_RADIUS : ENEMY_RADIUS, actor === player ? JADE : VERMILION, actor.vx * .001);
+      const style = actor === player ? view.playerStyle : view.opponentStyle;
+      drawWanderer(ctx, { x: actor.x - actor.vx * lag, y: actor.y - actor.vy * lag },
+        Math.atan2(actor.vy, actor.vx), alpha, false, style, .8, ambient);
     }
     ctx.restore();
+  }
+  if (view.spiritPoint) {
+    drawWanderer(ctx, view.spiritPoint, duelAngle(view.spiritPoint, opponent), .66, false, 'spirit', 0, ambient, .85);
   }
   if (view.chief) {
     ctx.save();
     ctx.globalAlpha = view.chiefCast > 0 ? .85 : .47;
-    drawFighter(ctx, view.chiefPoint, 10, view.chief.style === 'thunder' ? GOLD : JADE, -.15);
+    drawWanderer(ctx, view.chiefPoint, duelAngle(view.chiefPoint, opponent), ctx.globalAlpha, false, view.chief.style === 'thunder' ? 'thunder' : 'sword', .35, ambient, .85);
     ctx.strokeStyle = view.chief.style === 'thunder' ? GOLD : JADE;
     ctx.lineWidth = view.chiefCast > 0 ? 2.5 : 1.2;
     const angle = duelAngle(view.chiefPoint, opponent) - .32;
@@ -626,14 +643,15 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
     sigil(ctx, opponent, ENEMY_RADIUS + 9 + pulse * 3, ambient, color);
   }
   if (hud.reflectTimeLeft > 0) drawWard(ctx, opponent, 38, 'lotus', ambient);
-  drawFighter(ctx, opponent, ENEMY_RADIUS, opponent.flash > 0 ? PAPER : hud.phase === 2 ? '#df6950' : '#b8665e',
-    Math.max(-.35, Math.min(.35, opponent.vx * .0015)));
+  if (opponent.hp > 0) drawWanderer(ctx, opponent, duelAngle(opponent, player), 1, opponent.flash > 0, view.opponentStyle,
+    reducedMotion ? 0 : Math.min(1, Math.hypot(opponent.vx, opponent.vy) / 200), ambient, 1.18,
+    hud.phase === 2 ? VERMILION : ROBE_INK[view.opponentStyle]);
   if (view.playerShield) drawWard(ctx, player, 27, view.playerShield, ambient);
   if (view.bodyWardLeft > 0) drawWard(ctx, player, 40, 'lotus', ambient);
   if (view.poisoned) sigil(ctx, player, PLAYER_RADIUS + 10, ambient, VIOLET);
   if (hud.counterTimeLeft > 0) sigil(ctx, player, PLAYER_RADIUS + 8, ambient, GOLD);
-  drawFighter(ctx, player, PLAYER_RADIUS, player.flash > 0 ? '#ffffff' : '#80cfb9',
-    Math.max(-.36, Math.min(.36, player.vx * .0018)));
+  drawWanderer(ctx, player, duelAngle(player, opponent), 1, player.flash > 0, view.playerStyle,
+    reducedMotion ? 0 : Math.min(1, Math.hypot(player.vx, player.vy) / 225), ambient);
   if (view.parryTimeLeft > 0) {
     const angle = duelAngle(player, opponent);
     ctx.strokeStyle = JADE;
@@ -642,8 +660,8 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
     ctx.arc(player.x, player.y, PLAYER_RADIUS + 11, angle - 1.3, angle + 1.3);
     ctx.stroke();
   }
-  drawDamage(ctx, view);
   ctx.restore();
+  drawDamage(ctx, view);
 
   if (view.slowTimeLeft > 0) {
     ctx.save();

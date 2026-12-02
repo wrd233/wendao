@@ -349,6 +349,7 @@ body { min-height: 0; }
   border-block: 1px solid #c8856344; color: #ffe6be; pointer-events: none;
   animation: boss-seal-in .22s ease-out both;
 }
+.arena-boss-banner > div, .duel-dialogue-copy { min-width: 0; overflow-wrap: anywhere; }
 .arena-boss-banner strong { font-family: var(--font-display); font-size: clamp(1.06rem, 3.5cqw, 1.55rem); letter-spacing: .12em; }
 .arena-boss-banner p { font-size: .76rem; margin-top: .14rem; color: #e7c7af; }
 .arena-boss-banner .ink-seal { flex: none; color: #ffdbac; font-size: .7rem; background: #8e423a; padding: .32rem .23rem; }

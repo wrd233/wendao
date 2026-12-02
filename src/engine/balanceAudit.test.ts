@@ -189,8 +189,8 @@ describe('V2.5 数值体检', () => {
     expect(ordinary.cave.totalQiPerSec).toBeGreaterThanOrEqual(60);
     expect(ordinary.cave.relations.map((relation) => relation.kind)).toEqual(['generate', 'generate', 'generate']);
     expect(ordinary.reached).toBe(4);
-    expect(ordinary.milestones[4] - ordinary.milestones[3]).toBeGreaterThan(5 * 60);
-    expect(ordinary.milestones[4] - ordinary.milestones[3]).toBeLessThan(25 * 60);
+    expect(ordinary.milestones[4]).toBeGreaterThanOrEqual(6 * 60);
+    expect(ordinary.milestones[4]).toBeLessThanOrEqual(9 * 60);
     expect(ordinary.tower).toBeGreaterThanOrEqual(10);
   });
 

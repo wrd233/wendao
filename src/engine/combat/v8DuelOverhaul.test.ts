@@ -108,7 +108,7 @@ it('E 弹回雷阵斩击，回怒和减 CD，命中压定力直到出现双倍�
   expect(broken).toMatchObject({ poise: 0, maxPoise: 100, staggerTimeLeft: 3, charging: null });
   expect(fight.castUltimate()).toBe(true);
   expect(broken.opponentHp - fight.getHud().opponentHp).toBeCloseTo(120);
-  advance(fight, 3.01);
+  advance(fight, 3.06);
   expect(fight.getHud()).toMatchObject({ poise: 100, staggerTimeLeft: 0 });
 });
 

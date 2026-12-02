@@ -86,7 +86,7 @@ type Shot = MotionPoint & {
   orbit?: OrbitFlight; art?: DuelVolleyPlan['art']; curve?: number;
 };
 type ShotAppearance = Partial<Pick<Shot, 'tone' | 'dragon' | 'orbit' | 'art' | 'curve'>>;
-type Turret = DuelPoint & { kind: 'turret' | 'clone'; hp: number; maxHp: number; shotIn: number; timeLeft: number };
+type Turret = DuelPoint & { kind: 'turret' | 'clone' | 'node' | 'twin'; hp: number; maxHp: number; shotIn: number; timeLeft: number };
 type Glide = { origin: DuelPoint; target: DuelPoint; age: number };
 type TechniqueField = DuelPoint & { kind: 'poison' | 'formation'; radius: number; timeLeft: number; pulseIn: number };
 type BossImpact = { tone?: DuelHitTone; source?: DuelPoint; poison?: number; poise?: number; execute?: number; trueDamage?: boolean };
@@ -121,8 +121,11 @@ export interface DuelHud {
 
 export interface DuelView {
   hud: DuelHud;
+  playerStyle: DuelStyle;
+  opponentStyle: DuelStyle;
   chief?: DuelPlayerStats['chief'];
   chiefPoint: DuelPoint;
+  spiritPoint: DuelPoint | null;
   chiefCast: number;
   player: Readonly<Actor>;
   opponent: Readonly<Actor>;
@@ -230,6 +233,7 @@ export class DuelEngine {
   private rage = 20;
   private dashCooldown = 0;
   private skillCooldown = 0;
+  private hitstopTicks = 0;
   private parryCooldown = 0;
   private parryTimeLeft = 0;
   private poise = MAX_POISE;
@@ -318,18 +322,22 @@ export class DuelEngine {
     if (challenger.schoolRule === 'array_nodes') this.spawnArrayNodes();
     if (options.twinPartner) {
       this.turrets.push({
-        x: 620, y: 120, kind: 'turret', hp: options.twinPartner.hp, maxHp: options.twinPartner.hp,
-        timeLeft: 180, shotIn: 1.1,
+        x: 620, y: 120, kind: 'twin', hp: options.twinPartner.hp, maxHp: options.twinPartner.hp,
+        timeLeft: Infinity, shotIn: 1.4,
       });
     }
   }
 
+  private get arrayNodeCount() {
+    return this.turrets.reduce((count, { kind }) => count + Number(kind === 'node'), 0);
+  }
+
   private spawnArrayNodes() {
     const hp = this.challenger.maxHp * .085;
-    this.turrets = [
-      { x: 640, y: 112, kind: 'turret', hp, maxHp: hp, timeLeft: 24, shotIn: 1.2 },
-      { x: 640, y: 368, kind: 'turret', hp, maxHp: hp, timeLeft: 24, shotIn: 1.6 },
-    ];
+    this.turrets.push(
+      { x: 640, y: 112, kind: 'node', hp, maxHp: hp, timeLeft: Infinity, shotIn: 1.2 },
+      { x: 640, y: 368, kind: 'node', hp, maxHp: hp, timeLeft: Infinity, shotIn: 1.6 },
+    );
     this.arrayRespawnIn = 15;
   }
 
@@ -508,6 +516,7 @@ export class DuelEngine {
     for (const turret of this.turrets) {
       this.damageSummon(turret, this.stats.ultimateDamage * this.damageBonus, 'critical');
     }
+    if (this.opponent.hp === 0) return true;
     const execution = this.stats.gear?.executeUltimate;
     const damage = execution && this.opponent.hp < this.challenger.maxHp * execution ? this.challenger.maxHp : this.stats.ultimateDamage;
     this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1),
@@ -516,9 +525,10 @@ export class DuelEngine {
   }
 
   getHud(): DuelHud {
+    const twin = this.options.twinPartner && this.turrets.find(({ kind }) => kind === 'twin');
     return {
-      playerHp: this.player.hp, playerMaxHp: this.stats.maxHp, opponentHp: this.opponent.hp,
-      opponentMaxHp: this.challenger.maxHp, rage: this.rage, dashCooldown: this.dashCooldown,
+      playerHp: this.player.hp, playerMaxHp: this.stats.maxHp, opponentHp: this.opponent.hp + (twin?.hp ?? 0),
+      opponentMaxHp: this.challenger.maxHp + (this.options.twinPartner?.hp ?? 0), rage: this.rage, dashCooldown: this.dashCooldown,
       skillName: this.skill.name, skillCooldown: this.skillCooldown, skillMaxCooldown: this.skill.cooldown,
       parryCooldown: this.parryCooldown, poise: this.poise, maxPoise: this.maxPoise, staggerTimeLeft: this.staggerTimeLeft,
       perfectDodgeFlash: this.perfectDodgeFlash, counterTimeLeft: this.counterTimeLeft, phase: this.phase,
@@ -534,9 +544,14 @@ export class DuelEngine {
 
   getView(alpha = 1): DuelView {
     const reducedMotion = this.motionQuery?.matches ?? false;
+    if (this.hitstopTicks > 0) alpha = 1;
+    const themes = { ink: 'body', sword: 'sword', venom: 'poison', five_elements: 'formation',
+      thunder: 'thunder', astral: 'formation', stone: 'body', void: 'body', ember: 'thunder' } as const;
     const player = alpha === 1 ? this.player : atFrame(this.player, alpha);
     return {
-      hud: this.getHud(), chief: this.stats.chief, chiefPoint: this.chiefPosition(player), chiefCast: this.chiefCast,
+      hud: this.getHud(), playerStyle: this.stats.primaryStyle, opponentStyle: themes[this.challenger.arenaTheme],
+      chief: this.stats.chief, chiefPoint: this.chiefPosition(player), chiefCast: this.chiefCast,
+      spiritPoint: this.stats.natalSpirit ? this.spiritPosition(player, reducedMotion ? 0 : this.elapsed) : null,
       player, opponent: alpha === 1 ? this.opponent : atFrame(this.opponent, alpha),
       shots: alpha === 1 ? this.shots : this.shots.map((shot) => atFrame(shot, alpha)),
       turrets: this.turrets, hazards: this.hazardViews(),
@@ -555,6 +570,10 @@ export class DuelEngine {
   step(): void {
     if (this.paused || this.result) return;
     this.beginCombat();
+    if (this.hitstopTicks > 0) {
+      this.hitstopTicks--;
+      return;
+    }
     const slow = Math.min(STEP, this.slowTimeLeft);
     const dt = STEP - slow * (1 - SLOW_RATE);
     this.slowTimeLeft -= slow;
@@ -574,7 +593,7 @@ export class DuelEngine {
     const gear = this.stats.gear;
     this.poisonExposure = Math.max(0, this.poisonExposure - dt);
     this.rage = Math.min(100, this.rage + 3.4 * dt * (this.stats.style?.rageRate ?? 1) * (gear?.rageRate ?? 1) * (this.boons.has('rage_overflow') ? 2 : 1));
-    if (this.challenger.schoolRule === 'array_nodes' && this.turrets.length === 0) {
+    if (this.challenger.schoolRule === 'array_nodes' && this.arrayNodeCount === 0) {
       this.arrayRespawnIn -= dt;
       if (this.arrayRespawnIn <= 0) this.spawnArrayNodes();
     }
@@ -592,8 +611,10 @@ export class DuelEngine {
     const sliding = this.dashTimeLeft > 0;
     const previous = { x: this.player.prevX, y: this.player.prevY };
     this.movePlayer(dt);
-    this.moveOpponent(dt);
-    this.updatePattern(dt);
+    if (this.opponent.hp > 0) {
+      this.moveOpponent(dt);
+      this.updatePattern(dt);
+    }
     if (this.result) return;
     this.updateTurrets(dt);
     const spot = this.arena.advance(dt, this.player);
@@ -624,7 +645,7 @@ export class DuelEngine {
   private currentRuleBadge(): string | null {
     switch (this.challenger.schoolRule) {
       case 'sword_aura':
-        return this.counterTimeLeft > 0 || this.staggerTimeLeft > 0 ? '剑罡已破 ×2.8' : '护身剑罡 -60%';
+        return this.counterTimeLeft > 0 || this.staggerTimeLeft > 0 ? '剑罡已破 ×1.55' : '护身剑罡 -60%';
       case 'vajra_bell':
         return this.staggerTimeLeft > 0 ? '金身碎裂' : '不动金身 · 破定优先';
       case 'thunder_pillar':
@@ -632,9 +653,9 @@ export class DuelEngine {
       case 'venom_tide':
         return this.cleansingLeft > 0 ? '灵泉清毒中' : '毒潮考校 · 寻莲清毒';
       case 'array_nodes':
-        return this.turrets.length > 0 ? `周天护盾 -72% (阵眼×${this.turrets.length})` : '阵眼已碎 · 护盾破除';
+        return this.arrayNodeCount > 0 ? `周天护盾 -60%（阵眼×${this.arrayNodeCount}）` : '阵眼已碎 · 护盾破除';
       default:
-        return this.options.twinPartner && this.turrets.length > 0 ? `双骄同台 · ${this.options.twinPartner.name}` : null;
+        return this.options.twinPartner && this.turrets.some(({ kind }) => kind === 'twin') ? `双骄同台 · ${this.options.twinPartner.name}` : null;
     }
   }
 
@@ -745,6 +766,10 @@ export class DuelEngine {
     this.feedback.effect('ripple', spot, 58, .36);
   }
 
+  private spiritPosition(player: DuelPoint, time: number) {
+    return { x: player.x - 24, y: player.y - 22 + Math.sin(time * 4) * 5 };
+  }
+
   private chiefPosition(player = this.player): DuelPoint {
     const side = Math.max(-1, Math.min(1, (92 - player.x) / 36));
     const vertical = Math.max(-1, Math.min(1, (DUEL_HEIGHT - 48 - player.y) / 24));
@@ -807,7 +832,7 @@ export class DuelEngine {
     }
     const natal = this.stats.natalSpirit;
     if (natal && Math.floor(this.elapsed / natal.interval) > Math.floor(previous / natal.interval)) {
-      const origin = { x: this.player.x - 24, y: this.player.y - 22 + Math.sin(this.elapsed * 4) * 5 };
+      const origin = this.spiritPosition(this.player, this.elapsed);
       this.feedback.effect('parry', origin, 26, .28);
       this.fire(origin, duelAngle(origin, this.opponent), 920, this.stats.swordDamage * natal.damageScale, 'ancient_sword', 11, { tone: 'critical', dragon: true });
       this.masteryAcc += 1.5;
@@ -1062,11 +1087,12 @@ export class DuelEngine {
     for (const hazard of hazards) this.hazards.push({ ...hazard, age: 0 });
   }
 
-  private summon(points: DuelPoint[], kind: Turret['kind']) {
+  private summon(points: DuelPoint[], kind: 'turret' | 'clone') {
     const hp = this.challenger.maxHp * (kind === 'clone' ? .036 : .065);
-    this.turrets = points.map((point) => ({
+    this.turrets = this.turrets.filter((item) => item.kind === 'twin' || item.kind === 'node');
+    this.turrets.push(...points.map((point) => ({
       ...point, kind, hp, maxHp: hp, timeLeft: kind === 'clone' ? 4.8 : 6.5, shotIn: .38,
-    }));
+    })));
   }
 
   private fireVolley(origin: DuelPoint, { angle, count, arc, speed, damageScale, curve, art }: Omit<DuelVolleyPlan, 'delay'>) {
@@ -1080,6 +1106,19 @@ export class DuelEngine {
     if (!this.turrets.length) return;
     let mirrorFired = false;
     this.turrets = this.turrets.filter((turret) => {
+      if (turret.kind === 'twin') {
+        const aim = duelAngle(turret, this.player);
+        const radial = Math.max(-1, Math.min(1, (distance(turret, this.player) - 240) / 85));
+        Object.assign(turret, confineDuelPoint(duelAlong(turret, aim, radial * 95 * dt), 28));
+        turret.shotIn -= dt;
+        if (turret.shotIn <= 0) {
+          turret.shotIn += this.phase === 1 ? 1.35 : 1.06;
+          for (const arc of [-.2, 0, .2]) {
+            this.fire(turret, aim + arc, 310, this.options.twinPartner!.damage, 'enemy', 6);
+          }
+        }
+        return true;
+      }
       turret.timeLeft -= dt;
       if (turret.timeLeft <= 0) return false;
       if (this.staggerTimeLeft > 0) return true;
@@ -1099,8 +1138,10 @@ export class DuelEngine {
 
   private fireSword() {
     this.attackIn += this.stats.swordInterval;
-    const target = this.turrets.reduce<DuelPoint>((closest, turret) =>
-      distance(this.player, turret) < distance(this.player, closest) ? turret : closest, this.opponent);
+    const target = this.turrets.reduce<DuelPoint | null>((closest, turret) =>
+      (!closest || distance(this.player, turret) < distance(this.player, closest)) ? turret : closest,
+      this.opponent.hp > 0 ? this.opponent : null);
+    if (!target) return;
     const style = this.stats.style;
     if (style?.heavySword && this.shots.some((shot) => shot.kind === 'sword')) return;
     inkSynth.playSwordSwing();
@@ -1184,7 +1225,7 @@ export class DuelEngine {
         this.claimArenaSpot(crystal);
       }
       const piercing = shot.dragon || shot.kind === 'skill';
-      if ((shot.kind === 'sword' || shot.kind === 'skill') && this.turrets.length) {
+      if (this.turrets.length) {
         const turret = this.turrets.find((target) =>
           !shot.passedTurrets?.has(target) && this.shotHitsSpot(shot, target, TURRET_RADIUS));
         if (turret) {
@@ -1193,7 +1234,7 @@ export class DuelEngine {
           (shot.passedTurrets ??= new Set()).add(turret);
         }
       }
-      if (!shot.pastOpponent && shotContacts(shot, this.opponent, ENEMY_RADIUS)) {
+      if (this.opponent.hp > 0 && !shot.pastOpponent && shotContacts(shot, this.opponent, ENEMY_RADIUS)) {
         const source = { x: shot.prevX, y: shot.prevY };
         if (shot.kind === 'sword') this.hitWithSword(shot, source);
         else this.damageOpponent(shot.damage, {
@@ -1242,8 +1283,9 @@ export class DuelEngine {
     if (turret.hp > 0) return;
     this.turrets = this.turrets.filter((item) => item !== turret);
     if (turret.kind === 'clone') this.depletePoise(.17);
-    if (this.challenger.schoolRule === 'array_nodes') {
-      this.depletePoise(.25);
+    if (turret.kind === 'twin' && this.opponent.hp === 0) this.finish('victory');
+    if (turret.kind === 'node') {
+      this.depletePoise(.30);
       this.feedback.number(this.opponent, '破阵眼', 'parry');
     }
     if (this.stats.schoolPerks?.xuantianTurretRage) this.rage = Math.min(100, this.rage + this.stats.schoolPerks.xuantianTurretRage);
@@ -1399,6 +1441,7 @@ export class DuelEngine {
     this.hitGrace = Math.max(this.hitGrace, .16);
     this.slowTimeLeft = Math.max(this.slowTimeLeft, PARRY_SLOW);
     this.rage = Math.min(100, this.rage + 35 + (this.boons.has('parry_heal') ? 20 : 0) + (perks?.xingqiongParryRage ?? 0));
+    if (!this.motionQuery?.matches) this.hitstopTicks = Math.max(this.hitstopTicks, 5);
     this.feedback.effect('parry', this.player, 62, .28);
     this.feedback.scatter(this.player, 'parry', 11);
     this.feedback.number(this.player, '弹反', 'parry');
@@ -1496,6 +1539,11 @@ export class DuelEngine {
 
   private damageOpponent(damage: number, { tone = 'normal', source = this.player, poison = 0, poise = 0, execute = 0, trueDamage = false }: BossImpact = {}) {
     if (this.result || damage <= 0) return;
+    if (this.opponent.hp === 0) {
+      const twin = this.turrets.find(({ kind }) => kind === 'twin')!;
+      this.damageSummon(twin, damage * this.damageBonus, tone);
+      return;
+    }
     const opening = this.firstStrike ? (this.stats.style?.openingStrike ?? 1) * (this.stats.stars?.firstStrike ?? 1) : 1;
     this.firstStrike = false;
     const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : 0;
@@ -1506,14 +1554,16 @@ export class DuelEngine {
     let ruleFactor = 1;
     if (this.challenger.schoolRule === 'sword_aura') {
       const broken = this.counterTimeLeft > 0 || this.staggerTimeLeft > 0 || tone === 'parry';
-      ruleFactor = broken ? 2.8 : .40;
-    } else if (this.challenger.schoolRule === 'array_nodes' && this.turrets.length > 0) {
-      ruleFactor = .28;
+      ruleFactor = broken ? 1.55 : .40;
+    } else if (this.challenger.schoolRule === 'array_nodes' && this.arrayNodeCount > 0) {
+      ruleFactor = .40;
     }
     const damageTaken = damage * this.damageBonus * opening * ruleFactor * (trueDamage ? 1 : this.daoPressure.damageTaken * vulnerability) *
       (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0));
     const before = this.opponent.hp;
-    this.opponent.hp = Math.max(floor, before - damageTaken);
+    const healthBand = this.challenger.daoPressureTier === 3 && this.challenger.forceAwakening
+      ? this.challenger.maxHp * .14 : Infinity;
+    this.opponent.hp = Math.max(floor, before - Math.min(healthBand, damageTaken));
     if (!floor && execute && this.opponent.hp < this.challenger.maxHp * execute) {
       this.opponent.hp = 0;
     } else if (!floor && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) {
@@ -1527,14 +1577,22 @@ export class DuelEngine {
       if (poisonPart > 0) this.feedback.number({ x: this.opponent.x + 18, y: this.opponent.y + 12 }, poisonPart, 'poison');
     }
     if (this.opponent.hp <= 0) {
-      this.finish('victory');
+      if (!this.turrets.some(({ kind }) => kind === 'twin')) {
+        this.finish('victory');
+      } else {
+        this.turrets = this.turrets.filter(({ kind }) => kind === 'twin');
+        this.cast = null;
+        this.volleys.length = 0;
+        this.hazards.length = 0;
+        this.strikes = null;
+      }
     } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {
       this.phase = 2;
       this.dialogueTimeLeft = 2.6;
       this.patternIn = Math.min(this.patternIn, .7);
       this.blinkIn = Math.min(this.blinkIn, 1.4);
     }
-    this.depletePoise(poise);
+    if (this.opponent.hp > 0) this.depletePoise(poise);
   }
 
   private depletePoise(fraction: number) {
@@ -1560,6 +1618,7 @@ export class DuelEngine {
     this.stunTimeLeft = 0;
     this.reflectTimeLeft = 0;
     this.patternIn = .48;
+    if (!this.motionQuery?.matches) this.hitstopTicks = 6;
     this.feedback.effect('break', this.opponent, 124, .62);
     this.feedback.number(this.opponent, '气海失守', 'red');
     this.feedback.scatter(this.opponent, 'critical', 18);

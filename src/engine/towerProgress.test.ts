@@ -40,11 +40,11 @@ describe('镇妖碑', () => {
     get().recordTowerBossDefeat(10);
     expect(get().towerRewardWave).toBe(0);
     get().recordTowerBossDefeat(5);
-    expect(get()).toMatchObject({ bestTowerWave: 4, towerRewardWave: 5, spiritStones: 255, timeDew: 5 });
+    expect(get()).toMatchObject({ bestTowerWave: 4, towerRewardWave: 5, spiritStones: 285, timeDew: 5 });
     expect(towerBenefits(get()).mutChance).toBe(.1);
     expect(parseSave([...storage.values()][0])?.towerRewardWave).toBe(5);
     get().recordTowerBossDefeat(5);
-    expect(get().spiritStones).toBe(255);
+    expect(get().spiritStones).toBe(285);
     get().recordCombatProgress(5, { spiritStones: 0, herbs: {}, newCodexIds: [] });
     get().chooseTowerStart(6);
     expect(get().towerStartWave).toBe(6);

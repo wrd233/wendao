@@ -9,8 +9,8 @@ export interface TowerMilestone {
 }
 
 export const TOWER_MILESTONES: readonly TowerMilestone[] = [
-  { wave: 5, title: '玄鳞露', boon: '灵草异变率 +10 个百分点', stones: 180, dew: 2 },
-  { wave: 10, title: '换命签', boon: '每次入塔可换签 1 次', stones: 460, dew: 3 },
+  { wave: 5, title: '玄鳞露', boon: '灵草异变率 +10 个百分点', stones: 210, dew: 2 },
+  { wave: 10, title: '换命签', boon: '每次入塔可换签 1 次', stones: 500, dew: 3 },
   { wave: 15, title: '养剑髓', boon: '器灵温养速度 +15%', stones: 780, dew: 4 },
   { wave: 20, title: '引灵骨', boon: '灵气吐纳 +5%', stones: 1400, dew: 6 },
   { wave: 25, title: '驻岁沙', boon: '闭关满效时长 +2 小时', stones: 2100, dew: 8 },

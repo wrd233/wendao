@@ -148,13 +148,13 @@ export const SCHOOL_EXAM_RULES: Record<SchoolId, {
   desc: string;
   arenaMechanic?: DuelArenaMechanic;
 }> = {
-  qingyun: { rule: 'sword_aura', title: '剑心考校', desc: '考官自带护身剑罡，平砍减伤 60%；须借 E 弹反、极限闪避破绽或破定窗口打穿剑罡（期间受 ×2.8 剑意伤）。' },
+  qingyun: { rule: 'sword_aura', title: '剑心考校', desc: '考官自带护身剑罡，平砍减伤 60%；须借 E 弹反、极限闪避破绽或破定窗口打穿剑罡（期间受 ×1.55 剑意伤）。' },
   jingang: { rule: 'vajra_bell', title: '不动明王考校', desc: '考官金身定力 ×1.5 并周期启反震金钟；硬莽会受反伤，须靠 Q 战技与弹反迅速削空定力打进倒地爆发。' },
   taixu: { rule: 'thunder_pillar', title: '引雷渡劫考校', desc: '擂台立有引雷石柱并周期降天雷柱，走位将落雷引向石柱可触发高额反噬麻痹。', arenaMechanic: 'lightning_rods' },
   baicao: { rule: 'venom_tide', title: '药毒潮汐考校', desc: '场中周期涌现毒雾与生机灵泉，须踩泉清毒回血或凭高毒修底蕴以毒攻毒。', arenaMechanic: 'venom_pools' },
   jiuyou: { rule: 'venom_tide', title: '魔煞毒潮考校', desc: '九幽毒潮漫卷擂台，须借清毒灵莲破煞或以深厚丹毒煞气反蚀考官。', arenaMechanic: 'venom_pools' },
-  xuantian: { rule: 'array_nodes', title: '阵眼星枢考校', desc: '考官受周天护盾庇佑减伤 72%，须先击碎擂台显化的阵眼再转火本体！' },
-  xingqiong: { rule: 'array_nodes', title: '周天星枢考校', desc: '星枢不灭则考官减伤 72%，击碎星枢即可破盾并重创考官定力！' },
+  xuantian: { rule: 'array_nodes', title: '阵眼星枢考校', desc: '考官受周天护盾庇佑减伤 60%，须先击碎擂台显化的阵眼再转火本体！' },
+  xingqiong: { rule: 'array_nodes', title: '周天星枢考校', desc: '星枢不灭则考官减伤 60%，击碎星枢即可破盾并重创考官定力！' },
   wanbao: { rule: 'array_nodes', title: '宝傀阵眼考校', desc: '镇楼宝傀开启周天护盾，先斩碎边角宝傀破除护盾再决胜负！' },
 };
 
@@ -326,7 +326,7 @@ function rankDuels(school: SchoolId): SchoolRankDuel[] {
     const reward = RANK_REWARDS[nextRank];
     const isGrandmaster = nextRank === 6;
     const force = realmForce(benchRealm);
-    const maxHp = Math.round(2850 * force ** .36 * (isGrandmaster ? 1.42 : 1) * (1 + (nextRank - 1) * .12));
+    const maxHp = Math.round(2850 * force ** .42 * (isGrandmaster ? 1.65 : 1) * (1 + (nextRank - 1) * .12));
     const damage = Math.round(14.5 * force ** .13 * (isGrandmaster ? 1.24 : 1) * (1 + (nextRank - 1) * .08));
     return {
       id: `${school}:rank:${nextRank}`,

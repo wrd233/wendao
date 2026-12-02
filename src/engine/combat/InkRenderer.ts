@@ -75,6 +75,20 @@ export function paintArena(width: number, height: number, biome: TowerBiome): HT
     ctx.lineTo(x * outer, y * outer);
   }
   ctx.stroke();
+  ctx.strokeStyle = palette.accent + '28';
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const angle = i * TAU / 8;
+    for (let bar = 0; bar < 3; bar++) {
+      const x = Math.cos(angle) * (53 + bar * 6);
+      const y = Math.sin(angle) * (53 + bar * 6);
+      const dx = Math.sin(angle) * 10;
+      const dy = Math.cos(angle) * 10;
+      ctx.moveTo(x - dx, y + dy);
+      ctx.lineTo(x + dx, y - dy);
+    }
+  }
+  ctx.stroke();
   ctx.strokeRect(-width * .47, -height * .45, width * .94, height * .9);
   ctx.translate(-width / 2, -height / 2);
   drawArenaDrift(ctx, biome, 0, width, height, .15);
@@ -275,30 +289,129 @@ export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
   ctx.stroke();
 }
 
-export function drawWanderer(ctx: CanvasRenderingContext2D, player: Vec2, facing: number, alpha: number, wounded = false) {
+type RobeStyle = 'sword' | 'poison' | 'thunder' | 'formation' | 'body' | 'spirit';
+
+export const ROBE_INK: Record<RobeStyle, string> = {
+  sword: '#a5ebd8', poison: '#d4a5e5', thunder: '#aeb9ff',
+  formation: '#eed08e', body: '#f0a282', spirit: '#c9f1ff',
+};
+
+export function canvasTextPoint(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
+  width: number, height: number, top = 0, bottom = 0, trim = 0) {
+  const metrics = ctx.measureText(text);
+  const half = metrics.width / 2 + 12 + trim;
+  const minY = 12 + Math.max(top, metrics.actualBoundingBoxAscent);
+  const maxY = height - 12 - Math.max(bottom, metrics.actualBoundingBoxDescent);
+  return { x: Math.max(half, Math.min(width - half, x)), y: Math.max(minY, Math.min(maxY, y)) };
+}
+
+export function drawWanderer(ctx: CanvasRenderingContext2D, player: Vec2, facing: number, alpha: number,
+  wounded = false, style: RobeStyle = 'sword', motion = 0, time = 0, scale = 1, tone = ROBE_INK[style]) {
   ctx.save();
   ctx.translate(player.x, player.y);
-  ctx.rotate(facing);
+  ctx.scale(scale, scale);
   ctx.globalAlpha = alpha;
-  ctx.fillStyle = wounded ? '#f5a68f' : '#121b24';
-  ctx.strokeStyle = alpha < 1 ? '#4fd1c5' : '#dbc798';
-  ctx.lineWidth = alpha < 1 ? 1 : 1.7;
+  ctx.fillStyle = tone + '16';
+  ctx.strokeStyle = tone + '38';
+  ctx.lineWidth = 1;
   ctx.beginPath();
-  ctx.moveTo(12, 0);
-  ctx.quadraticCurveTo(5, 12, -11, 11);
-  ctx.quadraticCurveTo(-8, 4, -23, 3);
-  ctx.quadraticCurveTo(-13, -1, -23, -9);
-  ctx.quadraticCurveTo(-5, -13, 12, 0);
+  ctx.ellipse(0, 12, 21, 7, 0, 0, TAU);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = alpha < 1 ? '#68bead' : '#d6bd84';
   ctx.beginPath();
-  ctx.ellipse(4, 0, 7, 6, 0, 0, TAU);
+  ctx.ellipse(0, 12, 15, 4.5, 0, 0, TAU);
+  ctx.stroke();
+
+  const direction = Math.cos(facing) < 0 ? -1 : 1;
+  const sway = Math.sin(time * 9 + player.y * .11) * (2 + 6 * motion);
+  ctx.scale(direction, 1);
+  ctx.fillStyle = tone + '52';
+  ctx.beginPath();
+  ctx.moveTo(-4, -12);
+  ctx.bezierCurveTo(-15, -14 + sway, -21 - 17 * motion, 5, -24 - 23 * motion, 2 + sway);
+  ctx.bezierCurveTo(-18 - 15 * motion, 12 + sway, -12, 0, 0, -8);
   ctx.fill();
-  ctx.strokeStyle = '#f5e6ba';
+
+  const sleeve = style === 'body' ? 20 : style === 'formation' ? 18 : 13;
+  ctx.fillStyle = wounded ? '#f9cca8' : style === 'spirit' ? '#3b7388' : '#111c26';
+  ctx.strokeStyle = tone;
+  ctx.lineWidth = 1.4;
+  ctx.lineJoin = 'round';
   ctx.beginPath();
-  ctx.moveTo(4, -5);
-  ctx.lineTo(5, 5);
+  ctx.moveTo(-4, -15);
+  ctx.quadraticCurveTo(-10, -13, -sleeve, -3);
+  ctx.quadraticCurveTo(-sleeve + 3, 4, -7, 0);
+  ctx.quadraticCurveTo(-11, 8, -18 - motion * 8, 13 + sway * .55);
+  ctx.quadraticCurveTo(-5, 18, 1, 11);
+  ctx.quadraticCurveTo(8, 15, 15, 9);
+  ctx.quadraticCurveTo(10, 4, 7, -6);
+  ctx.quadraticCurveTo(sleeve, 0, sleeve + 3, -8);
+  ctx.quadraticCurveTo(10, -9, 5, -15);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = '#e0c9a7';
+  ctx.beginPath();
+  ctx.ellipse(1, -18, 4.6, 5.8, -.12, 0, TAU);
+  ctx.fill();
+  ctx.fillStyle = '#0b111a';
+  ctx.beginPath();
+  ctx.moveTo(-4, -16);
+  ctx.quadraticCurveTo(-7, -24, 0, -25);
+  ctx.lineTo(-2, -28);
+  ctx.lineTo(3, -29);
+  ctx.lineTo(4, -23);
+  ctx.quadraticCurveTo(6, -21, 6, -18);
+  ctx.lineTo(1, -21);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = tone;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-3, -13);
+  ctx.lineTo(4, -6);
+  ctx.lineTo(-2, 6);
+  ctx.moveTo(-7, -2);
+  ctx.lineTo(7, -3);
+  ctx.stroke();
+
+  ctx.beginPath();
+  switch (style) {
+    case 'sword':
+    case 'spirit':
+      ctx.moveTo(9, -5);
+      ctx.lineTo(26, -24);
+      ctx.lineTo(23, -14);
+      ctx.lineTo(12, -3);
+      ctx.moveTo(8, -10);
+      ctx.lineTo(15, -4);
+      break;
+    case 'poison':
+      ctx.ellipse(19, -7, 4, 6, -.4, 0, TAU);
+      ctx.moveTo(20, -14);
+      ctx.arc(18, -16, 3, .6, TAU + .6);
+      break;
+    case 'thunder':
+      ctx.moveTo(24, -25);
+      ctx.lineTo(16, -14);
+      ctx.lineTo(23, -15);
+      ctx.lineTo(16, -5);
+      break;
+    case 'formation':
+      ctx.moveTo(28, -10);
+      ctx.arc(20, -10, 8, 0, TAU);
+      ctx.moveTo(20, -18);
+      ctx.lineTo(25, -9);
+      ctx.lineTo(15, -9);
+      ctx.closePath();
+      break;
+    case 'body':
+      ctx.rect(16, -12, 9, 8);
+      ctx.moveTo(17, -9);
+      ctx.lineTo(24, -9);
+      break;
+  }
   ctx.stroke();
   ctx.restore();
 }
@@ -397,14 +510,23 @@ export function drawHazard(ctx: CanvasRenderingContext2D, hazard: BossHazard) {
     ctx.lineTo(0, 10);
     ctx.stroke();
   }
+  ctx.restore();
+}
+
+export function drawHazardLabel(ctx: CanvasRenderingContext2D, { kind, origin, timer, windup }: BossHazard,
+  width: number, height: number) {
   if (timer < windup) {
+    ctx.save();
     ctx.font = '600 13px serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffcfbc';
-    ctx.fillText(BOSS_SKILLS[kind].title, 0, -13);
+    const { title, hint } = BOSS_SKILLS[kind];
+    const titlePoint = canvasTextPoint(ctx, title, origin.x, origin.y - 13, width, height, 10, 30);
+    ctx.fillText(title, titlePoint.x, titlePoint.y);
     ctx.font = '11px serif';
     ctx.fillStyle = '#f4bcac';
-    ctx.fillText(BOSS_SKILLS[kind].hint, 0, 18);
+    const hintPoint = canvasTextPoint(ctx, hint, titlePoint.x, titlePoint.y + 24, width, height);
+    ctx.fillText(hint, hintPoint.x, hintPoint.y);
+    ctx.restore();
   }
-  ctx.restore();
 }
