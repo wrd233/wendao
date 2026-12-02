@@ -1,3 +1,6 @@
+import { CURIOS, CURIO_SOURCES } from './curios';
+import { STAR_CORES, relicStarCoreCodexId } from './starCores';
+import { CONSTELLATIONS, constellationCodexId } from './constellations';
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
 import type { StatId } from '../types/modifiers';
 import { ABYSS_CODEX_MILESTONES } from './abyss';
@@ -139,6 +142,12 @@ function expandEntry(
 }
 
 export const CODEX_ENTRIES: CodexEntryConfig[] = [
+  ...CURIOS.map((curio) => expandEntry(curio.codexId, 'event', curio.name, 'epic',
+    '陈列于洞天博古架，激活奇珍效力。', CURIO_SOURCES[curio.source], 'dropRateMultiplier', .015)),
+  ...STAR_CORES.map((core) => expandEntry(relicStarCoreCodexId(core.id), 'relic', core.name, 'mythic',
+    core.description, '锁妖塔、天骄、黑市或奇珍合炼', 'spiritPerSec', .02)),
+  ...CONSTELLATIONS.map((star) => expandEntry(constellationCodexId(star.id), 'event', star.name, 'epic',
+    star.description, '积累星宫亲和后点亮', 'spiritMax', .02)),
   ...HERBS.map((herb) => {
     const parent = HERBS.find((candidate) => candidate.mutatesIntoId === herb.id);
     const acquisition = herb.seedCostStones > 0
@@ -177,6 +186,20 @@ export const CODEX_ENTRIES: CodexEntryConfig[] = [
 ];
 
 export const CODEX_MAP = Object.fromEntries(CODEX_ENTRIES.map((entry) => [entry.id, entry]));
+
+const CURIO_SYNERGIES: CodexSynergyConfig[] = [
+  ['tomb_ink', '锋藏于墨', ['codex_curio_sword_rubbing', 'codex_core_sword_core', 'codex_constellation_pojun'], 'swordDamage', 1.14],
+  ['red_fire', '南明焚丹', ['codex_curio_red_elixir', 'codex_core_alchemy_core', 'codex_constellation_zhuque'], 'poisonDamageMultiplier', 1.14],
+  ['old_vault', '财随星转', ['codex_curio_old_vault_key', 'codex_core_fortune_core', 'codex_constellation_tianji'], 'dropRateMultiplier', 1.18],
+  ['shield_keeper', '玄武镇妖', ['codex_curio_ward_plate', 'codex_core_body_core', 'codex_constellation_xuanwu'], 'swordTrueFraction', 1.2],
+  ['living_wood', '青龙引木', ['codex_curio_living_root', 'codex_core_dawn_core', 'codex_constellation_qinglong'], 'herbGrowthSpeed', 1.2],
+  ['astral_atlas', '群星入图', ['codex_curio_astral_chart', 'codex_core_constellation_core', 'codex_constellation_ziwei'], 'caveLaserDps', 1.2],
+  ['silver_moon', '丹心映月', ['codex_curio_moon_leaf', 'codex_core_dual_core', 'codex_constellation_taiyin'], 'spiritPerSec', 1.2],
+  ['sealed_abyss', '勾陈镇渊', ['codex_curio_celestial_anchor', 'codex_core_eclipse_core', 'codex_constellation_gouchen'], 'ultimateDamageMultiplier', 1.22],
+].map(([id, name, requiredCodexIds, stat, value]) => ({
+  id, name, requiredCodexIds, description: '集齐三条仙录后，永久增强对应道法。',
+  modifiers: [{ id, source: name, stat, value, bucket: 'more' }],
+})) as CodexSynergyConfig[];
 
 export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   {
@@ -295,6 +318,7 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
     modifiers: [{ id: 'syn_et_t', source: '九霄不灭', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.3 }],
     triggers: [THUNDERSTORM],
   },
+  ...CURIO_SYNERGIES,
 ];
 
 export function getActiveSynergies(discovered: readonly string[]) {

@@ -1,3 +1,5 @@
+import { CURIO_MAP, type CurioId } from '../data/curios';
+import { CODEX_MILESTONES, curioSlots } from './curioEngine';
 import { equipmentPatch, normalizeEquipment } from './gearSetEngine';
 import { CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORE_MAP, type StarCoreId } from '../data/starCores';
@@ -171,6 +173,10 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     refiningTrial: null,
     refiningResult: null,
 
+    ownedCurios: [],
+    equippedCurios: [],
+    farmMutationRecords: [],
+    claimedCodexMilestones: [],
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
 
     reincarnationCount: 0,
@@ -632,6 +638,11 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
     const pocketCores = data.schemaVersion >= 9 ? normalizePocketCores(data.pocketCores) : [];
     const learnedLaws = data.schemaVersion >= 9 ? ids(data.learnedLaws, LAW_MAP) : [];
     const discoveredCodex = [...new Set([...ids(data.discoveredCodex, CODEX_MAP, initial.discoveredCodex), ...learnedLaws.map(lawCodexId)])];
+    const ownedCurios = ids(data.ownedCurios, CURIO_MAP) as CurioId[];
+    const claimedCodexMilestones = CODEX_MILESTONES.map(({ entries }) => entries)
+      .filter((entries) => Array.isArray(data.claimedCodexMilestones) && data.claimedCodexMilestones.includes(entries) && discoveredCodex.length >= entries);
+    const equippedCurios = (ids(data.equippedCurios, CURIO_MAP) as CurioId[])
+      .filter((id) => ownedCurios.includes(id)).slice(0, curioSlots({ realmIndex: index, claimedCodexMilestones }));
     const immortalTalents = ascensionCount ? Object.fromEntries(Object.entries(inventory(data.immortalTalents, IMMORTAL_TALENT_MAP))
       .map(([id, rank]) => [id, Math.min(IMMORTAL_TALENT_MAP[id].maxRank, Math.floor(rank))])) : {};
     const selectedBuilding = data.selectedBuildingId === POCKET_CORE_BUILDING ? null : ownId(data.selectedBuildingId, CAVE_BUILDING_MAP);
@@ -745,7 +756,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       imprintedSweepWave: Math.floor(number(data.imprintedSweepWave, 0, bestTowerWave)),
       clones: normalizeClones(data.clones),
       sect: normalizeSect(data.sect), relicInscriptions: normalizeInscriptions(data.relicInscriptions, ownedRelics),
-      discoveredCodex, reincarnationCount,
+      discoveredCodex, ownedCurios, equippedCurios, claimedCodexMilestones, farmMutationRecords: ids(data.farmMutationRecords, HERB_MAP), reincarnationCount,
       lifeStartCodexCount: Math.floor(number(data.lifeStartCodexCount, reincarnationCount ? discoveredCodex.length : initial.lifeStartCodexCount, discoveredCodex.length)),
       daoFruits: number(data.daoFruits, 0),
       daoUpgrades: Object.fromEntries(Object.entries(daoUpgrades).map(([id, level]) => [id, Math.min(DAO_UPGRADE_MAP[id].maxLevel, Math.floor(level))])),

@@ -1,3 +1,4 @@
+import { reconcileCurios } from './curioEngine';
 import { seededRandom } from '../utils/random';
 import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
 import { SWEEP_RUNS_PER_TOKEN, SWEEP_TOKEN_MIN_WAVE } from '../data/gacha';
@@ -249,7 +250,8 @@ export function calculateOfflineProgress(
     ...(refining.result && elapsedSec < OFFLINE_NOTICE_SEC ? { refiningResult: refining.result } : {}),
   };
   const completion = completePracticeTrial({ ...state, ...settled });
-  const nextState = { ...settled, ...completion?.nextState };
+  const reconciled = { ...settled, ...completion?.nextState };
+  const nextState = { ...reconciled, ...reconcileCurios({ ...state, ...reconciled }, Object.keys(summary.mutatedHerbs)) };
   summary.qiGained = cultivation.qi - state.qi;
   summary.spiritGained = furnace.state.spirit - state.spirit;
   summary.immortalSeekTokensGained = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) - state.immortalSeekTokens;

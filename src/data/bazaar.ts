@@ -1,3 +1,5 @@
+import { CURIOS } from './curios';
+import { STAR_CORE_MAP } from './starCores';
 import { SPIRIT_FIRES } from './alchemyDepth';
 import type { ArchetypeTag } from '../types/game';
 import type { BazaarCategory, MarketRarity } from '../types/market';
@@ -110,6 +112,10 @@ export const BLACK_MARKET_PRODUCTS = [
   blueprint('taiji_pool', 'mythic', 40_000, 'formation'),
   product('reforge-stone', 'superb', '极品洗练石', 'epic', 5200, 'universal', 2),
   product('relic-blank', 'relic_thunder_box', '噬雷剑匣器胚', 'mythic', 32_000, 'thunder'),
+  ...CURIOS.filter(({ source }) => source === 'market').map(({ id, name }, index) =>
+    product('curio', id, name, 'mythic', 12000 + 4000 * index, 'universal')),
+  ...([ 'fortune_core', 'alchemy_core', 'constellation_core' ] as const).map((id, index) =>
+    product('star-core', id, STAR_CORE_MAP[id].name, 'mythic', 14000 + 5000 * index, 'universal')),
 ];
 export const BLACK_MARKET_PRODUCT_MAP = Object.fromEntries(BLACK_MARKET_PRODUCTS.map((item) => [item.id, item]));
 

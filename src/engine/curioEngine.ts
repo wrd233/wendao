@@ -1,0 +1,124 @@
+import { HIDDEN_PILLS } from '../data/pills';
+import { CODEX_ENTRIES, CODEX_MAP } from '../data/codex';
+import { CURIOS, CURIO_MAP, CURIO_RESONANCES, SYNTHESIS_MAP, type CurioId, type SynthesisRecipeId } from '../data/curios';
+import { relicStarCoreCodexId, type StarCoreId } from '../data/starCores';
+import { constellationCodexId } from '../data/constellations';
+import { RELIC_MAP } from '../data/relicsAndTechniques';
+import type { GameState } from '../types/game';
+import { grantStarCore } from './constellationEngine';
+
+export const CODEX_MILESTONE_STEP = 20;
+export const CODEX_MILESTONES = Array.from({ length: Math.floor(CODEX_ENTRIES.length / CODEX_MILESTONE_STEP) }, (_, i) => ({
+  entries: CODEX_MILESTONE_STEP * (i + 1), daoFruits: 4 + i * 3,
+}));
+
+export function codexMilestones(state: Pick<GameState, 'discoveredCodex' | 'claimedCodexMilestones'>) {
+  const entries = new Set(state.discoveredCodex.filter((id) => Object.hasOwn(CODEX_MAP, id))).size;
+  return CODEX_MILESTONES.map((goal) => ({ ...goal, reached: entries >= goal.entries,
+    claimed: state.claimedCodexMilestones.includes(goal.entries) }));
+}
+
+export function claimCodexMilestone(state: GameState, entries: number) {
+  const goal = codexMilestones(state).find((milestone) => milestone.entries === entries);
+  if (!goal?.reached || goal.claimed) return null;
+  return { daoFruits: state.daoFruits + goal.daoFruits, claimedCodexMilestones: [...state.claimedCodexMilestones, entries] };
+}
+
+const CURIO_SLOT_UNLOCKS = [{ realm: 2, entries: 20 }, { realm: 4, entries: 40 }, { realm: 6, entries: 60 }, { realm: 8, entries: 80 }];
+
+export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMilestones'>) {
+  const milestone = Math.max(0, ...state.claimedCodexMilestones);
+  return 2 + CURIO_SLOT_UNLOCKS.filter(({ realm, entries }) => state.realmIndex >= realm && milestone >= entries).length;
+}
+
+export function displayCurio(state: GameState, id: CurioId, active: boolean) {
+  if (!state.ownedCurios.includes(id)) return null;
+  const exists = state.equippedCurios.includes(id);
+  if (exists === active || (active && state.equippedCurios.length >= curioSlots(state))) return null;
+  return { equippedCurios: active ? [...state.equippedCurios, id] : state.equippedCurios.filter((curio) => curio !== id) };
+}
+
+export function activeCurioResonances(state: Pick<GameState, 'equippedCurios'>) {
+  const worn = new Set(state.equippedCurios);
+  return CURIO_RESONANCES.filter(({ members }) => members.every((id) => worn.has(id)));
+}
+
+export function curioModifiers(state: GameState) {
+  return [
+    ...state.equippedCurios.map((id) => CURIO_MAP[id].modifier),
+    ...activeCurioResonances(state).map(({ id, name, stat, value }) => ({ id: 'curio_' + id, source: name, stat, bucket: 'more' as const, value })),
+  ];
+}
+
+export function grantCurio(state: Pick<GameState, 'ownedCurios' | 'discoveredCodex'>, id: CurioId) {
+  return { ownedCurios: state.ownedCurios.includes(id) ? state.ownedCurios : [...state.ownedCurios, id],
+    discoveredCodex: state.discoveredCodex.includes(CURIO_MAP[id].codexId)
+      ? state.discoveredCodex : [...state.discoveredCodex, CURIO_MAP[id].codexId] };
+}
+
+export function reconcileCurios(state: GameState, mutations: readonly string[] = []) {
+  const farmMutationRecords = mutations.length
+    ? [...new Set([...state.farmMutationRecords, ...mutations])] : state.farmMutationRecords;
+  const milestones = {
+    tower: Math.min(60, state.towerPeakWave),
+    arena: state.defeatedMasters.length,
+    market: -1,
+    sect: state.sect.controlledVeins.length,
+    journey: state.clones.trips,
+    mutation: farmMutationRecords.length,
+    alchemy: HIDDEN_PILLS.filter((pill) => state.learnedRecipes.includes(pill.id)).length,
+    abyss: state.abyssBestWave,
+  };
+  const found = CURIOS.filter(({ source, threshold, id }) => milestones[source] >= threshold && !state.ownedCurios.includes(id));
+  const ownedCurios = found.length ? [...state.ownedCurios, ...found.map(({ id }) => id)] : state.ownedCurios;
+  const entries = [
+    ...ownedCurios.map((id) => CURIO_MAP[id].codexId),
+    ...state.ownedStarCores.map(relicStarCoreCodexId),
+    ...state.litConstellations.map(constellationCodexId),
+  ].filter((id) => !state.discoveredCodex.includes(id));
+  return { farmMutationRecords, ownedCurios, discoveredCodex: entries.length ? [...state.discoveredCodex, ...entries] : state.discoveredCodex };
+}
+
+export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Partial<GameState> | null {
+  if (!Object.hasOwn(SYNTHESIS_MAP, id)) return null;
+  const recipe = SYNTHESIS_MAP[id];
+  if (state.realmIndex < recipe.realm) return null;
+  const [kind, target] = recipe.output;
+  if ((kind === 'core' && state.ownedStarCores.includes(target as StarCoreId)) ||
+      (kind === 'relic' && state.ownedRelics.includes(target as string)) ||
+      (kind === 'curio' && state.ownedCurios.includes(target as CurioId))) return null;
+
+  const next = { ...state, herbs: { ...state.herbs }, clones: { ...state.clones },
+    bazaar: { ...state.bazaar, blueprints: { ...state.bazaar.blueprints } } };
+  for (const material of recipe.materials) {
+    const [kind, target, amount] = material;
+    if (kind === 'herb' || kind === 'blueprint') {
+      const inventory = kind === 'herb' ? next.herbs : next.bazaar.blueprints;
+      if ((inventory[target as string] ?? 0) < amount!) return null;
+      inventory[target as string] -= amount!;
+    } else if (kind === 'fragments') {
+      if (next.clones.fragments < target) return null;
+      next.clones.fragments -= target;
+    } else {
+      const field = kind === 'stones' ? 'spiritStones' : kind === 'tokens' ? 'immortalSeekTokens' : 'spirit';
+      if (next[field] < target) return null;
+      next[field] -= target;
+    }
+  }
+  switch (recipe.output[0]) {
+    case 'core': next.ownedStarCores = grantStarCore(next, recipe.output[1]); break;
+    case 'curio': Object.assign(next, grantCurio(next, recipe.output[1])); break;
+    case 'relic': {
+      const relicId = recipe.output[1];
+      next.ownedRelics = [...next.ownedRelics, relicId];
+      next.relicStars = { ...next.relicStars, [relicId]: 1 };
+      next.discoveredCodex = [...new Set([...next.discoveredCodex, RELIC_MAP[relicId].codexId])];
+      break;
+    }
+    case 'blueprint': next.bazaar.blueprints[recipe.output[1]] = (next.bazaar.blueprints[recipe.output[1]] ?? 0) + 1; break;
+    case 'reforge': next.reforgeStones += recipe.output[1]; break;
+  }
+  const { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones } = next;
+  return { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones,
+    ownedStarCores: next.ownedStarCores, ...reconcileCurios(next) };
+}

@@ -1,3 +1,4 @@
+import type { CurioId } from '../data/curios';
 import type { EquippedBySlot, GearSetId, LegendaryEffect, RelicSlot } from '../data/gearSets';
 import type { ConstellationId } from '../data/constellations';
 import type { StarCoreId } from '../data/starCores';
@@ -444,6 +445,10 @@ export interface GameState {
 
   // 万象仙录（永久跨转生保留）
   discoveredCodex: string[];
+  ownedCurios: CurioId[];
+  equippedCurios: CurioId[];
+  farmMutationRecords: string[];
+  claimedCodexMilestones: number[];
 
   // 兵解转生（永久跨世保留）
   reincarnationCount: number;

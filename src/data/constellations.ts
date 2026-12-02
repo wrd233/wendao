@@ -15,6 +15,8 @@ export const CONSTELLATIONS = [
   { id: 'gouchen', name: '勾陈星', palaces: ['spirit', 'fortune'], affinity: 5, description: '提高分身、宗门与闭关收益。' },
 ] as const satisfies readonly { id: string; name: string; palaces: readonly StarPalace[]; affinity: number; description: string }[];
 
+export const constellationCodexId = (id: string) => 'codex_constellation_' + id;
+
 export type ConstellationId = typeof CONSTELLATIONS[number]['id'];
 export const CONSTELLATION_MAP = Object.fromEntries(CONSTELLATIONS.map((star) => [star.id, star])) as Record<ConstellationId, typeof CONSTELLATIONS[number]>;
 export const CONSTELLATION_POINT_COST = 2;

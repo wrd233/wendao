@@ -1,3 +1,5 @@
+import type { CurioId, SynthesisRecipeId } from '../data/curios';
+import { claimCodexMilestone, displayCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
 import { equipRelicSlot, gearSlots, normalizeEquipment } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
@@ -263,6 +265,9 @@ export interface GameActions {
   inspectRelic: (relicId: string) => void;
   unlockTechnique: (techId: string) => void;
   toggleEquipTechnique: (techId: string) => void;
+  displayCurio: (id: CurioId, active: boolean) => boolean;
+  synthesizeRecipe: (id: SynthesisRecipeId) => boolean;
+  claimCodexMilestone: (entries: number) => boolean;
   equipRelicSlot: (slot: EquipmentSlot, relicId: string | null) => boolean;
   toggleEquipRelic: (relicId: string) => void;
 
@@ -336,6 +341,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
+      const mutations: string[] = [];
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
         row.map((cell, c) => {
@@ -352,6 +358,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
             for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, stats.farmMutationBonus)) {
               herbs[id] = (herbs[id] ?? 0) + count;
               discovered.add(HERB_MAP[id].codexId);
+              mutations.push(id);
             }
             return { ...cell, farm: { ...cell.farm, progressSec: nextProg % herb.growthSec } };
           }
@@ -399,7 +406,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (sect.report.contestedVeinId) {
         updated.logs = [makeLog('info', `【${VEIN_MAP[sect.report.contestedVeinId].name}】遇强敌，等候法相降临。`), ...updated.logs].slice(0, 40);
       }
-      return updated;
+      return { ...updated, ...reconcileCurios({ ...state, ...updated }, mutations) };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1189,6 +1196,31 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
+  displayCurio: (id, active) => {
+    if (isBattleActive()) return false;
+    const patch = displayCurio(get(), id, active);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  synthesizeRecipe: (id) => {
+    const patch = synthesizeRecipe(get(), id);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  claimCodexMilestone: (entries) => {
+    const patch = claimCodexMilestone(get(), entries);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
   equipRelicSlot: (slot, relicId) => {
     if (isBattleActive()) return false;
     const next = equipRelicSlot(get(), slot, relicId);
@@ -1414,6 +1446,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         immortalSource: s.immortalSource,
         immortalTalents: s.immortalTalents,
         ownedStarCores: s.ownedStarCores,
+        ownedCurios: s.ownedCurios,
+        claimedCodexMilestones: s.claimedCodexMilestones,
+        farmMutationRecords: s.farmMutationRecords,
         abyssBestWave: s.abyssBestWave,
         immortalRank: s.immortalRank,
         towerPeakWave: towerHistory(s),
@@ -1608,6 +1643,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   saveNow: () => {
+    const current = get();
+    const collection = reconcileCurios(current);
+    if (collection.discoveredCodex !== current.discoveredCodex) set(collection);
     const state = get();
     if (typeof window === 'undefined' || state.saveStatus === 'invalid') return;
     try {

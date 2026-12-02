@@ -1,3 +1,5 @@
+import { activeCurioResonances, curioModifiers } from './curioEngine';
+import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
 import { activeTechniqueCombos } from '../data/gearDepth';
 import { equippedAffixes } from './gearDepthEngine';
@@ -45,7 +47,9 @@ function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): Stat
 }
 
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
-  const modifiers: StatModifier[] = talentModifiers(state);
+  const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)];
+  const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
+  if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.18 ** curioPower });
   for (const combo of activeTechniqueCombos(state.equippedTechniques)) modifiers.push({
     id: combo.id, source: combo.name, stat: combo.stat, bucket: 'more', value: combo.scale,
   });
@@ -360,6 +364,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const { rule, value } of equippedAffixes(state)) if ('attribute' in rule) add(rule.attribute, rule.name, value);
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
     if (hasConstellation(state, 'ziwei')) add(id, '紫微帝星', 30 + state.realmIndex * 10);
+    if (hasStarCore(state, 'curio_core')) add(id, '博古映星核', 24 * activeCurioResonances(state).length);
     add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
     add(id, '上界道果', state.immortalRank * 110);
     if (id === 'physique' && state.earnedSchoolSeals.includes('jingang')) add(id, '金刚道印', 95);

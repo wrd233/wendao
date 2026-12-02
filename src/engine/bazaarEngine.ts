@@ -1,3 +1,7 @@
+import type { CurioId } from '../data/curios';
+import type { StarCoreId } from '../data/starCores';
+import { grantStarCore } from './constellationEngine';
+import { grantCurio, reconcileCurios } from './curioEngine';
 import { hasSetBonus } from './gearSetEngine';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
@@ -97,7 +101,9 @@ function rollOddity(state: GameState, fortune: number, discount: number, random:
   if (state.bazaar.oddity?.slot.locked) return state.bazaar.oddity;
   if (state.realmIndex < 4 || random() >= oddityChance(state, fortune)) return undefined;
   const available = BLACK_MARKET_PRODUCTS.filter(({ category, targetId }) =>
-    category !== 'spirit-fire' || !state.spiritFires.includes(targetId as SpiritFireId));
+    (category !== 'spirit-fire' || !state.spiritFires.includes(targetId as SpiritFireId)) &&
+    (category !== 'curio' || !state.ownedCurios.includes(targetId as CurioId)) &&
+    (category !== 'star-core' || !state.ownedStarCores.includes(targetId as StarCoreId)));
   return { slot: rollBazaarSlot(available, random, fortune, state.wishArchetype, discount), expiresAt: now + ODDITY_LIFETIME_MS };
 }
 
@@ -153,6 +159,13 @@ export function buyBazaarSlot(state: GameState, index: number, now = Date.now(),
     position === index ? { ...item, sold: true } : item) };
   const payment = { bazaar, spiritStones: state.spiritStones - slot.price };
   switch (category) {
+    case 'curio':
+      return state.ownedCurios.includes(targetId as CurioId) ? null : { ...payment, ...grantCurio(state, targetId as CurioId) };
+    case 'star-core': {
+      if (state.ownedStarCores.includes(targetId as StarCoreId)) return null;
+      const ownedStarCores = grantStarCore(state, targetId as StarCoreId);
+      return { ...payment, ownedStarCores, ...reconcileCurios({ ...state, ownedStarCores }) };
+    }
     case 'spirit-fire':
       return { ...payment, spiritFires: [...state.spiritFires, targetId as SpiritFireId] };
     case 'reforge-stone':

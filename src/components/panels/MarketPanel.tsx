@@ -77,6 +77,8 @@ const CATEGORY_LABEL: Record<BazaarProduct['category'], string> = {
   'spirit-fire': '异火',
   'reforge-stone': '洗练石',
   'relic-blank': '器胚',
+  curio: '奇珍',
+  'star-core': '星核',
 };
 
 function productGlyph(product: BazaarProduct): GlyphSpec {
@@ -98,6 +100,8 @@ function productGlyph(product: BazaarProduct): GlyphSpec {
       return { kind: 'sigil', tone: archetypeTones[product.archetype] };
     case 'spirit-fire':
       return { kind: 'hearth', tone: 'violet' };
+    case 'curio':
+    case 'star-core':
     case 'reforge-stone':
       return { kind: 'sigil', tone: 'violet' };
     case 'relic-blank':
@@ -181,6 +185,12 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
     }
     case 'reforge-stone':
       return { tag: `藏 ${state.reforgeStones}`, desc: '在藏剑阁洗练时提高副词条品阶。', note: `获得 ${totalCount} 枚。`, blocked: false };
+    case 'curio':
+    case 'star-core': {
+      const owned: readonly string[] = product.category === 'curio' ? state.ownedCurios : state.ownedStarCores;
+      return { tag: '珍藏', desc: product.category === 'curio' ? '可陈列于洞天博古架。' : '可嵌入星盘的虚空星孔。',
+        note: '永久收录。', blocked: owned.includes(product.targetId) };
+    }
     case 'relic-blank':
       return { tag: '双天品铭', desc: '购入即获法宝。已有者升星，已刻副词条照旧。', note: '首次得到这件器胚时自带两条天品词条。', blocked: false };
     case 'blueprint': {
