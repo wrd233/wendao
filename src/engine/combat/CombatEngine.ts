@@ -152,6 +152,7 @@ interface CombatStats {
   stars: DerivedStats['stars'];
   gear: DerivedStats['gear'];
   chief: DerivedStats['chief'];
+  singularities: DerivedStats['singularities'];
   talents: DerivedStats['talentCombat'];
   style: DerivedStats['style'];
 }
@@ -260,6 +261,8 @@ export class CombatEngine {
   private enemyAttack = 1;
   private specialFloor: SpecialTowerFloor | null = null;
   private chiefTimer = 0;
+  private elderIndex = 0;
+  private sealPulseTimer = 0;
   private enemyShots: EnemyShot[] = [];
   private areaTargets: Enemy[][] = Array.from({ length: MAX_CHAIN_DEPTH + 1 }, () => []);
   private projectiles: SwordProj[] = [];
@@ -339,6 +342,8 @@ export class CombatEngine {
     this.starBattle = new StarBattle();
     this.gearBattle = new GearBattle();
     this.chiefTimer = 0;
+    this.elderIndex = 0;
+    this.sealPulseTimer = 3;
     this.constellationFirstStrike = true;
     this.bodyApexUsed = false;
     this.medicine = this.callbacks.consumeBattlePills?.() ?? NO_MEDICINE;
@@ -372,6 +377,7 @@ export class CombatEngine {
     this.playerMaxHp = Math.round((150 + profile.realmIndex * 33) * (profile.immortalHpMultiplier ?? 1)
       * stats.playerHealthMultiplier);
     this.playerHp = this.playerMaxHp;
+    this.starBattle.shield = this.playerMaxHp * (stats.singularities?.toxinShield ?? 0);
     this.ultimateCharge = this.medicine.focus ? 100 : 50;
     this.swordIntentStacks = stats.talentCombat.openingSwordIntent;
     this.talentKillStreak = 0;
@@ -615,7 +621,7 @@ export class CombatEngine {
       ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (waveNum - abyss.minWave) * .019) * abyss.threat.vitality
       : 1;
     const mortalWave = Math.min(ABYSS_START - 1, waveNum - 1);
-    const midTower = 1.052 ** Math.max(0, mortalWave - 5);
+    const midTower = 1.056 ** Math.max(0, mortalWave - 9);
     this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * calamity.enemyHp *
       (abyss ? 1 + .11 * abyss.band : 1) * (this.specialFloor ? SPECIAL_TOWER_FLOORS[this.specialFloor].enemyVitality : 1);
     this.lifeGuardUsed = false;
@@ -643,7 +649,7 @@ export class CombatEngine {
     let swordCount = base.swordCount;
     const swordSpeed = base.swordAttackSpeed;
     let critChance = base.critChance;
-    let critMult = base.critMultiplier * (this.furyLeft > 0 ? 1 + this.medicine.fury : 1);
+    let critMult = base.critMultiplier * (this.furyLeft > 0 || this.medicine.aura ? 1 + this.medicine.fury : 1);
     let poisonMult = base.poisonDamageMultiplier;
     let laserFlat = base.caveLaserDps;
     let laserMore = 1;
@@ -698,6 +704,7 @@ export class CombatEngine {
       stars: base.stars,
       gear: base.gear,
       chief: base.chief,
+      singularities: base.singularities,
       style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
@@ -729,8 +736,33 @@ export class CombatEngine {
     }
   };
 
+  private courtAvatar(elder: NonNullable<CombatStats['singularities']>['elders'][number], target: Enemy | null, stats: CombatStats) {
+    if (elder.style === 'ward') {
+      this.starBattle.shield = Math.max(this.starBattle.shield, this.playerMaxHp * elder.force * .14);
+      this.addEffect({ kind: 'ultimate_ring', ...this.player, radius: 55, life: .4, maxLife: .4 });
+    } else if (target) {
+      if (elder.style === 'thunder') this.spawnThunder(target, stats.swordDamage * elder.force, stats);
+      else this.damageEnemy(target, stats.swordDamage * elder.force, false, 'true', '#edbd73', stats);
+      this.announceLaw(target, elder.name + ' · 法相', '#edbd73');
+    }
+  }
+
   private update(dt: number): void {
     const stats = this.getEffectiveCombatStats();
+    const seals = stats.singularities;
+    if (seals && (seals.goldRain || seals.elders.length) && (this.sealPulseTimer -= dt) <= 0) {
+      this.sealPulseTimer += 3;
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      const elder = seals.elders[this.elderIndex % seals.elders.length];
+      if (elder) {
+        this.elderIndex++;
+        this.courtAvatar(elder, target, stats);
+      }
+      if (target && seals.goldRain) {
+        this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 140, life: .42, maxLife: .42 });
+        this.damageArea(target, 140, 8, stats.swordDamage * seals.goldRain, false, 'true', '#ffd374', stats);
+      }
+    }
     if (this.starBattle.advance(dt, stats.stars, this.playerMaxHp)) {
       const target = this.findNearestEnemy(this.player.x, this.player.y);
       if (target) {
@@ -1364,7 +1396,8 @@ export class CombatEngine {
       }
       if (gear.siphon) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * gear.siphon);
       if (gear.spiritOnHit || (gear.toxinFocus && (gear.toxin || stats.toxicity > 0))) this.ultimateCharge = Math.min(100, this.ultimateCharge + 2);
-      if (gear.execution && enemy.hp < enemy.maxHp * gear.execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+      const execution = Math.max(gear.execution, stats.singularities?.swordExecution ?? 0);
+      if (execution && enemy.hp < enemy.maxHp * execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
     }
     const stars = stats.stars;
     if (stars?.firstStrike && stars.firstStrike > 1 && this.constellationFirstStrike) {
@@ -1607,7 +1640,7 @@ export class CombatEngine {
     this.ultimateCharge = Math.min(100, this.ultimateCharge + (isBoss ? 30 : enemy.summoned ? 2 : 6));
 
     if (!enemy.summoned) {
-      const stoneDrop = Math.floor((isBoss ? 35 + this.wave * 10 : 5 + this.wave * 2) * stats.dropRate);
+      const stoneDrop = Math.floor((isBoss ? 35 + this.wave * 9 : 5 + this.wave * 1.8) * stats.dropRate);
       this.orbs.push({ x: enemy.x, y: enemy.y, kind: 'stone', value: stoneDrop });
       if (isBoss || Math.random() < Math.min(.75, .24 * stats.dropRate)) {
         const herb = this.herbDrops[Math.floor(Math.random() * this.herbDrops.length)];

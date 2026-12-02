@@ -1,3 +1,4 @@
+import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
@@ -1235,7 +1236,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
-      stats.furnaceSpeed, alchemyPrivileges(state).saveHerb, state.spiritFire ?? undefined);
+      stats.furnaceSpeed, alchemyPrivileges(state).saveHerb, state.spiritFire ?? undefined, alchemyPrivileges(state).deepMaterials);
     if (!started) return;
     set({
       herbs: started.herbs,
@@ -1293,7 +1294,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const tox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
       const wastePotency = pill.isWaste && evaluateGameCave(state).formations.some(({ id }) => id === 'reverse_bane')
         ? CAVE_FORMATIONS.reverse_bane.wastePotencyMultiplier : 1;
-      const nextTox = Math.max(0, state.pillToxicity + (goldenPill(state) ? Math.min(0, tox) : tox) * amount * wastePotency);
+      const nextTox = Math.max(0, state.pillToxicity + (goldenPill(state) && !singularityActive(state, 'alchemy_sage') ? Math.min(0, tox) : tox) * amount * wastePotency);
       inkSynth.playChime(2);
       return {
         pills: { ...state.pills, [pillId]: state.pills[pillId] - amount },
@@ -1439,7 +1440,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
         towerPeakWave: Math.max(towerHistory(state), waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
-        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2, state.calamityLevel) : 0),
+        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
         ...equipment,
@@ -1462,7 +1463,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...patch,
       ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
       ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
-      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(1, state.calamityLevel) } : {}),
+      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) } : {}),
     });
     get().saveNow();
   },

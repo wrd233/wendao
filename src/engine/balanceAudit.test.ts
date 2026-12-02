@@ -1,9 +1,11 @@
+import { awakenSingularity } from './singularityEngine';
+import { battlePower } from './arenaEngine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
 import { ABYSS_START } from '../data/abyss';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../data/codex';
 import { DESTINIES } from '../data/destinies';
-import { MERIDIAN_NODES } from '../data/meridians';
+import { ALL_MERIDIANS, MERIDIAN_NODES } from '../data/meridians';
 import { FIRE_MODES } from '../data/pills';
 import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
@@ -215,7 +217,7 @@ describe('V2.5 数值体检', () => {
       base.clearSeconds, build.clearSeconds, base.bossSeconds, build.bossSeconds, build.peak, build.cleared, build.ended,
     ]), '向上挑战', bestBeyond);
     expect(samples.every(({ build }) => build.cleared >= wave && build.sawEnrage)).toBe(true);
-    expect(samples.filter(({ base, build }) => build.clearSeconds < base.clearSeconds).length).toBeGreaterThanOrEqual(2);
+    expect(samples.filter(({ base, build }) => build.bossSeconds < base.bossSeconds).length).toBeGreaterThanOrEqual(2);
     expect(bestBeyond).toBeLessThan(65);
     if (name === '万剑雷链') expect(samples.every(({ build }) => build.maxIntent > 0)).toBe(true);
     if (name === '焰雷神通') expect(samples.every(({ build }) => build.casts > 0)).toBe(true);
@@ -564,4 +566,17 @@ describe('V6 跨系统构筑', () => {
     expect(offline.summary.qiGained).toBeGreaterThan(0);
     expect(Number.isFinite(offline.summary.qiGained)).toBe(true);
   });
+});
+
+it('V9 浅点共用加算池，苦修深挖觉醒后跨过战力分水岭', () => {
+  const base = ordinaryLoadout(preparedRealm(6, 35));
+  const shallow: GameState = { ...base, activeSchoolId: 'qingyun', schoolRank: 1,
+    greaterMeridianRoute: 'sword', meridianOverclockLevel: 2,
+    unlockedTalents: ['sword_break'], talentRanks: { sword_break: 1 },
+    equippedCurios: ['sword_rubbing', 'hero_tassel'] };
+  const deep = { ...base, lifeDoctrine: 'body' as const, unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id),
+    meridianOverclockLevel: 9, bodyTemperExp: 180_000 };
+  const awakened = { ...deep, ...awakenSingularity(deep, 'meridian_innate') };
+  expect(battlePower(computeDerivedStats(shallow))).toBeLessThan(2.8 * battlePower(computeDerivedStats(base)));
+  expect(battlePower(computeDerivedStats(awakened))).toBeGreaterThan(3 * battlePower(computeDerivedStats(shallow)));
 });

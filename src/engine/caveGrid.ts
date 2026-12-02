@@ -1,3 +1,4 @@
+import { doctrineCost, singularityActive } from '../data/singularities';
 import { caveOccupants, cavePositionKey, footprintAt } from './caveFootprint';
 import { schoolRankScale } from '../data/schools';
 import { RELIC_POOL_EXP_PER_SEC } from '../data/balance';
@@ -84,6 +85,7 @@ export interface CaveRules {
   counterResonance?: number;
   leylineAmplification?: number;
   formationResonance?: number;
+  compoundedGeneration?: boolean;
   doublePillBonus?: number;
   warmthBonus?: number;
   wonderOutwardBonus?: number;
@@ -95,6 +97,7 @@ export function generationOrder(reversed = false) {
 
 export function caveRules(state: GameState): CaveRules {
   return {
+    compoundedGeneration: singularityActive(state, 'cave_world'),
     boosted: elementBoostScale(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
     blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
@@ -110,9 +113,9 @@ export function caveBuildCost(state: Pick<GameState, 'activeSchoolId' | 'schoolR
   return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1));
 }
 
-export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents'>, buildingId: string, level: number) {
+export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents' | 'lifeDoctrine'>, buildingId: string, level: number) {
   const base = buildingUpgradeCost(buildingId, level);
-  const discount = hasTalent(state, 'cave_mason') ? .75 : 1;
+  const discount = (hasTalent(state, 'cave_mason') ? .75 : 1) * (level >= 3 ? doctrineCost(state, 'cave_world') * (1 + .18 * (level - 2)) : 1);
   return { qi: Math.ceil(base.qi * discount),
     stones: Math.ceil(base.stones * discount * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1)) };
 }
@@ -288,6 +291,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
 
     let generatesBonusCount = 0;
     let generationBonus = 0;
+    let compoundedGeneration = 1;
     const counters: PlacedBuilding[] = [];
     for (const { neighbor, target } of unique.values()) {
       const from = positionOf(neighbor);
@@ -298,6 +302,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
         const wonderBonus = neighbor.building.footprint ? rules.wonderOutwardBonus ?? 0 : 0;
         const delta = genStep + (neighbor.building.outwardResonance ?? 0) + wonderBonus;
         generationBonus += delta;
+        if (rules.compoundedGeneration) compoundedGeneration *= 1 + delta;
         relations.push({ from, to: target, kind: 'generate', delta });
       }
       if ((neighbor.building.id === 'bane_banner' && elements.length > 0) || (!building.allElements && !neighbor.building.allElements &&
@@ -312,7 +317,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     const growth = buildingLevelMultiplier(effectiveLevel) * buildingBlueprintMultiplier(rules.blueprints?.[building.id]);
     const eye = footprint.map((position) => leylines.get(positionKey(position))).find(Boolean);
     const eyeMult = eye ? 1 + (LEYLINE_OUTPUT_MULTIPLIER - 1) * leylineAmplification : 1;
-    const adjacency = Math.max(.25, 1 + generationBonus + counters.length * counterStep);
+    const adjacency = Math.max(.25, (rules.compoundedGeneration ? compoundedGeneration : 1 + generationBonus) + counters.length * counterStep);
     const efficiencyMult = adjacency * cycleMult * growth * eyeMult;
     const attributeMultiplier = footprint.some(({ row, col }) => palaceCells.has(layout[row][col]!)) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
     const qiPerSec = (core?.qiPerSec ?? building.baseQiPerSec) * efficiencyMult;

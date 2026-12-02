@@ -101,7 +101,7 @@ export function AlchemyPanel() {
             </div>
             <div className="scene-tool-row furnace-actions">
               <button className="ink-primary" disabled={!!batch} data-guide="furnace-start"
-                onClick={() => hasIngredients(recipe, state.herbs, privileges.saveHerb, fire) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
+                onClick={() => hasIngredients(recipe, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
                 <Flame size={15} aria-hidden="true" />投药开炉
               </button>
               <button className={`ink-action ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
@@ -114,8 +114,8 @@ export function AlchemyPanel() {
         <div className="tile-grid">
           {known.map((pill) => (
             <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
-              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb, fire) ? 'ready' : undefined}
-              badge={hasIngredients(pill, state.herbs, privileges.saveHerb, fire) ? '齐' : '缺'}
+              marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? 'ready' : undefined}
+              badge={hasIngredients(pill, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? '齐' : '缺'}
               data-guide={pill.id === recipe.id ? 'furnace-ingredients' : undefined}
               onClick={() => openSheet(`alchemy:recipe:${pill.id}`)} />
           ))}
@@ -124,7 +124,7 @@ export function AlchemyPanel() {
       {sheet && selectedRecipe && <InkSheet id={sheet} title={selectedRecipe.name} eyebrow="丹方">
         <SheetItem glyph={bottle(selectedRecipe)}><p>{selectedRecipe.description}</p></SheetItem>
         <ul className="sheet-list" aria-label="丹方所需灵材">
-          {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire).map(([id, needed]) => (
+          {alchemyMaterials(selectedRecipe, privileges.saveHerb, fire, privileges.deepMaterials).map(([id, needed]) => (
             <li key={id} className="recipe-material">
               <span><strong>{HERB_MAP[id].name}</strong><span className="ink-caption">{CODEX_MAP[HERB_MAP[id].codexId].acquisition}</span></span>
               <b>{state.herbs[id] ?? 0}/{needed}</b>

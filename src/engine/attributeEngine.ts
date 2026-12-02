@@ -1,3 +1,5 @@
+import { activeGearSets } from './gearSetEngine';
+import { singularityActive } from '../data/singularities';
 import { gearCombosUnlocked } from './progressionUnlocks';
 import { activeCurioResonances, curioModifiers } from './curioEngine';
 import { hasStarCore } from './constellationEngine';
@@ -44,17 +46,26 @@ export function itemStarMultiplier(stars = 1): number {
 
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
   const legacyScale = legacyUnsealScale(state.realmIndex);
-  const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)];
+  // Ordinary system bonuses share one pool. Realm force and late rule changes retain their own layers.
+  const pool = (modifier: StatModifier): StatModifier => modifier.bucket === 'more' && modifier.value < 3 ?
+    { ...modifier, bucket: 'additive', value: modifier.value - 1 } : modifier;
+  const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)].map(pool);
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
-  if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.18 ** curioPower });
+  if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'additive', value: .18 * curioPower });
   for (const combo of gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : []) modifiers.push({
-    id: combo.id, source: combo.name, stat: combo.stat, bucket: 'more', value: combo.scale,
+    id: combo.id, source: combo.name, stat: combo.stat,
+    bucket: combo.stat === 'swordTrueFraction' ? 'more' : 'additive',
+    value: Number(combo.stat === 'swordTrueFraction') + (combo.scale - 1) * (singularityActive(state, 'gear_soul') ? 2 : 1),
   });
+  for (const set of activeGearSets(state)) {
+    if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
+      value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
+  }
   for (const { rule, value } of equippedAffixes(state)) if ('stat' in rule) modifiers.push({
     id: `reforge_${rule.stat}`, source: rule.name, stat: rule.stat, bucket: 'flat', value,
   });
   if (state.activeSchoolId === 'qingyun') modifiers.push({
-    id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'more', value: 1 + .18 * schoolRankScale(state.schoolRank),
+    id: 'qingyun_sword', source: '青云剑宗', stat: 'swordDamage', bucket: 'additive', value: .18 * schoolRankScale(state.schoolRank),
   });
   const activeTriggers: TriggerRule[] = [];
   let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || hasTalent(state, 'alchemy_plague') || state.activeSchoolId === 'jiuyou';
@@ -135,10 +146,10 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   // 1. 经脉与分流聚焦
   for (const node of ALL_MERIDIANS) {
     if (state.unlockedMeridians.includes(node.id)) {
-      modifiers.push(...node.modifiers);
+      modifiers.push(...(node.id === 'small_cycle' ? node.modifiers : node.modifiers.map(pool)));
     }
   }
-  modifiers.push(...greaterMeridianModifiers(state));
+  modifiers.push(...greaterMeridianModifiers(state).map(pool));
   if (state.meridianFlowFocus === 'qi') {
     modifiers.push({ id: 'focus_qi', source: '经脉导流·吐纳', stat: 'qiPerSec', bucket: 'additive', value: 0.35 });
   } else if (state.meridianFlowFocus === 'sword') {
@@ -183,7 +194,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     if (!t) continue;
     const { stars, refinement } = equipmentTraining(state, 'technique', tid);
     const scale = itemStarMultiplier(stars) * refineMultiplier(refinement);
-    modifiers.push(...t.modifiers.map((modifier) => scaleModifier(modifier, scale)));
+    modifiers.push(...t.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
     if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
@@ -200,7 +211,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const refinement = stage === 4 ? refineMultiplier(training.refinement + (natal ? 2 : 0)) : 1;
     const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
       refinement * natalScale;
-    modifiers.push(...r.modifiers.map((modifier) => scaleModifier(modifier, scale)));
+    modifiers.push(...r.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (stage >= 3) {
       if (r.triggers) activeTriggers.push(...r.triggers);
       if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
@@ -230,12 +241,12 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const discoveredSet = new Set(state.discoveredCodex);
   for (const entry of CODEX_ENTRIES) {
     if (discoveredSet.has(entry.id)) {
-      modifiers.push(scaleModifier(entry.passiveModifier, legacyScale));
+      modifiers.push(pool(scaleModifier(entry.passiveModifier, legacyScale)));
     }
   }
   const synergies = getActiveSynergies(state.discoveredCodex, state.realmIndex);
   for (const synergy of synergies) {
-    modifiers.push(...synergy.modifiers.map((modifier) => scaleModifier(modifier, legacyScale)));
+    modifiers.push(...synergy.modifiers.map((modifier) => pool(scaleModifier(modifier, legacyScale))));
     if (synergy.triggers) activeTriggers.push(...synergy.triggers);
   }
   const codexCritBonus = discoveredSet.size * 0.04 * legacyScale;
@@ -291,6 +302,12 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     });
   }
 
+  if (state.lifeDoctrine === 'polymath') {
+    for (const [index, modifier] of modifiers.entries()) {
+      if (modifier.bucket === 'additive') modifiers[index] = { ...modifier, value: modifier.value * 1.45 };
+    }
+  }
+
   // === 计算基础导出属性 ===
   const tower = towerBenefits(state);
   modifiers.push(
@@ -302,7 +319,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     (1 + discoveredSet.size * .01 * legacyScale) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight *
     spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
   const sect = sectFormationBasis(state, sectMore);
-  const baneToxicity = goldenPill(state) ? 0 : effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
+  const baneToxicity = goldenPill(state) && !singularityActive(state, 'alchemy_sage') ? 0 : effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
   const baneHeartDemon = effectiveHeartDemon(state.heartDemon, SOFT_CAPS.heartDemon.threshold * baneSeal);
   const attributes = readAttributes(state, caveEval, modifiers, {
     baneToxicity, baneHeartDemon, tower, sectDamage: sect.damage,
@@ -373,6 +390,10 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const [id, value] of Object.entries(meridianOverclockAttributes(state))) add(id as AttributeId, '经脉注能', value);
   add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
+  for (const set of activeGearSets(state)) {
+    if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
+      value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
+  }
   for (const { rule, value } of equippedAffixes(state)) if ('attribute' in rule) add(rule.attribute, rule.name, value);
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
     if (hasConstellation(state, 'ziwei')) add(id, '紫微帝星', 30 + state.realmIndex * 10);
@@ -422,6 +443,8 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12 * schoolRankScale(state.schoolRank));
     if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05 * legacyScale);
     if (hasTalent(state, 'cave_body')) add(id, '洞天即身', total() * (1.06 ** active.size - 1));
+    if (singularityActive(state, 'cave_world')) add(id, '自生灵海', 95 * Math.log1p(cave.totalQiPerSec / 80));
+    if (singularityActive(state, 'meridian_innate')) add(id, '四脉同流', total() * 2.8);
     const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));
     entries.sort((a, b) => b.value - a.value);
     const growth = entries.reduce((sum, entry) => sum + entry.value, 0);

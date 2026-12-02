@@ -126,12 +126,12 @@ const masterEntries = Object.entries(masters);
 export const ARENA_MASTERS = masterEntries.map(([id, master], index): ArenaMaster & { id: MasterId } => ({
   id: id as MasterId, ...master,
   daoPressureTier: index >= masterEntries.length - 3 ? 2 : 0,
-  maxHp: Math.round(master.maxHp * realmForce(master.realmIndex) ** .43),
-  damage: Math.round(master.damage * realmForce(master.realmIndex) ** .12),
+  maxHp: Math.round(440 * (master.maxHp / 440) ** .68 * realmForce(master.realmIndex) ** .20),
+  damage: Math.round(19 * (master.damage / 19) ** .78 * realmForce(master.realmIndex) ** .025),
 }));
 export const ARENA_MASTER_MAP = Object.fromEntries(ARENA_MASTERS.map((master) => [master.id, master])) as
   Record<MasterId, (typeof ARENA_MASTERS)[number]>;
-export const ARENA_UNLOCK_REALM = 1;
+export const ARENA_UNLOCK_REALM = 2;
 export const PRESTIGE_PER_MASTER = 12;
 
 export const ARENA_GAUNTLET = { length: 3, healFraction: .30, unlockRealm: 4 } as const;

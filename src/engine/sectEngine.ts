@@ -1,3 +1,4 @@
+import { doctrineCost, singularityActive } from '../data/singularities';
 import { grantCurio } from './curioEngine';
 import { talentPointGrant } from './talentEngine';
 import { hasConstellation } from './constellationEngine';
@@ -57,7 +58,8 @@ export function assignDisciple(state: GameState, id: number, job: DiscipleJob): 
 }
 
 export function infusionCost(state: GameState, disciple: Disciple) {
-  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * (.055 + .032 * (disciple.rank - 1)) * (hasTalent(state, 'spirit_infusion') ? .60 : 1));
+  return Math.floor(getRealmByIndex(state.realmIndex).qiCap * (.055 + .032 * (disciple.rank - 1)) * (hasTalent(state, 'spirit_infusion') ? .60 : 1) *
+    (disciple.rank >= 3 ? doctrineCost(state, 'sect_court') * (1 + .14 * (disciple.rank - 2)) : 1));
 }
 
 export function infuseDisciple(state: GameState, id: number) {
@@ -130,11 +132,12 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
   const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1);
-  const faithMultiplier = resonance * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
+  const court = singularityActive(state, 'sect_court') ? 2.5 : 1;
+  const faithMultiplier = resonance * court * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {
     const vein = VEIN_MAP[id];
-    report.stones += seconds * vein.stonesRate * resonance;
+    report.stones += seconds * vein.stonesRate * resonance * court;
     report.veinFaith += seconds * vein.faithRate * faithMultiplier;
   };
 
@@ -194,7 +197,8 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
     return { ...disciple, progressSec: Math.max(0, elapsed - cycles * SECT_CYCLE_SECONDS) };
   });
   const capacity = Math.max(0, FAITH_CAP - state.sect.faith);
-  const essence = highFaithEssence(state, report.veinFaith + guardFaith);
+  const faith = report.veinFaith + guardFaith;
+  const essence = highFaithEssence(state, faith) * court + (court > 1 ? Math.max(0, faith - capacity) * .001 : 0);
   report.faith = Math.min(capacity, report.veinFaith + guardFaith);
   report.veinFaith = Math.min(capacity, report.veinFaith);
   nextState.sect = { ...state.sect, disciples, controlledVeins, expedition, faith: state.sect.faith + report.faith };
@@ -249,4 +253,14 @@ export function recordSectDefense(state: GameState, serial: number): Partial<Gam
     sectInvasion: null, sectDefenseWins: state.sectDefenseWins + 1,
     spiritStones: state.spiritStones + 1400 * VEIN_MAP[state.sectInvasion.veinId].tier,
   };
+}
+
+export function elderCombat(state: GameState) {
+  if (!singularityActive(state, 'sect_court')) return [];
+  const styles = ['sword', 'thunder', 'ward'] as const;
+  return state.sect.disciples.map((disciple) => ({
+    name: disciple.name,
+    style: styles[disciple.id % styles.length],
+    force: .8 + disciple.rank * .16,
+  }));
 }

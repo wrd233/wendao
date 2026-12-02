@@ -46,7 +46,9 @@ export function scalingChallenger(id: string, name: string, title: string, might
 export function heartDemonChallenger(realm: number, style: DuelStyle) {
   const daoPressureTier: DaoPressureTier = realm === 5 ? 1 : realm >= 6 ? 2 : 0;
   const { patterns, arenaTheme } = mirrors[style];
-  return { ...scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm), patterns),
+  const force = realmForce(realm);
+  const opponent = scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, force, patterns);
+  return { ...opponent, maxHp: Math.round(760 * force ** .67), damage: Math.round(29 * force ** .22),
     arenaTheme, daoPressureTier };
 }
 

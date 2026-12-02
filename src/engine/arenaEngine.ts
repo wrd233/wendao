@@ -1,3 +1,4 @@
+import { marketTokenMultiplier } from '../data/singularities';
 import { grantStarCore } from './constellationEngine';
 import { ARENA_GAUNTLET, ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, PRESTIGE_PER_MASTER, type MasterId } from '../data/arena';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
@@ -43,7 +44,7 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
     ...(firstEver ? { defeatedMasters: [...state.defeatedMasters, masterId] } : {}),
     lifeDefeatedMasters: [...state.lifeDefeatedMasters, masterId],
     spiritStones: state.spiritStones + stones + (gearCombat(state).stoneRain ? Math.ceil(stones * .18) : 0),
-    immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(tokens, state.calamityLevel),
+    immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(tokens * marketTokenMultiplier(state), state.calamityLevel),
   };
   if (!prize || (prize.kind === 'blueprint' && !firstEver)) return { ...next, ...queueCuratedPick(state, style, random) };
   if (prize.kind === 'blueprint') {
@@ -81,15 +82,16 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
   const { realmIndex } = state;
   const swordDps = stats.swordDamage * stats.swordAttackSpeed * Math.sqrt(stats.swordCount) *
     (1 + stats.critChance * (stats.critMultiplier - 1));
-  const equipment = Math.pow((swordDps + .65 * stats.caveLaserDps + 12) / 54, .46);
-  const realmDamage = 1.24 ** (realmIndex - 1);
-  const swordDamage = 22 * realmDamage * equipment;
+  const sealMight = stats.singularities?.multiplier ?? 1;
+  const equipment = Math.pow(((swordDps + .65 * stats.caveLaserDps) / sealMight + 12) / 54, .46);
+  const swordDamage = 25 * equipment * sealMight;
   return {
     primaryStyle: duelPrimaryStyle(state),
     maxHp: 106 * 1.16 ** (realmIndex - 1) * stats.playerHealthMultiplier,
     damageReduction: stats.playerDamageReduction,
     swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
+    singularities: stats.singularities,
     stars: stats.stars,
     gear: stats.gear, chief: stats.chief,
     swordApex: stats.talentCombat.swordApex, bodyApex: stats.talentCombat.bodyApex, swordTrueFraction: stats.swordTrueFraction,

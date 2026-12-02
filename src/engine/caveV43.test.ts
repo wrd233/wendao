@@ -128,7 +128,7 @@ describe('V4.3 洞府与经脉', () => {
     set({ realmIndex: realm - 1, unlockedMeridians: ['dantian', 'small_cycle'] });
     expect(get().overclockMeridian()).toBe(false);
     set({ realmIndex: realm, meridianFlowFocus: 'sword' });
-    const cost = meridianOverclockCost(0);
+    const cost = meridianOverclockCost(0, get());
     expect(get().overclockMeridian()).toBe(true);
     expect(get()).toMatchObject({ qi: state.qi - cost.qi, spirit: state.spirit - cost.spirit, meridianOverclockLevel: 1 });
     const boost = (stat: 'qiPower' | 'swordDao') => computeSixAttributes(get())[stat].sources.find(({ label }) => label === '经脉注能')!.value;

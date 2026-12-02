@@ -90,7 +90,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
 
   const overclockUnlocked = state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
   const overclockLevel = state.meridianOverclockLevel;
-  const overclockCost = meridianOverclockCost(overclockLevel);
+  const overclockCost = meridianOverclockCost(overclockLevel, state);
   const currOverclock = meridianOverclockAttributes(state);
   const nextOverclock = meridianOverclockAttributes({ ...state, meridianOverclockLevel: overclockLevel + 1 });
   const canOverclock = overclockUnlocked && cycleOpen && state.qi >= overclockCost.qi && state.spirit >= overclockCost.spirit;

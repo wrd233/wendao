@@ -81,7 +81,7 @@ export const REALMS: RealmConfig[] = [
       unlockHint: '控火丹房与高阶功法开启。试投两味灵草可发现隐藏丹方。',
     },
     breakthroughReq: {
-      qi: 1250000,
+      qi: 1050000,
       spiritMin: 520,
       minTowerWave: 20,
       spiritStones: 2400,

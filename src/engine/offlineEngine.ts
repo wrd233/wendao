@@ -1,3 +1,4 @@
+import { marketTokenMultiplier } from '../data/singularities';
 import { successfulBrews } from './alchemyEngine';
 import { reconcileCurios } from './curioEngine';
 import { seededRandom } from '../utils/random';
@@ -192,7 +193,7 @@ export function calculateOfflineProgress(
     const runs = regularRuns + (rules.sweepEchoEvery ? Math.floor(regularRuns / rules.sweepEchoEvery) : 0);
     const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
     summary.sweepRuns = runs;
-    if (wave >= SWEEP_TOKEN_MIN_WAVE) summary.immortalSeekTokensGained = calamityTokenReward(Math.floor(runs / SWEEP_RUNS_PER_TOKEN), state.calamityLevel);
+    if (wave >= SWEEP_TOKEN_MIN_WAVE) summary.immortalSeekTokensGained = calamityTokenReward(Math.floor(runs / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(state), state.calamityLevel);
     summary.spiritStonesGained += Math.floor(runs * (6 + effectiveSweepWave(wave) * 1.7) * dropRate * stats.tower.offlineRate);
     const forage = towerHerbs(wave, !!state.ascensionCount);
     if (forage.length > 0) {

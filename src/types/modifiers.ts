@@ -102,6 +102,14 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  singularities?: {
+    multiplier: number;
+    swordExecution: number;
+    styleSkill: number;
+    toxinShield: number;
+    goldRain: number;
+    elders: ReturnType<typeof import('../engine/sectEngine').elderCombat>;
+  };
   chief?: ReturnType<typeof import('../engine/sectEngine').chiefDiscipleCombat>;
   gear?: ReturnType<typeof import('../engine/gearSetEngine').gearCombat>;
   stars?: ReturnType<typeof import('../engine/constellationEngine').constellationCombat>;

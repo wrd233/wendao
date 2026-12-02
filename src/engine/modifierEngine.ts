@@ -1,4 +1,9 @@
-import { chiefDiscipleCombat } from './sectEngine';
+import { singularityActive } from '../data/singularities';
+import { RELIC_MAP } from '../data/relicsAndTechniques';
+import { singularityMultiplier } from './singularityEngine';
+import { hasGreaterMeridianRoute } from './meridianEngine';
+import { softcap } from './mathCurves';
+import { chiefDiscipleCombat, elderCombat } from './sectEngine';
 import { activeGearSets, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
@@ -46,7 +51,7 @@ function statLayers(stat: StatId, modifiers: StatModifier[], bridgeFlat = 0, bri
     else if (m.bucket === 'additive') additive += m.value;
     else if (m.bucket === 'more') more *= m.value;
   }
-  const additiveFactor = Math.max(0.1, 1 + additive);
+  const additiveFactor = Math.max(.1, 1 + softcap(additive, 1.65, .55));
   return { flat, additive: additiveFactor, more, bridgeFlat, bridgeMore, result: (flat + bridgeFlat) * additiveFactor * more * bridgeMore };
 }
 
@@ -64,8 +69,18 @@ export function computeDerivedStats(
   const { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny } = computeAttributeBasis(state, caveEval);
   const baseStyle = combatStyle(state);
-  const style = state.greaterMeridianRoute === 'thunder' ? { ...baseStyle, rageRate: baseStyle.rageRate * 1.25 } : baseStyle;
+  const style = hasGreaterMeridianRoute(state, 'thunder') ? { ...baseStyle, rageRate: baseStyle.rageRate * 1.25 } : baseStyle;
   const active = new Set(caveEval.formations.map(({ id }) => id));
+  const caveWorld = singularityActive(state, 'cave_world');
+  const alchemySage = singularityActive(state, 'alchemy_sage');
+  const gearSoul = singularityActive(state, 'gear_soul');
+  const meridianInnate = singularityActive(state, 'meridian_innate');
+  const marketTycoon = singularityActive(state, 'market_tycoon');
+  const sealMight = singularityMultiplier(state);
+  const seaMight = caveWorld ? 1 + .20 * Math.log1p(caveEval.totalQiPerSec / 140) : 1;
+  const swordArchetypes = gearSoul ? new Set(state.equippedRelics.map((id) => RELIC_MAP[id].archetype)) : null;
+  const idleRelics = swordArchetypes ? state.ownedRelics.filter((id) =>
+    !state.equippedRelics.includes(id) && swordArchetypes.has(RELIC_MAP[id].archetype)).length : 0;
   const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
   const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
@@ -75,6 +90,7 @@ export function computeDerivedStats(
   const gear = gearCombat(state, sets);
   if (hasTalent(state, 'cave_apex')) gear.starChain = true;
   if (hasTalent(state, 'alchemy_apex')) gear.toxin += .2;
+  if (alchemySage) gear.toxin += .6 * baneToxicity / (baneToxicity + 200);
   if (hasTalent(state, 'thunder_apex')) {
     gear.thunderTribulation = true;
     gear.thunderEcho = true;
@@ -82,25 +98,26 @@ export function computeDerivedStats(
   const activatedBonuses = sets.reduce((total, set) => total + Number(set.two) + Number(set.four), 0);
   const stars = constellationCombat(state, 0);
   const hasTwo = (id: typeof sets[number]['id']) => sets.some((set) => set.id === id && set.two);
-  const tianfu = (star('tianfu') ? 1.12 ** (active.size * gear.starPower) : 1) *
-    (hasTwo('zhoutian') ? 1.12 ** active.size : 1) *
-    (hasTwo('tianji') ? 1 + .4 * state.spiritStones / (state.spiritStones + 12000) + .3 * state.discoveredCodex.length / (state.discoveredCodex.length + 50) : 1) *
-    (hasStarCore(state, 'set_core') ? 1.15 ** activatedBonuses : 1);
+  const tianfu = 1 + .12 * active.size * (Number(star('tianfu')) * gear.starPower + Number(hasTwo('zhoutian'))) +
+    (hasTwo('tianji') ? .4 * state.spiritStones / (state.spiritStones + 12000) + .3 * state.discoveredCodex.length / (state.discoveredCodex.length + 50) : 0) +
+    (hasStarCore(state, 'set_core') ? .15 * activatedBonuses : 0);
+  const damageMore = tianfu * sealMight * seaMight;
   const dual = hasStarCore(state, 'dual_core');
   const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
 
   // 跨系统桥接
   const baneTalent = hasTalent(state, 'alchemy_bane');
   const toxinFuel = baneToxicity + (baneTalent ? .8 * baneHeartDemon : 0);
-  let poisonMultiplierFromToxicity = 1;
-  if (hasPoisonBridge && toxinFuel > 0) {
+  let poisonMultiplierFromToxicity = alchemySage ? Math.exp(1.65 * toxinFuel / (toxinFuel + 240)) : 1;
+  if (!alchemySage && hasPoisonBridge && toxinFuel > 0) {
     const demonicFocus = 1 + baneHeartDemon / 800;
     poisonMultiplierFromToxicity = 1 + (baneTalent ? .14 : .09) * toxinFuel ** .75 * demonicFocus;
   }
 
   let laserDpsFromCaveQi = 0;
-  if ((hasCaveLaserBridge || hasTalent(state, 'cave_battle') || hasTalent(state, 'cave_apex')) && caveEval.totalQiPerSec > 0) {
-    const conversion = hasTalent(state, 'cave_battle') ? 3 : hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 : .85;
+  if ((caveWorld || hasCaveLaserBridge || hasTalent(state, 'cave_battle') || hasTalent(state, 'cave_apex')) && caveEval.totalQiPerSec > 0) {
+    const conversion = caveWorld ? 5 : hasTalent(state, 'cave_battle') ? 3 : hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 :
+      state.equippedTechniques.includes('tech_earth_manual') && state.equippedTechniques.includes('tech_five_elements_cannon') ? 1.55 : .85;
     laserDpsFromCaveQi = caveEval.totalQiPerSec * conversion;
   }
 
@@ -120,7 +137,7 @@ export function computeDerivedStats(
     (hasStarCore(state, 'dawn_core') ? 1 + .25 * spiritMax / (spiritMax + 500) : 1);
   const alchemyQualityBonus = computeStat('alchemyQualityBonus', modifiers);
   const breakthroughSuccessBonus = computeStat('breakthroughSuccessBonus', modifiers);
-  const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier * (star('tanlang') ? 2 : 1);
+  const dropRateMultiplier = computeStat('dropRateMultiplier', modifiers) * fortune.effects.dropRateMultiplier * (star('tanlang') ? 2 : 1) * (marketTycoon ? 2.4 : 1);
 
   const resonance = spiritResonance(state);
   const temper = Math.sqrt(state.bodyTemperExp / BODY_TEMPER_SCALE);
@@ -130,19 +147,21 @@ export function computeDerivedStats(
     id: 'body_blood', source: '气血如洪', stat: 'swordDamage', bucket: 'flat', value: physique.value * .12,
   });
   if (dual) modifiers.push({ id: 'dual_core', source: '双轨星核', stat: 'swordDamage', bucket: 'flat', value: .06 * spiritMax });
+  // Poison, thunder and ultimates inherit the sword layer in live combat.
+  // Their relative coefficients must not apply the full seal multiplier a second time.
   const combatLayers: CombatLayers = {
-    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * resonance * temperedMight * tianfu),
+    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * (resonance + temperedMight - 1) * damageMore * (1 + .06 * idleRelics)),
     poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1) * tianfu),
-    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * resonance * temperedMight * tianfu),
+    laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * (1 + (resonance - 1) + (temperedMight - 1)) * damageMore),
     thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus) * tianfu),
     sect: { flat: sect.flat, additive: 1, more: sectMore, bridgeFlat: 0, bridgeMore: sect.bridge,
-      compression: sect.compression, result: sect.damage * realmForce(state.realmIndex) ** .48 * tianfu },
+      compression: sect.compression, result: sect.damage * realmForce(state.realmIndex) ** .48 * damageMore },
   };
 
   return {
     attributes,
-    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (state.greaterMeridianRoute === 'body' ? 1.23 : 1),
-    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard + (state.greaterMeridianRoute === 'body' ? .08 : 0)),
+    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (meridianInnate ? 3.8 : hasGreaterMeridianRoute(state, 'body') ? 1.23 : 1),
+    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard + (hasGreaterMeridianRoute(state, 'body') ? .08 : 0)),
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
       .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
@@ -172,6 +191,14 @@ export function computeDerivedStats(
     activeTriggers,
     gear,
     chief: chiefDiscipleCombat(state),
+    singularities: {
+      multiplier: sealMight,
+      swordExecution: gearSoul ? .15 : 0,
+      styleSkill: singularityActive(state, 'talent_sovereign') ? 2 : 1,
+      toxinShield: alchemySage ? .50 * -Math.expm1(-toxinFuel / 240) : 0,
+      goldRain: marketTycoon ? .8 + 2.3 * state.spiritStones / (state.spiritStones + 36_000) : 0,
+      elders: elderCombat(state),
+    },
     stars: { ...stars, burn: stars.burn * gear.starPower, shieldFraction: stars.shieldFraction * gear.starPower,
       firstStrike: 1 + (stars.firstStrike - 1) * gear.starPower },
     talentCombat: {

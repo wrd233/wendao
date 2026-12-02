@@ -68,7 +68,7 @@ describe('丹火战备与剑炉洗练', () => {
       const equipped = { ...original, equippedTechniques: [...combo.pair] };
       expect(computeDerivedStats(equipped)[combo.stat], combo.name).toBeGreaterThan(0);
       expect(computeAttributeBasis(equipped, evaluateGameCave(equipped)).modifiers)
-        .toContainEqual(expect.objectContaining({ id: combo.id, stat: combo.stat, value: combo.scale }));
+        .toContainEqual(expect.objectContaining({ id: combo.id, stat: combo.stat, value: combo.stat === 'swordTrueFraction' ? combo.scale : combo.scale - 1 }));
     }
   });
 });

@@ -1,3 +1,4 @@
+import { singularityActive } from '../data/singularities';
 import { getActiveSynergies } from '../data/codex';
 import { immortalTalentRank } from '../data/ascension';
 import { destinyBonuses } from '../data/destinies';
@@ -25,7 +26,7 @@ export function rollMutations(harvests: number, chance: number, random = Math.ra
 type SeedState = Pick<GameState, 'discoveredCodex' | 'ascensionCount' | 'immortalTalents'>;
 
 export function rollFarmMutations(
-  state: SeedState, herb: HerbConfig, harvests: number, neighbors: number, bonus: number, random = Math.random,
+  state: SeedState & Pick<GameState, 'activeSingularities'>, herb: HerbConfig, harvests: number, neighbors: number, bonus: number, random = Math.random,
 ): { id: string; count: number }[] {
   const mutations: { id: string; count: number }[] = [];
   if (herb.mutatesIntoId) {
@@ -36,6 +37,10 @@ export function rollFarmMutations(
     const garden = immortalTalentRank(state, 'heavenly_garden');
     const count = rollMutations(harvests, Math.min(.45, .05 + .04 * neighbors + .12 * garden + bonus), random);
     if (count > 0) mutations.push({ id: herb.ascendedMutationId, count });
+  }
+  if (singularityActive(state, 'cave_world')) {
+    const count = rollMutations(harvests, .30, random);
+    if (count > 0) mutations.push({ id: herb.ascendedMutationId ?? herb.mutatesIntoId ?? 'star_purple_lingzhi', count });
   }
   return mutations;
 }

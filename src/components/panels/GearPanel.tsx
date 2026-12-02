@@ -164,7 +164,7 @@ export function GearPanel() {
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
   const pendingRoll = state.pendingRelicRoll;
   const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
-  const reforgePrice = relic && gearRefiningUnlocked(state) ? reforgeCost(relic.id) : null;
+  const reforgePrice = relic && gearRefiningUnlocked(state) ? reforgeCost(relic.id, state) : null;
   const canReforge = reforgePrice && state.spirit >= reforgePrice.spirit && state.spiritStones >= reforgePrice.stones;
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 

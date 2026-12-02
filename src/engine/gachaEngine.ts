@@ -1,3 +1,4 @@
+import { doctrineCost, MARKET_TURNOVER_GOAL } from '../data/singularities';
 import { schoolRankScale } from '../data/schools';
 import { pickWeighted } from '../utils/random';
 import { fortunePotential } from '../data/attributes';
@@ -103,11 +104,17 @@ function rollRarity(gacha: GachaState, fortune: number, elevated: number, limits
   return rolled;
 }
 
+export function treasureDrawUnitCost(state: GameState, currency: TreasureCurrency) {
+  const base = TREASURE_DRAW_COST[currency];
+  return currency === 'stones' && state.marketTurnover >= .6 * MARKET_TURNOVER_GOAL ?
+    Math.ceil(base * 1.25 * doctrineCost(state, 'market_tycoon')) : base;
+}
+
 export function drawTreasurePool(
   state: GameState, count: 1 | 10, currency: TreasureCurrency, random = Math.random,
 ): { items: DrawResultItem[]; nextState: Partial<GameState> } | null {
   const wallet = currency === 'token' ? 'immortalSeekTokens' : 'spiritStones';
-  const cost = count * TREASURE_DRAW_COST[currency];
+  const cost = count * treasureDrawUnitCost(state, currency);
   if (!state.unlockedSystems.includes('market') || state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const limits = treasurePityLimits(state);
@@ -143,7 +150,8 @@ export function drawTreasurePool(
       },
     };
   }
-  return { items, nextState: { ...nextState, [wallet]: state[wallet] - cost } };
+  return { items, nextState: { ...nextState, [wallet]: state[wallet] - cost,
+    marketTurnover: state.marketTurnover + (currency === 'stones' ? cost : count * TREASURE_DRAW_COST.stones) } };
 }
 
 export function exchangeHeavenShards(state: GameState, kind: TreasureKind, id: string) {

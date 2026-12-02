@@ -23,7 +23,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.equippedRelics.push('relic_venom_gourd');
     const stats = computeDerivedStats(state);
     expect(stats.bridges.poisonMultiplierFromToxicity).toBeCloseTo(1 + .09 * 500 ** .75);
-    expect(stats.poisonDamageMultiplier / stats.attributes.karmaBane.effects.poisonMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * 1.4 * 1.8);
+    expect(stats.poisonDamageMultiplier / stats.attributes.karmaBane.effects.poisonMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * (1 + .4 + .8));
     expect(stats.activeTriggers.some((trigger) => trigger.effectKey === 'poison_explode_spread')).toBe(true);
     expect(computeDerivedStats({ ...state, pillToxicity: 3000 }).poisonDamageMultiplier)
       .toBeGreaterThan(computeDerivedStats({ ...state, pillToxicity: 900 }).poisonDamageMultiplier);

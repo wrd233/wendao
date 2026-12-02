@@ -1,3 +1,4 @@
+import { doctrineCost } from '../data/singularities';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { schoolRankScale } from '../data/schools';
@@ -21,6 +22,7 @@ export function collectSpiritFire(state: Pick<GameState, 'spiritFires' | 'discov
 
 export function alchemyPrivileges(state: GameState) {
   return {
+    deepMaterials: (state.alchemyBrewCount >= 12 ? 1.25 : 1) * doctrineCost(state, 'alchemy_sage'),
     saveHerb: hasTalent(state, 'alchemy_herbs'),
     purifyWaste: hasTalent(state, 'alchemy_waste') || hasTalent(state, 'alchemy_apex'),
     firePower: hasConstellation(state, 'zhuque') ? 1.5 : 1,
@@ -32,15 +34,16 @@ export function alchemyPrivileges(state: GameState) {
 
 export interface AlchemyResult { pillId: string; count: number }
 
-export function alchemyMaterials(recipe: PillConfig, saveHerb = false, fire?: SpiritFireId) {
+export function alchemyMaterials(recipe: PillConfig, saveHerb = false, fire?: SpiritFireId, deepMaterials = 1) {
   return Object.entries(recipe.ingredients).map(([id, count], index) => {
     const reduced = fire === 'moon' ? Math.ceil(count / 2) : count;
-    return [id, Math.max(1, reduced - Number(saveHerb && index === 0))] as const;
+    const cost = recipe.battleOnly || recipe.hidden ? Math.max(1, Math.round(reduced * deepMaterials)) : reduced;
+    return [id, Math.max(1, cost - Number(saveHerb && index === 0))] as const;
   });
 }
 
-export function hasIngredients(recipe: PillConfig, herbs: Readonly<Record<string, number>>, saveHerb = false, fire?: SpiritFireId): boolean {
-  return !recipe.isWaste && !recipe.basePillId && alchemyMaterials(recipe, saveHerb, fire).every(([id, count]) => (herbs[id] ?? 0) >= count);
+export function hasIngredients(recipe: PillConfig, herbs: Readonly<Record<string, number>>, saveHerb = false, fire?: SpiritFireId, deepMaterials = 1): boolean {
+  return !recipe.isWaste && !recipe.basePillId && alchemyMaterials(recipe, saveHerb, fire, deepMaterials).every(([id, count]) => (herbs[id] ?? 0) >= count);
 }
 
 export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number, cave: CaveEvalSummary, speed = 1, spiritFire?: SpiritFireId): AlchemyBatch {
@@ -61,11 +64,11 @@ const indexOfMain = (recipe: PillConfig) => Object.keys(recipe.ingredients)[0];
 
 export function startAlchemyBatch(
   recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
-  speed = 1, saveHerb = false, spiritFire?: SpiritFireId,
+  speed = 1, saveHerb = false, spiritFire?: SpiritFireId, deepMaterials = 1,
 ) {
-  if (!hasIngredients(recipe, herbs, saveHerb, spiritFire)) return null;
+  if (!hasIngredients(recipe, herbs, saveHerb, spiritFire, deepMaterials)) return null;
   const stock = { ...herbs };
-  for (const [id, count] of alchemyMaterials(recipe, saveHerb, spiritFire)) {
+  for (const [id, count] of alchemyMaterials(recipe, saveHerb, spiritFire, deepMaterials)) {
     const savedSingle = indexOfMain(recipe) === id && recipe.ingredients[id] === 1 && saveHerb && spiritFire !== 'moon';
     stock[id] -= savedSingle ? 0 : count;
   }
@@ -228,7 +231,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch && current.autoCraft) {
       const recipe = PILL_MAP[current.selectedRecipeId];
       const started = isKnownRecipe(recipe, next.learnedRecipes)
-        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire) : null;
+        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire, privileges?.deepMaterials) : null;
       if (started) {
         batch = started.batch;
         next = { ...next, herbs: started.herbs };

@@ -1,3 +1,5 @@
+import { doctrineCost } from '../data/singularities';
+import { sovereignPalace } from './singularityEngine';
 import {
   DEDUCTION_EXCHANGE_LIMIT, SPIRIT_RESONANCE_TIERS, TALENT_BRANCHES, TALENT_MAP,
   type TalentBranch, type TalentNode,
@@ -92,9 +94,10 @@ function normalizeTalentAllocation(state: GameState, ranks: Record<string, numbe
 }
 
 export function talentModifiers(state: GameState) {
+  const sovereign = sovereignPalace(state);
   return state.unlockedTalents.flatMap((id) => {
     const node = TALENT_MAP[id];
-    const scale = starRank(state, id) * palaceAmplification(state, node.branch);
+    const scale = starRank(state, id) * palaceAmplification(state, node.branch) * (sovereign === node.branch ? 2.5 : 1);
     return node.modifiers.map((mod) => ({
       ...mod, value: mod.bucket === 'more' ? 1 + (mod.value - 1) * scale : mod.value * scale,
     }));
@@ -131,7 +134,8 @@ export function validTalentConnections(state: GameState) {
   return !unconnected.length || (unconnected.length === 1 && canSkipConnection(state, TALENT_MAP[unconnected[0]]));
 }
 
-export const deductionTalentCost = (state: GameState) => 12 * (1 + state.deductionTalentExchanges);
+export const deductionTalentCost = (state: GameState) => Math.ceil(12 * (1 + state.deductionTalentExchanges) *
+  (state.deductionTalentExchanges >= 6 ? 1.15 * doctrineCost(state, 'talent_sovereign') : 1));
 
 export function convertDeductionToTalentPoint(state: GameState) {
   const cost = deductionTalentCost(state);
@@ -141,7 +145,8 @@ export function convertDeductionToTalentPoint(state: GameState) {
     deductionTalentExchanges: state.deductionTalentExchanges + 1 };
 }
 
-export const talentRespecCost = (state: GameState) => state.talentRespecs === 0 ? 0 : 120 + 60 * state.realmIndex;
+export const talentRespecCost = (state: GameState) => state.talentRespecs === 0 ? 0 :
+  Math.ceil((120 + 60 * state.realmIndex) * doctrineCost(state, 'talent_sovereign'));
 
 export function respecTalents(state: GameState) {
   const cost = talentRespecCost(state);

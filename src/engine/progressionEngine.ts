@@ -1,3 +1,4 @@
+import { singularityActive } from '../data/singularities';
 import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
 import { getRealmByIndex } from '../data/realms';
@@ -27,6 +28,7 @@ export function warmRelic(exp: number, rate: number, seconds: number): number {
 }
 
 export function toxicityDecayPerSec(state: GameState): number {
+  if (singularityActive(state, 'alchemy_sage')) return 0;
   const alchemyBridge = state.equippedTechniques.some((id) => TECHNIQUE_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
   const relicBridge = state.equippedRelics.some((id) => phantomStage(state, id) >= 3 && RELIC_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
   const destiny = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
@@ -50,7 +52,8 @@ export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
 
 export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number) {
   const cap = getRealmByIndex(state.realmIndex).qiCap;
-  const production = qiRate * effectiveSec;
+  const compounded = singularityActive(state, 'meridian_innate') ? Math.expm1(.000018 * effectiveSec) : 0;
+  const production = compounded ? (state.qi + qiRate / .000018) * compounded : qiRate * effectiveSec;
   const excess = Math.max(0, production - Math.max(0, cap - state.qi));
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewYield = excess / dewCost *

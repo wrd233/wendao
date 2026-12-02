@@ -1,3 +1,4 @@
+import { doctrineCost, singularityActive } from '../data/singularities';
 import { immortalTalentRank } from '../data/ascension';
 import { ALL_MERIDIANS, MERIDIAN_NODES, GREATER_MERIDIAN_ROUTES, type GreaterMeridianRoute } from '../data/meridians';
 import { GOLDEN_CORE_REALM_INDEX } from '../data/realms';
@@ -21,13 +22,14 @@ export function affordableMeridians(state: Pick<GameState, 'qi' | 'unlockedMerid
   return MERIDIAN_NODES.filter((node) => canUnlockMeridian(state, node));
 }
 
-export function meridianOverclockCost(level: number) {
-  return { qi: 2400 * (level + 1) ** 2, spirit: 45 + 18 * level };
+export function meridianOverclockCost(level: number, state: Pick<GameState, 'lifeDoctrine'>) {
+  const cost = level >= 5 ? doctrineCost(state, 'meridian_innate') * (1 + .065 * (level - 4)) : 1;
+  return { qi: Math.ceil(2400 * (level + 1) ** 2 * cost), spirit: Math.ceil((45 + 18 * level) * cost) };
 }
 
 export function overclockMeridian(state: GameState) {
   if (state.realmIndex < GOLDEN_CORE_REALM_INDEX || !state.unlockedMeridians.includes('small_cycle')) return null;
-  const cost = meridianOverclockCost(state.meridianOverclockLevel);
+  const cost = meridianOverclockCost(state.meridianOverclockLevel, state);
   if (state.qi < cost.qi || state.spirit < cost.spirit) return null;
   return { qi: state.qi - cost.qi, spirit: state.spirit - cost.spirit, meridianOverclockLevel: state.meridianOverclockLevel + 1 };
 }
@@ -85,10 +87,13 @@ export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridian
 }
 
 export function greaterMeridianModifiers(state: GameState) {
-  const id = state.greaterMeridianRoute;
-  if (!id) return [];
-  const route = GREATER_MERIDIAN_ROUTES[id];
-  return route.bonuses.map(([stat, bucket, value]) => ({ id, stat, bucket, value, source: route.name }));
+  return Object.entries(GREATER_MERIDIAN_ROUTES).flatMap(([id, route]) =>
+    hasGreaterMeridianRoute(state, id) ? route.bonuses.map(([stat, bucket, value]) =>
+      ({ id, stat, bucket, value, source: route.name })) : []);
+}
+
+export function hasGreaterMeridianRoute(state: GameState, id: string) {
+  return state.greaterMeridianRoute === id || singularityActive(state, 'meridian_innate');
 }
 
 export function meridianUnlockStatus(state: GameState, id: string) {

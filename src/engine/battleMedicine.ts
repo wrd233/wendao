@@ -1,3 +1,4 @@
+import { singularityActive } from '../data/singularities';
 import { alchemyFireUnlocked } from './progressionUnlocks';
 import { hasSetBonus } from './gearSetEngine';
 import { NO_MEDICINE, type BattleMedicine } from '../data/alchemyDepth';
@@ -18,11 +19,13 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const spent: string[] = [];
   const pills = { ...state.pills };
   if (activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
+  const aura = singularityActive(state, 'alchemy_sage');
+  effects.aura = aura;
   const venomMastery = hasKarmaClear(state, 'venom_chasm');
   const potency = pillMultiplier(state) * (venomMastery ? 1.35 : 1);
   const preserve = hasSetBonus(state, 'danhuo', 4);
   for (const id of state.battlePillSlots) {
-    if (!id || !pills[id] || !PILL_MAP[id]?.battleOnly) continue;
+    if (!id || (!aura && !pills[id]) || !PILL_MAP[id]?.battleOnly) continue;
     const pill = PILL_MAP[id];
     const scale = potency * (pill.potency ?? 1);
     switch (pill.basePillId ?? id) {
@@ -32,10 +35,10 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
       case 'battle_pierce': effects.pierce = Math.max(effects.pierce, Math.min(1, .55 * scale)); break;
       case 'battle_focus':
         effects.focus = true;
-        if (venomMastery) effects.focusReserve = Math.max(effects.focusReserve ?? 0, 35 * (pill.potency ?? 1));
+        if (venomMastery) effects.focusReserve = Math.max(effects.focusReserve ?? 0, 35 * scale);
         break;
     }
-    if (!preserve || random() >= .35) {
+    if (!aura && (!preserve || random() >= .35)) {
       pills[id]--;
       spent.push(id);
     }

@@ -66,7 +66,7 @@ describe('V5.1 擂台底座', () => {
   });
 
   it('越级首胜更新排名、六维和奖励，重复获胜不重复发奖', () => {
-    const state = { ...createInitialState(1000), realmIndex: 1, unlockedSystems: REALMS[1].unlocksSystems };
+    const state = { ...createInitialState(1000), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };
     useGameStore.setState(state);
     const get = useGameStore.getState;
     expect(arenaStandings(get()).playerRank).toBe(ARENA_MASTERS.length + 1);
