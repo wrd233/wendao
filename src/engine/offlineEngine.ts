@@ -24,6 +24,7 @@ import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
 import { relicSpiritLevel, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 import { rememberPillBrewed } from './questEngine';
+import { collectRelics } from './equipmentCollection';
 
 export const OFFLINE_NOTICE_SEC = 600;
 export const FULL_EFFICIENCY_CAP_SEC = OFFLINE_BASE_HOURS * 3600;
@@ -182,8 +183,7 @@ export function calculateOfflineProgress(
     summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
   }
 
-  const owned = new Set(state.ownedRelics);
-  const relicStars = { ...state.relicStars };
+  const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
   const wave = state.imprintedSweepWave;
   if (wave > 0) {
     const regularRuns = Math.floor(effectiveSec / SWEEP_INTERVAL_SEC);
@@ -200,15 +200,10 @@ export function calculateOfflineProgress(
     if (candidates.length && runs >= 1 && (runs >= 24 || random() < Math.min(.5, runs * .015 * dropRate))) {
       const picked = candidates[Math.floor(random() * candidates.length)];
       owned.add(picked.id);
-      relicStars[picked.id] = 1;
-      discovered.add(picked.codexId);
       summary.relicDrops.push(picked.id);
     }
     const upperRelic = runs > 0 && rollUpperRelic(state, wave, owned, Math.min(.55, runs * .012), random);
     if (upperRelic) {
-      owned.add(upperRelic.id);
-      relicStars[upperRelic.id] = 1;
-      discovered.add(upperRelic.codexId);
       summary.relicDrops.push(upperRelic.id);
     }
   }
@@ -235,7 +230,8 @@ export function calculateOfflineProgress(
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
-    caveGrid, herbs, relicSpiritExp, relicStars, ownedRelics: [...owned], discoveredCodex: [...discovered],
+    caveGrid, herbs, relicSpiritExp,
+    ...collectRelics({ ...state, discoveredCodex: [...discovered] }, summary.relicDrops),
   };
   const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier, random);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };

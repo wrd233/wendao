@@ -11,7 +11,7 @@ describe('分层乘区与跨系统桥接', () => {
     state.goldenCoreGrade = 1;
     state.daoUpgrades.dao_qi_mult = 1;
     const stats = computeDerivedStats(state);
-    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 12) * (1 + .35 + .45 + .05) * 1.6 * 2 * 1.35);
+    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 12) * (1 + .35 + .45 + .05 * .15) * 1.6 * 2 * (1 + .35 * .15));
     expect(stats.caveQiPerSec).toBe(12);
   });
 
@@ -38,7 +38,7 @@ describe('分层乘区与跨系统桥接', () => {
     expect(computeDerivedStats(state).caveLaserDps).toBe(0);
     state.equippedRelics.push('relic_star_cannon');
     const stats = computeDerivedStats(state);
-    expect(stats.bridges.laserDpsFromCaveQi).toBeCloseTo((12 + 5 * 1.85) * .85);
+    expect(stats.bridges.laserDpsFromCaveQi).toBeCloseTo((12 + 5 * (1.6 + .25 * .15)) * .85);
     expect(stats.caveLaserDps / stats.attributes.qiPower.effects.laserMultiplier).toBeCloseTo(stats.bridges.laserDpsFromCaveQi * 2.2);
   });
 

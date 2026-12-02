@@ -1,6 +1,7 @@
 import { REFORGE_AFFIXES, affixValue, type RelicAffix, type RelicAffixes } from '../data/gearDepth';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
+import { phantomStage } from './phantomEngine';
 
 export function reforgeCost(relicId: string) {
   const tier = RELIC_MAP[relicId].rarity;
@@ -35,7 +36,7 @@ export function chooseRelicReforge(state: GameState, accept: boolean) {
 }
 
 export function equippedAffixes(state: GameState) {
-  return state.equippedRelics.flatMap((id) => (state.relicAffixes[id] ?? []).map((affix) => ({
+  return state.equippedRelics.flatMap((id) => (state.relicAffixes[id] ?? []).slice(0, phantomStage(state, id) - 1).map((affix) => ({
     rule: REFORGE_AFFIXES[affix.id], value: affixValue(affix),
   })));
 }

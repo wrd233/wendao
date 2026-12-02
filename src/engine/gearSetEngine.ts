@@ -3,6 +3,7 @@ import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, ty
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import { activePracticeTrial } from './trialEngine';
+import { activeRelicInscription, phantomStage, type PhantomState } from './phantomEngine';
 
 const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, armor: 4, ornament: 5, natal: 6 };
 
@@ -44,22 +45,28 @@ export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string
   return limit !== undefined && patch.equippedRelics.length > limit ? null : patch;
 }
 
-export function activeGearSets(state: Pick<GameState, 'equippedRelics' | 'relicInscriptions'>) {
-  const equipped = [...new Set(state.equippedRelics)];
-  const threshold = equipped.some((id) => state.relicInscriptions[id]?.id === 'set_wildcard') ? 3 : 4;
+type WornRelics = PhantomState & Pick<GameState, 'equippedRelics'>;
+type SetState = WornRelics & Pick<GameState, 'relicInscriptions'>;
+
+export function activeGearSets(state: SetState) {
+  const equipped = [...new Set(state.equippedRelics)].filter((id) => phantomStage(state, id) >= 3);
+  const threshold = equipped.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard') ? 3 : 4;
   return GEAR_SETS.map((set) => {
     const count = equipped.filter((id) => RELIC_MAP[id]?.gearSet === set.id).length;
     return { ...set, count, two: count >= 2, four: count >= threshold };
   }).filter(({ count }) => count > 0);
 }
 
-export function hasSetBonus(state: Pick<GameState, 'equippedRelics' | 'relicInscriptions'>, id: GearSetId, pieces: 2 | 4) {
+export function hasSetBonus(state: SetState, id: GearSetId, pieces: 2 | 4) {
   const set = activeGearSets(state).find((set) => set.id === id);
   return !!(pieces === 2 ? set?.two : set?.four);
 }
 
-export function legendaryEffects(state: Pick<GameState, 'equippedRelics'>): ReadonlySet<LegendaryEffect> {
-  return new Set(state.equippedRelics.flatMap((id) => RELIC_MAP[id]?.legendaryEffect ? [RELIC_MAP[id].legendaryEffect] : []));
+export function legendaryEffects(state: WornRelics): ReadonlySet<LegendaryEffect> {
+  return new Set(state.equippedRelics.flatMap((id) => {
+    const effect = RELIC_MAP[id]?.legendaryEffect;
+    return effect && phantomStage(state, id) >= 3 ? [effect] : [];
+  }));
 }
 
 export function gearCombat(state: GameState, sets = activeGearSets(state)) {

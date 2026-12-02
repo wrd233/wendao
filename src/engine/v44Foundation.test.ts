@@ -136,7 +136,7 @@ describe('V4.4 问道星盘与师门', () => {
     expect(get()).toMatchObject({ activeSchoolId: null, claimedSchoolTrials: [], earnedSchoolSeals: ['qingyun'],
       pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 0 });
     expect(computeSixAttributes(get()).swordDao.value).toBeCloseTo(
-      computeSixAttributes({ ...get(), earnedSchoolSeals: [] }).swordDao.value * 1.05,
+      computeSixAttributes({ ...get(), earnedSchoolSeals: [] }).swordDao.value * (1 + .05 * .15),
     );
     const base = createInitialState(1010);
     const carried = schoolLegacy({ ...get(), earnedSchoolSeals: ['xuantian', 'wanbao'] }, base);

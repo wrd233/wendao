@@ -30,6 +30,7 @@ import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
 import { greaterMeridianModifiers, meridianOverclockAttributes } from './meridianEngine';
 import { towerBenefits } from './towerProgress';
+import { activeRelicInscription, legacyUnsealScale, PHANTOM_STAGES, phantomStage, refineMultiplier, scaleBonus, scaleModifier } from './phantomEngine';
 
 export function itemStarMultiplier(stars = 1): number {
   const clamped = Math.max(1, Math.floor(stars));
@@ -37,16 +38,8 @@ export function itemStarMultiplier(stars = 1): number {
   return 1 + (clamped - 1) * .12 + (clamped >= 3 ? .12 : 0) + (clamped >= 5 ? .18 : 0);
 }
 
-function starredModifiers(modifiers: StatModifier[], stars = 1, bonus = 1): StatModifier[] {
-  const scale = 1 + (itemStarMultiplier(stars) - 1) * bonus;
-  if (scale === 1) return modifiers;
-  return modifiers.map((modifier) => ({
-    ...modifier,
-    value: modifier.bucket === 'more' ? 1 + (modifier.value - 1) * scale : modifier.value * scale,
-  }));
-}
-
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
+  const legacyScale = legacyUnsealScale(state.realmIndex);
   const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)];
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
   if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.18 ** curioPower });
@@ -63,7 +56,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   let hasPoisonBridge = hasTalent(state, 'alchemy_bane') || hasTalent(state, 'alchemy_plague') || state.activeSchoolId === 'jiuyou';
   let hasCaveLaserBridge = hasTalent(state, 'cave_ray');
   const currentLaws = lawRules(state);
-  const baneSeal = state.earnedSchoolSeals.includes('jiuyou') ? 1.30 : 1;
+  const baneSeal = state.earnedSchoolSeals.includes('jiuyou') ? scaleBonus(1.30, legacyScale) : 1;
   const rules = baneSeal > 1 ? {
     ...currentLaws, toxinThreshold: (currentLaws.toxinThreshold ?? SOFT_CAPS.toxicity.threshold) * baneSeal,
   } : currentLaws;
@@ -71,7 +64,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const realm = getRealmByIndex(state.realmIndex);
   const vigor = immortalTalentRank(state, 'immortal_vigor');
   const immortal = state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0;
-  const celestialMight = (immortal ? astralPower(state) : 1) * (1 + .28 * vigor);
+  const celestialMight = scaleBonus((immortal ? astralPower(state) : 1) * (1 + .28 * vigor), legacyScale);
   if (immortal) {
     modifiers.push(
       { id: 'immortal_sword', source: '太初道身', stat: 'swordDamage', bucket: 'flat', value: 5400 },
@@ -184,7 +177,8 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const tid of state.equippedTechniques) {
     const t = TECHNIQUE_MAP[tid];
     if (!t) continue;
-    modifiers.push(...starredModifiers(t.modifiers, state.techniqueStars[tid]));
+    const scale = itemStarMultiplier(state.techniqueStars[tid]) * refineMultiplier(state.techniqueRefineLevels[tid]);
+    modifiers.push(...t.modifiers.map((modifier) => scaleModifier(modifier, scale)));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
     if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
@@ -193,19 +187,24 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   for (const rid of state.equippedRelics) {
     const r = RELIC_MAP[rid];
     if (!r) continue;
-    modifiers.push(...starredModifiers(r.modifiers, state.relicStars[rid], hasTalent(state, 'alchemy_stars') ? 1.65 : 1));
-    if (r.triggers) activeTriggers.push(...r.triggers);
-    const inscription = state.relicInscriptions[rid];
+    const stage = phantomStage(state, rid);
+    const starBonus = stage >= 2 ? itemStarMultiplier(state.relicStars[rid]) - 1 : 0;
+    const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
+      (stage === 4 ? refineMultiplier(state.relicRefineLevels[rid]) : 1);
+    modifiers.push(...r.modifiers.map((modifier) => scaleModifier(modifier, scale)));
+    if (stage >= 3) {
+      if (r.triggers) activeTriggers.push(...r.triggers);
+      if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
+      if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
+    }
+    const inscription = activeRelicInscription(state, rid);
     if (inscription) {
       modifiers.push(...inscriptionModifiers(rid, inscription));
       const triggers = INSCRIPTION_MAP[inscription.id].triggers;
       if (triggers) activeTriggers.push(...triggers);
     }
-    if (r.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
-    if (r.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
-
     const spiritExp = state.relicSpiritExp[rid] ?? 0;
-    const spiritLevel = relicSpiritLevel(spiritExp);
+    const spiritLevel = stage === 4 ? relicSpiritLevel(spiritExp) : 0;
     if (spiritLevel > 0) {
       modifiers.push({
         id: `relic_lvl_${rid}`,
@@ -221,15 +220,15 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const discoveredSet = new Set(state.discoveredCodex);
   for (const entry of CODEX_ENTRIES) {
     if (discoveredSet.has(entry.id)) {
-      modifiers.push(entry.passiveModifier);
+      modifiers.push(scaleModifier(entry.passiveModifier, legacyScale));
     }
   }
-  const synergies = getActiveSynergies(state.discoveredCodex);
+  const synergies = getActiveSynergies(state.discoveredCodex, state.realmIndex);
   for (const synergy of synergies) {
-    modifiers.push(...synergy.modifiers);
+    modifiers.push(...synergy.modifiers.map((modifier) => scaleModifier(modifier, legacyScale)));
     if (synergy.triggers) activeTriggers.push(...synergy.triggers);
   }
-  const codexCritBonus = discoveredSet.size * 0.04;
+  const codexCritBonus = discoveredSet.size * 0.04 * legacyScale;
   if (codexCritBonus > 0) {
     modifiers.push({
       id: 'codex_crit_scale',
@@ -253,11 +252,11 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
       source: '道果·太初引灵',
       stat: 'qiPerSec',
       bucket: 'more',
-      value: Math.pow(1.35, daoQiLv),
+      value: scaleBonus(1.35 ** daoQiLv, legacyScale),
     });
   }
   const daoSwLv = state.daoUpgrades.dao_sword_mult ?? 0;
-  const daoSwordMultiplier = 1.3 ** daoSwLv;
+  const daoSwordMultiplier = scaleBonus(1.3 ** daoSwLv, legacyScale);
   if (daoSwLv > 0) {
     modifiers.push({
       id: 'dao_sw',
@@ -278,7 +277,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
       source: '道果·紫府扩容',
       stat: 'spiritMax',
       bucket: 'flat',
-      value: daoSpLv * 80,
+      value: daoSpLv * 80 * legacyScale,
     });
   }
 
@@ -289,8 +288,9 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     { id: 'tower_spirit', source: '镇妖碑', stat: 'spiritPerSec', bucket: 'more', value: tower.spiritRate },
     { id: 'tower_herbs', source: '镇妖碑', stat: 'herbGrowthSpeed', bucket: 'more', value: tower.farmRate },
   );
-  const sectMore = daoSwordMultiplier * sectResonance(state.daoUpgrades.dao_sect_resonance) *
-    (1 + discoveredSet.size * .01) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight * spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
+  const sectMore = daoSwordMultiplier * scaleBonus(sectResonance(state.daoUpgrades.dao_sect_resonance), legacyScale) *
+    (1 + discoveredSet.size * .01 * legacyScale) * (destiny?.bonuses?.sectFormation ?? 1) * celestialMight *
+    spiritResonance(state) * (hasTalent(state, 'spirit_faith') ? 1.35 : 1);
   const sect = sectFormationBasis(state, sectMore);
   const baneToxicity = goldenPill(state) ? 0 : effectiveToxicity(state.pillToxicity, rules.toxinThreshold);
   const baneHeartDemon = effectiveHeartDemon(state.heartDemon, SOFT_CAPS.heartDemon.threshold * baneSeal);
@@ -315,6 +315,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   destiny: (typeof DESTINY_MAP)[string] | null;
   synergies: ReturnType<typeof getActiveSynergies>;
 }): SixAttributes {
+  const legacyScale = legacyUnsealScale(state.realmIndex);
   const sources = {
     qiPower: new Map<string, number>(), physique: new Map<string, number>(), swordDao: new Map<string, number>(),
     spiritSense: new Map<string, number>(), fortune: new Map<string, number>(), karmaBane: new Map<string, number>(),
@@ -367,18 +368,18 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     if (hasConstellation(state, 'ziwei')) add(id, '紫微帝星', 30 + state.realmIndex * 10);
     if (hasStarCore(state, 'curio_core')) add(id, '博古映星核', 24 * activeCurioResonances(state).length);
     add(id, '境内修为', state.realmSubStage * (8 + state.realmIndex * 6));
-    add(id, '上界道果', state.immortalRank * 110);
-    if (id === 'physique' && state.earnedSchoolSeals.includes('jingang')) add(id, '金刚道印', 95);
-    if (id === 'spiritSense' && state.earnedSchoolSeals.includes('taixu')) add(id, '太虚道印', 95);
-    if (id === 'fortune' && state.earnedSchoolSeals.includes('xingqiong')) add(id, '星穹道印', 95);
+    add(id, '上界道果', state.immortalRank * 110 * legacyScale);
+    if (id === 'physique' && state.earnedSchoolSeals.includes('jingang')) add(id, '金刚道印', 95 * legacyScale);
+    if (id === 'spiritSense' && state.earnedSchoolSeals.includes('taixu')) add(id, '太虚道印', 95 * legacyScale);
+    if (id === 'fortune' && state.earnedSchoolSeals.includes('xingqiong')) add(id, '星穹道印', 95 * legacyScale);
   }
   add('physique', '九霄渡劫', 6 * state.tribulationFoundation);
   add('physique', '宗门香火', 12 * Math.log1p(state.sect.faith / 480));
   add('swordDao', '宗门香火合击', 9 * Math.log1p(context.sectDamage / 100));
-  add('fortune', '万象图鉴底蕴', context.codexCount * 1.5);
+  add('fortune', '万象图鉴底蕴', context.codexCount * 1.5 * legacyScale);
   add('fortune', '镇妖碑首通', 10 * Math.log1p(context.tower.achieved / 5) + context.tower.mutChance * 80);
   if (context.destiny?.bonuses?.mutationChance) add('fortune', context.destiny.name, context.destiny.bonuses.mutationChance * 80);
-  for (const synergy of context.synergies) add('fortune', synergy.name, (synergy.mutationChanceBonus ?? 0) * 80);
+  for (const synergy of context.synergies) add('fortune', synergy.name, (synergy.mutationChanceBonus ?? 0) * 80 * legacyScale);
 
   const temper = powerGrowth(state.bodyTemperExp / BODY_TEMPER_SCALE);
   const deduction = powerGrowth(state.deductionPointsEarned);
@@ -409,7 +410,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     add(id, '天骄威望', state.defeatedMasters.length * PRESTIGE_PER_MASTER);
     const total = () => ATTRIBUTE_BASE + [...sources[id].values()].reduce((sum, value) => sum + value, 0);
     if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12 * schoolRankScale(state.schoolRank));
-    if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05);
+    if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05 * legacyScale);
     if (hasTalent(state, 'cave_body')) add(id, '洞天即身', total() * (1.06 ** active.size - 1));
     const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));
     entries.sort((a, b) => b.value - a.value);

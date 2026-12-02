@@ -1,10 +1,32 @@
-import { DESTINIES } from '../data/destinies';
+import { DESTINIES, DESTINY_MAP } from '../data/destinies';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
 import type { GameState } from '../types/game';
+import { startingEquipment } from './gearSetEngine';
+import { rememberBeforeRebirth, rememberStoryAchievements } from './questEngine';
+import { schoolLegacy } from './schoolEngine';
+import { towerHistory } from './towerProgress';
+import { inheritanceSlots } from './trialEngine';
+
+export const DESTINY_REROLL_COST = 5;
+export const DESTINY_DESIGNATION_COST = 15;
 
 export function canReincarnate(state: GameState): boolean {
   return state.realmIndex >= 5 && state.realmIndex < IMMORTAL_REALM_INDEX && state.pendingDestinyChoices.length === 0 &&
     !state.tribulation && !state.refiningTrial && !state.ascensionTrial && !state.ascensionResult;
+}
+
+export function canReturnToMortalRealm(state: GameState) {
+  return state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0 &&
+    !state.ascensionResult && !state.refiningTrial && !state.refiningResult;
+}
+
+export function reincarnationBagLimits(state: Pick<GameState, 'daoUpgrades' | 'trials'>) {
+  return {
+    relics: inheritanceSlots(state),
+    cores: 1 + (state.daoUpgrades.dao_core_pouch ?? 0),
+    curios: 1 + (state.daoUpgrades.dao_curio_pouch ?? 0),
+    fire: 1,
+  };
 }
 
 export function prestigeBreakdown(state: GameState) {
@@ -14,7 +36,7 @@ export function prestigeBreakdown(state: GameState) {
   const veinScore = new Set(state.sect.controlledVeins).size * 42;
   const inscriptionScore = Object.keys(state.relicInscriptions).length * 24;
   const coreMult = state.goldenCoreGrade > 0 ? 1 + (10 - state.goldenCoreGrade) * .1 : 1;
-  const eligible = canReincarnate(state);
+  const eligible = canReincarnate(state) || canReturnToMortalRealm(state);
   return { realmScore, towerScore, codexScore, veinScore, inscriptionScore, coreMult,
     fruits: eligible ? Math.floor((realmScore + towerScore + codexScore + veinScore + inscriptionScore) * coreMult) : 0 };
 }
@@ -31,4 +53,75 @@ export function rollDestinyChoices(count = 3, random = Math.random): string[] {
     picked.push(pool.splice(idx, 1)[0].id);
   }
   return picked;
+}
+
+export function rerollDestinyChoices(state: GameState, random = Math.random) {
+  if (!state.pendingDestinyChoices.length || state.daoFruits < DESTINY_REROLL_COST) return null;
+  return { daoFruits: state.daoFruits - DESTINY_REROLL_COST, pendingDestinyChoices: rollDestinyChoices(3, random) };
+}
+
+export function designateDestiny(state: GameState, id: string) {
+  if (!state.pendingDestinyChoices.length || state.daoFruits < DESTINY_DESIGNATION_COST || !Object.hasOwn(DESTINY_MAP, id)) return null;
+  return { daoFruits: state.daoFruits - DESTINY_DESIGNATION_COST, activeDestinyId: id, pendingDestinyChoices: [] };
+}
+
+export function rebirthLegacy(state: GameState, base: GameState) {
+  return {
+    ...schoolLegacy(state, base),
+    ...rememberStoryAchievements(state),
+    soundEnabled: state.soundEnabled, screenShakeEnabled: state.screenShakeEnabled,
+    mainQuest: rememberBeforeRebirth(state), storyChoices: state.storyChoices, storyBossVictories: state.storyBossVictories,
+    sideQuestProgress: state.sideQuestProgress,
+    discoveredCodex: state.discoveredCodex, lifeStartCodexCount: state.discoveredCodex.length,
+    claimedCodexMilestones: state.claimedCodexMilestones, farmMutationRecords: state.farmMutationRecords,
+    learnedRecipes: state.learnedRecipes, learnedLaws: state.learnedLaws, daoEssence: state.daoEssence,
+    daoFruits: state.daoFruits, daoUpgrades: state.daoUpgrades,
+    ascensionCount: state.ascensionCount, immortalSource: state.immortalSource, immortalTalents: state.immortalTalents,
+    immortalRank: state.immortalRank, abyssBestWave: state.abyssBestWave,
+    towerPeakWave: towerHistory(state), towerRewardWave: state.towerRewardWave, towerTokenWave: state.towerTokenWave,
+    clearedSpecialFloors: state.clearedSpecialFloors, starCoreShards: state.starCoreShards, reforgeStones: state.reforgeStones,
+    gacha: state.gacha, immortalSeekTokens: state.immortalSeekTokens, longevityChests: state.longevityChests,
+    longevityChestProgressSec: state.longevityChestProgressSec,
+    defeatedMasters: state.defeatedMasters, arenaGauntletWins: state.arenaGauntletWins,
+    pendingCuratedPick: state.pendingCuratedPick, queuedCuratedPicks: state.queuedCuratedPicks,
+    sceneIntrosSeen: state.sceneIntrosSeen, caveBlueprint: state.caveBlueprint,
+    historicalRelics: state.historicalRelics, historicalTechniques: state.historicalTechniques,
+    relicStars: state.relicStars, techniqueStars: state.techniqueStars,
+    relicRefineLevels: state.relicRefineLevels, techniqueRefineLevels: state.techniqueRefineLevels,
+  };
+}
+
+export function retainRelicTraits(state: GameState, ids: readonly string[]) {
+  return {
+    relicSpiritExp: Object.fromEntries(ids.map((id) => [id, state.relicSpiritExp[id] ?? 0])),
+    relicAffixes: Object.fromEntries(ids.filter((id) => state.relicAffixes[id]).map((id) => [id, state.relicAffixes[id]])),
+    relicInscriptions: Object.fromEntries(ids.filter((id) => state.relicInscriptions[id]).map((id) => [id, state.relicInscriptions[id]])),
+  };
+}
+
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null): GameState {
+  const limits = reincarnationBagLimits(state);
+  const inheritedRelicIds = state.inheritedRelicIds.filter((id) => state.ownedRelics.includes(id)).slice(0, limits.relics);
+  const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
+  const inheritedCurios = state.inheritedCurios.filter((id) => state.ownedCurios.includes(id)).slice(0, limits.curios);
+  const inheritedSpiritFire = state.inheritedSpiritFire && state.spiritFires.includes(state.inheritedSpiritFire)
+    ? state.inheritedSpiritFire : null;
+  const trials = { ...state.trials, activeId: trialId };
+  const traits = retainRelicTraits(state, inheritedRelicIds);
+  return {
+    ...base,
+    ...rebirthLegacy(state, base),
+    ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
+    ...startingEquipment({ realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
+    ownedRelics: [...new Set([...base.ownedRelics, ...inheritedRelicIds])],
+    phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,
+    ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
+    spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
+    reincarnationCount: state.reincarnationCount + 1,
+    daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
+    trials,
+    unlockedSystems: [...base.unlockedSystems, 'prestige'],
+    activeTab: 'prestige',
+    pendingDestinyChoices: rollDestinyChoices(),
+  };
 }

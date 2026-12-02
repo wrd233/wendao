@@ -240,6 +240,7 @@ export interface CodexSynergyConfig {
   triggers?: TriggerRule[];
   elementBoost?: boolean;
   mutationChanceBonus?: number;
+  minRealm?: number;
 }
 
 export interface DestinyConfig {
@@ -343,7 +344,6 @@ export interface GameState {
   sectInvasion: { veinId: string; serial: number } | null;
   arenaGauntletWins: number;
   clearedSpecialFloors: number[];
-  permanentRelicIds: string[];
   starCoreShards: number;
 
   // 核心境界与资源
@@ -431,11 +431,16 @@ export interface GameState {
   ownedRelics: string[];
   equippedRelics: string[];
   equippedBySlot: EquippedBySlot;
+  historicalRelics: string[];
+  historicalTechniques: string[];
+  phantomRelicIds: string[];
   relicStars: Record<string, number>;
+  relicRefineLevels: Record<string, number>;
   relicAffixes: Record<string, RelicAffixes>;
   pendingRelicRoll: { relicId: string; affixes: RelicAffixes } | null;
   reforgeStones: number;
   techniqueStars: Record<string, number>;
+  techniqueRefineLevels: Record<string, number>;
   relicSpiritExp: Record<string, number>; // 法宝温养灵性
 
   // 肉鸽秘境与锁妖塔拓印
@@ -467,6 +472,9 @@ export interface GameState {
   activeDestinyId: string | null;
   pendingDestinyChoices: string[];
   inheritedRelicIds: string[];
+  inheritedStarCores: StarCoreId[];
+  inheritedSpiritFire: SpiritFireId | null;
+  inheritedCurios: CurioId[];
   trials: PracticeTrialState;
 
   // 上界与纪元传承

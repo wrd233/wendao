@@ -461,7 +461,6 @@ export function claimSideQuestStage(state: GameState, id: SideQuestId): Partial<
     case 'core': return { ...base, ownedStarCores: grantStarCore(state, reward) };
     case 'curio': return { ...base, ...grantCurio({ ...state, discoveredCodex: codex }, reward) };
     case 'relic': return { ...base,
-      permanentRelicIds: [...new Set([...state.permanentRelicIds, reward])],
       ...grantTreasure({ ...state, discoveredCodex: codex }, { kind: 'relic', itemId: reward, rarity: RELIC_MAP[reward].rarity }).nextState };
     case 'points': return { ...base, ...talentPointGrant(state, reward) };
   }

@@ -125,6 +125,14 @@ export const DAO_UPGRADES: DaoUpgradeConfig[] = [
     id: 'dao_sect_resonance', name: '祖庭薪火', maxLevel: 5, baseCost: 90, costMult: 1.7,
     description: '每级使宗门香火合击与分身的扫塔、游历速度永久 ×1.28。',
   },
+  {
+    id: 'dao_core_pouch', name: '纳星囊', maxLevel: 1, baseCost: 55, costMult: 1,
+    description: '轮回行囊永久多带一枚转世星核。',
+  },
+  {
+    id: 'dao_curio_pouch', name: '藏珍囊', maxLevel: 1, baseCost: 55, costMult: 1,
+    description: '轮回行囊永久多带一件随身奇珍。',
+  },
 ];
 
 export const DESTINY_MAP = Object.fromEntries(DESTINIES.map((d) => [d.id, d]));

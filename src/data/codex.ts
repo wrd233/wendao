@@ -302,6 +302,7 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   },
   {
     id: 'syn_primordial_sword', name: '开天一剑',
+    minRealm: 5,
     requiredCodexIds: ['codex_relic_taichu_edge', lawCodexId('double_pupil'), 'codex_event_abyss_61'],
     description: '剑伤独立 ×1.25。即使换下太初剑，五次暴击仍会唤出虚空剑影。',
     modifiers: [{ id: 'syn_ps_d', source: '开天一剑', stat: 'swordDamage', bucket: 'more', value: 1.25 }],
@@ -309,6 +310,7 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   },
   {
     id: 'syn_constellation', name: '星河游仙',
+    minRealm: 5,
     requiredCodexIds: ['codex_relic_star_palace', 'codex_herb_cloud_lotus', lawCodexId('astral_echo')],
     description: '星轨伤害独立 ×1.48，五行相生一律提高至 +85%。',
     modifiers: [{ id: 'syn_st_l', source: '星河游仙', stat: 'caveLaserDps', bucket: 'more', value: 1.48 }],
@@ -316,6 +318,7 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   },
   {
     id: 'syn_eternal_thunder', name: '九霄不灭',
+    minRealm: 5,
     requiredCodexIds: ['codex_relic_heaven_drum', ASCENSION_CODEX_ID, lawCodexId('thunder_reprise')],
     description: '老祖神通伤害独立 ×1.3，释放时降下天雷。',
     modifiers: [{ id: 'syn_et_t', source: '九霄不灭', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.3 }],
@@ -324,7 +327,8 @@ export const CODEX_SYNERGIES: CodexSynergyConfig[] = [
   ...CURIO_SYNERGIES,
 ];
 
-export function getActiveSynergies(discovered: readonly string[]) {
+export function getActiveSynergies(discovered: readonly string[], realmIndex = Infinity) {
   const ids = new Set(discovered);
-  return CODEX_SYNERGIES.filter((synergy) => synergy.requiredCodexIds.every((id) => ids.has(id)));
+  return CODEX_SYNERGIES.filter((synergy) =>
+    realmIndex >= (synergy.minRealm ?? 0) && synergy.requiredCodexIds.every((id) => ids.has(id)));
 }

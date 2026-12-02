@@ -3,9 +3,9 @@ import { CODEX_ENTRIES, CODEX_MAP } from '../data/codex';
 import { CURIOS, CURIO_MAP, CURIO_RESONANCES, SYNTHESIS_MAP, type CurioId, type SynthesisRecipeId } from '../data/curios';
 import { starCoreCodexId, type StarCoreId } from '../data/starCores';
 import { constellationCodexId } from '../data/constellations';
-import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import { grantStarCore } from './constellationEngine';
+import { collectRelics } from './equipmentCollection';
 
 export const CODEX_MILESTONE_STEP = 20;
 export const CODEX_MILESTONES = Array.from({ length: Math.floor(CODEX_ENTRIES.length / CODEX_MILESTONE_STEP) }, (_, i) => ({
@@ -69,7 +69,8 @@ export function reconcileCurios(state: GameState, mutations: readonly string[] =
     alchemy: HIDDEN_PILLS.filter((pill) => state.learnedRecipes.includes(pill.id)).length,
     abyss: state.abyssBestWave,
   };
-  const found = CURIOS.filter(({ source, threshold, id }) => milestones[source] >= threshold && !state.ownedCurios.includes(id));
+  const found = CURIOS.filter(({ source, threshold, id, codexId }) =>
+    milestones[source] >= threshold && !state.ownedCurios.includes(id) && !state.discoveredCodex.includes(codexId));
   const ownedCurios = found.length ? [...state.ownedCurios, ...found.map(({ id }) => id)] : state.ownedCurios;
   const entries = [
     ...ownedCurios.map((id) => CURIO_MAP[id].codexId),
@@ -85,7 +86,7 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
   if (state.realmIndex < recipe.realm) return null;
   const [kind, target] = recipe.output;
   if ((kind === 'core' && state.ownedStarCores.includes(target as StarCoreId)) ||
-      (kind === 'relic' && state.ownedRelics.includes(target as string)) ||
+      (kind === 'relic' && state.ownedRelics.includes(target as string) && !state.phantomRelicIds.includes(target as string)) ||
       (kind === 'curio' && state.ownedCurios.includes(target as CurioId))) return null;
 
   const next = { ...state, herbs: { ...state.herbs }, clones: { ...state.clones },
@@ -105,21 +106,19 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
       next[field] -= target;
     }
   }
+  let relicReward: Partial<GameState> = {};
   switch (recipe.output[0]) {
     case 'core': next.ownedStarCores = grantStarCore(next, recipe.output[1]); break;
     case 'curio': Object.assign(next, grantCurio(next, recipe.output[1])); break;
     case 'relic': {
-      const relicId = recipe.output[1];
-      next.ownedRelics = [...next.ownedRelics, relicId];
-      next.permanentRelicIds = [...next.permanentRelicIds, relicId];
-      next.relicStars = { ...next.relicStars, [relicId]: 1 };
-      next.discoveredCodex = [...new Set([...next.discoveredCodex, RELIC_MAP[relicId].codexId])];
+      relicReward = collectRelics(next, [recipe.output[1]]);
+      Object.assign(next, relicReward);
       break;
     }
     case 'blueprint': next.bazaar.blueprints[recipe.output[1]] = (next.bazaar.blueprints[recipe.output[1]] ?? 0) + 1; break;
     case 'reforge': next.reforgeStones += recipe.output[1]; break;
   }
-  const { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones } = next;
-  return { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones, permanentRelicIds: next.permanentRelicIds, starCoreShards: next.starCoreShards,
+  const { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, reforgeStones } = next;
+  return { ...relicReward, herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, reforgeStones, starCoreShards: next.starCoreShards,
     ownedStarCores: next.ownedStarCores, ...reconcileCurios(next) };
 }

@@ -84,7 +84,7 @@ const BUILDS: BuildCase[] = [
       ['tech_qingyun_sword', 'tech_poison_sutra', 'tech_toad_codex'],
       ['relic_venom_gourd', 'relic_spider_ring'], ['syn_toxic_mastery', 'syn_five_venoms']) },
   { name: '灵脉星轨', wave: 30, realm: 4,
-    equip: (state) => loadout(state, ['tech_qingyun_sword', 'tech_five_elements_cannon', 'tech_earth_manual'],
+    equip: (state) => loadout({ ...state, relicStars: { relic_star_cannon: 3 } }, ['tech_qingyun_sword', 'tech_five_elements_cannon', 'tech_earth_manual'],
       ['relic_star_cannon', 'relic_star_sail'], ['syn_five_elements']) },
   { name: '万剑雷链', wave: 35, realm: 5,
     equip: (state) => loadout({ ...state, activeDestinyId: 'destiny_sword_fetus' },

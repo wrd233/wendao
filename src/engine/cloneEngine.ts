@@ -7,11 +7,14 @@ import {
 import type { AuthorityRequirement, AuctionEvent, JourneyReward } from '../data/clones';
 import { destinyBonuses, sectResonance } from '../data/destinies';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
-import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
 import { lawRules } from './lawEngine';
+import { collectRelics } from './equipmentCollection';
+import { legacyUnsealScale, scaleBonus } from './phantomEngine';
+
+const holdsTrueRelic = (state: GameState, id: string) => state.ownedRelics.includes(id) && !state.phantomRelicIds.includes(id);
 
 export function createCloneState(): CloneState {
   return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
@@ -34,7 +37,7 @@ export function cloneJobSpeed(state: GameState, job: CloneJob): number {
   const speed = (hasTalent(state, 'spirit_clones') ? 2 : 1) * spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1) * (hasTalent(state, 'spirit_apex') ? 1.5 : 1) *
     (hasSetBonus(state, 'shennian', 2) ? 1 + .5 * state.spirit / (state.spirit + 1200) : 1);
   if (job !== 'tower' && job !== 'travel') return job === 'furnace' ? speed : 1;
-  const resonance = sectResonance(state.daoUpgrades.dao_sect_resonance);
+  const resonance = scaleBonus(sectResonance(state.daoUpgrades.dao_sect_resonance), legacyUnsealScale(state.realmIndex));
   return speed * resonance * (job === 'travel' ? (destinyBonuses(state)?.travelSpeed ?? 1) : 1);
 }
 
@@ -143,19 +146,12 @@ export function rivalBid(event: AuctionEvent, serial: number): number {
 function creditReward(state: GameState, reward: JourneyReward, cost: number, codexId: string) {
   const herbs = { ...state.herbs };
   const codex = new Set([...state.discoveredCodex, codexId]);
-  const ownedRelics = new Set(state.ownedRelics);
-  let relicStars = state.relicStars;
   for (const [id, count] of Object.entries(reward.herbs ?? {})) {
     herbs[id] = (herbs[id] ?? 0) + count;
     codex.add(HERB_MAP[id].codexId);
   }
-  if (reward.relicId && !ownedRelics.has(reward.relicId)) {
-    ownedRelics.add(reward.relicId);
-    relicStars = { ...relicStars, [reward.relicId]: 1 };
-    codex.add(RELIC_MAP[reward.relicId].codexId);
-  }
   return {
-    herbs, relicStars, ownedRelics: [...ownedRelics], discoveredCodex: [...codex],
+    herbs, ...collectRelics({ ...state, discoveredCodex: [...codex] }, reward.relicId ? [reward.relicId] : []),
     spiritStones: state.spiritStones - cost + (reward.stones ?? 0),
     heartDemon: Math.max(0, state.heartDemon + (reward.heartDemon ?? 0)),
   };
@@ -180,7 +176,7 @@ export function resolveJourney(state: GameState, serial: JourneyNotice['serial']
     reward = choice.reward;
     action = choice.name;
   } else {
-    if (event.reward.relicId && state.ownedRelics.includes(event.reward.relicId)) return null;
+    if (event.reward.relicId && holdsTrueRelic(state, event.reward.relicId)) return null;
     if ('pressure' in decision) {
       if (!meetsAuthority(state, event.authority)) return null;
       cost = Math.ceil(event.reserve / 2);
@@ -200,15 +196,13 @@ export function resolveJourney(state: GameState, serial: JourneyNotice['serial']
 }
 
 export function canForgeFragmentRelic(state: GameState): boolean {
-  return cloneCapacity(state) > 0 && state.clones.fragments >= FRAGMENTS_PER_RELIC && !state.ownedRelics.includes(FRAGMENT_RELIC);
+  return cloneCapacity(state) > 0 && state.clones.fragments >= FRAGMENTS_PER_RELIC && !holdsTrueRelic(state, FRAGMENT_RELIC);
 }
 
 export function forgeFragmentRelic(state: GameState) {
   if (!canForgeFragmentRelic(state)) return null;
   return {
-    ownedRelics: [...state.ownedRelics, FRAGMENT_RELIC],
-    relicStars: { ...state.relicStars, [FRAGMENT_RELIC]: 1 },
-    discoveredCodex: [...new Set([...state.discoveredCodex, RELIC_MAP[FRAGMENT_RELIC].codexId])],
+    ...collectRelics(state, [FRAGMENT_RELIC]),
     clones: { ...state.clones, fragments: state.clones.fragments - FRAGMENTS_PER_RELIC },
   };
 }

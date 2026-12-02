@@ -6,7 +6,7 @@ import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId, SynthesisRecipeId } from '../data/curios';
 import { claimCodexMilestone, displayCurio, grantCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
-import { equipRelicSlot, gearSlots, startingEquipment } from '../engine/gearSetEngine';
+import { equipRelicSlot, gearSlots } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
@@ -15,13 +15,14 @@ import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngi
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
 import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine';
+import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
 import { ArenaGauntlet, battlePower, duelPlayerStats, gauntletReward, recordMasterVictory } from '../engine/arenaEngine';
 import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
-import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank, schoolLegacy } from '../engine/schoolEngine';
+import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank } from '../engine/schoolEngine';
 import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, hasTalent, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
@@ -63,13 +64,14 @@ import { checkpointUnlocked } from '../engine/combat/runRules';
 import { achievedTowerMilestone, towerHistory, towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
 import { canLearnTechnique, MAX_WARP_SECONDS, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
-import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, rememberStoryAchievements, storyChaptersView, claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
+import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView, claimQuestReward, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
 import { appointChiefDisciple, sectInvasionOpponent, recordSectDefense, advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
-import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
-import { calculatePrestigeDaoFruits, canReincarnate, rollDestinyChoices } from '../engine/prestigeEngine';
+import { activePracticeTrial, completePracticeTrial, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
+import { canReincarnate, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
+  resetMortalLife } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
   gradeGoldenCore,
@@ -103,6 +105,11 @@ type SaveStatus = 'ready' | 'invalid' | 'unavailable';
 interface GameSession {
   saveStatus: SaveStatus;
   saveEpoch: number;
+}
+
+function toggleBagSelection<T>(selected: T[], owned: T[], id: T, limit: number) {
+  if (selected.includes(id)) return selected.filter((entry) => entry !== id);
+  return selected.length < limit && owned.includes(id) ? [...selected, id] : null;
 }
 
 function withPracticeTrial(state: GameState, updates: Partial<GameState>): Partial<GameState> {
@@ -300,8 +307,13 @@ export interface GameActions {
   // 兵解转生
   buyDaoUpgrade: (upgradeId: string) => void;
   toggleInheritedRelic: (relicId: string) => void;
-  performReincarnation: (trialId?: string | null) => void;
+  toggleInheritedStarCore: (coreId: StarCoreId) => void;
+  toggleInheritedCurio: (curioId: CurioId) => void;
+  chooseInheritedSpiritFire: (fireId: SpiritFireId | null) => void;
+  performReincarnation: (trialId?: string | null) => boolean;
   chooseDestiny: (destinyId: string) => void;
+  rerollDestinyChoices: () => boolean;
+  designateDestiny: (destinyId: string) => boolean;
   assignCloneJob: (slot: number, job: CloneJob) => void;
   settleJourney: (serial: number, decision: JourneyDecision) => void;
   forgeAncientRelic: () => void;
@@ -319,7 +331,7 @@ export interface GameActions {
   beginAscension: () => boolean;
   defendAscension: (guard: 'spirit' | 'relic' | 'law') => void;
   dismissAscensionResult: () => void;
-  beginMortalEpoch: () => boolean;
+  beginMortalEpoch: (trialId?: string | null) => boolean;
   learnImmortalTalent: (id: string) => boolean;
 
   // 存档管理
@@ -424,7 +436,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (state.ascensionTrial) {
       const { trial, outcome } = advanceAscension(state.ascensionTrial, dtSec);
       if (outcome === 'success') {
-        const next = completeAscension({ ...state, mainQuest: rememberBeforeRebirth(state) }, trial, createInitialState(Date.now(), Math.random));
+        const next = completeAscension(state, trial, createInitialState(Date.now(), Math.random));
         if (next) {
           set({ ...next, realmCelebration: celebration(state, next), saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
             `九霄仙劫已过，登临太初真仙。第 ${next.ascensionCount} 纪元，仙源 +${next.ascensionResult?.source ?? 0}。`)] });
@@ -1126,7 +1138,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   setSpiritFire: (id) => {
     const state = get();
-    if (!state.unlockedSystems.includes('alchemy') || id !== null && !state.spiritFires.includes(id)) return false;
+    if (state.realmIndex < GOLDEN_CORE_REALM_INDEX || !state.unlockedSystems.includes('alchemy') || id !== null && !state.spiritFires.includes(id)) return false;
     set({ spiritFire: id });
     get().saveNow();
     return true;
@@ -1262,16 +1274,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set((s) => {
       const tech = TECHNIQUE_MAP[techId];
       if (!tech || !canLearnTechnique(s, tech)) return s;
-      const discovered = Array.from(new Set([...s.discoveredCodex, tech.codexId]));
       const equippedTechniques = s.equippedTechniques.length < techniqueSlots(s) ? [...s.equippedTechniques, techId] : s.equippedTechniques;
       inkSynth.playBreakthrough();
       return {
         spiritStones: s.spiritStones - tech.unlockCostStones,
-        unlockedTechniques: [...s.unlockedTechniques, techId],
-        techniqueStars: { ...s.techniqueStars, [techId]: 1 },
+        ...collectTechniques(s, [techId]),
         equippedTechniques,
         mainQuest: rememberTechnique(s.mainQuest, equippedTechniques),
-        discoveredCodex: discovered,
         logs: [makeLog('loot', `参悟功法【${tech.name}】并收录《万象仙录》！`), ...s.logs].slice(0, 40),
       };
     });
@@ -1345,15 +1354,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         herbs[id] = (herbs[id] ?? 0) + count;
         discovered.add(herb.codexId);
       }
-      const owned = new Set(state.ownedRelics);
-      const relicStars = { ...state.relicStars };
+      const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
+      const relicDrops: string[] = [];
       const logs = [...state.logs];
       for (const relic of RELICS) {
         if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
           (relic.upperRealm && !state.ascensionCount)) continue;
         owned.add(relic.id);
-        relicStars[relic.id] = 1;
-        discovered.add(relic.codexId);
+        relicDrops.push(relic.id);
         logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
       }
       for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
@@ -1368,18 +1376,18 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           const relic = rollUpperRelic(state, waveReached, owned, .15);
           if (relic) {
             owned.add(relic.id);
-            relicStars[relic.id] = 1;
-            discovered.add(relic.codexId);
+            relicDrops.push(relic.id);
             logs.unshift(makeLog('loot', `混沌深渊第 ${waveReached} 层首领掉落【${relic.name}】。`));
           }
         }
       }
+      const equipment = collectRelics({ ...state, discoveredCodex: [...discovered] }, relicDrops);
       const floor = loot.specialFloor;
       const special = floor && floor === specialTowerFloor(waveReached) && !state.clearedSpecialFloors.includes(waveReached);
       const firstClear = special ? {
         clearedSpecialFloors: [...state.clearedSpecialFloors, waveReached],
         ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
-          : grantCurio({ ...state, discoveredCodex: [...discovered] }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
+          : grantCurio({ ...state, ...equipment }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
       } : {};
       return withPracticeTrial(state, {
         ...recordAbyssProgress(state, waveReached),
@@ -1390,8 +1398,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? 2 : 0),
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
-        ownedRelics: [...owned], relicStars,
-        discoveredCodex: [...discovered],
+        ...equipment,
         ...firstClear,
         logs: logs.slice(0, 40),
       });
@@ -1509,91 +1516,44 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   toggleInheritedRelic: (id) => {
     const state = get();
-    if (!state.ownedRelics.includes(id)) return;
-    const selected = state.inheritedRelicIds;
-    if (selected.includes(id)) set({ inheritedRelicIds: selected.filter((relic) => relic !== id) });
-    else if (selected.length < inheritanceSlots(state)) set({ inheritedRelicIds: [...selected, id] });
+    const selected = toggleBagSelection(state.inheritedRelicIds, state.ownedRelics, id, reincarnationBagLimits(state).relics);
+    if (!selected) return;
+    set({ inheritedRelicIds: selected });
+    get().saveNow();
+  },
+
+  toggleInheritedStarCore: (id) => {
+    const state = get();
+    const selected = toggleBagSelection(state.inheritedStarCores, state.ownedStarCores, id, reincarnationBagLimits(state).cores);
+    if (!selected) return;
+    set({ inheritedStarCores: selected });
+    get().saveNow();
+  },
+
+  toggleInheritedCurio: (id) => {
+    const state = get();
+    const selected = toggleBagSelection(state.inheritedCurios, state.ownedCurios, id, reincarnationBagLimits(state).curios);
+    if (!selected) return;
+    set({ inheritedCurios: selected });
+    get().saveNow();
+  },
+
+  chooseInheritedSpiritFire: (id) => {
+    const state = get();
+    if (id && !state.spiritFires.includes(id)) return;
+    set({ inheritedSpiritFire: id });
     get().saveNow();
   },
 
   performReincarnation: (trialId = null) => {
-    set((s) => {
-      if (!canReincarnate(s) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return s;
-      const gained = calculatePrestigeDaoFruits(s);
-      const base = createInitialState(Date.now(), Math.random);
-      const selectedRelics = s.inheritedRelicIds.filter((id) => s.ownedRelics.includes(id)).slice(0, inheritanceSlots(s));
-      const retainedRelics = [...new Set([...selectedRelics, ...s.permanentRelicIds])];
-      const keptRelics = [...new Set(['relic_wooden_sword', ...retainedRelics])];
-      const trials = { ...s.trials, activeId: trialId };
-      const choices = rollDestinyChoices(3);
-      inkSynth.playBreakthrough();
-
-      return {
-        ...base,
-        soundEnabled: s.soundEnabled,
-        screenShakeEnabled: s.screenShakeEnabled,
-        // 跨世永久保留
-        mainQuest: rememberBeforeRebirth(s),
-        discoveredCodex: s.discoveredCodex,
-        learnedRecipes: s.learnedRecipes,
-        spiritFires: s.spiritFires,
-        spiritFire: s.spiritFire,
-        reincarnationCount: s.reincarnationCount + 1,
-        lifeStartCodexCount: s.discoveredCodex.length,
-        saveEpoch: s.saveEpoch + 1,
-        daoFruits: s.daoFruits + gained,
-        daoUpgrades: s.daoUpgrades,
-        learnedLaws: s.learnedLaws,
-        daoEssence: s.daoEssence,
-        ascensionCount: s.ascensionCount,
-        immortalSource: s.immortalSource,
-        immortalTalents: s.immortalTalents,
-        ownedStarCores: s.ownedStarCores,
-        ownedCurios: s.ownedCurios,
-        storyChoices: s.storyChoices,
-        storyBossVictories: s.storyBossVictories,
-        ...rememberStoryAchievements(s),
-        sideQuestProgress: s.sideQuestProgress,
-        clearedSpecialFloors: s.clearedSpecialFloors,
-        permanentRelicIds: s.permanentRelicIds, starCoreShards: s.starCoreShards,
-        arenaGauntletWins: s.arenaGauntletWins,
-        claimedCodexMilestones: s.claimedCodexMilestones,
-        farmMutationRecords: s.farmMutationRecords,
-        abyssBestWave: s.abyssBestWave,
-        immortalRank: s.immortalRank,
-        towerPeakWave: towerHistory(s),
-        towerRewardWave: s.towerRewardWave,
-        towerTokenWave: s.towerTokenWave,
-        gacha: s.gacha,
-        ...schoolLegacy(s, base),
-        defeatedMasters: s.defeatedMasters,
-        pendingCuratedPick: s.pendingCuratedPick,
-        queuedCuratedPicks: s.queuedCuratedPicks,
-        longevityChests: s.longevityChests,
-        longevityChestProgressSec: s.longevityChestProgressSec,
-        immortalSeekTokens: s.immortalSeekTokens,
-        sceneIntrosSeen: s.sceneIntrosSeen,
-        caveBlueprint: s.caveBlueprint,
-        inheritedRelicIds: selectedRelics, trials,
-        relicInscriptions: Object.fromEntries(retainedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
-        ownedRelics: keptRelics,
-        relicAffixes: Object.fromEntries(keptRelics.filter((id) => s.relicAffixes[id]).map((id) => [id, s.relicAffixes[id]])),
-        reforgeStones: s.reforgeStones,
-        relicStars: { ...base.relicStars, ...Object.fromEntries(retainedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
-        ...startingEquipment({ realmIndex: 0, trials }, [...selectedRelics, 'relic_wooden_sword']),
-        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, retainedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
-        pendingDestinyChoices: choices,
-        unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],
-        activeTab: 'prestige',
-        logs: [
-          makeLog(
-            'prestige',
-            `第 ${s.reincarnationCount + 1} 世兵解重修！斩获 ${gained} 枚【历世道果】，请选择本世肉鸽先天命格！`,
-          ),
-        ],
-      };
-    });
+    const state = get();
+    if (isBattleActive() || !canReincarnate(state) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
+    const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId);
+    inkSynth.playBreakthrough();
+    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+      `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
+    return true;
   },
 
   chooseDestiny: (destinyId) => {
@@ -1605,6 +1565,24 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       logs: [makeLog('prestige', '先天命格已定，携前世图鉴与护道法宝重踏仙途！'), ...s.logs].slice(0, 40),
     }));
     get().saveNow();
+  },
+
+  rerollDestinyChoices: () => {
+    const next = rerollDestinyChoices(get());
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
+  designateDestiny: (id) => {
+    const state = get();
+    const next = designateDestiny(state, id);
+    if (!next) return false;
+    set({ ...next, activeTab: 'meridian',
+      logs: [makeLog('prestige', `以历世道果钦定命格【${DESTINY_MAP[id].name}】。`), ...state.logs].slice(0, 40) });
+    get().saveNow();
+    return true;
   },
 
   assignCloneJob: (slot, job) => {
@@ -1733,11 +1711,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   dismissAscensionResult: () => set({ ascensionResult: null, realmCelebration: null }),
 
-  beginMortalEpoch: () => {
+  beginMortalEpoch: (trialId = null) => {
     const state = get();
-    const next = returnToMortalRealm({ ...state, mainQuest: rememberBeforeRebirth(state) }, createInitialState(Date.now(), Math.random));
+    if (isBattleActive()) return false;
+    const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId);
     if (!next) return false;
-    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige', '仙人再履凡尘。纪元天赋与太初法则随身。')] });
+    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+      `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
     return true;
   },

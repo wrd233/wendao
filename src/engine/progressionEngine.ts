@@ -5,6 +5,7 @@ import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { GameState, TechniqueConfig } from '../types/game';
 import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
+import { legacyUnsealScale, phantomStage } from './phantomEngine';
 import { addUpToCap } from './mathCurves';
 
 export const TIME_DEW_CAP = 120;
@@ -27,7 +28,7 @@ export function warmRelic(exp: number, rate: number, seconds: number): number {
 
 export function toxicityDecayPerSec(state: GameState): number {
   const alchemyBridge = state.equippedTechniques.some((id) => TECHNIQUE_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
-  const relicBridge = state.equippedRelics.some((id) => RELIC_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
+  const relicBridge = state.equippedRelics.some((id) => phantomStage(state, id) >= 3 && RELIC_MAP[id]?.bridgeEffect === 'toxicity_to_damage');
   const destiny = state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.toxicImmunityAndBoost;
   return state.activeSchoolId === 'jiuyou' || hasTalent(state, 'alchemy_bane') ? .03 : alchemyBridge || relicBridge || destiny ? .08 : .65;
 }
@@ -53,6 +54,7 @@ export function settleCultivation(state: GameState, qiRate: number, effectiveSec
   const excess = Math.max(0, production - Math.max(0, cap - state.qi));
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewYield = excess / dewCost *
-    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25) * (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1);
+    (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25 * legacyUnsealScale(state.realmIndex)) *
+    (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1);
   return { qi: state.qi + production, timeDew: addUpToCap(state.timeDew, dewYield, TIME_DEW_CAP) };
 }

@@ -6,6 +6,7 @@ import { activeLaws } from './lawEngine';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import type { LightningState } from '../types/longLife';
 import type { GameState, SystemId, TribulationState } from '../types/game';
+import { activeRelicInscription, phantomStage } from './phantomEngine';
 
 export const TRIBULATION_GUARD_WINDOW = 0.78;
 
@@ -36,7 +37,7 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
     make('codex', '万象仙录', 'codex', state.discoveredCodex.length, req.minCodexCount, '条'),
     make('faith', '宗门香火', 'sect', state.sect.faith, req.minFaith),
     make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.length, req.minControlledVeins, '处'),
-    make('inscription', '天劫淬铭', 'refining', Object.keys(state.relicInscriptions).length, req.minInscribedRelics, '件'),
+    make('inscription', '天劫淬铭', 'refining', Object.keys(state.relicInscriptions).filter((id) => activeRelicInscription(state, id)).length, req.minInscribedRelics, '件'),
     make('pocket', '掌中洞天', 'cave', highestPocketGeneration(state), req.minPocketGeneration, '代'),
     make('laws', '装配法则', 'laws', activeLaws(state).length, req.minEquippedLaws, '道'),
     make('stones', '灵石', 'combat', state.spiritStones, req.spiritStones),
@@ -62,7 +63,7 @@ export function strikeDuration(strike: number): number {
 
 export function startTribulation(state: GameState): TribulationState {
   const relicCharges = state.equippedRelics.length > 0
-    ? Math.min(3, state.equippedRelics.length + Number(state.equippedRelics.some((id) => (state.relicSpiritExp[id] ?? 0) >= 100)))
+    ? Math.min(3, state.equippedRelics.length + Number(state.equippedRelics.some((id) => phantomStage(state, id) === 4 && (state.relicSpiritExp[id] ?? 0) >= 100)))
     : 0;
   return {
     targetRealmIndex: state.realmIndex + 1,

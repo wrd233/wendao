@@ -1,19 +1,19 @@
-import { rememberStoryAchievements } from './questEngine';
 import { startingEquipment } from './gearSetEngine';
 import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
-import { schoolLegacy } from './schoolEngine';
+import { canReturnToMortalRealm, rebirthLegacy, resetMortalLife, retainRelicTraits } from './prestigeEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
+import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import type { GameState } from '../types/game';
-import { towerHistory } from './towerProgress';
 import type { AscensionTrial, EpochInheritance } from '../types/longLife';
 import { activeLaws, creditDaoEssence } from './lawEngine';
 import { effectiveSweepWave, softcap } from './mathCurves';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import { advanceLightning, lightningGuard, meetsBreakthroughRequirements, startTribulation, TRIBULATION_GUARD_WINDOW } from './tribulationEngine';
+import { legacyUnsealScale, scaleBonus } from './phantomEngine';
 
 export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'>, choice: EpochInheritance | null) {
   if (!choice) return null;
@@ -70,83 +70,41 @@ export function ascensionReward(state: GameState, insight = 0) {
     3 * effectiveSweepWave(highestPocketGeneration(state)) + state.learnedLaws.length * 3 + insight * .75);
 }
 
-function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance | null, toUpperRealm: boolean): GameState {
-  const carriedRelic = choice?.kind === 'relic' ? choice.id : null;
+function enterUpperRealm(state: GameState, base: GameState, choice: EpochInheritance | null): GameState {
+  const carriedRelics = choice?.kind === 'relic' ? [choice.id] : [];
   const core = choice?.kind === 'core' ? state.pocketCores.find((entry) => entry.id === choice.id) : undefined;
-  const embryo = core && toUpperRealm ? {
-    ...core, generation: 1, qiPerSec: core.qiPerSec * .62, spiritPerSec: core.spiritPerSec * .62, relicExpPerSec: core.relicExpPerSec * .62,
-  } : core;
-  const inherited = [...new Set([...(carriedRelic ? [carriedRelic] : []), ...state.permanentRelicIds])];
-  const ownedRelics = [...new Set([...base.ownedRelics, ...inherited])];
-  const initialEquipment = toUpperRealm ? [...base.equippedRelics, ...(carriedRelic ? [carriedRelic] : [])]
-    : carriedRelic ? [carriedRelic] : base.equippedRelics;
+  const trials = { activeId: null, completed: state.trials.completed };
+  const ownedRelics = [...new Set([...base.ownedRelics, ...carriedRelics])];
   return {
     ...base,
-    ...(toUpperRealm ? talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(60)) : {}),
-    realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0,
-    unlockedSystems: toUpperRealm ? [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems] : [...base.unlockedSystems, 'prestige'],
-    activeTab: toUpperRealm ? 'prestige' : 'meridian',
-    qi: toUpperRealm ? 42_000_000 : base.qi,
-    spirit: toUpperRealm ? 9500 : base.spirit,
-    spiritStones: toUpperRealm ? 30_000 : base.spiritStones,
-    bestTowerWave: toUpperRealm ? 60 : 0, imprintedSweepWave: toUpperRealm ? 60 : 0,
-    ownedRelics, ...startingEquipment({ realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0, trials: base.trials }, initialEquipment),
-    relicSpiritExp: { ...base.relicSpiritExp, ...Object.fromEntries(inherited.map((id) => [id, state.relicSpiritExp[id] ?? 0])) },
-    spiritFires: state.spiritFires,
-    spiritFire: state.spiritFire,
-    reforgeStones: state.reforgeStones,
-    relicAffixes: Object.fromEntries(ownedRelics.filter((id) => state.relicAffixes[id]).map((id) => [id, state.relicAffixes[id]])),
-    relicInscriptions: Object.fromEntries(inherited.filter((id) => state.relicInscriptions[id]).map((id) => [id, state.relicInscriptions[id]])),
-    pocketCores: embryo ? [embryo] : [],
+    ...rebirthLegacy(state, base),
+    ...talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(60)),
+    ...retainRelicTraits(state, carriedRelics),
+    ...startingEquipment({ realmIndex: IMMORTAL_REALM_INDEX, trials }, [...base.equippedRelics, ...carriedRelics]),
+    realmIndex: IMMORTAL_REALM_INDEX,
+    unlockedSystems: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
+    activeTab: 'prestige',
+    qi: 42_000_000, spirit: 9500, spiritStones: 30_000, bestTowerWave: 60, imprintedSweepWave: 60,
+    ownedRelics, phantomRelicIds: carriedRelics.filter((id) => state.phantomRelicIds.includes(id)),
+    inheritedRelicIds: state.inheritedRelicIds.filter((id) => ownedRelics.includes(id)),
+    inheritedStarCores: state.inheritedStarCores, inheritedCurios: state.inheritedCurios, inheritedSpiritFire: state.inheritedSpiritFire,
+    spiritFires: state.spiritFires, spiritFire: state.spiritFire,
+    ownedStarCores: state.ownedStarCores, ownedCurios: state.ownedCurios,
+    pocketCores: core ? [{
+      ...core, generation: 1, qiPerSec: core.qiPerSec * .62, spiritPerSec: core.spiritPerSec * .62, relicExpPerSec: core.relicExpPerSec * .62,
+    }] : [],
     epochInheritance: choice,
-    ascensionCount: state.ascensionCount,
-    immortalSource: state.immortalSource,
-    immortalTalents: state.immortalTalents,
-    ownedStarCores: state.ownedStarCores,
-    ownedCurios: state.ownedCurios,
-    storyChoices: state.storyChoices,
-    storyBossVictories: state.storyBossVictories,
-    ...rememberStoryAchievements(state),
-    sideQuestProgress: state.sideQuestProgress,
-    clearedSpecialFloors: state.clearedSpecialFloors,
-    permanentRelicIds: state.permanentRelicIds, starCoreShards: state.starCoreShards,
-    arenaGauntletWins: state.arenaGauntletWins,
-    daoFruits: state.daoFruits,
-    claimedCodexMilestones: state.claimedCodexMilestones,
-    farmMutationRecords: state.farmMutationRecords,
-    abyssBestWave: state.abyssBestWave,
-    immortalRank: state.immortalRank,
-    towerPeakWave: towerHistory(state),
-    towerRewardWave: state.towerRewardWave,
-    towerTokenWave: state.towerTokenWave,
-    gacha: state.gacha,
-    ...schoolLegacy(state, base),
-    defeatedMasters: state.defeatedMasters,
-    pendingCuratedPick: state.pendingCuratedPick,
-    queuedCuratedPicks: state.queuedCuratedPicks,
-    relicStars: { ...base.relicStars, ...Object.fromEntries(inherited.map((id) => [id, state.relicStars[id] ?? 1])) },
-    longevityChests: state.longevityChests,
-    longevityChestProgressSec: state.longevityChestProgressSec,
-    immortalSeekTokens: state.immortalSeekTokens,
-    sceneIntrosSeen: state.sceneIntrosSeen,
-    discoveredCodex: state.discoveredCodex,
-    learnedRecipes: state.learnedRecipes,
-    learnedLaws: state.learnedLaws,
-    equippedLaws: toUpperRealm ? activeLaws(state).map((law) => law.id) : [],
-    mainQuest: state.mainQuest,
-    trials: { activeId: null, completed: state.trials.completed },
-    caveBlueprint: state.caveBlueprint,
+    equippedLaws: activeLaws(state).map((law) => law.id),
+    trials,
     reincarnationCount: state.reincarnationCount,
-    lifeStartCodexCount: state.discoveredCodex.length,
-    soundEnabled: state.soundEnabled,
-    screenShakeEnabled: state.screenShakeEnabled,
+    activeDestinyId: state.activeDestinyId,
   };
 }
 
 export function completeAscension(state: GameState, trial: AscensionTrial, base: GameState): GameState | null {
   if (!state.ascensionTrial || state.realmIndex !== MAHAYANA_REALM_INDEX || trial.strike !== ASCENSION_RITE.lightning.length || trial.hp <= 0) return null;
   const inheritance = validEpochInheritance(state, trial.inheritance);
-  const next = resetEpoch(state, base, inheritance, true);
+  const next = enterUpperRealm(state, base, inheritance);
   const era = Math.min(Number.MAX_SAFE_INTEGER, state.ascensionCount + 1);
   const source = ascensionReward(state, trial.insight);
   return {
@@ -156,9 +114,9 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
   };
 }
 
-export function returnToMortalRealm(state: GameState, base: GameState): GameState | null {
-  if (state.realmIndex !== IMMORTAL_REALM_INDEX || !state.ascensionCount || state.ascensionResult || state.refiningTrial || state.refiningResult) return null;
-  return resetEpoch(state, base, validEpochInheritance(state, state.epochInheritance), false);
+export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null): GameState | null {
+  if (!canReturnToMortalRealm(state) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
+  return resetMortalLife(state, base, trialId);
 }
 
 export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {
@@ -190,7 +148,7 @@ export function astralPower(state: GameState): number {
 }
 
 export function immortalProtection(state: GameState) {
-  const vigor = 1 + .12 * immortalTalentRank(state, 'immortal_vigor');
+  const vigor = scaleBonus(1 + .12 * immortalTalentRank(state, 'immortal_vigor'), legacyUnsealScale(state.realmIndex));
   return vigor * (state.realmIndex === IMMORTAL_REALM_INDEX ? 2.25 + (astralPower(state) - 1) * .07 : 1);
 }
 

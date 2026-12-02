@@ -15,6 +15,7 @@ import type { CaveCellState, CaveLeyline, ElementType, GameState, PocketCore } f
 import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
 import { activePracticeTrial, cycleBonus } from './trialEngine';
+import { legacyUnsealScale } from './phantomEngine';
 
 export interface GridPosition {
   row: number;
@@ -73,7 +74,7 @@ const CYCLE_ORDER: readonly ElementType[] = ['water', 'wood', 'fire', 'earth', '
 const REVERSED_CYCLE: readonly ElementType[] = ['water', 'fire', 'metal', 'wood', 'earth'];
 
 export interface CaveRules {
-  boosted: boolean;
+  boosted: boolean | number;
   reversed: boolean;
   cycleBonus: number;
   pocketCores?: readonly PocketCore[];
@@ -92,7 +93,7 @@ export function generationOrder(reversed = false) {
 
 export function caveRules(state: GameState): CaveRules {
   return {
-    boosted: hasElementBoost(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
+    boosted: elementBoostScale(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
     blueprints: state.bazaar.blueprints, counterResonance: lawRules(state).counterResonance,
     leylineAmplification: hasTalent(state, 'cave_eye') ? 1.75 : 1,
@@ -117,13 +118,14 @@ export function evaluateGameCave(state: GameState): CaveEvalSummary {
   return evaluateCaveGrid(state.caveGrid, caveRules(state));
 }
 
-export function elementGenerationBonus(boosted = false): number {
-  return boosted ? 0.85 : 0.6;
+export function elementGenerationBonus(boosted: boolean | number = false): number {
+  return .6 + .25 * Number(boosted);
 }
 
-export function hasElementBoost(state: Pick<GameState, 'activeDestinyId' | 'discoveredCodex'>): boolean {
-  return Boolean(state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.caveElementBoost) ||
-    getActiveSynergies(state.discoveredCodex).some((synergy) => synergy.elementBoost);
+function elementBoostScale(state: GameState): number {
+  if (state.activeDestinyId && DESTINY_MAP[state.activeDestinyId]?.specialFlags?.caveElementBoost) return 1;
+  return getActiveSynergies(state.discoveredCodex, state.realmIndex).some((synergy) => synergy.elementBoost)
+    ? legacyUnsealScale(state.realmIndex) : 0;
 }
 
 export function createEmptyCaveGrid(size = CAVE_GRID_SIZE): CaveCellState[][] {

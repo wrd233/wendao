@@ -104,10 +104,12 @@ describe('九霄飞升与纪元', () => {
     expect(returnToMortalRealm(first, createInitialState())).toBeNull();
     const mortal = returnToMortalRealm({ ...first, ...talent, ascensionResult: null }, createInitialState(1000))!;
     expect(mortal).toMatchObject({ realmIndex: 0, bestTowerWave: 0, towerPeakWave: 67, towerRewardWave: 60, ascensionCount: 1, ...talent });
+    expect(mortal.pendingDestinyChoices).toHaveLength(3);
     expect(mortal.equippedLaws).toEqual([]);
     const ready = prepared();
     const next = withstandNineStrikes({
-      ...mortal, realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, ascensionMirrorCleared: ready.ascensionMirrorCleared, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
+      ...mortal, pendingDestinyChoices: [], activeDestinyId: mortal.pendingDestinyChoices[0],
+      realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, ascensionMirrorCleared: ready.ascensionMirrorCleared, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
       spirit: ready.spirit, spiritStones: ready.spiritStones, bestTowerWave: ready.bestTowerWave,
       equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
     });

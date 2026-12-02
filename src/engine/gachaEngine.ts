@@ -5,11 +5,11 @@ import {
   DUPLICATE_SHARDS, EPIC_PITY, HEAVEN_EXCHANGE_COST, MAX_ITEM_STARS, MYTHIC_PITY, TREASURE_BASE_WEIGHTS,
   TREASURE_DRAW_COST, TREASURE_POOL, TREASURE_RARITIES, WISH_WEIGHT, type TreasureItem,
 } from '../data/gacha';
-import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { ArchetypeTag, GameState } from '../types/game';
 import type { DrawResultItem, GachaState, MarketRarity, TreasureCurrency, TreasureKind } from '../types/market';
 import { hasTalent } from './talentEngine';
 import { computeSixAttributes } from './attributeEngine';
+import { collectRelics, collectTechniques } from './equipmentCollection';
 
 export const createGachaState = (): GachaState => ({ pityEpic: 0, pityMythic: 0, totalDraws: 0, heavenShards: 0 });
 
@@ -21,30 +21,30 @@ export function wishWeight(archetype: ArchetypeTag, wish: ArchetypeTag | null) {
   return archetype === wish ? WISH_WEIGHT : 1;
 }
 
-type TreasureInventory = Pick<GameState, 'ownedRelics' | 'unlockedTechniques' | 'relicStars' | 'techniqueStars' | 'discoveredCodex' | 'gacha'>;
+type TreasureInventory = Pick<GameState, 'ownedRelics' | 'unlockedTechniques' | 'relicStars' | 'techniqueStars' |
+  'historicalRelics' | 'historicalTechniques' | 'phantomRelicIds' | 'discoveredCodex' | 'gacha'>;
 type TreasureGrant = { nextState: Partial<TreasureInventory>; result: DrawResultItem };
 
 export function grantTreasure(state: TreasureInventory, { itemId, kind, rarity }: Pick<TreasureItem, 'itemId' | 'kind' | 'rarity'>): TreasureGrant {
-  const ownedKey = kind === 'relic' ? 'ownedRelics' : 'unlockedTechniques';
-  const starsKey = kind === 'relic' ? 'relicStars' : 'techniqueStars';
-  const owned = state[ownedKey];
+  const relic = kind === 'relic';
+  const owned = relic ? state.ownedRelics : state.unlockedTechniques;
+  const starsKey = relic ? 'relicStars' : 'techniqueStars';
   const stars = state[starsKey];
   const isNew = !owned.includes(itemId);
-  const fromStar = isNew ? 0 : (stars[itemId] ?? 1);
-  const toStar = Math.min(MAX_ITEM_STARS, fromStar + 1);
-  const shardsGained = fromStar === MAX_ITEM_STARS ? DUPLICATE_SHARDS[rarity] : 0;
+  const materialized = relic && state.phantomRelicIds.includes(itemId);
+  const fromStar = stars[itemId] ?? (isNew ? 0 : 1);
+  const toStar = isNew || materialized ? Math.max(1, fromStar) : Math.min(MAX_ITEM_STARS, fromStar + 1);
+  const shardsGained = !isNew && !materialized && fromStar === MAX_ITEM_STARS ? DUPLICATE_SHARDS[rarity] : 0;
   const result = { itemId, kind, rarity, isNew, fromStar, toStar, shardsGained };
   if (shardsGained) {
     return { result, nextState: { gacha: { ...state.gacha, heavenShards: state.gacha.heavenShards + shardsGained } } };
   }
-  const codex = (kind === 'relic' ? RELIC_MAP : TECHNIQUE_MAP)[itemId].codexId;
   return {
     result,
-    nextState: isNew ? {
-      [ownedKey]: [...owned, itemId],
+    nextState: {
+      ...(relic ? collectRelics(state, [itemId]) : collectTechniques(state, [itemId])),
       [starsKey]: { ...stars, [itemId]: toStar },
-      discoveredCodex: state.discoveredCodex.includes(codex) ? state.discoveredCodex : [...state.discoveredCodex, codex],
-    } : { [starsKey]: { ...stars, [itemId]: toStar } },
+    },
   };
 }
 

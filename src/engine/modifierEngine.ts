@@ -14,6 +14,7 @@ import { evaluateGameCave } from './caveGrid';
 import { cloneJobSpeed, hasFurnaceClone } from './cloneEngine';
 import { mutationBonus } from './farmEngine';
 import { activeLaws } from './lawEngine';
+import { legacyUnsealScale } from './phantomEngine';
 
 const BASE_STATS: Record<StatId, number> = {
   qiPerSec: 1.5,
@@ -145,7 +146,7 @@ export function computeDerivedStats(
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
       .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
-      .03 * Number(state.earnedSchoolSeals.includes('baicao')),
+      .03 * Number(state.earnedSchoolSeals.includes('baicao')) * legacyUnsealScale(state.realmIndex),
     qiPerSec,
     caveQiPerSec: caveEval.totalQiPerSec,
     spiritPerSec,
