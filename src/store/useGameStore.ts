@@ -1,3 +1,4 @@
+import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
 import { ARENA_GAUNTLET, arenaGauntletOpponents } from '../data/arena';
 import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
 import type { SideQuestId } from '../data/sideQuests';
@@ -58,6 +59,7 @@ import { caveBuildCost, caveUpgradeCost, evaluateGameCave } from '../engine/cave
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
+import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked } from '../engine/combat/runRules';
@@ -156,6 +158,7 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
   const coreMessage = next.id === 'golden_core_1' ? ` 凝成【${grade}品金丹】！` : '';
   const patch = withPracticeTrial(state, {
     realmIndex: next.index,
+    ...(next.index === 6 ? { maxCalamityCleared: clearedCalamityLevel(state) } : {}),
     realmSubStage: isGreaterPass(state.realmIndex) ? 0 : state.realmSubStage,
     ...talentPointGrant(state, realmTalentMilestones(next.index) - realmTalentMilestones(state.realmIndex)),
     goldenCoreGrade: grade,
@@ -227,6 +230,7 @@ export interface GameActions {
   setGreaterMeridianRoute: (route: GreaterMeridianRoute | null) => boolean;
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
   createStoryDuel: (id: StoryChapterId, options?: DuelOptions) => DuelEngine | null;
+  createKarmaDuel: (id: KarmaRealmId, options?: DuelOptions) => DuelEngine | null;
   claimSideQuestStage: (id: SideQuestId) => boolean;
   appointChiefDisciple: (id: number | null) => boolean;
   createSectDefenseDuel: (options?: DuelOptions) => DuelEngine | null;
@@ -310,7 +314,7 @@ export interface GameActions {
   toggleInheritedStarCore: (coreId: StarCoreId) => void;
   toggleInheritedCurio: (curioId: CurioId) => void;
   chooseInheritedSpiritFire: (fireId: SpiritFireId | null) => void;
-  performReincarnation: (trialId?: string | null) => boolean;
+  performReincarnation: (trialId?: string | null, calamityLevel?: number) => boolean;
   chooseDestiny: (destinyId: string) => void;
   rerollDestinyChoices: () => boolean;
   designateDestiny: (destinyId: string) => boolean;
@@ -331,7 +335,7 @@ export interface GameActions {
   beginAscension: () => boolean;
   defendAscension: (guard: 'spirit' | 'relic' | 'law') => void;
   dismissAscensionResult: () => void;
-  beginMortalEpoch: (trialId?: string | null) => boolean;
+  beginMortalEpoch: (trialId?: string | null, calamityLevel?: number) => boolean;
   learnImmortalTalent: (id: string) => boolean;
 
   // 存档管理
@@ -589,6 +593,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (state.realmIndex < ARENA_UNLOCK_REALM) return null;
     return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
@@ -604,6 +609,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!gate) return null;
     return new DuelEngine(gate, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
@@ -783,12 +789,35 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!chapter?.challengeReady || isBattleActive()) return null;
     return new DuelEngine(chapter.opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && state.saveEpoch === current.saveEpoch) {
           const patch = recordStoryVictory(current, id);
           if (patch) { set(patch); get().saveNow(); }
+        }
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  createKarmaDuel: (id, options) => {
+    const state = get();
+    if (isBattleActive() || !Object.hasOwn(KARMA_REALM_MAP, id) || !karmaRealmStatus(state, id).canEnter) return null;
+    const realm = KARMA_REALM_MAP[id];
+    return new DuelEngine(realm.opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      karma: karmaBattleProfile(state),
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && current.saveEpoch === state.saveEpoch) {
+          const reward = recordKarmaVictory(current, id);
+          if (reward) {
+            set({ ...reward, logs: [makeLog('prestige', `首破【${realm.name}】。${realm.reward}`), ...current.logs].slice(0, 40) });
+            current.saveNow();
+          }
         }
         options?.onEnd?.(result);
       },
@@ -819,6 +848,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const serial = state.sectInvasion!.serial;
     return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
@@ -840,7 +870,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         if (state.saveEpoch !== current.saveEpoch) return;
         set(gauntletReward(current));
         get().saveNow();
-      }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined);
+      }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined, karmaBattleProfile(state));
   },
 
   unlockMeridian: (nodeId) => {
@@ -893,6 +923,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (!opponent || state.realmCelebration) return null;
     return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
       ...options,
+      karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onEnd: (result) => {
         const current = get();
@@ -1224,7 +1255,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     if (!canSuppress(batch, state.spirit, computeDerivedStats(state, cave).suppressionHeatRelief)) return;
     const privileges = alchemyPrivileges(state);
-    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills, Math.random, privileges.firePower), privileges.purifyWaste);
+    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills,
+      Math.random, privileges.firePower, privileges.celestialRate), privileges.purifyWaste);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
     const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
@@ -1395,7 +1427,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
         towerPeakWave: Math.max(towerHistory(state), waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
-        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? 2 : 0),
+        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2, state.calamityLevel) : 0),
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
         ...equipment,
@@ -1416,7 +1448,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set({
       ...patch,
       ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
-      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + 1 } : {}),
+      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(1, state.calamityLevel) } : {}),
     });
     get().saveNow();
   },
@@ -1545,10 +1577,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
-  performReincarnation: (trialId = null) => {
+  performReincarnation: (trialId = null, calamityLevel = 0) => {
     const state = get();
-    if (isBattleActive() || !canReincarnate(state) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
-    const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId);
+    if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
+    const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel);
     inkSynth.playBreakthrough();
     set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
@@ -1711,10 +1743,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   dismissAscensionResult: () => set({ ascensionResult: null, realmCelebration: null }),
 
-  beginMortalEpoch: (trialId = null) => {
+  beginMortalEpoch: (trialId = null, calamityLevel = 0) => {
     const state = get();
     if (isBattleActive()) return false;
-    const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId);
+    const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel);
     if (!next) return false;
     set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });

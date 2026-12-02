@@ -2,7 +2,7 @@ import { MAX_SCHOOL_RANK, SCHOOL_RANK_DUELS, schoolMinRealm, SCHOOLS, type Schoo
 import type { AttributeId, SixAttributes } from '../types/attributes';
 import type { GameState } from '../types/game';
 import { computeSixAttributes } from './attributeEngine';
-import { evaluateGameCave, generateCaveLeylines } from './caveGrid';
+import { evaluateGameCave, permanentCaveLeylines } from './caveGrid';
 import { repriceSchoolBazaar } from './bazaarEngine';
 import { talentPointGrant } from './talentEngine';
 
@@ -57,10 +57,11 @@ export function claimSchoolTrial(state: GameState, trialId: string, random = Mat
   const id = state.activeSchoolId;
   const claimedSchoolTrials = [...state.claimedSchoolTrials, trialId];
   const seal = claimedSchoolTrials.length === SCHOOLS[id].trials.length && !state.earnedSchoolSeals.includes(id);
+  const earnedSchoolSeals = seal ? [...state.earnedSchoolSeals, id] : state.earnedSchoolSeals;
   return {
     claimedSchoolTrials,
-    earnedSchoolSeals: seal ? [...state.earnedSchoolSeals, id] : state.earnedSchoolSeals,
-    caveLeylines: seal && id === 'xuantian' ? generateCaveLeylines(random, state.caveLeylines, 1) : state.caveLeylines,
+    earnedSchoolSeals,
+    caveLeylines: seal && id === 'xuantian' ? permanentCaveLeylines({ ...state, earnedSchoolSeals }, state.caveLeylines, random) : state.caveLeylines,
     ...talentPointGrant(state, 1),
   };
 }
@@ -69,7 +70,7 @@ export function schoolLegacy(state: GameState, base: GameState) {
   return {
     earnedSchoolSeals: state.earnedSchoolSeals,
     lifeStartTreasureDraws: state.gacha.totalDraws,
-    caveLeylines: state.earnedSchoolSeals.includes('xuantian') ? generateCaveLeylines(Math.random, base.caveLeylines, 1) : base.caveLeylines,
+    caveLeylines: permanentCaveLeylines(state, base.caveLeylines),
     bazaar: { ...base.bazaar, blueprints: state.bazaar.blueprints,
       freeRerolls: base.bazaar.freeRerolls + (state.earnedSchoolSeals.includes('wanbao') ? 2 : 0) },
   };

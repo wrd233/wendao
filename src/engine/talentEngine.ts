@@ -1,17 +1,17 @@
 import {
-  DEDUCTION_EXCHANGE_LIMIT, SPIRIT_RESONANCE_TIERS, TALENT_BRANCHES, TALENT_MAP, TALENT_POINT_LIMIT,
+  DEDUCTION_EXCHANGE_LIMIT, SPIRIT_RESONANCE_TIERS, TALENT_BRANCHES, TALENT_MAP,
   type TalentBranch, type TalentNode,
 } from '../data/talents';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { CONSTELLATION_POINT_COST } from '../data/constellations';
-import { hasStarCore, palaceAmplification, palaceInvestment, starRank,
+import { hasStarCore, palaceAmplification, palaceInvestment, starRank, talentPointLimit,
   TALENT_PRESET_LIMIT, type TalentPreset } from './constellationEngine';
 import type { GameState } from '../types/game';
 
 export const hasTalent = (state: Pick<GameState, 'unlockedTalents'>, id: string) => state.unlockedTalents.includes(id);
 
-export function talentPointGrant(state: Pick<GameState, 'talentPoints' | 'talentPointsEarned'>, amount: number) {
-  const earned = Math.min(TALENT_POINT_LIMIT - state.talentPointsEarned, amount);
+export function talentPointGrant(state: Pick<GameState, 'talentPoints' | 'talentPointsEarned' | 'clearedKarmaRealms'>, amount: number) {
+  const earned = Math.min(talentPointLimit(state) - state.talentPointsEarned, amount);
   return { talentPoints: state.talentPoints + earned, talentPointsEarned: state.talentPointsEarned + earned };
 }
 
@@ -136,7 +136,7 @@ export const deductionTalentCost = (state: GameState) => 12 * (1 + state.deducti
 export function convertDeductionToTalentPoint(state: GameState) {
   const cost = deductionTalentCost(state);
   if (state.realmIndex < 1 || state.deductionPoints < cost || state.deductionTalentExchanges >= DEDUCTION_EXCHANGE_LIMIT ||
-    state.talentPointsEarned >= TALENT_POINT_LIMIT) return null;
+    state.talentPointsEarned >= talentPointLimit(state)) return null;
   return { ...talentPointGrant(state, 1), deductionPoints: state.deductionPoints - cost,
     deductionTalentExchanges: state.deductionTalentExchanges + 1 };
 }

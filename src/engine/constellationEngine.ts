@@ -1,6 +1,7 @@
 import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
+import { hasKarmaClear } from '../data/karmaRealms';
 import { TALENT_MAP, TALENT_POINT_LIMIT, type TalentBranch } from '../data/talents';
 import type { GameState } from '../types/game';
 
@@ -27,8 +28,11 @@ export function constellationAffinity(state: GameState): Record<ConstellationId,
     [id, palaces.reduce((sum, palace) => sum + palaceInvestment(state, palace), 0)])) as Record<ConstellationId, number>;
 }
 
-export const constellationSlots = (state: Pick<GameState, 'realmIndex' | 'ascensionCount'>) =>
-  state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0 ? 4 : 3;
+export const constellationSlots = (state: Pick<GameState, 'realmIndex' | 'ascensionCount' | 'clearedKarmaRealms'>) =>
+  3 + Number(state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0) + Number(hasKarmaClear(state, 'astral_palace'));
+
+export const talentPointLimit = (state: Pick<GameState, 'clearedKarmaRealms'>) =>
+  TALENT_POINT_LIMIT + 12 * Number(hasKarmaClear(state, 'astral_palace'));
 
 export const hasConstellation = (state: Pick<GameState, 'activeConstellations'>, id: ConstellationId) =>
   state.activeConstellations.includes(id);
@@ -37,7 +41,7 @@ export function lightConstellation(state: GameState, id: ConstellationId) {
   if (!Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
       state.talentPoints < CONSTELLATION_POINT_COST || constellationAffinity(state)[id] < CONSTELLATION_MAP[id].affinity) return null;
   const litConstellations = [...state.litConstellations, id];
-  const bonus = Number(litConstellations.length % 3 === 0 && state.talentPointsEarned < TALENT_POINT_LIMIT);
+  const bonus = Number(litConstellations.length % 3 === 0 && state.talentPointsEarned < talentPointLimit(state));
   return { talentPoints: state.talentPoints - CONSTELLATION_POINT_COST + bonus,
     talentPointsEarned: state.talentPointsEarned + bonus, litConstellations };
 }

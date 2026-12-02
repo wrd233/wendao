@@ -1,11 +1,17 @@
 import { expect, it } from 'vitest';
 import { CODEX_SYNERGIES } from '../data/codex';
 import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX } from '../data/realms';
+import { KARMA_REALM_MAP } from '../data/karmaRealms';
+import { NO_MEDICINE } from '../data/alchemyDepth';
 import { useGameStore } from '../store/useGameStore';
+import { DuelEngine } from './combat/DuelEngine';
+import { constellationSlots, talentPointLimit } from './constellationEngine';
 import { equippedAffixes } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
+import { karmaBattleProfile, karmaRealmStatus, maxSelectableCalamity, recordKarmaVictory } from './karmaEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { activeRelicInscription, legacyUnsealScale, phantomStage } from './phantomEngine';
+import { calculatePrestigeDaoFruits } from './prestigeEngine';
 import { createInitialState } from './saveEngine';
 
 it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上界 %s）', (upperRealm) => {
@@ -26,10 +32,10 @@ it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上�
   get().toggleInheritedCurio('merchant_weights');
   get().toggleInheritedCurio('jade_calculator');
   get().chooseInheritedSpiritFire('moon');
-  if (upperRealm) get().beginMortalEpoch('no_pills');
-  else get().performReincarnation('no_pills');
+  if (upperRealm) expect(get().beginMortalEpoch('no_pills', 1)).toBe(true);
+  else expect(get().performReincarnation('no_pills', 1)).toBe(true);
   expect(get()).toMatchObject({
-    realmIndex: 0, reincarnationCount: 1, trials: { activeId: 'no_pills' },
+    realmIndex: 0, reincarnationCount: 1, calamityLevel: 1, trials: { activeId: 'no_pills' },
     ownedRelics: [...base.ownedRelics, 'relic_thunder_box'], phantomRelicIds: ['relic_thunder_box'],
     unlockedTechniques: base.unlockedTechniques, ownedStarCores: ['sword_core', 'cave_core'],
     ownedCurios: ['merchant_weights'], spiritFires: ['moon'], spiritFire: null,
@@ -73,4 +79,47 @@ it('历世底蕴逐境恢复，开天一剑到元婴方能触发', () => {
   expect(early.bridges.codexCritBonus).toBeCloseTo(.04 * 3 * .15);
   expect(early.activeTriggers.some(({ effectKey }) => effectKey === 'crit_void_sword')).toBe(false);
   expect(computeDerivedStats({ ...state, realmIndex: 5 }).activeTriggers).toContainEqual(swordBond.triggers![0]);
+});
+
+it('因果严格校验，守关胜利只入账一次并扩大对应系统', () => {
+  const base = createInitialState(1);
+  const state = { ...base, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, reincarnationCount: 2,
+    unlockedSystems: [...base.unlockedSystems, 'prestige' as const] };
+  useGameStore.setState(state);
+  const get = useGameStore.getState;
+  expect(get().createKarmaDuel('sword_abyss')).toBeNull();
+  useGameStore.setState({ activeDestinyId: 'destiny_sword_fetus', daoUpgrades: { dao_sword_mult: 10 } });
+  const duel = get().createKarmaDuel('sword_abyss')!;
+  duel.setAssist(true);
+  for (let frame = 0; frame < 7200 && !duel.getHud().result; frame++) duel.step();
+  expect(duel.getHud().result).toBe('victory');
+  expect(get()).toMatchObject({ clearedKarmaRealms: ['sword_abyss'], ownedStarCores: ['sword_core'] });
+  expect(recordKarmaVictory(get(), 'sword_abyss')).toBeNull();
+
+  const cave = { ...state, trials: { activeId: null, completed: ['reversed_elements'] } };
+  expect(recordKarmaVictory(cave, 'five_ruins', () => .5)?.caveLeylines).toHaveLength(base.caveLeylines.length + 1);
+  const stars = { ...state, litConstellations: ['ziwei', 'pojun', 'qisha'] } satisfies typeof base;
+  expect(karmaRealmStatus({ ...stars, reincarnationCount: 1 }, 'astral_palace').canEnter).toBe(false);
+  const chart = { ...stars, ...recordKarmaVictory(stars, 'astral_palace') };
+  expect(constellationSlots(chart)).toBe(5);
+  expect(talentPointLimit(chart)).toBe(108);
+});
+
+it('太古道压改变实战命中与敌伤，元婴兵解的道果和下一世劫数随难度提升', () => {
+  const base = { ...createInitialState(1), realmIndex: 5, calamityLevel: 2 };
+  const opponent = KARMA_REALM_MAP.sword_abyss.opponent;
+  const stats = { maxHp: 5000, swordDamage: 0, ultimateDamage: 100, swordInterval: 5, damageReduction: 0 };
+  const duel = (reincarnationCount: number) => new DuelEngine(opponent, stats, {
+    karma: karmaBattleProfile({ ...base, reincarnationCount }), onStart: () => ({ ...NO_MEDICINE, focus: true }),
+  });
+  const first = duel(0);
+  const reborn = duel(1);
+  expect(first.getHud().dialogue).toContain('初世凡胎');
+  expect(first.getHud().opponentMaxHp).toBeCloseTo(opponent.maxHp * 1.70);
+  expect(first.challenger.damage).toBeCloseTo(opponent.damage * 1.36 * 1.60);
+  for (const fight of [first, reborn]) { fight.step(); expect(fight.castUltimate()).toBe(true); }
+  expect(first.getHud().opponentMaxHp - first.getHud().opponentHp).toBeCloseTo(100 / 4.8);
+  expect(reborn.getHud().opponentMaxHp - reborn.getHud().opponentHp).toBeCloseTo(100);
+  expect(calculatePrestigeDaoFruits(base)).toBe(Math.floor(75 * 1.9));
+  expect(maxSelectableCalamity(base)).toBe(3);
 });

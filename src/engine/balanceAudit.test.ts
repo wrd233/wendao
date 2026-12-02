@@ -17,6 +17,7 @@ import type { CombatHudSnapshot } from '../types/combat';
 import { immortalProtection } from './ascensionEngine';
 import { advanceClones, resolveJourney } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
+import { karmaBattleProfile } from './karmaEngine';
 import { CombatEngine } from './combat/CombatEngine';
 import { checkpointUnlocked, towerCheckpoints, towerDamage } from './combat/runRules';
 import { softcap } from './mathCurves';
@@ -55,6 +56,8 @@ function preparedRealm(realmIndex: number, wave: number) {
     bestTowerWave: wave - 1, imprintedSweepWave: wave - 1,
     unlockedMeridians: MERIDIAN_NODES.map((node) => node.id), meridianFlowFocus: 'sword',
     daoUpgrades: realmIndex >= 6 ? { dao_sword_mult: 2 } : {},
+    reincarnationCount: realmIndex >= VOID_REALM_INDEX ? 3 : realmIndex >= 6 ? 2 : 0,
+    clearedKarmaRealms: realmIndex >= 6 ? ['sword_abyss', 'five_ruins'] : [],
     tribulationFoundation: realmIndex >= 6 ? 15 : 6,
   };
   for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col].buildingId = id;
@@ -130,7 +133,7 @@ function runFight(state: GameState, seed: number, startWave: number, reachWave: 
   const engine = new CombatEngine(canvas, {
     getStats: () => stats, getToxicity: () => state.pillToxicity, screenShakeEnabled: () => false,
     getProfile: () => ({ archetypes: tags, realmIndex: state.realmIndex, spirit: state.spirit, spiritStones: state.spiritStones,
-      ascended: state.ascensionCount > 0, immortalHpMultiplier: immortalProtection(state) }),
+      ascended: state.ascensionCount > 0, immortalHpMultiplier: immortalProtection(state), karma: karmaBattleProfile(state) }),
     spendEncounterStones: () => false,
     onEnemyDamage(damage, isBoss) {
       if (!isBoss) return;
@@ -507,7 +510,8 @@ describe('V3 终局数值体检', () => {
     expect(checkpointUnlocked(20_002, 20_000)).toBe(false);
 
     const laws = ['wall_word', 'astral_echo', 'thunder_reprise'];
-    const ascended = { ...createInitialState(1000), realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1,
+    const ascended: GameState = { ...createInitialState(1000), realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1,
+      reincarnationCount: 3, clearedKarmaRealms: ['sword_abyss', 'five_ruins', 'thunder_pool'],
       learnedLaws: laws, equippedLaws: laws, bestTowerWave: 60, imprintedSweepWave: 60 };
     const first = runFight(ascended, 619, ABYSS_START, ABYSS_START, 120, true);
     expect(first.cleared).toBe(ABYSS_START);

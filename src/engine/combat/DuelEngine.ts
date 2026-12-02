@@ -2,6 +2,7 @@ import { GearBattle } from './gearBattle';
 import { StarBattle } from './starBattle';
 import { setBattleActive } from './battleActivity';
 import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
+import { calamityModifiers, daoPressure, type KarmaBattleProfile } from '../karmaEngine';
 import {
   confineDuelPoint, duelAngle, DUEL_HEIGHT, DUEL_WIDTH, planDuelPattern,
   type DuelHazardShape, type DuelOpponent, type DuelPatternId, type DuelPatternPlan, type DuelPoint,
@@ -58,6 +59,7 @@ export interface DuelHud {
   reflectTimeLeft: number;
   stunTimeLeft: number;
   dialogue: string | null;
+  daoPressure: ReturnType<typeof daoPressure>;
   assisted: boolean;
   result: DuelResult | null;
 }
@@ -82,6 +84,7 @@ export interface DuelOptions {
   onStart?: () => BattleMedicine | undefined;
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
+  karma?: KarmaBattleProfile;
   render?: (ctx: CanvasRenderingContext2D, view: DuelView) => void;
 }
 
@@ -122,6 +125,8 @@ const MOVEMENT_KEYS = {
 type MovementKey = keyof typeof MOVEMENT_KEYS;
 
 export class DuelEngine {
+  readonly challenger: DuelOpponent;
+  private readonly daoPressure: ReturnType<typeof daoPressure>;
   private poisonExposure = 0;
   private bodyApexUsed = false;
   private readonly gearBattle = new GearBattle();
@@ -173,10 +178,18 @@ export class DuelEngine {
   private accumulator = 0;
   private hudTime = 0;
 
-  constructor(readonly challenger: DuelOpponent, private readonly stats: DuelPlayerStats,
+  constructor(challenger: DuelOpponent, private readonly stats: DuelPlayerStats,
     private readonly options: DuelOptions = {}) {
+    const calamity = calamityModifiers(options.karma?.calamityLevel ?? 0);
+    this.daoPressure = daoPressure(challenger.daoPressureTier ?? 0, options.karma);
+    this.challenger = {
+      ...challenger,
+      maxHp: challenger.maxHp * calamity.enemyHp,
+      damage: challenger.damage * calamity.enemyAttack * this.daoPressure.attack,
+      openingLine: this.daoPressure.taunt ?? challenger.openingLine,
+    };
     this.player = { x: 200, y: DUEL_HEIGHT / 2, hp: options.initialHp === undefined ? stats.maxHp : Math.min(stats.maxHp, Math.max(1, options.initialHp)) };
-    this.opponent = { x: 600, y: DUEL_HEIGHT / 2, hp: challenger.maxHp };
+    this.opponent = { x: 600, y: DUEL_HEIGHT / 2, hp: this.challenger.maxHp };
   }
 
   /** Mount on a canvas whose displayed size is set by CSS. The engine owns its pixel dimensions. */
@@ -263,7 +276,8 @@ export class DuelEngine {
 
   castUltimate(): boolean {
     if (this.paused || this.result || this.rage < 100) return false;
-    this.rage = 0;
+    this.rage = this.medicine.focusReserve ?? 0;
+    if (this.medicine.focusReserve) this.medicine = { ...this.medicine, focusReserve: 0 };
     if (this.stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
     if (this.stats.gear?.swordDragon) this.gearBattle.dragon = 8;
     this.ultimateFlash = .42;
@@ -291,6 +305,7 @@ export class DuelEngine {
       charging: this.cast?.id ?? null, reflectTimeLeft: this.reflectTimeLeft, stunTimeLeft: this.stunTimeLeft,
       dialogue: this.dialogueTimeLeft > 0
         ? (this.phase === 1 ? this.challenger.openingLine : this.challenger.awakeningLine) : null,
+      daoPressure: this.daoPressure,
       assisted: this.assisted, result: this.result,
     };
   }
@@ -647,8 +662,12 @@ export class DuelEngine {
     const opening = this.firstStrike ? (this.stats.style?.openingStrike ?? 1) * (this.stats.stars?.firstStrike ?? 1) : 1;
     this.firstStrike = false;
     const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : 0;
-    this.opponent.hp = Math.max(floor, this.opponent.hp - damage * this.damageBonus * opening * (this.poisonExposure > 0 ? 1.35 : 1) * (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0)));
-    if (!floor && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) this.opponent.hp = 0;
+    const damageTaken = damage * this.damageBonus * opening * this.daoPressure.damageTaken *
+      (this.poisonExposure > 0 ? 1.35 : 1) * (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0));
+    this.opponent.hp = Math.max(floor, this.opponent.hp - damageTaken);
+    if (!floor && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) {
+      this.opponent.hp *= 1 - this.daoPressure.damageTaken;
+    }
     if (this.opponent.hp <= 0) {
       this.finish('victory');
     } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {

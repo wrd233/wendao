@@ -63,7 +63,7 @@ describe('V6.1 问道星盘', () => {
     expect(lit.talentPoints).toBe(start.talentPoints - 2);
     const active = { ...lit, ...setConstellationActive(lit, 'pojun', true) };
     expect(constellationSlots(active)).toBe(3);
-    expect(constellationSlots({ realmIndex: 11, ascensionCount: 1 })).toBe(4);
+    expect(constellationSlots({ ...active, realmIndex: 11, ascensionCount: 1 })).toBe(4);
     const stars = computeDerivedStats(active).stars;
     expect(new StarBattle().advance(8, stars, 100)).toBe(true);
     const owned = { ...active, ownedStarCores: ['constellation_core' as const] };

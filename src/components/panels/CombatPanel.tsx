@@ -8,6 +8,7 @@ import { TOWER_BIOMES } from '../../data/towerBestiary';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
 import { checkpointUnlocked, encounterLock, latestTowerCheckpoint, openingBoonCount, towerCheckpoints } from '../../engine/combat/runRules';
 import { immortalProtection } from '../../engine/ascensionEngine';
+import { karmaBattleProfile } from '../../engine/karmaEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { achievedTowerMilestone, towerMilestoneAt } from '../../engine/towerProgress';
 import { relicSlots } from '../../engine/trialEngine';
@@ -33,6 +34,7 @@ function combatProfile(state: GameState): CombatProfile {
     spiritStones: state.spiritStones,
     ascended: state.ascensionCount > 0,
     immortalHpMultiplier: immortalProtection(state),
+    karma: karmaBattleProfile(state),
     boonRerolls: achievedTowerMilestone(state) >= 10 ? 1 : 0,
     wishArchetype: state.wishArchetype,
     archetypes: [

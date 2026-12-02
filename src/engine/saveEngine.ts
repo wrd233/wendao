@@ -98,6 +98,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     reincarnationCount: 0, lifeStartCodexCount: 3, daoFruits: 0, daoUpgrades: {},
     activeDestinyId: null, pendingDestinyChoices: [], inheritedRelicIds: [],
     inheritedStarCores: [], inheritedSpiritFire: null, inheritedCurios: [],
+    clearedKarmaRealms: [], calamityLevel: 0, maxCalamityCleared: 0,
     trials: { activeId: null, completed: [] },
     ascensionCount: 0, immortalSource: 0, immortalTalents: {}, abyssBestWave: 0,
     epochInheritance: null, ascensionTrial: null,

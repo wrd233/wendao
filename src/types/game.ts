@@ -1,5 +1,6 @@
 import type { StoryChapterId, StoryGoal, HeartChoice } from '../data/mainQuest';
 import type { SideQuestProgress } from '../data/sideQuests';
+import type { KarmaRealmId } from '../data/karmaRealms';
 import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId } from '../data/curios';
 import type { EquippedBySlot, GearSetId, LegendaryEffect, RelicSlot } from '../data/gearSets';
@@ -475,6 +476,9 @@ export interface GameState {
   inheritedStarCores: StarCoreId[];
   inheritedSpiritFire: SpiritFireId | null;
   inheritedCurios: CurioId[];
+  clearedKarmaRealms: KarmaRealmId[];
+  calamityLevel: number;
+  maxCalamityCleared: number;
   trials: PracticeTrialState;
 
   // 上界与纪元传承

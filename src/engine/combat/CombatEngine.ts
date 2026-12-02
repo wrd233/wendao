@@ -14,6 +14,7 @@ import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot,
 import type { DerivedStats, TriggerRule } from '../../types/modifiers';
 import { towerEssence } from '../lawEngine';
 import { effectiveDropRate, effectiveToxicity, softcap } from '../mathCurves';
+import { calamityModifiers, daoPressure, towerDaoPressureTier } from '../karmaEngine';
 import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
@@ -255,6 +256,8 @@ export class CombatEngine {
   private enemies = new Map<number, Enemy>();
   private readonly bosses = new Map<number, TowerBoss>();
   private get boss() { return this.bosses.values().next().value; }
+  private bossPressure = daoPressure(0);
+  private enemyAttack = 1;
   private specialFloor: SpecialTowerFloor | null = null;
   private chiefTimer = 0;
   private enemyShots: EnemyShot[] = [];
@@ -552,7 +555,8 @@ export class CombatEngine {
   }
 
   private releaseUltimate(stats: CombatStats): void {
-    this.ultimateCharge = 0;
+    this.ultimateCharge = this.medicine.focusReserve ?? 0;
+    if (this.medicine.focusReserve) this.medicine = { ...this.medicine, focusReserve: 0 };
     if (stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
     if (stats.gear?.swordDragon) this.gearBattle.dragon = 8;
     if (stats.gear?.executeUltimate) for (const enemy of this.enemies.values()) {
@@ -598,6 +602,10 @@ export class CombatEngine {
 
   private setupWave(waveNum: number): void {
     this.segment = getTowerSegment(waveNum);
+    const karma = this.callbacks.getProfile().karma;
+    const calamity = calamityModifiers(karma?.calamityLevel ?? 0);
+    this.bossPressure = daoPressure(towerDaoPressureTier(waveNum), karma);
+    this.enemyAttack = calamity.enemyAttack;
     this.specialFloor = specialTowerFloor(waveNum);
     this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
@@ -608,7 +616,8 @@ export class CombatEngine {
       : 1;
     const mortalWave = Math.min(ABYSS_START - 1, waveNum - 1);
     const midTower = 1.052 ** Math.max(0, mortalWave - 5);
-    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * (abyss ? 1 + .11 * abyss.band : 1) * (this.specialFloor ? SPECIAL_TOWER_FLOORS[this.specialFloor].enemyVitality : 1);
+    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * calamity.enemyHp *
+      (abyss ? 1 + .11 * abyss.band : 1) * (this.specialFloor ? SPECIAL_TOWER_FLOORS[this.specialFloor].enemyVitality : 1);
     this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
@@ -1009,7 +1018,7 @@ export class CombatEngine {
       }
       if (distanceSquared(this.player.x, this.player.y, enemy.x, enemy.y) < (enemy.radius + 11) ** 2
         && this.invulnTimer <= 0 && !boss?.stagger) {
-        this.damagePlayer(enemy.kind === 'boss' ? (boss?.enraged ? 24 : 18) : TOWER_BEASTS[enemy.kind].touch, stats);
+        this.damagePlayer(enemy.kind === 'boss' ? (boss?.enraged ? 24 : 18) * this.bossPressure.attack : TOWER_BEASTS[enemy.kind].touch, stats);
         if (!this.running) return;
       }
     }
@@ -1050,7 +1059,7 @@ export class CombatEngine {
     this.telegraphs.push({
       kind, origin, angle, timer: 0, radius, owner: enemy.id,
       windup: skill.windup,
-      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)),
+      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)) * this.bossPressure.attack,
       hit: false, rewardGiven: false,
     });
     this.autoPlanTimer = 0;
@@ -1481,12 +1490,14 @@ export class CombatEngine {
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss?.firstHit ? stats.style?.openingStrike ?? 1 : 1;
     const erosion = enemy.erosion ? 1.35 : 1;
-    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * erosion * (boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
+    const hunter = boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1;
+    const wardedDamage = damageInSegment(this.segment, localDamage * firstHit * erosion * hunter, enemy.maxHp, kind, wardBreak);
+    const finalDmg = boss ? wardedDamage * this.bossPressure.damageTaken : wardedDamage;
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
     if (boss) boss.firstHit = false;
-    if (stats.laws.towerWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
+    if (stats.laws.towerWardBreak && wardedDamage > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
 
@@ -1644,7 +1655,7 @@ export class CombatEngine {
 
   private damagePlayer(amount: number, stats: CombatStats): void {
     const danger = this.segment.abyss?.threat.danger ?? 1;
-    const damage = amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
+    const damage = amount * this.enemyAttack * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
     const absorbed = this.starBattle.absorb(damage);
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
     const retaliation = (absorbed ? (stats.gear?.shieldBurst ? 1.95 : stats.stars?.shieldFraction ? .65 : 0) : 0) + (stats.gear?.retaliation ?? 0);
@@ -1709,7 +1720,9 @@ export class CombatEngine {
   private emitHud(): void {
     const bosses = [...this.bosses.values()].map((boss) => ({
       ...boss.identity, health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),
+      verse: boss.introLeft > 0 && this.bossPressure.taunt ? this.bossPressure.taunt : boss.identity.verse,
       enraged: boss.enraged, entering: boss.introLeft > 0,
+      daoPressure: this.bossPressure.tier ? this.bossPressure : undefined,
     }));
     this.callbacks.onHudUpdate({
       running: this.running,

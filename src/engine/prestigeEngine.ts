@@ -6,6 +6,7 @@ import { rememberBeforeRebirth, rememberStoryAchievements } from './questEngine'
 import { schoolLegacy } from './schoolEngine';
 import { towerHistory } from './towerProgress';
 import { inheritanceSlots } from './trialEngine';
+import { calamityModifiers, clearedCalamityLevel } from './karmaEngine';
 
 export const DESTINY_REROLL_COST = 5;
 export const DESTINY_DESIGNATION_COST = 15;
@@ -36,9 +37,10 @@ export function prestigeBreakdown(state: GameState) {
   const veinScore = new Set(state.sect.controlledVeins).size * 42;
   const inscriptionScore = Object.keys(state.relicInscriptions).length * 24;
   const coreMult = state.goldenCoreGrade > 0 ? 1 + (10 - state.goldenCoreGrade) * .1 : 1;
+  const calamityMult = calamityModifiers(state.calamityLevel).daoFruits;
   const eligible = canReincarnate(state) || canReturnToMortalRealm(state);
-  return { realmScore, towerScore, codexScore, veinScore, inscriptionScore, coreMult,
-    fruits: eligible ? Math.floor((realmScore + towerScore + codexScore + veinScore + inscriptionScore) * coreMult) : 0 };
+  return { realmScore, towerScore, codexScore, veinScore, inscriptionScore, coreMult, calamityMult,
+    fruits: eligible ? Math.floor((realmScore + towerScore + codexScore + veinScore + inscriptionScore) * coreMult * calamityMult) : 0 };
 }
 
 export function calculatePrestigeDaoFruits(state: GameState): number {
@@ -88,6 +90,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     historicalRelics: state.historicalRelics, historicalTechniques: state.historicalTechniques,
     relicStars: state.relicStars, techniqueStars: state.techniqueStars,
     relicRefineLevels: state.relicRefineLevels, techniqueRefineLevels: state.techniqueRefineLevels,
+    clearedKarmaRealms: state.clearedKarmaRealms, maxCalamityCleared: state.maxCalamityCleared,
   };
 }
 
@@ -99,7 +102,7 @@ export function retainRelicTraits(state: GameState, ids: readonly string[]) {
   };
 }
 
-export function resetMortalLife(state: GameState, base: GameState, trialId: string | null): GameState {
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number): GameState {
   const limits = reincarnationBagLimits(state);
   const inheritedRelicIds = state.inheritedRelicIds.filter((id) => state.ownedRelics.includes(id)).slice(0, limits.relics);
   const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
@@ -119,6 +122,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
     reincarnationCount: state.reincarnationCount + 1,
     daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
+    calamityLevel, maxCalamityCleared: clearedCalamityLevel(state),
     trials,
     unlockedSystems: [...base.unlockedSystems, 'prestige'],
     activeTab: 'prestige',

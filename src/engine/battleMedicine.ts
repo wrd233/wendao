@@ -1,6 +1,7 @@
 import { hasSetBonus } from './gearSetEngine';
 import { NO_MEDICINE, type BattleMedicine } from '../data/alchemyDepth';
 import { PILL_MAP } from '../data/pills';
+import { hasKarmaClear } from '../data/karmaRealms';
 import type { GameState } from '../types/game';
 import { activePracticeTrial, pillMultiplier } from './trialEngine';
 
@@ -16,7 +17,8 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const spent: string[] = [];
   const pills = { ...state.pills };
   if (activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
-  const potency = pillMultiplier(state);
+  const venomMastery = hasKarmaClear(state, 'venom_chasm');
+  const potency = pillMultiplier(state) * (venomMastery ? 1.35 : 1);
   const preserve = hasSetBonus(state, 'danhuo', 4);
   for (const id of state.battlePillSlots) {
     if (!id || !pills[id] || !PILL_MAP[id]?.battleOnly) continue;
@@ -27,7 +29,10 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
       case 'battle_life': effects.revive = Math.max(effects.revive, Math.min(1, .45 * scale)); break;
       case 'battle_wind': effects.wind = Math.max(effects.wind, Math.min(.7, .35 * scale)); break;
       case 'battle_pierce': effects.pierce = Math.max(effects.pierce, Math.min(1, .55 * scale)); break;
-      case 'battle_focus': effects.focus = true; break;
+      case 'battle_focus':
+        effects.focus = true;
+        if (venomMastery) effects.focusReserve = Math.max(effects.focusReserve ?? 0, 35 * (pill.potency ?? 1));
+        break;
     }
     if (!preserve || random() >= .35) {
       pills[id]--;

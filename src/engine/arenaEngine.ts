@@ -9,6 +9,7 @@ import { gearCombat } from './gearSetEngine';
 import { talentPointGrant } from './talentEngine';
 import { queueCuratedPick } from './curatedPickEngine';
 import { grantTreasure } from './gachaEngine';
+import { calamityTokenReward, type KarmaBattleProfile } from './karmaEngine';
 
 export function arenaPrestige(state: Pick<GameState, 'defeatedMasters'>): number {
   return state.defeatedMasters.length * PRESTIGE_PER_MASTER;
@@ -36,7 +37,7 @@ export function recordMasterVictory(state: GameState, masterId: MasterId, random
     ownedStarCores: grantStarCore(state, state.defeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core'),
     defeatedMasters: [...state.defeatedMasters, masterId],
     spiritStones: state.spiritStones + stones + (gearCombat(state).stoneRain ? Math.ceil(stones * .18) : 0),
-    immortalSeekTokens: state.immortalSeekTokens + tokens,
+    immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(tokens, state.calamityLevel),
   };
   if (!prize) return { ...next, ...queueCuratedPick(state, style, random) };
   if (prize.kind === 'blueprint') {
@@ -93,7 +94,7 @@ export class ArenaGauntlet {
   private duel: DuelEngine | null = null;
 
   constructor(private readonly opponents: readonly DuelOpponent[], private readonly stats: DuelPlayerStats,
-    private readonly onClear: () => void, private readonly medicine: DuelOptions['onStart']) {
+    private readonly onClear: () => void, private readonly medicine: DuelOptions['onStart'], private readonly karma?: KarmaBattleProfile) {
     this.hp = stats.maxHp;
   }
 
@@ -105,7 +106,7 @@ export class ArenaGauntlet {
   nextDuel(options: DuelOptions = {}): DuelEngine | null {
     if (this.result || this.duel || !this.opponents[this.stage]) return null;
     const duel = new DuelEngine(this.opponents[this.stage], this.stats, {
-      ...options, initialHp: this.hp,
+      ...options, initialHp: this.hp, karma: this.karma ?? options.karma,
       onStart: this.stage === 0 ? this.medicine : undefined,
       onEnd: (result) => {
         if (this.duel !== duel) return;
@@ -133,7 +134,7 @@ export class ArenaGauntlet {
 export function gauntletReward(state: GameState): Partial<GameState> {
   const first = state.arenaGauntletWins === 0;
   return { ...grantCurio(state, 'arena_banner'), ...talentPointGrant(state, first ? 3 : 0),
-    arenaGauntletWins: state.arenaGauntletWins + 1, immortalSeekTokens: state.immortalSeekTokens + (first ? 20 : 8),
+    arenaGauntletWins: state.arenaGauntletWins + 1, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(first ? 20 : 8, state.calamityLevel),
     spiritStones: state.spiritStones + (gearCombat(state).stoneRain ? 180 * state.realmIndex : 0),
     ownedStarCores: grantStarCore(state, 'dawn_core') };
 }

@@ -2,6 +2,7 @@ import { ABYSS_BAND_SIZE, ABYSS_START } from './abyss';
 import { getRealmByIndex } from './realms';
 import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { GameState } from '../types/game';
+import type { DaoPressureTier } from './karmaRealms';
 
 export const REALM_FORCE = [1, 1, 2, 2, 4.5, 10.5, 25, 25, 62, 150, 360, 900] as const;
 const SUB_STAGE_NAMES = ['初期', '中期', '圆满'] as const;
@@ -41,9 +42,11 @@ export function scalingChallenger(id: string, name: string, title: string, might
     speed: 110, preferredRange: 175, forceAwakening: id.startsWith('mirror-') || id.startsWith('immortal-'), patterns: [...patterns],
     openingLine: '此关，唯胜者可过。', awakeningLine: '且试我真正的手段。' };
 }
-export const heartDemonChallenger = (realm: number, style: string) =>
-  scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm),
-    mirrors[style] ?? mirrors.body);
+export function heartDemonChallenger(realm: number, style: string) {
+  const daoPressureTier: DaoPressureTier = realm === 5 ? 1 : realm >= 6 ? 2 : 0;
+  return { ...scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm),
+    mirrors[style] ?? mirrors.body), daoPressureTier };
+}
 
 export function immortalRankChallenger(rank: number) {
   const entry = IMMORTAL_RANKS[rank - 1];

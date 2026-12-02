@@ -7,6 +7,7 @@ import {
 } from '../data/buildings';
 import { getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP } from '../data/destinies';
+import { hasKarmaClear } from '../data/karmaRealms';
 import {
   CAVE_FORMATIONS, CAVE_LEYLINES, CAVE_LEYLINE_COUNT, CAVE_LEYLINE_KINDS, LEYLINE_OUTPUT_MULTIPLIER, type CaveFormationId,
 } from '../data/formations';
@@ -85,6 +86,7 @@ export interface CaveRules {
   formationResonance?: number;
   doublePillBonus?: number;
   warmthBonus?: number;
+  wonderOutwardBonus?: number;
 }
 
 export function generationOrder(reversed = false) {
@@ -100,6 +102,7 @@ export function caveRules(state: GameState): CaveRules {
     formationResonance: .12 * Number(hasTalent(state, 'cave_resonance')) + (.15 * Number(state.activeSchoolId === 'xuantian') + .26 * Number(state.activeSchoolId === 'xingqiong')) * schoolRankScale(state.schoolRank),
     doublePillBonus: hasTalent(state, 'alchemy_fire') ? .30 : 0,
     warmthBonus: hasTalent(state, 'sword_warmth') ? 1.80 : 1,
+    wonderOutwardBonus: hasKarmaClear(state, 'five_ruins') ? .25 : 0,
   };
 }
 
@@ -149,6 +152,13 @@ export function generateCaveLeylines(random = Math.random, existing: CaveLeyline
     });
   }
   return leylines;
+}
+
+export function permanentCaveLeylines(
+  state: Pick<GameState, 'earnedSchoolSeals' | 'clearedKarmaRealms'>, leylines: CaveLeyline[], random = Math.random,
+) {
+  const extra = Number(state.earnedSchoolSeals.includes('xuantian')) + Number(hasKarmaClear(state, 'five_ruins'));
+  return generateCaveLeylines(random, leylines, extra);
 }
 
 function caveLayout(grid: CaveCellState[][], pocketCores: readonly PocketCore[] = []) {
@@ -285,7 +295,8 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
       if (sharesPocket || neighbor.elements.some((element) =>
         elements.some((own) => ELEMENT_META[element][rules.reversed ? 'counters' : 'generates'] === own))) {
         generatesBonusCount++;
-        const delta = genStep + (neighbor.building.outwardResonance ?? 0);
+        const wonderBonus = neighbor.building.footprint ? rules.wonderOutwardBonus ?? 0 : 0;
+        const delta = genStep + (neighbor.building.outwardResonance ?? 0) + wonderBonus;
         generationBonus += delta;
         relations.push({ from, to: target, kind: 'generate', delta });
       }

@@ -1,3 +1,5 @@
+import type { DaoPressureTier } from '../../data/karmaRealms';
+
 export const DUEL_WIDTH = 800;
 export const DUEL_HEIGHT = 480;
 
@@ -18,6 +20,7 @@ export interface DuelOpponent {
   openingLine: string;
   awakeningLine: string;
   forceAwakening?: boolean;
+  daoPressureTier?: DaoPressureTier;
 }
 
 export type DuelHazardShape =

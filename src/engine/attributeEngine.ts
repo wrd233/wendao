@@ -3,6 +3,8 @@ import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
 import { activeTechniqueCombos } from '../data/gearDepth';
 import { equippedAffixes } from './gearDepthEngine';
+import { natalRelicBonus } from './gearSetEngine';
+import { hasKarmaClear } from '../data/karmaRealms';
 import { realmForce } from '../data/heartDemon';
 import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
@@ -189,8 +191,11 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     if (!r) continue;
     const stage = phantomStage(state, rid);
     const starBonus = stage >= 2 ? itemStarMultiplier(state.relicStars[rid]) - 1 : 0;
+    const natal = natalRelicBonus(state, rid);
+    const natalScale = natal ? 1.20 : 1;
+    const refinement = stage === 4 ? refineMultiplier((state.relicRefineLevels[rid] ?? 0) + (natal ? 2 : 0)) : 1;
     const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
-      (stage === 4 ? refineMultiplier(state.relicRefineLevels[rid]) : 1);
+      refinement * natalScale;
     modifiers.push(...r.modifiers.map((modifier) => scaleModifier(modifier, scale)));
     if (stage >= 3) {
       if (r.triggers) activeTriggers.push(...r.triggers);
@@ -199,7 +204,8 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     }
     const inscription = activeRelicInscription(state, rid);
     if (inscription) {
-      modifiers.push(...inscriptionModifiers(rid, inscription));
+      const strength = natalScale * (hasKarmaClear(state, 'thunder_pool') ? 1.25 : 1);
+      modifiers.push(...inscriptionModifiers(rid, inscription, strength));
       const triggers = INSCRIPTION_MAP[inscription.id].triggers;
       if (triggers) activeTriggers.push(...triggers);
     }
@@ -211,7 +217,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
         source: `${r.name}·器灵Lv.${spiritLevel}`,
         stat: 'swordDamage',
         bucket: 'additive',
-        value: spiritLevel * 0.12,
+        value: spiritLevel * 0.12 * natalScale,
       });
     }
   }

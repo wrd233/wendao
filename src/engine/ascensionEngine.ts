@@ -14,6 +14,7 @@ import { effectiveSweepWave, softcap } from './mathCurves';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import { advanceLightning, lightningGuard, meetsBreakthroughRequirements, startTribulation, TRIBULATION_GUARD_WINDOW } from './tribulationEngine';
 import { legacyUnsealScale, scaleBonus } from './phantomEngine';
+import { canSelectCalamity } from './karmaEngine';
 
 export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'>, choice: EpochInheritance | null) {
   if (!choice) return null;
@@ -97,6 +98,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     equippedLaws: activeLaws(state).map((law) => law.id),
     trials,
     reincarnationCount: state.reincarnationCount,
+    calamityLevel: state.calamityLevel,
     activeDestinyId: state.activeDestinyId,
   };
 }
@@ -114,9 +116,10 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
   };
 }
 
-export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null): GameState | null {
-  if (!canReturnToMortalRealm(state) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
-  return resetMortalLife(state, base, trialId);
+export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0): GameState | null {
+  if (!canReturnToMortalRealm(state) || !canSelectCalamity(state, calamityLevel) ||
+      (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
+  return resetMortalLife(state, base, trialId, calamityLevel);
 }
 
 export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {

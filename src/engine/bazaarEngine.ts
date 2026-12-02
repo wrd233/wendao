@@ -19,6 +19,7 @@ import type { ArchetypeTag, GameState } from '../types/game';
 import type { BazaarPayment, BazaarSlot, BazaarState } from '../types/market';
 import { pickWeighted } from '../utils/random';
 import { grantTreasure, marketFortune, wishWeight } from './gachaEngine';
+import { calamityModifiers } from './karmaEngine';
 
 export function makeBazaarSlot(product: BazaarProduct, discount = 0, bonusCopy = false): BazaarSlot {
   return { productId: product.id, category: product.category, rarity: product.rarity,
@@ -44,9 +45,11 @@ export function repriceSchoolBazaar(state: GameState, rank: SchoolRank): BazaarS
   }) };
 }
 
-function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortune = 0, wish: ArchetypeTag | null = null, schoolDiscount = 0) {
+function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortune = 0, wish: ArchetypeTag | null = null,
+  schoolDiscount = 0, curioWeight = 1) {
   const weights = { common: 12, rare: 7, epic: 3 + 3 * fortune, mythic: .7 + 1.6 * fortune };
-  const product = pickWeighted(remaining, (item) => weights[item.rarity] * wishWeight(item.archetype, wish), random);
+  const product = pickWeighted(remaining, (item) => weights[item.rarity] * wishWeight(item.archetype, wish) *
+    (item.category === 'curio' ? curioWeight : 1), random);
   remaining.splice(remaining.indexOf(product), 1);
   const discount = random() < .12 + .24 * fortune ? BAZAAR_DISCOUNT : 0;
   const bonusCopy = (product.category === 'seed' || product.category === 'pill' || product.category === 'token') &&
@@ -104,7 +107,8 @@ function rollOddity(state: GameState, fortune: number, discount: number, random:
     (category !== 'spirit-fire' || !state.spiritFires.includes(targetId as SpiritFireId)) &&
     (category !== 'curio' || !state.ownedCurios.includes(targetId as CurioId)) &&
     (category !== 'star-core' || !state.ownedStarCores.includes(targetId as StarCoreId)));
-  return { slot: rollBazaarSlot(available, random, fortune, state.wishArchetype, discount), expiresAt: now + ODDITY_LIFETIME_MS };
+  return { slot: rollBazaarSlot(available, random, fortune, state.wishArchetype, discount, calamityModifiers(state.calamityLevel).treasure),
+    expiresAt: now + ODDITY_LIFETIME_MS };
 }
 
 export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = Math.random, now = Date.now()): Partial<GameState> | null {

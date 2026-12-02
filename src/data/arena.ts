@@ -107,8 +107,10 @@ const masters = {
 } satisfies Record<string, Omit<ArenaMaster, 'id'>>;
 
 export type MasterId = keyof typeof masters;
-export const ARENA_MASTERS = Object.entries(masters).map(([id, master]): ArenaMaster & { id: MasterId } => ({
+const masterEntries = Object.entries(masters);
+export const ARENA_MASTERS = masterEntries.map(([id, master], index): ArenaMaster & { id: MasterId } => ({
   id: id as MasterId, ...master,
+  daoPressureTier: index >= masterEntries.length - 3 ? 2 : 0,
   maxHp: Math.round(master.maxHp * realmForce(master.realmIndex) ** .43),
   damage: Math.round(master.damage * realmForce(master.realmIndex) ** .12),
 }));

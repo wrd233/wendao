@@ -36,5 +36,5 @@ export function fireGradePills(recipe: PillConfig): PillConfig[] {
   }));
 }
 
-export interface BattleMedicine { fury: number; revive: number; wind: number; pierce: number; focus: boolean }
+export interface BattleMedicine { fury: number; revive: number; wind: number; pierce: number; focus: boolean; focusReserve?: number }
 export const NO_MEDICINE: BattleMedicine = { fury: 0, revive: 0, wind: 0, pierce: 0, focus: false };

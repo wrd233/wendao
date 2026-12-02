@@ -16,7 +16,6 @@ import {
   TALENT_BRANCHES,
   TALENT_MAP,
   TALENT_NODES,
-  TALENT_POINT_LIMIT,
   WISH_CHANGE_SPIRIT,
   type TalentBranch,
   type TalentNode,
@@ -29,6 +28,7 @@ import {
   palaceAmplification,
   palaceInvestment,
   starRank,
+  talentPointLimit,
   TALENT_PRESET_LIMIT,
 } from '../../engine/constellationEngine';
 import {
@@ -126,7 +126,7 @@ export function TalentsPanel() {
   }, [statusFlash]);
 
   const conversionCost = deductionTalentCost(state);
-  const exchangesRemaining = state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT && state.talentPointsEarned < TALENT_POINT_LIMIT;
+  const exchangesRemaining = state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT && state.talentPointsEarned < talentPointLimit(state);
   const canBurnSpirit = state.spirit >= DEDUCTION_SPIRIT_COST;
   const canConvertNow = state.realmIndex >= 1 && exchangesRemaining && state.deductionPoints >= conversionCost;
   const canEnlighten = canBurnSpirit || canConvertNow;
@@ -162,7 +162,7 @@ export function TalentsPanel() {
       fresh.realmIndex >= 1 &&
       fresh.deductionPoints >= cost &&
       fresh.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT &&
-      fresh.talentPointsEarned < TALENT_POINT_LIMIT
+      fresh.talentPointsEarned < talentPointLimit(fresh)
     ) {
       gainedPoint = state.convertDeductionToTalentPoint();
     }

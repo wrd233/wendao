@@ -6,6 +6,7 @@ import { HERB_MAP } from '../data/herbs';
 import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/game';
 import { hasTalent } from './talentEngine';
 import type { CaveEvalSummary } from './caveGrid';
+import { hasKarmaClear } from '../data/karmaRealms';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
@@ -15,6 +16,7 @@ export function alchemyPrivileges(state: GameState) {
     saveHerb: hasTalent(state, 'alchemy_herbs'),
     purifyWaste: hasTalent(state, 'alchemy_waste') || hasTalent(state, 'alchemy_apex'),
     firePower: hasConstellation(state, 'zhuque') ? 1.5 : 1,
+    celestialRate: hasKarmaClear(state, 'venom_chasm') ? 2 : 1,
     protectMainHerb: state.activeSchoolId === 'baicao',
     spiritPerPill: state.activeSchoolId === 'baicao' ? 28 * schoolRankScale(state.schoolRank) : 0,
   };
@@ -88,9 +90,10 @@ export function suppressionCost(batch: AlchemyBatch): number {
   return batch.experiment ? EXPERIMENT_SPIRIT_COST : PILL_MAP[batch.recipeId].spiritCostToSuppress;
 }
 
-export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0, random = Math.random, firePower = 1): AlchemyResult {
+export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0,
+  random = Math.random, firePower = 1, celestialRate = 1): AlchemyResult {
   if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0, 0, { extraWastePills });
-  return gradedResult(batch, 2 + bonusPills, random, firePower);
+  return rollCelestial(batch, random, firePower * celestialRate) ?? gradedResult(batch, 2 + bonusPills);
 }
 
 export function purifyAlchemyResult(result: AlchemyResult, enabled = false): AlchemyResult {
@@ -127,8 +130,11 @@ export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatReli
 
 type FormationYield = Partial<Pick<CaveEvalSummary, 'doublePillChance' | 'extraWastePills'>>;
 
-function gradedResult(batch: AlchemyBatch, count: number, random: () => number, firePower = 1): AlchemyResult {
-  if (batch.spiritFire === 'chaos' && random() < .25 * firePower) return { pillId: `${batch.recipeId}_celestial`, count: 2 };
+function rollCelestial(batch: AlchemyBatch, random: () => number, rate: number): AlchemyResult | null {
+  return batch.spiritFire === 'chaos' && random() < .25 * rate ? { pillId: `${batch.recipeId}_celestial`, count: 2 } : null;
+}
+
+function gradedResult(batch: AlchemyBatch, count: number): AlchemyResult {
   return { pillId: batch.spiritFire === 'lotus' ? `${batch.recipeId}_fine` : batch.recipeId, count };
 }
 
@@ -137,27 +143,29 @@ export function fireSpiritRefund(batch: AlchemyBatch, result: AlchemyResult, fir
 }
 
 export function resolveAlchemyBatch(
-  batch: AlchemyBatch, random = Math.random, bonusPills = 0, { doublePillChance = 0, extraWastePills = 0 }: FormationYield = {}, firePower = 1,
+  batch: AlchemyBatch, random = Math.random, bonusPills = 0, { doublePillChance = 0, extraWastePills = 0 }: FormationYield = {},
+  firePower = 1, celestialRate = 1,
 ): AlchemyResult {
-  if (batch.spiritFire === 'chaos' && random() < .25 * firePower) return { pillId: `${batch.recipeId}_celestial`, count: 2 };
+  const celestial = rollCelestial(batch, random, firePower * celestialRate);
+  if (celestial) return celestial;
   if (random() < batch.failChance) {
     const count = (batch.corrupted ? 2 : 1) + extraWastePills;
     if (batch.spiritFire === 'nether') return { pillId: 'refined_waste_pill_nether', count: Math.round(count * 2 * firePower) };
     return { pillId: batch.corrupted ? 'refined_waste_pill' : 'waste_pill', count };
   }
   const count = random() < FIRE_MODES[batch.fireMode].extraYield + doublePillChance + (batch.spiritFire === 'thunder' ? .35 * firePower : 0) ? 2 : 1;
-  return gradedResult({ ...batch, spiritFire: batch.spiritFire === 'chaos' ? undefined : batch.spiritFire }, count + (batch.experiment ? bonusPills : 0), random);
+  return gradedResult(batch, count + (batch.experiment ? bonusPills : 0));
 }
 
 export function advanceAlchemyBatch(
-  batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0, formation?: FormationYield, firePower = 1,
+  batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0, formation?: FormationYield, firePower = 1, celestialRate = 1,
 ) {
   const elapsedSec = batch.elapsedSec + seconds;
   if (elapsedSec < batch.durationSec) {
     return { batch: { ...batch, elapsedSec }, result: null, remainingSec: 0 };
   }
   return {
-    batch: null, result: resolveAlchemyBatch(batch, random, bonusPills, formation, firePower),
+    batch: null, result: resolveAlchemyBatch(batch, random, bonusPills, formation, firePower, celestialRate),
     remainingSec: elapsedSec - batch.durationSec,
   };
 }
@@ -218,9 +226,10 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch) break;
 
     const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
-    const advanced = guardAt === null ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower) : {
-      batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills, random, privileges?.firePower), remainingSec: seconds - guardAt,
-    };
+    const advanced = guardAt === null
+      ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
+      : { batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills, random, privileges?.firePower, privileges?.celestialRate),
+        remainingSec: seconds - guardAt };
     spirit = guardAt === null
       ? spirit + (seconds - advanced.remainingSec) * spiritRate
       : Math.max(0, spirit + guardAt * spiritRate - suppressionCost(batch));

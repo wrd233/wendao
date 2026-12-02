@@ -1,4 +1,7 @@
 import { hasTalent } from './talentEngine';
+import { destinyBonuses } from '../data/destinies';
+import { hasKarmaClear } from '../data/karmaRealms';
+import { pickWeighted } from '../utils/random';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
 import type { RefiningTier } from '../data/refining';
 import type { GameState } from '../types/game';
@@ -34,7 +37,8 @@ export function startRefining(state: GameState, relicId: string, tierId: string,
   const cost = refiningCosts(state, tier);
   const level = relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0);
   const maxHp = 100 + level * 2 + Math.min(12, state.tribulationFoundation);
-  const affix = INSCRIPTIONS[Math.floor(random() * INSCRIPTIONS.length)];
+  const wildcardWeight = hasKarmaClear(state, 'thunder_pool') ? 2 * (INSCRIPTIONS.length - 1) / (INSCRIPTIONS.length - 2) : 1;
+  const affix = pickWeighted(INSCRIPTIONS, ({ id }) => id === 'set_wildcard' ? wildcardWeight : 1, random);
   const refiningTrial: RefiningTrial = {
     relicId, tierId, affixId: affix.id, maxHp, hp: maxHp, strike: 0, strikeTimeLeft: strikeDuration(0),
     relicCharges: 1 + Math.floor(level / 4), guard: null, insight: 0, lastHit: null,
@@ -81,9 +85,9 @@ export function advanceRefining(state: GameState, elapsedSec: number): { nextSta
   return { nextState: { refiningTrial: trial }, result: null, struck };
 }
 
-export function inscriptionModifiers(relicId: string, inscription: RelicInscription): StatModifier[] {
+export function inscriptionModifiers(relicId: string, inscription: RelicInscription, strengthScale = 1): StatModifier[] {
   const affix = INSCRIPTION_MAP[inscription.id];
-  const strength = REFINING_TIER_MAP[inscription.tierId].strength;
+  const strength = REFINING_TIER_MAP[inscription.tierId].strength * strengthScale;
   return affix.effects.map((effect) => ({
     ...effect,
     id: `inscription_${relicId}_${effect.stat}`,
@@ -91,4 +95,3 @@ export function inscriptionModifiers(relicId: string, inscription: RelicInscript
     value: effect.bucket === 'more' ? 1 + (effect.value - 1) * strength : effect.value * strength,
   }));
 }
-import { destinyBonuses } from '../data/destinies';

@@ -1,5 +1,6 @@
 import type { ArchetypeTag } from './game';
 import type { TriggerRule } from './modifiers';
+import type { daoPressure, KarmaBattleProfile } from '../engine/karmaEngine';
 
 export type CombatControlMode = 'manual_kite' | 'auto_pilot';
 
@@ -38,6 +39,7 @@ export interface RoguelikeBoon {
 export interface CombatProfile {
   ascended?: boolean;
   immortalHpMultiplier?: number;
+  karma?: KarmaBattleProfile;
   boonRerolls?: number;
   archetypes: ArchetypeTag[];
   wishArchetype?: ArchetypeTag | null;
@@ -84,7 +86,10 @@ export interface CombatLoot {
   newCodexIds: string[];
 }
 
-export interface TowerBossSnapshot { name: string; verse: string; health: number; enraged: boolean; entering: boolean }
+export interface TowerBossSnapshot {
+  name: string; verse: string; health: number; enraged: boolean; entering: boolean;
+  daoPressure?: ReturnType<typeof daoPressure>;
+}
 
 export interface CombatHudSnapshot {
   running: boolean;

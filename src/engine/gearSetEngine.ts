@@ -1,6 +1,7 @@
 import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, type GearSetId,
   type LegendaryEffect } from '../data/gearSets';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
+import { hasKarmaClear } from '../data/karmaRealms';
 import type { GameState } from '../types/game';
 import { activePracticeTrial } from './trialEngine';
 import { activeRelicInscription, phantomStage, type PhantomState } from './phantomEngine';
@@ -11,6 +12,9 @@ type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equi
 
 export const gearSlots = (realm: number, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
   .filter((slot) => realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
+
+export const natalRelicBonus = (state: Pick<GameState, 'equippedBySlot' | 'clearedKarmaRealms'>, id: string) =>
+  state.equippedBySlot.natal === id && hasKarmaClear(state, 'sword_abyss');
 
 const emptyEquipment = (): EquippedBySlot => ({ weapon: null, armor: null, artifact: null, ornament: null, natal: null });
 
