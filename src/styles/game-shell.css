@@ -6773,3 +6773,760 @@ body { min-height: 0; }
   .scene-status .ink-tag svg { width: .6875rem; height: .6875rem; }
   .game-scene[data-scene="cave"] .scene-topbar-title { flex-shrink: 0; }
 }
+
+
+/* ===== V6 Dark-Ink Scroll Extensions ===== */
+
+/* Hide native white scrollbars on all V6 horizontal capsule bars */
+.gear-synergy-strip,
+.gear-filter-pills,
+.codex-volumes,
+.resonance-strip,
+.story-chapter-strip,
+.meridian-route-bar {
+  scrollbar-width: none;
+}
+.gear-synergy-strip::-webkit-scrollbar,
+.gear-filter-pills::-webkit-scrollbar,
+.codex-volumes::-webkit-scrollbar,
+.resonance-strip::-webkit-scrollbar,
+.story-chapter-strip::-webkit-scrollbar,
+.meridian-route-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 1. Talents V6: Diamond Dual-Track Web, Constellations, Void Star Cores, Presets */
+.talent-core-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .78rem;
+}
+.talent-preset-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+}
+.talent-preset-pill,
+.talent-preset-manage {
+  min-width: 1.7rem;
+  padding: .24rem .42rem;
+  font-size: .74rem;
+}
+.talent-preset-pill.is-saved {
+  border-color: #e5b95c7a;
+  color: #f4d484;
+}
+
+.talent-canvas.is-palace-web {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.talent-web-plane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 44rem;
+}
+.talent-canvas:not(.is-palace-web) .talent-web-plane {
+  min-width: 0;
+}
+
+.talent-rank-pips {
+  position: absolute;
+  top: -.34rem;
+  display: flex;
+  gap: .16rem;
+  z-index: 3;
+}
+.talent-rank-pips i {
+  display: block;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+  background: #232b34;
+  border: 1px solid #b59f7275;
+}
+.talent-rank-pips i.is-filled {
+  background: #e5b95c;
+  border-color: #fff2cc;
+  box-shadow: 0 0 5px #e5b95c99;
+}
+
+.talent-star-node[data-partial="true"] .talent-star-ring {
+  border-color: color-mix(in srgb, var(--branch-pigment) 80%, #e5b95c);
+  box-shadow: 0 0 12px var(--branch-glow);
+}
+.talent-star-node.is-apex .talent-star-ring {
+  width: 3.35rem;
+  height: 3.35rem;
+  border-color: #f6cf70;
+}
+.talent-star-node.is-fork .talent-star-ring {
+  border-style: double;
+  border-width: 2px;
+}
+.talent-star-label .is-sealed-tag {
+  color: #e5534b;
+}
+.talent-star-label .is-jade-tag {
+  color: #4fd1c5;
+}
+
+.talent-palace-footer {
+  position: sticky;
+  left: .55rem;
+  bottom: .4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .18rem .56rem;
+  border-radius: 999px;
+  border: 1px solid #e5b95c38;
+  background: #0d1118d9;
+  color: #cfc6b4;
+  font-size: .74rem;
+  z-index: 4;
+}
+.talent-palace-footer strong { color: #e5b95c; }
+
+.constellation-center-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding: .75rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid #e5b95c52;
+  background: radial-gradient(circle, #1d2430e8, #0d1118f0 74%);
+  box-shadow: 0 0 28px #e5b95c24;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.constellation-center-hub strong {
+  font-family: var(--font-display);
+  font-size: .95rem;
+  color: #e5b95c;
+}
+.constellation-center-hub span { font-size: .78rem; color: #4fd1c5; }
+.constellation-center-hub small { font-size: .68rem; color: #a79f8e; }
+
+.star-core-socket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin-block-end: .75rem;
+}
+.star-socket-card {
+  display: grid;
+  gap: .18rem;
+  padding: .5rem .55rem;
+  text-align: left;
+  border: 1px solid #a8956d38;
+  border-radius: .5rem;
+  background: #121821d8;
+}
+.star-socket-card.is-filled {
+  border-color: #4fd1c575;
+}
+.star-socket-card.is-selected {
+  border-color: #e5b95c;
+  box-shadow: 0 0 0 1px #e5b95c66;
+}
+.star-socket-idx { font-size: .68rem; color: #a89f8d; }
+.star-socket-card strong { font-size: .82rem; color: #ebe4d5; }
+.star-socket-card small { font-size: .7rem; color: #9ea6b2; line-height: 1.3; }
+
+.star-core-tray {
+  display: grid;
+  gap: .45rem;
+}
+.star-core-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .84rem;
+  color: #e5b95c;
+}
+.star-core-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+.star-core-item {
+  display: grid;
+  gap: .24rem;
+  padding: .52rem .62rem;
+  text-align: left;
+  border-radius: .48rem;
+  border: 1px solid #a8956d30;
+  background: #11161fe6;
+}
+.star-core-item.is-current {
+  border-color: #4fd1c580;
+}
+.star-core-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+.star-core-item p { margin: 0; font-size: .74rem; color: #b9b1a1; line-height: 1.35; }
+.sheet-empty { font-size: .82rem; color: #a79f8e; margin: .35rem 0; }
+
+.preset-sheet-list { display: grid; gap: .6rem; }
+.preset-slot-card {
+  display: grid;
+  gap: .45rem;
+  padding: .62rem .72rem;
+  border: 1px solid #c5a86b33;
+  border-radius: .52rem;
+  background: #121821d0;
+}
+.preset-slot-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.preset-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .32rem .55rem;
+  border-radius: .38rem;
+  border: 1px solid #c5a86b42;
+  background: #0d1118;
+  color: #ebe4d5;
+  font-size: .86rem;
+}
+
+/* 2. GearPanel Four-Quadrant + Natal Loadout & Sets & Refining 12 Inscriptions */
+.gear-synergy-strip {
+  display: flex;
+  align-items: center;
+  gap: .38rem;
+  overflow-x: auto;
+  padding: .15rem .1rem;
+  width: 100%;
+}
+.gear-set-pill,
+.gear-combo-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .24rem .58rem;
+  font-size: .76rem;
+  border-radius: 999px;
+}
+.gear-set-pill.is-two {
+  border-color: #4fd1c585;
+  color: #9bf1e7;
+}
+.gear-set-pill.is-four {
+  border-color: #e5b95c;
+  color: #fae09a;
+  box-shadow: 0 0 10px #e5b95c38;
+}
+.gear-combo-pill {
+  border-color: #a855f76e;
+  color: #d9b4ff;
+}
+
+.gear-v6-rack {
+  align-items: flex-end;
+  gap: .75rem;
+}
+.gear-five-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .42rem;
+}
+.gear-seat {
+  display: grid;
+  justify-items: center;
+  gap: .18rem;
+}
+.gear-seat-label {
+  font-size: .68rem;
+  color: #b7ae9c;
+  letter-spacing: .04em;
+}
+.gear-seat.is-natal .gear-seat-label {
+  color: #e5b95c;
+}
+.empty-slot.is-sealed {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .14rem;
+  opacity: .56;
+  cursor: default;
+  color: #9b9589;
+  font-size: .66rem;
+}
+
+.gear-library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  width: 100%;
+}
+.gear-filter-pills {
+  display: flex;
+  align-items: center;
+  gap: .28rem;
+  overflow-x: auto;
+}
+.gear-filter-pill {
+  flex: none;
+  padding: .22rem .55rem;
+  font-size: .76rem;
+}
+.gear-filter-pill[aria-pressed="true"] {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+.gear-legendary-line {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  margin-top: .32rem;
+  color: #e5b95c;
+  font-size: .82rem;
+}
+.gear-set-callout {
+  display: grid;
+  gap: .28rem;
+  padding: .55rem .7rem;
+  margin-block: .5rem;
+  border: 1px solid #4fd1c544;
+  border-radius: .5rem;
+  background: #101922d0;
+  font-size: .8rem;
+}
+.gear-set-callout-head {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.gear-set-callout-head button { margin-inline-start: auto; padding: .15rem .48rem; font-size: .72rem; }
+.gear-set-callout p { margin: 0; color: #9c9588; }
+.gear-set-callout p.is-lit { color: #ebe4d5; }
+
+.gear-set-bonuses li.is-active {
+  border-color: #4fd1c566;
+  color: #ebe4d5;
+}
+.gear-set-piece-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .42rem;
+  margin-top: .55rem;
+}
+.gear-set-piece {
+  display: grid;
+  gap: .14rem;
+  padding: .45rem .58rem;
+  text-align: left;
+  border-radius: .46rem;
+}
+.gear-set-piece span { font-size: .68rem; color: #a79f8e; }
+.gear-set-piece strong { font-size: .84rem; color: #ebe4d5; }
+.gear-set-piece small { font-size: .7rem; color: #9c9588; }
+.gear-set-piece.is-equipped { border-color: #4fd1c580; }
+.gear-set-piece.is-equipped small { color: #4fd1c5; }
+.gear-set-piece.is-owned small { color: #e5b95c; }
+
+.sheet-inscription.is-wildcard,
+.refining-affix-list li.is-wildcard {
+  border-color: #e5b95c90;
+  background: linear-gradient(135deg, #271f12d9, #131822e0);
+}
+.refining-affix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+.refining-affix-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+}
+
+/* 3. CodexPanel: Cabinet & Resonances & Synthesis */
+.codex-mode-bar {
+  display: flex;
+  justify-content: center;
+  gap: .4rem;
+  flex-wrap: wrap;
+}
+.codex-mode-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  font-size: .82rem;
+}
+.codex-mode-bar button[aria-pressed="true"] {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+.cabinet-stage {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: .5rem;
+  min-height: 0;
+  height: 100%;
+}
+.cabinet-rack {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .45rem;
+}
+.resonance-strip {
+  display: flex;
+  align-items: center;
+  gap: .32rem;
+  overflow-x: auto;
+  padding-block: .1rem;
+}
+.resonance-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+  padding: .22rem .55rem;
+  font-size: .74rem;
+  border-radius: 999px;
+  opacity: .68;
+}
+.resonance-pill.is-lit {
+  opacity: 1;
+  border-color: #4fd1c595;
+  color: #9bf1e7;
+  box-shadow: 0 0 10px #4fd1c535;
+}
+.milestone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+}
+.milestone-row p { margin: .12rem 0 0; font-size: .76rem; color: #a79f8e; }
+
+/* 4. HubMountain Story Trigger & QuestScrollSheet */
+.hub-quest-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+}
+.hub-story-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .36rem .68rem;
+  border-radius: 999px;
+  border: 1px solid #c5a46752;
+  background: #0d1118d4;
+  color: #ebe4d5;
+  font-size: .78rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: border-color .18s ease, color .18s ease;
+}
+.hub-story-trigger:hover,
+.hub-story-trigger:focus-visible {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+.hub-story-trigger.has-ready {
+  border-color: #4fd1c588;
+}
+.hub-story-dot {
+  width: .4rem;
+  height: .4rem;
+  border-radius: 50%;
+  background: #4fd1c5;
+  box-shadow: 0 0 6px #4fd1c5;
+}
+
+.story-sheet-tabs {
+  display: flex;
+  gap: .4rem;
+  margin-block-end: .65rem;
+}
+.story-sheet-tabs button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .3rem;
+}
+.story-sheet-tabs button[aria-pressed="true"] {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+.story-main-body {
+  display: grid;
+  gap: .65rem;
+}
+.story-chapter-strip {
+  display: flex;
+  gap: .3rem;
+  overflow-x: auto;
+  padding-bottom: .12rem;
+}
+.story-ch-pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+  padding: .24rem .55rem;
+  font-size: .76rem;
+}
+.story-ch-pill.is-won { color: #4fd1c5; border-color: #4fd1c555; }
+.story-ch-pill.is-ready { color: #fae09a; border-color: #e5b95c88; }
+.story-ch-pill[aria-pressed="true"] { border-color: #e5b95c; background: #262015d8; }
+
+.story-chapter-card {
+  display: grid;
+  gap: .68rem;
+  padding: .78rem .85rem;
+  border: 1px solid #c5a46738;
+  border-radius: .56rem;
+  background: #10161fd8;
+}
+.story-chapter-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.story-chapter-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  color: #ebe4d5;
+}
+.story-epigraph {
+  margin: .22rem 0 0;
+  font-size: .8rem;
+  color: #e5b95c;
+  font-style: italic;
+}
+
+.story-goal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .36rem;
+}
+.story-goal-list li {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .34rem .48rem;
+  border-radius: .4rem;
+  background: #0d1118a8;
+  font-size: .82rem;
+}
+.story-goal-list li.is-done { color: #a7c7c2; }
+.story-goal-mark { color: #4fd1c5; flex: none; }
+.story-goal-title { flex: 1 1 auto; }
+.story-goal-right {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  color: #a79f8e;
+}
+.story-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  padding: .15rem .42rem;
+  font-size: .72rem;
+}
+
+.story-choice-box { display: grid; gap: .38rem; }
+.story-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .82rem;
+  color: #e5b95c;
+}
+.story-subhead small { color: #9c9588; }
+.story-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+.story-choice-btn {
+  display: grid;
+  gap: .16rem;
+  padding: .48rem .6rem;
+  text-align: left;
+  border-radius: .46rem;
+}
+.story-choice-btn strong { font-size: .82rem; color: #ebe4d5; }
+.story-choice-btn small { font-size: .72rem; color: #4fd1c5; }
+.story-choice-btn.is-picked { border-color: #4fd1c5; background: #122429c8; }
+.story-choice-btn.is-open { border-color: #e5b95c88; }
+
+.story-boss-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  padding-top: .58rem;
+  border-top: 1px solid #c5a46726;
+}
+.story-boss-copy strong { display: block; font-size: .86rem; color: #ebe4d5; }
+.story-boss-copy p { margin: .18rem 0; font-size: .78rem; color: #c7bfb0; }
+.story-boss-copy small { font-size: .72rem; color: #e5b95c; }
+
+.story-side-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .55rem;
+}
+.story-side-copy { flex: 1 1 auto; min-width: 0; }
+.story-side-head {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+}
+.story-side-copy p { margin: .16rem 0 0; font-size: .76rem; color: #b5ad9e; }
+.story-side-check { color: #4fd1c5; flex: none; }
+
+/* 5. Meridian Routes, 9-Vein Sect Map, Arena Gauntlet */
+.meridian-route-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .34rem;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: .1rem .2rem;
+}
+.meridian-route-pill {
+  flex: none;
+  padding: .24rem .62rem;
+  font-size: .76rem;
+  border-radius: 999px;
+}
+.meridian-route-pill.is-active {
+  border-color: #4fd1c5;
+  color: #9bf1e7;
+  box-shadow: 0 0 10px #4fd1c535;
+}
+.meridian-route-pill.is-locked {
+  opacity: .56;
+}
+.meridian-layer-tabs {
+  display: flex;
+  justify-content: center;
+  gap: .36rem;
+  margin-block-end: .5rem;
+}
+.meridian-layer-tabs button[aria-pressed="true"] {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+.vein-map-v6 .vein-tier-headers {
+  position: absolute;
+  inset: .4rem 0 auto 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.vein-map-v6 .vein-tier-headers span {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: .1rem .46rem;
+  border-radius: 999px;
+  border: 1px solid #c5a46733;
+  background: #0d1118b8;
+  color: #cbbba0;
+  font-size: .7rem;
+  letter-spacing: .08em;
+}
+.vein-map-v6 .vein-node strong { font-size: .76rem; }
+.vein-node.is-invaded .vein-crest {
+  box-shadow: 0 0 14px #e5534b88;
+}
+.sect-chief-note {
+  margin-top: .22rem;
+  font-size: .78rem;
+  color: #4fd1c5;
+}
+
+.arena-mode-tabs {
+  display: inline-flex;
+  gap: .28rem;
+}
+.arena-mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  font-size: .8rem;
+}
+.arena-mode-tabs button[aria-pressed="true"] {
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+.arena-gauntlet-stage {
+  display: grid;
+  align-content: start;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: .5rem;
+}
+.arena-gauntlet-card {
+  max-width: 52rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.gauntlet-lineup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+}
+.gauntlet-step-card {
+  display: grid;
+  gap: .26rem;
+  align-content: start;
+  padding: .58rem .66rem;
+  border: 1px solid #c5a46736;
+  border-radius: .5rem;
+  background: #0d1118b8;
+}
+.gauntlet-step-card strong { font-size: .9rem; color: #ebe4d5; }
+.gauntlet-step-card small { font-size: .74rem; color: #a79f8e; }
+
+@media (max-width: 640px) {
+  .star-core-socket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .star-core-list,
+  .gear-set-piece-list,
+  .story-choice-grid,
+  .gauntlet-lineup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cabinet-rack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .story-boss-box { flex-direction: column; align-items: stretch; }
+}

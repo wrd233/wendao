@@ -1,0 +1,253 @@
+import { useState } from 'react';
+import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
+import { inkSynth } from '../../audio/inkSynth';
+import { CURIO_MAP, type CurioId } from '../../data/curios';
+import { type HeartChoice, type StoryChapterId } from '../../data/mainQuest';
+import { getRealmByIndex } from '../../data/realms';
+import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { SIDE_QUESTS, type SideReward } from '../../data/sideQuests';
+import { STAR_CORE_MAP, type StarCoreId } from '../../data/starCores';
+import { sideQuestView, storyChaptersView } from '../../engine/questEngine';
+import { useGameStore } from '../../store/useGameStore';
+import type { SystemId } from '../../types/game';
+import { formatNumber } from '../../utils/format';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
+import { InkSheet } from './InkSheet';
+
+const CHAPTER_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'] as const;
+
+const SIDE_SYSTEM: Record<(typeof SIDE_QUESTS)[number]['metric'], SystemId> = {
+  fires: 'alchemy',
+  qingming: 'gear',
+  constellations: 'talents',
+  jiuyou: 'gear',
+  curios: 'codex',
+  disciples: 'sect',
+  meridians: 'meridian',
+  veins: 'sect',
+  journeys: 'clones',
+  masters: 'arena',
+  depth: 'combat',
+  recipes: 'alchemy',
+};
+
+const SIDE_HINT: Record<(typeof SIDE_QUESTS)[number]['metric'], string> = {
+  fires: '收服异火',
+  qingming: '集齐青冥剑君件',
+  constellations: '点亮上古星宿',
+  jiuyou: '集齐九幽万蛊件',
+  curios: '收集稀世奇珍',
+  disciples: '招纳宗门弟子',
+  meridians: '贯通周天穴位',
+  veins: '占领九州灵脉',
+  journeys: '完成分身游历',
+  masters: '击败天骄高手',
+  depth: '闯过混沌深渊层',
+  recipes: '悟出隐藏古丹方',
+};
+
+function sideRewardText(reward: SideReward): string {
+  const [kind, val] = reward;
+  if (kind === 'core') return `星核 · ${STAR_CORE_MAP[val]?.name ?? val}`;
+  if (kind === 'curio') return `奇珍 · ${CURIO_MAP[val]?.name ?? val}`;
+  if (kind === 'relic') return `法宝 · ${RELIC_MAP[val]?.name ?? val}`;
+  return `悟道点 +${val}`;
+}
+
+interface QuestScrollSheetProps {
+  onNavigate: (system: SystemId) => void;
+  onStartStoryDuel: (id: StoryChapterId) => void;
+}
+
+export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSheetProps) {
+  const state = useGameStore();
+  const chapters = storyChaptersView(state);
+  const sideQuests = sideQuestView(state);
+
+  const defaultChapter = chapters.find((c) => !c.won)?.id ?? chapters[chapters.length - 1].id;
+  const [tab, setTab] = useState<'main' | 'side'>('main');
+  const [selectedId, setSelectedId] = useState<StoryChapterId>(defaultChapter);
+
+  const chapterIndex = Math.max(0, chapters.findIndex((c) => c.id === selectedId));
+  const chapter = chapters[chapterIndex] ?? chapters[0];
+  const sideReadyCount = sideQuests.filter((q) => q.ready).length;
+  const mainActionableCount = chapters.filter((c) => (c.ready && !c.choice) || c.challengeReady).length;
+
+  function handleChoose(choice: HeartChoice) {
+    if (state.chooseStoryPath(chapter.id, choice)) {
+      inkSynth.playChime(5);
+    }
+  }
+
+  return (
+    <InkSheet
+      id="shell:story"
+      title="长生仙途录"
+      eyebrow={`正传 ${chapters.filter((c) => c.won).length}/12 章 · 奇闻 ${sideQuests.filter((q) => q.claimed >= q.goals.length).length}/12 卷`}
+    >
+      <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷">
+        <button type="button" className="ink-action" aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
+          <ScrollText size={14} aria-hidden="true" />
+          十二章正传{mainActionableCount > 0 ? ` (${mainActionableCount})` : ''}
+        </button>
+        <button type="button" className="ink-action" aria-pressed={tab === 'side'} onClick={() => setTab('side')}>
+          <Compass size={14} aria-hidden="true" />
+          江湖奇闻{sideReadyCount > 0 ? ` (${sideReadyCount})` : ''}
+        </button>
+      </div>
+
+      {tab === 'main' ? (
+        <div className="story-main-body">
+          <div ref={horizontalWheelRef} className="story-chapter-strip" role="group" aria-label="选择章节" data-local-scroll>
+            {chapters.map((ch, idx) => {
+              const active = ch.id === chapter.id;
+              const actionable = (ch.ready && !ch.choice) || ch.challengeReady;
+              return (
+                <button
+                  key={ch.id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`ink-action story-ch-pill ${ch.won ? 'is-won' : actionable ? 'is-ready' : ''}`}
+                  onClick={() => setSelectedId(ch.id)}
+                >
+                  <span>第{CHAPTER_NUMS[idx]}章</span>
+                  {ch.won && <Check size={11} aria-hidden="true" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <section className="story-chapter-card">
+            <header className="story-chapter-head">
+              <div>
+                <h3>第{CHAPTER_NUMS[chapterIndex]}章 · {chapter.name}</h3>
+                <p className="story-epigraph">「{chapter.epigraph}」</p>
+              </div>
+              <span className={`ink-tag ${chapter.won ? 'ink-tag-jade' : state.realmIndex >= chapter.realm ? 'ink-tag-gold' : ''}`}>
+                {chapter.won ? '本章圆满' : getRealmByIndex(chapter.realm).name}
+              </span>
+            </header>
+
+            <ul className="story-goal-list num-tabular">
+              {chapter.steps.map((step) => {
+                const canJump = !step.completed && state.unlockedSystems.includes(step.system);
+                return (
+                  <li key={step.id} className={step.completed ? 'is-done' : ''}>
+                    <span className="story-goal-mark" aria-hidden="true">
+                      {step.completed ? <Check size={13} /> : '○'}
+                    </span>
+                    <span className="story-goal-title">{step.title}</span>
+                    {step.completed ? (
+                      <strong className="is-done">已成</strong>
+                    ) : (
+                      <div className="story-goal-right">
+                        <small>{Math.min(step.current, step.target)}/{step.target}</small>
+                        {canJump && (
+                          <button type="button" className="ink-action story-jump-btn" onClick={() => onNavigate(step.system)}>
+                            前往<ArrowRight size={11} aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="story-choice-box">
+              <div className="story-subhead">
+                <strong>道心抉择</strong>
+                <small>{chapter.choice ? '已定本心' : chapter.ready ? '二选一赐宝' : '完成本章步点后启'}</small>
+              </div>
+              <div className="story-choice-grid">
+                {(['resolve', 'mercy'] as const).map((key) => {
+                  const opt = chapter.choices[key];
+                  const picked = chapter.choice === key;
+                  const rewardName = opt.type === 'core'
+                    ? `星核 · ${STAR_CORE_MAP[opt.reward as StarCoreId]?.name ?? opt.reward}`
+                    : `奇珍 · ${CURIO_MAP[opt.reward as CurioId]?.name ?? opt.reward}`;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled={!chapter.ready || !!chapter.choice}
+                      className={`ink-action story-choice-btn ${picked ? 'is-picked' : chapter.ready && !chapter.choice ? 'is-open' : ''}`}
+                      onClick={() => handleChoose(key)}
+                    >
+                      <strong>{opt.title}</strong>
+                      <small>{rewardName}</small>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="story-boss-box">
+              <div className="story-boss-copy">
+                <strong>章末宿敌 · {chapter.opponent.name}</strong>
+                <p>「{chapter.opponent.openingLine}」</p>
+                <small className="num-tabular">
+                  胜赏：悟道点 +2 · 灵石 +{formatNumber(Math.floor(90 * 1.8 ** chapter.realm))}
+                </small>
+              </div>
+              {chapter.won ? (
+                <span className="ink-tag ink-tag-jade">宿敌已伏</span>
+              ) : (
+                <button
+                  type="button"
+                  className={chapter.challengeReady ? 'ink-primary glow-gold-ready' : 'ink-primary'}
+                  disabled={!chapter.challengeReady}
+                  onClick={() => onStartStoryDuel(chapter.id)}
+                >
+                  <Swords size={14} aria-hidden="true" />
+                  {chapter.challengeReady ? '迎战宿敌' : chapter.ready ? '先择道心' : '未至终战'}
+                </button>
+              )}
+            </div>
+          </section>
+        </div>
+      ) : (
+        <ul className="sheet-list story-side-list num-tabular">
+          {sideQuests.map((q) => {
+            const done = q.claimed >= q.goals.length;
+            const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
+            const system = SIDE_SYSTEM[q.metric];
+            const canJump = !done && !q.ready && state.unlockedSystems.includes(system);
+            return (
+              <li key={q.id} className={`story-side-row ${done ? 'is-done' : q.ready ? 'is-ready' : ''}`}>
+                <div className="story-side-copy">
+                  <div className="story-side-head">
+                    <strong>{q.name}</strong>
+                    <span className={`ink-tag ${done ? 'ink-tag-jade' : q.ready ? 'ink-tag-gold' : ''}`}>
+                      {done ? '已圆满' : `第 ${q.claimed + 1}/${q.goals.length} 阶`}
+                    </span>
+                  </div>
+                  <p>
+                    {SIDE_HINT[q.metric]}：{Math.min(q.current, target)} / {target} · 终赏 {sideRewardText(q.reward)}
+                  </p>
+                </div>
+                {done ? (
+                  <Check size={15} className="story-side-check" aria-label="已完成" />
+                ) : q.ready ? (
+                  <button
+                    type="button"
+                    className="ink-primary"
+                    onClick={() => {
+                      if (state.claimSideQuestStage(q.id)) inkSynth.playBreakthrough();
+                    }}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />领赏
+                  </button>
+                ) : canJump ? (
+                  <button type="button" className="ink-action" onClick={() => onNavigate(system)}>
+                    前往
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </InkSheet>
+  );
+}

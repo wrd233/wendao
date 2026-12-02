@@ -14,7 +14,7 @@ import type { cultivationGoal, gameAttention } from '../../engine/attentionEngin
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { temperBody as previewTemper } from '../../engine/progressionEngine';
-import type { mainQuestView, QuestRoute } from '../../engine/questEngine';
+import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { GameState, SystemId } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
@@ -225,6 +225,8 @@ export function HubMountain({
   );
   const hasArenaChallenger = state.realmIndex >= ARENA_UNLOCK_REALM &&
     ARENA_MASTERS.some((m) => m.realmIndex <= state.realmIndex && !state.defeatedMasters.includes(m.id));
+  const hasStoryAction = storyChaptersView(state).some((c) => (c.ready && !c.choice) || c.challengeReady) ||
+    sideQuestView(state).some((q) => q.ready);
 
   useEffect(() => {
     if (!questSeal) return;
@@ -486,9 +488,9 @@ export function HubMountain({
         </nav>
       )}
 
-      {/* Bottom single-sentence rice-paper quest slip */}
-      {(quest || questSeal) && (
-        <div className="hub-quest-dock">
+      {/* Bottom single-sentence rice-paper quest slip + lightweight 仙途录 scroll trigger */}
+      <div className="hub-quest-dock">
+        {(quest || questSeal) && (
           <button
             type="button"
             className={`hub-quest-slip ${quest?.ready ? 'is-ready glow-gold-ready' : ''} ${questSeal ? 'is-claimed' : ''}`}
@@ -508,8 +510,19 @@ export function HubMountain({
               <ArrowRight size={13} aria-hidden="true" />
             ) : null}
           </button>
-        </div>
-      )}
+        )}
+        <button
+          type="button"
+          className={`hub-story-trigger ${hasStoryAction ? 'has-ready' : ''}`}
+          onClick={() => onOpenSheet('shell:story')}
+          aria-label={hasStoryAction ? '打开长生仙途录（有待办抉择或领赏）' : '打开长生仙途录'}
+          title="长生仙途录 · 十二章正传与江湖奇闻"
+        >
+          <BookMarked size={14} aria-hidden="true" />
+          <span>仙途录</span>
+          {hasStoryAction && <i className="hub-story-dot" aria-hidden="true" />}
+        </button>
+      </div>
     </section>
   );
 }

@@ -13,6 +13,7 @@ import { CuratedPickModal } from './components/modals/CuratedPickModal';
 import { DaoBodySheet } from './components/modals/DaoBodySheet';
 import { LongevityChestSheet } from './components/modals/LongevityChestSheet';
 import { OfflineBriefingModal } from './components/modals/OfflineBriefingModal';
+import { QuestScrollSheet } from './components/modals/QuestScrollSheet';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { SaveModal } from './components/modals/SaveModal';
 import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
@@ -26,7 +27,8 @@ import { isSceneIntroId } from './data/lore';
 import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
 import { InkSheet } from './components/modals/InkSheet';
-import { CultivationDuel } from './components/panels/CultivationDuel';
+import { CultivationDuel, StoryDuel } from './components/panels/CultivationDuel';
+import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
 import { totalLongevityChests } from './engine/glossaryEngine';
@@ -77,6 +79,9 @@ export default function App() {
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro(state) : null;
   const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
+  const storyDuelId = !blocking && sheetRequest?.startsWith('shell:story-duel:')
+    ? (sheetRequest.slice('shell:story-duel:'.length) as StoryChapterId)
+    : null;
   const autoIntro = firstIntro || (canArrive && arriving?.scene === activeView && arriving.epoch === state.saveEpoch
     ? arriving.scene : null);
   const sheet = autoIntro ? `${autoIntro}:intro` as const
@@ -273,7 +278,7 @@ export default function App() {
             data-system={activeView}
             key={`stage-${state.saveEpoch}`}
           >
-            {duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} /> : activeView === 'hub' ? (
+            {storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} /> : activeView === 'hub' ? (
               <HubMountain
                 cave={cave}
                 stats={stats}
@@ -364,6 +369,12 @@ export default function App() {
             />
           )}
           {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+          {sheet === 'shell:story' && (
+            <QuestScrollSheet
+              onNavigate={navigateToGoal}
+              onStartStoryDuel={(chapterId) => setSheet(`shell:story-duel:${chapterId}`)}
+            />
+          )}
           {sheet === 'shell:daobody' && <DaoBodySheet onNavigate={navigateToGoal} />}
           {sheet === 'shell:chests' && <LongevityChestSheet />}
           {sheet === 'shell:curated' && state.pendingCuratedPick && <CuratedPickModal />}

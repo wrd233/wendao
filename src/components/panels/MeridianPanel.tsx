@@ -3,7 +3,14 @@ import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
 import { REALM_VERSES } from '../../data/lore';
-import { MERIDIAN_NODES } from '../../data/meridians';
+import {
+  ALL_MERIDIANS,
+  EXTRAORDINARY_MERIDIANS,
+  GREATER_MERIDIAN_ROUTES,
+  MERIDIAN_NODES,
+  REGULAR_MERIDIANS,
+  type GreaterMeridianRoute,
+} from '../../data/meridians';
 import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
@@ -20,6 +27,8 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { DantianVessel } from '../visuals/DantianVessel';
 
+type MeridianLayer = 'small' | 'regular' | 'extraordinary';
+
 const STAT_LABELS: Partial<Record<StatId, string>> = {
   qiPerSec: '吐纳灵气',
   swordDamage: '飞剑伤害',
@@ -29,13 +38,17 @@ const STAT_LABELS: Partial<Record<StatId, string>> = {
   spiritPerSec: '神识恢复',
   spiritMax: '神识底蕴',
   alchemyQualityBonus: '成丹率',
+  thunderDamageMultiplier: '落雷伤害',
+  dropRateMultiplier: '寻珍掉率',
 };
+
+const ROUTE_ORDER: readonly GreaterMeridianRoute[] = ['sword', 'gathering', 'body', 'thunder'];
 
 function describeModifier({ stat, bucket, value }: StatModifier): string {
   const percentage = bucket === 'additive' || stat === 'critChance' || stat === 'alchemyQualityBonus';
   const perSecond = bucket === 'flat' && (stat === 'spiritPerSec' || stat === 'qiPerSec');
   const amount = percentage ? `+${Math.round(value * 100)}%` : bucket === 'more' ? `×${value}` : `+${value}`;
-  return `${STAT_LABELS[stat] ?? stat} ${amount}${perSecond ? '/秒' : ''}`;
+  return `${STAT_LABELS[stat] ?? '修为'} ${amount}${perSecond ? '/秒' : ''}`;
 }
 
 export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }) {
@@ -48,13 +61,33 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const gates = breakthroughGates(state, stats.caveQiPerSec);
   const canBreakthrough = meetsBreakthroughRequirements(state, gates);
   const overflowQi = overflowQiAmount(state);
+
+  const [layer, setLayer] = useState<MeridianLayer>('small');
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [temperNote, setTemperNote] = useState<string | null>(null);
   const meditate = useRef<HTMLButtonElement>(null);
-  const inspected = MERIDIAN_NODES.find((node) => node.id === (hovered ?? focused));
+
+  const activeLayer: MeridianLayer =
+    guide?.anchor?.startsWith('meridian-') && MERIDIAN_NODES.some((n) => `meridian-${n.id}` === guide.anchor)
+      ? 'small'
+      : layer;
+  const visibleNodes =
+    activeLayer === 'regular'
+      ? REGULAR_MERIDIANS
+      : activeLayer === 'extraordinary'
+        ? EXTRAORDINARY_MERIDIANS
+        : MERIDIAN_NODES;
+  const visibleNodeMap = new Map(visibleNodes.map((n) => [n.id, n]));
+
+  const inspected = ALL_MERIDIANS.find((node) => node.id === (hovered ?? focused));
   const unlocked = new Set(state.unlockedMeridians);
   const cycleOpen = unlocked.has('small_cycle');
+  const greatCycleOpen = unlocked.has('great_cycle');
+  const showRegularTab = state.realmIndex >= 2;
+  const showExtraTab = state.realmIndex >= 4;
+  const showRoutes = state.realmIndex >= 5;
+
   const overclockUnlocked = state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
   const overclockLevel = state.meridianOverclockLevel;
   const overclockCost = meridianOverclockCost(overclockLevel);
@@ -82,34 +115,48 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
     window.setTimeout(() => setTemperNote(null), 1600);
   }
 
+  function handleSelectRoute(routeId: GreaterMeridianRoute) {
+    if (!greatCycleOpen) {
+      setLayer('extraordinary');
+      openSheet('meridian:map');
+      return;
+    }
+    const next = state.greaterMeridianRoute === routeId ? null : routeId;
+    if (state.setGreaterMeridianRoute(next)) inkSynth.playChime(3);
+  }
+
   const map = (
     <div className="meridian-map">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
         <ellipse cx="50" cy="52" rx="32" ry="42" className="meridian-aura" />
         <ellipse cx="50" cy="52" rx="43" ry="45" className="meridian-aura" />
-        {MERIDIAN_NODES.flatMap((node) => node.parents.map((id, index) => {
-          const parent = MERIDIAN_NODES.find((candidate) => candidate.id === id)!;
-          const lit = unlocked.has(node.id) && unlocked.has(id);
-          const d = `M${parent.x} ${parent.y} Q${node.x} ${parent.y - 9} ${node.x} ${node.y}`;
-          return (
-            <g key={`${id}-${node.id}`} className={lit ? 'meridian-channel lit' : 'meridian-channel'}>
-              <path d={d} />
-              {lit && (
-                <circle r="0.77" className="meridian-flow">
-                  <animateMotion path={d} dur={`${1.8 + index * 0.22}s`} repeatCount="indefinite" />
-                </circle>
-              )}
-            </g>
-          );
-        }))}
+        {visibleNodes.flatMap((node) =>
+          node.parents.map((id, index) => {
+            const parent = visibleNodeMap.get(id);
+            if (!parent) return null;
+            const lit = unlocked.has(node.id) && unlocked.has(id);
+            const d = `M${parent.x} ${parent.y} Q${node.x} ${parent.y - 9} ${node.x} ${node.y}`;
+            return (
+              <g key={`${id}-${node.id}`} className={lit ? 'meridian-channel lit' : 'meridian-channel'}>
+                <path d={d} />
+                {lit && (
+                  <circle r="0.77" className="meridian-flow">
+                    <animateMotion path={d} dur={`${1.8 + index * 0.22}s`} repeatCount="indefinite" />
+                  </circle>
+                )}
+              </g>
+            );
+          }),
+        )}
       </svg>
 
-      {MERIDIAN_NODES.map((node) => {
+      {visibleNodes.map((node) => {
         const open = unlocked.has(node.id);
         const ready = canUnlockMeridian(state, node);
         return (
           <button
             key={node.id}
+            type="button"
             onClick={() => {
               state.unlockMeridian(node.id);
               if (ready && (node.id === 'small_cycle' || state.unlockedMeridians.length === 1 || guide?.anchor === `meridian-${node.id}`)) {
@@ -137,46 +184,102 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   );
 
   return (
-    <SceneFrame variant="meridian" title="经脉气海" status={<>
-      <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />{formatNumber(state.qi)}</span>
-      <span className="ink-tag num-tabular">+{formatNumber(stats.qiPerSec)}/秒</span>
-    </>} tools={
-      <div className="flow-controls" role="group" aria-label="周天导流">
-        {([
-          { id: 'qi', label: '灵气', bonus: '+35%', icon: Wind },
-          { id: 'sword', label: '剑伤', bonus: '+40%', icon: Swords },
-          { id: 'spirit', label: '神识', bonus: '+50%', icon: Sparkles },
-        ] as const).map(({ id, label, bonus, icon: Icon }) => (
-          <button key={id} data-guide={`meridian-${id}`} className="flow-button"
-            onClick={() => state.setMeridianFlowFocus(id)} aria-pressed={state.meridianFlowFocus === id}>
-            <Icon size={15} aria-hidden="true" />{label}<b>{bonus}</b>
-          </button>
-        ))}
-      </div>
-    }>
+    <SceneFrame
+      variant="meridian"
+      title="经脉气海"
+      status={
+        <>
+          <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />{formatNumber(state.qi)}</span>
+          <span className="ink-tag num-tabular">+{formatNumber(stats.qiPerSec)}/秒</span>
+        </>
+      }
+      tools={
+        <div className="flow-controls" role="group" aria-label="周天导流">
+          {([
+            { id: 'qi', label: '灵气', bonus: '+35%', icon: Wind },
+            { id: 'sword', label: '剑伤', bonus: '+40%', icon: Swords },
+            { id: 'spirit', label: '神识', bonus: '+50%', icon: Sparkles },
+          ] as const).map(({ id, label, bonus, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              data-guide={`meridian-${id}`}
+              className="flow-button"
+              onClick={() => state.setMeridianFlowFocus(id)}
+              aria-pressed={state.meridianFlowFocus === id}
+            >
+              <Icon size={15} aria-hidden="true" />{label}<b>{bonus}</b>
+            </button>
+          ))}
+        </div>
+      }
+    >
       <div className="meditation-space">
-        <p className="realm-verse">{temperNote ?? REALM_VERSES[state.realmIndex]}</p>
-        <DantianVessel fill={state.qi / realm.qiCap} gain={Math.max(6, stats.qiPerSec * 1.4)}
-          ready={canBreakthrough} buttonRef={meditate} onMeditate={state.manualMeditate} />
+        {showRoutes && (
+          <div className="meridian-route-bar" role="group" aria-label="大周天行气路线">
+            {ROUTE_ORDER.map((id) => {
+              const info = GREATER_MERIDIAN_ROUTES[id];
+              const active = state.greaterMeridianRoute === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={active}
+                  className={`ink-action meridian-route-pill ${active ? 'is-active' : ''} ${!greatCycleOpen ? 'is-locked' : ''}`}
+                  title={greatCycleOpen ? info.description : '需先贯通奇经八脉「任督·大周天」'}
+                  onClick={() => handleSelectRoute(id)}
+                >
+                  {info.name}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        <p className="realm-verse">{temperNote ?? (state.greaterMeridianRoute ? GREATER_MERIDIAN_ROUTES[state.greaterMeridianRoute].description : REALM_VERSES[state.realmIndex])}</p>
+        <DantianVessel
+          fill={state.qi / realm.qiCap}
+          gain={Math.max(6, stats.qiPerSec * 1.4)}
+          ready={canBreakthrough}
+          buttonRef={meditate}
+          onMeditate={state.manualMeditate}
+        />
         <div className="meditation-seals" role="group" aria-label="修行法门">
-          <button className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体玉简">
+          <button type="button" className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体玉简">
             <span><Hexagon size={20} aria-hidden="true" /></span>道体
           </button>
-          <button className="scene-seal" onClick={() => openSheet('meridian:map')} aria-label="经脉周天图">
+          <button type="button" className="scene-seal" onClick={() => openSheet('meridian:map')} aria-label="经脉周天图">
             <span><Activity size={20} aria-hidden="true" /></span>经脉
           </button>
           {overflowQi > 0 && (
-            <button className="scene-seal" data-ready="true" onClick={handleDirectTemper}
-              aria-label={`灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵`}>
+            <button
+              type="button"
+              className="scene-seal"
+              data-ready="true"
+              onClick={handleDirectTemper}
+              aria-label={`灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵`}
+            >
               <span><Flame size={20} aria-hidden="true" /></span>淬体
             </button>
           )}
-          {nextRealm && <button className="scene-seal" data-guide="breakthrough" data-ready={canBreakthrough}
-            aria-label={canBreakthrough ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}` : '查看破境条件'}
-            onClick={() => canBreakthrough ? onBreakthrough() : openSheet('shell:gates')}>
-            <span><Zap size={20} aria-hidden="true" /></span>破境
-          </button>}
+          {nextRealm && (
+            <button
+              type="button"
+              className="scene-seal"
+              data-guide="breakthrough"
+              data-ready={canBreakthrough}
+              aria-label={
+                canBreakthrough
+                  ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}`
+                  : '查看破境条件'
+              }
+              onClick={() => (canBreakthrough ? onBreakthrough() : openSheet('shell:gates'))}
+            >
+              <span><Zap size={20} aria-hidden="true" /></span>破境
+            </button>
+          )}
         </div>
+
         {overclockUnlocked && (
           <div className={`meridian-overclock-bar ${canOverclock ? 'is-ready' : ''}`}>
             <button type="button" className="meridian-overclock-info" onClick={() => openSheet('meridian:overclock')}>
@@ -208,18 +311,54 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
       </div>
 
       {sheet === 'meridian:map' && (
-        <InkSheet id="meridian:map" title="经脉周天图" eyebrow={cycleOpen ? '小周天已通' : '三脉汇百会'}>
+        <InkSheet
+          id="meridian:map"
+          title="经脉周天图"
+          eyebrow={greatCycleOpen ? '大周天已成' : cycleOpen ? '小周天已通' : '三脉汇百会'}
+        >
+          {(showRegularTab || showExtraTab) && (
+            <div className="meridian-layer-tabs" role="group" aria-label="切换经脉图谱">
+              <button type="button" className="ink-action" aria-pressed={activeLayer === 'small'} onClick={() => setLayer('small')}>
+                小周天
+              </button>
+              {showRegularTab && (
+                <button type="button" className="ink-action" aria-pressed={activeLayer === 'regular'} onClick={() => setLayer('regular')}>
+                  十二正经
+                </button>
+              )}
+              {showExtraTab && (
+                <button type="button" className="ink-action" aria-pressed={activeLayer === 'extraordinary'} onClick={() => setLayer('extraordinary')}>
+                  奇经八脉
+                </button>
+              )}
+            </div>
+          )}
           {map}
           <div id="meridian-detail" className="meridian-reading">
-            {inspected ? <>
-              <strong>{inspected.name}</strong>
-              <span>{inspected.modifiers.map(describeModifier).join('、')}</span>
-              <span>{unlocked.has(inspected.id) ? '已贯通' : `需 ${inspected.qiCost} 灵气`}
-                {inspected.parents.length > 0 && ` · 前置 ${inspected.parents.map((id) => {
-                  const parent = MERIDIAN_NODES.find((node) => node.id === id)!;
-                  return `${parent.name}${unlocked.has(id) ? ' ✓' : ''}`;
-                }).join('、')}`}</span>
-            </> : <span>点亮穴位；小周天吐纳 ×1.6。</span>}
+            {inspected ? (
+              <>
+                <strong>{inspected.name}</strong>
+                <span>{inspected.modifiers.length > 0 ? inspected.modifiers.map(describeModifier).join('、') : inspected.description}</span>
+                <span>
+                  {unlocked.has(inspected.id) ? '已贯通' : `需 ${formatNumber(inspected.qiCost)} 灵气`}
+                  {inspected.parents.length > 0 &&
+                    ` · 前置 ${inspected.parents
+                      .map((id) => {
+                        const parent = ALL_MERIDIANS.find((node) => node.id === id);
+                        return `${parent?.name ?? id}${unlocked.has(id) ? ' ✓' : ''}`;
+                      })
+                      .join('、')}`}
+                </span>
+              </>
+            ) : (
+              <span>
+                {activeLayer === 'small'
+                  ? '点亮穴位；小周天吐纳 ×1.6。'
+                  : activeLayer === 'regular'
+                    ? '筑基起贯通十二正经，壮大六维与经脉流转。'
+                    : '金丹起冲开奇经八脉，成「任督·大周天」后于元婴开启行气路线。'}
+              </span>
+            )}
           </div>
         </InkSheet>
       )}
@@ -264,7 +403,9 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
         </InkSheet>
       )}
 
-      {sheet === 'meridian:ledger' && <InkSheet id="meridian:ledger" title="战力明细"><CombatLedger stats={stats} /></InkSheet>}
+      {sheet === 'meridian:ledger' && (
+        <InkSheet id="meridian:ledger" title="战力明细"><CombatLedger stats={stats} /></InkSheet>
+      )}
     </SceneFrame>
   );
 }

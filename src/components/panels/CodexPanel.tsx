@@ -1,30 +1,166 @@
 import { useState } from 'react';
-import { BookMarked, Eye, Link2 } from 'lucide-react';
+import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
+import { inkSynth } from '../../audio/inkSynth';
+import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES } from '../../data/codex';
-import { HERBS } from '../../data/herbs';
-import { CONCORD_REALM_INDEX } from '../../data/realms';
-import { RELICS, TECHNIQUES } from '../../data/relicsAndTechniques';
+import {
+  CURIOS,
+  CURIO_MAP,
+  CURIO_RESONANCES,
+  CURIO_SOURCES,
+  SYNTHESIS_MAP,
+  SYNTHESIS_RECIPES,
+  type CurioId,
+  type SynthesisRecipeId,
+} from '../../data/curios';
+import { HERBS, HERB_MAP } from '../../data/herbs';
+import { CONCORD_REALM_INDEX, getRealmByIndex } from '../../data/realms';
+import { RELICS, RELIC_MAP, TECHNIQUES } from '../../data/relicsAndTechniques';
+import { STAR_CORE_MAP, type StarCoreId } from '../../data/starCores';
 import { towerKingAt } from '../../data/towerBestiary';
+import {
+  activeCurioResonances,
+  codexMilestones,
+  curioSlots,
+} from '../../engine/curioEngine';
 import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
-import type { CodexEntryConfig } from '../../types/game';
 import { useGameStore } from '../../store/useGameStore';
+import type { CodexEntryConfig, GameState } from '../../types/game';
+import type { StatId } from '../../types/modifiers';
+import { formatNumber } from '../../utils/format';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
-const VOLUMES = { herb: '百草', relic: '法宝', technique: '功法', event: '奇遇', recipe: '丹方', trial: '道果', law: '天道', upper: '上界' };
-const ART_BY_CODEX = Object.fromEntries([
+type CodexMode = 'encyclopedia' | 'cabinet' | 'synthesis';
+
+const VOLUMES: Record<CodexEntryConfig['category'], string> = {
+  herb: '百草',
+  relic: '法宝',
+  technique: '功法',
+  event: '奇遇',
+  recipe: '丹方',
+  trial: '道果',
+  law: '天道',
+  upper: '上界',
+};
+
+const ART_BY_CODEX: Record<string, GlyphSpec> = Object.fromEntries([
   ...HERBS.map((herb) => [herb.codexId, herbGlyph(herb)] as const),
   ...RELICS.map((relic) => [relic.codexId, relicGlyph(relic)] as const),
   ...TECHNIQUES.map((technique) => [technique.codexId, { kind: 'book', tone: archetypeTones[technique.archetype] }] as const),
 ]);
 
+const CURIO_SLOT_HINTS = [
+  '',
+  '',
+  '筑基 · 录20条',
+  '金丹 · 录40条',
+  '化神 · 录60条',
+  '炼虚 · 录80条',
+] as const;
+
+const STAT_LABELS: Partial<Record<StatId, string>> = {
+  swordTrueFraction: '飞剑真伤',
+  swordDamage: '飞剑伤害',
+  swordAttackSpeed: '出剑速度',
+  breakthroughSuccessBonus: '破境机缘',
+  critMultiplier: '暴伤',
+  critChance: '暴击',
+  ultimateDamageMultiplier: '神通威力',
+  dropRateMultiplier: '寻珍掉率',
+  spiritMax: '神识上限',
+  qiPerSec: '吐纳灵气',
+  spiritPerSec: '神识产出',
+  caveLaserDps: '星轨威力',
+  thunderDamageMultiplier: '落雷伤害',
+  herbGrowthSpeed: '灵草生长',
+  alchemyQualityBonus: '成丹品质',
+  poisonDamageMultiplier: '毒伤',
+};
+
+function formatStatEffect(stat: StatId, bucket: 'flat' | 'more' | 'additive', value: number) {
+  const label = STAT_LABELS[stat] ?? '修为';
+  if (bucket === 'more') return `${label} +${Math.round((value - 1) * 100)}%`;
+  if (stat === 'spiritMax') return `${label} +${value}`;
+  return `${label} +${Math.round(value * 1000) / 10}%`;
+}
+
 function codexGlyph(entry: CodexEntryConfig): GlyphSpec {
-  return ART_BY_CODEX[entry.id] ?? (entry.category === 'recipe' ? { kind: 'bottle', tone: 'violet' } :
-    entry.category === 'trial' ? { kind: 'seal', tone: 'gold' } :
-    entry.category === 'law' ? { kind: 'sigil', tone: 'violet' } :
-    entry.category === 'upper' ? { kind: 'heavenGate', tone: 'frost' } : { kind: 'scroll', tone: 'jade' });
+  return (
+    ART_BY_CODEX[entry.id] ??
+    (entry.category === 'recipe'
+      ? { kind: 'bottle', tone: 'violet' }
+      : entry.category === 'trial'
+        ? { kind: 'seal', tone: 'gold' }
+        : entry.category === 'law'
+          ? { kind: 'sigil', tone: 'violet' }
+          : entry.category === 'upper'
+            ? { kind: 'heavenGate', tone: 'frost' }
+            : { kind: 'scroll', tone: 'jade' })
+  );
+}
+
+function curioGlyph(source: keyof typeof CURIO_SOURCES): GlyphSpec {
+  switch (source) {
+    case 'tower': return { kind: 'sword', tone: 'gold' };
+    case 'arena': return { kind: 'seal', tone: 'red' };
+    case 'market': return { kind: 'charm', tone: 'gold' };
+    case 'sect': return { kind: 'peak', tone: 'jade' };
+    case 'journey': return { kind: 'scroll', tone: 'jade' };
+    case 'mutation': return { kind: 'lotus', tone: 'jade' };
+    case 'alchemy': return { kind: 'bottle', tone: 'violet' };
+    case 'abyss': return { kind: 'heavenGate', tone: 'violet' };
+  }
+}
+
+function recipeGlyph(kind: (typeof SYNTHESIS_RECIPES)[number]['output'][0]): GlyphSpec {
+  switch (kind) {
+    case 'core': return { kind: 'sigil', tone: 'gold' };
+    case 'relic': return { kind: 'sword', tone: 'violet' };
+    case 'curio': return { kind: 'seal', tone: 'jade' };
+    case 'blueprint': return { kind: 'scroll', tone: 'gold' };
+    case 'reforge': return { kind: 'disc', tone: 'jade' };
+  }
+}
+
+function recipeOutputLabel(output: (typeof SYNTHESIS_RECIPES)[number]['output']): string {
+  const [kind, target] = output;
+  if (kind === 'core') return STAR_CORE_MAP[target as StarCoreId]?.name ?? String(target);
+  if (kind === 'relic') return RELIC_MAP[target as string]?.name ?? String(target);
+  if (kind === 'curio') return CURIO_MAP[target as CurioId]?.name ?? String(target);
+  if (kind === 'blueprint') return `${CAVE_BUILDING_MAP[target as string]?.name ?? target}图纸`;
+  return `洗练石 ×${target}`;
+}
+
+function materialStatus(state: GameState, mat: (typeof SYNTHESIS_RECIPES)[number]['materials'][number]) {
+  const [kind, target, amount] = mat;
+  if (kind === 'herb') {
+    const need = amount!;
+    const have = state.herbs[target as string] ?? 0;
+    return { label: HERB_MAP[target as string]?.name ?? String(target), have, need, met: have >= need };
+  }
+  if (kind === 'blueprint') {
+    const need = amount!;
+    const have = Math.max(0, (state.bazaar.blueprints[target as string] ?? 0) - 1);
+    return { label: `多余${CAVE_BUILDING_MAP[target as string]?.name ?? target}图纸`, have, need, met: have >= need };
+  }
+  const need = target as number;
+  if (kind === 'fragments') return { label: '器胚残片', have: state.clones.fragments, need, met: state.clones.fragments >= need };
+  if (kind === 'stones') return { label: '灵石', have: state.spiritStones, need, met: state.spiritStones >= need };
+  if (kind === 'tokens') return { label: '寻仙令', have: state.immortalSeekTokens, need, met: state.immortalSeekTokens >= need };
+  if (kind === 'star-shards') return { label: '星核碎片', have: state.starCoreShards, need, met: state.starCoreShards >= need };
+  return { label: '神识', have: state.spirit, need, met: state.spirit >= need };
+}
+
+function recipeAlreadyOwned(state: GameState, output: (typeof SYNTHESIS_RECIPES)[number]['output']) {
+  const [kind, target] = output;
+  if (kind === 'core') return state.ownedStarCores.includes(target as StarCoreId);
+  if (kind === 'relic') return state.ownedRelics.includes(target as string);
+  if (kind === 'curio') return state.ownedCurios.includes(target as CurioId);
+  return false;
 }
 
 function TowerChronicles() {
@@ -39,93 +175,441 @@ function TowerChronicles() {
       <ul className="sheet-list">
         {entries.map((wave) => {
           const king = towerKingAt(wave);
-          return <li key={wave}>
-            <span className="ink-tag ink-tag-gold">第 {wave} 层</span>
-            <strong> {king.name}</strong>
-            <p>{king.verse}</p>
-          </li>;
+          return (
+            <li key={wave}>
+              <span className="ink-tag ink-tag-gold">第 {wave} 层</span>
+              <strong> {king.name}</strong>
+              <p>{king.verse}</p>
+            </li>
+          );
         })}
       </ul>
-      {count > pageSize && <div className="sheet-actions">
-        <button className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近</button>
-        <button className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早</button>
-      </div>}
+      {count > pageSize && (
+        <div className="sheet-actions">
+          <button type="button" className="ink-action" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>较近</button>
+          <button type="button" className="ink-action" disabled={end <= pageSize} onClick={() => setOffset(offset + pageSize)}>更早</button>
+        </div>
+      )}
     </InkSheet>
   );
 }
 
 export function CodexPanel() {
-  const discovered = useGameStore((s) => s.discoveredCodex);
-  const showUpper = useGameStore((s) => s.ascensionCount > 0);
-  const showLaws = useGameStore((s) => s.realmIndex >= CONCORD_REALM_INDEX || s.learnedLaws.length > 0);
-  const { sheet, openSheet } = useSceneUi();
-  const discoveredSet = new Set(discovered);
+  const state = useGameStore();
+  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const [mode, setMode] = useState<CodexMode>('encyclopedia');
   const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
   const [showMissing, setShowMissing] = useState(false);
 
+  const discoveredSet = new Set(state.discoveredCodex);
+  const showUpper = state.ascensionCount > 0;
+  const showLaws = state.realmIndex >= CONCORD_REALM_INDEX || state.learnedLaws.length > 0;
   const volumes = Object.entries(VOLUMES).filter(([id]) => (id !== 'law' || showLaws) && (id !== 'upper' || showUpper));
+
   const allEntries = CODEX_ENTRIES.filter((entry) => entry.category === volume);
   const discoveredEntries = allEntries.filter((entry) => discoveredSet.has(entry.id));
   const missingEntries = allEntries.filter((entry) => !discoveredSet.has(entry.id));
-  // Show discovered first; reveal missing entries if none discovered yet in this volume or toggled open
-  const entries = (showMissing || discoveredEntries.length === 0)
-    ? [...discoveredEntries, ...missingEntries]
-    : discoveredEntries;
+  const entries = showMissing || discoveredEntries.length === 0 ? [...discoveredEntries, ...missingEntries] : discoveredEntries;
 
-  const selected = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
-  const known = selected && discoveredSet.has(selected.id);
+  const milestones = codexMilestones(state);
+  const claimableMilestones = milestones.filter((m) => m.reached && !m.claimed).length;
   const synergies = CODEX_SYNERGIES.filter((link) => link.requiredCodexIds.every((id) => discoveredSet.has(id))).length;
 
+  const rackLimit = curioSlots(state);
+  const resonances = activeCurioResonances(state);
+  const resonanceIdSet = new Set(resonances.map((r) => r.id));
+
+  const selectedEntry = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
+  const selectedCurio = sheet?.startsWith('codex:curio:') ? CURIO_MAP[sheet.slice('codex:curio:'.length) as CurioId] : undefined;
+  const selectedResonance = sheet?.startsWith('codex:resonance:')
+    ? CURIO_RESONANCES.find((r) => r.id === sheet.slice('codex:resonance:'.length))
+    : undefined;
+  const selectedRecipe = sheet?.startsWith('codex:recipe:')
+    ? SYNTHESIS_MAP[sheet.slice('codex:recipe:'.length) as SynthesisRecipeId]
+    : undefined;
+
+  const sortedCurios = [...CURIOS].sort(
+    (a, b) =>
+      Number(state.equippedCurios.includes(b.id)) - Number(state.equippedCurios.includes(a.id)) ||
+      Number(state.ownedCurios.includes(b.id)) - Number(state.ownedCurios.includes(a.id)),
+  );
+
   return (
-    <SceneFrame variant="codex" title="万象仙录" status={<span className="ink-tag num-tabular">{discovered.length}/{CODEX_ENTRIES.length}</span>}
-      tools={<>
-        {missingEntries.length > 0 && discoveredEntries.length > 0 && (
-          <button type="button" className="ink-action" aria-pressed={showMissing} onClick={() => setShowMissing((v) => !v)}>
-            <Eye size={14} aria-hidden="true" />{showMissing ? '收起未录' : `未录 (${missingEntries.length})`}
+    <SceneFrame
+      variant="codex"
+      title="万象仙录"
+      status={
+        <>
+          <span className="ink-tag num-tabular">{state.discoveredCodex.length}/{CODEX_ENTRIES.length}</span>
+          <span className="ink-tag ink-tag-jade num-tabular">奇珍 {state.ownedCurios.length}/{CURIOS.length}</span>
+        </>
+      }
+      tools={
+        <>
+          {mode === 'encyclopedia' && missingEntries.length > 0 && discoveredEntries.length > 0 && (
+            <button type="button" className="ink-action" aria-pressed={showMissing} onClick={() => setShowMissing((v) => !v)}>
+              <Eye size={14} aria-hidden="true" />{showMissing ? '收起未录' : `未录 (${missingEntries.length})`}
+            </button>
+          )}
+          <button
+            type="button"
+            className={`ink-action ${claimableMilestones > 0 ? 'glow-jade-action' : ''}`}
+            onClick={() => openSheet('codex:milestones')}
+          >
+            <Award size={14} aria-hidden="true" />
+            里程碑{claimableMilestones > 0 ? ` (${claimableMilestones})` : ''}
           </button>
-        )}
-        <button className="ink-action" onClick={() => openSheet('codex:synergies')}><Link2 size={15} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}</button>
-        <button className="ink-action" onClick={() => openSheet('codex:tower-kings')}><BookMarked size={15} aria-hidden="true" />妖王录</button>
-      </>}>
+          <button type="button" className="ink-action" onClick={() => openSheet('codex:synergies')}>
+            <Link2 size={14} aria-hidden="true" />羁绊 {synergies}/{CODEX_SYNERGIES.length}
+          </button>
+          <button type="button" className="ink-action" onClick={() => openSheet('codex:tower-kings')}>
+            <BookMarked size={14} aria-hidden="true" />妖王录
+          </button>
+        </>
+      }
+    >
       <div className="codex-stage" data-guide="codex-collection">
-        <div className="codex-volumes" role="group" aria-label="图鉴分卷">
-          {volumes.map(([id, title]) => (
-            <button key={id} className="ink-action" aria-pressed={id === volume}
-              onClick={() => setVolume(id as CodexEntryConfig['category'])}>{title}</button>
-          ))}
+        <div className="codex-mode-bar" role="group" aria-label="仙录分页">
+          <button type="button" className="ink-action" aria-pressed={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
+            万象图鉴
+          </button>
+          <button type="button" className="ink-action" aria-pressed={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
+            洞天博古架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
+          </button>
+          <button type="button" className="ink-action" aria-pressed={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
+            <Flame size={13} aria-hidden="true" />奇珍合炼
+          </button>
         </div>
-        <div key={volume} className="tile-grid scene-library" data-local-scroll aria-label={VOLUMES[volume]}>
-          {entries.map((entry) => {
-            const unlocked = discoveredSet.has(entry.id);
-            return <ItemTile key={entry.id} name={entry.name} glyph={codexGlyph(entry)} rank={entry.rarity}
-              marked={unlocked ? 'active' : 'locked'} badge={unlocked ? '✓' : undefined} onClick={() => openSheet(`codex:entry:${entry.id}`)} />;
-          })}
-        </div>
+
+        {mode === 'encyclopedia' && (
+          <>
+            <div ref={horizontalWheelRef} className="codex-volumes" role="group" aria-label="图鉴分卷" data-local-scroll>
+              {volumes.map(([id, title]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="ink-action"
+                  aria-pressed={id === volume}
+                  onClick={() => setVolume(id as CodexEntryConfig['category'])}
+                >
+                  {title}
+                </button>
+              ))}
+            </div>
+            <div key={volume} className="tile-grid scene-library" data-local-scroll aria-label={VOLUMES[volume]}>
+              {entries.map((entry) => {
+                const unlocked = discoveredSet.has(entry.id);
+                return (
+                  <ItemTile
+                    key={entry.id}
+                    name={entry.name}
+                    glyph={codexGlyph(entry)}
+                    rank={entry.rarity}
+                    marked={unlocked ? 'active' : 'locked'}
+                    badge={unlocked ? '✓' : undefined}
+                    onClick={() => openSheet(`codex:entry:${entry.id}`)}
+                  />
+                );
+              })}
+            </div>
+          </>
+        )}
+
+        {mode === 'cabinet' && (
+          <div className="cabinet-stage">
+            <div className="cabinet-rack" aria-label="六格博古展柜">
+              {Array.from({ length: 6 }, (_, index) => {
+                const unlocked = index < rackLimit;
+                const curioId = state.equippedCurios[index];
+                const curio = curioId ? CURIO_MAP[curioId] : undefined;
+                return curio ? (
+                  <ItemTile
+                    key={index}
+                    name={curio.name}
+                    glyph={curioGlyph(curio.source)}
+                    rank="epic"
+                    marked="active"
+                    badge="陈列"
+                    onClick={() => openSheet(`codex:curio:${curio.id}`)}
+                  />
+                ) : unlocked ? (
+                  <div key={index} className="empty-slot" aria-label={`空展格 ${index + 1}`}>
+                    <Plus size={16} aria-hidden="true" />
+                    <small>可陈列</small>
+                  </div>
+                ) : (
+                  <div key={index} className="empty-slot is-sealed" aria-label={`未启展格，${CURIO_SLOT_HINTS[index]}`}>
+                    <Lock size={13} aria-hidden="true" />
+                    <small>{CURIO_SLOT_HINTS[index]}</small>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div ref={horizontalWheelRef} className="resonance-strip" role="group" aria-label="古董共鸣" data-local-scroll>
+              {CURIO_RESONANCES.map((res) => {
+                const lit = resonanceIdSet.has(res.id);
+                return (
+                  <button
+                    key={res.id}
+                    type="button"
+                    className={`ink-action resonance-pill ${lit ? 'is-lit' : ''}`}
+                    onClick={() => openSheet(`codex:resonance:${res.id}`)}
+                  >
+                    <Sparkles size={11} aria-hidden="true" />
+                    <span>{res.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="tile-grid scene-library" data-local-scroll aria-label="奇珍藏匣">
+              {sortedCurios.map((curio) => {
+                const has = state.ownedCurios.includes(curio.id);
+                const displayed = state.equippedCurios.includes(curio.id);
+                return (
+                  <ItemTile
+                    key={curio.id}
+                    name={curio.name}
+                    glyph={curioGlyph(curio.source)}
+                    rank={has ? 'epic' : 'rare'}
+                    marked={displayed ? 'active' : has && state.equippedCurios.length < rackLimit ? 'ready' : has ? undefined : 'locked'}
+                    badge={displayed ? '已展' : CURIO_SOURCES[curio.source].slice(0, 2)}
+                    onClick={() => openSheet(`codex:curio:${curio.id}`)}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {mode === 'synthesis' && (
+          <div className="tile-grid scene-library" data-local-scroll aria-label="奇珍合炼配方">
+            {SYNTHESIS_RECIPES.map((recipe) => {
+              const owned = recipeAlreadyOwned(state, recipe.output);
+              const realmOk = state.realmIndex >= recipe.realm;
+              const mats = recipe.materials.map((m) => materialStatus(state, m));
+              const canCraft = !owned && realmOk && mats.every((m) => m.met);
+              return (
+                <ItemTile
+                  key={recipe.id}
+                  name={recipe.name}
+                  glyph={recipeGlyph(recipe.output[0])}
+                  rank={recipe.output[0] === 'core' ? 'mythic' : recipe.output[0] === 'relic' || recipe.output[0] === 'curio' ? 'epic' : 'rare'}
+                  marked={owned ? 'active' : canCraft ? 'ready' : !realmOk ? 'locked' : undefined}
+                  badge={owned ? '已成' : canCraft ? '可炼' : getRealmByIndex(recipe.realm).name.slice(0, 2)}
+                  onClick={() => openSheet(`codex:recipe:${recipe.id}`)}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      {sheet && selected && <InkSheet id={sheet} title={selected.name} eyebrow={`${RANK_NAMES[selected.rarity]} · ${known ? '已收录' : '未收录'}`}>
-        <SheetItem glyph={codexGlyph(selected)}><p>{known ? selected.description : selected.acquisition ?? '有缘可遇。'}</p></SheetItem>
-        {known && selected.acquisition && <p>出处 · {selected.acquisition}</p>}
-      </InkSheet>}
+      {/* 图鉴词条详情 */}
+      {sheet && selectedEntry && (
+        <InkSheet
+          id={sheet}
+          title={selectedEntry.name}
+          eyebrow={`${RANK_NAMES[selectedEntry.rarity]} · ${discoveredSet.has(selectedEntry.id) ? '已收录' : '未收录'}`}
+        >
+          <SheetItem glyph={codexGlyph(selectedEntry)}>
+            <p>{discoveredSet.has(selectedEntry.id) ? selectedEntry.description : selectedEntry.acquisition ?? '有缘可遇。'}</p>
+          </SheetItem>
+          {discoveredSet.has(selectedEntry.id) && selectedEntry.acquisition && <p>出处 · {selectedEntry.acquisition}</p>}
+        </InkSheet>
+      )}
 
-      {sheet === 'codex:synergies' && <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies} 组`}>
-        <p>每收录一条，暴伤 +0.04，跨世保留。</p>
-        <ul className="sheet-list">
-          {CODEX_SYNERGIES.map((link) => (
-            <li key={link.id}>
-              <strong>{link.name}</strong>
-              <p>{link.description}</p>
-              <div className="ink-tags mt-1">
-                {link.requiredCodexIds.map((id) => (
-                  <span className={`ink-tag ${discoveredSet.has(id) ? '' : 'ink-tag-gold'}`} key={id}>
-                    {discoveredSet.has(id) ? '✓' : '○'} {CODEX_MAP[id]?.name}
-                  </span>
+      {/* 图鉴里程碑阶梯领奖 */}
+      {sheet === 'codex:milestones' && (
+        <InkSheet id="codex:milestones" title="仙录里程碑" eyebrow={`已录 ${state.discoveredCodex.length} 条 · 博古架 ${rackLimit}/6 格`}>
+          <p>收录达标可领永久道果，并随境界开启更多洞天博古展格。</p>
+          <ul className="sheet-list">
+            {milestones.map((goal) => (
+              <li key={goal.entries} className="milestone-row">
+                <div>
+                  <strong>收录满 {goal.entries} 条</strong>
+                  <p>永久道果 +{goal.daoFruits}{goal.entries <= 80 ? ' · 可启博古展格' : ''}</p>
+                </div>
+                {goal.claimed ? (
+                  <span className="ink-tag ink-tag-jade">已领</span>
+                ) : goal.reached ? (
+                  <button
+                    type="button"
+                    className="ink-primary"
+                    onClick={() => {
+                      if (state.claimCodexMilestone(goal.entries)) inkSynth.playBreakthrough();
+                    }}
+                  >
+                    领赏
+                  </button>
+                ) : (
+                  <span className="ink-tag num-tabular">{state.discoveredCodex.length}/{goal.entries}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </InkSheet>
+      )}
+
+      {/* 图鉴羁绊 */}
+      {sheet === 'codex:synergies' && (
+        <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies}/${CODEX_SYNERGIES.length} 组`}>
+          <p>每收录一条，暴伤 +0.04，跨世保留。</p>
+          <ul className="sheet-list">
+            {CODEX_SYNERGIES.map((link) => (
+              <li key={link.id}>
+                <strong>{link.name}</strong>
+                <p>{link.description}</p>
+                <div className="ink-tags mt-1">
+                  {link.requiredCodexIds.map((id) => (
+                    <span className={`ink-tag ${discoveredSet.has(id) ? 'ink-tag-jade' : ''}`} key={id}>
+                      {discoveredSet.has(id) ? '✓' : '○'} {CODEX_MAP[id]?.name}
+                    </span>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </InkSheet>
+      )}
+
+      {/* 奇珍详情抽屉 */}
+      {sheet && selectedCurio && (() => {
+        const has = state.ownedCurios.includes(selectedCurio.id);
+        const displayed = state.equippedCurios.includes(selectedCurio.id);
+        const relatedResonances = CURIO_RESONANCES.filter((r) => (r.members as readonly CurioId[]).includes(selectedCurio.id));
+        return (
+          <InkSheet id={sheet} title={selectedCurio.name} eyebrow={`稀世奇珍 · ${CURIO_SOURCES[selectedCurio.source]}`}>
+            <SheetItem glyph={curioGlyph(selectedCurio.source)}>
+              <p>陈列效用：{formatStatEffect(selectedCurio.modifier.stat, selectedCurio.modifier.bucket, selectedCurio.modifier.value)}</p>
+              <p>出处：{CURIO_SOURCES[selectedCurio.source]}{selectedCurio.threshold > 0 ? `（历练达 ${selectedCurio.threshold}）` : '（奇货偶遇或合炼）'}</p>
+            </SheetItem>
+            {relatedResonances.length > 0 && (
+              <ul className="sheet-list">
+                {relatedResonances.map((r) => (
+                  <li key={r.id}>
+                    <strong>共鸣 · {r.name} {resonanceIdSet.has(r.id) ? '（已启）' : ''}</strong>
+                    <p>同陈：{r.members.map((m) => CURIO_MAP[m].name).join(' + ')} → {formatStatEffect(r.stat, 'more', r.value)}</p>
+                  </li>
                 ))}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </InkSheet>}
+              </ul>
+            )}
+            <div className="sheet-actions">
+              {!has ? (
+                <span className="ink-tag">尚未藏得</span>
+              ) : displayed ? (
+                <button
+                  type="button"
+                  className="ink-action"
+                  onClick={() => {
+                    if (state.displayCurio(selectedCurio.id, false)) {
+                      inkSynth.playChime(2);
+                      closeSheet();
+                    }
+                  }}
+                >
+                  撤下展柜
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="ink-primary"
+                  disabled={state.equippedCurios.length >= rackLimit}
+                  onClick={() => {
+                    if (state.displayCurio(selectedCurio.id, true)) {
+                      inkSynth.playChime(4);
+                      closeSheet();
+                    }
+                  }}
+                >
+                  {state.equippedCurios.length >= rackLimit ? `展柜已满 (${rackLimit}格)` : '移入博古架'}
+                </button>
+              )}
+            </div>
+          </InkSheet>
+        );
+      })()}
+
+      {/* 古董共鸣详情抽屉 */}
+      {sheet && selectedResonance && (
+        <InkSheet
+          id={sheet}
+          title={selectedResonance.name}
+          eyebrow={resonanceIdSet.has(selectedResonance.id) ? '古董共鸣 · 已激活' : '古董共鸣 · 未齐'}
+        >
+          <p>同时陈列以下奇珍于洞天博古架，立即触发：{formatStatEffect(selectedResonance.stat, 'more', selectedResonance.value)}。</p>
+          <ul className="sheet-list">
+            {selectedResonance.members.map((id) => {
+              const item = CURIO_MAP[id];
+              const onRack = state.equippedCurios.includes(id);
+              const has = state.ownedCurios.includes(id);
+              return (
+                <li key={id}>
+                  <strong>{item.name}</strong>
+                  <span className={`ink-tag ${onRack ? 'ink-tag-jade' : has ? 'ink-tag-gold' : ''}`}>
+                    {onRack ? '已陈列' : has ? '在藏匣' : `未得 · ${CURIO_SOURCES[item.source]}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </InkSheet>
+      )}
+
+      {/* 奇珍合炼配方抽屉 */}
+      {sheet && selectedRecipe && (() => {
+        const owned = recipeAlreadyOwned(state, selectedRecipe.output);
+        const realmOk = state.realmIndex >= selectedRecipe.realm;
+        const mats = selectedRecipe.materials.map((m) => materialStatus(state, m));
+        const canCraft = !owned && realmOk && mats.every((m) => m.met);
+        return (
+          <InkSheet
+            id={sheet}
+            title={selectedRecipe.name}
+            eyebrow={`奇珍合炼 · 需${getRealmByIndex(selectedRecipe.realm).name}`}
+          >
+            <SheetItem glyph={recipeGlyph(selectedRecipe.output[0])}>
+              <strong>成物：{recipeOutputLabel(selectedRecipe.output)}</strong>
+              {selectedRecipe.output[0] === 'core' && (
+                <p>{STAR_CORE_MAP[selectedRecipe.output[1] as StarCoreId]?.description}</p>
+              )}
+            </SheetItem>
+            <ul className="talent-req-list num-tabular">
+              <li className={realmOk ? 'is-met' : 'is-short'}>
+                <span>境界</span>
+                <strong>{getRealmByIndex(selectedRecipe.realm).name}</strong>
+              </li>
+              {mats.map((m, idx) => (
+                <li key={idx} className={m.met ? 'is-met' : 'is-short'}>
+                  <span>{m.label}</span>
+                  <strong>{formatNumber(m.have)} / {formatNumber(m.need)}</strong>
+                </li>
+              ))}
+            </ul>
+            <div className="sheet-actions">
+              {owned ? (
+                <button type="button" className="ink-action" disabled>已炼成入库</button>
+              ) : (
+                <button
+                  type="button"
+                  className={canCraft ? 'ink-primary glow-gold-ready' : 'ink-primary'}
+                  disabled={!canCraft}
+                  onClick={() => {
+                    if (state.synthesizeRecipe(selectedRecipe.id)) {
+                      inkSynth.playBreakthrough();
+                      closeSheet();
+                    }
+                  }}
+                >
+                  <Flame size={14} aria-hidden="true" />
+                  {canCraft ? '开炉合炼' : !realmOk ? `需${getRealmByIndex(selectedRecipe.realm).name}` : '材料不足'}
+                </button>
+              )}
+            </div>
+          </InkSheet>
+        );
+      })()}
 
       {sheet === 'codex:tower-kings' && <TowerChronicles />}
     </SceneFrame>
