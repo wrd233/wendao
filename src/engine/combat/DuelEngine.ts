@@ -57,6 +57,8 @@ export interface DuelPlayerStats {
   chief?: import('../../types/modifiers').DerivedStats['chief'];
   gear?: import('../../types/modifiers').DerivedStats['gear'];
   stars?: import('../../types/modifiers').DerivedStats['stars'];
+  natalSpirit?: import('../../types/modifiers').DerivedStats['natalSpirit'];
+  techCombat?: import('../../types/modifiers').DerivedStats['techCombat'];
   swordDamage: number;
   swordInterval: number;
   ultimateDamage: number;
@@ -145,6 +147,7 @@ export interface DuelOptions {
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
   onParry?: () => void;
+  onTechniqueMastery?: (exp: number) => void;
   karma?: KarmaBattleProfile;
   screenShakeEnabled?: () => boolean;
   render?: (ctx: CanvasRenderingContext2D, view: DuelView) => void;
@@ -195,7 +198,8 @@ export class DuelEngine {
   readonly challenger: DuelOpponent & { arenaTheme: DuelArenaTheme };
   private readonly daoPressure: ReturnType<typeof daoPressure>;
   private readonly arena: DuelArena;
-  private readonly skill: (typeof DUEL_STYLE_SKILLS)[DuelStyle];
+  private readonly skill: { name: string; cooldown: number };
+  private masteryAcc = 0;
   private poisonExposure = 0;
   private venomStacks = 0;
   private playerPoisonLeft = 0;
@@ -275,7 +279,10 @@ export class DuelEngine {
   constructor(challenger: DuelOpponent, private readonly stats: DuelPlayerStats,
     private readonly options: DuelOptions = {}) {
     this.arena = new DuelArena(challenger.arenaMechanic);
-    this.skill = DUEL_STYLE_SKILLS[stats.primaryStyle];
+    const baseSkill = DUEL_STYLE_SKILLS[stats.primaryStyle];
+    this.skill = stats.techCombat?.apexSkillName && stats.techCombat.apexStyle === stats.primaryStyle
+      ? { name: stats.techCombat.apexSkillName, cooldown: baseSkill.cooldown }
+      : baseSkill;
     const calamity = calamityModifiers(options.karma?.calamityLevel ?? 0);
     this.daoPressure = daoPressure(challenger.daoPressureTier ?? 0, options.karma);
     this.challenger = {
@@ -366,7 +373,8 @@ export class DuelEngine {
     if (target && distance(this.player, target) > 1) this.facing = duelAngle(this.player, target);
     this.dashAngle = this.facing;
     this.dashTimeLeft = DASH_DURATION;
-    this.dashCooldown = DASH_COOLDOWN * (1 - (this.stats.stars?.quickDash ?? 0)) * (1 - this.medicine.wind) * (1 - (this.stats.style?.affixWind ?? 0));
+    this.dashCooldown = DASH_COOLDOWN * (1 - (this.stats.stars?.quickDash ?? 0)) * (1 - this.medicine.wind) *
+      (1 - (this.stats.style?.affixWind ?? 0)) * (this.stats.techCombat?.dashCdMult ?? 1);
     this.perfectOnDash = false;
     this.gearBattle.redDash = !!this.stats.gear?.redDash;
     if (this.stats.gear?.dashThunder && distance(this.player, this.opponent) < 220) this.gearThunder(1.2);
@@ -378,37 +386,50 @@ export class DuelEngine {
     if (this.paused || this.result || this.skillCooldown > 0) return false;
     this.beginCombat();
     this.skillCooldown = this.skill.cooldown;
+    this.masteryAcc += 5;
     const { player, opponent, cursor } = this;
     const skill = this.stats.singularities?.styleSkill ?? 1;
     const power = this.stats.swordDamage * skill;
+    const tech = this.stats.techCombat;
+    const apex = tech?.apexStyle === this.stats.primaryStyle ? tech.apexFlags : null;
+    const poiseBonus = 1 + (apex?.poiseBonus ?? 0);
+    if (tech?.healOnSkill) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * tech.healOnSkill);
+    if (tech?.shieldOnSkill) this.grantShield(this.stats.maxHp * .15, 'lotus');
     switch (this.stats.primaryStyle) {
       case 'sword': {
         const angle = cursor && distance(player, cursor) > 2 ? duelAngle(player, cursor)
           : this.assisted && !this.manualTarget() ? duelAngle(player, opponent) : this.facing;
-        for (let i = -2; i <= 2; i++) this.fire(player, angle + i * .105, 940, power * .78, 'skill', 15, { tone: 'critical' });
+        const half = 2 + Math.floor((apex?.extraProjectiles ?? 0) / 2);
+        for (let i = -half; i <= half; i++) {
+          this.fire(player, angle + i * .095, 960, power * (apex ? .86 : .78), 'skill', apex ? 17 : 15, { tone: 'critical', dragon: !!apex?.piercing });
+        }
         break;
       }
       case 'poison': {
         const stacks = this.venomStacks;
-        this.venomStacks = 0;
-        this.feedback.effect('poison', opponent, 96, .86);
-        this.damageOpponent(power * (.9 + stacks * .32) * (this.stats.poisonPower ?? 1), { tone: 'poison', poise: (.14 + stacks * .012) * skill });
-        this.field = { ...position(opponent), kind: 'poison', radius: 96, timeLeft: 3.5, pulseIn: .5 };
+        this.venomStacks = apex ? 2 : 0;
+        const radius = apex?.poisonRadius ?? 96;
+        if (apex?.healFraction) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * apex.healFraction);
+        this.feedback.effect('poison', opponent, radius, .86);
+        this.damageOpponent(power * (.9 + stacks * .32) * (this.stats.poisonPower ?? 1), { tone: 'poison', poise: (.14 + stacks * .012) * skill * poiseBonus });
+        this.field = { ...position(opponent), kind: 'poison', radius, timeLeft: apex ? 4.5 : 3.5, pulseIn: .5 };
         break;
       }
       case 'formation':
-        this.field = { ...position(cursor ?? opponent), kind: 'formation', radius: 36, timeLeft: 4.5, pulseIn: .12 };
+        this.field = { ...position(cursor ?? opponent), kind: 'formation', radius: apex ? 46 : 36, timeLeft: apex ? 5.5 : 4.5, pulseIn: .12 };
+        if (apex) this.grantShield(this.stats.maxHp * .14, 'lotus');
         break;
       case 'thunder':
-        this.thunderStrikes = 2;
-        this.thunderIn = .22;
+        this.thunderStrikes = (apex?.thunderStrikes ? apex.thunderStrikes - 1 : 2) + (tech?.thunderExtra ?? 0);
+        this.thunderIn = .20;
         this.styleThunder();
         break;
       case 'body':
-        this.bodyWardLeft = 1.5;
-        this.feedback.effect('lotus', player, 46, .46);
-        if (skill > 1 && distance(player, opponent) <= 145) {
-          this.damageOpponent(power, { tone: 'critical', poise: .18 * skill });
+        this.bodyWardLeft = 1.5 + (apex?.bodyWardBonus ?? 0);
+        this.feedback.effect('lotus', player, apex ? 60 : 46, .46);
+        if (apex?.bodyShockPoise || (skill > 1 && distance(player, opponent) <= 145)) {
+          this.feedback.effect('ripple', player, 165, .36);
+          this.damageOpponent(power * (apex ? 1.35 : 1), { tone: 'critical', poise: (apex?.bodyShockPoise ?? .18 * skill) });
         }
         break;
     }
@@ -418,7 +439,7 @@ export class DuelEngine {
   triggerParry(): boolean {
     if (this.paused || this.result || this.parryCooldown > 0 || this.dashTimeLeft > 0) return false;
     this.parryTimeLeft = PARRY_WINDOW;
-    this.parryCooldown = DUEL_PARRY_COOLDOWN;
+    this.parryCooldown = DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1);
     return true;
   }
 
@@ -580,10 +601,11 @@ export class DuelEngine {
       this.field = null;
     } else if ((field.pulseIn -= dt) <= 0) {
       if (field.kind === 'formation') {
-        field.pulseIn += .60;
+        const formScale = this.stats.techCombat?.apexStyle === 'formation' ? (this.stats.techCombat.apexFlags?.formationPulseScale ?? 1) : 1;
+        field.pulseIn += formScale > 1 ? .45 : .60;
         this.feedback.effect('chain', field, 16, .19, this.opponent);
-        this.damageOpponent(this.stats.swordDamage * .68 * (this.stats.singularities?.styleSkill ?? 1),
-          { tone: 'parry', source: field, poise: .038 * (this.stats.singularities?.styleSkill ?? 1) });
+        this.damageOpponent(this.stats.swordDamage * .68 * formScale * (this.stats.singularities?.styleSkill ?? 1),
+          { tone: 'parry', source: field, poise: .038 * formScale * (this.stats.singularities?.styleSkill ?? 1) });
       } else {
         field.pulseIn += .50;
         if (distance(field, this.opponent) <= field.radius + ENEMY_RADIUS) {
@@ -699,6 +721,14 @@ export class DuelEngine {
       } else {
         this.fire(origin, duelAngle(origin, this.opponent), 760, this.stats.swordDamage * chief.force, 'sword', 8);
       }
+      if (this.result) return;
+    }
+    const natal = this.stats.natalSpirit;
+    if (natal && Math.floor(this.elapsed / natal.interval) > Math.floor(previous / natal.interval)) {
+      const origin = { x: this.player.x - 24, y: this.player.y - 22 + Math.sin(this.elapsed * 4) * 5 };
+      this.feedback.effect('parry', origin, 26, .28);
+      this.fire(origin, duelAngle(origin, this.opponent), 920, this.stats.swordDamage * natal.damageScale, 'ancient_sword', 11, { tone: 'critical', dragon: true });
+      this.masteryAcc += 1.5;
       if (this.result) return;
     }
     const gear = this.stats.gear;
@@ -1247,7 +1277,13 @@ export class DuelEngine {
 
   private parryAttack(damage: number, origin: DuelPoint) {
     this.parryTimeLeft = 0;
-    this.parryCooldown = DUEL_PARRY_COOLDOWN / 2;
+    this.parryCooldown = (DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1)) / 2;
+    this.masteryAcc += 6;
+    if (this.stats.techCombat?.poisonCounter) {
+      this.rage = Math.min(100, this.rage + 12);
+      this.venomStacks = Math.min(6, this.venomStacks + 2);
+      this.damageOpponent(this.stats.swordDamage * .95 * (this.stats.poisonPower ?? 1), { tone: 'poison', poise: .08 });
+    }
     this.hitGrace = Math.max(this.hitGrace, .16);
     this.slowTimeLeft = Math.max(this.slowTimeLeft, PARRY_SLOW);
     this.rage = Math.min(100, this.rage + 35);
@@ -1365,7 +1401,8 @@ export class DuelEngine {
 
   private depletePoise(fraction: number) {
     if (this.result || !fraction || this.staggerTimeLeft) return;
-    this.poise = Math.max(0, this.poise - MAX_POISE * fraction);
+    const scaled = fraction * (this.stats.techCombat?.poiseMult ?? 1);
+    this.poise = Math.max(0, this.poise - MAX_POISE * scaled);
     if (this.poise <= 1e-8) this.breakPoise();
   }
 
@@ -1390,6 +1427,8 @@ export class DuelEngine {
   private finish(result: DuelResult) {
     this.result = result;
     setBattleActive(this, false);
+    const mastery = Math.floor(this.masteryAcc + (result === 'victory' ? 18 : 4));
+    if (mastery > 0) this.options.onTechniqueMastery?.(mastery);
     this.options.onHud?.(this.getHud());
     this.options.onEnd?.(result);
   }

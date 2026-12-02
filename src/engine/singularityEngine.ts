@@ -12,6 +12,8 @@ import type { GameState, SingularityId } from '../types/game';
 import { evaluateGameCave } from './caveGrid';
 import { palaceInvestment } from './constellationEngine';
 import { activeCurioResonances } from './curioEngine';
+import { activeTechniqueCombos } from '../data/gearDepth';
+import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
 import { phantomStage } from './phantomEngine';
 import { relicSpiritLevel } from './progressionEngine';
@@ -85,17 +87,41 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       break;
     }
     case 'gear_soul': {
-      const routes = activeGearSets(state).map((set) => {
+      // 三通道任意一条达标均可觉醒藏剑阁极境：单兵道 / 套装道 / 绝学道
+      const candidates: Requirement[][] = [];
+      const natalId = state.natalWeaponId;
+      const forgeTier = natalId ? natalForgeTier(state, natalId) : 0;
+      const natalStars = natalId ? state.relicStars[natalId] ?? 1 : 0;
+      const natalSpirit = natalId ? relicSpiritLevel(state.relicSpiritExp[natalId] ?? 0) : 0;
+      const natalMythic = natalId ? (state.relicAffixes[natalId] ?? []).filter((a) => a.grade === 2).length : 0;
+      const soloSecondary = natalMythic >= 2
+        ? need('单兵·本命双天品词条', natalMythic, 2)
+        : natalStars / 5 >= natalSpirit / threshold(6)
+          ? need('单兵·本命星阶(或六阶器灵/双天品)', natalStars, 5)
+          : need('单兵·本命器灵阶数(或五星/双天品)', natalSpirit, threshold(6));
+      candidates.push([
+        need('单兵·本命祭炼通天至宝', forgeTier, 3),
+        soloSecondary,
+      ]);
+
+      for (const set of activeGearSets(state)) {
         const relics = state.equippedRelics.filter((relicId) =>
           RELIC_MAP[relicId].gearSet === set.id && phantomStage(state, relicId) >= 3);
         const spirit = relics.reduce((sum, relicId) => sum + relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0), 0);
-        return [
-          need(`激活${set.name}核心套装`, set.count, set.four ? set.count : 4),
-          need('套装平均器灵阶数', Math.floor(spirit * 10 / relics.length) / 10, threshold(6)),
-        ];
-      });
-      requirements = routes.sort((a, b) => progressOf(b) - progressOf(a))[0] ??
-        [need('核心套装件数', 0, 4), need('套装平均器灵阶数', 0, threshold(6))];
+        candidates.push([
+          need(`套装·激活${set.name}核心套装`, set.count, set.four ? set.count : 4),
+          need('套装·平均器灵阶数', Math.floor(spirit * 10 / Math.max(1, relics.length)) / 10, threshold(6)),
+        ]);
+      }
+
+      const maxTechRank = Math.max(1, ...state.equippedTechniques.map((tid) => techniqueMasteryRank(state.techniqueMasteryExp?.[tid] ?? 0)));
+      const combos = activeTechniqueCombos(state.equippedTechniques).length;
+      candidates.push([
+        need('绝学·核心功法登峰造极', maxTechRank, 5),
+        need('绝学·激活功法合击', combos, 1),
+      ]);
+
+      requirements = candidates.sort((a, b) => progressOf(b) - progressOf(a))[0];
       break;
     }
     case 'meridian_innate':

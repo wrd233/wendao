@@ -97,6 +97,9 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
     lifeDoctrine: 'free', awakenedSingularities: [], activeSingularities: [], everAwakenedSingularities: [],
     alchemyBrewCount: 0, marketTurnover: 0,
+    natalWeaponId: null, weaponForgeTier: {}, relicEssence: 0, relicLockedAffix: {},
+    mainTechniqueId: 'tech_qingyun_sword', techniqueMasteryExp: {}, techniqueBranch: {}, techniqueManuals: [],
+    gearFocusPath: 'solo',
     reincarnationCount: 0, lifeStartCodexCount: 3, daoFruits: 0, daoUpgrades: {},
     activeDestinyId: null, pendingDestinyChoices: [], inheritedRelicIds: [],
     inheritedStarCores: [], inheritedSpiritFire: null, inheritedCurios: [],
@@ -118,7 +121,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
   try {
     const data = JSON.parse(raw) as GameState | null;
     if (data?.schemaVersion !== SCHEMA_VERSION) return null;
-    return { ...data, ...transientState, lastSavedAt: Math.min(now, data.lastSavedAt) };
+    return { ...createInitialState(now), ...data, ...transientState, lastSavedAt: Math.min(now, data.lastSavedAt) };
   } catch {
     return null;
   }

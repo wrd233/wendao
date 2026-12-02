@@ -1,8 +1,12 @@
 import { gearCombosUnlocked, gearRefiningUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
-import { BookOpen, Eye, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Zap } from 'lucide-react';
+import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
+  CORE_TECHNIQUE_SECRETS,
+  GEAR_FOCUS_PATHS,
+  NATAL_FORGE_TIERS,
+  NATAL_UNLOCK_REALM,
   REFORGE_AFFIXES,
   REFORGE_GRADES,
   TECHNIQUE_COMBOS,
@@ -15,6 +19,7 @@ import {
   GEAR_SETS,
   LEGENDARY_EFFECTS,
   type EquipmentSlot,
+  type GearSetId,
   type RelicSlot,
 } from '../../data/gearSets';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
@@ -22,7 +27,18 @@ import { RELICS, RELIC_MAP, TECHNIQUES, TECHNIQUE_MAP } from '../../data/relicsA
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
-import { reforgeCost } from '../../engine/gearDepthEngine';
+import {
+  canDissolveRelic,
+  canLockAffix,
+  canSetNatalWeapon,
+  gearFocusSummary,
+  natalForgeTier,
+  natalUpgradeCost,
+  reforgeCost,
+  relicDissolveEssence,
+  techniqueDeduceCost,
+  techniqueMasteryInfo,
+} from '../../engine/gearDepthEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
 import { activeGearSets, gearSlots, natalRelicBonus } from '../../engine/gearSetEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
@@ -145,9 +161,11 @@ export function GearPanel() {
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
   const [relicFilter, setRelicFilter] = useState<RelicFilter>('all');
   const [showUnobtained, setShowUnobtained] = useState(false);
+  const [trackedSetId, setTrackedSetId] = useState<GearSetId | null>(null);
 
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
+  const focusSummary = gearFocusSummary(state);
   const openSlots = gearSlots(state.realmIndex, state.trials.completed);
   const techniqueLimit = techniqueSlots(state);
   const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
@@ -238,6 +256,7 @@ export function GearPanel() {
       status={
         <>
           <span className="ink-tag num-tabular"><Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}</span>
+          <span className="ink-tag num-tabular"><Flame size={13} aria-hidden="true" />器魄 {formatNumber(state.relicEssence ?? 0)}</span>
           <span className="ink-tag num-tabular">剑池 {cave.swordPoolCount}</span>
         </>
       }
@@ -265,6 +284,29 @@ export function GearPanel() {
       }
     >
       <div className="gear-stage">
+        <div className="gear-focus-bar" role="region" aria-label="养剑路标">
+          <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
+            {GEAR_FOCUS_PATHS.map((path) => (
+              <button
+                key={path.id}
+                type="button"
+                className="gear-filter-pill"
+                aria-pressed={state.gearFocusPath === path.id}
+                title={path.tip}
+                onClick={() => state.setGearFocusPath(path.id)}
+              >
+                {path.short}
+              </button>
+            ))}
+          </div>
+          <div className={`gear-focus-progress ${focusSummary.ready ? 'is-ready' : ''}`}>
+            <Compass size={13} aria-hidden="true" />
+            <span>{focusSummary.label}</span>
+            <div className="gear-focus-meter" aria-hidden="true">
+              <span style={{ width: `${Math.round(focusSummary.ratio * 100)}%` }} />
+            </div>
+          </div>
+        </div>
         <div className="gear-loadout-zone">
           {hasSynergyBar && (
             <div ref={horizontalWheelRef} className="gear-synergy-strip" role="group" aria-label="激活套装与功法合击" data-local-scroll>
@@ -312,11 +354,13 @@ export function GearPanel() {
                         phantom={state.phantomRelicIds.includes(item.id)}
                         stars={equipmentTraining(state, 'relic', item.id).stars}
                         badge={
-                          phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
-                            ? '万象'
-                            : state.relicInscriptions[item.id]
-                              ? <Zap size={12} aria-label="天劫铭文" />
-                              : undefined)
+                          state.natalWeaponId === item.id
+                            ? `本命·${NATAL_FORGE_TIERS[natalForgeTier(state, item.id)].short}`
+                            : phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
+                              ? '万象'
+                              : state.relicInscriptions[item.id]
+                                ? <Zap size={12} aria-label="天劫铭文" />
+                                : undefined)
                         }
                         data-guide={slot === firstEquippedSlot ? 'gear-inspect' : undefined}
                         onClick={() => inspect(item.id)}
@@ -354,6 +398,9 @@ export function GearPanel() {
                     glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                     rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
                     stars={equipmentTraining(state, 'technique', item.id).stars}
+                    badge={state.mainTechniqueId === item.id
+                      ? `主·${techniqueMasteryInfo(state, item.id).rank}重`
+                      : techniqueMasteryInfo(state, item.id).rank > 1 ? `${techniqueMasteryInfo(state, item.id).rank}重` : undefined}
                     marked="active"
                     onClick={() => openSheet(`gear:technique:${item.id}`)}
                   />
@@ -410,6 +457,7 @@ export function GearPanel() {
                 const has = state.ownedRelics.includes(item.id);
                 const active = state.equippedRelics.includes(item.id);
                 const slotFree = openSlots.includes(item.slot) && !state.equippedBySlot[item.slot];
+                const isTrackedMissing = !has && trackedSetId !== null && item.gearSet === trackedSetId;
                 return (
                   <ItemTile
                     key={item.id}
@@ -418,8 +466,14 @@ export function GearPanel() {
                     rank={item.rarity}
                     phantom={state.phantomRelicIds.includes(item.id)}
                     stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
-                    marked={active ? 'active' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
-                    badge={phantomBadge(item.id) ?? (item.gearSet && setAndRefineUnlocked ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])}
+                    marked={active ? 'active' : isTrackedMissing ? 'ready' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
+                    badge={
+                      state.natalWeaponId === item.id
+                        ? `本命·${NATAL_FORGE_TIERS[natalForgeTier(state, item.id)].short}`
+                        : isTrackedMissing
+                          ? (item.dropWave ? `缺·${item.dropWave}层` : '缺件')
+                          : phantomBadge(item.id) ?? (item.gearSet && setAndRefineUnlocked ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])
+                    }
                     data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined}
                     onClick={() => inspect(item.id)}
                   />
@@ -429,6 +483,7 @@ export function GearPanel() {
                 const active = state.equippedTechniques.includes(item.id);
                 const ready = canLearnTechnique(state, item);
                 const has = state.unlockedTechniques.includes(item.id);
+                const mastery = has ? techniqueMasteryInfo(state, item.id) : null;
                 return (
                   <ItemTile
                     key={item.id}
@@ -437,7 +492,7 @@ export function GearPanel() {
                     rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
                     stars={has ? equipmentTraining(state, 'technique', item.id).stars : undefined}
                     marked={active ? 'active' : ready ? 'ready' : has ? undefined : 'locked'}
-                    badge={active ? '运转' : ready ? '可悟' : undefined}
+                    badge={state.mainTechniqueId === item.id ? `主·${mastery?.rank ?? 1}重` : active ? `${mastery?.rank ?? 1}重` : ready ? '可悟' : undefined}
                     onClick={() => openSheet(`gear:technique:${item.id}`)}
                   />
                 );
@@ -461,12 +516,26 @@ export function GearPanel() {
                 <p>{selectedSet.bonuses[1]}</p>
               </li>
             </ul>
+            <div className="sheet-actions">
+              <button
+                type="button"
+                className={trackedSetId === selectedSet.id ? 'ink-primary' : 'ink-action'}
+                onClick={() => {
+                  const next = trackedSetId === selectedSet.id ? null : selectedSet.id;
+                  setTrackedSetId(next);
+                  if (next) { state.setGearFocusPath('set'); setShowUnobtained(true); setRelicFilter('sets'); }
+                }}
+              >
+                <Compass size={14} aria-hidden="true" />{trackedSetId === selectedSet.id ? '取消追踪此套' : '追踪此套缺件'}
+              </button>
+            </div>
             <div className="gear-set-piece-list">
               {selectedSet.pieces.map(([pieceId, pieceName]) => {
                 const fullId = `relic_${pieceId}`;
                 const piece = RELIC_MAP[fullId];
                 const isOwned = state.ownedRelics.includes(fullId);
                 const isEquipped = state.equippedRelics.includes(fullId);
+                const source = piece.acquisition ?? (piece.sweepMinWave ? `扫荡 ${piece.sweepMinWave} 层` : piece.dropWave ? `锁妖塔 ${piece.dropWave} 层` : '问剑寻宝');
                 return (
                   <button
                     key={fullId}
@@ -476,7 +545,7 @@ export function GearPanel() {
                   >
                     <span>{SLOT_LABEL[piece.slot]}</span>
                     <strong>{pieceName}</strong>
-                    <small>{isEquipped ? '已穿戴' : isOwned ? '在匣中' : '未得'}</small>
+                    <small>{isEquipped ? '已穿戴' : isOwned ? '在匣中' : `缺 · ${source}`}</small>
                   </button>
                 );
               })}
@@ -558,6 +627,67 @@ export function GearPanel() {
               )}
               {relicTraining && <StarPowerBanner {...relicTraining} isRelic />}
               {natalRelicBonus(state, relic.id) && <p>剑冢秘传 · 本命位效能 +20% · 额外淬锋 +2</p>}
+
+              {/* 本命祭炼 · 以器养器 */}
+              {(() => {
+                const isNatal = state.natalWeaponId === relic.id;
+                const tier = natalForgeTier(state, relic.id);
+                const nextCost = natalUpgradeCost(state, relic.id);
+                const canForge = isNatal && !!nextCost && (state.relicEssence ?? 0) >= nextCost.essence &&
+                  state.spiritStones >= nextCost.stones && exp >= nextCost.spiritExp;
+                const canDesignate = canSetNatalWeapon(state, relic.id);
+                const canDissolve = canDissolveRelic(state, relic.id);
+                return (
+                  <section className="v9-depth-card" aria-label="本命祭炼与炼魄">
+                    <div className="v9-depth-head">
+                      <strong><Flame size={14} aria-hidden="true" />本命道兵 · {NATAL_FORGE_TIERS[tier].name}</strong>
+                      {isNatal ? <span className="ink-tag ink-tag-gold">当前本命</span>
+                        : tier > 0 ? <span className="ink-tag">{tier}/3 阶</span> : null}
+                    </div>
+                    <div className="v9-tier-strip">
+                      {NATAL_FORGE_TIERS.map((step) => (
+                        <span key={step.tier} className={`v9-tier-chip ${step.tier <= tier ? 'is-lit' : ''}`}>
+                          {step.name}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="v9-depth-note">{NATAL_FORGE_TIERS[tier].desc}</p>
+                    <div className="sheet-actions">
+                      {!isNatal && (
+                        <button
+                          type="button"
+                          className="ink-action"
+                          disabled={!canDesignate}
+                          onClick={() => state.setNatalWeapon(relic.id)}
+                        >
+                          {state.realmIndex < NATAL_UNLOCK_REALM ? '筑基圆满可立本命' : equippedSlot ? '立为本命道兵' : '穿戴后可立本命'}
+                        </button>
+                      )}
+                      {isNatal && nextCost && (
+                        <button
+                          type="button"
+                          className={canForge ? 'ink-primary glow-gold-ready' : 'ink-action'}
+                          disabled={!canForge}
+                          onClick={() => state.upgradeNatalWeapon(relic.id)}
+                        >
+                          祭炼{nextCost.name} · {nextCost.essence}魄 / {formatNumber(nextCost.stones)}石 / {nextCost.spiritExp}灵性
+                        </button>
+                      )}
+                      {canDissolve && (
+                        <button
+                          type="button"
+                          className="ink-action"
+                          onClick={() => { if (state.dissolveIdleRelic(relic.id)) closeSheet(); }}
+                          title="永久保留万象图鉴与历史定轨 UP 资格"
+                        >
+                          炼魄归元 +{relicDissolveEssence(state, relic.id)} 器魄（留图鉴）
+                        </button>
+                      )}
+                    </div>
+                  </section>
+                );
+              })()}
+
               <div className="relic-detail-level">
                 <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />
                 <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25}` : ' · 圆满'}</span>
@@ -576,7 +706,12 @@ export function GearPanel() {
                 </>
               ) : (
                 <>
-                  <AffixStrip title="副词条" affixes={state.relicAffixes[relic.id]} />
+                  <AffixStrip
+                    title={canLockAffix(state, relic.id) ? '副词条（灵宝可锁 1 条）' : '副词条'}
+                    affixes={state.relicAffixes[relic.id]}
+                    lockedIndex={canLockAffix(state, relic.id) ? state.relicLockedAffix?.[relic.id] : undefined}
+                    onToggleLock={canLockAffix(state, relic.id) ? (idx) => state.toggleLockAffix(relic.id, idx) : undefined}
+                  />
                   <div className="sheet-actions">
                     <button
                       type="button"
@@ -660,7 +795,84 @@ export function GearPanel() {
             <p>{technique.description}</p>
           </SheetItem>
           {learned && techTraining ? (
-            <StarPowerBanner {...techTraining} />
+            <>
+              <StarPowerBanner {...techTraining} />
+              {(() => {
+                const info = techniqueMasteryInfo(state, technique.id);
+                const isMain = state.mainTechniqueId === technique.id;
+                const cost = techniqueDeduceCost(state, technique.id);
+                const secret = CORE_TECHNIQUE_SECRETS[technique.id];
+                const activeBranch = state.techniqueBranch?.[technique.id] ?? 'a';
+                return (
+                  <section className="v9-depth-card" aria-label="功法五重悟道">
+                    <div className="v9-depth-head">
+                      <strong><Sparkles size={14} aria-hidden="true" />悟道 · {info.name}（{info.rank}/5重 · ×{info.scale.toFixed(2)}）</strong>
+                      <div className="ink-tags">
+                        {isMain && <span className="ink-tag ink-tag-gold">主修绝学 ×2</span>}
+                        {info.hasManual && <span className="ink-tag ink-tag-jade">跨世拓本 ×2.5</span>}
+                      </div>
+                    </div>
+                    <div className="gear-focus-meter" role="progressbar" aria-valuenow={Math.round(info.progress * 100)} aria-valuemax={100}>
+                      <span style={{ width: `${Math.round(info.progress * 100)}%` }} />
+                    </div>
+                    <p className="v9-depth-note num-tabular">
+                      {info.isMax ? '已登峰造极，跨世拓本永久留存！' : `悟道进度 ${info.exp} / ${info.nextExp} · 实战触发机制可「以战养功」`}
+                    </p>
+                    <div className="sheet-actions">
+                      {!isMain && (
+                        <button type="button" className="ink-action" onClick={() => state.setMainTechnique(technique.id)}>
+                          设为主修绝学
+                        </button>
+                      )}
+                      {!info.isMax && (
+                        <>
+                          <button
+                            type="button"
+                            className="ink-action"
+                            disabled={state.spirit < cost.spirit}
+                            onClick={() => state.deduceTechniqueMastery(technique.id, 'spirit')}
+                          >
+                            神识悟道 · {cost.spirit} 神识
+                          </button>
+                          <button
+                            type="button"
+                            className="ink-action"
+                            disabled={state.deductionPoints < cost.deduction}
+                            onClick={() => state.deduceTechniqueMastery(technique.id, 'deduction')}
+                          >
+                            推演突破 · {cost.deduction} 推演点
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {secret && (
+                      <div className="v9-branch-grid">
+                        {(['a', 'b'] as const).map((key) => {
+                          const branch = secret.branches[key];
+                          const unlocked = info.rank >= 3;
+                          const picked = unlocked && activeBranch === key;
+                          return (
+                            <button
+                              key={key}
+                              type="button"
+                              className={`v9-branch-btn ${picked ? 'is-active' : ''}`}
+                              disabled={!unlocked}
+                              onClick={() => state.selectTechniqueBranch(technique.id, key)}
+                            >
+                              <strong>{branch.name}{picked ? ' · 运转中' : unlocked ? '' : '（大成启）'}</strong>
+                              <small>{unlocked || info.hasManual ? branch.desc : '参悟至大成(3重)解锁二选一秘诀'}</small>
+                            </button>
+                          );
+                        })}
+                        <p className="v9-depth-note">
+                          <strong>登峰改招（5重）· {secret.apexSkillName}：</strong>{secret.apexDesc}
+                        </p>
+                      </div>
+                    )}
+                  </section>
+                );
+              })()}
+            </>
           ) : (
             <dl className="sheet-metrics">
               <div><dt>获取</dt><dd>{technique.treasureOnly ? '问剑寻宝' : `${technique.unlockCostStones} 灵石`}</dd></div>
@@ -695,20 +907,39 @@ export function GearPanel() {
   );
 }
 
-function AffixStrip({ title, affixes }: { title: string; affixes: RelicAffixes | undefined }) {
+function AffixStrip({
+  title, affixes, lockedIndex, onToggleLock,
+}: {
+  title: string;
+  affixes: RelicAffixes | undefined;
+  lockedIndex?: 0 | 1;
+  onToggleLock?: (idx: 0 | 1) => void;
+}) {
   return (
     <section className="reforge-v5-strip">
       <h3>{title}</h3>
       {affixes ? (
         <ul className="sheet-list">
-          {affixes.map((affix) => {
+          {affixes.map((affix, index) => {
             const rule = REFORGE_AFFIXES[affix.id];
             const grade = REFORGE_GRADES[affix.grade];
             const value = affixValue(affix);
+            const isLocked = lockedIndex === index;
             return (
               <li key={affix.id} data-grade={affix.grade}>
                 <strong>{grade.name} · {rule.name}</strong>
                 <span>{rule.effect} +{value < 1 ? `${(value * 100).toFixed(1)}%` : value.toFixed(0)}</span>
+                {onToggleLock && (
+                  <button
+                    type="button"
+                    className={`ink-action v9-lock-btn ${isLocked ? 'is-locked' : ''}`}
+                    onClick={() => onToggleLock(index as 0 | 1)}
+                    aria-pressed={isLocked}
+                  >
+                    {isLocked ? <Lock size={12} aria-hidden="true" /> : <Unlock size={12} aria-hidden="true" />}
+                    {isLocked ? '已锁' : '锁魂'}
+                  </button>
+                )}
               </li>
             );
           })}

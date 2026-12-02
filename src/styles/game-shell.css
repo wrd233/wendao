@@ -8502,3 +8502,26 @@ body { min-height: 0; }
   }
 }
 
+
+/* === V9-B 藏剑阁纵深 / 师门考校 / 论道血契与肉鸽连斩 === */
+.gear-focus-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .4rem .6rem; padding: .34rem .55rem; border: 1px solid #d5b26f44; border-radius: .5rem; background: #101b22cc; }
+.gear-focus-pills { display: flex; gap: .25rem; }
+.gear-focus-progress { display: flex; align-items: center; gap: .4rem; font-size: .78rem; color: #e8d8b5; flex: 1 1 12rem; min-width: 0; }
+.gear-focus-progress.is-ready { color: #ffe7a8; }
+.gear-focus-progress > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gear-focus-meter { flex: 0 0 4.5rem; height: .36rem; border-radius: 999px; background: #091217; border: 1px solid #a9956840; overflow: hidden; margin-left: auto; }
+.gear-focus-meter > span { display: block; height: 100%; background: linear-gradient(90deg, #6bc9a8, #f2c96e); }
+.v9-depth-card { display: grid; gap: .45rem; padding: .58rem .68rem; border: 1px solid #d5b26f55; border-radius: .5rem; background: linear-gradient(135deg, #2722197a, #121c2499); }
+.v9-depth-head { display: flex; align-items: center; justify-content: space-between; gap: .4rem; flex-wrap: wrap; }
+.v9-depth-head strong { display: inline-flex; align-items: center; gap: .3rem; color: #f5db9c; font-size: .85rem; }
+.v9-depth-note { margin: 0; font-size: .77rem; color: var(--ink-soft); line-height: 1.45; }
+.v9-tier-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
+.v9-tier-chip { text-align: center; padding: .16rem .25rem; border-radius: .3rem; border: 1px solid #8c7b5944; background: #101920; color: #8c8a80; font-size: .72rem; }
+.v9-tier-chip.is-lit { border-color: #f0c36899; background: #3b2d1899; color: #ffe7a8; }
+.v9-branch-grid { display: grid; gap: .35rem; }
+.v9-branch-btn { text-align: left; display: grid; gap: .12rem; padding: .42rem .55rem; border-radius: .4rem; border: 1px solid #8c7b5944; background: #121d24; color: #e6d7b7; cursor: pointer; }
+.v9-branch-btn.is-active { border-color: #7cc9aeaa; background: #14302ecc; color: #d8faec; }
+.v9-branch-btn:disabled { opacity: .62; cursor: not-allowed; }
+.v9-branch-btn small { font-size: .74rem; color: var(--ink-soft); }
+.v9-lock-btn { padding: .12rem .36rem; min-height: 1.5rem; font-size: .72rem; gap: .16rem; margin-left: auto; }
+.v9-lock-btn.is-locked { border-color: #f0c368bb; color: #ffe7a8; background: #443118cc; }

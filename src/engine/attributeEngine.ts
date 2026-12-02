@@ -4,8 +4,8 @@ import { gearCombosUnlocked } from './progressionUnlocks';
 import { activeCurioResonances, curioModifiers } from './curioEngine';
 import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
-import { activeTechniqueCombos } from '../data/gearDepth';
-import { equippedAffixes } from './gearDepthEngine';
+import { NATAL_FORGE_TIERS, activeTechniqueCombos } from '../data/gearDepth';
+import { activeTechniqueCombat, equippedAffixes, natalForgeTier, techniqueMasteryInfo, techniqueMasteryRank } from './gearDepthEngine';
 import { equipmentTraining } from './equipmentCollection';
 import { natalRelicBonus } from './gearSetEngine';
 import { hasKarmaClear } from '../data/karmaRealms';
@@ -52,11 +52,16 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)].map(pool);
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
   if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'additive', value: .18 * curioPower });
-  for (const combo of gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : []) modifiers.push({
-    id: combo.id, source: combo.name, stat: combo.stat,
-    bucket: combo.stat === 'swordTrueFraction' ? 'more' : 'additive',
-    value: Number(combo.stat === 'swordTrueFraction') + (combo.scale - 1) * (singularityActive(state, 'gear_soul') ? 2 : 1),
-  });
+  for (const combo of gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : []) {
+    const apexBoost = combo.pair.some((id) => techniqueMasteryRank(state.techniqueMasteryExp?.[id] ?? 0) >= 5) ? 1.5 : 1;
+    modifiers.push({
+      id: combo.id, source: combo.name, stat: combo.stat,
+      bucket: combo.stat === 'swordTrueFraction' ? 'more' : 'additive',
+      value: Number(combo.stat === 'swordTrueFraction') + (combo.scale - 1) * apexBoost * (singularityActive(state, 'gear_soul') ? 2 : 1),
+    });
+  }
+  const techCombat = activeTechniqueCombat(state);
+  modifiers.push(...techCombat.modifiers.map(pool));
   for (const set of activeGearSets(state)) {
     if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
       value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
@@ -188,12 +193,13 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     });
   }
 
-  // 3. 功法与法宝（含法宝温养灵性成长）
+  // 3. 功法与法宝（含法宝温养灵性成长、本命祭炼与功法五重悟道）
   for (const tid of state.equippedTechniques) {
     const t = TECHNIQUE_MAP[tid];
     if (!t) continue;
     const { stars, refinement } = equipmentTraining(state, 'technique', tid);
-    const scale = itemStarMultiplier(stars) * refineMultiplier(refinement);
+    const mastery = techniqueMasteryInfo(state, tid);
+    const scale = itemStarMultiplier(stars) * refineMultiplier(refinement) * mastery.scale;
     modifiers.push(...t.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
@@ -207,7 +213,11 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const training = equipmentTraining(state, 'relic', rid);
     const starBonus = stage >= 2 ? itemStarMultiplier(training.stars) - 1 : 0;
     const natal = natalRelicBonus(state, rid);
-    const natalScale = natal ? 1.20 : 1;
+    const isNatalWeapon = state.natalWeaponId === rid;
+    const forgeTier = isNatalWeapon && stage >= 2 ? natalForgeTier(state, rid) : 0;
+    const forgeScale = NATAL_FORGE_TIERS[forgeTier].scale;
+    const natalScale = (natal ? 1.20 : 1) * forgeScale;
+    const ancientDouble = isNatalWeapon && forgeTier >= 2 && stage >= 3 ? 2 : 1;
     const refinement = stage === 4 ? refineMultiplier(training.refinement + (natal ? 2 : 0)) : 1;
     const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
       refinement * natalScale;
@@ -219,7 +229,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     }
     const inscription = activeRelicInscription(state, rid);
     if (inscription) {
-      const strength = natalScale * (hasKarmaClear(state, 'thunder_pool') ? 1.25 : 1);
+      const strength = (natal ? 1.20 : 1) * ancientDouble * (hasKarmaClear(state, 'thunder_pool') ? 1.25 : 1);
       modifiers.push(...inscriptionModifiers(rid, inscription, strength));
       const triggers = INSCRIPTION_MAP[inscription.id].triggers;
       if (triggers) activeTriggers.push(...triggers);
@@ -232,7 +242,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
         source: `${r.name}·器灵Lv.${spiritLevel}`,
         stat: 'swordDamage',
         bucket: 'additive',
-        value: spiritLevel * 0.12 * natalScale,
+        value: spiritLevel * 0.12 * (natal ? 1.20 : 1) * ancientDouble,
       });
     }
   }

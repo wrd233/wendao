@@ -4,6 +4,7 @@ import { singularityMultiplier } from './singularityEngine';
 import { hasGreaterMeridianRoute } from './meridianEngine';
 import { softcap } from './mathCurves';
 import { chiefDiscipleCombat, elderCombat } from './sectEngine';
+import { activeTechniqueCombat, natalIdleResonanceCount, natalSpiritCombat } from './gearDepthEngine';
 import { activeGearSets, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
@@ -149,8 +150,11 @@ export function computeDerivedStats(
   if (dual) modifiers.push({ id: 'dual_core', source: '双轨星核', stat: 'swordDamage', bucket: 'flat', value: .06 * spiritMax });
   // Poison, thunder and ultimates inherit the sword layer in live combat.
   // Their relative coefficients must not apply the full seal multiplier a second time.
+  const natalResonance = 1 + .08 * natalIdleResonanceCount(state);
+  const techCombat = activeTechniqueCombat(state);
+  const natalSpirit = natalSpiritCombat(state);
   const combatLayers: CombatLayers = {
-    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * (resonance + temperedMight - 1) * damageMore * (1 + .06 * idleRelics)),
+    sword: statLayers('swordDamage', modifiers, 0, swordDao.effects.swordDamageMultiplier * (resonance + temperedMight - 1) * damageMore * (1 + .06 * idleRelics) * natalResonance),
     poison: statLayers('poisonDamageMultiplier', modifiers, 0, poisonMultiplierFromToxicity * karmaBane.effects.poisonMultiplier * (baneArray?.poisonMultiplier ?? 1) * tianfu),
     laser: statLayers('caveLaserDps', modifiers, laserDpsFromCaveQi, qiPower.effects.laserMultiplier * (1 + (resonance - 1) + (temperedMight - 1)) * damageMore),
     thunder: statLayers('thunderDamageMultiplier', modifiers, 0, karmaBane.effects.thunderMultiplier * (1 + caveEval.thunderDamageBonus) * tianfu),
@@ -160,8 +164,8 @@ export function computeDerivedStats(
 
   return {
     attributes,
-    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (meridianInnate ? 3.8 : hasGreaterMeridianRoute(state, 'body') ? 1.23 : 1),
-    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard + (hasGreaterMeridianRoute(state, 'body') ? .08 : 0)),
+    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (meridianInnate ? 3.8 : hasGreaterMeridianRoute(state, 'body') ? 1.23 : 1) * techCombat.hpMult,
+    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard + (hasGreaterMeridianRoute(state, 'body') ? .08 : 0) + techCombat.damageReduction),
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
       .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
@@ -190,6 +194,8 @@ export function computeDerivedStats(
     dropRateMultiplier,
     activeTriggers,
     gear,
+    natalSpirit,
+    techCombat,
     chief: chiefDiscipleCombat(state),
     singularities: {
       multiplier: sealMight,

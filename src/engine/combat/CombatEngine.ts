@@ -108,6 +108,7 @@ export interface CombatCallbacks {
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   onBossDefeat?: (wave: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
+  onTechniqueMastery?: (exp: number) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -151,6 +152,8 @@ interface CombatStats {
   laws: NonNullable<DerivedStats['lawRules']>;
   stars: DerivedStats['stars'];
   gear: DerivedStats['gear'];
+  natalSpirit: DerivedStats['natalSpirit'];
+  techCombat: DerivedStats['techCombat'];
   chief: DerivedStats['chief'];
   singularities: DerivedStats['singularities'];
   talents: DerivedStats['talentCombat'];
@@ -261,6 +264,8 @@ export class CombatEngine {
   private enemyAttack = 1;
   private specialFloor: SpecialTowerFloor | null = null;
   private chiefTimer = 0;
+  private natalSpiritTimer = 0;
+  private masteryAcc = 0;
   private elderIndex = 0;
   private sealPulseTimer = 0;
   private enemyShots: EnemyShot[] = [];
@@ -342,6 +347,8 @@ export class CombatEngine {
     this.starBattle = new StarBattle();
     this.gearBattle = new GearBattle();
     this.chiefTimer = 0;
+    this.natalSpiritTimer = 0;
+    this.masteryAcc = 0;
     this.elderIndex = 0;
     this.sealPulseTimer = 3;
     this.constellationFirstStrike = true;
@@ -423,6 +430,10 @@ export class CombatEngine {
       this.bosses.clear();
       const loot = this.runLoot;
       this.runLoot = emptyLoot();
+      if (this.masteryAcc >= 1) {
+        this.callbacks.onTechniqueMastery?.(Math.floor(this.masteryAcc));
+        this.masteryAcc = 0;
+      }
       this.callbacks.onRunEnd(this.maxWaveReached, loot);
     }
     if (this.rafId !== null) {
@@ -553,6 +564,11 @@ export class CombatEngine {
       if (earned > 0) loot.daoEssence = earned;
     }
     this.runLoot = emptyLoot();
+    if (completed) this.masteryAcc += 6;
+    if (this.masteryAcc >= 1) {
+      this.callbacks.onTechniqueMastery?.(Math.floor(this.masteryAcc));
+      this.masteryAcc = 0;
+    }
     this.callbacks.onWaveClear(this.wave, loot);
   }
 
@@ -703,6 +719,8 @@ export class CombatEngine {
       talents: base.talentCombat,
       stars: base.stars,
       gear: base.gear,
+      natalSpirit: base.natalSpirit,
+      techCombat: base.techCombat,
       chief: base.chief,
       singularities: base.singularities,
       style: base.style,
@@ -782,6 +800,16 @@ export class CombatEngine {
       else if (target) {
         this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 34, life: .30, maxLife: .30 });
         this.damageEnemy(target, stats.swordDamage * chief.force, false, 'sword', '#a1e5de', stats);
+      }
+    }
+    const natalSpirit = stats.natalSpirit;
+    if (natalSpirit && (this.natalSpiritTimer += dt) >= natalSpirit.interval) {
+      this.natalSpiritTimer -= natalSpirit.interval;
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      if (target) {
+        this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 52, life: .34, maxLife: .34 });
+        this.damageEnemy(target, stats.swordDamage * natalSpirit.damageScale, true, 'true', '#f4d58d', stats);
+        this.masteryAcc += 1.5;
       }
     }
     const pulse = this.gearBattle.advance(dt, stats.gear);
@@ -1455,8 +1483,11 @@ export class CombatEngine {
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
       this.swordIntentStacks += 1;
-      if (this.swordIntentStacks >= (stats.talents.swordApex ? 5 : 8) && stats.triggers.has('intent_release_sword_rain')) {
+      this.masteryAcc += .4;
+      const threshold = Math.max(3, (stats.talents.swordApex ? 5 : 8) - (stats.techCombat?.swordIntentDrop ?? 0));
+      if (this.swordIntentStacks >= threshold && stats.triggers.has('intent_release_sword_rain')) {
         this.swordIntentStacks = 0;
+        this.masteryAcc += 2.5;
         this.addEffect({
           kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: 0.46, maxLife: 0.46,
         });

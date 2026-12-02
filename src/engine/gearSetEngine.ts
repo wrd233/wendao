@@ -79,6 +79,10 @@ export function gearCombat(state: GameState, sets = activeGearSets(state)) {
   const has = (id: GearSetId, count: 2 | 4) => sets.some((set) => set.id === id && (count === 2 ? set.two : set.four));
   const effects = legendaryEffects(state);
   const fire = has('danhuo', 2) ? state.spiritFire : null;
+  const natalAncient = state.natalWeaponId && state.equippedRelics.includes(state.natalWeaponId) &&
+    (state.weaponForgeTier?.[state.natalWeaponId] ?? 0) >= 2 && phantomStage(state, state.natalWeaponId) >= 3
+    ? RELIC_MAP[state.natalWeaponId]?.legendaryEffect ?? null : null;
+  const boost = (effect: LegendaryEffect) => natalAncient === effect ? 1.55 : 1;
   return {
     echoCrit: has('qingming', 2),
     swordDragon: has('qingming', 4),
@@ -87,26 +91,26 @@ export function gearCombat(state: GameState, sets = activeGearSets(state)) {
     starChain: has('zhoutian', 4) || effects.has('chain'),
     dashThunder: has('jiuxiao', 2),
     thunderTribulation: has('jiuxiao', 4),
-    shield: has('mingwang', 2) ? .25 : effects.has('pulse') ? .12 : 0,
+    shield: has('mingwang', 2) ? .25 : effects.has('pulse') ? .12 * boost('pulse') : 0,
     shieldBurst: has('mingwang', 4),
     fireLotus: has('danhuo', 4),
-    burn: (effects.has('ember') ? .25 : 0) + (fire && fire !== 'moon' && fire !== 'nether' ? .35 : 0),
-    toxin: (effects.has('toxin') ? .15 : 0) + (fire === 'nether' ? .35 : 0),
+    burn: (effects.has('ember') ? .25 * boost('ember') : 0) + (fire && fire !== 'moon' && fire !== 'nether' ? .35 : 0),
+    toxin: (effects.has('toxin') ? .15 * boost('toxin') : 0) + (fire === 'nether' ? .35 : 0),
     spiritOnHit: fire === 'moon',
     stoneRain: has('tianji', 4) || effects.has('stone_rain'),
     spiritHunter: has('shennian', 2) ? .35 * state.spirit / (state.spirit + 1200) : 0,
     puppet: has('shennian', 4) || effects.has('puppet'),
-    rageRate: 1 + .25 * Number(has('taixu', 2)) + .12 * Number(effects.has('rage')),
+    rageRate: 1 + .25 * Number(has('taixu', 2)) + .12 * Number(effects.has('rage')) * boost('rage'),
     starPower: has('taixu', 2) ? 1.35 : 1,
     freeze: has('taixu', 4) || effects.has('frost'),
     executeUltimate: has('taixu', 4) ? .18 : 0,
-    execution: effects.has('execution') ? .10 : 0,
-    retaliation: effects.has('retaliation') ? .45 : 0,
+    execution: effects.has('execution') ? .10 * boost('execution') : 0,
+    retaliation: effects.has('retaliation') ? .45 * boost('retaliation') : 0,
     redDash: effects.has('red_dash'),
     killShield: effects.has('kill_shield'),
     toxinFocus: effects.has('toxin_focus'),
-    siphon: effects.has('siphon') ? .035 : 0,
+    siphon: effects.has('siphon') ? .035 * boost('siphon') : 0,
     thunderEcho: effects.has('thunder_echo'),
-    openingEcho: effects.has('sword_echo') ? .45 : 0,
+    openingEcho: effects.has('sword_echo') ? .45 * boost('sword_echo') : 0,
   };
 }

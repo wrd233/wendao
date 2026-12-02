@@ -6,6 +6,7 @@ import {
   DUPLICATE_SHARDS, EPIC_PITY, HEAVEN_EXCHANGE_COST, MAX_ITEM_REFINE, MAX_ITEM_STARS, MYTHIC_PITY, TECHNIQUE_TREASURE_RARITIES,
   TREASURE_BASE_WEIGHTS, TREASURE_DRAW_COST, TREASURE_POOL, TREASURE_RARITIES, TREASURE_UP_RATE, WISH_WEIGHT, type TreasureItem,
 } from '../data/gacha';
+import { OVERFLOW_RELIC_ESSENCE } from '../data/gearDepth';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import type { ArchetypeTag, GameState } from '../types/game';
 import type { DrawResultItem, GachaState, MarketRarity, TreasureCurrency, TreasureKind } from '../types/market';
@@ -59,7 +60,7 @@ export function wishWeight(archetype: ArchetypeTag, wish: ArchetypeTag | null) {
 }
 
 type TreasureInventory = Pick<GameState, 'ownedRelics' | 'unlockedTechniques' | 'relicStars' | 'techniqueStars' |
-  'historicalRelics' | 'historicalTechniques' | 'starterReplicaIds' | 'phantomRelicIds' | 'relicRefineLevels' | 'techniqueRefineLevels' | 'discoveredCodex' | 'gacha'>;
+  'historicalRelics' | 'historicalTechniques' | 'starterReplicaIds' | 'phantomRelicIds' | 'relicRefineLevels' | 'techniqueRefineLevels' | 'discoveredCodex' | 'gacha'> & { relicEssence?: number };
 type TreasureGrant = { nextState: Partial<TreasureInventory>; result: DrawResultItem };
 
 export function grantTreasure(state: TreasureInventory, { itemId, kind, rarity }: Pick<TreasureItem, 'itemId' | 'kind' | 'rarity'>): TreasureGrant {
@@ -74,6 +75,7 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, rarity }
   const fromStar = stars[itemId] ?? (isNew ? 0 : 1);
   const toStar = isNew ? Math.max(1, fromStar) : Math.min(MAX_ITEM_STARS, fromStar + 1);
   const shardsGained = !isNew && fromStar === MAX_ITEM_STARS ? DUPLICATE_SHARDS[rarity] : 0;
+  const essenceGained = relic && !isNew ? OVERFLOW_RELIC_ESSENCE[rarity as keyof typeof OVERFLOW_RELIC_ESSENCE] * (shardsGained ? 2 : 1) : 0;
   const fromRefine = state[refineKey][itemId] ?? 0;
   const toRefine = shardsGained ? Math.min(MAX_ITEM_REFINE, fromRefine + 1) : fromRefine;
   const result = { itemId, kind, rarity, isNew, fromStar, toStar, shardsGained, recalled, brokePhantom, fromRefine, toRefine };
@@ -83,6 +85,7 @@ export function grantTreasure(state: TreasureInventory, { itemId, kind, rarity }
       ...(relic ? collectRelics(state, [itemId]) : collectTechniques(state, [itemId])),
       [starsKey]: { ...stars, [itemId]: toStar },
       ...(toRefine > fromRefine ? { [refineKey]: { ...state[refineKey], [itemId]: toRefine } } : {}),
+      ...(essenceGained ? { relicEssence: (state.relicEssence ?? 0) + essenceGained } : {}),
       ...(shardsGained ? { gacha: { ...state.gacha, heavenShards: state.gacha.heavenShards + shardsGained } } : {}),
     },
   };

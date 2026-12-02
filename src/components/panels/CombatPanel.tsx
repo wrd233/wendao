@@ -122,6 +122,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) useGameStore.setState({ qi: state.qi + qi, spirit: state.spirit + spirit });
       },
+      onTechniqueMastery: (exp) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.gainTechniqueMastery(exp);
+      },
       onBossDefeat: (wave) => {
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) state.recordTowerBossDefeat(wave);

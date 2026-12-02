@@ -329,6 +329,9 @@ export interface LogEntry {
 export type SingularityId = 'cave_world' | 'alchemy_sage' | 'gear_soul' | 'meridian_innate' |
   'talent_sovereign' | 'sect_court' | 'market_tycoon';
 export type LifeDoctrine = 'free' | 'polymath' | 'sword' | 'alchemy' | 'formation' | 'body' | 'star' | 'sect' | 'merchant';
+export type GearFocusPath = 'solo' | 'set' | 'technique';
+export type WeaponForgeTier = 0 | 1 | 2 | 3;
+export type TechniqueBranchChoice = 'a' | 'b';
 
 export interface GameState {
   lifeDoctrine: LifeDoctrine;
@@ -337,6 +340,15 @@ export interface GameState {
   everAwakenedSingularities: SingularityId[];
   alchemyBrewCount: number;
   marketTurnover: number;
+  natalWeaponId: string | null;
+  weaponForgeTier: Record<string, WeaponForgeTier>;
+  relicEssence: number;
+  relicLockedAffix: Record<string, 0 | 1>;
+  mainTechniqueId: string | null;
+  techniqueMasteryExp: Record<string, number>;
+  techniqueBranch: Record<string, TechniqueBranchChoice>;
+  techniqueManuals: string[];
+  gearFocusPath: GearFocusPath;
 
   schemaVersion: number;
   lastSavedAt: number;

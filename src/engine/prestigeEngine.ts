@@ -93,6 +93,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     historicalRelics: state.historicalRelics, historicalTechniques: state.historicalTechniques,
     relicStars: state.relicStars, techniqueStars: state.techniqueStars,
     relicRefineLevels: state.relicRefineLevels, techniqueRefineLevels: state.techniqueRefineLevels,
+    techniqueManuals: state.techniqueManuals, gearFocusPath: state.gearFocusPath,
     clearedKarmaRealms: state.clearedKarmaRealms, maxCalamityCleared: state.maxCalamityCleared,
   };
 }
@@ -102,6 +103,9 @@ export function retainRelicTraits(state: GameState, ids: readonly string[]) {
     relicSpiritExp: Object.fromEntries(ids.map((id) => [id, state.relicSpiritExp[id] ?? 0])),
     relicAffixes: Object.fromEntries(ids.filter((id) => state.relicAffixes[id]).map((id) => [id, state.relicAffixes[id]])),
     relicInscriptions: Object.fromEntries(ids.filter((id) => state.relicInscriptions[id]).map((id) => [id, state.relicInscriptions[id]])),
+    weaponForgeTier: Object.fromEntries(ids.filter((id) => state.weaponForgeTier[id]).map((id) => [id, state.weaponForgeTier[id]])),
+    relicLockedAffix: Object.fromEntries(ids.filter((id) => state.relicLockedAffix[id] !== undefined).map((id) => [id, state.relicLockedAffix[id]])),
+    natalWeaponId: state.natalWeaponId && ids.includes(state.natalWeaponId) ? state.natalWeaponId : null,
   };
 }
 

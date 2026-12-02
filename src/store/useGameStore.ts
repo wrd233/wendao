@@ -19,7 +19,10 @@ import { isBattleActive } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
 import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine';
-import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine';
+import {
+  chooseRelicReforge, deduceTechniqueMastery, dissolveIdleRelic, grantCombatTechniqueMastery,
+  selectTechniqueBranch, setMainTechnique, setNatalWeapon, startRelicReforge, toggleLockAffix, upgradeNatalWeapon,
+} from '../engine/gearDepthEngine';
 import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
@@ -88,7 +91,7 @@ import {
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
 import type { BazaarPayment, DrawResultItem, TreasureCurrency, TreasureKind } from '../types/market';
-import type { ArchetypeTag, FireMode, GameState, LifeDoctrine, LongevityChestRewards, SceneIntroId, SingularityId, SystemId } from '../types/game';
+import type { ArchetypeTag, FireMode, GameState, GearFocusPath, LifeDoctrine, LongevityChestRewards, SceneIntroId, SingularityId, SystemId, TechniqueBranchChoice } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
@@ -290,6 +293,15 @@ export interface GameActions {
   consumePill: (pillId: string, count?: number) => void;
 
   // 功法与法宝
+  setGearFocusPath: (path: GearFocusPath) => void;
+  setNatalWeapon: (relicId: string) => boolean;
+  upgradeNatalWeapon: (relicId: string) => boolean;
+  dissolveIdleRelic: (relicId: string) => boolean;
+  toggleLockAffix: (relicId: string, index: 0 | 1) => boolean;
+  setMainTechnique: (techId: string) => boolean;
+  selectTechniqueBranch: (techId: string, branch: TechniqueBranchChoice) => boolean;
+  deduceTechniqueMastery: (techId: string, payWith: 'spirit' | 'deduction') => boolean;
+  gainTechniqueMastery: (baseAmount: number) => void;
   inspectRelic: (relicId: string) => void;
   unlockTechnique: (techId: string) => void;
   toggleEquipTechnique: (techId: string) => void;
@@ -637,6 +649,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onTechniqueMastery: (exp) => {
+        if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
+      },
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId);
@@ -653,6 +668,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onTechniqueMastery: (exp) => {
+        if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
+      },
       onEnd: (result) => {
         const current = get();
         if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.promoteSchoolRank(gate.id);
@@ -1346,6 +1364,79 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       };
     });
     get().saveNow();
+  },
+
+  setGearFocusPath: (gearFocusPath) => {
+    set({ gearFocusPath });
+    get().saveNow();
+  },
+
+  setNatalWeapon: (relicId) => {
+    const patch = setNatalWeapon(get(), relicId);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playChime(4);
+    get().saveNow();
+    return true;
+  },
+
+  upgradeNatalWeapon: (relicId) => {
+    const patch = upgradeNatalWeapon(get(), relicId);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playBreakthrough();
+    get().saveNow();
+    return true;
+  },
+
+  dissolveIdleRelic: (relicId) => {
+    const patch = dissolveIdleRelic(get(), relicId);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playChime(3);
+    get().saveNow();
+    return true;
+  },
+
+  toggleLockAffix: (relicId, index) => {
+    const patch = toggleLockAffix(get(), relicId, index);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  setMainTechnique: (techId) => {
+    const patch = setMainTechnique(get(), techId);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playChime(3);
+    get().saveNow();
+    return true;
+  },
+
+  selectTechniqueBranch: (techId, branch) => {
+    const patch = selectTechniqueBranch(get(), techId, branch);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playChime(4);
+    get().saveNow();
+    return true;
+  },
+
+  deduceTechniqueMastery: (techId, payWith) => {
+    const patch = deduceTechniqueMastery(get(), techId, payWith);
+    if (!patch) return false;
+    set(patch);
+    inkSynth.playChime(5);
+    get().saveNow();
+    return true;
+  },
+
+  gainTechniqueMastery: (baseAmount) => {
+    const patch = grantCombatTechniqueMastery(get(), baseAmount);
+    if (!patch) return;
+    set(patch);
   },
 
   inspectRelic: (relicId) => {

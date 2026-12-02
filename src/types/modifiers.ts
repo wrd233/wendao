@@ -113,6 +113,8 @@ export interface DerivedStats {
   chief?: ReturnType<typeof import('../engine/sectEngine').chiefDiscipleCombat>;
   gear?: ReturnType<typeof import('../engine/gearSetEngine').gearCombat>;
   stars?: ReturnType<typeof import('../engine/constellationEngine').constellationCombat>;
+  natalSpirit?: ReturnType<typeof import('../engine/gearDepthEngine').natalSpiritCombat>;
+  techCombat?: ReturnType<typeof import('../engine/gearDepthEngine').activeTechniqueCombat>;
   talentCombat: {
     redCrit: boolean;
     killStreak: boolean;
