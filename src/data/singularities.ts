@@ -34,7 +34,7 @@ export const SINGULARITY_SEAT_LABELS = ['主印', '次印', '三印', '四印', 
 
 export const SINGULARITY_WEIGHTS = [1, .65, .45, .3, .3] as const;
 export const MARKET_TURNOVER_GOAL = 120_000;
-export const MORTAL_TEMPER_GOAL = 240_000;
+export const MORTAL_TEMPER_GOAL = 210_000;
 
 export const PALACE_CONSTELLATIONS = {
   sword: 'pojun', alchemy: 'zhuque', cave: 'tianfu', fortune: 'tianji', spirit: 'gouchen', body: 'xuanwu', thunder: 'qinglong',

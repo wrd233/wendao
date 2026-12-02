@@ -564,7 +564,7 @@ export class CombatEngine {
       if (earned > 0) loot.daoEssence = earned;
     }
     this.runLoot = emptyLoot();
-    if (completed) this.masteryAcc += 6;
+    if (completed) this.masteryAcc += 6 + Math.min(10, Math.floor(this.wave / 5));
     if (this.masteryAcc >= 1) {
       this.callbacks.onTechniqueMastery?.(Math.floor(this.masteryAcc));
       this.masteryAcc = 0;

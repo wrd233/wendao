@@ -539,7 +539,7 @@ export function MarketPanel() {
                 </div>
               </div>
 
-              <section className="gacha-up-altar" aria-label="天命定轨 UP 槽">
+              <section className="gacha-up-altar" aria-label="天命定轨">
                 {UP_KINDS.map((kind) => {
                   const target = treasureUpStatus(state, kind);
                   const relic = target && kind === 'relic' ? RELIC_MAP[target.itemId] : undefined;
@@ -575,7 +575,7 @@ export function MarketPanel() {
                       </div>
                       <div className="gacha-up-copy">
                         <div className="gacha-up-head">
-                          <span className="gacha-up-kind"><Target size={11} aria-hidden="true" />{UP_LABEL[kind]} UP</span>
+                          <span className="gacha-up-kind"><Target size={11} aria-hidden="true" />{UP_LABEL[kind]}定轨</span>
                           {target && <span className="gacha-up-rank">{RANK_NAMES[target.rarity]}</span>}
                         </div>
                         <strong className="gacha-up-name">{target ? target.name : `择定前世${UP_LABEL[kind]}`}</strong>

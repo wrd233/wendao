@@ -270,7 +270,7 @@ export function SchoolPanel() {
                     <span className="ink-tag ink-tag-gold">镇派圣印</span>
                   )}
                 </div>
-                <p className="school-hall-epithet">{activeTheme.epithet}{examRule ? ` · ${examRule.title}` : ''}</p>
+                <p className="school-hall-epithet">{activeTheme.epithet}</p>
               </div>
               <button
                 type="button"
@@ -284,16 +284,15 @@ export function SchoolPanel() {
 
           <section className="school-rank-section" aria-label="门派六阶考校">
             <div className="school-rank-head">
-              <h4><Crown size={14} aria-hidden="true" />六阶考校 · 镇派改造</h4>
-              <span className="school-rank-scale num-tabular">
-                当前职阶 <strong>{currentRankTitle}</strong> · 本门特权 <strong>×{currentScale.toFixed(2)}</strong>
-              </span>
+              <h4><Crown size={14} aria-hidden="true" />六阶考校</h4>
+              {examRule && <button type="button" className="ink-action" onClick={() => openSheet('school:exam')}>查看门规</button>}
             </div>
 
-            {examRule && (
-              <p className="v9-depth-note">
-                <strong>门规 · {examRule.title}：</strong>{examRule.desc}
-              </p>
+            {sheet === 'school:exam' && examRule && (
+              <InkSheet id="school:exam" title={examRule.title} eyebrow="考校门规">
+                <p>{examRule.desc}</p>
+                {nextPerk && <p>晋升所得 · {nextPerk.label}</p>}
+              </InkSheet>
             )}
 
             <ol className="school-rank-ladder" aria-label="职阶阶梯">
@@ -329,7 +328,7 @@ export function SchoolPanel() {
                     <strong>守关：{nextDuel.name}</strong>
                     {nextDuel.isGrandmaster && <span className="ink-tag ink-tag-gold">掌门法相 · 二阶段</span>}
                   </div>
-                  {nextPerk && <p className="v9-depth-note"><strong>升阶改造：</strong>{nextPerk.label}</p>}
+                  {duelGate.missingTrialLabel && <p className="v9-depth-note">先领秘试奖励 · {duelGate.missingTrialLabel}</p>}
                   <div className="school-duel-sub">
                     <span className="school-duel-rewards num-tabular">
                       首胜：悟道点 +{nextDuel.talentPoints} · 寻仙令 +{nextDuel.tokens}

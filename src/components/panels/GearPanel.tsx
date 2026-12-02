@@ -197,11 +197,7 @@ export function GearPanel() {
   });
   const visibleRelics = showUnobtained
     ? filteredRelics
-    : filteredRelics.filter(
-        (item) =>
-          state.ownedRelics.includes(item.id) ||
-          (item.dropWave !== undefined && item.dropWave <= state.bestTowerWave + 10),
-      );
+    : filteredRelics.filter((item) => state.ownedRelics.includes(item.id));
   const hiddenRelicCount = filteredRelics.length - visibleRelics.length;
 
   const sortedTechniques = [...TECHNIQUES].sort(
@@ -274,7 +270,7 @@ export function GearPanel() {
               aria-pressed={showUnobtained}
               onClick={() => setShowUnobtained((v) => !v)}
             >
-              <Eye size={14} aria-hidden="true" />{showUnobtained ? '仅看已得' : `未得 (${hiddenCount})`}
+              <Eye size={14} aria-hidden="true" />{showUnobtained ? '仅看已得' : `查未得 (${hiddenCount})`}
             </button>
           )}
           <button className="ink-action" onClick={() => openSheet('gear:ledger')}>
@@ -652,6 +648,11 @@ export function GearPanel() {
                       ))}
                     </div>
                     <p className="v9-depth-note">{NATAL_FORGE_TIERS[tier].desc}</p>
+                    {isNatal && nextCost && <dl className="sheet-metrics num-tabular">
+                      <div><dt>器魄</dt><dd>{state.relicEssence} / {nextCost.essence}</dd></div>
+                      <div><dt>灵石</dt><dd>{formatNumber(state.spiritStones)} / {formatNumber(nextCost.stones)}</dd></div>
+                      <div><dt>灵性</dt><dd>{Math.floor(exp)} / {nextCost.spiritExp}</dd></div>
+                    </dl>}
                     <div className="sheet-actions">
                       {!isNatal && (
                         <button
@@ -670,7 +671,7 @@ export function GearPanel() {
                           disabled={!canForge}
                           onClick={() => state.upgradeNatalWeapon(relic.id)}
                         >
-                          祭炼{nextCost.name} · {nextCost.essence}魄 / {formatNumber(nextCost.stones)}石 / {nextCost.spiritExp}灵性
+                          祭炼至{nextCost.name}
                         </button>
                       )}
                       {canDissolve && (
@@ -678,7 +679,7 @@ export function GearPanel() {
                           type="button"
                           className="ink-action"
                           onClick={() => { if (state.dissolveIdleRelic(relic.id)) closeSheet(); }}
-                          title="永久保留万象图鉴与历史定轨 UP 资格"
+                          title="保留万象图鉴与寻宝定轨资格"
                         >
                           炼魄归元 +{relicDissolveEssence(state, relic.id)} 器魄（留图鉴）
                         </button>
@@ -883,7 +884,7 @@ export function GearPanel() {
             <button
               type="button"
               data-guide={`gear-technique-${technique.id}`}
-              className="ink-primary"
+              className={equippedTechnique ? 'ink-action' : 'ink-primary'}
               disabled={learned ? !canRun : !canLearn}
               onClick={() => {
                 if (learned) state.toggleEquipTechnique(technique.id);

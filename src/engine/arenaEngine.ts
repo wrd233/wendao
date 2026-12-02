@@ -75,9 +75,10 @@ export function pactRewardPreview(masterId: MasterId, pactCount: number, calamit
   if (pactCount <= 0) return { stones: 0, tokens: 0, reforgeStones: 0 };
   const master = ARENA_MASTER_MAP[masterId];
   const bonus = isNewRecord ? 1.5 : 1;
+  const tier = { ren: .65, di: .85, tian: 1, xian: 1.2 }[master.tier];
   return {
     stones: Math.round(master.reward.stones * .4 * pactCount * bonus),
-    tokens: calamityTokenReward(Math.ceil((2 + pactCount) * pactCount * (isNewRecord ? 1.25 : .75)), calamityLevel),
+    tokens: calamityTokenReward(Math.ceil((2 + pactCount) * pactCount * tier * (isNewRecord ? 1.25 : .6)), calamityLevel),
     reforgeStones: Math.max(1, Math.round(pactCount * (isNewRecord ? 2 : 1))),
   };
 }
@@ -344,7 +345,7 @@ export class ArenaGauntlet {
 
 export function gauntletPayout(realmIndex: number, lifeGauntletWins: number, calamityLevel: number, rounds: number = ARENA_GAUNTLET.length) {
   const firstThisLife = lifeGauntletWins === 0;
-  const scale = rounds / 5;
+  const scale = rounds <= 5 ? (rounds / 5) ** 1.5 : 1 + (rounds - 5) * .24;
   return {
     stones: Math.round((firstThisLife ? 1400 : 750) * realmIndex * scale),
     tokens: calamityTokenReward(Math.max(2, Math.round((firstThisLife ? 24 : 10) * scale)), calamityLevel),

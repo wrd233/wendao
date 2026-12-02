@@ -127,7 +127,7 @@ export function singularityStatus(state: GameState, id: SingularityId) {
     case 'meridian_innate':
       requirements = [
         need('贯通三层经脉', state.unlockedMeridians.length, ALL_MERIDIANS.length),
-        need('周天超频阶数', state.meridianOverclockLevel, threshold(12)),
+        need('经脉灵纹阶数', state.meridianOverclockLevel, threshold(12)),
         need('灵力淬体', state.bodyTemperExp, threshold(MORTAL_TEMPER_GOAL)),
       ];
       break;

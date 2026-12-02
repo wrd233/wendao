@@ -211,7 +211,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         <Stamp size={15} aria-hidden="true" />拓印
       </button>
       <button className="ink-action" onClick={() => openSheet(hud.running ? 'combat:status' : 'combat:prepare')}>
-        <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '备战'}
+        <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '选层与备战'}
       </button>
       {!hud.running && <button className={`ink-action ${rewardFlash}`} onClick={() => openSheet('combat:milestones')}>镇妖碑</button>}
       {hud.running && <button className="ink-action tower-retreat" onClick={() => engineRef.current?.stopRun()} aria-label="撤退结算战利品">
@@ -345,7 +345,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         <dl className="sheet-metrics num-tabular">
           <div><dt>当前层数</dt><dd>{hud.wave}</dd></div>
           <div><dt>护体气血</dt><dd>{hud.playerHp} / {hud.playerMaxHp}</dd></div>
-          <div><dt>实时 DPS</dt><dd>{formatNumber(hud.dpsEstimate)}</dd></div>
+          <div><dt>每秒伤害</dt><dd>{formatNumber(hud.dpsEstimate)}</dd></div>
           <div><dt>剑意</dt><dd>{hud.swordIntentStacks} / 8</dd></div>
           <div><dt>本局斩妖</dt><dd>{hud.kills}</dd></div>
           <div><dt>待结算灵石</dt><dd>{formatNumber(hud.runLoot.spiritStones)}</dd></div>
@@ -357,10 +357,6 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         ))}</ul> : <p>每破 2 层抽取一枚机缘签。</p>}
       </InkSheet>}
       {sheet === 'combat:prepare' && <InkSheet id="combat:prepare" title="入塔准备">
-        <button className="ink-action" onClick={() => openSheet('combat:milestones')}><Stamp size={15} aria-hidden="true" />查看镇妖碑秘宝</button>
-        <p><TermText text={segment.description} /></p>
-        <p>移动指针御风。躲开妖王的扇斩、落雷、妖环与冲锋可蓄积神通。妖王剩半血时会暴走。按空格或点按充满的神通可打断蓄势，并驱散近身妖弹。</p>
-        <p>疾影妖狼从侧翼逼近，玄甲盾妖抵御剑伤。朱焰妖师停步发射慢弹，噬灵蛊母倒下后会放出小蛊。</p>
         <label className="sheet-field">入塔起始层
           <select className="ink-select" value={checkpoint ?? ''} onChange={(event) => chooseTowerStart(event.target.value ? Number(event.target.value) : null)}>
             <option value="">自动续战 · 第 {latest} 层</option>
@@ -377,6 +373,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
           </label>
           <button className="ink-action self-end" type="submit">选定层数</button>
         </form>}
+        <button className="ink-action" onClick={() => openSheet('combat:milestones')}><Stamp size={15} aria-hidden="true" />查看镇妖碑秘宝</button>
+        <p><TermText text={segment.description} /></p>
+        <p>移动指针御风。躲开妖王的扇斩、落雷、妖环与冲锋可蓄积神通。妖王剩半血时会暴走。按空格或点按充满的神通可打断蓄势，并驱散近身妖弹。</p>
+        <p>疾影妖狼从侧翼逼近，玄甲盾妖抵御剑伤。朱焰妖师停步发射慢弹，噬灵蛊母倒下后会放出小蛊。</p>
         <p><TermText text={`已拓 ${imprintedSweepWave} 层 · 最高 ${bestTowerWave} 层。拓印后，闭关可按新层数扫荡。`} /></p>
         <h3>入塔法宝 · {equippedRelics.length}/{relicLimit}</h3>
         <div className="tile-grid">

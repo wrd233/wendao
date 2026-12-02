@@ -35,6 +35,7 @@ import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
 import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
+import { InkSheet } from '../modals/InkSheet';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 
 type ArenaMasterEntry = (typeof ARENA_MASTERS)[number];
@@ -97,7 +98,7 @@ interface ActiveGauntletState {
 }
 
 export function ArenaPanel() {
-  const { openSheet } = useSceneUi();
+  const { sheet, openSheet, closeSheet } = useSceneUi();
   const realmIndex = useGameStore((s) => s.realmIndex);
   const ascensionCount = useGameStore((s) => s.ascensionCount);
   const defeatedMasters = useGameStore((s) => s.defeatedMasters);
@@ -314,7 +315,7 @@ export function ArenaPanel() {
               opponentTag={`第 ${stage + 1} 轮`}
               victoryStamp={view.result === 'victory' ? '定鼎' : '过关'}
               victoryHeadline={view.result === 'victory' ? '五战定鼎 · 群英伏首' : `第 ${stage + 1} 轮告捷`}
-              victorySubline={view.result === 'victory' ? '连破五位当世天骄，肉鸽构筑圆满！' : '气血与神通怒气已承接。'}
+              victorySubline={view.result === 'victory' ? '连破五位当世天骄，独占擂首！' : '气血与神通怒气已承接。'}
               victoryBadges={clearBadges}
               defeatTip={isEndless && view.stage > 0 ? `无尽攀榜止步第 ${view.stage + 1} 轮，已结算前 ${view.stage} 轮阶梯悬赏！` : '连斩考验续航与临场悟道签搭配，可先配护盾/回血签再冲高轮！'}
               primaryVictoryAction={
@@ -428,11 +429,31 @@ export function ArenaPanel() {
             江湖三榜
           </button>
           <button type="button" className="ink-action" aria-pressed={mode === 'gauntlet'} onClick={() => setMode('gauntlet')}>
-            <Swords size={13} aria-hidden="true" />肉鸽连斩
+            <Swords size={13} aria-hidden="true" />论道连斩
           </button>
         </div>
       }
     >
+      {sheet === 'arena:pacts' && canUsePacts && selectedUnlocked && (
+        <InkSheet id="arena:pacts" title="自选论道血契" eyebrow={selectedMaster.name}>
+          <div className="v9-pact-grid">
+            {ARENA_PACTS.map((pact) => (
+              <button key={pact.id} type="button" className={`v9-pact-pill ${activePacts.includes(pact.id) ? 'is-on' : ''}`}
+                aria-pressed={activePacts.includes(pact.id)} onClick={() => togglePact(pact.id)}>
+                <strong>{pact.name}</strong><small>{pact.desc}</small>
+              </button>
+            ))}
+          </div>
+          {activePacts.length > 0 && <p className="num-tabular">
+            破契加赏：寻仙令 {pactPreview.tokens} 枚 · 洗练石 {pactPreview.reforgeStones} 枚 · 灵石 {formatNumber(pactPreview.stones)}
+          </p>}
+          <div className="sheet-actions">
+            <button type="button" className="ink-primary" onClick={closeSheet}>
+              {activePacts.length ? `带 ${activePacts.length} 契返回` : '返回论道榜'}
+            </button>
+          </div>
+        </InkSheet>
+      )}
       {mode === 'gauntlet' ? (
         <div className="arena-gauntlet-stage" data-local-scroll>
           <article className="arena-focus-card arena-gauntlet-card">
@@ -445,12 +466,12 @@ export function ArenaPanel() {
               <div className="arena-focus-title">
                 <div className="arena-focus-badges">
                   <span className="ink-tag ink-tag-gold">{getRealmByIndex(ARENA_GAUNTLET.unlockRealm).name}开启</span>
-                  <span className="ink-tag ink-tag-jade"><Heart size={11} aria-hidden="true" />血量与怒气继承 · 3选1悟道签</span>
+                  <span className="ink-tag ink-tag-jade"><Heart size={11} aria-hidden="true" />每胜一轮，选一枚悟道签</span>
                   {gauntletWins > 0 && <span className="ink-tag num-tabular">本世定鼎 {gauntletWins} 轮</span>}
                 </div>
                 <h3>
-                  {gauntletMode === 'five' ? '群英五轮定鼎赛' : '无尽攀榜肉鸽擂台'}
-                  <small>每胜一轮三选一临场悟道签，构筑丝滑连招越战越强</small>
+                  {gauntletMode === 'five' ? '群英五轮定鼎赛' : '无尽攀榜'}
+                  <small>连胜选签，保留气血与怒气</small>
                 </h3>
               </div>
             </div>
@@ -500,7 +521,6 @@ export function ArenaPanel() {
                 <Swords size={17} aria-hidden="true" />
                 <span>{gauntletUnlocked ? (gauntletMode === 'five' ? '启五轮定鼎' : '启无尽攀榜') : `修至${getRealmByIndex(ARENA_GAUNTLET.unlockRealm).name}开启`}</span>
               </button>
-              <p className="arena-cta-hint">轮间继承气血与神通怒气，每胜一轮弹 3 选 1 临场悟道签即时生效！</p>
             </div>
           </article>
         </div>
@@ -547,42 +567,18 @@ export function ArenaPanel() {
               </div>
             </div>
 
-            {/* 论道血契（击败该天骄后解锁 1-4 条自选极限挑战） */}
             {canUsePacts && selectedUnlocked && (
-              <div className="arena-section-block v9-pact-box">
-                <span className="arena-block-label">
-                  <Flame size={13} aria-hidden="true" />论道血契（自选 {activePacts.length}/4 · 最高金印 {pactBest}/4）
-                </span>
-                <div className="v9-pact-grid">
-                  {ARENA_PACTS.map((pact) => {
-                    const on = activePacts.includes(pact.id);
-                    return (
-                      <button
-                        key={pact.id}
-                        type="button"
-                        className={`v9-pact-pill ${on ? 'is-on' : ''}`}
-                        aria-pressed={on}
-                        title={pact.desc}
-                        onClick={() => togglePact(pact.id)}
-                      >
-                        <strong>{pact.name}</strong>
-                        <small>{pact.desc}</small>
-                      </button>
-                    );
-                  })}
-                </div>
-                {activePacts.length > 0 && (
-                  <p className="v9-depth-note num-tabular">
-                    破契加赏：论道令 +{pactPreview.tokens} · 洗练石 +{pactPreview.reforgeStones} · 灵石 +{formatNumber(pactPreview.stones)}
-                  </p>
-                )}
+              <div className="arena-section-block">
+                <button type="button" className="ink-action" onClick={() => openSheet('arena:pacts')}>
+                  <Flame size={13} aria-hidden="true" />论道血契 · {activePacts.length} 条已选
+                </button>
               </div>
             )}
 
             <div className="arena-section-block arena-prize-block">
               <span className="arena-block-label">
                 <Trophy size={13} aria-hidden="true" />
-                {selectedDefeated ? '本世首胜已领（可签血契再获重赏）' : '论道赏赐'}
+                {selectedDefeated ? '本世首胜已领' : '论道赏赐'}
               </span>
               <div className={`arena-prize-grid num-tabular ${selectedDefeated && activePacts.length === 0 ? 'is-claimed' : ''}`}>
                 <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>

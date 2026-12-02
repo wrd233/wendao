@@ -1562,7 +1562,7 @@ export class DuelEngine {
   private finish(result: DuelResult) {
     this.result = result;
     setBattleActive(this, false);
-    const mastery = Math.floor(this.masteryAcc + (result === 'victory' ? 18 : 4));
+    const mastery = Math.floor(this.masteryAcc + (result === 'victory' ? 18 + Math.min(18, Math.floor(4 * Math.log2(1 + this.challenger.maxHp / 1800))) : 4));
     if (mastery > 0) this.options.onTechniqueMastery?.(mastery);
     this.options.onHud?.(this.getHud());
     this.options.onEnd?.(result);
