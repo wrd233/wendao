@@ -14,7 +14,8 @@ export const alchemyExperimentsUnlocked = (state: GameState) =>
 export const alchemyFireUnlocked = (state: GameState) =>
   state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.learnedRecipes.length > 0 || state.spiritFires.length > 0 || state.reincarnationCount > 0);
 export const starExtensionsUnlocked = (state: GameState) =>
-  state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.unlockedTalents.length >= 6 || state.reincarnationCount > 0);
+  state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.unlockedTalents.length >= 6 ||
+    state.litConstellations.length > 0 || state.starCoreSockets.some(Boolean) || state.reincarnationCount > 0);
 export function starFusionUnlocked(state: GameState) {
   if (state.realmIndex < GOLDEN_CORE_REALM_INDEX) return false;
   if (state.reincarnationCount > 0) return true;

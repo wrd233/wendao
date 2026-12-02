@@ -1,3 +1,6 @@
+import { SINGULARITIES } from '../../data/singularities';
+import type { SingularityId } from '../../types/game';
+import { SingularityEntry } from './SingularityEntry';
 import { createContext, useContext, type ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { isSceneIntroId } from '../../data/lore';
@@ -60,6 +63,7 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
 }) {
   const { sheet, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
+  const singularity = (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
   const hasIntro = isSceneIntroId(systemKey);
   const infoNotes = !hasIntro ? SCENE_INFO_NOTES[systemKey] : undefined;
   const infoSheetId: SceneSheet | null = hasIntro
@@ -93,7 +97,10 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
         </div>
 
         <div className="scene-topbar-right">
-          {status && <div className="scene-status">{status}</div>}
+          {(status || singularity) && <div className="scene-status">
+            {status}
+            {singularity && <SingularityEntry id={singularity} />}
+          </div>}
           {(infoSheetId || onInfo) && (
             <button
               type="button"

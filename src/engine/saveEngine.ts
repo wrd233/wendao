@@ -118,8 +118,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
   try {
     const data = JSON.parse(raw) as GameState | null;
     if (data?.schemaVersion !== SCHEMA_VERSION) return null;
-    const state = { ...createInitialState(now), ...data };
-    return { ...state, ...transientState, lastSavedAt: Math.min(now, state.lastSavedAt) };
+    return { ...data, ...transientState, lastSavedAt: Math.min(now, data.lastSavedAt) };
   } catch {
     return null;
   }

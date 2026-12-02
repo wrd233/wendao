@@ -1,4 +1,5 @@
-import { marketTokenMultiplier, singularityActive } from '../data/singularities';
+import { awakenSingularity, toggleActiveSingularity } from '../engine/singularityEngine';
+import { marketTokenMultiplier, SINGULARITIES, singularityActive } from '../data/singularities';
 import { successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
@@ -54,7 +55,7 @@ import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, colle
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
-import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, toggleLockBazaarSlot } from '../engine/bazaarEngine';
+import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
@@ -75,7 +76,7 @@ import { appointChiefDisciple, sectInvasionOpponent, recordSectDefense, advanceS
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
-import { canInheritRelic, canReincarnate, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
+import { canInheritRelic, canReincarnate, canReturnToMortalRealm, designateDestiny, reincarnationBagLimits, rerollDestinyChoices,
   resetMortalLife } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
@@ -87,7 +88,7 @@ import {
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
 import type { BazaarPayment, DrawResultItem, TreasureCurrency, TreasureKind } from '../types/market';
-import type { ArchetypeTag, FireMode, GameState, LongevityChestRewards, SceneIntroId, SystemId } from '../types/game';
+import type { ArchetypeTag, FireMode, GameState, LifeDoctrine, LongevityChestRewards, SceneIntroId, SingularityId, SystemId } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
@@ -108,6 +109,7 @@ function loadSavedState(): { state: GameState; saveStatus: SaveStatus } {
 type SaveStatus = 'ready' | 'invalid' | 'unavailable';
 
 interface GameSession {
+  nextLifeDoctrine: LifeDoctrine;
   saveStatus: SaveStatus;
   saveEpoch: number;
 }
@@ -201,6 +203,9 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
 }
 
 export interface GameActions {
+  awakenSingularity: (id: SingularityId) => boolean;
+  toggleActiveSingularity: (id: SingularityId) => boolean;
+  selectLifeDoctrine: (doctrine: LifeDoctrine) => void;
   tick: (dtSec: number) => void;
   unlockTalent: (nodeId: string) => boolean;
   lightConstellation: (id: ConstellationId) => boolean;
@@ -350,6 +355,7 @@ const loaded = loadSavedState();
 
 export const useGameStore = create<GameState & GameActions & GameSession>((set, get) => ({
   ...loaded.state,
+  nextLifeDoctrine: 'free',
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
 
@@ -503,6 +509,35 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }
     }
     get().saveNow();
+  },
+
+  awakenSingularity: (id) => {
+    const state = get();
+    if (isBattleActive()) return false;
+    const patch = awakenSingularity(state, id);
+    if (!patch) return false;
+    const next = { ...state, ...patch };
+    set({ ...patch, bazaar: id === 'market_tycoon' ? syncTycoonOddity(next) : state.bazaar,
+      logs: [makeLog('breakthrough', `大道极境觉醒【${SINGULARITIES[id].name}】。`), ...state.logs].slice(0, 40) });
+    inkSynth.playBreakthrough();
+    get().saveNow();
+    return true;
+  },
+
+  toggleActiveSingularity: (id) => {
+    const state = get();
+    if (isBattleActive()) return false;
+    const activeSingularities = toggleActiveSingularity(state, id);
+    if (!activeSingularities) return false;
+    set({ activeSingularities, bazaar: id === 'market_tycoon'
+      ? syncTycoonOddity({ ...state, activeSingularities }) : state.bazaar });
+    get().saveNow();
+    return true;
+  },
+
+  selectLifeDoctrine: (doctrine) => {
+    const state = get();
+    if (canReincarnate(state) || canReturnToMortalRealm(state)) set({ nextLifeDoctrine: doctrine });
   },
 
   setActiveTab: (tab) => {
@@ -689,9 +724,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   buyBazaarSlot: (index) => {
-    const next = buyBazaarSlot(get(), index);
+    const state = get();
+    const next = buyBazaarSlot(state, index);
     if (!next) return false;
-    set(next);
+    set(singularityActive(state, 'market_tycoon') ? { ...next, bazaar: syncTycoonOddity({ ...state, ...next }) } : next);
     get().saveNow();
     return true;
   },
@@ -1596,9 +1632,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   performReincarnation: (trialId = null, calamityLevel = 0) => {
     const state = get();
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
-    const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel);
+    const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine);
     inkSynth.playBreakthrough();
-    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+    set({ ...next, nextLifeDoctrine: 'free', saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
     return true;
@@ -1762,9 +1798,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   beginMortalEpoch: (trialId = null, calamityLevel = 0) => {
     const state = get();
     if (isBattleActive()) return false;
-    const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel);
+    const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine);
     if (!next) return false;
-    set({ ...next, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+    set({ ...next, nextLifeDoctrine: 'free', saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
     return true;
@@ -1808,14 +1844,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
+    set({ ...next, nextLifeDoctrine: 'free', saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
     return true;
   },
 
   hardReset: () => {
     const initial = createInitialState();
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
+    set({ ...initial, nextLifeDoctrine: 'free', saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
     get().saveNow();
   },
 }));

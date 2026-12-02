@@ -1,3 +1,5 @@
+import { LIFE_DOCTRINES } from '../../data/singularities';
+import type { LifeDoctrine } from '../../types/game';
 import { useState } from 'react';
 import { CheckCircle2, CloudFog, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINIES, DESTINY_MAP } from '../../data/destinies';
@@ -120,6 +122,7 @@ export function PrestigePanel() {
       <span className="ink-tag ink-tag-violet num-tabular">
         {pending ? `第 ${state.reincarnationCount + 1} 世` : `道果 ${state.daoFruits}`}
       </span>
+      <span className="ink-tag">{LIFE_DOCTRINES[state.lifeDoctrine]}</span>
       {!pending && state.calamityLevel > 0 && (
         <span className="ink-tag ink-tag-gold">{CALAMITY_LABELS[state.calamityLevel]}劫</span>
       )}
@@ -445,6 +448,17 @@ export function PrestigePanel() {
         </div>
         <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
         {calamityDial}
+        <label>
+          下一世道途{' '}
+          <select className="ink-action" value={state.nextLifeDoctrine}
+            onChange={(event) => state.selectLifeDoctrine(event.currentTarget.value as LifeDoctrine)}>
+            {(Object.keys(LIFE_DOCTRINES) as LifeDoctrine[]).map((id) =>
+              <option key={id} value={id}>{LIFE_DOCTRINES[id]}</option>)}
+          </select>
+        </label>
+        {state.nextLifeDoctrine === 'polymath' && <p>加算收益 +45%，多 1 席极境印，双印起触发 ×1.28 共鸣。</p>}
+        {state.nextLifeDoctrine !== 'free' && state.nextLifeDoctrine !== 'polymath' &&
+          <p>本系极境门槛 −25%，深挖耗材 −20%，本系极境乘区 ×1.35。</p>}
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>整点行囊</button>
           <button className="ink-action" onClick={() => openSheet('prestige:trials')}>选择试炼</button>

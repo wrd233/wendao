@@ -47,7 +47,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     icon: Swords,
     x: 80,
     y: 49,
-    reveal: (s) => s.unlockedMeridians.length > 1 || s.bestTowerWave > 0 || s.realmIndex > 0 || s.reincarnationCount > 0,
+    reveal: () => true,
   },
   {
     id: 'arena',

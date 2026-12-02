@@ -1,6 +1,6 @@
 import { POCKET_CORE_LIMIT, POCKET_MIN_QI_PER_SEC } from '../data/balance';
 import { POCKET_CORE_BUILDING } from '../data/buildings';
-import { VOID_REALM_INDEX } from '../data/realms';
+import { pocketCoresUnlocked } from './progressionUnlocks';
 import type { CaveCellState, GameState, PocketCore } from '../types/game';
 import { canPlaceFootprint } from './caveFootprint';
 import { createEmptyCaveGrid, evaluateGameCave } from './caveGrid';
@@ -25,7 +25,7 @@ export function inspectPocketSeal(state: GameState, cave = evaluateGameCave(stat
   const absorbed = state.pocketCores.filter((core) => installed.has(core.id));
   const retained = state.pocketCores.filter((core) => !installed.has(core.id));
   const slots = CORE_SLOTS.filter((slot) => !retained.some((core) => core.id === slot));
-  const reason: 'realm' | 'cycle' | 'output' | 'capacity' | null = state.realmIndex < VOID_REALM_INDEX ? 'realm' : !cave.hasFiveElementCycle ? 'cycle' :
+  const reason: 'realm' | 'cycle' | 'output' | 'capacity' | null = !pocketCoresUnlocked(state) ? 'realm' : !cave.hasFiveElementCycle ? 'cycle' :
     cave.totalQiPerSec < POCKET_MIN_QI_PER_SEC ? 'output' : slots.length === 0 ? 'capacity' : null;
   const generation = Math.min(Number.MAX_SAFE_INTEGER, 1 + highestPocketGeneration({ pocketCores: absorbed }));
   return {
@@ -52,7 +52,7 @@ export function sealPocketCosmos(state: GameState, slot?: number) {
 }
 
 export function placePocketCore(state: GameState, id: number, row: number, col: number): CaveCellState[][] | null {
-  if (!state.unlockedSystems.includes('cave') || !canPlaceFootprint(state.caveGrid, POCKET_CORE_BUILDING, { row, col }) ||
+  if (!pocketCoresUnlocked(state) || !canPlaceFootprint(state.caveGrid, POCKET_CORE_BUILDING, { row, col }) ||
     !state.pocketCores.some((core) => core.id === id) || installedPocketIds(state.caveGrid).has(id)) return null;
   return replaceCell(state.caveGrid, { row, col, buildingId: POCKET_CORE_BUILDING, level: 1, pocketCoreId: id });
 }

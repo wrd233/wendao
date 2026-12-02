@@ -1,3 +1,4 @@
+import { singularityActive } from '../../data/singularities';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { useMemo, useState } from 'react';
 import {
@@ -27,7 +28,6 @@ import {
   HEAVEN_EXCHANGE_COST,
   MAX_ITEM_STARS,
   TECHNIQUE_TREASURE_RARITIES,
-  TREASURE_DRAW_COST,
   TREASURE_POOL,
 } from '../../data/gacha';
 import { HERB_MAP } from '../../data/herbs';
@@ -39,7 +39,7 @@ import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
 import { bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
-import { marketFortune, treasurePityLimits, treasureUpStatus } from '../../engine/gachaEngine';
+import { marketFortune, treasureDrawUnitCost, treasurePityLimits, treasureUpStatus } from '../../engine/gachaEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
 import type { BazaarPayment, BazaarSlot, DrawResultItem, TreasureCurrency, TreasureKind } from '../../types/market';
@@ -245,9 +245,10 @@ export function MarketPanel() {
 
   const activeSlotIndex = sheet?.startsWith('market:slot:') ? Number(sheet.slice('market:slot:'.length)) : -1;
   const now = Date.now();
-  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex, now) : undefined;
-  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX, now);
-  const oddityTime = oddity?.sold ? '已入囊' : oddity?.locked ? '已留宝' :
+  const tycoon = singularityActive(state, 'market_tycoon');
+  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex, now, tycoon) : undefined;
+  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX, now, tycoon);
+  const oddityTime = oddity?.sold ? '已入囊' : oddity?.locked ? '已留宝' : tycoon ? '常驻半价' :
     bazaar.oddity ? formatDuration((bazaar.oddity.expiresAt - now) / 1000) : '';
   const shelf = bazaar.slots.map((slot, index) => ({ slot, index }));
   if (oddity) shelf.push({ slot: oddity, index: ODDITY_SLOT_INDEX });
@@ -257,7 +258,7 @@ export function MarketPanel() {
   const pity = treasurePityLimits(state);
   const epicLeft = Math.max(1, pity.epic - gacha.pityEpic);
   const mythicLeft = Math.max(1, pity.mythic - gacha.pityMythic);
-  const singleCost = TREASURE_DRAW_COST[currency];
+  const singleCost = treasureDrawUnitCost(state, currency);
   const tenCost = singleCost * 10;
   const walletBalance = currency === 'token' ? state.immortalSeekTokens : state.spiritStones;
   const canSingle = walletBalance >= singleCost;
@@ -315,7 +316,7 @@ export function MarketPanel() {
     setReveal({ items: [result], count: 1, currency: 'token', source: 'exchange' });
   }
 
-  const revealCostPerDraw = reveal ? TREASURE_DRAW_COST[reveal.currency] : 0;
+  const revealCostPerDraw = reveal ? treasureDrawUnitCost(state, reveal.currency) : 0;
   const revealRepeatCost = reveal ? reveal.count * revealCostPerDraw : 0;
   const revealWallet = reveal ? (reveal.currency === 'token' ? state.immortalSeekTokens : state.spiritStones) : 0;
   const canRevealAgain = !!reveal && reveal.source === 'draw' && revealWallet >= revealRepeatCost;

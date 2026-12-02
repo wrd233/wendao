@@ -1,3 +1,5 @@
+import { hasGreaterMeridianRoute } from '../../engine/meridianEngine';
+import { singularityActive } from '../../data/singularities';
 import { useRef, useState } from 'react';
 import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -219,12 +221,13 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           <div className="meridian-route-bar" role="group" aria-label="大周天行气路线">
             {ROUTE_ORDER.map((id) => {
               const info = GREATER_MERIDIAN_ROUTES[id];
-              const active = state.greaterMeridianRoute === id;
+              const active = hasGreaterMeridianRoute(state, id);
               return (
                 <button
                   key={id}
                   type="button"
                   aria-pressed={active}
+                  disabled={singularityActive(state, 'meridian_innate')}
                   className={`ink-action meridian-route-pill ${active ? 'is-active' : ''} ${!greatCycleOpen ? 'is-locked' : ''}`}
                   title={greatCycleOpen ? info.description : '需先贯通奇经八脉「任督·大周天」'}
                   onClick={() => handleSelectRoute(id)}

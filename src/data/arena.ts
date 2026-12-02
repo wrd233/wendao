@@ -126,8 +126,10 @@ const masterEntries = Object.entries(masters);
 export const ARENA_MASTERS = masterEntries.map(([id, master], index): ArenaMaster & { id: MasterId } => ({
   id: id as MasterId, ...master,
   daoPressureTier: index >= masterEntries.length - 3 ? 2 : 0,
-  maxHp: Math.round(440 * (master.maxHp / 440) ** .68 * realmForce(master.realmIndex) ** .20),
-  damage: Math.round(19 * (master.damage / 19) ** .78 * realmForce(master.realmIndex) ** .025),
+  maxHp: Math.round(3300 * (master.maxHp / 440) ** .68 * realmForce(master.realmIndex) ** .20 *
+    (master.realmIndex === 5 && master.style === 'thunder' ? 1.24 : master.realmIndex === 4 && master.style === 'formation' ? 1.16 : 1)),
+  damage: Math.round(12.2 * (master.damage / 19) ** .78 * realmForce(master.realmIndex) ** .025 *
+    (master.arenaTheme === 'venom' ? .83 : 1)),
 }));
 export const ARENA_MASTER_MAP = Object.fromEntries(ARENA_MASTERS.map((master) => [master.id, master])) as
   Record<MasterId, (typeof ARENA_MASTERS)[number]>;

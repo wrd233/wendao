@@ -17,6 +17,8 @@ describe('V19 存档', () => {
       gacha: { ...base.gacha, upRelicId: 'relic_star_sail', upTechniqueId: 'tech_moon_guard', upMissTechnique: 1 },
       calamityLevel: 3, maxCalamityCleared: 2, clearedKarmaRealms: ['sword_abyss'], defeatedMasters: ['lu_qingsong'],
       lifeDefeatedMasters: ['lu_qingsong'], lifeGauntletWins: 1,
+      lifeDoctrine: 'polymath', awakenedSingularities: ['meridian_innate'], activeSingularities: ['meridian_innate'],
+      everAwakenedSingularities: ['meridian_innate', 'cave_world'], alchemyBrewCount: 13, marketTurnover: 8200,
     };
     const plan = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', .03, evaluateCaveGrid(state.caveGrid));
     state.alchemy.batch = { ...plan, elapsedSec: 3.4 };

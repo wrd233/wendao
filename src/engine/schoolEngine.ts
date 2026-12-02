@@ -19,7 +19,7 @@ export function schoolAdmission(state: GameState, id: SchoolId, cave = evaluateG
 }
 
 export function joinSchool(state: GameState, id: SchoolId) {
-  if (state.activeSchoolId || state.realmIndex < 2 || !Object.hasOwn(SCHOOLS, id) || !schoolAdmission(state, id).eligible) return null;
+  if (state.activeSchoolId || !state.unlockedSystems.includes('school') || !Object.hasOwn(SCHOOLS, id) || !schoolAdmission(state, id).eligible) return null;
   return { activeSchoolId: id, schoolRank: SCHOOLS[id].minRealm ? 0 as const : 1 as const };
 }
 

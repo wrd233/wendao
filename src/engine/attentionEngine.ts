@@ -1,7 +1,7 @@
 import { SCHOOL_LIST } from '../data/schools';
 import { schoolAdmission, schoolTrialProgress } from './schoolEngine';
 import { evaluateGameCave } from './caveGrid';
-import { IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
+import { IMMORTAL_REALM_INDEX, REALMS } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
@@ -88,7 +88,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length);
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
-  add('todo', 'cave', '可封装洞天', Number(state.realmIndex >= VOID_REALM_INDEX && !inspectPocketSeal(state).reason));
+  add('todo', 'cave', '可封装洞天', Number(unlocked.has('cave') && !inspectPocketSeal(state).reason));
   add('todo', 'talents', '可分配悟道点', state.talentPoints);
   add('todo', 'talents', '待定向择宝', Number(!!state.pendingCuratedPick));
   if (unlocked.has('school')) {

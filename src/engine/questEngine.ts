@@ -287,6 +287,7 @@ function furnaceRoute(state: GameState, experiment: boolean) {
     return route('alchemy', 'alchemy-experiment', herbs ? `试投${herbs}` : '查看古丹方灵材线索');
   }
   const hasHerbs = hasIngredients(PILL_MAP[state.alchemy.selectedRecipeId], state.herbs);
+  if (experiment && hasHerbs) return route('alchemy', 'furnace-start', `继续炼丹，成丹 ${state.alchemyBrewCount}/5 炉后开启两味试药`);
   return hasHerbs ? route('alchemy', 'furnace-start', '点此投药开炉') : route('alchemy', 'furnace-ingredients', '查看丹方需要的灵草');
 }
 

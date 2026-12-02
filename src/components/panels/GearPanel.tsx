@@ -153,6 +153,7 @@ export function GearPanel() {
   const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
   const library = guide?.anchor === 'gear-inspect' ? 'relic' : tab;
 
+  const setAndRefineUnlocked = gearRefiningUnlocked(state);
   const sets = activeGearSets(state);
   const hasWildcard = state.equippedRelics.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard');
   const phantomBadge = (id: string) => state.phantomRelicIds.includes(id) ? '虚影 ' + phantomStage(state, id) + '/4' : undefined;
@@ -164,7 +165,7 @@ export function GearPanel() {
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
   const pendingRoll = state.pendingRelicRoll;
   const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
-  const reforgePrice = relic && gearRefiningUnlocked(state) ? reforgeCost(relic.id, state) : null;
+  const reforgePrice = relic && setAndRefineUnlocked ? reforgeCost(relic.id, state) : null;
   const canReforge = reforgePrice && state.spirit >= reforgePrice.spirit && state.spiritStones >= reforgePrice.stones;
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 
@@ -383,7 +384,7 @@ export function GearPanel() {
           {library === 'relic' && (
             <>
               <span className="gear-bar-sep" aria-hidden="true" />
-              {RELIC_FILTERS.map((f) => (
+              {RELIC_FILTERS.filter(({ id }) => id !== 'sets' || setAndRefineUnlocked).map((f) => (
                 <button
                   key={f.id}
                   type="button"
@@ -440,7 +441,7 @@ export function GearPanel() {
       </div>
 
       {/* 套装详情抽屉 */}
-      {sheet && selectedSet && (() => {
+      {sheet && setAndRefineUnlocked && selectedSet && (() => {
         const active = sets.find((s) => s.id === selectedSet.id);
         const count = active?.count ?? 0;
         return (
@@ -555,7 +556,7 @@ export function GearPanel() {
                 <span>灵性 {Math.floor(exp)}{level < MAX_RELIC_LEVEL ? ` / ${(level + 1) ** 2 * 25}` : ' · 圆满'}</span>
               </div>
 
-              {comparison ? (
+              {setAndRefineUnlocked && (comparison ? (
                 <>
                   <div className="reforge-v5-comparison">
                     <AffixStrip title="原副词条" affixes={state.relicAffixes[relic.id]} />
@@ -590,7 +591,7 @@ export function GearPanel() {
                     )}
                   </div>
                 </>
-              )}
+              ))}
 
               {inscription && (
                 <div className={`sheet-inscription ${inscription.id === 'set_wildcard' ? 'is-wildcard' : ''}`}>

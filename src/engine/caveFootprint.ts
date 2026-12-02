@@ -1,3 +1,4 @@
+import { caveExpansionUnlocked } from './progressionUnlocks';
 import { CAVE_BUILDING_MAP } from '../data/buildings';
 import type { CaveCellState, GameState } from '../types/game';
 import type { GridPosition } from './caveGrid';
@@ -59,8 +60,8 @@ export function moveCaveFootprint(grid: CaveCellState[][], origin: GridPosition,
 }
 
 export function canExpandCave(state: GameState) {
-  const { realm, size, stones, qi } = CAVE_EXPANSION;
-  return state.caveGrid.length < size && state.realmIndex >= realm && state.spiritStones >= stones && state.qi >= qi;
+  const { size, stones, qi } = CAVE_EXPANSION;
+  return state.caveGrid.length < size && caveExpansionUnlocked(state) && state.spiritStones >= stones && state.qi >= qi;
 }
 
 export function expandCave(state: GameState) {
