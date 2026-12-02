@@ -420,18 +420,19 @@ export function GearPanel() {
               </li>
             </ul>
             <div className="gear-set-piece-list">
-              {selectedSet.pieces.map(([pieceId, pieceName], idx) => {
-                const piece = RELIC_MAP[pieceId];
-                const isOwned = state.ownedRelics.includes(pieceId);
-                const isEquipped = state.equippedRelics.includes(pieceId);
+              {selectedSet.pieces.map(([pieceId, pieceName]) => {
+                const fullId = `relic_${pieceId}`;
+                const piece = RELIC_MAP[fullId];
+                const isOwned = state.ownedRelics.includes(fullId);
+                const isEquipped = state.equippedRelics.includes(fullId);
                 return (
                   <button
-                    key={pieceId}
+                    key={fullId}
                     type="button"
                     className={`ink-action gear-set-piece ${isEquipped ? 'is-equipped' : isOwned ? 'is-owned' : ''}`}
-                    onClick={() => openSheet(`gear:relic:${pieceId}`)}
+                    onClick={() => openSheet(`gear:relic:${fullId}`)}
                   >
-                    <span>{SLOT_LABEL[piece?.slot ?? EQUIPMENT_SLOTS[idx]]}</span>
+                    <span>{SLOT_LABEL[piece.slot]}</span>
                     <strong>{pieceName}</strong>
                     <small>{isEquipped ? '已穿戴' : isOwned ? '在匣中' : '未得'}</small>
                   </button>

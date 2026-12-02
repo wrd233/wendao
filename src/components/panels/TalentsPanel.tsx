@@ -85,6 +85,11 @@ function mapCoord(x: number, y: number) {
   return { x: 6 + x * 0.87, y: 12 + y * 0.76 };
 }
 
+const CONSTELLATION_POINTS = CONSTELLATIONS.map((star, index) => {
+  const angle = (index / CONSTELLATIONS.length) * 2 * Math.PI - Math.PI / 2;
+  return { star, x: 50 + Math.cos(angle) * 39, y: 50 + Math.sin(angle) * 39 };
+});
+
 function nodeEdges(node: TalentNode, branchNodes: readonly TalentNode[]): string[] {
   const ids = new Set(branchNodes.map((entry) => entry.id));
   const sources: string[] = [];
@@ -315,74 +320,71 @@ export function TalentsPanel() {
     return (
       <div
         className="talent-canvas talent-v5-stars is-constellation-wheel"
+        data-local-scroll
         style={{ '--branch-pigment': '#e5b95c', '--branch-glow': '#e5b95c55' } as CSSProperties}
       >
-        <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <circle cx="50" cy="50" r="39" className="talent-constellation-halo" />
-          <circle cx="50" cy="50" r="24" className="talent-constellation-halo is-outer" />
-          {CONSTELLATIONS.map((star, index) => {
-            const angle = (index / CONSTELLATIONS.length) * Math.PI * 2 - Math.PI / 2;
-            const x = 50 + Math.cos(angle) * 39;
-            const y = 50 + Math.sin(angle) * 39;
-            const active = hasConstellation(state, star.id);
+        <div className="constellation-wheel-plane">
+          <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <circle cx="50" cy="50" r="39" className="talent-constellation-halo" />
+            <circle cx="50" cy="50" r="24" className="talent-constellation-halo is-outer" />
+            {CONSTELLATION_POINTS.map(({ star, x, y }) => {
+              const active = hasConstellation(state, star.id);
+              const lit = state.litConstellations.includes(star.id);
+              return (
+                <line
+                  key={star.id}
+                  x1="50"
+                  y1="50"
+                  x2={x}
+                  y2={y}
+                  className={`talent-edge ${active ? 'is-lit' : lit ? 'is-ready' : 'is-locked'}`}
+                  vectorEffect="non-scaling-stroke"
+                />
+              );
+            })}
+          </svg>
+
+          <div className="constellation-center-hub">
+            <strong>十二星宿</strong>
+            <span className="num-tabular">激活 {state.activeConstellations.length} / {maxConstellations}</span>
+            <small className="num-tabular">已点亮 {state.litConstellations.length} / 12</small>
+          </div>
+
+          {CONSTELLATION_POINTS.map(({ star, x, y }) => {
             const lit = state.litConstellations.includes(star.id);
+            const active = hasConstellation(state, star.id);
+            const aff = affinityMap[star.id];
+            const canLight = !lit && aff >= star.affinity && state.talentPoints >= CONSTELLATION_POINT_COST;
+            const status = active ? 'unlocked' : lit || canLight ? 'available' : 'prerequisite';
             return (
-              <line
+              <button
                 key={star.id}
-                x1="50"
-                y1="50"
-                x2={x}
-                y2={y}
-                className={`talent-edge ${active ? 'is-lit' : lit ? 'is-ready' : 'is-locked'}`}
-                vectorEffect="non-scaling-stroke"
-              />
+                type="button"
+                data-status={status}
+                className={`ink-action talent-star-node constellation-node ${active ? 'is-keystone' : ''} ${litPulseId === star.id ? 'is-just-lit' : ''}`}
+                style={{ left: `${x}%`, top: `${y}%` }}
+                onClick={() => openSheet(`talents:star:${star.id}`)}
+                aria-label={`${star.name}，${active ? '已激活' : lit ? '已点亮' : `亲和${aff}/${star.affinity}`}`}
+              >
+                <span className="talent-star-ring" aria-hidden="true">
+                  <span className="talent-star-core">
+                    {active ? <Check size={14} /> : lit ? <Sparkles size={13} /> : <span className="talent-star-rune">{star.name[0]}</span>}
+                  </span>
+                </span>
+                <span className="talent-star-label">
+                  <strong>{star.name}</strong>
+                  {active ? (
+                    <small className="is-jade-tag">在位</small>
+                  ) : lit ? (
+                    <small>已亮</small>
+                  ) : (
+                    <small className="num-tabular">{aff}/{star.affinity}</small>
+                  )}
+                </span>
+              </button>
             );
           })}
-        </svg>
-
-        <div className="constellation-center-hub">
-          <strong>十二星宿</strong>
-          <span className="num-tabular">激活 {state.activeConstellations.length} / {maxConstellations}</span>
-          <small className="num-tabular">已点亮 {state.litConstellations.length} / 12</small>
         </div>
-
-        {CONSTELLATIONS.map((star, index) => {
-          const angle = (index / CONSTELLATIONS.length) * Math.PI * 2 - Math.PI / 2;
-          const x = 50 + Math.cos(angle) * 39;
-          const y = 50 + Math.sin(angle) * 39;
-          const lit = state.litConstellations.includes(star.id);
-          const active = hasConstellation(state, star.id);
-          const aff = affinityMap[star.id];
-          const canLight = !lit && aff >= star.affinity && state.talentPoints >= CONSTELLATION_POINT_COST;
-          const status = active ? 'unlocked' : lit || canLight ? 'available' : 'prerequisite';
-          return (
-            <button
-              key={star.id}
-              type="button"
-              data-status={status}
-              className={`ink-action talent-star-node constellation-node ${active ? 'is-keystone' : ''} ${litPulseId === star.id ? 'is-just-lit' : ''}`}
-              style={{ left: `${x}%`, top: `${y}%` }}
-              onClick={() => openSheet(`talents:star:${star.id}`)}
-              aria-label={`${star.name}，${active ? '已激活' : lit ? '已点亮' : `亲和${aff}/${star.affinity}`}`}
-            >
-              <span className="talent-star-ring" aria-hidden="true">
-                <span className="talent-star-core">
-                  {active ? <Check size={14} /> : lit ? <Sparkles size={13} /> : <span className="talent-star-rune">{star.name[0]}</span>}
-                </span>
-              </span>
-              <span className="talent-star-label">
-                <strong>{star.name}</strong>
-                {active ? (
-                  <small className="is-jade-tag">在位</small>
-                ) : lit ? (
-                  <small>已亮</small>
-                ) : (
-                  <small className="num-tabular">{aff}/{star.affinity}</small>
-                )}
-              </span>
-            </button>
-          );
-        })}
       </div>
     );
   }

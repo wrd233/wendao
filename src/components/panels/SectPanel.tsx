@@ -13,7 +13,9 @@ import {
   SPIRIT_ROOTS,
   SPIRIT_VEINS,
   VEIN_MAP,
+  type SpiritVein,
 } from '../../data/sect';
+import type { DuelOpponent } from '../../engine/combat/duelPatterns';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import {
   availableVein,
@@ -40,6 +42,13 @@ const ROOT_TONES = { metal: 'bone', wood: 'jade', water: 'frost', fire: 'red', e
   InkTone
 >;
 
+interface ActiveDefense {
+  runKey: number;
+  invader: DuelOpponent;
+  veinName: string;
+  veinTier: SpiritVein['tier'];
+}
+
 const VEIN_TIER_LABEL = { 1: '一阶 · 近山', 2: '二阶 · 九州', 3: '三阶 · 仙脉' } as const;
 
 function chiefStyleNote(root: keyof typeof SPIRIT_ROOTS) {
@@ -53,7 +62,7 @@ export function SectPanel() {
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [name, setName] = useState('问鼎宗');
   const [selectedGuard, setSelectedGuard] = useState(0);
-  const [defenseRun, setDefenseRun] = useState(0);
+  const [activeDefense, setActiveDefense] = useState<ActiveDefense | null>(null);
 
   const stats = computeDerivedStats(state);
   const { sect } = state;
@@ -63,6 +72,7 @@ export function SectPanel() {
   const enemy = expedition && VEIN_MAP[expedition.veinId];
   const invasion = state.sectInvasion;
   const invader = sectInvasionOpponent(state);
+  const invadedVein = invasion && VEIN_MAP[invasion.veinId];
   const chief = sect.disciples.find((d) => d.id === state.chiefDiscipleId);
 
   const chosenVein = sheet?.startsWith('sect:vein:') ? VEIN_MAP[sheet.slice('sect:vein:'.length)] : undefined;
@@ -78,27 +88,27 @@ export function SectPanel() {
   const trait = chosenDisciple && DISCIPLE_TRAITS[chosenDisciple.trait];
   const avatarReady = canManifestAtVein(state, stats);
 
-  if (defenseRun > 0 && invader && invasion) {
-    const invadedVein = VEIN_MAP[invasion.veinId];
+  if (activeDefense) {
+    const { runKey, invader, veinName, veinTier } = activeDefense;
     return (
       <SceneFrame
         variant="sect"
-        title={`守山决战 · ${invadedVein?.name ?? sect.name}`}
+        title={`守山决战 · ${veinName}`}
         status={<span className="ink-tag ink-tag-crimson">外宗来犯</span>}
       >
         <DuelStage
-          battleKey={`${invader.id}-${defenseRun}`}
+          battleKey={`${invader.id}-${runKey}`}
           createEngine={(options) => useGameStore.getState().createSectDefenseDuel(options)}
           opponentName={invader.name}
-          opponentTitle={invadedVein?.name}
+          opponentTitle={veinName}
           victoryStamp="镇山"
           victoryHeadline="击退外宗来犯"
           victorySubline="山门灵脉安然无恙，护宗威名远播九州。"
-          victoryBadges={['宗门奇珍', '悟道点 +1', `灵石 +${formatNumber(1400 * (invadedVein?.tier ?? 1))}`]}
+          victoryBadges={['宗门奇珍', '悟道点 +1', `灵石 +${formatNumber(1400 * veinTier)}`]}
           defeatTip="归山调整阵法、任命亲传护法或强化法宝后再行迎战。"
           exitLabel="回到山门"
-          onRematch={() => setDefenseRun((n) => n + 1)}
-          onExit={() => setDefenseRun(0)}
+          onRematch={() => setActiveDefense({ ...activeDefense, runKey: runKey + 1 })}
+          onExit={() => setActiveDefense(null)}
         />
       </SceneFrame>
     );
@@ -274,8 +284,8 @@ export function SectPanel() {
         );
       })()}
 
-      {sheet === 'sect:defense' && invader && invasion && (
-        <InkSheet id="sect:defense" title={invader.name} eyebrow={`外宗来犯 · ${VEIN_MAP[invasion.veinId]?.name}`}>
+      {sheet === 'sect:defense' && invader && invadedVein && (
+        <InkSheet id="sect:defense" title={invader.name} eyebrow={`外宗来犯 · ${invadedVein.name}`}>
           <p>「{invader.openingLine}」</p>
           <ul className="sheet-list">
             {invader.patterns.map((p) => (
@@ -289,7 +299,7 @@ export function SectPanel() {
               className="ink-primary glow-gold-ready"
               onClick={() => {
                 closeSheet();
-                setDefenseRun((n) => n + 1);
+                setActiveDefense({ runKey: 1, invader, veinName: invadedVein.name, veinTier: invadedVein.tier });
               }}
             >
               <Swords size={14} aria-hidden="true" />亲临守山决战

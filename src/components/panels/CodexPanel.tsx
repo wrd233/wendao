@@ -116,6 +116,19 @@ function curioGlyph(source: keyof typeof CURIO_SOURCES): GlyphSpec {
   }
 }
 
+const RECIPE_SHORT_NAMES: Partial<Record<SynthesisRecipeId, string>> = {
+  sword_robe: '青冥剑衣',
+  venom_blade: '九幽蛊刺',
+  storm_armor: '紫霄雷甲',
+  lotus_beads: '莲心火珠',
+  vault_key: '秘库铜钥',
+  old_bell: '远山古钟',
+  rare_reforge: '精炼磨石',
+  mythic_reforge: '重炼磨石',
+  taiji_plan: '太极池图',
+  thunder_plan: '引雷殿图',
+};
+
 function recipeGlyph(kind: (typeof SYNTHESIS_RECIPES)[number]['output'][0]): GlyphSpec {
   switch (kind) {
     case 'core': return { kind: 'sigil', tone: 'gold' };
@@ -394,6 +407,7 @@ export function CodexPanel() {
                 <ItemTile
                   key={recipe.id}
                   name={recipe.name}
+                  short={RECIPE_SHORT_NAMES[recipe.id] ?? recipe.name}
                   glyph={recipeGlyph(recipe.output[0])}
                   rank={recipe.output[0] === 'core' ? 'mythic' : recipe.output[0] === 'relic' || recipe.output[0] === 'curio' ? 'epic' : 'rare'}
                   marked={owned ? 'active' : canCraft ? 'ready' : !realmOk ? 'locked' : undefined}

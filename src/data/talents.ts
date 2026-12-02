@@ -204,20 +204,24 @@ function expandPalace(palace: StarPalace): TalentNode[] {
     x, y, maxRank, cost: suffix === 'apex' ? 3 : 1, keystone: suffix === 'apex',
     ...(suffix === 'apex' ? { description: APEX_EFFECTS[palace] } : {}),
   });
-  const upperTrack = node('upper', upper, stem, 52, 24, firstStat, 1.08, 3);
-  const lowerTrack = node('lower', lower, stem, 52, 76, secondStat, 1.08, 3);
-  const focus = { ...node('focus', merge, stem, 64, 50, firstStat, 1.15),
+  const upperTrack = node('upper', upper, stem, 52, 26, firstStat, 1.08, 3);
+  const lowerTrack = node('lower', lower, stem, 52, 74, secondStat, 1.08, 3);
+  const focus = { ...node('focus', merge, stem, 61, 50, firstStat, 1.15),
     requiresAny: [upperTrack.id, lowerTrack.id] };
   const secondGroup = palace + '_late';
-  const upperFork = { ...node('zenith', upper + '凌霄', focus.id, 76, 28, firstStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
-  const lowerFork = { ...node('nadir', lower + '通幽', focus.id, 76, 72, secondStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
+  const upperFork = { ...node('zenith', upper + '凌霄', focus.id, 77, 26, firstStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
+  const lowerFork = { ...node('nadir', lower + '通幽', focus.id, 77, 74, secondStat, 1.30), exclusiveGroup: secondGroup, cost: 2 };
   return [
-    ...chain.map((old, i) => ({ ...old, x: 5 + i * 7, y: i === 0 || i === chain.length - 1 ? 50 : i % 2 ? 30 : 70 })),
-    ...firstFork.map((old, i) => ({ ...old, x: 31, y: i ? 91 : 9 })),
+    ...chain.map((old, i) => {
+      const x = [5, 16, 16, 31, 31, 43][i];
+      const y = [50, 26, 74, 26, 74, 50][i];
+      return { ...old, x, y };
+    }),
+    ...firstFork.map((old, i) => ({ ...old, x: 30, y: i ? 97 : 3 })),
     upperTrack, lowerTrack, focus, upperFork, lowerFork,
-    node('orbit', merge + '巡天', focus.id, 81, 50, firstStat, 1.10, 3),
-    node('vault', merge + '照玄', focus.id, 88, 50, secondStat, 1.10, 3),
-    { ...node('apex', apexName, palace + '_vault', 98, 50, firstStat, 1.45), apex: true,
+    node('orbit', merge + '巡天', focus.id, 77, 50, firstStat, 1.10, 3),
+    node('vault', merge + '照玄', focus.id, 92, 74, secondStat, 1.10, 3),
+    { ...node('apex', apexName, palace + '_vault', 96, 50, firstStat, 1.45), apex: true,
       requiresAny: [upperFork.id, lowerFork.id],
       requiresEarlierFork: palace },
   ];

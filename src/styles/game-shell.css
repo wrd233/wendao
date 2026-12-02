@@ -151,6 +151,7 @@ body { min-height: 0; }
 }
 .scene-tools button { min-height: 2.4rem; }
 .scene-tools .ink-action, .scene-tools .ink-primary { padding: .3rem .58rem; }
+.scene-tools .ink-seal { display: inline-flex; align-items: center; gap: .32rem; padding: .42rem .78rem; white-space: nowrap; }
 .scene-empty { justify-self: center; align-self: center; color: var(--ink-soft); text-align: center; }
 
 .app-shell .system-navigation {
@@ -544,7 +545,8 @@ body { min-height: 0; }
   position: relative; width: min(100%, 53rem); justify-self: center;
   min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .5rem;
 }
-.codex-volumes { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .27rem; }
+.codex-stage:has(> .codex-volumes) { grid-template-rows: auto auto minmax(0, 1fr); }
+.codex-volumes { display: grid; grid-auto-columns: minmax(max-content, 1fr); grid-auto-flow: column; gap: .27rem; overflow-x: auto; }
 .codex-volumes .ink-action { min-height: 2.25rem; padding: .22rem .18rem; font-size: .82rem; white-space: nowrap; }
 .codex-stage .scene-library { --tile-width: 5.6rem; }
 .clone-podium, .destiny-podium {
@@ -6819,18 +6821,19 @@ body { min-height: 0; }
 }
 
 .talent-canvas.is-palace-web {
-  overflow-x: auto;
-  overflow-y: hidden;
+  overflow: auto;
 }
 .talent-web-plane {
   position: relative;
   width: 100%;
   height: 100%;
-  min-width: 44rem;
 }
-.talent-canvas:not(.is-palace-web) .talent-web-plane {
-  min-width: 0;
+.is-palace-web .talent-web-plane {
+  min-width: 56rem;
+  min-height: 28rem;
 }
+.is-palace-web .talent-star-label { gap: .16rem; padding-inline: .3rem; }
+.is-palace-web .talent-star-node .talent-star-label strong { font-size: .75rem; }
 
 .talent-rank-pips {
   position: absolute;
@@ -6890,6 +6893,28 @@ body { min-height: 0; }
 }
 .talent-palace-footer strong { color: #e5b95c; }
 
+.talent-canvas.is-constellation-wheel {
+  container-type: size;
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  overflow: auto;
+}
+.constellation-wheel-plane {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  min-width: 25rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.constellation-node .talent-star-label {
+  position: absolute;
+  top: calc(100% + .15rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.constellation-node.is-keystone .talent-star-label { top: calc(100% + .3rem); }
+
 .constellation-center-hub {
   position: absolute;
   left: 50%;
@@ -6914,6 +6939,54 @@ body { min-height: 0; }
 }
 .constellation-center-hub span { font-size: .78rem; color: #4fd1c5; }
 .constellation-center-hub small { font-size: .68rem; color: #a79f8e; }
+
+@media (max-width: 44rem) {
+  .talent-canvas.is-constellation-wheel { display: block; }
+  .constellation-wheel-plane {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .42rem;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: auto;
+    padding: 0 .2rem .35rem;
+  }
+  .constellation-wheel-plane .talent-lines-svg { display: none; }
+  .constellation-wheel-plane .constellation-center-hub {
+    position: sticky;
+    top: 0;
+    left: auto;
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: .4rem;
+    padding: .35rem .6rem;
+    transform: none;
+    background: #131b24;
+    z-index: 5;
+  }
+  .constellation-center-hub span::before { content: '· '; }
+  .constellation-center-hub small { display: none; }
+  .constellation-wheel-plane .constellation-node {
+    position: static;
+    transform: none;
+    align-content: center;
+    min-width: 0;
+    min-height: 4.45rem;
+    padding: .35rem .12rem;
+  }
+  .constellation-node.is-keystone .talent-star-ring { width: 2.35rem; height: 2.35rem; }
+  .constellation-node.is-keystone .talent-star-core { width: 1.68rem; height: 1.68rem; }
+  .constellation-wheel-plane .constellation-node .talent-star-label {
+    position: static;
+    transform: none;
+    margin: .14rem 0 0;
+    gap: .16rem;
+    padding-inline: .22rem;
+  }
+  .constellation-wheel-plane .constellation-node .talent-star-label strong { font-size: .74rem; }
+}
 
 .star-core-socket-grid {
   display: grid;
@@ -7090,10 +7163,6 @@ body { min-height: 0; }
   padding: .22rem .55rem;
   font-size: .76rem;
 }
-.gear-filter-pill[aria-pressed="true"] {
-  border-color: #e5b95c;
-  color: #fae09a;
-}
 
 .gear-legendary-line {
   display: flex;
@@ -7176,17 +7245,13 @@ body { min-height: 0; }
   gap: .28rem;
   font-size: .82rem;
 }
-.codex-mode-bar button[aria-pressed="true"] {
-  border-color: #e5b95c;
-  color: #fae09a;
-}
 
 .cabinet-stage {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
   gap: .5rem;
   min-height: 0;
-  height: 100%;
+  min-width: 0;
 }
 .cabinet-rack {
   display: grid;
@@ -7273,10 +7338,6 @@ body { min-height: 0; }
   justify-content: center;
   gap: .3rem;
 }
-.story-sheet-tabs button[aria-pressed="true"] {
-  border-color: #e5b95c;
-  color: #fae09a;
-}
 
 .story-main-body {
   display: grid;
@@ -7298,7 +7359,6 @@ body { min-height: 0; }
 }
 .story-ch-pill.is-won { color: #4fd1c5; border-color: #4fd1c555; }
 .story-ch-pill.is-ready { color: #fae09a; border-color: #e5b95c88; }
-.story-ch-pill[aria-pressed="true"] { border-color: #e5b95c; background: #262015d8; }
 
 .story-chapter-card {
   display: grid;
@@ -7443,10 +7503,6 @@ body { min-height: 0; }
   gap: .36rem;
   margin-block-end: .5rem;
 }
-.meridian-layer-tabs button[aria-pressed="true"] {
-  border-color: #e5b95c;
-  color: #fae09a;
-}
 
 .vein-map-v6 .vein-tier-headers {
   position: absolute;
@@ -7484,10 +7540,6 @@ body { min-height: 0; }
   align-items: center;
   gap: .24rem;
   font-size: .8rem;
-}
-.arena-mode-tabs button[aria-pressed="true"] {
-  border-color: #e5b95c;
-  color: #fae09a;
 }
 .arena-gauntlet-stage {
   display: grid;
@@ -7529,4 +7581,23 @@ body { min-height: 0; }
   }
   .cabinet-rack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .story-boss-box { flex-direction: column; align-items: stretch; }
+}
+
+.gear-filter-pill[aria-pressed="true"],
+.codex-mode-bar button[aria-pressed="true"],
+.arena-mode-tabs button[aria-pressed="true"],
+.talent-branch-pill[aria-pressed="true"],
+.star-socket-card[aria-pressed="true"],
+.story-ch-pill[aria-pressed="true"],
+.story-sheet-tabs button[aria-pressed="true"],
+.meridian-layer-tabs button[aria-pressed="true"] {
+  background: #262015e8;
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+.star-socket-card[aria-pressed="true"] :is(.star-socket-idx, strong, small) { color: inherit; }
+
+@media (max-width: 44rem) {
+  .gear-stage .scene-library .item-tile { padding-block-end: .44rem; }
+  .gear-stage .scene-library .item-stars { margin-block-start: .16rem; }
 }
