@@ -29,6 +29,7 @@ export const CHARGE_DURATION = .34;
 export const CHARGE_HALF_WIDTH = 24;
 
 export interface BossHazard {
+  owner?: number;
   kind: BossSkill;
   origin: Vec2;
   angle: number;

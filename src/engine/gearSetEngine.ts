@@ -8,7 +8,8 @@ const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, arm
 
 type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equippedRelics' | 'equippedBySlot'>;
 
-export const gearSlots = (realm: number) => EQUIPMENT_SLOTS.filter((slot) => realm >= SLOT_REALMS[slot]);
+export const gearSlots = (realm: number, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
+  .filter((slot) => realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
 
 export const emptyEquipment = (): EquippedBySlot => ({ weapon: null, armor: null, artifact: null, ornament: null, natal: null });
 
@@ -20,7 +21,7 @@ export function equipmentPatch(equippedBySlot: EquippedBySlot) {
 export function normalizeEquipment(state: { realmIndex: number; trials: GameState['trials'] },
   owned: readonly string[], legacy: readonly string[], saved?: Partial<EquippedBySlot>) {
   const bySlot = emptyEquipment();
-  const slots = gearSlots(state.realmIndex);
+  const slots = gearSlots(state.realmIndex, state.trials.completed);
   const limit = activePracticeTrial(state)?.rules.maxEquippedRelics ?? slots.length;
   const candidates = saved ? EQUIPMENT_SLOTS.map((slot) => [saved[slot], slot] as const) : legacy.map((id) => [id, null] as const);
   let count = 0;
@@ -36,7 +37,7 @@ export function normalizeEquipment(state: { realmIndex: number; trials: GameStat
 }
 
 export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string | null) {
-  if (!gearSlots(state.realmIndex).includes(slot) || (id && (!Object.hasOwn(RELIC_MAP, id) ||
+  if (!gearSlots(state.realmIndex, state.trials.completed).includes(slot) || (id && (!Object.hasOwn(RELIC_MAP, id) ||
       !state.ownedRelics.includes(id) || (slot !== 'natal' && RELIC_MAP[id].slot !== slot)))) return null;
   const current = normalizeEquipment(state, state.ownedRelics, state.equippedRelics, state.equippedBySlot).equippedBySlot;
   for (const position of EQUIPMENT_SLOTS) if (id && current[position] === id) current[position] = null;
@@ -88,7 +89,8 @@ export function gearCombat(state: GameState, sets = activeGearSets(state)) {
     rageRate: 1 + .25 * Number(has('taixu', 2)) + .12 * Number(effects.has('rage')),
     starPower: has('taixu', 2) ? 1.35 : 1,
     freeze: has('taixu', 4) || effects.has('frost'),
-    execution: has('taixu', 4) ? .18 : effects.has('execution') ? .10 : 0,
+    executeUltimate: has('taixu', 4) ? .18 : 0,
+    execution: effects.has('execution') ? .10 : 0,
     retaliation: effects.has('retaliation') ? .45 : 0,
     redDash: effects.has('red_dash'),
     killShield: effects.has('kill_shield'),

@@ -94,7 +94,7 @@ export function lockedBazaarSlots(bazaar: BazaarState) {
 }
 
 export function oddityChance(state: GameState, fortune: number) {
-  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1) * (hasConstellation(state, 'tianji') ? 2 : 1) * (hasSetBonus(state, 'tianji', 4) ? 1.5 : 1));
+  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1) * (hasConstellation(state, 'tianji') ? 2 : 1) * (hasSetBonus(state, 'tianji', 4) ? 1.5 : 1) * (hasTalent(state, 'fortune_apex') ? 1.35 : 1));
 }
 
 function rollOddity(state: GameState, fortune: number, discount: number, random: () => number, now: number) {
@@ -115,8 +115,9 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   if (state[wallet] < cost) return null;
   const fortune = marketFortune(state);
   const locked = new Set(bazaar.slots.filter((slot) => slot.locked).map((slot) => slot.productId));
-  const discount = combineBazaarDiscount(combineBazaarDiscount(schoolBazaarDiscount(state.activeSchoolId, state.schoolRank),
+  const discounts = combineBazaarDiscount(combineBazaarDiscount(schoolBazaarDiscount(state.activeSchoolId, state.schoolRank),
     hasTalent(state, 'fortune_broker') ? .20 : 0), hasConstellation(state, 'tianji') ? .15 : 0);
+  const discount = combineBazaarDiscount(discounts, hasTalent(state, 'fortune_apex') ? .10 : 0);
   let specialty = bazaar.slots[BAZAAR_SLOT_COUNT];
   if (state.activeSchoolId && !specialty.locked) {
     const stock = SCHOOLS[state.activeSchoolId].stock.filter((id) => !locked.has(id)).map((id) => BAZAAR_PRODUCT_MAP[id]);

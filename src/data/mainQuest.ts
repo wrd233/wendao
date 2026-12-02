@@ -1,3 +1,4 @@
+import type { DuelOpponent, DuelPatternId } from '../engine/combat/duelPatterns';
 import type { SystemId } from '../types/game';
 import { CONCORD_REALM_INDEX, VOID_REALM_INDEX } from './realms';
 
@@ -76,3 +77,65 @@ export function questRewardLabel({ kind, amount }: QuestReward) {
     case 'spirit': return `神识 +${amount}`;
   }
 }
+
+export type StoryGoal = MainQuestId | 'chief_appointed' | 'star_home' | 'two_constellations' |
+  'socket_core' | 'meridian_route' | 'two_laws' | 'three_laws' | 'tower_fifty' | 'fourth_star' | 'abyss_rank_one' |
+  'abyss_rank_three' | 'abyss_rank_five' | 'abyss_hundred' | 'codex_eighty' | 'arena_streak';
+
+export const STORY_GOAL_DETAILS: Record<Exclude<StoryGoal, MainQuestId>, { title: string; system: SystemId }> = {
+  chief_appointed: { title: '任命一位亲传大弟子', system: 'sect' },
+  star_home: { title: '点亮八枚问道星印', system: 'talents' },
+  two_constellations: { title: '点亮两座上古星宿', system: 'talents' },
+  socket_core: { title: '在虚空星孔嵌入一枚星核', system: 'talents' },
+  meridian_route: { title: '贯通大周天，运转一道行气路线', system: 'meridian' },
+  two_laws: { title: '领悟两道天道法则', system: 'laws' },
+  three_laws: { title: '领悟三道天道法则', system: 'laws' },
+  tower_fifty: { title: '攻破锁妖塔第 50 层', system: 'combat' },
+  fourth_star: { title: '同时激活四座上古星宿', system: 'talents' },
+  abyss_rank_one: { title: '击败第一重守关仙尊', system: 'prestige' },
+  abyss_rank_three: { title: '击败第三重守关仙尊', system: 'prestige' },
+  abyss_rank_five: { title: '击败第五重守关仙尊', system: 'prestige' },
+  abyss_hundred: { title: '攻破混沌深渊第 100 层', system: 'combat' },
+  codex_eighty: { title: '在万象仙录收录八十条', system: 'codex' },
+  arena_streak: { title: '赢得一轮群英连斩', system: 'arena' },
+};
+
+const STORY_ROWS = [
+  ['awakening', '凡胎初醒', '一灯照见尘中我。', 0, ['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation'], '问灯道人', '灯火将熄，你来添哪味灯油？', '此灯照的是你心中最后一点尘。'],
+  ['foundation_sword', '筑基问剑', '剑自寒潭一寸鸣。', 2, ['first_generation', 'plant_herb', 'inspect_sword', 'imprint_ten', 'golden_core'], '寒潭剑客', '山外的剑可懂潭底无声？', '潭水已沸，再接一剑。'],
+  ['golden_truth', '金丹破妄', '炉中一粒判虚实。', 4, ['first_pill', 'hidden_recipe', 'new_technique', 'tower_twenty', 'nascent_soul'], '丹蜕夫人', '炉里炼的是一张旧皮。', '旧皮裂了，才见此身。'],
+  ['wandering_soul', '元婴出窍', '离壳方知归路长。', 5, ['dispatch_clone', 'journey_letter', 'meridian_route', 'deity_or_rebirth'], '渡魂翁', '一叶舟只载一个魂。', '也罢，两岸都由潮水来判。'],
+  ['sect_banner', '宗门逐鹿', '山门一诺九州闻。', 6, ['found_sect', 'recruit_disciple', 'first_vein', 'first_inscription', 'chief_appointed'], '夺脉山君', '你立山门，问过山川没有？', '山川作证，且听我鼓。'],
+  ['buried_stars', '剑冢星图', '折剑擎天引宿光。', 6, ['tower_twenty', 'star_home', 'two_constellations', 'socket_core'], '无铭星客', '剑有故主，星无旧名。', '照见剑冢之下，还有一层夜。'],
+  ['pocket_world', '炼虚洞天', '袖底山河自有春。', 8, ['void_refiner', 'seal_pocket', 'place_pocket', 'nest_pocket'], '芥子真人', '折叠山河的人，也能藏住自己吗？', '这方天地尚余一线，接好了。'],
+  ['weaving', '合体织法', '以身作梭补天衣。', 9, ['concord_realm', 'weave_law', 'two_laws', 'three_laws'], '断纬道母', '每添一线，便须偿还一线。', '此衣既断，便以身为经。'],
+  ['heaven_gate', '大乘叩关', '满山俱寂一声雷。', 10, ['void_refiner', 'concord_realm', 'mahayana_realm', 'tower_fifty'], '叩关石灵', '天门无锁，只认来人的脚步。', '石中有雷，听见了吗？'],
+  ['immortal_crossing', '九霄飞升', '九雷尽处见初光。', 10, ['mahayana_realm', 'ascend_immortal', 'immortal_talent', 'fourth_star'], '九霄巡使', '愿舍什么，便留下什么。', '人间最后一雷，请接。'],
+  ['upper_world', '上界五阶', '步步星霜步步关。', 11, ['abyss_first', 'abyss_imprint', 'abyss_rank_one', 'abyss_rank_three', 'abyss_rank_five'], '玄关仙尊', '上界无路可走，只有关可过。', '一印不能封你，便起五方印。'],
+  ['primordial', '问鼎太初', '长生回首见来时。', 11, ['abyss_rank_five', 'abyss_hundred', 'codex_eighty', 'arena_streak'], '太初执卷人', '末页留白，来写你的道。', '读完这卷，再从第一字读起。'],
+] as const satisfies readonly (readonly [string, string, string, number, readonly StoryGoal[], string, string, string])[];
+
+export type StoryChapterId = typeof STORY_ROWS[number][0];
+export type HeartChoice = 'resolve' | 'mercy';
+
+const STORY_CORE_REWARDS = ['sword_core', 'cave_core', 'alchemy_core', 'dual_core', 'body_core', 'constellation_core',
+  'curio_core', 'set_core', 'thunder_core', 'eclipse_core', 'spirit_core', 'dawn_core'] as const;
+const STORY_CURIO_REWARDS = ['bronze_mirror', 'sword_rubbing', 'pill_ladle', 'traveler_ink', 'vein_globe', 'astral_chart',
+  'sect_compass', 'jade_calculator', 'dragon_tooth', 'star_fragment', 'abyss_ice', 'celestial_anchor'] as const;
+const STORY_PATTERNS = [
+  ['blink_slash', 'spiral_barrage', 'cross_grid'],
+  ['golden_reflect', 'blink_slash', 'hazard_zones'],
+  ['turret_summon', 'hazard_zones', 'cross_grid'],
+] as const satisfies readonly (readonly [DuelPatternId, DuelPatternId, DuelPatternId])[];
+
+export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals, boss, openingLine, awakeningLine], index) => ({
+  id, name, epigraph, realm, goals,
+  choices: {
+    resolve: { title: '守志·' + name, type: 'core' as const, reward: STORY_CORE_REWARDS[index] },
+    mercy: { title: '守仁·' + name, type: 'curio' as const, reward: STORY_CURIO_REWARDS[index] },
+  },
+  opponent: { id: 'story_' + id, name: boss, openingLine, awakeningLine, forceAwakening: true,
+    maxHp: Math.round(180 * 1.48 ** realm), damage: Math.round(9 * 1.22 ** realm), speed: 92 + index * 3,
+    preferredRange: [150, 240, 285][index % 3], patterns: STORY_PATTERNS[index % STORY_PATTERNS.length] } satisfies DuelOpponent,
+}));
+export const STORY_CHAPTER_MAP = Object.fromEntries(STORY_CHAPTERS.map((chapter) => [chapter.id, chapter])) as Record<StoryChapterId, typeof STORY_CHAPTERS[number]>;

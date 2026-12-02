@@ -116,3 +116,11 @@ export const ARENA_MASTER_MAP = Object.fromEntries(ARENA_MASTERS.map((master) =>
   Record<MasterId, (typeof ARENA_MASTERS)[number]>;
 export const ARENA_UNLOCK_REALM = 1;
 export const PRESTIGE_PER_MASTER = 12;
+
+export const ARENA_GAUNTLET = { length: 3, healFraction: .30, unlockRealm: 4 } as const;
+
+export function arenaGauntletOpponents(realm: number) {
+  const match = ARENA_MASTERS.findIndex((master) => master.realmIndex >= realm);
+  const pivot = match < 0 ? ARENA_MASTERS.length - 2 : Math.max(1, Math.min(ARENA_MASTERS.length - 2, match));
+  return ARENA_MASTERS.slice(pivot - 1, pivot + 2);
+}

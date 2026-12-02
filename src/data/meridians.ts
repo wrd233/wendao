@@ -1,3 +1,5 @@
+import type { AttributeId } from '../types/attributes';
+import type { StatId } from '../types/modifiers';
 import type { MeridianNodeConfig } from '../types/game';
 
 /**
@@ -111,4 +113,45 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
       { id: 'm_cyc_s', source: '小周天闭环', stat: 'swordDamage', bucket: 'more', value: 1.35 },
     ],
   },
+  {
+    id: 'mingmen', name: '命门穴', branch: 'cycle', x: 70, y: 16, parents: ['small_cycle'], qiCost: 460,
+    description: '小周天后开命门，补益护体根骨。', modifiers: [],
+  },
 ];
+
+
+type MeridianRow = readonly [string, string, number, AttributeId, StatId, number, string[]];
+const REGULAR_ROWS: readonly MeridianRow[] = [
+  ['taiyin_hand', '手太阴少商', 600, 'spiritSense', 'spiritPerSec', 1.12, ['small_cycle']],
+  ['yangming_hand', '手阳明商阳', 760, 'swordDao', 'swordAttackSpeed', 1.12, ['taiyin_hand']],
+  ['taiyin_foot', '足太阴隐白', 950, 'qiPower', 'qiPerSec', 1.15, ['small_cycle']],
+  ['yangming_foot', '足阳明厉兑', 1100, 'physique', 'swordDamage', 1.12, ['taiyin_foot']],
+  ['shaoyin', '手足少阴', 1450, 'karmaBane', 'thunderDamageMultiplier', 1.18, ['yangming_hand', 'yangming_foot']],
+  ['jueyin', '手足厥阴', 1800, 'fortune', 'dropRateMultiplier', 1.12, ['shaoyin']],
+];
+const EXTRA_ROWS: readonly MeridianRow[] = [
+  ['chong_dai', '冲脉·带脉', 4600, 'physique', 'swordDamage', 1.16, ['jueyin']],
+  ['yang_qiao', '阴阳跷脉', 6200, 'swordDao', 'swordAttackSpeed', 1.18, ['chong_dai']],
+  ['yin_wei', '阴阳维脉', 7800, 'spiritSense', 'spiritMax', 1.25, ['chong_dai']],
+  ['great_cycle', '任督·大周天', 9500, 'qiPower', 'qiPerSec', 1.25, ['yang_qiao', 'yin_wei']],
+];
+
+function expandedMeridians(rows: readonly MeridianRow[], realm: number, group: 'regular' | 'extraordinary') {
+  return rows.map(([id, name, qiCost, attribute, stat, value, parents], i) => ({
+    id, name, qiCost, parents, attribute, realm, group, branch: 'cycle' as const,
+    x: 25 + i % 2 * 50, y: 82 - Math.floor(i / 2) * 28,
+    description: '贯通后增强对应六维与经脉流转。',
+    modifiers: [{ id, source: name, stat, value, bucket: 'more' as const }],
+  }));
+}
+export const REGULAR_MERIDIANS = expandedMeridians(REGULAR_ROWS, 2, 'regular');
+export const EXTRAORDINARY_MERIDIANS = expandedMeridians(EXTRA_ROWS, 4, 'extraordinary');
+export const GREATER_MERIDIANS = [...REGULAR_MERIDIANS, ...EXTRAORDINARY_MERIDIANS];
+export const ALL_MERIDIANS: MeridianNodeConfig[] = [...MERIDIAN_NODES, ...GREATER_MERIDIANS];
+export const GREATER_MERIDIAN_ROUTES = {
+  sword: { name: '剑脉行气', description: '飞剑提速并贯甲。', bonuses: [['swordAttackSpeed', 'more', 1.32], ['swordTrueFraction', 'flat', .10]] },
+  gathering: { name: '聚灵行气', description: '提高吐纳和神识。', bonuses: [['qiPerSec', 'more', 1.38], ['spiritPerSec', 'more', 1.25]] },
+  body: { name: '霸体行气', description: '增加护体气血与减伤。', bonuses: [] },
+  thunder: { name: '雷神行气', description: '强化雷法并加快神通积蓄。', bonuses: [['thunderDamageMultiplier', 'more', 1.45], ['ultimateDamageMultiplier', 'more', 1.20]] },
+} as const;
+export type GreaterMeridianRoute = keyof typeof GREATER_MERIDIAN_ROUTES;

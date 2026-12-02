@@ -1,3 +1,4 @@
+import { chiefDiscipleCombat } from './sectEngine';
 import { activeGearSets, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
@@ -61,7 +62,8 @@ export function computeDerivedStats(
 ): DerivedStats & { combatLayers: CombatLayers } {
   const { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
     baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny } = computeAttributeBasis(state, caveEval);
-  const style = combatStyle(state);
+  const baseStyle = combatStyle(state);
+  const style = state.greaterMeridianRoute === 'thunder' ? { ...baseStyle, rageRate: baseStyle.rageRate * 1.25 } : baseStyle;
   const active = new Set(caveEval.formations.map(({ id }) => id));
   const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
@@ -70,6 +72,12 @@ export function computeDerivedStats(
   const star = (id: Parameters<typeof hasConstellation>[1]) => hasConstellation(state, id);
   const sets = activeGearSets(state);
   const gear = gearCombat(state, sets);
+  if (hasTalent(state, 'cave_apex')) gear.starChain = true;
+  if (hasTalent(state, 'alchemy_apex')) gear.toxin += .2;
+  if (hasTalent(state, 'thunder_apex')) {
+    gear.thunderTribulation = true;
+    gear.thunderEcho = true;
+  }
   const activatedBonuses = sets.reduce((total, set) => total + Number(set.two) + Number(set.four), 0);
   const stars = constellationCombat(state, 0);
   const hasTwo = (id: typeof sets[number]['id']) => sets.some((set) => set.id === id && set.two);
@@ -90,7 +98,7 @@ export function computeDerivedStats(
   }
 
   let laserDpsFromCaveQi = 0;
-  if ((hasCaveLaserBridge || hasTalent(state, 'cave_battle')) && caveEval.totalQiPerSec > 0) {
+  if ((hasCaveLaserBridge || hasTalent(state, 'cave_battle') || hasTalent(state, 'cave_apex')) && caveEval.totalQiPerSec > 0) {
     const conversion = hasTalent(state, 'cave_battle') ? 3 : hasTalent(state, 'cave_body') ? 1.65 + caveEval.formations.length * .30 : .85;
     laserDpsFromCaveQi = caveEval.totalQiPerSec * conversion;
   }
@@ -101,7 +109,7 @@ export function computeDerivedStats(
   const effectiveSwordCount = computeStat('swordCount', modifiers);
   const swordCount = style.heavySword ? 1 : Math.max(1, Math.floor(effectiveSwordCount / (star('qisha') ? 2 : 1)));
   const swordAttackSpeed = computeStat('swordAttackSpeed', modifiers) * swordDao.effects.attackSpeedMultiplier *
-    (style.heavySword ? 1 : effectiveSwordCount / ((star('qisha') ? 2 : 1) * swordCount)) * (star('qisha') ? 1.85 : 1);
+    (style.heavySword ? 1 : Math.max(1, effectiveSwordCount / (star('qisha') ? 2 : 1)) / swordCount) * (star('qisha') ? 1.85 : 1);
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune.value) : 0;
   const rawCrit = computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
   const critChance = Math.min(.95, rawCrit);
@@ -132,8 +140,8 @@ export function computeDerivedStats(
 
   return {
     attributes,
-    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1),
-    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard),
+    playerHealthMultiplier: physique.effects.healthMultiplier * (1 + style.jadeBody) * (style.frenzy ? .7 : 1) * (dual ? 1 + .4 * state.qi / (state.qi + 2500) : 1) * (state.greaterMeridianRoute === 'body' ? 1.23 : 1),
+    playerDamageReduction: Math.min(.65, physique.effects.damageReduction + style.guard + (state.greaterMeridianRoute === 'body' ? .08 : 0)),
     suppressionHeatRelief: spiritSense.effects.suppressionHeatRelief,
     farmMutationBonus: mutationBonus(state) + (waterWood?.farmMutationBonus ?? 0) + (rules.mutationChance ?? 0) + tower.mutChance + fortune.effects.mutationChanceBonus +
       .08 * Number(hasTalent(state, 'alchemy_herbs')) + .24 * Number(hasTalent(state, 'cave_garden')) + .16 * Number(state.activeSchoolId === 'baicao') * schoolRankScale(state.schoolRank) +
@@ -162,12 +170,15 @@ export function computeDerivedStats(
     dropRateMultiplier,
     activeTriggers,
     gear,
+    chief: chiefDiscipleCombat(state),
     stars: { ...stars, burn: stars.burn * gear.starPower, shieldFraction: stars.shieldFraction * gear.starPower,
       firstStrike: 1 + (stars.firstStrike - 1) * gear.starPower },
     talentCombat: {
       redCrit: hasTalent(state, 'sword_break'),
       killStreak: hasTalent(state, 'sword_streak'),
-      infiniteSword: hasTalent(state, 'sword_infinite'),
+      infiniteSword: hasTalent(state, 'sword_infinite') || hasTalent(state, 'sword_apex'),
+      swordApex: hasTalent(state, 'sword_apex'),
+      bodyApex: hasTalent(state, 'body_apex'),
       baneTalent,
       spiritOutputMultiplier: resonance,
       heartDemonPrimer: baneTalent ? baneHeartDemon * .8 : 0,

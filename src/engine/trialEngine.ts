@@ -14,7 +14,7 @@ function permanentBonus(state: TrialHistory, key: keyof (typeof PRACTICE_TRIALS)
 }
 
 export const relicSlots = (state: TrialHistory & { realmIndex?: number }) =>
-  Math.min(gearSlots(state.realmIndex ?? 0).length, activePracticeTrial(state)?.rules.maxEquippedRelics ?? Infinity);
+  Math.min(gearSlots(state.realmIndex ?? 0, state.trials.completed).length, activePracticeTrial(state)?.rules.maxEquippedRelics ?? Infinity);
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
 export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents'>) =>

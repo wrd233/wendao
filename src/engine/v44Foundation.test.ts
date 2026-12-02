@@ -130,7 +130,7 @@ describe('V4.4 问道星盘与师门', () => {
       strikeTimeLeft: 0, maxHp: 100, relicCharges: 0, lawCharges: 0, strain: 0, guard: null, lastHit: null };
     const ascended = completeAscension({ ...get(), realmIndex: 10, ascensionTrial: trial }, trial, createInitialState(1010));
     expect(ascended).toMatchObject({ activeSchoolId: null, claimedSchoolTrials: [], earnedSchoolSeals: ['qingyun'],
-      pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 0 });
+      pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 21 });
     get().performReincarnation();
     expect(get()).toMatchObject({ activeSchoolId: null, claimedSchoolTrials: [], earnedSchoolSeals: ['qingyun'],
       pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 0 });
@@ -147,7 +147,7 @@ describe('V4.4 问道星盘与师门', () => {
     const state = { ...setup(4), activeTab: 'cave', bestTowerWave: 14, bodyTemperExp: 500_000,
       deductionPoints: 25, gacha: { pityEpic: 7, pityMythic: 31, totalDraws: 31, heavenShards: 3 } };
     const migrated = parseSave(JSON.stringify({ ...state, schemaVersion: 13 }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 16, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
+    expect(migrated).toMatchObject({ schemaVersion: 17, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
       deductionPoints: 25, caveLeylines: state.caveLeylines, gacha: state.gacha, bazaar: state.bazaar });
     expect(migrated.unlockedSystems).toEqual(expect.arrayContaining(['talents', 'school']));
     set({ ...migrated, spiritStones: 3_000, deductionPointsEarned: 100 });

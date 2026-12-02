@@ -77,11 +77,14 @@ export interface CombatEncounter {
 }
 
 export interface CombatLoot {
+  specialFloor?: import('../data/roguelike').SpecialTowerFloor;
   daoEssence?: number;
   spiritStones: number;
   herbs: Record<string, number>;
   newCodexIds: string[];
 }
+
+export interface TowerBossSnapshot { name: string; verse: string; health: number; enraged: boolean; entering: boolean }
 
 export interface CombatHudSnapshot {
   running: boolean;
@@ -89,6 +92,7 @@ export interface CombatHudSnapshot {
   realmId: string;
   wave: number;
   maxWaveReachedInRun: number;
+  specialFloor?: import('../data/roguelike').SpecialTowerFloor | null;
   playerHp: number;
   playerMaxHp: number;
   ultimateCharge: number;
@@ -100,7 +104,8 @@ export interface CombatHudSnapshot {
   pendingBoonChoices: RoguelikeBoon[];
   openingPicksLeft: number;
   boonRerollsLeft: number;
-  boss: { name: string; verse: string; health: number; enraged: boolean; entering: boolean } | null;
+  boss: TowerBossSnapshot | null;
+  bosses?: TowerBossSnapshot[];
   encounter: CombatEncounter | null;
   encounterOutcome: string | null;
   autoChoiceTimeLeft: number | null;

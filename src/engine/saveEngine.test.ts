@@ -247,3 +247,24 @@ describe('本地存档和迁移', () => {
     expect(decodeSave('无效存档')).toBeNull();
   });
 });
+
+describe('V17 存档兼容', () => {
+  it.each(Array.from({ length: 16 }, (_, i) => i + 1))('读取格式 %i 并稳定转存', (schemaVersion) => {
+    const old = {
+      ...createInitialState(1000), schemaVersion, realmIndex: 6, qi: 15000, spirit: 390, spiritStones: 1800,
+      ownedRelics: ['relic_wooden_sword', 'relic_cloud_sword'], equippedRelics: ['relic_wooden_sword', 'relic_cloud_sword'],
+      relicStars: { relic_wooden_sword: 1, relic_cloud_sword: 3 },
+      equippedBySlot: undefined, talentRanks: undefined, talentPointsEarned: 4, talentPoints: 2,
+      unlockedTalents: ['path_breath', 'sword_pair'], mainQuest: { meditate: 'claimed' },
+    };
+    const result = parseSave(JSON.stringify(old), 1000)!;
+    expect(result).toMatchObject({
+      schemaVersion: 17, qi: 15000, spirit: 390, spiritStones: 1800,
+      equippedBySlot: { weapon: 'relic_wooden_sword', natal: 'relic_cloud_sword' },
+      ownedRelics: old.ownedRelics,
+    });
+    if (schemaVersion >= 8) expect(result.mainQuest.meditate).toBe('claimed');
+    if (schemaVersion >= 14) expect(result.talentRanks).toEqual({ path_breath: 1, sword_pair: 1 });
+    expect(parseSave(serializeSave(result, 1000), 1000)).toEqual(result);
+  });
+});

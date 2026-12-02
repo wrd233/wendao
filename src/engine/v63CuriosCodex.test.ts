@@ -30,6 +30,13 @@ describe('V6.3 博古架与万象仙录', () => {
     expect(synthesizeRecipe({ ...funded, ...patch }, 'verdant_core')).toBeNull();
   });
 
+  it('合炼只消耗多余图纸，已收录的奇观仍可建造', () => {
+    const state = { ...base(), clones: { ...base().clones, fragments: 4 } };
+    const blueprint = (count: number) => ({ ...state, bazaar: { ...state.bazaar, blueprints: { wind_bell_pavilion: count } } });
+    expect(synthesizeRecipe(blueprint(2), 'cave_core')).toBeNull();
+    expect(synthesizeRecipe(blueprint(3), 'cave_core')?.bazaar?.blueprints.wind_bell_pavilion).toBe(1);
+  });
+
   it('不同活动授予奇珍，展品共鸣进入战力，奖励不能重复领取', () => {
     const state = { ...base(), towerPeakWave: 20, defeatedMasters: ['lu_qingsong'] as ReturnType<typeof base>['defeatedMasters'] };
     const next = reconcileCurios(state, ['jade_dew_orchid']);

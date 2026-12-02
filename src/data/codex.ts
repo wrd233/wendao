@@ -1,5 +1,6 @@
+import { SIDE_QUESTS } from './sideQuests';
 import { CURIOS, CURIO_SOURCES } from './curios';
-import { STAR_CORES, relicStarCoreCodexId } from './starCores';
+import { STAR_CORES, starCoreCodexId } from './starCores';
 import { CONSTELLATIONS, constellationCodexId } from './constellations';
 import type { CodexEntryConfig, CodexSynergyConfig } from '../types/game';
 import type { StatId } from '../types/modifiers';
@@ -142,9 +143,11 @@ function expandEntry(
 }
 
 export const CODEX_ENTRIES: CodexEntryConfig[] = [
+  ...SIDE_QUESTS.map((quest) => expandEntry(quest.codexId, 'event', quest.name, 'epic',
+    '江湖奇闻的因果已结。', '完成同名支线三步并领赏', 'qiPerSec', .025)),
   ...CURIOS.map((curio) => expandEntry(curio.codexId, 'event', curio.name, 'epic',
     '陈列于洞天博古架，激活奇珍效力。', CURIO_SOURCES[curio.source], 'dropRateMultiplier', .015)),
-  ...STAR_CORES.map((core) => expandEntry(relicStarCoreCodexId(core.id), 'relic', core.name, 'mythic',
+  ...STAR_CORES.map((core) => expandEntry(starCoreCodexId(core.id), 'relic', core.name, 'mythic',
     core.description, '锁妖塔、天骄、黑市或奇珍合炼', 'spiritPerSec', .02)),
   ...CONSTELLATIONS.map((star) => expandEntry(constellationCodexId(star.id), 'event', star.name, 'epic',
     star.description, '积累星宫亲和后点亮', 'spiritMax', .02)),

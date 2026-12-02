@@ -1,18 +1,20 @@
 import { immortalTalentRank } from '../data/ascension';
-import { MERIDIAN_NODES } from '../data/meridians';
+import { ALL_MERIDIANS, MERIDIAN_NODES, GREATER_MERIDIAN_ROUTES, type GreaterMeridianRoute } from '../data/meridians';
 import { GOLDEN_CORE_REALM_INDEX } from '../data/realms';
 import type { GameState, MeridianNodeConfig } from '../types/game';
 import { settleCultivation } from './progressionEngine';
+
+const AUTOMATIC_MERIDIANS = MERIDIAN_NODES.filter(({ id }) => id !== 'mingmen');
 
 function availableMeridian(unlocked: string[], node: MeridianNodeConfig): boolean {
   return !unlocked.includes(node.id) && node.parents.every((parent) => unlocked.includes(parent));
 }
 
 export function canUnlockMeridian(
-  state: Pick<GameState, 'qi' | 'unlockedMeridians'>,
+  state: Pick<GameState, 'qi' | 'unlockedMeridians'> & { realmIndex?: number },
   node: MeridianNodeConfig,
 ): boolean {
-  return state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
+  return (state.realmIndex ?? 0) >= (node.realm ?? 0) && state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
 }
 
 export function affordableMeridians(state: Pick<GameState, 'qi' | 'unlockedMeridians'>) {
@@ -51,9 +53,9 @@ export function settleMeridianCultivation(
   let rate = qiRate;
 
   if ((state.daoUpgrades.dao_auto_meridian > 0 || immortalTalentRank(state, 'primordial_memory') > 0) &&
-    state.unlockedMeridians.length < MERIDIAN_NODES.length) {
+    AUTOMATIC_MERIDIANS.some((node) => availableMeridian(state.unlockedMeridians, node))) {
     for (;;) {
-      const candidates = MERIDIAN_NODES.filter((node) => availableMeridian(current.unlockedMeridians, node));
+      const candidates = AUTOMATIC_MERIDIANS.filter((node) => availableMeridian(current.unlockedMeridians, node));
       const next = candidates.find((node) => node.qiCost <= current.qi) ??
         candidates.reduce<MeridianNodeConfig | undefined>((cheapest, node) =>
           !cheapest || node.qiCost < cheapest.qiCost ? node : cheapest, undefined);
@@ -73,4 +75,23 @@ export function settleMeridianCultivation(
     }
   }
   return { ...settleCultivation(current, rate, remaining), unlockedMeridians: current.unlockedMeridians, opened };
+}
+
+export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridianRoute | null) {
+  if (route === null) return { greaterMeridianRoute: null };
+  if (!Object.hasOwn(GREATER_MERIDIAN_ROUTES, route) || state.realmIndex < 5 ||
+      !state.unlockedMeridians.includes('great_cycle')) return null;
+  return { greaterMeridianRoute: route };
+}
+
+export function greaterMeridianModifiers(state: GameState) {
+  const id = state.greaterMeridianRoute;
+  if (!id) return [];
+  const route = GREATER_MERIDIAN_ROUTES[id];
+  return route.bonuses.map(([stat, bucket, value]) => ({ id, stat, bucket, value, source: route.name }));
+}
+
+export function meridianUnlockStatus(state: GameState, id: string) {
+  const node = ALL_MERIDIANS.find((node) => node.id === id);
+  return node && canUnlockMeridian(state, node) ? node : null;
 }

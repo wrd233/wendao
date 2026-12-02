@@ -17,7 +17,7 @@ import { sectFormationBasis } from './sectEngine';
 import { CODEX_ENTRIES, getActiveSynergies } from '../data/codex';
 import { DESTINY_MAP, sectResonance } from '../data/destinies';
 import { CAVE_FORMATIONS } from '../data/formations';
-import { MERIDIAN_NODES } from '../data/meridians';
+import { ALL_MERIDIANS, GREATER_MERIDIANS } from '../data/meridians';
 import { immortalTalentRank } from '../data/ascension';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
@@ -28,7 +28,7 @@ import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { astralPower } from './ascensionEngine';
 import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
-import { meridianOverclockAttributes } from './meridianEngine';
+import { greaterMeridianModifiers, meridianOverclockAttributes } from './meridianEngine';
 import { towerBenefits } from './towerProgress';
 
 export function itemStarMultiplier(stars = 1): number {
@@ -136,11 +136,12 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   }
 
   // 1. 经脉与分流聚焦
-  for (const node of MERIDIAN_NODES) {
+  for (const node of ALL_MERIDIANS) {
     if (state.unlockedMeridians.includes(node.id)) {
       modifiers.push(...node.modifiers);
     }
   }
+  modifiers.push(...greaterMeridianModifiers(state));
   if (state.meridianFlowFocus === 'qi') {
     modifiers.push({ id: 'focus_qi', source: '经脉导流·吐纳', stat: 'qiPerSec', bucket: 'additive', value: 0.35 });
   } else if (state.meridianFlowFocus === 'sword') {
@@ -386,6 +387,8 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   add('spiritSense', '万念推演', 25 * deduction);
   add('fortune', '万念推演', 16 * deduction);
 
+  for (const node of GREATER_MERIDIANS) if (state.unlockedMeridians.includes(node.id)) add(node.attribute, node.name, node.realm === 2 ? 18 : 32);
+  if (state.unlockedMeridians.includes('mingmen')) add('physique', '命门穴', 12);
   if (hasTalent(state, 'path_foundation')) add('physique', '百脉筑基', 35);
   if (hasTalent(state, 'path_heaven')) {
     for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) add(id, '天门问道', 45);

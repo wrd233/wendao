@@ -1,7 +1,7 @@
 import { HIDDEN_PILLS } from '../data/pills';
 import { CODEX_ENTRIES, CODEX_MAP } from '../data/codex';
 import { CURIOS, CURIO_MAP, CURIO_RESONANCES, SYNTHESIS_MAP, type CurioId, type SynthesisRecipeId } from '../data/curios';
-import { relicStarCoreCodexId, type StarCoreId } from '../data/starCores';
+import { starCoreCodexId, type StarCoreId } from '../data/starCores';
 import { constellationCodexId } from '../data/constellations';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
@@ -73,7 +73,7 @@ export function reconcileCurios(state: GameState, mutations: readonly string[] =
   const ownedCurios = found.length ? [...state.ownedCurios, ...found.map(({ id }) => id)] : state.ownedCurios;
   const entries = [
     ...ownedCurios.map((id) => CURIO_MAP[id].codexId),
-    ...state.ownedStarCores.map(relicStarCoreCodexId),
+    ...state.ownedStarCores.map(starCoreCodexId),
     ...state.litConstellations.map(constellationCodexId),
   ].filter((id) => !state.discoveredCodex.includes(id));
   return { farmMutationRecords, ownedCurios, discoveredCodex: entries.length ? [...state.discoveredCodex, ...entries] : state.discoveredCodex };
@@ -94,13 +94,13 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
     const [kind, target, amount] = material;
     if (kind === 'herb' || kind === 'blueprint') {
       const inventory = kind === 'herb' ? next.herbs : next.bazaar.blueprints;
-      if ((inventory[target as string] ?? 0) < amount!) return null;
+      if ((inventory[target as string] ?? 0) - Number(kind === 'blueprint') < amount!) return null;
       inventory[target as string] -= amount!;
     } else if (kind === 'fragments') {
       if (next.clones.fragments < target) return null;
       next.clones.fragments -= target;
     } else {
-      const field = kind === 'stones' ? 'spiritStones' : kind === 'tokens' ? 'immortalSeekTokens' : 'spirit';
+      const field = kind === 'stones' ? 'spiritStones' : kind === 'tokens' ? 'immortalSeekTokens' : kind === 'star-shards' ? 'starCoreShards' : 'spirit';
       if (next[field] < target) return null;
       next[field] -= target;
     }
@@ -111,6 +111,7 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
     case 'relic': {
       const relicId = recipe.output[1];
       next.ownedRelics = [...next.ownedRelics, relicId];
+      next.permanentRelicIds = [...next.permanentRelicIds, relicId];
       next.relicStars = { ...next.relicStars, [relicId]: 1 };
       next.discoveredCodex = [...new Set([...next.discoveredCodex, RELIC_MAP[relicId].codexId])];
       break;
@@ -119,6 +120,6 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
     case 'reforge': next.reforgeStones += recipe.output[1]; break;
   }
   const { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones } = next;
-  return { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones,
+  return { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, ownedRelics, relicStars, reforgeStones, permanentRelicIds: next.permanentRelicIds, starCoreShards: next.starCoreShards,
     ownedStarCores: next.ownedStarCores, ...reconcileCurios(next) };
 }

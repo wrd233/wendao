@@ -1,3 +1,12 @@
+import { STORY_CHAPTERS, STORY_GOAL_DETAILS, type StoryChapterId, type StoryGoal, type HeartChoice } from '../data/mainQuest';
+import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
+import type { CurioId } from '../data/curios';
+import type { StarCoreId } from '../data/starCores';
+import { RELIC_MAP } from '../data/relicsAndTechniques';
+import { grantStarCore } from './constellationEngine';
+import { grantCurio } from './curioEngine';
+import { talentPointGrant } from './talentEngine';
+import { grantTreasure } from './gachaEngine';
 import { ABYSS_START } from '../data/abyss';
 import { IMMORTAL_TALENTS } from '../data/ascension';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
@@ -24,7 +33,7 @@ import { availableVein, recruitmentCost } from './sectEngine';
 import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
 
 const STARTER_TECHNIQUE = 'tech_qingyun_sword';
-const CYCLE_NODE_COUNT = MERIDIAN_NODES.length - 1;
+const CYCLE_NODE_COUNT = MERIDIAN_NODES.filter(({ id }) => id !== 'mingmen').length - 1;
 
 export interface QuestRoute {
   system: SystemId;
@@ -389,4 +398,108 @@ export function mainQuestView(state: GameState, cave = evaluateGameCave(state), 
     lockedUntil: locked && !ready ? REALMS[step.realm].name : undefined,
     route: ready ? null : stepRoute(state, step, gates),
   };
+}
+
+export function storyGoalProgress(state: GameState, goal: StoryGoal, cave = evaluateGameCave(state)): [number, number] {
+  const legacy = MAIN_QUEST.find(({ id }) => id === goal);
+  if (legacy) return state.mainQuest[legacy.id] ? [1, 1] : reading(state, legacy, cave);
+  if (state.storyMarks.includes(goal)) return [1, 1];
+  switch (goal) {
+    case 'chief_appointed': return [Number(state.chiefDiscipleId !== null), 1];
+    case 'star_home': return [state.unlockedTalents.length, 8];
+    case 'two_constellations': return [state.litConstellations.length, 2];
+    case 'socket_core': return [state.starCoreSockets.filter(Boolean).length, 1];
+    case 'meridian_route': return [Number(state.greaterMeridianRoute !== null), 1];
+    case 'two_laws': return [state.learnedLaws.length, 2];
+    case 'three_laws': return [state.learnedLaws.length, 3];
+    case 'tower_fifty': return [state.towerPeakWave, 50];
+    case 'fourth_star': return [state.activeConstellations.length, 4];
+    case 'abyss_rank_one': return [state.immortalRank, 1];
+    case 'abyss_rank_three': return [state.immortalRank, 3];
+    case 'abyss_rank_five': return [state.immortalRank, 5];
+    case 'abyss_hundred': return [state.abyssBestWave, 100];
+    case 'codex_eighty': return [state.discoveredCodex.length, 80];
+    case 'arena_streak': return [state.arenaGauntletWins, 1];
+    default: return [0, 1];
+  }
+}
+
+export function storyChaptersView(state: GameState) {
+  const cave = evaluateGameCave(state);
+  return STORY_CHAPTERS.map((chapter) => {
+    const steps = chapter.goals.map((id) => {
+      const [current, target] = storyGoalProgress(state, id, cave);
+      const legacy = MAIN_QUEST.find((step) => step.id === id);
+      const { title, system } = legacy ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS];
+      return { id, title, system, current, target, completed: current >= target };
+    });
+    const choice = state.storyChoices[chapter.id];
+    const won = state.storyBossVictories.includes(chapter.id);
+    const ready = state.realmIndex >= chapter.realm && steps.every(({ completed }) => completed);
+    return { ...chapter, steps, choice, won, ready, challengeReady: ready && !!choice && !won };
+  });
+}
+
+export function chooseStoryPath(state: GameState, id: StoryChapterId, choice: HeartChoice): Partial<GameState> | null {
+  const chapter = storyChaptersView(state).find((candidate) => candidate.id === id);
+  if (!chapter?.ready || chapter.choice || !Object.hasOwn(chapter.choices, choice)) return null;
+  const reward = chapter.choices[choice];
+  const patch = reward.type === 'core' ? { ownedStarCores: grantStarCore(state, reward.reward as StarCoreId) }
+    : grantCurio(state, reward.reward as CurioId);
+  return { ...patch, storyChoices: { ...state.storyChoices, [id]: choice } };
+}
+
+export function recordStoryVictory(state: GameState, id: StoryChapterId): Partial<GameState> | null {
+  const chapter = storyChaptersView(state).find((candidate) => candidate.id === id);
+  if (!chapter?.challengeReady) return null;
+  return { ...talentPointGrant(state, 2), storyBossVictories: [...state.storyBossVictories, id],
+    spiritStones: state.spiritStones + Math.floor(90 * 1.8 ** chapter.realm) };
+}
+
+export function sideQuestView(state: GameState) {
+  const countSet = (id: 'qingming' | 'jiuyou') => state.ownedRelics.filter((relic) => RELIC_MAP[relic]?.gearSet === id).length;
+  const metrics = {
+    fires: state.spiritFires.length, qingming: countSet('qingming'), constellations: state.litConstellations.length,
+    jiuyou: countSet('jiuyou'), curios: state.ownedCurios.length, disciples: state.sect.disciples.length,
+    meridians: state.unlockedMeridians.length, veins: state.sect.controlledVeins.length, journeys: state.clones.trips,
+    masters: state.defeatedMasters.length, depth: state.abyssBestWave, recipes: state.learnedRecipes.length,
+  };
+  return SIDE_QUESTS.map((quest) => {
+    const claimed = state.sideQuestProgress[quest.id] ?? 0;
+    const current = Math.max(metrics[quest.metric], state.sideQuestBest[quest.id] ?? 0);
+    return { ...quest, current, claimed, ready: claimed < quest.goals.length && current >= quest.goals[claimed] };
+  });
+}
+
+export function rememberStoryAchievements(state: GameState) {
+  const cave = evaluateGameCave(state);
+  const storyMarks = [...new Set([...state.storyMarks, ...STORY_CHAPTERS.flatMap(({ goals }) =>
+    goals.filter((id) => {
+      if (MAIN_QUEST.some((step) => step.id === id)) return false;
+      const [current, target] = storyGoalProgress(state, id, cave);
+      return current >= target;
+    }))])];
+  const sideQuestBest = { ...state.sideQuestBest };
+  for (const { id, current } of sideQuestView(state)) if (current > (sideQuestBest[id] ?? 0)) sideQuestBest[id] = current;
+  return { storyMarks, sideQuestBest };
+}
+
+export function claimSideQuestStage(state: GameState, id: SideQuestId): Partial<GameState> | null {
+  const quest = sideQuestView(state).find((candidate) => candidate.id === id);
+  if (!quest?.ready) return null;
+  const count = quest.claimed + 1;
+  const tracking = { sideQuestProgress: { ...state.sideQuestProgress, [id]: count },
+    sideQuestBest: { ...state.sideQuestBest, [id]: quest.current } };
+  if (count < quest.goals.length) return { ...tracking, ...talentPointGrant(state, 1), spiritStones: state.spiritStones + 100 * count };
+  const codex = [...new Set([...state.discoveredCodex, quest.codexId])];
+  const [kind, reward] = quest.reward;
+  const base = { ...tracking, discoveredCodex: codex };
+  switch (kind) {
+    case 'core': return { ...base, ownedStarCores: grantStarCore(state, reward) };
+    case 'curio': return { ...base, ...grantCurio({ ...state, discoveredCodex: codex }, reward) };
+    case 'relic': return { ...base,
+      permanentRelicIds: [...new Set([...state.permanentRelicIds, reward])],
+      ...grantTreasure({ ...state, discoveredCodex: codex }, { kind: 'relic', itemId: reward, rarity: RELIC_MAP[reward].rarity }).nextState };
+    case 'points': return { ...base, ...talentPointGrant(state, reward) };
+  }
 }

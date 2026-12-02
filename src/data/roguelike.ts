@@ -128,3 +128,17 @@ export function getTowerSegment(wave: number): TowerSegmentRule {
   }
   return TOWER_SEGMENTS[0];
 }
+
+export const SPECIAL_TOWER_FLOORS = {
+  treasure: { name: '藏宝阁', stonesMultiplier: 2.5, essenceMultiplier: 1, enemyVitality: .85 },
+  altar: { name: '祭坛试炼', stonesMultiplier: 1.2, essenceMultiplier: 1.5, enemyVitality: 1.32 },
+  twin_kings: { name: '双妖王并临', stonesMultiplier: 2, essenceMultiplier: 2, enemyVitality: 1 },
+} as const;
+export type SpecialTowerFloor = keyof typeof SPECIAL_TOWER_FLOORS;
+
+export function specialTowerFloor(wave: number): SpecialTowerFloor | null {
+  if (wave >= 45 && wave % 30 === 15) return 'twin_kings';
+  if (wave >= 37 && wave % 30 === 7) return 'altar';
+  if (wave >= 23 && wave % 30 === 23) return 'treasure';
+  return null;
+}

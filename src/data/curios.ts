@@ -60,14 +60,14 @@ export const CURIO_RESONANCES = [
 ] as const satisfies readonly { id: string; name: string; members: readonly CurioId[]; stat: StatId; value: number }[];
 
 type Material = readonly ['herb' | 'blueprint', id: string, amount: number] |
-  readonly ['stones' | 'spirit' | 'fragments' | 'tokens', amount: number];
+  readonly ['stones' | 'spirit' | 'fragments' | 'tokens' | 'star-shards', amount: number];
 type Output = readonly ['core' | 'relic' | 'curio' | 'blueprint', id: string] | readonly ['reforge', amount: number];
 const recipes = [
   ['verdant_core', '丹火炼珠', 4, [['herb', 'jade_dew_orchid', 4], ['spirit', 120]], ['core', 'alchemy_core']],
   ['dawn_core', '曙光炼珠', 4, [['herb', 'ancient_star_lotus', 6], ['stones', 3000]], ['core', 'dawn_core']],
   ['cave_core', '阵枢炼珠', 5, [['blueprint', 'wind_bell_pavilion', 2], ['fragments', 4]], ['core', 'cave_core']],
   ['dual_core', '双轨炼珠', 6, [['fragments', 10], ['spirit', 600]], ['core', 'dual_core']],
-  ['set_core', '万法映星', 6, [['tokens', 5], ['fragments', 8]], ['core', 'set_core']],
+  ['set_core', '万法映星', 6, [['tokens', 5], ['star-shards', 2]], ['core', 'set_core']],
   ['curio_core', '博古映星', 7, [['herb', 'star_purple_lingzhi', 4], ['spirit', 1000]], ['core', 'curio_core']],
   ['sword_robe', '青冥剑衣器胚', 4, [['fragments', 5], ['stones', 2500]], ['relic', 'relic_qingming_robe']],
   ['venom_blade', '万蛊刺器胚', 5, [['herb', 'nether_lotus', 3], ['fragments', 6]], ['relic', 'relic_jiuyou_blade']],

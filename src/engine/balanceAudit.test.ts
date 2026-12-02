@@ -539,3 +539,24 @@ describe('V3 终局数值体检', () => {
     }
   });
 });
+
+describe('V6 跨系统构筑', () => {
+  it('套装、星宿、博古和路线叠加时，战力增长有界且线下产出有限', () => {
+    const base = preparedRealm(8, 45);
+    const kit = {
+      ...base, equippedRelics: ['relic_cloud_sword', 'relic_qingming_robe', 'relic_qingming_case', 'relic_qingming_mark'],
+      activeConstellations: ['ziwei', 'gouchen', 'pojun'] as const,
+      equippedCurios: ['sword_rubbing', 'hero_tassel'] as const,
+      greaterMeridianRoute: 'thunder' as const,
+    };
+    const state = { ...kit, activeConstellations: [...kit.activeConstellations], equippedCurios: [...kit.equippedCurios] };
+    const normal = computeDerivedStats(base);
+    const build = computeDerivedStats(state);
+    expect(build.swordDamage).toBeGreaterThan(normal.swordDamage);
+    expect(build.swordDamage).toBeLessThan(normal.swordDamage * 8);
+    expect(build.ultimateDamageMultiplier).toBeGreaterThan(normal.ultimateDamageMultiplier);
+    const offline = calculateOfflineProgress(state, 8 * 3600, () => .8);
+    expect(offline.summary.qiGained).toBeGreaterThan(0);
+    expect(Number.isFinite(offline.summary.qiGained)).toBe(true);
+  });
+});

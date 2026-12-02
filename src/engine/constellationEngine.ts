@@ -1,7 +1,7 @@
 import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
-import { TALENT_MAP, type TalentBranch } from '../data/talents';
+import { TALENT_MAP, TALENT_POINT_LIMIT, type TalentBranch } from '../data/talents';
 import type { GameState } from '../types/game';
 
 export interface TalentPreset {
@@ -36,7 +36,10 @@ export const hasConstellation = (state: Pick<GameState, 'activeConstellations'>,
 export function lightConstellation(state: GameState, id: ConstellationId) {
   if (!Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
       state.talentPoints < CONSTELLATION_POINT_COST || constellationAffinity(state)[id] < CONSTELLATION_MAP[id].affinity) return null;
-  return { talentPoints: state.talentPoints - CONSTELLATION_POINT_COST, litConstellations: [...state.litConstellations, id] };
+  const litConstellations = [...state.litConstellations, id];
+  const bonus = Number(litConstellations.length % 3 === 0 && state.talentPointsEarned < TALENT_POINT_LIMIT);
+  return { talentPoints: state.talentPoints - CONSTELLATION_POINT_COST + bonus,
+    talentPointsEarned: state.talentPointsEarned + bonus, litConstellations };
 }
 
 export function setConstellationActive(state: GameState, id: ConstellationId, active: boolean) {

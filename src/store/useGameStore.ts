@@ -1,5 +1,10 @@
+import { ARENA_GAUNTLET, arenaGauntletOpponents } from '../data/arena';
+import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
+import type { SideQuestId } from '../data/sideQuests';
+import { specialTowerFloor } from '../data/roguelike';
+import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId, SynthesisRecipeId } from '../data/curios';
-import { claimCodexMilestone, displayCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
+import { claimCodexMilestone, displayCurio, grantCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
 import { equipRelicSlot, gearSlots, normalizeEquipment } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
@@ -12,7 +17,7 @@ import { equipBattlePill, prepareBattleMedicine } from '../engine/battleMedicine
 import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
-import { battlePower, duelPlayerStats, recordMasterVictory } from '../engine/arenaEngine';
+import { ArenaGauntlet, battlePower, duelPlayerStats, gauntletReward, recordMasterVictory } from '../engine/arenaEngine';
 import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
@@ -32,8 +37,7 @@ import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
-import { MERIDIAN_NODES } from '../data/meridians';
-import { canUnlockMeridian, overclockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
+import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
@@ -59,9 +63,9 @@ import { checkpointUnlocked } from '../engine/combat/runRules';
 import { achievedTowerMilestone, towerHistory, towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
 import { canLearnTechnique, MAX_WARP_SECONDS, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
-import { claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
+import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, rememberStoryAchievements, storyChaptersView, claimQuestReward, rememberBeforeRebirth, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
-import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
+import { appointChiefDisciple, sectInvasionOpponent, recordSectDefense, advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
 import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
@@ -213,6 +217,13 @@ export interface GameActions {
   openLongevityChest: (all?: boolean) => LongevityChestRewards | null;
   claimMainQuest: (id: MainQuestId) => boolean;
   unlockMeridian: (nodeId: string) => void;
+  setGreaterMeridianRoute: (route: GreaterMeridianRoute | null) => boolean;
+  chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
+  createStoryDuel: (id: StoryChapterId, options?: DuelOptions) => DuelEngine | null;
+  claimSideQuestStage: (id: SideQuestId) => boolean;
+  appointChiefDisciple: (id: number | null) => boolean;
+  createSectDefenseDuel: (options?: DuelOptions) => DuelEngine | null;
+  createArenaGauntlet: () => ArenaGauntlet | null;
   overclockMeridian: () => boolean;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
   attemptBreakthrough: () => 'mirror' | 'ascension' | undefined;
@@ -737,10 +748,93 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     return true;
   },
 
+  setGreaterMeridianRoute: (route) => {
+    if (isBattleActive()) return false;
+    const patch = setGreaterMeridianRoute(get(), route);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  chooseStoryPath: (id, choice) => {
+    const patch = chooseStoryPath(get(), id, choice);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  createStoryDuel: (id, options) => {
+    const state = get();
+    const chapter = storyChaptersView(state).find((chapter) => chapter.id === id);
+    if (!chapter?.challengeReady || isBattleActive()) return null;
+    return new DuelEngine(chapter.opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && state.saveEpoch === current.saveEpoch) {
+          const patch = recordStoryVictory(current, id);
+          if (patch) { set(patch); get().saveNow(); }
+        }
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  claimSideQuestStage: (id) => {
+    const patch = claimSideQuestStage(get(), id);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  appointChiefDisciple: (id) => {
+    if (isBattleActive()) return false;
+    const patch = appointChiefDisciple(get(), id);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  createSectDefenseDuel: (options) => {
+    const state = get();
+    const opponent = sectInvasionOpponent(state);
+    if (!opponent || isBattleActive()) return null;
+    const serial = state.sectInvasion!.serial;
+    return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+      ...options,
+      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onEnd: (result) => {
+        const current = get();
+        if (result === 'victory' && state.saveEpoch === current.saveEpoch) {
+          const patch = recordSectDefense(current, serial);
+          if (patch) { set(patch); get().saveNow(); }
+        }
+        options?.onEnd?.(result);
+      },
+    });
+  },
+
+  createArenaGauntlet: () => {
+    const state = get();
+    if (state.realmIndex < ARENA_GAUNTLET.unlockRealm || isBattleActive()) return null;
+    return new ArenaGauntlet(arenaGauntletOpponents(state.realmIndex), duelPlayerStats(state.realmIndex, computeDerivedStats(state)),
+      () => {
+        const current = get();
+        if (state.saveEpoch !== current.saveEpoch) return;
+        set(gauntletReward(current));
+        get().saveNow();
+      }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined);
+  },
+
   unlockMeridian: (nodeId) => {
     set((s) => {
-      const node = MERIDIAN_NODES.find((n) => n.id === nodeId);
-      if (!node || !canUnlockMeridian(s, node)) return s;
+      const node = meridianUnlockStatus(s, nodeId);
+      if (!node) return s;
       inkSynth.playChime(3);
       return {
         qi: s.qi - node.qiCost,
@@ -1118,7 +1212,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     if (!canSuppress(batch, state.spirit, computeDerivedStats(state, cave).suppressionHeatRelief)) return;
     const privileges = alchemyPrivileges(state);
-    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills), privileges.purifyWaste);
+    const result = purifyAlchemyResult(suppressedAlchemyResult(batch, destinyBonuses(state)?.bonusPills, cave.extraWastePills, Math.random, privileges.firePower), privileges.purifyWaste);
     const credited = creditAlchemyResult(state, result);
     const name = PILL_MAP[result.pillId].name;
     const message = PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
@@ -1126,7 +1220,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set({
       ...credited,
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
-      spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result)),
+      spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
       alchemy: { ...state.alchemy, batch: null },
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
@@ -1233,10 +1327,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   toggleEquipRelic: (relicId) => {
     const state = get();
     if (!state.ownedRelics.includes(relicId)) return;
-    const equipped = gearSlots(state.realmIndex).find((slot) => state.equippedBySlot[slot] === relicId);
+    const equipped = gearSlots(state.realmIndex, state.trials.completed).find((slot) => state.equippedBySlot[slot] === relicId);
     const native = RELIC_MAP[relicId].slot;
     if (equipped) state.equipRelicSlot(equipped, null);
-    else if (!state.equippedBySlot[native] && gearSlots(state.realmIndex).includes(native)) state.equipRelicSlot(native, relicId);
+    else if (!state.equippedBySlot[native] && gearSlots(state.realmIndex, state.trials.completed).includes(native)) state.equipRelicSlot(native, relicId);
     else if (!state.equippedBySlot.natal) state.equipRelicSlot('natal', relicId);
   },
 
@@ -1280,16 +1374,25 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           }
         }
       }
+      const floor = loot.specialFloor;
+      const special = floor && floor === specialTowerFloor(waveReached) && !state.clearedSpecialFloors.includes(waveReached);
+      const firstClear = special ? {
+        clearedSpecialFloors: [...state.clearedSpecialFloors, waveReached],
+        ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
+          : grantCurio({ ...state, discoveredCodex: [...discovered] }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
+      } : {};
       return withPracticeTrial(state, {
         ...recordAbyssProgress(state, waveReached),
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
         ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
         towerPeakWave: Math.max(towerHistory(state), waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
+        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? 2 : 0),
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
         herbs,
         ownedRelics: [...owned], relicStars,
         discoveredCodex: [...discovered],
+        ...firstClear,
         logs: logs.slice(0, 40),
       });
     });
@@ -1419,8 +1522,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const gained = calculatePrestigeDaoFruits(s);
       const base = createInitialState(Date.now(), Math.random);
       const selectedRelics = s.inheritedRelicIds.filter((id) => s.ownedRelics.includes(id)).slice(0, inheritanceSlots(s));
-      const keptRelics = [...new Set(['relic_wooden_sword', ...selectedRelics])];
-      const equipped = [...new Set([...selectedRelics, ...keptRelics])];
+      const retainedRelics = [...new Set([...selectedRelics, ...s.permanentRelicIds])];
+      const keptRelics = [...new Set(['relic_wooden_sword', ...retainedRelics])];
+      const equipped = [...new Set([...selectedRelics, 'relic_wooden_sword'])];
       const trials = { ...s.trials, activeId: trialId };
       const choices = rollDestinyChoices(3);
       inkSynth.playBreakthrough();
@@ -1447,6 +1551,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         immortalTalents: s.immortalTalents,
         ownedStarCores: s.ownedStarCores,
         ownedCurios: s.ownedCurios,
+        storyChoices: s.storyChoices,
+        storyBossVictories: s.storyBossVictories,
+        ...rememberStoryAchievements(s),
+        sideQuestProgress: s.sideQuestProgress,
+        clearedSpecialFloors: s.clearedSpecialFloors,
+        permanentRelicIds: s.permanentRelicIds, starCoreShards: s.starCoreShards,
+        arenaGauntletWins: s.arenaGauntletWins,
         claimedCodexMilestones: s.claimedCodexMilestones,
         farmMutationRecords: s.farmMutationRecords,
         abyssBestWave: s.abyssBestWave,
@@ -1465,13 +1576,13 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         sceneIntrosSeen: s.sceneIntrosSeen,
         caveBlueprint: s.caveBlueprint,
         inheritedRelicIds: selectedRelics, trials,
-        relicInscriptions: Object.fromEntries(selectedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
+        relicInscriptions: Object.fromEntries(retainedRelics.filter((id) => s.relicInscriptions[id]).map((id) => [id, s.relicInscriptions[id]])),
         ownedRelics: keptRelics,
         relicAffixes: Object.fromEntries(keptRelics.filter((id) => s.relicAffixes[id]).map((id) => [id, s.relicAffixes[id]])),
         reforgeStones: s.reforgeStones,
-        relicStars: { ...base.relicStars, ...Object.fromEntries(selectedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
+        relicStars: { ...base.relicStars, ...Object.fromEntries(retainedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
         ...normalizeEquipment({ realmIndex: 0, trials }, keptRelics, equipped),
-        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
+        relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, retainedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,
         unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],
         activeTab: 'prestige',

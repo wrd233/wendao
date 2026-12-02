@@ -76,7 +76,7 @@ describe('九霄飞升与纪元', () => {
   it('真实守过九雷可飞升，护法跨存档，重开当世并只带所选洞天雏形', () => {
     const state = withstandNineStrikes(prepared(), true);
     expect(state).toMatchObject({
-      realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 0,
+      realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 120,
       learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
       bestTowerWave: 60, imprintedSweepWave: 60, ascensionTrial: null,
       towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],

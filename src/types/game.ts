@@ -1,3 +1,6 @@
+import type { StoryChapterId, StoryGoal, HeartChoice } from '../data/mainQuest';
+import type { SideQuestProgress } from '../data/sideQuests';
+import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId } from '../data/curios';
 import type { EquippedBySlot, GearSetId, LegendaryEffect, RelicSlot } from '../data/gearSets';
 import type { ConstellationId } from '../data/constellations';
@@ -76,6 +79,7 @@ export interface TribulationState extends LightningState {
 }
 
 export interface MeridianNodeConfig {
+  realm?: number;
   id: string;
   name: string;
   branch: 'root' | 'qi' | 'sword' | 'spirit' | 'cycle';
@@ -335,6 +339,19 @@ export interface GameState {
   soundEnabled: boolean;
   screenShakeEnabled: boolean;
   mainQuest: MainQuestProgress;
+  storyChoices: Partial<Record<StoryChapterId, HeartChoice>>;
+  storyBossVictories: StoryChapterId[];
+  storyMarks: StoryGoal[];
+  sideQuestProgress: SideQuestProgress;
+  sideQuestBest: SideQuestProgress;
+  greaterMeridianRoute: GreaterMeridianRoute | null;
+  chiefDiscipleId: number | null;
+  sectDefenseWins: number;
+  sectInvasion: { veinId: string; serial: number } | null;
+  arenaGauntletWins: number;
+  clearedSpecialFloors: number[];
+  permanentRelicIds: string[];
+  starCoreShards: number;
 
   // 核心境界与资源
   realmIndex: number;

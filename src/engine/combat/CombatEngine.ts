@@ -1,3 +1,4 @@
+import { specialTowerFloor, SPECIAL_TOWER_FLOORS, type SpecialTowerFloor } from '../../data/roguelike';
 import { GearBattle } from './gearBattle';
 import { StarBattle } from './starBattle';
 import { setBattleActive } from './battleActivity';
@@ -33,6 +34,7 @@ interface Enemy {
   kind: TowerBeast | 'boss';
   summoned: boolean;
   hitFlash: number;
+  erosion?: number;
   telegraphCooldown: number;
 }
 
@@ -44,6 +46,7 @@ interface TowerBoss {
   phaseGuard: number;
   stagger: number;
   casts: number;
+  firstHit: boolean;
 }
 
 interface SwordProj {
@@ -62,6 +65,7 @@ interface SwordProj {
   count: number;
   targetId: number;
   heavy?: boolean;
+  pierced?: number[];
 }
 
 interface VisualEffect {
@@ -146,6 +150,7 @@ interface CombatStats {
   laws: NonNullable<DerivedStats['lawRules']>;
   stars: DerivedStats['stars'];
   gear: DerivedStats['gear'];
+  chief: DerivedStats['chief'];
   talents: DerivedStats['talentCombat'];
   style: DerivedStats['style'];
 }
@@ -228,7 +233,6 @@ export class CombatEngine {
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
-  private openingBossHit = true;
   private medicine = NO_MEDICINE;
   private furyLeft = 0;
   private savedByPill = false;
@@ -239,6 +243,7 @@ export class CombatEngine {
   private gearBattle = new GearBattle();
   private starBattle = new StarBattle();
   private constellationFirstStrike = true;
+  private bodyApexUsed = false;
   private talentKillStreak = 0;
   private talentKillTimer = 0;
   private kills = 0;
@@ -248,7 +253,10 @@ export class CombatEngine {
 
   private nextEnemyId = 1;
   private enemies = new Map<number, Enemy>();
-  private boss: TowerBoss | null = null;
+  private readonly bosses = new Map<number, TowerBoss>();
+  private get boss() { return this.bosses.values().next().value; }
+  private specialFloor: SpecialTowerFloor | null = null;
+  private chiefTimer = 0;
   private enemyShots: EnemyShot[] = [];
   private areaTargets: Enemy[][] = Array.from({ length: MAX_CHAIN_DEPTH + 1 }, () => []);
   private projectiles: SwordProj[] = [];
@@ -327,7 +335,9 @@ export class CombatEngine {
     setBattleActive(this, true);
     this.starBattle = new StarBattle();
     this.gearBattle = new GearBattle();
+    this.chiefTimer = 0;
     this.constellationFirstStrike = true;
+    this.bodyApexUsed = false;
     this.medicine = this.callbacks.consumeBattlePills?.() ?? NO_MEDICINE;
     this.furyLeft = this.medicine.fury ? 35 : 0;
     this.savedByPill = false;
@@ -365,7 +375,7 @@ export class CombatEngine {
     this.talentKillTimer = 0;
     this.kills = 0;
     this.enemies.clear();
-    this.boss = null;
+    this.bosses.clear();
     this.enemyShots.length = 0;
     this.autoTarget = null;
     this.autoPlanTimer = 0;
@@ -401,7 +411,7 @@ export class CombatEngine {
       this.encounter = null;
       this.pendingBoonChoices = [];
       this.openingPicksLeft = 0;
-      this.boss = null;
+      this.bosses.clear();
       const loot = this.runLoot;
       this.runLoot = emptyLoot();
       this.callbacks.onRunEnd(this.maxWaveReached, loot);
@@ -495,6 +505,11 @@ export class CombatEngine {
     const profile = this.callbacks.getProfile();
     this.rerollsAllowed = profile.boonRerolls ?? 0;
     this.pendingBoonChoices = rollBoonChoices(this.wave, profile, this.activeBoons);
+    if (this.maxWaveReached === this.wave && this.specialFloor === 'altar') {
+      const exalted = ['boon_ascendant', 'boon_heavenly_might', 'boon_ink_pact'].map((id) => BOON_MAP[id])
+        .filter(({ id }) => !this.activeBoons.some((boon) => boon.id === id));
+      this.pendingBoonChoices = [...new Map([...exalted, ...this.pendingBoonChoices].map((boon) => [boon.id, boon])).values()].slice(0, 3);
+    }
     this.hasRerollChoice = this.rerollsAllowed > this.rerollsUsed &&
       hasRerollChoice(this.wave, this.activeBoons, this.pendingBoonChoices);
     this.pausedForBoon = this.pendingBoonChoices.length > 0;
@@ -517,9 +532,17 @@ export class CombatEngine {
     this.emitHud();
   }
 
-  private settleWaveLoot(essence = 0): void {
+  private settleWaveLoot(essence = 0, completed = false): void {
     const loot = this.runLoot;
     if (essence > 0) loot.daoEssence = essence;
+    const special = this.specialFloor;
+    if (completed && special) {
+      const floor = SPECIAL_TOWER_FLOORS[special];
+      loot.specialFloor = special;
+      loot.spiritStones = Math.floor(loot.spiritStones * floor.stonesMultiplier) + (special === 'treasure' ? this.wave * 18 : 0);
+      const earned = (loot.daoEssence ?? (special === 'twin_kings' ? 1 : 0)) * floor.essenceMultiplier;
+      if (earned > 0) loot.daoEssence = earned;
+    }
     this.runLoot = emptyLoot();
     this.callbacks.onWaveClear(this.wave, loot);
   }
@@ -532,8 +555,8 @@ export class CombatEngine {
     this.ultimateCharge = 0;
     if (stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
     if (stats.gear?.swordDragon) this.gearBattle.dragon = 8;
-    if (stats.gear?.execution) for (const enemy of this.enemies.values()) {
-      if (enemy.hp < enemy.maxHp * stats.gear.execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+    if (stats.gear?.executeUltimate) for (const enemy of this.enemies.values()) {
+      if (enemy.hp < enemy.maxHp * stats.gear.executeUltimate) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
     }
     this.addShake(6);
     const ultDmg = (stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5) * stats.ultimateMult;
@@ -546,9 +569,11 @@ export class CombatEngine {
       maxLife: 0.45,
     });
     inkSynth.playBreakthrough();
-    const boss = this.boss;
-    if (boss && this.telegraphs.some((hazard) => hazard.timer < hazard.windup)) {
-      prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup);
+    const interrupted = this.telegraphs.filter((hazard) => hazard.timer < hazard.windup);
+    prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup);
+    for (const id of new Set(interrupted.map(({ owner }) => owner))) {
+      const boss = id === undefined ? undefined : this.bosses.get(id);
+      if (!boss) continue;
       boss.stagger = .7;
       boss.enemy.telegraphCooldown = Math.max(boss.enemy.telegraphCooldown, 1.4);
       this.announceLaw(boss.enemy, '神通断法', '#f5d599');
@@ -573,7 +598,7 @@ export class CombatEngine {
 
   private setupWave(waveNum: number): void {
     this.segment = getTowerSegment(waveNum);
-    this.openingBossHit = true;
+    this.specialFloor = specialTowerFloor(waveNum);
     this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
     const abyss = this.segment.abyss;
@@ -583,7 +608,7 @@ export class CombatEngine {
       : 1;
     const mortalWave = Math.min(ABYSS_START - 1, waveNum - 1);
     const midTower = 1.052 ** Math.max(0, mortalWave - 5);
-    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * (abyss ? 1 + .11 * abyss.band : 1);
+    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * (abyss ? 1 + .11 * abyss.band : 1) * (this.specialFloor ? SPECIAL_TOWER_FLOORS[this.specialFloor].enemyVitality : 1);
     this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
@@ -663,6 +688,7 @@ export class CombatEngine {
       talents: base.talentCombat,
       stars: base.stars,
       gear: base.gear,
+      chief: base.chief,
       style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
@@ -701,6 +727,20 @@ export class CombatEngine {
       if (target) {
         this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 110, life: .4, maxLife: .4 });
         this.damageArea(target, 110, 6, stats.swordDamage * 3.5, false, 'true', '#bff9dd', stats);
+      }
+    }
+    const chief = stats.chief;
+    if (chief && (this.chiefTimer += dt) >= chief.interval) {
+      this.chiefTimer -= chief.interval;
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      if (chief.style === 'ward') {
+        this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * chief.force * .035);
+        this.starBattle.shield = Math.max(this.starBattle.shield, this.playerMaxHp * chief.force * .10);
+        this.addEffect({ kind: 'ultimate_ring', ...this.player, radius: 36, life: .35, maxLife: .35 });
+      } else if (target && chief.style === 'thunder') this.spawnThunder(target, stats.swordDamage * chief.force, stats);
+      else if (target) {
+        this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 34, life: .30, maxLife: .30 });
+        this.damageEnemy(target, stats.swordDamage * chief.force, false, 'sword', '#a1e5de', stats);
       }
     }
     const pulse = this.gearBattle.advance(dt, stats.gear);
@@ -743,6 +783,10 @@ export class CombatEngine {
         const kind = this.wave % 5 === 0 && this.enemiesRemainingToSpawn === 1
           ? 'boss' : towerBeastAt(this.wave, this.waveSpawns, this.segment.biome);
         this.spawnEnemy(kind);
+        if (kind === 'boss' && this.specialFloor === 'twin_kings') {
+          const primary = this.boss!.enemy;
+          this.spawnEnemy('boss', { x: ARENA_WIDTH - primary.x, y: ARENA_HEIGHT - primary.y });
+        }
         this.waveSpawns += 1;
         this.enemiesRemainingToSpawn -= 1;
         this.spawnTimer = Math.max(0.22, 0.72 - this.wave * 0.02);
@@ -817,7 +861,7 @@ export class CombatEngine {
         continue;
       }
       // 轻度追踪最近敌人
-      const target = this.enemies.get(p.targetId) ?? this.findNearestEnemy(p.x, p.y);
+      const target = this.enemies.get(p.targetId) ?? this.findNearestEnemy(p.x, p.y, p.pierced);
       if (target) {
         const dx = target.x - p.x;
         const dy = target.y - p.y;
@@ -837,9 +881,12 @@ export class CombatEngine {
 
       // 碰撞检测
       for (const enemy of this.enemies.values()) {
-        if (distanceSquared(p.x, p.y, enemy.x, enemy.y) > (enemy.radius + 9) ** 2) continue;
+        if (p.pierced?.includes(enemy.id) || distanceSquared(p.x, p.y, enemy.x, enemy.y) > (enemy.radius + 9) ** 2) continue;
         this.hitWithSword(enemy, p, stats);
-        this.projectiles.splice(i, 1);
+        if (p.pierced && p.pierced.length < 3) {
+          p.pierced.push(enemy.id);
+          p.targetId = 0;
+        } else this.projectiles.splice(i, 1);
         break;
       }
     }
@@ -895,12 +942,12 @@ export class CombatEngine {
         this.collectOrb(orb, nearby);
       }
       this.orbs = [];
-      this.settleWaveLoot(towerEssence(this.wave));
+      this.settleWaveLoot(towerEssence(this.wave), true);
       if (this.wave % 4 === 0) {
         this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
         if (this.encounter) this.seenEncounters.add(this.encounter.id);
       }
-      if (this.wave % 2 === 0 && !this.encounter) {
+      if ((this.wave % 2 === 0 || this.specialFloor === 'altar') && !this.encounter) {
         this.openBoonChoices();
       }
       if (this.encounter || this.pendingBoonChoices.length > 0) {
@@ -931,11 +978,13 @@ export class CombatEngine {
   private updateEnemies(dt: number, stats: CombatStats): void {
     for (const enemy of this.enemies.values()) {
       enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+      if (enemy.erosion) enemy.erosion = Math.max(0, enemy.erosion - dt);
       const dx = this.player.x - enemy.x;
       const dy = this.player.y - enemy.y;
       const distance = Math.hypot(dx, dy) || 1;
+      const boss = this.bosses.get(enemy.id);
       if (enemy.kind === 'boss') {
-        if (this.boss) this.updateBoss(this.boss, dx, dy, distance, dt, stats);
+        if (boss) this.updateBoss(boss, dx, dy, distance, dt, stats);
       } else {
         let forward = 1;
         let flank = 0;
@@ -959,8 +1008,8 @@ export class CombatEngine {
         }
       }
       if (distanceSquared(this.player.x, this.player.y, enemy.x, enemy.y) < (enemy.radius + 11) ** 2
-        && this.invulnTimer <= 0 && !(enemy.kind === 'boss' && this.boss?.stagger)) {
-        this.damagePlayer(enemy.kind === 'boss' ? (this.boss?.enraged ? 24 : 18) : TOWER_BEASTS[enemy.kind].touch, stats);
+        && this.invulnTimer <= 0 && !boss?.stagger) {
+        this.damagePlayer(enemy.kind === 'boss' ? (boss?.enraged ? 24 : 18) : TOWER_BEASTS[enemy.kind].touch, stats);
         if (!this.running) return;
       }
     }
@@ -975,8 +1024,8 @@ export class CombatEngine {
     boss.stagger = Math.max(0, boss.stagger - dt);
     if (wasIntro && boss.introLeft === 0) this.emitHud();
     if (boss.stagger > 0 || boss.introLeft > 0) return;
-    const charging = this.telegraphs.some((hazard) => hazard.kind === 'charge');
-    const windingUp = this.telegraphs.some((hazard) => hazard.timer < hazard.windup);
+    const charging = this.telegraphs.some((hazard) => hazard.owner === enemy.id && hazard.kind === 'charge');
+    const windingUp = this.telegraphs.some((hazard) => hazard.owner === enemy.id && hazard.timer < hazard.windup);
     if (!charging) {
       const step = enemy.speed * dt / distance * (windingUp ? .24 : boss.enraged ? 1.48 : 1);
       enemy.x += dx * step;
@@ -999,7 +1048,7 @@ export class CombatEngine {
     }
     enemy.telegraphCooldown = boss.enraged ? 2.02 : this.wave < 15 ? 3.5 : 2.95;
     this.telegraphs.push({
-      kind, origin, angle, timer: 0, radius,
+      kind, origin, angle, timer: 0, radius, owner: enemy.id,
       windup: skill.windup,
       damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)),
       hit: false, rewardGiven: false,
@@ -1008,18 +1057,19 @@ export class CombatEngine {
   }
 
   private updateHazards(dt: number, stats: CombatStats): void {
-    for (let i = this.telegraphs.length - 1; i >= 0; i--) {
-      const hazard = this.telegraphs[i];
+    for (const hazard of this.telegraphs.slice().reverse()) {
+      if (!this.telegraphs.includes(hazard)) continue;
       const previousTimer = hazard.timer;
       hazard.timer += dt;
       if (hazard.kind === 'lightning' && previousTimer < hazard.windup * LIGHTNING_LOCK) {
         hazard.origin.x = this.player.x;
         hazard.origin.y = this.player.y;
       }
-      if (hazard.kind === 'charge' && this.boss && hazard.timer >= hazard.windup) {
+      const owner = hazard.owner === undefined ? undefined : this.bosses.get(hazard.owner);
+      if (hazard.kind === 'charge' && owner && hazard.timer >= hazard.windup) {
         const distance = chargeDistance(hazard);
-        this.boss.enemy.x = hazard.origin.x + Math.cos(hazard.angle) * distance;
-        this.boss.enemy.y = hazard.origin.y + Math.sin(hazard.angle) * distance;
+        owner.enemy.x = hazard.origin.x + Math.cos(hazard.angle) * distance;
+        owner.enemy.y = hazard.origin.y + Math.sin(hazard.angle) * distance;
       }
       if (!hazard.hit && hazardHits(hazard, this.player, previousTimer, 10)) {
         hazard.hit = true;
@@ -1043,7 +1093,10 @@ export class CombatEngine {
           if (stats.style?.rebound) this.damageArea(this.player, 160, 4, stats.swordDamage * stats.style.rebound, false, 'true', '#e5b95c', stats);
         }
       }
-      if (hazard.timer >= finishTime + (duration > 0 ? 0 : .11)) this.telegraphs.splice(i, 1);
+      if (hazard.timer >= finishTime + (duration > 0 ? 0 : .11)) {
+        const index = this.telegraphs.indexOf(hazard);
+        if (index >= 0) this.telegraphs.splice(index, 1);
+      }
     }
   }
 
@@ -1193,10 +1246,11 @@ export class CombatEngine {
     };
     this.enemies.set(id, enemy);
     if (kind === 'boss') {
-      this.boss = {
-        enemy, identity: towerKingAt(this.wave), introLeft: BOSS_INTRO_SECONDS,
-        enraged: false, phaseGuard: 0, stagger: 0, casts: (Math.floor(this.wave / 5) - 1) % BOSS_PATTERN.length,
-      };
+      const twin = this.bosses.size > 0;
+      this.bosses.set(id, {
+        enemy, identity: towerKingAt(twin ? this.wave + 5 : this.wave), firstHit: true, introLeft: BOSS_INTRO_SECONDS,
+        enraged: false, phaseGuard: 0, stagger: 0, casts: (Math.floor(this.wave / 5) - 1 + Number(twin)) % BOSS_PATTERN.length,
+      });
       this.emitHud();
     }
   }
@@ -1257,7 +1311,7 @@ export class CombatEngine {
         x, y, vx: cos * 460, vy: sin * 460, tailX: x, tailY: y, bendX: x, bendY: y,
         life: 1.6,
         damage, count: 1, critCount: isCrit ? 1 : 0, critDamage: isCrit ? damage : 0,
-        targetId: target.id, heavy,
+        targetId: target.id, heavy, pierced: this.gearBattle.dragon > 0 ? [] : undefined,
       });
     }
   }
@@ -1283,7 +1337,7 @@ export class CombatEngine {
     }
     const gear = stats.gear;
     if (gear) {
-      if (this.gearBattle.dragon > 0) this.damageArea(enemy, 112, 4, sword.damage * .5, false, 'true', '#93e8cc', stats);
+
       if (this.gearBattle.echo > 0) {
         this.damageEnemy(enemy, this.gearBattle.echo, false, 'true', '#a0eadf', stats);
         this.gearBattle.echo = 0;
@@ -1295,7 +1349,10 @@ export class CombatEngine {
       }
       const burn = gear.burn + (gear.fireLotus && sword.critCount ? .48 : 0);
       if (burn) this.damageEnemy(enemy, sword.damage * burn, false, 'true', '#f17842', stats);
-      if (gear.toxin || gear.armorToxin) this.damageEnemy(enemy, sword.damage * (gear.toxin + .15 * Number(gear.armorToxin)) * stats.poisonMult, false, 'poison', '#c084fc', stats);
+      if (gear.toxin || gear.armorToxin) {
+        if (gear.armorToxin) enemy.erosion = 4;
+        this.damageEnemy(enemy, sword.damage * (gear.toxin + .15 * Number(gear.armorToxin)) * stats.poisonMult, false, 'poison', '#c084fc', stats);
+      }
       if (gear.siphon) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * gear.siphon);
       if (gear.spiritOnHit || (gear.toxinFocus && (gear.toxin || stats.toxicity > 0))) this.ultimateCharge = Math.min(100, this.ultimateCharge + 2);
       if (gear.execution && enemy.hp < enemy.maxHp * gear.execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
@@ -1356,7 +1413,7 @@ export class CombatEngine {
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
       this.swordIntentStacks += 1;
-      if (this.swordIntentStacks >= 8 && stats.triggers.has('intent_release_sword_rain')) {
+      if (this.swordIntentStacks >= (stats.talents.swordApex ? 5 : 8) && stats.triggers.has('intent_release_sword_rain')) {
         this.swordIntentStacks = 0;
         this.addEffect({
           kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: 0.46, maxLife: 0.46,
@@ -1416,18 +1473,19 @@ export class CombatEngine {
     chainDepth = 0,
   ): void {
     if (enemy.hp <= 0) return;
-    const boss = this.boss?.enemy === enemy ? this.boss : null;
+    const boss = this.bosses.get(enemy.id);
     if (boss && boss.phaseGuard > 0) return;
     const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) *
       (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
     const wardBreak = kind === 'sword' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
-    const firstHit = boss && this.openingBossHit ? stats.style?.openingStrike ?? 1 : 1;
-    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * (boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
+    const firstHit = boss?.firstHit ? stats.style?.openingStrike ?? 1 : 1;
+    const erosion = enemy.erosion ? 1.35 : 1;
+    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * erosion * (boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
-    if (boss) this.openingBossHit = false;
+    if (boss) boss.firstHit = false;
     if (stats.laws.towerWardBreak && finalDmg > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
     }
@@ -1454,7 +1512,7 @@ export class CombatEngine {
     boss.phaseGuard = BOSS_PHASE_GUARD;
     boss.casts = 0;
     boss.enemy.telegraphCooldown = .28;
-    prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup && hazard.kind !== 'charge');
+    prune(this.telegraphs, (hazard) => hazard.owner !== boss.enemy.id || (hazard.timer >= hazard.windup && hazard.kind !== 'charge'));
     this.announceLaw(boss.enemy, '妖相暴走', '#ffad78');
     this.addShake(4);
     this.emitHud();
@@ -1503,10 +1561,12 @@ export class CombatEngine {
     if (!this.enemies.delete(enemy.id)) return;
     const isBoss = enemy.kind === 'boss';
     if (isBoss) {
-      this.boss = null;
-      this.telegraphs.length = 0;
-      this.enemyShots.length = 0;
-      this.callbacks.onBossDefeat?.(this.wave);
+      this.bosses.delete(enemy.id);
+      prune(this.telegraphs, (hazard) => hazard.owner !== enemy.id);
+      if (this.bosses.size === 0) {
+        this.enemyShots.length = 0;
+        this.callbacks.onBossDefeat?.(this.wave);
+      }
     }
     if (enemy.kind === 'brood') {
       const count = 2 + enemy.id % 2;
@@ -1587,7 +1647,16 @@ export class CombatEngine {
     const damage = amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
     const absorbed = this.starBattle.absorb(damage);
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
-    const retaliation = (absorbed ? .65 * (stats.gear?.shieldBurst ? 3 : 1) : 0) + (stats.gear?.retaliation ?? 0);
+    const retaliation = (absorbed ? (stats.gear?.shieldBurst ? 1.95 : stats.stars?.shieldFraction ? .65 : 0) : 0) + (stats.gear?.retaliation ?? 0);
+    if (absorbed && stats.stars?.shieldFraction) {
+      for (const enemy of this.enemies.values()) {
+        const dx = enemy.x - this.player.x;
+        const dy = enemy.y - this.player.y;
+        const distance = Math.hypot(dx, dy) || 1;
+        if (distance > 155) continue;
+        Object.assign(enemy, this.clampToArena({ x: enemy.x + 20 * dx / distance, y: enemy.y + 20 * dy / distance }));
+      }
+    }
     if (retaliation) this.damageArea(this.player, 155, 5, stats.swordDamage * retaliation, false, 'true', '#4fd1c5', stats);
     if (stats.gear?.shieldBurst && absorbed && !this.starBattle.shield) this.damageArea(this.player, Infinity, Infinity, stats.swordDamage * 2, false, 'true', '#e5b95c', stats);
     this.invulnTimer = 0.45;
@@ -1599,6 +1668,11 @@ export class CombatEngine {
       this.savedByPill = true;
       this.playerHp = this.playerMaxHp * this.medicine.revive;
       this.announceLaw(this.player, '替死玉露', '#4fd1c5');
+    }
+    if (this.playerHp <= 0 && stats.talents.bodyApex && !this.bodyApexUsed) {
+      this.bodyApexUsed = true;
+      this.playerHp = this.playerMaxHp * .30;
+      this.announceLaw(this.player, '龙象护命', '#e5b95c');
     }
     if (this.playerHp <= 0) {
       const cost = stats.laws.lifeGuardCharge;
@@ -1612,10 +1686,11 @@ export class CombatEngine {
     }
   }
 
-  private findNearestEnemy(x: number, y: number): Enemy | null {
+  private findNearestEnemy(x: number, y: number, excluded?: readonly number[]): Enemy | null {
     let best: Enemy | null = null;
     let bestDist = Infinity;
     for (const e of this.enemies.values()) {
+      if (excluded?.includes(e.id)) continue;
       const d = distanceSquared(e.x, e.y, x, y);
       if (d < bestDist) {
         bestDist = d;
@@ -1632,13 +1707,17 @@ export class CombatEngine {
   }
 
   private emitHud(): void {
-    const boss = this.boss;
+    const bosses = [...this.bosses.values()].map((boss) => ({
+      ...boss.identity, health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),
+      enraged: boss.enraged, entering: boss.introLeft > 0,
+    }));
     this.callbacks.onHudUpdate({
       running: this.running,
       pausedForBoon: this.pausedForBoon,
       realmId: 'tower',
       wave: this.wave,
       maxWaveReachedInRun: this.maxWaveReached,
+      specialFloor: this.specialFloor,
       playerHp: Math.ceil(this.playerHp),
       playerMaxHp: Math.ceil(this.playerMaxHp),
       ultimateCharge: Math.floor(this.ultimateCharge),
@@ -1651,11 +1730,7 @@ export class CombatEngine {
       openingPicksLeft: this.openingPicksLeft,
       boonRerollsLeft: !this.pausedForBoon || this.encounter || !this.hasRerollChoice
         ? 0 : Math.max(0, this.rerollsAllowed - this.rerollsUsed),
-      boss: boss ? {
-        ...boss.identity,
-        health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),
-        enraged: boss.enraged, entering: boss.introLeft > 0,
-      } : null,
+      boss: bosses[0] ?? null, bosses,
       encounter: this.encounter,
       encounterOutcome: this.encounterOutcome,
       autoChoiceTimeLeft: this.isChoosing() && this.controlMode === 'auto_pilot' ? this.autoChoiceTimeLeft : null,
@@ -1691,7 +1766,7 @@ export class CombatEngine {
 
     for (const enemy of this.enemies.values()) {
       const facing = Math.atan2(this.player.y - enemy.y, this.player.x - enemy.x);
-      drawEnemy(ctx, enemy, facing, enemy === this.boss?.enemy && this.boss.enraged);
+      drawEnemy(ctx, enemy, facing, this.bosses.get(enemy.id)?.enraged ?? false);
     }
     drawEnemyShots(ctx, this.enemyShots);
 
@@ -1707,6 +1782,12 @@ export class CombatEngine {
     }
     for (const trail of this.playerTrail) drawWanderer(ctx, trail, trail.facing, trail.life * 0.88);
     drawWanderer(ctx, this.player, this.facing, 1, this.invulnTimer > 0);
+    if (this.running && this.statsCache?.stats.chief) {
+      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y + 21 }, this.facing, .72);
+      ctx.fillStyle = '#9decdb';
+      ctx.font = '12px serif';
+      ctx.fillText('护', this.player.x - 30, this.player.y + 4);
+    }
     for (const projectile of this.projectiles) drawSword(ctx, projectile);
 
     // 7. 流派连锁特效（雷劫、毒爆、灵脉激光、万剑归宗、老祖大招）

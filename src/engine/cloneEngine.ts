@@ -31,7 +31,7 @@ export function hasFurnaceClone(state: GameState): boolean {
 }
 
 export function cloneJobSpeed(state: GameState, job: CloneJob): number {
-  const speed = (hasTalent(state, 'spirit_clones') ? 2 : 1) * spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1) *
+  const speed = (hasTalent(state, 'spirit_clones') ? 2 : 1) * spiritResonance(state) * (hasTalent(state, 'spirit_echo') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1) * (hasTalent(state, 'spirit_apex') ? 1.5 : 1) *
     (hasSetBonus(state, 'shennian', 2) ? 1 + .5 * state.spirit / (state.spirit + 1200) : 1);
   if (job !== 'tower' && job !== 'travel') return job === 'furnace' ? speed : 1;
   const resonance = sectResonance(state.daoUpgrades.dao_sect_resonance);

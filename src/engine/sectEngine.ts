@@ -1,3 +1,5 @@
+import { grantCurio } from './curioEngine';
+import { talentPointGrant } from './talentEngine';
 import { hasConstellation } from './constellationEngine';
 import { hasTalent, spiritResonance } from './talentEngine';
 import { HERB_MAP } from '../data/herbs';
@@ -160,6 +162,10 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
     }
   }
 
+  if (!state.sectInvasion && controlledVeins.length > state.sectDefenseWins && controlledVeins.length > 0) {
+    nextState.sectInvasion = { veinId: controlledVeins[Math.min(controlledVeins.length - 1, state.sectDefenseWins)], serial: state.sectDefenseWins + 1 };
+  }
+
   const addHerbs = (id: string, count: number) => { report.herbs[id] = (report.herbs[id] ?? 0) + count; };
   let guardFaith = 0;
   const disciples = state.sect.disciples.map((disciple) => {
@@ -206,4 +212,41 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
     nextState.discoveredCodex = [...codex];
   }
   return { nextState, report };
+}
+
+export function appointChiefDisciple(state: GameState, id: number | null) {
+  if (state.realmIndex < 6 || !state.sect.name ||
+      (id !== null && !state.sect.disciples.some((disciple) => disciple.id === id))) return null;
+  return { chiefDiscipleId: id };
+}
+
+export function chiefDiscipleCombat(state: GameState) {
+  const chief = state.sect.disciples.find(({ id }) => id === state.chiefDiscipleId);
+  if (!chief || state.realmIndex < 6) return undefined;
+  const force = Math.min(2.4, .43 + disciplePower(chief) / 980) * (hasTalent(state, 'spirit_apex') ? 1.25 : 1);
+  return {
+    name: chief.name, interval: Math.max(2, 5 - chief.rank * .38), force,
+    style: chief.root === 'water' || chief.root === 'wood' ? 'ward' as const : chief.root === 'fire' ? 'thunder' as const : 'sword' as const,
+  };
+}
+
+export function sectInvasionOpponent(state: GameState): import('./combat/duelPatterns').DuelOpponent | null {
+  const invasion = state.sectInvasion;
+  if (!invasion || state.realmIndex < 6 || !state.sect.controlledVeins.includes(invasion.veinId)) return null;
+  const vein = VEIN_MAP[invasion.veinId];
+  return { id: 'sect_invasion_' + invasion.serial, name: vein.name + '·外宗掌旗使',
+    openingLine: '将地脉的印信交出来，还可保全山门。', awakeningLine: '既是山河契，便拿第二面旗来争。',
+    maxHp: 2400 + vein.defense * 3, damage: 34 + vein.tier * 18, speed: 120, preferredRange: 220,
+    patterns: ['cross_grid', 'turret_summon', 'golden_reflect'], forceAwakening: true };
+}
+
+export function recordSectDefense(state: GameState, serial: number): Partial<GameState> | null {
+  if (!state.sectInvasion || state.sectInvasion.serial !== serial || !sectInvasionOpponent(state)) return null;
+  const rewards = ['vein_globe', 'incense_tablet', 'sect_compass', 'ancestral_focus'] as const;
+  return {
+    ...grantCurio(state, rewards[Math.min(state.sectDefenseWins, rewards.length - 1)]),
+    ...talentPointGrant(state, 1),
+    sectInvasion: null, sectDefenseWins: state.sectDefenseWins + 1,
+    spiritStones: state.spiritStones + 1400 * VEIN_MAP[state.sectInvasion.veinId].tier,
+  };
 }

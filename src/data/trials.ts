@@ -27,7 +27,7 @@ export const PRACTICE_TRIALS: readonly PracticeTrial[] = [
   {
     id: 'lone_sword', name: '孤剑破天', codexId: 'codex_trial_lone_sword',
     ruleText: '本世至多穿戴一件法宝。',
-    goalText: '通关锁妖塔第 20 层', rewardText: '永久护道传承槽位 +1',
+    goalText: '通关锁妖塔第 20 层', rewardText: '永久护道传承槽位 +1，筑基后提前开启法衣位',
     rules: { maxEquippedRelics: 1 }, target: { tower: 20 }, reward: { inheritanceSlots: 1 },
   },
 ];

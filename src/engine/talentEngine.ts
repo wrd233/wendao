@@ -20,7 +20,7 @@ export function towerTalentMilestones(wave: number) {
 }
 
 export function realmTalentMilestones(realmIndex: number) {
-  return [1, 2, 4, 5, 6, 8, 9, 10].filter((realm) => realmIndex >= realm).length;
+  return [1, 2, 4, 5, 6, 8, 9, 10, 11].filter((realm) => realmIndex >= realm).length;
 }
 
 export function branchInvestment(unlocked: readonly string[], branch: TalentBranch) {
@@ -35,7 +35,8 @@ export function talentBranchGate(state: GameState, node: TalentNode, fusionThres
 
 function connected(state: GameState, node: TalentNode) {
   return (!node.requires || hasTalent(state, node.requires)) &&
-    (!node.requiresAny || node.requiresAny.some((id) => hasTalent(state, id)));
+    (!node.requiresAny || node.requiresAny.some((id) => hasTalent(state, id))) &&
+    (!node.requiresEarlierFork || state.unlockedTalents.some((id) => TALENT_MAP[id]?.exclusiveGroup === node.requiresEarlierFork));
 }
 
 function canSkipConnection(state: GameState, node: TalentNode) {
@@ -69,18 +70,31 @@ const legacyFusions = new Set(['fusion_venom', 'fusion_cave', 'fusion_body', 'fu
 export function normalizeTalentAllocation(state: GameState, ranks: Record<string, number>, legacyCompatible = true) {
   let next = { ...state, talentRanks: {}, unlockedTalents: [],
     talentPoints: Math.max(0, state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST) } as GameState;
-  // Try connected nodes first so a saved break in the graph does not consume an extra bypass.
-  for (const useBypass of [false, true]) {
-    for (const node of Object.values(TALENT_MAP)) {
-      if (!useBypass && !connected(next, node)) continue;
-      const target = Math.min(node.maxRank, Math.floor(ranks[node.id] ?? 0));
-      for (let rank = starRank(next, node.id); rank < target; rank++) {
-        const allocation = unlockTalent(next, node.id, legacyCompatible && legacyFusions.has(node.id) ? 3 : 5);
-        if (!allocation) break;
-        next = { ...next, ...allocation };
+  const pending = Object.values(TALENT_MAP).filter((node) => ranks[node.id] >= 1);
+  const restore = (node: TalentNode) => {
+    const target = Math.min(node.maxRank, Math.floor(ranks[node.id]));
+    const threshold = legacyCompatible && legacyFusions.has(node.id) ? 3 : 5;
+    while (starRank(next, node.id) < target) {
+      const allocation = unlockTalent(next, node.id, threshold);
+      if (!allocation) break;
+      next = { ...next, ...allocation };
+    }
+    return hasTalent(next, node.id);
+  };
+  const resolveConnected = () => {
+    for (let added = true; added;) {
+      added = false;
+      for (const node of pending) {
+        if (hasTalent(next, node.id) || !connected(next, node)) continue;
+        if (restore(node)) added = true;
       }
     }
-  }
+  };
+  resolveConnected();
+  // Give the bypass to a saved node whose parent was absent from the allocation.
+  const listed = { ...next, unlockedTalents: pending.map(({ id }) => id) };
+  const skipped = pending.find((node) => !hasTalent(next, node.id) && !connected(listed, node) && canSkipConnection(next, node));
+  if (skipped && restore(skipped)) resolveConnected();
   return { talentPoints: next.talentPoints, talentRanks: next.talentRanks, unlockedTalents: next.unlockedTalents };
 }
 

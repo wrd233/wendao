@@ -1,5 +1,6 @@
+import { rememberStoryAchievements } from './questEngine';
 import { normalizeEquipment } from './gearSetEngine';
-import { goldenPill, hasTalent } from './talentEngine';
+import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
 import { schoolLegacy } from './schoolEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
@@ -75,9 +76,13 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
   const embryo = core && toUpperRealm ? {
     ...core, generation: 1, qiPerSec: core.qiPerSec * .62, spiritPerSec: core.spiritPerSec * .62, relicExpPerSec: core.relicExpPerSec * .62,
   } : core;
-  const ownedRelics = carriedRelic ? [...new Set([...base.ownedRelics, carriedRelic])] : base.ownedRelics;
+  const inherited = [...new Set([...(carriedRelic ? [carriedRelic] : []), ...state.permanentRelicIds])];
+  const ownedRelics = [...new Set([...base.ownedRelics, ...inherited])];
+  const initialEquipment = toUpperRealm ? [...base.equippedRelics, ...(carriedRelic ? [carriedRelic] : [])]
+    : carriedRelic ? [carriedRelic] : base.equippedRelics;
   return {
     ...base,
+    ...(toUpperRealm ? talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(60)) : {}),
     realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0,
     unlockedSystems: toUpperRealm ? [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems] : [...base.unlockedSystems, 'prestige'],
     activeTab: toUpperRealm ? 'prestige' : 'meridian',
@@ -86,13 +91,13 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     spiritStones: toUpperRealm ? 30_000 : base.spiritStones,
     bestTowerWave: toUpperRealm ? 60 : 0, imprintedSweepWave: toUpperRealm ? 60 : 0,
     ownedRelics, ...normalizeEquipment({ realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0, trials: base.trials },
-      ownedRelics, toUpperRealm ? ownedRelics : carriedRelic ? [carriedRelic] : base.equippedRelics),
-    relicSpiritExp: carriedRelic ? { ...base.relicSpiritExp, [carriedRelic]: state.relicSpiritExp[carriedRelic] ?? 0 } : base.relicSpiritExp,
+      ownedRelics, initialEquipment),
+    relicSpiritExp: { ...base.relicSpiritExp, ...Object.fromEntries(inherited.map((id) => [id, state.relicSpiritExp[id] ?? 0])) },
     spiritFires: state.spiritFires,
     spiritFire: state.spiritFire,
     reforgeStones: state.reforgeStones,
     relicAffixes: Object.fromEntries(ownedRelics.filter((id) => state.relicAffixes[id]).map((id) => [id, state.relicAffixes[id]])),
-    relicInscriptions: carriedRelic ? { [carriedRelic]: state.relicInscriptions[carriedRelic] } : {},
+    relicInscriptions: Object.fromEntries(inherited.filter((id) => state.relicInscriptions[id]).map((id) => [id, state.relicInscriptions[id]])),
     pocketCores: embryo ? [embryo] : [],
     epochInheritance: choice,
     ascensionCount: state.ascensionCount,
@@ -100,6 +105,14 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     immortalTalents: state.immortalTalents,
     ownedStarCores: state.ownedStarCores,
     ownedCurios: state.ownedCurios,
+    storyChoices: state.storyChoices,
+    storyBossVictories: state.storyBossVictories,
+    ...rememberStoryAchievements(state),
+    sideQuestProgress: state.sideQuestProgress,
+    clearedSpecialFloors: state.clearedSpecialFloors,
+    permanentRelicIds: state.permanentRelicIds, starCoreShards: state.starCoreShards,
+    arenaGauntletWins: state.arenaGauntletWins,
+    daoFruits: state.daoFruits,
     claimedCodexMilestones: state.claimedCodexMilestones,
     farmMutationRecords: state.farmMutationRecords,
     abyssBestWave: state.abyssBestWave,
@@ -112,7 +125,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     defeatedMasters: state.defeatedMasters,
     pendingCuratedPick: state.pendingCuratedPick,
     queuedCuratedPicks: state.queuedCuratedPicks,
-    relicStars: carriedRelic ? { ...base.relicStars, [carriedRelic]: state.relicStars[carriedRelic] ?? 1 } : base.relicStars,
+    relicStars: { ...base.relicStars, ...Object.fromEntries(inherited.map((id) => [id, state.relicStars[id] ?? 1])) },
     longevityChests: state.longevityChests,
     longevityChestProgressSec: state.longevityChestProgressSec,
     immortalSeekTokens: state.immortalSeekTokens,

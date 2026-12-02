@@ -18,7 +18,7 @@ export const STAR_CORES = [
   { id: 'dawn_core', name: '曙光星核', description: '结算时以神识上限滋养灵田。' },
 ] as const satisfies readonly { id: string; name: string; description: string; palace?: StarPalace }[];
 
-export const relicStarCoreCodexId = (id: string) => 'codex_core_' + id;
+export const starCoreCodexId = (id: string) => 'codex_core_' + id;
 
 export type StarCoreId = typeof STAR_CORES[number]['id'];
 export const STAR_CORE_MAP = Object.fromEntries(STAR_CORES.map((core) => [core.id, core])) as Record<StarCoreId, typeof STAR_CORES[number]>;

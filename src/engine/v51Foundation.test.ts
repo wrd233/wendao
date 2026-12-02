@@ -74,12 +74,12 @@ describe('V5.1 擂台底座', () => {
     }
   });
 
-  it('V14 留存师门和货架，从外门开始逐阶晋升并往返 V16', () => {
+  it('V14 留存师门和货架，从外门开始逐阶晋升并往返 V17', () => {
     const old = { ...createInitialState(1000), schemaVersion: 14, realmIndex: 10, activeTab: 'school' as const,
       activeSchoolId: 'wanbao' as const, talentPoints: 7, talentPointsEarned: 7, schoolRank: undefined, defeatedMasters: undefined };
     const bazaar = addSchoolBazaarSlot({ ...old, schoolRank: 1, defeatedMasters: [] }, 'wanbao', () => .99);
     const migrated = parseSave(JSON.stringify({ ...old, bazaar }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 16, activeTab: 'school', activeSchoolId: 'wanbao', schoolRank: 1,
+    expect(migrated).toMatchObject({ schemaVersion: 17, activeTab: 'school', activeSchoolId: 'wanbao', schoolRank: 1,
       bazaar, talentPoints: 7, defeatedMasters: [] });
     expect(migrated.unlockedSystems).toContain('arena');
     useGameStore.setState(migrated);

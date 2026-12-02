@@ -102,12 +102,15 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  chief?: ReturnType<typeof import('../engine/sectEngine').chiefDiscipleCombat>;
   gear?: ReturnType<typeof import('../engine/gearSetEngine').gearCombat>;
   stars?: ReturnType<typeof import('../engine/constellationEngine').constellationCombat>;
   talentCombat: {
     redCrit: boolean;
     killStreak: boolean;
     infiniteSword: boolean;
+    swordApex?: boolean;
+    bodyApex?: boolean;
     baneTalent: boolean;
     spiritOutputMultiplier: number;
     heartDemonPrimer: number;

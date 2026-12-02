@@ -1,3 +1,6 @@
+import { STORY_CHAPTERS, STORY_CHAPTER_MAP, type StoryChapterId, type HeartChoice, type StoryGoal } from '../data/mainQuest';
+import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
+import { specialTowerFloor } from '../data/roguelike';
 import { CURIO_MAP, type CurioId } from '../data/curios';
 import { CODEX_MILESTONES, curioSlots } from './curioEngine';
 import { equipmentPatch, normalizeEquipment } from './gearSetEngine';
@@ -27,7 +30,7 @@ import { CAVE_LEYLINES, CAVE_LEYLINE_COUNT } from '../data/formations';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
-import { MERIDIAN_NODES } from '../data/meridians';
+import { ALL_MERIDIANS, GREATER_MERIDIAN_ROUTES, type GreaterMeridianRoute } from '../data/meridians';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import { DISCIPLE_JOBS, DISCIPLE_TRAITS, FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SECT_CYCLE_SECONDS, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../data/refining';
@@ -53,7 +56,7 @@ import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 16;
+export const SCHEMA_VERSION = 17;
 const MAX_BACKUP_SIZE = 256_000;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
@@ -74,6 +77,19 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     soundEnabled: true,
     screenShakeEnabled: true,
     mainQuest: {},
+    storyChoices: {},
+    storyBossVictories: [],
+    storyMarks: [],
+    sideQuestProgress: {},
+    sideQuestBest: {},
+    greaterMeridianRoute: null,
+    chiefDiscipleId: null,
+    sectDefenseWins: 0,
+    sectInvasion: null,
+    arenaGauntletWins: 0,
+    clearedSpecialFloors: [],
+    permanentRelicIds: [],
+    starCoreShards: 0,
 
     realmIndex: 0,
     realmSubStage: 0,
@@ -545,7 +561,35 @@ function normalizeLogs(value: unknown, fallback: LogEntry[]): LogEntry[] {
   ).slice(0, 25);
 }
 
-const MERIDIAN_IDS = Object.fromEntries(MERIDIAN_NODES.map((node) => [node.id, true]));
+const MERIDIAN_IDS = Object.fromEntries(ALL_MERIDIANS.map((node) => [node.id, node]));
+const STORY_GOAL_IDS = Object.fromEntries(STORY_CHAPTERS.flatMap(({ goals }) => goals.map((id) => [id, true])));
+
+function normalizeStory(data: Record<string, unknown>) {
+  const rawChoices = data.storyChoices ? object(data.storyChoices) : {};
+  const storyChoices: Partial<Record<StoryChapterId, HeartChoice>> = {};
+  for (const { id } of STORY_CHAPTERS) {
+    const choice = rawChoices[id];
+    if (choice === 'resolve' || choice === 'mercy') storyChoices[id] = choice;
+  }
+  const sideQuestProgress = data.sideQuestProgress ? object(data.sideQuestProgress) : {};
+  const sideQuestBest = data.sideQuestBest ? object(data.sideQuestBest) : {};
+  const sideProgress = (source: Record<string, unknown>, cap: (quest: typeof SIDE_QUESTS[number]) => number) =>
+    Object.fromEntries(SIDE_QUESTS.flatMap((quest) => {
+      const value = Math.floor(number(source[quest.id], 0, cap(quest)));
+      return value ? [[quest.id, value]] : [];
+    })) as Partial<Record<SideQuestId, number>>;
+  return {
+    storyChoices,
+    storyBossVictories: (ids(data.storyBossVictories, STORY_CHAPTER_MAP) as StoryChapterId[]).filter((id) => storyChoices[id]),
+    storyMarks: ids(data.storyMarks, STORY_GOAL_IDS) as StoryGoal[],
+    sideQuestProgress: sideProgress(sideQuestProgress, (quest) => quest.goals.length),
+    sideQuestBest: sideProgress(sideQuestBest, () => Number.MAX_SAFE_INTEGER),
+    sectDefenseWins: Math.floor(number(data.sectDefenseWins, 0)),
+    arenaGauntletWins: Math.floor(number(data.arenaGauntletWins, 0)),
+    clearedSpecialFloors: Array.isArray(data.clearedSpecialFloors) ?
+      [...new Set(data.clearedSpecialFloors.filter((wave): wave is number => Number.isSafeInteger(wave) && !!specialTowerFloor(wave)))] : [],
+  };
+}
 
 function normalizeV44(data: Record<string, unknown>, realm: number, wave: number, totalDraws: number,
   activeSchoolId: SchoolId | null, earnedSchoolSeals: SchoolId[], initial: GameState, ascensionCount: number) {
@@ -701,7 +745,7 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       timeWarpRemainingSec: number(data.timeWarpRemainingSec, 0),
       tribulationFoundation: number(data.tribulationFoundation, 0, REALMS.filter((realm) => realm.tribulation).length * 7),
       tribulation, refiningTrial,
-      unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS)])],
+      unlockedMeridians: [...new Set(['dantian', ...ids(data.unlockedMeridians, MERIDIAN_IDS).filter((id) => (MERIDIAN_IDS[id].realm ?? 0) <= index)])],
       meridianFlowFocus: data.meridianFlowFocus === 'sword' || data.meridianFlowFocus === 'spirit'
         ? data.meridianFlowFocus : 'qi',
       meridianOverclockLevel: data.schemaVersion >= 13 ? Math.floor(number(data.meridianOverclockLevel, 0)) : 0,
@@ -769,6 +813,20 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       abyssBestWave,
       logs: normalizeLogs(data.logs, initial.logs),
     };
+    if (data.schemaVersion >= 17) {
+      Object.assign(migrated, normalizeStory(data));
+      migrated.permanentRelicIds = ids(data.permanentRelicIds, RELIC_MAP).filter((id) => ownedRelics.includes(id));
+      migrated.starCoreShards = Math.floor(number(data.starCoreShards, 0));
+      if (index >= 5 && migrated.unlockedMeridians.includes('great_cycle')) {
+        migrated.greaterMeridianRoute = ownId(data.greaterMeridianRoute, GREATER_MERIDIAN_ROUTES) as GreaterMeridianRoute | null;
+      }
+      if (index >= 6) {
+        migrated.chiefDiscipleId = migrated.sect.disciples.find(({ id }) => id === data.chiefDiscipleId)?.id ?? null;
+        const invasion = data.sectInvasion ? object(data.sectInvasion) : {};
+        if (typeof invasion.veinId === 'string' && migrated.sect.controlledVeins.includes(invasion.veinId) &&
+            invasion.serial === migrated.sectDefenseWins + 1) migrated.sectInvasion = { veinId: invasion.veinId, serial: invasion.serial };
+      }
+    }
     migrated.epochInheritance = data.schemaVersion >= 9 ? normalizeInheritance(data.epochInheritance, migrated) : null;
     migrated.ascensionTrial = data.schemaVersion >= 9 ? normalizeAscension(data.ascensionTrial, migrated) : null;
     migrated.mainQuest = data.schemaVersion < 8 ? migrateMainQuest(migrated) : normalizeMainQuest(data.mainQuest);

@@ -28,6 +28,7 @@ export interface TalentNode {
   keystone: boolean;
   apex?: boolean;
   requiresAny?: readonly string[];
+  requiresEarlierFork?: StarPalace;
   x: number;
   y: number;
   maxRank: 1 | 3;
@@ -181,6 +182,16 @@ const PALACE_TRACKS = {
   thunder: ['紫电', '轰雷', '雷鼓', '天威', 'thunderDamageMultiplier', 'ultimateDamageMultiplier'],
 } as const satisfies Record<StarPalace, readonly [string, string, string, string, StatId, StatId]>;
 
+const APEX_EFFECTS: Record<StarPalace, string> = {
+  cave: '阵气汇入星轨，星轨折向周遭敌人。',
+  sword: '剑意逢五成雨，论道每五剑追加剑影。',
+  alchemy: '废丹自动提纯，剑击附加丹毒。',
+  fortune: '黑市奇货更常出现，仙坊货价另打九折。',
+  spirit: '分身行事提速，亲传护法威力增强。',
+  body: '每场战斗首次将倒下时，护体气血回至三成。',
+  thunder: '引动周期雷鸣，并以六击成就小天劫。',
+};
+
 function expandPalace(palace: StarPalace): TalentNode[] {
   const chain = [...existing, ...depth].filter((node) => node.branch === palace && !node.exclusiveGroup);
   const firstFork = depth.filter((node) => node.exclusiveGroup === palace);
@@ -191,6 +202,7 @@ function expandPalace(palace: StarPalace): TalentNode[] {
       stat === 'swordTrueFraction' ? '增加飞剑真伤。' : '每重提升对应星脉的收益。',
       [[stat, stat === 'swordTrueFraction' ? 'flat' : 'more', stat === 'swordTrueFraction' ? .05 : value]]]])[0],
     x, y, maxRank, cost: suffix === 'apex' ? 3 : 1, keystone: suffix === 'apex',
+    ...(suffix === 'apex' ? { description: APEX_EFFECTS[palace] } : {}),
   });
   const upperTrack = node('upper', upper, stem, 52, 24, firstStat, 1.08, 3);
   const lowerTrack = node('lower', lower, stem, 52, 76, secondStat, 1.08, 3);
@@ -206,7 +218,8 @@ function expandPalace(palace: StarPalace): TalentNode[] {
     node('orbit', merge + '巡天', focus.id, 81, 50, firstStat, 1.10, 3),
     node('vault', merge + '照玄', focus.id, 88, 50, secondStat, 1.10, 3),
     { ...node('apex', apexName, palace + '_vault', 98, 50, firstStat, 1.45), apex: true,
-      requiresAny: [upperFork.id, lowerFork.id] },
+      requiresAny: [upperFork.id, lowerFork.id],
+      requiresEarlierFork: palace },
   ];
 }
 
