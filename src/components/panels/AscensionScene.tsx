@@ -52,7 +52,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
       {ascended && <button className="ink-action" onClick={() => openSheet(TALENTS)}><Crown size={15} aria-hidden="true" />仙源天赋</button>}
       {immortal && nextRank && state.abyssBestWave >= rankGateWave(state.immortalRank + 1) &&
         <button className="ink-primary" onClick={() => openSheet('shell:rank-duel')}>叩仙阶</button>}
-      {immortal && <button className="ink-action" onClick={onRebirth}><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
+      {immortal && <button className="ink-action" onClick={onRebirth} title="整点轮回行囊、择历世劫数并重选先天命格"><Mountain size={15} aria-hidden="true" />重入凡尘</button>}
       {mayAscend && <button className="ink-primary" onClick={() => openSheet(START)}><Zap size={15} aria-hidden="true" />叩仙门</button>}
     </>}>
       <div className="relic-altar ascension-altar">

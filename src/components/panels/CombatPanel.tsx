@@ -8,8 +8,9 @@ import { TOWER_BIOMES } from '../../data/towerBestiary';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
 import { checkpointUnlocked, encounterLock, latestTowerCheckpoint, openingBoonCount, towerCheckpoints } from '../../engine/combat/runRules';
 import { immortalProtection } from '../../engine/ascensionEngine';
-import { karmaBattleProfile } from '../../engine/karmaEngine';
+import { daoPressure, karmaBattleProfile, towerDaoPressureTier } from '../../engine/karmaEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
+import { phantomStage } from '../../engine/phantomEngine';
 import { achievedTowerMilestone, towerMilestoneAt } from '../../engine/towerProgress';
 import { relicSlots } from '../../engine/trialEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -84,6 +85,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const imprintFlash = useMilestoneFlash(canImprint ? bestTowerWave : null);
   const rewardFlash = useMilestoneFlash(paidThrough || null);
   const ownedRelics = useGameStore((s) => s.ownedRelics);
+  const phantomRelicIds = useGameStore((s) => s.phantomRelicIds);
+  const karma = useGameStore(useShallow(karmaBattleProfile));
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
   const encounter = hud.encounter;
@@ -158,6 +161,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const latest = latestTowerCheckpoint(bestTowerWave);
   const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
   const entry = abyssGuided ? ABYSS_START : checkpoint !== null && checkpointUnlocked(checkpoint, bestTowerWave) ? checkpoint : latest;
+  const upcomingBossWave = Math.ceil(entry / 5) * 5;
+  const upcomingPressure = daoPressure(towerDaoPressureTier(upcomingBossWave), karma);
   const availableEntries = towerCheckpoints(bestTowerWave, entry);
   const segment = getTowerSegment(hud.running ? hud.wave : entry);
   const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
@@ -247,6 +252,12 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
                 <Play size={16} aria-hidden="true" />{entryLabel}
               </button>
               {entry > 1 && <span className="arena-entry-boons">前尘机缘 · {openingBoonCount(entry)} 次补抽</span>}
+              {upcomingPressure.tier > 0 && upcomingPressure.gap > 0 && (
+                <div className="arena-entry-pressure">
+                  <DaoPressureBadge pressure={upcomingPressure} />
+                  <small>第 {upcomingBossWave} 层劫主身负太古道压</small>
+                </div>
+              )}
               {latest > 1 && entry !== latest && <button className="ink-action" onClick={() => start(latest, null)}>{latestLabel}</button>}
               {entry > 1 && <button className="ink-action" onClick={() => start(1, 1)}>从第 1 层刷签</button>}
             </div>
@@ -368,7 +379,11 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
           {ownedRelics.map((id) => {
             const item = RELIC_MAP[id];
             const has = equippedRelics.includes(id);
-            return <ItemTile key={id} name={item.name} glyph={relicGlyph(item)} rank={item.rarity} marked={has ? 'active' : undefined}
+            const isPhantom = phantomRelicIds.includes(id);
+            return <ItemTile key={id} name={item.name} glyph={relicGlyph(item)} rank={item.rarity}
+              phantom={isPhantom}
+              badge={isPhantom ? `虚影 ${phantomStage(useGameStore.getState(), id)}/4` : undefined}
+              marked={has ? 'active' : undefined}
               onClick={() => openSheet(`combat:relic:${id}`)} />;
           })}
         </div>

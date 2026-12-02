@@ -79,15 +79,21 @@ export function GachaRevealModal({
     let epic = 0;
     let starUps = 0;
     let newCount = 0;
+    let recalled = 0;
+    let brokePhantom = 0;
+    let refined = 0;
     let shards = 0;
     for (const item of items) {
       if (item.rarity === 'mythic') mythic += 1;
       else if (item.rarity === 'epic') epic += 1;
+      if (item.recalled) recalled += 1;
+      if (item.brokePhantom) brokePhantom += 1;
+      if (item.toRefine > item.fromRefine) refined += 1;
       if (item.isNew && !item.recalled) newCount += 1;
       else if (item.toStar > item.fromStar) starUps += 1;
       shards += item.shardsGained;
     }
-    return { mythic, epic, starUps, newCount, shards };
+    return { mythic, epic, starUps, newCount, recalled, brokePhantom, refined, shards };
   }, [items]);
 
   // Reset reveal cadence whenever a new draw batch arrives.
@@ -166,18 +172,32 @@ export function GachaRevealModal({
                   <>
                     <div className="gacha-card-top">
                       <span className="gacha-rank-tag">{RANK_NAMES[item.rarity]}</span>
-                      {item.isNew && !item.recalled && <span className="gacha-seal-new">新</span>}
-                      {item.recalled && <span className="gacha-seal-new">召回</span>}
-                      {item.brokePhantom && <span className="gacha-seal-new">破影</span>}
-                      {isStarUp && <span className="gacha-seal-starup">升星</span>}
-                      {item.shardsGained > 0 && <span className="gacha-seal-shard">满星</span>}
+                      <div className="gacha-card-seals">
+                        {item.onTarget && <span className="gacha-seal-target">定轨</span>}
+                        {item.brokePhantom && <span className="gacha-seal-unseal">破影显真</span>}
+                        {item.recalled && !item.brokePhantom && <span className="gacha-seal-recall">前世召回</span>}
+                        {item.isNew && !item.recalled && <span className="gacha-seal-new">新</span>}
+                        {isStarUp && <span className="gacha-seal-starup">升星</span>}
+                        {item.toRefine > item.fromRefine && <span className="gacha-seal-refine">淬锋 +1</span>}
+                        {item.shardsGained > 0 && item.toRefine === item.fromRefine && <span className="gacha-seal-shard">满星</span>}
+                      </div>
                     </div>
                     <InkGlyph {...meta.glyph} className="gacha-card-glyph" />
                     <strong className="gacha-card-name">{meta.name}</strong>
                     <span className="gacha-card-sub">{meta.archetypeLabel} · {meta.kindLabel}</span>
-                    {item.shardsGained > 0 ? (
+                    {item.toRefine > item.fromRefine ? (
+                      <span className="gacha-outcome-pill is-refine num-tabular">
+                        淬锋 +{item.fromRefine} → +{item.toRefine}{item.shardsGained > 0 ? ` · 碎片 +${item.shardsGained}` : ''}
+                      </span>
+                    ) : item.brokePhantom ? (
+                      <span className="gacha-outcome-pill is-unseal">破影显真 · 全力回归</span>
+                    ) : item.recalled ? (
+                      <span className="gacha-outcome-pill is-recall">
+                        前世召回 · <ItemStars stars={item.toStar} compact />
+                      </span>
+                    ) : item.shardsGained > 0 ? (
                       <span className="gacha-outcome-pill is-shard num-tabular">
-                        {item.toRefine > item.fromRefine ? '淬锋 +' + item.toRefine : '天机碎片 +' + item.shardsGained}
+                        天机碎片 +{item.shardsGained}
                       </span>
                     ) : isStarUp ? (
                       <span className="gacha-outcome-pill is-starup num-tabular">
@@ -204,10 +224,14 @@ export function GachaRevealModal({
               <strong>{inspectedMeta.name}</strong>
               <span className="ink-tag">{RANK_NAMES[inspected.rarity]} · {inspectedMeta.archetypeLabel}{inspectedMeta.kindLabel}</span>
               <ItemStars stars={inspected.toStar} />
-              {inspected.onTarget && <span className="ink-tag ink-tag-gold">天命定轨</span>}
-              {inspected.recalled && <span className="ink-tag">前世召回</span>}
-              {inspected.brokePhantom && <span className="ink-tag">破影显真</span>}
-              {inspected.toRefine > 0 && <span className="ink-tag ink-tag-jade">淬锋 +{inspected.toRefine}</span>}
+                {inspected.onTarget && <span className="ink-tag ink-tag-gold">天命定轨</span>}
+                {inspected.recalled && <span className="ink-tag ink-tag-jade">前世召回</span>}
+                {inspected.brokePhantom && <span className="ink-tag ink-tag-gold">破影显真</span>}
+                {inspected.toRefine > inspected.fromRefine ? (
+                  <span className="ink-tag ink-tag-violet">淬锋 +1（当前 +{inspected.toRefine}）</span>
+                ) : inspected.toRefine > 0 ? (
+                  <span className="ink-tag ink-tag-jade">淬锋 +{inspected.toRefine}</span>
+                ) : null}
             </div>
             <p><TermText text={inspectedMeta.description} /></p>
           </div>
@@ -219,10 +243,13 @@ export function GachaRevealModal({
               <>
                 {summary.mythic > 0 && <span className="is-mythic">天品 ×{summary.mythic}</span>}
                 {summary.epic > 0 && <span className="is-epic">玄品 ×{summary.epic}</span>}
+                {summary.recalled > 0 && <span className="is-recall">前世召回 ×{summary.recalled}</span>}
+                {summary.brokePhantom > 0 && <span className="is-unseal">破影显真 ×{summary.brokePhantom}</span>}
+                {summary.refined > 0 && <span className="is-refine">淬锋 +1 ×{summary.refined}</span>}
                 {summary.newCount > 0 && <span className="is-new">新收录 ×{summary.newCount}</span>}
                 {summary.starUps > 0 && <span className="is-starup">升星蜕变 ×{summary.starUps}</span>}
                 {summary.shards > 0 && <span className="is-shard"><TermText text={`天机碎片 +${summary.shards}`} /></span>}
-                {!summary.mythic && !summary.epic && !summary.newCount && !summary.starUps && !summary.shards && (
+                {!summary.mythic && !summary.epic && !summary.recalled && !summary.brokePhantom && !summary.refined && !summary.newCount && !summary.starUps && !summary.shards && (
                   <span>共启封 {items.length} 枚器物</span>
                 )}
               </>

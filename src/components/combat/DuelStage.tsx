@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, MousePointer2, RotateCcw, Shield, Sparkles, Square, Wind, Zap } from 'lucide-react';
+import { Bot, MousePointer2, RotateCcw, Shield, ShieldAlert, Sparkles, Square, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import type { DuelEngine, DuelHud, DuelOptions, DuelResult } from '../../engine/combat/DuelEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
@@ -16,11 +16,45 @@ export const DUEL_PATTERN_LABEL: Record<DuelPatternId, string> = {
 
 const DASH_COOLDOWN_MAX = 1.6;
 
-export function DaoPressureBadge({ pressure }: { pressure: DuelHud['daoPressure'] }) {
+const DAO_TIER_LABEL = ['', '一重', '二重', '三重'] as const;
+
+export function DaoPressureBadge({
+  pressure,
+  showHint = false,
+  compact = false,
+}: {
+  pressure: DuelHud['daoPressure'];
+  showHint?: boolean;
+  compact?: boolean;
+}) {
   if (!pressure.tier) return null;
-  return <span className={pressure.gap ? 'ink-tag ink-tag-danger' : 'ink-tag ink-tag-jade'}>
-    {pressure.gap ? <>太古道压 {pressure.tier} 重 · 破压 {pressure.power.toFixed(1)}/{pressure.required.toFixed(1)}</> : '道压已破'}
-  </span>;
+  const active = pressure.gap > 0;
+  const tierText = DAO_TIER_LABEL[pressure.tier] ?? `${pressure.tier}重`;
+  if (compact) {
+    return (
+      <span
+        className={`dao-pressure-chip num-tabular ${active ? 'is-active' : 'is-broken'}`}
+        title={active ? `太古道压 ${tierText} · 已聚 ${pressure.power.toFixed(1)} / 需 ${pressure.required.toFixed(1)}` : '太古道压已破'}
+      >
+        {active ? `道压 ${tierText}` : '道压已破'}
+      </span>
+    );
+  }
+  const reducePct = Math.round((1 - pressure.damageTaken) * 100);
+  return (
+    <span className={`dao-pressure-seal num-tabular ${active ? 'is-active' : 'is-broken'} ${showHint ? 'has-hint' : ''}`}>
+      <span className="dao-pressure-main">
+        {active && <ShieldAlert size={13} aria-hidden="true" />}
+        <strong>{active ? `太古道压 · ${tierText}` : '太古道压已破'}</strong>
+        <span className="dao-pressure-power">已聚 {pressure.power.toFixed(1)} / 需 {pressure.required.toFixed(1)}</span>
+      </span>
+      {showHint && active && (
+        <small className="dao-pressure-hint">
+          当前免伤 {reducePct}% · 轮回、因果首破与天道试炼可聚底蕴破压复仇
+        </small>
+      )}
+    </span>
+  );
 }
 
 export interface DuelStageProps {

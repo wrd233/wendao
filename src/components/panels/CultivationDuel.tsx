@@ -36,7 +36,10 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
       {run === 0 ? (
         <InkSheet id="arena:cultivation" title={rescue ? '禁地遇险' : opponent.name} eyebrow={opponent.title} onClose={exit}>
           <p>{mirror ? '心魔照见主修道法。胜后叩关，败可归山再备。' : rescue ? '同门被劫修截下。扫清险地，带同门归山。' : '守关仙尊立于云巅。胜则受封，仙阶道果永存。'}</p>
-          <DaoPressureBadge pressure={pressure} />
+          {pressure.tier > 0 && <DaoPressureBadge pressure={pressure} showHint />}
+          {(pressure.taunt || opponent.openingLine) && (
+            <blockquote className="arena-taunt-quote">「{pressure.taunt ?? opponent.openingLine}」</blockquote>
+          )}
           <ul className="sheet-list">{opponent.patterns.map((pattern) => <li key={pattern}>{DUEL_PATTERN_LABEL[pattern]}</li>)}</ul>
           <button className="ink-primary" onClick={() => setRun(1)}>{rescue ? '老祖救场' : '登台'}</button>
         </InkSheet>
@@ -63,12 +66,28 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
   );
 }
 
+const KARMA_CLEAR_BADGES: Record<KarmaRealmId, readonly string[]> = {
+  sword_abyss: ['本命位 +20% · 淬锋 +2', '星核 · 剑魄星核', '破压底蕴 +0.8'],
+  venom_chasm: ['异火仙品率翻倍', '战备神丹 +35%', '破压底蕴 +0.8'],
+  five_ruins: ['先天地眼 +1', '奇观共鸣 +25%', '破压底蕴 +0.8'],
+  thunder_pool: ['万象神铭出率翻倍', '天劫铭文 +25%', '破压底蕴 +0.8'],
+  astral_palace: ['常驻星宿 +1 席', '悟道上限 +12', '破压底蕴 +0.8'],
+};
+
 export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void }) {
   const [run, setRun] = useState(0);
   const [showHelp, setShowHelp] = useState(false);
-  const [firstClear] = useState(() => !hasKarmaClear(useGameStore.getState(), id));
+  const [snapshot] = useState(() => {
+    const state = useGameStore.getState();
+    const realm = KARMA_REALM_MAP[id];
+    return {
+      realm,
+      firstClear: !hasKarmaClear(state, id),
+      pressure: daoPressure(realm.opponent.daoPressureTier, karmaBattleProfile(state)),
+    };
+  });
   const createDuel = useGameStore((state) => state.createKarmaDuel);
-  const { name, opponent, reward } = KARMA_REALM_MAP[id];
+  const { name, opponent, reward } = snapshot.realm;
 
   useEffect(() => {
     const exitOnEscape = (event: KeyboardEvent) => {
@@ -78,16 +97,39 @@ export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void
     return () => window.removeEventListener('keydown', exitOnEscape);
   }, [onExit]);
 
-  return <SceneFrame variant="arena" title={name} onInfo={() => setShowHelp(true)}>
-    <DuelStage battleKey={id + '-' + run} paused={showHelp} createEngine={(options) => createDuel(id, options)} opponentName={opponent.name} opponentTitle={name}
-      victoryStamp="破因果" victoryHeadline={firstClear ? '因果首破' : '再破因果'} victorySubline={firstClear ? reward : '首破秘传已刻入历世道果碑。'}
-      victoryBadges={[]} defeatTip="查看当前破压底蕴，历经轮回或完成试炼后再战。"
-      exitLabel="返回因果秘境" onExit={onExit} onRematch={() => setRun(run + 1)} />
-    {showHelp && <InkSheet id="arena:karma-help" title="守关要诀" onClose={() => setShowHelp(false)}>
-      <p>飞剑自动出击。用 Shift 或右键闪避，按空格释放神通。</p>
-      <p>轮回、试炼和秘境首破都可累积破压底蕴。</p>
-    </InkSheet>}
-  </SceneFrame>;
+  return (
+    <SceneFrame
+      variant="arena"
+      title={name}
+      status={<DaoPressureBadge pressure={snapshot.pressure} />}
+      onInfo={() => setShowHelp(true)}
+    >
+      <DuelStage
+        battleKey={`${id}-${run}`}
+        paused={showHelp}
+        createEngine={(options) => createDuel(id, options)}
+        opponentName={opponent.name}
+        opponentTitle={name}
+        opponentTag={snapshot.firstClear ? '首破秘境' : '再会老祖'}
+        victoryStamp="破因果"
+        victoryHeadline={snapshot.firstClear ? `${name} · 因果首破` : `再胜 ${opponent.name}`}
+        victorySubline={snapshot.firstClear ? reward : '首破秘传已刻入历世道果碑。'}
+        victoryBadges={snapshot.firstClear ? KARMA_CLEAR_BADGES[id] : ['因果重验 · 剑意愈澄']}
+        defeatTip={
+          snapshot.pressure.gap > 0
+            ? `太古道压尚未崩碎（已聚 ${snapshot.pressure.power.toFixed(1)} / 需 ${snapshot.pressure.required.toFixed(1)}），历经轮回、秘境或试炼积蓄底蕴后再来破关。`
+            : '归山调阵、服丹或寻宝升星后再来破关。'
+        }
+        exitLabel="返回因果秘境"
+        onExit={onExit}
+        onRematch={() => setRun(run + 1)}
+      />
+      {showHelp && <InkSheet id="arena:karma-help" title="守关要诀" onClose={() => setShowHelp(false)}>
+        <p>飞剑自动出击。用 Shift 或右键闪避，按空格释放神通。</p>
+        <p>轮回、试炼和秘境首破都可累积破压底蕴，破去老祖太古道压。</p>
+      </InkSheet>}
+    </SceneFrame>
+  );
 }
 
 export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; onExit: () => void }) {

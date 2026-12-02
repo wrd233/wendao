@@ -1,6 +1,7 @@
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { useMemo, useState } from 'react';
 import {
+  BookOpen,
   Compass,
   Coins,
   Gem,
@@ -11,7 +12,9 @@ import {
   Sparkles,
   Store,
   Sword,
+  Target,
   Unlock,
+  X,
 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import {
@@ -49,8 +52,17 @@ import { archetypeTones, herbGlyph, InkGlyph, relicGlyph, type GlyphSpec } from 
 import { ItemStars, ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
 type MarketMode = 'bazaar' | 'gacha';
+type UpRarityFilter = 'all' | 'mythic' | 'epic' | 'rare' | 'common';
 const UP_KINDS: readonly TreasureKind[] = ['relic', 'technique'];
 const UP_LABEL = { relic: '法宝', technique: '功法' } as const;
+const UP_RARITY_ORDER = { mythic: 3, epic: 2, rare: 1, common: 0 } as const;
+const UP_RARITY_FILTERS: ReadonlyArray<{ id: UpRarityFilter; label: string }> = [
+  { id: 'all', label: '全部' },
+  { id: 'mythic', label: '天品' },
+  { id: 'epic', label: '玄品' },
+  { id: 'rare', label: '灵品' },
+  { id: 'common', label: '凡品' },
+];
 
 interface RevealSession {
   items: DrawResultItem[];
@@ -215,6 +227,8 @@ export function MarketPanel() {
   const [currency, setCurrency] = useState<TreasureCurrency>('token');
   const [reveal, setReveal] = useState<RevealSession | null>(null);
   const [boughtPulse, setBoughtPulse] = useState<number | null>(null);
+  const [upRarityFilter, setUpRarityFilter] = useState<UpRarityFilter>('all');
+  const [upQuery, setUpQuery] = useState('');
 
   const fortune = marketFortune(state);
   const fortunePct = Math.round(fortune * 100);
@@ -511,13 +525,64 @@ export function MarketPanel() {
                 </div>
               </div>
 
-              <section className="gacha-pity-grid" aria-label="天命定轨">
+              <section className="gacha-up-altar" aria-label="天命定轨 UP 槽">
                 {UP_KINDS.map((kind) => {
                   const target = treasureUpStatus(state, kind);
-                  return <button key={kind} type="button" className="ink-action" onClick={() => openSheet(`market:up:${kind}`)}>
-                    {UP_LABEL[kind]}定轨 · {target ? target.name : '未设定'}
-                    {target && <small>{RANK_NAMES[target.rarity]} · {target.missed ? '下一次必得' : '两次必中'}</small>}
-                  </button>;
+                  const relic = target && kind === 'relic' ? RELIC_MAP[target.itemId] : undefined;
+                  const tech = target && kind === 'technique' ? TECHNIQUE_MAP[target.itemId] : undefined;
+                  const poolCount = kind === 'relic' ? state.historicalRelics.length : state.historicalTechniques.length;
+                  const guaranteed = !!target && target.missed >= 1;
+                  const glyph: GlyphSpec | null = relic
+                    ? relicGlyph(relic)
+                    : tech
+                      ? { kind: 'book', tone: archetypeTones[tech.archetype] }
+                      : null;
+
+                  return (
+                    <button
+                      key={kind}
+                      type="button"
+                      className={`gacha-up-slot ${target ? 'is-set' : ''} ${guaranteed ? 'is-guaranteed' : ''}`}
+                      data-rank={target?.rarity}
+                      onClick={() => {
+                        setUpRarityFilter('all');
+                        setUpQuery('');
+                        openSheet(`market:up:${kind}`);
+                      }}
+                    >
+                      <div className="gacha-up-icon">
+                        {glyph ? (
+                          <InkGlyph {...glyph} className="gacha-up-glyph" />
+                        ) : kind === 'relic' ? (
+                          <Sword size={20} aria-hidden="true" />
+                        ) : (
+                          <BookOpen size={20} aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="gacha-up-copy">
+                        <div className="gacha-up-head">
+                          <span className="gacha-up-kind"><Target size={11} aria-hidden="true" />{UP_LABEL[kind]} UP</span>
+                          {target && <span className="gacha-up-rank">{RANK_NAMES[target.rarity]}</span>}
+                        </div>
+                        <strong className="gacha-up-name">{target ? target.name : `择定前世${UP_LABEL[kind]}`}</strong>
+                        {target ? (
+                          <div className="gacha-up-progress num-tabular">
+                            <span className="gacha-up-pips" aria-hidden="true">
+                              <i className="is-lit" />
+                              <i className={guaranteed ? 'is-lit' : ''} />
+                            </span>
+                            {guaranteed ? (
+                              <span className="gacha-up-guarantee-pill">下次必中</span>
+                            ) : (
+                              <small>2 次必中 · 65% 命中</small>
+                            )}
+                          </div>
+                        ) : (
+                          <small className="gacha-up-empty num-tabular">前世器谱 {poolCount} 可择</small>
+                        )}
+                      </div>
+                    </button>
+                  );
                 })}
               </section>
 
@@ -645,23 +710,106 @@ export function MarketPanel() {
         </InkSheet>
       )}
 
-      {sheet && upKind && <InkSheet id={sheet} title={UP_LABEL[upKind] + '定轨'} eyebrow="历世器谱">
-        <p>抽中同品阶时，有 65% 机缘得所选器物。偏离一次，下次同品阶优先必中。双席同阶且无必中进度时，按当次抽中的器物类别选席。</p>
-        <div className="tile-grid">
-          {(upKind === 'relic' ? state.historicalRelics : state.historicalTechniques).map((id) => {
+      {sheet && upKind && (() => {
+        const rawIds = upKind === 'relic' ? state.historicalRelics : state.historicalTechniques;
+        const ownedSet = new Set(upKind === 'relic' ? state.ownedRelics : state.unlockedTechniques);
+        const query = upQuery.trim();
+        const entries = rawIds
+          .map((id) => {
             const relic = upKind === 'relic' ? RELIC_MAP[id] : undefined;
             const item = relic ?? TECHNIQUE_MAP[id];
-            const picked = upTarget?.itemId === id;
-            return <ItemTile key={id} name={item.name} rank={relic?.rarity ?? TECHNIQUE_TREASURE_RARITIES[id]}
-              glyph={relic ? relicGlyph(relic) : { kind: 'book', tone: archetypeTones[item.archetype] }}
-              aria-pressed={picked} badge={picked ? '已定轨' : undefined}
-              onClick={() => { if (state.setTreasureUp(upKind, id)) closeSheet(); }} />;
-          })}
-        </div>
-        {upTarget && <button type="button" className="ink-action" onClick={() => {
-          if (state.setTreasureUp(upKind, null)) closeSheet();
-        }}>解除定轨</button>}
-      </InkSheet>}
+            const rarity = relic?.rarity ?? TECHNIQUE_TREASURE_RARITIES[id] ?? 'common';
+            return { id, relic, item, rarity };
+          })
+          .filter(({ item, rarity }) => {
+            if (!item) return false;
+            if (upRarityFilter !== 'all' && rarity !== upRarityFilter) return false;
+            if (query && !item.name.includes(query)) return false;
+            return true;
+          })
+          .sort((a, b) =>
+            Number(b.id === upTarget?.itemId) - Number(a.id === upTarget?.itemId) ||
+            UP_RARITY_ORDER[b.rarity] - UP_RARITY_ORDER[a.rarity] ||
+            a.item.name.localeCompare(b.item.name, 'zh-Hans-CN'),
+          );
+
+        return (
+          <InkSheet id={sheet} title={`${UP_LABEL[upKind]} · 天命定轨`} eyebrow={`前世器谱 · 共 ${rawIds.length} 录`} wide>
+            <p className="up-picker-rule">
+              抽中同品阶时 65% 命中定轨；偏离 1 次后，下次同品阶 <strong>100% 必中</strong>。抽回前世未持有器物即刻召回并承继历史星阶与淬锋。
+            </p>
+
+            {upTarget && (
+              <div className="up-current-bar">
+                <div className="up-current-info">
+                  <span className="ink-tag ink-tag-gold">{RANK_NAMES[upTarget.rarity]}</span>
+                  <strong>当前定轨：{upTarget.name}</strong>
+                  <small>{upTarget.missed ? '下次同阶必中' : '2 次必中'}</small>
+                </div>
+                <button
+                  type="button"
+                  className="ink-action"
+                  onClick={() => { if (state.setTreasureUp(upKind, null)) closeSheet(); }}
+                >
+                  <X size={14} aria-hidden="true" />清空定轨
+                </button>
+              </div>
+            )}
+
+            <div className="up-filter-bar">
+              <div className="up-rarity-pills" role="group" aria-label="按品阶筛选">
+                {UP_RARITY_FILTERS.map((f) => (
+                  <button
+                    key={f.id}
+                    type="button"
+                    className="ink-action gear-filter-pill"
+                    aria-pressed={upRarityFilter === f.id}
+                    onClick={() => setUpRarityFilter(f.id)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+              <input
+                type="search"
+                className="ink-select up-search-input"
+                value={upQuery}
+                placeholder={`搜${UP_LABEL[upKind]}名…`}
+                aria-label={`按名称筛选${UP_LABEL[upKind]}`}
+                onChange={(event) => setUpQuery(event.target.value)}
+              />
+            </div>
+
+            {rawIds.length === 0 ? (
+              <p className="bag-empty">前世器谱尚空，历练所得{UP_LABEL[upKind]}将永久入谱并可在此定轨。</p>
+            ) : entries.length === 0 ? (
+              <p className="bag-empty">此筛查下无对应{UP_LABEL[upKind]}。</p>
+            ) : (
+              <div className="tile-grid">
+                {entries.map(({ id, relic, item, rarity }) => {
+                  const picked = upTarget?.itemId === id;
+                  const training = equipmentTraining(state, upKind, id);
+                  const inCurrentLife = ownedSet.has(id);
+                  const isPhantom = upKind === 'relic' && state.phantomRelicIds.includes(id);
+                  return (
+                    <ItemTile
+                      key={id}
+                      name={item.name}
+                      rank={rarity}
+                      stars={training.stars}
+                      phantom={isPhantom}
+                      glyph={relic ? relicGlyph(relic) : { kind: 'book', tone: archetypeTones[item.archetype] }}
+                      aria-pressed={picked}
+                      badge={picked ? '定轨中' : isPhantom ? '可破影' : !inCurrentLife ? '可召回' : training.refinement > 0 ? `+${training.refinement}` : undefined}
+                      onClick={() => { if (state.setTreasureUp(upKind, id)) closeSheet(); }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </InkSheet>
+        );
+      })()}
       {sheet === 'market:exchange' && (
         <InkSheet
           id="market:exchange"

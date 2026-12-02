@@ -17,7 +17,7 @@ export function ItemStars({ stars, max = 5, compact = false }: { stars: number; 
   );
 }
 
-export function ItemTile({ name, short, glyph, badge, stars, rank, marked, className = '', ...button }: {
+export function ItemTile({ name, short, glyph, badge, stars, rank, marked, phantom, className = '', ...button }: {
   name: string;
   short?: string;
   glyph: GlyphSpec;
@@ -25,11 +25,12 @@ export function ItemTile({ name, short, glyph, badge, stars, rank, marked, class
   stars?: number;
   rank?: Rank;
   marked?: 'active' | 'ready' | 'locked';
+  phantom?: boolean;
 } & Omit<ComponentPropsWithoutRef<'button'>, 'children'>) {
-  const accessibleName = button['aria-label'] ?? (stars ? `${name} · ${stars}星` : name);
+  const accessibleName = button['aria-label'] ?? (stars ? `${name} · ${stars}星${phantom ? '（虚影）' : ''}` : phantom ? `${name}（虚影）` : name);
   return (
     <button {...button} type="button" aria-label={accessibleName} title={button.title ?? accessibleName}
-      className={`item-tile ${className}`} data-rank={rank} data-mark={marked}>
+      className={`item-tile ${phantom ? 'is-phantom' : ''} ${className}`} data-rank={rank} data-mark={marked} data-phantom={phantom ? 'true' : undefined}>
       <InkGlyph {...glyph} />
       <span className="item-name">{short ?? [...name].slice(0, 5).join('')}</span>
       {stars !== undefined && stars > 0 && <ItemStars stars={stars} compact />}

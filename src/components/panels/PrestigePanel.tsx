@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { Crown, Gem, Orbit, RotateCcw, Sparkles } from 'lucide-react';
+import { CheckCircle2, CloudFog, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINIES, DESTINY_MAP } from '../../data/destinies';
 import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import { CURIO_MAP } from '../../data/curios';
-import type { KarmaRealmId } from '../../data/karmaRealms';
+import { MAX_CALAMITY_LEVEL, type KarmaRealmId } from '../../data/karmaRealms';
 import { STAR_CORE_MAP } from '../../data/starCores';
 import { PRACTICE_TRIALS, PRACTICE_TRIAL_MAP } from '../../data/trials';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
-import { calamityModifiers, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
+import { calamityModifiers, karmaBreakPower, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
 import { canInheritRelic, canReincarnate, canReturnToMortalRealm, DESTINY_DESIGNATION_COST, DESTINY_REROLL_COST, prestigeBreakdown,
   reincarnationBagLimits } from '../../engine/prestigeEngine';
 import { activePracticeTrial, practiceTrialProgress } from '../../engine/trialEngine';
@@ -23,9 +23,12 @@ import { AscensionScene } from './AscensionScene';
 import { KarmaDuel } from './CultivationDuel';
 import { DaoPressureBadge } from '../combat/DuelStage';
 
+const CALAMITY_LABELS = ['无劫', '一重', '二重', '三重', '四重', '五重', '六重', '七重', '八重', '九重'] as const;
+
 export function PrestigePanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const [stageTab, setStageTab] = useState<'altar' | 'karma'>('altar');
   const [selectedTrial, setSelectedTrial] = useState<string | null>(null);
   const [nextCalamity, setNextCalamity] = useState(state.calamityLevel);
   const [duelId, setDuelId] = useState<KarmaRealmId | null>(null);
@@ -47,134 +50,337 @@ export function PrestigePanel() {
   const calamity = Math.min(nextCalamity, maxCalamity);
   const nextModifiers = calamityModifiers(calamity);
   const rebirthLabel = immortal ? '重入凡尘' : '兵解重修';
-  const calamitySelect = (
-    <label className="trial-choice calamity-picker">
-      <span>下一世劫数</span>
-      <select value={calamity} onChange={(event) => setNextCalamity(Number(event.target.value))} disabled={!available}>
-        {Array.from({ length: maxCalamity + 1 }, (_, level) => <option key={level} value={level}>{level === 0 ? '无劫' : level + ' 重'}</option>)}
-      </select>
-      <span>敌方气血 ×{nextModifiers.enemyHp.toFixed(2)} · 攻击 ×{nextModifiers.enemyAttack.toFixed(2)} · 道果 ×{nextModifiers.daoFruits.toFixed(2)}</span>
-    </label>
+  const effectiveTab = guide?.anchor === 'prestige-rebirth' ? 'altar' : stageTab;
+  const karmaRealms = karmaRealmsView(state);
+  const breakPower = karmaBreakPower(state);
+  const hasReadyKarma = karmaRealms.some((realm) => !realm.cleared && realm.canEnter);
+  const bagSelectedCount =
+    state.inheritedRelicIds.length +
+    state.inheritedStarCores.length +
+    Number(!!state.inheritedSpiritFire) +
+    state.inheritedCurios.length;
+
+  const calamityDial = (
+    <section className="calamity-dial" aria-label="历世劫数">
+      <div className="calamity-dial-head">
+        <strong><Flame size={14} aria-hidden="true" />历世劫数 · {CALAMITY_LABELS[calamity]}</strong>
+        <span className="num-tabular">已开放 0–{maxCalamity} 重</span>
+      </div>
+      <div className="calamity-steps" role="radiogroup" aria-label="选择下一世劫数">
+        {Array.from({ length: MAX_CALAMITY_LEVEL + 1 }, (_, lv) => {
+          const locked = lv > maxCalamity;
+          const active = calamity === lv;
+          return (
+            <button
+              key={lv}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              className={`calamity-step ${active ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`}
+              disabled={!available || locked}
+              onClick={() => setNextCalamity(lv)}
+            >
+              {locked && <Lock size={10} aria-hidden="true" />}
+              <span>{CALAMITY_LABELS[lv]}</span>
+            </button>
+          );
+        })}
+      </div>
+      <div className="calamity-metrics num-tabular">
+        <span>敌血 <strong>×{nextModifiers.enemyHp.toFixed(2)}</strong></span>
+        <span>敌攻 <strong>×{nextModifiers.enemyAttack.toFixed(2)}</strong></span>
+        <span className="is-gold">道果 <strong>×{nextModifiers.daoFruits.toFixed(2)}</strong></span>
+        <span className="is-jade">掉宝 <strong>×{nextModifiers.treasure.toFixed(2)}</strong></span>
+      </div>
+    </section>
   );
 
-  if (duelId) return <KarmaDuel id={duelId} onExit={() => { setDuelId(null); openSheet('prestige:karma'); }} />;
+  if (duelId) {
+    return (
+      <KarmaDuel
+        id={duelId}
+        onExit={() => {
+          setDuelId(null);
+          setStageTab('karma');
+        }}
+      />
+    );
+  }
 
   if (!pending && unlockedAscension && guide?.anchor !== 'prestige-rebirth' && (showAscension || sheet?.startsWith('prestige:ascension:'))) {
     return <AscensionScene onReturn={() => { closeSheet(); setShowAscension(false); }}
-      onRebirth={() => { setShowAscension(false); openSheet('prestige:confirm'); }} />;
+      onRebirth={() => { setShowAscension(false); setStageTab('altar'); openSheet('prestige:confirm'); }} />;
   }
 
   return (
-    <SceneFrame variant="prestige" title={pending ? '择先天命格' : '轮回台'} status={<span className="ink-tag ink-tag-violet">
-      {pending ? `第 ${state.reincarnationCount + 1} 世` : `道果 ${state.daoFruits}`}
-    </span>} tools={pending ? <>
-      <button className="ink-action" disabled={state.daoFruits < DESTINY_REROLL_COST} onClick={state.rerollDestinyChoices}>重推天机 · {DESTINY_REROLL_COST} 道果</button>
-      <button className="ink-action" disabled={state.daoFruits < DESTINY_DESIGNATION_COST} onClick={() => openSheet('prestige:designate')}>钦定命格 · {DESTINY_DESIGNATION_COST} 道果</button>
-    </> : <>
-      <button className="ink-action" onClick={() => openSheet('prestige:inherit')}><Gem size={15} aria-hidden="true" />轮回行囊</button>
+    <SceneFrame variant="prestige" title={pending ? '择先天命格' : effectiveTab === 'karma' ? '因果秘境殿' : '轮回台'} status={<>
+      <span className="ink-tag ink-tag-violet num-tabular">
+        {pending ? `第 ${state.reincarnationCount + 1} 世` : `道果 ${state.daoFruits}`}
+      </span>
+      {!pending && state.calamityLevel > 0 && (
+        <span className="ink-tag ink-tag-gold">{CALAMITY_LABELS[state.calamityLevel]}劫</span>
+      )}
+    </>} tools={pending ? undefined : <>
+      <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>
+        <Gem size={15} aria-hidden="true" />轮回行囊{bagSelectedCount > 0 ? ` (${bagSelectedCount})` : ''}
+      </button>
       <button className="ink-action" onClick={() => openSheet('prestige:trials')}><Sparkles size={15} aria-hidden="true" />试炼</button>
       <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}><Crown size={15} aria-hidden="true" />道果树</button>
-      <button className="ink-action" onClick={() => openSheet('prestige:karma')}>因果秘境</button>
-      <button className="ink-primary" data-guide="prestige-rebirth" disabled={!available}
+      <button className={`ink-primary ${available ? 'glow-gold-ready' : ''}`} data-guide="prestige-rebirth" disabled={!available}
         onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />{rebirthLabel}</button>
       {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />{immortal ? '太初仙门' : '飞升'}</button>}
     </>}>
-      {pending ? <div className="destiny-podium" data-guide="destiny-choice">
-        {state.pendingDestinyChoices.map((id) => {
-          const option = DESTINY_MAP[id];
-          return <ItemTile key={id} name={option.name} glyph={{ kind: 'charm', tone: archetypeTones[option.archetype] }}
-            onClick={() => openSheet(`prestige:destiny:${option.id}`)} />;
-        })}
-      </div> : <div className="relic-altar reincarnation-altar">
-        <svg className="altar-orbit" viewBox="0 0 320 240" aria-hidden="true">
-          <ellipse cx="160" cy="142" rx="146" ry="53" fill="#8e6ea8" fillOpacity=".13" stroke="#c2a0d0" strokeOpacity=".3" strokeDasharray="2 6" />
-          <ellipse cx="160" cy="132" rx="119" ry="38" fill="none" stroke="#b79cc6" strokeOpacity=".28" />
-          <path d="M34 139q-13-30 110-33t143 35M66 169q121 27 204-15" fill="none" stroke="#c4a3d4" strokeOpacity=".24" />
-        </svg>
-        <button className="altar-relic" onClick={() => openSheet(currentDestiny ? `prestige:destiny:${currentDestiny.id}` : 'prestige:rules')}
-          aria-label={currentDestiny?.name ?? '轮回结算规则'}>
-          <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
-          <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
-          <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
-        </button>
-        {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
-      </div>}
+      {pending ? (
+        <div className="destiny-stage">
+          <div className="destiny-podium" data-guide="destiny-choice">
+            {state.pendingDestinyChoices.map((id) => {
+              const option = DESTINY_MAP[id];
+              return <ItemTile key={id} name={option.name} badge={ARCHETYPE_LABEL[option.archetype]}
+                glyph={{ kind: 'charm', tone: archetypeTones[option.archetype] }}
+                onClick={() => openSheet(`prestige:destiny:${option.id}`)} />;
+            })}
+          </div>
+          <div className="destiny-fate-bar">
+            <button type="button" className="ink-action" disabled={state.daoFruits < DESTINY_REROLL_COST}
+              onClick={state.rerollDestinyChoices}>
+              <RefreshCw size={14} aria-hidden="true" />重推天机 · {DESTINY_REROLL_COST} 道果
+            </button>
+            <button type="button" className="ink-action is-designate" disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
+              onClick={() => openSheet('prestige:designate')}>
+              <Sparkles size={14} aria-hidden="true" />钦定命格 · {DESTINY_DESIGNATION_COST} 道果
+            </button>
+            <span className="destiny-fate-balance num-tabular">持有道果 {state.daoFruits}</span>
+          </div>
+        </div>
+      ) : (
+        <div className="prestige-stage">
+          <div className="prestige-top-bar">
+            <div className="prestige-stage-tabs" role="tablist" aria-label="轮回台切换">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'altar'}
+                className="prestige-tab-pill"
+                onClick={() => setStageTab('altar')}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>轮回台</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={effectiveTab === 'karma'}
+                className="prestige-tab-pill"
+                onClick={() => setStageTab('karma')}
+              >
+                <Swords size={13} aria-hidden="true" />
+                <span>因果秘境</span>
+                <small className="num-tabular">{state.clearedKarmaRealms.length}/5</small>
+                {hasReadyKarma && <i className="market-pill-dot" aria-label="有可挑战因果秘境" />}
+              </button>
+            </div>
+            {effectiveTab === 'karma' && (
+              <span className="karma-power-chip num-tabular" title="轮回 +1.0 · 首破秘境 +0.8 · 试炼 +0.7 · 飞升 +3.0">
+                破压底蕴 <strong>{breakPower.toFixed(1)}</strong>
+              </span>
+            )}
+          </div>
+
+          {effectiveTab === 'altar' ? (
+            <div className="relic-altar reincarnation-altar">
+              <svg className="altar-orbit" viewBox="0 0 320 240" aria-hidden="true">
+                <ellipse cx="160" cy="142" rx="146" ry="53" fill="#8e6ea8" fillOpacity=".13" stroke="#c2a0d0" strokeOpacity=".3" strokeDasharray="2 6" />
+                <ellipse cx="160" cy="132" rx="119" ry="38" fill="none" stroke="#b79cc6" strokeOpacity=".28" />
+                <path d="M34 139q-13-30 110-33t143 35M66 169q121 27 204-15" fill="none" stroke="#c4a3d4" strokeOpacity=".24" />
+              </svg>
+              <button className="altar-relic" onClick={() => openSheet(currentDestiny ? `prestige:destiny:${currentDestiny.id}` : 'prestige:rules')}
+                aria-label={currentDestiny?.name ?? '轮回结算规则'}>
+                <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
+                <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
+                <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
+              </button>
+              {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
+            </div>
+          ) : (
+            <div className="karma-hall" data-local-scroll aria-label="五大因果秘境殿">
+              <div className="karma-realm-grid">
+                {karmaRealms.map((realm) => (
+                  <article
+                    key={realm.id}
+                    className={`karma-plaque ${realm.cleared ? 'is-cleared' : realm.canEnter ? 'is-ready' : 'is-veiled'}`}
+                  >
+                    <header className="karma-plaque-head">
+                      <div>
+                        <h3>{realm.name}</h3>
+                        <span className="karma-plaque-elder">守关老祖 · {realm.opponent.name}</span>
+                      </div>
+                      {realm.cleared ? (
+                        <span className="ink-seal karma-seal-cleared">已破</span>
+                      ) : realm.meetsCondition ? (
+                        <span className="ink-tag ink-tag-jade">因果已应</span>
+                      ) : (
+                        <span className="ink-tag karma-tag-mist">云雾遮蔽</span>
+                      )}
+                    </header>
+
+                    <p className={`karma-plaque-cond ${realm.meetsCondition ? 'is-met' : 'is-unmet'}`}>
+                      {realm.meetsCondition ? <CheckCircle2 size={14} aria-hidden="true" /> : <CloudFog size={14} aria-hidden="true" />}
+                      <span>{realm.condition}</span>
+                    </p>
+
+                    <div className="karma-plaque-pressure">
+                      <DaoPressureBadge pressure={realm.pressure} />
+                    </div>
+
+                    <div className="karma-plaque-reward">
+                      <small>{realm.cleared ? '终极秘传 · 已录' : '首破终极秘传'}</small>
+                      <p>{realm.reward}</p>
+                    </div>
+
+                    <div className="karma-plaque-foot">
+                      <button
+                        type="button"
+                        className={realm.canEnter && !realm.cleared ? 'ink-primary' : 'ink-action'}
+                        disabled={!realm.canEnter}
+                        onClick={() => setDuelId(realm.id)}
+                      >
+                        <Swords size={14} aria-hidden="true" />
+                        {!realm.meetsCondition
+                          ? '因果未应'
+                          : !realm.canEnter
+                            ? '劫中暂闭'
+                            : realm.cleared
+                              ? `再会${realm.opponent.name}`
+                              : `踏入秘境 · 战${realm.opponent.name}`}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
       {sheet && destiny && <InkSheet id={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]}>
         <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><p><TermText text={destiny.description} /></p></SheetItem>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
           <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
         </div>}
       </InkSheet>}
-      {sheet === 'prestige:designate' && pending && <InkSheet id="prestige:designate" title="钦定命格" eyebrow={`可用 ${state.daoFruits} 道果`}>
-        <ul className="sheet-list">
-          {DESTINIES.map((option) => <li key={option.id}>
-            <strong>{option.name}</strong><TermText text={option.description} />
-            <button className="ink-action" disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
-              onClick={() => { if (state.designateDestiny(option.id)) closeSheet(); }}>钦定{option.name} · {DESTINY_DESIGNATION_COST} 道果</button>
-          </li>)}
+      {sheet === 'prestige:designate' && pending && <InkSheet id="prestige:designate" title="钦定先天命格" eyebrow={`消耗 ${DESTINY_DESIGNATION_COST} 道果 · 持有 ${state.daoFruits}`} wide>
+        <p>以历世道果逆改天机，直接选定本世命格，直指心仪因果秘境。</p>
+        <ul className="sheet-list destiny-designate-list">
+          {DESTINIES.map((option) => (
+            <li key={option.id} className="destiny-designate-row">
+              <div className="destiny-designate-copy">
+                <div className="destiny-designate-head">
+                  <strong>{option.name}</strong>
+                  <span className="ink-tag">{ARCHETYPE_LABEL[option.archetype]}</span>
+                </div>
+                <p><TermText text={option.description} /></p>
+              </div>
+              <button type="button" className="ink-primary" disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
+                onClick={() => { if (state.designateDestiny(option.id)) closeSheet(); }}>
+                钦定 · {DESTINY_DESIGNATION_COST}
+              </button>
+            </li>
+          ))}
         </ul>
       </InkSheet>}
-      {sheet === 'prestige:karma' && <InkSheet id="prestige:karma" title="五座因果秘境" eyebrow={`已破 ${state.clearedKarmaRealms.length} / 5`}>
-        {karmaRealmsView(state).map((realm) => <section key={realm.id} className="sheet-inscription">
-          <h3>{realm.name}</h3>
-          <p>{realm.meetsCondition ? '因果已应' : '因果未应'} · {realm.condition}</p>
-          <p>{realm.opponent.name} · <DaoPressureBadge pressure={realm.pressure} /></p>
-          <p>{realm.cleared ? '已获' : '首破'} · {realm.reward}</p>
-          <button className="ink-action" disabled={!realm.canEnter} onClick={() => { closeSheet(); setDuelId(realm.id); }}>
-            {realm.cleared ? '再会' : '挑战'}{realm.opponent.name}
-          </button>
-        </section>)}
-      </InkSheet>}
       {sheet === 'prestige:rules' && <InkSheet id="prestige:rules" title="轮回结算">
-        <p>跨世保留仙录、道果、试炼奖励、仙途记录，以及选中法宝的器灵和天劫词条。</p>
-        <p>当世境界、洞府与普通资源重修。重生后从三道先天命格择一。</p>
+        <p>跨世保留历世道果、全历史器谱与淬锋、因果秘境首破、试炼勋章、奇观蓝图及行囊精选四宝。</p>
+        <p>当世境界、洞府、天骄本世战绩与常规资源重铸。重生后择一道先天命格再启长生。</p>
         {available && <dl className="sheet-metrics">
           <div><dt>境界</dt><dd>{prestige.realmScore}</dd></div><div><dt>塔层</dt><dd>{Math.round(prestige.towerScore)}</dd></div>
           <div><dt>本世图鉴</dt><dd>{prestige.codexScore}</dd></div><div><dt>灵脉</dt><dd>{prestige.veinScore}</dd></div>
           <div><dt>淬铭</dt><dd>{prestige.inscriptionScore}</dd></div><div><dt>金丹增幅</dt><dd>×{prestige.coreMult.toFixed(1)}</dd></div>
-          <div><dt>本世劫数</dt><dd>{state.calamityLevel} 重 · 道果 ×{prestige.calamityMult.toFixed(2)}</dd></div>
+          <div><dt>本世劫数</dt><dd>{CALAMITY_LABELS[state.calamityLevel]} · 道果 ×{prestige.calamityMult.toFixed(2)}</dd></div>
         </dl>}
       </InkSheet>}
-      {sheet === 'prestige:inherit' && <InkSheet id="prestige:inherit" title="轮回行囊">
-        <h3>护道法宝 · {state.inheritedRelicIds.length}/{limits.relics}</h3>
-        <div className="tile-grid">
-          {state.ownedRelics.filter((id) => canInheritRelic(state, id)).map((id) => {
-            const relic = RELIC_MAP[id];
-            const selected = state.inheritedRelicIds.includes(id);
-            return <ItemTile key={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
-              aria-pressed={selected} badge={selected ? '✓' : undefined} disabled={!selected && state.inheritedRelicIds.length >= limits.relics}
-              onClick={() => state.toggleInheritedRelic(id)} />;
-          })}
+      {sheet === 'prestige:inherit' && <InkSheet id="prestige:inherit" title="轮回行囊" eyebrow="四分区精选随世" wide>
+        <div className="bag-quota-bar num-tabular">
+          <span className={state.inheritedRelicIds.length ? 'is-filled' : ''}>法宝 {state.inheritedRelicIds.length}/{limits.relics}</span>
+          <span className={state.inheritedStarCores.length ? 'is-filled' : ''}>星核 {state.inheritedStarCores.length}/{limits.cores}</span>
+          <span className={state.inheritedSpiritFire ? 'is-filled' : ''}>火种 {Number(!!state.inheritedSpiritFire)}/{limits.fire}</span>
+          <span className={state.inheritedCurios.length ? 'is-filled' : ''}>奇珍 {state.inheritedCurios.length}/{limits.curios}</span>
         </div>
-        <p>法宝带着器灵和天劫铭文入世，随新一世境界解封。</p>
-        <h3>转世星核 · {state.inheritedStarCores.length}/{limits.cores}</h3>
-        {state.ownedStarCores.length === 0 ? <p>尚无星核。</p> : <div className="tile-grid">
-          {state.ownedStarCores.map((id) => {
-            const selected = state.inheritedStarCores.includes(id);
-            return <ItemTile key={id} name={STAR_CORE_MAP[id].name} glyph={{ kind: 'cosmos', tone: 'violet' }}
-              aria-pressed={selected} badge={selected ? '✓' : undefined} disabled={!selected && state.inheritedStarCores.length >= limits.cores}
-              onClick={() => state.toggleInheritedStarCore(id)} />;
-          })}
+
+        <section className="bag-section">
+          <div className="bag-section-head">
+            <h3>护道法宝</h3>
+            <span className="ink-tag ink-tag-gold num-tabular">{state.inheritedRelicIds.length}/{limits.relics}</span>
+          </div>
+          <p className="bag-section-note">入世化作虚影，随境界四重解封；保留器灵与天劫铭文。</p>
+          {state.ownedRelics.filter((id) => canInheritRelic(state, id)).length === 0 ? (
+            <p className="bag-empty">本世尚无可护道法宝。</p>
+          ) : (
+            <div className="tile-grid">
+              {state.ownedRelics.filter((id) => canInheritRelic(state, id)).map((id) => {
+                const relic = RELIC_MAP[id];
+                const selected = state.inheritedRelicIds.includes(id);
+                return <ItemTile key={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
+                  aria-pressed={selected} badge={selected ? '已带' : undefined}
+                  disabled={!selected && state.inheritedRelicIds.length >= limits.relics}
+                  onClick={() => state.toggleInheritedRelic(id)} />;
+              })}
+            </div>
+          )}
+        </section>
+
+        <section className="bag-section">
+          <div className="bag-section-head">
+            <h3>转世星核</h3>
+            <span className="ink-tag ink-tag-violet num-tabular">{state.inheritedStarCores.length}/{limits.cores}</span>
+          </div>
+          <p className="bag-section-note">随行入世，新一世开启问道星盘后即可镶嵌。</p>
+          {state.ownedStarCores.length === 0 ? <p className="bag-empty">尚无星核。</p> : <div className="tile-grid">
+            {state.ownedStarCores.map((id) => {
+              const selected = state.inheritedStarCores.includes(id);
+              return <ItemTile key={id} name={STAR_CORE_MAP[id].name} glyph={{ kind: 'cosmos', tone: 'violet' }}
+                aria-pressed={selected} badge={selected ? '已带' : undefined}
+                disabled={!selected && state.inheritedStarCores.length >= limits.cores}
+                onClick={() => state.toggleInheritedStarCore(id)} />;
+            })}
+          </div>}
+        </section>
+
+        <section className="bag-section">
+          <div className="bag-section-head">
+            <h3>本命火种</h3>
+            <span className="ink-tag ink-tag-gold num-tabular">{Number(!!state.inheritedSpiritFire)}/{limits.fire}</span>
+          </div>
+          <p className="bag-section-note">留一缕异火种，转世入金丹丹房后引火重燃。</p>
+          {state.spiritFires.length === 0 ? <p className="bag-empty">尚无异火。</p> : <div className="tile-grid">
+            {state.spiritFires.map((id) => {
+              const selected = state.inheritedSpiritFire === id;
+              return <ItemTile key={id} name={SPIRIT_FIRES[id].name} short={SPIRIT_FIRES[id].short} glyph={{ kind: 'charm', tone: 'gold' }}
+                aria-pressed={selected} badge={selected ? '已带' : undefined}
+                onClick={() => state.chooseInheritedSpiritFire(selected ? null : id)} />;
+            })}
+          </div>}
+        </section>
+
+        <section className="bag-section">
+          <div className="bag-section-head">
+            <h3>随身奇珍</h3>
+            <span className="ink-tag ink-tag-jade num-tabular">{state.inheritedCurios.length}/{limits.curios}</span>
+          </div>
+          <p className="bag-section-note">随身珍藏，新一世博古架即时陈列。</p>
+          {state.ownedCurios.length === 0 ? <p className="bag-empty">尚无奇珍。</p> : <div className="tile-grid">
+            {state.ownedCurios.map((id) => {
+              const selected = state.inheritedCurios.includes(id);
+              return <ItemTile key={id} name={CURIO_MAP[id].name} glyph={{ kind: 'charm', tone: 'jade' }}
+                aria-pressed={selected} badge={selected ? '已带' : undefined}
+                disabled={!selected && state.inheritedCurios.length >= limits.curios}
+                onClick={() => state.toggleInheritedCurio(id)} />;
+            })}
+          </div>}
+        </section>
+
+        {available && <div className="sheet-actions">
+          <button className="ink-primary" onClick={() => openSheet('prestige:confirm')}>前往{rebirthLabel}结算</button>
         </div>}
-        <h3>本命火种 · {Number(!!state.inheritedSpiritFire)}/{limits.fire}</h3>
-        {state.spiritFires.length === 0 ? <p>尚无异火。</p> : <div className="tile-grid">
-          {state.spiritFires.map((id) => {
-            const selected = state.inheritedSpiritFire === id;
-            return <ItemTile key={id} name={SPIRIT_FIRES[id].name} short={SPIRIT_FIRES[id].short} glyph={{ kind: 'charm', tone: 'gold' }}
-              aria-pressed={selected} badge={selected ? '✓' : undefined} onClick={() => state.chooseInheritedSpiritFire(selected ? null : id)} />;
-          })}
-        </div>}
-        <p>转世后到金丹丹房引火重燃。</p>
-        <h3>随身奇珍 · {state.inheritedCurios.length}/{limits.curios}</h3>
-        {state.ownedCurios.length === 0 ? <p>尚无奇珍。</p> : <div className="tile-grid">
-          {state.ownedCurios.map((id) => {
-            const selected = state.inheritedCurios.includes(id);
-            return <ItemTile key={id} name={CURIO_MAP[id].name} glyph={{ kind: 'charm', tone: 'jade' }}
-              aria-pressed={selected} badge={selected ? '✓' : undefined} disabled={!selected && state.inheritedCurios.length >= limits.curios}
-              onClick={() => state.toggleInheritedCurio(id)} />;
-          })}
-        </div>}
-        {available && <button className="ink-action" onClick={() => openSheet('prestige:confirm')}>回到轮回结算</button>}
       </InkSheet>}
       {sheet === 'prestige:trials' && <InkSheet id="prestige:trials" title="天道试炼">
         {currentTrial && progress && <div className="sheet-inscription">
@@ -191,7 +397,7 @@ export function PrestigePanel() {
               {state.trials.completed.includes(trial.id) && <span>✓ 已刻入历世道果碑</span>}</span>
           </label>)}
         </fieldset>
-        {calamitySelect}
+        {calamityDial}
         {available && <button className="ink-action" onClick={() => openSheet('prestige:confirm')}>回到轮回结算</button>}
       </InkSheet>}
       {sheet === 'prestige:upgrades' && <InkSheet id="prestige:upgrades" title="历世道果树" eyebrow={`可用 ${state.daoFruits} 枚`}>
@@ -212,11 +418,18 @@ export function PrestigePanel() {
           <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}>道果树</button>
         </div>
       </InkSheet>}
-      {sheet === 'prestige:confirm' && <InkSheet id="prestige:confirm" title={'确认' + rebirthLabel} eyebrow="轮回">
-        <p>散去本世修为，结算 {prestige.fruits} 枚道果后，择一道先天命格。</p>
-        <p>行囊 · 法宝 {state.inheritedRelicIds.length} · 星核 {state.inheritedStarCores.length} · 火种 {Number(!!state.inheritedSpiritFire)} · 奇珍 {state.inheritedCurios.length}</p>
-        <p>下一世 · {selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</p>
-        {calamitySelect}
+      {sheet === 'prestige:confirm' && <InkSheet id="prestige:confirm" title={'确认' + rebirthLabel} eyebrow={immortal ? '太初重入凡尘' : '兵解轮回'}>
+        <p>{immortal
+          ? `以太初道身重入凡尘，结算 ${prestige.fruits} 枚历世道果，同样享轮回行囊、历世劫数与先天命格三选一。`
+          : `散去本世修为，结算 ${prestige.fruits} 枚历世道果后，择一道先天命格再启长生。`}</p>
+        <div className="bag-quota-bar num-tabular">
+          <span className={state.inheritedRelicIds.length ? 'is-filled' : ''}>法宝 {state.inheritedRelicIds.length}/{limits.relics}</span>
+          <span className={state.inheritedStarCores.length ? 'is-filled' : ''}>星核 {state.inheritedStarCores.length}/{limits.cores}</span>
+          <span className={state.inheritedSpiritFire ? 'is-filled' : ''}>火种 {Number(!!state.inheritedSpiritFire)}/{limits.fire}</span>
+          <span className={state.inheritedCurios.length ? 'is-filled' : ''}>奇珍 {state.inheritedCurios.length}/{limits.curios}</span>
+        </div>
+        <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
+        {calamityDial}
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>整点行囊</button>
           <button className="ink-action" onClick={() => openSheet('prestige:trials')}>选择试炼</button>

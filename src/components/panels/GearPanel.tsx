@@ -66,17 +66,44 @@ const RELIC_FILTERS: ReadonlyArray<{ id: RelicFilter; label: string }> = [
 
 const GEAR_SET_MAP = Object.fromEntries(GEAR_SETS.map((set) => [set.id, set]));
 
-function StarPowerBanner({ stars, refinement }: { stars: number; refinement: number }) {
+const PHANTOM_LADDER: ReadonlyArray<{ stage: 1 | 2 | 3 | 4; label: string; realm: string; effect: string }> = [
+  { stage: 1, label: '一重·残影', realm: '炼气', effect: '15% 基础属性' },
+  { stage: 2, label: '二重·凝形', realm: '筑基', effect: '40% 基础 + 星阶/首词条' },
+  { stage: 3, label: '三重·灵醒', realm: '金丹', effect: '75% 基础 + 双词条/传奇/套装' },
+  { stage: 4, label: '四重·真身', realm: '元婴', effect: '100% 全开 + 器灵/铭文/淬锋' },
+];
+
+const REFINE_UNSEAL_MARKS = [3, 6, 10] as const;
+
+function StarPowerBanner({ stars, refinement, isRelic = false }: { stars: number; refinement: number; isRelic?: boolean }) {
   const current = Math.max(1, Math.min(MAX_ITEM_STARS, stars));
   const bonusPct = Math.round((itemStarMultiplier(current) - 1) * 100);
+  const earlySteps = Number(refinement >= 3) + Number(refinement >= 6) + Number(refinement >= 10);
   return (
     <div className="star-power-card" data-max={current >= MAX_ITEM_STARS ? 'true' : undefined}>
       <div className="star-power-head">
         <ItemStars stars={current} max={MAX_ITEM_STARS} />
         <strong className="num-tabular">{bonusPct > 0 ? `效能 +${bonusPct}%` : '一星初成'}</strong>
       </div>
-      <p>{current < MAX_ITEM_STARS ? '问剑寻宝重复获取可升星。' : '满五星后，重复获得天机碎片并提升淬锋。'}</p>
-      {current === MAX_ITEM_STARS && <p>淬锋 +{refinement}/{MAX_ITEM_REFINE} · 效能 ×{refineMultiplier(refinement).toFixed(2)}</p>}
+      <p>{current < MAX_ITEM_STARS ? '问剑寻宝重复获取可升星。' : '满五星后重复获取得天机碎片，并永久精进器魂淬锋。'}</p>
+      {current === MAX_ITEM_STARS && (
+        <div className="refine-badge-box">
+          <div className="refine-badge-head num-tabular">
+            <span className="refine-badge-seal">器魂淬锋 +{refinement}/{MAX_ITEM_REFINE}</span>
+            <strong>独立效能 ×{refineMultiplier(refinement).toFixed(2)}</strong>
+          </div>
+          {isRelic && (
+            <div className="refine-unseal-strip">
+              {REFINE_UNSEAL_MARKS.map((mark, idx) => (
+                <span key={mark} className={`refine-mark-pill num-tabular ${refinement >= mark ? 'is-lit' : ''}`}>
+                  +{mark} 提前解封 +{idx + 1}重
+                </span>
+              ))}
+              {earlySteps > 0 && <small className="refine-early-note">已生效 +{earlySteps} 重</small>}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -279,6 +306,7 @@ export function GearPanel() {
                       glyph={relicGlyph(item)}
                       rank={item.rarity}
                       marked="active"
+                      phantom={state.phantomRelicIds.includes(item.id)}
                       stars={equipmentTraining(state, 'relic', item.id).stars}
                       badge={
                         phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
@@ -380,6 +408,7 @@ export function GearPanel() {
                     name={item.name}
                     glyph={relicGlyph(item)}
                     rank={item.rarity}
+                    phantom={state.phantomRelicIds.includes(item.id)}
                     stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
                     marked={active ? 'active' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
                     badge={phantomBadge(item.id) ?? (item.gearSet ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])}
@@ -489,14 +518,35 @@ export function GearPanel() {
 
           {owned ? (
             <>
-              {phantom && <div className="sheet-inscription">
-                <strong>神器虚影 · {PHANTOM_STAGES[phantom].name} {phantom}/4</strong>
-                <progress value={phantom} max={4} aria-label="神器虚影解封进度" />
-                <p>残影 · 凝形 · 灵醒 · 真身。重新获得同一件法宝可立即破影。</p>
-                <p>{phantom === 1 ? '当前仅有基础属性。' : phantom === 2 ? '已启星阶与首条副词条。' :
-                  phantom === 3 ? '已启双词条、传奇与套装。' : '器灵、天劫铭文与淬锋均已苏醒。'}</p>
-              </div>}
-              {relicTraining && <StarPowerBanner {...relicTraining} />}
+              {phantom && (
+                <section className="phantom-ladder-card" aria-label="神器虚影四重解封">
+                  <div className="phantom-ladder-head">
+                    <strong>神器虚影 · {PHANTOM_STAGES[phantom].name}</strong>
+                    <span className="ink-tag phantom-stage-tag num-tabular">{phantom} / 4 重</span>
+                  </div>
+                  <ol className="phantom-ladder" role="list">
+                    {PHANTOM_LADDER.map((step) => {
+                      const lit = step.stage <= phantom;
+                      const current = step.stage === phantom;
+                      return (
+                        <li
+                          key={step.stage}
+                          className={`phantom-step ${lit ? 'is-lit' : ''} ${current ? 'is-current' : ''}`}
+                          aria-current={current ? 'step' : undefined}
+                        >
+                          <span className="phantom-step-node num-tabular">{step.stage}</span>
+                          <strong>{step.label}</strong>
+                          <small>{step.realm}</small>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  <p className="phantom-ladder-effect">
+                    当前生效：{PHANTOM_LADDER[phantom - 1].effect}。本世重获同件法宝立即破影显真。
+                  </p>
+                </section>
+              )}
+              {relicTraining && <StarPowerBanner {...relicTraining} isRelic />}
               {natalRelicBonus(state, relic.id) && <p>剑冢秘传 · 本命位效能 +20% · 额外淬锋 +2</p>}
               <div className="relic-detail-level">
                 <RelicSpiritRing name={relic.name} exp={exp} rarity={relic.rarity} />

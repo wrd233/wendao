@@ -289,8 +289,10 @@ export function ArenaPanel() {
           }
           victorySubline={
             activeDuel.wasFirstWin
-              ? `永久论道威望增至 +${standings.prestige}，道体六维全面精进！`
-              : '首胜秘宝此前已入库，此次对决磨砺剑意。'
+              ? activeDuel.wasFirstEver
+                ? `永久论道威望增至 +${standings.prestige}，道体六维全面精进！`
+                : '本世重战告捷！灵石、寻仙令与天机择宝已入囊（历世首胜威望此前已录）。'
+              : '本世胜赏此前已领，此次对决磨砺剑意。'
           }
           victoryBadges={victoryBadges}
           defeatTip={defeatAdvice(master, realmIndex)}
@@ -411,8 +413,12 @@ export function ArenaPanel() {
                 <div className="arena-focus-badges">
                   <span className="ink-tag ink-tag-gold">{selectedRealm.name}</span>
                   <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
-                  {selectedHistoricalVictory && <span className="ink-tag">历世首胜已录</span>}
-                  <DaoPressureBadge pressure={selectedPressure} />
+                  {!selectedDefeated && (
+                    <span className="ink-tag ink-tag-jade">
+                      {selectedHistoricalVictory ? '本世待战 · 重战有赏' : '本世待战'}
+                    </span>
+                  )}
+                  {selectedHistoricalVictory && <span className="ink-tag arena-history-tag">历世首胜已录</span>}
                   {selectedMaster.id === nextUndefeated.id && !selectedDefeated && (
                     <span className="arena-next-pill">下一战</span>
                   )}
@@ -422,8 +428,14 @@ export function ArenaPanel() {
                   <small>{selectedMaster.title}</small>
                 </h3>
               </div>
-              {selectedDefeated && <span className="arena-defeated-stamp" aria-label="已击败">已败</span>}
+              {selectedDefeated && <span className="arena-defeated-stamp" aria-label="本世已败">本世已败</span>}
             </div>
+
+            {selectedPressure.tier > 0 && (
+              <div className="arena-pressure-banner">
+                <DaoPressureBadge pressure={selectedPressure} showHint />
+              </div>
+            )}
 
             <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
 
@@ -443,20 +455,24 @@ export function ArenaPanel() {
             <div className="arena-section-block arena-prize-block">
               <span className="arena-block-label">
                 <Trophy size={13} aria-hidden="true" />
-                {selectedDefeated ? '本世战利已领' : '本世胜赏'}
+                {selectedDefeated
+                  ? '本世战利已领'
+                  : selectedHistoricalVictory
+                    ? '本世重战赏赐（灵石 · 寻仙令 · 择宝可领）'
+                    : '首胜全赏'}
               </span>
               <div className={`arena-prize-grid num-tabular ${selectedDefeated ? 'is-claimed' : ''}`}>
-                <span className="arena-prize-pill">
+                <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedMaster.reward.stones)}
                 </span>
-                <span className="arena-prize-pill">
+                <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Sparkles size={13} aria-hidden="true" />寻仙令 +{calamityTokenReward(selectedMaster.reward.tokens, karma.calamityLevel)}
                 </span>
-                <span className="arena-prize-pill">
-                  <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '永久威望已录' : '永久威望 +' + PRESTIGE_PER_MASTER}
-                </span>
-                <span className="arena-prize-pill">
+                <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Flame size={13} aria-hidden="true" />天机择宝 ×1
+                </span>
+                <span className={`arena-prize-pill ${selectedHistoricalVictory ? 'is-archived' : ''}`}>
+                  <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '历世威望已录' : `永久威望 +${PRESTIGE_PER_MASTER}`}
                 </span>
                 {selectedPrizes.map((prize) => (
                   <span key={prize} className="arena-prize-pill is-featured">
@@ -497,6 +513,7 @@ export function ArenaPanel() {
                 const prize = historicalVictory && master.reward.prize?.kind === 'blueprint' ? null : prizeLabel(master.reward.prize);
                 const realm = getRealmByIndex(master.realmIndex);
                 const rank = rankById[master.id];
+                const rowPressure = daoPressure(master.daoPressureTier ?? 0, karma);
 
                 return (
                   <button
@@ -511,15 +528,18 @@ export function ArenaPanel() {
                       <div className="arena-roster-name-line">
                         <strong>{master.name}</strong>
                         <small>{master.title}</small>
+                        {rowPressure.tier > 0 && <DaoPressureBadge pressure={rowPressure} compact />}
                       </div>
                       <div className="arena-roster-meta">
                         <span>{realm.name}</span>
                         {prize && <em className="arena-roster-prize">赠 {prize}</em>}
-                        {historicalVictory && <span>历世首胜已录</span>}
+                        {historicalVictory && <span className="arena-row-history">历世首胜已录</span>}
                       </div>
                     </div>
                     {isDefeated ? (
                       <span className="arena-row-stamp">已败</span>
+                    ) : historicalVictory ? (
+                      <span className="arena-row-rechallenge">本世待战</span>
                     ) : isNext ? (
                       <span className="arena-row-next">可战</span>
                     ) : null}
