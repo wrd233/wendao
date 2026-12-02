@@ -200,20 +200,6 @@ export function TalentsPanel() {
     closeSheet();
   }
 
-  function handleQuickPreset(slot: number) {
-    const preset = state.talentPresets[slot];
-    if (!preset) {
-      openSheet('talents:presets');
-      return;
-    }
-    if (state.applyTalentPreset(slot)) {
-      inkSynth.playChime(4);
-      setStatusFlash(`已切至「${preset.name}」`);
-    } else {
-      openSheet('talents:presets');
-    }
-  }
-
   function renderPalaceCanvas(branch: TalentBranch) {
     const nodes = branches[branch];
     const style = BRANCH_STYLE[branch];
@@ -414,100 +400,60 @@ export function TalentsPanel() {
       ? `${state.deductionPoints.toFixed(1)}/${conversionCost}`
       : '化神识';
 
+  const wishLabel = state.wishArchetype ? ARCHETYPE_LABEL[state.wishArchetype] : '随缘';
   const activeNodeRank = activeNode ? starRank(state, activeNode.id) : 0;
 
+  const toolsBar = (
+    <>
+      <button
+        type="button"
+        className={`ink-action talent-convert-btn ${canBurnSpirit ? 'glow-jade-action' : ''}`}
+        disabled={!canEnlighten}
+        onClick={handleEnlighten}
+        title="将神识化作星光与悟道点，并提升神识与气运"
+      >
+        <Flame size={14} aria-hidden="true" />
+        <span>燃念悟道</span>
+        <small className="num-tabular">{enlightenSub}</small>
+      </button>
+
+      <button
+        type="button"
+        className="ink-action talent-core-btn num-tabular"
+        onClick={() => openSheet('talents:cores')}
+        title="镶嵌规则改写型太古星核"
+      >
+        <Orbit size={13} aria-hidden="true" />
+        <span>星孔 {filledCores}/6</span>
+      </button>
+
+      <button
+        type="button"
+        className="ink-action talent-preset-btn"
+        onClick={() => openSheet('talents:presets')}
+        title="管理三套星图方案与道心牵引"
+      >
+        <Bookmark size={13} aria-hidden="true" />
+        <span>方案与道心</span>
+        <small>{wishLabel}</small>
+      </button>
+
+      <button
+        type="button"
+        className="ink-action talent-respec-btn"
+        disabled={!state.unlockedTalents.length}
+        onClick={() => openSheet('talents:respec')}
+        title={respecCost ? `归元洗点需 ${respecCost} 神识` : '本世首次免费'}
+      >
+        <RotateCcw size={13} aria-hidden="true" />
+        <span>洗点</span>
+      </button>
+    </>
+  );
+
   return (
-    <SceneFrame variant="talents" title="问道星盘" status={statusBar}>
+    <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={toolsBar}>
       <div className="talent-stage">
-        <div className="talent-control-bar">
-          <div className="talent-control-actions">
-            <button
-              type="button"
-              className={`ink-action talent-convert-btn ${canBurnSpirit ? 'glow-jade-action' : ''}`}
-              disabled={!canEnlighten}
-              onClick={handleEnlighten}
-              title="将神识化作星光与悟道点，并提升神识与气运"
-            >
-              <Flame size={14} aria-hidden="true" />
-              <span>燃念悟道</span>
-              <small className="num-tabular">{enlightenSub}</small>
-            </button>
-
-            <button
-              type="button"
-              className="ink-action talent-core-btn num-tabular"
-              onClick={() => openSheet('talents:cores')}
-              title="镶嵌规则改写型太古星核"
-            >
-              <Orbit size={13} aria-hidden="true" />
-              <span>星孔 {filledCores}/6</span>
-            </button>
-
-            <div className="talent-preset-strip" role="group" aria-label="星图方案">
-              {PRESET_NUMERALS.map((label, slot) => {
-                const saved = state.talentPresets[slot];
-                return (
-                  <button
-                    key={slot}
-                    type="button"
-                    className={`ink-action talent-preset-pill ${saved ? 'is-saved' : ''}`}
-                    title={saved ? `切换至「${saved.name}」` : `保存方案 ${slot + 1}`}
-                    onClick={() => handleQuickPreset(slot)}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                className="ink-action talent-preset-manage"
-                title="管理与保存三套星图方案"
-                onClick={() => openSheet('talents:presets')}
-              >
-                <Bookmark size={12} aria-hidden="true" />
-              </button>
-            </div>
-
-            <button
-              type="button"
-              className="ink-action talent-respec-btn"
-              disabled={!state.unlockedTalents.length}
-              onClick={() => openSheet('talents:respec')}
-              title={respecCost ? `归元洗点需 ${respecCost} 神识` : '本世首次免费'}
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>洗点</span>
-            </button>
-          </div>
-
-          <div className="wish-strip talent-wish-strip" role="group" aria-label="道心牵引">
-            <span className="wish-label">
-              <Compass size={13} aria-hidden="true" />道心
-            </span>
-            <div className="wish-pills">
-              {WISH_OPTIONS.map((option) => {
-                const active = state.wishArchetype === option.value;
-                return (
-                  <button
-                    key={option.label}
-                    type="button"
-                    className="ink-action wish-pill"
-                    data-archetype={option.value ?? 'none'}
-                    aria-pressed={active}
-                    disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
-                    title={state.wishArchetype && !active ? `更换需 ${WISH_CHANGE_SPIRIT} 神识` : undefined}
-                    onClick={() => handleWish(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-
-        {statusFlash && <p className="sr-only" role="status">{statusFlash}</p>}
-
         <div ref={horizontalWheelRef} className="talent-v5-tabs" role="group" aria-label="切换星域" data-local-scroll>
           {TAB_ORDER.map((id) => {
             const isConst = id === 'constellations';
@@ -530,6 +476,8 @@ export function TalentsPanel() {
 
         {view === 'constellations' ? renderConstellationWheel() : renderPalaceCanvas(view)}
       </div>
+
+      {statusFlash && <p className="sr-only" role="status">{statusFlash}</p>}
 
       {/* 星印详情抽屉 */}
       {sheet && activeNode && activeNodeStatus && (
@@ -813,9 +761,36 @@ export function TalentsPanel() {
         </InkSheet>
       )}
 
-      {/* 三套星图方案抽屉 */}
+      {/* 三套星图方案与道心抽屉 */}
       {sheet === 'talents:presets' && (
-        <InkSheet id="talents:presets" title="星图方案" eyebrow="非战斗状态下可瞬切">
+        <InkSheet id="talents:presets" title="方案与道心" eyebrow="道心牵引 · 三套星图非战瞬切">
+          <section className="wish-sheet-section" aria-label="道心牵引">
+            <div className="wish-sheet-head">
+              <strong><Compass size={14} aria-hidden="true" />道心牵引 · {wishLabel}</strong>
+              <small className="num-tabular">
+                {state.wishArchetype ? `更换需 ${WISH_CHANGE_SPIRIT} 神识` : '择定后偏向对应流派机缘'}
+              </small>
+            </div>
+            <div className="wish-pills wish-sheet-pills" role="group" aria-label="选择道心流派">
+              {WISH_OPTIONS.map((option) => {
+                const active = state.wishArchetype === option.value;
+                return (
+                  <button
+                    key={option.label}
+                    type="button"
+                    className="ink-action wish-pill"
+                    data-archetype={option.value ?? 'none'}
+                    aria-pressed={active}
+                    disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
+                    onClick={() => handleWish(option.value)}
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
           <div className="preset-sheet-list">
             {Array.from({ length: TALENT_PRESET_LIMIT }, (_, slot) => {
               const preset = state.talentPresets[slot];

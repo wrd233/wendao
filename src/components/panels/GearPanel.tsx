@@ -61,7 +61,7 @@ const RELIC_FILTERS: ReadonlyArray<{ id: RelicFilter; label: string }> = [
   { id: 'armor', label: '法衣' },
   { id: 'artifact', label: '秘宝' },
   { id: 'ornament', label: '佩饰' },
-  { id: 'sets', label: '仅看套装' },
+  { id: 'sets', label: '套装' },
 ];
 
 const GEAR_SET_MAP = Object.fromEntries(GEAR_SETS.map((set) => [set.id, set]));
@@ -262,137 +262,138 @@ export function GearPanel() {
         </>
       }
     >
-      <div className={`gear-stage ${hasSynergyBar ? 'has-combos' : ''}`}>
-        {hasSynergyBar && (
-          <div ref={horizontalWheelRef} className="gear-synergy-strip" role="group" aria-label="激活套装与功法合击" data-local-scroll>
-            {sets.map((set) => (
-              <button
-                key={set.id}
-                type="button"
-                className={`ink-action gear-set-pill ${set.four ? 'is-four' : set.two ? 'is-two' : ''}`}
-                onClick={() => openSheet(`gear:set:${set.id}`)}
-              >
-                <Sparkles size={12} aria-hidden="true" />
-                <span>{set.name}</span>
-                <em className="num-tabular">{set.count}/{fourThreshold}</em>
-              </button>
-            ))}
-            {combos.map((combo) => (
-              <button
-                key={combo.id}
-                type="button"
-                className="ink-action gear-combo-pill"
-                onClick={() => openSheet(`gear:combo:${combo.id}`)}
-              >
-                <span>合击 · {combo.name}</span>
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
-          <div className="loadout-group gear-five-slots" aria-label="四象器位与本命位">
-            {EQUIPMENT_SLOTS.map((slot) => {
-              const unlocked = openSlots.includes(slot);
-              const equippedId = state.equippedBySlot[slot];
-              const item = equippedId ? RELIC_MAP[equippedId] : undefined;
-              const isNatal = slot === 'natal';
-              return (
-                <div key={slot} className={`gear-seat ${isNatal ? 'is-natal' : ''} ${!unlocked ? 'is-locked' : ''}`}>
-                  <span className="gear-seat-label">{SLOT_LABEL[slot]}</span>
-                  {item ? (
-                    <ItemTile
-                      name={item.name}
-                      glyph={relicGlyph(item)}
-                      rank={item.rarity}
-                      marked="active"
-                      phantom={state.phantomRelicIds.includes(item.id)}
-                      stars={equipmentTraining(state, 'relic', item.id).stars}
-                      badge={
-                        phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
-                          ? '万象'
-                          : state.relicInscriptions[item.id]
-                            ? <Zap size={12} aria-label="天劫铭文" />
-                            : undefined)
-                      }
-                      data-guide={slot === firstEquippedSlot ? 'gear-inspect' : undefined}
-                      onClick={() => inspect(item.id)}
-                    />
-                  ) : unlocked ? (
-                    <button
-                      type="button"
-                      className="empty-slot"
-                      aria-label={`空${SLOT_LABEL[slot]}槽`}
-                      onClick={() => {
-                        setTab('relic');
-                        setRelicFilter(isNatal ? 'all' : slot);
-                      }}
-                    >
-                      <Plus size={18} aria-hidden="true" />
-                    </button>
-                  ) : (
-                    <div className="empty-slot is-sealed" aria-label={`${SLOT_LABEL[slot]}未开启，${SLOT_UNLOCK_HINT[slot]}`}>
-                      <Lock size={14} aria-hidden="true" />
-                      <small>{SLOT_UNLOCK_HINT[slot]}</small>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="loadout-group gear-tech-slots" aria-label="功法槽">
-            {Array.from({ length: techniqueLimit }, (_, index) => {
-              const item = TECHNIQUE_MAP[state.equippedTechniques[index]];
-              return item ? (
-                <ItemTile
-                  key={index}
-                  name={item.name}
-                  glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
-                  rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
-                  stars={equipmentTraining(state, 'technique', item.id).stars}
-                  marked="active"
-                  onClick={() => openSheet(`gear:technique:${item.id}`)}
-                />
-              ) : (
+      <div className="gear-stage">
+        <div className="gear-loadout-zone">
+          {hasSynergyBar && (
+            <div ref={horizontalWheelRef} className="gear-synergy-strip" role="group" aria-label="激活套装与功法合击" data-local-scroll>
+              {sets.map((set) => (
                 <button
-                  key={index}
+                  key={set.id}
                   type="button"
-                  className="empty-slot"
-                  aria-label={`空功法槽 ${index + 1}`}
-                  onClick={() => setTab('technique')}
+                  className={`gear-set-pill ${set.four ? 'is-four' : set.two ? 'is-two' : ''}`}
+                  onClick={() => openSheet(`gear:set:${set.id}`)}
                 >
-                  <Plus size={18} aria-hidden="true" />
+                  <Sparkles size={11} aria-hidden="true" />
+                  <span>{set.name}</span>
+                  <em className="num-tabular">{set.count}/{fourThreshold}</em>
                 </button>
-              );
-            })}
+              ))}
+              {combos.map((combo) => (
+                <button
+                  key={combo.id}
+                  type="button"
+                  className="gear-combo-pill"
+                  onClick={() => openSheet(`gear:combo:${combo.id}`)}
+                >
+                  <span>合击 · {combo.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
+            <div className="loadout-group gear-five-slots" aria-label="四象器位与本命位">
+              {EQUIPMENT_SLOTS.map((slot) => {
+                const unlocked = openSlots.includes(slot);
+                const equippedId = state.equippedBySlot[slot];
+                const item = equippedId ? RELIC_MAP[equippedId] : undefined;
+                const isNatal = slot === 'natal';
+                return (
+                  <div key={slot} className={`gear-seat ${isNatal ? 'is-natal' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                    <span className="gear-seat-label">{SLOT_LABEL[slot]}</span>
+                    {item ? (
+                      <ItemTile
+                        name={item.name}
+                        glyph={relicGlyph(item)}
+                        rank={item.rarity}
+                        marked="active"
+                        phantom={state.phantomRelicIds.includes(item.id)}
+                        stars={equipmentTraining(state, 'relic', item.id).stars}
+                        badge={
+                          phantomBadge(item.id) ?? (activeRelicInscription(state, item.id)?.id === 'set_wildcard'
+                            ? '万象'
+                            : state.relicInscriptions[item.id]
+                              ? <Zap size={12} aria-label="天劫铭文" />
+                              : undefined)
+                        }
+                        data-guide={slot === firstEquippedSlot ? 'gear-inspect' : undefined}
+                        onClick={() => inspect(item.id)}
+                      />
+                    ) : unlocked ? (
+                      <button
+                        type="button"
+                        className="empty-slot"
+                        aria-label={`空${SLOT_LABEL[slot]}槽`}
+                        onClick={() => {
+                          setTab('relic');
+                          setRelicFilter(isNatal ? 'all' : slot);
+                        }}
+                      >
+                        <Plus size={18} aria-hidden="true" />
+                      </button>
+                    ) : (
+                      <div className="empty-slot is-sealed" aria-label={`${SLOT_LABEL[slot]}未开启，${SLOT_UNLOCK_HINT[slot]}`}>
+                        <Lock size={14} aria-hidden="true" />
+                        <small>{SLOT_UNLOCK_HINT[slot]}</small>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="loadout-group gear-tech-slots" aria-label="功法槽">
+              {Array.from({ length: techniqueLimit }, (_, index) => {
+                const item = TECHNIQUE_MAP[state.equippedTechniques[index]];
+                return item ? (
+                  <ItemTile
+                    key={index}
+                    name={item.name}
+                    glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
+                    rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
+                    stars={equipmentTraining(state, 'technique', item.id).stars}
+                    marked="active"
+                    onClick={() => openSheet(`gear:technique:${item.id}`)}
+                  />
+                ) : (
+                  <button
+                    key={index}
+                    type="button"
+                    className="empty-slot"
+                    aria-label={`空功法槽 ${index + 1}`}
+                    onClick={() => setTab('technique')}
+                  >
+                    <Plus size={18} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        <div className="gear-library-bar">
-          <div className="scene-tool-row" role="group" aria-label="藏剑藏经">
-            <button type="button" className="ink-action" aria-pressed={library === 'relic'} onClick={() => setTab('relic')}>
-              <Sword size={14} aria-hidden="true" />法宝
-            </button>
-            <button type="button" className="ink-action" aria-pressed={library === 'technique'} onClick={() => setTab('technique')}>
-              <BookOpen size={14} aria-hidden="true" />功法
-            </button>
-          </div>
+        <div ref={horizontalWheelRef} className="gear-library-bar" role="group" aria-label="藏剑藏经与部位筛选" data-local-scroll>
+          <button type="button" className="gear-mode-pill" aria-pressed={library === 'relic'} onClick={() => setTab('relic')}>
+            <Sword size={13} aria-hidden="true" />法宝
+          </button>
+          <button type="button" className="gear-mode-pill" aria-pressed={library === 'technique'} onClick={() => setTab('technique')}>
+            <BookOpen size={13} aria-hidden="true" />功法
+          </button>
 
           {library === 'relic' && (
-            <div ref={horizontalWheelRef} className="gear-filter-pills" role="group" aria-label="部位筛选" data-local-scroll>
+            <>
+              <span className="gear-bar-sep" aria-hidden="true" />
               {RELIC_FILTERS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
-                  className="ink-action gear-filter-pill"
+                  className="gear-filter-pill"
                   aria-pressed={relicFilter === f.id}
                   onClick={() => setRelicFilter(f.id)}
                 >
                   {f.label}
                 </button>
               ))}
-            </div>
+            </>
           )}
         </div>
 

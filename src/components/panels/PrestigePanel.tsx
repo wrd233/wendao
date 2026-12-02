@@ -52,6 +52,9 @@ export function PrestigePanel() {
   const rebirthLabel = immortal ? '重入凡尘' : '兵解重修';
   const effectiveTab = guide?.anchor === 'prestige-rebirth' ? 'altar' : stageTab;
   const karmaRealms = karmaRealmsView(state);
+  const selectedKarma = sheet?.startsWith('prestige:karma:')
+    ? karmaRealms.find((realm) => realm.id === sheet.slice('prestige:karma:'.length))
+    : undefined;
   const breakPower = karmaBreakPower(state);
   const hasReadyKarma = karmaRealms.some((realm) => !realm.cleared && realm.canEnter);
   const bagSelectedCount =
@@ -205,56 +208,26 @@ export function PrestigePanel() {
             <div className="karma-hall" data-local-scroll aria-label="五大因果秘境殿">
               <div className="karma-realm-grid">
                 {karmaRealms.map((realm) => (
-                  <article
+                  <button
                     key={realm.id}
+                    type="button"
                     className={`karma-plaque ${realm.cleared ? 'is-cleared' : realm.canEnter ? 'is-ready' : 'is-veiled'}`}
+                    onClick={() => openSheet(`prestige:karma:${realm.id}`)}
                   >
-                    <header className="karma-plaque-head">
-                      <div>
-                        <h3>{realm.name}</h3>
-                        <span className="karma-plaque-elder">守关老祖 · {realm.opponent.name}</span>
-                      </div>
-                      {realm.cleared ? (
-                        <span className="ink-seal karma-seal-cleared">已破</span>
-                      ) : realm.meetsCondition ? (
-                        <span className="ink-tag ink-tag-jade">因果已应</span>
-                      ) : (
-                        <span className="ink-tag karma-tag-mist">云雾遮蔽</span>
-                      )}
-                    </header>
-
-                    <p className={`karma-plaque-cond ${realm.meetsCondition ? 'is-met' : 'is-unmet'}`}>
-                      {realm.meetsCondition ? <CheckCircle2 size={14} aria-hidden="true" /> : <CloudFog size={14} aria-hidden="true" />}
-                      <span>{realm.condition}</span>
-                    </p>
-
-                    <div className="karma-plaque-pressure">
-                      <DaoPressureBadge pressure={realm.pressure} />
+                    <div className="karma-plaque-copy">
+                      <h3>{realm.name}</h3>
+                      <span className="karma-plaque-elder">守关老祖 · {realm.opponent.name}</span>
                     </div>
-
-                    <div className="karma-plaque-reward">
-                      <small>{realm.cleared ? '终极秘传 · 已录' : '首破终极秘传'}</small>
-                      <p>{realm.reward}</p>
-                    </div>
-
-                    <div className="karma-plaque-foot">
-                      <button
-                        type="button"
-                        className={realm.canEnter && !realm.cleared ? 'ink-primary' : 'ink-action'}
-                        disabled={!realm.canEnter}
-                        onClick={() => setDuelId(realm.id)}
-                      >
-                        <Swords size={14} aria-hidden="true" />
-                        {!realm.meetsCondition
-                          ? '因果未应'
-                          : !realm.canEnter
-                            ? '劫中暂闭'
-                            : realm.cleared
-                              ? `再会${realm.opponent.name}`
-                              : `踏入秘境 · 战${realm.opponent.name}`}
-                      </button>
-                    </div>
-                  </article>
+                    {realm.cleared ? (
+                      <span className="ink-seal karma-seal-cleared">已破</span>
+                    ) : realm.canEnter ? (
+                      <span className="ink-tag ink-tag-jade">可入</span>
+                    ) : realm.meetsCondition ? (
+                      <span className="ink-tag karma-tag-mist">暂闭</span>
+                    ) : (
+                      <span className="ink-tag karma-tag-mist">未齐</span>
+                    )}
+                  </button>
                 ))}
               </div>
             </div>
@@ -262,6 +235,48 @@ export function PrestigePanel() {
         </div>
       )}
 
+      {sheet && selectedKarma && (
+        <InkSheet
+          id={sheet}
+          title={selectedKarma.name}
+          eyebrow={`守关老祖 · ${selectedKarma.opponent.name}`}
+        >
+          <p className={`karma-plaque-cond ${selectedKarma.meetsCondition ? 'is-met' : 'is-unmet'}`}>
+            {selectedKarma.meetsCondition ? <CheckCircle2 size={14} aria-hidden="true" /> : <CloudFog size={14} aria-hidden="true" />}
+            <span>{selectedKarma.condition}</span>
+          </p>
+
+          <div className="karma-plaque-pressure">
+            <DaoPressureBadge pressure={selectedKarma.pressure} showHint />
+          </div>
+
+          <div className="karma-plaque-reward">
+            <small>{selectedKarma.cleared ? '终极秘传 · 已录' : '首破终极秘传'}</small>
+            <p>{selectedKarma.reward}</p>
+          </div>
+
+          <div className="sheet-actions">
+            <button
+              type="button"
+              className={selectedKarma.canEnter && !selectedKarma.cleared ? 'ink-primary glow-gold-ready' : 'ink-primary'}
+              disabled={!selectedKarma.canEnter}
+              onClick={() => {
+                closeSheet();
+                setDuelId(selectedKarma.id);
+              }}
+            >
+              <Swords size={14} aria-hidden="true" />
+              {!selectedKarma.meetsCondition
+                ? '因果未应'
+                : !selectedKarma.canEnter
+                  ? '劫中暂闭'
+                  : selectedKarma.cleared
+                    ? `再会${selectedKarma.opponent.name}`
+                    : `踏入秘境 · 战${selectedKarma.opponent.name}`}
+            </button>
+          </div>
+        </InkSheet>
+      )}
       {sheet && destiny && <InkSheet id={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]}>
         <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><p><TermText text={destiny.description} /></p></SheetItem>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">

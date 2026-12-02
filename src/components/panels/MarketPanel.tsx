@@ -385,6 +385,8 @@ export function MarketPanel() {
     </div>
   );
 
+  const wishLabel = state.wishArchetype ? ARCHETYPE_LABEL[state.wishArchetype] : '随缘';
+
   return (
     <SceneFrame variant="market" title="万宝仙坊" status={statusBar} tools={toolsBar}>
       <div className="market-stage" data-mode={mode}>
@@ -414,28 +416,17 @@ export function MarketPanel() {
             </button>
           </div>
 
-          <div className="wish-strip" role="group" aria-label="道心牵引">
-            <span className="wish-label"><Compass size={13} aria-hidden="true" />道心</span>
-            <div className="wish-pills">
-              {WISH_OPTIONS.map((option) => {
-                const active = state.wishArchetype === option.value;
-                return (
-                  <button
-                    key={option.label}
-                    type="button"
-                    className="wish-pill"
-                    data-archetype={option.value ?? 'none'}
-                    aria-pressed={active}
-                    disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
-                    title={state.wishArchetype && !active ? `消耗 ${WISH_CHANGE_SPIRIT} 神识` : undefined}
-                    onClick={() => handleWishChange(option.value)}
-                  >
-                    {option.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <button
+            type="button"
+            className="wish-trigger-pill"
+            data-archetype={state.wishArchetype ?? 'none'}
+            onClick={() => openSheet('market:wish')}
+            aria-label={`当前道心牵引：${wishLabel}，点击更换`}
+          >
+            <Compass size={13} aria-hidden="true" />
+            <span>道心</span>
+            <strong>{wishLabel}</strong>
+          </button>
         </div>
 
         {mode === 'bazaar' ? (
@@ -523,6 +514,28 @@ export function MarketPanel() {
                   <h3>问剑寻宝 · {formatNumber(gacha.totalDraws)} 抽</h3>
                   <span className="gacha-altar-eyebrow">气运 +{fortunePct}% · 重复秘宝自动升星</span>
                 </div>
+                <div className="gacha-currency-switch" role="group" aria-label="消耗方式">
+                  <button
+                    type="button"
+                    className="gacha-currency-pill"
+                    aria-pressed={currency === 'token'}
+                    onClick={() => setCurrency('token')}
+                  >
+                    <ScrollText size={13} aria-hidden="true" />
+                    <span>寻仙令</span>
+                    <small className="num-tabular">{formatNumber(state.immortalSeekTokens)}</small>
+                  </button>
+                  <button
+                    type="button"
+                    className="gacha-currency-pill"
+                    aria-pressed={currency === 'stones'}
+                    onClick={() => setCurrency('stones')}
+                  >
+                    <Coins size={13} aria-hidden="true" />
+                    <span>灵石</span>
+                    <small className="num-tabular">{formatNumber(state.spiritStones)}</small>
+                  </button>
+                </div>
               </div>
 
               <section className="gacha-up-altar" aria-label="天命定轨 UP 槽">
@@ -554,9 +567,9 @@ export function MarketPanel() {
                         {glyph ? (
                           <InkGlyph {...glyph} className="gacha-up-glyph" />
                         ) : kind === 'relic' ? (
-                          <Sword size={20} aria-hidden="true" />
+                          <Sword size={18} aria-hidden="true" />
                         ) : (
-                          <BookOpen size={20} aria-hidden="true" />
+                          <BookOpen size={18} aria-hidden="true" />
                         )}
                       </div>
                       <div className="gacha-up-copy">
@@ -610,29 +623,6 @@ export function MarketPanel() {
                 </div>
               </div>
 
-              <div className="gacha-currency-switch" role="group" aria-label="消耗方式">
-                <button
-                  type="button"
-                  className="gacha-currency-pill"
-                  aria-pressed={currency === 'token'}
-                  onClick={() => setCurrency('token')}
-                >
-                  <ScrollText size={14} aria-hidden="true" />
-                  <span>寻仙令</span>
-                  <small className="num-tabular">{formatNumber(state.immortalSeekTokens)}</small>
-                </button>
-                <button
-                  type="button"
-                  className="gacha-currency-pill"
-                  aria-pressed={currency === 'stones'}
-                  onClick={() => setCurrency('stones')}
-                >
-                  <Coins size={14} aria-hidden="true" />
-                  <span>灵石</span>
-                  <small className="num-tabular">{formatNumber(state.spiritStones)}</small>
-                </button>
-              </div>
-
               <div className="gacha-draw-actions">
                 <button
                   type="button"
@@ -664,6 +654,39 @@ export function MarketPanel() {
           </div>
         )}
       </div>
+
+      {sheet === 'market:wish' && (
+        <InkSheet
+          id="market:wish"
+          title="道心牵引"
+          eyebrow={state.wishArchetype ? `当前：${wishLabel} · 更换需 ${WISH_CHANGE_SPIRIT} 神识` : '择定本世机缘偏向'}
+        >
+          <p className="up-picker-rule">
+            择定道心后，仙坊货架刷新与天机择宝将明显偏向对应流派。首次择定免费，后续更换消耗 {WISH_CHANGE_SPIRIT} 神识（持有 {formatNumber(state.spirit)}）。
+          </p>
+          <div className="wish-pills wish-sheet-pills" role="group" aria-label="选择道心流派">
+            {WISH_OPTIONS.map((option) => {
+              const active = state.wishArchetype === option.value;
+              return (
+                <button
+                  key={option.label}
+                  type="button"
+                  className="ink-action wish-pill"
+                  data-archetype={option.value ?? 'none'}
+                  aria-pressed={active}
+                  disabled={!active && !!state.wishArchetype && state.spirit < WISH_CHANGE_SPIRIT}
+                  onClick={() => {
+                    handleWishChange(option.value);
+                    closeSheet();
+                  }}
+                >
+                  {option.label}
+                </button>
+              );
+            })}
+          </div>
+        </InkSheet>
+      )}
 
       {sheet && activeSlot && activeProduct && activeSummary && (
         <InkSheet

@@ -236,9 +236,6 @@ export function CodexPanel() {
 
   const selectedEntry = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
   const selectedCurio = sheet?.startsWith('codex:curio:') ? CURIO_MAP[sheet.slice('codex:curio:'.length) as CurioId] : undefined;
-  const selectedResonance = sheet?.startsWith('codex:resonance:')
-    ? CURIO_RESONANCES.find((r) => r.id === sheet.slice('codex:resonance:'.length))
-    : undefined;
   const selectedRecipe = sheet?.startsWith('codex:recipe:')
     ? SYNTHESIS_MAP[sheet.slice('codex:recipe:'.length) as SynthesisRecipeId]
     : undefined;
@@ -284,16 +281,30 @@ export function CodexPanel() {
       }
     >
       <div className="codex-stage" data-guide="codex-collection">
-        <div className="codex-mode-bar" role="group" aria-label="仙录分页">
-          <button type="button" className="ink-action" aria-pressed={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
-            万象图鉴
-          </button>
-          <button type="button" className="ink-action" aria-pressed={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
-            洞天博古架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
-          </button>
-          <button type="button" className="ink-action" aria-pressed={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
-            <Flame size={13} aria-hidden="true" />奇珍合炼
-          </button>
+        <div className="codex-topbar">
+          <div className="codex-mode-bar" role="tablist" aria-label="仙录分页">
+            <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
+              万象图鉴
+            </button>
+            <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
+              洞天博古架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
+            </button>
+            <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
+              <Flame size={13} aria-hidden="true" />奇珍合炼
+            </button>
+          </div>
+
+          {mode === 'cabinet' && (
+            <button
+              type="button"
+              className={`codex-resonance-trigger num-tabular ${resonances.length > 0 ? 'has-lit' : ''}`}
+              onClick={() => openSheet('codex:resonances')}
+            >
+              <Sparkles size={12} aria-hidden="true" />
+              <span>古董共鸣</span>
+              <strong>{resonances.length}/{CURIO_RESONANCES.length}</strong>
+            </button>
+          )}
         </div>
 
         {mode === 'encyclopedia' && (
@@ -303,7 +314,7 @@ export function CodexPanel() {
                 <button
                   key={id}
                   type="button"
-                  className="ink-action"
+                  className="codex-volume-pill"
                   aria-pressed={id === volume}
                   onClick={() => setVolume(id as CodexEntryConfig['category'])}
                 >
@@ -357,23 +368,6 @@ export function CodexPanel() {
                     <Lock size={13} aria-hidden="true" />
                     <small>{CURIO_SLOT_HINTS[index]}</small>
                   </div>
-                );
-              })}
-            </div>
-
-            <div ref={horizontalWheelRef} className="resonance-strip" role="group" aria-label="古董共鸣" data-local-scroll>
-              {CURIO_RESONANCES.map((res) => {
-                const lit = resonanceIdSet.has(res.id);
-                return (
-                  <button
-                    key={res.id}
-                    type="button"
-                    className={`ink-action resonance-pill ${lit ? 'is-lit' : ''}`}
-                    onClick={() => openSheet(`codex:resonance:${res.id}`)}
-                  >
-                    <Sparkles size={11} aria-hidden="true" />
-                    <span>{res.name}</span>
-                  </button>
                 );
               })}
             </div>
@@ -548,25 +542,44 @@ export function CodexPanel() {
         );
       })()}
 
-      {/* 古董共鸣详情抽屉 */}
-      {sheet && selectedResonance && (
+      {/* 全套古董共鸣总览抽屉 */}
+      {sheet === 'codex:resonances' && (
         <InkSheet
-          id={sheet}
-          title={selectedResonance.name}
-          eyebrow={resonanceIdSet.has(selectedResonance.id) ? '古董共鸣 · 已激活' : '古董共鸣 · 未齐'}
+          id="codex:resonances"
+          title="古董共鸣"
+          eyebrow={`已激活 ${resonances.length} / ${CURIO_RESONANCES.length} 组`}
+          wide
         >
-          <p>同时陈列以下奇珍于洞天博古架，立即触发：{formatStatEffect(selectedResonance.stat, 'more', selectedResonance.value)}。</p>
-          <ul className="sheet-list">
-            {selectedResonance.members.map((id) => {
-              const item = CURIO_MAP[id];
-              const onRack = state.equippedCurios.includes(id);
-              const has = state.ownedCurios.includes(id);
+          <p>同时陈列同组奇珍于洞天博古架，立即触发永久独立乘区增益。</p>
+          <ul className="sheet-list resonance-sheet-list">
+            {CURIO_RESONANCES.map((res) => {
+              const lit = resonanceIdSet.has(res.id);
               return (
-                <li key={id}>
-                  <strong>{item.name}</strong>
-                  <span className={`ink-tag ${onRack ? 'ink-tag-jade' : has ? 'ink-tag-gold' : ''}`}>
-                    {onRack ? '已陈列' : has ? '在藏匣' : `未得 · ${CURIO_SOURCES[item.source]}`}
-                  </span>
+                <li key={res.id} className={lit ? 'is-lit' : undefined}>
+                  <div className="resonance-sheet-head">
+                    <strong><Sparkles size={13} aria-hidden="true" />{res.name}</strong>
+                    <span className={`ink-tag ${lit ? 'ink-tag-jade' : ''}`}>
+                      {lit ? '已激活' : formatStatEffect(res.stat, 'more', res.value)}
+                    </span>
+                  </div>
+                  {lit && <p className="resonance-sheet-effect">{formatStatEffect(res.stat, 'more', res.value)}</p>}
+                  <div className="ink-tags mt-1">
+                    {res.members.map((id) => {
+                      const item = CURIO_MAP[id];
+                      const onRack = state.equippedCurios.includes(id);
+                      const has = state.ownedCurios.includes(id);
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className={`ink-tag resonance-member-chip ${onRack ? 'ink-tag-jade' : has ? 'ink-tag-gold' : ''}`}
+                          onClick={() => openSheet(`codex:curio:${id}`)}
+                        >
+                          {onRack ? '✓ ' : has ? '◎ ' : '○ '}{item.name}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </li>
               );
             })}
