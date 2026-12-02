@@ -88,7 +88,7 @@ describe('本地存档和迁移', () => {
       schemaVersion: SCHEMA_VERSION, inheritedRelicIds: ['relic_cloud_sword'], caveBlueprint: null,
       qi: legacy.qi, spirit: legacy.spirit, spiritStones: legacy.spiritStones, caveGrid: original.caveGrid,
       unlockedMeridians: original.unlockedMeridians, relicSpiritExp: original.relicSpiritExp,
-      ownedRelics: original.ownedRelics, equippedRelics: original.equippedRelics, discoveredCodex: original.discoveredCodex,
+      ownedRelics: original.ownedRelics, equippedRelics: ['relic_wooden_sword'], discoveredCodex: original.discoveredCodex,
     });
   });
 

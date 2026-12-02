@@ -1,3 +1,4 @@
+import { hasSetBonus } from './gearSetEngine';
 import { NO_MEDICINE, type BattleMedicine } from '../data/alchemyDepth';
 import { PILL_MAP } from '../data/pills';
 import type { GameState } from '../types/game';
@@ -10,12 +11,13 @@ export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | 
   return battlePillSlots;
 }
 
-export function prepareBattleMedicine(state: GameState) {
+export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const effects: BattleMedicine = { ...NO_MEDICINE };
   const spent: string[] = [];
   const pills = { ...state.pills };
   if (activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
   const potency = pillMultiplier(state);
+  const preserve = hasSetBonus(state, 'danhuo', 4);
   for (const id of state.battlePillSlots) {
     if (!id || !pills[id] || !PILL_MAP[id]?.battleOnly) continue;
     const pill = PILL_MAP[id];
@@ -27,8 +29,10 @@ export function prepareBattleMedicine(state: GameState) {
       case 'battle_pierce': effects.pierce = Math.max(effects.pierce, Math.min(1, .55 * scale)); break;
       case 'battle_focus': effects.focus = true; break;
     }
-    pills[id]--;
-    spent.push(id);
+    if (!preserve || random() >= .35) {
+      pills[id]--;
+      spent.push(id);
+    }
   }
   return { effects, pills, spent };
 }

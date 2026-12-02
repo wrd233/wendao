@@ -1,3 +1,5 @@
+import type { EquipmentSlot } from '../data/gearSets';
+import { equipRelicSlot, gearSlots, normalizeEquipment } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
@@ -60,7 +62,7 @@ import { calculateOfflineProgress, redeemLongevityChests } from '../engine/offli
 import { advanceSect, assignDisciple, foundSect, infuseDisciple, manifestAtVein, recruitDisciple, startExpedition } from '../engine/sectEngine';
 import { advanceRefining, guardRefining, startRefining } from '../engine/refiningEngine';
 import type { RefiningPayment } from '../engine/refiningEngine';
-import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, relicSlots, techniqueSlots } from '../engine/trialEngine';
+import { activePracticeTrial, completePracticeTrial, inheritanceSlots, pillMultiplier, techniqueSlots } from '../engine/trialEngine';
 import { calculatePrestigeDaoFruits, canReincarnate, rollDestinyChoices } from '../engine/prestigeEngine';
 import {
   advanceTribulation,
@@ -261,6 +263,7 @@ export interface GameActions {
   inspectRelic: (relicId: string) => void;
   unlockTechnique: (techId: string) => void;
   toggleEquipTechnique: (techId: string) => void;
+  equipRelicSlot: (slot: EquipmentSlot, relicId: string | null) => boolean;
   toggleEquipRelic: (relicId: string) => void;
 
   // 秘境战斗结算与拓印
@@ -1186,16 +1189,23 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
+  equipRelicSlot: (slot, relicId) => {
+    if (isBattleActive()) return false;
+    const next = equipRelicSlot(get(), slot, relicId);
+    if (!next) return false;
+    set(next);
+    get().saveNow();
+    return true;
+  },
+
   toggleEquipRelic: (relicId) => {
-    set((s) => {
-      if (!s.ownedRelics.includes(relicId)) return s;
-      const exists = s.equippedRelics.includes(relicId);
-      if (exists) {
-        return { equippedRelics: s.equippedRelics.filter((id) => id !== relicId) };
-      }
-      if (s.equippedRelics.length >= relicSlots(s)) return s;
-      return { equippedRelics: [...s.equippedRelics, relicId] };
-    });
+    const state = get();
+    if (!state.ownedRelics.includes(relicId)) return;
+    const equipped = gearSlots(state.realmIndex).find((slot) => state.equippedBySlot[slot] === relicId);
+    const native = RELIC_MAP[relicId].slot;
+    if (equipped) state.equipRelicSlot(equipped, null);
+    else if (!state.equippedBySlot[native] && gearSlots(state.realmIndex).includes(native)) state.equipRelicSlot(native, relicId);
+    else if (!state.equippedBySlot.natal) state.equipRelicSlot('natal', relicId);
   },
 
   recordCombatProgress: (waveReached, loot) => {
@@ -1425,7 +1435,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         relicAffixes: Object.fromEntries(keptRelics.filter((id) => s.relicAffixes[id]).map((id) => [id, s.relicAffixes[id]])),
         reforgeStones: s.reforgeStones,
         relicStars: { ...base.relicStars, ...Object.fromEntries(selectedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
-        equippedRelics: equipped.slice(0, relicSlots({ trials })),
+        ...normalizeEquipment({ realmIndex: 0, trials }, keptRelics, equipped),
         relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, selectedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,
         unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],

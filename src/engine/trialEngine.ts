@@ -1,3 +1,4 @@
+import { gearSlots } from './gearSetEngine';
 import { goldenPill } from './talentEngine';
 import { PRACTICE_TRIAL_MAP, PRACTICE_TRIALS } from '../data/trials';
 import type { GameState } from '../types/game';
@@ -12,7 +13,8 @@ function permanentBonus(state: TrialHistory, key: keyof (typeof PRACTICE_TRIALS)
   return PRACTICE_TRIALS.reduce((sum, trial) => state.trials.completed.includes(trial.id) ? sum + (trial.reward[key] ?? 0) : sum, 0);
 }
 
-export const relicSlots = (state: TrialHistory) => activePracticeTrial(state)?.rules.maxEquippedRelics ?? 2;
+export const relicSlots = (state: TrialHistory & { realmIndex?: number }) =>
+  Math.min(gearSlots(state.realmIndex ?? 0).length, activePracticeTrial(state)?.rules.maxEquippedRelics ?? Infinity);
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
 export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents'>) =>

@@ -63,6 +63,7 @@ export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPl
     swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
     stars: stats.stars,
+    gear: stats.gear,
     critChance: stats.critChance,
     thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
     poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),

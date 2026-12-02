@@ -1,3 +1,4 @@
+import { hasSetBonus } from './gearSetEngine';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { rollRelicAffixes } from './gearDepthEngine';
@@ -89,7 +90,7 @@ export function lockedBazaarSlots(bazaar: BazaarState) {
 }
 
 export function oddityChance(state: GameState, fortune: number) {
-  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1) * (hasConstellation(state, 'tianji') ? 2 : 1));
+  return Math.min(.8, (.18 + .12 * fortune) * (hasTalent(state, 'fortune_broker') ? 2 : 1) * (state.activeSchoolId === 'xingqiong' ? 2 : 1) * (hasConstellation(state, 'tianji') ? 2 : 1) * (hasSetBonus(state, 'tianji', 4) ? 1.5 : 1));
 }
 
 function rollOddity(state: GameState, fortune: number, discount: number, random: () => number, now: number) {

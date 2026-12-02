@@ -1,3 +1,4 @@
+import { activeGearSets, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
 import { realmForce } from '../data/heartDemon';
@@ -67,7 +68,15 @@ export function computeDerivedStats(
   const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
   const { qiPower, physique, swordDao, spiritSense, fortune, karmaBane } = attributes;
   const star = (id: Parameters<typeof hasConstellation>[1]) => hasConstellation(state, id);
-  const tianfu = star('tianfu') ? 1.12 ** active.size : 1;
+  const sets = activeGearSets(state);
+  const gear = gearCombat(state, sets);
+  const activatedBonuses = sets.reduce((total, set) => total + Number(set.two) + Number(set.four), 0);
+  const stars = constellationCombat(state, 0);
+  const hasTwo = (id: typeof sets[number]['id']) => sets.some((set) => set.id === id && set.two);
+  const tianfu = (star('tianfu') ? 1.12 ** (active.size * gear.starPower) : 1) *
+    (hasTwo('zhoutian') ? 1.12 ** active.size : 1) *
+    (hasTwo('tianji') ? 1 + .4 * state.spiritStones / (state.spiritStones + 12000) + .3 * state.discoveredCodex.length / (state.discoveredCodex.length + 50) : 1) *
+    (hasStarCore(state, 'set_core') ? 1.15 ** activatedBonuses : 1);
   const dual = hasStarCore(state, 'dual_core');
   const qiPerSec = computeStat('qiPerSec', modifiers) * qiPower.effects.qiRateMultiplier * (star('gouchen') ? 1.25 : 1);
 
@@ -96,6 +105,7 @@ export function computeDerivedStats(
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune.value) : 0;
   const rawCrit = computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
   const critChance = Math.min(.95, rawCrit);
+  stars.leech = constellationCombat(state, Math.max(0, rawCrit - .95)).leech;
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus + .95 * fortuneConversion;
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1) * (star('qinglong') ? 1.50 : 1) *
     (hasStarCore(state, 'dawn_core') ? 1 + .25 * spiritMax / (spiritMax + 500) : 1);
@@ -151,7 +161,9 @@ export function computeDerivedStats(
     breakthroughSuccessBonus,
     dropRateMultiplier,
     activeTriggers,
-    stars: constellationCombat(state, Math.max(0, rawCrit - .95)),
+    gear,
+    stars: { ...stars, burn: stars.burn * gear.starPower, shieldFraction: stars.shieldFraction * gear.starPower,
+      firstStrike: 1 + (stars.firstStrike - 1) * gear.starPower },
     talentCombat: {
       redCrit: hasTalent(state, 'sword_break'),
       killStreak: hasTalent(state, 'sword_streak'),

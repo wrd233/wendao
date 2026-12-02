@@ -59,7 +59,7 @@ describe('引雷台淬宝', () => {
 
   it('余雷按真实时间离线结算，保留已付开炉、旗标、伤害进度和实际淬铭', () => {
     const state = { ...cultivator(), heartDemon: 0 };
-    const pending = { ...state, ...startRefining(state, relic, 'silver', 'stones', () => .3)! };
+    const pending = { ...state, ...startRefining(state, relic, 'silver', 'stones', () => .10)! };
     const before = { ...pending, ...advanceRefining(pending, 1.55).nextState };
     const guarded = { ...before, ...guardRefining(before, 'relic')! };
     const restore = parseSave(serializeSave(guarded))!;

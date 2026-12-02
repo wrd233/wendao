@@ -1,3 +1,4 @@
+import type { EquippedBySlot, GearSetId, LegendaryEffect, RelicSlot } from '../data/gearSets';
 import type { ConstellationId } from '../data/constellations';
 import type { StarCoreId } from '../data/starCores';
 import type { TalentPreset } from '../engine/constellationEngine';
@@ -181,6 +182,9 @@ export interface PillConfig {
 }
 
 export interface RelicConfig {
+  slot: RelicSlot;
+  gearSet?: GearSetId;
+  legendaryEffect?: LegendaryEffect;
   id: string;
   name: string;
   rarity: 'rare' | 'epic' | 'mythic';
@@ -416,6 +420,7 @@ export interface GameState {
   equippedTechniques: string[];
   ownedRelics: string[];
   equippedRelics: string[];
+  equippedBySlot: EquippedBySlot;
   relicStars: Record<string, number>;
   relicAffixes: Record<string, RelicAffixes>;
   pendingRelicRoll: { relicId: string; affixes: RelicAffixes } | null;

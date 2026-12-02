@@ -1,3 +1,4 @@
+import { GEAR_SET_PIECES, LEGENDARY_EFFECTS } from './gearSets';
 import type { RelicConfig, TechniqueConfig } from '../types/game';
 import type { ModifierBucket, StatId, StatModifier, TriggerRule } from '../types/modifiers';
 
@@ -20,7 +21,7 @@ function technique(
 function relic(
   id: string, name: string, rarity: RelicConfig['rarity'], archetype: RelicConfig['archetype'], wave: number,
   description: string, specs: StatSpec[], triggers?: TriggerRule[],
-): RelicConfig {
+): Omit<RelicConfig, 'slot'> {
   return {
     id: `relic_${id}`, name, rarity, archetype, dropWave: wave, codexId: `codex_relic_${id}`,
     description, modifiers: itemModifiers(id, name, specs), triggers,
@@ -149,9 +150,19 @@ export const TECHNIQUES: TechniqueConfig[] = [
       [['spiritPerSec', 'additive', .30], ['ultimateDamageMultiplier', 'more', 1.24]]),
     unlockWave: undefined, treasureOnly: true,
   },
+  technique('moon_guard', '月阙护身篇', 'universal', 24, 1750, '身法圆转，飞剑额外附带真伤。',
+    [['swordTrueFraction', 'flat', .08]]),
+  technique('viper_heart', '碧磷毒心法', 'poison', 30, 2900, '以心为毒源，毒伤独立提高四成。',
+    [['poisonDamageMultiplier', 'more', 1.4]]),
+  technique('storm_return', '万雷回元诀', 'thunder', 36, 4800, '雷法追击蓄势。',
+    [['thunderDamageMultiplier', 'more', 1.36]], [THUNDERSTORM]),
+  technique('sacred_pivot', '太虚神枢典', 'formation', 52, 8500, '以神念引动星轨，兼增神识。',
+    [['caveLaserDps', 'more', 1.48], ['spiritPerSec', 'more', 1.20]]),
+  technique('immortal_blade', '太初太乙剑录', 'sword', 67, 12500, '剑意贯破上界防护。',
+    [['swordDamage', 'more', 1.30], ['swordTrueFraction', 'flat', .10]], [VOID_SWORD]),
 ];
 
-export const RELICS: RelicConfig[] = [
+const LEGACY_RELICS: Omit<RelicConfig, 'slot'>[] = [
   {
     id: 'relic_wooden_sword',
     name: '青竹本命剑',
@@ -273,6 +284,28 @@ export const RELICS: RelicConfig[] = [
       [['thunderDamageMultiplier', 'more', 1.22], ['critMultiplier', 'flat', .30]], [THUNDERSTORM]),
     dropWave: undefined, acquisition: '问剑寻宝',
   },
+];
+
+const LEGACY_SLOTS: Record<string, RelicConfig['slot']> = {
+  wooden_sword: 'weapon', venom_gourd: 'artifact', star_cannon: 'artifact', silk_sword: 'weapon',
+  earth_seal: 'artifact', wood_token: 'ornament', water_mirror: 'armor', sun_furnace: 'artifact',
+  cloud_sword: 'weapon', spider_ring: 'ornament', ink_lantern: 'artifact', roaring_sword: 'weapon',
+  thunder_box: 'artifact', moon_bell: 'ornament', star_sail: 'armor', wandering_seal: 'artifact',
+  hidden_jade: 'ornament', taichu_edge: 'weapon', star_palace: 'artifact', heaven_drum: 'artifact',
+  lucent_vessel: 'artifact', primordial_gourd: 'artifact', dusk_brocade: 'armor', jade_thunder_chime: 'ornament',
+};
+
+export const RELICS: RelicConfig[] = [
+  ...LEGACY_RELICS.map((item) => ({
+    ...item, slot: LEGACY_SLOTS[item.id.slice(6)],
+    gearSet: GEAR_SET_PIECES.find(({ id }) => 'relic_' + id === item.id)?.setId,
+    legendaryEffect: GEAR_SET_PIECES.find(({ id }) => 'relic_' + id === item.id)?.effect ?? undefined,
+  })),
+  ...GEAR_SET_PIECES.filter(({ existing }) => !existing).map(({ id, name, effect, slot, setId, stat, value, wave, archetype }): RelicConfig => ({
+    ...relic(id, name, wave >= 32 ? 'mythic' : 'epic', archetype, wave,
+      effect ? LEGENDARY_EFFECTS[effect] : '', [[stat, 'more', value]]),
+    slot, gearSet: setId, legendaryEffect: effect ?? undefined, ...(wave >= 61 ? { upperRealm: true } : {}),
+  })),
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

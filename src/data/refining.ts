@@ -48,6 +48,14 @@ export const INSCRIPTIONS: readonly InscriptionConfig[] = [
     effects: [{ stat: 'poisonDamageMultiplier', bucket: 'more', value: 1.30 }],
     triggers: [{ id: 'inscription_venom', name: '万蛊', effectKey: 'poison_chain_mastery', event: 'onPoisonExplode', description: '毒爆扩散到更多妖兽。' }],
   },
+  { id: 'set_wildcard', name: '万象铭文', description: '穿戴时，任意套装只需三件即可激活四件效果。', effects: [] },
+  { id: 'moon_etch', name: '太阴', description: '加快飞剑出手。', effects: [{ stat: 'swordAttackSpeed', bucket: 'additive', value: .20 }] },
+  { id: 'sun_etch', name: '太阳', description: '提升神通伤害。', effects: [{ stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.25 }] },
+  { id: 'blood_etch', name: '赤魄', description: '提升暴击倍率。', effects: [{ stat: 'critMultiplier', bucket: 'flat', value: .40 }] },
+  { id: 'verdant_etch', name: '青帝', description: '催熟灵草。', effects: [{ stat: 'herbGrowthSpeed', bucket: 'more', value: 1.30 }] },
+  { id: 'cannon_etch', name: '垣枢', description: '强化星轨。', effects: [{ stat: 'caveLaserDps', bucket: 'more', value: 1.28 }] },
+  { id: 'blade_etch', name: '千锋', description: '多御飞剑。', effects: [{ stat: 'swordCount', bucket: 'flat', value: 1 }] },
+  { id: 'gold_etch', name: '天钱', description: '提高寻珍掉率。', effects: [{ stat: 'dropRateMultiplier', bucket: 'more', value: 1.25 }] },
 ];
 
 export const INSCRIPTION_MAP: Readonly<Record<string, InscriptionConfig>> = Object.fromEntries(INSCRIPTIONS.map((affix) => [affix.id, affix]));

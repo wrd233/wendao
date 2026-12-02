@@ -1,3 +1,4 @@
+import { equipmentPatch, normalizeEquipment } from './gearSetEngine';
 import { CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORE_MAP, type StarCoreId } from '../data/starCores';
 import { constellationSlots, emptyStarCoreSockets, normalizeStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
@@ -44,7 +45,7 @@ import { checkpointUnlocked } from './combat/runRules';
 import { lawSlots } from './lawEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { migrateMainQuest, normalizeMainQuest, reconcileLegacyVolumes } from './questEngine';
-import { inheritanceSlots, relicSlots, techniqueSlots } from './trialEngine';
+import { inheritanceSlots, techniqueSlots } from './trialEngine';
 import { strikeDuration } from './tribulationEngine';
 import { lastTowerMilestone } from './towerProgress';
 import { legacySceneIntros, normalizeSceneIntros } from './sceneIntroProgress';
@@ -148,7 +149,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     unlockedTechniques: ['tech_qingyun_sword'],
     equippedTechniques: ['tech_qingyun_sword'],
     ownedRelics: ['relic_wooden_sword'],
-    equippedRelics: ['relic_wooden_sword'],
+    ...equipmentPatch({ weapon: 'relic_wooden_sword', armor: null, artifact: null, ornament: null, natal: null }),
     relicAffixes: {},
     pendingRelicRoll: null,
     rescueEvent: null,
@@ -730,8 +731,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       ...normalizeV44(data, index, bestTowerWave, gacha.totalDraws, activeSchoolId, earnedSchoolSeals, initial, ascensionCount),
       schoolRank,
       defeatedMasters: data.schemaVersion >= 15 ? ids(data.defeatedMasters, ARENA_MASTER_MAP) as MasterId[] : [],
-      equippedRelics: ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics)
-        .filter((id) => ownedRelics.includes(id)).slice(0, relicSlots({ trials })),
+      ...normalizeEquipment({ realmIndex: index, trials }, ownedRelics,
+        ids(data.equippedRelics, RELIC_MAP, initial.equippedRelics), data.schemaVersion >= 16 && data.equippedBySlot ? object(data.equippedBySlot) : undefined),
       relicSpiritExp: inventory(data.relicSpiritExp, RELIC_MAP, initial.relicSpiritExp),
       bestTowerWave,
       towerStartWave: data.schemaVersion >= 10 && typeof data.towerStartWave === 'number'
@@ -792,7 +793,10 @@ const SAVE_FIELDS = Object.keys(createInitialState()) as (keyof GameState)[];
 export function serializeSave(state: GameState, now = Date.now()): string {
   const values = Object.fromEntries(SAVE_FIELDS.map((key) => [key, state[key]]));
   return JSON.stringify({
-    ...values, schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
+    ...values,
+    ...normalizeEquipment(state, state.ownedRelics, state.equippedRelics,
+      equipmentPatch(state.equippedBySlot).equippedRelics.join() === state.equippedRelics.join() ? state.equippedBySlot : undefined),
+    schemaVersion: SCHEMA_VERSION, lastSavedAt: now,
     realmCelebration: null, pendingOfflineSummary: null, tribulationResult: null, refiningResult: null, ascensionResult: null, logs: state.logs.slice(0, 25),
   });
 }

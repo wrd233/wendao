@@ -1,3 +1,4 @@
+import { GearBattle } from './gearBattle';
 import { StarBattle } from './starBattle';
 import { setBattleActive } from './battleActivity';
 import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
@@ -144,6 +145,7 @@ interface CombatStats {
   triggers: ReadonlySet<TriggerRule['effectKey']>;
   laws: NonNullable<DerivedStats['lawRules']>;
   stars: DerivedStats['stars'];
+  gear: DerivedStats['gear'];
   talents: DerivedStats['talentCombat'];
   style: DerivedStats['style'];
 }
@@ -234,6 +236,7 @@ export class CombatEngine {
   private sectTimer = 0;
   private ultimateCharge = 35;
   private swordIntentStacks = 0;
+  private gearBattle = new GearBattle();
   private starBattle = new StarBattle();
   private constellationFirstStrike = true;
   private talentKillStreak = 0;
@@ -323,6 +326,7 @@ export class CombatEngine {
     this.running = true;
     setBattleActive(this, true);
     this.starBattle = new StarBattle();
+    this.gearBattle = new GearBattle();
     this.constellationFirstStrike = true;
     this.medicine = this.callbacks.consumeBattlePills?.() ?? NO_MEDICINE;
     this.furyLeft = this.medicine.fury ? 35 : 0;
@@ -526,6 +530,11 @@ export class CombatEngine {
 
   private releaseUltimate(stats: CombatStats): void {
     this.ultimateCharge = 0;
+    if (stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
+    if (stats.gear?.swordDragon) this.gearBattle.dragon = 8;
+    if (stats.gear?.execution) for (const enemy of this.enemies.values()) {
+      if (enemy.hp < enemy.maxHp * stats.gear.execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+    }
     this.addShake(6);
     const ultDmg = (stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5) * stats.ultimateMult;
     this.addEffect({
@@ -653,6 +662,7 @@ export class CombatEngine {
       laws: base.lawRules ?? {},
       talents: base.talentCombat,
       stars: base.stars,
+      gear: base.gear,
       style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
@@ -691,6 +701,23 @@ export class CombatEngine {
       if (target) {
         this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 110, life: .4, maxLife: .4 });
         this.damageArea(target, 110, 6, stats.swordDamage * 3.5, false, 'true', '#bff9dd', stats);
+      }
+    }
+    const pulse = this.gearBattle.advance(dt, stats.gear);
+    if (pulse.shield) this.starBattle.shield = Math.max(this.starBattle.shield, pulse.shield * this.playerMaxHp);
+    if (pulse.poison || pulse.companion || pulse.thunder) {
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      if (target) {
+        if (pulse.poison) {
+          const crit = Math.random() < stats.critChance;
+          this.damageArea(target, 95, 5, stats.swordDamage * .8 * stats.poisonMult * (crit ? stats.critMult : 1),
+            crit, 'poison', '#c084fc', stats);
+        }
+        if (pulse.companion) {
+          this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 38, life: .3, maxLife: .3 });
+          this.damageEnemy(target, stats.swordDamage * 1.35, false, 'sword', '#a1e5de', stats);
+        }
+        if (pulse.thunder) this.spawnThunder(target, stats.swordDamage, stats);
       }
     }
     this.shake = this.shake > .05 ? this.shake * Math.exp(-17 * dt) : 0;
@@ -736,6 +763,14 @@ export class CombatEngine {
         this.laserTimer = 0.45;
         const target = this.enemyAt(Math.floor(Math.random() * this.enemies.size))!;
         const beamDmg = stats.caveLaserDps * 0.45;
+        if (stats.gear?.starChain) {
+          let links = 0;
+          for (const enemy of this.enemies.values()) {
+            if (target === enemy || distanceSquared(target.x, target.y, enemy.x, enemy.y) > 170 ** 2) continue;
+            this.damageEnemy(enemy, beamDmg * .7, false, 'true', '#d5b0ff', stats);
+            if (++links === 3) break;
+          }
+        }
         const echoScale = stats.laws.laserEcho;
         const first = this.enemyAt(0);
         const echo = echoScale ? (first === target ? this.enemyAt(1) : first) : undefined;
@@ -936,7 +971,7 @@ export class CombatEngine {
     const wasIntro = boss.introLeft > 0;
     boss.introLeft = Math.max(0, boss.introLeft - dt);
     boss.phaseGuard = Math.max(0, boss.phaseGuard - dt);
-    this.ultimateCharge = Math.min(100, this.ultimateCharge + dt * 2.2 * (stats.style?.rageRate ?? 1));
+    this.ultimateCharge = Math.min(100, this.ultimateCharge + dt * 2.2 * (stats.style?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1));
     boss.stagger = Math.max(0, boss.stagger - dt);
     if (wasIntro && boss.introLeft === 0) this.emitHud();
     if (boss.stagger > 0 || boss.introLeft > 0) return;
@@ -1000,6 +1035,11 @@ export class CombatEngine {
         hazard.rewardGiven = true;
         if (!hazard.hit && hazard.kind !== 'summon' && hazard.kind !== 'barrage') {
           this.ultimateCharge = Math.min(100, this.ultimateCharge + 9);
+          this.gearBattle.redDash = !!stats.gear?.redDash;
+          if (stats.gear?.dashThunder) {
+            const target = this.findNearestEnemy(hazard.origin.x, hazard.origin.y);
+            if (target) this.spawnThunder(target, stats.swordDamage * 1.15, stats);
+          }
           if (stats.style?.rebound) this.damageArea(this.player, 160, 4, stats.swordDamage * stats.style.rebound, false, 'true', '#e5b95c', stats);
         }
       }
@@ -1185,8 +1225,10 @@ export class CombatEngine {
     const count = stats.swordCount;
     for (let i = 0; i < count; i++) {
       const target = this.enemyAt(i % this.enemies.size)!;
-      const isCrit = Math.random() < stats.critChance;
-      const damage = stats.swordDamage * (isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
+      const red = this.gearBattle.redDash;
+      this.gearBattle.redDash = false;
+      const isCrit = red || Math.random() < stats.critChance;
+      const damage = stats.swordDamage * (red ? Math.max(3.5, stats.critMult) : isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
       if (this.projectiles.length === MAX_SWORDS) {
         const index = this.projectiles.length - 1 - i;
         let existing = this.projectiles[index];
@@ -1239,6 +1281,25 @@ export class CombatEngine {
         }
       }
     }
+    const gear = stats.gear;
+    if (gear) {
+      if (this.gearBattle.dragon > 0) this.damageArea(enemy, 112, 4, sword.damage * .5, false, 'true', '#93e8cc', stats);
+      if (this.gearBattle.echo > 0) {
+        this.damageEnemy(enemy, this.gearBattle.echo, false, 'true', '#a0eadf', stats);
+        this.gearBattle.echo = 0;
+      }
+      if (gear.echoCrit && sword.critCount) this.gearBattle.echo = sword.critDamage * .35;
+      if (gear.openingEcho && this.gearBattle.firstEcho) {
+        this.gearBattle.firstEcho = false;
+        this.damageEnemy(enemy, sword.damage * gear.openingEcho, false, 'true', '#edbd73', stats);
+      }
+      const burn = gear.burn + (gear.fireLotus && sword.critCount ? .48 : 0);
+      if (burn) this.damageEnemy(enemy, sword.damage * burn, false, 'true', '#f17842', stats);
+      if (gear.toxin || gear.armorToxin) this.damageEnemy(enemy, sword.damage * (gear.toxin + .15 * Number(gear.armorToxin)) * stats.poisonMult, false, 'poison', '#c084fc', stats);
+      if (gear.siphon) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * gear.siphon);
+      if (gear.spiritOnHit || (gear.toxinFocus && (gear.toxin || stats.toxicity > 0))) this.ultimateCharge = Math.min(100, this.ultimateCharge + 2);
+      if (gear.execution && enemy.hp < enemy.maxHp * gear.execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+    }
     const stars = stats.stars;
     if (stars?.firstStrike && stars.firstStrike > 1 && this.constellationFirstStrike) {
       this.constellationFirstStrike = false;
@@ -1289,6 +1350,9 @@ export class CombatEngine {
     this.thunderFeedback(target, 2.8);
     const struck = target.hp > 0 ? target : this.findNearestEnemy(target.x, target.y);
     if (struck) this.damageEnemy(struck, damage * stats.thunderMult, false, 'true', '#93c5fd', stats);
+    if (stats.gear?.thunderTribulation && this.gearBattle.tribulation()) {
+      this.damageArea(target, 170, 8, stats.swordDamage * stats.thunderMult * 1.8, false, 'true', '#c4b5fd', stats);
+    }
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
       this.swordIntentStacks += 1;
@@ -1359,7 +1423,7 @@ export class CombatEngine {
     const wardBreak = kind === 'sword' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss && this.openingBossHit ? stats.style?.openingStrike ?? 1 : 1;
-    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * (boss ? 1 + (stats.style?.affixHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
+    const finalDmg = damageInSegment(this.segment, localDamage * firstHit * (boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1), enemy.maxHp, kind, wardBreak);
     const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
@@ -1452,6 +1516,8 @@ export class CombatEngine {
       }
     }
     this.kills += 1;
+    if (!enemy.summoned && stats.gear?.stoneRain) this.runLoot.spiritStones += 2 + Math.floor(this.wave / 4);
+    if (!enemy.summoned && stats.gear?.killShield) this.starBattle.shield = Math.min(this.playerMaxHp * .32, this.starBattle.shield + this.playerMaxHp * .025);
     if (stats.talents.killStreak && !enemy.summoned) {
       this.talentKillStreak = Math.min(12, this.talentKillStreak + 1);
       this.talentKillTimer = 5;
@@ -1521,7 +1587,9 @@ export class CombatEngine {
     const damage = amount * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
     const absorbed = this.starBattle.absorb(damage);
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
-    if (absorbed > 0) this.damageArea(this.player, 155, 5, stats.swordDamage * .65, false, 'true', '#4fd1c5', stats);
+    const retaliation = (absorbed ? .65 * (stats.gear?.shieldBurst ? 3 : 1) : 0) + (stats.gear?.retaliation ?? 0);
+    if (retaliation) this.damageArea(this.player, 155, 5, stats.swordDamage * retaliation, false, 'true', '#4fd1c5', stats);
+    if (stats.gear?.shieldBurst && absorbed && !this.starBattle.shield) this.damageArea(this.player, Infinity, Infinity, stats.swordDamage * 2, false, 'true', '#e5b95c', stats);
     this.invulnTimer = 0.45;
     this.addShake(2.8);
     if (this.playerHp > 0 && stats.style?.rebound) {
