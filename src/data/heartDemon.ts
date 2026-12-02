@@ -1,5 +1,6 @@
 import { ABYSS_BAND_SIZE, ABYSS_START } from './abyss';
 import { getRealmByIndex } from './realms';
+import type { DuelStyle } from '../engine/combat/DuelEngine';
 import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { GameState } from '../types/game';
 import type { DaoPressureTier } from './karmaRealms';
@@ -29,7 +30,7 @@ export const subStageCost = (state: Pick<GameState, 'realmIndex' | 'realmSubStag
   Math.ceil(getRealmByIndex(state.realmIndex).breakthroughReq.qi * (state.realmSubStage === 0 ? .14 : .27));
 
 type PatternSet = DuelOpponent['patterns'];
-const mirrors: Record<string, PatternSet> = {
+const mirrors: Record<DuelStyle, PatternSet> = {
   sword: ['blink_slash', 'spiral_barrage', 'cross_grid'],
   poison: ['hazard_zones', 'spiral_barrage', 'blink_slash'],
   formation: ['turret_summon', 'cross_grid', 'hazard_zones'],
@@ -42,10 +43,10 @@ export function scalingChallenger(id: string, name: string, title: string, might
     speed: 110, preferredRange: 175, forceAwakening: id.startsWith('mirror-') || id.startsWith('immortal-'), patterns: [...patterns],
     openingLine: '此关，唯胜者可过。', awakeningLine: '且试我真正的手段。' };
 }
-export function heartDemonChallenger(realm: number, style: string) {
+export function heartDemonChallenger(realm: number, style: DuelStyle) {
   const daoPressureTier: DaoPressureTier = realm === 5 ? 1 : realm >= 6 ? 2 : 0;
   return { ...scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm),
-    mirrors[style] ?? mirrors.body), daoPressureTier };
+    mirrors[style]), daoPressureTier };
 }
 
 export function immortalRankChallenger(rank: number) {

@@ -1,4 +1,5 @@
 import type { DaoPressureTier } from '../../data/karmaRealms';
+import type { DuelArenaMechanic } from './duelArena';
 
 export const DUEL_WIDTH = 800;
 export const DUEL_HEIGHT = 480;
@@ -24,6 +25,7 @@ export interface DuelOpponent {
   awakeningLine: string;
   forceAwakening?: boolean;
   daoPressureTier?: DaoPressureTier;
+  arenaMechanic?: DuelArenaMechanic;
 }
 
 export type DuelHazardShape =
@@ -48,6 +50,8 @@ interface VolleyPlan {
 
 export interface DuelPatternPlan {
   windup: number;
+  interruptible?: false;
+  strikeAt?: DuelPoint;
   blinkTo?: DuelPoint;
   hazards?: HazardPlan[];
   volleys?: VolleyPlan[];
@@ -116,7 +120,7 @@ const PATTERNS: Record<DuelPatternId, (context: PatternContext) => DuelPatternPl
     const center = confineDuelPoint({ x: player.x + (turn % 2 ? -32 : 32), y: player.y }, 72);
     const orientation = turn % 2 ? 0 : Math.PI / 4;
     return {
-      windup: .78,
+      windup: .78, strikeAt: player,
       hazards: Array.from({ length: phase === 1 ? 2 : 4 }, (_, index) => {
         const angle = orientation + index * Math.PI / (phase === 1 ? 2 : 4);
         return {

@@ -1,4 +1,5 @@
 import type { DuelView } from './DuelEngine';
+import { ROD_CAPTURE_RADIUS, type DuelArenaSpotKind } from './duelArena';
 import { DUEL_HIT_TONE, type DuelEffect } from './duelFeedback';
 import { DUEL_HEIGHT, DUEL_WIDTH, ENEMY_RADIUS, PLAYER_RADIUS, TURRET_RADIUS,
   duelAngle, type DuelHazardShape, type DuelPoint } from './duelPatterns';
@@ -221,6 +222,28 @@ function drawEffect(ctx: CanvasRenderingContext2D, effect: DuelEffect) {
       ctx.strokeStyle = JADE;
       circle(ctx, x, y, 11 + radius * t * .78, false);
       break;
+    case 'parry':
+      ctx.strokeStyle = JADE;
+      ctx.lineWidth = 4 * (1 - t) + 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 18 + radius * t * .65, -Math.PI * .82, Math.PI * .42);
+      ctx.stroke();
+      circle(ctx, x, y, 15 + radius * t, false);
+      break;
+    case 'break':
+      ctx.strokeStyle = GOLD;
+      ctx.lineWidth = 2.5;
+      sigil(ctx, effect, 21 + radius * t * .55, t * .8, GOLD);
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = TAU * i / 10 + .1;
+        const growth = 20 + t * radius * .70;
+        ctx.moveTo(x + Math.cos(a) * growth * .6, y + Math.sin(a) * growth * .6);
+        ctx.lineTo(x + Math.cos(a + .13) * growth * .81, y + Math.sin(a + .13) * growth * .81);
+        ctx.lineTo(x + Math.cos(a - .07) * growth, y + Math.sin(a - .07) * growth);
+      }
+      ctx.stroke();
+      break;
   }
   ctx.restore();
 }
@@ -251,8 +274,19 @@ function drawFighter(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: nu
 function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number], bossAwake: boolean) {
   ctx.save();
   ctx.translate(shot.x, shot.y);
-  if (shot.kind === 'sword' || shot.kind === 'counter') {
-    const color = shot.kind === 'counter' ? GOLD : shot.tone === 'red' ? VERMILION : JADE;
+  if (shot.kind === 'parry') {
+    ctx.rotate(Math.atan2(shot.vy, shot.vx));
+    ctx.strokeStyle = JADE;
+    ctx.lineWidth = 3;
+    line(ctx, { x: -40, y: 0 }, { x: 0, y: 0 });
+    ctx.fillStyle = JADE;
+    circle(ctx, 0, 0, shot.radius, true);
+    ctx.strokeStyle = GOLD;
+    circle(ctx, 0, 0, shot.radius + 2, false);
+    ctx.fillStyle = PAPER;
+    circle(ctx, 0, 0, shot.radius * .52, true);
+  } else if (shot.kind !== 'enemy' && shot.kind !== 'reflection') {
+    const color = shot.tone === 'critical' ? GOLD : shot.tone === 'red' ? VERMILION : JADE;
     const size = shot.radius;
     ctx.rotate(Math.atan2(shot.vy, shot.vx));
     ctx.fillStyle = color;
@@ -306,6 +340,67 @@ function drawTurret(ctx: CanvasRenderingContext2D, turret: DuelView['turrets'][n
   ctx.fillRect(x - 17, y - 25, 34 * turret.hp / turret.maxHp, 4);
 }
 
+const SPOT_ART: Record<DuelArenaSpotKind, { label: string; color: string }> = {
+  sword_eye: { label: '剑意灵眼', color: GOLD },
+  healing_crystal: { label: '回元灵晶', color: JADE },
+  ancient_sword: { label: '无主古剑', color: GOLD },
+  cleansing_lotus: { label: '清毒青莲', color: JADE },
+  element_node: { label: '五行阵位', color: '#f3e49d' },
+  astral_eye: { label: '太初星眼', color: VIOLET },
+};
+
+function drawArenaSpot(ctx: CanvasRenderingContext2D, spot: NonNullable<DuelView['arenaSpot']>, elapsed: number) {
+  const { x, y, kind, radius, timeLeft } = spot;
+  const { color, label } = SPOT_ART[kind];
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.globalAlpha = .17;
+  circle(ctx, x, y, radius, true);
+  ctx.globalAlpha = Math.min(1, .48 + timeLeft);
+  sigil(ctx, spot, radius, elapsed * .40, color);
+  if (kind === 'cleansing_lotus') drawWard(ctx, spot, 14, 'lotus', elapsed);
+  else {
+    ctx.beginPath();
+    ctx.moveTo(x, y - 16);
+    ctx.lineTo(x + 7, y);
+    ctx.lineTo(x, y + 10);
+    ctx.lineTo(x - 7, y);
+    ctx.closePath();
+    ctx.fill();
+    if (kind === 'ancient_sword') line(ctx, { x: x - 10, y: y + 3 }, { x: x + 10, y: y + 3 });
+  }
+  ctx.font = '700 13px "Songti SC", serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(label, x, y + radius + 21);
+  ctx.restore();
+}
+
+function drawArenaRod(ctx: CanvasRenderingContext2D, rod: DuelPoint) {
+  const { x, y } = rod;
+  sigil(ctx, rod, ROD_CAPTURE_RADIUS, 0, '#ad95f788');
+  ctx.fillStyle = '#39315f';
+  ctx.strokeStyle = VIOLET;
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(x - 8, y + 6);
+  ctx.lineTo(x - 5, y - 22);
+  ctx.lineTo(x, y - 34);
+  ctx.lineTo(x + 8, y - 18);
+  ctx.lineTo(x + 8, y + 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawField(ctx: CanvasRenderingContext2D, field: NonNullable<DuelView['field']>, elapsed: number) {
+  ctx.save();
+  const poison = field.kind === 'poison';
+  ctx.fillStyle = poison ? '#824dad4d' : '#56a59040';
+  circle(ctx, field.x, field.y, field.radius, true);
+  sigil(ctx, field, field.radius, elapsed * .6, poison ? VIOLET : JADE);
+  ctx.restore();
+}
+
 function drawDamage(ctx: CanvasRenderingContext2D, view: DuelView) {
   ctx.save();
   for (const { x, y, color, radius, life, duration } of view.feedback.particles) {
@@ -351,6 +446,9 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
   }
   arenaCompass(ctx, ambient);
   for (const { shape, warning } of view.hazards) drawHazard(ctx, shape, warning, pulse);
+  for (const rod of view.arenaRods) drawArenaRod(ctx, rod);
+  if (view.arenaSpot) drawArenaSpot(ctx, view.arenaSpot, ambient);
+  if (view.field) drawField(ctx, view.field, ambient);
   for (const turret of view.turrets) drawTurret(ctx, turret, ambient);
   for (const effect of view.feedback.effects) drawEffect(ctx, effect);
   if (!reducedMotion) {
@@ -381,17 +479,26 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
   }
   if (view.ultimateFlash > 0) sigil(ctx, player, 25 + (1 - view.ultimateFlash / .42) * 108, ambient, GOLD);
   for (const shot of view.shots) drawShot(ctx, shot, hud.phase === 2);
-  if (hud.charging || hud.reflectTimeLeft > 0 || hud.stunTimeLeft > 0 || hud.phase === 2) {
-    const color = hud.stunTimeLeft > 0 ? JADE : hud.charging || hud.reflectTimeLeft > 0 ? GOLD : VERMILION;
+  if (hud.charging || hud.reflectTimeLeft > 0 || hud.stunTimeLeft > 0 || hud.staggerTimeLeft > 0 || hud.phase === 2) {
+    const color = hud.staggerTimeLeft > 0 || hud.stunTimeLeft > 0 ? JADE : hud.charging || hud.reflectTimeLeft > 0 ? GOLD : VERMILION;
     sigil(ctx, opponent, ENEMY_RADIUS + 9 + pulse * 3, ambient, color);
   }
   if (hud.reflectTimeLeft > 0) drawWard(ctx, opponent, 38, 'lotus', ambient);
   drawFighter(ctx, opponent, ENEMY_RADIUS, opponent.flash > 0 ? PAPER : hud.phase === 2 ? '#df6950' : '#b8665e',
     Math.max(-.35, Math.min(.35, opponent.vx * .0015)));
   if (view.playerShield) drawWard(ctx, player, 27, view.playerShield, ambient);
+  if (view.bodyWardLeft > 0) drawWard(ctx, player, 40, 'lotus', ambient);
   if (hud.counterTimeLeft > 0) sigil(ctx, player, PLAYER_RADIUS + 8, ambient, GOLD);
   drawFighter(ctx, player, PLAYER_RADIUS, player.flash > 0 ? '#ffffff' : '#80cfb9',
     Math.max(-.36, Math.min(.36, player.vx * .0018)));
+  if (view.parryTimeLeft > 0) {
+    const angle = duelAngle(player, opponent);
+    ctx.strokeStyle = JADE;
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, PLAYER_RADIUS + 11, angle - 1.3, angle + 1.3);
+    ctx.stroke();
+  }
   drawDamage(ctx, view);
   ctx.restore();
 

@@ -8,7 +8,7 @@ export const DUEL_HIT_TONE = {
 } as const;
 
 export type DuelHitTone = keyof typeof DUEL_HIT_TONE;
-export type DuelEffectKind = 'thunder' | 'pojun' | 'poison' | 'chain' | 'lotus' | 'shell' | 'glide' | 'ripple';
+export type DuelEffectKind = 'thunder' | 'pojun' | 'poison' | 'chain' | 'lotus' | 'shell' | 'glide' | 'ripple' | 'parry' | 'break';
 
 export type DuelEffect = DuelPoint & {
   kind: DuelEffectKind;

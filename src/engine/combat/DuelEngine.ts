@@ -1,4 +1,6 @@
 import { GearBattle } from './gearBattle';
+import { DuelArena, findGroundingRod, type DuelArenaSpot } from './duelArena';
+import type { ArchetypeTag } from '../../types/game';
 import { DuelFeedback, type DuelHitTone } from './duelFeedback';
 import { renderDuel } from './duelRenderer';
 import { StarBattle } from './starBattle';
@@ -21,10 +23,25 @@ const GLIDE_WINDUP = .20;
 const GLIDE_DURATION = .18;
 const MAX_SHOTS = 112;
 const MAX_ENEMY_SHOTS = 96;
+const PARRY_WINDOW = .24;
+export const DUEL_PARRY_COOLDOWN = 2.4;
+const PARRY_SLOW = .18;
+const MAX_POISE = 100;
+const STAGGER_TIME = 3;
+
+export type DuelStyle = Exclude<ArchetypeTag, 'universal'> | 'body';
+export const DUEL_STYLE_SKILLS = {
+  sword: { name: '万剑聚锋', cooldown: 4.5 },
+  poison: { name: '引毒爆煞', cooldown: 5 },
+  formation: { name: '星轨落阵', cooldown: 6 },
+  thunder: { name: '紫霄锁雷', cooldown: 5.5 },
+  body: { name: '金刚镇岳', cooldown: 5.5 },
+} as const satisfies Record<DuelStyle, { name: string; cooldown: number }>;
 const COUNTER_DURATION = 2.5;
 const COUNTER_DAMAGE = 1.55;
 
 export interface DuelPlayerStats {
+  primaryStyle: DuelStyle;
   maxHp: number;
   swordTrueFraction?: number;
   swordApex?: boolean;
@@ -44,15 +61,17 @@ export interface DuelPlayerStats {
 }
 
 export type DuelResult = 'victory' | 'defeat';
-type ShotKind = 'sword' | 'enemy' | 'reflection' | 'counter';
+type ShotKind = 'sword' | 'enemy' | 'reflection' | 'counter' | 'parry' | 'skill' | 'ancient_sword';
 type MotionPoint = DuelPoint & { prevX: number; prevY: number };
 type Actor = MotionPoint & { hp: number; vx: number; vy: number; flash: number };
 type Shot = MotionPoint & {
   vx: number; vy: number; damage: number; kind: ShotKind; radius: number; tone: DuelHitTone;
-  dragon: boolean; pastTurret?: Turret; pastOpponent?: boolean;
+  dragon: boolean; passedTurrets?: Set<Turret>; pastOpponent?: boolean;
 };
 type Turret = DuelPoint & { hp: number; maxHp: number; shotIn: number; timeLeft: number };
 type Glide = { origin: DuelPoint; target: DuelPoint; age: number };
+type TechniqueField = DuelPoint & { kind: 'poison' | 'formation'; radius: number; timeLeft: number; pulseIn: number };
+type BossImpact = { tone?: DuelHitTone; source?: DuelPoint; poison?: number; poise?: number };
 type HazardPlan = NonNullable<DuelPatternPlan['hazards']>[number];
 
 export interface DuelHud {
@@ -62,6 +81,13 @@ export interface DuelHud {
   opponentMaxHp: number;
   rage: number;
   dashCooldown: number;
+  skillName: string;
+  skillCooldown: number;
+  skillMaxCooldown: number;
+  parryCooldown: number;
+  poise: number;
+  maxPoise: number;
+  staggerTimeLeft: number;
   perfectDodgeFlash: number;
   counterTimeLeft: number;
   phase: 1 | 2;
@@ -83,7 +109,7 @@ export interface DuelView {
   opponent: Readonly<Actor>;
   shots: readonly Readonly<Shot>[];
   turrets: readonly Readonly<Turret>[];
-  hazards: readonly { shape: DuelHazardShape; warning: boolean }[];
+  hazards: readonly { shape: DuelHazardShape; warning: boolean; startsIn: number }[];
   dashTrail: readonly DuelPoint[];
   dashTrailTimeLeft: number;
   elapsed: number;
@@ -91,6 +117,11 @@ export interface DuelView {
   hitGrace: number;
   slowTimeLeft: number;
   playerShield: 'lotus' | 'shell' | null;
+  parryTimeLeft: number;
+  bodyWardLeft: number;
+  field: Readonly<TechniqueField> | null;
+  arenaSpot: Readonly<DuelArenaSpot> | null;
+  arenaRods: readonly DuelPoint[];
   feedback: Readonly<DuelFeedback>;
   shake: number;
   reducedMotion: boolean;
@@ -101,6 +132,7 @@ export interface DuelOptions {
   onStart?: () => BattleMedicine | undefined;
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
+  onParry?: () => void;
   karma?: KarmaBattleProfile;
   screenShakeEnabled?: () => boolean;
   render?: (ctx: CanvasRenderingContext2D, view: DuelView) => void;
@@ -180,7 +212,13 @@ type MovementKey = keyof typeof MOVEMENT_KEYS;
 export class DuelEngine {
   readonly challenger: DuelOpponent;
   private readonly daoPressure: ReturnType<typeof daoPressure>;
+  private readonly arena: DuelArena;
+  private readonly skill: (typeof DUEL_STYLE_SKILLS)[DuelStyle];
   private poisonExposure = 0;
+  private venomStacks = 0;
+  private playerPoisonLeft = 0;
+  private playerPoisonIn = 0;
+  private cleansingLeft = 0;
   private bodyApexUsed = false;
   private readonly gearBattle = new GearBattle();
   private readonly starBattle = new StarBattle();
@@ -190,6 +228,15 @@ export class DuelEngine {
   private phase: 1 | 2 = 1;
   private rage = 20;
   private dashCooldown = 0;
+  private skillCooldown = 0;
+  private parryCooldown = 0;
+  private parryTimeLeft = 0;
+  private poise = MAX_POISE;
+  private staggerTimeLeft = 0;
+  private bodyWardLeft = 0;
+  private field: TechniqueField | null = null;
+  private thunderIn = 0;
+  private thunderStrikes = 0;
   private dashTimeLeft = 0;
   private dashAngle = 0;
   private perfectOnDash = false;
@@ -223,6 +270,8 @@ export class DuelEngine {
   private dashTrailTimeLeft = 0;
   private ultimateFlash = 0;
   private assisted = false;
+  private assistIn = 0;
+  private assistPoint: DuelPoint | null = null;
   private paused = false;
   private elapsed = 0;
   private facing = 0;
@@ -240,6 +289,8 @@ export class DuelEngine {
 
   constructor(challenger: DuelOpponent, private readonly stats: DuelPlayerStats,
     private readonly options: DuelOptions = {}) {
+    this.arena = new DuelArena(challenger.arenaMechanic);
+    this.skill = DUEL_STYLE_SKILLS[stats.primaryStyle];
     const calamity = calamityModifiers(options.karma?.calamityLevel ?? 0);
     this.daoPressure = daoPressure(challenger.daoPressureTier ?? 0, options.karma);
     this.challenger = {
@@ -315,11 +366,13 @@ export class DuelEngine {
 
   setAssist(enabled: boolean) {
     this.assisted = enabled;
+    this.assistIn = 0;
+    this.assistPoint = null;
   }
 
   triggerDash(): boolean {
     if (this.paused || this.result || this.dashCooldown > 0) return false;
-    const target = this.manualTarget() ?? (this.assisted ? this.assistTarget() : null);
+    const target = this.manualTarget() ?? this.assistPoint;
     if (target && distance(this.player, target) > 1) this.facing = duelAngle(this.player, target);
     this.dashAngle = this.facing;
     this.dashTimeLeft = DASH_DURATION;
@@ -331,6 +384,49 @@ export class DuelEngine {
     return true;
   }
 
+  castStyleSkill(): boolean {
+    if (this.paused || this.result || this.skillCooldown > 0) return false;
+    this.skillCooldown = this.skill.cooldown;
+    const { player, opponent, cursor } = this;
+    const power = this.stats.swordDamage;
+    switch (this.stats.primaryStyle) {
+      case 'sword': {
+        const angle = cursor && distance(player, cursor) > 2 ? duelAngle(player, cursor)
+          : this.assisted && !this.manualTarget() ? duelAngle(player, opponent) : this.facing;
+        for (let i = -2; i <= 2; i++) this.fire(player, angle + i * .105, 940, power * .78, 'skill', 15, 'critical');
+        break;
+      }
+      case 'poison': {
+        const stacks = this.venomStacks;
+        this.venomStacks = 0;
+        this.feedback.effect('poison', opponent, 96, .86);
+        this.damageOpponent(power * (.9 + stacks * .32) * (this.stats.poisonPower ?? 1), { tone: 'poison', poise: .14 + stacks * .012 });
+        this.field = { ...position(opponent), kind: 'poison', radius: 96, timeLeft: 3.5, pulseIn: .5 };
+        break;
+      }
+      case 'formation':
+        this.field = { ...position(cursor ?? opponent), kind: 'formation', radius: 36, timeLeft: 4.5, pulseIn: .12 };
+        break;
+      case 'thunder':
+        this.thunderStrikes = 2;
+        this.thunderIn = .22;
+        this.styleThunder();
+        break;
+      case 'body':
+        this.bodyWardLeft = 1.5;
+        this.feedback.effect('lotus', player, 46, .46);
+        break;
+    }
+    return true;
+  }
+
+  triggerParry(): boolean {
+    if (this.paused || this.result || this.parryCooldown > 0 || this.dashTimeLeft > 0) return false;
+    this.parryTimeLeft = PARRY_WINDOW;
+    this.parryCooldown = DUEL_PARRY_COOLDOWN;
+    return true;
+  }
+
   castUltimate(): boolean {
     if (this.paused || this.result || this.rage < 100) return false;
     this.rage = this.medicine.focusReserve ?? 0;
@@ -338,12 +434,7 @@ export class DuelEngine {
     if (this.stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
     if (this.stats.gear?.swordDragon) this.gearBattle.dragon = 8;
     this.ultimateFlash = .42;
-    if (this.cast) {
-      this.cast = null;
-      this.opponentGlide = null;
-      this.stunTimeLeft = 1.15;
-      this.patternIn = .65;
-    }
+    const interrupted = this.interruptCast(1.15);
     this.shots = this.shots.filter((shot) => !isHostile(shot) || distance(this.player, shot) > 112);
     for (const turret of this.turrets) {
       turret.hp -= this.stats.ultimateDamage * this.damageBonus;
@@ -351,7 +442,8 @@ export class DuelEngine {
     this.turrets = this.turrets.filter(({ hp }) => hp > 0);
     const execution = this.stats.gear?.executeUltimate;
     const damage = execution && this.opponent.hp < this.challenger.maxHp * execution ? this.challenger.maxHp : this.stats.ultimateDamage;
-    this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1));
+    this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1),
+      { tone: 'critical', poise: interrupted ? .30 : .10 });
     return true;
   }
 
@@ -359,6 +451,8 @@ export class DuelEngine {
     return {
       playerHp: this.player.hp, playerMaxHp: this.stats.maxHp, opponentHp: this.opponent.hp,
       opponentMaxHp: this.challenger.maxHp, rage: this.rage, dashCooldown: this.dashCooldown,
+      skillName: this.skill.name, skillCooldown: this.skillCooldown, skillMaxCooldown: this.skill.cooldown,
+      parryCooldown: this.parryCooldown, poise: this.poise, maxPoise: MAX_POISE, staggerTimeLeft: this.staggerTimeLeft,
       perfectDodgeFlash: this.perfectDodgeFlash, counterTimeLeft: this.counterTimeLeft, phase: this.phase,
       charging: this.cast?.id ?? null, reflectTimeLeft: this.reflectTimeLeft, stunTimeLeft: this.stunTimeLeft,
       dialogue: this.dialogueTimeLeft > 0
@@ -379,6 +473,8 @@ export class DuelEngine {
       dashTrail: this.dashTrail, dashTrailTimeLeft: this.dashTrailTimeLeft,
       elapsed: this.elapsed, ultimateFlash: this.ultimateFlash, hitGrace: this.hitGrace,
       slowTimeLeft: this.slowTimeLeft, playerShield: this.starBattle.shield > 0 ? this.shieldArt : null,
+      parryTimeLeft: this.parryTimeLeft, bodyWardLeft: this.bodyWardLeft, field: this.field,
+      arenaSpot: this.arena.spot, arenaRods: this.arena.rods,
       feedback: this.feedback, shake: !reducedMotion && (this.options.screenShakeEnabled?.() ?? true) ? this.feedback.shake : 0,
       reducedMotion,
     };
@@ -417,21 +513,121 @@ export class DuelEngine {
     this.stunTimeLeft = Math.max(0, this.stunTimeLeft - dt);
     this.dialogueTimeLeft = Math.max(0, this.dialogueTimeLeft - dt);
     this.hitGrace = Math.max(0, this.hitGrace - dt);
+    this.advanceTechniques(dt);
+    if (this.result) return;
+    if (this.assisted) this.assistedActions(dt);
+    if (this.result) return;
 
     const sliding = this.dashTimeLeft > 0;
     const previous = { x: this.player.prevX, y: this.player.prevY };
     this.movePlayer(dt);
     this.moveOpponent(dt);
     this.updatePattern(dt);
+    if (this.result) return;
     this.updateTurrets(dt);
-    this.attackIn -= dt;
+    const spot = this.arena.advance(dt, this.player);
+    if (spot) this.claimArenaSpot(spot);
+    this.attackIn -= dt * (this.arena.swordEyeTime > 0 ? 1.60 : 1);
     if (this.attackIn <= 0) this.fireSword();
     this.updateHazards(previous, dt, sliding);
     if (!this.result) this.updateShots(dt, sliding);
     if (sliding && this.dashTimeLeft === 0 && this.stats.style?.rebound && distance(this.player, this.opponent) < 145) {
       this.damageOpponent(this.stats.swordDamage * this.stats.style.rebound);
     }
-    if (this.assisted && this.rage >= 100) this.castUltimate();
+  }
+
+  private advanceTechniques(dt: number) {
+    this.skillCooldown = Math.max(0, this.skillCooldown - STEP);
+    this.parryCooldown = Math.max(0, this.parryCooldown - STEP);
+    this.parryTimeLeft = Math.max(0, this.parryTimeLeft - STEP);
+    if (this.staggerTimeLeft > 0) {
+      this.staggerTimeLeft = Math.max(0, this.staggerTimeLeft - STEP);
+      if (!this.staggerTimeLeft) this.poise = MAX_POISE;
+    }
+    if (this.bodyWardLeft > 0) {
+      this.bodyWardLeft = Math.max(0, this.bodyWardLeft - dt);
+      if (!this.bodyWardLeft) this.feedback.effect('ripple', this.player, 62, .24);
+    }
+    this.cleansingLeft = Math.max(0, this.cleansingLeft - dt);
+    this.playerPoisonLeft = Math.max(0, this.playerPoisonLeft - dt);
+    if (this.playerPoisonLeft > 0) {
+      this.playerPoisonIn -= dt;
+      if (this.playerPoisonIn <= 0) {
+        this.playerPoisonIn += .65;
+        const damage = Math.min(this.player.hp, this.challenger.damage * .18 * (1 - this.stats.damageReduction));
+        this.player.hp -= damage;
+        if (damage > 0) this.showHit(this.player, damage, 'poison', this.opponent, 0);
+        this.settlePlayerHealth();
+        if (this.result) return;
+      }
+    }
+    if (this.thunderStrikes && (this.thunderIn -= dt) <= 0) {
+      this.thunderStrikes--;
+      this.thunderIn += .22;
+      this.styleThunder();
+      if (this.result) return;
+    }
+    const field = this.field;
+    if (!field) return;
+    field.timeLeft -= dt;
+    if (field.timeLeft <= 0) {
+      this.field = null;
+    } else if ((field.pulseIn -= dt) <= 0) {
+      if (field.kind === 'formation') {
+        field.pulseIn += .60;
+        this.feedback.effect('chain', field, 16, .19, this.opponent);
+        this.damageOpponent(this.stats.swordDamage * .68, { tone: 'parry', source: field, poise: .038 });
+      } else {
+        field.pulseIn += .50;
+        if (distance(field, this.opponent) <= field.radius + ENEMY_RADIUS) {
+          this.damageOpponent(this.stats.swordDamage * .42 * (this.stats.poisonPower ?? 1), { tone: 'poison', poise: .025 });
+        }
+      }
+    }
+  }
+
+  private styleThunder() {
+    const interrupted = this.cast?.plan.interruptible !== false && this.interruptCast(.64);
+    this.feedback.effect('thunder', this.opponent, 61, .31);
+    this.damageOpponent(this.stats.swordDamage * 1.08 * (this.stats.thunderPower ?? 1),
+      { tone: 'thunder', poise: interrupted ? .24 : .095 });
+  }
+
+  private interruptCast(stun: number) {
+    if (!this.cast) return false;
+    this.cast = null;
+    this.opponentGlide = null;
+    this.stunTimeLeft = stun;
+    this.patternIn = .65;
+    return true;
+  }
+
+  private claimArenaSpot(spot: DuelArenaSpot) {
+    switch (spot.kind) {
+      case 'sword_eye':
+        this.arena.swordEyeTime = 5;
+        this.feedback.number(this.player, '剑意 +60%', 'critical');
+        break;
+      case 'healing_crystal':
+        this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * .18);
+        this.rage = Math.min(100, this.rage + 35);
+        this.feedback.number(this.player, '回元', 'parry');
+        break;
+      case 'ancient_sword':
+        this.fire(spot, duelAngle(spot, this.opponent), 970, this.stats.swordDamage * 2.65, 'ancient_sword', 13, 'critical');
+        break;
+      case 'cleansing_lotus':
+        this.playerPoisonLeft = 0;
+        this.cleansingLeft = 3;
+        this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * .15);
+        this.feedback.number(this.player, '清毒', 'parry');
+        break;
+      case 'astral_eye':
+        this.rage = Math.min(100, this.rage + 45);
+        this.feedback.number(this.player, '星力 +45', 'parry');
+        break;
+    }
+    this.feedback.effect('ripple', spot, 58, .36);
   }
 
   private chiefPosition(player = this.player): DuelPoint {
@@ -450,7 +646,7 @@ export class DuelEngine {
     this.elapsed += dt;
     if (this.poJunIn > 0) {
       this.poJunIn = Math.max(0, this.poJunIn - dt);
-      if (!this.poJunIn) this.damageOpponent(this.stats.swordDamage * 3.5, 'critical');
+      if (!this.poJunIn) this.damageOpponent(this.stats.swordDamage * 3.5, { tone: 'critical' });
       if (this.result) return;
     }
     const chief = this.stats.chief;
@@ -474,8 +670,9 @@ export class DuelEngine {
     if (pulse.shield) this.grantShield(pulse.shield * this.stats.maxHp, 'lotus');
     if (pulse.poison) {
       this.feedback.effect('poison', this.opponent, 78, 1.2);
+      this.venomStacks = Math.min(6, this.venomStacks + 2);
       this.damageOpponent(this.stats.swordDamage * .8 * (this.stats.poisonPower ?? 1) *
-        (Math.random() < (this.stats.critChance ?? 0) ? 2 : 1), 'poison');
+        (Math.random() < (this.stats.critChance ?? 0) ? 2 : 1), { tone: 'poison' });
     }
     if (pulse.companion) {
       const origin = this.chiefPosition();
@@ -497,7 +694,8 @@ export class DuelEngine {
   }
 
   private get damageBonus() {
-    return this.counterTimeLeft > 0 ? COUNTER_DAMAGE : 1;
+    return (this.counterTimeLeft > 0 ? COUNTER_DAMAGE : 1) * (this.staggerTimeLeft > 0 ? 2 : 1) *
+      this.arena.damageMultiplier(this.player);
   }
 
   private manualTarget(): DuelPoint | null {
@@ -527,7 +725,7 @@ export class DuelEngine {
       return;
     }
     const manual = this.manualTarget();
-    const target = manual ?? (this.assisted ? this.assistTarget() : null);
+    const target = manual ?? this.assistPoint;
     const range = target ? distance(player, target) : 0;
     let speed = 0;
     if (target && range > 2) {
@@ -537,16 +735,43 @@ export class DuelEngine {
     steer(player, Math.cos(this.facing) * speed, Math.sin(this.facing) * speed, dt, speed ? 21 : 24, 16);
   }
 
-  private assistTarget() {
+  private assistedActions(dt: number) {
+    this.assistIn -= dt;
+    if (this.assistIn > 0) return;
+    this.assistIn = .065;
     const hazards = this.hazardViews();
     const shots = this.shots.filter(isHostile);
+    this.assistPoint = this.assistTarget(hazards, shots);
+    const bulletThreat = shots.some((shot) =>
+      segmentDistanceSquared(this.player.x, this.player.y, shot.x, shot.y,
+        shot.x + shot.vx * .18, shot.y + shot.vy * .18) <= (PLAYER_RADIUS + shot.radius + 4) ** 2);
+    const zoneThreat = hazards.find(({ shape, startsIn }) =>
+      startsIn <= .16 && crossesHazard(this.player, this.player, shape));
+    const threatened = bulletThreat || !!zoneThreat;
+
+    const style = this.stats.primaryStyle;
+    if (style === 'body' ? threatened : style !== 'thunder' || this.cast?.plan.interruptible !== false) {
+      if (style !== 'sword' || !this.manualTarget() || distance(this.player, this.opponent) < 210) this.castStyleSkill();
+    }
+    if (this.result) return;
+    if (threatened && !this.bodyWardLeft && !this.parryTimeLeft && !this.dashTimeLeft) {
+      const parryable = bulletThreat || zoneThreat?.shape.kind === 'line';
+      if (!(parryable && this.triggerParry()) && !this.manualTarget()) this.triggerDash();
+    }
+    if (this.rage >= 100) this.castUltimate();
+  }
+
+  private assistTarget(hazards: DuelView['hazards'], shots: Shot[]) {
     const candidates = [this.player, ...Array.from({ length: 8 }, (_, i) =>
-      confineDuelPoint(move(this.player, i * Math.PI / 4, 54)))];
+      confineDuelPoint(move(this.player, i * Math.PI / 4, 64)))];
     const score = (point: DuelPoint) => {
       const warning = hazards.some(({ shape }) => crossesHazard(point, point, shape));
-      const nearby = shots.some((shot) => distance(point, { x: shot.x + shot.vx * .18, y: shot.y + shot.vy * .18 }) < 26);
+      const nearby = shots.some((shot) => segmentDistanceSquared(point.x, point.y, shot.x, shot.y,
+        shot.x + shot.vx * .22, shot.y + shot.vy * .22) <= (PLAYER_RADIUS + shot.radius + 8) ** 2);
+      const landmark = this.arena.spot;
       return 150 * Number(warning) + 85 * Number(nearby) +
-        Math.abs(distance(point, this.opponent) - 223) * .20 + distance(point, this.player) * .18;
+        Math.abs(distance(point, this.opponent) - 223) * .20 + distance(point, this.player) * .18 +
+        (landmark ? distance(point, landmark) * .32 : 0);
     };
     let best = candidates[0];
     let bestScore = score(best);
@@ -562,7 +787,7 @@ export class DuelEngine {
 
   private moveOpponent(dt: number) {
     const opponent = this.opponent;
-    if (this.stunTimeLeft > 0) {
+    if (this.stunTimeLeft > 0 || this.staggerTimeLeft > 0) {
       steer(opponent, 0, 0, dt, 24, 25);
       return;
     }
@@ -605,6 +830,7 @@ export class DuelEngine {
   }
 
   private updatePattern(dt: number) {
+    if (this.staggerTimeLeft > 0) return;
     this.volleys = this.volleys.filter((volley) => {
       volley.delay -= dt;
       if (volley.delay > 0) return true;
@@ -618,6 +844,8 @@ export class DuelEngine {
       if (this.cast.left > 0) return;
       const { plan } = this.cast;
       this.cast = null;
+      this.patternIn = this.phase === 1 ? 1.7 : 1.08;
+      if (plan.strikeAt && this.groundThunder(plan.strikeAt, this.arena.rods)) return;
       if (plan.hazards) this.hazards.push(...plan.hazards.map((hazard) => ({ ...hazard, age: 0 })));
       if (plan.volleys) this.volleys.push(...plan.volleys);
       if (plan.reflectDuration) this.reflectTimeLeft = plan.reflectDuration;
@@ -627,7 +855,6 @@ export class DuelEngine {
           ...point, hp: turretHp, maxHp: turretHp, timeLeft: 6.5, shotIn: .38,
         }));
       }
-      this.patternIn = this.phase === 1 ? 1.7 : 1.08;
       return;
     }
 
@@ -654,6 +881,7 @@ export class DuelEngine {
     this.turrets = this.turrets.filter((turret) => {
       turret.timeLeft -= dt;
       if (turret.timeLeft <= 0) return false;
+      if (this.staggerTimeLeft > 0) return true;
       turret.shotIn -= dt;
       if (turret.shotIn <= 0) {
         turret.shotIn += this.phase === 1 ? .86 : .61;
@@ -683,14 +911,15 @@ export class DuelEngine {
     const damage = this.stats.swordDamage * critDamage * (redDash ? 3.5 : 1) * (1 + fury) / count ** .65;
     for (let i = 0; i < count; i++) {
       this.fire(this.player, aim + (i - (count - 1) / 2) * .045, 680, damage, 'sword',
-        style?.heavySword ? 14 : dragon ? 9 : 4, tone, dragon);
+        (style?.heavySword ? 14 : dragon ? 9 : 4) + (this.arena.swordEyeTime > 0 ? 3 : 0), tone, dragon);
     }
   }
 
   private fire({ x, y }: DuelPoint, angle: number, speed: number, damage: number, kind: ShotKind, radius: number,
     tone: DuelHitTone = 'normal', dragon = false) {
-    const hostile = kind === 'enemy' || kind === 'reflection';
-    if (this.shots.length >= (hostile ? MAX_ENEMY_SHOTS : MAX_SHOTS)) return;
+    const limit = kind === 'enemy' || kind === 'reflection' ? MAX_ENEMY_SHOTS
+      : kind === 'sword' || kind === 'skill' ? MAX_SHOTS - 4 : MAX_SHOTS;
+    if (this.shots.length >= limit) return;
     this.shots.push({ x, y, prevX: x, prevY: y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
       damage, kind, radius, tone, dragon });
   }
@@ -713,6 +942,12 @@ export class DuelEngine {
     shot.prevY = shot.y;
     const hostile = isHostile(shot);
     if (hostile && this.starBattle.frozen) return true;
+    if (!hostile && shot.kind !== 'sword' && shot.kind !== 'skill') {
+      const aim = duelAngle(shot, this.opponent);
+      const speed = Math.hypot(shot.vx, shot.vy);
+      shot.vx = Math.cos(aim) * speed;
+      shot.vy = Math.sin(aim) * speed;
+    }
     shot.x += shot.vx * dt;
     shot.y += shot.vy * dt;
     if (hostile) {
@@ -721,32 +956,46 @@ export class DuelEngine {
           this.perfectDodge();
           return true;
         }
-        this.hitPlayer(shot.damage, shot);
+        if (this.parryTimeLeft > 0) this.parryAttack(shot.damage, shot);
+        else this.hitPlayer(shot.damage, shot);
         return false;
       }
     } else {
-      if (shot.kind === 'sword' && this.turrets.length) {
+      const crystal = this.arena.spot;
+      if (crystal?.kind === 'healing_crystal' && this.shotHitsSpot(shot, crystal, crystal.radius)) {
+        this.arena.spot = null;
+        this.claimArenaSpot(crystal);
+      }
+      const piercing = shot.dragon || shot.kind === 'skill';
+      if ((shot.kind === 'sword' || shot.kind === 'skill') && this.turrets.length) {
         const turret = this.turrets.find((target) =>
-          target !== shot.pastTurret && segmentDistanceSquared(target.x, target.y,
-            shot.prevX, shot.prevY, shot.x, shot.y) <= (TURRET_RADIUS + shot.radius) ** 2);
+          !shot.passedTurrets?.has(target) && this.shotHitsSpot(shot, target, TURRET_RADIUS));
         if (turret) {
           this.hitTurret(turret, shot);
-          if (this.result || !shot.dragon) return false;
+          if (this.result || !piercing) return false;
+          (shot.passedTurrets ??= new Set()).add(turret);
         }
       }
       if (!shot.pastOpponent && shotContacts(shot, this.opponent, ENEMY_RADIUS)) {
-        const from = { x: shot.prevX, y: shot.prevY };
-        if (shot.kind === 'counter') this.damageOpponent(shot.damage, 'critical', from);
-        else this.hitWithSword(shot, from);
-        if (!shot.dragon) return false;
+        const source = { x: shot.prevX, y: shot.prevY };
+        if (shot.kind === 'sword') this.hitWithSword(shot, source);
+        else this.damageOpponent(shot.damage, {
+          source, tone: shot.tone,
+          poise: shot.kind === 'parry' ? .30 : shot.kind === 'ancient_sword' ? .35 : shot.kind === 'counter' ? .24 : .09,
+        });
+        if (!piercing) return false;
         shot.pastOpponent = true;
       }
     }
     return shot.x >= -30 && shot.x <= DUEL_WIDTH + 30 && shot.y >= -30 && shot.y <= DUEL_HEIGHT + 30;
   }
 
+  private shotHitsSpot(shot: Shot, target: DuelPoint, radius: number) {
+    return segmentDistanceSquared(target.x, target.y, shot.prevX, shot.prevY,
+      shot.x, shot.y) <= (radius + shot.radius) ** 2;
+  }
+
   private hitTurret(turret: Turret, shot: Shot) {
-    shot.pastTurret = turret;
     const damage = shot.damage * this.damageBonus;
     turret.hp -= damage;
     this.feedback.number(turret, damage, shot.tone);
@@ -787,6 +1036,7 @@ export class DuelEngine {
       (gear.starChain ? .20 : 0) + (shot.dragon ? .5 : 0) +
       (this.gearBattle.firstEcho ? gear.openingEcho : 0)) + this.gearBattle.echo + gearPoison : 0;
     if (gear?.armorToxin) this.poisonExposure = 4;
+    if (poison || gearPoison || this.stats.primaryStyle === 'poison') this.venomStacks = Math.min(6, this.venomStacks + 1);
     this.gearBattle.firstEcho = false;
     this.gearBattle.echo = gear?.echoCrit && gearCrit ? shot.damage * .35 : 0;
     if (gear?.siphon) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + shot.damage * gear.siphon);
@@ -797,7 +1047,7 @@ export class DuelEngine {
     const keystoneEcho = this.stats.swordApex && this.landedSwords % 5 === 0 ? this.stats.swordDamage * 1.5 : 0;
     this.damageOpponent(keystoneEcho + gearDamage + starDamage + shot.damage * (this.stats.swordTrueFraction ?? 0) +
       shot.damage * (reflect ? .24 + .76 * (style?.affixPierce ?? 0) : 1) + thunder + storm + poison,
-    starCrit && stars?.redCrit ? 'red' : shot.tone, from, poison + gearPoison);
+    { tone: starCrit && stars?.redCrit ? 'red' : shot.tone, source: from, poison: poison + gearPoison, poise: reflect ? .004 : .012 });
     if (style?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * (style.frenzy ? .014 : .008));
   }
 
@@ -807,11 +1057,15 @@ export class DuelEngine {
     return { ...shape, radius: shape.radius * (.58 + .66 * (age - delay) / duration) };
   }
 
-  private hazardViews() {
-    return [
-      ...this.hazards.map((hazard) => ({ shape: this.hazardShape(hazard), warning: hazard.age < hazard.delay })),
-      ...(this.cast?.plan.hazards ?? []).map(({ shape }) => ({ shape, warning: true })),
-    ];
+  private hazardViews(): DuelView['hazards'] {
+    const active = this.hazards.map((hazard) => ({
+      shape: this.hazardShape(hazard), warning: hazard.age < hazard.delay, startsIn: hazard.delay - hazard.age,
+    }));
+    if (this.cast) {
+      const { left, plan } = this.cast;
+      for (const { shape, delay } of plan.hazards ?? []) active.push({ shape, warning: true, startsIn: left + delay });
+    }
+    return active;
   }
 
   private updateHazards(previous: DuelPoint, dt: number, sliding: boolean) {
@@ -822,9 +1076,14 @@ export class DuelEngine {
     for (const hazard of this.hazards) {
       const untilActive = hazard.delay - hazard.age;
       if (untilActive > (sliding ? .12 : 0) || !crossesHazard(previous, this.player, this.hazardShape(hazard))) continue;
+      const { shape } = hazard;
+      const source = shape.kind === 'zone' ? shape.center : this.opponent;
+      const damage = this.challenger.damage * hazard.damageScale;
       if (sliding) this.perfectDodge();
-      else this.hitPlayer(this.challenger.damage * hazard.damageScale,
-        hazard.shape.kind === 'zone' ? hazard.shape.center : hazard.shape.from);
+      else if (shape.kind === 'line' && this.parryTimeLeft > 0) {
+        hazard.age = hazard.delay + hazard.duration;
+        this.parryAttack(damage, this.player);
+      } else this.hitPlayer(damage, source, shape.kind === 'zone' && shape.color === 'poison');
       if (this.result) return;
     }
     if (!sliding || !this.cast) return;
@@ -845,36 +1104,75 @@ export class DuelEngine {
     this.fire(this.player, duelAngle(this.player, this.opponent), 1050, this.stats.swordDamage * 1.65, 'counter', 15, 'critical');
   }
 
-  private hitPlayer(damage: number, source: DuelPoint) {
-    if (this.hitGrace > 0) return;
+  private parryAttack(damage: number, origin: DuelPoint) {
+    this.parryTimeLeft = 0;
+    this.parryCooldown = DUEL_PARRY_COOLDOWN / 2;
+    this.slowTimeLeft = Math.max(this.slowTimeLeft, PARRY_SLOW);
+    this.rage = Math.min(100, this.rage + 35);
+    this.feedback.effect('parry', this.player, 62, .28);
+    this.feedback.scatter(this.player, 'parry', 11);
+    this.feedback.number(this.player, '弹反', 'parry');
+    this.fire(origin, duelAngle(origin, this.opponent), 1120,
+      Math.max(damage * 2.2, this.stats.swordDamage * 2.35), 'parry', 8, 'parry');
+    this.options.onParry?.();
+  }
+
+  private groundThunder(strike: DuelPoint, rods: readonly DuelPoint[]) {
+    const rod = findGroundingRod(strike, rods);
+    if (!rod) return false;
+    this.feedback.effect('thunder', rod, 52, .38);
+    this.feedback.effect('chain', rod, 34, .36, this.opponent);
+    this.feedback.number(rod, '引雷反震', 'parry');
+    const poise = this.challenger.arenaMechanic === 'lightning_rods' ? .40 : .27;
+    this.damageOpponent(this.stats.swordDamage * 2.6, { tone: 'thunder', source: rod, poise });
+    return true;
+  }
+
+  private hitPlayer(damage: number, source: DuelPoint, poison = false) {
+    if (this.hitGrace > 0 || damage <= 0 || (poison && this.cleansingLeft > 0)) return;
     const reduced = damage * (1 - this.stats.damageReduction);
+    this.hitGrace = .34;
+    if (this.bodyWardLeft > 0) {
+      this.feedback.effect('ripple', this.player, 110, .36);
+      this.damageOpponent(reduced * 2.2, { tone: 'critical', poise: .20 });
+      return;
+    }
+
     const absorbed = this.starBattle.absorb(reduced);
     const applied = Math.min(this.player.hp, reduced - absorbed);
     this.player.hp -= applied;
-    this.hitGrace = .34;
     if (absorbed) this.feedback.effect(this.shieldArt, this.player, 44, .23);
-    if (applied > 0) this.showHit(this.player, applied, 'red', source, 95);
-    if (this.player.hp <= 0 && this.medicine.revive && !this.savedByPill) {
+    if (applied > 0) {
+      this.showHit(this.player, applied, poison ? 'poison' : 'red', source, 95);
+      if (poison) {
+        if (!this.playerPoisonLeft) this.playerPoisonIn = .65;
+        this.playerPoisonLeft = 2;
+      }
+    }
+
+    this.settlePlayerHealth();
+    if (this.result) return;
+    const gear = this.stats.gear;
+    const retaliation = (absorbed ? (gear?.shieldBurst ? 1.95 : this.stats.stars?.shieldFraction ? .65 : 0) : 0) +
+      (gear?.retaliation ?? 0) + (this.stats.style?.rebound ?? 0) + (gear?.shieldBurst && absorbed && !this.starBattle.shield ? 2 : 0);
+    if (retaliation) this.damageOpponent(this.stats.swordDamage * retaliation);
+  }
+
+  private settlePlayerHealth() {
+    if (this.player.hp > 0) return;
+    if (this.medicine.revive && !this.savedByPill) {
       this.savedByPill = true;
       this.player.hp = this.stats.maxHp * this.medicine.revive;
-    }
-    if (this.player.hp <= 0 && this.stats.bodyApex && !this.bodyApexUsed) {
+    } else if (this.stats.bodyApex && !this.bodyApexUsed) {
       this.bodyApexUsed = true;
       this.player.hp = this.stats.maxHp * .30;
-    }
-    if (this.player.hp <= 0) this.finish('defeat');
-    else {
-      const gear = this.stats.gear;
-      const retaliation = (absorbed ? (gear?.shieldBurst ? 1.95 : this.stats.stars?.shieldFraction ? .65 : 0) : 0) +
-        (gear?.retaliation ?? 0) + (this.stats.style?.rebound ?? 0) + (gear?.shieldBurst && absorbed && !this.starBattle.shield ? 2 : 0);
-      if (retaliation) this.damageOpponent(this.stats.swordDamage * retaliation);
-    }
+    } else this.finish('defeat');
   }
 
   private gearThunder(scale: number, count = true) {
     const tribulation = count && this.stats.gear?.thunderTribulation && this.gearBattle.tribulation();
     this.feedback.effect('thunder', this.opponent, tribulation || !count ? 74 : 41, .38);
-    this.damageOpponent(this.stats.swordDamage * (scale + (tribulation ? 1.8 : 0)) * (this.stats.thunderPower ?? 1), 'thunder');
+    this.damageOpponent(this.stats.swordDamage * (scale + (tribulation ? 1.8 : 0)) * (this.stats.thunderPower ?? 1), { tone: 'thunder' });
   }
 
   private showHit(actor: Actor, damage: number, tone: DuelHitTone, source: DuelPoint, recoil: number) {
@@ -889,13 +1187,16 @@ export class DuelEngine {
     this.feedback.shake = Math.max(this.feedback.shake, tone === 'normal' ? .036 : .09);
   }
 
-  private damageOpponent(damage: number, tone: DuelHitTone = 'normal', source: DuelPoint = this.player, poison = 0) {
+  private damageOpponent(damage: number, { tone = 'normal', source = this.player, poison = 0, poise = 0 }: BossImpact = {}) {
     if (this.result || damage <= 0) return;
     const opening = this.firstStrike ? (this.stats.style?.openingStrike ?? 1) * (this.stats.stars?.firstStrike ?? 1) : 1;
     this.firstStrike = false;
     const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : 0;
-    const damageTaken = damage * this.damageBonus * opening * this.daoPressure.damageTaken *
-      (this.poisonExposure > 0 ? 1.35 : 1) * (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0));
+    const field = this.field;
+    const poisoned = field?.kind === 'poison' && distance(field, this.opponent) <= field.radius + ENEMY_RADIUS;
+    const vulnerability = this.poisonExposure > 0 ? 1.35 : poisoned ? 1.25 : 1;
+    const damageTaken = damage * this.damageBonus * opening * this.daoPressure.damageTaken * vulnerability *
+      (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0));
     const before = this.opponent.hp;
     this.opponent.hp = Math.max(floor, before - damageTaken);
     if (!floor && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) {
@@ -915,6 +1216,26 @@ export class DuelEngine {
       this.patternIn = Math.min(this.patternIn, .7);
       this.blinkIn = Math.min(this.blinkIn, 1.4);
     }
+    if (!this.result && poise && !this.staggerTimeLeft) {
+      this.poise = Math.max(0, this.poise - MAX_POISE * poise);
+      if (this.poise <= 1e-8) this.breakPoise();
+    }
+  }
+
+  private breakPoise() {
+    this.poise = 0;
+    this.staggerTimeLeft = STAGGER_TIME;
+    this.cast = null;
+    this.opponentGlide = null;
+    this.volleys.length = 0;
+    this.hazards.length = 0;
+    this.stunTimeLeft = 0;
+    this.reflectTimeLeft = 0;
+    this.patternIn = .48;
+    this.feedback.effect('break', this.opponent, 124, .62);
+    this.feedback.number(this.opponent, '气海失守', 'red');
+    this.feedback.scatter(this.opponent, 'critical', 18);
+    this.feedback.shake = .09;
   }
 
   private finish(result: DuelResult) {
@@ -990,11 +1311,13 @@ export class DuelEngine {
       event.preventDefault();
       this.keys.add(event.code as MovementKey);
       this.readKeys();
-    } else if (event.key === 'Shift' || event.code === 'Space') {
+    } else if (event.key === 'Shift' || event.code === 'Space' || event.code === 'KeyQ' || event.code === 'KeyE') {
       if (event.code === 'Space' && target?.closest('button, a[href], [role="button"], summary')) return;
       event.preventDefault();
       if (event.repeat) return;
       if (event.key === 'Shift') this.triggerDash();
+      else if (event.code === 'KeyQ') this.castStyleSkill();
+      else if (event.code === 'KeyE') this.triggerParry();
       else this.castUltimate();
     }
   };

@@ -99,7 +99,8 @@ describe('V6.4 长生志与江湖', () => {
   it('连斩实际运行三场 1v1，继承血量并于胜后补回上限三成', () => {
     const rivals = arenaGauntletOpponents(4).map((enemy) => ({ ...enemy, damage: 0, speed: 0, maxHp: 100 }));
     const clear = vi.fn();
-    const gauntlet = new ArenaGauntlet(rivals, { maxHp: 100, swordDamage: 200, swordInterval: .1, ultimateDamage: 24, damageReduction: 0 }, clear, undefined);
+    const gauntlet = new ArenaGauntlet(rivals, { primaryStyle: 'sword', maxHp: 100, swordDamage: 200,
+      swordInterval: .1, ultimateDamage: 24, damageReduction: 0 }, clear, undefined);
     for (let stage = 0; stage < 3; stage++) {
       const duel = gauntlet.nextDuel()!;
       duel.setAssist(true);

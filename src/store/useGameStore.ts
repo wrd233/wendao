@@ -19,12 +19,12 @@ import { chooseRelicReforge, startRelicReforge } from '../engine/gearDepthEngine
 import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
 import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
-import { ArenaGauntlet, battlePower, duelPlayerStats, gauntletReward, recordMasterVictory } from '../engine/arenaEngine';
+import { ArenaGauntlet, battlePower, duelPlayerStats, duelPrimaryStyle, gauntletReward, recordMasterVictory } from '../engine/arenaEngine';
 import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
 import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank } from '../engine/schoolEngine';
-import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, hasTalent, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
@@ -194,10 +194,7 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
   }
   if (state.realmSubStage !== 2 || !isGreaterPass(state.realmIndex) || state.realmIndex + 1 < GOLDEN_CORE_REALM_INDEX ||
     state.ascensionMirrorCleared || !meetsBreakthroughRequirements(state)) return null;
-  const style = hasTalent(state, 'body_reflect') || hasTalent(state, 'body_rage') ? 'body' :
-    hasTalent(state, 'thunder_chain') || hasTalent(state, 'thunder_nova') ? 'thunder' : state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((tag) => tag !== 'universal') ??
-    state.equippedRelics.map((id) => RELIC_MAP[id].archetype).find((tag) => tag !== 'universal') ?? 'body';
-  return heartDemonChallenger(state.realmIndex, style);
+  return heartDemonChallenger(state.realmIndex, duelPrimaryStyle(state));
 }
 
 export interface GameActions {
@@ -592,7 +589,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   createMasterDuel: (masterId, options) => {
     const state = get();
     if (state.realmIndex < ARENA_UNLOCK_REALM) return null;
-    return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
@@ -608,7 +605,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const gate = nextSchoolDuel(state);
     if (!gate) return null;
-    return new DuelEngine(gate, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(gate, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
@@ -796,7 +793,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const chapter = storyChaptersView(state).find((chapter) => chapter.id === id);
     if (!chapter?.challengeReady || isBattleActive()) return null;
-    return new DuelEngine(chapter.opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(chapter.opponent, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
@@ -815,7 +812,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     if (isBattleActive() || !Object.hasOwn(KARMA_REALM_MAP, id) || !karmaRealmStatus(state, id).canEnter) return null;
     const realm = KARMA_REALM_MAP[id];
-    return new DuelEngine(realm.opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(realm.opponent, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
@@ -855,7 +852,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const opponent = sectInvasionOpponent(state);
     if (!opponent || isBattleActive()) return null;
     const serial = state.sectInvasion!.serial;
-    return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(opponent, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
@@ -873,7 +870,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   createArenaGauntlet: () => {
     const state = get();
     if (state.realmIndex < ARENA_GAUNTLET.unlockRealm || isBattleActive()) return null;
-    return new ArenaGauntlet(arenaGauntletOpponents(state.realmIndex), duelPlayerStats(state.realmIndex, computeDerivedStats(state)),
+    return new ArenaGauntlet(arenaGauntletOpponents(state.realmIndex), duelPlayerStats(state),
       () => {
         const current = get();
         if (state.saveEpoch !== current.saveEpoch) return;
@@ -930,7 +927,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const opponent = cultivationOpponent(state, kind);
     if (!opponent || state.realmCelebration) return null;
-    return new DuelEngine(opponent, duelPlayerStats(state.realmIndex, computeDerivedStats(state)), {
+    return new DuelEngine(opponent, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,

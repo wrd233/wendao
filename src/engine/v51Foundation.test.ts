@@ -11,7 +11,7 @@ import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { nextSchoolDuel } from './schoolEngine';
 
 const baseStats: DuelPlayerStats = {
-  maxHp: 2000, damageReduction: 0, swordDamage: 20, swordInterval: .36, ultimateDamage: 120,
+  primaryStyle: 'sword', maxHp: 2000, damageReduction: 0, swordDamage: 20, swordInterval: .36, ultimateDamage: 120,
 };
 const tickUntil = (duel: DuelEngine, condition: () => boolean, limit = 1800) => {
   for (let i = 0; i < limit && !condition(); i++) duel.step();

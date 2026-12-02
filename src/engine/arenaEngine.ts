@@ -1,12 +1,14 @@
 import { grantStarCore } from './constellationEngine';
 import { ARENA_GAUNTLET, ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, PRESTIGE_PER_MASTER, type MasterId } from '../data/arena';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
+import { computeDerivedStats } from './modifierEngine';
 import type { GameState } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
-import { DuelEngine, type DuelOptions, type DuelPlayerStats, type DuelResult } from './combat/DuelEngine';
+import { DuelEngine, type DuelOptions, type DuelPlayerStats, type DuelResult, type DuelStyle } from './combat/DuelEngine';
 import type { DuelOpponent } from './combat/duelPatterns';
 import { grantCurio } from './curioEngine';
 import { gearCombat } from './gearSetEngine';
-import { talentPointGrant } from './talentEngine';
+import { hasTalent, talentPointGrant } from './talentEngine';
 import { queueCuratedPick } from './curatedPickEngine';
 import { grantTreasure } from './gachaEngine';
 import { calamityTokenReward, type KarmaBattleProfile } from './karmaEngine';
@@ -60,13 +62,26 @@ export function battlePower(stats: DerivedStats): number {
     (1 + stats.critChance * (stats.critMultiplier - 1)) + stats.caveLaserDps;
 }
 
-export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPlayerStats {
+export function duelPrimaryStyle(state: GameState): DuelStyle {
+  if (state.activeSchoolId === 'jingang' || hasTalent(state, 'body_reflect') || hasTalent(state, 'body_rage')) return 'body';
+  if (hasTalent(state, 'thunder_chain') || hasTalent(state, 'thunder_nova')) return 'thunder';
+  if (hasTalent(state, 'sword_apex')) return 'sword';
+  if (hasTalent(state, 'alchemy_apex')) return 'poison';
+  if (hasTalent(state, 'cave_apex')) return 'formation';
+  const technique = state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((style) => style !== 'universal');
+  const relic = state.equippedRelics.map((id) => RELIC_MAP[id].archetype).find((style) => style !== 'universal');
+  return technique ?? relic ?? 'body';
+}
+
+export function duelPlayerStats(state: GameState, stats = computeDerivedStats(state)): DuelPlayerStats {
+  const { realmIndex } = state;
   const swordDps = stats.swordDamage * stats.swordAttackSpeed * Math.sqrt(stats.swordCount) *
     (1 + stats.critChance * (stats.critMultiplier - 1));
   const equipment = Math.pow((swordDps + .65 * stats.caveLaserDps + 12) / 54, .46);
   const realmDamage = 1.24 ** (realmIndex - 1);
   const swordDamage = 22 * realmDamage * equipment;
   return {
+    primaryStyle: duelPrimaryStyle(state),
     maxHp: 106 * 1.16 ** (realmIndex - 1) * stats.playerHealthMultiplier,
     damageReduction: stats.playerDamageReduction,
     swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
