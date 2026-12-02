@@ -295,6 +295,14 @@ export function CodexPanel() {
             </button>}
           </div>
 
+          {mode !== 'cabinet' && (!curioRackUnlocked(state) || !curioSynthesisUnlocked(state)) && (
+            <span className="progression-whisper num-tabular">
+              {!curioRackUnlocked(state)
+                ? `录 ${state.discoveredCodex.length}/20 条启博古架`
+                : '金丹启奇珍合炼'}
+            </span>
+          )}
+
           {mode === 'cabinet' && (
             <button
               type="button"

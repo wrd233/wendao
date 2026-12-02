@@ -664,6 +664,15 @@ export function CavePanel() {
                 onClick={() => openSheet('cave:pocket')}><Orbit size={14} aria-hidden="true" />洞天核</button>
             )}
           </div>
+          {!canSeePocket && (
+            <span className="progression-whisper">
+              {!caveWondersUnlocked(state, cave.formations.length)
+                ? '成首阵启奇观'
+                : !caveExpansionUnlocked(state)
+                  ? '元婴启六方扩府'
+                  : '炼虚启掌中洞天'}
+            </span>
+          )}
         </div>
 
         <div className="cave-dock-stage">

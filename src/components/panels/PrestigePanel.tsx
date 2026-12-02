@@ -1,7 +1,7 @@
-import { LIFE_DOCTRINES } from '../../data/singularities';
+import { doctrineSummary, LIFE_DOCTRINES } from '../../data/singularities';
 import type { LifeDoctrine } from '../../types/game';
 import { useState } from 'react';
-import { CheckCircle2, CloudFog, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
+import { CheckCircle2, CloudFog, Compass, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINIES, DESTINY_MAP } from '../../data/destinies';
 import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import { CURIO_MAP } from '../../data/curios';
@@ -64,6 +64,44 @@ export function PrestigePanel() {
     state.inheritedStarCores.length +
     Number(!!state.inheritedSpiritFire) +
     state.inheritedCurios.length;
+
+  const DOCTRINE_IDS = Object.keys(LIFE_DOCTRINES) as LifeDoctrine[];
+
+  function renderDoctrinePicker(
+    title: string,
+    selected: LifeDoctrine,
+    onSelect: (id: LifeDoctrine) => void,
+    disabled = false,
+  ) {
+    return (
+      <section className="doctrine-picker" aria-label={title}>
+        <div className="doctrine-picker-head">
+          <strong><Compass size={14} aria-hidden="true" />{title} · {LIFE_DOCTRINES[selected]}</strong>
+          <span>不锁系统 · 随时自由修诸艺</span>
+        </div>
+        <div className="doctrine-pills" role="radiogroup" aria-label={`选择${title}`}>
+          {DOCTRINE_IDS.map((id) => {
+            const isSelected = selected === id;
+            const tone = id === 'polymath' ? 'is-polymath' : id === 'free' ? 'is-free' : 'is-spec';
+            return (
+              <button
+                key={id}
+                type="button"
+                role="radio"
+                aria-checked={isSelected}
+                disabled={disabled}
+                className={`doctrine-pill ${tone} ${isSelected ? 'is-active' : ''}`}
+                onClick={() => onSelect(id)}
+              >
+                {LIFE_DOCTRINES[id]}
+              </button>
+            );
+          })}
+        </div>
+        <p className="doctrine-summary">{doctrineSummary(selected)}</p>
+      </section>
+    );
+  }
 
   const calamityDial = (
     <section className="calamity-dial" aria-label="历世劫数">
@@ -138,24 +176,34 @@ export function PrestigePanel() {
     </>}>
       {pending ? (
         <div className="destiny-stage">
-          <div className="destiny-podium" data-guide="destiny-choice">
-            {state.pendingDestinyChoices.map((id) => {
-              const option = DESTINY_MAP[id];
-              return <ItemTile key={id} name={option.name} badge={ARCHETYPE_LABEL[option.archetype]}
-                glyph={{ kind: 'charm', tone: archetypeTones[option.archetype] }}
-                onClick={() => openSheet(`prestige:destiny:${option.id}`)} />;
-            })}
-          </div>
-          <div className="destiny-fate-bar">
-            <button type="button" className="ink-action" disabled={state.daoFruits < DESTINY_REROLL_COST}
-              onClick={state.rerollDestinyChoices}>
-              <RefreshCw size={14} aria-hidden="true" />重推天机 · {DESTINY_REROLL_COST} 道果
-            </button>
-            <button type="button" className="ink-action is-designate" disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
-              onClick={() => openSheet('prestige:designate')}>
-              <Sparkles size={14} aria-hidden="true" />钦定命格 · {DESTINY_DESIGNATION_COST} 道果
-            </button>
-            <span className="destiny-fate-balance num-tabular">持有道果 {state.daoFruits}</span>
+          <div className="destiny-pair-layout" data-local-scroll>
+            <section className="destiny-column" aria-label="择先天命格">
+              <div className="destiny-column-head">
+                <strong>先天命格 · 三选一</strong>
+                <span className="num-tabular">道果 {state.daoFruits}</span>
+              </div>
+              <div className="destiny-podium" data-guide="destiny-choice">
+                {state.pendingDestinyChoices.map((id) => {
+                  const option = DESTINY_MAP[id];
+                  return <ItemTile key={id} name={option.name} badge={ARCHETYPE_LABEL[option.archetype]}
+                    glyph={{ kind: 'charm', tone: archetypeTones[option.archetype] }}
+                    onClick={() => openSheet(`prestige:destiny:${option.id}`)} />;
+                })}
+              </div>
+              <div className="destiny-fate-bar">
+                <button type="button" className="ink-action" disabled={state.daoFruits < DESTINY_REROLL_COST}
+                  onClick={state.rerollDestinyChoices}>
+                  <RefreshCw size={14} aria-hidden="true" />重推天机 · {DESTINY_REROLL_COST} 道果
+                </button>
+                <button type="button" className="ink-action is-designate" disabled={state.daoFruits < DESTINY_DESIGNATION_COST}
+                  onClick={() => openSheet('prestige:designate')}>
+                  <Sparkles size={14} aria-hidden="true" />钦定命格 · {DESTINY_DESIGNATION_COST} 道果
+                </button>
+              </div>
+            </section>
+            <div className="destiny-doctrine-column">
+              {renderDoctrinePicker('本世道途', state.lifeDoctrine, state.selectLifeDoctrine)}
+            </div>
           </div>
         </div>
       ) : (
@@ -203,7 +251,10 @@ export function PrestigePanel() {
                 aria-label={currentDestiny?.name ?? '轮回结算规则'}>
                 <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
                 <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
-                <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
+                <div className="altar-pair-tags">
+                  <span className="ink-tag ink-tag-gold">{LIFE_DOCTRINES[state.lifeDoctrine]}</span>
+                  <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
+                </div>
               </button>
               {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
             </div>
@@ -282,6 +333,10 @@ export function PrestigePanel() {
       )}
       {sheet && destiny && <InkSheet id={sheet} title={destiny.name} eyebrow={ARCHETYPE_LABEL[destiny.archetype]}>
         <SheetItem glyph={{ kind: 'charm', tone: archetypeTones[destiny.archetype] }}><p><TermText text={destiny.description} /></p></SheetItem>
+        <div className="doctrine-note-strip">
+          <strong>本世道途 · {LIFE_DOCTRINES[state.lifeDoctrine]}</strong>
+          <p>{doctrineSummary(state.lifeDoctrine)}</p>
+        </div>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
           <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
         </div>}
@@ -448,17 +503,7 @@ export function PrestigePanel() {
         </div>
         <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
         {calamityDial}
-        <label>
-          下一世道途{' '}
-          <select className="ink-action" value={state.nextLifeDoctrine}
-            onChange={(event) => state.selectLifeDoctrine(event.currentTarget.value as LifeDoctrine)}>
-            {(Object.keys(LIFE_DOCTRINES) as LifeDoctrine[]).map((id) =>
-              <option key={id} value={id}>{LIFE_DOCTRINES[id]}</option>)}
-          </select>
-        </label>
-        {state.nextLifeDoctrine === 'polymath' && <p>加算收益 +45%，多 1 席极境印，双印起触发 ×1.28 共鸣。</p>}
-        {state.nextLifeDoctrine !== 'free' && state.nextLifeDoctrine !== 'polymath' &&
-          <p>本系极境门槛 −25%，深挖耗材 −20%，本系极境乘区 ×1.35。</p>}
+        {renderDoctrinePicker('下一世道途', state.nextLifeDoctrine, state.selectLifeDoctrine, !available)}
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>整点行囊</button>
           <button className="ink-action" onClick={() => openSheet('prestige:trials')}>选择试炼</button>

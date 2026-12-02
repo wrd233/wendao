@@ -46,7 +46,7 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 140,
     tribulation: {
       lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
-      unlockHint: '洞府灵田、藏剑道法与万宝仙坊开启。装备古宝，并以剑池温养器灵。',
+      unlockHint: '五方洞府与天骄论道台开启。布五行阵聚灵种草，登擂台试剑论道。',
     },
     breakthroughReq: { qi: 6500, spiritMin: 95, minTowerWave: 5 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena'],
@@ -78,7 +78,7 @@ export const REALMS: RealmConfig[] = [
     spiritCapBonus: 520,
     tribulation: {
       lightning: [6, 7, 8, 9, 10, 11, 12, 14, 17],
-      unlockHint: '控火丹房与高阶功法开启。试投两味灵草可发现隐藏丹方。',
+      unlockHint: '控火丹房与问道星盘开启。成丹五炉后领悟两味试药，参悟七宫星印。',
     },
     breakthroughReq: {
       qi: 1050000,

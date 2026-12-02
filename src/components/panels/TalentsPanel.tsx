@@ -476,6 +476,13 @@ export function TalentsPanel() {
               </button>
             );
           })}
+          {(!extensions || !fusion) && (
+            <span className="progression-whisper num-tabular">
+              {!extensions
+                ? `亮 ${state.unlockedTalents.length}/6 星印启星孔与星宿`
+                : '双宫各达五重启跨系融合'}
+            </span>
+          )}
         </div>
 
         {view === 'constellations' ? renderConstellationWheel() : renderPalaceCanvas(view)}

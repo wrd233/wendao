@@ -537,6 +537,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   selectLifeDoctrine: (doctrine) => {
     const state = get();
+    if (state.pendingDestinyChoices.length > 0) {
+      set({ lifeDoctrine: doctrine });
+      get().saveNow();
+      return;
+    }
     if (canReincarnate(state) || canReturnToMortalRealm(state)) set({ nextLifeDoctrine: doctrine });
   },
 

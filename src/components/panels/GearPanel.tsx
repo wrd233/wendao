@@ -397,6 +397,11 @@ export function GearPanel() {
               ))}
             </>
           )}
+          {(!gearCombosUnlocked(state) || !setAndRefineUnlocked) && (
+            <span className="progression-whisper">
+              {!gearCombosUnlocked(state) ? '筑基启功法合击' : '金丹启套装与剑炉洗练'}
+            </span>
+          )}
         </div>
 
         <div className="tile-grid scene-library" data-local-scroll aria-label={library === 'relic' ? '法宝图录' : '功法图录'}>
@@ -414,7 +419,7 @@ export function GearPanel() {
                     phantom={state.phantomRelicIds.includes(item.id)}
                     stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
                     marked={active ? 'active' : has && slotFree ? 'ready' : has ? undefined : 'locked'}
-                    badge={phantomBadge(item.id) ?? (item.gearSet ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])}
+                    badge={phantomBadge(item.id) ?? (item.gearSet && setAndRefineUnlocked ? `${SLOT_LABEL[item.slot]}·套` : SLOT_LABEL[item.slot])}
                     data-guide={!state.equippedRelics.length && item.id === inspectId ? 'gear-inspect' : undefined}
                     onClick={() => inspect(item.id)}
                   />
@@ -503,7 +508,7 @@ export function GearPanel() {
             )}
           </SheetItem>
 
-          {relicSet && (
+          {relicSet && (setAndRefineUnlocked ? (
             <div className="gear-set-callout">
               <div className="gear-set-callout-head">
                 <strong>{relicSet.name}套</strong>
@@ -517,7 +522,9 @@ export function GearPanel() {
               <p className={relicSetActive?.two ? 'is-lit' : ''}>(2) {relicSet.bonuses[0]}</p>
               <p className={relicSetActive?.four ? 'is-lit' : ''}>({fourThreshold}) {relicSet.bonuses[1]}</p>
             </div>
-          )}
+          ) : (
+            <p className="progression-whisper is-inline">属「{relicSet.name}」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。</p>
+          ))}
 
           {owned ? (
             <>

@@ -390,10 +390,6 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   for (const [id, value] of Object.entries(meridianOverclockAttributes(state))) add(id as AttributeId, '经脉注能', value);
   add('karmaBane', '丹毒', 25 * Math.log1p(context.baneToxicity / 120));
   add('karmaBane', '心魔', 20 * Math.log1p(context.baneHeartDemon / 80));
-  for (const set of activeGearSets(state)) {
-    if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
-      value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
-  }
   for (const { rule, value } of equippedAffixes(state)) if ('attribute' in rule) add(rule.attribute, rule.name, value);
   for (const id of Object.keys(ATTRIBUTE_LABELS) as AttributeId[]) {
     if (hasConstellation(state, 'ziwei')) add(id, '紫微帝星', 30 + state.realmIndex * 10);

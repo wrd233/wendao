@@ -108,6 +108,13 @@ export function AlchemyPanel() {
                 disabled={!pressureReady} onClick={state.suppressFurnaceWithSpirit}
                 title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />神识压炉</button>
             </div>
+            {(!alchemyExperimentsUnlocked(state) || !alchemyFireUnlocked(state)) && (
+              <p className="progression-whisper is-centered num-tabular">
+                {!alchemyExperimentsUnlocked(state)
+                  ? `成丹 ${state.alchemyBrewCount}/5 炉后领悟两味试药`
+                  : '参透首张古方或觅得异火后启炉旁战备'}
+              </p>
+            )}
           </div>
         </div>
       {sheet === 'alchemy:recipes' && <InkSheet id="alchemy:recipes" title="丹方簿">

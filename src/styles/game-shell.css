@@ -7977,3 +7977,528 @@ body { min-height: 0; }
     align-items: stretch;
   }
 }
+
+/* ===== V9-A 大道极境印 · 本世道途 · 渐进线索 ===== */
+
+.singularity-stamp {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  min-height: 1.78rem;
+  padding: .16rem .52rem .16rem .28rem;
+  border-radius: .34rem;
+  border: 1px solid rgba(212, 204, 192, .28);
+  background: rgba(16, 20, 28, .76);
+  color: #cec5b4;
+  font-size: .74rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.singularity-stamp:hover {
+  border-color: rgba(229, 185, 92, .62);
+  color: #f3e4c3;
+}
+
+.singularity-stamp-glyph {
+  display: grid;
+  place-items: center;
+  width: 1.24rem;
+  height: 1.24rem;
+  border-radius: .22rem;
+  border: 1px solid rgba(212, 204, 192, .34);
+  background: rgba(234, 227, 210, .06);
+  font: 700 .7rem/1 var(--font-display);
+  letter-spacing: 0;
+}
+
+.singularity-stamp.is-ready {
+  border-color: rgba(244, 206, 131, .88);
+  background: linear-gradient(155deg, rgba(46, 36, 18, .92), rgba(20, 18, 16, .92));
+  color: #fae0a0;
+}
+
+.singularity-stamp.is-ready .singularity-stamp-glyph {
+  border-color: #f4ce83;
+  background: rgba(229, 185, 92, .22);
+  color: #fff0c4;
+}
+
+.singularity-stamp.is-awakened {
+  border-color: rgba(229, 185, 92, .45);
+  background: rgba(26, 24, 19, .82);
+  color: #e5cfa0;
+}
+
+.singularity-stamp.is-awakened .singularity-stamp-glyph {
+  border-color: rgba(229, 185, 92, .56);
+  color: #f0cf88;
+}
+
+/* 已激活阳刻印记：主印鎏金、副印青玉 */
+.singularity-stamp.is-active.is-primary {
+  border-color: #f3d284;
+  background: linear-gradient(145deg, #d9ab50, #b88432);
+  color: #16120b;
+  box-shadow: inset 0 0 0 1px rgba(255, 245, 215, .42), 0 0 .55rem rgba(229, 185, 92, .34);
+}
+
+.singularity-stamp.is-active.is-primary .singularity-stamp-glyph {
+  border-color: rgba(23, 18, 11, .42);
+  background: rgba(23, 18, 11, .16);
+  color: #16120b;
+}
+
+.singularity-stamp.is-active.is-secondary {
+  border-color: #7ee3d4;
+  background: linear-gradient(145deg, #3fb8a7, #277d74);
+  color: #0b1817;
+  box-shadow: inset 0 0 0 1px rgba(215, 255, 248, .36), 0 0 .5rem rgba(79, 209, 197, .28);
+}
+
+.singularity-stamp.is-active.is-secondary .singularity-stamp-glyph {
+  border-color: rgba(11, 24, 23, .38);
+  background: rgba(11, 24, 23, .16);
+  color: #0b1817;
+}
+
+.singularity-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .82rem;
+  padding: .72rem .82rem;
+  border: 1px solid rgba(212, 204, 192, .22);
+  border-radius: .56rem;
+  background: linear-gradient(155deg, rgba(24, 27, 35, .9), rgba(13, 16, 22, .92));
+}
+
+.singularity-hero.is-ready,
+.singularity-hero.is-active {
+  border-color: rgba(229, 185, 92, .52);
+  background: linear-gradient(155deg, rgba(36, 29, 18, .88), rgba(14, 17, 24, .94));
+}
+
+.singularity-hero.is-ritual-flash {
+  animation: singularity-seal-burst .95s ease-out both;
+}
+
+@keyframes singularity-seal-burst {
+  0% { box-shadow: 0 0 0 0 rgba(244, 206, 131, .75), inset 0 0 1.4rem rgba(244, 206, 131, .5); }
+  55% { box-shadow: 0 0 1.6rem .25rem rgba(229, 185, 92, .42), inset 0 0 .8rem rgba(229, 185, 92, .25); }
+  100% { box-shadow: 0 0 0 0 transparent, inset 0 0 0 transparent; }
+}
+
+.singularity-hero-seal {
+  display: grid;
+  place-items: center;
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: .52rem;
+  border: 1.5px solid rgba(212, 204, 192, .34);
+  background: rgba(20, 24, 32, .9);
+  color: #d6cebe;
+  font: 700 1.05rem/1 var(--font-display);
+}
+
+.singularity-hero-seal.is-ready {
+  border-color: #f3ce80;
+  background: rgba(229, 185, 92, .16);
+  color: #fce2a4;
+}
+
+.singularity-hero-seal.is-primary {
+  border-color: #f6dc99;
+  background: linear-gradient(145deg, #dfb156, #b37e2d);
+  color: #16120b;
+  box-shadow: inset 0 0 0 2px rgba(255, 247, 222, .35), 0 0 .9rem rgba(229, 185, 92, .35);
+  font-size: 1.35rem;
+}
+
+.singularity-hero-seal.is-secondary {
+  border-color: #82e6d8;
+  background: linear-gradient(145deg, #43bda9, #267c73);
+  color: #091716;
+  box-shadow: inset 0 0 0 2px rgba(222, 255, 250, .34), 0 0 .85rem rgba(79, 209, 197, .3);
+  font-size: 1.35rem;
+}
+
+.singularity-hero-copy {
+  display: grid;
+  gap: .36rem;
+  min-width: 0;
+}
+
+.singularity-effect {
+  margin: 0;
+  color: #ddd4c4;
+  font-size: .82rem;
+  line-height: 1.5;
+}
+
+.singularity-ritual-banner {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .46rem .68rem;
+  border: 1px solid rgba(244, 206, 131, .72);
+  border-radius: .46rem;
+  background: linear-gradient(90deg, rgba(229, 185, 92, .22), rgba(229, 185, 92, .08));
+  color: #fbe3a8;
+  font-size: .82rem;
+  font-weight: 600;
+}
+
+.singularity-progress-bar {
+  display: grid;
+  gap: .28rem;
+}
+
+.singularity-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: .78rem;
+  color: #c5bcac;
+}
+
+.singularity-progress-head strong {
+  color: #f3d284;
+}
+
+.singularity-progress-bar .ink-meter > .is-gold {
+  background: linear-gradient(90deg, #c9943c, #f4d386);
+}
+
+.singularity-req-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+}
+
+.singularity-seats-panel {
+  display: grid;
+  gap: .48rem;
+  padding-top: .68rem;
+  border-top: 1px solid rgba(229, 185, 92, .2);
+}
+
+.singularity-seats-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  font-size: .84rem;
+  color: #f0dfbc;
+}
+
+.singularity-seats-rule,
+.singularity-seats-empty {
+  margin: 0;
+  color: #aca394;
+  font-size: .75rem;
+  line-height: 1.48;
+}
+
+.singularity-seal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.2rem, 1fr));
+  gap: .42rem;
+}
+
+.singularity-seal-chip {
+  display: grid;
+  gap: .16rem;
+  padding: .44rem .56rem;
+  border-radius: .46rem;
+  border: 1px solid rgba(212, 204, 192, .24);
+  background: rgba(16, 20, 28, .85);
+  color: #d6cebe;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease;
+}
+
+.singularity-seal-chip:hover:not(:disabled) {
+  border-color: rgba(229, 185, 92, .62);
+}
+
+.singularity-seal-chip.is-primary {
+  border-color: #f0ca78;
+  background: linear-gradient(155deg, rgba(66, 48, 20, .86), rgba(24, 21, 16, .92));
+  color: #fce5ae;
+}
+
+.singularity-seal-chip.is-secondary {
+  border-color: rgba(79, 209, 197, .65);
+  background: linear-gradient(155deg, rgba(18, 48, 45, .82), rgba(14, 22, 24, .92));
+  color: #b7f5ea;
+}
+
+.singularity-seal-chip.is-current {
+  box-shadow: inset 0 0 0 1px rgba(243, 210, 132, .35);
+}
+
+.singularity-seal-chip:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.singularity-seal-chip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .28rem;
+  font-size: .76rem;
+}
+
+.singularity-seal-chip-head small {
+  font-size: .68rem;
+  opacity: .88;
+}
+
+.singularity-seal-chip-name {
+  font-family: var(--font-display);
+  font-size: .82rem;
+  font-weight: 600;
+  color: inherit;
+}
+
+/* 轮回台：本世道途与先天命格并列排布 */
+.destiny-pair-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(17.5rem, .85fr);
+  align-items: center;
+  gap: 1.25rem;
+  width: min(100%, 64rem);
+  padding-inline: .6rem;
+}
+
+.destiny-column {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.destiny-pair-layout .destiny-podium {
+  width: 100%;
+  max-width: 34rem;
+  padding: .35rem 0;
+  gap: .65rem;
+}
+
+.destiny-pair-layout .destiny-podium .item-tile {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 10.6rem;
+  min-height: clamp(8.4rem, 29cqh, 12.2rem);
+  --tile-glyph: min(11vw, 6.2rem, 19cqh);
+}
+
+.destiny-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 34rem);
+  color: #f0dcaf;
+  font-size: .86rem;
+}
+
+.destiny-column-head span {
+  color: #c2b6a0;
+  font-size: .78rem;
+}
+
+.destiny-doctrine-column {
+  min-width: 0;
+}
+
+.altar-pair-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem;
+}
+
+.doctrine-picker {
+  display: grid;
+  gap: .46rem;
+  padding: .62rem .72rem;
+  border: 1px solid rgba(197, 164, 103, .36);
+  border-radius: .54rem;
+  background: linear-gradient(155deg, rgba(19, 24, 34, .9), rgba(12, 15, 22, .92));
+}
+
+.doctrine-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+
+.doctrine-picker-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  color: #f2d598;
+  font-size: .85rem;
+}
+
+.doctrine-picker-head span {
+  color: #a99f8e;
+  font-size: .73rem;
+}
+
+.doctrine-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+}
+
+.doctrine-pill {
+  padding: .34rem .36rem;
+  border: 1px solid rgba(197, 164, 103, .32);
+  border-radius: .38rem;
+  background: rgba(20, 25, 34, .82);
+  color: #d4cbb9;
+  font-size: .76rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+
+.doctrine-pill:hover:not(:disabled) {
+  border-color: rgba(229, 185, 92, .7);
+  color: #f3e4c3;
+}
+
+.doctrine-pill.is-active {
+  border-color: #f6dc99;
+  background: #e5b95c;
+  color: #17140d;
+  box-shadow: 0 0 10px rgba(229, 185, 92, .32);
+}
+
+.doctrine-pill.is-polymath.is-active {
+  border-color: #84e8d9;
+  background: #47c5b4;
+  color: #0b1817;
+  box-shadow: 0 0 10px rgba(79, 209, 197, .32);
+}
+
+.doctrine-summary {
+  margin: 0;
+  padding-top: .22rem;
+  border-top: 1px solid rgba(197, 164, 103, .18);
+  color: #c5bcab;
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+.doctrine-note-strip {
+  display: grid;
+  gap: .18rem;
+  padding: .5rem .64rem;
+  border: 1px solid rgba(197, 164, 103, .26);
+  border-radius: .46rem;
+  background: rgba(15, 19, 27, .76);
+}
+
+.doctrine-note-strip strong {
+  color: #f0d394;
+  font-size: .8rem;
+}
+
+.doctrine-note-strip p {
+  margin: 0;
+  color: #bfb6a5;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+/* 五大系统子功能渐进隐藏的极简线索提示 */
+.progression-whisper {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+  padding: .12rem .46rem;
+  border: 1px dashed rgba(212, 204, 192, .22);
+  border-radius: 999px;
+  color: #a9a08f;
+  font-size: .72rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.progression-whisper.is-inline {
+  margin-left: 0;
+  border-radius: .42rem;
+  white-space: normal;
+  padding: .34rem .54rem;
+}
+
+.progression-whisper.is-centered {
+  margin: .18rem auto 0;
+}
+
+@media (max-width: 780px) {
+  .destiny-pair-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    max-height: 100%;
+    overflow-y: auto;
+    padding-block: .25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .scene-back-btn {
+    padding: .18rem .46rem .18rem .34rem;
+    gap: .16rem;
+    font-size: .76rem;
+  }
+  .scene-topbar-title {
+    font-size: .96rem;
+  }
+  .singularity-stamp {
+    min-height: 1.5rem;
+    padding: .1rem .36rem;
+    gap: .18rem;
+    font-size: .6875rem;
+  }
+  .singularity-stamp-glyph {
+    display: none;
+  }
+  .game-scene[data-scene="meridian"] .scene-status .ink-tag:nth-child(2) {
+    display: none;
+  }
+  .progression-whisper {
+    font-size: .68rem;
+    padding: .1rem .36rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .singularity-stamp.is-ready {
+    animation: none !important;
+    border: 1.5px solid #f4ce83;
+    box-shadow: inset 0 0 0 1px rgba(244, 206, 131, .45);
+    background: rgba(58, 43, 18, .94);
+  }
+  .singularity-hero.is-ritual-flash {
+    animation: none !important;
+  }
+}
+

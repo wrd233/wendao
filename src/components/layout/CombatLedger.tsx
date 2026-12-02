@@ -45,6 +45,11 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
         <div><dt>跨界相济</dt><dd>{layer.bridgeFlat > 0 && `+${formatNumber(layer.bridgeFlat)} · `}{factor(layer.bridgeMore)}</dd></div>
       </dl>
       <p>{bridgeNote[selected]}{layer.compression !== undefined && layer.compression < 1 ? ` · 高阶收敛 ${factor(layer.compression)}` : ''}</p>
+      {stats.singularities && stats.singularities.multiplier > 1 && (
+        <p className="ink-caption num-tabular">
+          大道极境独立乘区已并入跨界相济：<strong>{factor(stats.singularities.multiplier)}</strong>
+        </p>
+      )}
       <TowerPressure tower={stats.tower} />
       {!!stats.activeLawIds?.length && <>
         <h3>生效法则</h3>
