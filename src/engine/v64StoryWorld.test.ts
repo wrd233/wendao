@@ -104,7 +104,10 @@ describe('V6.4 长生志与江湖', () => {
       const duel = gauntlet.nextDuel()!;
       duel.setAssist(true);
       expect(duel.getHud().playerHp).toBe(stage === 1 ? 75 : 100);
-      if (stage === 0) (duel as unknown as { hitPlayer(damage: number): void }).hitPlayer(55);
+      if (stage === 0) {
+        const source = duel.getView().opponent;
+        (duel as unknown as { hitPlayer(damage: number, from: typeof source): void }).hitPlayer(55, source);
+      }
       for (let frame = 0; frame < 240 && !duel.getHud().result; frame++) duel.step();
       expect(duel.getHud().result).toBe('victory');
     }

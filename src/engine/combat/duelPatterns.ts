@@ -2,6 +2,9 @@ import type { DaoPressureTier } from '../../data/karmaRealms';
 
 export const DUEL_WIDTH = 800;
 export const DUEL_HEIGHT = 480;
+export const PLAYER_RADIUS = 11;
+export const ENEMY_RADIUS = 18;
+export const TURRET_RADIUS = 15;
 
 export type DuelPatternId = 'spiral_barrage' | 'blink_slash' | 'hazard_zones' |
   'golden_reflect' | 'turret_summon' | 'cross_grid';
@@ -82,7 +85,9 @@ const PATTERNS: Record<DuelPatternId, (context: PatternContext) => DuelPatternPl
   }),
   blink_slash: ({ opponent, player, phase, turn }) => {
     const flank = duelAngle(player, opponent) + (turn % 2 ? 1 : -1) * Math.PI / 2;
-    const blinkTo = confineDuelPoint(pointAlong(player, flank, 122));
+    const flankPoint = pointAlong(player, flank, 122);
+    const gap = Math.hypot(flankPoint.x - opponent.x, flankPoint.y - opponent.y);
+    const blinkTo = confineDuelPoint(pointAlong(opponent, duelAngle(opponent, flankPoint), Math.min(120, gap)), 25);
     const aim = duelAngle(blinkTo, player);
     return {
       windup: .64, blinkTo,

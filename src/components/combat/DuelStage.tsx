@@ -4,6 +4,7 @@ import { inkSynth } from '../../audio/inkSynth';
 import type { DuelEngine, DuelHud, DuelOptions, DuelResult } from '../../engine/combat/DuelEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { formatNumber } from '../../utils/format';
+import { useGameStore } from '../../store/useGameStore';
 
 export const DUEL_PATTERN_LABEL: Record<DuelPatternId, string> = {
   spiral_barrage: '螺旋弹幕',
@@ -115,6 +116,7 @@ export function DuelStage({
     prevDodgeRef.current = 0;
 
     const engine = createRef.current({
+      screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
       onHud: (next) => {
         if (next.perfectDodgeFlash > 0 && prevDodgeRef.current <= 0) {
           inkSynth.playChime(5);
@@ -136,24 +138,7 @@ export function DuelStage({
     engine.start(canvas);
     canvas.focus({ preventScroll: true });
 
-    const onWindowKey = (event: KeyboardEvent) => {
-      if (event.repeat || engine.getHud().result) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, select, textarea, dialog, [contenteditable]')) {
-        return;
-      }
-      if (event.target === canvas) return;
-      if (event.code === 'Space') {
-        event.preventDefault();
-        engine.castUltimate();
-      } else if (event.key === 'Shift') {
-        event.preventDefault();
-        engine.triggerDash();
-      }
-    };
-    window.addEventListener('keydown', onWindowKey);
-
     return () => {
-      window.removeEventListener('keydown', onWindowKey);
       engine.stop();
       engineRef.current = null;
     };

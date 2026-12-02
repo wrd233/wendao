@@ -74,7 +74,7 @@ export function duelPlayerStats(realmIndex: number, stats: DerivedStats): DuelPl
     stars: stats.stars,
     gear: stats.gear, chief: stats.chief,
     swordApex: stats.talentCombat.swordApex, bodyApex: stats.talentCombat.bodyApex, swordTrueFraction: stats.swordTrueFraction,
-    critChance: stats.critChance,
+    critChance: stats.critChance, critMultiplier: stats.critMultiplier,
     thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
     poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),
     swordInterval: Math.max(.38, .68 / Math.pow(stats.swordAttackSpeed / 1.1, .4)),

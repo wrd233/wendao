@@ -6,7 +6,7 @@ import { useGameStore } from '../store/useGameStore';
 import { arenaStandings } from './arenaEngine';
 import { computeSixAttributes } from './attributeEngine';
 import { addSchoolBazaarSlot } from './bazaarEngine';
-import { DuelEngine, type DuelPlayerStats } from './combat/DuelEngine';
+import { DUEL_STEP, DuelEngine, type DuelPlayerStats } from './combat/DuelEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { nextSchoolDuel } from './schoolEngine';
 
@@ -21,20 +21,27 @@ const tickUntil = (duel: DuelEngine, condition: () => boolean, limit = 1800) => 
 afterEach(() => useGameStore.setState(useGameStore.getInitialState(), true));
 
 describe('V5.1 擂台底座', () => {
-  it('冲刺穿过蓄力轨触发一次完美闪避和顿帧', () => {
-    const duel = new DuelEngine(ARENA_MASTER_MAP.lu_qingsong, baseStats);
+  it('掠过将落剑轨触发一次完美闪避和子弹时间', () => {
+    const duel = new DuelEngine({
+      ...ARENA_MASTER_MAP.lu_qingsong, speed: 0, patterns: ['blink_slash', 'spiral_barrage', 'cross_grid'],
+    }, baseStats);
     tickUntil(duel, () => duel.getHud().charging === 'blink_slash');
+    for (let i = 0; i < 80; i++) duel.step();
     const before = duel.getHud();
     const position = duel.getView().player.x;
     expect(duel.triggerDash()).toBe(true);
     expect(duel.triggerDash()).toBe(false);
-    expect(duel.getView().player.x - position).toBe(146);
-    expect(duel.getHud()).toMatchObject({ rage: before.rage + 22, dashCooldown: 1.6, counterTimeLeft: 2.5 });
-    expect(duel.getHud().perfectDodgeFlash).toBeGreaterThan(0);
-    for (let i = 0; i < 7; i++) duel.step();
-    expect(duel.getHud()).toMatchObject({ opponentHp: before.opponentHp, playerHp: before.playerHp, counterTimeLeft: 2.5 });
-    tickUntil(duel, () => duel.getHud().opponentHp < before.opponentHp);
-    expect(before.opponentHp - duel.getHud().opponentHp).toBeCloseTo(baseStats.swordDamage * 1.55);
+    expect(duel.getView().player.x).toBe(position);
+    duel.step();
+    expect(duel.getHud().rage).toBeCloseTo(before.rage + 22 + 3.4 * DUEL_STEP);
+    const slowStart = duel.getView().elapsed;
+    duel.step();
+    expect(duel.getView().elapsed - slowStart).toBeCloseTo(DUEL_STEP * .25, 6);
+    expect(duel.getView().shots.some(({ kind }) => kind === 'counter')).toBe(true);
+    for (let i = 2; i < 17; i++) duel.step();
+    expect(duel.getView().player.x - position).toBeCloseTo(146);
+    expect(duel.getView().dashTrail).toHaveLength(6);
+    expect(duel.getHud().playerHp).toBe(before.playerHp);
   });
 
   it('飞剑击中金钟时只造成部分伤害，反击弹可以实际击中玩家', () => {
