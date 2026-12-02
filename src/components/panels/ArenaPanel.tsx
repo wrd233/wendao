@@ -494,7 +494,7 @@ export function ArenaPanel() {
               <p className="arena-cta-hint">
                 {isOverRealm
                   ? '此敌高出当前境界，若失利可先归山淬体升星再战。'
-                  : '飞剑自动出击 · 右键/Shift 墨影闪避触发「破绽」· 空格放神通'}
+                  : '飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通'}
               </p>
             </div>
           </article>

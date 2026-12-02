@@ -57,8 +57,8 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
       {showHelp && <InkSheet id="arena:cultivation-help" title="擂台要诀" onClose={() => setShowHelp(false)}>
         <ul className="sheet-list">
           <li>移动避弹。右键或 Shift 墨影闪避。</li>
-          <li>神通蓄满后按空格，可打断劫修蓄力。</li>
-          <li>用「手动」按钮切换辅助走位。</li>
+          <li>Q 施展本命战技，E 弹开来袭剑气。空格消耗满怒打断蓄力。</li>
+          <li>对手定力归零时，趁气海失守出手可造成双倍伤害。</li>
         </ul>
         <button className="ink-action" onClick={() => setShowHelp(false)}>收卷</button>
       </InkSheet>}
@@ -125,7 +125,7 @@ export function KarmaDuel({ id, onExit }: { id: KarmaRealmId; onExit: () => void
         onRematch={() => setRun(run + 1)}
       />
       {showHelp && <InkSheet id="arena:karma-help" title="守关要诀" onClose={() => setShowHelp(false)}>
-        <p>飞剑自动出击。用 Shift 或右键闪避，按空格释放神通。</p>
+        <p>飞剑自动出击。Q 释放战技，E 弹反。Shift 或右键闪避，空格释放神通。</p>
         <p>轮回、试炼和秘境首破都可累积破压底蕴，破去老祖太古道压。</p>
       </InkSheet>}
     </SceneFrame>
@@ -181,7 +181,7 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
         <InkSheet id="arena:story-duel-help" title="宿敌对决要诀" onClose={() => setShowHelp(false)}>
           <ul className="sheet-list">
             <li>移动避弹，右键或 Shift 墨影闪避。</li>
-            <li>神通蓄满后按空格释放，可打断宿敌绝学。</li>
+            <li>Q 使出本命战技，E 弹反。神通蓄满后按空格打断宿敌蓄力。</li>
           </ul>
           <button type="button" className="ink-action" onClick={() => setShowHelp(false)}>收卷</button>
         </InkSheet>

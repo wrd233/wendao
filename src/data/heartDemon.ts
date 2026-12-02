@@ -1,7 +1,7 @@
 import { ABYSS_BAND_SIZE, ABYSS_START } from './abyss';
 import { getRealmByIndex } from './realms';
 import type { DuelStyle } from '../engine/combat/DuelEngine';
-import type { DuelOpponent } from '../engine/combat/duelPatterns';
+import type { DuelArenaTheme, DuelOpponent } from '../engine/combat/duelPatterns';
 import type { GameState } from '../types/game';
 import type { DaoPressureTier } from './karmaRealms';
 
@@ -15,12 +15,12 @@ export function realmStageDisplay(name: string, stage: GameState['realmSubStage'
 }
 
 export const IMMORTAL_RANKS = [
-  ['地仙', '承地镇渊', '磐石仙尊'],
-  ['天仙', '凌霄御风', '御风仙尊'],
-  ['金仙', '不朽金身', '不灭仙尊'],
-  ['太乙真仙', '万法归一', '归墟仙尊'],
-  ['大罗金仙', '自在诸天', '紫微仙尊'],
-] as const;
+  ['地仙', '承地镇渊', '磐石仙尊', 'stone', ['golden_reflect', 'quake_slam', 'expanding_rings', 'vortex_pull']],
+  ['天仙', '凌霄御风', '御风仙尊', 'sword', ['blink_slash', 'orbit_blades', 'sword_rain', 'spiral_barrage']],
+  ['金仙', '不朽金身', '不灭仙尊', 'stone', ['golden_reflect', 'safe_eye', 'quake_slam', 'mirror_clones']],
+  ['太乙真仙', '万法归一', '归墟仙尊', 'void', ['vortex_pull', 'star_beams', 'toxic_tide', 'turret_summon']],
+  ['大罗金仙', '自在诸天', '紫微仙尊', 'astral', ['star_beams', 'safe_eye', 'sword_rain', 'mirror_clones']],
+] as const satisfies readonly (readonly [string, string, string, DuelArenaTheme, DuelOpponent['patterns']])[];
 
 export const immortalRankName = (rank: number) => IMMORTAL_RANKS[rank - 1]?.[0] ?? '太初真仙';
 export const rankGateWave = (rank: number) => ABYSS_START - 1 + rank * ABYSS_BAND_SIZE;
@@ -30,13 +30,13 @@ export const subStageCost = (state: Pick<GameState, 'realmIndex' | 'realmSubStag
   Math.ceil(getRealmByIndex(state.realmIndex).breakthroughReq.qi * (state.realmSubStage === 0 ? .14 : .27));
 
 type PatternSet = DuelOpponent['patterns'];
-const mirrors: Record<DuelStyle, PatternSet> = {
-  sword: ['blink_slash', 'spiral_barrage', 'cross_grid'],
-  poison: ['hazard_zones', 'spiral_barrage', 'blink_slash'],
-  formation: ['turret_summon', 'cross_grid', 'hazard_zones'],
-  thunder: ['cross_grid', 'spiral_barrage', 'blink_slash'],
-  body: ['golden_reflect', 'blink_slash', 'cross_grid'],
-};
+const mirrors = {
+  sword: { arenaTheme: 'sword', patterns: ['blink_slash', 'orbit_blades', 'sword_rain', 'spiral_barrage'] },
+  poison: { arenaTheme: 'venom', patterns: ['hazard_zones', 'toxic_tide', 'vortex_pull', 'mirror_clones'] },
+  formation: { arenaTheme: 'five_elements', patterns: ['turret_summon', 'cross_grid', 'safe_eye', 'star_beams'] },
+  thunder: { arenaTheme: 'thunder', patterns: ['cross_grid', 'thunder_pillars', 'quake_slam', 'spiral_barrage'] },
+  body: { arenaTheme: 'stone', patterns: ['golden_reflect', 'expanding_rings', 'quake_slam', 'blink_slash'] },
+} as const satisfies Record<DuelStyle, Pick<DuelOpponent, 'arenaTheme' | 'patterns'>>;
 
 export function scalingChallenger(id: string, name: string, title: string, might: number, patterns: PatternSet): DuelOpponent & { title: string } {
   return { id, name, title, maxHp: Math.round(680 * might ** .86), damage: Math.round(28 * might ** .24),
@@ -45,13 +45,14 @@ export function scalingChallenger(id: string, name: string, title: string, might
 }
 export function heartDemonChallenger(realm: number, style: DuelStyle) {
   const daoPressureTier: DaoPressureTier = realm === 5 ? 1 : realm >= 6 ? 2 : 0;
-  return { ...scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm),
-    mirrors[style]), daoPressureTier };
+  const { patterns, arenaTheme } = mirrors[style];
+  return { ...scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, realmForce(realm), patterns),
+    arenaTheme, daoPressureTier };
 }
 
 export function immortalRankChallenger(rank: number) {
   const entry = IMMORTAL_RANKS[rank - 1];
   if (!entry) return null;
-  const patterns = Object.values(mirrors)[rank - 1];
-  return scalingChallenger(`immortal-${rank}`, entry[2], entry[1], 2500 * 2.3 ** (rank - 1), patterns);
+  const [, title, keeper, arenaTheme, patterns] = entry;
+  return { ...scalingChallenger(`immortal-${rank}`, keeper, title, 2500 * 2.3 ** (rank - 1), patterns), arenaTheme };
 }

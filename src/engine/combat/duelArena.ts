@@ -62,6 +62,11 @@ export class DuelArena {
     return spot;
   }
 
+  revealAstralEye(point: DuelPoint) {
+    this.spot = { ...point, kind: 'astral_eye', radius: 24, timeLeft: 5.8 };
+    this.untilSpawn = 8;
+  }
+
   damageMultiplier(player: DuelPoint) {
     return this.spot?.kind === 'element_node' && onSpot(player, this.spot) ? 1.55 : 1;
   }

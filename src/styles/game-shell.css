@@ -5140,6 +5140,22 @@ body { min-height: 0; }
   transition: width .08s linear;
 }
 
+.duel-poise-bar {
+  height: .25rem;
+  border-radius: 999px;
+  background: rgba(10, 12, 17, .92);
+  overflow: hidden;
+}
+
+.duel-poise-fill {
+  height: 100%;
+  background: #e7bb62;
+}
+
+.duel-poise-bar.is-broken {
+  background: rgba(126, 222, 189, .5);
+}
+
 .duel-boss-hud[data-enraged="true"] .duel-boss-bar-fill {
   background: linear-gradient(90deg, #db433d, #ffc678);
 }
@@ -5423,7 +5439,7 @@ body { min-height: 0; }
   pointer-events: none;
 }
 
-.duel-skill-btn > * {
+.duel-skill-btn > :not(.duel-ult-fill) {
   position: relative;
   z-index: 1;
 }

@@ -2,7 +2,7 @@ import { grantStarCore } from './constellationEngine';
 import { ARENA_GAUNTLET, ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, PRESTIGE_PER_MASTER, type MasterId } from '../data/arena';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { computeDerivedStats } from './modifierEngine';
-import type { GameState } from '../types/game';
+import type { ArchetypeTag, GameState } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { DuelEngine, type DuelOptions, type DuelPlayerStats, type DuelResult, type DuelStyle } from './combat/DuelEngine';
 import type { DuelOpponent } from './combat/duelPatterns';
@@ -68,9 +68,13 @@ export function duelPrimaryStyle(state: GameState): DuelStyle {
   if (hasTalent(state, 'sword_apex')) return 'sword';
   if (hasTalent(state, 'alchemy_apex')) return 'poison';
   if (hasTalent(state, 'cave_apex')) return 'formation';
-  const technique = state.equippedTechniques.map((id) => TECHNIQUE_MAP[id].archetype).find((style) => style !== 'universal');
-  const relic = state.equippedRelics.map((id) => RELIC_MAP[id].archetype).find((style) => style !== 'universal');
-  return technique ?? relic ?? 'body';
+  const weights = new Map<Exclude<DuelStyle, 'body'>, number>();
+  const weigh = (style: ArchetypeTag, amount: number) => {
+    if (style !== 'universal') weights.set(style, (weights.get(style) ?? 0) + amount);
+  };
+  for (const id of state.equippedTechniques) weigh(TECHNIQUE_MAP[id].archetype, 2);
+  for (const id of state.equippedRelics) weigh(RELIC_MAP[id].archetype, 1);
+  return [...weights].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'body';
 }
 
 export function duelPlayerStats(state: GameState, stats = computeDerivedStats(state)): DuelPlayerStats {

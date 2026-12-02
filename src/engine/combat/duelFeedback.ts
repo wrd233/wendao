@@ -1,6 +1,7 @@
 import type { DuelPoint } from './duelPatterns';
 
 export const DUEL_FEEDBACK_LIMITS = { numbers: 28, particles: 96, effects: 36 } as const;
+export const POJUN_FALL_TIME = .20;
 
 export const DUEL_HIT_TONE = {
   normal: '#f1e5ce', critical: '#ffdc85', red: '#ff7966', poison: '#dea5ff',
@@ -41,10 +42,15 @@ export class DuelFeedback {
   shake = 0;
   private inkTurn = 0;
 
-  advance(dt: number) {
+  advance(dt: number, simulationDt: number) {
     retainLiving(this.numbers, dt);
     retainLiving(this.particles, dt);
-    retainLiving(this.effects, dt);
+    let activeEffects = 0;
+    for (const effect of this.effects) {
+      effect.life -= effect.kind === 'pojun' ? simulationDt : dt;
+      if (effect.life > 0) this.effects[activeEffects++] = effect;
+    }
+    this.effects.length = activeEffects;
     for (const particle of this.particles) {
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
@@ -54,8 +60,10 @@ export class DuelFeedback {
 
   effect(kind: DuelEffectKind, { x, y }: DuelPoint, radius: number, duration: number, target?: DuelPoint, relay?: DuelPoint) {
     if (this.effects.length === DUEL_FEEDBACK_LIMITS.effects) this.effects.shift();
-    this.effects.push({ kind, x, y, radius, duration, life: duration,
-      target: target && { x: target.x, y: target.y }, relay: relay && { x: relay.x, y: relay.y } });
+    const effect = { kind, x, y, radius, duration, life: duration,
+      target: target && { x: target.x, y: target.y }, relay: relay && { x: relay.x, y: relay.y } };
+    this.effects.push(effect);
+    return effect;
   }
 
   number({ x, y }: DuelPoint, damage: number | string, tone: DuelHitTone) {

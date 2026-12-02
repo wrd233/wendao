@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bot, MousePointer2, RotateCcw, Shield, ShieldAlert, Sparkles, Square, Wind, Zap } from 'lucide-react';
+import { Bot, MousePointer2, RotateCcw, Shield, ShieldAlert, Sparkles, Square, Swords, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
-import type { DuelEngine, DuelHud, DuelOptions, DuelResult } from '../../engine/combat/DuelEngine';
+import { DUEL_PARRY_COOLDOWN, type DuelEngine, type DuelHud, type DuelOptions, type DuelResult } from '../../engine/combat/DuelEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { formatNumber } from '../../utils/format';
 import { useGameStore } from '../../store/useGameStore';
@@ -13,6 +13,16 @@ export const DUEL_PATTERN_LABEL: Record<DuelPatternId, string> = {
   golden_reflect: '金钟反伤',
   turret_summon: '墨傀炮台',
   cross_grid: '交叉雷阵',
+  safe_eye: '乾坤安全眼',
+  mirror_clones: '真假分身',
+  orbit_blades: '回旋剑轮',
+  expanding_rings: '镇岳灵环',
+  vortex_pull: '归墟黑洞',
+  quake_slam: '三连地裂',
+  sword_rain: '万剑封天',
+  thunder_pillars: '引雷石柱',
+  toxic_tide: '九幽毒潮',
+  star_beams: '周天星束',
 };
 
 const DASH_COOLDOWN_MAX = 1.6;
@@ -117,6 +127,7 @@ export function DuelStage({
 
     const engine = createRef.current({
       screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
+      onParry: () => inkSynth.playClash(),
       onHud: (next) => {
         if (next.perfectDodgeFlash > 0 && prevDodgeRef.current <= 0) {
           inkSynth.playChime(5);
@@ -170,13 +181,18 @@ export function DuelStage({
 
   const playerHpPct = hud ? Math.max(0, Math.min(100, (hud.playerHp / Math.max(1, hud.playerMaxHp)) * 100)) : 100;
   const bossHpPct = hud ? Math.max(0, Math.min(100, (hud.opponentHp / Math.max(1, hud.opponentMaxHp)) * 100)) : 100;
+  const poisePct = hud ? Math.round(hud.poise / hud.maxPoise * 100) : 100;
+  const staggered = !!hud?.staggerTimeLeft;
   const ragePct = hud ? Math.min(100, Math.floor(hud.rage)) : 0;
   const dashCd = hud?.dashCooldown ?? 0;
-  const dashReady = dashCd <= 0.02 && !result;
+  const actionsEnabled = !!hud && !result && !paused;
+  const dashReady = actionsEnabled && dashCd === 0;
   const dashProgress = Math.max(0, Math.min(1, 1 - dashCd / DASH_COOLDOWN_MAX));
-  const ultReady = ragePct >= 100 && !result;
+  const ultReady = actionsEnabled && ragePct >= 100;
+  const skillReady = actionsEnabled && hud.skillCooldown === 0;
+  const parryReady = actionsEnabled && hud.parryCooldown === 0;
   const isReflecting = (hud?.reflectTimeLeft ?? 0) > 0;
-  const isCharging = !!hud?.charging && !result;
+  const charge = !result && hud?.charging;
   const isStunned = (hud?.stunTimeLeft ?? 0) > 0;
   const isCountering = (hud?.counterTimeLeft ?? 0) > 0;
 
@@ -194,9 +210,10 @@ export function DuelStage({
           <div className="duel-boss-alerts">
             {hud?.phase === 2 && <span className="duel-pill is-awakened">二阶段觉醒</span>}
             {isReflecting && <span className="duel-pill is-reflect">金钟反伤 · 暂避锋芒！</span>}
-            {isCharging && !isReflecting && (
-              <span className="duel-pill is-charge">蓄力 · {ultReady ? '按空格打断！' : '留意红线'}</span>
+            {charge && !isReflecting && (
+              <span className="duel-pill is-charge">{DUEL_PATTERN_LABEL[charge]} · {ultReady ? '空格可打断' : '蓄力'}</span>
             )}
+            {staggered && <span className="duel-pill is-stun">气海失守 ×2.0 · {hud.staggerTimeLeft.toFixed(1)}s</span>}
             {isStunned && <span className="duel-pill is-stun">破招硬直</span>}
             {isCountering && <span className="duel-pill is-counter">破绽增伤 +55%</span>}
             {hud && (
@@ -217,6 +234,16 @@ export function DuelStage({
           <div className="duel-boss-bar-fill" style={{ width: `${bossHpPct}%` }} />
           <i className="duel-boss-phase-mark" title="50% 二阶段觉醒线" aria-hidden="true" />
         </div>
+        <div
+          className={`duel-poise-bar ${staggered ? 'is-broken' : ''}`}
+          role="progressbar"
+          aria-label={`${opponentName}定力`}
+          aria-valuenow={poisePct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="duel-poise-fill" style={{ width: `${poisePct}%` }} />
+        </div>
       </div>
 
       {/* Arena Canvas Stage */}
@@ -225,7 +252,7 @@ export function DuelStage({
           <canvas
             ref={canvasRef}
             className="duel-canvas"
-            aria-label={`与${opponentName}的论道擂台，移动走位躲避弹幕，右键或Shift墨影闪避，空格释放老祖神通`}
+            aria-label={`与${opponentName}的论道擂台。WASD 或方向键走位，Q 战技，E 弹反，Shift 闪避，空格释放神通`}
           />
 
           {/* Opening & Phase-2 Awakening Dialogue Banner */}
@@ -308,6 +335,38 @@ export function DuelStage({
         </div>
 
         <div className="duel-skill-controls">
+          {hud && (
+            <>
+              <button
+                type="button"
+                className={`duel-skill-btn is-dash ${skillReady ? 'is-ready' : ''}`}
+                disabled={!skillReady}
+                onClick={() => engineRef.current?.castStyleSkill()}
+                aria-keyshortcuts="Q"
+              >
+                <span className="duel-ult-fill" aria-hidden="true" style={{ width: `${100 * (1 - hud.skillCooldown / hud.skillMaxCooldown)}%` }} />
+                <Swords size={15} aria-hidden="true" />
+                <span className="duel-skill-text">
+                  <strong>{hud.skillName}</strong>
+                  <small className="num-tabular">{skillReady ? 'Q · 就绪' : `Q · ${hud.skillCooldown.toFixed(1)}s`}</small>
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`duel-skill-btn is-dash ${parryReady ? 'is-ready' : ''}`}
+                disabled={!parryReady}
+                onClick={() => engineRef.current?.triggerParry()}
+                aria-keyshortcuts="E"
+              >
+                <span className="duel-ult-fill" aria-hidden="true" style={{ width: `${100 * (1 - hud.parryCooldown / DUEL_PARRY_COOLDOWN)}%` }} />
+                <Shield size={15} aria-hidden="true" />
+                <span className="duel-skill-text">
+                  <strong>剑气弹反</strong>
+                  <small className="num-tabular">{parryReady ? 'E · 就绪' : `E · ${hud.parryCooldown.toFixed(1)}s`}</small>
+                </span>
+              </button>
+            </>
+          )}
           <button
             type="button"
             className={`duel-skill-btn is-dash ${dashReady ? 'is-ready' : ''}`}
@@ -347,7 +406,7 @@ export function DuelStage({
             <span className="duel-ult-fill" style={{ width: `${ragePct}%` }} aria-hidden="true" />
             <Zap size={16} aria-hidden="true" />
             <span className="duel-skill-text">
-              <strong>{ultReady && isCharging ? '神通打断！' : '老祖神通'}</strong>
+              <strong>{ultReady && charge ? '神通打断！' : '老祖神通'}</strong>
               <small className="num-tabular">{ultReady ? 'Space · 就绪' : `${ragePct}%`}</small>
             </span>
           </button>
@@ -357,7 +416,7 @@ export function DuelStage({
             className={`ink-action duel-assist-btn ${assisted ? 'is-on' : ''}`}
             aria-pressed={assisted}
             onClick={toggleAssist}
-            title="开启后将自动走位与满怒放神通，手动操作随时优先"
+            title="自动走位、战技、防御和神通。手动走位优先"
           >
             {assisted ? <Bot size={15} aria-hidden="true" /> : <MousePointer2 size={15} aria-hidden="true" />}
             <span>{assisted ? '辅助中' : '手动'}</span>

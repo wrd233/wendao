@@ -1,8 +1,8 @@
 import type { DuelView } from './DuelEngine';
 import { ROD_CAPTURE_RADIUS, type DuelArenaSpotKind } from './duelArena';
-import { DUEL_HIT_TONE, type DuelEffect } from './duelFeedback';
-import { DUEL_HEIGHT, DUEL_WIDTH, ENEMY_RADIUS, PLAYER_RADIUS, TURRET_RADIUS,
-  duelAngle, type DuelHazardShape, type DuelPoint } from './duelPatterns';
+import { DUEL_HIT_TONE, POJUN_FALL_TIME, type DuelEffect } from './duelFeedback';
+import { DUEL_CENTER as CENTER, DUEL_HEIGHT, DUEL_WIDTH, ENEMY_RADIUS, PLAYER_RADIUS, TURRET_RADIUS,
+  duelAlong, duelAngle, duelTideBounds, starBeamLine, type DuelArenaTheme, type DuelHazardShape, type DuelPoint } from './duelPatterns';
 
 const TAU = Math.PI * 2;
 const INK = '#111a22';
@@ -11,9 +11,19 @@ const GOLD = '#f4cd7c';
 const VERMILION = '#fa8872';
 const VIOLET = '#d4a5f4';
 const PAPER = '#fff4dc';
-const CENTER = { x: DUEL_WIDTH / 2, y: DUEL_HEIGHT / 2 };
+const PALETTES = {
+  ink:           ['#202c35', '#152029', '#090f17', '#9c87604d'],
+  sword:         ['#243739', '#172629', '#091418', '#88b5a56d'],
+  venom:         ['#30243b', '#23192e', '#110c1a', '#c08be864'],
+  five_elements: ['#2d3433', '#202a2c', '#11191c', '#d2b67f69'],
+  thunder:       ['#2d2c48', '#1a1d33', '#101019', '#aaa1e878'],
+  astral:        ['#202e48', '#171d32', '#0b1023', '#b3bcfb70'],
+  stone:         ['#3c3129', '#282323', '#141218', '#d4a87976'],
+  void:          ['#27283d', '#171a2a', '#0c0d17', '#9a95c475'],
+  ember:         ['#3c2527', '#2b1b24', '#170f18', '#da987c75'],
+} as const satisfies Record<DuelArenaTheme, readonly [string, string, string, string]>;
 
-const floors = new WeakMap<CanvasRenderingContext2D, { width: number; brush: CanvasGradient }>();
+const floors = new WeakMap<CanvasRenderingContext2D, { width: number; theme: DuelArenaTheme; brush: CanvasGradient }>();
 
 function circle(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, fill: boolean) {
   ctx.beginPath();
@@ -29,14 +39,15 @@ function line(ctx: CanvasRenderingContext2D, from: DuelPoint, to: DuelPoint) {
   ctx.stroke();
 }
 
-function arenaFloor(ctx: CanvasRenderingContext2D, phase: DuelView['hud']['phase']) {
+function arenaFloor(ctx: CanvasRenderingContext2D, phase: DuelView['hud']['phase'], theme: DuelArenaTheme) {
   let floor = floors.get(ctx);
-  if (floor?.width !== ctx.canvas.width) {
+  if (floor?.width !== ctx.canvas.width || floor.theme !== theme) {
     const brush = ctx.createRadialGradient(CENTER.x, CENTER.y, 20, CENTER.x, CENTER.y, 480);
-    brush.addColorStop(0, '#202c35');
-    brush.addColorStop(.58, '#152029');
-    brush.addColorStop(1, '#090f17');
-    floor = { width: ctx.canvas.width, brush };
+    const [inner, middle, outer] = PALETTES[theme];
+    brush.addColorStop(0, inner);
+    brush.addColorStop(.58, middle);
+    brush.addColorStop(1, outer);
+    floor = { width: ctx.canvas.width, theme, brush };
     floors.set(ctx, floor);
   }
   ctx.fillStyle = floor.brush;
@@ -46,7 +57,7 @@ function arenaFloor(ctx: CanvasRenderingContext2D, phase: DuelView['hud']['phase
   ctx.strokeRect(6, 6, DUEL_WIDTH - 12, DUEL_HEIGHT - 12);
 }
 
-function arenaCompass(ctx: CanvasRenderingContext2D, elapsed: number) {
+function arenaCompass(ctx: CanvasRenderingContext2D, elapsed: number, theme: DuelArenaTheme) {
   ctx.strokeStyle = '#7a6b4b40';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -58,7 +69,7 @@ function arenaCompass(ctx: CanvasRenderingContext2D, elapsed: number) {
   ctx.ellipse(CENTER.x, CENTER.y, 224, 134, 0, 0, TAU);
   ctx.stroke();
   ctx.setLineDash([]);
-  sigil(ctx, CENTER, 43, elapsed * .06, '#9c87604d');
+  sigil(ctx, CENTER, 43, elapsed * .06, PALETTES[theme][3]);
 }
 
 function sigil(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: number, angle: number, color: string) {
@@ -76,31 +87,118 @@ function sigil(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: number, 
   ctx.stroke();
 }
 
-function drawHazard(ctx: CanvasRenderingContext2D, shape: DuelHazardShape, warning: boolean, pulse: number) {
+function drawThreatLine(ctx: CanvasRenderingContext2D, from: DuelPoint, to: DuelPoint, radius: number,
+  color: string, warning: boolean, pulse: number) {
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+  ctx.globalAlpha = warning ? .23 : .56;
+  ctx.lineWidth = radius * 2;
+  line(ctx, from, to);
+  ctx.strokeStyle = warning ? color : PAPER;
+  ctx.globalAlpha = warning ? .60 + pulse * .40 : 1;
+  ctx.lineWidth = warning ? 2.4 : Math.max(3, radius * .55);
+  if (warning) ctx.setLineDash([12, 7]);
+  line(ctx, from, to);
+}
+
+function drawHazard(ctx: CanvasRenderingContext2D, shape: DuelHazardShape, warning: boolean, pulse: number, elapsed: number) {
   ctx.save();
-  if (warning) ctx.setLineDash([8, 6]);
-  if (shape.kind === 'zone') {
-    const poison = shape.color === 'poison';
-    const { x, y } = shape.center;
-    ctx.fillStyle = poison ? '#8238ad' : '#ab432c';
-    ctx.globalAlpha = warning ? .18 : .34;
-    circle(ctx, x, y, shape.radius, true);
-    ctx.globalAlpha = warning ? .55 + pulse * .35 : .88;
-    ctx.strokeStyle = poison ? VIOLET : VERMILION;
-    ctx.lineWidth = warning ? 2 : 3;
-    circle(ctx, x, y, shape.radius, false);
-    if (!warning) sigil(ctx, shape.center, shape.radius * .52, pulse, ctx.strokeStyle);
-  } else {
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = warning ? '#ee56444d' : '#f65848bb';
-    ctx.lineWidth = shape.radius * 2;
-    ctx.setLineDash([]);
-    line(ctx, shape.from, shape.to);
-    ctx.strokeStyle = warning ? VERMILION : PAPER;
-    ctx.globalAlpha = warning ? .60 + pulse * .40 : 1;
-    ctx.lineWidth = warning ? 2.4 : Math.max(3, shape.radius * .55);
-    if (warning) ctx.setLineDash([12, 7]);
-    line(ctx, shape.from, shape.to);
+  switch (shape.kind) {
+    case 'line':
+      drawThreatLine(ctx, shape.from, shape.to, shape.radius, shape.ink === 'thunder' ? '#beadfa'
+        : shape.ink === 'sword' ? '#f4ad80' : VERMILION, warning, pulse);
+      break;
+    case 'star_beam': {
+      const { from, to, radius } = starBeamLine(shape);
+      drawThreatLine(ctx, from, to, radius, '#c4b2ff', warning, pulse);
+      if (!warning) sigil(ctx, shape.center, 22, shape.angle, VIOLET);
+      break;
+    }
+    case 'zone': {
+      const { color, center: { x, y }, radius } = shape;
+      const tone = color === 'poison' ? VIOLET : color === 'thunder' ? '#c5b1ff' : color === 'quake' ? GOLD : VERMILION;
+      ctx.fillStyle = tone;
+      ctx.globalAlpha = warning ? .13 : .27;
+      circle(ctx, x, y, radius, true);
+      ctx.globalAlpha = warning ? .55 + pulse * .35 : .88;
+      ctx.strokeStyle = tone;
+      ctx.lineWidth = warning ? 2 : 3;
+      if (warning) ctx.setLineDash([8, 6]);
+      circle(ctx, x, y, radius, false);
+      if (!warning) sigil(ctx, shape.center, radius * .52, pulse, tone);
+      break;
+    }
+    case 'safe_eye': {
+      const { center, radius } = shape;
+      ctx.fillStyle = warning ? '#d04d344c' : '#f18b547d';
+      ctx.beginPath();
+      ctx.rect(0, 0, DUEL_WIDTH, DUEL_HEIGHT);
+      ctx.moveTo(center.x + radius, center.y);
+      ctx.arc(center.x, center.y, radius, 0, TAU);
+      ctx.fill('evenodd');
+      sigil(ctx, center, radius, elapsed * .6, JADE);
+      ctx.fillStyle = '#bdffe1';
+      ctx.font = '700 17px "Songti SC", serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('生门', center.x, center.y + 6);
+      break;
+    }
+    case 'ring': {
+      const { center: { x, y }, radius, gap, gapWidth, width } = shape;
+      const start = gap + gapWidth / 2;
+      const end = gap + TAU - gapWidth / 2;
+      ctx.strokeStyle = warning ? '#fabc7180' : '#f8d184b6';
+      ctx.lineWidth = warning ? 3 : width * 2;
+      if (warning) ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.arc(x, y, radius, start, end);
+      ctx.stroke();
+      ctx.strokeStyle = PAPER;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      if (gapWidth > 0) {
+        ctx.setLineDash([]);
+        ctx.strokeStyle = JADE;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, gap - gapWidth / 2, gap + gapWidth / 2);
+        ctx.stroke();
+      }
+      break;
+    }
+    case 'vortex': {
+      const { center, radius } = shape;
+      ctx.fillStyle = warning ? '#a070d52e' : '#44326893';
+      circle(ctx, center.x, center.y, radius, true);
+      sigil(ctx, center, radius, elapsed * -.9, VIOLET);
+      ctx.strokeStyle = VIOLET;
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) {
+        const angle = i * TAU / 5 - elapsed * 2.2;
+        const tip = duelAlong(center, angle, radius * .94);
+        const curve = duelAlong(center, angle - 1.42, radius * .68);
+        const end = duelAlong(center, angle - 1.9, radius * .34);
+        ctx.beginPath();
+        ctx.moveTo(tip.x, tip.y);
+        ctx.quadraticCurveTo(curve.x, curve.y, end.x, end.y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#110923';
+      circle(ctx, center.x, center.y, radius * .31, true);
+      break;
+    }
+    case 'tide': {
+      const { x, y, width, height } = duelTideBounds(shape.inset);
+      ctx.fillStyle = warning ? '#9e57bd50' : '#7d359c93';
+      ctx.beginPath();
+      ctx.rect(0, 0, DUEL_WIDTH, DUEL_HEIGHT);
+      ctx.rect(x, y, width, height);
+      ctx.fill('evenodd');
+      ctx.strokeStyle = VIOLET;
+      ctx.lineWidth = warning ? 1.8 : 3.6;
+      if (warning) ctx.setLineDash([8, 6]);
+      ctx.strokeRect(x, y, width, height);
+      break;
+    }
   }
   ctx.restore();
 }
@@ -157,7 +255,7 @@ function drawEffect(ctx: CanvasRenderingContext2D, effect: DuelEffect) {
       sigil(ctx, effect, 12 + radius * t, t * 2, VIOLET);
       break;
     case 'pojun': {
-      const drop = Math.max(0, 1 - t * 3) * 190;
+      const drop = Math.max(0, 1 - (effect.duration - effect.life) / POJUN_FALL_TIME) * 190;
       ctx.strokeStyle = GOLD;
       ctx.fillStyle = '#7f5023c9';
       ctx.lineWidth = 3;
@@ -271,10 +369,43 @@ function drawFighter(ctx: CanvasRenderingContext2D, point: DuelPoint, radius: nu
   ctx.restore();
 }
 
-function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number], bossAwake: boolean) {
+function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number], bossAwake: boolean, elapsed: number) {
   ctx.save();
   ctx.translate(shot.x, shot.y);
-  if (shot.kind === 'parry') {
+  if (shot.kind === 'orbit_blade') {
+    const radius = shot.radius;
+    ctx.rotate(elapsed * 18);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = GOLD;
+    circle(ctx, 0, 0, radius + 3, false);
+    ctx.fillStyle = VERMILION;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 1.6);
+    ctx.lineTo(radius * .62, -radius * .65);
+    ctx.lineTo(radius * 1.6, 0);
+    ctx.lineTo(radius * .62, radius * .65);
+    ctx.lineTo(0, radius * 1.6);
+    ctx.lineTo(-radius * .62, radius * .65);
+    ctx.lineTo(-radius * 1.6, 0);
+    ctx.lineTo(-radius * .62, -radius * .65);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = PAPER;
+    circle(ctx, 0, 0, radius * .33, true);
+  } else if (shot.art === 'rain') {
+    ctx.rotate(Math.atan2(shot.vy, shot.vx));
+    ctx.fillStyle = '#f888625e';
+    ctx.beginPath();
+    ctx.moveTo(16, 0);
+    ctx.lineTo(-20, -5);
+    ctx.lineTo(-47, 0);
+    ctx.lineTo(-20, 5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#ffdba4';
+    ctx.lineWidth = 2.6;
+    line(ctx, { x: -14, y: 0 }, { x: 14, y: 0 });
+  } else if (shot.kind === 'parry') {
     ctx.rotate(Math.atan2(shot.vy, shot.vx));
     ctx.strokeStyle = JADE;
     ctx.lineWidth = 3;
@@ -316,7 +447,7 @@ function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number]
       circle(ctx, size, -size * .29, 2.3, true);
     }
   } else {
-    ctx.fillStyle = shot.kind === 'reflection' || bossAwake ? VERMILION : VIOLET;
+    ctx.fillStyle = shot.art === 'void' ? '#ad8def' : shot.kind === 'reflection' || bossAwake ? VERMILION : VIOLET;
     ctx.globalAlpha = .26;
     circle(ctx, 0, 0, shot.radius + 4, true);
     ctx.globalAlpha = .92;
@@ -329,11 +460,19 @@ function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number]
 
 function drawTurret(ctx: CanvasRenderingContext2D, turret: DuelView['turrets'][number], elapsed: number) {
   const { x, y } = turret;
-  sigil(ctx, turret, TURRET_RADIUS, elapsed * .9, VIOLET);
-  ctx.fillStyle = '#35223e';
-  circle(ctx, x, y, TURRET_RADIUS - 2, true);
-  ctx.fillStyle = VIOLET;
-  circle(ctx, x, y, 4.2, true);
+  if (turret.kind === 'clone') {
+    sigil(ctx, turret, TURRET_RADIUS + 6, elapsed * -.6, '#c092e8a6');
+    ctx.save();
+    ctx.globalAlpha = .68;
+    drawFighter(ctx, turret, ENEMY_RADIUS, '#b57ba6', .12);
+    ctx.restore();
+  } else {
+    sigil(ctx, turret, TURRET_RADIUS, elapsed * .9, VIOLET);
+    ctx.fillStyle = '#35223e';
+    circle(ctx, x, y, TURRET_RADIUS - 2, true);
+    ctx.fillStyle = VIOLET;
+    circle(ctx, x, y, 4.2, true);
+  }
   ctx.fillStyle = INK;
   ctx.fillRect(x - 17, y - 25, 34, 4);
   ctx.fillStyle = VIOLET;
@@ -435,17 +574,17 @@ function drawDamage(ctx: CanvasRenderingContext2D, view: DuelView) {
 }
 
 export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
-  const { hud, player, opponent, elapsed, reducedMotion } = view;
+  const { hud, player, opponent, elapsed, reducedMotion, arenaTheme } = view;
   const ambient = reducedMotion ? 0 : elapsed;
   const pulse = .5 + .5 * Math.sin(ambient * 18);
-  arenaFloor(ctx, hud.phase);
+  arenaFloor(ctx, hud.phase, arenaTheme);
   ctx.save();
   if (view.shake > 0) {
     const amplitude = view.shake / .09 * 2.2;
     ctx.translate(Math.sin(elapsed * 195) * amplitude, Math.cos(elapsed * 161) * amplitude * .68);
   }
-  arenaCompass(ctx, ambient);
-  for (const { shape, warning } of view.hazards) drawHazard(ctx, shape, warning, pulse);
+  arenaCompass(ctx, ambient, arenaTheme);
+  for (const { shape, warning } of view.hazards) drawHazard(ctx, shape, warning, pulse, ambient);
   for (const rod of view.arenaRods) drawArenaRod(ctx, rod);
   if (view.arenaSpot) drawArenaSpot(ctx, view.arenaSpot, ambient);
   if (view.field) drawField(ctx, view.field, ambient);
@@ -453,13 +592,16 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
   for (const effect of view.feedback.effects) drawEffect(ctx, effect);
   if (!reducedMotion) {
     ctx.save();
-    const trail = view.dashTrail;
-    for (let i = 0; i < trail.length; i++) {
-      ctx.globalAlpha = view.dashTrailTimeLeft / .23 * (i + 1) / trail.length * .5;
-      drawFighter(ctx, trail[i], PLAYER_RADIUS, JADE, .25);
+    if (view.dashTrailTimeLeft > 0) {
+      const trail = view.dashTrail;
+      for (let i = 0; i < trail.length; i++) {
+        ctx.globalAlpha = view.dashTrailTimeLeft / .23 * (i + 1) / trail.length * .5;
+        drawFighter(ctx, trail[i], PLAYER_RADIUS, JADE, .25);
+      }
     }
     for (const actor of [player, opponent]) {
       const pace = Math.hypot(actor.vx, actor.vy);
+      if (pace < 5) continue;
       ctx.globalAlpha = Math.min(.36, pace / 850);
       const lag = Math.min(.085, 23 / pace);
       drawFighter(ctx, { x: actor.x - actor.vx * lag, y: actor.y - actor.vy * lag },
@@ -478,7 +620,7 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
     ctx.restore();
   }
   if (view.ultimateFlash > 0) sigil(ctx, player, 25 + (1 - view.ultimateFlash / .42) * 108, ambient, GOLD);
-  for (const shot of view.shots) drawShot(ctx, shot, hud.phase === 2);
+  for (const shot of view.shots) drawShot(ctx, shot, hud.phase === 2, ambient);
   if (hud.charging || hud.reflectTimeLeft > 0 || hud.stunTimeLeft > 0 || hud.staggerTimeLeft > 0 || hud.phase === 2) {
     const color = hud.staggerTimeLeft > 0 || hud.stunTimeLeft > 0 ? JADE : hud.charging || hud.reflectTimeLeft > 0 ? GOLD : VERMILION;
     sigil(ctx, opponent, ENEMY_RADIUS + 9 + pulse * 3, ambient, color);
@@ -488,6 +630,7 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
     Math.max(-.35, Math.min(.35, opponent.vx * .0015)));
   if (view.playerShield) drawWard(ctx, player, 27, view.playerShield, ambient);
   if (view.bodyWardLeft > 0) drawWard(ctx, player, 40, 'lotus', ambient);
+  if (view.poisoned) sigil(ctx, player, PLAYER_RADIUS + 10, ambient, VIOLET);
   if (hud.counterTimeLeft > 0) sigil(ctx, player, PLAYER_RADIUS + 8, ambient, GOLD);
   drawFighter(ctx, player, PLAYER_RADIUS, player.flash > 0 ? '#ffffff' : '#80cfb9',
     Math.max(-.36, Math.min(.36, player.vx * .0018)));
