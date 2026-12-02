@@ -13,6 +13,7 @@ export type DuelPatternId = 'spiral_barrage' | 'blink_slash' | 'hazard_zones' | 
   'sword_rain' | 'thunder_pillars' | 'toxic_tide' | 'star_beams';
 
 export type DuelArenaTheme = 'ink' | 'sword' | 'venom' | 'five_elements' | 'thunder' | 'astral' | 'stone' | 'void' | 'ember';
+export type SchoolExamRule = 'sword_aura' | 'vajra_bell' | 'thunder_pillar' | 'venom_tide' | 'array_nodes';
 
 export interface DuelPoint { x: number; y: number }
 
@@ -31,6 +32,7 @@ export interface DuelOpponent {
   daoPressureTier?: DaoPressureTier;
   arenaMechanic?: DuelArenaMechanic;
   arenaTheme?: DuelArenaTheme;
+  schoolRule?: SchoolExamRule;
 }
 
 export type DuelHazardShape =

@@ -8525,3 +8525,18 @@ body { min-height: 0; }
 .v9-branch-btn small { font-size: .74rem; color: var(--ink-soft); }
 .v9-lock-btn { padding: .12rem .36rem; min-height: 1.5rem; font-size: .72rem; gap: .16rem; margin-left: auto; }
 .v9-lock-btn.is-locked { border-color: #f0c368bb; color: #ffe7a8; background: #443118cc; }
+.v9-tier-bar { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.v9-pact-box { display: grid; gap: .38rem; }
+.v9-pact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .32rem; }
+.v9-pact-pill { text-align: left; display: grid; gap: .08rem; padding: .36rem .48rem; border-radius: .4rem; border: 1px solid #9e8a6244; background: #101920; color: #e2d4b5; cursor: pointer; }
+.v9-pact-pill strong { font-size: .78rem; color: #f4d694; }
+.v9-pact-pill small { font-size: .7rem; color: var(--ink-soft); line-height: 1.3; }
+.v9-pact-pill.is-on { border-color: #f07b64cc; background: linear-gradient(135deg, #4b1d1d99, #24151a99); color: #ffe0d6; }
+.v9-boon-overlay { display: grid; place-items: center; padding: 1rem; height: 100%; }
+.v9-boon-card { width: min(100%, 42rem); display: grid; gap: .65rem; padding: 1rem; border-radius: .65rem; border: 1px solid #e6be6c80; background: linear-gradient(155deg, #1b242cee, #0e161cf2); text-align: center; justify-items: center; }
+.v9-boon-grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.v9-boon-option { display: grid; gap: .28rem; align-content: start; text-align: left; padding: .62rem; border-radius: .5rem; border: 1px solid #d5b26f55; background: #121e26; color: #f0e4c8; cursor: pointer; }
+.v9-boon-option:hover { border-color: #f4cf7a; background: #1e2d35; }
+.v9-boon-option small { font-size: .75rem; color: var(--ink-soft); line-height: 1.4; }
+.v9-active-boons { display: flex; flex-wrap: wrap; gap: .25rem; padding: .2rem .5rem 0; justify-content: center; }
+@media (max-width: 640px) { .v9-boon-grid, .v9-pact-grid { grid-template-columns: 1fr; } }

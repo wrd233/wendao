@@ -154,7 +154,7 @@ it('五秘境与五仙尊按规格出招，其他宿敌与天骄均有独立招�
   ]);
   const mirrors = (Object.keys(DUEL_STYLE_SKILLS) as DuelStyle[]).map((style) => heartDemonChallenger(5, style));
   const story = STORY_CHAPTERS.map(({ opponent }) => opponent);
-  for (const [group, count] of [[karma, 5], [ranks, 5], [mirrors, 5], [story, 12], [ARENA_MASTERS, 15]] as const) {
+  for (const [group, count] of [[karma, 5], [ranks, 5], [mirrors, 5], [story, 12], [ARENA_MASTERS, 18]] as const) {
     expect(group).toHaveLength(count);
     expect(new Set(group.map(({ patterns }) => patterns.join(','))).size).toBe(count);
     expect(group.every(({ patterns, arenaTheme }) => patterns.length === 4 && new Set(patterns).size === 4 && arenaTheme)).toBe(true);

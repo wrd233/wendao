@@ -88,6 +88,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     gacha: state.gacha, immortalSeekTokens: state.immortalSeekTokens, longevityChests: state.longevityChests,
     longevityChestProgressSec: state.longevityChestProgressSec,
     defeatedMasters: state.defeatedMasters, arenaGauntletWins: state.arenaGauntletWins,
+    arenaPactClears: state.arenaPactClears,
     pendingCuratedPick: state.pendingCuratedPick, queuedCuratedPicks: state.queuedCuratedPicks,
     sceneIntrosSeen: state.sceneIntrosSeen, caveBlueprint: state.caveBlueprint,
     historicalRelics: state.historicalRelics, historicalTechniques: state.historicalTechniques,

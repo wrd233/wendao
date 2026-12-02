@@ -198,7 +198,7 @@ export function DuelStage({
   const actionsEnabled = !!hud && !result && !paused;
   const dashReady = actionsEnabled && dashCd === 0;
   const dashCdPct = Math.max(0, Math.min(100, (dashCd / DASH_COOLDOWN_MAX) * 100));
-  const ultReady = actionsEnabled && ragePct >= 100;
+  const ultReady = actionsEnabled && !hud?.forbidUltimate && ragePct >= 100;
   const skillCd = hud?.skillCooldown ?? 0;
   const skillMaxCd = Math.max(0.1, hud?.skillMaxCooldown ?? 1);
   const skillReady = actionsEnabled && skillCd === 0;
@@ -212,6 +212,9 @@ export function DuelStage({
   const isCountering = (hud?.counterTimeLeft ?? 0) > 0;
 
   const topAlerts: Array<{ key: string; cls: string; text: string }> = [];
+  if (hud?.ruleBadge) {
+    topAlerts.push({ key: 'rule', cls: 'is-gold', text: hud.ruleBadge });
+  }
   if (isReflecting) {
     topAlerts.push({ key: 'reflect', cls: 'is-reflect', text: '金钟反伤' });
   } else if (staggered && hud) {
@@ -432,8 +435,8 @@ export function DuelStage({
             <kbd className="duel-keycap" aria-hidden="true">Space</kbd>
             <Zap size={14} aria-hidden="true" />
             <span className="duel-skill-text">
-              <strong>{ultReady && charge ? '打断！' : '神通'}</strong>
-              <small className="num-tabular">{ultReady ? '满怒' : `${ragePct}%`}</small>
+              <strong>{hud?.forbidUltimate ? '已封禁' : ultReady && charge ? '打断！' : '神通'}</strong>
+              <small className="num-tabular">{hud?.forbidUltimate ? '血契' : ultReady ? '满怒' : `${ragePct}%`}</small>
             </span>
           </button>
 

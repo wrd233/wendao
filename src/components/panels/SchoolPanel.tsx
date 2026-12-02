@@ -7,12 +7,12 @@ import { ItemTile } from '../visuals/ItemTile';
 import { BAZAAR_PRODUCT_MAP } from '../../data/bazaar';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import {
-  MAX_SCHOOL_RANK, SCHOOL_LIST, SCHOOL_RANK_TITLES, SCHOOLS, schoolMinRealm, schoolRankScale,
+  MAX_SCHOOL_RANK, SCHOOL_EXAM_RULES, SCHOOL_LIST, SCHOOL_RANK_PERKS, SCHOOL_RANK_TITLES, SCHOOLS, schoolMinRealm, schoolRankScale,
   type SchoolId, type SchoolRank,
 } from '../../data/schools';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
-import { nextSchoolDuel, schoolAdmission, schoolTrialProgress } from '../../engine/schoolEngine';
+import { nextSchoolDuel, schoolAdmission, schoolDuelStatus, schoolTrialProgress } from '../../engine/schoolEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
@@ -103,7 +103,11 @@ export function SchoolPanel() {
   const currentRank = state.schoolRank;
   const currentRankTitle = currentRank > 0 ? SCHOOL_RANK_TITLES[currentRank - 1] : '记名弟子';
   const currentScale = schoolRankScale(currentRank);
-  const nextDuel = nextSchoolDuel(state);
+  const duelGate = schoolDuelStatus(state);
+  const nextDuel = duelGate.gate;
+  const examRule = activeId ? SCHOOL_EXAM_RULES[activeId] : null;
+  const rankPerks = activeId ? SCHOOL_RANK_PERKS[activeId] : [];
+  const nextPerk = nextDuel ? rankPerks.find((p) => p.rank === nextDuel.nextRank) : null;
   const trials = schoolTrialProgress(state, cave);
   const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
 
@@ -262,8 +266,11 @@ export function SchoolPanel() {
                   {state.earnedSchoolSeals.includes(activeId) && (
                     <span className="ink-tag ink-tag-jade">道印成</span>
                   )}
+                  {state.schoolGrandmasterCleared?.includes(activeId) && (
+                    <span className="ink-tag ink-tag-gold">镇派圣印</span>
+                  )}
                 </div>
-                <p className="school-hall-epithet">{activeTheme.epithet}</p>
+                <p className="school-hall-epithet">{activeTheme.epithet}{examRule ? ` · ${examRule.title}` : ''}</p>
               </div>
               <button
                 type="button"
@@ -275,13 +282,19 @@ export function SchoolPanel() {
             </div>
           </section>
 
-          <section className="school-rank-section" aria-label="门派五阶大比">
+          <section className="school-rank-section" aria-label="门派六阶考校">
             <div className="school-rank-head">
-              <h4><Crown size={14} aria-hidden="true" />五阶大比</h4>
+              <h4><Crown size={14} aria-hidden="true" />六阶考校 · 镇派改造</h4>
               <span className="school-rank-scale num-tabular">
                 当前职阶 <strong>{currentRankTitle}</strong> · 本门特权 <strong>×{currentScale.toFixed(2)}</strong>
               </span>
             </div>
+
+            {examRule && (
+              <p className="v9-depth-note">
+                <strong>门规 · {examRule.title}：</strong>{examRule.desc}
+              </p>
+            )}
 
             <ol className="school-rank-ladder" aria-label="职阶阶梯">
               {SCHOOL_RANK_TITLES.map((title, idx) => {
@@ -289,17 +302,18 @@ export function SchoolPanel() {
                 const reached = currentRank >= rankNum;
                 const isCurrent = currentRank === rankNum;
                 const isNext = nextDuel?.nextRank === rankNum;
-                const scale = schoolRankScale(rankNum);
+                const perk = rankPerks.find((p) => p.rank === rankNum);
                 return (
                   <li
                     key={title}
+                    title={perk?.label}
                     className={`school-rank-step ${reached ? 'is-reached' : ''} ${isCurrent ? 'is-current' : ''} ${isNext ? 'is-next' : ''}`}
                   >
                     <span className="school-rank-node" aria-hidden="true">
                       {reached ? <Check size={12} /> : rankNum}
                     </span>
                     <strong>{title}</strong>
-                    <small className="num-tabular">×{scale.toFixed(2)}</small>
+                    <small className="num-tabular">{rankNum === 6 ? '法相' : `×${schoolRankScale(rankNum).toFixed(2)}`}</small>
                   </li>
                 );
               })}
@@ -313,13 +327,13 @@ export function SchoolPanel() {
                       晋升 {SCHOOL_RANK_TITLES[nextDuel.nextRank - 1]}
                     </span>
                     <strong>守关：{nextDuel.name}</strong>
-                    <span className="school-duel-boost num-tabular">
-                      特权 ×{currentScale.toFixed(2)} → ×{schoolRankScale(nextDuel.nextRank).toFixed(2)}
-                    </span>
+                    {nextDuel.isGrandmaster && <span className="ink-tag ink-tag-gold">掌门法相 · 二阶段</span>}
                   </div>
+                  {nextPerk && <p className="v9-depth-note"><strong>升阶改造：</strong>{nextPerk.label}</p>}
                   <div className="school-duel-sub">
                     <span className="school-duel-rewards num-tabular">
                       首胜：悟道点 +{nextDuel.talentPoints} · 寻仙令 +{nextDuel.tokens}
+                      {nextDuel.isGrandmaster ? ' · 跨世镇派绝学印记' : ''}
                     </span>
                     <div className="school-duel-patterns">
                       {nextDuel.patterns.map((p) => (
@@ -330,17 +344,23 @@ export function SchoolPanel() {
                 </div>
                 <button
                   type="button"
-                  className="ink-primary glow-gold-ready school-duel-btn"
+                  disabled={!duelGate.unlocked}
+                  className={`ink-primary school-duel-btn ${duelGate.unlocked ? 'glow-gold-ready' : ''}`}
                   onClick={handleStartRankDuel}
                 >
-                  <Swords size={15} aria-hidden="true" />登台大比
+                  <Swords size={15} aria-hidden="true" />
+                  {duelGate.unlocked
+                    ? (nextDuel.isGrandmaster ? '迎战法相' : '登台考校')
+                    : duelGate.missingRealm !== null
+                      ? `需${getRealmByIndex(duelGate.missingRealm).name}`
+                      : '先完前阶秘试'}
                 </button>
               </div>
             ) : (
               <div className="school-duel-bar is-maxed">
                 <span className="school-rank-max-seal">
                   <Crown size={14} aria-hidden="true" />
-                  已登「{SCHOOL_RANK_TITLES[MAX_SCHOOL_RANK - 1]}」· 本门特权 ×{schoolRankScale(MAX_SCHOOL_RANK).toFixed(2)} 圆满
+                  已证「{SCHOOL_RANK_TITLES[MAX_SCHOOL_RANK - 1]}」· {activeSchool.grandmasterMark}
                 </span>
               </div>
             )}

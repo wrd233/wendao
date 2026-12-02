@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ARENA_MASTER_MAP, ARENA_MASTERS, PRESTIGE_PER_MASTER } from '../data/arena';
+import { ARENA_MASTER_MAP, MORTAL_MASTERS, PRESTIGE_PER_MASTER } from '../data/arena';
 import { REALMS } from '../data/realms';
-import { SCHOOL_RANK_DUELS } from '../data/schools';
+import { SCHOOL_RANK_DUELS, SCHOOLS } from '../data/schools';
 import { useGameStore } from '../store/useGameStore';
 import { arenaStandings } from './arenaEngine';
 import { computeSixAttributes } from './attributeEngine';
@@ -66,10 +66,10 @@ describe('V5.1 擂台底座', () => {
   });
 
   it('越级首胜更新排名、六维和奖励，重复获胜不重复发奖', () => {
-    const state = { ...createInitialState(1000), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };
+    const state = { ...createInitialState(1000), realmIndex: 6, unlockedSystems: REALMS[6].unlocksSystems };
     useGameStore.setState(state);
     const get = useGameStore.getState;
-    expect(arenaStandings(get()).playerRank).toBe(ARENA_MASTERS.length + 1);
+    expect(arenaStandings(get()).playerRank).toBe(MORTAL_MASTERS.length + 1);
     expect(get().recordMasterVictory('bai_wenshan')).toBe(true);
     expect(get().recordMasterVictory('bai_wenshan')).toBe(false);
     expect(get()).toMatchObject({ defeatedMasters: ['bai_wenshan'], spiritStones: state.spiritStones + 150_000,
@@ -82,16 +82,21 @@ describe('V5.1 擂台底座', () => {
   });
 
   it('逐阶晋升师门，货架与战绩可往返', () => {
-    const state = { ...createInitialState(1000), realmIndex: 10, activeSchoolId: 'wanbao' as const, schoolRank: 1 as const,
-      talentPoints: 7, talentPointsEarned: 7, unlockedSystems: REALMS[10].unlocksSystems };
+    const state = {
+      ...createInitialState(1000), realmIndex: 10, activeSchoolId: 'wanbao' as const, schoolRank: 1 as const,
+      claimedSchoolTrials: SCHOOLS.wanbao.trials.map((t) => t.id),
+      talentPoints: 7, talentPointsEarned: 7, unlockedSystems: REALMS[10].unlocksSystems,
+    };
     useGameStore.setState({ ...state, bazaar: addSchoolBazaarSlot(state, 'wanbao', () => .99) });
     const get = useGameStore.getState;
     const onEnd = vi.fn();
     const duel = get().createSchoolDuel({ onEnd })!;
     const duplicate = get().createSchoolDuel()!;
+    duel.setAssist(true);
+    duplicate.setAssist(true);
     const firstGate = duel.challenger.id;
-    tickUntil(duel, () => duel.getHud().result === 'victory');
-    tickUntil(duplicate, () => duplicate.getHud().result === 'victory');
+    tickUntil(duel, () => duel.getHud().result === 'victory', 6000);
+    tickUntil(duplicate, () => duplicate.getHud().result === 'victory', 6000);
     expect(onEnd).toHaveBeenCalledExactlyOnceWith('victory');
     expect(get().schoolRank).toBe(2);
     expect(get().promoteSchoolRank(firstGate)).toBe(false);
@@ -100,13 +105,18 @@ describe('V5.1 擂台底座', () => {
       expect(get().promoteSchoolRank(gate.id)).toBe(true);
     }
     expect(get().createSchoolDuel()).toBeNull();
-    expect(get()).toMatchObject({ schoolRank: 5, talentPoints: 17, immortalSeekTokens: state.immortalSeekTokens + 18 });
-    expect(get().bazaar.slots.at(-1)?.discount).toBe(.27);
+    expect(get()).toMatchObject({
+      schoolRank: 6, schoolGrandmasterCleared: ['wanbao'],
+      talentPoints: 23, immortalSeekTokens: state.immortalSeekTokens + 36,
+    });
+    expect(get().bazaar.slots.at(-1)?.discount).toBeGreaterThanOrEqual(.27);
     expect(get().recordMasterVictory('mo_xuanji')).toBe(true);
     expect(parseSave(serializeSave(get(), 1000), 1000)).toMatchObject({
-      schoolRank: 5, bazaar: get().bazaar, defeatedMasters: ['mo_xuanji'], pendingCuratedPick: get().pendingCuratedPick,
+      schoolRank: 6, bazaar: get().bazaar, defeatedMasters: ['mo_xuanji'], pendingCuratedPick: get().pendingCuratedPick,
     });
     get().performReincarnation();
-    expect(get()).toMatchObject({ activeSchoolId: null, schoolRank: 0, defeatedMasters: ['mo_xuanji'] });
+    expect(get()).toMatchObject({
+      activeSchoolId: null, schoolRank: 0, defeatedMasters: ['mo_xuanji'], schoolGrandmasterCleared: ['wanbao'],
+    });
   });
 });

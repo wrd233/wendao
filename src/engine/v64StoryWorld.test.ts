@@ -96,24 +96,29 @@ describe('V6.4 长生志与江湖', () => {
     expect(recordSectDefense(next, 1)).toBeNull();
   });
 
-  it('连斩实际运行三场 1v1，继承血量并于胜后补回上限三成', () => {
+  it('连斩实际运行五场 1v1，继承血量与怒气并于胜后三选一悟道签', () => {
     const rivals = arenaGauntletOpponents(4).map((enemy) => ({ ...enemy, damage: 0, speed: 0, maxHp: 100 }));
     const clear = vi.fn();
     const gauntlet = new ArenaGauntlet(rivals, { primaryStyle: 'sword', maxHp: 100, swordDamage: 200,
       swordInterval: .1, ultimateDamage: 24, damageReduction: 0 }, clear, undefined);
-    for (let stage = 0; stage < 3; stage++) {
+    for (let stage = 0; stage < 5; stage++) {
       const duel = gauntlet.nextDuel()!;
       duel.setAssist(true);
-      expect(duel.getHud().playerHp).toBe(stage === 1 ? 75 : 100);
+      expect(duel.getHud().playerHp).toBe(stage === 1 ? 67 : stage === 2 ? 89 : 100);
       if (stage === 0) {
         const source = duel.getView().opponent;
         (duel as unknown as { hitPlayer(damage: number, from: typeof source): void }).hitPlayer(55, source);
       }
       for (let frame = 0; frame < 240 && !duel.getHud().result; frame++) duel.step();
       expect(duel.getHud().result).toBe('victory');
+      const pending = gauntlet.getView().pendingBoons;
+      if (stage < 4) {
+        expect(pending).toHaveLength(3);
+        expect(gauntlet.pickBoon(pending[0].id)).toBe(true);
+      }
     }
     expect(clear).toHaveBeenCalledOnce();
-    expect(gauntlet.getView()).toMatchObject({ result: 'victory', stage: 3 });
+    expect(gauntlet.getView()).toMatchObject({ result: 'victory', stage: 5 });
     expect(gauntlet.nextDuel()).toBeNull();
   });
 

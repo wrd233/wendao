@@ -1,20 +1,35 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Award, Flame, Gem, Heart, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
+import { Award, Flame, Gem, Heart, Lock, ShieldAlert, Sparkles, Swords, Trophy } from 'lucide-react';
 import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import {
   ARENA_GAUNTLET,
   ARENA_MASTERS,
   ARENA_MASTER_MAP,
+  ARENA_PACTS,
+  ARENA_TIERS,
+  MORTAL_MASTERS,
   PRESTIGE_PER_MASTER,
   arenaGauntletOpponents,
+  type ArenaPactId,
+  type ArenaTierId,
+  type GauntletBoon,
+  type GauntletBoonId,
   type MasterId,
 } from '../../data/arena';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
 import { getRealmByIndex } from '../../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
-import { arenaStandings, gauntletPayout, type ArenaGauntlet } from '../../engine/arenaEngine';
+import {
+  arenaMasterUnlocked,
+  arenaStandings,
+  arenaTierUnlocked,
+  gauntletPayout,
+  pactRewardPreview,
+  type ArenaGauntlet,
+  type GauntletMode,
+} from '../../engine/arenaEngine';
 import { calamityTokenReward, daoPressure, karmaBattleProfile } from '../../engine/karmaEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { useGameStore } from '../../store/useGameStore';
@@ -48,16 +63,10 @@ function specialRewards({ reward }: ArenaMasterEntry, firstEver: boolean) {
 }
 
 function defeatAdvice(master: ArenaMasterEntry, playerRealm: number): string {
-  if (master.realmIndex > playerRealm) {
-    return '对手境界高于当前，可先归山破境淬体、调洞府阵法或寻宝升星后再来挑战。';
-  }
-  if (master.patterns.includes('golden_reflect')) {
-    return '对手开启金钟反伤时宜走位暂避，也可先归山淬体、改洞府剑阵或寻宝升星后再战。';
-  }
-  if (master.patterns.includes('turret_summon')) {
-    return '可先清掉两侧墨傀炮台再压血线，或归山淬体、强化法宝星阶后再战。';
-  }
-  return '可先归山淬体、改洞府剑阵或寻宝升星后再战，墨影闪避穿弹可触发「破绽」增伤。';
+  if (master.realmIndex > playerRealm) return '对手境界高于当前，可先归山破境淬体、调洞府阵法或寻宝升星后再来挑战。';
+  if (master.patterns.includes('golden_reflect')) return '对手开启金钟反伤时宜走位暂避，善用 Q 战技与 E 弹反破定。';
+  if (master.patterns.includes('turret_summon')) return '先清两侧阵眼傀儡再压本体血线，墨影闪避可触发「破绽」增伤。';
+  return '可调整本命祭炼与功法大成秘诀，善用 E 弹反与闪避破绽破局。';
 }
 
 function patternTone(pattern: DuelPatternId): string {
@@ -69,52 +78,73 @@ function patternTone(pattern: DuelPatternId): string {
 
 interface ActiveDuelState {
   masterId: MasterId;
+  pacts: ArenaPactId[];
   runKey: number;
   wasFirstWin: boolean;
   wasFirstEver: boolean;
   rankBefore: number;
+  pactReward: ReturnType<typeof pactRewardPreview>;
 }
 
 interface ActiveGauntletState {
+  mode: GauntletMode;
   runKey: number;
   stage: number;
   wasFirstClear: boolean;
-  payout: ReturnType<typeof gauntletPayout>;
-  opponents: readonly ArenaMasterEntry[];
+  activeBoons: readonly GauntletBoon[];
+  pendingBoons: readonly GauntletBoon[];
+  finished: 'victory' | 'defeat' | null;
 }
 
 export function ArenaPanel() {
   const { openSheet } = useSceneUi();
   const realmIndex = useGameStore((s) => s.realmIndex);
+  const ascensionCount = useGameStore((s) => s.ascensionCount);
   const defeatedMasters = useGameStore((s) => s.defeatedMasters);
   const lifeDefeatedMasters = useGameStore((s) => s.lifeDefeatedMasters);
+  const arenaPactClears = useGameStore((s) => s.arenaPactClears);
   const gauntletWins = useGameStore((s) => s.lifeGauntletWins);
   const totalGauntletWins = useGameStore((s) => s.arenaGauntletWins);
   const karma = useGameStore(useShallow(karmaBattleProfile));
   const pendingPicks = useGameStore((s) => (s.pendingCuratedPick ? 1 + s.queuedCuratedPicks.length : 0));
 
+  const tierState = useMemo(
+    () => ({ realmIndex, ascensionCount, defeatedMasters, lifeDefeatedMasters }),
+    [realmIndex, ascensionCount, defeatedMasters, lifeDefeatedMasters],
+  );
   const standings = useMemo(() => arenaStandings({ defeatedMasters, lifeDefeatedMasters }), [defeatedMasters, lifeDefeatedMasters]);
   const rankById = useMemo(
-    () => Object.fromEntries(standings.masters.map((m) => [m.id, m.rank])) as Record<MasterId, number>,
+    () => Object.fromEntries([...standings.masters, ...standings.xianMasters].map((m) => [m.id, m.rank])) as Record<MasterId, number>,
     [standings],
   );
   const defeatedSet = useMemo(() => new Set<MasterId>(lifeDefeatedMasters), [lifeDefeatedMasters]);
   const nextUndefeated = useMemo(
-    () => ARENA_MASTERS.find((m) => !defeatedSet.has(m.id)) ?? ARENA_MASTERS[ARENA_MASTERS.length - 1],
-    [defeatedSet],
+    () => ARENA_MASTERS.find((m) => arenaMasterUnlocked(tierState, m.id) && !defeatedSet.has(m.id)) ?? MORTAL_MASTERS[0],
+    [defeatedSet, tierState],
   );
 
   const [mode, setMode] = useState<'ladder' | 'gauntlet'>('ladder');
+  const [tierTab, setTierTab] = useState<ArenaTierId>(() => nextUndefeated.tier);
+  const [gauntletMode, setGauntletMode] = useState<GauntletMode>('five');
   const [selectedId, setSelectedId] = useState<MasterId>(() => nextUndefeated.id);
+  const [selectedPacts, setSelectedPacts] = useState<ArenaPactId[]>([]);
   const [activeDuel, setActiveDuel] = useState<ActiveDuelState | null>(null);
   const [activeGauntlet, setActiveGauntlet] = useState<ActiveGauntletState | null>(null);
   const gauntletRef = useRef<ArenaGauntlet | null>(null);
 
   useEffect(() => () => { gauntletRef.current?.abandon(); }, []);
 
-  const selectedMaster = ARENA_MASTER_MAP[selectedId] ?? nextUndefeated;
+  const tierMasters = useMemo(() => ARENA_MASTERS.filter((m) => m.tier === tierTab), [tierTab]);
+  const selectedMaster = ARENA_MASTER_MAP[selectedId] ?? tierMasters[0] ?? nextUndefeated;
+  const selectedTierInfo = ARENA_TIERS.find((t) => t.id === selectedMaster.tier)!;
+  const selectedUnlocked = arenaMasterUnlocked(tierState, selectedMaster.id);
   const selectedDefeated = defeatedSet.has(selectedMaster.id);
   const selectedHistoricalVictory = defeatedMasters.includes(selectedMaster.id);
+  const canUsePacts = selectedDefeated || selectedHistoricalVictory;
+  const pactBest = arenaPactClears?.[selectedMaster.id] ?? 0;
+  const activePacts = canUsePacts ? selectedPacts : [];
+  const pactPreview = pactRewardPreview(selectedMaster.id, activePacts.length, karma.calamityLevel, activePacts.length > pactBest);
+
   const selectedRank = rankById[selectedMaster.id];
   const selectedPrizes = specialRewards(selectedMaster, !selectedHistoricalVictory);
   const selectedPressure = daoPressure(selectedMaster.daoPressureTier ?? 0, karma);
@@ -122,38 +152,73 @@ export function ArenaPanel() {
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
 
   const gauntletUnlocked = realmIndex >= ARENA_GAUNTLET.unlockRealm;
-  const nextPayout = gauntletPayout(realmIndex, gauntletWins, karma.calamityLevel);
+  const nextPayout = gauntletPayout(realmIndex, gauntletWins, karma.calamityLevel, ARENA_GAUNTLET.length);
   const gauntletLineup = useMemo(() => arenaGauntletOpponents(realmIndex), [realmIndex]);
 
-  function startDuel(masterId: MasterId) {
+  function selectTier(nextTier: ArenaTierId) {
+    setTierTab(nextTier);
+    const list = ARENA_MASTERS.filter((m) => m.tier === nextTier);
+    if (list.length && !list.some((m) => m.id === selectedId)) {
+      const target = list.find((m) => !defeatedSet.has(m.id)) ?? list[0];
+      setSelectedId(target.id);
+      setSelectedPacts([]);
+    }
+  }
+
+  function togglePact(id: ArenaPactId) {
+    setSelectedPacts((prev) => prev.includes(id) ? prev.filter((p) => p !== id) : [...prev, id]);
+  }
+
+  function startDuel(masterId: MasterId, pacts: ArenaPactId[] = []) {
     setSelectedId(masterId);
+    const prevBest = useGameStore.getState().arenaPactClears?.[masterId] ?? 0;
     setActiveDuel((prev) => ({
       masterId,
+      pacts,
       runKey: (prev?.runKey ?? 0) + 1,
       wasFirstWin: !defeatedSet.has(masterId),
       wasFirstEver: !defeatedMasters.includes(masterId),
       rankBefore: standings.playerRank,
+      pactReward: pactRewardPreview(masterId, pacts.length, karma.calamityLevel, pacts.length > prevBest),
     }));
   }
 
   function exitDuel() {
-    const nextTarget = ARENA_MASTERS.find((m) => !useGameStore.getState().lifeDefeatedMasters.includes(m.id));
-    if (nextTarget) setSelectedId(nextTarget.id);
+    const curState = useGameStore.getState();
+    const nextTarget = ARENA_MASTERS.find((m) => arenaMasterUnlocked(curState, m.id) && !curState.lifeDefeatedMasters.includes(m.id));
+    if (nextTarget) {
+      setSelectedId(nextTarget.id);
+      setTierTab(nextTarget.tier);
+    }
     setActiveDuel(null);
   }
 
-  function startGauntlet() {
+  function startGauntlet(chosenMode: GauntletMode) {
     gauntletRef.current?.abandon();
-    const instance = useGameStore.getState().createArenaGauntlet();
+    const instance = useGameStore.getState().createArenaGauntlet(chosenMode);
     if (!instance) return;
     gauntletRef.current = instance;
     setActiveGauntlet((prev) => ({
+      mode: chosenMode,
       runKey: (prev?.runKey ?? 0) + 1,
       stage: 0,
       wasFirstClear: useGameStore.getState().arenaGauntletWins === 0,
-      payout: nextPayout,
-      opponents: arenaGauntletOpponents(useGameStore.getState().realmIndex),
+      activeBoons: [],
+      pendingBoons: [],
+      finished: null,
     }));
+  }
+
+  function pickGauntletBoon(boonId: GauntletBoonId) {
+    const inst = gauntletRef.current;
+    if (!inst || !inst.pickBoon(boonId)) return;
+    const view = inst.getView();
+    setActiveGauntlet((prev) => prev ? {
+      ...prev,
+      stage: view.stage,
+      activeBoons: view.activeBoons,
+      pendingBoons: view.pendingBoons,
+    } : null);
   }
 
   function exitGauntlet() {
@@ -164,142 +229,188 @@ export function ArenaPanel() {
 
   const statusBar = (
     <>
-      <span className={`ink-tag num-tabular ${standings.playerRank <= ARENA_MASTERS.length ? 'ink-tag-gold' : ''}`}>
+      <span className={`ink-tag num-tabular ${standings.playerRank <= MORTAL_MASTERS.length ? 'ink-tag-gold' : ''}`}>
         榜位 第 {standings.playerRank} 席
       </span>
       <span className="ink-tag num-tabular">威望 +{standings.prestige}</span>
       {pendingPicks > 0 && !activeDuel && !activeGauntlet && (
-        <button
-          type="button"
-          className="ink-action talent-curated-btn num-tabular"
-          onClick={() => openSheet('shell:curated')}
-        >
+        <button type="button" className="ink-action talent-curated-btn num-tabular" onClick={() => openSheet('shell:curated')}>
           <Sparkles size={13} aria-hidden="true" />择宝 ×{pendingPicks}
         </button>
       )}
     </>
   );
 
-  // Active 3-round Gauntlet fight
+  // Active Roguelike Gauntlet (5-round or Endless)
   if (activeGauntlet && gauntletRef.current) {
+    const view = gauntletRef.current.getView();
+    const isEndless = activeGauntlet.mode === 'endless';
     const stage = activeGauntlet.stage;
-    const total = activeGauntlet.opponents.length;
-    const master = activeGauntlet.opponents[stage] ?? activeGauntlet.opponents[total - 1];
-    const isFinalStage = stage >= total - 1;
-    const nextOpponent = !isFinalStage ? activeGauntlet.opponents[stage + 1] : null;
+    const total = view.total;
+    const master = view.opponent ?? gauntletLineup[0];
+    const hasPendingBoons = activeGauntlet.pendingBoons.length > 0;
+    const settledRounds = Math.max(stage, view.stage);
+    const payout = gauntletPayout(realmIndex, gauntletWins, karma.calamityLevel, Math.max(1, settledRounds));
     const clearBadges = [
-      '灵石 +' + formatNumber(activeGauntlet.payout.stones), '寻仙令 +' + activeGauntlet.payout.tokens,
-      '天机择宝 ×1', '星核 · 曙光星核', '奇珍 · 群英旧旗',
-      ...(activeGauntlet.wasFirstClear ? ['悟道点 +3'] : []),
+      `灵石 +${formatNumber(payout.stones)}`,
+      `寻仙令 +${payout.tokens}`,
+      `洗练石 +${payout.reforgeStones}`,
+      ...(settledRounds >= 5 ? ['天机择宝 ×1', '曙光星核', '群英旧旗'] : []),
+      ...(activeGauntlet.wasFirstClear && settledRounds >= 5 ? ['悟道点 +3'] : []),
     ];
 
     return (
       <SceneFrame
         variant="arena"
-        title={`群英连斩 · 第 ${stage + 1}/${total} 场`}
+        title={isEndless ? `无尽连斩 · 第 ${stage + 1} 轮` : `五轮定鼎 · 第 ${stage + 1}/${total} 阵`}
         status={
           <>
-            <span className="ink-tag ink-tag-gold num-tabular">连战 {stage + 1}/{total}</span>
-            <span className="ink-tag ink-tag-jade">胜回 30% 气血</span>
+            <span className="ink-tag ink-tag-gold num-tabular">
+              {isEndless ? `已斩 ${view.stage} 轮` : `连战 ${stage + 1}/${total}`}
+            </span>
+            <span className="ink-tag ink-tag-jade">血量与怒气继承</span>
+            {activeGauntlet.activeBoons.length > 0 && (
+              <span className="ink-tag num-tabular">悟道签 ×{activeGauntlet.activeBoons.length}</span>
+            )}
           </>
         }
       >
-        <DuelStage
-          battleKey={`gauntlet:${activeGauntlet.runKey}:${stage}`}
-          createEngine={(options) => gauntletRef.current?.nextDuel(options) ?? null}
-          opponentName={master.name}
-          opponentTitle={master.title}
-          opponentTag={`第 ${stage + 1} 阵`}
-          victoryStamp={isFinalStage ? '连斩' : '过关'}
-          victoryHeadline={isFinalStage ? '三战全捷 · 群英伏首' : `第 ${stage + 1} 阵告捷 · 气血回涌`}
-          victorySubline={
-            isFinalStage
-              ? '连破三位当世高手，威震论道台。'
-              : `已回复三成气血，下一阵对手：${nextOpponent?.name}。`
-          }
-          victoryBadges={isFinalStage ? clearBadges : ['气血 +30%', `下阵：${nextOpponent?.name}`]}
-          defeatTip="车轮连战考验续航与爆发，可配回血星宿、护盾套装或亲传护法再来试刀。"
-          primaryVictoryAction={
-            nextOpponent
-              ? {
-                  label: `续战第 ${stage + 2} 阵 · ${nextOpponent.name}`,
-                  onClick: () => setActiveGauntlet((prev) => (prev ? { ...prev, stage: prev.stage + 1 } : null)),
+        {hasPendingBoons ? (
+          <div className="v9-boon-overlay" role="dialog" aria-label="临场悟道签三选一">
+            <div className="v9-boon-card">
+              <span className="ink-tag ink-tag-gold">第 {view.stage} 轮告捷 · 气血已回 22%</span>
+              <h3>择一临场悟道签，续战第 {view.stage + 1} 轮</h3>
+              <p className="v9-depth-note">当前气血 {Math.ceil(view.playerHp)}/{Math.ceil(view.playerMaxHp)} · 神通怒气 {Math.floor(view.rage)}%（保留至下轮）</p>
+              <div className="v9-boon-grid">
+                {activeGauntlet.pendingBoons.map((boon) => (
+                  <button key={boon.id} type="button" className="v9-boon-option" onClick={() => pickGauntletBoon(boon.id)}>
+                    <span className="ink-tag ink-tag-jade">{boon.tag}</span>
+                    <strong>{boon.name}</strong>
+                    <small>{boon.desc}</small>
+                  </button>
+                ))}
+              </div>
+              {isEndless && (
+                <button type="button" className="ink-action" onClick={exitGauntlet}>
+                  见好就收 · 结算第 {view.stage} 轮悬赏
+                </button>
+              )}
+            </div>
+          </div>
+        ) : (
+          <>
+            {activeGauntlet.activeBoons.length > 0 && (
+              <div className="v9-active-boons">
+                {activeGauntlet.activeBoons.map((b) => (
+                  <span key={b.id} className="ink-tag ink-tag-jade" title={b.desc}>{b.name}</span>
+                ))}
+              </div>
+            )}
+            <DuelStage
+              battleKey={`gauntlet:${activeGauntlet.runKey}:${stage}`}
+              createEngine={(options) => gauntletRef.current?.nextDuel(options) ?? null}
+              opponentName={master.name}
+              opponentTitle={'title' in master ? (master as ArenaMasterEntry).title : '擂台强敌'}
+              opponentTag={`第 ${stage + 1} 轮`}
+              victoryStamp={view.result === 'victory' ? '定鼎' : '过关'}
+              victoryHeadline={view.result === 'victory' ? '五战定鼎 · 群英伏首' : `第 ${stage + 1} 轮告捷`}
+              victorySubline={view.result === 'victory' ? '连破五位当世天骄，肉鸽构筑圆满！' : '气血与神通怒气已承接。'}
+              victoryBadges={clearBadges}
+              defeatTip={isEndless && view.stage > 0 ? `无尽攀榜止步第 ${view.stage + 1} 轮，已结算前 ${view.stage} 轮阶梯悬赏！` : '连斩考验续航与临场悟道签搭配，可先配护盾/回血签再冲高轮！'}
+              primaryVictoryAction={
+                view.result === 'victory'
+                  ? { label: '开启天机择宝', onClick: () => { exitGauntlet(); openSheet('shell:curated'); } }
+                  : undefined
+              }
+              allowRematchOnVictory={view.result === 'victory'}
+              exitLabel="返回群英台"
+              onRematch={() => startGauntlet(activeGauntlet.mode)}
+              onExit={exitGauntlet}
+              onResult={(outcome) => {
+                const nextView = gauntletRef.current?.getView();
+                if (!nextView) return;
+                if (outcome === 'victory' && nextView.pendingBoons.length > 0) {
+                  setActiveGauntlet((prev) => prev ? {
+                    ...prev,
+                    activeBoons: nextView.activeBoons,
+                    pendingBoons: nextView.pendingBoons,
+                  } : null);
+                } else {
+                  setActiveGauntlet((prev) => prev ? { ...prev, finished: outcome } : null);
                 }
-              : { label: '开启天机择宝', onClick: () => { exitGauntlet(); openSheet('shell:curated'); } }
-          }
-          allowRematchOnVictory={isFinalStage}
-          exitLabel="返回群英台"
-          onRematch={startGauntlet}
-          onExit={exitGauntlet}
-        />
+              }}
+            />
+          </>
+        )}
       </SceneFrame>
     );
   }
 
-  // Active 1v1 Ladder fight
+  // Active 1v1 / Pact Ladder fight
   if (activeDuel) {
     const master = ARENA_MASTER_MAP[activeDuel.masterId];
     const masterRealm = getRealmByIndex(master.realmIndex);
     const specialPrizes = specialRewards(master, activeDuel.wasFirstEver);
+    const pactBadges = activeDuel.pacts.length > 0
+      ? [
+          `血契 ×${activeDuel.pacts.length}`,
+          `论道令 +${activeDuel.pactReward.tokens}`,
+          `洗练石 +${activeDuel.pactReward.reforgeStones}`,
+        ]
+      : [];
     const victoryBadges = activeDuel.wasFirstWin
       ? [
-          `灵石 +${formatNumber(master.reward.stones)}`,
+          `灵石 +${formatNumber(master.reward.stones + activeDuel.pactReward.stones)}`,
           `寻仙令 +${calamityTokenReward(master.reward.tokens, karma.calamityLevel)}`,
           ...(activeDuel.wasFirstEver ? [`永久威望 +${PRESTIGE_PER_MASTER}`] : []),
           '天机择宝 ×1',
+          ...pactBadges,
           ...specialPrizes,
         ]
-      : ['切磋得胜 · 剑心愈明'];
+      : pactBadges.length > 0
+        ? [`灵石 +${formatNumber(activeDuel.pactReward.stones)}`, ...pactBadges]
+        : ['切磋得胜 · 剑心愈明'];
 
     const afterRank = standings.playerRank;
     const rankJumped = activeDuel.wasFirstWin && afterRank < activeDuel.rankBefore;
     const hasCuratedReady = pendingPicks > 0;
-    const nextAfterWin = ARENA_MASTERS.find((m) => !defeatedSet.has(m.id) && m.id !== master.id);
+    const nextAfterWin = ARENA_MASTERS.find((m) => arenaMasterUnlocked(useGameStore.getState(), m.id) && !defeatedSet.has(m.id) && m.id !== master.id);
 
     const primaryVictoryAction = hasCuratedReady
-      ? {
-          label: '开启天机择宝',
-          onClick: () => {
-            exitDuel();
-            openSheet('shell:curated');
-          },
-        }
+      ? { label: '开启天机择宝', onClick: () => { exitDuel(); openSheet('shell:curated'); } }
       : nextAfterWin
-        ? {
-            label: `续战 ${nextAfterWin.name}`,
-            onClick: () => startDuel(nextAfterWin.id),
-          }
+        ? { label: `续战 ${nextAfterWin.name}`, onClick: () => startDuel(nextAfterWin.id) }
         : undefined;
 
     return (
       <SceneFrame variant="arena" title="天骄论道台" status={statusBar}>
         <DuelStage
-          battleKey={`${activeDuel.masterId}:${activeDuel.runKey}`}
-          createEngine={(options) => useGameStore.getState().createMasterDuel(activeDuel.masterId, options)}
+          battleKey={`${activeDuel.masterId}:${activeDuel.pacts.join(',')}:${activeDuel.runKey}`}
+          createEngine={(options) => useGameStore.getState().createMasterDuel(activeDuel.masterId, options, activeDuel.pacts)}
           opponentName={master.name}
           opponentTitle={master.title}
-          opponentTag={masterRealm.name}
-          victoryStamp={activeDuel.wasFirstWin ? '夺魁' : '大捷'}
+          opponentTag={activeDuel.pacts.length > 0 ? `${masterRealm.name} · ${activeDuel.pacts.length}血契` : masterRealm.name}
+          victoryStamp={activeDuel.pacts.length > 0 ? '破契' : activeDuel.wasFirstWin ? '夺魁' : '大捷'}
           victoryHeadline={
-            activeDuel.wasFirstWin
-              ? rankJumped
-                ? `斩落${master.name} · 跻身第 ${afterRank} 席`
-                : `首胜 ${master.name} · 声震论道台`
-              : `再胜 ${master.name}`
+            activeDuel.pacts.length > 0
+              ? `血契 ×${activeDuel.pacts.length} 斩落 ${master.name}！`
+              : activeDuel.wasFirstWin
+                ? rankJumped ? `斩落${master.name} · 跻身第 ${afterRank} 席` : `首胜 ${master.name} · 声震论道台`
+                : `再胜 ${master.name}`
           }
           victorySubline={
-            activeDuel.wasFirstWin
-              ? activeDuel.wasFirstEver
-                ? `永久论道威望增至 +${standings.prestige}，道体六维全面精进！`
-                : '本世重战告捷！灵石、寻仙令与天机择宝已入囊（历世首胜威望此前已录）。'
-              : '本世胜赏此前已领，此次对决磨砺剑意。'
+            activeDuel.pacts.length > 0
+              ? '高险血契已破，专属血契金印点亮，丰厚论道令与洗练石入库！'
+              : activeDuel.wasFirstWin
+                ? activeDuel.wasFirstEver ? `永久论道威望增至 +${standings.prestige}，道体六维精进！` : '本世重战告捷，战利已入囊！'
+                : '本世胜赏此前已领，勾选「论道血契」再战可获额外重赏。'
           }
           victoryBadges={victoryBadges}
           defeatTip={defeatAdvice(master, realmIndex)}
           primaryVictoryAction={primaryVictoryAction}
-          allowRematchOnVictory={!activeDuel.wasFirstWin}
+          allowRematchOnVictory={!activeDuel.wasFirstWin || activeDuel.pacts.length > 0}
           exitLabel="返回论道榜"
-          onRematch={() => startDuel(activeDuel.masterId)}
+          onRematch={() => startDuel(activeDuel.masterId, activeDuel.pacts)}
           onExit={exitDuel}
         />
       </SceneFrame>
@@ -314,10 +425,10 @@ export function ArenaPanel() {
       tools={
         <div className="arena-mode-tabs" role="group" aria-label="切换论道模式">
           <button type="button" className="ink-action" aria-pressed={mode === 'ladder'} onClick={() => setMode('ladder')}>
-            天骄榜
+            江湖三榜
           </button>
           <button type="button" className="ink-action" aria-pressed={mode === 'gauntlet'} onClick={() => setMode('gauntlet')}>
-            <Swords size={13} aria-hidden="true" />群英连斩
+            <Swords size={13} aria-hidden="true" />肉鸽连斩
           </button>
         </div>
       }
@@ -327,34 +438,40 @@ export function ArenaPanel() {
           <article className="arena-focus-card arena-gauntlet-card">
             <div className="arena-focus-head">
               <div className="arena-rank-seal" aria-hidden="true">
-                <span>三</span>
-                <strong className="num-tabular">连</strong>
+                <span>{gauntletMode === 'five' ? '五' : '无'}</span>
+                <strong className="num-tabular">{gauntletMode === 'five' ? '轮' : '尽'}</strong>
                 <span>斩</span>
               </div>
               <div className="arena-focus-title">
                 <div className="arena-focus-badges">
                   <span className="ink-tag ink-tag-gold">{getRealmByIndex(ARENA_GAUNTLET.unlockRealm).name}开启</span>
-                  <span className="ink-tag ink-tag-jade">
-                    <Heart size={11} aria-hidden="true" /> 血量继承 · 胜回 30%
-                  </span>
-                  {gauntletWins > 0 && <span className="ink-tag num-tabular">本世已通 {gauntletWins} 轮</span>}
-                  {totalGauntletWins > 0 && <span className="ink-tag">历世首通已录</span>}
+                  <span className="ink-tag ink-tag-jade"><Heart size={11} aria-hidden="true" />血量与怒气继承 · 3选1悟道签</span>
+                  {gauntletWins > 0 && <span className="ink-tag num-tabular">本世定鼎 {gauntletWins} 轮</span>}
                 </div>
                 <h3>
-                  群英连斩车轮战
-                  <small>一气连破三位当世高手，检验星盘与套装成色</small>
+                  {gauntletMode === 'five' ? '群英五轮定鼎赛' : '无尽攀榜肉鸽擂台'}
+                  <small>每胜一轮三选一临场悟道签，构筑丝滑连招越战越强</small>
                 </h3>
               </div>
+            </div>
+
+            <div className="v9-tier-bar" role="group" aria-label="选择连斩模式">
+              <button type="button" className="gear-filter-pill" aria-pressed={gauntletMode === 'five'} onClick={() => setGauntletMode('five')}>
+                五轮定鼎（首通重赏）
+              </button>
+              <button type="button" className="gear-filter-pill" aria-pressed={gauntletMode === 'endless'} onClick={() => setGauntletMode('endless')}>
+                无尽攀榜（按轮阶梯悬赏）
+              </button>
             </div>
 
             <div className="gauntlet-lineup">
               {gauntletLineup.map((opp, idx) => (
                 <div key={opp.id} className="gauntlet-step-card">
-                  <span className="ink-tag ink-tag-gold">第 {idx + 1} 阵</span>
+                  <span className="ink-tag ink-tag-gold">第 {idx + 1} 轮</span>
                   <strong>{opp.name}</strong>
                   <small>{opp.title} · {getRealmByIndex(opp.realmIndex).name}</small>
                   <div className="arena-pattern-tags">
-                    {opp.patterns.map((p) => (
+                    {opp.patterns.slice(0, 2).map((p) => (
                       <span key={p} className={`arena-pattern-chip ${patternTone(p)}`}>{DUEL_PATTERN_LABEL[p]}</span>
                     ))}
                   </div>
@@ -363,26 +480,13 @@ export function ArenaPanel() {
             </div>
 
             <div className="arena-section-block arena-prize-block">
-              <span className="arena-block-label">
-                <Trophy size={13} aria-hidden="true" />通关赏赐
-              </span>
+              <span className="arena-block-label"><Trophy size={13} aria-hidden="true" />定鼎赏赐</span>
               <div className="arena-prize-grid num-tabular">
-                <span className="arena-prize-pill is-featured">
-                  <Sparkles size={13} aria-hidden="true" />星核 · 曙光星核
-                </span>
-                <span className="arena-prize-pill is-featured">
-                  <Award size={13} aria-hidden="true" />奇珍 · 群英旧旗
-                </span>
-                <span className="arena-prize-pill">
-                  <Flame size={13} aria-hidden="true" />寻仙令 +{nextPayout.tokens}
-                </span>
+                <span className="arena-prize-pill is-featured"><Sparkles size={13} aria-hidden="true" />曙光星核 · 群英旧旗</span>
+                <span className="arena-prize-pill"><Flame size={13} aria-hidden="true" />寻仙令 +{nextPayout.tokens}</span>
                 <span className="arena-prize-pill"><Gem size={13} aria-hidden="true" />灵石 +{formatNumber(nextPayout.stones)}</span>
-                <span className="arena-prize-pill"><Trophy size={13} aria-hidden="true" />天机择宝 ×1</span>
-                {totalGauntletWins === 0 && (
-                  <span className="arena-prize-pill is-featured">
-                    <Sparkles size={13} aria-hidden="true" />首通悟道点 +3
-                  </span>
-                )}
+                <span className="arena-prize-pill"><Sparkles size={13} aria-hidden="true" />洗练石 +{nextPayout.reforgeStones}</span>
+                {totalGauntletWins === 0 && <span className="arena-prize-pill is-featured"><Sparkles size={13} aria-hidden="true" />首通悟道点 +3</span>}
               </div>
             </div>
 
@@ -391,12 +495,12 @@ export function ArenaPanel() {
                 type="button"
                 disabled={!gauntletUnlocked}
                 className={`ink-primary arena-challenge-btn ${gauntletUnlocked ? 'glow-gold-ready' : ''}`}
-                onClick={startGauntlet}
+                onClick={() => startGauntlet(gauntletMode)}
               >
                 <Swords size={17} aria-hidden="true" />
-                <span>{gauntletUnlocked ? '启阵连斩' : `修至${getRealmByIndex(ARENA_GAUNTLET.unlockRealm).name}开启`}</span>
+                <span>{gauntletUnlocked ? (gauntletMode === 'five' ? '启五轮定鼎' : '启无尽攀榜') : `修至${getRealmByIndex(ARENA_GAUNTLET.unlockRealm).name}开启`}</span>
               </button>
-              <p className="arena-cta-hint">三阵连战血量继承，每胜一场自动回复三成气血；战备神丹在首阵生效。</p>
+              <p className="arena-cta-hint">轮间继承气血与神通怒气，每胜一轮弹 3 选 1 临场悟道签即时生效！</p>
             </div>
           </article>
         </div>
@@ -405,23 +509,16 @@ export function ArenaPanel() {
           <article className={`arena-focus-card ${selectedDefeated ? 'is-defeated' : 'is-target'}`}>
             <div className="arena-focus-head">
               <div className="arena-rank-seal" aria-hidden="true">
-                <span>第</span>
+                <span>{selectedMaster.tier === 'xian' ? '仙' : '第'}</span>
                 <strong className="num-tabular">{selectedRank}</strong>
-                <span>席</span>
+                <span>{selectedMaster.tier === 'xian' ? '绝' : '席'}</span>
               </div>
               <div className="arena-focus-title">
                 <div className="arena-focus-badges">
-                  <span className="ink-tag ink-tag-gold">{selectedRealm.name}</span>
+                  <span className="ink-tag ink-tag-gold">{selectedTierInfo.name} · {selectedRealm.name}</span>
                   <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
-                  {!selectedDefeated && (
-                    <span className="ink-tag ink-tag-jade">
-                      {selectedHistoricalVictory ? '本世待战 · 重战有赏' : '本世待战'}
-                    </span>
-                  )}
-                  {selectedHistoricalVictory && <span className="ink-tag arena-history-tag">历世首胜已录</span>}
-                  {selectedMaster.id === nextUndefeated.id && !selectedDefeated && (
-                    <span className="arena-next-pill">下一战</span>
-                  )}
+                  {selectedMaster.forceAwakening && <span className="ink-tag ink-tag-gold">二阶真身</span>}
+                  {pactBest > 0 && <span className="ink-tag ink-tag-gold">血契金印 {pactBest}/4</span>}
                 </div>
                 <h3>
                   {selectedMaster.name}
@@ -440,9 +537,7 @@ export function ArenaPanel() {
             <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
 
             <div className="arena-section-block">
-              <span className="arena-block-label">
-                <ShieldAlert size={13} aria-hidden="true" />成名险招
-              </span>
+              <span className="arena-block-label"><ShieldAlert size={13} aria-hidden="true" />成名险招</span>
               <div className="arena-pattern-tags">
                 {selectedMaster.patterns.map((pattern) => (
                   <span key={pattern} className={`arena-pattern-chip ${patternTone(pattern)}`}>
@@ -452,24 +547,49 @@ export function ArenaPanel() {
               </div>
             </div>
 
+            {/* 论道血契（击败该天骄后解锁 1-4 条自选极限挑战） */}
+            {canUsePacts && selectedUnlocked && (
+              <div className="arena-section-block v9-pact-box">
+                <span className="arena-block-label">
+                  <Flame size={13} aria-hidden="true" />论道血契（自选 {activePacts.length}/4 · 最高金印 {pactBest}/4）
+                </span>
+                <div className="v9-pact-grid">
+                  {ARENA_PACTS.map((pact) => {
+                    const on = activePacts.includes(pact.id);
+                    return (
+                      <button
+                        key={pact.id}
+                        type="button"
+                        className={`v9-pact-pill ${on ? 'is-on' : ''}`}
+                        aria-pressed={on}
+                        title={pact.desc}
+                        onClick={() => togglePact(pact.id)}
+                      >
+                        <strong>{pact.name}</strong>
+                        <small>{pact.desc}</small>
+                      </button>
+                    );
+                  })}
+                </div>
+                {activePacts.length > 0 && (
+                  <p className="v9-depth-note num-tabular">
+                    破契加赏：论道令 +{pactPreview.tokens} · 洗练石 +{pactPreview.reforgeStones} · 灵石 +{formatNumber(pactPreview.stones)}
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="arena-section-block arena-prize-block">
               <span className="arena-block-label">
                 <Trophy size={13} aria-hidden="true" />
-                {selectedDefeated
-                  ? '本世战利已领'
-                  : selectedHistoricalVictory
-                    ? '本世重战赏赐（灵石 · 寻仙令 · 择宝可领）'
-                    : '首胜全赏'}
+                {selectedDefeated ? '本世首胜已领（可签血契再获重赏）' : '论道赏赐'}
               </span>
-              <div className={`arena-prize-grid num-tabular ${selectedDefeated ? 'is-claimed' : ''}`}>
+              <div className={`arena-prize-grid num-tabular ${selectedDefeated && activePacts.length === 0 ? 'is-claimed' : ''}`}>
                 <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedMaster.reward.stones)}
                 </span>
                 <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Sparkles size={13} aria-hidden="true" />寻仙令 +{calamityTokenReward(selectedMaster.reward.tokens, karma.calamityLevel)}
-                </span>
-                <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
-                  <Flame size={13} aria-hidden="true" />天机择宝 ×1
                 </span>
                 <span className={`arena-prize-pill ${selectedHistoricalVictory ? 'is-archived' : ''}`}>
                   <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '历世威望已录' : `永久威望 +${PRESTIGE_PER_MASTER}`}
@@ -485,31 +605,61 @@ export function ArenaPanel() {
             <div className="arena-cta-bar">
               <button
                 type="button"
-                className={`ink-primary arena-challenge-btn ${!selectedDefeated ? 'glow-gold-ready' : ''}`}
-                onClick={() => startDuel(selectedMaster.id)}
+                disabled={!selectedUnlocked}
+                className={`ink-primary arena-challenge-btn ${selectedUnlocked && (!selectedDefeated || activePacts.length > 0) ? 'glow-gold-ready' : ''}`}
+                onClick={() => startDuel(selectedMaster.id, activePacts)}
               >
-                <Swords size={17} aria-hidden="true" />
-                <span>{selectedDefeated ? '再度切磋' : '登台论道'}</span>
+                {selectedUnlocked ? <Swords size={17} aria-hidden="true" /> : <Lock size={15} aria-hidden="true" />}
+                <span>
+                  {!selectedUnlocked
+                    ? `未揭榜 · ${selectedTierInfo.name}`
+                    : activePacts.length > 0
+                      ? `签 ${activePacts.length} 契登台`
+                      : selectedDefeated ? '再度切磋' : '登台论道'}
+                </span>
               </button>
               <p className="arena-cta-hint">
-                {isOverRealm
-                  ? '此敌高出当前境界，若失利可先归山淬体升星再战。'
-                  : '飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通'}
+                {!selectedUnlocked
+                  ? selectedTierInfo.unlockHint
+                  : isOverRealm
+                    ? '此敌高出当前境界，可先归山淬体升星再战。'
+                    : '飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通'}
               </p>
             </div>
           </article>
 
-          <aside className="arena-roster-pane" aria-label="天骄论道榜">
+          <aside className="arena-roster-pane" aria-label="江湖三榜与仙榜">
             <div className="arena-roster-head">
-              <h4>论道榜 · 十五天骄</h4>
-              <span className="num-tabular">本世已胜 {lifeDefeatedMasters.length} / {ARENA_MASTERS.length}</span>
+              <div className="v9-tier-bar" role="group" aria-label="切换榜单">
+                {ARENA_TIERS.map((tier) => {
+                  const open = arenaTierUnlocked(tierState, tier.id);
+                  return (
+                    <button
+                      key={tier.id}
+                      type="button"
+                      className="gear-filter-pill"
+                      aria-pressed={tierTab === tier.id}
+                      onClick={() => selectTier(tier.id)}
+                    >
+                      {!open && <Lock size={11} aria-hidden="true" />}{tier.name}
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="num-tabular">{lifeDefeatedMasters.length}/{MORTAL_MASTERS.length}</span>
             </div>
+            {!arenaTierUnlocked(tierState, tierTab) && (
+              <p className="v9-depth-note" style={{ padding: '0 .5rem' }}>
+                {ARENA_TIERS.find((t) => t.id === tierTab)?.unlockHint}
+              </p>
+            )}
             <div className="arena-roster-list" data-local-scroll>
-              {ARENA_MASTERS.map((master) => {
+              {tierMasters.map((master) => {
                 const isDefeated = defeatedSet.has(master.id);
                 const isSelected = master.id === selectedMaster.id;
-                const isNext = master.id === nextUndefeated.id && !isDefeated;
+                const unlocked = arenaMasterUnlocked(tierState, master.id);
                 const historicalVictory = defeatedMasters.includes(master.id);
+                const bestPact = arenaPactClears?.[master.id] ?? 0;
                 const prize = historicalVictory && master.reward.prize?.kind === 'blueprint' ? null : prizeLabel(master.reward.prize);
                 const realm = getRealmByIndex(master.realmIndex);
                 const rank = rankById[master.id];
@@ -519,30 +669,30 @@ export function ArenaPanel() {
                   <button
                     key={master.id}
                     type="button"
-                    className={`arena-roster-row ${isSelected ? 'is-selected' : ''} ${isDefeated ? 'is-defeated' : ''} ${isNext ? 'is-next' : ''}`}
-                    onClick={() => setSelectedId(master.id)}
+                    className={`arena-roster-row ${isSelected ? 'is-selected' : ''} ${isDefeated ? 'is-defeated' : ''}`}
+                    onClick={() => { setSelectedId(master.id); setSelectedPacts([]); }}
                     aria-current={isSelected ? 'true' : undefined}
                   >
-                    <span className="arena-roster-rank num-tabular">#{rank}</span>
+                    <span className="arena-roster-rank num-tabular">{master.tier === 'xian' ? `仙${rank}` : `#${rank}`}</span>
                     <div className="arena-roster-copy">
                       <div className="arena-roster-name-line">
                         <strong>{master.name}</strong>
                         <small>{master.title}</small>
+                        {bestPact > 0 && <span className="ink-tag ink-tag-gold num-tabular">契{bestPact}</span>}
                         {rowPressure.tier > 0 && <DaoPressureBadge pressure={rowPressure} compact />}
                       </div>
                       <div className="arena-roster-meta">
                         <span>{realm.name}</span>
                         {prize && <em className="arena-roster-prize">赠 {prize}</em>}
-                        {historicalVictory && <span className="arena-row-history">历世首胜已录</span>}
                       </div>
                     </div>
-                    {isDefeated ? (
+                    {!unlocked ? (
+                      <span className="arena-row-stamp"><Lock size={11} aria-hidden="true" /></span>
+                    ) : isDefeated ? (
                       <span className="arena-row-stamp">已败</span>
-                    ) : historicalVictory ? (
-                      <span className="arena-row-rechallenge">本世待战</span>
-                    ) : isNext ? (
+                    ) : (
                       <span className="arena-row-next">可战</span>
-                    ) : null}
+                    )}
                   </button>
                 );
               })}

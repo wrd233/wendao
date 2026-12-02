@@ -3,7 +3,11 @@ import { marketTokenMultiplier, SINGULARITIES, singularityActive } from '../data
 import { successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
-import { ARENA_GAUNTLET, arenaGauntletOpponents } from '../data/arena';
+import { ARENA_GAUNTLET, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
+import {
+  ArenaGauntlet, applyArenaPacts, arenaMasterUnlocked, battlePower, duelPlayerStats, duelPrimaryStyle,
+  gauntletReward, recordMasterVictory, type GauntletMode,
+} from '../engine/arenaEngine';
 import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
 import type { SideQuestId } from '../data/sideQuests';
 import { specialTowerFloor } from '../data/roguelike';
@@ -25,8 +29,6 @@ import {
 } from '../engine/gearDepthEngine';
 import { collectRelics, collectTechniques } from '../engine/equipmentCollection';
 import { heartDemonChallenger, immortalRankChallenger, immortalRankName, isGreaterPass, rankGateWave, subStageCost } from '../data/heartDemon';
-import { ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, type MasterId } from '../data/arena';
-import { ArenaGauntlet, battlePower, duelPlayerStats, duelPrimaryStyle, gauntletReward, recordMasterVictory } from '../engine/arenaEngine';
 import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
@@ -219,9 +221,9 @@ export interface GameActions {
   applyTalentPreset: (slot: number) => boolean;
   respecTalents: () => boolean;
   convertDeductionToTalentPoint: () => boolean;
-  createMasterDuel: (masterId: MasterId, options?: DuelOptions) => DuelEngine | null;
+  createMasterDuel: (masterId: MasterId, options?: DuelOptions, pacts?: readonly ArenaPactId[]) => DuelEngine | null;
   createSchoolDuel: (options?: DuelOptions) => DuelEngine | null;
-  recordMasterVictory: (masterId: MasterId) => boolean;
+  recordMasterVictory: (masterId: MasterId, pacts?: readonly ArenaPactId[]) => boolean;
   promoteSchoolRank: (gateId?: string) => boolean;
   joinSchool: (schoolId: SchoolId) => boolean;
   claimSchoolTrial: (trialId: string) => boolean;
@@ -242,7 +244,7 @@ export interface GameActions {
   claimSideQuestStage: (id: SideQuestId) => boolean;
   appointChiefDisciple: (id: number | null) => boolean;
   createSectDefenseDuel: (options?: DuelOptions) => DuelEngine | null;
-  createArenaGauntlet: () => ArenaGauntlet | null;
+  createArenaGauntlet: (mode?: GauntletMode) => ArenaGauntlet | null;
   overclockMeridian: () => boolean;
   setMeridianFlowFocus: (focus: 'qi' | 'sword' | 'spirit') => void;
   attemptBreakthrough: () => 'mirror' | 'ascension' | undefined;
@@ -642,11 +644,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     return true;
   },
 
-  createMasterDuel: (masterId, options) => {
+  createMasterDuel: (masterId, options, pacts = []) => {
     const state = get();
-    if (state.realmIndex < ARENA_UNLOCK_REALM) return null;
-    return new DuelEngine(ARENA_MASTER_MAP[masterId], duelPlayerStats(state), {
+    if (state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return null;
+    const activePacts = state.defeatedMasters.includes(masterId) || state.lifeDefeatedMasters.includes(masterId) ? pacts : [];
+    const { stats, duelMods } = applyArenaPacts(masterId, duelPlayerStats(state), activePacts);
+    return new DuelEngine(ARENA_MASTER_MAP[masterId], stats, {
       ...options,
+      ...duelMods,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
       onTechniqueMastery: (exp) => {
@@ -654,7 +659,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       },
       onEnd: (result) => {
         const current = get();
-        if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId);
+        if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId, activePacts);
         options?.onEnd?.(result);
       },
     });
@@ -679,8 +684,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
-  recordMasterVictory: (masterId) => {
-    const next = recordMasterVictory(get(), masterId);
+  recordMasterVictory: (masterId, pacts = []) => {
+    const next = recordMasterVictory(get(), masterId, pacts);
     if (!next) return false;
     set(next);
     get().saveNow();
@@ -930,16 +935,16 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     });
   },
 
-  createArenaGauntlet: () => {
+  createArenaGauntlet: (mode = 'five') => {
     const state = get();
     if (state.realmIndex < ARENA_GAUNTLET.unlockRealm || isBattleActive()) return null;
     return new ArenaGauntlet(arenaGauntletOpponents(state.realmIndex), duelPlayerStats(state),
-      () => {
+      (roundsCleared, victory) => {
         const current = get();
         if (state.saveEpoch !== current.saveEpoch) return;
-        set(gauntletReward(current));
+        set(gauntletReward(current, roundsCleared, victory));
         get().saveNow();
-      }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined, karmaBattleProfile(state));
+      }, () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined, karmaBattleProfile(state), mode);
   },
 
   unlockMeridian: (nodeId) => {

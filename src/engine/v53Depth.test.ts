@@ -62,10 +62,14 @@ describe('七脉星盘与隐世山门', () => {
     expect(parseSave(serializeSave(heavy, 1000), 1000)?.unlockedTalents).toContain('fusion_venom');
   });
 
-  it.each(['jingang', 'taixu', 'xingqiong'] as const satisfies readonly SchoolId[])('%s 有准入、特供、五位守关者与三阶试炼', (id) => {
+  it.each(['jingang', 'taixu', 'xingqiong'] as const satisfies readonly SchoolId[])('%s 有准入、特供、六位守关者与三阶试炼', (id) => {
     expect(SCHOOL_LIST).toHaveLength(8);
-    const state = { ...base(), bodyTemperExp: 1e9, deductionPointsEarned: 1e6, unlockedTalents: ['path_heaven', 'fortune_luck'] };
     const school = SCHOOLS[id];
+    const state = {
+      ...base(), realmIndex: 7, bodyTemperExp: 1e9, deductionPointsEarned: 1e6,
+      unlockedTalents: ['path_heaven', 'fortune_luck'],
+      claimedSchoolTrials: school.trials.map((t) => t.id),
+    };
     expect(schoolAdmission({ ...state, realmIndex: school.minRealm! - 1 }, id).eligible).toBe(false);
     const joined = { ...state, ...joinSchool(state, id)! };
     expect(joined.activeSchoolId).toBe(id);
@@ -79,7 +83,8 @@ describe('七脉星盘与隐世山门', () => {
       expect(nextSchoolDuel(current)?.id).toBe(gate.id);
       current = { ...current, ...promoteSchoolRank(current, gate.id)! };
     }
-    expect(current.schoolRank).toBe(5);
+    expect(current.schoolRank).toBe(6);
+    expect(current.schoolGrandmasterCleared).toContain(id);
     expect(nextSchoolDuel(current)).toBeNull();
     expect(school.trials).toHaveLength(3);
   });

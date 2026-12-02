@@ -349,6 +349,8 @@ export interface GameState {
   techniqueBranch: Record<string, TechniqueBranchChoice>;
   techniqueManuals: string[];
   gearFocusPath: GearFocusPath;
+  arenaPactClears: Partial<Record<MasterId, number>>;
+  schoolGrandmasterCleared: SchoolId[];
 
   schemaVersion: number;
   lastSavedAt: number;
