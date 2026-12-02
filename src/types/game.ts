@@ -333,7 +333,22 @@ export type GearFocusPath = 'solo' | 'set' | 'technique';
 export type WeaponForgeTier = 0 | 1 | 2 | 3;
 export type TechniqueBranchChoice = 'a' | 'b';
 
+export interface ReincarnationEntry {
+  lifeNumber: number;
+  ending: 'rebirth' | 'ascension';
+  doctrine: LifeDoctrine;
+  destinyId: string | null;
+  peakRealmIndex: number;
+  peakTowerWave: number;
+  natalWeaponId: string | null;
+  natalForgeTier: WeaponForgeTier;
+  awakenedSingularities: SingularityId[];
+  clearedKarmaCount: number;
+  timestamp: number;
+}
+
 export interface GameState {
+  reincarnationChronicle: ReincarnationEntry[];
   lifeDoctrine: LifeDoctrine;
   awakenedSingularities: SingularityId[];
   activeSingularities: SingularityId[];

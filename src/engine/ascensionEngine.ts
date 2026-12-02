@@ -1,6 +1,6 @@
 import { startingEquipment } from './gearSetEngine';
 import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
-import { canReturnToMortalRealm, rebirthLegacy, resetMortalLife, retainRelicTraits, starterReplicas } from './prestigeEngine';
+import { canReturnToMortalRealm, inscribeLife, rebirthLegacy, resetMortalLife, retainRelicTraits, starterReplicas } from './prestigeEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
@@ -114,6 +114,7 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
   const source = ascensionReward(state, trial.insight);
   return {
     ...next, ascensionCount: era, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, next.immortalSource + source),
+    reincarnationChronicle: inscribeLife(state, 'ascension'),
     discoveredCodex: [...new Set([...next.discoveredCodex, ASCENSION_CODEX_ID])],
     ascensionResult: { success: true, era, source, inheritance: inheritanceLabel(state, inheritance) },
   };

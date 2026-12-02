@@ -75,6 +75,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
   const [hud, setHud] = useState<CombatHudSnapshot>(INITIAL_HUD);
+  const [openEvent, setOpenEvent] = useState<number | null>(null);
   const checkpoint = useGameStore((s) => s.towerStartWave);
   const chooseTowerStart = useGameStore((s) => s.chooseTowerStart);
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
@@ -90,6 +91,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
   const encounter = hud.encounter;
+  const eventOffer = hud.pausedForBoon ? null : hud.towerEvent;
+  const eventFlash = useMilestoneFlash(hud.encounterOutcome);
   const encounterLocks = useGameStore(useShallow((state) =>
     encounter?.choices.map((choice) => encounterLock(choice, state)) ?? []));
 
@@ -118,6 +121,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
       onWaveClear: settle,
+      onTowerEventReward: (reward, outcome) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.takeTowerEventReward(reward, outcome);
+      },
       onTalentSwordRain: (qi, spirit) => {
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) useGameStore.setState({ qi: state.qi + qi, spirit: state.spirit + spirit });
@@ -190,11 +197,18 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const health = Math.round(hud.playerHp / Math.max(1, hud.playerMaxHp) * 100);
   const start = (floor: number, preferred: number | null) => {
     chooseTowerStart(preferred);
+    setOpenEvent(null);
     engineRef.current?.startRun(floor);
   };
   const latestLabel = `从最新段首（第 ${latest} 层）续战`;
   const entryLabel = abyssGuided ? '踏入混沌深渊' : entry === latest && latest > 1 ? latestLabel :
     entry === 1 ? (latest > 1 ? '从第 1 层刷签' : '进入锁妖塔') : `从第 ${entry} 层入塔`;
+
+  function chooseEvent(wave: number, choice: 0 | 1 | null) {
+    engineRef.current?.pickTowerEvent(wave, choice);
+    setOpenEvent(null);
+    canvasRef.current?.focus({ preventScroll: true });
+  }
 
   return (
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
@@ -247,7 +261,31 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
               onClick={() => engineRef.current?.castUltimate()} aria-label={`老祖神通 ${hud.ultimateCharge}%`} aria-keyshortcuts="Space">
               <Zap size={16} aria-hidden="true" /><span>{hud.ultimateCharge}%</span>
             </button>
-            {rewardFlash && towerMilestoneAt(paidThrough) && <p className="arena-treasure ink-tag ink-tag-gold" role="status">
+            {eventOffer && (
+              <div className="tower-event" data-local-scroll>
+                <button type="button" className="ink-action tower-event-toggle"
+                  aria-expanded={openEvent === eventOffer.wave} aria-controls={openEvent === eventOffer.wave ? 'tower-event-choices' : undefined}
+                  onClick={() => setOpenEvent(openEvent === eventOffer.wave ? null : eventOffer.wave)}>
+                  <ScrollText size={15} aria-hidden="true" />奇遇 · {eventOffer.event.name}
+                </button>
+                {openEvent === eventOffer.wave && (
+                  <div className="tower-event-card ink-panel" id="tower-event-choices">
+                    <p>{eventOffer.event.scene}</p>
+                    {eventOffer.event.choices.map(({ label, result, risk }, index) => (
+                      <button type="button" key={label} className="ink-action tower-event-choice" onClick={() => chooseEvent(eventOffer.wave, index === 0 ? 0 : 1)}>
+                        <strong>{label}</strong>
+                        <span>{risk ? `${Math.round(risk.chance * 100)}% 成功 · ${result}，失手损失 ${Math.round(risk.hurt * 100)}% 气血` : result}</span>
+                      </button>
+                    ))}
+                    <button type="button" className="ink-action" onClick={() => chooseEvent(eventOffer.wave, null)}>继续登塔</button>
+                  </div>
+                )}
+              </div>
+            )}
+            {eventFlash && !eventOffer && hud.encounterOutcome && <p className="arena-treasure ink-tag ink-tag-jade" role="status">
+              {hud.encounterOutcome}
+            </p>}
+            {!eventFlash && rewardFlash && towerMilestoneAt(paidThrough) && <p className="arena-treasure ink-tag ink-tag-gold" role="status">
               首通秘宝「{towerMilestoneAt(paidThrough)?.title}」已入库
             </p>}
           </> : <div className="arena-opening">

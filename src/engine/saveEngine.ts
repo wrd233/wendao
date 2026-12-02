@@ -101,6 +101,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     mainTechniqueId: 'tech_qingyun_sword', techniqueMasteryExp: {}, techniqueBranch: {}, techniqueManuals: [],
     gearFocusPath: 'solo',
     arenaPactClears: {}, schoolGrandmasterCleared: [],
+    reincarnationChronicle: [],
     reincarnationCount: 0, lifeStartCodexCount: 3, daoFruits: 0, daoUpgrades: {},
     activeDestinyId: null, pendingDestinyChoices: [], inheritedRelicIds: [],
     inheritedStarCores: [], inheritedSpiritFire: null, inheritedCurios: [],

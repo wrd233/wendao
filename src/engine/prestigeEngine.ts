@@ -1,6 +1,6 @@
 import { DESTINIES, DESTINY_MAP } from '../data/destinies';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
-import type { GameState } from '../types/game';
+import type { GameState, ReincarnationEntry } from '../types/game';
 import { startingEquipment } from './gearSetEngine';
 import { rememberBeforeRebirth, rememberStoryAchievements } from './questEngine';
 import { schoolLegacy } from './schoolEngine';
@@ -114,6 +114,29 @@ export function starterReplicas(base: GameState, carriedRelics: readonly string[
   return [...base.ownedRelics.filter((id) => !carriedRelics.includes(id)), ...base.unlockedTechniques];
 }
 
+export function inscribeLife(state: GameState, ending: ReincarnationEntry['ending']): ReincarnationEntry[] {
+  const lifeNumber = state.reincarnationCount + 1;
+  const previous = state.reincarnationChronicle.at(-1);
+  const entry: ReincarnationEntry = {
+    lifeNumber, ending, doctrine: state.lifeDoctrine, destinyId: state.activeDestinyId,
+    peakRealmIndex: ending === 'ascension' ? IMMORTAL_REALM_INDEX : state.realmIndex,
+    peakTowerWave: state.bestTowerWave, natalWeaponId: state.natalWeaponId,
+    natalForgeTier: state.natalWeaponId ? state.weaponForgeTier[state.natalWeaponId] ?? 0 : 0,
+    awakenedSingularities: [...state.awakenedSingularities],
+    clearedKarmaCount: state.clearedKarmaRealms.length,
+    timestamp: Date.now(),
+  };
+  if (previous?.lifeNumber === lifeNumber) {
+    return [...state.reincarnationChronicle.slice(0, -1), {
+      ...previous,
+      peakTowerWave: Math.max(previous.peakTowerWave, entry.peakTowerWave),
+      awakenedSingularities: [...new Set([...previous.awakenedSingularities, ...entry.awakenedSingularities])],
+      clearedKarmaCount: entry.clearedKarmaCount,
+    }];
+  }
+  return [...state.reincarnationChronicle.slice(-19), entry];
+}
+
 export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine): GameState {
   const limits = reincarnationBagLimits(state);
   const inheritedRelicIds = state.inheritedRelicIds.filter((id) => canInheritRelic(state, id)).slice(0, limits.relics);
@@ -134,6 +157,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
     lifeDoctrine, everAwakenedSingularities: state.everAwakenedSingularities,
+    reincarnationChronicle: inscribeLife(state, 'rebirth'),
     reincarnationCount: state.reincarnationCount + 1,
     daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
     calamityLevel, maxCalamityCleared: clearedCalamityLevel(state),

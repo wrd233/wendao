@@ -1,3 +1,4 @@
+import { inkSynth } from '../../audio/inkSynth';
 import { GearBattle } from './gearBattle';
 import { DUEL_LIGHTNING_RODS, DuelArena, findGroundingRod, type DuelArenaSpot } from './duelArena';
 import type { ArchetypeTag } from '../../types/game';
@@ -424,6 +425,7 @@ export class DuelEngine {
     if (this.paused || this.result || this.skillCooldown > 0) return false;
     this.beginCombat();
     this.skillCooldown = this.skill.cooldown;
+    inkSynth.playStyleSkill(this.stats.primaryStyle);
     this.masteryAcc += 5;
     const { player, opponent, cursor } = this;
     const skill = this.stats.singularities?.styleSkill ?? 1;
@@ -1101,6 +1103,7 @@ export class DuelEngine {
       distance(this.player, turret) < distance(this.player, closest) ? turret : closest, this.opponent);
     const style = this.stats.style;
     if (style?.heavySword && this.shots.some((shot) => shot.kind === 'sword')) return;
+    inkSynth.playSwordSwing();
     const aim = duelAngle(this.player, target);
     const count = style?.heavySword ? 1 : 1 + (style?.extraSwords ?? 0);
     const chance = this.stats.critChance ?? 0;
@@ -1362,6 +1365,7 @@ export class DuelEngine {
   private perfectDodge() {
     if (this.perfectOnDash) return;
     this.perfectOnDash = true;
+    inkSynth.playPerfectDodge();
     this.slowTimeLeft = Math.max(this.slowTimeLeft, DODGE_SLOW);
     this.perfectDodgeFlash = .32;
     this.counterTimeLeft = this.boons.has('double_counter') ? 4 : COUNTER_DURATION;
@@ -1379,6 +1383,7 @@ export class DuelEngine {
   }
 
   private parryAttack(damage: number, origin: DuelPoint) {
+    inkSynth.playParry();
     this.parryTimeLeft = 0;
     this.parryCooldown = (DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1)) / 2;
     this.masteryAcc += 6;
@@ -1516,6 +1521,7 @@ export class DuelEngine {
     }
     const applied = before - this.opponent.hp;
     if (applied > 0) {
+      if (tone === 'critical' || tone === 'red') inkSynth.playCrit();
       const poisonPart = applied * poison / damage;
       this.showHit(this.opponent, applied - poisonPart, tone, source, tone === 'normal' ? 38 : 58);
       if (poisonPart > 0) this.feedback.number({ x: this.opponent.x + 18, y: this.opponent.y + 12 }, poisonPart, 'poison');
@@ -1542,6 +1548,7 @@ export class DuelEngine {
   }
 
   private breakPoise() {
+    inkSynth.playPoiseBreak();
     this.poise = 0;
     this.staggerTimeLeft = STAGGER_TIME + (this.boons.has('stagger_execute') ? 1 : 0);
     this.cast = null;

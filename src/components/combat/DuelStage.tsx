@@ -109,7 +109,6 @@ export function DuelStage({
 }: DuelStageProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<DuelEngine | null>(null);
-  const prevDodgeRef = useRef(0);
   const createRef = useRef(createEngine);
   const onResultRef = useRef(onResult);
   createRef.current = createEngine;
@@ -123,18 +122,10 @@ export function DuelStage({
     const canvas = canvasRef.current;
     if (!canvas) return;
     setResult(null);
-    prevDodgeRef.current = 0;
 
     const engine = createRef.current({
       screenShakeEnabled: () => useGameStore.getState().screenShakeEnabled,
-      onParry: () => inkSynth.playClash(),
-      onHud: (next) => {
-        if (next.perfectDodgeFlash > 0 && prevDodgeRef.current <= 0) {
-          inkSynth.playChime(5);
-        }
-        prevDodgeRef.current = next.perfectDodgeFlash;
-        setHud(next);
-      },
+      onHud: setHud,
       onEnd: (outcome) => {
         setResult(outcome);
         if (outcome === 'victory') inkSynth.playBreakthrough();

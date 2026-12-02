@@ -112,6 +112,7 @@ export interface CombatHudSnapshot {
   boss: TowerBossSnapshot | null;
   bosses?: TowerBossSnapshot[];
   encounter: CombatEncounter | null;
+  towerEvent?: import('../data/towerEvents').TowerEventOffer | null;
   encounterOutcome: string | null;
   autoChoiceTimeLeft: number | null;
   runLoot: CombatLoot;

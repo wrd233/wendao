@@ -1,3 +1,5 @@
+import { rollTowerEvent, type TowerEventOffer, type TowerEventReward } from '../../data/towerEvents';
+import { TOWER_BOSS_INTERVAL } from '../../data/gacha';
 import { specialTowerFloor, SPECIAL_TOWER_FLOORS, type SpecialTowerFloor } from '../../data/roguelike';
 import { GearBattle } from './gearBattle';
 import { StarBattle } from './starBattle';
@@ -109,6 +111,7 @@ export interface CombatCallbacks {
   onBossDefeat?: (wave: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
   onTechniqueMastery?: (exp: number) => void;
+  onTowerEventReward?: (reward: TowerEventReward, outcome: string) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -276,6 +279,10 @@ export class CombatEngine {
   private floatingNums: FloatingNum[] = [];
   private orbs: DropOrb[] = [];
 
+  private towerEvent: TowerEventOffer | null = null;
+  private towerEventSeconds = 0;
+  private nextEventWave = 0;
+  private lastTowerEventId: string | null = null;
   private activeBoons: RoguelikeBoon[] = [];
   private pendingBoonChoices: RoguelikeBoon[] = [];
   private runLoot = emptyLoot();
@@ -358,6 +365,9 @@ export class CombatEngine {
     this.savedByPill = false;
     this.encounter = null;
     this.encounterOutcome = null;
+    this.towerEvent = null;
+    this.nextEventWave = startWave + 3;
+    this.lastTowerEventId = null;
     this.seenEncounters.clear();
     this.critStreak = 0;
     this.laserShots = 0;
@@ -425,6 +435,7 @@ export class CombatEngine {
       setBattleActive(this, false);
       this.pausedForBoon = false;
       this.encounter = null;
+      this.towerEvent = null;
       this.pendingBoonChoices = [];
       this.openingPicksLeft = 0;
       this.bosses.clear();
@@ -468,6 +479,7 @@ export class CombatEngine {
 
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
+    if (mode === 'auto_pilot') this.towerEvent = null;
     this.cursorTarget = null;
     this.autoPlanTimer = 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
@@ -515,6 +527,38 @@ export class CombatEngine {
     this.encounterOutcome = `${event.name} · ${choice.name}${choice.chance !== undefined ? (succeeded ? '成功' : '失利') : ''}`;
     this.settleWaveLoot();
     this.resumeAfterChoice();
+  }
+
+  public pickTowerEvent(wave: number, choiceIndex: 0 | 1 | null): void {
+    const offer = this.towerEvent;
+    if (!offer || offer.wave !== wave || !this.isFighting()) return;
+    this.towerEvent = null;
+    if (choiceIndex !== null) {
+      const choice = offer.event.choices[choiceIndex];
+      const risk = choice.risk;
+      const won = !risk || Math.random() < risk.chance;
+      const reward = won ? choice.reward : { heal: -risk.hurt };
+      if (reward.boon) this.activeBoons.push(reward.boon);
+      if (reward.heal) {
+        this.playerHp = Math.min(this.playerMaxHp, Math.max(1, this.playerHp + this.playerMaxHp * reward.heal));
+      }
+      const outcome = `${offer.event.name} · ${won ? choice.result : `失利，损失 ${Math.round(risk.hurt * 100)}% 气血`}`;
+      this.encounterOutcome = outcome;
+      this.callbacks.onTowerEventReward?.(reward, outcome);
+      inkSynth.playEventCard();
+    }
+    this.emitHud();
+  }
+
+  private offerTowerEvent(): void {
+    if (!this.callbacks.onTowerEventReward || this.wave < this.nextEventWave ||
+      this.wave % TOWER_BOSS_INTERVAL === 0 || this.towerEvent) return;
+    this.nextEventWave = this.wave + 4;
+    if (this.controlMode === 'auto_pilot') return;
+    this.towerEvent = rollTowerEvent(this.wave, this.lastTowerEventId, this.activeBoons);
+    this.lastTowerEventId = this.towerEvent.event.id;
+    this.towerEventSeconds = 18;
+    inkSynth.playEventCard();
   }
 
   private isChoosing(): boolean {
@@ -596,6 +640,7 @@ export class CombatEngine {
     });
     inkSynth.playBreakthrough();
     const interrupted = this.telegraphs.filter((hazard) => hazard.timer < hazard.windup);
+    if (interrupted.length > 0) inkSynth.playPoiseBreak();
     prune(this.telegraphs, (hazard) => hazard.timer >= hazard.windup);
     for (const id of new Set(interrupted.map(({ owner }) => owner))) {
       const boss = id === undefined ? undefined : this.bosses.get(id);
@@ -766,6 +811,10 @@ export class CombatEngine {
   }
 
   private update(dt: number): void {
+    if (this.towerEvent && (this.towerEventSeconds -= dt) <= 0) {
+      this.towerEvent = null;
+      this.emitHud();
+    }
     const stats = this.getEffectiveCombatStats();
     const seals = stats.singularities;
     if (seals && (seals.goldRain || seals.elders.length) && (this.sealPulseTimer -= dt) <= 0) {
@@ -1012,6 +1061,7 @@ export class CombatEngine {
       }
       this.orbs = [];
       this.settleWaveLoot(towerEssence(this.wave), true);
+      this.offerTowerEvent();
       if (this.wave % 4 === 0) {
         this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
         if (this.encounter) this.seenEncounters.add(this.encounter.id);
@@ -1345,6 +1395,7 @@ export class CombatEngine {
   private fireSwords(stats: CombatStats): void {
     const heavy = stats.style?.heavySword;
     if (heavy && this.projectiles.length) return;
+    inkSynth.playSwordSwing();
     const count = stats.swordCount;
     for (let i = 0; i < count; i++) {
       const target = this.enemyAt(i % this.enemies.size)!;
@@ -1568,7 +1619,7 @@ export class CombatEngine {
     if (isCrit) {
       this.addShake(1.9);
       if (kind === 'sword' && this.soundCooldown === 0) {
-        inkSynth.playClash();
+        inkSynth.playCrit();
         this.soundCooldown = 0.14;
       }
     }
@@ -1721,6 +1772,7 @@ export class CombatEngine {
     const danger = this.segment.abyss?.threat.danger ?? 1;
     const damage = amount * this.enemyAttack * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
     const absorbed = this.starBattle.absorb(damage);
+    if (absorbed) inkSynth.playClash();
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
     const retaliation = (absorbed ? (stats.gear?.shieldBurst ? 1.95 : stats.stars?.shieldFraction ? .65 : 0) : 0) + (stats.gear?.retaliation ?? 0);
     if (absorbed && stats.stars?.shieldFraction) {
@@ -1809,6 +1861,7 @@ export class CombatEngine {
         ? 0 : Math.max(0, this.rerollsAllowed - this.rerollsUsed),
       boss: bosses[0] ?? null, bosses,
       encounter: this.encounter,
+      towerEvent: this.towerEvent,
       encounterOutcome: this.encounterOutcome,
       autoChoiceTimeLeft: this.isChoosing() && this.controlMode === 'auto_pilot' ? this.autoChoiceTimeLeft : null,
       runLoot: {

@@ -358,6 +358,24 @@ body { min-height: 0; }
 .arena-health .ink-meter { width: 100%; border: 1px solid #85cbb35c; height: .55rem; }
 .arena-affixes { position: absolute; top: .48rem; right: .48rem; z-index: 1; display: flex; gap: .22rem; pointer-events: none; }
 .arena-ultimate { position: absolute; bottom: .5rem; right: .52rem; padding: .28rem .52rem; }
+/* The encounter leaves the combat canvas and its controls active. */
+.tower-event {
+  position: absolute; inset: auto auto 2.4rem .52rem; z-index: 1;
+  width: min(21rem, calc(100% - 1.04rem)); max-height: calc(100% - 3rem); overflow-y: auto;
+  display: grid; justify-items: start; pointer-events: none;
+}
+.tower-event-toggle, .tower-event-card { pointer-events: auto; }
+.tower-event-toggle { min-height: 2rem; background: #182620f5; }
+.tower-event-card {
+  display: grid; gap: .32rem; justify-items: start; padding: .55rem;
+  background: #151f28f5; border: 1px solid #aa8f62a6; border-radius: .36rem;
+}
+.tower-event-card p { margin: 0; color: #e2d3bb; font-size: .79rem; }
+.tower-event-choice { width: 100%; display: grid; justify-content: stretch; justify-items: start; gap: .08rem; text-align: left; padding: .28rem .46rem; }
+.tower-event-choice span { color: #d6caaf; font-size: .74rem; line-height: 1.25; }
+@media (max-width: 620px) and (orientation: portrait) {
+  .tower-event { inset: calc(100% + .42rem) auto auto .52rem; max-height: min(29dvh, 15rem); }
+}
 .arena-treasure { position: absolute; bottom: .5rem; left: .52rem; pointer-events: none; }
 .tower-pressure { display: grid; gap: .46rem; }
 .tower-pressure h3 { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }

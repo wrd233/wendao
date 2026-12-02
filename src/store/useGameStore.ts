@@ -1,3 +1,4 @@
+import type { TowerEventReward } from '../data/towerEvents';
 import { awakenSingularity, toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, SINGULARITIES, singularityActive } from '../data/singularities';
 import { successfulBrews } from '../engine/alchemyEngine';
@@ -315,6 +316,7 @@ export interface GameActions {
 
   // 秘境战斗结算与拓印
   recordCombatProgress: (waveReached: number, loot: CombatLoot) => void;
+  takeTowerEventReward: (reward: TowerEventReward, outcome: string) => void;
   recordTowerBossDefeat: (wave: number) => void;
   claimLegacyTowerTreasures: () => void;
   chooseTowerStart: (wave: number | null) => void;
@@ -533,7 +535,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const next = { ...state, ...patch };
     set({ ...patch, bazaar: id === 'market_tycoon' ? syncTycoonOddity(next) : state.bazaar,
       logs: [makeLog('breakthrough', `大道极境觉醒【${SINGULARITIES[id].name}】。`), ...state.logs].slice(0, 40) });
-    inkSynth.playBreakthrough();
+    inkSynth.playSingularityAwaken();
     get().saveNow();
     return true;
   },
@@ -1274,6 +1276,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const patch = startRelicReforge(state, id, boosted);
     if (!patch) return false;
     set(patch);
+    inkSynth.playForge();
     get().saveNow();
     return true;
   },
@@ -1389,7 +1392,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const patch = upgradeNatalWeapon(get(), relicId);
     if (!patch) return false;
     set(patch);
-    inkSynth.playBreakthrough();
+    inkSynth.playForge();
     get().saveNow();
     return true;
   },
@@ -1398,7 +1401,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const patch = dissolveIdleRelic(get(), relicId);
     if (!patch) return false;
     set(patch);
-    inkSynth.playChime(3);
+    inkSynth.playForge();
     get().saveNow();
     return true;
   },
@@ -1584,6 +1587,26 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...firstClear,
         logs: logs.slice(0, 40),
       });
+    });
+    get().saveNow();
+  },
+
+  takeTowerEventReward: (reward, outcome) => {
+    const state = get();
+    const herb = reward.herb;
+    const deduction = reward.deduction ?? 0;
+    const mastery = reward.mastery ? grantCombatTechniqueMastery(state, reward.mastery) : null;
+    set({
+      ...mastery,
+      relicEssence: state.relicEssence + (reward.essence ?? 0),
+      spiritStones: state.spiritStones + (reward.stones ?? 0),
+      deductionPoints: state.deductionPoints + deduction,
+      deductionPointsEarned: state.deductionPointsEarned + deduction,
+      ...(herb ? {
+        herbs: { ...state.herbs, [herb[0]]: (state.herbs[herb[0]] ?? 0) + herb[1] },
+        discoveredCodex: [...new Set([...state.discoveredCodex, HERB_MAP[herb[0]].codexId])],
+      } : {}),
+      logs: [makeLog('loot', outcome), ...state.logs].slice(0, 40),
     });
     get().saveNow();
   },

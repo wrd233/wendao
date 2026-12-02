@@ -1,8 +1,9 @@
-import { doctrineSummary, LIFE_DOCTRINES } from '../../data/singularities';
+import { doctrineSummary, LIFE_DOCTRINES, SINGULARITIES } from '../../data/singularities';
 import type { LifeDoctrine } from '../../types/game';
 import { useState } from 'react';
-import { CheckCircle2, CloudFog, Compass, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
+import { BookOpen, CheckCircle2, CloudFog, Compass, Crown, Flame, Gem, Lock, Orbit, RefreshCw, RotateCcw, Sparkles, Swords } from 'lucide-react';
 import { daoUpgradeCost, DAO_UPGRADES, DAO_UPGRADE_MAP, DESTINIES, DESTINY_MAP } from '../../data/destinies';
+import { NATAL_FORGE_TIERS } from '../../data/gearDepth';
 import { SPIRIT_FIRES } from '../../data/alchemyDepth';
 import { CURIO_MAP } from '../../data/curios';
 import { MAX_CALAMITY_LEVEL, type KarmaRealmId } from '../../data/karmaRealms';
@@ -170,6 +171,9 @@ export function PrestigePanel() {
       </button>
       <button className="ink-action" onClick={() => openSheet('prestige:trials')}><Sparkles size={15} aria-hidden="true" />试炼</button>
       <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}><Crown size={15} aria-hidden="true" />道果树</button>
+      <button className="ink-action" onClick={() => openSheet('prestige:chronicle')}>
+        <BookOpen size={15} aria-hidden="true" />历世长卷
+      </button>
       <button className={`ink-primary ${available ? 'glow-gold-ready' : ''}`} data-guide="prestige-rebirth" disabled={!available}
         onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />{rebirthLabel}</button>
       {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />{immortal ? '太初仙门' : '飞升'}</button>}
@@ -473,6 +477,33 @@ export function PrestigePanel() {
         {calamityDial}
         {available && <button className="ink-action" onClick={() => openSheet('prestige:confirm')}>回到轮回结算</button>}
       </InkSheet>}
+      {sheet === 'prestige:chronicle' && (
+        <InkSheet id="prestige:chronicle" title="历世长卷" eyebrow="道果编年">
+          {state.reincarnationChronicle.length === 0 ? <p>此卷尚空，待兵解或飞升后落下第一笔。</p> : (
+            <ol className="sheet-list">
+              {[...state.reincarnationChronicle].reverse().map((entry) => (
+                <li key={entry.lifeNumber} className="v9-depth-card">
+                  <div className="v9-depth-head">
+                    <strong>第 {entry.lifeNumber} 世 · {LIFE_DOCTRINES[entry.doctrine]}</strong>
+                    <span className="ink-tag ink-tag-gold">{entry.ending === 'ascension' ? '九霄飞升' : '兵解轮回'}</span>
+                  </div>
+                  <p>{entry.destinyId ? DESTINY_MAP[entry.destinyId].name : '无先天命格'}</p>
+                  <dl className="sheet-metrics">
+                    <div><dt>最高境界</dt><dd>{REALMS[entry.peakRealmIndex].name}</dd></div>
+                    <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>
+                    <div><dt>已破因果</dt><dd>{entry.clearedKarmaCount} 座</dd></div>
+                  </dl>
+                  {entry.natalWeaponId && <p>本命 · {RELIC_MAP[entry.natalWeaponId].name} · {NATAL_FORGE_TIERS[entry.natalForgeTier].name}</p>}
+                  {entry.awakenedSingularities.length > 0 && <p>觉醒 · {entry.awakenedSingularities.map((id) => SINGULARITIES[id].name.split(' · ')[0]).join('、')}</p>}
+                  <time className="v9-depth-note" dateTime={new Date(entry.timestamp).toISOString()}>
+                    {new Date(entry.timestamp).toLocaleDateString('zh-CN')}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          )}
+        </InkSheet>
+      )}
       {sheet === 'prestige:upgrades' && <InkSheet id="prestige:upgrades" title="历世道果树" eyebrow={`可用 ${state.daoFruits} 枚`}>
         <div className="tile-grid">
           {DAO_UPGRADES.map((item) => {
