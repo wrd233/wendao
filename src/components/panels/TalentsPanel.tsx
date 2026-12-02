@@ -24,6 +24,7 @@ import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { InkSheet } from '../modals/InkSheet';
 
 const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; rune: string }> = {
@@ -267,7 +268,7 @@ export function TalentsPanel() {
 
         {enlightFlash && <p className="sr-only" role="status">{enlightFlash}</p>}
 
-        <div className="talent-v5-tabs" role="group" aria-label="切换星域" data-local-scroll>
+        <div ref={horizontalWheelRef} className="talent-v5-tabs" role="group" aria-label="切换星域" data-local-scroll>
           {branchOrder.map((id) => (
             <button key={id} type="button" aria-pressed={branch === id} className="ink-action talent-branch-pill"
               style={{ '--branch-pigment': BRANCH_STYLE[id].pigment } as CSSProperties}

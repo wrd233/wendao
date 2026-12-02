@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
+import { realmStageDisplay } from '../data/heartDemon';
 import { SYSTEM_DOMAINS } from '../data/navigation';
 import { PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
@@ -27,6 +28,25 @@ function attention(state: GameState) {
 }
 
 describe('问道罗盘与行动信号', () => {
+  it.each([
+    [1, '炼气圆满', ['一重', '二重', '极境']],
+    [3, '筑基圆满', ['一重', '二重', '极境']],
+    [VOID_REALM_INDEX, null, ['炼虚初期', '炼虚中期', '炼虚圆满']],
+    [CONCORD_REALM_INDEX, null, ['合体初期', '合体中期', '合体圆满']],
+    [MAHAYANA_REALM_INDEX, '大乘圆满', ['一重', '二重', '极境']],
+    [4, '金丹大道', ['初期', '中期', '圆满']],
+  ] as const)('境界 %i 的道印与下一微阶沿用同一套文案', (realmIndex, name, labels) => {
+    const state = atRealm(realmIndex);
+    for (const stage of [0, 1, 2] as const) {
+      expect(realmStageDisplay(REALMS[realmIndex].name, stage)).toEqual(
+        name ? { name, badge: labels[stage] } : { name: labels[stage] },
+      );
+      if (stage < 2) {
+        expect(cultivationGoal({ ...state, realmSubStage: stage }).title).toBe(`境内冲关 · ${labels[stage + 1]}`);
+      }
+    }
+  });
+
   it('初始渐进解锁三域，常规属性增长保持安静，只计入实际可冲开的穴位', () => {
     const initial = createInitialState();
     expect(SYSTEM_DOMAINS.filter((domain) => [...domain.systems].some((system) => initial.unlockedSystems.includes(system)))

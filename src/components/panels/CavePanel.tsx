@@ -26,6 +26,7 @@ import type { CaveCellState, CaveLeyline, ElementType } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { InkSheet } from '../modals/InkSheet';
 import { FarmSprout } from '../visuals/FarmSprout';
 import { buildingGlyph, herbGlyph, InkGlyph } from '../visuals/InkGlyph';
@@ -676,7 +677,7 @@ export function CavePanel() {
               </span>
             </div>
           ) : (
-            <div className={`cave-tools-strip ${dockBuildings.length <= 5 ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
+            <div ref={horizontalWheelRef} className={`cave-tools-strip ${dockBuildings.length <= 5 ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
               {dockBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
                 const cost = caveBuildCost(state, building.id);
@@ -781,7 +782,10 @@ export function CavePanel() {
                       <FarmSprout key={farm.id} fraction={progress} herb={farm.name} plantedAt={cell.farm.plantedAt} />
                       <span className="ink-meter cave-farm-meter" aria-hidden="true"><span style={{ width: `${progress * 100}%` }} /></span>
                     </> : building ? (
-                      <InkGlyph {...buildingGlyph(building)} />
+                      <>
+                        <InkGlyph {...buildingGlyph(building)} />
+                        {footprint && <span className="cave-wonder-name">{BUILDING_SHORT_NAMES[building.id] ?? building.name}</span>}
+                      </>
                     ) : !leyMeta ? (
                       <Plus size={16} className="cave-empty-mark" aria-hidden="true" />
                     ) : null}

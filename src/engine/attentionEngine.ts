@@ -8,7 +8,7 @@ import type { GameState, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
 import { canSuppress } from './alchemyEngine';
 import { canStartAscension } from './ascensionEngine';
-import { immortalRankName, isGreaterPass, rankGateWave, SUB_STAGE_NAMES } from '../data/heartDemon';
+import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../data/heartDemon';
 import { canForgeFragmentRelic, cloneCapacity } from './cloneEngine';
 import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
@@ -39,8 +39,10 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   const rewardEarned = !!trial && state.trials.completed.includes(trial.id);
   let missing = gates.filter((gate) => gate.current < gate.required);
   let title = next ? `下一境 · ${next.name}` : `本世境界 · ${REALMS[state.realmIndex].name}`;
-  const minorLabel = SUB_STAGE_NAMES[state.realmSubStage + 1];
-  if (minor) title = `境内冲关 · ${minorLabel}`;
+  if (minor) {
+    const stage = realmStageDisplay(REALMS[state.realmIndex].name, state.realmSubStage === 0 ? 1 : 2);
+    title = `境内冲关 · ${stage.badge ?? stage.name}`;
+  }
   let detail = next ? '' : `${immortalRankName(state.immortalRank)} · ${state.immortalRank < 5 ? `深渊 ${rankGateWave(state.immortalRank + 1)} 层可叩关` : '五阶圆满'}`;
 
   if (trial && progress && !rewardEarned && progress.progress < progress.target) {

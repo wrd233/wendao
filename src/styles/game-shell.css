@@ -1,6 +1,21 @@
 html, body, #root { width: 100%; height: 100%; overflow: clip; }
 body { min-height: 0; }
 
+:root, [data-local-scroll] {
+  color-scheme: dark;
+  scrollbar-color: rgba(229, 185, 92, .28) transparent;
+  scrollbar-width: thin;
+}
+
+.talent-v5-tabs, .cave-tools-strip, .school-seals-row {
+  scrollbar-width: none;
+}
+.talent-v5-tabs::-webkit-scrollbar,
+.cave-tools-strip::-webkit-scrollbar,
+.school-seals-row::-webkit-scrollbar {
+  display: none;
+}
+
 .app-shell {
   --shell-padding: clamp(.55rem, 2vw, 1.4rem);
   --stage-width: 75rem;
@@ -1424,7 +1439,7 @@ body { min-height: 0; }
 .wish-pill[data-archetype="formation"][aria-pressed="true"] { border-color: #77d1b4; background: #1e423ac9; color: #d9faee; }
 .wish-pill[data-archetype="thunder"][aria-pressed="true"] { border-color: #eb8c72; background: #4c2724c9; color: #ffe3d7; }
 
-/* ---------- 万宝仙坊：五格货架 ---------- */
+/* ---------- 万宝仙坊货架 ---------- */
 .bazaar-arena {
   min-height: 0;
   overflow-y: auto;
@@ -1443,10 +1458,9 @@ body { min-height: 0; }
   min-width: 0;
 }
 
-@media (min-width: 60.01rem) {
-  .bazaar-shelf[data-school] {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
+@media (width > 60rem) {
+  .bazaar-shelf[data-count="6"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bazaar-shelf[data-count="7"] { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 }
 
 .bazaar-card {
@@ -1486,6 +1500,13 @@ body { min-height: 0; }
   --card-edge: #f0be64b8;
   --card-glow: #e7b1483b;
   --card-rank-ink: #ffe29f;
+}
+.bazaar-card.is-oddity {
+  --card-edge: #e5b95c99;
+  --card-glow: #a855f733;
+  background:
+    radial-gradient(ellipse at 50% 24%, var(--card-glow), transparent 70%),
+    linear-gradient(165deg, #a855f71a, transparent 70%), #0d1118;
 }
 .bazaar-card[data-locked="true"] {
   border-color: #f3ca72d6;
@@ -1570,7 +1591,7 @@ body { min-height: 0; }
 
 .bazaar-card-hit {
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: minmax(0, 1fr) auto auto;
   justify-items: center;
   align-items: center;
   gap: .45rem;
@@ -1649,6 +1670,11 @@ body { min-height: 0; }
   background: #101820d9;
   color: #f6dc9b;
   font-size: .82rem;
+}
+.bazaar-shelf[data-count="7"] .bazaar-price-bar {
+  flex-wrap: wrap;
+  gap: .12rem .22rem;
+  padding-inline: .22rem;
 }
 .bazaar-price-bar strong {
   font-size: .94rem;
@@ -2286,6 +2312,12 @@ body { min-height: 0; }
   }
 }
 
+@media (44rem < width <= 60rem) {
+  .bazaar-shelf[data-count="7"] { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .bazaar-shelf[data-count="7"] > .bazaar-card { grid-column: span 2; }
+  .bazaar-shelf[data-count="7"] > :nth-child(5) { grid-column: 2 / span 2; }
+}
+
 @media (max-width: 44rem) {
   .masthead-daobody-cue { display: none; }
   .scene-guide-plaque {
@@ -2324,6 +2356,9 @@ body { min-height: 0; }
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .42rem;
   }
+  .bazaar-shelf[data-count="7"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .bazaar-shelf[data-count="7"] > .bazaar-card { grid-column: span 2; }
+  .bazaar-shelf[data-count="7"] > :is(:nth-child(4), :nth-child(6)) { grid-column: 2 / span 2; }
   .bazaar-card {
     min-height: 11.4rem;
   }
@@ -2635,7 +2670,6 @@ body { min-height: 0; }
   overflow-y: hidden;
   overscroll-behavior-x: contain;
   touch-action: pan-x;
-  scrollbar-width: thin;
   padding-bottom: .1rem;
 }
 .cave-tools-strip .item-tile {
@@ -3996,11 +4030,14 @@ body { min-height: 0; }
   font-size: .86rem;
 }
 .school-seals-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  display: flex;
   gap: .38rem;
   flex: 1 1 28rem;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
+.school-seals-row .item-tile { flex: 1 0 3.35rem; }
 .school-seal-slot {
   --school-pigment: #f3cb72;
   --school-glow: #e4b34f55;
@@ -4220,7 +4257,7 @@ body { min-height: 0; }
 .bazaar-card.is-school-special[data-school-slot="wanbao"] { border-color: #c797f7bf; }
 .bazaar-card.is-school-special[data-school-slot="jiuyou"] { border-color: #f08270c8; }
 
-.bazaar-school-seal {
+.bazaar-card-seal {
   position: absolute;
   top: .42rem;
   left: .42rem;
@@ -4236,6 +4273,12 @@ body { min-height: 0; }
   font-weight: 700;
   letter-spacing: .08em;
   box-shadow: 0 2px 8px #4a141288;
+}
+.bazaar-card.is-oddity .bazaar-card-seal {
+  border-color: #e5b95c99;
+  background: #291b36;
+  color: #ebe4d5;
+  box-shadow: none;
 }
 .bazaar-discount-seal.is-shifted { top: 2rem; }
 .bazaar-bonus-seal.is-shifted { top: 3.45rem; }
@@ -4599,10 +4642,7 @@ body { min-height: 0; }
     grid-column: 1 / -1;
     justify-self: start;
   }
-  .school-seals-row {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: .24rem;
-  }
+  .school-seals-row { gap: .24rem; }
   .school-seal-slot {
     flex-direction: column;
     justify-content: center;
@@ -5360,6 +5400,15 @@ body { min-height: 0; }
   color: #e6dcc8;
   font-size: .85rem;
   line-height: 1.5;
+}
+
+@media (max-width: 960px) {
+  .hub-landmark {
+    gap: .26rem;
+    padding-inline: .32rem .42rem;
+  }
+
+  .hub-landmark-name { letter-spacing: .04em; }
 }
 
 /* --- 3. 手机端（<= 640px，覆盖 390×844）零重叠、零溢出 --- */
@@ -6637,7 +6686,7 @@ body { min-height: 0; }
   display: flex;
   gap: .35rem;
   overflow-x: auto;
-  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
   padding: .25rem;
 }
 .talent-v5-tabs button { flex: none; font: 13px var(--font-ui); }
@@ -6656,8 +6705,6 @@ body { min-height: 0; }
   background: radial-gradient(ellipse at 50% 32%, #ebe4d51f, #0d1118ce 68%);
 }
 .school-v5-plaque.is-veiled svg { opacity: .38; filter: grayscale(1); }
-.school-seals-row { overflow-x: auto; }
-.school-seals-row .item-tile { flex: none; }
 
 .furnace-glade:has(.furnace-v5-slots) { grid-template-rows: minmax(0, 1fr) auto; }
 .furnace-glade:has(.furnace-v5-slots) .furnace-art {
@@ -6689,16 +6736,19 @@ body { min-height: 0; }
   .reforge-v5-comparison { grid-template-columns: minmax(0, 1fr); }
 }
 
-.cave-wonder-tile .cave-tile-action { background: radial-gradient(ellipse, #e5b95c25, #0d1118b8); }
-.cave-wonder-name { position: absolute; inset: auto .2rem .15rem; color: #ebe4d5; font: 600 13px var(--font-display); }
-.cave-wonder-tile .cave-level-badge { top: .16rem; bottom: auto; }
-.item-tile.bazaar-oddity {
-  border: 1px solid #e5b95c8c;
-  color: #ebe4d5;
-  background: radial-gradient(ellipse at center, #a855f728, #0d1118df 80%);
-  min-height: 4.2rem;
+.cave-stage .cave-wonder-tile .cave-tile-action {
+  grid-template-rows: minmax(0, 1fr) auto;
+  padding: .95rem .15rem .12rem;
+  background: radial-gradient(ellipse, #e5b95c25, #0d1118b8);
 }
-.item-tile.bazaar-oddity .item-name { font-size: 13px; }
+.cave-wonder-tile .cave-tile-action > .ink-glyph { max-height: 100%; }
+.cave-wonder-name {
+  color: #ebe4d5;
+  font: 600 13px/1.2 var(--font-display);
+  text-shadow: 0 1px 3px #0d1118;
+  white-space: nowrap;
+}
+.cave-wonder-tile .cave-level-badge { top: .16rem; bottom: auto; }
 .hub-landmark.is-rescue .hub-landmark-icon { color: var(--ink-cinnabar); box-shadow: 0 0 .85rem #e5534b55; }
 .hub-landmark.is-rescue .hub-landmark-dot { background: var(--ink-cinnabar); }
 
@@ -6709,4 +6759,17 @@ body { min-height: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .v5-shell .glow-gold-ready { animation: none !important; }
+}
+
+@media (max-width: 480px) {
+  .scene-topbar { gap: .26rem; padding-inline: .48rem; }
+  .scene-topbar-left, .scene-topbar-right { gap: .26rem; }
+  .scene-status { gap: .16rem; }
+  .scene-status .ink-tag {
+    gap: .16rem;
+    padding: .12rem .24rem;
+    font-size: .6875rem;
+  }
+  .scene-status .ink-tag svg { width: .6875rem; height: .6875rem; }
+  .game-scene[data-scene="cave"] .scene-topbar-title { flex-shrink: 0; }
 }

@@ -4,7 +4,14 @@ import type { DuelOpponent } from '../engine/combat/duelPatterns';
 import type { GameState } from '../types/game';
 
 export const REALM_FORCE = [1, 1, 2, 2, 4.5, 10.5, 25, 25, 62, 150, 360, 900] as const;
-export const SUB_STAGE_NAMES = ['初期', '中期', '圆满'] as const;
+const SUB_STAGE_NAMES = ['初期', '中期', '圆满'] as const;
+const SUB_STAGE_TIERS = ['一重', '二重', '极境'] as const;
+
+export function realmStageDisplay(name: string, stage: GameState['realmSubStage']) {
+  if (name.endsWith('初期')) return { name: name.replace(/初期$/, SUB_STAGE_NAMES[stage]) };
+  return { name, badge: name.endsWith('圆满') ? SUB_STAGE_TIERS[stage] : SUB_STAGE_NAMES[stage] };
+}
+
 export const IMMORTAL_RANKS = [
   ['地仙', '承地镇渊', '磐石仙尊'],
   ['天仙', '凌霄御风', '御风仙尊'],

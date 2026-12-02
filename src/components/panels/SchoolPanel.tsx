@@ -16,6 +16,7 @@ import { nextSchoolDuel, schoolAdmission, schoolTrialProgress } from '../../engi
 import { useGameStore } from '../../store/useGameStore';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 
@@ -100,7 +101,7 @@ export function SchoolPanel() {
   const activeSchool = activeId ? SCHOOLS[activeId] : null;
   const activeTheme = activeId ? SCHOOL_THEME[activeId] : null;
   const currentRank = state.schoolRank;
-  const currentRankTitle = currentRank > 0 ? SCHOOL_RANK_TITLES[currentRank - 1] : null;
+  const currentRankTitle = currentRank > 0 ? SCHOOL_RANK_TITLES[currentRank - 1] : '记名弟子';
   const currentScale = schoolRankScale(currentRank);
   const nextDuel = nextSchoolDuel(state);
   const trials = schoolTrialProgress(state, cave);
@@ -150,7 +151,7 @@ export function SchoolPanel() {
       <span className="school-seals-title">
         <Award size={13} aria-hidden="true" />道印 <b className="num-tabular">{state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</b>
       </span>
-      <div className="school-seals-row" data-local-scroll>
+      <div ref={horizontalWheelRef} className="school-seals-row" data-local-scroll>
         {SCHOOL_LIST.map(([id, entry]) => {
           const theme = SCHOOL_THEME[id];
           const earned = state.earnedSchoolSeals.includes(id);
@@ -164,7 +165,7 @@ export function SchoolPanel() {
   const statusBar = (
     <>
       <span className={`ink-tag ${activeSchool ? 'ink-tag-gold' : ''}`}>
-        {activeSchool ? `${activeSchool.name}${currentRankTitle ? ` · ${currentRankTitle}` : ''}` : '未拜师'}
+        {activeSchool ? `${activeSchool.name} · ${currentRankTitle}` : '未拜师'}
       </span>
       <span className="ink-tag num-tabular">道印 {state.earnedSchoolSeals.length}/{SCHOOL_LIST.length}</span>
       {pendingPicks > 0 && !activeDuel && (
@@ -255,7 +256,7 @@ export function SchoolPanel() {
                 <div className="school-hall-title-row">
                   <h3>{activeSchool.name}</h3>
                   <span className={`school-joined-stamp ${justJoined || justPromoted ? 'is-stamping' : ''}`}>
-                    {currentRankTitle ?? '归宗'}
+                    {currentRankTitle}
                   </span>
                   <span className="ink-tag ink-tag-gold num-tabular">特权 ×{currentScale.toFixed(2)}</span>
                   {state.earnedSchoolSeals.includes(activeId) && (

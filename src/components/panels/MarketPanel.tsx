@@ -45,7 +45,7 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { GachaRevealModal } from '../modals/GachaRevealModal';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, InkGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
-import { ItemStars, ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
+import { ItemStars, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
 
 type MarketMode = 'bazaar' | 'gacha';
 
@@ -215,10 +215,13 @@ export function MarketPanel() {
   const canRerollSpirit = !allLocked && state.spirit >= spiritRerollCost;
 
   const activeSlotIndex = sheet?.startsWith('market:slot:') ? Number(sheet.slice('market:slot:'.length)) : -1;
-  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex) : undefined;
-  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX);
-  const oddityProduct = oddity ? BAZAAR_PRODUCT_MAP[oddity.productId] : null;
-  const oddityTime = oddity?.locked ? '已留宝' : bazaar.oddity ? formatDuration(Math.max(0, (bazaar.oddity.expiresAt - Date.now()) / 1000)) : '';
+  const now = Date.now();
+  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex, now) : undefined;
+  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX, now);
+  const oddityTime = oddity?.sold ? '已入囊' : oddity?.locked ? '已留宝' :
+    bazaar.oddity ? formatDuration((bazaar.oddity.expiresAt - now) / 1000) : '';
+  const shelf = bazaar.slots.map((slot, index) => ({ slot, index }));
+  if (oddity) shelf.push({ slot: oddity, index: ODDITY_SLOT_INDEX });
   const activeProduct = activeSlot ? BAZAAR_PRODUCT_MAP[activeSlot.productId] : undefined;
   const activeSummary = activeSlot && activeProduct ? productSummary(activeProduct, activeSlot, state) : null;
 
@@ -408,8 +411,8 @@ export function MarketPanel() {
 
         {mode === 'bazaar' ? (
           <div className="bazaar-arena" data-local-scroll aria-label="万宝仙坊货架">
-            <div className="bazaar-shelf" data-school={state.activeSchoolId ?? undefined}>
-              {bazaar.slots.map((slot, index) => {
+            <div className="bazaar-shelf" data-count={shelf.length}>
+              {shelf.map(({ slot, index }) => {
                 const product = BAZAAR_PRODUCT_MAP[slot.productId];
                 if (!product) return null;
                 const info = productSummary(product, slot, state);
@@ -417,22 +420,22 @@ export function MarketPanel() {
                 const affordable = state.spiritStones >= slot.price;
                 const discountFold = slot.discount > 0 ? Math.round((1 - slot.discount) * 100) / 10 : 0;
                 const wishMatched = state.wishArchetype !== null && product.archetype === state.wishArchetype;
+                const isOddity = index === ODDITY_SLOT_INDEX;
                 const isSchoolSlot = index === BAZAAR_SLOT_COUNT && !!state.activeSchoolId;
-                const schoolPrefix = isSchoolSlot && state.activeSchoolId ? SCHOOLS[state.activeSchoolId].name.slice(0, 2) : null;
+                const seal = isOddity ? '黑市奇货' :
+                  isSchoolSlot && state.activeSchoolId ? `${SCHOOLS[state.activeSchoolId].name.slice(0, 2)}特供` : null;
 
                 return (
                   <article
                     key={slot.locked ? `locked-${index}-${slot.productId}` : `roll-${bazaar.rerollCount}-${index}-${slot.productId}`}
-                    className={`bazaar-card ${boughtPulse === index && slot.sold ? 'is-just-bought' : ''} ${isSchoolSlot ? 'is-school-special' : ''}`}
+                    className={`bazaar-card ${boughtPulse === index && slot.sold ? 'is-just-bought' : ''} ${isSchoolSlot ? 'is-school-special' : ''} ${isOddity ? 'is-oddity' : ''}`}
                     data-rank={slot.rarity}
                     data-school-slot={isSchoolSlot ? state.activeSchoolId : undefined}
                     data-locked={slot.locked ? 'true' : undefined}
                     data-sold={slot.sold ? 'true' : undefined}
                     data-wish={wishMatched ? 'true' : undefined}
                   >
-                    {isSchoolSlot && schoolPrefix && (
-                      <span className="bazaar-school-seal">{schoolPrefix}特供</span>
-                    )}
+                    {seal && <span className="bazaar-card-seal">{seal}</span>}
                     <button
                       type="button"
                       className="bazaar-lock-btn"
@@ -445,10 +448,10 @@ export function MarketPanel() {
                     </button>
 
                     {discountFold > 0 && !slot.sold && (
-                      <span className={`bazaar-discount-seal ${isSchoolSlot ? 'is-shifted' : ''}`}>{discountFold}折</span>
+                      <span className={`bazaar-discount-seal ${seal ? 'is-shifted' : ''}`}>{discountFold}折</span>
                     )}
                     {slot.bonusCopy && !slot.sold && (
-                      <span className={`bazaar-bonus-seal ${isSchoolSlot ? 'is-shifted' : ''}`}>双份</span>
+                      <span className={`bazaar-bonus-seal ${seal ? 'is-shifted' : ''}`}>双份</span>
                     )}
 
                     <button
@@ -463,7 +466,7 @@ export function MarketPanel() {
 
                       <div className="bazaar-card-copy">
                         <strong className="bazaar-card-name">{product.name}</strong>
-                        <span className="bazaar-card-meta">{CATEGORY_LABEL[product.category]} · {info.tag}</span>
+                        <span className="bazaar-card-meta">{isOddity ? `奇货 · ${oddityTime}` : `${CATEGORY_LABEL[product.category]} · ${info.tag}`}</span>
                       </div>
 
                       <div className={`bazaar-price-bar num-tabular ${!affordable && !slot.sold ? 'is-short' : ''}`}>
@@ -481,9 +484,6 @@ export function MarketPanel() {
                   </article>
                 );
               })}
-              {oddity && oddityProduct && <ItemTile className="bazaar-oddity" name={oddityProduct.name} rank={oddity.rarity}
-                glyph={productGlyph(oddityProduct)} badge={oddity.sold ? '入囊' : oddity.locked ? '留宝' : '奇货'}
-                onClick={() => openSheet(`market:slot:${ODDITY_SLOT_INDEX}`)} />}
             </div>
           </div>
         ) : (

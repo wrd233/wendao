@@ -7,7 +7,7 @@ import {
 import { inkSynth } from '../../audio/inkSynth';
 import { ARENA_MASTERS, ARENA_UNLOCK_REALM } from '../../data/arena';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
-import { immortalRankName, isGreaterPass, rankGateWave, SUB_STAGE_NAMES } from '../../data/heartDemon';
+import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import type { cultivationGoal, gameAttention } from '../../engine/attentionEngine';
@@ -85,7 +85,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     id: 'talents',
     label: '问道星盘',
     icon: Sparkles,
-    x: 72,
+    x: 73,
     y: 21,
     reveal: () => true,
   },
@@ -93,7 +93,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     id: 'school',
     label: '天下名门',
     icon: ScrollText,
-    x: 29,
+    x: 28,
     y: 23,
     reveal: () => true,
   },
@@ -109,7 +109,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     id: 'clones',
     label: '元婴分身',
     icon: UsersRound,
-    x: 45,
+    x: 43,
     y: 21,
     reveal: () => true,
   },
@@ -118,7 +118,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     label: '轮回台',
     altLabel: (s) => (s.unlockedSystems.includes('laws') ? '轮回飞升' : '轮回台'),
     icon: RotateCcw,
-    x: 59,
+    x: 58,
     y: 20,
     reveal: () => true,
   },
@@ -143,7 +143,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     id: 'laws',
     label: '天道法则',
     icon: Orbit,
-    x: 86,
+    x: 88,
     y: 20,
     reveal: () => true,
   },
@@ -208,6 +208,9 @@ export function HubMountain({
   const [questSeal, setQuestSeal] = useState<{ id: MainQuestId; reward: string } | null>(null);
 
   const realm = getRealmByIndex(state.realmIndex);
+  const realmDisplay = isGreaterPass(state.realmIndex)
+    ? realmStageDisplay(realm.name, state.realmSubStage)
+    : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const overflowQi = overflowQiAmount(state);
   const meditateGain = Math.max(6, stats.qiPerSec * 1.4);
@@ -294,11 +297,11 @@ export function HubMountain({
             type="button"
             className="hub-realm-seal"
             onClick={() => onOpenSheet('shell:daobody')}
-            aria-label={`打开道体玉简，当前 ${state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name}`}
+            aria-label={`打开道体玉简，当前 ${realmDisplay.name}${realmDisplay.badge ? ` · ${realmDisplay.badge}` : ''}`}
           >
             <span className="hub-seal-stamp" aria-hidden="true">道</span>
-            <strong className="realm-name">{state.immortalRank && state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name}</strong>
-            {isGreaterPass(state.realmIndex) && <span className="ink-tag">{SUB_STAGE_NAMES[state.realmSubStage]}</span>}
+            <strong className="realm-name">{realmDisplay.name}</strong>
+            {realmDisplay.badge && <span className="ink-tag">{realmDisplay.badge}</span>}
             {state.reincarnationCount > 0 && (
               <span className="hub-life-tag num-tabular">第{state.reincarnationCount + 1}世</span>
             )}
