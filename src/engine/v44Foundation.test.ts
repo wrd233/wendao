@@ -143,14 +143,8 @@ describe('V4.4 问道星盘与师门', () => {
     expect(carried.bazaar.freeRerolls).toBe(base.bazaar.freeRerolls + 2);
   });
 
-  it('V13 无损补发已有境界及塔层奖励，当前版本往返保留师门特供和待择宝', () => {
-    const state = { ...setup(4), activeTab: 'cave', bestTowerWave: 14, bodyTemperExp: 500_000,
-      deductionPoints: 25, gacha: { pityEpic: 7, pityMythic: 31, totalDraws: 31, heavenShards: 3 } };
-    const migrated = parseSave(JSON.stringify({ ...state, schemaVersion: 13 }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 17, activeTab: 'cave', talentPoints: 5, lifeStartTreasureDraws: 31,
-      deductionPoints: 25, caveLeylines: state.caveLeylines, gacha: state.gacha, bazaar: state.bazaar });
-    expect(migrated.unlockedSystems).toEqual(expect.arrayContaining(['talents', 'school']));
-    set({ ...migrated, spiritStones: 3_000, deductionPointsEarned: 100 });
+  it('存档往返保留师门特供和待择宝', () => {
+    set({ ...setup(4), talentPoints: 5, talentPointsEarned: 5, spiritStones: 3_000, deductionPointsEarned: 5_000 });
     expect(get().joinSchool('wanbao')).toBe(true);
     const { bazaar } = get();
     set({ bazaar: { ...bazaar, slots: [...bazaar.slots.slice(0, 5), makeBazaarSlot(BAZAAR_PRODUCT_MAP['curated:fortune'], .15)] } });

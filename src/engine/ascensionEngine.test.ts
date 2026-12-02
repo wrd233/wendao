@@ -12,7 +12,7 @@ import { canPlantHerb, rollFarmMutations } from './farmEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
 import { canReincarnate } from './prestigeEngine';
-import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 function prepared(): GameState {
   const base = createInitialState(1000);
@@ -55,24 +55,6 @@ function withstandNineStrikes(beginning: GameState, resumeFirstStrike = false) {
 }
 
 describe('九霄飞升与纪元', () => {
-  it('V9 在途九霄仙劫、已布护法、洞天及塔层无损升级', () => {
-    const old = prepared();
-    const ready = startAscension(old)!;
-    const wait = advanceAscension(ready, ready.strikeTimeLeft - .35).trial;
-    const guarded = guardAscension({ ...old, ascensionTrial: wait }, 'law')!;
-    const raw = JSON.stringify({ ...old, ...guarded, schemaVersion: 9, towerStartWave: undefined,
-      towerPeakWave: undefined, towerRewardWave: undefined, sceneIntrosSeen: undefined });
-    const upgraded = parseSave(raw, 1000)!;
-    expect(upgraded).toMatchObject({
-      schemaVersion: SCHEMA_VERSION, bestTowerWave: old.bestTowerWave, imprintedSweepWave: old.imprintedSweepWave,
-      towerPeakWave: old.bestTowerWave, towerRewardWave: 0,
-      daoFruits: old.daoFruits, spiritStones: old.spiritStones, spirit: guarded.spirit,
-      pocketCores: old.pocketCores, epochInheritance: old.epochInheritance,
-      learnedLaws: old.learnedLaws, equippedLaws: old.equippedLaws, ascensionTrial: guarded.ascensionTrial,
-    });
-    expect(advanceAscension(upgraded.ascensionTrial!, wait.strikeTimeLeft).outcome).toBe('struck');
-  });
-
   it('真实守过九雷可飞升，护法跨存档，重开当世并只带所选洞天雏形', () => {
     const state = withstandNineStrikes(prepared(), true);
     expect(state).toMatchObject({

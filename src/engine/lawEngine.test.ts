@@ -32,7 +32,7 @@ describe('天道法则', () => {
 
   it('十二道符印的领悟与有限装配可跨保存读取', () => {
     const state = { ...createInitialState(), realmIndex: CONCORD_REALM_INDEX,
-      learnedLaws: LAWS.map((law) => law.id), equippedLaws: ['reverse_venom', 'inverted_elements', 'astral_echo'], daoEssence: 17.5 };
+      learnedLaws: LAWS.map((law) => law.id), equippedLaws: ['reverse_venom', 'inverted_elements'], daoEssence: 17.5 };
     expect(new Set(state.learnedLaws).size).toBe(12);
     const restored = parseSave(serializeSave(state))!;
     expect(restored.learnedLaws).toEqual(state.learnedLaws);

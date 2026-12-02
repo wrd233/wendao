@@ -22,7 +22,7 @@ describe('丹火战备与剑炉洗练', () => {
     const cave = evaluateGameCave(base());
     const pill = PILL_MAP.battle_fury;
     const herbs = { green_spirit_grass: 4, crimson_ginseng: 2 };
-    const batch = (fire: NonNullable<GameState['spiritFire']>) => startAlchemyBatch(pill, 'gentle', herbs, .2, cave, 1, undefined, false, fire)!;
+    const batch = (fire: NonNullable<GameState['spiritFire']>) => startAlchemyBatch(pill, 'gentle', herbs, .2, cave, 1, false, fire)!;
     expect(batch('moon').herbs).toEqual({ green_spirit_grass: 2, crimson_ginseng: 1 });
     expect(resolveAlchemyBatch(batch('lotus').batch, () => .7)).toEqual({ pillId: 'battle_fury_fine', count: 1 });
     expect(resolveAlchemyBatch(batch('thunder').batch, () => .4)).toEqual({ pillId: 'battle_fury', count: 2 });

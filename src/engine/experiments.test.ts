@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { HIDDEN_PILLS, PILL_MAP } from '../data/pills';
+import { HIDDEN_PILLS } from '../data/pills';
 import { REALMS } from '../data/realms';
 import { useGameStore } from '../store/useGameStore';
 import { advanceAlchemyBatch, creditAlchemyResult, isKnownRecipe, startExperiment, suppressedAlchemyResult } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 describe('自由投药与藏剑道法', () => {
   it('五张古丹方接受无序配伍，出炉后收录、去重并产生对应副产物', () => {
@@ -53,34 +53,6 @@ describe('自由投药与藏剑道法', () => {
     expect(nextState.herbs).toMatchObject({ green_spirit_grass: 0, snowbell: 0, frost_pollen: 1 });
     expect(nextState.learnedRecipes).toEqual(['hidden_frost_breath']);
     expect(summary.newCodexUnlocked).toContain('codex_recipe_frost_breath');
-  });
-
-  it('V1 丰富存档迁移保留资源、图鉴、穿戴、拓印和丹炉进度', () => {
-    const base = createInitialState();
-    const legacy = {
-      ...base, schemaVersion: 2, learnedRecipes: undefined, inheritedRelicIds: undefined, realmIndex: 5, activeTab: 'alchemy',
-      qi: 4200000, spirit: 640, spiritStones: 10421, heartDemon: 24, pillToxicity: 573,
-      imprintedSweepWave: 20, bestTowerWave: 26, goldenCoreGrade: 3, daoFruits: 43, reincarnationCount: 1,
-      ownedRelics: ['relic_wooden_sword', 'relic_star_cannon'], equippedRelics: ['relic_star_cannon'],
-      relicSpiritExp: { relic_star_cannon: 1322 }, inheritedRelicId: 'relic_star_cannon',
-      discoveredCodex: [...base.discoveredCodex, 'codex_relic_star_cannon'], daoUpgrades: { dao_qi_mult: 2 },
-      alchemy: { ...base.alchemy, batch: {
-        recipeId: PILL_MAP.qi_gathering_pill.id, fireMode: 'fierce', elapsedSec: 2.7,
-        durationSec: 5.8, failChance: .15, corrupted: true,
-      } },
-    };
-    const migrated = parseSave(JSON.stringify(legacy), legacy.lastSavedAt)!;
-    const { schemaVersion, unlockedSystems, learnedRecipes, inheritedRelicId, inheritedRelicIds, ...expected } = legacy;
-    expect(schemaVersion).toBe(2);
-    expect(unlockedSystems).not.toContain('gear');
-    expect(learnedRecipes).toBeUndefined();
-    expect(inheritedRelicIds).toBeUndefined();
-    expect(migrated.inheritedRelicIds).toEqual([inheritedRelicId]);
-    expect(migrated).toMatchObject({ ...expected, equippedBySlot: { weapon: null, artifact: 'relic_star_cannon' }, spiritFires: ['lotus'], towerPeakWave: legacy.bestTowerWave, towerTokenWave: 25, talentPoints: 9, talentPointsEarned: 9,
-      sceneIntrosSeen: ['alchemy', 'meridian', 'combat', 'gear', 'prestige'] });
-    expect(migrated.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(migrated.unlockedSystems).toContain('gear');
-    expect(migrated.learnedRecipes).toEqual([]);
   });
 
   it('筑基可参悟基础剑诀，高阶功法仍需金丹', () => {

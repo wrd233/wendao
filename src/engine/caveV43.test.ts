@@ -15,7 +15,7 @@ import { createEmptyCaveGrid, evaluateCaveGrid, evaluateGameCave } from './caveG
 import { meridianOverclockCost } from './meridianEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 const core: PocketCore = { id: 1, generation: 2, qiPerSec: 30, spiritPerSec: 2, relicExpPerSec: 1 };
 const get = useGameStore.getState;
@@ -136,24 +136,16 @@ describe('V4.3 洞府与经脉', () => {
     expect(get().overclockMeridian()).toBe(false);
   });
 
-  it('V12 迁移确定性补齐三个地眼，保留灵田与洞天核，当前版本往返保留新增字段', () => {
+  it('洞府存档往返保留灵田、洞天核、地眼和注能', () => {
     const state = ready();
     const farm = buildCaveCell(0, 0, 'herb_plot', 1000).farm!;
-    state.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot', farm: { ...farm, progressSec: 35 } };
+    state.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot', level: 12, farm: { ...farm, progressSec: 35 } };
     state.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'pocket_core', pocketCoreId: core.id };
     state.pocketCores = [core];
     state.bazaar.blueprints = { thunder_pavilion: 2 };
-    const v12 = JSON.stringify({ ...state, schemaVersion: 12, caveLeylines: undefined, meridianOverclockLevel: undefined });
-    const migrated = parseSave(v12, 2000)!;
-    expect(migrated).toMatchObject({ schemaVersion: SCHEMA_VERSION, meridianOverclockLevel: 0, pocketCores: [core], bazaar: state.bazaar });
-    expect(migrated.caveGrid[0][0]).toMatchObject({ level: 1, farm: { progressSec: 35 } });
-    expect(migrated.caveGrid[1][1]).toMatchObject({ level: 1, pocketCoreId: core.id });
-    expect(new Set(migrated.caveLeylines.map(({ row, col }) => `${row}:${col}`)).size).toBe(3);
-    expect(parseSave(v12, 3000)?.caveLeylines).toEqual(migrated.caveLeylines);
-    migrated.caveGrid[0][0].level = 12;
-    migrated.meridianOverclockLevel = 2;
-    expect(parseSave(serializeSave(migrated, 4000), 4000)).toMatchObject({
-      caveGrid: migrated.caveGrid, caveLeylines: migrated.caveLeylines, meridianOverclockLevel: 2,
+    state.meridianOverclockLevel = 2;
+    expect(parseSave(serializeSave(state, 4000), 4000)).toMatchObject({
+      caveGrid: state.caveGrid, caveLeylines: state.caveLeylines, meridianOverclockLevel: 2,
     });
   });
 });

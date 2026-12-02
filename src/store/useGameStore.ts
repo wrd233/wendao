@@ -6,7 +6,7 @@ import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId, SynthesisRecipeId } from '../data/curios';
 import { claimCodexMilestone, displayCurio, grantCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
-import { equipRelicSlot, gearSlots, normalizeEquipment } from '../engine/gearSetEngine';
+import { equipRelicSlot, gearSlots, startingEquipment } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
@@ -1182,11 +1182,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
-      stats.furnaceSpeed, state.alchemy.legacyWarmup, alchemyPrivileges(state).saveHerb, state.spiritFire ?? undefined);
+      stats.furnaceSpeed, alchemyPrivileges(state).saveHerb, state.spiritFire ?? undefined);
     if (!started) return;
     set({
       herbs: started.herbs,
-      alchemy: { ...state.alchemy, batch: started.batch, legacyWarmup: started.legacyWarmup },
+      alchemy: { ...state.alchemy, batch: started.batch },
       logs: [makeLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(2);
@@ -1524,7 +1524,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const selectedRelics = s.inheritedRelicIds.filter((id) => s.ownedRelics.includes(id)).slice(0, inheritanceSlots(s));
       const retainedRelics = [...new Set([...selectedRelics, ...s.permanentRelicIds])];
       const keptRelics = [...new Set(['relic_wooden_sword', ...retainedRelics])];
-      const equipped = [...new Set([...selectedRelics, 'relic_wooden_sword'])];
       const trials = { ...s.trials, activeId: trialId };
       const choices = rollDestinyChoices(3);
       inkSynth.playBreakthrough();
@@ -1581,7 +1580,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         relicAffixes: Object.fromEntries(keptRelics.filter((id) => s.relicAffixes[id]).map((id) => [id, s.relicAffixes[id]])),
         reforgeStones: s.reforgeStones,
         relicStars: { ...base.relicStars, ...Object.fromEntries(retainedRelics.map((id) => [id, s.relicStars[id] ?? 1])) },
-        ...normalizeEquipment({ realmIndex: 0, trials }, keptRelics, equipped),
+        ...startingEquipment({ realmIndex: 0, trials }, [...selectedRelics, 'relic_wooden_sword']),
         relicSpiritExp: Object.fromEntries(keptRelics.map((id) => [id, retainedRelics.includes(id) ? s.relicSpiritExp[id] ?? 0 : 0])),
         pendingDestinyChoices: choices,
         unlockedSystems: ['meridian', 'combat', 'codex', 'prestige'],

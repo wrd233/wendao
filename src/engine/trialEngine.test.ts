@@ -84,12 +84,11 @@ describe('天道试炼', () => {
     expect(next.discoveredCodex).toContain('codex_trial_lone_sword');
   }));
 
-  it('活动挑战、永久奖励与两件传承可在新档往返，迁移时恢复正确槽位', () => {
+  it('活动挑战、永久奖励与两件传承可在存档往返', () => {
     const state = { ...createInitialState(), realmIndex: 5,
       trials: { activeId: 'lone_sword', completed: ['lone_sword', 'no_pills'] },
       ownedRelics: ['relic_wooden_sword', 'relic_silk_sword'],
       inheritedRelicIds: ['relic_wooden_sword', 'relic_silk_sword'],
-      equippedRelics: ['relic_wooden_sword', 'relic_silk_sword'],
       unlockedTechniques: ['tech_qingyun_sword', 'tech_cloud_step', 'tech_wind_edge', 'tech_poison_sutra'],
       equippedTechniques: ['tech_qingyun_sword', 'tech_cloud_step', 'tech_wind_edge', 'tech_poison_sutra'],
     };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAIN_QUEST, QUEST_VOLUMES } from '../data/mainQuest';
+import { MAIN_QUEST, QUEST_VOLUMES, type MainQuestId } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, REALMS } from '../data/realms';
@@ -8,12 +8,15 @@ import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
 import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { claimQuestReward, mainQuestView, migrateMainQuest, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
 import { createInitialState } from './saveEngine';
 
 function atRealm(index: number): GameState {
   return { ...createInitialState(1000), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems, spiritStones: 2000 };
 }
+
+const claimedBefore = (id: MainQuestId): GameState['mainQuest'] =>
+  Object.fromEntries(MAIN_QUEST.slice(0, MAIN_QUEST.findIndex((step) => step.id === id)).map((step) => [step.id, 'claimed']));
 
 describe('仙途主线', () => {
   it('新档要求实际吐纳，按顺序且每步仅领一次', () => {
@@ -36,10 +39,9 @@ describe('仙途主线', () => {
   });
 
   it('真仙重开后先补足锁妖塔第 60 层，再聚光深渊入口', () => {
-    const beforeAbyss = MAIN_QUEST.findIndex(({ id }) => id === 'abyss_first');
     const state: GameState = {
       ...atRealm(CONCORD_REALM_INDEX), ascensionCount: 1, bestTowerWave: 55,
-      mainQuest: Object.fromEntries(MAIN_QUEST.slice(0, beforeAbyss).map(({ id }) => [id, 'claimed'])),
+      mainQuest: claimedBefore('abyss_first'),
     };
     expect(mainQuestView(state)).toMatchObject({
       step: { id: 'abyss_first' }, route: { system: 'combat', anchor: 'tower-enter' },
@@ -61,7 +63,7 @@ describe('仙途主线', () => {
   it('相生遵循本世规则，拆阵后已达成的步骤仍可领奖', () => {
     const state = atRealm(2);
     state.trials.activeId = 'reversed_elements';
-    state.mainQuest = migrateMainQuest(state);
+    state.mainQuest = claimedBefore('first_generation');
     state.caveGrid[0][0].buildingId = 'spirit_spring';
     expect(mainQuestView(state)).toMatchObject({ route: { anchor: 'cave-building-pill_furnace_node' } });
     const caveGrid = createInitialState().caveGrid;
@@ -74,7 +76,7 @@ describe('仙途主线', () => {
 
   it('出关炼成丹药会记入主线，废丹和单纯投料不会', () => {
     const state = atRealm(4);
-    state.mainQuest = migrateMainQuest(state);
+    state.mainQuest = claimedBefore('first_pill');
     state.alchemy.batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'gentle', 0, evaluateGameCave(state));
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'first_pill' }, ready: false });
     const failed = calculateOfflineProgress(state, 9, () => 0).nextState;
@@ -86,7 +88,7 @@ describe('仙途主线', () => {
 
   it('新档建灵田附带青灵草，主线会教玩家亲手选择另一颗种子', () => {
     const state = atRealm(2);
-    state.mainQuest = { ...migrateMainQuest(state), first_generation: 'claimed' };
+    state.mainQuest = claimedBefore('plant_herb');
     state.caveGrid[0][0] = buildCaveCell(0, 0, 'herb_plot', 1000);
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'plant_herb' }, ready: false, route: { anchor: 'cave-seed-corrosive_vine' } });
     state.selectedSeedId = 'corrosive_vine';
@@ -97,7 +99,7 @@ describe('仙途主线', () => {
 
   it('兵解可完成轮回步骤，回到炼气后先择命格，再按本世境界回到宗门', () => {
     const state = atRealm(5);
-    state.mainQuest = { ...migrateMainQuest(state), dispatch_clone: 'claimed', journey_letter: 'claimed' };
+    state.mainQuest = claimedBefore('deity_or_rebirth');
     expect(mainQuestView(state)?.step.id).toBe('deity_or_rebirth');
     const reborn = { ...atRealm(0), mainQuest: rememberBeforeRebirth(state), reincarnationCount: 1,
       unlockedSystems: [...REALMS[0].unlocksSystems, 'prestige'] as GameState['unlockedSystems'],

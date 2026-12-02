@@ -4,7 +4,7 @@ import { REALM_VERSES, SCENE_LORE } from '../data/lore';
 import { REALMS } from '../data/realms';
 import { useGameStore } from '../store/useGameStore';
 import { createCombatTestEnvironment } from '../test/combatHarness';
-import { createInitialState, parseSave, SAVE_KEY, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, SAVE_KEY } from './saveEngine';
 import { firstSceneIntro } from './sceneIntroProgress';
 
 afterEach(() => {
@@ -47,22 +47,5 @@ describe('初见开卷', () => {
     expect(firstSceneIntro(restored)).toBeNull();
     get().performReincarnation();
     expect(get().sceneIntrosSeen).toEqual(['meridian', 'combat']);
-  });
-
-  it('V9 按已有实绩补录已阅，尚未使用的系统仍可首访', () => {
-    const old = { ...createInitialState(1000), schemaVersion: 9, realmIndex: 9, activeTab: 'combat',
-      sceneIntrosSeen: undefined, bestTowerWave: 55, learnedLaws: ['wall_word'] };
-    old.caveGrid[0][0].buildingId = 'spirit_spring';
-    const state = parseSave(JSON.stringify(old), 1000)!;
-    expect(state.sceneIntrosSeen).toEqual(['combat', 'meridian', 'cave', 'laws']);
-    expect(firstSceneIntro(state)).toBeNull();
-    expect(firstSceneIntro({ ...state, activeTab: 'clones' })).toBe('clones');
-    expect(firstSceneIntro({ ...state, activeTab: 'codex' })).toBeNull();
-    expect(parseSave(serializeSave(state, 1000), 1000)?.sceneIntrosSeen).toEqual(state.sceneIntrosSeen);
-  });
-
-  it('V10 仅保存已知、去重的开卷标记', () => {
-    const raw = JSON.stringify({ ...createInitialState(), sceneIntrosSeen: ['meridian', 'meridian', 'codex', 'unknown', 6, 'laws'] });
-    expect(parseSave(raw)?.sceneIntrosSeen).toEqual(['meridian', 'laws']);
   });
 });

@@ -74,15 +74,10 @@ describe('V5.1 擂台底座', () => {
     }
   });
 
-  it('V14 留存师门和货架，从外门开始逐阶晋升并往返 V17', () => {
-    const old = { ...createInitialState(1000), schemaVersion: 14, realmIndex: 10, activeTab: 'school' as const,
-      activeSchoolId: 'wanbao' as const, talentPoints: 7, talentPointsEarned: 7, schoolRank: undefined, defeatedMasters: undefined };
-    const bazaar = addSchoolBazaarSlot({ ...old, schoolRank: 1, defeatedMasters: [] }, 'wanbao', () => .99);
-    const migrated = parseSave(JSON.stringify({ ...old, bazaar }), 1000)!;
-    expect(migrated).toMatchObject({ schemaVersion: 17, activeTab: 'school', activeSchoolId: 'wanbao', schoolRank: 1,
-      bazaar, talentPoints: 7, defeatedMasters: [] });
-    expect(migrated.unlockedSystems).toContain('arena');
-    useGameStore.setState(migrated);
+  it('逐阶晋升师门，货架与战绩可往返', () => {
+    const state = { ...createInitialState(1000), realmIndex: 10, activeSchoolId: 'wanbao' as const, schoolRank: 1 as const,
+      talentPoints: 7, talentPointsEarned: 7, unlockedSystems: REALMS[10].unlocksSystems };
+    useGameStore.setState({ ...state, bazaar: addSchoolBazaarSlot(state, 'wanbao', () => .99) });
     const get = useGameStore.getState;
     const onEnd = vi.fn();
     const duel = get().createSchoolDuel({ onEnd })!;
@@ -98,7 +93,7 @@ describe('V5.1 擂台底座', () => {
       expect(get().promoteSchoolRank(gate.id)).toBe(true);
     }
     expect(get().createSchoolDuel()).toBeNull();
-    expect(get()).toMatchObject({ schoolRank: 5, talentPoints: 17, immortalSeekTokens: migrated.immortalSeekTokens + 18 });
+    expect(get()).toMatchObject({ schoolRank: 5, talentPoints: 17, immortalSeekTokens: state.immortalSeekTokens + 18 });
     expect(get().bazaar.slots.at(-1)?.discount).toBe(.27);
     expect(get().recordMasterVictory('mo_xuanji')).toBe(true);
     expect(parseSave(serializeSave(get(), 1000), 1000)).toMatchObject({

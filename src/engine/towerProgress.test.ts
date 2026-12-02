@@ -55,14 +55,10 @@ describe('镇妖碑', () => {
     expect(get().spiritStones).toBe(before);
   });
 
-  it('V9 已有战绩即时获得永久增益，旧余额保留，积欠秘宝可补领且只入账一次', () => {
+  it('秘宝补领跨存档只结算一次', () => {
     createCombatTestEnvironment();
-    const old = { ...createInitialState(), schemaVersion: 9, bestTowerWave: 23, imprintedSweepWave: 20,
-      towerPeakWave: undefined, towerRewardWave: undefined, spiritStones: 901.5, timeDew: 22 };
-    const imported = parseSave(JSON.stringify(old))!;
-    expect(imported).toMatchObject({ bestTowerWave: 23, towerPeakWave: 23, towerRewardWave: 0, spiritStones: 901.5, timeDew: 22 });
-    expect(towerBenefits(imported)).toMatchObject({ rerolls: 1, relicRate: 1.15, offlineHours: 0 });
-    useGameStore.setState(imported);
+    useGameStore.setState({ ...createInitialState(), bestTowerWave: 23, towerPeakWave: 23,
+      imprintedSweepWave: 20, spiritStones: 901.5, timeDew: 22 });
     const get = useGameStore.getState;
     get().claimLegacyTowerTreasures();
     const payout = towerTreasurePayout(0, 23, false)!;
@@ -74,7 +70,7 @@ describe('镇妖碑', () => {
 });
 
 describe('镇妖威压与永久产出', () => {
-  it('每层递增，高层斜率平滑衰减，超深旧档的离线乘数保持有界', () => {
+  it('每层递增，高层斜率平滑衰减，超深塔层的离线乘数保持有界', () => {
     for (const metric of ['qi', 'spirit', 'farm', 'offline'] as const) {
       expect(towerPressure(0)[metric]).toBe(1);
       expect(towerPressure(24)[metric]).toBeGreaterThan(towerPressure(23)[metric]);

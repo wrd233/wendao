@@ -3,7 +3,7 @@ import type { SpiritFireId } from '../data/alchemyDepth';
 import { schoolRankScale } from '../data/schools';
 import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
-import type { AlchemyBatch, FireMode, FurnaceWarmup, GameState, PillConfig } from '../types/game';
+import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/game';
 import { hasTalent } from './talentEngine';
 import type { CaveEvalSummary } from './caveGrid';
 
@@ -51,7 +51,7 @@ const indexOfMain = (recipe: PillConfig) => Object.keys(recipe.ingredients)[0];
 
 export function startAlchemyBatch(
   recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
-  speed = 1, savedWarmup?: FurnaceWarmup, saveHerb = false, spiritFire?: SpiritFireId,
+  speed = 1, saveHerb = false, spiritFire?: SpiritFireId,
 ) {
   if (!hasIngredients(recipe, herbs, saveHerb, spiritFire)) return null;
   const stock = { ...herbs };
@@ -59,12 +59,7 @@ export function startAlchemyBatch(
     const savedSingle = indexOfMain(recipe) === id && recipe.ingredients[id] === 1 && saveHerb && spiritFire !== 'moon';
     stock[id] -= savedSingle ? 0 : count;
   }
-  const plan = alchemyPlan(recipe, fire, quality, cave, speed, spiritFire);
-  const warmup = savedWarmup?.recipeId === recipe.id ? savedWarmup : undefined;
-  const batch = warmup
-    ? { ...plan, elapsedSec: plan.durationSec * warmup.progress / 100, heatFloor: warmup.instability }
-    : plan;
-  return { batch, herbs: stock, legacyWarmup: warmup ? undefined : savedWarmup };
+  return { batch: alchemyPlan(recipe, fire, quality, cave, speed, spiritFire), herbs: stock };
 }
 
 export function isKnownRecipe(recipe: PillConfig | undefined, learned: readonly string[]): recipe is PillConfig {
@@ -122,7 +117,7 @@ export function furnaceDanger(batch: AlchemyBatch): number {
   const fire = FIRE_MODES[batch.fireMode];
   const wave = .57 * Math.sin(progress * Math.PI) ** 2 + .43 * Math.sin(progress * Math.PI * 2.33) ** 2;
   const heat = (progress * .47 + wave * .76) * fire.peak + (batch.corrupted ? 9 : 0);
-  return Math.min(100, Math.max(heat, batch.heatFloor ?? 0));
+  return Math.min(100, heat);
 }
 
 export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatRelief = 0): boolean {
@@ -214,10 +209,10 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch && current.autoCraft) {
       const recipe = PILL_MAP[current.selectedRecipeId];
       const started = isKnownRecipe(recipe, next.learnedRecipes)
-        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, current.legacyWarmup, privileges?.saveHerb, conditions.spiritFire) : null;
+        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire) : null;
       if (started) {
         batch = started.batch;
-        next = { ...next, herbs: started.herbs, alchemy: { ...current, legacyWarmup: started.legacyWarmup } };
+        next = { ...next, herbs: started.herbs };
       }
     }
     if (!batch) break;

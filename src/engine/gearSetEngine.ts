@@ -6,7 +6,7 @@ import { activePracticeTrial } from './trialEngine';
 
 const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, armor: 4, ornament: 5, natal: 6 };
 
-type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equippedRelics' | 'equippedBySlot'>;
+type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equippedBySlot'>;
 
 export const gearSlots = (realm: number, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
   .filter((slot) => realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
@@ -18,28 +18,25 @@ export function equipmentPatch(equippedBySlot: EquippedBySlot) {
   return { equippedBySlot, equippedRelics };
 }
 
-export function normalizeEquipment(state: { realmIndex: number; trials: GameState['trials'] },
-  owned: readonly string[], legacy: readonly string[], saved?: Partial<EquippedBySlot>) {
+export function startingEquipment(state: Pick<GameState, 'realmIndex' | 'trials'>, relics: readonly string[]) {
   const bySlot = emptyEquipment();
   const slots = gearSlots(state.realmIndex, state.trials.completed);
   const limit = activePracticeTrial(state)?.rules.maxEquippedRelics ?? slots.length;
-  const candidates = saved ? EQUIPMENT_SLOTS.map((slot) => [saved[slot], slot] as const) : legacy.map((id) => [id, null] as const);
   let count = 0;
-  for (const [id, preferred] of candidates) {
-    if (count >= limit || !id || !Object.hasOwn(RELIC_MAP, id) || !owned.includes(id) || Object.values(bySlot).includes(id)) continue;
+  for (const id of new Set(relics)) {
+    if (count === limit) break;
     const native = RELIC_MAP[id].slot;
-    const target = preferred ?? (slots.includes(native) && !bySlot[native] ? native : 'natal');
-    if (!slots.includes(target) || (target !== 'natal' && target !== native) || bySlot[target]) continue;
-    bySlot[target] = id;
+    const slot = slots.includes(native) && !bySlot[native] ? native : 'natal';
+    if (!slots.includes(slot) || bySlot[slot]) continue;
+    bySlot[slot] = id;
     count++;
   }
   return equipmentPatch(bySlot);
 }
 
 export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string | null) {
-  if (!gearSlots(state.realmIndex, state.trials.completed).includes(slot) || (id && (!Object.hasOwn(RELIC_MAP, id) ||
-      !state.ownedRelics.includes(id) || (slot !== 'natal' && RELIC_MAP[id].slot !== slot)))) return null;
-  const current = normalizeEquipment(state, state.ownedRelics, state.equippedRelics, state.equippedBySlot).equippedBySlot;
+  if (!gearSlots(state.realmIndex, state.trials.completed).includes(slot) || (id && (!state.ownedRelics.includes(id) || (slot !== 'natal' && RELIC_MAP[id].slot !== slot)))) return null;
+  const current = { ...state.equippedBySlot };
   for (const position of EQUIPMENT_SLOTS) if (id && current[position] === id) current[position] = null;
   current[slot] = id;
   const patch = equipmentPatch(current);

@@ -5,7 +5,7 @@ import { INSCRIPTIONS } from '../data/refining';
 import { RELICS, RELIC_MAP, TECHNIQUES } from '../data/relicsAndTechniques';
 import { prepareBattleMedicine } from './battleMedicine';
 import { GearBattle } from './combat/gearBattle';
-import { activeGearSets, equipRelicSlot, normalizeEquipment } from './gearSetEngine';
+import { activeGearSets, equipRelicSlot, equipmentPatch, startingEquipment } from './gearSetEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
@@ -25,12 +25,12 @@ describe('V6.2 四象套装', () => {
     }
   });
 
-  it('旧同位法宝转入本命席，备用装备、升星与铭文仍保存', () => {
+  it('同位法宝可从本命席移到兵位，备用装备与升星可往返', () => {
     const state = base();
     const ownedRelics = ['relic_wooden_sword', 'relic_roaring_sword', 'relic_cloud_sword'];
-    const legacy = { ...state, ownedRelics, equippedRelics: ownedRelics, relicStars: { relic_cloud_sword: 4 } };
-    const raw = JSON.stringify({ ...legacy, equippedBySlot: undefined });
-    const restored = parseSave(raw, 1000)!;
+    const equipped = { ...state, ownedRelics, relicStars: { relic_cloud_sword: 4 },
+      ...equipmentPatch({ ...state.equippedBySlot, natal: 'relic_roaring_sword' }) };
+    const restored = parseSave(serializeSave(equipped, 1000), 1000)!;
     expect(restored.equippedBySlot.weapon).toBe('relic_wooden_sword');
     expect(restored.equippedBySlot.natal).toBe('relic_roaring_sword');
     expect(restored.ownedRelics).toContain('relic_cloud_sword');
@@ -44,7 +44,7 @@ describe('V6.2 四象套装', () => {
   it('万象铭文可从外套装激活三件质变且部位移动不重复计数', () => {
     const state = base();
     const relics = ['relic_cloud_sword', 'relic_qingming_robe', 'relic_qingming_mark', 'relic_star_cannon'];
-    const gear = { ...state, ...normalizeEquipment(state, relics, relics) };
+    const gear = { ...state, ...startingEquipment(state, relics) };
     expect(activeGearSets(gear).find(({ id }) => id === 'qingming')?.four).toBe(false);
     const wildcard = { ...gear, relicInscriptions: { relic_star_cannon: { id: 'set_wildcard', tierId: 'karmic' } } };
     expect(activeGearSets(wildcard).find(({ id }) => id === 'qingming')?.four).toBe(true);

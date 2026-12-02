@@ -11,7 +11,7 @@ import { ABYSS_START } from '../data/abyss';
 import { IMMORTAL_TALENTS } from '../data/ascension';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
-import { MAIN_QUEST, QUEST_VOLUMES, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
+import { MAIN_QUEST, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { HIDDEN_PILLS, PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
@@ -129,32 +129,6 @@ export function rememberBeforeRebirth(state: GameState): MainQuestProgress {
     ? rememberQuest(progress, step.id) : progress, state.mainQuest);
 }
 
-export function migrateMainQuest(state: GameState): MainQuestProgress {
-  const cave = evaluateGameCave(state);
-  const chapter = [...QUEST_VOLUMES].reverse().find(({ realm }) => realm <= state.realmIndex)?.realm ?? 0;
-  const progress: MainQuestProgress = {};
-  if (state.unlockedMeridians.length > 1 || state.bestTowerWave > 0 || state.realmIndex > 0 || state.reincarnationCount > 0) {
-    progress.meditate = 'archived';
-  }
-  if (state.caveGrid.flat().some((cell) => !!cell.farm?.herbId)) progress.plant_herb = 'archived';
-  for (const step of MAIN_QUEST) {
-    if ((state.realmIndex >= VOID_REALM_INDEX && step.realm < VOID_REALM_INDEX) ||
-      step.realm < chapter || accomplished(state, step, cave)) progress[step.id] = 'archived';
-  }
-  return progress;
-}
-
-export function normalizeMainQuest(value: unknown): MainQuestProgress {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-  const raw = value as Record<string, unknown>;
-  const progress: MainQuestProgress = {};
-  for (const { id } of MAIN_QUEST) {
-    const status = raw[id];
-    if (status === 'complete' || status === 'claimed' || status === 'archived') progress[id] = status;
-  }
-  return progress;
-}
-
 const currentStep = (state: GameState) => MAIN_QUEST.find((step) => {
   const status = state.mainQuest[step.id];
   return status !== 'claimed' && status !== 'archived';
@@ -175,17 +149,6 @@ function grantQuestReward(state: GameState, step: MainQuestStep): Partial<GameSt
     case 'grass': return { mainQuest, herbs: { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + amount } };
     case 'spirit': return { mainQuest, spirit: state.spirit + amount };
   }
-}
-
-export function reconcileLegacyVolumes(state: GameState): GameState {
-  let next = state;
-  for (const step of MAIN_QUEST) {
-    if (step.realm >= VOID_REALM_INDEX) break;
-    const status = next.mainQuest[step.id];
-    if (status === 'complete') next = { ...next, ...grantQuestReward(next, step) };
-    if (!status) next = { ...next, mainQuest: { ...next.mainQuest, [step.id]: 'archived' } };
-  }
-  return next;
 }
 
 function meridianRoute(state: GameState) {
@@ -401,8 +364,8 @@ export function mainQuestView(state: GameState, cave = evaluateGameCave(state), 
 }
 
 export function storyGoalProgress(state: GameState, goal: StoryGoal, cave = evaluateGameCave(state)): [number, number] {
-  const legacy = MAIN_QUEST.find(({ id }) => id === goal);
-  if (legacy) return state.mainQuest[legacy.id] ? [1, 1] : reading(state, legacy, cave);
+  const step = MAIN_QUEST.find(({ id }) => id === goal);
+  if (step) return state.mainQuest[step.id] ? [1, 1] : reading(state, step, cave);
   if (state.storyMarks.includes(goal)) return [1, 1];
   switch (goal) {
     case 'chief_appointed': return [Number(state.chiefDiscipleId !== null), 1];
@@ -429,8 +392,8 @@ export function storyChaptersView(state: GameState) {
   return STORY_CHAPTERS.map((chapter) => {
     const steps = chapter.goals.map((id) => {
       const [current, target] = storyGoalProgress(state, id, cave);
-      const legacy = MAIN_QUEST.find((step) => step.id === id);
-      const { title, system } = legacy ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS];
+      const step = MAIN_QUEST.find((step) => step.id === id);
+      const { title, system } = step ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS];
       return { id, title, system, current, target, completed: current >= target };
     });
     const choice = state.storyChoices[chapter.id];

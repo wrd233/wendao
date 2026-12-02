@@ -11,7 +11,7 @@ const set = useGameStore.setState;
 afterEach(() => set(useGameStore.getInitialState(), true));
 
 describe('境内冲关与上界道果', () => {
-  it('两次小阶按灵气结算并即时提高六维，旧档承接原瓶颈', () => {
+  it('两次小阶按灵气结算并即时提高六维', () => {
     const base = createInitialState(1000);
     const index = 4;
     const qi = REALMS[index].qiCap;
@@ -29,7 +29,6 @@ describe('境内冲关与上界道果', () => {
     expect(get().attemptBreakthrough()).toBeUndefined();
     expect(get().tribulation).toBeNull();
     expect(parseSave(serializeSave(get(), 1000), 1000)?.realmSubStage).toBe(2);
-    expect(parseSave(JSON.stringify({ ...base, realmIndex: index, realmSubStage: undefined }), 1000)?.realmSubStage).toBe(2);
     expect(realmForce(index + 1) / realmForce(index)).toBeGreaterThan(2);
     expect(battlePower(computeDerivedStats({ ...base, realmIndex: index + 1 }))).toBeGreaterThan(battlePower(computeDerivedStats({ ...base, realmIndex: index })) * 2);
   });

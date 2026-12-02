@@ -6,7 +6,7 @@ import { advanceFurnace, alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
 import { advanceClones, assignClone, cloneCapacity, forgeFragmentRelic, resolveJourney, rivalBid } from './cloneEngine';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import type { GameState } from '../types/game';
 import type { CloneJob } from '../types/longLife';
 
@@ -93,14 +93,8 @@ describe('元婴分身', () => {
     expect(resolveJourney({ ...state, ...bully.nextState }, 3, { pressure: true })).toBeNull();
   });
 
-  it('版本 3 升级后保留知识与资源，分身进度和待拍卖项可原样往返', () => {
+  it('分身进度可往返，残片炼成法宝后不可重领', () => {
     const start = nascent(['tower', 'travel']);
-    start.learnedRecipes = ['hidden_venom_pill'];
-    const legacy = parseSave(JSON.stringify({ ...start, schemaVersion: 3, clones: undefined }))!;
-    expect(legacy.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(legacy.clones.slots.every((slot) => slot.job === 'idle')).toBe(true);
-    expect(legacy.learnedRecipes).toEqual(start.learnedRecipes);
-    expect(legacy.spiritStones).toBe(start.spiritStones);
     const advanced = { ...start, ...advanceClones(start, 2240, 1).nextState };
     expect(parseSave(serializeSave(advanced))!.clones).toEqual(advanced.clones);
     advanced.clones.fragments = FRAGMENTS_PER_RELIC;

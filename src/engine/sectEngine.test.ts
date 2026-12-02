@@ -4,7 +4,7 @@ import { REALMS } from '../data/realms';
 import { DISCIPLE_TRAITS, FAITH_CAP, SECT_FOUNDING_COST, VEIN_MAP } from '../data/sect';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
-import { createInitialState, parseSave, SCHEMA_VERSION, serializeSave } from './saveEngine';
+import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import {
   advanceSect, assignDisciple, disciplePower, foundSect, infuseDisciple, infusionCost, manifestAtVein,
   manifestationCost, recruitDisciple, startExpedition,
@@ -104,16 +104,11 @@ describe('宗门、灌顶和版图', () => {
     expect(meetsBreakthroughRequirements({ ...ready, relicInscriptions: {} })).toBe(false);
   });
 
-  it('V1 化神存档原样保留境界和资源，并开启新系统；进行中的出征可往返', () => {
+  it('进行中的宗门出征可往返', () => {
     const current = withSect();
     current.sect = assignDisciple(current, current.sect.disciples[0].id, 'guard')!;
     current.sect = startExpedition(current, 'jade_spring', current.sect.disciples[0].id)!;
     const ticked = { ...current, ...advanceSect(current, 41.2).nextState };
     expect(parseSave(serializeSave(ticked))!.sect).toEqual(ticked.sect);
-    const legacy = { ...current, schemaVersion: 2, sect: undefined, relicInscriptions: undefined, refiningTrial: undefined };
-    const restored = parseSave(JSON.stringify(legacy))!;
-    expect(restored).toMatchObject({ schemaVersion: SCHEMA_VERSION, realmIndex: 6, qi: current.qi,
-      bestTowerWave: current.bestTowerWave, spiritStones: current.spiritStones, sect: { name: null, disciples: [], faith: 0 } });
-    expect(restored.unlockedSystems).toEqual(expect.arrayContaining(['sect', 'refining']));
   });
 });

@@ -1,5 +1,5 @@
 import { rememberStoryAchievements } from './questEngine';
-import { normalizeEquipment } from './gearSetEngine';
+import { startingEquipment } from './gearSetEngine';
 import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
 import { schoolLegacy } from './schoolEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
@@ -90,8 +90,7 @@ function resetEpoch(state: GameState, base: GameState, choice: EpochInheritance 
     spirit: toUpperRealm ? 9500 : base.spirit,
     spiritStones: toUpperRealm ? 30_000 : base.spiritStones,
     bestTowerWave: toUpperRealm ? 60 : 0, imprintedSweepWave: toUpperRealm ? 60 : 0,
-    ownedRelics, ...normalizeEquipment({ realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0, trials: base.trials },
-      ownedRelics, initialEquipment),
+    ownedRelics, ...startingEquipment({ realmIndex: toUpperRealm ? IMMORTAL_REALM_INDEX : 0, trials: base.trials }, initialEquipment),
     relicSpiritExp: { ...base.relicSpiritExp, ...Object.fromEntries(inherited.map((id) => [id, state.relicSpiritExp[id] ?? 0])) },
     spiritFires: state.spiritFires,
     spiritFire: state.spiritFire,

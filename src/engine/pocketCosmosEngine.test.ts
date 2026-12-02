@@ -82,8 +82,5 @@ describe('掌中洞天', () => {
     const restored = parseSave(serializeSave(built, 1000), 1000)!;
     expect(restored.pocketCores).toEqual(sealed.pocketCores);
     expect(restored.caveGrid[1][1]).toMatchObject({ buildingId: 'pocket_core', pocketCoreId: sealed.core.id });
-    const duplicate = { ...built.caveGrid[1][1], row: 4, col: 4 };
-    built.caveGrid[4][4] = duplicate;
-    expect(parseSave(serializeSave(built, 1000), 1000)?.caveGrid[4][4].buildingId).toBeNull();
   });
 });

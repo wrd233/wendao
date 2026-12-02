@@ -27,9 +27,9 @@ export function branchInvestment(unlocked: readonly string[], branch: TalentBran
   return unlocked.filter((id) => TALENT_MAP[id]?.branch === branch).length;
 }
 
-export function talentBranchGate(state: GameState, node: TalentNode, fusionThreshold = 5) {
+export function talentBranchGate(state: GameState, node: TalentNode) {
   if (node.exclusiveGroup && state.unlockedTalents.some((id) => id !== node.id && TALENT_MAP[id]?.exclusiveGroup === node.exclusiveGroup)) return 'sealed';
-  if (node.hybridBranches?.some((branch) => palaceInvestment(state, branch) < fusionThreshold)) return 'fusion';
+  if (node.hybridBranches?.some((branch) => palaceInvestment(state, branch) < 5)) return 'fusion';
   return null;
 }
 
@@ -44,20 +44,20 @@ function canSkipConnection(state: GameState, node: TalentNode) {
     state.unlockedTalents.every((id) => id === node.id || connected(state, TALENT_MAP[id]));
 }
 
-export function talentUnlockStatus(state: GameState, node: TalentNode, fusionThreshold = 5) {
+export function talentUnlockStatus(state: GameState, node: TalentNode) {
   if (starRank(state, node.id) >= node.maxRank) return 'unlocked';
   if (state.realmIndex < node.minRealm) return 'realm';
   if (!connected(state, node) && !canSkipConnection(state, node)) return 'prerequisite';
-  const branchGate = talentBranchGate(state, node, fusionThreshold);
+  const branchGate = talentBranchGate(state, node);
   if (branchGate) return branchGate;
   if (state.talentPoints < node.cost) return 'points';
   return 'available';
 }
 
-export function unlockTalent(state: GameState, nodeId: string, fusionThreshold = 5) {
+export function unlockTalent(state: GameState, nodeId: string) {
   if (!Object.hasOwn(TALENT_MAP, nodeId)) return null;
   const node = TALENT_MAP[nodeId];
-  if (talentUnlockStatus(state, node, fusionThreshold) !== 'available') return null;
+  if (talentUnlockStatus(state, node) !== 'available') return null;
   return {
     talentPoints: state.talentPoints - node.cost,
     talentRanks: { ...state.talentRanks, [nodeId]: starRank(state, nodeId) + 1 },
@@ -65,17 +65,14 @@ export function unlockTalent(state: GameState, nodeId: string, fusionThreshold =
   };
 }
 
-const legacyFusions = new Set(['fusion_venom', 'fusion_cave', 'fusion_body', 'fusion_sword', 'fusion_alchemy', 'fusion_spirit']);
-
-export function normalizeTalentAllocation(state: GameState, ranks: Record<string, number>, legacyCompatible = true) {
+function normalizeTalentAllocation(state: GameState, ranks: Record<string, number>) {
   let next = { ...state, talentRanks: {}, unlockedTalents: [],
     talentPoints: Math.max(0, state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST) } as GameState;
   const pending = Object.values(TALENT_MAP).filter((node) => ranks[node.id] >= 1);
   const restore = (node: TalentNode) => {
     const target = Math.min(node.maxRank, Math.floor(ranks[node.id]));
-    const threshold = legacyCompatible && legacyFusions.has(node.id) ? 3 : 5;
     while (starRank(next, node.id) < target) {
-      const allocation = unlockTalent(next, node.id, threshold);
+      const allocation = unlockTalent(next, node.id);
       if (!allocation) break;
       next = { ...next, ...allocation };
     }
