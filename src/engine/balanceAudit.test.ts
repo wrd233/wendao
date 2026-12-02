@@ -364,6 +364,7 @@ describe('V2.5 数值体检', () => {
 
     const master = preparedRealm(5, 28);
     master.activeDestinyId = 'destiny_pill_master';
+    master.alchemyBrewCount = 5;
     master.herbs = { scorpion_grass: 1, corrosive_vine: 1 };
     master.alchemy.fireMode = 'fierce';
     master.clones.slots[0].job = 'furnace';

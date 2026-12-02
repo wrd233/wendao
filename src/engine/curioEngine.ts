@@ -1,3 +1,4 @@
+import { curioRackUnlocked, curioSynthesisUnlocked } from './progressionUnlocks';
 import { HIDDEN_PILLS } from '../data/pills';
 import { CODEX_ENTRIES, CODEX_MAP } from '../data/codex';
 import { CURIOS, CURIO_MAP, CURIO_RESONANCES, SYNTHESIS_MAP, type CurioId, type SynthesisRecipeId } from '../data/curios';
@@ -32,6 +33,7 @@ export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMi
 }
 
 export function displayCurio(state: GameState, id: CurioId, active: boolean) {
+  if (!curioRackUnlocked(state)) return null;
   if (!state.ownedCurios.includes(id)) return null;
   const exists = state.equippedCurios.includes(id);
   if (exists === active || (active && state.equippedCurios.length >= curioSlots(state))) return null;
@@ -85,6 +87,7 @@ export function reconcileCurios(state: GameState, mutations: readonly string[] =
 }
 
 export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Partial<GameState> | null {
+  if (!curioSynthesisUnlocked(state)) return null;
   if (!Object.hasOwn(SYNTHESIS_MAP, id)) return null;
   const recipe = SYNTHESIS_MAP[id];
   if (state.realmIndex < recipe.realm) return null;

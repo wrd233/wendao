@@ -40,6 +40,7 @@ describe('V4.3 洞府与经脉', () => {
     ] as const;
     for (const [row, col, buildingId] of [...CAVE_LOOP, ...extras]) grid[row][col].buildingId = buildingId;
     grid[0][3].pocketCoreId = core.id;
+    state.reincarnationCount = 1;
     state.pocketCores = [core];
     const result = evaluateGameCave(state);
     expect(result.formations.map(({ id }) => id).sort()).toEqual(Object.keys(CAVE_FORMATIONS).sort());
@@ -75,6 +76,7 @@ describe('V4.3 洞府与经脉', () => {
 
   it('图纸解锁建造和重复增产，原子换位保留农田与洞天核，升阶与拆除按实结算', () => {
     const state = ready();
+    state.reincarnationCount = 1;
     state.pocketCores = [core];
     state.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'pocket_core', pocketCoreId: core.id };
     const blueprint = BAZAAR_PRODUCT_MAP['blueprint:treasure_basin'];
@@ -141,6 +143,7 @@ describe('V4.3 洞府与经脉', () => {
     const farm = buildCaveCell(0, 0, 'herb_plot', 1000).farm!;
     state.caveGrid[0][0] = { row: 0, col: 0, buildingId: 'herb_plot', level: 12, farm: { ...farm, progressSec: 35 } };
     state.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'pocket_core', pocketCoreId: core.id };
+    state.reincarnationCount = 1;
     state.pocketCores = [core];
     state.bazaar.blueprints = { thunder_pavilion: 2 };
     state.meridianOverclockLevel = 2;

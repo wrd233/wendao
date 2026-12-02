@@ -1,3 +1,4 @@
+import { gearCombosUnlocked } from './progressionUnlocks';
 import { activeCurioResonances, curioModifiers } from './curioEngine';
 import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
@@ -46,7 +47,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)];
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
   if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'more', value: 1.18 ** curioPower });
-  for (const combo of activeTechniqueCombos(state.equippedTechniques)) modifiers.push({
+  for (const combo of gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : []) modifiers.push({
     id: combo.id, source: combo.name, stat: combo.stat, bucket: 'more', value: combo.scale,
   });
   for (const { rule, value } of equippedAffixes(state)) if ('stat' in rule) modifiers.push({

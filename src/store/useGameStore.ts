@@ -1,3 +1,5 @@
+import { successfulBrews } from '../engine/alchemyEngine';
+import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
 import { ARENA_GAUNTLET, arenaGauntletOpponents } from '../data/arena';
 import type { StoryChapterId, HeartChoice } from '../data/mainQuest';
@@ -415,6 +417,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const production = {
         ...cultivation, ...furnace.state,
         spiritStones: state.spiritStones + caveEval.totalStonesPerSec * effDt,
+        alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
         mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
         pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
         caveGrid: gridChanged ? nextGrid : state.caveGrid, relicSpiritExp,
@@ -1028,6 +1031,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const cell = state.caveGrid[row]?.[col];
     if (!state.unlockedSystems.includes('cave') || !cell || cell.buildingId || !canBuildCaveBuilding(state, buildingId)) return false;
+    if (CAVE_BUILDING_MAP[buildingId].blueprint && !caveWondersUnlocked(state, evaluateGameCave(state).formations.length)) return false;
     const costStones = caveBuildCost(state, buildingId);
     if (state.spiritStones < costStones) return false;
     const caveGrid = withPlacement(state.caveGrid, buildCaveCell(row, col, buildingId, Date.now()));
@@ -1175,7 +1179,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   setSpiritFire: (id) => {
     const state = get();
-    if (state.realmIndex < GOLDEN_CORE_REALM_INDEX || !state.unlockedSystems.includes('alchemy') || id !== null && !state.spiritFires.includes(id)) return false;
+    if (!alchemyFireUnlocked(state) || id !== null && !state.spiritFires.includes(id)) return false;
     set({ spiritFire: id });
     get().saveNow();
     return true;
@@ -1201,7 +1205,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   rollRelicReforge: (id, boosted = false) => {
     const state = get();
-    if (!state.unlockedSystems.includes('gear')) return false;
+    if (!gearRefiningUnlocked(state)) return false;
     const patch = startRelicReforge(state, id, boosted);
     if (!patch) return false;
     set(patch);
@@ -1244,7 +1248,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   experimentPill: (first, second) => {
     const state = get();
-    if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch) return;
+    if (!alchemyExperimentsUnlocked(state) || state.alchemy.batch) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
     const started = startExperiment(first, second, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave, stats.furnaceSpeed, alchemyPrivileges(state).protectMainHerb, state.spiritFire ?? undefined);
@@ -1269,6 +1273,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
     set({
       ...credited,
+      alchemyBrewCount: state.alchemyBrewCount + successfulBrews([result]),
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
       alchemy: { ...state.alchemy, batch: null },

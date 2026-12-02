@@ -73,7 +73,7 @@ it('神器随境解封副词条、套装与淬铭，战利品破影并保留星�
   expect([0, 2, 4, 5].map((realmIndex) => phantomStage({ ...state, realmIndex }, id))).toEqual([1, 2, 3, 4]);
   expect([3, 6, 10].map((level) => phantomStage({ ...state, relicRefineLevels: { [id]: level } }, id))).toEqual([2, 3, 4]);
   expect([0, 2, 4, 5].map((realmIndex) => equippedAffixes({ ...state, realmIndex }).length)).toEqual([0, 1, 2, 2]);
-  expect(activeGearSets(state)[0].two).toBe(false);
+  expect(activeGearSets(state)).toEqual([]);
   expect(computeDerivedStats(state).gear?.execution).toBe(0);
   const awakened = { ...state, realmIndex: 4 };
   expect(activeGearSets(awakened)[0].two).toBe(true);

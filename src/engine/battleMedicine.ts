@@ -1,3 +1,4 @@
+import { alchemyFireUnlocked } from './progressionUnlocks';
 import { hasSetBonus } from './gearSetEngine';
 import { NO_MEDICINE, type BattleMedicine } from '../data/alchemyDepth';
 import { PILL_MAP } from '../data/pills';
@@ -6,7 +7,7 @@ import type { GameState } from '../types/game';
 import { activePracticeTrial, pillMultiplier } from './trialEngine';
 
 export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | null) {
-  if (!state.unlockedSystems.includes('alchemy') || (pillId !== null && (!PILL_MAP[pillId]?.battleOnly || !state.pills[pillId]))) return null;
+  if (!alchemyFireUnlocked(state) || (pillId !== null && (!PILL_MAP[pillId]?.battleOnly || !state.pills[pillId]))) return null;
   const battlePillSlots: GameState['battlePillSlots'] = [...state.battlePillSlots];
   battlePillSlots[slot] = pillId;
   return battlePillSlots;

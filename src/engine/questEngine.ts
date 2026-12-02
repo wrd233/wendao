@@ -1,3 +1,4 @@
+import { alchemyExperimentsUnlocked } from './progressionUnlocks';
 import { STORY_CHAPTERS, STORY_GOAL_DETAILS, type StoryChapterId, type StoryGoal, type HeartChoice } from '../data/mainQuest';
 import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
 import type { CurioId } from '../data/curios';
@@ -280,7 +281,7 @@ function nextBreakthroughRoute(state: GameState, gates: BreakthroughGate[]) {
 function furnaceRoute(state: GameState, experiment: boolean) {
   if (state.alchemy.batch && canSuppress(state.alchemy.batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
   if (state.alchemy.batch) return route('alchemy', 'furnace', '等炉火升起');
-  if (experiment) {
+  if (experiment && alchemyExperimentsUnlocked(state)) {
     const match = HIDDEN_PILLS.find((pill) => Object.entries(pill.ingredients).every(([id, count]) => (state.herbs[id] ?? 0) >= count));
     const herbs = match && Object.keys(match.ingredients).map((id) => HERB_MAP[id].name).join('与');
     return route('alchemy', 'alchemy-experiment', herbs ? `试投${herbs}` : '查看古丹方灵材线索');

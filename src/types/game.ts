@@ -326,7 +326,18 @@ export interface LogEntry {
   text: string;
 }
 
+export type SingularityId = 'cave_world' | 'alchemy_sage' | 'gear_soul' | 'meridian_innate' |
+  'talent_sovereign' | 'sect_court' | 'market_tycoon';
+export type LifeDoctrine = 'free' | 'polymath' | 'sword' | 'alchemy' | 'formation' | 'body' | 'star' | 'sect' | 'merchant';
+
 export interface GameState {
+  lifeDoctrine: LifeDoctrine;
+  awakenedSingularities: SingularityId[];
+  activeSingularities: SingularityId[];
+  everAwakenedSingularities: SingularityId[];
+  alchemyBrewCount: number;
+  marketTurnover: number;
+
   schemaVersion: number;
   lastSavedAt: number;
   activeTab: SystemId;

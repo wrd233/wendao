@@ -1,3 +1,4 @@
+import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
 import { buildCaveCell } from '../../engine/caveBlueprint';
 import { caveBuildCost, caveUpgradeCost } from '../../engine/caveGrid';
@@ -11,7 +12,6 @@ import {
 } from '../../data/buildings';
 import { CAVE_FORMATIONS, CAVE_LEYLINES, LEYLINE_OUTPUT_MULTIPLIER, type CaveFormationId } from '../../data/formations';
 import { HERB_MAP, HERBS } from '../../data/herbs';
-import { VOID_REALM_INDEX } from '../../data/realms';
 import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import {
   caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder,
@@ -234,7 +234,7 @@ export function CavePanel() {
     [state.bazaar.blueprints],
   );
 
-  const canSeePocket = state.realmIndex >= VOID_REALM_INDEX || state.pocketCores.length > 0;
+  const canSeePocket = pocketCoresUnlocked(state);
   const seed = HERB_MAP[state.selectedSeedId];
   const selectedCell = selected && state.caveGrid[selected.row][selected.col];
   const cellBuilding = CAVE_BUILDING_MAP[selectedCell?.buildingId ?? ''];
@@ -648,8 +648,8 @@ export function CavePanel() {
       <div className="cave-toolset" ref={dockRef}>
         <div className="cave-dock-bar">
           <div className="cave-dock-actions">
-            <button className="ink-action" onClick={() => openSheet('cave:expansion')}>{boardSize === 6 ? '六方' : state.realmIndex < CAVE_EXPANSION.realm ? '元婴拓府' : '拓府'}</button>
-            <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>
+            {caveExpansionUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:expansion')}>{boardSize === 6 ? '六方' : '拓府'}</button>}
+            {caveWondersUnlocked(state, cave.formations.length) && <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>}
             <button type="button" className="ink-action" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
               <Sprout size={14} aria-hidden="true" />种子
             </button>

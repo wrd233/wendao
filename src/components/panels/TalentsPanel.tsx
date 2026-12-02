@@ -1,3 +1,4 @@
+import { starExtensionsUnlocked, starFusionUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Bookmark, Check, Compass, Flame, Lock, Orbit, RotateCcw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -105,7 +106,10 @@ function nodeEdges(node: TalentNode, branchNodes: readonly TalentNode[]): string
 export function TalentsPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
-  const [view, setView] = useState<StarViewTab>('path');
+  const [selectedView, setView] = useState<StarViewTab>('path');
+  const extensions = starExtensionsUnlocked(state);
+  const fusion = starFusionUnlocked(state);
+  const view = selectedView === 'hybrid' && !fusion || (selectedView === 'constellations' || selectedView === 'outer') && !extensions ? 'path' : selectedView;
   const [litPulseId, setLitPulseId] = useState<string | null>(null);
   const [statusFlash, setStatusFlash] = useState<string | null>(null);
   const [activeSocketIndex, setActiveSocketIndex] = useState<number>(0);
@@ -417,7 +421,7 @@ export function TalentsPanel() {
         <small className="num-tabular">{enlightenSub}</small>
       </button>
 
-      <button
+      {extensions && <button
         type="button"
         className="ink-action talent-core-btn num-tabular"
         onClick={() => openSheet('talents:cores')}
@@ -425,7 +429,7 @@ export function TalentsPanel() {
       >
         <Orbit size={13} aria-hidden="true" />
         <span>星孔 {filledCores}/6</span>
-      </button>
+      </button>}
 
       <button
         type="button"
@@ -455,7 +459,7 @@ export function TalentsPanel() {
     <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={toolsBar}>
       <div className="talent-stage">
         <div ref={horizontalWheelRef} className="talent-v5-tabs" role="group" aria-label="切换星域" data-local-scroll>
-          {TAB_ORDER.map((id) => {
+          {TAB_ORDER.filter((id) => id === 'hybrid' ? fusion : id === 'constellations' || id === 'outer' ? extensions : true).map((id) => {
             const isConst = id === 'constellations';
             const pigment = isConst ? '#e5b95c' : BRANCH_STYLE[id].pigment;
             const label = isConst ? `十二星宿 ${state.activeConstellations.length}/${maxConstellations}` : BRANCH_STYLE[id].short;

@@ -11,7 +11,7 @@ import { calculateOfflineProgress } from './offlineEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 function unlocked(): GameState {
-  return { ...createInitialState(1000), realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems,
+  return { ...createInitialState(1000), realmIndex: 3, unlockedSystems: REALMS[3].unlocksSystems,
     immortalSeekTokens: 60, spirit: 1000, spiritStones: 10_000 };
 }
 

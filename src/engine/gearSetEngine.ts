@@ -1,3 +1,4 @@
+import { gearRefiningUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import { EQUIPMENT_SLOTS, GEAR_SETS, type EquippedBySlot, type EquipmentSlot, type GearSetId,
   type LegendaryEffect } from '../data/gearSets';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
@@ -11,7 +12,7 @@ const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, arm
 type GearState = Pick<GameState, 'realmIndex' | 'trials' | 'ownedRelics' | 'equippedBySlot'>;
 
 export const gearSlots = (realm: number, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
-  .filter((slot) => realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
+  .filter((slot) => slot === 'natal' ? natalSlotUnlocked(realm) : realm >= SLOT_REALMS[slot] || (slot === 'armor' && realm >= 2 && completedTrials.includes('lone_sword')));
 
 export const natalRelicBonus = (state: Pick<GameState, 'equippedBySlot' | 'clearedKarmaRealms'>, id: string) =>
   state.equippedBySlot.natal === id && hasKarmaClear(state, 'sword_abyss');
@@ -50,11 +51,12 @@ export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string
 }
 
 type WornRelics = PhantomState & Pick<GameState, 'equippedRelics'>;
-type SetState = WornRelics & Pick<GameState, 'relicInscriptions'>;
+type SetState = WornRelics & Pick<GameState, 'relicInscriptions' | 'realmIndex'>;
 
 export function activeGearSets(state: SetState) {
   const equipped = [...new Set(state.equippedRelics)].filter((id) => phantomStage(state, id) >= 3);
   const threshold = equipped.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard') ? 3 : 4;
+  if (!gearRefiningUnlocked(state)) return [];
   return GEAR_SETS.map((set) => {
     const count = equipped.filter((id) => RELIC_MAP[id]?.gearSet === set.id).length;
     return { ...set, count, two: count >= 2, four: count >= threshold };

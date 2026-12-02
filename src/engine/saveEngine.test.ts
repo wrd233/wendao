@@ -5,7 +5,7 @@ import { alchemyPlan } from './alchemyEngine';
 import { evaluateCaveGrid } from './caveGrid';
 import { createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
-describe('V18 存档', () => {
+describe('V19 存档', () => {
   it('原键名往返保留设置、装备、已投药炉与时间戳', () => {
     const base = createInitialState(1000);
     const state: GameState = { ...base, soundEnabled: false, screenShakeEnabled: false, realmIndex: 4,
@@ -36,9 +36,9 @@ describe('V18 存档', () => {
     expect(decodeSave('无效存档')).toBeNull();
   });
 
-  it('拒绝 V1 至 V17、未来版本及无法解析的 JSON', () => {
-    expect(SCHEMA_VERSION).toBe(18);
-    for (const schemaVersion of [...Array.from({ length: 17 }, (_, i) => i + 1), 19]) {
+  it('拒绝 V1 至 V18、未来版本及无法解析的 JSON', () => {
+    expect(SCHEMA_VERSION).toBe(19);
+    for (const schemaVersion of [...Array.from({ length: 18 }, (_, i) => i + 1), 20]) {
       expect(parseSave(JSON.stringify({ ...createInitialState(1000), schemaVersion }), 1000)).toBeNull();
     }
     expect(parseSave('{')).toBeNull();

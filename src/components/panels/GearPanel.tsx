@@ -1,3 +1,4 @@
+import { gearCombosUnlocked, gearRefiningUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { BookOpen, Eye, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
@@ -156,14 +157,14 @@ export function GearPanel() {
   const hasWildcard = state.equippedRelics.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard');
   const phantomBadge = (id: string) => state.phantomRelicIds.includes(id) ? '虚影 ' + phantomStage(state, id) + '/4' : undefined;
   const fourThreshold = hasWildcard ? 3 : 4;
-  const combos = activeTechniqueCombos(state.equippedTechniques);
+  const combos = gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : [];
 
   const selectedSet = sheet?.startsWith('gear:set:') ? GEAR_SET_MAP[sheet.slice('gear:set:'.length)] : undefined;
   const selectedCombo = TECHNIQUE_COMBOS.find(({ id }) => sheet === `gear:combo:${id}`);
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
   const pendingRoll = state.pendingRelicRoll;
   const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
-  const reforgePrice = relic ? reforgeCost(relic.id) : null;
+  const reforgePrice = relic && gearRefiningUnlocked(state) ? reforgeCost(relic.id) : null;
   const canReforge = reforgePrice && state.spirit >= reforgePrice.spirit && state.spiritStones >= reforgePrice.stones;
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 

@@ -1,3 +1,4 @@
+import { starExtensionsUnlocked } from './progressionUnlocks';
 import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
@@ -38,7 +39,7 @@ export const hasConstellation = (state: Pick<GameState, 'activeConstellations'>,
   state.activeConstellations.includes(id);
 
 export function lightConstellation(state: GameState, id: ConstellationId) {
-  if (!Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
+  if (!starExtensionsUnlocked(state) || !Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
       state.talentPoints < CONSTELLATION_POINT_COST || constellationAffinity(state)[id] < CONSTELLATION_MAP[id].affinity) return null;
   const litConstellations = [...state.litConstellations, id];
   const bonus = Number(litConstellations.length % 3 === 0 && state.talentPointsEarned < talentPointLimit(state));
@@ -48,7 +49,7 @@ export function lightConstellation(state: GameState, id: ConstellationId) {
 
 export function setConstellationActive(state: GameState, id: ConstellationId, active: boolean) {
   if (!active) return { activeConstellations: state.activeConstellations.filter((star) => star !== id) };
-  if (!state.litConstellations.includes(id) || state.activeConstellations.includes(id) ||
+  if (!starExtensionsUnlocked(state) || !state.litConstellations.includes(id) || state.activeConstellations.includes(id) ||
       state.activeConstellations.length >= constellationSlots(state)) return null;
   return { activeConstellations: [...state.activeConstellations, id] };
 }
@@ -60,7 +61,7 @@ export function grantStarCore(state: Pick<GameState, 'ownedStarCores'>, id: Star
 }
 
 export function socketStarCore(state: GameState, index: number, id: StarCoreId | null) {
-  if (STAR_CORE_REALMS[index] === undefined || state.realmIndex < STAR_CORE_REALMS[index] ||
+  if (!starExtensionsUnlocked(state) || STAR_CORE_REALMS[index] === undefined || state.realmIndex < STAR_CORE_REALMS[index] ||
       (id && (!Object.hasOwn(STAR_CORE_MAP, id) || !state.ownedStarCores.includes(id)))) return null;
   const starCoreSockets = state.starCoreSockets.map((core, slot) => slot === index ? id : id === core ? null : core);
   return { starCoreSockets };

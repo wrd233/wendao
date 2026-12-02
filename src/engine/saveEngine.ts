@@ -10,7 +10,7 @@ import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
 import { createSectState } from './sectEngine';
 
 export const SAVE_KEY = 'wendao_changsheng_save_v1';
-export const SCHEMA_VERSION = 18;
+export const SCHEMA_VERSION = 19;
 
 export function makeLog(kind: LogEntry['kind'], text: string): LogEntry {
   return {
@@ -95,6 +95,8 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     farmMutationRecords: [],
     claimedCodexMilestones: [],
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
+    lifeDoctrine: 'free', awakenedSingularities: [], activeSingularities: [], everAwakenedSingularities: [],
+    alchemyBrewCount: 0, marketTurnover: 0,
     reincarnationCount: 0, lifeStartCodexCount: 3, daoFruits: 0, daoUpgrades: {},
     activeDestinyId: null, pendingDestinyChoices: [], inheritedRelicIds: [],
     inheritedStarCores: [], inheritedSpiritFire: null, inheritedCurios: [],

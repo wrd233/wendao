@@ -109,7 +109,7 @@ export function starterReplicas(base: GameState, carriedRelics: readonly string[
   return [...base.ownedRelics.filter((id) => !carriedRelics.includes(id)), ...base.unlockedTechniques];
 }
 
-export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number): GameState {
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine): GameState {
   const limits = reincarnationBagLimits(state);
   const inheritedRelicIds = state.inheritedRelicIds.filter((id) => canInheritRelic(state, id)).slice(0, limits.relics);
   const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
@@ -128,6 +128,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
+    lifeDoctrine, everAwakenedSingularities: state.everAwakenedSingularities,
     reincarnationCount: state.reincarnationCount + 1,
     daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
     calamityLevel, maxCalamityCleared: clearedCalamityLevel(state),

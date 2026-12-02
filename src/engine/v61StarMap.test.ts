@@ -48,7 +48,7 @@ describe('V6.1 问道星盘', () => {
   });
 
   it('破界只允许一枚断开节点，且不可跳过终极基石前置', () => {
-    const owned = { ...base(), ownedStarCores: ['boundary_core' as const] };
+    const owned = { ...base(), reincarnationCount: 1, ownedStarCores: ['boundary_core' as const] };
     const equipped = { ...owned, ...socketStarCore(owned, 0, 'boundary_core') };
     expect(talentUnlockStatus(equipped, TALENT_MAP.sword_apex)).toBe('prerequisite');
     const bypassed = { ...equipped, ...unlockTalent(equipped, 'sword_upper') };

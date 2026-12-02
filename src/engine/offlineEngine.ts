@@ -1,3 +1,4 @@
+import { successfulBrews } from './alchemyEngine';
 import { reconcileCurios } from './curioEngine';
 import { seededRandom } from '../utils/random';
 import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
@@ -228,6 +229,7 @@ export function calculateOfflineProgress(
       },
     } : {}),
     daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate * (astralSchool ? 1.75 : 1)),
+    alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
     timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),

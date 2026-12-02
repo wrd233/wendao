@@ -101,6 +101,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     reincarnationCount: state.reincarnationCount,
     calamityLevel: state.calamityLevel,
     activeDestinyId: state.activeDestinyId,
+    lifeDoctrine: state.lifeDoctrine, everAwakenedSingularities: state.everAwakenedSingularities,
     lifeDefeatedMasters: state.lifeDefeatedMasters, lifeGauntletWins: state.lifeGauntletWins,
   };
 }
@@ -118,10 +119,10 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
   };
 }
 
-export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0): GameState | null {
+export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0, lifeDoctrine = state.lifeDoctrine): GameState | null {
   if (!canReturnToMortalRealm(state) || !canSelectCalamity(state, calamityLevel) ||
       (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
-  return resetMortalLife(state, base, trialId, calamityLevel);
+  return resetMortalLife(state, base, trialId, calamityLevel, lifeDoctrine);
 }
 
 export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {

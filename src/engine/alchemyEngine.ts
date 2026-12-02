@@ -123,6 +123,9 @@ export function creditAlchemyResult(state: AlchemyInventory, { pillId, count }: 
   };
 }
 
+export const successfulBrews = (results: readonly AlchemyResult[]) =>
+  results.filter(({ pillId }) => !PILL_MAP[pillId].isWaste).length;
+
 export function furnaceDanger(batch: AlchemyBatch): number {
   const progress = Math.min(1, batch.elapsedSec / batch.durationSec);
   const fire = FIRE_MODES[batch.fireMode];

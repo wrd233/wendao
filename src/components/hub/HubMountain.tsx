@@ -153,7 +153,7 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     icon: BookMarked,
     x: 15,
     y: 79,
-    reveal: (s) => s.discoveredCodex.length >= 2 || s.bestTowerWave >= 2 || s.realmIndex >= 1 || s.reincarnationCount > 0,
+    reveal: (s) => s.discoveredCodex.length > 3 || s.bestTowerWave > 0 || s.reincarnationCount > 0,
   },
 ];
 

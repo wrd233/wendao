@@ -1,3 +1,4 @@
+import { curioRackUnlocked, curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -286,12 +287,12 @@ export function CodexPanel() {
             <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'encyclopedia'} onClick={() => setMode('encyclopedia')}>
               万象图鉴
             </button>
-            <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
+            {curioRackUnlocked(state) && <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'cabinet'} onClick={() => setMode('cabinet')}>
               洞天博古架 <small className="num-tabular">{state.equippedCurios.length}/{rackLimit}</small>
-            </button>
-            <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
+            </button>}
+            {curioSynthesisUnlocked(state) && <button type="button" role="tab" className="codex-mode-pill" aria-selected={mode === 'synthesis'} onClick={() => setMode('synthesis')}>
               <Flame size={13} aria-hidden="true" />奇珍合炼
-            </button>
+            </button>}
           </div>
 
           {mode === 'cabinet' && (
