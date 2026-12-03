@@ -41,7 +41,7 @@ export class DuelArena {
     this.untilSpawn = mechanic === 'lightning_rods' ? Infinity : this.landmark?.firstIn ?? 11;
   }
 
-  advance(dt: number, player: DuelPoint): DuelArenaSpot | null {
+  advance(dt: number, player: DuelPoint, canClaimLotus = true): DuelArenaSpot | null {
     this.swordEyeTime = Math.max(0, this.swordEyeTime - dt);
     if (this.spot) {
       this.spot.timeLeft -= dt;
@@ -57,7 +57,7 @@ export class DuelArena {
       this.turn++;
     }
     const spot = this.spot;
-    if (!spot || spot.kind === 'element_node' || !onSpot(player, spot, PLAYER_RADIUS)) return null;
+    if (!spot || (spot.kind === 'cleansing_lotus' && !canClaimLotus) || spot.kind === 'element_node' || !onSpot(player, spot, PLAYER_RADIUS)) return null;
     this.spot = null;
     return spot;
   }

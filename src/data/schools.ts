@@ -340,6 +340,7 @@ function rankDuels(school: SchoolId): SchoolRankDuel[] {
       examRule,
       isGrandmaster,
       forceAwakening: isGrandmaster,
+      ...(isGrandmaster && { grandmasterSeal: true as const }),
       schoolRule: examRule.rule,
       arenaMechanic: examRule.arenaMechanic,
       arenaTheme: school === 'qingyun' ? 'sword' : school === 'taixu' ? 'thunder'

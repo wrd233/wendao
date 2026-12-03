@@ -8638,11 +8638,25 @@ body { min-height: 0; }
 .dao-scroll-row.is-ready, .dao-ladder .is-current { border-color: #d4ae65; }
 .dao-ladder { border-left: 1px solid #765e39; padding-left: .65rem; }
 .dao-ladder .is-done .dao-ladder-title, .dao-tone-jade { color: #7cd4bb; }
-.dao-tone-gold { color: #edc778; }
-.dao-tone-red { color: #f4a191; }
-.dao-tone-violet { color: #c7a9ec; }
+.dao-scroll-row .dao-tone-gold { color: #edc778; }
+.dao-scroll-row .dao-tone-red { color: #f4a191; }
+.dao-scroll-row .dao-tone-violet { color: #c7a9ec; }
 .cave-tile.dao-cave-crossing {
   outline: 2px solid #d4ae65;
   outline-offset: -3px;
   box-shadow: inset 0 0 13px #d4ae6550;
+}
+
+.duel-seal-hint {
+  position: absolute;
+  inset: auto 0 .55rem;
+  width: fit-content;
+  max-width: calc(100% - 1rem);
+  margin-inline: auto;
+  padding: .18rem .65rem;
+  border: 1px solid #d4ae65;
+  background: #261c15ed;
+  color: #f6d599;
+  font-size: .82rem;
+  pointer-events: none;
 }

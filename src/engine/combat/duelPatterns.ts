@@ -33,6 +33,7 @@ export interface DuelOpponent {
   arenaMechanic?: DuelArenaMechanic;
   arenaTheme?: DuelArenaTheme;
   schoolRule?: SchoolExamRule;
+  grandmasterSeal?: true;
 }
 
 export type DuelHazardShape =

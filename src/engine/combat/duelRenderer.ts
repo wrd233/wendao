@@ -654,6 +654,22 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
   if (opponent.hp > 0) drawWanderer(ctx, opponent, duelAngle(opponent, player), 1, opponent.flash > 0, view.opponentStyle,
     reducedMotion ? 0 : Math.min(1, Math.hypot(opponent.vx, opponent.vy) / 200), ambient, 1.18,
     hud.phase === 2 ? VERMILION : ROBE_INK[view.opponentStyle]);
+  if (hud.grandmasterSeal && !hud.grandmasterSeal.shattering) {
+    sigil(ctx, opponent, 36 + pulse * 2, ambient, GOLD);
+    ctx.save();
+    ctx.translate(opponent.x, opponent.y - 54);
+    ctx.fillStyle = '#251b16';
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-21, -10, 42, 20);
+    ctx.strokeRect(-21, -10, 42, 20);
+    ctx.fillStyle = GOLD;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 12px serif';
+    ctx.fillText('真意印', 0, 0);
+    ctx.restore();
+  }
   if (view.playerShield) drawWard(ctx, player, 27, view.playerShield, ambient);
   if (view.bodyWardLeft > 0) drawWard(ctx, player, 40, 'lotus', ambient);
   if (view.poisoned) sigil(ctx, player, PLAYER_RADIUS + 10, ambient, VIOLET);

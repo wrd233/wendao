@@ -186,7 +186,7 @@ export function DuelStage({
   const staggered = !!hud?.staggerTimeLeft;
   const ragePct = hud ? Math.min(100, Math.floor(hud.rage)) : 0;
   const dashCd = hud?.dashCooldown ?? 0;
-  const actionsEnabled = !!hud && !result && !paused;
+  const actionsEnabled = !!hud && !result && !paused && !hud.grandmasterSeal?.shattering;
   const dashReady = actionsEnabled && dashCd === 0;
   const dashCdPct = Math.max(0, Math.min(100, (dashCd / DASH_COOLDOWN_MAX) * 100));
   const ultReady = actionsEnabled && !hud?.forbidUltimate && ragePct >= 100;
@@ -203,7 +203,10 @@ export function DuelStage({
   const isCountering = (hud?.counterTimeLeft ?? 0) > 0;
 
   const topAlerts: Array<{ key: string; cls: string; text: string }> = [];
-  if (hud?.ruleBadge) {
+  if (hud?.grandmasterSeal) {
+    topAlerts.push({ key: 'seal', cls: 'is-gold', text: hud.grandmasterSeal.shattering
+      ? '真意已碎 · 一击斩相' : '真意护体 · 破本门规矩可碎印' });
+  } else if (hud?.ruleBadge) {
     topAlerts.push({ key: 'rule', cls: 'is-gold', text: hud.ruleBadge });
   }
   if (isReflecting) {
@@ -278,6 +281,10 @@ export function DuelStage({
             className="duel-canvas"
             aria-label={`与${opponentName}的论道擂台。WASD 或方向键走位，Q 战技，E 弹反，Shift 闪避，空格释放神通`}
           />
+
+          {hud?.grandmasterSeal && !hud.grandmasterSeal.shattering && (
+            <div className="duel-seal-hint" role="status">{hud.grandmasterSeal.hint}</div>
+          )}
 
           {/* Opening & Phase-2 Awakening Dialogue Banner */}
           {hud?.dialogue && !result && (
