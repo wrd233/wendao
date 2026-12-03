@@ -89,7 +89,7 @@ export function settleMeridianCultivation(
 export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridianRoute | null) {
   if (singularityActive(state, 'meridian_innate')) return null;
   const inherited = state.carriedProofId === 'meridian_innate';
-  const recall = inherited ? { previousMeridianRoute: state.greaterMeridianRoute } : {};
+  const recall = inherited ? { previousMeridianRoute: state.daoEvidence.selectedMeridianRoute } : {};
   if (route === null) return { greaterMeridianRoute: null, daoEvidence: { ...state.daoEvidence, ...recall, selectedMeridianRoute: null } };
   if (!Object.hasOwn(GREATER_MERIDIAN_ROUTES, route) || state.realmIndex < 5 || !extraordinaryMeridiansUnlocked(state) ||
       (!state.unlockedMeridians.includes('great_cycle') && !inherited)) return null;

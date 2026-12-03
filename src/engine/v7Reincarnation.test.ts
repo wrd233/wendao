@@ -185,6 +185,9 @@ it('天骄和群英连斩每世重领奖励，历世异火、图纸与首胜只�
   const winner = { ...base, ...thunder };
   const practice = { ...winner, ...recordMasterVictory(winner, 'bai_wenshan', () => .5) };
   const elder = { ...practice, ...recordMasterVictory(practice, 'bai_wenshan', ['one_sword'], () => .5) };
+  expect([practice.daoEvidence.crownedMasters, practice.bazaar.blueprints.celestial_observatory,
+    elder.daoEvidence.crownedMasters, elder.bazaar.blueprints.celestial_observatory])
+    .toEqual([undefined, undefined, ['bai_wenshan'], 1]);
   const champ = { ...elder, ...gauntletReward(elder, () => .5) };
   expect(champ).toMatchObject({ lifeGauntletWins: 1, spiritFires: ['thunder'], historicalTechniques: ['tech_qingyun_sword', 'tech_thunder_gate'] });
   useGameStore.setState(champ);

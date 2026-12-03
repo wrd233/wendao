@@ -97,7 +97,6 @@ export function computeDerivedStats(
     gear.thunderEcho = true;
   }
   const activatedBonuses = sets.reduce((total, set) => total + Number(set.two) + Number(set.four), 0);
-  const stars = constellationCombat(state, 0);
   const hasTwo = (id: typeof sets[number]['id']) => sets.some((set) => set.id === id && set.two);
   const tianfu = 1 + .12 * active.size * (Number(star('tianfu')) * gear.starPower + Number(hasTwo('zhoutian'))) +
     (hasTwo('tianji') ? .4 * state.spiritStones / (state.spiritStones + 12000) + .3 * state.discoveredCodex.length / (state.discoveredCodex.length + 50) : 0) +
@@ -132,7 +131,7 @@ export function computeDerivedStats(
   const fortuneConversion = (hasTalent(state, 'fortune_embodied') || hasTalent(state, 'fortune_weapon')) ? fortunePotential(fortune.value) : 0;
   const rawCrit = computeStat('critChance', modifiers) + spiritSense.effects.critChanceBonus + (swordArray?.critChanceBonus ?? 0) + .18 * fortuneConversion;
   const critChance = Math.min(.95, rawCrit);
-  stars.leech = constellationCombat(state, Math.max(0, rawCrit - .95)).leech;
+  const stars = constellationCombat(state, Math.max(0, rawCrit - .95), active.size);
   const critMultiplier = computeStat('critMultiplier', modifiers) + spiritSense.effects.critMultiplierBonus + .95 * fortuneConversion;
   const herbGrowthSpeed = computeStat('herbGrowthSpeed', modifiers) * (waterWood?.herbGrowthMultiplier ?? 1) * (star('qinglong') ? 1.50 : 1) *
     (hasStarCore(state, 'dawn_core') ? 1 + .25 * spiritMax / (spiritMax + 500) : 1);

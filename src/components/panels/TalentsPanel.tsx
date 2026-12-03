@@ -695,7 +695,8 @@ export function TalentsPanel() {
 
       {/* 六枚虚空星孔抽屉 */}
       {sheet === 'talents:cores' && (
-        <InkSheet id="talents:cores" title="虚空星孔" eyebrow={`已启 ${unlockedCoreSlots}/6 孔 · 已藏 ${state.ownedStarCores.length}/${STAR_CORES.length} 枚星核`}>
+        <InkSheet id="talents:cores" title="虚空星孔" eyebrow={extensions ? `已启 ${unlockedCoreSlots}/6 孔 · 已藏 ${state.ownedStarCores.length}/${STAR_CORES.length} 枚星核` : undefined}>
+          {extensions ? <>
           <div className="star-core-socket-grid">
             {STAR_CORE_REALMS.map((realmIdx, index) => {
               const unlocked = state.realmIndex >= realmIdx;
@@ -768,6 +769,7 @@ export function TalentsPanel() {
               </div>
             )}
           </div>
+          </> : <DaoGate id="talent_sovereign" tier={1} />}
         </InkSheet>
       )}
 

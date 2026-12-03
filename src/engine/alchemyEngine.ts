@@ -155,6 +155,10 @@ export function mutationTrialBatch(state: GameState, batch: AlchemyBatch, ingred
     mutationTrial: { opens: .51 - relief, closes: .68 + relief } };
 }
 
+export function stabilizeFirstFire(batch: AlchemyBatch, promised: boolean) {
+  return promised && batch.spiritFire && !batch.mutationTrial ? { ...batch, failChance: 0 } : batch;
+}
+
 export function inFurnaceWindow(batch: AlchemyBatch, heatRelief = 0) {
   const progress = batch.elapsedSec / batch.durationSec;
   return batch.mutationTrial
@@ -302,11 +306,8 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       const started = isKnownRecipe(recipe, next.learnedRecipes)
         ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire, privileges?.deepMaterials) : null;
       if (started) {
-        batch = started.batch;
-        if (conditions.stableFirstFire && !usedStableFire && batch.spiritFire) {
-          batch = { ...batch, failChance: 0 };
-          usedStableFire = true;
-        }
+        batch = stabilizeFirstFire(started.batch, !!conditions.stableFirstFire && !usedStableFire);
+        if (batch !== started.batch) usedStableFire = true;
         next = { ...next, herbs: started.herbs };
       }
     }

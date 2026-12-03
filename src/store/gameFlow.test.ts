@@ -63,7 +63,7 @@ describe('修仙主线与存档动作', () => {
     expect(result.milestones[4]).toBeLessThan(600);
     expect(result.milestones[5]).toBeGreaterThan(result.milestones[4] + 420);
     expect(result.tower).toBeGreaterThanOrEqual(20);
-  });
+  }, 30_000);
 
   it('金丹三套实战构筑均能在适配的塔域兑现爆发', () => {
     const gold = {

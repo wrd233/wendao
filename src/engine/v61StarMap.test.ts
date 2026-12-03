@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTELLATIONS } from '../data/constellations';
+import { GOLDEN_CORE_REALM_INDEX, REALMS } from '../data/realms';
 import { STAR_CORES } from '../data/starCores';
 import { STAR_PALACES, TALENT_MAP, TALENT_NODES } from '../data/talents';
 import { StarBattle } from './combat/starBattle';
 import { constellationAffinity, constellationSlots, lightConstellation, setConstellationActive, socketStarCore } from './constellationEngine';
+import { advanceDaoTier } from './daoLadderEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { applyTalentPreset, saveTalentPreset, talentUnlockStatus, unlockTalent } from './talentEngine';
@@ -29,6 +31,10 @@ describe('V6.1 问道星盘', () => {
     }
     expect(CONSTELLATIONS).toHaveLength(12);
     expect(STAR_CORES).toHaveLength(14);
+    const gold = { ...base(), realmIndex: GOLDEN_CORE_REALM_INDEX, unlockedSystems: REALMS[GOLDEN_CORE_REALM_INDEX].unlocksSystems, daoTiers: {} };
+    const allocation = ['path_breath', 'sword_pair', 'sword_warmth', 'sword_break', 'sword_streak', 'sword_many', 'sword_upper']
+      .reduce((state, id) => ({ ...state, ...unlockTalent(state, id) }), gold);
+    expect(advanceDaoTier(allocation, 'talent_sovereign')).toMatchObject({ daoTiers: { talent_sovereign: 1 } });
   });
 
   it('多重投入、星宫放大和方案还原可进入实际面板数值', () => {

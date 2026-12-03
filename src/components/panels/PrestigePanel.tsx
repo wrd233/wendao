@@ -345,7 +345,6 @@ export function PrestigePanel() {
         <div className="doctrine-note-strip">
           <strong>本世道途 · {LIFE_DOCTRINES[state.lifeDoctrine]}</strong>
           <p>{doctrineSummary(state.lifeDoctrine)}</p>
-          {state.carriedProofId && <p>本世承证 · {DAO_LADDER[state.carriedProofId].name}。{PROOF_PRIVILEGES[state.carriedProofId]}</p> }
         </div>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
           <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
@@ -492,6 +491,7 @@ export function PrestigePanel() {
             <span>最高 {chronicle.peakTower} 层</span>
             <span>觉醒 {chronicle.awakenings} 种极境</span>
           </p>
+          {state.carriedProofId && <p>本世承证 · {DAO_LADDER[state.carriedProofId].name}。{PROOF_PRIVILEGES[state.carriedProofId]}</p>}
           {state.reincarnationChronicle.length === 0 ? <p>此卷尚空，待兵解或飞升后落下第一笔。</p> : (
             <ol className="sheet-list">
               {[...state.reincarnationChronicle].reverse().map((entry) => (
@@ -506,8 +506,9 @@ export function PrestigePanel() {
                     <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>
                     <div><dt>已破因果</dt><dd>{entry.clearedKarmaCount} 座</dd></div>
                   </dl>
-                  {entry.carriedProofName ? <p className="ink-tag ink-tag-jade">传入新世 · {entry.carriedProofName}</p>
-                    : entry.proofName && <p className="ink-tag ink-tag-gold">本世真证 · {entry.proofName}</p>}
+                  {entry.proofName && entry.proofName !== entry.carriedProofName &&
+                    <p className="ink-tag ink-tag-gold">本世真证 · {entry.proofName}</p>}
+                  {entry.carriedProofName && <p className="ink-tag ink-tag-jade">传入新世 · {entry.carriedProofName}</p>}
                   {entry.natalWeaponId && <p>本命 · {RELIC_MAP[entry.natalWeaponId].name} · {NATAL_FORGE_TIERS[entry.natalForgeTier].name}</p>}
                   {entry.awakenedSingularities.length > 0 && <p>觉醒 · {entry.awakenedSingularities.map((id) => SINGULARITIES[id].name.split(' · ')[0]).join('、')}</p>}
                   <time className="v9-depth-note" dateTime={new Date(entry.timestamp).toISOString()}>

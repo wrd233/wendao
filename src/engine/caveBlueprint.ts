@@ -1,4 +1,5 @@
 import { caveWondersUnlocked, pocketUpgradeUnlocked } from './progressionUnlocks';
+import { carriesUnusedProof } from './daoInheritanceEngine';
 import { canPlaceFootprint } from './caveFootprint';
 import { caveBuildCost } from './caveGrid';
 import { immortalTalentRank } from '../data/ascension';
@@ -26,7 +27,7 @@ export function captureCaveBlueprint(state: GameState): CaveBlueprint | null {
 }
 
 export function planCaveRestoration(state: GameState) {
-  const placements: { row: number; col: number; buildingId: string }[] = [];
+  const placements: { row: number; col: number; buildingId: string; carriedWonder?: true }[] = [];
   let missing = 0;
   let conflicts = 0;
   let totalCost = 0;
@@ -36,19 +37,24 @@ export function planCaveRestoration(state: GameState) {
     return { placements, missing, conflicts, totalCost, cost };
   }
   const staged = state.caveGrid.map((row) => [...row]);
+  let freeWonderAvailable = carriesUnusedProof(state, 'cave_world');
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
-    if (!buildingId || !canBuildCaveBuilding(state, buildingId) || (CAVE_BUILDING_MAP[buildingId].blueprint && !caveWondersUnlocked(state))) return;
+    if (!buildingId) return;
+    const carriedWonder = freeWonderAvailable && !!CAVE_BUILDING_MAP[buildingId]?.footprint;
+    if ((!carriedWonder && !canBuildCaveBuilding(state, buildingId)) ||
+        (CAVE_BUILDING_MAP[buildingId].blueprint && !caveWondersUnlocked(state))) return;
     const existing = staged[r]?.[c]?.buildingId;
     if (existing === buildingId) return;
     if (!canPlaceFootprint(staged, buildingId, { row: r, col: c })) {
       conflicts++;
       return;
     }
-    const price = caveBuildCost(state, buildingId);
+    const price = carriedWonder ? 0 : caveBuildCost(state, buildingId);
     missing++;
     totalCost += price;
     if (cost + price <= state.spiritStones) {
-      placements.push({ row: r, col: c, buildingId });
+      placements.push({ row: r, col: c, buildingId, ...(carriedWonder ? { carriedWonder: true } : {}) });
+      if (carriedWonder) freeWonderAvailable = false;
       staged[r][c] = buildCaveCell(r, c, buildingId, state.lastSavedAt);
       cost += price;
     }
@@ -60,6 +66,10 @@ export function restoreCaveBlueprint(state: GameState, now: number) {
   const plan = planCaveRestoration(state);
   if (plan.placements.length === 0) return null;
   const caveGrid = state.caveGrid.map((row) => [...row]);
-  for (const { row, col, buildingId } of plan.placements) caveGrid[row][col] = buildCaveCell(row, col, buildingId, now);
-  return { caveGrid, spiritStones: state.spiritStones - plan.cost, restored: plan.placements.length, cost: plan.cost };
+  const usedProof = plan.placements.some(({ carriedWonder }) => carriedWonder);
+  for (const { row, col, buildingId, carriedWonder } of plan.placements) {
+    caveGrid[row][col] = { ...buildCaveCell(row, col, buildingId, now), ...(carriedWonder ? { carriedWonder } : {}) };
+  }
+  return { caveGrid, spiritStones: state.spiritStones - plan.cost, restored: plan.placements.length, cost: plan.cost,
+    ...(usedProof ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}) };
 }

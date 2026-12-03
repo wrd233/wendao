@@ -93,6 +93,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const unlocked = new Set(state.unlockedMeridians);
   const cycleOpen = unlocked.has('small_cycle');
   const greatCycleOpen = unlocked.has('great_cycle');
+  const canPrepareRoute = showExtraTab && state.carriedProofId === 'meridian_innate';
   const showRoutes = state.realmIndex >= 5;
 
   const overclockUnlocked = showExtraTab;
@@ -124,7 +125,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   }
 
   function handleSelectRoute(routeId: GreaterMeridianRoute) {
-    if (!greatCycleOpen && state.carriedProofId !== 'meridian_innate') {
+    if (!greatCycleOpen && !canPrepareRoute) {
       setLayer('extraordinary');
       openSheet('meridian:map');
       return;
@@ -221,22 +222,23 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
             {ROUTE_ORDER.map((id) => {
               const info = GREATER_MERIDIAN_ROUTES[id];
               const active = hasGreaterMeridianRoute(state, id);
+              const prepared = !greatCycleOpen && canPrepareRoute && state.daoEvidence.selectedMeridianRoute === id;
               const proven = state.daoEvidence.usedMeridianRoutes?.includes(id);
               return (
                 <button
                   key={id}
                   type="button"
-                  aria-pressed={active}
+                  aria-pressed={active || prepared}
                   disabled={singularityActive(state, 'meridian_innate')}
-                  className={`ink-action meridian-route-pill ${active ? 'is-active' : ''} ${!greatCycleOpen ? 'is-locked' : ''}`}
-                  title={greatCycleOpen ? info.description : '需先贯通奇经八脉「任督·大周天」'}
+                  className={`ink-action meridian-route-pill ${active || prepared ? 'is-active' : ''} ${!greatCycleOpen && !canPrepareRoute ? 'is-locked' : ''}`}
+                  title={greatCycleOpen ? info.description : canPrepareRoute ? '开通大周天后自动行气' : '需先贯通奇经八脉「任督·大周天」'}
                   onClick={() => handleSelectRoute(id)}
                 >
-                  {info.name}{proven ? ' ✓' : ''}
+                  {info.name}{prepared ? ' · 已预选' : proven ? ' ✓' : ''}
                 </button>
               );
             })}
-            {state.carriedProofId === 'meridian_innate' && state.daoEvidence.previousMeridianRoute && greatCycleOpen &&
+            {canPrepareRoute && state.daoEvidence.previousMeridianRoute && !singularityActive(state, 'meridian_innate') &&
               <button type="button" className="ink-action" onClick={() => handleSelectRoute(state.daoEvidence.previousMeridianRoute!)}>
                 换回上一路
               </button>}

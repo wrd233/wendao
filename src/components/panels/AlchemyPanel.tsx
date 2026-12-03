@@ -60,6 +60,9 @@ export function AlchemyPanel() {
   const fireId = sheet?.startsWith('alchemy:fire:') ? sheet.slice('alchemy:fire:'.length) as SpiritFireId : null;
   const inspectedFire = fireId ? SPIRIT_FIRES[fireId] : null;
   const count = inventory.reduce((total, pill) => total + (state.pills[pill.id] ?? 0), 0);
+  const experiments = alchemyExperimentsUnlocked(state);
+  const carriedRecipe = state.daoClues.find(({ dao, recipeId, verified }) => dao === 'alchemy_sage' && recipeId && !verified)?.recipeId;
+  const clueRecipes = experiments ? HIDDEN_PILLS : HIDDEN_PILLS.filter(({ id }) => id === carriedRecipe);
 
   return (
     <SceneFrame variant="alchemy" title="控火丹房" status={<>
@@ -68,7 +71,7 @@ export function AlchemyPanel() {
     </>}
       tools={<>
         <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}><BookOpen size={15} aria-hidden="true" />丹方</button>
-        {alchemyExperimentsUnlocked(state) && <button className="ink-action" onClick={() => openSheet('alchemy:experiment')}><Leaf size={15} aria-hidden="true" />试药</button>}
+        {experiments && <button className="ink-action" onClick={() => openSheet('alchemy:experiment')}><Leaf size={15} aria-hidden="true" />试药</button>}
         <button className="ink-action" onClick={() => openSheet('alchemy:pills')}><FlaskConical size={15} aria-hidden="true" />玉瓶 {count}</button>
         <button className="ink-action" onClick={() => openSheet('alchemy:settings')} aria-label="火候与丹毒"><Flame size={15} aria-hidden="true" />炉务</button>
       </>}>
@@ -112,12 +115,13 @@ export function AlchemyPanel() {
             {batch?.mutationTrial && <p className="progression-whisper is-centered">
               异变丹劫 · {goldenWindow ? '镇焰就在此刻' : '静候鎏金火候'}
             </p>}
-            {!alchemyExperimentsUnlocked(state) ? <DaoGate id="alchemy_sage" tier={1} />
+            {!experiments ? <DaoGate id="alchemy_sage" tier={1} />
               : !alchemyFireUnlocked(state) ? <DaoGate id="alchemy_sage" tier={2} />
               : state.realmIndex >= 5 && !alchemyTrialUnlocked(state) ? <DaoGate id="alchemy_sage" tier={3} /> : null}
           </div>
         </div>
       {sheet === 'alchemy:recipes' && <InkSheet id="alchemy:recipes" title="丹方簿">
+        {carriedRecipe && <button className="ink-action" onClick={() => openSheet('alchemy:clues')}>承证残方暗语</button>}
         <div className="tile-grid">
           {known.map((pill) => (
             <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
@@ -143,7 +147,7 @@ export function AlchemyPanel() {
           <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>丹方簿</button>
         </div>
       </InkSheet>}
-      {sheet === 'alchemy:experiment' && alchemyExperimentsUnlocked(state) && <InkSheet id="alchemy:experiment" title="两味试药">
+      {sheet === 'alchemy:experiment' && experiments && <InkSheet id="alchemy:experiment" title="两味试药">
         <div className="experiment-slots">
           {[{ label: '第一味灵草', value: first, set: setFirst }, { label: '第二味灵草', value: second, set: setSecond }].map((slot, index) => (
             <div key={slot.label} className="experiment-slot" data-guide={index === 0 ? 'alchemy-experiment' : undefined}>
@@ -177,11 +181,14 @@ export function AlchemyPanel() {
         <button className="ink-action justify-self-start" onClick={() => openSheet('alchemy:experiment')}>回到试药</button>
       </InkSheet>}
       {sheet === 'alchemy:clues' && <InkSheet id="alchemy:clues" title="残卷线索">
-        <p>可投两株同种灵草。成丹后，古方永久收录。</p>
-        <ul className="sheet-list">{HIDDEN_PILLS.map((pill) => (
-          <li key={pill.id}>{state.learnedRecipes.includes(pill.id) ? `✓ ${pill.name}` : pill.hidden!.hint}</li>
+        {experiments && <p>可投两株同种灵草。成丹后，古方永久收录。</p>}
+        <ul className="sheet-list">{clueRecipes.map((pill) => (
+          <li key={pill.id}>{state.learnedRecipes.includes(pill.id) ? `✓ ${pill.name}` : pill.hidden!.hint}
+            {pill.id === carriedRecipe && <small className="ink-tag ink-tag-jade">承证暗语</small>}
+          </li>
         ))}</ul>
-        <button className="ink-action justify-self-start" onClick={() => openSheet('alchemy:experiment')}>回到试药</button>
+        {experiments ? <button className="ink-action justify-self-start" onClick={() => openSheet('alchemy:experiment')}>回到试药</button>
+          : <DaoGate id="alchemy_sage" tier={1} />}
       </InkSheet>}
       {sheet === 'alchemy:pills' && <InkSheet id="alchemy:pills" title="丹药玉瓶">
         <div className="tile-grid">

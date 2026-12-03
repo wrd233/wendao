@@ -1,7 +1,7 @@
 import { ALL_MERIDIANS } from '../data/meridians';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { HIDDEN_PILLS } from '../data/pills';
-import { FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SPIRIT_VEINS } from '../data/sect';
+import { FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES } from '../data/sect';
 import {
   MORTAL_TEMPER_GOAL, PALACE_CONSTELLATIONS, SINGULARITIES, SINGULARITY_WEIGHTS,
   singularityActive,
@@ -124,7 +124,7 @@ export function singularityStatus(state: GameState, id: SingularityId) {
     }
     case 'meridian_innate':
       requirements = [
-        need('贯通三层经脉', state.unlockedMeridians.length, ALL_MERIDIANS.length),
+        need('贯通三层经脉', ALL_MERIDIANS.filter(({ id }) => state.unlockedMeridians.includes(id)).length, ALL_MERIDIANS.length),
         need('经脉灵纹阶数', state.meridianOverclockLevel, threshold(12)),
         need('灵力淬体', state.bodyTemperExp, threshold(MORTAL_TEMPER_GOAL)),
         need('三处周天真纹', state.daoClues.filter(({ dao, verified }) => dao === id && verified).length, 3),
@@ -132,11 +132,11 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       break;
     case 'talent_sovereign':
       requirements = palaceRequirements(state, threshold(18))[0].requirements;
-      if (state.realmIndex >= 9) requirements.push(need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2));
+      requirements.push(need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2));
       break;
     case 'sect_court':
       requirements = [
-        need('占领九州灵脉', state.sect.controlledVeins.length, state.lifeDoctrine === 'sect' ? 7 : SPIRIT_VEINS.length),
+        need('占领七条灵脉', state.sect.controlledVeins.length, 7),
         need(`弟子达 ${threshold(MAX_DISCIPLE_RANK - 1)} 阶`, state.sect.disciples.filter(({ rank }) =>
           rank >= threshold(MAX_DISCIPLE_RANK - 1)).length, MAX_DISCIPLES),
         need('宗门香火', state.sect.faith, FAITH_CAP),

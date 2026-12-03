@@ -52,7 +52,7 @@ const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {
   ],
 };
 
-export function SceneFrame({ variant, title, status, children, tools, onBack, onInfo }: {
+export function SceneFrame({ variant, title, status, children, tools, onBack, onInfo, daoId }: {
   variant: SystemId | 'ascension';
   title: string;
   status?: ReactNode;
@@ -60,10 +60,11 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
   tools?: ReactNode;
   onBack?: () => void;
   onInfo?: () => void;
+  daoId?: SingularityId;
 }) {
   const { sheet, openSheet, returnToHub } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
-  const singularity = (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
+  const singularity = daoId ?? (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
   const hasIntro = isSceneIntroId(systemKey);
   const infoNotes = !hasIntro ? SCENE_INFO_NOTES[systemKey] : undefined;
   const infoSheetId: SceneSheet | null = hasIntro

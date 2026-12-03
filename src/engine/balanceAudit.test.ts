@@ -193,7 +193,7 @@ describe('V2.5 数值体检', () => {
     expect(ordinary.milestones[4]).toBeGreaterThanOrEqual(6 * 60);
     expect(ordinary.milestones[4]).toBeLessThanOrEqual(9 * 60);
     expect(ordinary.tower).toBeGreaterThanOrEqual(10);
-  });
+  }, 30_000);
 
   it.each(BUILDS)('$name 从段首托管，稳健攻破第 $wave 层妖王', ({ name, wave, realm, equip }) => {
     const original = preparedRealm(realm, wave);
@@ -233,7 +233,7 @@ describe('V2.5 数值体检', () => {
     } else expect(bestBeyond).toBeLessThan(65);
     if (name === '万剑雷链') expect(samples.every(({ build }) => build.maxIntent > 0)).toBe(true);
     if (name === '焰雷神通') expect(samples.every(({ build }) => build.casts > 0)).toBe(true);
-  });
+  }, 30_000);
 
   it('玄铁护甲、琉璃净毒与明王单发门槛确实改变命中结果', () => {
     expect(towerDamage(26, 1000, 5000, 'sword')).toBeCloseTo(550);

@@ -159,29 +159,37 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   const carried = carriesUnusedProof(state, 'market_tycoon');
   let clues: ReturnType<typeof recordDaoActivity> = {};
   const pendingBox = bazaar.oddity?.clueSource && !bazaar.oddity.slot.sold;
+  const reservedProduct = reserved ? BAZAAR_PRODUCT_MAP['curio:' + reserved] : undefined;
   if (reserved) {
-    if (!curioSynthesisUnlocked(state) || pendingBox || lockedBazaarSlots(bazaar) >= bazaarLockLimit(state) || bazaar.oddity?.slot.locked || state.ownedCurios.includes(reserved)) return null;
-    const product = BAZAAR_PRODUCT_MAP['curio:' + reserved];
-    if (!product) return null;
-    oddity = { slot: makeBazaarSlot(product, discount),
+    if (!curioSynthesisUnlocked(state) || pendingBox || lockedBazaarSlots(bazaar) >= bazaarLockLimit(state) || bazaar.oddity?.slot.locked || state.ownedCurios.includes(reserved) || !reservedProduct) return null;
+    oddity = { slot: makeBazaarSlot(reservedProduct, discount),
       expiresAt: now + ODDITY_LIFETIME_MS };
-  } else if (!pendingBox && !bazaar.oddity?.slot.locked && (state.realmIndex >= 4 || carried) && !state.awakenedSingularities.includes('market_tycoon')) {
+  }
+  if ((!reserved || carried) && !pendingBox && !bazaar.oddity?.slot.locked &&
+      (state.realmIndex >= 4 || carried) && !state.awakenedSingularities.includes('market_tycoon')) {
     const candidates = (['combat', 'alchemy', 'clones'] as const)
       .filter((source) => state.unlockedSystems.includes(source) && DAO_CLUES.market_tycoon[source])
       .map((source) => ({ source }));
     const first = carried && candidates.find(({ source }) => !state.daoClues.some((clue) => clue.dao === 'market_tycoon' && clue.source === source));
-    clues = first ? { daoClues: [...state.daoClues, { dao: 'market_tycoon', source: first.source, verified: false }],
-      daoPity: { ...state.daoPity, market_tycoon: 0 } } : recordDaoActivity(state, 'market_tycoon', candidates, random);
+    if (first) clues = { daoClues: [...state.daoClues, { dao: 'market_tycoon', source: first.source, verified: false }],
+      daoPity: { ...state.daoPity, market_tycoon: 0 } };
+    else if (!reserved) clues = recordDaoActivity(state, 'market_tycoon', candidates, random);
     const clue = clues.daoClues?.at(-1);
     if (clue) {
-      const missing = CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId));
-      const group = [...CURIO_RESONANCES].filter(({ members }) => members.some((id) => !state.ownedCurios.includes(id)))
-        .sort((a, b) => b.members.filter((id) => state.equippedCurios.includes(id)).length - a.members.filter((id) => state.equippedCurios.includes(id)).length)
-        .find(({ members }) => members.some((id) => state.ownedCurios.includes(id)));
-      const supplement = daoTier(state, 'market_tycoon') >= 3 && group
-        ? missing.filter(({ targetId }) => group.members.some((id) => id === targetId)) : [];
-      const stock = supplement.length ? supplement : missing.length ? missing : BLACK_MARKET_PRODUCTS.filter(({ category }) => category === 'relic-blank');
-      oddity = { slot: rollBazaarSlot(stock, random, fortune, state.wishArchetype, 0), expiresAt: Number.MAX_SAFE_INTEGER, clueSource: clue.source };
+      let slot: BazaarSlot;
+      if (reservedProduct) {
+        slot = makeBazaarSlot(reservedProduct, discount);
+      } else {
+        const missing = CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId));
+        const group = [...CURIO_RESONANCES].filter(({ members }) => members.some((id) => !state.ownedCurios.includes(id)))
+          .sort((a, b) => b.members.filter((id) => state.equippedCurios.includes(id)).length - a.members.filter((id) => state.equippedCurios.includes(id)).length)
+          .find(({ members }) => members.some((id) => state.ownedCurios.includes(id)));
+        const supplement = daoTier(state, 'market_tycoon') >= 3 && group
+          ? missing.filter(({ targetId }) => group.members.some((id) => id === targetId)) : [];
+        const stock = supplement.length ? supplement : missing.length ? missing : BLACK_MARKET_PRODUCTS.filter(({ category }) => category === 'relic-blank');
+        slot = rollBazaarSlot(stock, random, fortune, state.wishArchetype, 0);
+      }
+      oddity = { slot, expiresAt: Number.MAX_SAFE_INTEGER, clueSource: clue.source };
     }
   }
   return {

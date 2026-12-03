@@ -4,6 +4,7 @@ import { createBazaarState } from './bazaarEngine';
 import { createEmptyCaveGrid, generateCaveLeylines } from './caveGrid';
 import { createCloneState } from './cloneEngine';
 import { emptyStarCoreSockets, TALENT_PRESET_LIMIT } from './constellationEngine';
+import { unlockCarriedProof } from './daoInheritanceEngine';
 import { createGachaState } from './gachaEngine';
 import { equipmentPatch } from './gearSetEngine';
 import { calculateOfflineProgress, OFFLINE_NOTICE_SEC } from './offlineEngine';
@@ -141,8 +142,9 @@ export function serializeSave(state: GameState, now = Date.now()): string {
 
 export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary): GameState {
   const elapsed = Math.max(0, Math.floor((now - state.lastSavedAt) / 1000));
-  const { nextState, summary } = calculateOfflineProgress(state, elapsed);
-  return { ...state, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
+  const opened = { ...state, ...unlockCarriedProof(state) };
+  const { nextState, summary } = calculateOfflineProgress(opened, elapsed);
+  return { ...opened, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
 }
 
 export function encodeSave(raw: string): string {

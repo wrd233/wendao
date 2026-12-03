@@ -340,6 +340,7 @@ export interface DaoClue {
   purchased?: boolean;
   recipeId?: string;
   starCoreId?: import('../data/starCores').StarCoreId;
+  afterTrip?: number;
   anchor?: { row: number; col: number };
 }
 

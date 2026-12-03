@@ -5,7 +5,7 @@ import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type Const
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
 import { hasKarmaClear } from '../data/karmaRealms';
-import { TALENT_MAP, TALENT_POINT_LIMIT, type TalentBranch } from '../data/talents';
+import { STAR_PALACES, TALENT_MAP, TALENT_POINT_LIMIT, type TalentBranch } from '../data/talents';
 import type { GameState } from '../types/game';
 
 export interface TalentPreset {
@@ -24,6 +24,18 @@ export function starRank(state: Pick<GameState, 'talentRanks'>, id: string) {
 
 export function palaceInvestment(state: Pick<GameState, 'talentRanks' | 'unlockedTalents'>, palace: TalentBranch) {
   return state.unlockedTalents.reduce((ranks, id) => ranks + (TALENT_MAP[id]?.branch === palace ? starRank(state, id) : 0), 0);
+}
+
+export function chosenStarPalaces(state: Pick<GameState, 'unlockedTalents'>) {
+  return STAR_PALACES.filter((palace) => state.unlockedTalents.some((id) => TALENT_MAP[id].exclusiveGroup === palace));
+}
+
+export function starCoreForClue(state: GameState) {
+  const palaces = chosenStarPalaces(state);
+  const ranked = STAR_CORES.flatMap((core) => 'palace' in core ? [{ id: core.id, palace: core.palace }] : [])
+    .sort((a, b) => Number(palaces.includes(b.palace)) - Number(palaces.includes(a.palace)) ||
+      palaceInvestment(state, b.palace) - palaceInvestment(state, a.palace));
+  return ranked.find(({ id }) => !state.ownedStarCores.includes(id))?.id ?? ranked[0].id;
 }
 
 export function constellationAffinity(state: GameState): Record<ConstellationId, number> {
@@ -68,7 +80,8 @@ export function socketStarCore(state: GameState, index: number, id: StarCoreId |
       (id && (!Object.hasOwn(STAR_CORE_MAP, id) || !state.ownedStarCores.includes(id)))) return null;
   const starCoreSockets = state.starCoreSockets.map((core, slot) => slot === index ? id : id === core ? null : core);
   const clue = id && state.daoClues.find(({ dao, verified, starCoreId }) =>
-    dao === 'talent_sovereign' && !verified && (!starCoreId || starCoreId === id));
+    dao === 'talent_sovereign' && !verified &&
+      (starCoreId === id || !starCoreId && state.carriedProofId !== 'talent_sovereign'));
   return { starCoreSockets, ...(clue ? verifyDaoClue(state, 'talent_sovereign', clue.source) : {}) };
 }
 
@@ -76,7 +89,7 @@ export function palaceAmplification(state: GameState, palace: TalentBranch) {
   return STAR_CORES.some((core) => 'palace' in core && core.palace === palace && hasStarCore(state, core.id)) ? 1.25 : 1;
 }
 
-export function constellationCombat(state: GameState, overflowCrit: number) {
+export function constellationCombat(state: GameState, overflowCrit: number, formationCount: number) {
   const active = (id: ConstellationId) => hasConstellation(state, id);
   const pace = (hasStarCore(state, 'constellation_core') ? 1.45 : 1) * (singularityActive(state, 'talent_sovereign') ? 2 : 1);
   return {
@@ -90,5 +103,8 @@ export function constellationCombat(state: GameState, overflowCrit: number) {
     burn: active('zhuque') ? (state.spiritFire ? .27 : .18) : 0,
     firstStrike: active('baihu') ? 1.65 : 1,
     redCrit: active('baihu'),
+    swordRhythm: active('qisha'),
+    ultimatePower: active('ziwei'),
+    formationPower: formationCount > 0 && active('tianfu'),
   };
 }

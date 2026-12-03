@@ -204,7 +204,12 @@ function expandPalace(palace: StarPalace): TalentNode[] {
     x, y, maxRank, cost: suffix === 'apex' ? 3 : 1, keystone: suffix === 'apex',
     ...(suffix === 'apex' ? { description: APEX_EFFECTS[palace] } : {}),
   });
-  const upperTrack = node('upper', upper, stem, 52, 26, firstStat, 1.08, 3);
+  const upperTrack = {
+    ...node('upper', upper, stem, 52, 26, firstStat, 1.08, 3),
+    minRealm: firstFork[0].minRealm,
+    requires: null,
+    requiresAny: [stem, ...firstFork.map(({ id }) => id)],
+  };
   const lowerTrack = node('lower', lower, stem, 52, 74, secondStat, 1.08, 3);
   const focus = { ...node('focus', merge, stem, 61, 50, firstStat, 1.15),
     requiresAny: [upperTrack.id, lowerTrack.id] };

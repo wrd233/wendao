@@ -14,7 +14,7 @@ export const ELEMENT_META: Record<
 
 export const WONDER_SOURCES = {
   sword_corridor: '墨玄机首胜 · 黑市',
-  thunder_hall: '白问山首胜 · 黑市 · 宗门救援',
+  thunder_hall: '白问山血契称雄 · 黑市 · 宗门救援',
   taiji_pool: '黑市 · 分身救援',
 } as const;
 export const WONDER_IDS = Object.keys(WONDER_SOURCES) as (keyof typeof WONDER_SOURCES)[];

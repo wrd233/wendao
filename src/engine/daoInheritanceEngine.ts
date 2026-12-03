@@ -1,9 +1,8 @@
 import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
 import { HIDDEN_PILLS } from '../data/pills';
 import { SINGULARITIES } from '../data/singularities';
-import { STAR_CORES } from '../data/starCores';
 import type { DaoClue, GameState, SingularityId } from '../types/game';
-import { palaceInvestment } from './constellationEngine';
+import { chosenStarPalaces, grantStarCore, starCoreForClue } from './constellationEngine';
 import { daoTier } from './daoLadderEngine';
 
 export const PROOF_PRIVILEGES: Record<SingularityId, string> = {
@@ -12,7 +11,7 @@ export const PROOF_PRIVILEGES: Record<SingularityId, string> = {
   gear_soul: '开阁得三十器魄与异源器魂线索。',
   cave_world: '开府得寻龙交汇位，首座多格奇观免图纸与灵石。',
   meridian_innate: '开脉即见周天真纹，可一键换回上路行气。',
-  talent_sovereign: '开盘得本宫星核残光，另有一次免费洗星。',
+  talent_sovereign: '开盘得流星残光，择宫后循光取核，另有一次免费洗星。',
   sect_court: '分身初出即见游历秘闻，开山免灵石。',
 };
 
@@ -36,7 +35,17 @@ export function caveClueAnchor(state: Pick<GameState, 'caveLeylines'>) {
 
 export function unlockCarriedProof(state: GameState): Partial<GameState> {
   const dao = state.carriedProofId;
-  if (!dao || state.daoEvidence.carriedProofOpened) return {};
+  if (!dao) return {};
+  if (state.daoEvidence.carriedProofOpened) {
+    if (dao !== 'talent_sovereign') return {};
+    const clue = state.daoClues.find((item) => item.dao === dao && !item.starCoreId && !item.verified);
+    if (!clue || !chosenStarPalaces(state).length) return {};
+    const starCoreId = starCoreForClue(state);
+    return {
+      daoClues: state.daoClues.map((item) => item === clue ? { ...clue, starCoreId } : item),
+      ownedStarCores: grantStarCore(state, starCoreId),
+    };
+  }
   const system = dao === 'sect_court' ? 'clones' : SINGULARITIES[dao].system;
   if (!state.unlockedSystems.includes(system)) return {};
 
@@ -60,12 +69,9 @@ export function unlockCarriedProof(state: GameState): Partial<GameState> {
       clues.push({ dao, source: 'cave', verified: false });
       break;
     case 'talent_sovereign': {
-      const cores = STAR_CORES.filter((core) => 'palace' in core && !state.ownedStarCores.includes(core.id))
-        .sort((a, b) => ('palace' in b ? palaceInvestment(state, b.palace) : 0) -
-          ('palace' in a ? palaceInvestment(state, a.palace) : 0));
-      const missing = cores[0];
-      clues.push({ dao, source: 'combat', starCoreId: missing?.id, verified: false });
-      if (missing) patch.ownedStarCores = [...state.ownedStarCores, missing.id];
+      const starCoreId = chosenStarPalaces(state).length ? starCoreForClue(state) : undefined;
+      clues.push({ dao, source: 'combat', starCoreId, verified: false });
+      if (starCoreId) patch.ownedStarCores = grantStarCore(state, starCoreId);
       break;
     }
     case 'sect_court':

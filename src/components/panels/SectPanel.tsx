@@ -162,7 +162,8 @@ export function SectPanel() {
       {!sect.name ? (
         <div className="sect-foundation">
           <InkGlyph kind="peak" tone="gold" />
-          {!sectFoundingUnlocked(state) ? <DaoGate id="sect_court" tier={1} /> : <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
+          {!sectFoundingUnlocked(state) ? <div data-guide="sect-found"><DaoGate id="sect_court" tier={1} /></div>
+            : <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
             <label data-guide="sect-found" className="sheet-field">
               山门名号
               <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />

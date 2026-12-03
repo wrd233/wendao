@@ -1,5 +1,5 @@
 import { carriesUnusedProof } from './daoInheritanceEngine';
-import { fallingStarClue, recordDaoActivity, witnessedDaoClue } from './daoLadderEngine';
+import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
 import { effectiveRelics } from './gearSetEngine';
 import { alchemyFireUnlocked } from './progressionUnlocks';
@@ -259,12 +259,9 @@ export function calculateOfflineProgress(
   if (clones.report.towerRuns || furnace.produced.some(({ suppression }) => suppression)) {
     dispatched.daoEvidence = { ...dispatched.daoEvidence, cloneService: true };
   }
-  if (cultivation.qi > REALMS[state.realmIndex].qiCap) dispatched = { ...dispatched, ...recordMeridianUse(dispatched, 'gathering') };
+  if (cultivation.qi > state.qi) dispatched = { ...dispatched, ...recordMeridianUse(dispatched, 'gathering') };
   if (cave.hasFiveElementCycle) dispatched = { ...dispatched, ...witnessedDaoClue(dispatched, 'meridian_innate', 'cave', random) };
-  for (let i = 0; i < Math.min(4, clones.report.trips); i++) {
-    dispatched = { ...dispatched, ...fallingStarClue(dispatched, 'clones', random) };
-    dispatched = { ...dispatched, ...recordDaoActivity(dispatched, 'sect_court', [{ source: 'clones' }], random) };
-  }
+  dispatched = { ...dispatched, ...journeyDaoClues(dispatched, clones.report.trips, random) };
   const clues = alchemyTravelClues(dispatched, Object.keys(summary.mutatedHerbs).length ? 4 : harvestCount, clones.report.trips, random);
   const sect = advanceSect(dispatched, effectiveSec, random);
   summary.sect = sect.report;

@@ -119,6 +119,14 @@ export function caveBuildCost(state: Pick<GameState, 'activeSchoolId' | 'schoolR
   return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1));
 }
 
+export function caveDemolitionRefund(cell: CaveCellState) {
+  const id = cell.buildingId;
+  if (!id || id === POCKET_CORE_BUILDING) return 0;
+  let spent = cell.carriedWonder ? 0 : CAVE_BUILDING_MAP[id].costStones;
+  for (let level = 1; level < (cell.level ?? 1); level++) spent += buildingUpgradeCost(id, level).stones;
+  return Math.floor(spent * .6);
+}
+
 export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents' | 'lifeDoctrine' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, buildingId: string, level: number) {
   const base = buildingUpgradeCost(buildingId, level);
   const discount = (hasTalent(state, 'cave_mason') ? .75 : 1) * (level >= 3 ? doctrineCost(state, 'cave_world') * (1 + .18 * (level - 2)) : 1);

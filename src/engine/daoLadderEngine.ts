@@ -1,12 +1,10 @@
-import { STAR_CORES } from '../data/starCores';
 import { REGULAR_MERIDIANS } from '../data/meridians';
-import { STAR_PALACES, TALENT_MAP } from '../data/talents';
-import { palaceInvestment } from './constellationEngine';
+import { chosenStarPalaces, grantStarCore, palaceInvestment, starCoreForClue } from './constellationEngine';
 import { getActiveSynergies } from '../data/codex';
 import { DAO_CLUES, DAO_LADDER } from '../data/daoLadder';
 import { activeTechniqueCombos, TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
 import { SINGULARITIES } from '../data/singularities';
-import type { DaoClue, DaoClueSource, GameState, SingularityId } from '../types/game';
+import type { DaoClue, DaoClueSource, GameState, SingularityId, SystemId } from '../types/game';
 import { curioResonanceScore } from './curioEngine';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { awakenSingularity, singularityStatus } from './singularityEngine';
@@ -66,8 +64,7 @@ function hasPriorProof(state: GameState, id: SingularityId, tier: number): boole
       ][tier - 1];
     case 'talent_sovereign':
       return [
-        STAR_PALACES.some((palace) => palaceInvestment(state, palace) >= 6 &&
-          state.unlockedTalents.some((node) => TALENT_MAP[node].branch === palace && TALENT_MAP[node].exclusiveGroup === palace)),
+        chosenStarPalaces(state).some((palace) => palaceInvestment(state, palace) >= 6),
         verified && state.starCoreSockets.some(Boolean) && !!e.constellationTriggered,
         !!e.fusionTriggered || state.realmIndex >= 9 && (e.verifiedLaws?.length ?? 0) > 0,
       ][tier - 1];
@@ -83,13 +80,14 @@ function hasPriorProof(state: GameState, id: SingularityId, tier: number): boole
 
 export function daoTierStatus(state: GameState, id: SingularityId) {
   const tier = daoTier(state, id);
+  const system: SystemId = id === 'sect_court' && tier === 0 ? 'clones' : SINGULARITIES[id].system;
   const next = DAO_LADDER[id].tiers[tier];
   const realmMet = !!next && state.realmIndex >= next[1];
   const familiar = realmMet && tier < 2 && (state.everDaoTiers[id] ?? 0) > tier;
   const extreme = tier === 3 && realmMet ? singularityStatus(state, id) : null;
-  const ready = realmMet && state.unlockedSystems.includes(SINGULARITIES[id].system) &&
+  const ready = realmMet && state.unlockedSystems.includes(system) &&
     (familiar || (extreme ? extreme.ready : hasPriorProof(state, id, tier + 1)));
-  return { tier, next, familiar, ready, extreme };
+  return { tier, system, next, familiar, ready, extreme };
 }
 
 export function advanceDaoTier(state: GameState, id: SingularityId): Partial<GameState> | null {
@@ -134,11 +132,18 @@ export function witnessedDaoClue(state: GameState, id: SingularityId, source: Da
 }
 
 export function fallingStarClue(state: GameState, source: DaoClueSource, random = Math.random) {
-  const missing = STAR_CORES.filter((core) => 'palace' in core && !state.ownedStarCores.includes(core.id));
-  const core = [...missing].sort((a, b) => ('palace' in b ? palaceInvestment(state, b.palace) : 0) -
-    ('palace' in a ? palaceInvestment(state, a.palace) : 0))[0];
-  const result = recordDaoActivity(state, 'talent_sovereign', [{ source, starCoreId: core?.id }], random);
-  return result.daoClues && core ? { ...result, ownedStarCores: [...state.ownedStarCores, core.id] } : result;
+  const starCoreId = starCoreForClue(state);
+  const result = recordDaoActivity(state, 'talent_sovereign', [{ source, starCoreId }], random);
+  return result.daoClues ? { ...result, ownedStarCores: grantStarCore(state, starCoreId) } : result;
+}
+
+export function journeyDaoClues(state: GameState, trips: number, random = Math.random) {
+  let next = state;
+  for (let i = 0; i < Math.min(trips, 4); i++) {
+    next = { ...next, ...fallingStarClue(next, 'clones', random) };
+    next = { ...next, ...recordDaoActivity(next, 'sect_court', [{ source: 'clones', afterTrip: state.clones.trips }], random) };
+  }
+  return { daoClues: next.daoClues, daoPity: next.daoPity, ownedStarCores: next.ownedStarCores };
 }
 
 export const FUSION_PROOFS = {
@@ -146,9 +151,8 @@ export const FUSION_PROOFS = {
   poison: ['fusion_venom', 'fusion_alchemy'],
   thunder: ['fusion_body', 'fusion_storm'],
   beam: ['fusion_storm'],
-  guard: ['fusion_body'],
   ultimate: ['fusion_luck'],
   loot: ['fusion_cave', 'fusion_spirit', 'fusion_luck'],
 } as const;
 
-export type DaoCombatMoment = keyof typeof FUSION_PROOFS | 'break' | 'star' | 'kill';
+export type DaoCombatMoment = keyof typeof FUSION_PROOFS | 'break' | 'guard' | 'star' | 'kill';

@@ -581,7 +581,10 @@ export class DuelEngine {
     const before = this.opponent.hp;
     this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1),
       { tone: 'critical', poise: interrupted ? .30 : .10, manual });
-    if (before > this.opponent.hp) this.witness('ultimate');
+    if (before > this.opponent.hp) {
+      this.witness('ultimate');
+      if (this.stats.stars?.ultimatePower) this.witness('star');
+    }
     return true;
   }
 
@@ -1724,7 +1727,10 @@ export class DuelEngine {
     const starCrit = (stars?.lightning || stars?.redCrit) && Math.random() < (this.stats.critChance ?? 0);
     const starDamage = shot.damage * ((stars?.burn ?? 0) +
       (starCrit ? (stars?.lightning ? .55 : 0) + (stars?.redCrit ? .48 : 0) : 0));
-    if (stars?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + shot.damage * stars.leech);
+    if (stars?.leech && this.player.hp < this.stats.maxHp) {
+      this.player.hp = Math.min(this.stats.maxHp, this.player.hp + shot.damage * stars.leech);
+      this.witness('star');
+    }
     const gear = this.stats.gear;
     const gearCrit = (gear?.echoCrit || gear?.fireLotus) && Math.random() < (this.stats.critChance ?? 0);
     const gearPoison = gear ? shot.damage * (gear.toxin + .15 * Number(gear.armorToxin)) * (this.stats.poisonPower ?? 1) : 0;
@@ -1757,7 +1763,7 @@ export class DuelEngine {
     });
     if (this.opponent.hp < before) {
       this.witness('sword');
-      if (starDamage > 0) this.witness('star');
+      if (starDamage > 0 || stars?.swordRhythm) this.witness('star');
       if (form.id === 'flying_sword') this.recordFormHit();
     }
     const vamp = (this.boons.has('vampiric_blade') ? .04 : 0) + (this.stats.schoolPerks?.jiuyouLeech ?? 0);
@@ -2003,7 +2009,7 @@ export class DuelEngine {
     const applied = before - this.opponent.hp;
     if (applied > 0) {
       if (tone === 'thunder' || tone === 'poison') this.witness(tone);
-      if (opening > 1 && (this.stats.stars?.firstStrike ?? 1) > 1) this.witness('star');
+      if (this.stats.stars?.formationPower || opening > 1 && (this.stats.stars?.firstStrike ?? 1) > 1) this.witness('star');
       const form = this.stats.combatForm?.id;
       if (techniqueLink && form) {
         const link = this.options.onDaoForm?.(form, true);

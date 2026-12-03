@@ -44,11 +44,11 @@ export function DaoGate({ id, tier }: { id: SingularityId; tier: number }) {
 export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const state = useGameStore();
   const definition = DAO_LADDER[id];
-  const { tier, ready, familiar, extreme } = daoTierStatus(state, id);
+  const { tier, system, ready, familiar, extreme } = daoTierStatus(state, id);
   const seats = singularitySeats(state);
   const clues = state.daoClues.filter((clue): clue is DaoClue => clue.dao === id && !clue.purchased);
   return (
-    <InkSheet id={daoSheetId(id)} title={`${definition.name} · 四重道阶`} eyebrow={SINGULARITIES[id].systemName}>
+    <InkSheet id={daoSheetId(id)} title={`${definition.name} · 四重道阶`} eyebrow={system === 'clones' ? '元婴分身' : SINGULARITIES[id].systemName}>
       <ol className="sheet-list dao-ladder">
         {definition.tiers.map(([name, realm, task, reward], index) => (
           <li key={name} className={index < tier ? 'is-done' : index === tier ? 'is-current' : ''}>

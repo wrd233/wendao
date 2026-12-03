@@ -142,7 +142,7 @@ export function chronicleTotals(state: GameState) {
 export function inscribeLife(state: GameState, ending: ReincarnationEntry['ending'], selected: GameState['carriedProofId'] = null): ReincarnationEntry[] {
   const lifeNumber = state.reincarnationCount + 1;
   const previous = state.reincarnationChronicle.at(-1);
-  const best = selected ?? availableDaoProofs(state)[0];
+  const best = availableDaoProofs(state)[0];
   const entry: ReincarnationEntry = {
     lifeNumber, ending,
     ...(best ? { proofName: daoProofName(state, best) } : {}),

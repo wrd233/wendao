@@ -3,13 +3,13 @@ import { DaoGate } from '../layout/SingularityEntry';
 import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
 import { buildCaveCell } from '../../engine/caveBlueprint';
-import { caveBuildCost, caveUpgradeCost } from '../../engine/caveGrid';
+import { caveBuildCost, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpCircle, Droplets, Gem, Grid2X2, Orbit, Plus, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
 import {
-  buildingBlueprintMultiplier, buildingTier, buildingUpgradeCost, canBuildCaveBuilding,
+  buildingBlueprintMultiplier, buildingTier, canBuildCaveBuilding,
   CAVE_BUILDINGS, CAVE_BUILDING_MAP, ELEMENT_META, MAX_BUILDING_LEVEL, POCKET_CORE_BUILDING, WONDER_IDS, WONDER_SOURCES,
 } from '../../data/buildings';
 import { CAVE_FORMATIONS, CAVE_LEYLINES, LEYLINE_OUTPUT_MULTIPLIER, type CaveFormationId } from '../../data/formations';
@@ -92,15 +92,6 @@ interface PendingDrag {
   startY: number;
   source: DragSource;
   dockTop?: number;
-}
-
-function demolishRefund(buildingId: string, level = 1): number {
-  if (buildingId === POCKET_CORE_BUILDING) return 0;
-  const cfg = CAVE_BUILDING_MAP[buildingId];
-  if (!cfg) return 0;
-  let spent = cfg.costStones;
-  for (let lv = 1; lv < level; lv++) spent += buildingUpgradeCost(buildingId, lv).stones;
-  return Math.floor(spent * 0.6);
 }
 
 function samePos(a: GridPosition | null | undefined, b: GridPosition | null | undefined) {
@@ -592,7 +583,7 @@ export function CavePanel() {
     if (drag) {
       const b = CAVE_BUILDING_MAP[drag.source.buildingId];
       if (drag.source.kind === 'cell' && drag.overRecycle) {
-        const refund = demolishRefund(drag.source.buildingId, drag.source.level);
+        const refund = caveDemolitionRefund(state.caveGrid[drag.source.row][drag.source.col]);
         return {
           tone: 'danger' as const,
           text: drag.source.buildingId === POCKET_CORE_BUILDING
@@ -640,7 +631,7 @@ export function CavePanel() {
   })();
 
   const ghostBuilding = drag ? CAVE_BUILDING_MAP[drag.source.buildingId] : null;
-  const dragRefund = drag?.source.kind === 'cell' ? demolishRefund(drag.source.buildingId, drag.source.level) : 0;
+  const dragRefund = drag?.source.kind === 'cell' ? caveDemolitionRefund(state.caveGrid[drag.source.row][drag.source.col]) : 0;
   const activeFormationSet = useMemo(() => new Set(cave.formations.map((f) => f.id)), [cave.formations]);
   const clueAnchor = state.daoClues.find(({ dao }) => dao === 'cave_world')?.anchor;
   const guides = useMemo(() => formationGuides(order, cave.cycleMultiplier), [order, cave.cycleMultiplier]);
@@ -954,7 +945,7 @@ export function CavePanel() {
         const leyInfo = leyline ? CAVE_LEYLINES[leyline.kind] : null;
         const cellFormations = formationTileSet.get(`${selectedCell.row}:${selectedCell.col}`) ?? [];
         const cellRelations = cave.relations.filter(({ from, to }) => samePos(from, selectedCell) || samePos(to, selectedCell));
-        const refund = demolishRefund(selectedCell.buildingId!, level);
+        const refund = caveDemolitionRefund(selectedCell);
         const copies = state.bazaar.blueprints[cellBuilding.id] ?? 0;
 
         return (

@@ -49,7 +49,8 @@ export function ClonePanel() {
   const chosenForge = RELIC_MAP[FRAGMENT_RELIC];
 
   return (
-    <SceneFrame variant="clones" title="元婴分身" status={<span className="ink-tag">{capacity}/3 席</span>} tools={<>
+    <SceneFrame variant="clones" title="元婴分身" daoId={state.unlockedSystems.includes('sect') ? undefined : 'sect_court'}
+      status={<span className="ink-tag">{capacity}/3 席</span>} tools={<>
       <button className={`ink-action ${state.clones.notices.length ? 'glow-jade-action' : ''}`} data-guide="journey-wait"
         onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />信札 {state.clones.notices.length}</button>
       <button className={`ink-action ${forgeReady ? 'glow-jade-action' : ''}`} onClick={() => openSheet('clones:forge')}>

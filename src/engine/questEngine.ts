@@ -1,4 +1,4 @@
-import { alchemyExperimentsUnlocked } from './progressionUnlocks';
+import { alchemyExperimentsUnlocked, sectFoundingUnlocked } from './progressionUnlocks';
 import { STORY_CHAPTERS, STORY_GOAL_DETAILS, type StoryChapterId, type StoryGoal, type HeartChoice } from '../data/mainQuest';
 import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
 import type { CurioId } from '../data/curios';
@@ -218,6 +218,7 @@ function cloneRoute(state: GameState, readLetter = false) {
 
 function veinRoute(state: GameState) {
   const { sect } = state;
+  if (!sectFoundingUnlocked(state)) return route('sect', 'sect-found', '证宗道一重，开启山门');
   if (!sect.name) return state.spiritStones < sectFoundingCost(state) ? restoreStones() : route('sect', 'sect-found', '给山门取名');
   if (!sect.disciples.length) return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '先招一位弟子');
   if (sect.expedition?.contested) return route('sect', 'sect-manifest', '查看法相降临条件');
