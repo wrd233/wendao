@@ -47,11 +47,12 @@ describe('元婴分身', () => {
   it('八小时汇总分身扫荡、游历、压炉及产出，长离线的任务时间封顶', () => {
     const state = nascent(['tower', 'travel', 'furnace']);
     state.daoUpgrades.dao_clone_slot = 1;
-    state.alchemy = { ...state.alchemy, autoCraft: true, fireMode: 'fierce' };
-    state.herbs = { green_spirit_grass: 8 };
+    const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', 0, evaluateCaveGrid(state.caveGrid));
+    state.alchemy = { ...state.alchemy, batch };
+    state.herbs = { green_spirit_grass: 6 };
     const night = calculateOfflineProgress(state, 8 * 3600, () => 0);
     expect(night.summary.clones).toMatchObject({
-      towerRuns: Math.floor(8 * 3600 / CLONE_JOBS.tower.seconds), trips: 40, suppressions: 4,
+      towerRuns: Math.floor(8 * 3600 / CLONE_JOBS.tower.seconds), trips: 40, suppressions: 1,
     });
     expect(night.summary.clones.notices).toHaveLength(MAX_JOURNEY_NOTICES);
     expect(night.summary.clones.stones).toBeGreaterThan(night.summary.spiritStonesGained);
@@ -66,7 +67,7 @@ describe('元婴分身', () => {
     const cave = evaluateCaveGrid(state.caveGrid);
     const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', 0, cave);
     const conditions = { enabled: true, autoGuard: true, seconds: 20, spiritRate: 0, quality: 0, cave };
-    const source = { ...state, spirit: 30, alchemy: { ...state.alchemy, batch } };
+    const source = { ...state, spirit: 30, alchemy: { ...state.alchemy, batch, autoCraft: false } };
     const success = advanceFurnace(source, conditions, () => 0);
     expect(success.produced).toEqual([{ pillId: 'qi_gathering_pill', count: 2, suppression: true, discovery: false }]);
     expect(success.state.spirit).toBe(10);

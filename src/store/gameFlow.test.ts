@@ -60,6 +60,10 @@ describe('修仙主线与存档动作', () => {
     console.info(`种子 ${seed} · 各境界抵达秒数 ${result.milestones.join(" / ")}`);
     expect(result.reached, JSON.stringify(result)).toBe(5);
     expect(result.milestones[2]).toBeLessThan(240);
+    expect(result.starterCave?.flat().filter(({ buildingId }) => buildingId)).toMatchObject([
+      { row: 2, col: 2, buildingId: 'herb_plot', farm: { herbId: 'green_spirit_grass' } },
+      { row: 2, col: 3, buildingId: 'spirit_spring' },
+    ]);
     expect(result.milestones[4]).toBeLessThan(600);
     expect(result.milestones[5]).toBeGreaterThan(result.milestones[4] + 420);
     expect(result.tower).toBeGreaterThanOrEqual(20);

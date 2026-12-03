@@ -18,6 +18,7 @@ describe('一屏场景与聚光灯', () => {
     ['gear', 'gear-inspect', null],
     ['gear', 'gear-technique-tech_poison_sutra', 'gear:technique:tech_poison_sutra'],
     ['alchemy', 'furnace-start', null],
+    ['alchemy', 'furnace-fierce', 'alchemy:settings'],
     ['alchemy', 'furnace-suppress', null],
     ['alchemy', 'furnace-ingredients', 'alchemy:recipes'],
     ['alchemy', 'alchemy-experiment', 'alchemy:experiment'],

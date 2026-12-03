@@ -1,8 +1,6 @@
 import { alchemyExperimentsUnlocked, sectFoundingUnlocked } from './progressionUnlocks';
 import { STORY_CHAPTERS, STORY_GOAL_DETAILS, type StoryChapterId, type StoryGoal, type HeartChoice } from '../data/mainQuest';
 import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
-import type { CurioId } from '../data/curios';
-import type { StarCoreId } from '../data/starCores';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { grantStarCore } from './constellationEngine';
 import { grantCurio } from './curioEngine';
@@ -284,13 +282,16 @@ function nextBreakthroughRoute(state: GameState, gates: BreakthroughGate[]) {
 }
 
 function furnaceRoute(state: GameState, experiment: boolean) {
-  if (state.alchemy.batch && canSuppress(state.alchemy.batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
-  if (state.alchemy.batch) return route('alchemy', 'furnace', '等炉火升起');
+  const { batch, fireMode } = state.alchemy;
+  if (canSuppress(batch, state.spirit, computeDerivedStats(state).suppressionHeatRelief)) return route('alchemy', 'furnace-suppress', '趁此刻压炉');
+  if (batch && !batch.autoWarm) return route('alchemy', 'furnace', '等炉火升起');
   if (experiment && alchemyExperimentsUnlocked(state)) {
     const match = HIDDEN_PILLS.find((pill) => Object.entries(pill.ingredients).every(([id, count]) => (state.herbs[id] ?? 0) >= count));
     const herbs = match && Object.keys(match.ingredients).map((id) => HERB_MAP[id].name).join('与');
     return route('alchemy', 'alchemy-experiment', herbs ? `试投${herbs}` : '查看古丹方灵材线索');
   }
+  if (experiment && fireMode === 'gentle') return route('alchemy', 'furnace-fierce', '切换武火，再开炉压成上品丹');
+  if (batch) return route('alchemy', 'furnace', '静候文火出丹');
   const hasHerbs = hasIngredients(PILL_MAP[state.alchemy.selectedRecipeId], state.herbs);
   if (experiment && hasHerbs) return route('alchemy', 'furnace-start', state.daoTiers.alchemy_sage === 1 ? '丹道一重已证，可寻残方' : '黄金窗口手压上品丹，破丹道一重后开启两味试药');
   return hasHerbs ? route('alchemy', 'furnace-start', '点此投药开炉') : route('alchemy', 'furnace-ingredients', '查看丹方需要的灵草');
@@ -414,9 +415,22 @@ export function chooseStoryPath(state: GameState, id: StoryChapterId, choice: He
   const chapter = storyChaptersView(state).find((candidate) => candidate.id === id);
   if (!chapter?.ready || chapter.choice || !Object.hasOwn(chapter.choices, choice)) return null;
   const reward = chapter.choices[choice];
-  const patch = reward.type === 'core' ? { ownedStarCores: grantStarCore(state, reward.reward as StarCoreId) }
-    : grantCurio(state, reward.reward as CurioId);
-  return { ...patch, storyChoices: { ...state.storyChoices, [id]: choice } };
+  const storyChoices = { ...state.storyChoices, [id]: choice };
+  switch (reward.type) {
+    case 'core':
+      return state.unlockedSystems.includes('talents')
+        ? { storyChoices, ownedStarCores: grantStarCore(state, reward.reward) } : null;
+    case 'curio':
+      return state.unlockedSystems.includes('codex') ? { storyChoices, ...grantCurio(state, reward.reward) } : null;
+    case 'supplies':
+      return {
+        storyChoices,
+        spiritStones: state.spiritStones + reward.stones,
+        ...(reward.essence && { relicEssence: state.relicEssence + reward.essence }),
+        ...(reward.grass && { herbs: { ...state.herbs, green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + reward.grass } }),
+        ...(reward.dew && { timeDew: addUpToCap(state.timeDew, reward.dew, TIME_DEW_CAP) }),
+      };
+  }
 }
 
 export function recordStoryVictory(state: GameState, id: StoryChapterId): Partial<GameState> | null {

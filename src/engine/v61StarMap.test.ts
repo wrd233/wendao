@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CONSTELLATIONS } from '../data/constellations';
-import { GOLDEN_CORE_REALM_INDEX, REALMS } from '../data/realms';
+import { REALMS } from '../data/realms';
 import { STAR_CORES } from '../data/starCores';
 import { STAR_PALACES, TALENT_MAP, TALENT_NODES } from '../data/talents';
 import { StarBattle } from './combat/starBattle';
@@ -31,9 +31,9 @@ describe('V6.1 问道星盘', () => {
     }
     expect(CONSTELLATIONS).toHaveLength(12);
     expect(STAR_CORES).toHaveLength(14);
-    const gold = { ...base(), realmIndex: GOLDEN_CORE_REALM_INDEX, unlockedSystems: REALMS[GOLDEN_CORE_REALM_INDEX].unlocksSystems, daoTiers: {} };
+    const nascent = { ...base(), realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, daoTiers: {} };
     const allocation = ['path_breath', 'sword_pair', 'sword_warmth', 'sword_break', 'sword_streak', 'sword_many', 'sword_upper']
-      .reduce((state, id) => ({ ...state, ...unlockTalent(state, id) }), gold);
+      .reduce((state, id) => ({ ...state, ...unlockTalent(state, id) }), nascent);
     expect(advanceDaoTier(allocation, 'talent_sovereign')).toMatchObject({ daoTiers: { talent_sovereign: 1 } });
   });
 

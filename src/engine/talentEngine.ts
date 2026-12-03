@@ -23,6 +23,26 @@ export function talentPointGrant(state: Pick<GameState, 'talentPoints' | 'talent
   return { talentPoints: state.talentPoints + earned, talentPointsEarned: state.talentPointsEarned + earned };
 }
 
+export function starIdleStatus(state: GameState) {
+  return {
+    interval: 1800 - Math.max(0, state.realmIndex - 5) * 60,
+    remaining: Math.min(state.realmIndex * 2 - state.starIdlePointsEarned, talentPointLimit(state) - state.talentPointsEarned),
+  };
+}
+
+export function advanceStarIdle(state: GameState, seconds: number) {
+  if (!state.unlockedSystems.includes('talents')) return {};
+  const { interval, remaining } = starIdleStatus(state);
+  if (remaining <= 0) return {};
+  const elapsed = state.starIdleProgressSec + seconds;
+  const points = Math.min(remaining, Math.floor(elapsed / interval));
+  return {
+    ...talentPointGrant(state, points),
+    starIdleProgressSec: points === remaining ? 0 : elapsed % interval,
+    starIdlePointsEarned: state.starIdlePointsEarned + points,
+  };
+}
+
 export function towerTalentMilestones(wave: number) {
   return Math.floor(wave / TOWER_BOSS_INTERVAL);
 }

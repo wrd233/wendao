@@ -36,6 +36,7 @@ import {
 import {
   deductionTalentCost,
   hasTalent,
+  starIdleStatus,
   talentRespecCost,
   talentUnlockStatus,
 } from '../../engine/talentEngine';
@@ -380,11 +381,13 @@ export function TalentsPanel() {
     );
   }
 
+  const idle = starIdleStatus(state);
   const statusBar = (
     <>
       <span className="ink-tag ink-tag-gold talent-points-pill num-tabular">
         <Sparkles size={13} aria-hidden="true" />
         悟道点 <strong>{state.talentPoints}</strong>
+        <small>{idle.remaining > 0 ? `观星 ${Math.min(99, Math.floor(state.starIdleProgressSec / idle.interval * 100))}%` : '观星已满'}</small>
       </span>
       <span className="ink-tag num-tabular">神识 {formatNumber(state.spirit)}</span>
       {pendingPicks > 0 && (

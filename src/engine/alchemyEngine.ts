@@ -160,6 +160,7 @@ export function stabilizeFirstFire(batch: AlchemyBatch, promised: boolean) {
 }
 
 export function inFurnaceWindow(batch: AlchemyBatch, heatRelief = 0) {
+  if (batch.autoWarm) return false;
   const progress = batch.elapsedSec / batch.durationSec;
   return batch.mutationTrial
     ? progress >= batch.mutationTrial.opens && progress <= batch.mutationTrial.closes
@@ -267,7 +268,6 @@ export interface FurnaceConditions {
   spiritFire?: SpiritFireId;
   bonusPills?: number;
   privileges?: ReturnType<typeof alchemyPrivileges>;
-  stableFirstFire?: boolean;
 }
 
 interface FurnaceOutput extends AlchemyResult {
@@ -290,30 +290,31 @@ function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rat
   return null;
 }
 
+export function canAutoWarm(alchemy: GameState['alchemy'], spiritFire?: SpiritFireId) {
+  const recipe = PILL_MAP[alchemy.selectedRecipeId];
+  return alchemy.fireMode === 'gentle' && !spiritFire && !recipe.hidden && !recipe.battleOnly;
+}
+
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
   const { enabled, autoGuard, spiritRate, heatRelief = 0, quality, cave, speed, bonusPills, privileges } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
   const produced: FurnaceOutput[] = [];
-  let usedStableFire = false;
 
-  for (let completed = 0; enabled && seconds > 0 && completed < 160; completed++) {
+  while (enabled && seconds > 0) {
     const current = next.alchemy;
     let batch = current.batch;
-    if (!batch && current.autoCraft) {
-      const recipe = PILL_MAP[current.selectedRecipeId];
-      const started = isKnownRecipe(recipe, next.learnedRecipes)
-        ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire, privileges?.deepMaterials) : null;
+    if (!batch && current.autoCraft && canAutoWarm(current, conditions.spiritFire)) {
+      const started = startAlchemyBatch(PILL_MAP[current.selectedRecipeId], 'gentle', next.herbs, quality, cave, speed, privileges?.saveHerb);
       if (started) {
-        batch = stabilizeFirstFire(started.batch, !!conditions.stableFirstFire && !usedStableFire);
-        if (batch !== started.batch) usedStableFire = true;
+        batch = { ...started.batch, failChance: 0, corrupted: false, autoWarm: true };
         next = { ...next, herbs: started.herbs };
       }
     }
     if (!batch) break;
 
-    const guardAt = autoGuard && !batch.mutationTrial ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
+    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
     const advanced = guardAt === null
       ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
       : { batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills, random, privileges?.firePower, privileges?.celestialRate),
@@ -331,5 +332,5 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced, usedStableFire };
+  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced };
 }

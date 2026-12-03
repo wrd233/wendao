@@ -35,7 +35,7 @@ import { meetsBreakthroughRequirements, TRIBULATION_GUARD_WINDOW } from './tribu
 
 const ORDINARY_CAVE = [
   [0, 0, 'spirit_spring'], [0, 1, 'herb_plot'],
-  [2, 0, 'spirit_spring'], [2, 1, 'herb_plot'],
+  [2, 3, 'spirit_spring'], [2, 2, 'herb_plot'],
   [4, 0, 'spirit_spring'], [4, 1, 'herb_plot'],
 ] as const;
 

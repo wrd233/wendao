@@ -72,9 +72,14 @@ describe('昨夜闭关', () => {
     const recipe = PILL_MAP.qi_gathering_pill;
     const batch = alchemyPlan(recipe, 'gentle', 0, evaluateCaveGrid(state.caveGrid));
     state.alchemy = { ...state.alchemy, selectedRecipeId: recipe.id, batch, autoCraft: true };
-    const { nextState, summary } = calculateOfflineProgress(state, 600, () => .95);
-    expect(summary.pillsCrafted[recipe.id]).toBe(4);
+    const { nextState, summary } = calculateOfflineProgress(state, 600, () => 0);
+    expect(summary.pillsCrafted).toEqual({ waste_pill: 1, [recipe.id]: 6 });
     expect(nextState.herbs?.green_spirit_grass).toBe(0);
     expect(nextState.alchemy?.batch).toBeNull();
+
+    const stars = { ...state, realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, starIdleProgressSec: 1700 };
+    expect(calculateOfflineProgress(stars, 150).nextState).toMatchObject({
+      talentPoints: 1, starIdlePointsEarned: 1, starIdleProgressSec: 50,
+    });
   });
 });

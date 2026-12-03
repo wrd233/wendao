@@ -145,7 +145,7 @@ describe('V4.4 问道星盘与师门', () => {
   });
 
   it('存档往返保留师门特供和待择宝', () => {
-    set({ ...setup(4), talentPoints: 5, talentPointsEarned: 5, spiritStones: 3_000, deductionPointsEarned: 5_000 });
+    set({ ...setup(5), talentPoints: 5, talentPointsEarned: 5, spiritStones: 3_000, deductionPointsEarned: 5_000 });
     expect(get().joinSchool('wanbao')).toBe(true);
     const { bazaar } = get();
     set({ bazaar: { ...bazaar, slots: [...bazaar.slots.slice(0, 5), makeBazaarSlot(BAZAAR_PRODUCT_MAP['curated:fortune'], .15)] } });

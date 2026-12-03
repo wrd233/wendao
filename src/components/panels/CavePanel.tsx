@@ -242,7 +242,7 @@ export function CavePanel() {
   const cellHerb = HERB_MAP[selectedCell?.farm?.herbId ?? ''];
   const buildingDetail = sheet?.startsWith('cave:building:') ? CAVE_BUILDING_MAP[sheet.slice('cave:building:'.length)] : undefined;
   const seedDetail = sheet?.startsWith('cave:seed:') ? HERB_MAP[sheet.slice('cave:seed:'.length)] : undefined;
-  const restoration = sheet === 'cave:blueprint' ? planCaveRestoration(state) : null;
+  const restoration = sheet === 'cave:blueprint' && canUseCaveBlueprint(state) ? planCaveRestoration(state) : null;
 
   // Keep latest state actions accessible to window pointer listeners without re-binding mid-drag.
   const latestRef = useRef({ state, chooseBuildingSilent });
@@ -666,9 +666,7 @@ export function CavePanel() {
                 onClick={() => openSheet('cave:pocket')}><Orbit size={14} aria-hidden="true" />洞天核</button>
             )}
           </div>
-          {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
-            : !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} />
-            : !canSeePocket ? <span className="progression-whisper">炼虚启掌中洞天</span> : null}
+          {state.realmIndex >= 7 && !canSeePocket && <span className="progression-whisper">炼虚启掌中洞天</span>}
         </div>
 
         <div className="cave-dock-stage">
@@ -860,14 +858,14 @@ export function CavePanel() {
       )}
 
       {/* Building catalog detail sheet (preserves cave-building-* quest guides) */}
-      {sheet === 'cave:expansion' && <InkSheet id="cave:expansion" title={roomTitle} eyebrow="五方洞府">
+      {sheet === 'cave:expansion' && caveExpansionUnlocked(state) && <InkSheet id="cave:expansion" title={roomTitle} eyebrow="五方洞府">
         {boardSize < CAVE_EXPANSION.size ? <>
           <p>向东开一列，向南开一行。原有阵位仍在原处。</p>
           <p>金丹大道 · {formatNumber(CAVE_EXPANSION.stones)} 灵石 · {formatNumber(CAVE_EXPANSION.qi)} 灵气</p>
           <button className="ink-primary" disabled={!canExpandCave(state)} onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
         </> : <p>六方阵盘已成。</p>}
       </InkSheet>}
-      {sheet === 'cave:wonders' && <InkSheet id="cave:wonders" title="洞府奇观">
+      {sheet === 'cave:wonders' && caveWondersUnlocked(state) && <InkSheet id="cave:wonders" title="洞府奇观">
         <div className="tile-grid">
           {WONDER_IDS.map((id) => {
             const building = CAVE_BUILDING_MAP[id];
@@ -1069,6 +1067,8 @@ export function CavePanel() {
       {/* 7 Major Formations Compendium Sheet */}
       {sheet === 'cave:layout' && (
         <InkSheet id="cave:layout" title="洞府七大阵谱" eyebrow={`已激活 ${cave.formations.length} / 7 阵`} wide>
+          {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
+            : state.realmIndex >= 4 && !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} /> : null}
           <div className="formation-codex-grid">
             {guides.map((spec) => {
               const activeNow = activeFormationSet.has(spec.id);
@@ -1132,7 +1132,7 @@ export function CavePanel() {
         </InkSheet>
       )}
 
-      {sheet?.startsWith('cave:pocket') && (
+      {canSeePocket && sheet?.startsWith('cave:pocket') && (
         <PocketCosmosSheet cave={cave} onChooseCore={(id) => {
           if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
           setPlanting(false);

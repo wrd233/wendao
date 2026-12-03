@@ -17,6 +17,7 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
     case 'gear':
       return anchor.startsWith('gear-technique-') ? `gear:technique:${anchor.slice('gear-technique-'.length)}` : null;
     case 'alchemy':
+      if (anchor === 'furnace-fierce') return 'alchemy:settings';
       if (anchor === 'furnace-ingredients') return 'alchemy:recipes';
       if (anchor === 'alchemy-experiment') return 'alchemy:experiment';
       return null;

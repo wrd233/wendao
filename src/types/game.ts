@@ -327,6 +327,7 @@ export interface AlchemyBatch {
   failChance: number;
   corrupted: boolean;
   experiment?: true;
+  autoWarm?: true;
   mutationTrial?: { opens: number; closes: number };
   spiritFire?: SpiritFireId;
 }
@@ -475,6 +476,8 @@ export interface GameState {
   deductionPointsEarned: number; // 当世累计，用于推演属性成长
   talentPoints: number;
   talentPointsEarned: number;
+  starIdleProgressSec: number;
+  starIdlePointsEarned: number;
   unlockedTalents: string[];
   talentRanks: Record<string, number>;
   litConstellations: ConstellationId[];

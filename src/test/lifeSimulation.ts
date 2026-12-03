@@ -35,6 +35,7 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
   seedCombatRandom(seed);
   useGameStore.setState(createInitialState(seed));
   const milestones = [0];
+  let starterCave: ReturnType<typeof get>['caveGrid'] | undefined;
   let hud: CombatHudSnapshot | undefined;
   let plannedRelic = '';
   let stats = computeDerivedStats(get());
@@ -54,7 +55,10 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
   for (let i = 0; i < 30 * 1800 && get().realmIndex < stopAtRealm; i++) {
     if (i % 3 === 0) {
       get().tick(.1);
-      if (get().realmIndex !== milestones.length - 1) milestones.push(i / 30);
+      if (get().realmIndex !== milestones.length - 1) {
+        milestones.push(i / 30);
+        if (get().realmIndex === 2) starterCave = get().caveGrid;
+      }
       const trial = get().tribulation;
       if (trial && trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
         get().guardTribulation(trial.relicCharges > 0 ? 'relic' : 'spirit');
@@ -96,6 +100,6 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
     frame();
   }
   engine.destroy();
-  return { milestones, reached: get().realmIndex, tower: get().bestTowerWave, grade: get().goldenCoreGrade, cave: evaluateGameCave(get()) };
+  return { milestones, starterCave, reached: get().realmIndex, tower: get().bestTowerWave, grade: get().goldenCoreGrade, cave: evaluateGameCave(get()) };
 }
 

@@ -1,3 +1,6 @@
+import { ABYSS_START } from '../../data/abyss';
+import { checkpointUnlocked } from '../../engine/combat/runRules';
+import { SINGULARITIES } from '../../data/singularities';
 import { DAO_CLUES, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
 import { daoDots, daoPity, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
@@ -6,12 +9,12 @@ import { DaoClueRow } from './DaoClueRow';
 import { useState } from 'react';
 import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
-import { CURIO_MAP, type CurioId } from '../../data/curios';
+import { CURIO_MAP } from '../../data/curios';
 import { type HeartChoice, type StoryChapterId } from '../../data/mainQuest';
 import { getRealmByIndex } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { SIDE_QUESTS, type SideReward } from '../../data/sideQuests';
-import { STAR_CORE_MAP, type StarCoreId } from '../../data/starCores';
+import { STAR_CORE_MAP } from '../../data/starCores';
 import { sideQuestView, storyChaptersView } from '../../engine/questEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { SystemId } from '../../types/game';
@@ -68,7 +71,13 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
   const state = useGameStore();
   const { openSheet } = useSceneUi();
   const chapters = storyChaptersView(state);
-  const sideQuests = sideQuestView(state);
+  const sideQuests = sideQuestView(state).filter((q) => state.unlockedSystems.includes(SIDE_SYSTEM[q.metric]) &&
+    (q.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || q.current >= ABYSS_START));
+  const hiddenSideCount = SIDE_QUESTS.length - sideQuests.length;
+  const visibleDaos = DAO_IDS.filter((id) => state.unlockedSystems.includes(SINGULARITIES[id].system) &&
+    (id !== 'gear_soul' || state.realmIndex >= 2) && (id !== 'market_tycoon' || state.realmIndex >= 4));
+  const clueDaos = visibleDaos.filter((id) => id in DAO_CLUES);
+  const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
 
   const defaultChapter = chapters.find((c) => !c.won)?.id ?? chapters[chapters.length - 1].id;
   const [tab, setTab] = useState<'main' | 'side' | 'dao'>('main');
@@ -89,7 +98,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
     <InkSheet
       id="shell:story"
       title="长生仙途录"
-      eyebrow={`正传 ${chapters.filter((c) => c.won).length}/12 章 · 奇闻 ${sideQuests.filter((q) => q.claimed >= q.goals.length).length}/12 卷`}
+      eyebrow={`正传 ${chapters.filter((c) => c.won).length}/12 章 · 奇闻 ${sideQuests.filter((q) => q.claimed >= q.goals.length).length}/${sideQuests.length} 卷`}
     >
       <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷">
         <button type="button" className="ink-action" aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
@@ -172,14 +181,19 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
                 {(['resolve', 'mercy'] as const).map((key) => {
                   const opt = chapter.choices[key];
                   const picked = chapter.choice === key;
-                  const rewardName = opt.type === 'core'
-                    ? `星核 · ${STAR_CORE_MAP[opt.reward as StarCoreId]?.name ?? opt.reward}`
-                    : `奇珍 · ${CURIO_MAP[opt.reward as CurioId]?.name ?? opt.reward}`;
+                  const available = opt.type === 'supplies' || state.unlockedSystems.includes(opt.type === 'core' ? 'talents' : 'codex');
+                  const rewardName = !available ? '破境后揭晓' : opt.type === 'core'
+                    ? `星核 · ${STAR_CORE_MAP[opt.reward].name}`
+                    : opt.type === 'curio' ? `奇珍 · ${CURIO_MAP[opt.reward].name}`
+                    : [
+                      opt.essence && `器魄 ×${opt.essence}`, opt.grass && `青灵草 ×${opt.grass}`,
+                      opt.dew && `岁月凝露 ×${opt.dew}`, `灵石 ×${opt.stones}`,
+                    ].filter(Boolean).join(' · ');
                   return (
                     <button
                       key={key}
                       type="button"
-                      disabled={!chapter.ready || !!chapter.choice}
+                      disabled={!available || !chapter.ready || !!chapter.choice}
                       className={`ink-action story-choice-btn ${picked ? 'is-picked' : chapter.ready && !chapter.choice ? 'is-open' : ''}`}
                       onClick={() => handleChoose(key)}
                     >
@@ -216,50 +230,56 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
           </section>
         </div>
       ) : tab === 'side' ? (
-        <ul className="sheet-list story-side-list num-tabular">
-          {sideQuests.map((q) => {
-            const done = q.claimed >= q.goals.length;
-            const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
-            const system = SIDE_SYSTEM[q.metric];
-            const canJump = !done && !q.ready && state.unlockedSystems.includes(system);
-            return (
-              <li key={q.id} className={`story-side-row ${done ? 'is-done' : q.ready ? 'is-ready' : ''}`}>
-                <div className="story-side-copy">
-                  <div className="story-side-head">
-                    <strong>{q.name}</strong>
-                    <span className={`ink-tag ${done ? 'ink-tag-jade' : q.ready ? 'ink-tag-gold' : ''}`}>
-                      {done ? '已圆满' : `第 ${q.claimed + 1}/${q.goals.length} 阶`}
-                    </span>
+        <>
+          <ul className="sheet-list story-side-list num-tabular">
+            {sideQuests.map((q) => {
+              const done = q.claimed >= q.goals.length;
+              const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
+              const system = SIDE_SYSTEM[q.metric];
+              const canJump = !done && !q.ready;
+              const [rewardKind] = q.reward;
+              const rewardVisible = rewardKind === 'relic' ||
+                state.unlockedSystems.includes(rewardKind === 'curio' ? 'codex' : 'talents');
+              return (
+                <li key={q.id} className={`story-side-row ${done ? 'is-done' : q.ready ? 'is-ready' : ''}`}>
+                  <div className="story-side-copy">
+                    <div className="story-side-head">
+                      <strong>{q.name}</strong>
+                      <span className={`ink-tag ${done ? 'ink-tag-jade' : q.ready ? 'ink-tag-gold' : ''}`}>
+                        {done ? '已圆满' : `第 ${q.claimed + 1}/${q.goals.length} 阶`}
+                      </span>
+                    </div>
+                    <p>
+                      {SIDE_HINT[q.metric]}：{Math.min(q.current, target)} / {target}{rewardVisible ? ` · 终赏 ${sideRewardText(q.reward)}` : null}
+                    </p>
                   </div>
-                  <p>
-                    {SIDE_HINT[q.metric]}：{Math.min(q.current, target)} / {target} · 终赏 {sideRewardText(q.reward)}
-                  </p>
-                </div>
-                {done ? (
-                  <Check size={15} className="story-side-check" aria-label="已完成" />
-                ) : q.ready ? (
-                  <button
-                    type="button"
-                    className="ink-primary"
-                    onClick={() => {
-                      if (state.claimSideQuestStage(q.id)) inkSynth.playBreakthrough();
-                    }}
-                  >
-                    <Sparkles size={13} aria-hidden="true" />领赏
-                  </button>
-                ) : canJump ? (
-                  <button type="button" className="ink-action" onClick={() => onNavigate(system)}>
-                    前往
-                  </button>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+                  {done ? (
+                    <Check size={15} className="story-side-check" aria-label="已完成" />
+                  ) : q.ready ? (
+                    <button
+                      type="button"
+                      className="ink-primary"
+                      onClick={() => {
+                        if (state.claimSideQuestStage(q.id)) inkSynth.playBreakthrough();
+                      }}
+                    >
+                      <Sparkles size={13} aria-hidden="true" />领赏
+                    </button>
+                  ) : canJump ? (
+                    <button type="button" className="ink-action" onClick={() => onNavigate(system)}>
+                      前往
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+          {hiddenSideCount > 0 && <p className="progression-whisper is-inline">尚有 {hiddenSideCount} 卷奇闻随破境渐启</p>}
+        </>
       ) : (
         <>
           <ul className="sheet-list">
-            {[...DAO_IDS].sort((a, b) => Number(b === state.trackedDaoId) - Number(a === state.trackedDaoId)).map((id) => {
+            {visibleDaos.sort((a, b) => Number(b === state.trackedDaoId) - Number(a === state.trackedDaoId)).map((id) => {
               const { tier, system, next, ready } = daoTierStatus(state, id);
               const current = tier > 0 ? DAO_LADDER[id].tiers[tier - 1][0] : DAO_ORDINALS[0];
               const tracked = state.trackedDaoId === id;
@@ -281,12 +301,14 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
               );
             })}
           </ul>
-          <h3>机缘线索</h3>
-          <p>{DAO_IDS.filter((id) => id in DAO_CLUES).map((id) => `${DAO_LADDER[id].name} ${daoPity(state, id)}/3`).join(' · ')}</p>
-          <ul className="sheet-list">
-            {[...state.daoClues].sort((a, b) => Number(b.dao === state.trackedDaoId) - Number(a.dao === state.trackedDaoId))
-              .map((clue) => <DaoClueRow key={`${clue.dao}:${clue.source}`} clue={clue} />)}
-          </ul>
+          {clueDaos.length > 0 && <>
+            <h3>机缘线索</h3>
+            <p>{clueDaos.map((id) => `${DAO_LADDER[id].name} ${daoPity(state, id)}/3`).join(' · ')}</p>
+            <ul className="sheet-list">
+              {clues.sort((a, b) => Number(b.dao === state.trackedDaoId) - Number(a.dao === state.trackedDaoId))
+                .map((clue) => <DaoClueRow key={`${clue.dao}:${clue.source}`} clue={clue} />)}
+            </ul>
+          </>}
         </>
       )}
     </InkSheet>

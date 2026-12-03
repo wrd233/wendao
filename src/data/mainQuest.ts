@@ -1,3 +1,5 @@
+import type { CurioId } from './curios';
+import type { StarCoreId } from './starCores';
 import type { DuelArenaTheme, DuelOpponent } from '../engine/combat/duelPatterns';
 import type { SystemId } from '../types/game';
 import { CONCORD_REALM_INDEX, VOID_REALM_INDEX } from './realms';
@@ -130,18 +132,34 @@ const STORY_ROWS = [
 export type StoryChapterId = typeof STORY_ROWS[number][0];
 export type HeartChoice = 'resolve' | 'mercy';
 
-const STORY_CORE_REWARDS = ['sword_core', 'cave_core', 'alchemy_core', 'dual_core', 'body_core', 'constellation_core',
-  'curio_core', 'set_core', 'thunder_core', 'eclipse_core', 'spirit_core', 'dawn_core'] as const;
-const STORY_CURIO_REWARDS = ['bronze_mirror', 'sword_rubbing', 'pill_ladle', 'traveler_ink', 'vein_globe', 'astral_chart',
-  'sect_compass', 'jade_calculator', 'dragon_tooth', 'star_fragment', 'abyss_ice', 'celestial_anchor'] as const;
-export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals, boss, openingLine, awakeningLine, patterns, arenaTheme], index) => ({
-  id, name, epigraph, realm, goals,
-  choices: {
-    resolve: { title: '守志·' + name, type: 'core' as const, reward: STORY_CORE_REWARDS[index] },
-    mercy: { title: '守仁·' + name, type: 'curio' as const, reward: STORY_CURIO_REWARDS[index] },
-  },
-  opponent: { id: 'story_' + id, name: boss, openingLine, awakeningLine, forceAwakening: true,
-    maxHp: Math.round(180 * 1.48 ** realm), damage: Math.round(9 * 1.22 ** realm), speed: 92 + index * 3,
-    preferredRange: [150, 240, 285][index % 3], patterns, arenaTheme } satisfies DuelOpponent,
-}));
+type StoryReward =
+  | { type: 'supplies'; stones: number; essence?: number; grass?: number; dew?: number }
+  | { type: 'core'; reward: StarCoreId }
+  | { type: 'curio'; reward: CurioId };
+
+const EARLY_STORY_REWARDS: readonly (readonly [StoryReward, StoryReward])[] = [
+  [{ type: 'supplies', essence: 60, stones: 120 }, { type: 'supplies', dew: 3, stones: 120 }],
+  [{ type: 'supplies', grass: 12, stones: 280 }, { type: 'supplies', essence: 120, stones: 280 }],
+  [{ type: 'supplies', essence: 200, stones: 450 }, { type: 'supplies', grass: 24, stones: 450 }],
+];
+const STORY_CORE_REWARDS: readonly StarCoreId[] = ['dual_core', 'body_core', 'constellation_core',
+  'curio_core', 'set_core', 'thunder_core', 'eclipse_core', 'spirit_core', 'dawn_core'];
+const STORY_CURIO_REWARDS: readonly CurioId[] = ['traveler_ink', 'vein_globe', 'astral_chart',
+  'sect_compass', 'jade_calculator', 'dragon_tooth', 'star_fragment', 'abyss_ice', 'celestial_anchor'];
+export const STORY_CHAPTERS = STORY_ROWS.map(([id, name, epigraph, realm, goals, boss, openingLine, awakeningLine, patterns, arenaTheme], index) => {
+  const [resolve, mercy]: readonly [StoryReward, StoryReward] = EARLY_STORY_REWARDS[index] ?? [
+    { type: 'core', reward: STORY_CORE_REWARDS[index - EARLY_STORY_REWARDS.length] },
+    { type: 'curio', reward: STORY_CURIO_REWARDS[index - EARLY_STORY_REWARDS.length] },
+  ];
+  return {
+    id, name, epigraph, realm, goals,
+    choices: {
+      resolve: { title: '守志·' + name, ...resolve },
+      mercy: { title: '守仁·' + name, ...mercy },
+    },
+    opponent: { id: 'story_' + id, name: boss, openingLine, awakeningLine, forceAwakening: true,
+      maxHp: Math.round(180 * 1.48 ** realm), damage: Math.round(9 * 1.22 ** realm), speed: 92 + index * 3,
+      preferredRange: [150, 240, 285][index % 3], patterns, arenaTheme } satisfies DuelOpponent,
+  };
+});
 export const STORY_CHAPTER_MAP = Object.fromEntries(STORY_CHAPTERS.map((chapter) => [chapter.id, chapter])) as Record<StoryChapterId, typeof STORY_CHAPTERS[number]>;

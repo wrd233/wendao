@@ -6000,7 +6000,7 @@ body { min-height: 0; }
 .furnace-v5-slots .ink-glyph { width: 1.7rem; height: 1.7rem; }
 .furnace-v5-slots .item-name { font-size: 13px; }
 .v5-veiled-item .ink-glyph { opacity: .45; filter: grayscale(1); }
-.gear-stage.has-combos { grid-template-rows: auto auto auto minmax(0, 1fr); }
+.gear-stage.has-focus { grid-template-rows: auto auto auto minmax(0, 1fr); }
 .reforge-v5-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
 .reforge-v5-strip { background: #0d11188f; padding: .65rem; font-size: 13px; }
 .reforge-v5-strip h3 { font: 600 1rem var(--font-display); margin-bottom: .35rem; }

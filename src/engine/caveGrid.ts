@@ -154,6 +154,15 @@ export function createEmptyCaveGrid(size = CAVE_GRID_SIZE): CaveCellState[][] {
   );
 }
 
+export function createStarterCaveGrid(size: number, now: number) {
+  const grid = createEmptyCaveGrid(size);
+  const center = Math.floor(size / 2);
+  grid[center][center + 1].buildingId = 'spirit_spring';
+  grid[center][center] = { row: center, col: center, buildingId: 'herb_plot',
+    farm: { herbId: 'green_spirit_grass', plantedAt: now, progressSec: 0 } };
+  return grid;
+}
+
 const positionKey = ({ row, col }: GridPosition) => `${row}:${col}`;
 const positionOf = ({ row, col }: GridPosition) => ({ row, col });
 

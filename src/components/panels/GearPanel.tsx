@@ -1,6 +1,6 @@
 import { DaoGate } from '../layout/SingularityEntry';
 import { COMBAT_FORMS, relicCombatForm } from '../../engine/combat/combatForm';
-import { gearCombosUnlocked, gearRefiningUnlocked, gearFourPiecesUnlocked, gearSoulLockUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
+import { gearCombosUnlocked, gearRefiningUnlocked, gearFourPiecesUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
@@ -257,7 +257,8 @@ export function GearPanel() {
   const canRun = equippedTechnique || state.equippedTechniques.length < techniqueLimit;
   const hiddenCount = library === 'relic' ? hiddenRelicCount : hiddenTechCount;
 
-  const firstEquippedSlot = EQUIPMENT_SLOTS.find((slot) => !!state.equippedBySlot[slot]);
+  const firstEquippedSlot = openSlots.find((slot) => !!state.equippedBySlot[slot]);
+  const nextSlot = EQUIPMENT_SLOTS.find((slot) => !openSlots.includes(slot));
   const hasSynergyBar = sets.length > 0 || combos.length > 0;
 
   return (
@@ -294,8 +295,8 @@ export function GearPanel() {
         </>
       }
     >
-      <div className="gear-stage">
-        <div className="gear-focus-bar" role="region" aria-label="养剑路标">
+      <div className={setAndRefineUnlocked ? 'gear-stage has-focus' : 'gear-stage'}>
+        {setAndRefineUnlocked && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
           <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
             {GEAR_FOCUS_PATHS.map((path) => (
               <button
@@ -310,7 +311,7 @@ export function GearPanel() {
               </button>
             ))}
           </div>
-          {setAndRefineUnlocked && library === 'relic' && (
+          {library === 'relic' && (
             <button type="button" className="ink-action gear-bulk-dissolve" disabled={minorRelics.length === 0}
               onClick={() => openSheet('gear:dissolve-idle')}>
               <Flame size={13} aria-hidden="true" />一键炼魄闲置凡/灵器
@@ -323,7 +324,7 @@ export function GearPanel() {
               <span style={{ width: `${Math.round(focusSummary.ratio * 100)}%` }} />
             </div>
           </div>
-        </div>
+        </div>}
         <div className="gear-loadout-zone">
           {hasSynergyBar && (
             <div ref={horizontalWheelRef} className="gear-synergy-strip" role="group" aria-label="激活套装与功法合击" data-local-scroll>
@@ -354,13 +355,12 @@ export function GearPanel() {
 
           <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
             <div className="loadout-group gear-five-slots" aria-label="四象器位与本命位">
-              {EQUIPMENT_SLOTS.map((slot) => {
-                const unlocked = openSlots.includes(slot);
+              {openSlots.map((slot) => {
                 const equippedId = state.equippedBySlot[slot];
                 const item = equippedId ? RELIC_MAP[equippedId] : undefined;
                 const isNatal = slot === 'natal';
                 return (
-                  <div key={slot} className={`gear-seat ${isNatal ? 'is-natal' : ''} ${!unlocked ? 'is-locked' : ''}`}>
+                  <div key={slot} className={`gear-seat ${isNatal ? 'is-natal' : ''}`}>
                     <span className="gear-seat-label">{SLOT_LABEL[slot]}</span>
                     {item ? (
                       <ItemTile
@@ -382,7 +382,7 @@ export function GearPanel() {
                         data-guide={slot === firstEquippedSlot ? 'gear-inspect' : undefined}
                         onClick={() => inspect(item.id)}
                       />
-                    ) : unlocked ? (
+                    ) : (
                       <button
                         type="button"
                         className="empty-slot"
@@ -394,15 +394,11 @@ export function GearPanel() {
                       >
                         <Plus size={18} aria-hidden="true" />
                       </button>
-                    ) : (
-                      <div className="empty-slot is-sealed" aria-label={`${SLOT_LABEL[slot]}未开启，${SLOT_UNLOCK_HINT[slot]}`}>
-                        <Lock size={14} aria-hidden="true" />
-                        <small>{SLOT_UNLOCK_HINT[slot]}</small>
-                      </div>
                     )}
                   </div>
                 );
               })}
+              {nextSlot && <span className="progression-whisper is-centered">{SLOT_UNLOCK_HINT[nextSlot]}{SLOT_LABEL[nextSlot]}</span>}
             </div>
 
             <span className="ink-tag ink-tag-jade gear-form-seal">兵形 · {formName}</span>
@@ -463,9 +459,11 @@ export function GearPanel() {
               ))}
             </>
           )}
-          {!gearCombosUnlocked(state) || !gearSoulLockUnlocked(state) ? <DaoGate id="gear_soul" tier={1} />
-            : !gearFourPiecesUnlocked(state) ? <DaoGate id="gear_soul" tier={2} />
-            : !natalSlotUnlocked(state) ? <DaoGate id="gear_soul" tier={3} /> : null}
+          {state.realmIndex >= 2 && !gearCombosUnlocked(state) ? <DaoGate id="gear_soul" tier={1} /> : null}
+          {setAndRefineUnlocked && gearCombosUnlocked(state) && (
+            !gearFourPiecesUnlocked(state) ? <DaoGate id="gear_soul" tier={2} />
+              : state.realmIndex >= 6 && !natalSlotUnlocked(state) ? <DaoGate id="gear_soul" tier={3} /> : null
+          )}
         </div>
 
         <div className="tile-grid scene-library" data-local-scroll aria-label={library === 'relic' ? '法宝图录' : '功法图录'}>
@@ -520,7 +518,7 @@ export function GearPanel() {
         </div>
       </div>
 
-      {sheet === 'gear:dissolve-idle' && (
+      {sheet === 'gear:dissolve-idle' && setAndRefineUnlocked && (
         <InkSheet id="gear:dissolve-idle" title="炼魄闲置凡/灵器">
           <p>炼化 {minorRelics.length} 件闲置法宝，可得 {minorEssence} 器魄。保留图鉴与寻宝定轨资格。</p>
           <p>穿戴中、待定洗练、本命道兵及追踪套装件将跳过。</p>

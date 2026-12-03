@@ -1,3 +1,4 @@
+import { REALMS } from '../data/realms';
 import type { GameState, LogEntry } from '../types/game';
 import { seededRandom } from '../utils/random';
 import { createBazaarState } from './bazaarEngine';
@@ -27,7 +28,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     schemaVersion: SCHEMA_VERSION,
     lastSavedAt: now,
     activeTab: 'meridian',
-    unlockedSystems: ['meridian', 'combat', 'codex'],
+    unlockedSystems: [...REALMS[0].unlocksSystems],
     soundEnabled: true, screenShakeEnabled: true,
     mainQuest: {}, storyChoices: {}, storyBossVictories: [], storyMarks: [],
     sideQuestProgress: {}, sideQuestBest: {},
@@ -42,7 +43,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     tribulationResult: null,
     qi: 20, spirit: 10, spiritStones: 75,
     bodyTemperExp: 0, deductionPoints: 0, deductionPointsEarned: 0,
-    talentPoints: 0, talentPointsEarned: 0, unlockedTalents: [], talentRanks: {},
+    talentPoints: 0, talentPointsEarned: 0, starIdleProgressSec: 0, starIdlePointsEarned: 0, unlockedTalents: [], talentRanks: {},
     litConstellations: [], activeConstellations: [], ownedStarCores: [],
     starCoreSockets: emptyStarCoreSockets(),
     talentPresets: Array(TALENT_PRESET_LIMIT).fill(null),
@@ -72,7 +73,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     pills: {}, learnedRecipes: [], spiritFires: [], discoveredSpiritFires: [], spiritFire: null,
     battlePillSlots: [null, null],
     alchemy: {
-      fireMode: 'gentle', selectedRecipeId: 'qi_gathering_pill', autoCraft: false, batch: null,
+      fireMode: 'gentle', selectedRecipeId: 'qi_gathering_pill', autoCraft: true, batch: null,
     },
     unlockedTechniques: ['tech_qingyun_sword'],
     equippedTechniques: ['tech_qingyun_sword'],

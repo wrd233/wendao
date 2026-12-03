@@ -36,13 +36,15 @@ describe('V6.4 长生志与江湖', () => {
     for (const chapter of STORY_CHAPTERS) {
       expect(chapter.goals.length).toBeGreaterThanOrEqual(4);
       expect(chapter.goals.length).toBeLessThanOrEqual(5);
-      expect(chapter.choices.resolve.reward).not.toBe(chapter.choices.mercy.reward);
+      expect(chapter.choices.resolve).not.toEqual(chapter.choices.mercy);
     }
-    const state = { ...base(), mainQuest: { meditate: 'claimed', first_meridian: 'archived', tower_two: 'claimed',
+    expect(STORY_CHAPTERS.slice(0, 3).flatMap(({ choices }) => [choices.resolve.type, choices.mercy.type]))
+      .toEqual(Array(6).fill('supplies'));
+    const state = { ...base(2), mainQuest: { meditate: 'claimed', first_meridian: 'archived', tower_two: 'claimed',
       small_cycle: 'claimed', foundation: 'claimed' } as GameState['mainQuest'] };
     expect(storyChaptersView(state)[0].ready).toBe(true);
     const chosen = { ...state, ...chooseStoryPath(state, 'awakening', 'resolve') };
-    expect(chosen.ownedStarCores).toContain('sword_core');
+    expect(chosen).toMatchObject({ ownedStarCores: [], ownedCurios: [], relicEssence: 60, spiritStones: state.spiritStones + 120 });
     expect(chooseStoryPath(chosen, 'awakening', 'mercy')).toBeNull();
     useGameStore.setState(chosen);
     const duel = useGameStore.getState().createStoryDuel('awakening')!;

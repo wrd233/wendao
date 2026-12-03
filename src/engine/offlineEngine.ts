@@ -1,5 +1,5 @@
 import { advanceTowerAuto } from './towerAutoEngine';
-import { carriesUnusedProof } from './daoInheritanceEngine';
+import { advanceStarIdle } from './talentEngine';
 import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
 import { effectiveRelics } from './gearSetEngine';
@@ -187,7 +187,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, stableFirstFire: carriesUnusedProof(state, 'alchemy_sage'), cave, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -225,7 +225,7 @@ export function calculateOfflineProgress(
   const resetBazaar = elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market');
   const bonusRefresh = state.activeSchoolId === 'wanbao' && elapsedSec >= OFFLINE_NOTICE_SEC;
   const production: Partial<GameState> = {
-    ...furnace.state, ...cultivation, longevityChestProgressSec,
+    ...furnace.state, ...cultivation, ...advanceStarIdle(state, effectiveSec), longevityChestProgressSec,
     longevityChests: longevityChestsGained ? {
       ...state.longevityChests,
       [state.realmIndex]: (state.longevityChests[state.realmIndex] ?? 0) + longevityChestsGained,
@@ -257,7 +257,6 @@ export function calculateOfflineProgress(
     ...(rules.sweepEchoEvery && summary.sweepRuns > Math.floor(effectiveSec / SWEEP_INTERVAL_SEC) ? ['mirror_imprint'] : []),
     ...(bounty && effectiveSec >= bounty.intervalHour * 3600 || cultivation.timeDew > state.timeDew ? ['sumeru_wheel'] : []),
   ]) };
-  if (furnace.usedStableFire) dispatched.daoEvidence = { ...dispatched.daoEvidence, carriedProofSpent: true };
   if (clones.report.towerRuns || furnace.produced.some(({ suppression }) => suppression)) {
     dispatched.daoEvidence = { ...dispatched.daoEvidence, cloneService: true };
   }

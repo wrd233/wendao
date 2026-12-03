@@ -40,7 +40,7 @@ import { DuelEngine, type DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
 import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank } from '../engine/schoolEngine';
-import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { advanceStarIdle, applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
@@ -71,7 +71,7 @@ import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, syncTycoonOddity, tog
 import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
-import { caveBuildCost, caveDemolitionRefund, caveUpgradeCost, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
+import { caveBuildCost, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw, recordLawProof } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
@@ -184,11 +184,19 @@ function finishBreakthrough(state: GameState, insight: number): Partial<GameStat
     qi: Math.max(0, state.qi - current.breakthroughReq.qi * 0.65),
     spiritStones: state.spiritStones - (current.breakthroughReq.spiritStones ?? 0),
     unlockedSystems: Array.from(new Set([...state.unlockedSystems, ...next.unlocksSystems])),
+    ...(!state.unlockedSystems.includes('alchemy') && next.unlocksSystems.includes('alchemy') && {
+      alchemy: { ...state.alchemy, autoCraft: true },
+    }),
     tribulationFoundation: state.tribulationFoundation + foundationGain,
     tribulation: null,
     tribulationResult: next.tribulation && !isGreaterPass(state.realmIndex) ? { targetRealmIndex: next.index, success: true, foundationGain } : null,
     logs: [makeLog('breakthrough', `晋升【${next.name}】！${coreMessage}`), ...state.logs].slice(0, 40),
   });
+  if (next.index === 2 && !state.unlockedSystems.includes('cave') && state.caveGrid.every((row) => row.every((cell) => !cell.buildingId))) {
+    const caveGrid = createStarterCaveGrid(state.caveGrid.length, Date.now());
+    const opened = { ...state, ...patch };
+    Object.assign(patch, { caveGrid, ...recordCaveProof(opened, caveGrid), mainQuest: rememberCaveGeneration(opened, caveGrid) });
+  }
   const redeemed = { ...patch, ...unlockCarriedProof({ ...state, ...patch }) };
   return isGreaterPass(state.realmIndex) ? { ...redeemed, realmCelebration: celebration(state, { ...state, ...redeemed }) } : redeemed;
 }
@@ -455,7 +463,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       }, {
         enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
         seconds: effDt, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-        stableFirstFire: carriesUnusedProof(state, 'alchemy_sage'), quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
       });
       const logs = furnace.produced.map((result) => {
         const message = result.missedTrial ? '镇焰失利，炉底留下火候遗痕' : result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉出货';
@@ -463,7 +471,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       });
       if (opened.length) logs.push(makeLog('info', `前世道忆贯通 ${opened.map((node) => node.name).join('、')}。`));
       const production = {
-        ...cultivation, ...furnace.state, ...recordAlchemyProof(state, furnace.produced),
+        ...cultivation, ...advanceStarIdle(state, dtSec), ...furnace.state, ...recordAlchemyProof(state, furnace.produced),
         spiritStones: state.spiritStones + caveEval.totalStonesPerSec * effDt,
         alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
         mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
@@ -482,7 +490,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (cultivation.qi > state.qi) {
         witnessed = { ...witnessed, ...recordMeridianUse(witnessed, 'gathering') };
       }
-      if (furnace.usedStableFire) witnessed.daoEvidence = { ...witnessed.daoEvidence, carriedProofSpent: true };
       const serviced = clones.report.towerRuns > 0 || furnace.produced.some(({ suppression }) => suppression);
       if (serviced && !witnessed.daoEvidence.cloneService) witnessed = { ...witnessed, daoEvidence: { ...witnessed.daoEvidence, cloneService: true } };
       if (clones.report.trips) witnessed = { ...witnessed, ...journeyDaoClues(witnessed, clones.report.trips) };
