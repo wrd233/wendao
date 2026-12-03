@@ -329,6 +329,38 @@ export interface LogEntry {
 export type SingularityId = 'cave_world' | 'alchemy_sage' | 'gear_soul' | 'meridian_innate' |
   'talent_sovereign' | 'sect_court' | 'market_tycoon';
 export type LifeDoctrine = 'free' | 'polymath' | 'sword' | 'alchemy' | 'formation' | 'body' | 'star' | 'sect' | 'merchant';
+export type DaoClueSource = 'cave' | 'combat' | 'clones' | 'alchemy' | 'arena' | 'refining';
+export interface DaoClue {
+  dao: SingularityId;
+  source: DaoClueSource;
+  verified: boolean;
+  purchased?: boolean;
+  anchor?: { row: number; col: number };
+}
+
+export interface DaoEvidence {
+  manualBrews?: number;
+  fireBrews?: number;
+  potionTrials?: number;
+  failedPotionTrials?: number;
+  poisonBursts?: number;
+  experimentalRecipes?: string[];
+  lockedPurchase?: boolean;
+  craftedCurios?: number;
+  displayedCurioResonance?: number;
+  weaponForms?: string[];
+  lockedMythic?: boolean;
+  combatMastery?: Record<string, number>;
+  combatCombos?: string[];
+  thunderInscribed?: boolean;
+  bossSets?: string[];
+  formations?: string[];
+  placedWonder?: boolean;
+  sealedCore?: number;
+  secondaryCycle?: boolean;
+  reversedResonance?: boolean;
+}
+
 export type GearFocusPath = 'solo' | 'set' | 'technique';
 export type WeaponForgeTier = 0 | 1 | 2 | 3;
 export type TechniqueBranchChoice = 'a' | 'b';
@@ -349,6 +381,12 @@ export interface ReincarnationEntry {
 
 export interface GameState {
   reincarnationChronicle: ReincarnationEntry[];
+  daoTiers: Partial<Record<SingularityId, number>>;
+  everDaoTiers: Partial<Record<SingularityId, number>>;
+  daoClues: DaoClue[];
+  daoPity: Partial<Record<SingularityId, number>>;
+  trackedDaoId: SingularityId | null;
+  daoEvidence: DaoEvidence;
   lifeDoctrine: LifeDoctrine;
   awakenedSingularities: SingularityId[];
   activeSingularities: SingularityId[];

@@ -1,3 +1,9 @@
+import { DAO_CLUES, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
+import { SINGULARITIES } from '../../data/singularities';
+import { daoDots, daoPity, daoTierStatus } from '../../engine/daoLadderEngine';
+import { daoSheetId } from '../layout/SingularityEntry';
+import { useSceneUi } from '../layout/SceneUi';
+import { DaoClueRow } from './DaoClueRow';
 import { useState } from 'react';
 import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -61,11 +67,12 @@ interface QuestScrollSheetProps {
 
 export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSheetProps) {
   const state = useGameStore();
+  const { openSheet } = useSceneUi();
   const chapters = storyChaptersView(state);
   const sideQuests = sideQuestView(state);
 
   const defaultChapter = chapters.find((c) => !c.won)?.id ?? chapters[chapters.length - 1].id;
-  const [tab, setTab] = useState<'main' | 'side'>('main');
+  const [tab, setTab] = useState<'main' | 'side' | 'dao'>('main');
   const [selectedId, setSelectedId] = useState<StoryChapterId>(defaultChapter);
 
   const chapterIndex = Math.max(0, chapters.findIndex((c) => c.id === selectedId));
@@ -88,11 +95,14 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
       <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷">
         <button type="button" className="ink-action" aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
           <ScrollText size={14} aria-hidden="true" />
-          十二章正传{mainActionableCount > 0 ? ` (${mainActionableCount})` : ''}
+          主线{mainActionableCount > 0 ? ` (${mainActionableCount})` : ''}
         </button>
         <button type="button" className="ink-action" aria-pressed={tab === 'side'} onClick={() => setTab('side')}>
           <Compass size={14} aria-hidden="true" />
-          江湖奇闻{sideReadyCount > 0 ? ` (${sideReadyCount})` : ''}
+          支线{sideReadyCount > 0 ? ` (${sideReadyCount})` : ''}
+        </button>
+        <button type="button" className="ink-action" aria-pressed={tab === 'dao'} onClick={() => setTab('dao')}>
+          道途线索
         </button>
       </div>
 
@@ -206,7 +216,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
             </div>
           </section>
         </div>
-      ) : (
+      ) : tab === 'side' ? (
         <ul className="sheet-list story-side-list num-tabular">
           {sideQuests.map((q) => {
             const done = q.claimed >= q.goals.length;
@@ -247,6 +257,39 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
             );
           })}
         </ul>
+      ) : (
+        <>
+          <ul className="sheet-list">
+            {DAO_IDS.map((id) => {
+              const { tier, next, ready } = daoTierStatus(state, id);
+              const current = tier > 0 ? DAO_LADDER[id].tiers[tier - 1][0] : DAO_ORDINALS[0];
+              const tracked = state.trackedDaoId === id;
+              const system = SINGULARITIES[id].system;
+              return (
+                <li key={id} className={`dao-scroll-row ${ready ? 'is-ready' : ''}`}>
+                  <div>
+                    <strong>{DAO_LADDER[id].name} · {current} <span aria-label={DAO_ORDINALS[tier]}>{daoDots(tier)}</span></strong>
+                    {next && <p>{next[2]}</p>}
+                  </div>
+                  <div className="dao-scroll-actions">
+                    <button type="button" className={ready ? 'ink-primary glow-gold-ready' : 'ink-action'}
+                      onClick={() => ready || !state.unlockedSystems.includes(system) ? openSheet(daoSheetId(id)) : onNavigate(system)}>
+                      {ready ? '可破壁' : '前往'}
+                    </button>
+                    <button type="button" className="ink-action" aria-pressed={tracked}
+                      onClick={() => state.trackDao(tracked ? null : id)}>{tracked ? '已追踪' : '追踪'}</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <h3>机缘线索</h3>
+          <p>{DAO_IDS.filter((id) => id in DAO_CLUES).map((id) => `${DAO_LADDER[id].name} ${daoPity(state, id)}/3`).join(' · ')}</p>
+          <ul className="sheet-list">
+            {[...state.daoClues].sort((a, b) => Number(b.dao === state.trackedDaoId) - Number(a.dao === state.trackedDaoId))
+              .map((clue) => <DaoClueRow key={`${clue.dao}:${clue.source}`} clue={clue} />)}
+          </ul>
+        </>
       )}
     </InkSheet>
   );

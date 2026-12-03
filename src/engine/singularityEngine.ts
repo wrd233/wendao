@@ -1,18 +1,19 @@
-import { CAVE_BUILDING_MAP, POCKET_CORE_BUILDING } from '../data/buildings';
 import { ALL_MERIDIANS } from '../data/meridians';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { HIDDEN_PILLS } from '../data/pills';
 import { FAITH_CAP, MAX_DISCIPLE_RANK, MAX_DISCIPLES, SPIRIT_VEINS } from '../data/sect';
 import {
-  MARKET_TURNOVER_GOAL, MORTAL_TEMPER_GOAL, PALACE_CONSTELLATIONS, SINGULARITIES, SINGULARITY_WEIGHTS,
+  MORTAL_TEMPER_GOAL, PALACE_CONSTELLATIONS, SINGULARITIES, SINGULARITY_WEIGHTS,
   singularityActive,
 } from '../data/singularities';
 import { STAR_PALACES } from '../data/talents';
 import type { GameState, SingularityId } from '../types/game';
 import { evaluateGameCave } from './caveGrid';
 import { palaceInvestment } from './constellationEngine';
-import { activeCurioResonances } from './curioEngine';
-import { activeTechniqueCombos } from '../data/gearDepth';
+import { curioResonanceScore } from './curioEngine';
+import { TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
+import { daoDeals, mainTechniqueCombos } from './daoLadderEngine';
+import { DAO_LADDER } from '../data/daoLadder';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
 import { phantomStage } from './phantomEngine';
@@ -69,20 +70,16 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       const cave = evaluateGameCave(state);
       requirements = [
         need('建筑总有效阶数', cave.cells.flat().reduce((sum, cell) => sum + cell.effectiveLevel, 0), threshold(90)),
-        need('同时运转的阵法', cave.formations.length, threshold(4)),
+        need('同时运转的阵法', cave.formations.length, 4),
         gate('运转五行大周天', cave.hasFiveElementCycle),
-        gate('落位多格奇观或洞天核', state.caveGrid.some((row) => row.some(({ buildingId }) =>
-          buildingId !== null && (buildingId === POCKET_CORE_BUILDING || !!CAVE_BUILDING_MAP[buildingId].footprint)))),
+        gate('持有二代洞天核或亲证相克转共鸣', state.pocketCores.some(({ generation }) => generation >= 2) || !!state.daoEvidence.reversedResonance),
       ];
       break;
     }
     case 'alchemy_sage': {
-      const brew = need('本世成丹炉数（或丹毒）', state.alchemyBrewCount, threshold(30));
-      const toxin = need('本世丹毒（或成丹炉数）', state.pillToxicity, threshold(180));
       requirements = [
-        need('参透隐藏古丹方', HIDDEN_PILLS.filter(({ id: pill }) => state.learnedRecipes.includes(pill)).length, threshold(HIDDEN_PILLS.length)),
-        gate('引燃异火', state.spiritFire !== null),
-        brew.current / brew.required >= toxin.current / toxin.required ? brew : toxin,
+        need('参透隐藏古丹方', HIDDEN_PILLS.filter(({ id: pill }) => state.learnedRecipes.includes(pill)).length, state.lifeDoctrine === 'alchemy' ? 4 : 5),
+        need('亲手镇住异变丹劫', state.daoEvidence.potionTrials ?? 0, 1),
       ];
       break;
     }
@@ -96,9 +93,9 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       const natalMythic = natalId ? (state.relicAffixes[natalId] ?? []).filter((a) => a.grade === 2).length : 0;
       const soloSecondary = natalMythic >= 2
         ? need('单兵·本命双天品词条', natalMythic, 2)
-        : natalStars / 5 >= natalSpirit / threshold(6)
-          ? need('单兵·本命星阶(或六阶器灵/双天品)', natalStars, 5)
-          : need('单兵·本命器灵阶数(或五星/双天品)', natalSpirit, threshold(6));
+        : natalStars / 5 >= natalSpirit / 10
+          ? need('单兵·本命星阶(或十阶器灵/双天品)', natalStars, 5)
+          : need('单兵·本命器灵阶数(或五星/双天品)', natalSpirit, 10);
       candidates.push([
         need('单兵·本命祭炼通天至宝', forgeTier, 3),
         soloSecondary,
@@ -110,15 +107,16 @@ export function singularityStatus(state: GameState, id: SingularityId) {
         const spirit = relics.reduce((sum, relicId) => sum + relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0), 0);
         candidates.push([
           need(`套装·激活${set.name}核心套装`, set.count, set.four ? set.count : 4),
-          need('套装·平均器灵阶数', Math.floor(spirit * 10 / Math.max(1, relics.length)) / 10, threshold(6)),
+          gate('套装·实战斩杀换域妖王', !!state.daoEvidence.bossSets?.includes(set.id)),
+          need('套装·平均器灵阶数', Math.floor(spirit * 10 / Math.max(1, relics.length)) / 10, 6),
         ]);
       }
 
-      const maxTechRank = Math.max(1, ...state.equippedTechniques.map((tid) => techniqueMasteryRank(state.techniqueMasteryExp?.[tid] ?? 0)));
-      const combos = activeTechniqueCombos(state.equippedTechniques).length;
+      const main = state.mainTechniqueId;
       candidates.push([
-        need('绝学·核心功法登峰造极', maxTechRank, 5),
-        need('绝学·激活功法合击', combos, 1),
+        need('绝学·主修功法登峰造极', main ? techniqueMasteryRank(state.techniqueMasteryExp[main]) : 0, 5),
+        gate('绝学·主修参与对应合击', mainTechniqueCombos(state).length > 0),
+        need('绝学·主修实战悟道', main ? state.daoEvidence.combatMastery?.[main] ?? 0 : 0, TECHNIQUE_MASTERY_RANKS[4].exp),
       ]);
 
       requirements = candidates.sort((a, b) => progressOf(b) - progressOf(a))[0];
@@ -144,21 +142,21 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       break;
     case 'market_tycoon':
       requirements = [
-        need('激活古董共鸣', activeCurioResonances(state).length, threshold(3)),
-        need('万象仙录收录', state.discoveredCodex.length, threshold(80)),
-        need('本世仙坊与寻宝周转', state.marketTurnover, threshold(MARKET_TURNOVER_GOAL)),
+        need('激活古董共鸣', curioResonanceScore(state), 3),
+        need('万象仙录收录', state.discoveredCodex.length, state.lifeDoctrine === 'merchant' ? 60 : 80),
+        need('不同来路的鉴真成单', daoDeals(state), 3),
       ];
       break;
   }
   const unlocked = state.unlockedSystems.includes(SINGULARITIES[id].system);
-  const ready = unlocked && requirements.every(({ current, required }) => current >= required);
+  const ready = unlocked && state.realmIndex >= DAO_LADDER[id].tiers[3][1] && requirements.every(({ current, required }) => current >= required);
   const awakened = state.awakenedSingularities.includes(id);
   return { requirements, ready, awakened, progress: awakened ? 1 : progressOf(requirements) };
 }
 
 export function awakenSingularity(state: GameState, id: SingularityId) {
   const { ready, awakened } = singularityStatus(state, id);
-  if (!ready || awakened) return null;
+  if (!ready || awakened || (id === 'alchemy_sage' || id === 'market_tycoon' || id === 'gear_soul' || id === 'cave_world') && state.daoTiers[id] !== 3) return null;
   return {
     awakenedSingularities: [...state.awakenedSingularities, id],
     everAwakenedSingularities: [...new Set([...state.everAwakenedSingularities, id])],

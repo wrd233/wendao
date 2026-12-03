@@ -1,7 +1,9 @@
+import { advanceDaoTier, daoTier } from '../engine/daoLadderEngine';
+import { DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
-import { awakenSingularity, toggleActiveSingularity } from '../engine/singularityEngine';
-import { marketTokenMultiplier, SINGULARITIES, singularityActive } from '../data/singularities';
+import { toggleActiveSingularity } from '../engine/singularityEngine';
+import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
@@ -211,7 +213,8 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
 }
 
 export interface GameActions {
-  awakenSingularity: (id: SingularityId) => boolean;
+  advanceDaoTier: (id: SingularityId) => boolean;
+  trackDao: (id: SingularityId | null) => void;
   toggleActiveSingularity: (id: SingularityId) => boolean;
   selectLifeDoctrine: (doctrine: LifeDoctrine) => void;
   tick: (dtSec: number) => void;
@@ -532,15 +535,22 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     get().saveNow();
   },
 
-  awakenSingularity: (id) => {
+  trackDao: (id) => {
+    set({ trackedDaoId: id });
+    get().saveNow();
+  },
+
+  advanceDaoTier: (id) => {
     const state = get();
     if (isBattleActive()) return false;
-    const patch = awakenSingularity(state, id);
+    const patch = advanceDaoTier(state, id);
     if (!patch) return false;
     const next = { ...state, ...patch };
-    set({ ...patch, bazaar: id === 'market_tycoon' ? syncTycoonOddity(next) : state.bazaar,
-      logs: [makeLog('breakthrough', `大道极境觉醒【${SINGULARITIES[id].name}】。`), ...state.logs].slice(0, 40) });
-    inkSynth.playSingularityAwaken();
+    const tier = daoTier(next, id);
+    set({ ...patch, bazaar: id === 'market_tycoon' && tier === 4 ? syncTycoonOddity(next) : state.bazaar,
+      logs: [makeLog('breakthrough', `大道破壁【${DAO_LADDER[id].tiers[tier - 1][0]}】。`), ...state.logs].slice(0, 40) });
+    if (tier === 4) inkSynth.playSingularityAwaken();
+    else inkSynth.playBreakthrough();
     get().saveNow();
     return true;
   },

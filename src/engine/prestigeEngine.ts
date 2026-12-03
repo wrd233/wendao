@@ -180,7 +180,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
-    lifeDoctrine, everAwakenedSingularities: state.everAwakenedSingularities,
+    lifeDoctrine, everDaoTiers: state.everDaoTiers, everAwakenedSingularities: state.everAwakenedSingularities,
     reincarnationChronicle: inscribeLife(state, 'rebirth'),
     reincarnationCount: state.reincarnationCount + 1,
     daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),

@@ -95,6 +95,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     farmMutationRecords: [],
     claimedCodexMilestones: [],
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
+    daoTiers: {}, everDaoTiers: {}, daoClues: [], daoPity: {}, trackedDaoId: null, daoEvidence: {},
     lifeDoctrine: 'free', awakenedSingularities: [], activeSingularities: [], everAwakenedSingularities: [],
     alchemyBrewCount: 0, marketTurnover: 0,
     natalWeaponId: null, weaponForgeTier: {}, relicEssence: 0, relicLockedAffix: {},

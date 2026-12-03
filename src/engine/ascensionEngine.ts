@@ -101,7 +101,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     reincarnationCount: state.reincarnationCount,
     calamityLevel: state.calamityLevel,
     activeDestinyId: state.activeDestinyId,
-    lifeDoctrine: state.lifeDoctrine, everAwakenedSingularities: state.everAwakenedSingularities,
+    lifeDoctrine: state.lifeDoctrine, everDaoTiers: state.everDaoTiers, everAwakenedSingularities: state.everAwakenedSingularities,
     lifeDefeatedMasters: state.lifeDefeatedMasters, lifeGauntletWins: state.lifeGauntletWins,
   };
 }

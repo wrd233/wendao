@@ -8625,3 +8625,19 @@ body { min-height: 0; }
 
 .gear-form-seal { align-self: center; flex-shrink: 0; }
 .gear-form-detail { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+
+.dao-scroll-row, .dao-ladder-title, .dao-scroll-actions {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.dao-scroll-row { justify-content: space-between; }
+.dao-scroll-actions { flex-shrink: 0; }
+.dao-scroll-row p, .dao-ladder p { margin: .25rem 0; font-size: .85rem; }
+.dao-scroll-row.is-ready, .dao-ladder .is-current { border-color: #d4ae65; }
+.dao-ladder { border-left: 1px solid #765e39; padding-left: .65rem; }
+.dao-ladder .is-done .dao-ladder-title, .dao-tone-jade { color: #7cd4bb; }
+.dao-tone-gold { color: #edc778; }
+.dao-tone-red { color: #f4a191; }
+.dao-tone-violet { color: #c7a9ec; }

@@ -1,3 +1,5 @@
+import { DAO_IDS } from './data/daoLadder';
+import { daoSheetId, DaoLadderSheet } from './components/layout/SingularityEntry';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
@@ -369,6 +371,7 @@ export default function App() {
             />
           )}
           {sheet === 'shell:dispatch' && <JadeDispatch logs={state.logs} />}
+          {DAO_IDS.map((id) => sheet === daoSheetId(id) && <DaoLadderSheet key={id} id={id} />)}
           {sheet === 'shell:story' && (
             <QuestScrollSheet
               onNavigate={navigateToGoal}

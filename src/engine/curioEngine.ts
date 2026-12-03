@@ -45,6 +45,10 @@ export function activeCurioResonances(state: Pick<GameState, 'equippedCurios'>) 
   return CURIO_RESONANCES.filter(({ members }) => members.every((id) => worn.has(id)));
 }
 
+export function curioResonanceScore(state: Pick<GameState, 'equippedCurios'>) {
+  return activeCurioResonances(state).reduce((score, group) => score + (group.members.length === 3 ? 2 : 1), 0);
+}
+
 export function curioModifiers(state: GameState) {
   return [
     ...state.equippedCurios.map((id) => CURIO_MAP[id].modifier),

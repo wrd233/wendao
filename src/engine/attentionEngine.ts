@@ -1,5 +1,5 @@
 import { SINGULARITIES } from '../data/singularities';
-import { singularityStatus } from './singularityEngine';
+import { daoTierStatus } from './daoLadderEngine';
 import type { SingularityId } from '../types/game';
 import { SCHOOL_LIST } from '../data/schools';
 import { schoolAdmission, schoolDuelStatus, schoolTrialProgress } from './schoolEngine';
@@ -111,7 +111,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   for (const id of Object.keys(SINGULARITIES) as SingularityId[]) {
     const { system } = SINGULARITIES[id];
     if (!unlocked.has(system) || state.awakenedSingularities.includes(id)) continue;
-    if (singularityStatus(state, id).ready) mark(system, '极境可觉醒');
+    if (daoTierStatus(state, id).ready) mark(system, '道阶可破壁');
   }
   const exam = schoolDuelStatus(state);
   if (exam.unlocked && exam.gate?.isGrandmaster) mark('school', '掌门可考校');
