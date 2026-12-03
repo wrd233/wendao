@@ -18,7 +18,8 @@ export function TowerMilestoneSheet() {
   const ascended = useGameStore((s) => s.ascensionCount > 0);
   const claim = useGameStore((s) => s.claimLegacyTowerTreasures);
   const tower = towerBenefits({ bestTowerWave: best, abyssBestWave: abyss, towerPeakWave: recorded, towerRewardWave: paid });
-  const achieved = lastTowerMilestone(Math.max(paid, recorded));
+  const treasurePeak = Math.max(paid, recorded);
+  const achieved = lastTowerMilestone(treasurePeak);
   const next = nextTowerMilestone(achieved);
   const following = next ? nextTowerMilestone(next.wave) : undefined;
   const strip = [towerMilestoneAt(achieved), next, following].filter((item) => item !== undefined);
@@ -28,8 +29,7 @@ export function TowerMilestoneSheet() {
     next.essence && `${formatNumber(next.essence)} 道韵`,
     ascended && next.source && `${next.source} 仙源`,
   ].filter(Boolean) : [];
-  const percent = next ? Math.floor(Math.min(1, (tower.peak - Math.min(tower.peak, achieved)) /
-    (next.wave - achieved)) * 100) : 100;
+  const percent = next ? Math.floor((treasurePeak - achieved) / (next.wave - achieved) * 100) : 100;
 
   return (
     <InkSheet id="combat:milestones" title="镇妖碑">

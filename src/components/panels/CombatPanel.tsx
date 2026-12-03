@@ -202,7 +202,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     onChallengeStart();
     if (blockedBossWave === null) return;
     engineRef.current?.setControlMode('manual_kite');
-    engineRef.current?.startRun(blockedBossWave, true);
+    engineRef.current?.startRun(blockedBossWave);
   }, [blockedBossWave, challenge, onChallengeStart, suspended]);
 
   const latest = latestTowerCheckpoint(bestTowerWave);
@@ -339,7 +339,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
               {blockedBossWave !== null && <button className="ink-primary" onClick={() => {
                 setOpenEvent(null);
                 engineRef.current?.setControlMode('manual_kite');
-                engineRef.current?.startRun(blockedBossWave, true);
+                engineRef.current?.startRun(blockedBossWave);
               }}>{towerChallengeLabel(blockedBossWave)}</button>}
               <button data-guide={entryGuide} className={blockedBossWave === null ? 'ink-primary' : 'ink-action'} onClick={() => start(entry, abyssGuided ? entry : checkpoint)}>
                 <Play size={16} aria-hidden="true" />{entryLabel}

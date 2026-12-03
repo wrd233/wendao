@@ -253,7 +253,6 @@ export class CombatEngine {
   private waveVitality = 28;
   private waveSpawns = 0;
   private maxWaveReached = 0;
-  private singleFloor = false;
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
@@ -380,10 +379,9 @@ export class CombatEngine {
     this.render(0);
   }
 
-  public startRun(startWave = 1, singleFloor = false): void {
+  public startRun(startWave = 1): void {
     if (this.running) return;
     this.running = true;
-    this.singleFloor = singleFloor;
     setBattleActive(this, true);
     this.starBattle = new StarBattle();
     this.gearBattle = new GearBattle();
@@ -538,7 +536,7 @@ export class CombatEngine {
     const chosen = this.pendingBoonChoices.find((boon) => boon.id === boonId);
     if (!chosen) return;
     this.activeBoons.push(chosen);
-    if (!this.openingPicksLeft && !this.singleFloor && this.wave % 20 === 0) {
+    if (!this.openingPicksLeft && this.wave % 20 === 0) {
       this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
       if (this.encounter) {
         this.seenEncounters.add(this.encounter.id);
@@ -678,10 +676,6 @@ export class CombatEngine {
       this.openingPicksLeft -= 1;
       if (this.openingPicksLeft > 0) this.openBoonChoices();
       this.emitHud();
-      return;
-    }
-    if (this.singleFloor) {
-      this.stopRun();
       return;
     }
     this.wave += 1;
@@ -1163,8 +1157,6 @@ export class CombatEngine {
         this.pausedForBoon = true;
         this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
         this.emitHud();
-      } else if (this.singleFloor) {
-        this.stopRun();
       } else {
         this.wave += 1;
         this.setupWave(this.wave);

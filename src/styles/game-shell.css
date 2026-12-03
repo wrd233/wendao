@@ -6478,6 +6478,10 @@ body { min-height: 0; }
   width: 100%;
   padding-block: .06rem;
 }
+.gear-library-bar > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
 .gear-mode-pill {
   flex: none;
   display: inline-flex;
@@ -7003,7 +7007,11 @@ body { min-height: 0; }
 .star-socket-card[aria-pressed="true"] :is(.star-socket-idx, strong, small) { color: inherit; }
 
 @media (max-width: 44rem) {
-  .gear-stage .scene-library .item-tile { padding-block-end: .44rem; }
+  .gear-stage .scene-library .item-tile {
+    min-height: 4.9rem;
+    padding-block: .3rem .44rem;
+  }
+  .gear-stage .scene-library .item-name { white-space: normal; }
   .gear-stage .scene-library .item-stars { margin-block-start: .16rem; }
 }
 
@@ -8696,7 +8704,7 @@ body { min-height: 0; }
 .specialty-slip h3 { font-size: .87rem; }
 .specialty-slip > strong { color: #6ec4a8; font-size: 1.24rem; }
 .specialty-slip p { color: var(--ink-soft); font-size: .76rem; line-height: 1.4; }
-.specialty-slip p small { color: #a2dec9; font-size: inherit; }
+.specialty-slip p small { color: #a2dec9; font-size: inherit; white-space: nowrap; }
 .specialty-slip .ink-action { margin-top: .18rem; min-height: 2.5rem; font-size: .74rem; }
 .specialty-incense { margin-top: .35rem; padding-top: .35rem; border-top: 1px solid #e5b95c33; }
 .specialty-incense > strong { color: #e5b95c; font-size: .84rem; }
@@ -8861,7 +8869,7 @@ body { min-height: 0; }
   .gear-v6-rack .loadout-group {
     flex: 1 1 auto;
     justify-content: start;
-    align-items: end;
+    align-items: stretch;
     flex-wrap: nowrap;
     gap: .28rem;
     min-width: 0;
@@ -8874,12 +8882,10 @@ body { min-height: 0; }
     width: 3.7rem;
     flex: 0 0 3.7rem;
   }
-  .gear-v6-rack .item-tile, .gear-v6-rack .empty-slot { min-height: 3.9rem; --tile-glyph: 1.6rem; }
+  .gear-v6-rack .item-tile, .gear-v6-rack .empty-slot { height: 4.4rem; --tile-glyph: 1.6rem; }
   .gear-v6-rack .item-tile { padding-inline: .13rem; }
   .gear-v6-rack .item-name { white-space: normal; overflow: visible; font-size: .62rem; letter-spacing: 0; }
-  .gear-v6-rack .gear-form-seal { font-size: .66rem; }
-
-  .gear-v6-rack .item-badge { position: static; font-size: .59rem; line-height: 1.1; }
+  .gear-v6-rack .gear-form-seal { font-size: .66rem; white-space: nowrap; max-width: none; flex-shrink: 0; }
+  .gear-v6-rack .item-badge { font-size: .59rem; line-height: 1.1; }
   .gear-v6-rack .progression-whisper { white-space: nowrap; }
-  .gear-v6-rack .gear-form-seal { max-width: 5.7rem; white-space: normal; }
 }
