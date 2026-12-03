@@ -132,6 +132,28 @@ export function sectFormationBasis(state: GameState, more: number) {
   return { flat, bridge, compression: raw > 0 ? damage / raw : 1, damage };
 }
 
+function sectProductionFactors(state: GameState) {
+  const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1);
+  const court = singularityActive(state, 'sect_court') ? 2.5 : 1;
+  const guardBonus = hasTalent(state, 'spirit_faith') ? 1.65 : 1;
+  return { resonance, court, guardBonus, faithMultiplier: resonance * court * guardBonus };
+}
+
+function discipleOutput(disciple: GameState['sect']['disciples'][number]) {
+  const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
+  return 1.38 ** (disciple.rank - 1) * (root.job === disciple.job ? 1.17 : 1) *
+    (DISCIPLE_TRAITS[disciple.trait].output[disciple.job] ?? 1);
+}
+
+export function sectFaithRate(state: GameState) {
+  if (!state.sect.name || state.sect.faith >= FAITH_CAP) return 0;
+  const { resonance, faithMultiplier, guardBonus } = sectProductionFactors(state);
+  const veins = state.sect.controlledVeins.reduce((total, id) => total + VEIN_MAP[id].faithRate, 0);
+  const guards = state.sect.disciples.filter(({ job }) => job === 'guard')
+    .reduce((total, disciple) => total + Math.round(discipleOutput(disciple) * 21), 0);
+  return veins * faithMultiplier + guards * guardBonus * resonance / SECT_CYCLE_SECONDS;
+}
+
 export function advanceSect(state: GameState, elapsedSec: number, random = Math.random) {
   const report = emptySectReport();
   const nextState: Partial<GameState> = {};
@@ -139,9 +161,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
 
   let expedition = state.sect.expedition;
   let controlledVeins = state.sect.controlledVeins;
-  const resonance = spiritResonance(state) * (hasTalent(state, 'spirit_clones') ? 2 : 1) * (hasConstellation(state, 'gouchen') ? 1.65 : 1);
-  const court = singularityActive(state, 'sect_court') ? 2.5 : 1;
-  const faithMultiplier = resonance * court * (hasTalent(state, 'spirit_faith') ? 1.65 : 1);
+  const { resonance, court, faithMultiplier, guardBonus } = sectProductionFactors(state);
   let captureSec = elapsedSec;
   const produceVein = (id: string, seconds: number) => {
     const vein = VEIN_MAP[id];
@@ -183,9 +203,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
     const elapsed = disciple.progressSec + elapsedSec * resonance;
     const cycles = Math.floor((elapsed + 1e-7) / SECT_CYCLE_SECONDS);
     if (cycles > 0) {
-      const root = SPIRIT_ROOTS[disciple.root as keyof typeof SPIRIT_ROOTS];
-      const rate = 1.38 ** (disciple.rank - 1) * (root.job === disciple.job ? 1.17 : 1) *
-        (DISCIPLE_TRAITS[disciple.trait].output[disciple.job] ?? 1);
+      const rate = discipleOutput(disciple);
       switch (disciple.job) {
         case 'mine': {
           const before = Math.min(cycles, Math.floor((disciple.progressSec + captureSec * resonance + 1e-7) / SECT_CYCLE_SECONDS));
@@ -199,7 +217,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
           addHerbs('scorpion_grass', cycles * Math.max(1, Math.floor(rate)));
           if (disciple.rank >= 3 && state.imprintedSweepWave >= 12) report.fragments += cycles;
           break;
-        case 'guard': guardFaith += cycles * Math.round(rate * 21) * (hasTalent(state, 'spirit_faith') ? 1.65 : 1); break;
+        case 'guard': guardFaith += cycles * Math.round(rate * 21) * guardBonus; break;
       }
     }
     return { ...disciple, progressSec: Math.max(0, elapsed - cycles * SECT_CYCLE_SECONDS) };

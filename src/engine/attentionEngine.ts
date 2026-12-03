@@ -108,14 +108,18 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   const mark = (system: SystemId, label: string) => {
     if (unlocked.has(system)) landmarks[system] = { system, label, count: 1, level: 'focus' };
   };
+  let daoReady = false;
   for (const id of Object.keys(SINGULARITIES) as SingularityId[]) {
-    const { system } = SINGULARITIES[id];
-    if (!unlocked.has(system) || state.awakenedSingularities.includes(id)) continue;
-    if (daoTierStatus(state, id).ready) mark(system, '道阶可破壁');
+    if (state.awakenedSingularities.includes(id)) continue;
+    const { ready, system } = daoTierStatus(state, id);
+    if (ready) {
+      daoReady = true;
+      mark(system, '道阶可破壁');
+    }
   }
   const exam = schoolDuelStatus(state);
   if (exam.unlocked && exam.gate?.isGrandmaster) mark('school', '掌门可考校');
   if (breakthroughReady) mark(ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '破境就绪');
   if (state.rescueEvent?.source === 'clones') mark('clones', '分身求援');
-  return { systems, shortcut, landmarks };
+  return { systems, shortcut, landmarks, daoReady };
 }

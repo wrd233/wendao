@@ -8,7 +8,7 @@ import { useGameStore } from '../../store/useGameStore';
 import type { DaoClue } from '../../types/game';
 import { useSceneUi } from '../layout/SceneUi';
 
-export function DaoClueRow({ clue }: { clue: DaoClue }) {
+export function DaoClueRow({ clue, showPity = true }: { clue: DaoClue; showPity?: boolean }) {
   const state = useGameStore();
   const { navigateTo, openSheet } = useSceneUi();
   const text = daoClueText(clue);
@@ -34,7 +34,7 @@ export function DaoClueRow({ clue }: { clue: DaoClue }) {
           {clue.starCoreId && ` 星核所指 · ${STAR_CORE_MAP[clue.starCoreId].name}。`}
           {clue.anchor && ` 第 ${clue.anchor.row + 1} 行第 ${clue.anchor.col + 1} 列。`}
         </p>
-        <small>{clue.purchased ? '已成交' : clue.verified ? '已印证' : '待印证'} · 气机 {daoPity(state, clue.dao)}/3</small>
+        <small>{clue.purchased ? '已成交' : clue.verified ? '已印证' : '待印证'}{showPity && ` · 气机 ${daoPity(state, clue.dao)}/3`}</small>
       </div>
       {state.unlockedSystems.includes(destination) && (!clue.verified || clue.dao === 'market_tycoon' && !clue.purchased) && (
         <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName} onClick={followClue}>

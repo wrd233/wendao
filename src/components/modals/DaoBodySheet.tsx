@@ -1,11 +1,13 @@
 import { useState, type CSSProperties } from 'react';
-import { ArrowUpRight, Award, Compass, ScrollText, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
 import { DESTINY_MAP } from '../../data/destinies';
 import { getRealmByIndex } from '../../data/realms';
 import { SCHOOL_LIST, SCHOOLS, type SchoolId } from '../../data/schools';
 import { TALENT_BRANCHES, TALENT_MAP, TALENT_NODES, type TalentBranch } from '../../data/talents';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { SYSTEM_LABELS } from '../../engine/glossaryEngine';
+import { specialtyInventory } from '../../engine/specialtyInventory';
+import { sectFaithRate } from '../../engine/sectEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { schoolAdmission } from '../../engine/schoolEngine';
 import { activePracticeTrial } from '../../engine/trialEngine';
@@ -28,6 +30,13 @@ const ATTRIBUTE_TARGET_SYSTEM: Record<AttributeId, SystemId> = {
   karmaBane: 'alchemy',
 };
 
+function idleRateLabel(rate: number) {
+  if (rate <= 0) return '暂无挂机产出';
+  if (rate * 60 < .1) return `约 ${formatNumber(rate * 3600)}/时`;
+  if (rate * 60 > 1000) return `约 ${formatNumber(rate)}/秒`;
+  return `约 ${formatNumber(rate * 60)}/分`;
+}
+
 function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentBranch, 'path'>; count: number } | null {
   const counts = new Map<Exclude<TalentBranch, 'path'>, { cost: number; count: number }>();
   for (const id of unlockedTalents) {
@@ -43,7 +52,7 @@ function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentB
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
   const { closeSheet } = useSceneUi();
-  const [view, setView] = useState<'attributes' | 'ledger'>('attributes');
+  const [view, setView] = useState<'bag' | 'attributes' | 'ledger'>('bag');
   const [selected, setSelected] = useState<AttributeId>('qiPower');
 
   const cave = evaluateGameCave(state);
@@ -86,12 +95,14 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
   }
 
   return (
-    <InkSheet id="shell:daobody" title="道体玉简" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
-      <div className="daobody-tabs" role="tablist" aria-label="玉简视图">
+    <InkSheet id="shell:daobody" title="行囊与道体" eyebrow={`${realm.name} · 第 ${state.reincarnationCount + 1} 世`} wide>
+      <div className="daobody-tabs" role="group" aria-label="玉简视图">
+        <button type="button" aria-pressed={view === 'bag'} className="ink-action" onClick={() => setView('bag')}>
+          <Backpack size={14} aria-hidden="true" />特产行囊
+        </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={view === 'attributes'}
+          aria-pressed={view === 'attributes'}
           className="ink-action"
           onClick={() => setView('attributes')}
         >
@@ -99,8 +110,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
         </button>
         <button
           type="button"
-          role="tab"
-          aria-selected={view === 'ledger'}
+          aria-pressed={view === 'ledger'}
           className="ink-action"
           onClick={() => setView('ledger')}
         >
@@ -108,7 +118,27 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
         </button>
       </div>
 
-      {view === 'ledger' ? (
+      {view === 'bag' ? (
+        <div className="specialty-slip-grid">
+          {specialtyInventory(state, stats, cave).map(({ name, count, source, usage, jump, rate }) => (
+            <section key={name} className="specialty-slip">
+              <h3>{name}{name === '悟道点' && state.unlockedSystems.includes('sect') && ' / 香火'}</h3>
+              <strong className="num-tabular">{formatNumber(count)}</strong>
+              <p>{source}<small> · {idleRateLabel(rate)}</small></p>
+              <p>{usage}</p>
+              {jump && <button type="button" className="ink-action" onClick={() => jumpTo(jump)}>前往{SYSTEM_LABELS[jump]}</button>}
+              {name === '悟道点' && state.unlockedSystems.includes('sect') && (
+                <div className="specialty-incense">
+                  <strong>香火 {formatNumber(state.sect.faith)}</strong>
+                  <p>灵脉与护宗弟子 · {idleRateLabel(sectFaithRate(state))}</p>
+                  <p>可支撑法相降临</p>
+                  <button type="button" className="ink-action" onClick={() => jumpTo('sect')}>前往宗门</button>
+                </div>
+              )}
+            </section>
+          ))}
+        </div>
+      ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />
       ) : (
         <div className="daobody-layout">

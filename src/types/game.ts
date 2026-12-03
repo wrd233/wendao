@@ -94,6 +94,8 @@ export interface MeridianNodeConfig {
 }
 
 export interface CaveBuildingConfig {
+  category: 'base' | 'craft' | 'wonder';
+  shortRole: string;
   id: string;
   name: string;
   element: ElementType;

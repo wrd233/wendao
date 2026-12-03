@@ -11,6 +11,19 @@ import { towerWaveVitality, towerBossWeight } from './towerProgress';
 const FARM_ROUND_SEC = 15;
 const HERB_ID = 'green_spirit_grass';
 
+const pushLoot = (wave: number) => ({ spiritStones: 8 + wave * 2, relicEssence: 1 + Math.floor(wave * .22), herbs: 0 });
+const farmLoot = (wave: number) => ({ spiritStones: 10 + wave * 2, relicEssence: 2 + Math.floor(wave * .45), herbs: 1 / 3 });
+const pushSeconds = (wave: number) => wave % TOWER_BOSS_INTERVAL === 0 ? 12 : 8;
+
+export function towerAutoRates(state: GameState) {
+  const { enabled, mode, currentWave } = state.towerAuto;
+  if (!enabled || state.bestTowerWave < 1 || !state.unlockedSystems.includes('combat')) return { stones: 0, essence: 0, herbs: 0 };
+  const wave = mode === 'farm' ? currentWave : Math.max(currentWave, state.bestTowerWave + 1);
+  const seconds = mode === 'farm' ? FARM_ROUND_SEC : pushSeconds(wave);
+  const loot = mode === 'farm' ? farmLoot(wave) : pushLoot(wave);
+  return { stones: loot.spiritStones / seconds, essence: loot.relicEssence / seconds, herbs: loot.herbs / seconds };
+}
+
 export function towerChallengeLabel(wave: number) {
   return `亲临破关 · 第 ${wave} 层${wave % TOWER_BOSS_INTERVAL === 0 ? '妖王' : ''}`;
 }
@@ -59,8 +72,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
   const previousFarmProgress = mode === 'farm' ? progressSec : 0;
   progressSec += seconds;
   while (mode === 'push') {
-    const boss = currentWave % TOWER_BOSS_INTERVAL === 0;
-    const duration = boss ? 12 : 8;
+    const duration = pushSeconds(currentWave);
     if (progressSec < duration) break;
     progressSec -= duration;
     const segment = getTowerSegment(currentWave);
@@ -70,7 +82,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
       currentWave = Math.max(1, currentWave - 1);
       break;
     }
-    bankedLoot = { spiritStones: 8 + currentWave * 2, relicEssence: 1 + Math.floor(currentWave * .22), herbs: 0 };
+    bankedLoot = pushLoot(currentWave);
     earned.spiritStones += bankedLoot.spiritStones;
     earned.relicEssence += bankedLoot.relicEssence;
     bestTowerWave = currentWave++;
@@ -81,7 +93,7 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
     if (rounds > 0) {
       const herbs = Math.floor(progressSec / (3 * FARM_ROUND_SEC));
       bankedLoot = {
-        spiritStones: 10 + currentWave * 2, relicEssence: 2 + Math.floor(currentWave * .45),
+        ...farmLoot(currentWave),
         herbs: Math.floor(progressSec / FARM_ROUND_SEC) % 3 === 0 ? 1 : 0,
       };
       earned.spiritStones += bankedLoot.spiritStones * rounds;

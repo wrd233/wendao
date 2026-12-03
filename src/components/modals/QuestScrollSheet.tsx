@@ -1,8 +1,8 @@
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked } from '../../engine/combat/runRules';
 import { SINGULARITIES } from '../../data/singularities';
-import { DAO_CLUES, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
-import { daoDots, daoPity, daoTierStatus } from '../../engine/daoLadderEngine';
+import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
+import { daoDots, daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { useSceneUi } from '../layout/SceneUi';
 import { DaoClueRow } from './DaoClueRow';
@@ -76,7 +76,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
   const hiddenSideCount = SIDE_QUESTS.length - sideQuests.length;
   const visibleDaos = DAO_IDS.filter((id) => state.unlockedSystems.includes(SINGULARITIES[id].system) &&
     (id !== 'gear_soul' || state.realmIndex >= 2) && (id !== 'market_tycoon' || state.realmIndex >= 4));
-  const clueDaos = visibleDaos.filter((id) => id in DAO_CLUES);
+  const clueDaos = visibleDaos.filter((id) => DAO_CLUE_TIERS[id].some((tier) => tier === daoTier(state, id) + 1));
   const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
 
   const defaultChapter = chapters.find((c) => !c.won)?.id ?? chapters[chapters.length - 1].id;
@@ -280,7 +280,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
         <>
           <ul className="sheet-list">
             {visibleDaos.sort((a, b) => Number(b === state.trackedDaoId) - Number(a === state.trackedDaoId)).map((id) => {
-              const { tier, system, next, ready } = daoTierStatus(state, id);
+              const { tier, next, ready } = daoTierStatus(state, id);
               const current = tier > 0 ? DAO_LADDER[id].tiers[tier - 1][0] : DAO_ORDINALS[0];
               const tracked = state.trackedDaoId === id;
               return (
@@ -291,8 +291,8 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
                   </div>
                   <div className="dao-scroll-actions">
                     <button type="button" className={ready ? 'ink-primary glow-gold-ready' : 'ink-action'}
-                      onClick={() => ready || !state.unlockedSystems.includes(system) ? openSheet(daoSheetId(id)) : onNavigate(system)}>
-                      {ready ? '可破壁' : '前往'}
+                      onClick={() => openSheet(daoSheetId(id))}>
+                      {ready ? '可破壁' : '看阶碑'}
                     </button>
                     <button type="button" className="ink-action" aria-pressed={tracked}
                       onClick={() => state.trackDao(tracked ? null : id)}>{tracked ? '已追踪' : '追踪'}</button>
@@ -301,12 +301,12 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
               );
             })}
           </ul>
-          {clueDaos.length > 0 && <>
+          {(clueDaos.length > 0 || clues.length > 0) && <>
             <h3>机缘线索</h3>
-            <p>{clueDaos.map((id) => `${DAO_LADDER[id].name} ${daoPity(state, id)}/3`).join(' · ')}</p>
+            {clueDaos.length > 0 && <p>{clueDaos.map((id) => `${DAO_LADDER[id].name} ${daoPity(state, id)}/3`).join(' · ')}</p>}
             <ul className="sheet-list">
               {clues.sort((a, b) => Number(b.dao === state.trackedDaoId) - Number(a.dao === state.trackedDaoId))
-                .map((clue) => <DaoClueRow key={`${clue.dao}:${clue.source}`} clue={clue} />)}
+                .map((clue) => <DaoClueRow key={`${clue.dao}:${clue.source}`} clue={clue} showPity={false} />)}
             </ul>
           </>}
         </>

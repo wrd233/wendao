@@ -16,15 +16,16 @@ import { CAVE_FORMATIONS, CAVE_LEYLINES, LEYLINE_OUTPUT_MULTIPLIER, type CaveFor
 import { HERB_MAP, HERBS } from '../../data/herbs';
 import { canUseCaveBlueprint, captureCaveBlueprint, planCaveRestoration } from '../../engine/caveBlueprint';
 import {
-  cavePlacementHints, caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder,
+  caveRules, elementGenerationBonus, evaluateCaveGrid, generationOrder,
   type CaveEvalSummary, type GridPosition,
 } from '../../engine/caveGrid';
+import { caveBestPlacements, CAVE_TEMPLATES, planCaveTemplate, type CaveTemplateId } from '../../engine/caveAdvisor';
 import { canPlantHerb, herbSeedPrice } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
 import { placePocketCore } from '../../engine/pocketCosmosEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { AttributeId } from '../../types/attributes';
-import type { CaveCellState, CaveLeyline, ElementType } from '../../types/game';
+import type { CaveBuildingConfig, CaveCellState, CaveLeyline, ElementType } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
@@ -54,6 +55,22 @@ const BUILDING_SHORT_NAMES: Record<string, string> = {
   sword_tomb: '剑冢',
   pocket_core: '洞天核', sword_corridor: '剑魄长廊', thunder_hall: '引雷殿', taiji_pool: '造化池',
 };
+
+const BUILDING_GROUPS = { base: '基础五行', craft: '专精图谱', wonder: '多格奇观' } as const;
+const FORMATION_SHORT: Record<CaveFormationId, string> = {
+  water_wood: '水木', yin_yang_swords: '两仪', samadhi_fire: '三昧', four_symbols: '四象',
+  reverse_bane: '聚煞', five_element_cycle: '周天', celestial_palace: '天枢',
+};
+
+function signedGain(value: number) {
+  return (value > 0 ? '+' : value < 0 ? '−' : '') + formatNumber(Math.abs(value));
+}
+
+function templateGainText(id: CaveTemplateId, gain: ReturnType<typeof planCaveTemplate>['gain']) {
+  if (id === 'herbs') return `灵草 ${signedGain(gain.herbs)}/分 · 双丹 ${signedGain(gain.furnace * 100)} 个百分点`;
+  if (id === 'swords') return `温养 ${signedGain(gain.warmth)}/秒`;
+  return `灵气 ${signedGain(gain.qi)}/秒`;
+}
 
 const LEYLINE_META: Record<CaveLeyline['kind'], { label: string; short: string; color: string; bg: string }> = {
   qi: { label: '灵脉地眼', short: '灵', color: '#5eead4', bg: 'rgba(94, 234, 212, 0.14)' },
@@ -186,6 +203,8 @@ export function CavePanel() {
   const [selected, setSelected] = useState<GridPosition | null>(null);
   const [planting, setPlanting] = useState(false);
   const [pocketPlacement, setPocketPlacement] = useState<number | null>(null);
+  const [buildingGroup, setBuildingGroup] = useState<CaveBuildingConfig['category']>('base');
+  const [templatePreview, setTemplatePreview] = useState<CaveTemplateId | null>(null);
   const [drag, setDrag] = useState<ActiveDrag | null>(null);
 
   const boardRef = useRef<HTMLDivElement>(null);
@@ -200,9 +219,11 @@ export function CavePanel() {
   const cave = evaluateCaveGrid(state.caveGrid, rules);
   const boardSize = state.caveGrid.length;
   const buildSelection = !planting && pocketPlacement === null ? state.selectedBuildingId : null;
-  const placementHints = useMemo(() => buildSelection
-    ? cavePlacementHints(state.caveGrid, buildSelection, rules.reversed, state.pocketCores) : null,
-    [state.caveGrid, buildSelection, rules.reversed, state.pocketCores]);
+  const placementHints = buildSelection && !templatePreview ? caveBestPlacements(state.caveGrid, buildSelection, rules) : [];
+  const templates = sheet === 'cave:layout' || templatePreview
+    ? (Object.keys(CAVE_TEMPLATES) as CaveTemplateId[]).filter((id) => sheet === 'cave:layout' || id === templatePreview)
+      .map((id) => ({ id, ...CAVE_TEMPLATES[id], plan: planCaveTemplate(state, id) })) : [];
+  const previewTemplate = templates.find(({ id }) => id === templatePreview);
   const occupied = useMemo(() => caveOccupants(state.caveGrid), [state.caveGrid]);
   const roomTitle = boardSize === 6 ? '六方阵盘' : '拓宽洞府';
   const order = generationOrder(rules.reversed);
@@ -235,6 +256,11 @@ export function CavePanel() {
     [freeWonder, state.bazaar.blueprints, state.daoTiers, state.awakenedSingularities, state.realmIndex],
   );
 
+  const groups = (Object.keys(BUILDING_GROUPS) as CaveBuildingConfig['category'][])
+    .filter((group) => dockBuildings.some((building) => building.category === group));
+  const activeGroup = groups.includes(buildingGroup) ? buildingGroup : 'base';
+  const visibleBuildings = dockBuildings.filter((building) => building.category === activeGroup);
+
   const canSeePocket = pocketCoresUnlocked(state);
   const seed = HERB_MAP[state.selectedSeedId];
   const selectedCell = selected && state.caveGrid[selected.row][selected.col];
@@ -247,6 +273,7 @@ export function CavePanel() {
   // Keep latest state actions accessible to window pointer listeners without re-binding mid-drag.
   const latestRef = useRef({ state, chooseBuildingSilent });
   function chooseBuildingSilent(id: string) {
+    setTemplatePreview(null);
     lastBuilding.current = id;
     setPlanting(false);
     setPocketPlacement(null);
@@ -399,7 +426,7 @@ export function CavePanel() {
   }
 
   function startCellPointer(event: ReactPointerEvent, cell: CaveCellState) {
-    if (!cell.buildingId) return;
+    if (!cell.buildingId || templatePreview) return;
     if (event.button !== 0 && event.pointerType === 'mouse') return;
     pendingRef.current = {
       pointerId: event.pointerId,
@@ -516,27 +543,19 @@ export function CavePanel() {
   }, [cave, rules, selectedCell, sheet, state.caveGrid, state.qi, state.spiritStones]);
 
   function chooseBuilding(id: string) {
-    lastBuilding.current = id;
-    setPlanting(false);
-    setPocketPlacement(null);
-    state.selectBuilding(id);
+    chooseBuildingSilent(id);
     closeSheet();
   }
 
   function handleDockTileClick(buildingId: string) {
     if (suppressClickRef.current) return;
-    const isAlreadySelected = !planting && pocketPlacement === null && state.selectedBuildingId === buildingId;
-    if (isAlreadySelected) {
-      openSheet(`cave:building:${buildingId}`);
-    } else {
-      lastBuilding.current = buildingId;
-      setPlanting(false);
-      setPocketPlacement(null);
-      state.selectBuilding(buildingId);
-    }
+    const isAlreadySelected = !templatePreview && !planting && pocketPlacement === null && state.selectedBuildingId === buildingId;
+    if (isAlreadySelected) openSheet(`cave:building:${buildingId}`);
+    else chooseBuildingSilent(buildingId);
   }
 
   function chooseSeed(id: string) {
+    setTemplatePreview(null);
     if (!state.selectedBuildingId) state.selectBuilding(lastBuilding.current);
     state.selectSeed(id);
     setPlanting(true);
@@ -550,7 +569,7 @@ export function CavePanel() {
   }
 
   function actOnTile(cell: CaveCellState) {
-    if (suppressClickRef.current) return;
+    if (suppressClickRef.current || templatePreview) return;
     const { row, col } = cell;
     setSelected(cell);
     const guided = guide?.anchor === `cave-cell-${row}-${col}`;
@@ -618,6 +637,16 @@ export function CavePanel() {
       }
       return { tone: 'neutral' as const, text: '拖往阵盘空地' };
     }
+    if (previewTemplate) return { tone: 'formation' as const, text: `预览 · ${previewTemplate.name}` };
+    if (buildSelection && (previewState.isSimulated || placementHints.length > 0)) {
+      const best = placementHints[0];
+      const qi = previewState.isSimulated ? previewState.summary.totalQiPerSec - cave.totalQiPerSec : best.qiDelta;
+      const formation = previewState.isSimulated ? previewState.newlyActivated[0] : best.formations[0];
+      return {
+        tone: formation ? 'formation' as const : 'ready' as const,
+        text: `${previewState.isSimulated ? '落此' : '推荐位'} · 灵气 ${signedGain(qi)}/秒${formation ? ' · 成' + CAVE_FORMATIONS[formation].name : ''}`,
+      };
+    }
     if (previewState.newlyActivated.length > 0) {
       return {
         tone: 'formation' as const,
@@ -642,7 +671,7 @@ export function CavePanel() {
       <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />+{formatNumber(cave.totalQiPerSec)}/秒</span>
       {cave.formations.length > 0 && (
         <button type="button" className="ink-tag ink-tag-gold cave-formation-tag"
-          onClick={() => openSheet('cave:layout')} title="查看已激活阵法">
+          onClick={() => openSheet('cave:layout')} title="打开阵法参谋">
           <Sparkles size={12} aria-hidden="true" />{cave.formations.length} 阵
         </button>
       )}
@@ -656,7 +685,7 @@ export function CavePanel() {
               <Sprout size={14} aria-hidden="true" />种子
             </button>
             <button type="button" className="ink-action" onClick={() => openSheet('cave:layout')}>
-              <Grid2X2 size={14} aria-hidden="true" />阵谱{cave.formations.length > 0 ? ` ${cave.formations.length}` : ''}
+              <Grid2X2 size={14} aria-hidden="true" />阵法参谋{cave.formations.length > 0 ? ` ${cave.formations.length}` : ''}
             </button>
             {canUseCaveBlueprint(state) && (
               <button type="button" className="ink-action" onClick={() => openSheet('cave:blueprint')}>阵图</button>
@@ -669,6 +698,12 @@ export function CavePanel() {
           {state.realmIndex >= 7 && !canSeePocket && <span className="progression-whisper">炼虚启掌中洞天</span>}
         </div>
 
+        <div className="cave-building-tabs" role="group" aria-label="建筑用途">
+          {groups.map((group) => (
+            <button key={group} type="button" aria-pressed={activeGroup === group}
+              onClick={() => setBuildingGroup(group)}>{BUILDING_GROUPS[group]}</button>
+          ))}
+        </div>
         <div className="cave-dock-stage">
           {drag?.source.kind === 'cell' ? (
             <div ref={recycleRef} className={`cave-recycle-zone ${drag.overRecycle ? 'is-armed' : ''}`} role="status" aria-live="polite">
@@ -680,8 +715,8 @@ export function CavePanel() {
               </span>
             </div>
           ) : (
-            <div ref={horizontalWheelRef} className={`cave-tools-strip ${dockBuildings.length <= 5 ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
-              {dockBuildings.map((building) => {
+            <div ref={horizontalWheelRef} className={`cave-tools-strip ${activeGroup === 'base' ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
+              {visibleBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
                 const cost = buildingPrice(building.id);
                 const affordable = state.spiritStones >= cost;
@@ -692,6 +727,7 @@ export function CavePanel() {
                     glyph={buildingGlyph(building)}
                     name={`${building.name}（${cost}灵石）`}
                     short={BUILDING_SHORT_NAMES[building.id] ?? building.name}
+                    roleLabel={building.shortRole}
                     badge={cost}
                     rank={building.secondaryElement ? 'mythic' : building.blueprint ? 'epic' : undefined}
                     marked={selectedNow ? 'active' : !affordable ? 'locked' : undefined}
@@ -710,6 +746,7 @@ export function CavePanel() {
       <div className="cave-stage">
         <div className={`cave-mode-banner is-${stageBanner.tone}`} role="status" aria-live="polite">
           {stageBanner.text}
+          {previewTemplate && <button type="button" className="ink-action" onClick={() => setTemplatePreview(null)}>结束预览</button>}
         </div>
         <div ref={boardRef} className={`cave-board ${drag ? 'is-dragging' : ''}`} data-guide="cave-grid" tabIndex={-1} aria-label="五行阵盘">
           <div className="cave-grid" style={{ gridTemplateRows: `repeat(${boardSize}, minmax(0, 1fr))`, gridTemplateColumns: `repeat(${boardSize}, minmax(0, 1fr))` }}>
@@ -741,13 +778,14 @@ export function CavePanel() {
                 ? `linear-gradient(135deg, ${element.bg} 0%, ${secondaryElement.bg} 100%)`
                 : element?.bg ?? leyMeta?.bg;
 
-              const hint = placementHints?.get(cavePositionKey(cell));
-              const hintLabel = hint === 'formation' ? '成阵' : '相生';
+              const hint = placementHints.find((entry) => samePos(entry, cell));
+              const formationHint = hint?.formations[0];
+              const hintLabel = formationHint ? `成·${FORMATION_SHORT[formationHint]}` : '荐';
               return (
                 <div
                   key={`${row}-${col}`}
                   data-tier={tier}
-                  data-placement={hint}
+                  data-placement={formationHint ? 'formation' : hint ? 'generate' : undefined}
                   data-leyline={leyline?.kind}
                   className={[
                     'cave-tile', footprint ? 'cave-wonder-tile' : '',
@@ -817,6 +855,18 @@ export function CavePanel() {
                 </div>
               );
             })}
+            {previewTemplate && [
+              ...Array.from(previewTemplate.plan.recommended, ([key, buildingId]) => {
+                const [row, col] = key.split(':').map(Number);
+                return { row, col, buildingId, missing: false };
+              }),
+              ...previewTemplate.plan.missing.map((slot) => ({ ...slot, missing: true })),
+            ].map(({ row, col, buildingId, missing }) => (
+              <span key={`${row}:${col}:${buildingId}`} style={{ gridArea: `${row + 1} / ${col + 1}` }}
+                className={`cave-template-marker ${missing ? 'is-missing' : ''}`}>
+                {BUILDING_SHORT_NAMES[buildingId]}{missing ? ' · 缺' : ''}
+              </span>
+            ))}
           </div>
           <svg viewBox={`0 0 ${boardSize} ${boardSize}`} preserveAspectRatio="none" className="cave-links" aria-hidden="true">
             {cyclePoints && <><polygon points={cyclePoints} className="cave-cycle-base" /><polygon points={cyclePoints} className="cave-cycle-flow" /></>}
@@ -1066,42 +1116,76 @@ export function CavePanel() {
 
       {/* 7 Major Formations Compendium Sheet */}
       {sheet === 'cave:layout' && (
-        <InkSheet id="cave:layout" title="洞府七大阵谱" eyebrow={`已激活 ${cave.formations.length} / 7 阵`} wide>
+        <InkSheet id="cave:layout" title="阵法参谋" eyebrow={`已激活 ${cave.formations.length} / 7 阵`} wide>
           {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
             : state.realmIndex >= 4 && !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} /> : null}
-          <div className="formation-codex-grid">
-            {guides.map((spec) => {
-              const activeNow = activeFormationSet.has(spec.id);
+          <div className="cave-advisor-list">
+            {templates.map(({ id, name, purpose, plan }) => {
+              const gain = plan.gain;
+              const missing = new Map<string, number>();
+              for (const { buildingId } of plan.missing) missing.set(buildingId, (missing.get(buildingId) ?? 0) + 1);
               return (
-                <article key={spec.id} className={`formation-card ${activeNow ? 'is-active' : ''}`}>
-                  <div className={`formation-mini-grid cols-${spec.cols}`} aria-hidden="true">
-                    {spec.diagram.map((cell, idx) => {
-                      const meta = cell.element ? ELEMENT_META[cell.element] : null;
-                      return (
-                        <span
-                          key={idx}
-                          className={`formation-mini-cell ${cell.accent ? `is-${cell.accent}` : ''}`}
-                          style={meta ? { color: meta.color, background: meta.bg } : undefined}
-                        >
-                          {cell.label}
-                        </span>
-                      );
-                    })}
+                <section key={id} className="cave-advisor-plan">
+                  <h3>{name}</h3>
+                  <p>{purpose}</p>
+                  <p>按已有建筑 · {templateGainText(id, gain)}</p>
+                  {gain.formations.length > 0 && <small>{gain.formations.map((formation) => CAVE_FORMATIONS[formation].name).join(' · ')}</small>}
+                  {missing.size > 0 && <p>待补 {Array.from(missing, ([buildingId, count]) => BUILDING_SHORT_NAMES[buildingId] + (count > 1 ? '×' + count : '')).join('、')}
+                    {plan.cost > 0 && ` · 可补建需 ${formatNumber(plan.cost)} 灵石`}
+                    {plan.missing.some(({ canAdd }) => !canAdd) && ' · 部分阵位须腾空'}</p>}
+                  {plan.cost > 0 && <p>补建后 · {templateGainText(id, plan.builtGain)}</p>}
+                  <div className="cave-advisor-actions">
+                    <button type="button" className="ink-action" onClick={() => {
+                      setTemplatePreview(id); setPlanting(false); setPocketPlacement(null); closeSheet();
+                    }}>在阵盘标出推荐位</button>
+                    <button type="button" className="ink-action" disabled={!plan.changed} onClick={() => {
+                      if (state.arrangeCaveTemplate(id)) { setTemplatePreview(null); closeSheet(); }
+                    }}>按已有建筑一键排布</button>
+                    {plan.cost > 0 && <button type="button" className="ink-action" disabled={state.spiritStones < plan.cost}
+                      onClick={() => { if (state.arrangeCaveTemplate(id, true)) { setTemplatePreview(null); closeSheet(); } }}>
+                      补建并排布
+                    </button>}
                   </div>
-                  <div className="formation-card-body">
-                    <header className="formation-card-head">
-                      <strong><TermText text={CAVE_FORMATIONS[spec.id].name} /></strong>
-                      <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>
-                        {activeNow ? '已激活' : '未成阵'}
-                      </span>
-                    </header>
-                    <p className="formation-cond"><TermText text={spec.condition} /></p>
-                    <p className="formation-eff"><TermText text={spec.effect} /></p>
-                  </div>
-                </article>
+                </section>
               );
             })}
           </div>
+          <details className="cave-formation-reference">
+            <summary>七大阵谱</summary>
+            <div className="formation-codex-grid">
+              {guides.map((spec) => {
+                const activeNow = activeFormationSet.has(spec.id);
+                return (
+                  <article key={spec.id} className={`formation-card ${activeNow ? 'is-active' : ''}`}>
+                    <div className={`formation-mini-grid cols-${spec.cols}`} aria-hidden="true">
+                      {spec.diagram.map((cell, idx) => {
+                        const meta = cell.element ? ELEMENT_META[cell.element] : null;
+                        return (
+                          <span
+                            key={idx}
+                            className={`formation-mini-cell ${cell.accent ? `is-${cell.accent}` : ''}`}
+                            style={meta ? { color: meta.color, background: meta.bg } : undefined}
+                          >
+                            {cell.label}
+                          </span>
+                        );
+                      })}
+                    </div>
+                    <div className="formation-card-body">
+                      <header className="formation-card-head">
+                        <strong><TermText text={CAVE_FORMATIONS[spec.id].name} /></strong>
+                        <span className={`formation-state ${activeNow ? 'is-active' : ''}`}>
+                          {activeNow ? '已激活' : '未成阵'}
+                        </span>
+                      </header>
+                      <p className="formation-cond"><TermText text={spec.condition} /></p>
+                      <p className="formation-eff"><TermText text={spec.effect} /></p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </details>
           <dl className="sheet-metrics">
             <div><dt>相生</dt><dd>+{Math.round(elementGenerationBonus(rules.boosted) * 100)}%</dd></div>
             <div><dt>相克</dt><dd>{rules.counterResonance ? `共鸣 +${Math.round(rules.counterResonance * 100)}%` : '−35%'}</dd></div>

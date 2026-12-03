@@ -84,3 +84,20 @@ export const DAO_CLUES = {
     clones: ['宗门秘闻', '游历信札提及断潮古渡与祖脉旧事，再遣分身回访查证。'],
   },
 } satisfies Partial<Record<SingularityId, Partial<Record<DaoClueSource, readonly [string, string]>>>>;
+
+export type DaoTargetTier = 1 | 2 | 3 | 4;
+
+export const DAO_CLUE_TIERS: Record<SingularityId, readonly DaoTargetTier[]> = {
+  alchemy_sage: [2], market_tycoon: [2, 4], gear_soul: [], cave_world: [2],
+  meridian_innate: [4], talent_sovereign: [2], sect_court: [3],
+};
+
+export const DAO_POWER_BENEFITS: Record<SingularityId, readonly [string, string, string]> = {
+  alchemy_sage: ['试出的古方可加入丹炉炼制。', '最多可携两种战备丹入阵。', '丹效提升 25%。'],
+  market_tycoon: ['博古架共鸣可提供道体加成。', '按缺物预约可补齐合炼用料。', '验真货物优先补足缺位共鸣。'],
+  gear_soul: ['装配相应功法可在实战触发合击。', '四件套额外共鸣，本命可继续祭炼。', '可同时装配四象器位与本命道兵。'],
+  cave_world: ['奇观可占多格，将效果传给正邻。', '扩府后阵盘由 25 格增至 36 格。', '升炼洞天核可提高洞府产出。'],
+  meridian_innate: ['十二正经可继续强化六维。', '注能可提升经脉灵纹阶数。', '换行可获得对应场景的辅脉收益。'],
+  talent_sovereign: ['星核与星宿可带来常驻或实战增益。', '融合星印可在实战触发独立效果。', '终极基石强化本宫，真法可共振。'],
+  sect_court: ['立宗后弟子可驻守灵脉、供奉香火。', '高阶灵脉可增加宗门产出。', '高阶灌顶可继续提升弟子战力。'],
+};

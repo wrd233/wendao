@@ -7,7 +7,7 @@ import {
   singularityActive,
 } from '../data/singularities';
 import { STAR_PALACES } from '../data/talents';
-import type { GameState, SingularityId } from '../types/game';
+import type { GameState, SingularityId, SystemId } from '../types/game';
 import { evaluateGameCave } from './caveGrid';
 import { palaceInvestment } from './constellationEngine';
 import { curioResonanceScore } from './curioEngine';
@@ -23,6 +23,7 @@ interface Requirement {
   label: string;
   current: number;
   required: number;
+  jumpSystem?: SystemId;
 }
 
 export function singularitySeats(state: GameState) {
@@ -132,7 +133,7 @@ export function singularityStatus(state: GameState, id: SingularityId) {
       break;
     case 'talent_sovereign':
       requirements = palaceRequirements(state, threshold(18))[0].requirements;
-      requirements.push(need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2));
+      requirements.push({ ...need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2), jumpSystem: 'laws' });
       break;
     case 'sect_court':
       requirements = [
@@ -146,7 +147,7 @@ export function singularityStatus(state: GameState, id: SingularityId) {
     case 'market_tycoon':
       requirements = [
         need('激活古董共鸣', curioResonanceScore(state), 3),
-        need('万象仙录收录', state.discoveredCodex.length, state.lifeDoctrine === 'merchant' ? 60 : 80),
+        { ...need('万象仙录收录', state.discoveredCodex.length, state.lifeDoctrine === 'merchant' ? 60 : 80), jumpSystem: 'codex' },
         need('不同来路的鉴真成单', daoDeals(state), 3),
       ];
       break;

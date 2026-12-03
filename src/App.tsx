@@ -298,7 +298,6 @@ export default function App() {
                 pendingChests={pendingChests}
                 pendingPicks={pendingPicks}
                 canWarp={canWarp}
-                blockedBossWave={state.towerAuto.blockedBossWave}
                 onTowerChallenge={startTowerChallenge}
                 onEnterScene={navigate}
                 onOpenSheet={openSheet}

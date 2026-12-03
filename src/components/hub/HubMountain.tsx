@@ -1,10 +1,10 @@
-import { towerChallengeLabel } from '../../engine/towerAutoEngine';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, ArrowRight, BookMarked, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
+  Activity, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
   Orbit, RotateCcw, ScrollText, Settings2, ShoppingBag, Sparkles, Sword, Swords,
   UsersRound, Zap, type LucideIcon,
 } from 'lucide-react';
+import { TOWER_BOSS_INTERVAL } from '../../data/gacha';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
 import { inkSynth } from '../../audio/inkSynth';
 import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
@@ -15,12 +15,14 @@ import type { cultivationGoal, gameAttention } from '../../engine/attentionEngin
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { temperBody as previewTemper } from '../../engine/progressionEngine';
-import { type mainQuestView, type QuestRoute } from '../../engine/questEngine';
+import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { GameState, SystemId } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import type { SceneSheet } from '../layout/sceneRouting';
+import { InkSheet } from '../modals/InkSheet';
+import { useSceneUi } from '../layout/SceneUi';
 import { DantianVessel } from '../visuals/DantianVessel';
 
 interface LandmarkSpec {
@@ -36,82 +38,58 @@ interface LandmarkSpec {
 const HUB_LANDMARKS: readonly LandmarkSpec[] = [
   {
     id: 'meridian',
-    label: '经脉',
+    label: '经脉气海',
     icon: Activity,
-    x: 34,
-    y: 49,
+    x: 22,
+    y: 44,
     reveal: (s) => s.qi >= 18 || s.unlockedMeridians.length > 1 || s.realmIndex > 0 || s.reincarnationCount > 0 || !!s.mainQuest.meditate,
-  },
-  {
-    id: 'combat',
-    label: '锁妖塔',
-    icon: Swords,
-    x: 80,
-    y: 49,
-    reveal: () => true,
   },
   {
     id: 'arena',
     label: '论道台',
     icon: Swords,
-    x: 84,
-    y: 79,
+    x: 80,
+    y: 46,
     reveal: (s) => s.realmIndex >= ARENA_UNLOCK_REALM,
-  },
-  {
-    id: 'cave',
-    label: '五方洞府',
-    icon: Grid2X2,
-    x: 21,
-    y: 62,
-    reveal: () => true,
-  },
-  {
-    id: 'gear',
-    label: '藏剑阁',
-    icon: Sword,
-    x: 36,
-    y: 73,
-    reveal: () => true,
   },
   {
     id: 'market',
     label: '万宝仙坊',
     icon: ShoppingBag,
-    x: 62,
-    y: 79,
+    x: 78,
+    y: 62,
     reveal: () => true,
   },
   {
     id: 'talents',
     label: '问道星盘',
     icon: Sparkles,
-    x: 73,
-    y: 21,
+    x: 36,
+    y: 20,
     reveal: () => true,
   },
   {
     id: 'school',
     label: '天下名门',
     icon: ScrollText,
-    x: 28,
-    y: 23,
+    x: 76,
+    y: 30,
     reveal: () => true,
   },
   {
     id: 'alchemy',
     label: '控火丹房',
     icon: Flame,
-    x: 78,
-    y: 68,
+    x: 20,
+    y: 62,
     reveal: () => true,
   },
   {
     id: 'clones',
     label: '元婴分身',
     icon: UsersRound,
-    x: 43,
-    y: 21,
+    x: 50,
+    y: 16,
     reveal: () => true,
   },
   {
@@ -119,8 +97,8 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     label: '轮回台',
     altLabel: (s) => (s.unlockedSystems.includes('laws') ? '轮回飞升' : '轮回台'),
     icon: RotateCcw,
-    x: 58,
-    y: 20,
+    x: 50,
+    y: 26,
     reveal: () => true,
   },
   {
@@ -129,31 +107,31 @@ const HUB_LANDMARKS: readonly LandmarkSpec[] = [
     altLabel: (s) => s.sect.name ?? '开宗立派',
     icon: Landmark,
     x: 14,
-    y: 38,
+    y: 28,
     reveal: () => true,
   },
   {
     id: 'refining',
     label: '引雷台',
     icon: Zap,
-    x: 89,
-    y: 34,
+    x: 64,
+    y: 20,
     reveal: () => true,
   },
   {
     id: 'laws',
     label: '天道法则',
     icon: Orbit,
-    x: 88,
-    y: 20,
+    x: 66,
+    y: 32,
     reveal: () => true,
   },
   {
     id: 'codex',
     label: '万象仙录',
     icon: BookMarked,
-    x: 15,
-    y: 79,
+    x: 84,
+    y: 74,
     reveal: (s) => s.discoveredCodex.length > 3 || s.bestTowerWave > 0 || s.reincarnationCount > 0,
   },
 ];
@@ -179,7 +157,6 @@ interface HubMountainProps {
   pendingChests: number;
   pendingPicks: number;
   canWarp: boolean;
-  blockedBossWave: number | null;
   onTowerChallenge: () => void;
   onEnterScene: (system: SystemId) => void;
   onOpenSheet: (sheet: SceneSheet) => void;
@@ -197,7 +174,6 @@ export function HubMountain({
   pendingChests,
   pendingPicks,
   canWarp,
-  blockedBossWave,
   onTowerChallenge,
   onEnterScene,
   onOpenSheet,
@@ -210,7 +186,7 @@ export function HubMountain({
   const floatSeq = useRef(0);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
-  const [allLandmarks, setAllLandmarks] = useState(false);
+  const { sheet } = useSceneUi();
   const [questSeal, setQuestSeal] = useState<{ id: MainQuestId; reward: string } | null>(null);
 
   const realm = getRealmByIndex(state.realmIndex);
@@ -227,9 +203,13 @@ export function HubMountain({
   const reachedGates = goal.gates.filter((gate) => gate.current >= gate.required).length;
   const riteLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
 
+  const { blockedBossWave, currentWave, enabled } = state.towerAuto;
+  const isTowerBoss = blockedBossWave !== null && blockedBossWave % TOWER_BOSS_INTERVAL === 0;
+  const questSignal = quest?.ready || goal.ready || attention.daoReady || sideQuestView(state).some(({ ready }) => ready) ||
+    storyChaptersView(state, cave).some(({ ready, choice, challengeReady }) => ready && !choice || challengeReady);
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
-  ).sort((a, b) => Number(!!attention.landmarks[b.id]) - Number(!!attention.landmarks[a.id]));
+  );
 
   useEffect(() => {
     if (!questSeal) return;
@@ -283,6 +263,24 @@ export function HubMountain({
       : quest?.lockedUntil
         ? `修至${quest.lockedUntil} · ${quest.step.title}`
         : quest?.route?.hint ?? quest?.step.title ?? '';
+
+  function landmark(item: LandmarkSpec, stamp: boolean) {
+    const Icon = item.icon;
+    const signal = attention.landmarks[item.id] ?? attention.systems[item.id]?.[0];
+    const needsRescue = state.rescueEvent?.source === item.id;
+    const label = item.altLabel?.(state) ?? item.label;
+    return (
+      <button key={item.id} type="button"
+        className={`${stamp ? 'hub-mountain-stamp' : 'hub-landmark'} ${signal ? 'is-focus' : ''} ${needsRescue ? 'is-rescue' : ''}`}
+        style={stamp ? undefined : { '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
+        onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
+        title={signal ? `${label} · ${signal.label}` : label}>
+        <span className="hub-landmark-icon" aria-hidden="true"><Icon size={16} /></span>
+        <span className="hub-landmark-name">{label}</span>
+        {signal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
+      </button>
+    );
+  }
 
   return (
     <section className="hub-mountain" aria-label="水墨仙山全景画卷">
@@ -458,48 +456,23 @@ export function HubMountain({
         </div>
       </div>
 
-      {/* Desktop mountain landmarks (strict progressive cloud-parting reveal, zero locked pins) */}
-      {visibleLandmarks.length > 0 && (
-        <div className={`hub-landmark-menu ${allLandmarks ? 'show-all' : ''}`}>
-          <nav className="hub-landmarks" id="hub-landmarks" aria-label="仙山境地" data-local-scroll>
-            {visibleLandmarks.map((item) => {
-              const Icon = item.icon;
-              const signal = attention.landmarks[item.id];
-              const needsRescue = state.rescueEvent?.source === item.id;
-              const label = item.altLabel ? item.altLabel(state) : item.label;
-              const signalHint = signal?.label;
-
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`hub-landmark ${signal ? 'is-focus' : ''} ${signal && needsRescue ? 'is-rescue' : ''}`}
-                  style={{ '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
-                  onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
-                  title={signalHint ? `${label} · ${signalHint}` : label}
-                  aria-label={signalHint ? `进入${label}（${signalHint}）` : `进入${label}`}
-                >
-                  <span className="hub-landmark-icon" aria-hidden="true">
-                    <Icon size={14} />
-                  </span>
-                  <span className="hub-landmark-name">{label}</span>
-                  {signal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
-                </button>
-              );
-            })}
+      <nav className="hub-landmarks" aria-label="仙山境地">
+        {visibleLandmarks.map((item) => landmark(item, false))}
+      </nav>
+      {sheet === 'shell:mountain-gates' && (
+        <InkSheet id="shell:mountain-gates" title="游历山门">
+          <nav className="hub-stamp-grid" aria-label="仙山境地">
+            {visibleLandmarks.map((item) => landmark(item, true))}
           </nav>
-          <button type="button" className="ink-action hub-landmark-toggle" aria-expanded={allLandmarks}
-            aria-controls="hub-landmarks" onClick={() => setAllLandmarks(!allLandmarks)}>
-            <Grid2X2 size={13} aria-hidden="true" />{allLandmarks ? '收起全览' : '山门全览'}
-          </button>
-        </div>
+        </InkSheet>
       )}
 
-      {/* Bottom single-sentence rice-paper quest slip + lightweight 仙途录 scroll trigger */}
       <div className="hub-quest-dock">
-        {blockedBossWave !== null && <button type="button" className="ink-primary hub-tower-challenge" onClick={onTowerChallenge}>
-          {towerChallengeLabel(blockedBossWave)}
-        </button>}
+        {blockedBossWave !== null && state.unlockedSystems.includes('combat') && (
+          <button type="button" className="hub-tower-challenge" onClick={onTowerChallenge}>
+            <span>锁妖塔第 {currentWave} 层挂材</span><strong>手打第 {blockedBossWave} 层{isTowerBoss ? '妖王' : ''} →</strong>
+          </button>
+        )}
         {(quest || questSeal) && (
           <button
             type="button"
@@ -521,17 +494,31 @@ export function HubMountain({
             ) : null}
           </button>
         )}
-        <button
-          type="button"
-          className="hub-story-trigger"
-          onClick={() => onOpenSheet('shell:story')}
-          aria-label="打开长生仙途录"
-          title="长生仙途录 · 十二章正传与江湖奇闻"
-        >
-          <BookMarked size={14} aria-hidden="true" />
-          <span>仙途录</span>
-        </button>
       </div>
+      {visibleLandmarks.length > 0 && (
+        <button type="button" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
+          <Grid2X2 size={14} aria-hidden="true" />游历山门
+        </button>
+      )}
+      <nav className="hub-fixed-dock" aria-label="灵犀坞">
+        <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
+        {state.unlockedSystems.includes('gear') && (
+          <button type="button" onClick={() => onEnterScene('gear')}><Sword size={17} aria-hidden="true" />藏剑阁</button>
+        )}
+        {state.unlockedSystems.includes('combat') && (
+          <button type="button" onClick={() => onEnterScene('combat')}>
+            <Swords size={17} aria-hidden="true" />锁妖塔
+            {blockedBossWave !== null ? <small className="is-boss" title={isTowerBoss ? `破 ${blockedBossWave} 层妖王` : undefined}>破关 · {blockedBossWave}</small>
+              : enabled && state.bestTowerWave > 0 ? <small>第 {currentWave} 层</small> : null}
+          </button>
+        )}
+        {state.unlockedSystems.includes('cave') && (
+          <button type="button" onClick={() => onEnterScene('cave')}><Grid2X2 size={17} aria-hidden="true" />洞府</button>
+        )}
+        <button type="button" onClick={() => onOpenSheet('shell:story')}>
+          <BookMarked size={17} aria-hidden="true" />仙途录{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}
+        </button>
+      </nav>
     </section>
   );
 }

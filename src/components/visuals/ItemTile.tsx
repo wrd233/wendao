@@ -17,9 +17,10 @@ export function ItemStars({ stars, max = 5, compact = false }: { stars: number; 
   );
 }
 
-export function ItemTile({ name, short, glyph, badge, stars, rank, marked, phantom, className = '', ...button }: {
+export function ItemTile({ name, short, roleLabel, glyph, badge, stars, rank, marked, phantom, className = '', ...button }: {
   name: string;
   short?: string;
+  roleLabel?: string;
   glyph: GlyphSpec;
   badge?: ReactNode;
   stars?: number;
@@ -33,6 +34,7 @@ export function ItemTile({ name, short, glyph, badge, stars, rank, marked, phant
       className={`item-tile ${phantom ? 'is-phantom' : ''} ${className}`} data-rank={rank} data-mark={marked} data-phantom={phantom ? 'true' : undefined}>
       <InkGlyph {...glyph} />
       <span className="item-name">{short ?? [...name].slice(0, 5).join('')}</span>
+      {roleLabel && <span className="item-role">{roleLabel}</span>}
       {stars !== undefined && stars > 0 && <ItemStars stars={stars} compact />}
       {badge !== undefined && <span className="item-badge">{badge}</span>}
     </button>

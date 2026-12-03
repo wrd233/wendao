@@ -395,8 +395,7 @@ export function storyGoalProgress(state: GameState, goal: StoryGoal, cave = eval
   }
 }
 
-export function storyChaptersView(state: GameState) {
-  const cave = evaluateGameCave(state);
+export function storyChaptersView(state: GameState, cave = evaluateGameCave(state)) {
   return STORY_CHAPTERS.map((chapter) => {
     const steps = chapter.goals.map((id) => {
       const [current, target] = storyGoalProgress(state, id, cave);

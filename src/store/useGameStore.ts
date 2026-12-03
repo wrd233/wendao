@@ -70,6 +70,7 @@ import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence,
 import { addSchoolBazaarSlot, buyBazaarSlot, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
+import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildCost, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw, recordLawProof } from '../engine/lawEngine';
@@ -287,6 +288,7 @@ export interface GameActions {
   selectSeed: (herbId: string) => void;
   clickCaveCell: (row: number, col: number) => void;
   expandCave: () => boolean;
+  arrangeCaveTemplate: (id: CaveTemplateId, supplement?: boolean) => boolean;
   placeCaveBuilding: (row: number, col: number, buildingId: string) => boolean;
   moveOrSwapCaveCell: (fromRow: number, fromCol: number, toRow: number, toCol: number) => boolean;
   demolishCaveCell: (row: number, col: number) => boolean;
@@ -1212,6 +1214,24 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const patch = expandCave(get());
     if (!patch) return false;
     set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  arrangeCaveTemplate: (id, supplement = false) => {
+    const state = get();
+    if (!state.unlockedSystems.includes('cave')) return false;
+    const plan = planCaveTemplate(state, id, Date.now());
+    const cost = supplement ? plan.cost : 0;
+    if (cost > state.spiritStones || (!cost && !plan.changed)) return false;
+    const caveGrid = supplement ? plan.withNew : plan.grid;
+    const anchor = state.daoClues.find(({ dao }) => dao === 'cave_world')?.anchor;
+    const previous = anchor && state.caveGrid[anchor.row][anchor.col];
+    const placed = anchor && caveGrid[anchor.row][anchor.col];
+    const movedWonder = placed?.buildingId && previous?.buildingId !== placed.buildingId &&
+      CAVE_BUILDING_MAP[placed.buildingId].footprint ? anchor : undefined;
+    set({ caveGrid, ...recordCaveProof(state, caveGrid, movedWonder), spiritStones: state.spiritStones - cost,
+      mainQuest: rememberCaveGeneration(state, caveGrid) });
     get().saveNow();
     return true;
   },
