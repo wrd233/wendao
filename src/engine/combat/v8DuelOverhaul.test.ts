@@ -6,6 +6,7 @@ import { KARMA_REALM_MAP } from '../../data/karmaRealms';
 import { STORY_CHAPTERS } from '../../data/mainQuest';
 import { duelPlayerStats } from '../arenaEngine';
 import { createInitialState } from '../saveEngine';
+import { resolveCombatForm } from './combatForm';
 import { DUEL_LIGHTNING_RODS } from './duelArena';
 import { DUEL_STEP, DUEL_STYLE_SKILLS, DuelEngine, type DuelOptions, type DuelStyle } from './DuelEngine';
 import type { DuelOpponent, DuelPatternId } from './duelPatterns';
@@ -14,7 +15,7 @@ function duel(pattern: DuelPatternId, primaryStyle: DuelStyle = 'sword', opponen
   return new DuelEngine({
     id: pattern, name: '试剑傀儡', maxHp: 50_000, damage: 20, speed: 0,
     preferredRange: 220, patterns: [pattern, pattern, pattern], openingLine: '', awakeningLine: '', ...opponent,
-  }, { primaryStyle, maxHp: 1000, swordDamage: 24, swordInterval: 100, ultimateDamage: 60, damageReduction: 0 }, options);
+  }, { combatForm: resolveCombatForm(createInitialState()), primarySwords: 1, toxicity: 0, primaryStyle, maxHp: 1000, swordDamage: 24, swordInterval: 100, ultimateDamage: 60, damageReduction: 0 }, options);
 }
 
 function advance(fight: DuelEngine, seconds: number) {

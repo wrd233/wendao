@@ -928,5 +928,5 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
   .furnace-art[data-burning="true"] .furnace-vapor { opacity: .36; }
 }
 
-.run-choice-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .35rem; }
+.run-choice-heading { display: flex; align-self: stretch; justify-content: space-between; align-items: baseline; gap: .35rem; }
 .run-choice .auto-boon-seal { color: var(--ink-jade); font-size: .68rem; white-space: nowrap; }

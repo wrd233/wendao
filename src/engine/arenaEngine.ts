@@ -168,9 +168,12 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
   const swordDamage = 25 * equipment * Math.pow(sealMight, .75);
   return {
     primaryStyle: duelPrimaryStyle(state),
+    combatForm: stats.combatForm,
+    toxicity: state.pillToxicity,
+    primarySwords: Math.min(4, stats.swordCount),
     maxHp: 112 * 1.15 ** Math.max(0, realmIndex - 1) * stats.playerHealthMultiplier,
     damageReduction: stats.playerDamageReduction,
-    swordDamage: swordDamage * (stats.style?.heavySword ? 6.5 ** .54 : 1),
+    swordDamage: swordDamage * (stats.combatForm.id === 'heavy_melee' && stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
     singularities: stats.singularities,
     stars: stats.stars,

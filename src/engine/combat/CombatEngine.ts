@@ -71,7 +71,6 @@ interface SwordProj {
   critDamage: number;
   count: number;
   targetId: number;
-  heavy?: boolean;
   pierced?: number[];
   pierceLimit?: number;
   crescent?: string;
@@ -1001,35 +1000,13 @@ export class CombatEngine {
       this.attackTimer = Math.max(.16, cadence / Math.max(.4, stats.swordSpeed));
     }
 
-    // 4. 黑科技：洞府灵脉星轨光束自动扫射
-    if (stats.form.id !== 'orbit_array' && stats.caveLaserDps > 1 && this.enemies.size > 0) {
-      this.laserTimer -= dt;
-      if (this.laserTimer <= 0) {
-        this.laserTimer = 0.45;
-        const target = this.enemyAt(Math.floor(Math.random() * this.enemies.size))!;
-        const beamDmg = stats.caveLaserDps * 0.45;
-        if (stats.gear?.starChain) {
-          let links = 0;
-          for (const enemy of this.enemies.values()) {
-            if (target === enemy || distanceSquared(target.x, target.y, enemy.x, enemy.y) > 170 ** 2) continue;
-            this.damageEnemy(enemy, beamDmg * .7, false, 'true', '#d5b0ff', stats);
-            if (++links === 3) break;
-          }
-        }
-        const echoScale = stats.laws.laserEcho;
-        const first = this.enemyAt(0);
-        const echo = echoScale ? (first === target ? this.enemyAt(1) : first) : undefined;
-        this.castBeam(target, beamDmg, stats);
-        if (echo && echoScale) {
-          this.castBeam(echo, beamDmg * echoScale, stats, target, '#8ce8bf');
-          this.announceLaw(echo, '星轨回响', '#8ce8bf');
-        }
-        if (stats.triggers.has('cave_overload') && ++this.laserShots % (stats.style?.earthStars ? 2 : 3) === 0) {
-          this.addEffect({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 110, life: .36, maxLife: .36 });
-          this.addShake(4);
-          this.damageArea(target, 110, Infinity, beamDmg * 3.1, true, 'true', '#f3d480', stats);
-        }
-      }
+    // 周天星轨主动射束复用灵脉附效，其他兵形仍由洞府定时协战。
+    this.laserTimer -= dt;
+    if (stats.form.id !== 'orbit_array' && stats.caveLaserDps > 1 && this.enemies.size > 0 && this.laserTimer <= 0) {
+      const target = this.enemyAt(Math.floor(Math.random() * this.enemies.size))!;
+      const damage = stats.caveLaserDps * .45;
+      this.castBeam(target, damage, stats);
+      this.applyLeylineEchoes(target, damage, stats);
     }
 
     if (stats.sectFormationDps > 0 && this.enemies.size > 0) {
@@ -1585,18 +1562,19 @@ export class CombatEngine {
         const tip = { x: origin.x + Math.cos(angle) * 27, y: origin.y + Math.sin(angle) * 27 };
         this.formInk({ ...tip, art: 'sweep', color: tone, radius, arc: form.melee.arc, angle });
         if (quake) this.formInk({ ...tip, art: 'quake', color: tone, radius: radius * 1.23 }, .43);
-        let lands = 0;
+        let dealt = 0;
         for (const enemy of [...this.enemies.values()]) {
           if (!insideSweep(tip, enemy, angle, radius + enemy.radius, form.melee.arc) &&
               !(quake && distanceSquared(tip.x, tip.y, enemy.x, enemy.y) <= (radius * 1.23) ** 2)) continue;
+          const before = enemy.hp;
           this.strikePoise(enemy, form.melee.poise * (quake ? 1.5 * form.melee.quakePoise : 1));
           this.hitWithSword(enemy, { damage, critCount: Number(crit), critDamage: crit ? damage : 0 }, stats);
           if (quake) this.damageEnemy(enemy, damage * .65, crit, 'true', tone, stats);
-          lands++;
+          dealt += before - enemy.hp;
         }
-        if (lands && main) {
+        if (dealt > 0 && main) {
           this.playerHp = Math.min(this.playerMaxHp, this.playerHp +
-            Math.min(3, lands) * Math.min(this.playerMaxHp, damage) * form.melee.leech * (raging ? 2.1 : 1));
+            Math.min(3 * this.playerMaxHp, dealt) * form.melee.leech * (raging ? 2.1 : 1));
           this.strikePause = this.reducedMotion ? 0 : quake ? .035 : .018;
           this.addShake(quake ? 5.6 : 2.6);
         }
@@ -1635,13 +1613,15 @@ export class CombatEngine {
         break;
       }
       case 'venom_aura': {
-        const radius = form.venom.radius * (this.venomAwakened(stats) ? 1.26 : 1);
-        const tone = this.venomAwakened(stats) ? '#b276dd' : color;
+        const awakened = this.venomAwakened(stats);
+        const radius = form.venom.radius * (awakened ? 1.26 : 1);
+        const tone = awakened ? '#b276dd' : color;
+        const art = awakened ? 'dark_venom' : 'venom';
         const cloudRadius = radius * (main ? 1 : .73);
         const targetRadius = cloudRadius * .48;
         const hasTargetRing = distance <= cloudRadius + targetRadius + 18;
-        this.formInk({ ...origin, art: 'venom', color: tone, radius: cloudRadius }, .58);
-        if (hasTargetRing) this.formInk({ ...target, art: 'venom', color: tone, radius: targetRadius }, .52);
+        this.formInk({ ...origin, art, color: tone, radius: cloudRadius }, .58);
+        if (hasTargetRing) this.formInk({ ...target, art, color: tone, radius: targetRadius }, .52);
         const toxin = this.venomPower(stats) * scale;
         for (const enemy of [...this.enemies.values()]) {
           if (distanceSquared(origin.x, origin.y, enemy.x, enemy.y) > cloudRadius ** 2 &&
@@ -1669,6 +1649,9 @@ export class CombatEngine {
             if (!beamTouches(from, to, enemy, enemy.radius + (focused ? 12 : 5))) continue;
             this.damageEnemy(enemy, damage * (focused ? form.orbit.focus : 1) * (i ? .72 : 1), false, 'true', color, stats);
           }
+        }
+        if (stats.caveLaserDps > 1 && this.laserTimer <= 0) {
+          this.applyLeylineEchoes(target, stats.caveLaserDps * .45, stats);
         }
         break;
       }
@@ -1718,10 +1701,11 @@ export class CombatEngine {
   private burstVenom(enemy: Enemy, stats: CombatStats, depth: number) {
     const toxin = enemy.venom!;
     const { venom } = stats.form;
-    const radius = venom.burstRadius * (this.venomAwakened(stats) ? 1.26 : 1);
-    const color = this.venomAwakened(stats) ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
+    const awakened = this.venomAwakened(stats);
+    const radius = venom.burstRadius * (awakened ? 1.26 : 1);
+    const color = awakened ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
     const damage = this.venomPower(stats) * (.38 + .24 * toxin.stacks) * venom.burstScale * .78 ** depth;
-    this.formInk({ ...enemy, art: 'venom', color, radius }, .46);
+    this.formInk({ ...enemy, art: awakened ? 'dark_venom' : 'venom', color, radius }, .46);
     this.addShake(2.4);
     for (const other of [...this.enemies.values()]) {
       if (other.hp <= 0 || distanceSquared(other.x, other.y, enemy.x, enemy.y) > radius ** 2) continue;
@@ -1938,6 +1922,31 @@ export class CombatEngine {
       this.effects.splice(Math.max(0, index), 1);
     }
     this.effects.push(effect);
+  }
+
+  private applyLeylineEchoes(target: Enemy, damage: number, stats: CombatStats): void {
+    this.laserTimer = .45;
+    if (stats.gear?.starChain) {
+      let links = 0;
+      for (const enemy of this.enemies.values()) {
+        if (target === enemy || distanceSquared(target.x, target.y, enemy.x, enemy.y) > 170 ** 2) continue;
+        this.damageEnemy(enemy, damage * .7, false, 'true', '#d5b0ff', stats);
+        if (++links === 3) break;
+      }
+    }
+    const echoScale = stats.laws.laserEcho;
+    if (echoScale) {
+      const echo = this.findNearestEnemy(target.x, target.y, [target.id]);
+      if (echo) {
+        this.castBeam(echo, damage * echoScale, stats, target, '#8ce8bf');
+        this.announceLaw(echo, '星轨回响', '#8ce8bf');
+      }
+    }
+    if (stats.triggers.has('cave_overload') && ++this.laserShots % (stats.style?.earthStars ? 2 : 3) === 0) {
+      this.addEffect({ kind: 'ultimate_ring', x: target.x, y: target.y, radius: 110, life: .36, maxLife: .36 });
+      this.addShake(4);
+      this.damageArea(target, 110, Infinity, damage * 3.1, true, 'true', '#f3d480', stats);
+    }
   }
 
   private castBeam(target: Enemy, damage: number, stats: CombatStats, source = this.player, color = '#e5b95c'): void {

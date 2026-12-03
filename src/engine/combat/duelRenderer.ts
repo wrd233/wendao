@@ -1,3 +1,4 @@
+import { drawFormInk, drawOrbitArray } from './InkRenderer';
 import { canvasTextPoint, drawWanderer, ROBE_INK } from './InkRenderer';
 import type { DuelView } from './DuelEngine';
 import { ROD_CAPTURE_RADIUS, type DuelArenaSpotKind } from './duelArena';
@@ -380,6 +381,11 @@ function drawEffect(ctx: CanvasRenderingContext2D, effect: DuelEffect) {
 }
 
 function drawShot(ctx: CanvasRenderingContext2D, shot: DuelView['shots'][number], bossAwake: boolean, elapsed: number) {
+  if (shot.crescent) {
+    drawFormInk(ctx, { ...shot, art: 'crescent', radius: 32, color: shot.crescent,
+      angle: Math.atan2(shot.vy, shot.vx), arc: 2.3 }, 1);
+    return;
+  }
   ctx.save();
   ctx.translate(shot.x, shot.y);
   if (shot.kind === 'orbit_blade') {
@@ -603,6 +609,8 @@ export function renderDuel(ctx: CanvasRenderingContext2D, view: DuelView) {
   if (view.field) drawField(ctx, view.field, ambient);
   for (const turret of view.turrets) drawTurret(ctx, turret, ambient);
   for (const effect of view.feedback.effects) drawEffect(ctx, effect);
+  for (const { ink, left, life } of view.formEffects) drawFormInk(ctx, ink, left / life);
+  if (view.formNodes.length) drawOrbitArray(ctx, player, view.formNodes, view.arrayFocused, view.natalHub);
   if (!reducedMotion) {
     ctx.save();
     if (view.dashTrailTimeLeft > 0) {

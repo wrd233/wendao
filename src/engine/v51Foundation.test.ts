@@ -3,7 +3,7 @@ import { ARENA_MASTER_MAP, MORTAL_MASTERS, PRESTIGE_PER_MASTER } from '../data/a
 import { REALMS } from '../data/realms';
 import { SCHOOL_RANK_DUELS, SCHOOLS } from '../data/schools';
 import { useGameStore } from '../store/useGameStore';
-import { arenaStandings } from './arenaEngine';
+import { arenaStandings, duelPlayerStats } from './arenaEngine';
 import { computeSixAttributes } from './attributeEngine';
 import { addSchoolBazaarSlot } from './bazaarEngine';
 import { DUEL_STEP, DuelEngine, type DuelPlayerStats } from './combat/DuelEngine';
@@ -11,6 +11,7 @@ import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { nextSchoolDuel } from './schoolEngine';
 
 const baseStats: DuelPlayerStats = {
+  ...duelPlayerStats(createInitialState()), critChance: 0, primarySwords: 1,
   primaryStyle: 'sword', maxHp: 2000, damageReduction: 0, swordDamage: 20, swordInterval: .36, ultimateDamage: 120,
 };
 const tickUntil = (duel: DuelEngine, condition: () => boolean, limit = 1800) => {

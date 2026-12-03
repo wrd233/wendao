@@ -12,7 +12,7 @@ import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } fro
 import type { CombatHudSnapshot, CombatLoot } from '../types/combat';
 import { CombatEngine } from './combat/CombatEngine';
 import type { GameState } from '../types/game';
-import { ArenaGauntlet } from './arenaEngine';
+import { ArenaGauntlet, duelPlayerStats } from './arenaEngine';
 import { canUnlockMeridian, meridianUnlockStatus, setGreaterMeridianRoute } from './meridianEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView } from './questEngine';
@@ -99,7 +99,7 @@ describe('V6.4 长生志与江湖', () => {
   it('连斩实际运行五场 1v1，继承血量与怒气并于胜后三选一悟道签', () => {
     const rivals = arenaGauntletOpponents(4).map((enemy) => ({ ...enemy, damage: 0, speed: 0, maxHp: 100 }));
     const clear = vi.fn();
-    const gauntlet = new ArenaGauntlet(rivals, { primaryStyle: 'sword', maxHp: 100, swordDamage: 200,
+    const gauntlet = new ArenaGauntlet(rivals, { ...duelPlayerStats(createInitialState()), primaryStyle: 'sword', maxHp: 100, swordDamage: 200,
       swordInterval: .1, ultimateDamage: 24, damageReduction: 0 }, clear, undefined);
     for (let stage = 0; stage < 5; stage++) {
       const duel = gauntlet.nextDuel()!;

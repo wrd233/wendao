@@ -1,3 +1,4 @@
+import { duelPlayerStats } from './arenaEngine';
 import { expect, it } from 'vitest';
 import { CODEX_SYNERGIES } from '../data/codex';
 import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX } from '../data/realms';
@@ -132,7 +133,7 @@ it('因果严格校验，守关胜利只入账一次并扩大对应系统', () =
 it('太古道压改变实战命中与敌伤，元婴兵解的道果和下一世劫数随难度提升', () => {
   const base = { ...createInitialState(1), realmIndex: 5, calamityLevel: 2 };
   const opponent = KARMA_REALM_MAP.sword_abyss.opponent;
-  const stats = { primaryStyle: 'sword' as const, maxHp: 5000, swordDamage: 0, ultimateDamage: 100, swordInterval: 5, damageReduction: 0 };
+  const stats = { ...duelPlayerStats(base), primaryStyle: 'sword' as const, maxHp: 5000, swordDamage: 0, ultimateDamage: 100, swordInterval: 5, damageReduction: 0 };
   const duel = (reincarnationCount: number) => new DuelEngine(opponent, stats, {
     karma: karmaBattleProfile({ ...base, reincarnationCount }), onStart: () => ({ ...NO_MEDICINE, focus: true }),
   });

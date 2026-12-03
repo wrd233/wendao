@@ -605,7 +605,7 @@ export function GearPanel() {
             {relicForm && <p className="gear-form-detail">
               <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
               {relic.slot !== 'weapon' && <small>需配同流派主修功法与通用主兵</small>}
-              {state.equippedRelics.includes(relic.id) && <small>当前 · {formName}</small>}
+              {state.equippedRelics.includes(relic.id) && <small>{relicForm === stats.combatForm.id ? '当前生效' : `当前 · ${formName}`}</small>}
             </p>}
             <p>{relic.description}</p>
             {relic.legendaryEffect && (

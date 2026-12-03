@@ -1,3 +1,8 @@
+import {
+  ARRAY_FOCUS_TIME, COMBAT_FORMS, MELEE_WAVE_DISTANCE, SWORD_GUARD_DISTANCE, VENOM_AWAKEN_TOXICITY,
+  beamTouches, formDistance, insideSweep, orbitNodes, type CombatForm,
+} from './combatForm';
+import type { FormInk } from './InkRenderer';
 import { inkSynth } from '../../audio/inkSynth';
 import { GearBattle } from './gearBattle';
 import { DUEL_LIGHTNING_RODS, DuelArena, findGroundingRod, type DuelArenaSpot } from './duelArena';
@@ -52,6 +57,9 @@ const COUNTER_DAMAGE = 1.55;
 
 export interface DuelPlayerStats {
   primaryStyle: DuelStyle;
+  combatForm: CombatForm;
+  toxicity: number;
+  primarySwords: number;
   maxHp: number;
   swordTrueFraction?: number;
   swordApex?: boolean;
@@ -83,9 +91,10 @@ type OrbitFlight = { origin: DuelPoint; apex: DuelPoint; age: number };
 type Shot = MotionPoint & {
   vx: number; vy: number; damage: number; kind: ShotKind; radius: number; tone: DuelHitTone;
   dragon: boolean; passedTurrets?: Set<Turret>; pastOpponent?: boolean;
+  homing?: boolean; formPierce?: number; crescent?: string;
   orbit?: OrbitFlight; art?: DuelVolleyPlan['art']; curve?: number;
 };
-type ShotAppearance = Partial<Pick<Shot, 'tone' | 'dragon' | 'orbit' | 'art' | 'curve'>>;
+type ShotAppearance = Partial<Pick<Shot, 'tone' | 'dragon' | 'orbit' | 'art' | 'curve' | 'homing' | 'formPierce' | 'crescent'>>;
 type Turret = DuelPoint & { kind: 'turret' | 'clone' | 'node' | 'twin'; hp: number; maxHp: number; shotIn: number; timeLeft: number };
 type Glide = { origin: DuelPoint; target: DuelPoint; age: number };
 type TechniqueField = DuelPoint & { kind: 'poison' | 'formation'; radius: number; timeLeft: number; pulseIn: number };
@@ -119,7 +128,13 @@ export interface DuelHud {
   result: DuelResult | null;
 }
 
+type ActiveFormInk = { ink: FormInk; left: number; life: number };
+
 export interface DuelView {
+  formEffects: readonly ActiveFormInk[];
+  formNodes: readonly DuelPoint[];
+  arrayFocused: boolean;
+  natalHub: boolean;
   hud: DuelHud;
   playerStyle: DuelStyle;
   opponentStyle: DuelStyle;
@@ -260,6 +275,21 @@ export class DuelEngine {
   private savedByPill = false;
   private landedSwords = 0;
   private attackIn = .22;
+  private formEffects: ActiveFormInk[] = [];
+  private formNodes: DuelPoint[] = [];
+  private formStand = 0;
+  private formNodePulse = 0;
+  private formSlashes = 0;
+  private formWoundUntil = 0;
+  private formGuardUntil = 0;
+  private formSalvoUntil = 0;
+  private formIntent = 0;
+  private formTribulation = -Infinity;
+  private formCloudUntil = 0;
+  private formCloudPulse = 0;
+  private formVenomPulse = 0;
+  private formShock = new WeakMap<Actor | Turret, number>();
+  private formVenom = new Map<Actor | Turret, { stacks: number; until: number }>();
   private patternIn = 1.15;
   private blinkIn = 2.7;
   private turn = 0;
@@ -551,7 +581,9 @@ export class DuelEngine {
     return {
       hud: this.getHud(), playerStyle: this.stats.primaryStyle, opponentStyle: themes[this.challenger.arenaTheme],
       chief: this.stats.chief, chiefPoint: this.chiefPosition(player), chiefCast: this.chiefCast,
-      spiritPoint: this.stats.natalSpirit ? this.spiritPosition(player, reducedMotion ? 0 : this.elapsed) : null,
+      formEffects: this.formEffects, formNodes: this.formNodes, arrayFocused: this.arrayFocused,
+      natalHub: !!this.stats.natalSpirit,
+      spiritPoint: this.stats.natalSpirit && this.stats.combatForm.id !== 'orbit_array' ? this.spiritPosition(player, reducedMotion ? 0 : this.elapsed) : null,
       player, opponent: alpha === 1 ? this.opponent : atFrame(this.opponent, alpha),
       shots: alpha === 1 ? this.shots : this.shots.map((shot) => atFrame(shot, alpha)),
       turrets: this.turrets, hazards: this.hazardViews(),
@@ -619,8 +651,10 @@ export class DuelEngine {
     this.updateTurrets(dt);
     const spot = this.arena.advance(dt, this.player);
     if (spot) this.claimArenaSpot(spot);
+    this.advanceForm(dt, previous);
+    if (this.result) return;
     this.attackIn -= dt * (this.arena.swordEyeTime > 0 ? 1.60 : 1);
-    if (this.attackIn <= 0) this.fireSword();
+    if (this.attackIn <= 0) this.firePrimary();
     this.updateHazards(previous, dt, sliding);
     if (!this.result) this.updateShots(dt, sliding);
     if (sliding && this.dashTimeLeft === 0 && this.stats.style?.rebound && distance(this.player, this.opponent) < 145) {
@@ -831,11 +865,13 @@ export class DuelEngine {
       if (this.result) return;
     }
     const natal = this.stats.natalSpirit;
-    if (natal && Math.floor(this.elapsed / natal.interval) > Math.floor(previous / natal.interval)) {
+    if (natal && this.stats.combatForm.id !== 'orbit_array' && Math.floor(this.elapsed / natal.interval) > Math.floor(previous / natal.interval)) {
       const origin = this.spiritPosition(this.player, this.elapsed);
-      this.feedback.effect('parry', origin, 26, .28);
-      this.fire(origin, duelAngle(origin, this.opponent), 920, this.stats.swordDamage * natal.damageScale, 'ancient_sword', 11, { tone: 'critical', dragon: true });
-      this.masteryAcc += 1.5;
+      const target = this.formTarget(origin);
+      if (target) {
+        this.formAttack(origin, target, natal.damageScale);
+        this.masteryAcc += 1.5;
+      }
       if (this.result) return;
     }
     const gear = this.stats.gear;
@@ -906,7 +942,7 @@ export class DuelEngine {
     let speed = 0;
     if (target && range > 2) {
       this.facing = duelAngle(player, target);
-      speed = Math.min(manual ? 246 : 176, range * 14);
+      speed = Math.min(manual ? 246 : this.stats.combatForm.id === 'heavy_melee' ? 205 : 176, range * 14);
     }
     let vx = Math.cos(this.facing) * speed;
     let vy = Math.sin(this.facing) * speed;
@@ -956,14 +992,22 @@ export class DuelEngine {
     }
     const candidates = [this.player, ...Array.from({ length: 8 }, (_, i) =>
       confineDuelPoint(duelAlong(this.player, i * Math.PI / 4, 64)))];
+    const form = this.stats.combatForm.id;
+    const target = this.formTarget(this.player) ?? this.opponent;
+    const goal = form === 'flying_sword' ? 223 : formDistance(form);
+    const tangent = duelAngle(target, this.player) + Math.PI / 2;
     const score = (point: DuelPoint) => {
       const warning = hazards.some(({ shape }) => crossesDuelHazard(point, point, shape));
       const nearby = shots.some((shot) => segmentDistanceSquared(point.x, point.y, shot.x, shot.y,
         shot.x + shot.vx * .22, shot.y + shot.vy * .22) <= (PLAYER_RADIUS + shot.radius + 8) ** 2);
       const landmark = this.arena.spot;
-      return 150 * Number(warning) + 85 * Number(nearby) +
-        Math.abs(distance(point, this.opponent) - 223) * .20 + distance(point, this.player) * .18 +
-        (landmark ? distance(point, landmark) * .32 : 0);
+      const rangeWeight = form === 'heavy_melee' || form === 'venom_aura' ? .52 : .20;
+      const roaming = point !== this.player;
+      const strafe = form === 'venom_aura' ? Math.cos(duelAngle(this.player, point) - tangent) * distance(point, this.player) * .27 : 0;
+      const focusCost = form === 'orbit_array' && roaming ? 21 : 0;
+      return 150 * Number(warning) + (form === 'heavy_melee' ? 53 : 85) * Number(nearby) +
+        Math.abs(distance(point, target) - goal) * rangeWeight + distance(point, this.player) * .18 +
+        (landmark ? distance(point, landmark) * .32 : 0) + focusCost - strafe;
     };
     let best = candidates[0];
     let bestScore = score(best);
@@ -1120,7 +1164,7 @@ export class DuelEngine {
         return true;
       }
       turret.timeLeft -= dt;
-      if (turret.timeLeft <= 0) return false;
+      if (turret.timeLeft <= 0) { this.formVenom.delete(turret); return false; }
       if (this.staggerTimeLeft > 0) return true;
       turret.shotIn -= dt;
       if (turret.shotIn <= 0) {
@@ -1136,17 +1180,268 @@ export class DuelEngine {
     });
   }
 
-  private fireSword() {
-    this.attackIn += this.stats.swordInterval;
-    const target = this.turrets.reduce<DuelPoint | null>((closest, turret) =>
-      (!closest || distance(this.player, turret) < distance(this.player, closest)) ? turret : closest,
-      this.opponent.hp > 0 ? this.opponent : null);
-    if (!target) return;
-    const style = this.stats.style;
-    if (style?.heavySword && this.shots.some((shot) => shot.kind === 'sword')) return;
+  private get bloodRage() {
+    return this.player.hp < this.stats.maxHp * .5 || this.elapsed < this.formWoundUntil;
+  }
+
+  private get arrayFocused() {
+    return this.formStand >= ARRAY_FOCUS_TIME;
+  }
+
+  private get formAwakened() {
+    return this.stats.combatForm.venom.awakened || this.stats.toxicity >= VENOM_AWAKEN_TOXICITY;
+  }
+
+  private formInk(ink: FormInk, life = .38) {
+    if (this.formEffects.length >= 24) this.formEffects.shift();
+    this.formEffects.push({ ink, left: life, life });
+  }
+
+  private formTargets(): (Actor | Turret)[] {
+    return this.opponent.hp > 0 ? [this.opponent, ...this.turrets] : [...this.turrets];
+  }
+
+  private formTarget(origin: DuelPoint) {
+    let nearest: Actor | Turret | null = this.opponent.hp > 0 ? this.opponent : null;
+    let closest = nearest ? distance(origin, nearest) : Infinity;
+    for (const turret of this.turrets) {
+      const range = distance(origin, turret);
+      if (range < closest) {
+        closest = range;
+        nearest = turret;
+      }
+    }
+    return nearest;
+  }
+
+  private landForm(target: Actor | Turret, damage: number, impact: BossImpact) {
+    if (target.hp <= 0 || this.result) return;
+    if ('kind' in target) this.damageSummon(target, damage * this.damageBonus, impact.tone ?? 'normal');
+    else this.damageOpponent(damage, impact);
+  }
+
+  private firePrimary() {
+    const form = this.stats.combatForm.id;
+    const speed = form === 'heavy_melee' && this.bloodRage ? .73 : form === 'orbit_array' ? 1.22 : 1;
+    this.attackIn += this.stats.swordInterval * speed;
+    const target = this.formTarget(this.player);
+    if (target) this.formAttack(this.player, target);
+  }
+
+  private formAttack(origin: DuelPoint, target: Actor | Turret, scale = 1) {
+    const form = this.stats.combatForm;
+    const main = origin === this.player;
+    const angle = duelAngle(origin, target);
+    const range = distance(origin, target);
+    const base = this.stats.swordDamage * scale;
+    const color = COMBAT_FORMS[form.id].color;
+    switch (form.id) {
+      case 'flying_sword':
+        if (main && range < SWORD_GUARD_DISTANCE && this.formGuardUntil <= this.elapsed) {
+          this.formGuardUntil = this.elapsed + 1.25;
+          this.formInk({ ...origin, art: 'sweep', color, radius: SWORD_GUARD_DISTANCE, arc: form.sword.guardArc, angle });
+          for (const victim of this.formTargets()) {
+            if (!insideSweep(origin, victim, angle, SWORD_GUARD_DISTANCE, form.sword.guardArc)) continue;
+            const damage = base * form.sword.guardDamage * (this.stats.critMultiplier ?? 1.65);
+            if (victim === this.opponent) {
+              this.hitWithSword({ damage, tone: 'critical', dragon: false }, origin);
+              if (!this.opponentGlide) {
+                const away = duelAngle(origin, victim);
+                this.opponent.vx += Math.cos(away) * 180;
+                this.opponent.vy += Math.sin(away) * 180;
+              }
+            } else this.landForm(victim, damage, { tone: 'critical', source: origin });
+          }
+        }
+        this.fireSword(origin, target, base, main);
+        break;
+      case 'heavy_melee': {
+        const raging = this.bloodRage;
+        const tone = raging ? 'red' : 'critical';
+        const pigment = raging ? '#f17467' : color;
+        const reach = form.melee.radius * (raging ? 1.35 : 1);
+        const tip = duelAlong(origin, angle, 27);
+        inkSynth.playSwordSwing();
+        if (range > MELEE_WAVE_DISTANCE || range > reach + 27 + ENEMY_RADIUS) {
+          this.fire(origin, angle, 645, base * .67, 'sword', 18, { tone, crescent: pigment, formPierce: 2 });
+          break;
+        }
+        const quake = main && ++this.formSlashes % 3 === 0;
+        this.formInk({ ...tip, art: 'sweep', color: pigment, radius: reach, arc: form.melee.arc, angle });
+        if (quake) this.formInk({ ...tip, art: 'quake', color: pigment, radius: reach * 1.23 }, .45);
+        let dealt = 0;
+        for (const victim of this.formTargets()) {
+          if (!insideSweep(tip, victim, angle, reach + ENEMY_RADIUS, form.melee.arc) &&
+              !(quake && distance(tip, victim) < reach * 1.23)) continue;
+          const before = victim.hp;
+          const poise = .034 * form.melee.poise * (quake ? 1.5 * form.melee.quakePoise : 1);
+          if (victim === this.opponent) this.hitWithSword({ damage: base * 1.08, tone, dragon: false }, origin, poise);
+          else this.landForm(victim, base * 1.08, { tone, source: origin });
+          if (quake) this.landForm(victim, base * .55, { tone, source: origin, trueDamage: true });
+          dealt += before - Math.max(0, victim.hp);
+        }
+        if (main && dealt > 0) {
+          this.hitstopTicks = quake ? 5 : 2;
+          this.player.hp = Math.min(this.stats.maxHp, this.player.hp + Math.min(this.stats.maxHp, dealt) * form.melee.leech * (raging ? 2.1 : 1));
+        }
+        break;
+      }
+      case 'thunder_cast': {
+        const power = base * (this.stats.thunderPower ?? 1) * .88;
+        const struck = new Set([target]);
+        this.formInk({ ...target, art: 'bolt', color, radius: 5 });
+        this.formThunderHit(target, power);
+        let previous = target;
+        for (let i = 0; i < form.thunder.jumps && !this.result; i++) {
+          const next = this.formTargets().filter((item) => !struck.has(item))
+            .sort((a, b) => distance(previous, a) - distance(previous, b))[0];
+          if (!next || distance(previous, next) > 210) break;
+          this.formInk({ ...previous, art: 'chain', to: position(next), color, radius: 3 });
+          this.formThunderHit(next, power * .82 ** (i + 1));
+          struck.add(next);
+          previous = next;
+        }
+        if (struck.size === 1 && target === this.opponent) {
+          for (let i = 0; i < form.thunder.returns && target.hp > 0; i++) {
+            this.formInk({ x: target.x + (i ? 55 : -55), y: target.y - 35, art: 'chain', to: position(target), color, radius: 3 });
+            this.formThunderHit(target, power * .43);
+          }
+        }
+        if (main && range < 88 && this.formGuardUntil <= this.elapsed) {
+          this.formGuardUntil = this.elapsed + 1.5;
+          this.formInk({ ...origin, art: 'quake', radius: 96, color });
+          for (const victim of this.formTargets()) {
+            if (distance(origin, victim) > 96) continue;
+            this.formThunderHit(victim, power * .42);
+            if (victim === this.opponent && !this.opponentGlide) {
+              const away = duelAngle(origin, victim);
+              this.opponent.vx += Math.cos(away) * 115;
+              this.opponent.vy += Math.sin(away) * 115;
+            }
+          }
+        }
+        inkSynth.playThunder();
+        break;
+      }
+      case 'venom_aura': {
+        const radius = form.venom.radius * (this.formAwakened ? 1.26 : 1) * (main ? 1 : .74);
+        const pigment = this.formAwakened ? '#b276dd' : color;
+        const art = this.formAwakened ? 'dark_venom' : 'venom';
+        const aroundTarget = range <= radius * 1.48 + 18;
+        this.formInk({ ...origin, art, radius, color: pigment }, .58);
+        if (aroundTarget) this.formInk({ ...target, art, radius: radius * .48, color: pigment }, .53);
+        for (const victim of this.formTargets()) {
+          if (distance(origin, victim) > radius && (!aroundTarget || distance(target, victim) > radius * .48)) continue;
+          this.markFormVenom(victim, 1);
+          this.formVenomHit(victim, base * (this.stats.poisonPower ?? 1) * .63);
+        }
+        break;
+      }
+      case 'orbit_array': {
+        if (!main) break;
+        const focused = this.arrayFocused;
+        const stars = this.formNodes;
+        const lead = stars.reduce((nearest, node) => distance(node, target) < distance(nearest, target) ? node : nearest, stars[0]);
+        const to = duelAlong(lead, duelAngle(lead, target), 975);
+        this.formInk({ ...lead, art: 'beam', to, radius: focused ? 9 : 4, color });
+        for (const victim of this.formTargets()) {
+          if (!beamTouches(lead, to, victim, ENEMY_RADIUS + (focused ? 12 : 5))) continue;
+          this.landForm(victim, base * (focused ? form.orbit.focus : 1), { tone: 'critical', source: lead, poise: focused ? .065 : .019 });
+        }
+        break;
+      }
+    }
+  }
+
+  private formThunderHit(target: Actor | Turret, power: number) {
+    if (target.hp <= 0 || this.result) return;
+    const stacks = (this.formShock.get(target) ?? 0) + 1;
+    if (stacks < 5) this.formShock.set(target, stacks);
+    else this.formShock.delete(target);
+    this.landForm(target, power, { tone: 'thunder', poise: .022 });
+    if (stacks < 5 || target.hp <= 0 || this.result) return;
+    const color = COMBAT_FORMS.thunder_cast.color;
+    this.formInk({ ...target, art: 'bolt', color, radius: 13 }, .52);
+    this.feedback.number(target, '九霄劫雷', 'thunder');
+    if (target === this.opponent && this.cast?.plan.interruptible) this.interruptCast(.25);
+    this.landForm(target, power * 2.4, { tone: 'thunder', poise: .13, trueDamage: true });
+    if (this.elapsed - this.formTribulation < 6) this.formCloudUntil = this.elapsed + this.stats.combatForm.thunder.cloudSeconds;
+    this.formTribulation = this.elapsed;
+  }
+
+  private markFormVenom(target: Actor | Turret, add: number) {
+    const previous = this.formVenom.get(target);
+    const stacks = previous && previous.until > this.elapsed ? previous.stacks : 0;
+    this.formVenom.set(target, { stacks: Math.min(6, stacks + add), until: this.elapsed + 3 });
+    if (target === this.opponent) this.venomStacks = Math.min(6, this.venomStacks + add);
+  }
+
+  private formVenomHit(target: Actor | Turret, damage: number) {
+    const before = target.hp;
+    this.landForm(target, damage, { tone: 'poison', poise: .017 });
+    const cap = this.stats.maxHp * .28;
+    if (this.formAwakened && before > target.hp && this.starBattle.shield < cap) {
+      this.grantShield(Math.min(cap, this.starBattle.shield + (before - Math.max(0, target.hp)) * .09), 'shell');
+    }
+  }
+
+  private burstFormVenom(target: Actor | Turret) {
+    this.formShock.delete(target);
+    const poison = this.formVenom.get(target);
+    this.formVenom.delete(target);
+    if (!poison || poison.until <= this.elapsed) return;
+    const radius = this.stats.combatForm.venom.burstRadius * (this.formAwakened ? 1.26 : 1);
+    const color = this.formAwakened ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
+    this.formInk({ ...target, art: this.formAwakened ? 'dark_venom' : 'venom', radius, color }, .54);
+    const power = this.stats.swordDamage * (this.stats.poisonPower ?? 1) *
+      (.38 + .24 * poison.stacks) * this.stats.combatForm.venom.burstScale;
+    for (const victim of this.formTargets()) {
+      if (victim.hp <= 0 || distance(target, victim) > radius) continue;
+      this.markFormVenom(victim, Math.max(1, poison.stacks - 1));
+      this.formVenomHit(victim, power);
+    }
+  }
+
+  private advanceForm(dt: number, previous: DuelPoint) {
+    this.formEffects = this.formEffects.filter((effect) => (effect.left -= dt) > 0);
+    const { combatForm: form } = this.stats;
+    if (form.id === 'orbit_array') {
+      const threatened = this.hazards.some(({ shape }) => crossesDuelHazard(this.player, this.player, shape));
+      const stationary = distance(previous, this.player) < .018 && !this.manualTarget() && !this.dashTimeLeft;
+      this.formStand = !threatened && stationary ? this.formStand + dt : 0;
+      this.formNodes = orbitNodes(this.player, this.elapsed, form.orbit.count + Number(!!this.stats.natalSpirit), this.arrayFocused);
+      if ((this.formNodePulse -= dt) <= 0) {
+        this.formNodePulse = .18;
+        for (const victim of this.formTargets()) {
+          if (this.formNodes.some((node) => distance(node, victim) <= 26)) {
+            this.landForm(victim, this.stats.swordDamage * .24, { tone: 'normal', poise: .014 });
+          }
+        }
+      }
+    } else if (form.id === 'thunder_cast' && this.formCloudUntil > this.elapsed && (this.formCloudPulse -= dt) <= 0) {
+      this.formCloudPulse = .55;
+      const color = COMBAT_FORMS.thunder_cast.color;
+      this.formInk({ x: this.player.x, y: this.player.y - 54, art: 'cloud', radius: 68, color }, .63);
+      const target = this.formTarget(this.player);
+      if (target && distance(this.player, target) < 300) {
+        this.formInk({ ...target, art: 'bolt', radius: 7, color });
+        this.formThunderHit(target, this.stats.swordDamage * (this.stats.thunderPower ?? 1) * .57);
+      }
+    } else if (form.id === 'venom_aura' && (this.formVenomPulse -= dt) <= 0) {
+      this.formVenomPulse = .44;
+      for (const [target, poison] of this.formVenom) {
+        if (poison.until <= this.elapsed || target.hp <= 0) this.formVenom.delete(target);
+        else this.formVenomHit(target, this.stats.swordDamage * (this.stats.poisonPower ?? 1) * .17 * poison.stacks);
+      }
+    }
+  }
+
+  private fireSword(origin: DuelPoint, target: DuelPoint, power: number, main: boolean) {
     inkSynth.playSwordSwing();
-    const aim = duelAngle(this.player, target);
-    const count = style?.heavySword ? 1 : 1 + (style?.extraSwords ?? 0);
+    const aim = duelAngle(origin, target);
+    const { style, combatForm, primarySwords } = this.stats;
+    const salvo = main && this.formSalvoUntil > this.elapsed;
+    const count = salvo ? Math.min(7, primarySwords + 4) : main ? Math.max(primarySwords, 1 + (style?.extraSwords ?? 0)) : 3;
     const chance = this.stats.critChance ?? 0;
     const multiplier = this.stats.critMultiplier ?? 1.65;
     const critical = chance > 0 && Math.random() < chance;
@@ -1156,10 +1451,13 @@ export class DuelEngine {
     this.gearBattle.redDash = false;
     const tone = redDash || (critical && this.stats.stars?.redCrit) ? 'red' : critical ? 'critical' : 'normal';
     const dragon = this.gearBattle.dragon > 0;
-    const damage = this.stats.swordDamage * critDamage * (redDash ? 3.5 : 1) * (1 + fury) / count ** .65;
+    const damage = power * critDamage * (redDash ? 3.5 : 1) * (1 + fury) / count ** (salvo ? .63 : .8);
+    const pierce = combatForm.sword.pierce + (salvo ? 3 : 0);
     for (let i = 0; i < count; i++) {
-      this.fire(this.player, aim + (i - (count - 1) / 2) * .045, 680, damage, 'sword',
-        (style?.heavySword ? 14 : dragon ? 9 : 4) + (this.arena.swordEyeTime > 0 ? 3 : 0), { tone, dragon });
+      const spread = i - (count - 1) / 2;
+      this.fire(origin, aim + spread * (salvo ? .06 : .09), 680, damage, 'sword',
+        (salvo ? 6 : dragon ? 9 : 4) + (this.arena.swordEyeTime > 0 ? 3 : 0),
+        { tone, dragon, homing: !salvo, formPierce: pierce });
     }
   }
 
@@ -1190,7 +1488,15 @@ export class DuelEngine {
     shot.prevY = shot.y;
     const hostile = isHostile(shot);
     if (hostile && this.starBattle.frozen) return true;
-    if (!hostile && shot.kind !== 'sword' && shot.kind !== 'skill') {
+    if (shot.homing) {
+      const aim = duelAngle(shot, this.formTarget(shot) ?? this.opponent);
+      const angle = Math.atan2(shot.vy, shot.vx);
+      const delta = Math.atan2(Math.sin(aim - angle), Math.cos(aim - angle));
+      const turn = angle + delta * Math.min(1, dt * 8);
+      const speed = Math.hypot(shot.vx, shot.vy);
+      shot.vx = Math.cos(turn) * speed;
+      shot.vy = Math.sin(turn) * speed;
+    } else if (!hostile && shot.kind !== 'sword' && shot.kind !== 'skill') {
       const aim = duelAngle(shot, this.opponent);
       const speed = Math.hypot(shot.vx, shot.vy);
       shot.vx = Math.cos(aim) * speed;
@@ -1209,6 +1515,11 @@ export class DuelEngine {
       shot.y += shot.vy * dt;
     }
     if (hostile) {
+      if (shot.kind === 'enemy' && !shot.art && this.formNodes.some((node) => this.shotHitsSpot(shot, node, 10))) {
+        this.rage = Math.min(100, this.rage + this.stats.combatForm.orbit.charge);
+        this.formInk({ ...shot, art: 'quake', radius: 22, color: COMBAT_FORMS.orbit_array.color }, .23);
+        return false;
+      }
       if (shotContacts(shot, this.player, PLAYER_RADIUS)) {
         if (sliding) {
           this.perfectDodge();
@@ -1224,7 +1535,7 @@ export class DuelEngine {
         this.arena.spot = null;
         this.claimArenaSpot(crystal);
       }
-      const piercing = shot.dragon || shot.kind === 'skill';
+      const piercing = shot.dragon || shot.kind === 'skill' || (shot.formPierce ?? 0) > 0;
       if (this.turrets.length) {
         const turret = this.turrets.find((target) =>
           !shot.passedTurrets?.has(target) && this.shotHitsSpot(shot, target, TURRET_RADIUS));
@@ -1232,11 +1543,12 @@ export class DuelEngine {
           this.hitTurret(turret, shot);
           if (this.result || !piercing) return false;
           (shot.passedTurrets ??= new Set()).add(turret);
+          if (shot.formPierce) shot.formPierce--;
         }
       }
       if (this.opponent.hp > 0 && !shot.pastOpponent && shotContacts(shot, this.opponent, ENEMY_RADIUS)) {
         const source = { x: shot.prevX, y: shot.prevY };
-        if (shot.kind === 'sword') this.hitWithSword(shot, source);
+        if (shot.kind === 'sword') this.hitWithSword(shot, source, shot.crescent ? .026 : undefined);
         else this.damageOpponent(shot.damage, {
           source, tone: shot.tone,
           poise: shot.kind === 'parry' ? .30 : shot.kind === 'ancient_sword' ? .35 : shot.kind === 'counter' ? .24 :
@@ -1244,6 +1556,7 @@ export class DuelEngine {
         });
         if (!piercing) return false;
         shot.pastOpponent = true;
+        if (shot.formPierce) shot.formPierce--;
       }
     }
     return !returned && shot.x >= -30 && shot.x <= DUEL_WIDTH + 30 && shot.y >= -30 && shot.y <= DUEL_HEIGHT + 30;
@@ -1282,6 +1595,7 @@ export class DuelEngine {
     }
     if (turret.hp > 0) return;
     this.turrets = this.turrets.filter((item) => item !== turret);
+    this.burstFormVenom(turret);
     if (turret.kind === 'clone') this.depletePoise(.17);
     if (turret.kind === 'twin' && this.opponent.hp === 0) this.finish('victory');
     if (turret.kind === 'node') {
@@ -1303,9 +1617,19 @@ export class DuelEngine {
     this.rage = Math.min(100, this.rage + 2);
   }
 
-  private hitWithSword(shot: Shot, from: DuelPoint) {
+  private hitWithSword(shot: Pick<Shot, 'damage' | 'tone' | 'dragon'>, from: DuelPoint, formPoise?: number) {
+    const form = this.stats.combatForm;
+    if (form.id === 'flying_sword' && this.elapsed >= this.formSalvoUntil) {
+      this.formIntent += shot.tone === 'critical' || shot.tone === 'red' ? 3 : 1;
+      if (this.formIntent >= Math.max(3, 8 - (this.stats.techCombat?.swordIntentDrop ?? 0))) {
+        this.formIntent = 0;
+        this.formSalvoUntil = this.elapsed + form.sword.salvoSeconds;
+        this.feedback.number(this.player, '万剑归宗', 'parry');
+        this.formInk({ ...this.player, art: 'sweep', radius: 81, color: COMBAT_FORMS.flying_sword.color });
+      }
+    }
     const style = this.stats.style;
-    const reflect = this.reflectTimeLeft > 0 && !style?.heavySword && !this.medicine.pierce;
+    const reflect = this.reflectTimeLeft > 0 && form.id !== 'heavy_melee' && !this.medicine.pierce;
     if (reflect) this.fire(this.opponent,
       duelAngle(this.opponent, this.player), 345, this.challenger.damage * 1.1, 'reflection', 6);
     this.rage = Math.min(100, this.rage + 4);
@@ -1344,7 +1668,7 @@ export class DuelEngine {
     this.damageOpponent(totalDmg,
     {
       tone: starCrit && stars?.redCrit ? 'red' : shot.tone, source: from, poison: poison + gearPoison,
-      poise: (reflect ? .004 : this.turrets.some(({ kind }) => kind === 'clone') ? .055 : .012) *
+      poise: (reflect ? .004 : formPoise ?? (this.turrets.some(({ kind }) => kind === 'clone') ? .055 : .012)) *
         (this.stats.singularities?.swordExecution ? 2.5 : 1),
       execute: this.stats.singularities?.swordExecution,
     });
@@ -1470,7 +1794,11 @@ export class DuelEngine {
   private hitPlayer(damage: number, source: DuelPoint, poison = false) {
     if (this.hitGrace > 0 || damage <= 0) return;
     const dr = Math.min(.78, this.stats.damageReduction + (this.boons.has('low_hp_poise') && this.player.hp < this.stats.maxHp * .6 ? .15 : 0));
-    const reduced = damage * (1 - dr);
+    const melee = this.stats.combatForm;
+    const near = melee.id === 'heavy_melee' ? this.formTarget(this.player) : null;
+    const guarded = near && distance(this.player, near) <= MELEE_WAVE_DISTANCE;
+    const reduced = damage * (1 - dr) * (guarded ? 1 - melee.melee.guard : 1);
+    if (reduced >= this.stats.maxHp * .13) this.formWoundUntil = this.elapsed + 3;
     this.hitGrace = .34;
     if (this.bodyWardLeft > 0) {
       this.feedback.effect('ripple', this.player, 110, .36);
@@ -1577,6 +1905,8 @@ export class DuelEngine {
       if (poisonPart > 0) this.feedback.number({ x: this.opponent.x + 18, y: this.opponent.y + 12 }, poisonPart, 'poison');
     }
     if (this.opponent.hp <= 0) {
+      this.burstFormVenom(this.opponent);
+      if (this.result) return;
       if (!this.turrets.some(({ kind }) => kind === 'twin')) {
         this.finish('victory');
       } else {

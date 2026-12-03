@@ -255,10 +255,10 @@ export function drawEnemyShots(ctx: CanvasRenderingContext2D, shots: readonly En
 
 export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
   vx: number; vy: number; tailX: number; tailY: number; bendX: number; bendY: number;
-  critCount: number; count: number; heavy?: boolean;
+  critCount: number; count: number;
 }) {
   const critical = sword.critCount > 0;
-  const width = sword.heavy ? 3 : Math.min(2.2, 1 + .16 * (sword.count - 1));
+  const width = Math.min(2.2, 1 + .16 * (sword.count - 1));
   const { x, y, vx, vy } = sword;
   ctx.strokeStyle = critical ? '#e3a74c6b' : '#60d7c066';
   ctx.lineWidth = 5 * width;
@@ -273,7 +273,7 @@ export function drawSword(ctx: CanvasRenderingContext2D, sword: Vec2 & {
   const speed = Math.sqrt(vx * vx + vy * vy) || 1;
   const ux = vx / speed;
   const uy = vy / speed;
-  const tip = sword.heavy ? 32 : critical ? 20 : 17;
+  const tip = critical ? 20 : 17;
   const edge = (critical ? 4 : 3) * width;
   ctx.fillStyle = critical ? '#e3a74c' : '#60d7c0';
   ctx.beginPath();
@@ -533,7 +533,7 @@ export function drawHazardLabel(ctx: CanvasRenderingContext2D, { kind, origin, t
 }
 
 export type FormInk = Vec2 & {
-  art: 'sweep' | 'crescent' | 'quake' | 'bolt' | 'chain' | 'cloud' | 'venom' | 'beam';
+  art: 'sweep' | 'crescent' | 'quake' | 'bolt' | 'chain' | 'cloud' | 'venom' | 'dark_venom' | 'beam';
   radius: number;
   color: string;
   angle?: number;
@@ -566,6 +566,16 @@ export function drawFormInk(ctx: CanvasRenderingContext2D, ink: FormInk, alpha: 
     ctx.strokeStyle = '#fff1d1';
     ctx.lineWidth = 1.7;
     ctx.stroke();
+    ctx.strokeStyle = color;
+    for (let i = 0; i < 5; i++) {
+      const start = turn - half + arc * i / 6;
+      const brushArc = arc * (.12 + i * .017);
+      ctx.globalAlpha = alpha * (.24 + i * .07);
+      ctx.lineWidth = 1 + i * .75;
+      ctx.beginPath();
+      ctx.arc(x, y, reach * (1.035 + i * .012), start, start + brushArc);
+      ctx.stroke();
+    }
   } else if (art === 'chain' || art === 'bolt' || art === 'beam') {
     const start = art === 'bolt' ? { x: x - 38, y: y - 235 } : { x, y };
     const end = art === 'bolt' ? { x, y } : to!;
@@ -594,8 +604,9 @@ export function drawFormInk(ctx: CanvasRenderingContext2D, ink: FormInk, alpha: 
     const reach = radius * (1 - .28 * alpha);
     const cloud = art === 'cloud';
     const halo = ctx.createRadialGradient(x, y, 0, x, y, reach);
-    halo.addColorStop(0, color + (cloud ? '78' : '20'));
-    halo.addColorStop(.76, color + '28');
+    const darkVenom = art === 'dark_venom';
+    halo.addColorStop(0, darkVenom ? '#160c28d0' : color + (cloud ? '78' : '20'));
+    halo.addColorStop(.76, darkVenom ? '#321442b0' : color + '28');
     halo.addColorStop(1, color + '00');
     ctx.fillStyle = halo;
     ctx.beginPath();
@@ -612,7 +623,7 @@ export function drawFormInk(ctx: CanvasRenderingContext2D, ink: FormInk, alpha: 
       else ctx.lineTo(px, py);
     }
     ctx.stroke();
-    if (art === 'venom') {
+    if (art === 'venom' || darkVenom) {
       ctx.fillStyle = color;
       for (let i = 0; i < 7; i++) {
         const theta = i * Math.PI * 2 / 7 + alpha;
