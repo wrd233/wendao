@@ -23,7 +23,7 @@ import {
 import type { BossHazard } from './bossHazards';
 import { canvasTextPoint, drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
 import type { EnemyShot, InkParticle } from './InkRenderer';
-import { damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
+import { AUTO_REROLL_BELOW, chooseEncounterForAuto, chooseTowerEventForAuto, scoreBoonForAuto, damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
 
 interface Enemy {
@@ -123,7 +123,9 @@ export interface CombatCallbacks {
 
 export const ARENA_WIDTH = 800;
 export const ARENA_HEIGHT = 480;
-const AUTO_CHOICE_SECONDS = 8;
+const AUTO_CHOICE_SECONDS = 4;
+const AUTO_EVENT_SECONDS = 5;
+const MANUAL_EVENT_SECONDS = 18;
 const MAX_CHAIN_DEPTH = 6;
 const MAX_SWORDS = 112;
 const MAX_EFFECTS = 40;
@@ -281,7 +283,8 @@ export class CombatEngine {
   private orbs: DropOrb[] = [];
 
   private towerEvent: TowerEventOffer | null = null;
-  private towerEventSeconds = 0;
+  private towerEventAge = 0;
+  private autoRerolled = false;
   private nextEventWave = 0;
   private lastTowerEventId: string | null = null;
   private activeBoons: RoguelikeBoon[] = [];
@@ -512,11 +515,11 @@ export class CombatEngine {
     this.emitHud();
   }
 
-  public pickEncounter(choiceId: string): void {
+  public pickEncounter(choiceId: string): boolean {
     const event = this.encounter;
     const choice = event?.choices.find((option) => option.id === choiceId);
-    if (!event || !choice || !this.isChoosing() || encounterLock(choice, this.callbacks.getProfile())) return;
-    if (choice.costStones && !this.callbacks.spendEncounterStones(choice.costStones)) return;
+    if (!event || !choice || !this.isChoosing() || encounterLock(choice, this.callbacks.getProfile())) return false;
+    if (choice.costStones && !this.callbacks.spendEncounterStones(choice.costStones)) return false;
     const { succeeded, reward } = resolveEncounter(choice);
     const boon = reward.boonId ? BOON_MAP[reward.boonId] : undefined;
     if (boon && !this.activeBoons.some(({ id }) => id === boon.id)) this.activeBoons.push(boon);
@@ -531,11 +534,43 @@ export class CombatEngine {
     this.encounterOutcome = `${event.name} · ${choice.name}${choice.chance !== undefined ? (succeeded ? '成功' : '失利') : ''}`;
     this.settleWaveLoot();
     this.resumeAfterChoice();
+    return true;
+  }
+
+  private autoChoiceContext() {
+    return {
+      profile: this.callbacks.getProfile(),
+      boons: this.activeBoons,
+      health: this.playerHp / this.playerMaxHp,
+    };
+  }
+
+  private bestAutoBoon() {
+    const context = this.autoChoiceContext();
+    return this.pendingBoonChoices.map((boon) => ({ boon, score: scoreBoonForAuto(boon, context) }))
+      .sort((a, b) => b.score - a.score)[0];
+  }
+
+  private takeAutoChoice(): void {
+    if (this.encounter) {
+      const choice = chooseEncounterForAuto(this.encounter.choices, this.autoChoiceContext());
+      if (!choice || !this.pickEncounter(choice.id)) this.resumeAfterChoice();
+      return;
+    }
+    const best = this.bestAutoBoon();
+    if (!best) return;
+    if (!this.autoRerolled && this.pendingBoonChoices.length === 3 && best.score < AUTO_REROLL_BELOW &&
+        this.hasRerollChoice && this.rerollsUsed < this.rerollsAllowed) {
+      this.autoRerolled = true;
+      this.rerollBoons();
+    } else {
+      this.pickBoon(best.boon.id);
+    }
   }
 
   public pickTowerEvent(wave: number, choiceIndex: 0 | 1 | null): void {
     const offer = this.towerEvent;
-    if (!offer || offer.wave !== wave || !this.isFighting()) return;
+    if (!offer || offer.wave !== wave || !this.running || this.suspended) return;
     this.towerEvent = null;
     if (choiceIndex !== null) {
       const choice = offer.event.choices[choiceIndex];
@@ -560,7 +595,7 @@ export class CombatEngine {
     this.nextEventWave = this.wave + 4;
     this.towerEvent = rollTowerEvent(this.wave, this.lastTowerEventId, this.activeBoons);
     this.lastTowerEventId = this.towerEvent.event.id;
-    this.towerEventSeconds = 18;
+    this.towerEventAge = 0;
     inkSynth.playEventCard();
   }
 
@@ -569,6 +604,7 @@ export class CombatEngine {
   }
 
   private openBoonChoices(): void {
+    this.autoRerolled = false;
     const profile = this.callbacks.getProfile();
     this.rerollsAllowed = profile.boonRerolls ?? 0;
     this.pendingBoonChoices = rollBoonChoices(this.wave, profile, this.activeBoons);
@@ -782,6 +818,16 @@ export class CombatEngine {
     const dt = Math.max(0, Math.min(0.05, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
+    const offer = this.towerEvent;
+    if (offer && !this.suspended) {
+      this.towerEventAge += dt;
+      if (this.controlMode === 'auto_pilot' && this.towerEventAge >= AUTO_EVENT_SECONDS) {
+        this.pickTowerEvent(offer.wave, chooseTowerEventForAuto(offer, this.autoChoiceContext()));
+      } else if (this.controlMode === 'manual_kite' && this.isFighting() && this.towerEventAge >= MANUAL_EVENT_SECONDS) {
+        this.pickTowerEvent(offer.wave, null);
+      }
+    }
+
     const fighting = this.isFighting();
     if (fighting) {
       this.update(dt);
@@ -789,8 +835,7 @@ export class CombatEngine {
       const before = Math.ceil(this.autoChoiceTimeLeft);
       this.autoChoiceTimeLeft = Math.max(0, this.autoChoiceTimeLeft - dt);
       if (this.autoChoiceTimeLeft === 0) {
-        if (this.encounter) this.pickEncounter(this.encounter.choices[0].id);
-        else if (this.pendingBoonChoices[0]) this.pickBoon(this.pendingBoonChoices[0].id);
+        this.takeAutoChoice();
       } else if (Math.ceil(this.autoChoiceTimeLeft) !== before) {
         this.emitHud();
       }
@@ -814,10 +859,6 @@ export class CombatEngine {
   }
 
   private update(dt: number): void {
-    if (this.towerEvent && (this.towerEventSeconds -= dt) <= 0) {
-      this.towerEvent = null;
-      this.emitHud();
-    }
     const stats = this.getEffectiveCombatStats();
     const seals = stats.singularities;
     if (seals && (seals.goldRain || seals.elders.length) && (this.sealPulseTimer -= dt) <= 0) {
@@ -1860,6 +1901,7 @@ export class CombatEngine {
       activeBoons: [...this.activeBoons],
       pendingBoonChoices: [...this.pendingBoonChoices],
       openingPicksLeft: this.openingPicksLeft,
+      autoBoonId: this.isChoosing() && this.controlMode === 'auto_pilot' ? this.bestAutoBoon()?.boon.id : undefined,
       boonRerollsLeft: !this.pausedForBoon || this.encounter || !this.hasRerollChoice
         ? 0 : Math.max(0, this.rerollsAllowed - this.rerollsUsed),
       boss: bosses[0] ?? null, bosses,

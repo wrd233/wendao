@@ -248,7 +248,7 @@ body { min-height: 0; }
   display: grid; place-items: center; width: 2.65rem; height: 2.65rem; border: 1px solid #af9e729a; border-radius: 50%;
   background: radial-gradient(ellipse at 52% 28%, #49685b, #1f3134 72%); box-shadow: inset 0 0 0 3px #18222791, 0 .2rem .6rem #08141b91;
 }
-.scene-seal:hover > span, .scene-seal[data-ready="true"] > span { border-color: #edc882; color: #ffe6ad; box-shadow: 0 0 .8rem #e5b95c40; }
+.scene-seal:not(:disabled):hover > span, .scene-seal[data-ready="true"] > span { border-color: #edc882; color: #ffe6ad; box-shadow: 0 0 .8rem #e5b95c40; }
 .flow-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .33rem; width: min(100%, 30rem); }
 .flow-controls .flow-button { min-height: 2.28rem; padding-inline: .44rem; }
 .meridian-reading { display: grid; min-height: 3.3rem; gap: .16rem; font-size: .81rem; color: var(--ink-soft); }
@@ -4154,15 +4154,15 @@ body { min-height: 0; }
   box-shadow: 0 0 1.2rem rgba(242, 190, 82, .45), inset 0 0 .65rem rgba(255, 224, 148, .28);
   cursor: pointer;
   animation: hub-orb-pop .28s cubic-bezier(.22, 1, .36, 1) both;
-  transition: transform .16s ease, box-shadow .16s ease;
+  transition: opacity .2s ease, transform .16s ease, box-shadow .16s ease;
 }
 
-.hub-temper-orb:hover {
+.hub-temper-orb:not(:disabled):hover {
   transform: translateY(-50%) scale(1.07);
   box-shadow: 0 0 1.6rem rgba(245, 198, 92, .68);
 }
 
-.hub-temper-orb:active {
+.hub-temper-orb:not(:disabled):active {
   transform: translateY(-50%) scale(.95);
 }
 
@@ -4608,8 +4608,8 @@ body { min-height: 0; }
     animation: none;
   }
 
-  .hub-temper-orb:hover,
-  .hub-temper-orb:active {
+  .hub-temper-orb:not(:disabled):hover,
+  .hub-temper-orb:not(:disabled):active {
     transform: scale(1.04);
   }
 
@@ -8615,3 +8615,10 @@ body { min-height: 0; }
   .hub-landmark-menu.show-all .hub-landmark-name { overflow: hidden; text-overflow: ellipsis; }
   .hub-landmark-menu.show-all .hub-landmark-icon { flex: none; }
 }
+
+.scene-seal:disabled, .hub-temper-orb:disabled {
+  opacity: .48;
+  cursor: default;
+  box-shadow: none;
+}
+.scene-seal { transition: opacity .2s ease; }

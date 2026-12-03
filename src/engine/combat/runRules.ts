@@ -1,9 +1,10 @@
 import { pickWeighted } from '../../utils/random';
 import { WISH_WEIGHT } from '../../data/gacha';
-import { ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
+import { BOON_MAP, ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
 import type { TowerSegmentRule } from '../../data/roguelike';
+import type { TowerEventOffer } from '../../data/towerEvents';
 import type { ArchetypeTag } from '../../types/game';
-import type { CombatProfile, EncounterChoice, RoguelikeBoon } from '../../types/combat';
+import type { CombatProfile, EncounterChoice, EncounterReward, RoguelikeBoon } from '../../types/combat';
 
 const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
 
@@ -86,4 +87,63 @@ export function damageInSegment(segment: TowerSegmentRule, raw: number, maxHp: n
   if (kind === 'poison') damage *= 1 - segment.poisonResist * ward;
   if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) damage *= .45 + .55 * wardBreak;
   return Math.max(1, damage);
+}
+
+const AUTO_RARITY = { common: 1, rare: 2, epic: 5, mythic: 8 };
+export const AUTO_REROLL_BELOW = 5;
+
+interface AutoChoiceContext {
+  profile: CombatProfile;
+  boons: readonly RoguelikeBoon[];
+  health: number;
+}
+
+export function scoreBoonForAuto(boon: RoguelikeBoon, { profile, boons, health }: AutoChoiceContext): number {
+  const sameSchool = (tag: ArchetypeTag) => tag === boon.archetype && tag !== 'universal';
+  const build = profile.archetypes.filter(sameSchool).length;
+  const synergy = boons.filter((owned) => sameSchool(owned.archetype) ||
+    owned.effect.triggers?.some((trigger) => boon.effect.triggers?.includes(trigger))).length;
+  const survival = boon.effect.waveHeal || boon.effect.triggers?.includes('combat_leech');
+  return AUTO_RARITY[boon.rarity] + Math.min(3, build) * 2 +
+    (sameSchool(profile.wishArchetype ?? 'universal') ? 5 : 0) +
+    (health < .55 && survival ? 12 : 0) + Math.min(3, synergy);
+}
+
+function healValue(heal: number, health: number) {
+  return heal >= 0 ? Math.min(1 - health, heal) * (health < .7 ? 42 : 16) : heal * 30;
+}
+
+export function chooseEncounterForAuto(choices: readonly EncounterChoice[], context: AutoChoiceContext) {
+  function rewardValue(reward: EncounterReward) {
+    const boon = reward.boonId && BOON_MAP[reward.boonId];
+    const freshBoon = boon && !context.boons.some(({ id }) => id === boon.id);
+    return (reward.stones ?? 0) / 35 + (reward.herb?.[1] ?? 0) * 2 +
+      (reward.charge ?? 0) / 10 + healValue(reward.heal ?? 0, context.health) +
+      (freshBoon ? 6 + scoreBoonForAuto(boon, context) : 0);
+  }
+
+  return choices.filter((choice) => !encounterLock(choice, context.profile) &&
+    (choice.chance ?? 1) >= .55 &&
+    context.health + Math.min(choice.reward.heal ?? 0, choice.fallback?.heal ?? 0) > .5)
+    .map((choice) => {
+      const chance = choice.chance ?? 1;
+      const score = rewardValue(choice.reward) * chance + rewardValue(choice.fallback ?? {}) * (1 - chance) -
+        (choice.costStones ?? 0) / 35;
+      return { choice, score };
+    }).sort((a, b) => b.score - a.score)[0]?.choice ??
+    choices.find((choice) => !encounterLock(choice, context.profile) &&
+      choice.chance === undefined && (choice.reward.heal ?? 0) >= 0);
+}
+
+export function chooseTowerEventForAuto(offer: TowerEventOffer, context: AutoChoiceContext): 0 | 1 {
+  const { health } = context;
+  const score = ({ reward, risk }: TowerEventOffer['event']['choices'][number]) => {
+    if (risk && (health < .7 || risk.chance < .55 || risk.hurt >= health)) return -Infinity;
+    const value = (reward.essence ?? 0) / 2 + (reward.mastery ?? 0) / 4 +
+      (reward.herb?.[1] ?? 0) * 7 + (reward.deduction ?? 0) * 3 + (reward.stones ?? 0) / 25 +
+      healValue(reward.heal ?? 0, health) +
+      (reward.boon ? 8 + scoreBoonForAuto(reward.boon, context) : 0);
+    return risk ? value * risk.chance + healValue(-risk.hurt, health) * (1 - risk.chance) : value;
+  };
+  return score(offer.event.choices[0]) > score(offer.event.choices[1]) ? 0 : 1;
 }

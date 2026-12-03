@@ -321,7 +321,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
               {encounter && <p className="text-sm text-[#cfc6b4]"><TermText text={encounter.description} /></p>}
               {hud.openingPicksLeft > 0 && <p className="text-sm text-[#cfc6b4]">尚有 {hud.openingPicksLeft} 次补抽。择签后从第 {hud.wave} 层开战。</p>}
               {hud.autoChoiceTimeLeft !== null && (
-                <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后选择第一项。</p>
+                <p className="text-xs text-[#c4aa78] num-tabular">托管将在 {Math.ceil(hud.autoChoiceTimeLeft)} 秒后抉择。</p>
               )}
               <div className="run-choices">
                 {encounter ? encounter.choices.map((choice, index) => {
@@ -371,7 +371,9 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
                         }
                       }}
                     >
-                      <small>{ARCHETYPE_LABEL[boon.archetype]} · {RARITY_LABEL[boon.rarity]}</small>
+                      <small className="run-choice-heading">{ARCHETYPE_LABEL[boon.archetype]} · {RARITY_LABEL[boon.rarity]}
+                        {hud.autoBoonId === boon.id && <span className="auto-boon-seal">托管拟选</span>}
+                      </small>
                       <strong>{boon.name}</strong>
                       <span><TermText text={boon.description} interactiveParent /></span>
                     </div>

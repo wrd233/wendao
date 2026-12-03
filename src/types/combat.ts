@@ -108,6 +108,7 @@ export interface CombatHudSnapshot {
   activeBoons: RoguelikeBoon[];
   pendingBoonChoices: RoguelikeBoon[];
   openingPicksLeft: number;
+  autoBoonId?: string;
   boonRerollsLeft: number;
   boss: TowerBossSnapshot | null;
   bosses?: TowerBossSnapshot[];

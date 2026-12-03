@@ -214,6 +214,7 @@ export function HubMountain({
     : { name: state.realmIndex === IMMORTAL_REALM_INDEX ? immortalRankName(state.immortalRank) : realm.name };
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const overflowQi = overflowQiAmount(state);
+  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
   const meditateGain = Math.max(6, stats.qiPerSec * 1.4);
   const showStones = state.spiritStones > 0 || state.bestTowerWave > 0 || state.realmIndex >= 1;
   const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
@@ -424,13 +425,14 @@ export function HubMountain({
             onMeditate={handleMeditate}
           />
 
-          {overflowQi > 0 && (
+          {showTemper && (
             <button
               type="button"
               className="hub-temper-orb"
+              disabled={overflowQi <= 0}
               onClick={handleTemper}
-              title={`吸入 ${formatNumber(overflowQi)} 溢灵，提升灵力与根骨`}
-              aria-label={`灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵`}
+              title={overflowQi > 0 ? `吸入 ${formatNumber(overflowQi)} 溢灵，提升灵力与根骨` : '等待溢灵'}
+              aria-label={overflowQi > 0 ? `灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵` : '灵力淬体，等待溢灵'}
             >
               <Flame size={16} aria-hidden="true" />
               <span>淬体</span>

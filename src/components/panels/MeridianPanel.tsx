@@ -1,6 +1,6 @@
 import { hasGreaterMeridianRoute } from '../../engine/meridianEngine';
 import { singularityActive } from '../../data/singularities';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Activity, Droplets, Flame, Hexagon, Sparkles, Swords, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
@@ -55,7 +55,7 @@ function describeModifier({ stat, bucket, value }: StatModifier): string {
 
 export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }) {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet } = useSceneUi();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const realm = getRealmByIndex(state.realmIndex);
@@ -63,11 +63,14 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const gates = breakthroughGates(state, stats.caveQiPerSec);
   const canBreakthrough = meetsBreakthroughRequirements(state, gates);
   const overflowQi = overflowQiAmount(state);
+  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
 
   const [layer, setLayer] = useState<MeridianLayer>('small');
   const [hovered, setHovered] = useState<string | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [temperNote, setTemperNote] = useState<string | null>(null);
+  const temperNoteTimeout = useRef<number>(undefined);
+  useEffect(() => () => window.clearTimeout(temperNoteTimeout.current), []);
   const meditate = useRef<HTMLButtonElement>(null);
 
   const activeLayer: MeridianLayer =
@@ -114,7 +117,8 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
     const dq = Math.max(0.1, after.qiPower.value - before.qiPower.value);
     const dp = Math.max(0.1, after.physique.value - before.physique.value);
     setTemperNote(`灵力 +${dq < 10 ? dq.toFixed(1) : formatNumber(dq)} · 根骨 +${dp < 10 ? dp.toFixed(1) : formatNumber(dp)}`);
-    window.setTimeout(() => setTemperNote(null), 1600);
+    window.clearTimeout(temperNoteTimeout.current);
+    temperNoteTimeout.current = window.setTimeout(() => setTemperNote(null), 1600);
   }
 
   function handleSelectRoute(routeId: GreaterMeridianRoute) {
@@ -159,14 +163,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           <button
             key={node.id}
             type="button"
-            onClick={() => {
-              state.unlockMeridian(node.id);
-              if (ready && (node.id === 'small_cycle' || state.unlockedMeridians.length === 1 || guide?.anchor === `meridian-${node.id}`)) {
-                setHovered(null);
-                setFocused(null);
-                closeSheet();
-              }
-            }}
+            onClick={() => state.unlockMeridian(node.id)}
             onPointerEnter={() => setHovered(node.id)}
             onPointerLeave={() => setHovered(null)}
             onFocus={() => setFocused(node.id)}
@@ -254,13 +251,14 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           <button type="button" className="scene-seal" onClick={() => openSheet('meridian:map')} aria-label="经脉周天图">
             <span><Activity size={20} aria-hidden="true" /></span>经脉
           </button>
-          {overflowQi > 0 && (
+          {showTemper && (
             <button
               type="button"
               className="scene-seal"
-              data-ready="true"
+              data-ready={overflowQi > 0}
+              disabled={overflowQi <= 0}
               onClick={handleDirectTemper}
-              aria-label={`灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵`}
+              aria-label={overflowQi > 0 ? `灵力淬体，吸入 ${formatNumber(overflowQi)} 溢灵` : '灵力淬体，等待溢灵'}
             >
               <span><Flame size={20} aria-hidden="true" /></span>淬体
             </button>
