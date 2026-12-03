@@ -10,7 +10,7 @@ import { HERB_MAP, towerHerbs } from '../data/herbs';
 import type { GameState } from '../types/game';
 import type { CloneJob, CloneReport, CloneState, JourneyDecision, JourneyNotice } from '../types/longLife';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
-import { lawRules } from './lawEngine';
+import { lawRules, recordLawProof } from './lawEngine';
 import { collectRelics, holdsTrueRelic } from './equipmentCollection';
 import { legacyUnsealScale, scaleBonus } from './phantomEngine';
 import { collectSpiritFire } from './alchemyEngine';
@@ -103,7 +103,10 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     const serial = state.clones.trips + i;
     report.stones += 65;
     addHerb(serial % 2 === 0 ? 'snowbell' : 'crimson_ginseng');
-    if (giftEvery && serial % giftEvery === 0) addHerb('ancient_star_lotus');
+    if (giftEvery && serial % giftEvery === 0) {
+      addHerb('ancient_star_lotus');
+      Object.assign(nextState, recordLawProof(state, ['return_journey']));
+    }
     if (state.ascensionCount && serial % 4 === 0) addHerb(serial % 8 === 4 ? 'immortal_peach' : 'chaos_tea');
     if (notices.length >= MAX_JOURNEY_NOTICES) continue;
     const event = journeyForTrip(serial);

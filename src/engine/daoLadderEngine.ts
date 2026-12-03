@@ -1,3 +1,7 @@
+import { STAR_CORES } from '../data/starCores';
+import { REGULAR_MERIDIANS } from '../data/meridians';
+import { STAR_PALACES, TALENT_MAP } from '../data/talents';
+import { palaceInvestment } from './constellationEngine';
 import { getActiveSynergies } from '../data/codex';
 import { DAO_CLUES, DAO_LADDER } from '../data/daoLadder';
 import { activeTechniqueCombos, TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
@@ -29,6 +33,7 @@ export function daoDeals(state: GameState) {
 
 function hasPriorProof(state: GameState, id: SingularityId, tier: number): boolean {
   const e = state.daoEvidence;
+  const verified = state.daoClues.some((clue) => clue.dao === id && clue.verified);
   switch (id) {
     case 'alchemy_sage':
       return [
@@ -54,11 +59,25 @@ function hasPriorProof(state: GameState, id: SingularityId, tier: number): boole
     case 'cave_world':
       return [(e.formations?.length ?? 0) >= 2, !!e.placedWonder, !!e.secondaryCycle][tier - 1];
     case 'meridian_innate':
-      return [state.unlockedMeridians.length > 0, state.unlockedMeridians.includes('small_cycle'), state.meridianOverclockLevel > 0][tier - 1];
+      return [
+        ['qi_2', 'sword_2', 'spirit_2', 'small_cycle'].every((node) => state.unlockedMeridians.includes(node)),
+        REGULAR_MERIDIANS.filter(({ id: node }) => state.unlockedMeridians.includes(node)).length >= 3 && state.bodyTemperExp > 0,
+        state.unlockedMeridians.includes('great_cycle') && (e.usedMeridianRoutes?.length ?? 0) >= 3,
+      ][tier - 1];
     case 'talent_sovereign':
-      return [state.unlockedTalents.length > 0, state.litConstellations.length > 0, state.starCoreSockets.some(Boolean)][tier - 1];
+      return [
+        STAR_PALACES.some((palace) => palaceInvestment(state, palace) >= 6 &&
+          state.unlockedTalents.some((node) => TALENT_MAP[node].branch === palace && TALENT_MAP[node].exclusiveGroup)),
+        verified && state.starCoreSockets.some(Boolean) && !!e.constellationTriggered,
+        !!e.fusionTriggered || state.realmIndex >= 9 && (e.verifiedLaws?.length ?? 0) > 0,
+      ][tier - 1];
     case 'sect_court':
-      return [state.sect.disciples.length > 0, state.sect.controlledVeins.length > 0, state.sect.faith > 0][tier - 1];
+      return [
+        !!e.journeyChoice && !!e.cloneService,
+        new Set(state.sect.disciples.map(({ job }) => job)).size >= 3 &&
+          state.sect.disciples.some(({ id: disciple }) => disciple === state.chiefDiscipleId) && state.sect.controlledVeins.length > 0,
+        !!e.sectRescueWon && verified,
+      ][tier - 1];
   }
 }
 
@@ -85,7 +104,7 @@ export function advanceDaoTier(state: GameState, id: SingularityId): Partial<Gam
 }
 
 export function recordDaoActivity(state: GameState, id: SingularityId, candidates: readonly Omit<DaoClue, 'dao' | 'verified'>[], random = Math.random) {
-  if (daoTier(state, id) < 1 || daoTier(state, id) >= 4) return {};
+  if (daoTier(state, id) < (id === 'meridian_innate' ? 3 : 1) || daoTier(state, id) >= 4) return {};
   const missing = candidates.filter(({ source }) => !state.daoClues.some((clue) => clue.dao === id && clue.source === source));
   if (!missing.length) return {};
   const pity = daoPity(state, id);
@@ -107,3 +126,29 @@ export function verifyWeaponClue(state: GameState, source: DaoClueSource): Parti
   const proof = verifyDaoClue(state, 'gear_soul', source);
   return proof.daoClues ? { ...proof, relicEssence: state.relicEssence + 25 } : {};
 }
+
+
+export function witnessedDaoClue(state: GameState, id: SingularityId, source: DaoClueSource, random = Math.random) {
+  const found = recordDaoActivity(state, id, [{ source }], random);
+  return { ...found, ...verifyDaoClue({ ...state, ...found }, id, source) };
+}
+
+export function fallingStarClue(state: GameState, source: DaoClueSource, random = Math.random) {
+  const missing = STAR_CORES.filter((core) => 'palace' in core && !state.ownedStarCores.includes(core.id));
+  const core = [...missing].sort((a, b) => ('palace' in b ? palaceInvestment(state, b.palace) : 0) -
+    ('palace' in a ? palaceInvestment(state, a.palace) : 0))[0];
+  const result = recordDaoActivity(state, 'talent_sovereign', [{ source, starCoreId: core?.id }], random);
+  return result.daoClues && core ? { ...result, ownedStarCores: [...state.ownedStarCores, core.id] } : result;
+}
+
+export const FUSION_PROOFS = {
+  sword: ['fusion_venom', 'fusion_sword', 'fusion_iron'],
+  poison: ['fusion_venom', 'fusion_alchemy'],
+  thunder: ['fusion_body', 'fusion_storm'],
+  beam: ['fusion_storm'],
+  guard: ['fusion_body'],
+  ultimate: ['fusion_luck'],
+  loot: ['fusion_cave', 'fusion_spirit', 'fusion_luck'],
+} as const;
+
+export type DaoCombatMoment = keyof typeof FUSION_PROOFS | 'break' | 'star';

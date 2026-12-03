@@ -144,8 +144,8 @@ function expandedMeridians(rows: readonly MeridianRow[], realm: number, group: '
     modifiers: [{ id, source: name, stat, value, bucket: 'more' as const }],
   }));
 }
-export const REGULAR_MERIDIANS = expandedMeridians(REGULAR_ROWS, 2, 'regular');
-export const EXTRAORDINARY_MERIDIANS = expandedMeridians(EXTRA_ROWS, 4, 'extraordinary');
+export const REGULAR_MERIDIANS = expandedMeridians(REGULAR_ROWS, 1, 'regular');
+export const EXTRAORDINARY_MERIDIANS = expandedMeridians(EXTRA_ROWS, 2, 'extraordinary');
 export const GREATER_MERIDIANS = [...REGULAR_MERIDIANS, ...EXTRAORDINARY_MERIDIANS];
 export const ALL_MERIDIANS: MeridianNodeConfig[] = [...MERIDIAN_NODES, ...GREATER_MERIDIANS];
 export const GREATER_MERIDIAN_ROUTES = {

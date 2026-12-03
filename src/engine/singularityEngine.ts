@@ -127,17 +127,20 @@ export function singularityStatus(state: GameState, id: SingularityId) {
         need('贯通三层经脉', state.unlockedMeridians.length, ALL_MERIDIANS.length),
         need('经脉灵纹阶数', state.meridianOverclockLevel, threshold(12)),
         need('灵力淬体', state.bodyTemperExp, threshold(MORTAL_TEMPER_GOAL)),
+        need('三处周天真纹', state.daoClues.filter(({ dao, verified }) => dao === id && verified).length, 3),
       ];
       break;
     case 'talent_sovereign':
       requirements = palaceRequirements(state, threshold(18))[0].requirements;
+      if (state.realmIndex >= 9) requirements.push(need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2));
       break;
     case 'sect_court':
       requirements = [
-        need('占领九州灵脉', state.sect.controlledVeins.length, threshold(SPIRIT_VEINS.length)),
+        need('占领九州灵脉', state.sect.controlledVeins.length, state.lifeDoctrine === 'sect' ? 7 : SPIRIT_VEINS.length),
         need(`弟子达 ${threshold(MAX_DISCIPLE_RANK - 1)} 阶`, state.sect.disciples.filter(({ rank }) =>
           rank >= threshold(MAX_DISCIPLE_RANK - 1)).length, MAX_DISCIPLES),
-        need('宗门香火', state.sect.faith, threshold(FAITH_CAP)),
+        need('宗门香火', state.sect.faith, FAITH_CAP),
+        need('弟子岗位各有所司', new Set(state.sect.disciples.map(({ job }) => job)).size, 4),
       ];
       break;
     case 'market_tycoon':
@@ -156,7 +159,7 @@ export function singularityStatus(state: GameState, id: SingularityId) {
 
 export function awakenSingularity(state: GameState, id: SingularityId) {
   const { ready, awakened } = singularityStatus(state, id);
-  if (!ready || awakened || (id === 'alchemy_sage' || id === 'market_tycoon' || id === 'gear_soul' || id === 'cave_world') && state.daoTiers[id] !== 3) return null;
+  if (!ready || awakened || state.daoTiers[id] !== 3) return null;
   return {
     awakenedSingularities: [...state.awakenedSingularities, id],
     everAwakenedSingularities: [...new Set([...state.everAwakenedSingularities, id])],

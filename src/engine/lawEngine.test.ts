@@ -117,3 +117,14 @@ function weave(...laws: string[]) {
   return { ...createInitialState(1000), realmIndex: CONCORD_REALM_INDEX,
     bestTowerWave: 55, imprintedSweepWave: 55, learnedLaws: laws, equippedLaws: laws };
 }
+
+
+it('五行倒悬织入后仍待印证，洞府相克共鸣却可证成破境真法', () => {
+  const initial = weave('inverted_elements');
+  const caveGrid = initial.caveGrid.map((row) => [...row]);
+  caveGrid[0][0] = { row: 0, col: 0, buildingId: 'spirit_spring', level: 1 };
+  caveGrid[0][1] = { row: 0, col: 1, buildingId: 'pill_furnace_node', level: 1 };
+  const state = { ...initial, caveGrid };
+  const result = calculateOfflineProgress(state, 600, () => .5);
+  expect([state.daoEvidence.verifiedLaws, result.nextState.daoEvidence?.verifiedLaws]).toEqual([undefined, ['inverted_elements']]);
+});

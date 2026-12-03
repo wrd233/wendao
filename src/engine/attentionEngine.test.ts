@@ -158,7 +158,7 @@ describe('问道罗盘与行动信号', () => {
   it('法则只有可领悟或可织入时才提示，破境读取实际装配', () => {
     const concord = { ...atRealm(CONCORD_REALM_INDEX), daoEssence: 100 };
     expect(attention(concord).systems.laws).toContainEqual({ system: 'laws', label: '可织入法则', count: 1, level: 'todo' });
-    const ready = { ...concord, learnedLaws: ['double_pupil', 'wall_word'], equippedLaws: ['double_pupil', 'wall_word'] };
+    const ready = { ...concord, daoEvidence: { verifiedLaws: ['double_pupil', 'wall_word'] }, learnedLaws: ['double_pupil', 'wall_word'], equippedLaws: ['double_pupil', 'wall_word'] };
     expect(attention(ready).systems.laws).toBeUndefined();
     expect(breakthroughGates(ready).find(({ id }) => id === 'laws')).toMatchObject({ current: 2, required: 2 });
     expect(attention({ ...atRealm(VOID_REALM_INDEX), daoEssence: 100 }).systems.laws).toBeUndefined();
@@ -170,6 +170,7 @@ describe('问道罗盘与行动信号', () => {
     Object.assign(state, {
       qi: requirement.qi, spirit: requirement.spiritMin, bestTowerWave: requirement.minTowerWave, spiritStones: requirement.spiritStones,
       pocketCores: [{ id: 1, generation: 2, qiPerSec: 900, spiritPerSec: 70, relicExpPerSec: .4 }],
+      daoEvidence: { verifiedLaws: ['wall_word', 'double_pupil'] },
       learnedLaws: ['wall_word', 'double_pupil'], equippedLaws: ['wall_word', 'double_pupil'],
     });
     expect(cultivationGoal(state)).toMatchObject({ ready: true, requiresLightning: true, requiresAscension: true });

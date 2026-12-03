@@ -22,6 +22,7 @@ function prepared(): GameState {
     spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
     imprintedSweepWave: 60, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
+    daoEvidence: { verifiedLaws: ['inverted_elements', 'double_pupil'] },
     learnedLaws: ['inverted_elements', 'double_pupil'], equippedLaws: ['inverted_elements', 'double_pupil'],
     pocketCores: [{ id: 2, generation: 3, qiPerSec: 850, spiritPerSec: 44, relicExpPerSec: .6 }],
     epochInheritance: { kind: 'core', id: 2 },
@@ -59,7 +60,8 @@ describe('九霄飞升与纪元', () => {
     const state = withstandNineStrikes(prepared(), true);
     expect(state).toMatchObject({
       realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 120,
-      learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
+      daoEvidence: { verifiedLaws: ['inverted_elements', 'double_pupil'] },
+    learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
       bestTowerWave: 60, imprintedSweepWave: 60, ascensionTrial: null,
       towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
       mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
@@ -111,7 +113,7 @@ describe('九霄飞升与纪元', () => {
       ...mortal, pendingDestinyChoices: [], activeDestinyId: mortal.pendingDestinyChoices[0],
       realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, ascensionMirrorCleared: ready.ascensionMirrorCleared, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
       spirit: ready.spirit, spiritStones: ready.spiritStones, bestTowerWave: ready.bestTowerWave,
-      equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
+      daoEvidence: ready.daoEvidence, equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
     });
     expect(next.ascensionCount).toBe(2);
     expect(next.immortalSource).toBeGreaterThan(mortal.immortalSource);

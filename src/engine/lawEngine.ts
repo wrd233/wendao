@@ -1,3 +1,4 @@
+import { daoTier } from './daoLadderEngine';
 import { SOFT_CAPS } from '../data/balance';
 import { LAWS, LAW_MAP, type LawConfig, type LawRules } from '../data/laws';
 import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
@@ -21,14 +22,37 @@ export function activeLaws(state: LawLoadout): LawConfig[] {
     .map((id) => LAW_MAP[id]);
 }
 
-export function lawRules(state: LawLoadout): LawRules {
+export function lawRules(state: LawLoadout & Pick<GameState, 'daoTiers' | 'awakenedSingularities' | 'daoEvidence'>): LawRules {
   const rules: LawRules = Object.assign({}, ...activeLaws(state).map((law) => law.rules));
   const scale = 1 + .08 * (state.immortalRank ?? 0);
   if (rules.laserEcho) rules.laserEcho *= scale;
   if (rules.redCrit) rules.redCrit = { ...rules.redCrit, damage: rules.redCrit.damage * scale };
   if (rules.dewYield) rules.dewYield *= scale;
   if (rules.counterResonance) rules.counterResonance *= scale;
+  const resonant = (id: string) => daoTier(state, 'talent_sovereign') >= 3 && !!state.daoEvidence.verifiedLaws?.includes(id);
+  if (rules.counterResonance && resonant('inverted_elements')) rules.counterResonance += .10;
+  if (rules.redCrit && resonant('double_pupil')) rules.redCrit.damage *= 1.15;
+  if (rules.laserEcho && resonant('astral_echo')) rules.laserEcho *= 1.15;
+  if (rules.dewYield && resonant('sumeru_wheel')) rules.dewYield *= 1.15;
+  if (rules.novaCharge && resonant('reverse_venom')) rules.novaCharge = { ...rules.novaCharge, amount: rules.novaCharge.amount + 2 };
+  if (rules.incenseCrit && resonant('incense_mandate')) rules.incenseCrit = { ...rules.incenseCrit, damage: rules.incenseCrit.damage + .2 };
+  if (rules.towerWardBreak && resonant('wall_word')) rules.towerWardBreak += .08;
+  if (rules.mutationChance && resonant('emerald_rebirth')) rules.mutationChance += .05;
+  if (rules.travelGiftEvery && resonant('return_journey')) rules.travelGiftEvery = 2;
+  if (rules.ultimateRefund && resonant('thunder_reprise')) rules.ultimateRefund = { perTarget: 6, max: 30 };
+  if (rules.sweepEchoEvery && resonant('mirror_imprint')) rules.sweepEchoEvery = 4;
+  if (rules.lifeGuardCharge && resonant('life_guard')) rules.lifeGuardCharge = 42;
   return rules;
+}
+
+export function verifiedActiveLaws(state: GameState) {
+  return activeLaws(state).filter(({ id }) => state.daoEvidence.verifiedLaws?.includes(id));
+}
+
+export function recordLawProof(state: GameState, ids: readonly string[]): Partial<Pick<GameState, 'daoEvidence'>> {
+  const prior = state.daoEvidence.verifiedLaws ?? [];
+  const found = activeLaws(state).filter(({ id }) => ids.includes(id) && !prior.includes(id)).map(({ id }) => id);
+  return found.length ? { daoEvidence: { ...state.daoEvidence, verifiedLaws: [...prior, ...found] } } : {};
 }
 
 export function canLearnLaw(state: LawState, law: LawConfig) {

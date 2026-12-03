@@ -1,3 +1,5 @@
+import { DaoGate } from '../layout/SingularityEntry';
+import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from '../../engine/progressionUnlocks';
 import { hasGreaterMeridianRoute } from '../../engine/meridianEngine';
 import { singularityActive } from '../../data/singularities';
 import { useEffect, useRef, useState } from 'react';
@@ -13,7 +15,7 @@ import {
   REGULAR_MERIDIANS,
   type GreaterMeridianRoute,
 } from '../../data/meridians';
-import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
+import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
@@ -73,10 +75,12 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   useEffect(() => () => window.clearTimeout(temperNoteTimeout.current), []);
   const meditate = useRef<HTMLButtonElement>(null);
 
+  const showRegularTab = regularMeridiansUnlocked(state);
+  const showExtraTab = extraordinaryMeridiansUnlocked(state);
   const activeLayer: MeridianLayer =
     guide?.anchor?.startsWith('meridian-') && MERIDIAN_NODES.some((n) => `meridian-${n.id}` === guide.anchor)
       ? 'small'
-      : layer;
+      : layer === 'regular' && !showRegularTab || layer === 'extraordinary' && !showExtraTab ? 'small' : layer;
   const visibleNodes =
     activeLayer === 'regular'
       ? REGULAR_MERIDIANS
@@ -89,11 +93,9 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   const unlocked = new Set(state.unlockedMeridians);
   const cycleOpen = unlocked.has('small_cycle');
   const greatCycleOpen = unlocked.has('great_cycle');
-  const showRegularTab = state.realmIndex >= 2;
-  const showExtraTab = state.realmIndex >= 4;
   const showRoutes = state.realmIndex >= 5;
 
-  const overclockUnlocked = state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
+  const overclockUnlocked = showExtraTab;
   const overclockLevel = state.meridianOverclockLevel;
   const overclockCost = meridianOverclockCost(overclockLevel, state);
   const currOverclock = meridianOverclockAttributes(state);
@@ -219,6 +221,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
             {ROUTE_ORDER.map((id) => {
               const info = GREATER_MERIDIAN_ROUTES[id];
               const active = hasGreaterMeridianRoute(state, id);
+              const proven = state.daoEvidence.usedMeridianRoutes?.includes(id);
               return (
                 <button
                   key={id}
@@ -229,7 +232,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
                   title={greatCycleOpen ? info.description : '需先贯通奇经八脉「任督·大周天」'}
                   onClick={() => handleSelectRoute(id)}
                 >
-                  {info.name}
+                  {info.name}{proven ? ' ✓' : ''}
                 </button>
               );
             })}
@@ -317,7 +320,7 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
           title="经脉周天图"
           eyebrow={greatCycleOpen ? '大周天已成' : cycleOpen ? '小周天已通' : '三脉汇百会'}
         >
-          {(showRegularTab || showExtraTab) && (
+          {state.realmIndex >= 1 && (
             <div className="meridian-layer-tabs" role="group" aria-label="切换经脉图谱">
               <button type="button" className="ink-action" aria-pressed={activeLayer === 'small'} onClick={() => setLayer('small')}>
                 小周天
@@ -332,6 +335,8 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
                   奇经八脉
                 </button>
               )}
+              {!showRegularTab ? <DaoGate id="meridian_innate" tier={1} />
+                : !showExtraTab && state.realmIndex >= 2 ? <DaoGate id="meridian_innate" tier={2} /> : null}
             </div>
           )}
           {map}

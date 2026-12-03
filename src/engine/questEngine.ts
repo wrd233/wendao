@@ -265,7 +265,10 @@ export function gateRoute(state: GameState, gate: BreakthroughGate): QuestRoute 
     case 'veins': return veinRoute(state);
     case 'inscription': return refineRoute();
     case 'pocket': return pocketSealRoute(state, gate.required >= 2);
-    case 'laws': return lawRoute(state);
+    case 'laws': {
+      const pending = activeLaws(state).find(({ id }) => !state.daoEvidence.verifiedLaws?.includes(id));
+      return pending ? route('laws', `law-weave-${pending.id}`, `查看《${pending.name}》的真法印证`) : lawRoute(state);
+    }
     default: return route(gate.system, '', gate.label);
   }
 }

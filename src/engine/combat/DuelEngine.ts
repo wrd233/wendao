@@ -1,3 +1,5 @@
+import type { DaoCombatMoment } from '../daoLadderEngine';
+import type { LawRules } from '../../data/laws';
 import {
   ARRAY_FOCUS_TIME, COMBAT_FORMS, MELEE_WAVE_DISTANCE, SWORD_GUARD_DISTANCE, VENOM_AWAKEN_TOXICITY,
   beamTouches, formDistance, insideSweep, orbitNodes, type CombatForm,
@@ -89,6 +91,7 @@ export interface DuelPlayerStats {
   critChance?: number;
   critMultiplier?: number;
   poisonPower?: number;
+  lawRules?: LawRules;
 }
 
 export type DuelResult = 'victory' | 'defeat';
@@ -186,6 +189,8 @@ export interface DuelOptions {
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
   onParry?: () => void;
+  onDaoMoment?: (moment: DaoCombatMoment) => void;
+  onLawWitness?: (id: string) => void;
   onDaoForm?: (form: NonNullable<DuelPlayerStats['combatForm']>['id'], combo?: boolean) => string | undefined;
   onTechniqueMastery?: (exp: number) => void;
   karma?: KarmaBattleProfile;
@@ -287,6 +292,7 @@ export class DuelEngine {
   private counterTimeLeft = 0;
   private hitGrace = 0;
   private witnessedForm = false;
+  private readonly daoMoments = new Set<DaoCombatMoment>();
   private firstStrike = true;
   private medicine = NO_MEDICINE;
   private started = false;
@@ -572,8 +578,10 @@ export class DuelEngine {
     if (this.opponent.hp === 0) return true;
     const execution = this.stats.gear?.executeUltimate;
     const damage = execution && this.opponent.hp < this.challenger.maxHp * execution ? this.challenger.maxHp : this.stats.ultimateDamage;
+    const before = this.opponent.hp;
     this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1),
       { tone: 'critical', poise: interrupted ? .30 : .10, manual });
+    if (before > this.opponent.hp) this.witness('ultimate');
     return true;
   }
 
@@ -783,6 +791,13 @@ export class DuelEngine {
         const formScale = this.stats.techCombat?.apexStyle === 'formation' ? (this.stats.techCombat.apexFlags?.formationPulseScale ?? 1) : 1;
         field.pulseIn += formScale > 1 ? .45 : .60;
         this.feedback.effect('chain', field, 16, .19, this.opponent);
+        this.witness('beam');
+        const echo = this.stats.lawRules?.laserEcho;
+        if (echo && this.opponent.hp > 0) {
+          this.feedback.effect('chain', this.opponent, 22, .22, field);
+          this.damageOpponent(this.stats.swordDamage * .68 * formScale * echo, { tone: 'parry', source: field, trueDamage: true });
+          this.options.onLawWitness?.('astral_echo');
+        }
         this.damageOpponent(this.stats.swordDamage * .68 * formScale * (this.stats.singularities?.styleSkill ?? 1),
           { tone: 'parry', source: field, manual: field.manual, techniqueLink: field.manual, poise: .038 * formScale * (this.stats.schoolPerks?.xuantianFieldPoise ?? 1) * (this.stats.singularities?.styleSkill ?? 1) });
       } else {
@@ -934,11 +949,13 @@ export class DuelEngine {
     if (pulse.thunder) this.gearThunder(1);
     if (this.result) return;
     const oldShield = this.starBattle.shield;
+    const oldFreeze = this.starBattle.frozen;
     const poJun = this.starBattle.advance(dt, this.stats.stars, this.stats.maxHp);
     if (this.starBattle.shield !== oldShield) {
       this.shieldArt = 'shell';
       this.feedback.effect('shell', this.player, 39, .4);
     }
+    if (this.starBattle.shield > oldShield || this.starBattle.frozen > oldFreeze || poJun) this.witness('star');
     if (poJun) {
       this.poJunStrike = { effect: this.feedback.effect('pojun', this.opponent, 86, .62), timeLeft: POJUN_FALL_TIME };
     }
@@ -1731,7 +1748,11 @@ export class DuelEngine {
         (this.stats.singularities?.swordExecution ? 2.5 : 1),
       execute: this.stats.singularities?.swordExecution,
     });
-    if (form.id === 'flying_sword' && this.opponent.hp < before) this.recordFormHit();
+    if (this.opponent.hp < before) {
+      this.witness('sword');
+      if (starDamage > 0) this.witness('star');
+      if (form.id === 'flying_sword') this.recordFormHit();
+    }
     const vamp = (this.boons.has('vampiric_blade') ? .04 : 0) + (this.stats.schoolPerks?.jiuyouLeech ?? 0);
     if (vamp > 0) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + totalDmg * vamp);
     if (style?.leech) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * (style.frenzy ? .014 : .008));
@@ -1874,6 +1895,7 @@ export class DuelEngine {
 
     const hadShield = this.starBattle.shield > 0;
     const absorbed = this.starBattle.absorb(reduced);
+    if (reduced > 0) this.witness('guard');
     const applied = Math.min(this.player.hp, reduced - absorbed);
     this.player.hp -= applied;
     if (absorbed) this.feedback.effect(this.shieldArt, this.player, 44, .23);
@@ -1973,6 +1995,8 @@ export class DuelEngine {
     }
     const applied = before - this.opponent.hp;
     if (applied > 0) {
+      if (tone === 'thunder' || tone === 'poison') this.witness(tone);
+      if (opening > 1 && (this.stats.stars?.firstStrike ?? 1) > 1) this.witness('star');
       const form = this.stats.combatForm?.id;
       if (techniqueLink && form) {
         const link = this.options.onDaoForm?.(form, true);
@@ -2036,7 +2060,14 @@ export class DuelEngine {
     return true;
   }
 
+  private witness(moment: DaoCombatMoment) {
+    if (moment !== 'break' && this.daoMoments.has(moment)) return;
+    this.daoMoments.add(moment);
+    this.options.onDaoMoment?.(moment);
+  }
+
   private breakPoise() {
+    this.witness('break');
     inkSynth.playPoiseBreak();
     this.poise = 0;
     this.staggerTimeLeft = STAGGER_TIME + (this.boons.has('stagger_execute') ? 1 : 0);

@@ -1,3 +1,4 @@
+import { starApexUnlocked, starFusionUnlocked } from './progressionUnlocks';
 import { doctrineCost } from '../data/singularities';
 import { sovereignPalace } from './singularityEngine';
 import {
@@ -43,6 +44,8 @@ function canSkipConnection(state: GameState, node: TalentNode) {
 }
 
 export function talentUnlockStatus(state: GameState, node: TalentNode) {
+  if (node.apex && !starApexUnlocked(state)) return 'dao-apex';
+  if (node.hybridBranches && !starFusionUnlocked(state)) return 'dao-fusion';
   if (starRank(state, node.id) >= node.maxRank) return 'unlocked';
   if (state.realmIndex < node.minRealm) return 'realm';
   if (!connected(state, node) && !canSkipConnection(state, node)) return 'prerequisite';
@@ -96,6 +99,7 @@ function normalizeTalentAllocation(state: GameState, ranks: Record<string, numbe
 export function talentModifiers(state: GameState) {
   const sovereign = sovereignPalace(state);
   return state.unlockedTalents.flatMap((id) => {
+    if (TALENT_MAP[id]?.apex && !starApexUnlocked(state) || TALENT_MAP[id]?.hybridBranches && !starFusionUnlocked(state)) return [];
     const node = TALENT_MAP[id];
     const scale = starRank(state, id) * palaceAmplification(state, node.branch) * (sovereign === node.branch ? 2.5 : 1);
     return node.modifiers.map((mod) => ({

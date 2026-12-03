@@ -1,5 +1,7 @@
+import { DaoGate } from '../layout/SingularityEntry';
+import { daoTier } from '../../engine/daoLadderEngine';
 import { Gem, Orbit } from 'lucide-react';
-import { LAWS, LAW_MAP, LAW_SCHOOLS, type LawConfig } from '../../data/laws';
+import { LAWS, LAW_MAP, LAW_SCHOOLS, LAW_WITNESSES, type LawConfig } from '../../data/laws';
 import { activeLaws, canLearnLaw, lawSlots, nextWeavableLaw } from '../../engine/lawEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { formatNumber } from '../../utils/format';
@@ -25,6 +27,7 @@ export function LawsPanel() {
   const learned = !!chosen && state.learnedLaws.includes(chosen.id);
   const free = equipped.length < capacity;
   const next = nextWeavableLaw(state);
+  const isTrueLaw = (id: string) => state.daoEvidence.verifiedLaws?.includes(id);
 
   return (
     <SceneFrame variant="laws" title="天道法则星盘" status={<span className="ink-tag ink-tag-gold">
@@ -51,7 +54,7 @@ export function LawsPanel() {
               name={law ? law.name : gated ? (index === 2 ? '大乘开放第三槽' : '飞升开放第四槽') : `空承载槽 ${index + 1}`}
               short={law ? law.name : gated ? '未开' : '空槽'} disabled={gated}
               glyph={law ? lawGlyph(law) : { kind: 'sigil', tone: 'bone' }}
-              badge={law ? '已织' : undefined} marked={law ? 'active' : gated ? 'locked' : undefined}
+              badge={law ? isTrueLaw(law.id) ? '真法' : '初悟' : undefined} marked={law ? 'active' : gated ? 'locked' : undefined}
               onClick={() => openSheet(openLaw ? `laws:seal:${openLaw.id}` : 'laws:income')} />;
           })}
         </div>
@@ -61,12 +64,14 @@ export function LawsPanel() {
             const known = state.learnedLaws.includes(law.id);
             return <ItemTile key={law.id} name={law.name} glyph={lawGlyph(law)}
               rank={woven ? 'mythic' : known ? 'epic' : 'rare'} marked={woven ? 'active' : canLearnLaw(state, law) ? 'ready' : undefined}
-              badge={woven ? '已织' : known ? '已悟' : law.cost} onClick={() => openSheet(`laws:seal:${law.id}`)} />;
+              badge={known ? isTrueLaw(law.id) ? '真法' : '初悟' : law.cost} onClick={() => openSheet(`laws:seal:${law.id}`)} />;
           })}
         </div>
       </div>
-      {sheet && chosen && <InkSheet id={sheet} title={chosen.name} eyebrow={LAW_SCHOOLS[chosen.school]}>
+      {sheet && chosen && <InkSheet id={sheet} title={chosen.name} eyebrow={`${LAW_SCHOOLS[chosen.school]}${learned ? isTrueLaw(chosen.id) ? ' · 真法态' : ' · 初悟态' : ''}`}>
         <SheetItem glyph={lawGlyph(chosen)}><p><TermText text={chosen.effect} /></p></SheetItem>
+        <p>{isTrueLaw(chosen.id) ? '已印证，织入后计入大乘与飞升门槛。' : `织入后，${LAW_WITNESSES[chosen.id]}，即可证成真法。`}</p>
+        {isTrueLaw(chosen.id) && daoTier(state, 'talent_sovereign') < 3 && <DaoGate id="talent_sovereign" tier={3} />}
         <div className="sheet-actions">
           <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
             disabled={learned ? !chosenEquipped && !free : !canLearnLaw(state, chosen)}

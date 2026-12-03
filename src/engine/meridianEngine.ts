@@ -1,7 +1,8 @@
 import { doctrineCost, singularityActive } from '../data/singularities';
 import { immortalTalentRank } from '../data/ascension';
 import { ALL_MERIDIANS, MERIDIAN_NODES, GREATER_MERIDIAN_ROUTES, type GreaterMeridianRoute } from '../data/meridians';
-import { GOLDEN_CORE_REALM_INDEX } from '../data/realms';
+import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from './progressionUnlocks';
+import { daoTier } from './daoLadderEngine';
 import type { GameState, MeridianNodeConfig } from '../types/game';
 import { settleCultivation } from './progressionEngine';
 
@@ -12,13 +13,15 @@ function availableMeridian(unlocked: string[], node: MeridianNodeConfig): boolea
 }
 
 export function canUnlockMeridian(
-  state: Pick<GameState, 'qi' | 'unlockedMeridians'> & { realmIndex?: number },
+  state: Pick<GameState, 'qi' | 'unlockedMeridians' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>,
   node: MeridianNodeConfig,
 ): boolean {
-  return (state.realmIndex ?? 0) >= (node.realm ?? 0) && state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
+  const layerOpen = node.group === 'regular' ? regularMeridiansUnlocked(state)
+    : node.group === 'extraordinary' ? extraordinaryMeridiansUnlocked(state) : true;
+  return layerOpen && state.realmIndex >= (node.realm ?? 0) && state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
 }
 
-export function affordableMeridians(state: Pick<GameState, 'qi' | 'unlockedMeridians'>) {
+export function affordableMeridians(state: GameState) {
   return MERIDIAN_NODES.filter((node) => canUnlockMeridian(state, node));
 }
 
@@ -28,18 +31,20 @@ export function meridianOverclockCost(level: number, state: Pick<GameState, 'lif
 }
 
 export function overclockMeridian(state: GameState) {
-  if (state.realmIndex < GOLDEN_CORE_REALM_INDEX || !state.unlockedMeridians.includes('small_cycle')) return null;
+  if (!extraordinaryMeridiansUnlocked(state) || !state.unlockedMeridians.includes('small_cycle')) return null;
   const cost = meridianOverclockCost(state.meridianOverclockLevel, state);
   if (state.qi < cost.qi || state.spirit < cost.spirit) return null;
   return { qi: state.qi - cost.qi, spirit: state.spirit - cost.spirit, meridianOverclockLevel: state.meridianOverclockLevel + 1 };
 }
 
-export function meridianOverclockAttributes({ meridianFlowFocus: focus, meridianOverclockLevel: level }: GameState) {
-  const growth = 36 * level ** .75;
+export function meridianOverclockAttributes(state: GameState) {
+  const { meridianFlowFocus: focus, meridianOverclockLevel: level } = state;
+  const growth = extraordinaryMeridiansUnlocked(state) ? 36 * level ** .75 : 0;
+  const side = daoTier(state, 'meridian_innate') >= 3 ? .30 : .25;
   return {
-    qiPower: growth * (focus === 'qi' ? 1 : .25),
-    swordDao: growth * (focus === 'sword' ? 1 : .25),
-    spiritSense: growth * (focus === 'spirit' ? 1 : .25),
+    qiPower: growth * (focus === 'qi' ? 1 : side),
+    swordDao: growth * (focus === 'sword' ? 1 : side),
+    spiritSense: growth * (focus === 'spirit' ? 1 : side),
   };
 }
 
@@ -81,10 +86,10 @@ export function settleMeridianCultivation(
 
 export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridianRoute | null) {
   if (singularityActive(state, 'meridian_innate')) return null;
-  if (route === null) return { greaterMeridianRoute: null };
+  if (route === null) return { greaterMeridianRoute: null, daoEvidence: { ...state.daoEvidence, selectedMeridianRoute: null } };
   if (!Object.hasOwn(GREATER_MERIDIAN_ROUTES, route) || state.realmIndex < 5 ||
       !state.unlockedMeridians.includes('great_cycle')) return null;
-  return { greaterMeridianRoute: route };
+  return { greaterMeridianRoute: route, daoEvidence: { ...state.daoEvidence, selectedMeridianRoute: route } };
 }
 
 export function greaterMeridianModifiers(state: GameState) {
@@ -100,4 +105,11 @@ export function hasGreaterMeridianRoute(state: GameState, id: string) {
 export function meridianUnlockStatus(state: GameState, id: string) {
   const node = ALL_MERIDIANS.find((node) => node.id === id);
   return node && canUnlockMeridian(state, node) ? node : null;
+}
+
+
+export function recordMeridianUse(state: GameState, route: GreaterMeridianRoute) {
+  const e = state.daoEvidence;
+  if (e.selectedMeridianRoute !== route || state.greaterMeridianRoute !== route || e.usedMeridianRoutes?.includes(route)) return {};
+  return { daoEvidence: { ...e, usedMeridianRoutes: [...e.usedMeridianRoutes ?? [], route] } };
 }

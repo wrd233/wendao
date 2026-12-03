@@ -1,3 +1,4 @@
+import { DaoGate } from '../layout/SingularityEntry';
 import { starExtensionsUnlocked, starFusionUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Bookmark, Check, Compass, Flame, Lock, Orbit, RotateCcw, Sparkles } from 'lucide-react';
@@ -477,11 +478,7 @@ export function TalentsPanel() {
             );
           })}
           {(!extensions || !fusion) && (
-            <span className="progression-whisper num-tabular">
-              {!extensions
-                ? `亮 ${state.unlockedTalents.length}/6 星印启星孔与星宿`
-                : '双宫各达五重启跨系融合'}
-            </span>
+            <DaoGate id="talent_sovereign" tier={!extensions ? 1 : 2} />
           )}
         </div>
 
@@ -565,7 +562,9 @@ export function TalentsPanel() {
           </ul>
 
           <div className="sheet-actions">
-            {activeNodeStatus === 'unlocked' ? (
+            {activeNodeStatus === 'dao-apex' || activeNodeStatus === 'dao-fusion' ? (
+              <DaoGate id="talent_sovereign" tier={activeNodeStatus === 'dao-apex' ? 3 : 2} />
+            ) : activeNodeStatus === 'unlocked' ? (
               <button type="button" className="ink-action" disabled>
                 <Check size={15} aria-hidden="true" /> 已圆满
               </button>

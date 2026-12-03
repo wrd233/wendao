@@ -127,7 +127,7 @@ describe('V4.3 洞府与经脉', () => {
     expect(get().overclockMeridian()).toBe(false);
     set({ realmIndex: realm - 1, unlockedMeridians: ['dantian', 'small_cycle'] });
     expect(get().overclockMeridian()).toBe(false);
-    set({ realmIndex: realm, meridianFlowFocus: 'sword' });
+    set({ realmIndex: realm, daoTiers: { ...state.daoTiers, meridian_innate: 2 }, meridianFlowFocus: 'sword' });
     const cost = meridianOverclockCost(0, get());
     expect(get().overclockMeridian()).toBe(true);
     expect(get()).toMatchObject({ qi: state.qi - cost.qi, spirit: state.spirit - cost.spirit, meridianOverclockLevel: 1 });

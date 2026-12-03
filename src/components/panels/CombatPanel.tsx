@@ -132,6 +132,14 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) useGameStore.setState({ qi: state.qi + qi, spirit: state.spirit + spirit });
       },
+      onDaoMoment: (moment) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.recordDaoCombat(moment);
+      },
+      onLawWitness: (id) => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.attestLaw(id);
+      },
       onDaoForm: (form, combo) => {
         const state = useGameStore.getState();
         return state.saveEpoch === epoch ? state.recordWeaponForm(form, combo) : undefined;

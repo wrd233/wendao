@@ -19,7 +19,7 @@ import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapters
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { advanceSect, appointChiefDisciple, recordSectDefense, sectInvasionOpponent } from './sectEngine';
 
-const base = (realmIndex = 6): GameState => ({ ...createInitialState(1000), realmIndex, qi: 500000,
+const base = (realmIndex = 6): GameState => ({ ...createInitialState(1000), daoTiers: { sect_court: 2 }, realmIndex, qi: 500000,
   unlockedSystems: REALMS[realmIndex].unlocksSystems });
 
 afterEach(() => {
@@ -69,7 +69,7 @@ describe('V6.4 长生志与江湖', () => {
     expect(EXTRAORDINARY_MERIDIANS).toHaveLength(4);
     const early = { ...base(1), unlockedMeridians: ['small_cycle'] };
     expect(canUnlockMeridian(early, REGULAR_MERIDIANS[0])).toBe(false);
-    expect(meridianUnlockStatus({ ...early, realmIndex: 2 }, 'taiyin_hand')?.id).toBe('taiyin_hand');
+    expect(meridianUnlockStatus({ ...early, realmIndex: 2, daoTiers: { meridian_innate: 1 } }, 'taiyin_hand')?.id).toBe('taiyin_hand');
     expect(setGreaterMeridianRoute(base(5), 'body')).toBeNull();
     const state = { ...base(5), unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id) };
     const bodied = { ...state, ...setGreaterMeridianRoute(state, 'body') };

@@ -38,6 +38,7 @@ export function settleRescue(state: GameState, key: string): Partial<GameState> 
   const herb = HERB_MAP[reward.herb];
   return {
     rescueEvent: null,
+    daoEvidence: { ...state.daoEvidence, sectRescueWon: true },
     spiritStones: state.spiritStones + 2 * reward.baselineStones,
     herbs: { ...herbs, [herb.id]: (herbs[herb.id] ?? 0) + 2 * reward.baselineHerbs },
     discoveredCodex: [...new Set([...state.discoveredCodex, herb.codexId])],

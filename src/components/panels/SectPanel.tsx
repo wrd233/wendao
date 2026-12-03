@@ -1,3 +1,5 @@
+import { sectExpeditionUnlocked, sectFoundingUnlocked, sectInfusionUnlocked } from '../../engine/progressionUnlocks';
+import { DaoGate } from '../layout/SingularityEntry';
 import { useState } from 'react';
 import { Crown, Flame, Mountain, ShieldAlert, Swords, UsersRound } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -158,7 +160,7 @@ export function SectPanel() {
       {!sect.name ? (
         <div className="sect-foundation">
           <InkGlyph kind="peak" tone="gold" />
-          <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
+          {!sectFoundingUnlocked(state) ? <DaoGate id="sect_court" tier={1} /> : <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
             <label data-guide="sect-found" className="sheet-field">
               山门名号
               <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
@@ -166,7 +168,7 @@ export function SectPanel() {
             <button type="submit" className="ink-primary" disabled={!name.trim() || state.spiritStones < SECT_FOUNDING_COST}>
               开山立宗 · {formatNumber(SECT_FOUNDING_COST)} 灵石
             </button>
-          </form>
+          </form>}
         </div>
       ) : (
         <div className="sect-map-stage">
@@ -270,14 +272,14 @@ export function SectPanel() {
                 <Crown size={14} aria-hidden="true" />
                 {isChief ? '卸任亲传护法' : '任命亲传护法'}
               </button>
-              <button
+              {chosenDisciple.rank >= 4 && !sectInfusionUnlocked(state) ? <DaoGate id="sect_court" tier={3} /> : <button
                 type="button"
                 className="ink-action"
                 disabled={chosenDisciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex) || state.qi < infusionCost(state, chosenDisciple)}
                 onClick={() => state.infuseSectDisciple(chosenDisciple.id)}
               >
                 醍醐灌顶 · {formatNumber(infusionCost(state, chosenDisciple))} 灵气
-              </button>
+              </button>}
               <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>回到弟子堂</button>
             </div>
           </InkSheet>
@@ -359,6 +361,7 @@ export function SectPanel() {
               </div>
             </>
           )}
+        {chosenVein.tier >= 3 && !sectExpeditionUnlocked(state) && <DaoGate id="sect_court" tier={2} />}
         </InkSheet>
       )}
 

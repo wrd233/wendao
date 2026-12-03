@@ -9,7 +9,7 @@ import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import type { GameState } from '../types/game';
 import type { AscensionTrial, EpochInheritance } from '../types/longLife';
-import { activeLaws, creditDaoEssence } from './lawEngine';
+import { activeLaws, creditDaoEssence, verifiedActiveLaws } from './lawEngine';
 import { effectiveSweepWave, softcap } from './mathCurves';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import { advanceLightning, lightningGuard, meetsBreakthroughRequirements, startTribulation, TRIBULATION_GUARD_WINDOW } from './tribulationEngine';
@@ -41,7 +41,7 @@ export function startAscension(state: GameState): AscensionTrial | null {
   const { targetRealmIndex: _target, ...trial } = startTribulation(state);
   return {
     ...trial, hp: maxHp, maxHp,
-    lawCharges: activeLaws(state).length,
+    lawCharges: verifiedActiveLaws(state).length,
     strain: state.activeSchoolId === 'jiuyou' || goldenPill(state) ? 0 : Math.max(0, Math.min(6, Math.floor(state.pillToxicity / 600 + state.heartDemon / 200)) - Math.floor(foundation / 6)),
     inheritance: validEpochInheritance(state, state.epochInheritance),
   };
@@ -97,6 +97,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     }] : [],
     epochInheritance: choice,
     equippedLaws: activeLaws(state).map((law) => law.id),
+    daoEvidence: { verifiedLaws: state.daoEvidence.verifiedLaws },
     trials,
     reincarnationCount: state.reincarnationCount,
     calamityLevel: state.calamityLevel,

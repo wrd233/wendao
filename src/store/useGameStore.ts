@@ -1,11 +1,11 @@
-import { advanceDaoTier, daoTier, recordDaoActivity, mainTechniqueCombos, verifyDaoClue, verifyWeaponClue } from '../engine/daoLadderEngine';
+import { advanceDaoTier, daoTier, recordDaoActivity, mainTechniqueCombos, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, FUSION_PROOFS, type DaoCombatMoment } from '../engine/daoLadderEngine';
 import { DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
 import { toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
 import { alchemyTravelClues, manualAlchemyProof, mutationTrialBatch, recordAlchemyProof, successfulBrews } from '../engine/alchemyEngine';
-import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearCombosUnlocked, gearRefiningUnlocked } from '../engine/progressionUnlocks';
+import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearCombosUnlocked, gearRefiningUnlocked, starFusionUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
 import { ARENA_GAUNTLET, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
 import {
@@ -53,14 +53,14 @@ import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
-import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, settleMeridianCultivation } from '../engine/meridianEngine';
+import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, settleMeridianCultivation, recordMeridianUse } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { INSCRIPTION_MAP } from '../data/refining';
 import { VEIN_MAP } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceFurnace, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { advanceFurnace, furnaceDanger, SUPPRESSION_THRESHOLD, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
 import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
@@ -70,7 +70,7 @@ import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine
 import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildCost, caveUpgradeCost, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
-import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw } from '../engine/lawEngine';
+import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw, recordLawProof } from '../engine/lawEngine';
 import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, EpochInheritance, JourneyDecision } from '../types/longLife';
 import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
@@ -312,6 +312,8 @@ export interface GameActions {
   setMainTechnique: (techId: string) => boolean;
   selectTechniqueBranch: (techId: string, branch: TechniqueBranchChoice) => boolean;
   deduceTechniqueMastery: (techId: string, payWith: 'spirit' | 'deduction') => boolean;
+  recordDaoCombat: (moment: DaoCombatMoment) => void;
+  attestLaw: (id: string) => void;
   recordWeaponForm: (form: CombatFormId, combo?: boolean) => string | undefined;
   recordPoisonBurst: () => void;
   gainTechniqueMastery: (baseAmount: number) => void;
@@ -460,7 +462,21 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         logs: logs.length ? [...logs.reverse(), ...state.logs].slice(0, 40) : state.logs,
       };
       const clones = advanceClones({ ...state, ...production }, dtSec, stats.dropRateMultiplier);
-      const dispatched = { ...production, ...clones.nextState };
+      let witnessed = { ...state, ...production, ...clones.nextState };
+      if (harvestCount || caveEval.relations.some(({ kind }) => kind === 'resonate')) {
+        witnessed = { ...witnessed, ...recordLawProof(witnessed, [
+          ...(harvestCount ? ['emerald_rebirth'] : []),
+          ...(caveEval.relations.some(({ kind }) => kind === 'resonate') ? ['inverted_elements'] : []),
+        ]) };
+      }
+      const serviced = clones.report.towerRuns > 0 || furnace.produced.some(({ suppression }) => suppression);
+      if (serviced && !witnessed.daoEvidence.cloneService) witnessed = { ...witnessed, daoEvidence: { ...witnessed.daoEvidence, cloneService: true } };
+      if (clones.report.trips) {
+        witnessed = { ...witnessed, ...fallingStarClue(witnessed, 'clones') };
+        witnessed = { ...witnessed, ...recordDaoActivity(witnessed, 'sect_court', [{ source: 'clones' }]) };
+      }
+      const dispatched = { ...production, ...clones.nextState, daoEvidence: witnessed.daoEvidence, daoClues: witnessed.daoClues,
+        daoPity: witnessed.daoPity, ownedStarCores: witnessed.ownedStarCores };
       const sect = advanceSect({ ...state, ...dispatched }, dtSec);
       const updated = { ...dispatched, ...sect.nextState };
       if (state.ascensionCount) updated.daoEssence = divinedEssence({ ...state, ...updated }, dtSec);
@@ -676,13 +692,18 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...duelMods,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
       },
       onEnd: (result) => {
         const current = get();
-        if (result === 'victory' && current.saveEpoch === state.saveEpoch) current.recordMasterVictory(masterId, activePacts);
+        if (current.saveEpoch === state.saveEpoch) {
+          if (result === 'victory') current.recordMasterVictory(masterId, activePacts);
+          else if (current.daoEvidence.arenaWinStreak) set({ daoEvidence: { ...current.daoEvidence, arenaWinStreak: 0 } });
+        }
         options?.onEnd?.(result);
       },
     });
@@ -696,6 +717,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
@@ -709,14 +732,17 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   recordMasterVictory: (masterId, pacts = []) => {
-    const next = recordMasterVictory(get(), masterId, pacts);
-    if (!next) return false;
     const state = get();
+    const next = recordMasterVictory(state, masterId, pacts);
     const clue = pacts.length ? recordDaoActivity(state, 'gear_soul', [{ source: 'arena' }]) : {};
     const traced = pacts.length ? verifyWeaponClue({ ...state, ...clue }, 'arena') : {};
-    set({ ...next, ...clue, ...traced });
+    let aftermath = { ...state, ...next, ...clue, ...traced, ...recordMeridianUse(state, 'sword') };
+    const streak = (state.daoEvidence.arenaWinStreak ?? 0) + 1;
+    if (streak >= 2) aftermath = { ...aftermath, ...fallingStarClue(aftermath, 'arena') };
+    set({ ...next, daoClues: aftermath.daoClues, daoPity: aftermath.daoPity, ownedStarCores: aftermath.ownedStarCores,
+      daoEvidence: { ...aftermath.daoEvidence, arenaWinStreak: streak } });
     get().saveNow();
-    return true;
+    return !!next;
   },
 
   promoteSchoolRank: (gateId) => {
@@ -828,7 +854,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const stats = computeDerivedStats(s);
       const seconds = Math.max(6 / stats.qiPerSec, 1.4);
       inkSynth.playChime(0);
-      return { ...settleCultivation(s, stats.qiPerSec, seconds), mainQuest: rememberQuest(s.mainQuest, 'meditate') };
+      const growth = settleCultivation(s, stats.qiPerSec, seconds);
+      const circulating = growth.qi > getRealmByIndex(s.realmIndex).qiCap ? recordMeridianUse(s, 'gathering') : {};
+      const trace = stats.caveQiPerSec > 0 && evaluateGameCave(s).hasFiveElementCycle
+        ? witnessedDaoClue(s, 'meridian_innate', 'cave') : {};
+      return { ...growth, ...circulating, ...trace, mainQuest: rememberQuest(s.mainQuest, 'meditate') };
     });
   },
 
@@ -892,6 +922,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
@@ -915,6 +947,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
@@ -959,6 +993,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
@@ -1038,6 +1074,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ...options,
       karma: karmaBattleProfile(state),
       onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
+      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
+      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
       onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
       onTechniqueMastery: (exp) => {
         if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
@@ -1383,16 +1421,19 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       Math.random, privileges.firePower, privileges.celestialRate, true), privileges.purifyWaste);
     const credited = creditAlchemyResult(state, result);
     const proof = manualAlchemyProof(state, batch, result);
+    const trueGold = !!PILL_MAP[result.pillId].basePillId && !PILL_MAP[result.pillId].isWaste &&
+      (batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD);
     const trialSuccess = batch.mutationTrial ? {
       ...verifyDaoClue({ ...state, ...proof }, 'alchemy_sage', 'alchemy'),
       daoEvidence: { ...proof.daoEvidence, potionTrials: (state.daoEvidence.potionTrials ?? 0) + 1 },
     } : {};
+    const trace = trueGold ? witnessedDaoClue({ ...state, ...proof, ...trialSuccess }, 'meridian_innate', 'alchemy') : {};
     const name = PILL_MAP[result.pillId].name;
     const message = batch.mutationTrial ? `镇住异变丹劫，【${name}】出炉 ×${result.count}！` : PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
       : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
     set({
       ...credited,
-      ...proof, ...trialSuccess,
+      ...proof, ...trialSuccess, ...trace,
       alchemyBrewCount: state.alchemyBrewCount + successfulBrews([result]),
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
@@ -1503,6 +1544,29 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     inkSynth.playChime(5);
     get().saveNow();
     return true;
+  },
+
+  recordDaoCombat: (moment) => {
+    const state = get();
+    const e = state.daoEvidence;
+    const activity = moment === 'break' ? witnessedDaoClue(state, 'meridian_innate', 'combat') : {};
+    let proof: Partial<Pick<GameState, 'daoEvidence'>> = moment === 'guard' ? recordMeridianUse(state, 'body')
+      : moment === 'ultimate' ? recordMeridianUse(state, 'thunder') : {};
+    const next = { ...e, ...proof.daoEvidence };
+    const star = moment === 'star' && !e.constellationTriggered && state.activeConstellations.length > 0;
+    const fusion = moment !== 'break' && moment !== 'star' && !e.fusionTriggered && starFusionUnlocked(state) &&
+      FUSION_PROOFS[moment].some((id) => state.unlockedTalents.includes(id));
+    if (star || fusion) proof = { daoEvidence: { ...next, ...(star ? { constellationTriggered: true } : {}), ...(fusion ? { fusionTriggered: true } : {}) } };
+    if (!proof.daoEvidence && !activity.daoClues && !activity.daoPity) return;
+    set({ ...proof, ...activity });
+    get().saveNow();
+  },
+
+  attestLaw: (id) => {
+    const patch = recordLawProof(get(), [id]);
+    if (!patch.daoEvidence) return;
+    set(patch);
+    get().saveNow();
   },
 
   recordWeaponForm: (form, combo = false) => {
@@ -1689,9 +1753,10 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const mastery = reward.mastery ? grantCombatTechniqueMastery(state, reward.mastery) : null;
     let activity = { ...state, ...recordCaveClue(state) };
     if (event === 'abandoned_furnace') activity = { ...activity, ...recordDaoActivity(activity, 'alchemy_sage', [{ source: 'combat' }]) };
+    if (event === 'star_stele') activity = { ...activity, ...fallingStarClue(activity, 'combat') };
     if (event === 'sword_grave') activity = { ...activity, ...recordDaoActivity(activity, 'gear_soul', [{ source: 'combat' }]) };
     set({
-      ...mastery, daoClues: activity.daoClues, daoPity: activity.daoPity,
+      ...mastery, daoClues: activity.daoClues, daoPity: activity.daoPity, ownedStarCores: activity.ownedStarCores,
       relicEssence: state.relicEssence + (reward.essence ?? 0),
       spiritStones: state.spiritStones + (reward.stones ?? 0),
       deductionPoints: state.deductionPoints + deduction,
@@ -1719,10 +1784,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
     const newSets = wave === 60 || getTowerSegment(wave + 1).minWave === wave + 1
       ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
-    if (!patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
+    const route = recordMeridianUse(state, 'sword');
+    if (!route.daoEvidence && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
     set({
-      ...patch, ...verified, ...market,
-      ...(newSets.length ? { daoEvidence: { ...state.daoEvidence, bossSets: [...new Set([...(state.daoEvidence.bossSets ?? []), ...newSets])] } } : {}),
+      ...patch, ...verified, ...market, ...route,
+      ...(newSets.length ? { daoEvidence: { ...(route.daoEvidence ?? state.daoEvidence), bossSets: [...new Set([...(state.daoEvidence.bossSets ?? []), ...newSets])] } } : {}),
       ...cleaver,
       ...(cleaver ? { logs: [makeLog('loot', '锁妖塔第 5 层 · 斩获【玄铁重刀】！'), ...(patch?.logs ?? state.logs)].slice(0, 40) } : {}),
       ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
@@ -1909,7 +1975,11 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const state = get();
     const result = resolveJourney(state, serial, decision);
     if (!result) return;
-    set({ ...result.nextState, ...verifyDaoClue(state, 'market_tycoon', 'clones'), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
+    const chosen = 'choice' in decision;
+    const market = chosen ? verifyDaoClue(state, 'market_tycoon', 'clones') : {};
+    const trace = chosen ? verifyDaoClue({ ...state, ...market }, 'sect_court', 'clones') : {};
+    set({ ...result.nextState, ...market, ...trace,
+      ...(chosen ? { daoEvidence: { ...state.daoEvidence, journeyChoice: true } } : {}), mainQuest: rememberQuest(state.mainQuest, 'journey_letter'), logs: [makeLog('loot', result.text), ...state.logs].slice(0, 40) });
     inkSynth.playChime(4);
     get().saveNow();
   },

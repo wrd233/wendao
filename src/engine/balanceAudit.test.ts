@@ -588,7 +588,9 @@ it('V9 浅点共用加算池，苦修深挖觉醒后跨过战力分水岭', () =
     equippedCurios: ['sword_rubbing', 'hero_tassel'] };
   const deep = { ...base, lifeDoctrine: 'body' as const, unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id),
     meridianOverclockLevel: 9, bodyTemperExp: 180_000 };
-  const awakened = { ...deep, ...awakenSingularity(deep, 'meridian_innate') };
+  const proven: GameState = { ...deep, daoTiers: { meridian_innate: 3 },
+    daoClues: (['cave', 'alchemy', 'combat'] as const).map((source) => ({ dao: 'meridian_innate', source, verified: true })) };
+  const awakened = { ...proven, ...awakenSingularity(proven, 'meridian_innate') };
   expect(battlePower(computeDerivedStats(shallow))).toBeLessThan(2.8 * battlePower(computeDerivedStats(base)));
   expect(battlePower(computeDerivedStats(awakened))).toBeGreaterThan(3 * battlePower(computeDerivedStats(shallow)));
 });

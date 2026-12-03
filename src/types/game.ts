@@ -80,6 +80,7 @@ export interface TribulationState extends LightningState {
 }
 
 export interface MeridianNodeConfig {
+  group?: 'regular' | 'extraordinary';
   realm?: number;
   id: string;
   name: string;
@@ -336,6 +337,7 @@ export interface DaoClue {
   source: DaoClueSource;
   verified: boolean;
   purchased?: boolean;
+  starCoreId?: import('../data/starCores').StarCoreId;
   anchor?: { row: number; col: number };
 }
 
@@ -361,6 +363,15 @@ export interface DaoEvidence {
   sealedCore?: number;
   secondaryCycle?: boolean;
   reversedResonance?: boolean;
+  selectedMeridianRoute?: import('../data/meridians').GreaterMeridianRoute | null;
+  usedMeridianRoutes?: import('../data/meridians').GreaterMeridianRoute[];
+  constellationTriggered?: boolean;
+  fusionTriggered?: boolean;
+  verifiedLaws?: string[];
+  journeyChoice?: boolean;
+  cloneService?: boolean;
+  sectRescueWon?: boolean;
+  arenaWinStreak?: number;
 }
 
 export type GearFocusPath = 'solo' | 'set' | 'technique';

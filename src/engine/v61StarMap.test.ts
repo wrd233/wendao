@@ -8,7 +8,7 @@ import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { applyTalentPreset, saveTalentPreset, talentUnlockStatus, unlockTalent } from './talentEngine';
 
-const base = () => ({ ...createInitialState(1000), realmIndex: 8, talentPointsEarned: 96, talentPoints: 96 });
+const base = () => ({ ...createInitialState(1000), daoTiers: { talent_sovereign: 3 }, realmIndex: 8, talentPointsEarned: 96, talentPoints: 96 });
 const ranks = (...ids: string[]) => ids.reduce((state, id) => {
   const patch = unlockTalent(state, id);
   expect(patch, id).toBeTruthy();

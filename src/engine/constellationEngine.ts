@@ -1,3 +1,4 @@
+import { verifyDaoClue } from './daoLadderEngine';
 import { singularityActive } from '../data/singularities';
 import { starExtensionsUnlocked } from './progressionUnlocks';
 import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
@@ -65,7 +66,9 @@ export function socketStarCore(state: GameState, index: number, id: StarCoreId |
   if (!starExtensionsUnlocked(state) || STAR_CORE_REALMS[index] === undefined || state.realmIndex < STAR_CORE_REALMS[index] ||
       (id && (!Object.hasOwn(STAR_CORE_MAP, id) || !state.ownedStarCores.includes(id)))) return null;
   const starCoreSockets = state.starCoreSockets.map((core, slot) => slot === index ? id : id === core ? null : core);
-  return { starCoreSockets };
+  const clue = id && state.daoClues.find(({ dao, verified, starCoreId }) =>
+    dao === 'talent_sovereign' && !verified && (!starCoreId || starCoreId === id));
+  return { starCoreSockets, ...(clue ? verifyDaoClue(state, 'talent_sovereign', clue.source) : {}) };
 }
 
 export function palaceAmplification(state: GameState, palace: TalentBranch) {

@@ -169,6 +169,7 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
   return {
     primaryStyle: duelPrimaryStyle(state),
     combatForm: stats.combatForm,
+    lawRules: stats.lawRules,
     toxicity: state.pillToxicity,
     primarySwords: Math.min(4, stats.swordCount),
     maxHp: 112 * 1.15 ** Math.max(0, realmIndex - 1) * stats.playerHealthMultiplier,

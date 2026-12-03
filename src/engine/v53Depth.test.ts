@@ -12,7 +12,7 @@ import { respecTalents, talentUnlockStatus, unlockTalent } from './talentEngine'
 import { pillMultiplier } from './trialEngine';
 
 const base = (): GameState => ({
-  ...createInitialState(1000), realmIndex: 8, unlockedSystems: REALMS[8].unlocksSystems,
+  ...createInitialState(1000), daoTiers: { talent_sovereign: 3 }, realmIndex: 8, unlockedSystems: REALMS[8].unlocksSystems,
   talentPoints: 44, talentPointsEarned: 44, spirit: 8_000,
 });
 

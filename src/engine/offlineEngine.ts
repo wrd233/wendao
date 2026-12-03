@@ -1,3 +1,5 @@
+import { fallingStarClue, recordDaoActivity, witnessedDaoClue } from './daoLadderEngine';
+import { recordLawProof } from './lawEngine';
 import { effectiveRelics } from './gearSetEngine';
 import { alchemyFireUnlocked } from './progressionUnlocks';
 import { marketTokenMultiplier } from '../data/singularities';
@@ -22,7 +24,7 @@ import { rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { effectiveDropRate, effectiveSweepWave } from './mathCurves';
-import { settleMeridianCultivation } from './meridianEngine';
+import { recordMeridianUse, settleMeridianCultivation } from './meridianEngine';
 import { advanceSect, emptySectReport } from './sectEngine';
 import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
@@ -40,7 +42,7 @@ export interface OfflineApplyResult {
   summary: OfflineSummary;
 }
 
-export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId' | 'realmIndex' | 'learnedLaws' | 'equippedLaws'> & Parameters<typeof towerBenefits>[0]): number {
+export function offlineEfficiencyCap(state: Pick<GameState, 'daoUpgrades' | 'activeDestinyId' | 'realmIndex' | 'learnedLaws' | 'equippedLaws' | 'daoTiers' | 'awakenedSingularities' | 'daoEvidence'> & Parameters<typeof towerBenefits>[0]): number {
   const daoHours = (state.daoUpgrades.dao_offline_extend ?? 0) * OFFLINE_EXTENSION_HOURS;
   const destinyHours = destinyBonuses(state)?.offlineHours ?? 0;
   return FULL_EFFICIENCY_CAP_SEC + (daoHours + destinyHours + (lawRules(state).offlineHours ?? 0) +
@@ -245,14 +247,30 @@ export function calculateOfflineProgress(
   const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier, random);
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
 
-  const dispatched = { ...state, ...production, ...clones.nextState };
+  let dispatched = { ...state, ...production, ...clones.nextState };
+  dispatched = { ...dispatched, ...recordLawProof(dispatched, [
+    ...(harvestCount ? ['emerald_rebirth'] : []),
+    ...(cave.relations.some(({ kind }) => kind === 'resonate') ? ['inverted_elements'] : []),
+    ...(rules.sweepEchoEvery && summary.sweepRuns > Math.floor(effectiveSec / SWEEP_INTERVAL_SEC) ? ['mirror_imprint'] : []),
+    ...(bounty && effectiveSec >= bounty.intervalHour * 3600 || cultivation.timeDew > state.timeDew ? ['sumeru_wheel'] : []),
+  ]) };
+  if (clones.report.towerRuns || furnace.produced.some(({ suppression }) => suppression)) {
+    dispatched.daoEvidence = { ...dispatched.daoEvidence, cloneService: true };
+  }
+  if (cultivation.qi > REALMS[state.realmIndex].qiCap) dispatched = { ...dispatched, ...recordMeridianUse(dispatched, 'gathering') };
+  if (cave.hasFiveElementCycle) dispatched = { ...dispatched, ...witnessedDaoClue(dispatched, 'meridian_innate', 'cave', random) };
+  for (let i = 0; i < Math.min(4, clones.report.trips); i++) {
+    dispatched = { ...dispatched, ...fallingStarClue(dispatched, 'clones', random) };
+    dispatched = { ...dispatched, ...recordDaoActivity(dispatched, 'sect_court', [{ source: 'clones' }], random) };
+  }
   const clues = alchemyTravelClues(dispatched, Object.keys(summary.mutatedHerbs).length ? 4 : harvestCount, clones.report.trips, random);
   const sect = advanceSect(dispatched, effectiveSec, random);
   summary.sect = sect.report;
   const refining = advanceRefining({ ...dispatched, ...clues }, effectiveSec);
   summary.refining = refining.result;
   const settled = {
-    ...production, ...clones.nextState, ...sect.nextState, ...clues, ...refining.nextState,
+    ...production, ...clones.nextState, daoEvidence: dispatched.daoEvidence, ownedStarCores: dispatched.ownedStarCores,
+    ...sect.nextState, ...clues, ...refining.nextState,
     ...(refining.result && elapsedSec < OFFLINE_NOTICE_SEC ? { refiningResult: refining.result } : {}),
   };
   const completion = completePracticeTrial({ ...state, ...settled });

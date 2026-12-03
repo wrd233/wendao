@@ -1,3 +1,4 @@
+import type { DaoCombatMoment } from '../daoLadderEngine';
 import { applyFormBoons, COMBAT_FORMS, ARRAY_FOCUS_TIME, beamTouches, combatAngle, formDistance, insideSweep, MELEE_WAVE_DISTANCE, orbitNodes, SWORD_GUARD_DISTANCE, VENOM_AWAKEN_TOXICITY } from './combatForm';
 import { rollTowerEvent, type TowerEventOffer, type TowerEventReward } from '../../data/towerEvents';
 import { TOWER_BOSS_INTERVAL } from '../../data/gacha';
@@ -117,6 +118,8 @@ export interface CombatCallbacks {
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   onBossDefeat?: (wave: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
+  onDaoMoment?: (moment: DaoCombatMoment) => void;
+  onLawWitness?: (id: string) => void;
   onDaoForm?: (form: DerivedStats['combatForm']['id'], combo?: boolean) => string | undefined;
   onDaoPoisonBurst?: () => void;
   onTechniqueMastery?: (exp: number) => void;
@@ -282,6 +285,8 @@ export class CombatEngine {
   private talentKillTimer = 0;
   private kills = 0;
   private damageRolling = 0;
+  private readonly daoMoments = new Set<DaoCombatMoment>();
+  private readonly lawWitnesses = new Set<string>();
   private dpsEstimate = 0;
   private dpsWindowTimer = 0;
 
@@ -418,6 +423,8 @@ export class CombatEngine {
     this.hudSyncTimer = 0;
     this.dpsWindowTimer = 0;
     this.damageRolling = 0;
+    this.daoMoments.clear();
+    this.lawWitnesses.clear();
     this.dpsEstimate = 0;
     this.particles = [];
     const stats = this.callbacks.getStats();
@@ -724,6 +731,7 @@ export class CombatEngine {
     const targetCount = this.enemies.size;
     const priorDamage = this.damageRolling;
     this.damageArea(this.player, Infinity, Infinity, ultDmg, true, 'true', '#e5b95c', stats);
+    if (this.damageRolling > priorDamage) this.witness('ultimate');
     if (manual && this.damageRolling > priorDamage) {
       const link = this.callbacks.onDaoForm?.(stats.form.id, true);
       if (link) this.announceLaw(this.player, link, '#edc988');
@@ -732,6 +740,7 @@ export class CombatEngine {
     if (refund && targetCount) {
       this.ultimateCharge = Math.min(100, this.ultimateCharge + Math.min(refund.max, targetCount * refund.perTarget));
       this.announceLaw(this.player, '雷池返照', '#cddffd');
+      this.witnessLaw('thunder_reprise');
     }
     if (stats.style?.thunderCombo || stats.triggers.has('ultimate_thunderstorm')) {
       let count = 0;
@@ -913,13 +922,17 @@ export class CombatEngine {
         this.damageArea(target, 140, 8, stats.swordDamage * seals.goldRain, false, 'true', '#ffd374', stats);
       }
     }
+    const oldShield = this.starBattle.shield;
+    const oldFreeze = this.starBattle.frozen;
     if (this.starBattle.advance(dt, stats.stars, this.playerMaxHp)) {
       const target = this.findNearestEnemy(this.player.x, this.player.y);
       if (target) {
         this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 110, life: .4, maxLife: .4 });
         this.damageArea(target, 110, 6, stats.swordDamage * 3.5, false, 'true', '#bff9dd', stats);
+        this.witness('star');
       }
     }
+    if (this.starBattle.shield > oldShield || this.starBattle.frozen > oldFreeze) this.witness('star');
     const chief = stats.chief;
     if (chief && (this.chiefTimer += dt) >= chief.interval) {
       this.chiefTimer -= chief.interval;
@@ -1029,6 +1042,7 @@ export class CombatEngine {
         this.damageArea(target, 135, 5, pulse * (critical?.damage ?? 1), !!critical, 'true', '#f2cf86', stats);
         if (critical) {
           this.announceLaw(target, '香火天威', '#ffe3a5');
+          this.witnessLaw('incense_mandate');
           const echo = target.hp > 0 ? target : this.findNearestEnemy(target.x, target.y);
           if (echo) {
             this.castBeam(echo, Math.max(pulse * .25, stats.caveLaserDps * .45) * critical.laser, stats, this.player, '#ffdda6');
@@ -1506,6 +1520,7 @@ export class CombatEngine {
     boss.stagger = .8;
     this.telegraphs = this.telegraphs.filter((hazard) => hazard.owner !== enemy.id || hazard.timer >= hazard.windup);
     this.announceLaw(enemy, '破定', '#ffe9b0');
+    this.witness('break');
     inkSynth.playClash();
   }
 
@@ -1823,6 +1838,7 @@ export class CombatEngine {
         const echo = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
         if (echo) {
           this.announceLaw(echo, '天道红暴', '#ff9069');
+          this.witnessLaw('double_pupil');
           this.damageEnemy(echo, sword.critDamage / sword.critCount * redCrit.damage, true, 'sword', '#ff9069', stats);
         }
       }
@@ -1853,11 +1869,16 @@ export class CombatEngine {
     const stars = stats.stars;
     if (stars?.firstStrike && stars.firstStrike > 1 && this.constellationFirstStrike) {
       this.constellationFirstStrike = false;
+      this.witness('star');
       this.damageEnemy(enemy, sword.damage * (stars.firstStrike - 1), false, 'true', '#ff9069', stats);
     }
-    if (stars?.burn) this.damageEnemy(enemy, sword.damage * stars.burn, false, 'true', '#f17842', stats);
+    if (stars?.burn && enemy.hp > 0) {
+      this.damageEnemy(enemy, sword.damage * stars.burn, false, 'true', '#f17842', stats);
+      this.witness('star');
+    }
     if (stars?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * stars.leech);
     if (sword.critCount && stars?.lightning) {
+      this.witness('star');
       const nearby = this.findNearestEnemy(enemy.x, enemy.y);
       this.spawnThunder(enemy, stats.swordDamage * .7, stats);
       if (nearby && nearby !== enemy) this.spawnThunder(nearby, stats.swordDamage * .7, stats);
@@ -1953,6 +1974,7 @@ export class CombatEngine {
       if (echo) {
         this.castBeam(echo, damage * echoScale, stats, target, '#8ce8bf');
         this.announceLaw(echo, '星轨回响', '#8ce8bf');
+        this.witnessLaw('astral_echo');
       }
     }
     if (stats.triggers.has('cave_overload') && ++this.laserShots % (stats.style?.earthStars ? 2 : 3) === 0) {
@@ -1963,6 +1985,7 @@ export class CombatEngine {
   }
 
   private castBeam(target: Enemy, damage: number, stats: CombatStats, source = this.player, color = '#e5b95c'): void {
+    if (damage > 0 && target.hp > 0) this.witness('beam');
     this.addEffect({ kind: 'laser_beam', x: source.x, y: source.y, tx: target.x, ty: target.y, tone: color, life: .18, maxLife: .18 });
     this.damageEnemy(target, damage, false, 'true', color, stats);
   }
@@ -1984,6 +2007,18 @@ export class CombatEngine {
       inkSynth.playThunder();
       this.soundCooldown = 0.2;
     }
+  }
+
+  private witness(moment: DaoCombatMoment) {
+    if (moment !== 'break' && this.daoMoments.has(moment)) return;
+    this.daoMoments.add(moment);
+    this.callbacks.onDaoMoment?.(moment);
+  }
+
+  private witnessLaw(id: string) {
+    if (this.lawWitnesses.has(id)) return;
+    this.lawWitnesses.add(id);
+    this.callbacks.onLawWitness?.(id);
   }
 
   private recordFormHit(form: DerivedStats['combatForm']['id']) {
@@ -2019,6 +2054,7 @@ export class CombatEngine {
     if (boss) boss.firstHit = false;
     if (stats.laws.towerWardBreak && wardedDamage > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
+      this.witnessLaw('wall_word');
     }
 
     if (isCrit) {
@@ -2031,6 +2067,8 @@ export class CombatEngine {
     this.damageRolling += appliedDamage;
     this.callbacks.onEnemyDamage?.(appliedDamage, !!boss, kind);
     enemy.hp -= appliedDamage;
+    if (kind === 'sword' || kind === 'poison') this.witness(kind);
+    if (stats.form.id === 'thunder_cast' && kind === 'true' && color === COMBAT_FORMS.thunder_cast.color) this.witness('thunder');
     enemy.hitFlash = 0.09;
 
     this.showDamage(enemy, appliedDamage, isCrit, color);
@@ -2091,6 +2129,7 @@ export class CombatEngine {
   private handleEnemyKilled(enemy: Enemy, stats: CombatStats, chainDepth: number): void {
     if (!this.enemies.delete(enemy.id)) return;
     const isBoss = enemy.kind === 'boss';
+    if (!enemy.summoned) this.witness('loot');
     if (isBoss) {
       this.bosses.delete(enemy.id);
       prune(this.telegraphs, (hazard) => hazard.owner !== enemy.id);
@@ -2163,6 +2202,7 @@ export class CombatEngine {
       if (channel && Math.random() < channel.chance) {
         this.ultimateCharge = Math.min(100, this.ultimateCharge + channel.amount);
         this.announceLaw(enemy, '逆毒化道', '#d9affb');
+        this.witnessLaw('reverse_venom');
       }
       this.damageArea(enemy, radius, mastery ? 4 : 2, novaDmg, false, 'poison', '#c084fc', stats, chainDepth + 1);
       if (stats.talents.baneTalent) {
@@ -2185,6 +2225,7 @@ export class CombatEngine {
       (1 - stats.damageReduction) * (near ? 1 - stats.form.melee.guard : 1);
     if (damage >= this.playerMaxHp * .13) this.woundedUntil = this.formTime + 3;
     const absorbed = this.starBattle.absorb(damage);
+    if (damage > 0) this.witness('guard');
     if (absorbed) inkSynth.playClash();
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
     const retaliation = (absorbed ? (stats.gear?.shieldBurst ? 1.95 : stats.stars?.shieldFraction ? .65 : 0) : 0) + (stats.gear?.retaliation ?? 0);
@@ -2222,6 +2263,7 @@ export class CombatEngine {
         this.playerHp = 1;
         this.addEffect({ kind: 'ultimate_ring', ...this.player, radius: 55, life: .45, maxLife: .45 });
         this.announceLaw(this.player, '玄都护命', '#b3e8d5');
+        this.witnessLaw('life_guard');
       } else this.stopRun();
     }
   }

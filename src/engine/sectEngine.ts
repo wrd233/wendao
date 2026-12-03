@@ -1,3 +1,4 @@
+import { sectExpeditionUnlocked, sectFoundingUnlocked, sectInfusionUnlocked } from './progressionUnlocks';
 import { doctrineCost, singularityActive } from '../data/singularities';
 import { grantCurio } from './curioEngine';
 import { talentPointGrant } from './talentEngine';
@@ -27,7 +28,7 @@ export function emptySectReport(): SectReport {
 
 export function foundSect(state: GameState, proposed: string) {
   const name = proposed.trim();
-  if (state.realmIndex < 6 || state.sect.name || !name || [...name].length > 16 || state.spiritStones < SECT_FOUNDING_COST) return null;
+  if (!sectFoundingUnlocked(state) || state.sect.name || !name || [...name].length > 16 || state.spiritStones < SECT_FOUNDING_COST) return null;
   return { sect: { ...state.sect, name }, spiritStones: state.spiritStones - SECT_FOUNDING_COST };
 }
 
@@ -64,7 +65,7 @@ export function infusionCost(state: GameState, disciple: Disciple) {
 
 export function infuseDisciple(state: GameState, id: number) {
   const disciple = state.sect.disciples.find((item) => item.id === id);
-  if (state.realmIndex < 6 || !state.sect.name || !disciple || disciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex)) return null;
+  if (state.realmIndex < 6 || !state.sect.name || !disciple || disciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex, sectInfusionUnlocked(state) ? MAX_DISCIPLE_RANK : 4)) return null;
   const cost = infusionCost(state, disciple);
   if (state.qi < cost) return null;
   return {
@@ -80,7 +81,7 @@ export function disciplePower(disciple: Disciple): number {
 
 export function availableVein(state: GameState, id: string): boolean {
   const vein = VEIN_MAP[id];
-  return !!vein && !state.sect.controlledVeins.includes(id) && vein.prerequisite.every((required) => state.sect.controlledVeins.includes(required));
+  return !!vein && (vein.tier < 3 || sectExpeditionUnlocked(state)) && !state.sect.controlledVeins.includes(id) && vein.prerequisite.every((required) => state.sect.controlledVeins.includes(required));
 }
 
 export function startExpedition(state: GameState, id: string, discipleId: number): SectState | null {
@@ -165,7 +166,7 @@ export function advanceSect(state: GameState, elapsedSec: number, random = Math.
     }
   }
 
-  if (!state.sectInvasion && controlledVeins.length > state.sectDefenseWins && controlledVeins.length > 0) {
+  if (sectExpeditionUnlocked(state) && !state.sectInvasion && controlledVeins.length > state.sectDefenseWins && controlledVeins.length > 0) {
     nextState.sectInvasion = { veinId: controlledVeins[Math.min(controlledVeins.length - 1, state.sectDefenseWins)], serial: state.sectDefenseWins + 1 };
   }
 
@@ -236,7 +237,7 @@ export function chiefDiscipleCombat(state: GameState) {
 
 export function sectInvasionOpponent(state: GameState): import('./combat/duelPatterns').DuelOpponent | null {
   const invasion = state.sectInvasion;
-  if (!invasion || state.realmIndex < 6 || !state.sect.controlledVeins.includes(invasion.veinId)) return null;
+  if (!invasion || !sectExpeditionUnlocked(state) || !state.sect.controlledVeins.includes(invasion.veinId)) return null;
   const vein = VEIN_MAP[invasion.veinId];
   return { id: 'sect_invasion_' + invasion.serial, name: vein.name + '·外宗掌旗使',
     openingLine: '将地脉的印信交出来，还可保全山门。', awakeningLine: '既是山河契，便拿第二面旗来争。',
@@ -250,17 +251,19 @@ export function recordSectDefense(state: GameState, serial: number): Partial<Gam
   return {
     ...grantCurio(state, rewards[Math.min(state.sectDefenseWins, rewards.length - 1)]),
     ...talentPointGrant(state, 1),
+    daoEvidence: { ...state.daoEvidence, sectRescueWon: true },
     sectInvasion: null, sectDefenseWins: state.sectDefenseWins + 1,
     spiritStones: state.spiritStones + 1400 * VEIN_MAP[state.sectInvasion.veinId].tier,
   };
 }
 
 export function elderCombat(state: GameState) {
-  if (!singularityActive(state, 'sect_court')) return [];
+  const full = singularityActive(state, 'sect_court');
+  if (!full && !sectInfusionUnlocked(state)) return [];
   const styles = ['sword', 'thunder', 'ward'] as const;
-  return state.sect.disciples.map((disciple) => ({
+  return (full ? state.sect.disciples : state.sect.disciples.filter(({ job }) => job === 'guard').slice(0, 1)).map((disciple) => ({
     name: disciple.name,
     style: styles[disciple.id % styles.length],
-    force: .8 + disciple.rank * .16,
+    force: (.8 + disciple.rank * .16) * (full ? 1 : .45),
   }));
 }

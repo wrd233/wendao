@@ -99,4 +99,19 @@ export const LAWS: readonly LawConfig[] = [
   },
 ];
 
+export const LAW_WITNESSES: Record<string, string> = {
+  reverse_venom: '锁妖塔中以毒爆返还神通充能',
+  inverted_elements: '洞府中让一组相克转成共鸣',
+  double_pupil: '锁妖塔中打出一次天道红暴',
+  sumeru_wheel: '闭关时催生凝露或收取额外灵材',
+  incense_mandate: '锁妖塔中让护宗合击激起香火暴击',
+  wall_word: '锁妖塔中击穿一道域界减伤',
+  emerald_rebirth: '从灵田收取额外原药',
+  return_journey: '分身游历时带回一份额外灵莲',
+  astral_echo: '锁妖塔或论道擂台打出星轨折射',
+  thunder_reprise: '在锁妖塔用神通命中敌人并返还充能',
+  mirror_imprint: '闭关时从拓印取得一次额外扫荡结算',
+  life_guard: '在锁妖塔以神通充能抵挡致命伤',
+};
+
 export const LAW_MAP: Readonly<Record<string, LawConfig>> = Object.fromEntries(LAWS.map((law) => [law.id, law]));
