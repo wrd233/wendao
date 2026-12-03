@@ -129,6 +129,7 @@ export interface CaveCellState {
   level?: number;
   farm?: FarmPlotState;
   pocketCoreId?: number;
+  carriedWonder?: true;
 }
 
 export interface CaveLeyline {
@@ -337,6 +338,7 @@ export interface DaoClue {
   source: DaoClueSource;
   verified: boolean;
   purchased?: boolean;
+  recipeId?: string;
   starCoreId?: import('../data/starCores').StarCoreId;
   anchor?: { row: number; col: number };
 }
@@ -372,6 +374,10 @@ export interface DaoEvidence {
   cloneService?: boolean;
   sectRescueWon?: boolean;
   arenaWinStreak?: number;
+  crownedMasters?: import('../data/arena').MasterId[];
+  carriedProofOpened?: boolean;
+  carriedProofSpent?: boolean;
+  previousMeridianRoute?: import('../data/meridians').GreaterMeridianRoute | null;
 }
 
 export type GearFocusPath = 'solo' | 'set' | 'technique';
@@ -380,6 +386,8 @@ export type TechniqueBranchChoice = 'a' | 'b';
 
 export interface ReincarnationEntry {
   lifeNumber: number;
+  proofName?: string;
+  carriedProofName?: string;
   ending: 'rebirth' | 'ascension';
   doctrine: LifeDoctrine;
   destinyId: string | null;
@@ -399,6 +407,7 @@ export interface GameState {
   daoClues: DaoClue[];
   daoPity: Partial<Record<SingularityId, number>>;
   trackedDaoId: SingularityId | null;
+  carriedProofId: SingularityId | null;
   daoEvidence: DaoEvidence;
   lifeDoctrine: LifeDoctrine;
   awakenedSingularities: SingularityId[];

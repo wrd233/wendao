@@ -791,14 +791,7 @@ export class DuelEngine {
         const formScale = this.stats.techCombat?.apexStyle === 'formation' ? (this.stats.techCombat.apexFlags?.formationPulseScale ?? 1) : 1;
         field.pulseIn += formScale > 1 ? .45 : .60;
         this.feedback.effect('chain', field, 16, .19, this.opponent);
-        this.witness('beam');
-        const echo = this.stats.lawRules?.laserEcho;
-        if (echo && this.opponent.hp > 0) {
-          this.feedback.effect('chain', this.opponent, 22, .22, field);
-          this.damageOpponent(this.stats.swordDamage * .68 * formScale * echo, { tone: 'parry', source: field, trueDamage: true });
-          this.options.onLawWitness?.('astral_echo');
-        }
-        this.damageOpponent(this.stats.swordDamage * .68 * formScale * (this.stats.singularities?.styleSkill ?? 1),
+        this.landBeam(this.opponent, this.stats.swordDamage * .68 * formScale * (this.stats.singularities?.styleSkill ?? 1),
           { tone: 'parry', source: field, manual: field.manual, techniqueLink: field.manual, poise: .038 * formScale * (this.stats.schoolPerks?.xuantianFieldPoise ?? 1) * (this.stats.singularities?.styleSkill ?? 1) });
       } else {
         field.pulseIn += .50;
@@ -1288,6 +1281,20 @@ export class DuelEngine {
     if (target.hp < before) this.recordFormHit();
   }
 
+  private landBeam(target: Actor | Turret, damage: number, impact: BossImpact) {
+    const before = target.hp;
+    this.landForm(target, damage, impact);
+    if (target.hp >= before) return;
+    this.witness('beam');
+    const multiplier = this.stats.lawRules?.laserEcho;
+    const echo = this.formTargets().find((actor) => actor !== target) ?? (target.hp > 0 ? target : null);
+    if (!multiplier || !echo || this.result || this.sealShatterLeft) return;
+    const hp = echo.hp;
+    this.feedback.effect('chain', target, 22, .22, echo);
+    this.landForm(echo, damage * multiplier, { tone: 'parry', source: target, trueDamage: true, manual: impact.manual });
+    if (echo.hp < hp) this.options.onLawWitness?.('astral_echo');
+  }
+
   private firePrimary() {
     const form = this.stats.combatForm.id;
     const speed = form === 'heavy_melee' && this.bloodRage ? .73 : form === 'orbit_array' ? 1.22 : 1;
@@ -1414,7 +1421,7 @@ export class DuelEngine {
         this.formInk({ ...lead, art: 'beam', to, radius: focused ? 9 : 4, color });
         for (const victim of this.formTargets()) {
           if (!beamTouches(lead, to, victim, ENEMY_RADIUS + (focused ? 12 : 5))) continue;
-          this.landForm(victim, base * (focused ? form.orbit.focus : 1), { tone: 'critical', source: lead, poise: focused ? .065 : .019 });
+          this.landBeam(victim, base * (focused ? form.orbit.focus : 1), { tone: 'critical', source: lead, poise: focused ? .065 : .019 });
         }
         break;
       }
@@ -2088,6 +2095,7 @@ export class DuelEngine {
   }
 
   private finish(result: DuelResult) {
+    if (result === 'victory') this.witness('kill');
     this.result = result;
     setBattleActive(this, false);
     const mastery = Math.floor(this.masteryAcc + (result === 'victory' ? 18 + Math.min(18, Math.floor(4 * Math.log2(1 + this.challenger.maxHp / 1800))) : 4));

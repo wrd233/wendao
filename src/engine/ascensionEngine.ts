@@ -1,5 +1,5 @@
 import { startingEquipment } from './gearSetEngine';
-import { goldenPill, hasTalent, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
+import { goldenPill, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
 import { canReturnToMortalRealm, inscribeLife, rebirthLegacy, resetMortalLife, retainRelicTraits, starterReplicas } from './prestigeEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
@@ -48,7 +48,7 @@ export function startAscension(state: GameState): AscensionTrial | null {
 }
 
 export const ascensionSpiritCost = (state: Pick<GameState, 'unlockedTalents'>) =>
-  Math.ceil(ASCENSION_RITE.spiritCost * (hasTalent(state, 'thunder_ward') ? .65 : 1));
+  Math.ceil(ASCENSION_RITE.spiritCost * (state.unlockedTalents.includes('thunder_ward') ? .65 : 1));
 
 export function guardAscension(state: GameState, guard: 'spirit' | 'relic' | 'law'): Pick<GameState, 'ascensionTrial' | 'spirit'> | null {
   const trial = state.ascensionTrial;
@@ -97,7 +97,9 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     }] : [],
     epochInheritance: choice,
     equippedLaws: activeLaws(state).map((law) => law.id),
-    daoEvidence: { verifiedLaws: state.daoEvidence.verifiedLaws },
+    daoEvidence: state.daoEvidence, daoTiers: state.daoTiers, daoClues: state.daoClues, daoPity: state.daoPity,
+    trackedDaoId: state.trackedDaoId, carriedProofId: state.carriedProofId,
+    awakenedSingularities: state.awakenedSingularities, activeSingularities: state.activeSingularities,
     trials,
     reincarnationCount: state.reincarnationCount,
     calamityLevel: state.calamityLevel,
@@ -121,10 +123,10 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
   };
 }
 
-export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0, lifeDoctrine = state.lifeDoctrine): GameState | null {
+export function returnToMortalRealm(state: GameState, base: GameState, trialId: string | null = null, calamityLevel = 0, lifeDoctrine = state.lifeDoctrine, selected: GameState['carriedProofId'] = null): GameState | null {
   if (!canReturnToMortalRealm(state) || !canSelectCalamity(state, calamityLevel) ||
       (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return null;
-  return resetMortalLife(state, base, trialId, calamityLevel, lifeDoctrine);
+  return resetMortalLife(state, base, trialId, calamityLevel, lifeDoctrine, selected);
 }
 
 export function immortalTalentCost(talent: ImmortalTalentConfig, rank: number) {

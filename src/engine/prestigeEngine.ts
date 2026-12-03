@@ -1,3 +1,4 @@
+import { availableDaoProofs, daoProofName, unlockCarriedProof } from './daoInheritanceEngine';
 import { DESTINIES, DESTINY_MAP } from '../data/destinies';
 import { IMMORTAL_REALM_INDEX } from '../data/realms';
 import type { GameState, ReincarnationEntry } from '../types/game';
@@ -138,11 +139,15 @@ export function chronicleTotals(state: GameState) {
   };
 }
 
-export function inscribeLife(state: GameState, ending: ReincarnationEntry['ending']): ReincarnationEntry[] {
+export function inscribeLife(state: GameState, ending: ReincarnationEntry['ending'], selected: GameState['carriedProofId'] = null): ReincarnationEntry[] {
   const lifeNumber = state.reincarnationCount + 1;
   const previous = state.reincarnationChronicle.at(-1);
+  const best = selected ?? availableDaoProofs(state)[0];
   const entry: ReincarnationEntry = {
-    lifeNumber, ending, doctrine: state.lifeDoctrine, destinyId: state.activeDestinyId,
+    lifeNumber, ending,
+    ...(best ? { proofName: daoProofName(state, best) } : {}),
+    ...(selected ? { carriedProofName: daoProofName(state, selected) } : {}),
+    doctrine: state.lifeDoctrine, destinyId: state.activeDestinyId,
     peakRealmIndex: ending === 'ascension' ? IMMORTAL_REALM_INDEX : state.realmIndex,
     peakTowerWave: state.bestTowerWave, natalWeaponId: state.natalWeaponId,
     natalForgeTier: state.natalWeaponId ? state.weaponForgeTier[state.natalWeaponId] ?? 0 : 0,
@@ -156,12 +161,14 @@ export function inscribeLife(state: GameState, ending: ReincarnationEntry['endin
       peakTowerWave: Math.max(previous.peakTowerWave, entry.peakTowerWave),
       awakenedSingularities: [...new Set([...previous.awakenedSingularities, ...entry.awakenedSingularities])],
       clearedKarmaCount: entry.clearedKarmaCount,
+      ...(entry.proofName ? { proofName: entry.proofName } : {}),
+      ...(entry.carriedProofName ? { carriedProofName: entry.carriedProofName } : {}),
     }];
   }
   return [...state.reincarnationChronicle.slice(-19), entry];
 }
 
-export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine): GameState {
+export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine, selected: GameState['carriedProofId'] = null): GameState {
   const limits = reincarnationBagLimits(state);
   const inheritedRelicIds = state.inheritedRelicIds.filter((id) => canInheritRelic(state, id)).slice(0, limits.relics);
   const inheritedStarCores = state.inheritedStarCores.filter((id) => state.ownedStarCores.includes(id)).slice(0, limits.cores);
@@ -170,8 +177,9 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ? state.inheritedSpiritFire : null;
   const trials = { ...state.trials, activeId: trialId };
   const traits = retainRelicTraits(state, inheritedRelicIds);
-  return {
-    ...base,
+  const carriedProofId = selected && availableDaoProofs(state).includes(selected) ? selected : null;
+  const next: GameState = {
+    ...base, carriedProofId,
     ...rebirthLegacy(state, base),
     ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
     ...startingEquipment({ ...base, realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
@@ -181,7 +189,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ownedStarCores: inheritedStarCores, ownedCurios: inheritedCurios,
     spiritFires: inheritedSpiritFire ? [inheritedSpiritFire] : [],
     lifeDoctrine, everDaoTiers: state.everDaoTiers, everAwakenedSingularities: state.everAwakenedSingularities,
-    reincarnationChronicle: inscribeLife(state, 'rebirth'),
+    reincarnationChronicle: inscribeLife(state, 'rebirth', carriedProofId),
     reincarnationCount: state.reincarnationCount + 1,
     daoFruits: state.daoFruits + calculatePrestigeDaoFruits(state),
     calamityLevel, maxCalamityCleared: clearedCalamityLevel(state),
@@ -190,4 +198,5 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     activeTab: 'prestige',
     pendingDestinyChoices: rollDestinyChoices(),
   };
+  return { ...next, ...unlockCarriedProof(next) };
 }

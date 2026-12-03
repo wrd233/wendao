@@ -71,7 +71,7 @@ describe('V6.4 长生志与江湖', () => {
     expect(canUnlockMeridian(early, REGULAR_MERIDIANS[0])).toBe(false);
     expect(meridianUnlockStatus({ ...early, realmIndex: 2, daoTiers: { meridian_innate: 1 } }, 'taiyin_hand')?.id).toBe('taiyin_hand');
     expect(setGreaterMeridianRoute(base(5), 'body')).toBeNull();
-    const state = { ...base(5), unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id) };
+    const state = { ...base(5), daoTiers: { meridian_innate: 2 }, unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id) };
     const bodied = { ...state, ...setGreaterMeridianRoute(state, 'body') };
     expect(computeDerivedStats(bodied).playerHealthMultiplier).toBeGreaterThan(computeDerivedStats(state).playerHealthMultiplier);
     expect(parseSave(serializeSave(bodied, 1000), 1000)?.greaterMeridianRoute).toBe('body');

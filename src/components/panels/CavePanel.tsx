@@ -1,3 +1,4 @@
+import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
 import { DaoGate } from '../layout/SingularityEntry';
 import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
@@ -234,9 +235,13 @@ export function CavePanel() {
     return map;
   }, [cave.formations]);
 
+  const freeWonder = carriesUnusedProof(state, 'cave_world');
+  const buildingPrice = (id: string) => freeWonder && CAVE_BUILDING_MAP[id].footprint ? 0 : caveBuildCost(state, id);
+  const canChooseBuilding = (id: string) => canBuildCaveBuilding(state, id) || freeWonder && !!CAVE_BUILDING_MAP[id].footprint;
   const dockBuildings = useMemo(
-    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || caveWondersUnlocked(state) && canBuildCaveBuilding(state, b.id)),
-    [state.bazaar.blueprints, state.daoTiers, state.awakenedSingularities, state.realmIndex],
+    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || caveWondersUnlocked(state) &&
+      (canBuildCaveBuilding(state, b.id) || freeWonder && !!b.footprint)),
+    [freeWonder, state.bazaar.blueprints, state.daoTiers, state.awakenedSingularities, state.realmIndex],
   );
 
   const canSeePocket = pocketCoresUnlocked(state);
@@ -609,8 +614,8 @@ export function CavePanel() {
       }
       if (drag.source.kind === 'palette' && drag.target) {
         if (!previewState.isSimulated) return { tone: 'warn' as const, text: '此处余地不足' };
-        if (b && state.spiritStones < caveBuildCost(state, b.id)) return { tone: 'warn' as const, text: `灵石不足（需 ${caveBuildCost(state, b.id)}）` };
-        return { tone: 'ready' as const, text: `松手建造 · ${b && formatNumber(caveBuildCost(state, b.id))} 灵石` };
+        if (b && state.spiritStones < buildingPrice(b.id)) return { tone: 'warn' as const, text: `灵石不足（需 ${buildingPrice(b.id)}）` };
+        return { tone: 'ready' as const, text: `松手建造 · ${b && formatNumber(buildingPrice(b.id))} 灵石` };
       }
       if (drag.source.kind === 'cell') {
         const swapped = drag.target && occupied.has(cavePositionKey(drag.target)) &&
@@ -689,7 +694,7 @@ export function CavePanel() {
             <div ref={horizontalWheelRef} className={`cave-tools-strip ${dockBuildings.length <= 5 ? 'is-basic' : 'is-wonder'}`} data-local-scroll aria-label="洞府建筑">
               {dockBuildings.map((building) => {
                 const copies = state.bazaar.blueprints[building.id] ?? 0;
-                const cost = caveBuildCost(state, building.id);
+                const cost = buildingPrice(building.id);
                 const affordable = state.spiritStones >= cost;
                 const selectedNow = !planting && pocketPlacement === null && state.selectedBuildingId === building.id;
                 return (
@@ -858,7 +863,7 @@ export function CavePanel() {
               ? (drag.source.buildingId === POCKET_CORE_BUILDING ? '收起' : `+${formatNumber(dragRefund)}石`)
               : drag.source.kind === 'cell' && drag.source.level
                 ? `Lv.${drag.source.level}`
-                : `${caveBuildCost(state, ghostBuilding.id)}石`}
+                : `${buildingPrice(ghostBuilding.id)}石`}
           </span>
         </div>
       )}
@@ -875,7 +880,7 @@ export function CavePanel() {
         <div className="tile-grid">
           {WONDER_IDS.map((id) => {
             const building = CAVE_BUILDING_MAP[id];
-            const owned = canBuildCaveBuilding(state, id);
+            const owned = canChooseBuilding(id);
             return <ItemTile key={id} name={building.name} glyph={buildingGlyph(building)} rank="mythic"
               className={owned ? undefined : 'v5-veiled-item'} badge={owned ? `${footprintAt(id, { row: 0, col: 0 }).length} 格` : '未见图'}
               onClick={() => openSheet(`cave:building:${id}`)} />;
@@ -893,7 +898,7 @@ export function CavePanel() {
             {buildingDetail.footprint && <p>图纸见于{WONDER_SOURCES[buildingDetail.id as keyof typeof WONDER_SOURCES]}。</p>}
           </SheetItem>
           <dl className="sheet-metrics">
-            <div><dt>造价</dt><dd>{caveBuildCost(state, buildingDetail.id)} 灵石</dd></div>
+            <div><dt>造价</dt><dd>{freeWonder && buildingDetail.footprint ? '真证免灵石' : `${caveBuildCost(state, buildingDetail.id)} 灵石`}</dd></div>
             <div><dt>聚灵</dt><dd>+{buildingDetail.baseQiPerSec}/秒</dd></div>
             <div><dt>温养神识</dt><dd>+{buildingDetail.baseSpiritPerSec}/秒</dd></div>
             {buildingDetail.baseStonesPerSec && <div><dt>产灵石</dt><dd>+{buildingDetail.baseStonesPerSec}/秒</dd></div>}
@@ -905,8 +910,8 @@ export function CavePanel() {
             )}
           </dl>
           <div className="sheet-actions">
-            <button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`} disabled={!canBuildCaveBuilding(state, buildingDetail.id)}
-              onClick={() => chooseBuilding(buildingDetail.id)}>{canBuildCaveBuilding(state, buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
+            <button className="ink-primary" data-guide={`cave-building-${buildingDetail.id}`} disabled={!canChooseBuilding(buildingDetail.id)}
+              onClick={() => chooseBuilding(buildingDetail.id)}>{canChooseBuilding(buildingDetail.id) ? '选此建筑' : '需先得图纸'}</button>
           </div>
         </InkSheet>
       )}

@@ -180,7 +180,7 @@ export function recordAlchemyProof(state: GameState, results: readonly { pillId:
     }
     if (experiment && PILL_MAP[recipeId].hidden) {
       next = { ...next, daoEvidence: { ...next.daoEvidence, experimentalRecipes: [...new Set([...(e.experimentalRecipes ?? []), recipeId])] } };
-      const clue = next.daoClues.find(({ dao, verified, source }) => dao === 'alchemy_sage' && !verified && source !== 'alchemy');
+      const clue = next.daoClues.find(({ dao, verified, source, recipeId: target }) => dao === 'alchemy_sage' && !verified && source !== 'alchemy' && (!target || target === recipeId));
       if (clue) next = { ...next, ...verifyDaoClue(next, clue.dao, clue.source) };
     }
     if (manualGold && pill.basePillId && !pill.isWaste) {
@@ -263,6 +263,7 @@ export interface FurnaceConditions {
   spiritFire?: SpiritFireId;
   bonusPills?: number;
   privileges?: ReturnType<typeof alchemyPrivileges>;
+  stableFirstFire?: boolean;
 }
 
 interface FurnaceOutput extends AlchemyResult {
@@ -291,6 +292,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
   let next = state;
   let spirit = state.spirit;
   const produced: FurnaceOutput[] = [];
+  let usedStableFire = false;
 
   for (let completed = 0; enabled && seconds > 0 && completed < 160; completed++) {
     const current = next.alchemy;
@@ -301,6 +303,10 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
         ? startAlchemyBatch(recipe, current.fireMode, next.herbs, quality, cave, speed, privileges?.saveHerb, conditions.spiritFire, privileges?.deepMaterials) : null;
       if (started) {
         batch = started.batch;
+        if (conditions.stableFirstFire && !usedStableFire && batch.spiritFire) {
+          batch = { ...batch, failChance: 0 };
+          usedStableFire = true;
+        }
         next = { ...next, herbs: started.herbs };
       }
     }
@@ -324,5 +330,5 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced };
+  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced, usedStableFire };
 }

@@ -561,12 +561,12 @@ describe('V3 终局数值体检', () => {
 
 describe('V6 跨系统构筑', () => {
   it('套装、星宿、博古和路线叠加时，战力增长有界且线下产出有限', () => {
-    const base = { ...preparedRealm(8, 45), daoTiers: { gear_soul: 2, market_tycoon: 2 } };
+    const base = { ...preparedRealm(8, 45), daoTiers: { gear_soul: 2, market_tycoon: 2, meridian_innate: 2, talent_sovereign: 1 } };
     const kit = {
       ...base, equippedRelics: ['relic_cloud_sword', 'relic_qingming_robe', 'relic_qingming_case', 'relic_qingming_mark'],
       activeConstellations: ['ziwei', 'gouchen', 'pojun'] as const,
       equippedCurios: ['sword_rubbing', 'hero_tassel'] as const,
-      greaterMeridianRoute: 'thunder' as const,
+      greaterMeridianRoute: 'thunder' as const, unlockedMeridians: [...base.unlockedMeridians, 'great_cycle'],
     };
     const state = { ...kit, activeConstellations: [...kit.activeConstellations], equippedCurios: [...kit.equippedCurios] };
     const normal = computeDerivedStats(base);
@@ -583,7 +583,8 @@ describe('V6 跨系统构筑', () => {
 it('V9 浅点共用加算池，苦修深挖觉醒后跨过战力分水岭', () => {
   const base = ordinaryLoadout(preparedRealm(6, 35));
   const shallow: GameState = { ...base, activeSchoolId: 'qingyun', schoolRank: 1,
-    greaterMeridianRoute: 'sword', meridianOverclockLevel: 2,
+    greaterMeridianRoute: 'sword', meridianOverclockLevel: 2, daoTiers: { meridian_innate: 2 },
+    unlockedMeridians: [...base.unlockedMeridians, 'great_cycle'],
     unlockedTalents: ['sword_break'], talentRanks: { sword_break: 1 },
     equippedCurios: ['sword_rubbing', 'hero_tassel'] };
   const deep = { ...base, lifeDoctrine: 'body' as const, unlockedMeridians: ALL_MERIDIANS.map(({ id }) => id),

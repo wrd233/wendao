@@ -1,3 +1,4 @@
+import { caveClueAnchor } from './daoInheritanceEngine';
 import { caveExpansionUnlocked } from './progressionUnlocks';
 import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
 import { doctrineCost, singularityActive } from '../data/singularities';
@@ -118,7 +119,7 @@ export function caveBuildCost(state: Pick<GameState, 'activeSchoolId' | 'schoolR
   return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1));
 }
 
-export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents' | 'lifeDoctrine'>, buildingId: string, level: number) {
+export function caveUpgradeCost(state: Pick<GameState, 'activeSchoolId' | 'schoolRank' | 'unlockedTalents' | 'lifeDoctrine' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, buildingId: string, level: number) {
   const base = buildingUpgradeCost(buildingId, level);
   const discount = (hasTalent(state, 'cave_mason') ? .75 : 1) * (level >= 3 ? doctrineCost(state, 'cave_world') * (1 + .18 * (level - 2)) : 1);
   return { qi: Math.ceil(base.qi * discount),
@@ -437,7 +438,5 @@ export function recordCaveProof(state: GameState, caveGrid: CaveCellState[][], w
 }
 
 export function recordCaveClue(state: GameState, random = Math.random) {
-  const inner = state.caveLeylines.filter(({ row, col }) => row > 0 && row < 4 && col > 0 && col < 4);
-  const { row, col } = inner[0] ?? { row: 1, col: 1 };
-  return recordDaoActivity(state, 'cave_world', [{ source: 'cave', anchor: { row, col } }], random);
+  return recordDaoActivity(state, 'cave_world', [{ source: 'cave', anchor: caveClueAnchor(state) }], random);
 }

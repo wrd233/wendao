@@ -1,3 +1,4 @@
+import { sectFoundingCost } from '../../engine/sectEngine';
 import { sectExpeditionUnlocked, sectFoundingUnlocked, sectInfusionUnlocked } from '../../engine/progressionUnlocks';
 import { DaoGate } from '../layout/SingularityEntry';
 import { useState } from 'react';
@@ -11,7 +12,7 @@ import {
   MAX_DISCIPLE_RANK,
   MAX_DISCIPLES,
   SECT_CYCLE_SECONDS,
-  SECT_FOUNDING_COST,
+
   SPIRIT_ROOTS,
   SPIRIT_VEINS,
   VEIN_MAP,
@@ -67,6 +68,7 @@ export function SectPanel() {
   const [activeDefense, setActiveDefense] = useState<ActiveDefense | null>(null);
 
   const stats = computeDerivedStats(state);
+  const foundingCost = sectFoundingCost(state);
   const { sect } = state;
   const guards = sect.disciples.filter((disciple) => disciple.job === 'guard');
   const guardId = guards.some((disciple) => disciple.id === selectedGuard) ? selectedGuard : guards[0]?.id ?? 0;
@@ -165,8 +167,8 @@ export function SectPanel() {
               山门名号
               <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
             </label>
-            <button type="submit" className="ink-primary" disabled={!name.trim() || state.spiritStones < SECT_FOUNDING_COST}>
-              开山立宗 · {formatNumber(SECT_FOUNDING_COST)} 灵石
+            <button type="submit" className="ink-primary" disabled={!name.trim() || state.spiritStones < foundingCost}>
+              开山立宗 · {foundingCost ? `${formatNumber(foundingCost)} 灵石` : '真证免灵石'}
             </button>
           </form>}
         </div>

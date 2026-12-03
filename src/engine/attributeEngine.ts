@@ -34,7 +34,7 @@ import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { astralPower } from './ascensionEngine';
 import { lawRules } from './lawEngine';
 import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
-import { greaterMeridianModifiers, meridianOverclockAttributes } from './meridianEngine';
+import { greaterMeridianModifiers, meridianLayerOpen, meridianOverclockAttributes } from './meridianEngine';
 import { towerBenefits } from './towerProgress';
 import { activeRelicInscription, legacyUnsealScale, PHANTOM_STAGES, phantomStage, refineMultiplier, scaleBonus, scaleModifier } from './phantomEngine';
 
@@ -151,7 +151,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
 
   // 1. 经脉与分流聚焦
   for (const node of ALL_MERIDIANS) {
-    if (state.unlockedMeridians.includes(node.id)) {
+    if (meridianLayerOpen(state, node) && state.unlockedMeridians.includes(node.id)) {
       modifiers.push(...(node.id === 'small_cycle' ? node.modifiers : node.modifiers.map(pool)));
     }
   }
@@ -426,7 +426,7 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
   add('spiritSense', '万念推演', 25 * deduction);
   add('fortune', '万念推演', 16 * deduction);
 
-  for (const node of GREATER_MERIDIANS) if (state.unlockedMeridians.includes(node.id)) add(node.attribute, node.name, node.realm === 2 ? 18 : 32);
+  for (const node of GREATER_MERIDIANS) if (meridianLayerOpen(state, node) && state.unlockedMeridians.includes(node.id)) add(node.attribute, node.name, node.group === 'regular' ? 18 : 32);
   if (state.unlockedMeridians.includes('mingmen')) add('physique', '命门穴', 12);
   if (hasTalent(state, 'path_foundation')) add('physique', '百脉筑基', 35);
   if (hasTalent(state, 'path_heaven')) {

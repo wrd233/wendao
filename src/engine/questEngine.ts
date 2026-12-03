@@ -17,7 +17,7 @@ import { MERIDIAN_NODES } from '../data/meridians';
 import { HIDDEN_PILLS, PILL_MAP } from '../data/pills';
 import { CONCORD_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { TECHNIQUES } from '../data/relicsAndTechniques';
-import { SECT_FOUNDING_COST, SPIRIT_VEINS, VEIN_MAP } from '../data/sect';
+import { SPIRIT_VEINS, VEIN_MAP } from '../data/sect';
 import type { GameState, SystemId } from '../types/game';
 import { canSuppress, hasIngredients, type AlchemyResult } from './alchemyEngine';
 import { immortalTalentCost } from './ascensionEngine';
@@ -25,6 +25,7 @@ import { caveRules, evaluateGameCave, generationOrder, type CaveEvalSummary, typ
 import { checkpointUnlocked } from './combat/runRules';
 import { canPlantHerb, herbSeedPrice } from './farmEngine';
 import { affordableMeridians } from './meridianEngine';
+import { sectFoundingCost } from './sectEngine';
 import { activeLaws, nextWeavableLaw } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { addUpToCap } from './mathCurves';
@@ -217,7 +218,7 @@ function cloneRoute(state: GameState, readLetter = false) {
 
 function veinRoute(state: GameState) {
   const { sect } = state;
-  if (!sect.name) return state.spiritStones < SECT_FOUNDING_COST ? restoreStones() : route('sect', 'sect-found', '给山门取名');
+  if (!sect.name) return state.spiritStones < sectFoundingCost(state) ? restoreStones() : route('sect', 'sect-found', '给山门取名');
   if (!sect.disciples.length) return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '先招一位弟子');
   if (sect.expedition?.contested) return route('sect', 'sect-manifest', '查看法相降临条件');
   if (sect.expedition) return route('sect', `sect-node-${sect.expedition.veinId}`, '弟子正在出征');
@@ -319,7 +320,7 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
     }
     case 'dispatch_clone': return cloneRoute(state);
     case 'journey_letter': return cloneRoute(state, true);
-    case 'found_sect': return state.spiritStones < SECT_FOUNDING_COST ? restoreStones() : route('sect', 'sect-found', '给山门取名');
+    case 'found_sect': return state.spiritStones < sectFoundingCost(state) ? restoreStones() : route('sect', 'sect-found', '给山门取名');
     case 'recruit_disciple': return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '点此招纳弟子');
     case 'first_vein': return veinRoute(state);
     case 'first_inscription': return refineRoute();

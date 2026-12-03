@@ -28,9 +28,9 @@ export function claimCodexMilestone(state: GameState, entries: number) {
 
 const CURIO_SLOT_UNLOCKS = [{ realm: 2, entries: 20 }, { realm: 4, entries: 40 }, { realm: 6, entries: 60 }, { realm: 8, entries: 80 }];
 
-export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMilestones' | 'lifeDoctrine'> & DaoState) {
+export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMilestones' | 'lifeDoctrine' | 'carriedProofId'> & DaoState) {
   const milestone = Math.max(0, ...state.claimedCodexMilestones);
-  return Math.min(6, 2 + Number(state.lifeDoctrine === 'merchant' && daoTier(state, 'market_tycoon') >= 1) + CURIO_SLOT_UNLOCKS.filter(({ realm, entries }) => state.realmIndex >= realm && milestone >= entries).length);
+  return Math.min(6, 2 + Number(state.carriedProofId === 'market_tycoon') + Number(state.lifeDoctrine === 'merchant' && daoTier(state, 'market_tycoon') >= 1) + CURIO_SLOT_UNLOCKS.filter(({ realm, entries }) => state.realmIndex >= realm && milestone >= entries).length);
 }
 
 export function displayCurio(state: GameState, id: CurioId, active: boolean) {

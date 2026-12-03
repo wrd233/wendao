@@ -1,3 +1,4 @@
+import { carriesUnusedProof } from './daoInheritanceEngine';
 import { DAO_CLUES } from '../data/daoLadder';
 import { CURIO_RESONANCES } from '../data/curios';
 import { daoTier, recordDaoActivity } from './daoLadderEngine';
@@ -155,6 +156,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
     rollBazaarSlot(remaining, random, fortune, state.wishArchetype, discount));
   if (state.activeSchoolId) slots.push(specialty);
   let oddity = rollOddity(state, fortune, discount, random, now);
+  const carried = carriesUnusedProof(state, 'market_tycoon');
   let clues: ReturnType<typeof recordDaoActivity> = {};
   const pendingBox = bazaar.oddity?.clueSource && !bazaar.oddity.slot.sold;
   if (reserved) {
@@ -163,11 +165,13 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
     if (!product) return null;
     oddity = { slot: makeBazaarSlot(product, discount),
       expiresAt: now + ODDITY_LIFETIME_MS };
-  } else if (!pendingBox && !bazaar.oddity?.slot.locked && state.realmIndex >= 4 && !state.awakenedSingularities.includes('market_tycoon')) {
+  } else if (!pendingBox && !bazaar.oddity?.slot.locked && (state.realmIndex >= 4 || carried) && !state.awakenedSingularities.includes('market_tycoon')) {
     const candidates = (['combat', 'alchemy', 'clones'] as const)
       .filter((source) => state.unlockedSystems.includes(source) && DAO_CLUES.market_tycoon[source])
       .map((source) => ({ source }));
-    clues = recordDaoActivity(state, 'market_tycoon', candidates, random);
+    const first = carried && candidates.find(({ source }) => !state.daoClues.some((clue) => clue.dao === 'market_tycoon' && clue.source === source));
+    clues = first ? { daoClues: [...state.daoClues, { dao: 'market_tycoon', source: first.source, verified: false }],
+      daoPity: { ...state.daoPity, market_tycoon: 0 } } : recordDaoActivity(state, 'market_tycoon', candidates, random);
     const clue = clues.daoClues?.at(-1);
     if (clue) {
       const missing = CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId));
@@ -182,6 +186,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   }
   return {
     ...clues,
+    ...(carried && clues.daoClues ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
     [wallet]: state[wallet] - cost,
     marketTurnover: state.marketTurnover + (wallet === 'spiritStones' ? cost : cost * 2),
     bazaar: { ...bazaar, slots, rerollCount: bazaar.rerollCount + 1,

@@ -1,4 +1,3 @@
-import { hasTalent } from './talentEngine';
 import { isGreaterPass, subStageCost } from '../data/heartDemon';
 import { REALMS } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
@@ -78,7 +77,7 @@ export function startTribulation(state: GameState): TribulationState {
 }
 
 export function spiritGuardCost(targetRealmIndex: number, state?: Pick<GameState, 'unlockedTalents'>): number {
-  return Math.ceil((4 + targetRealmIndex * 3) * (state && hasTalent(state, 'thunder_ward') ? .65 : 1));
+  return Math.ceil((4 + targetRealmIndex * 3) * (state && state.unlockedTalents.includes('thunder_ward') ? .65 : 1));
 }
 
 export function advanceLightning<T extends LightningState>(trial: T, lightning: readonly number[], seconds: number, strain: number) {

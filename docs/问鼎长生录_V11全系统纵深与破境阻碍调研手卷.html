@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>问鼎长生录 V11 · 全系统纵深与破境阻碍调研手卷</title>
+<style>
+  :root {
+    --ink: #0e1316;
+    --paper: #151c20;
+    --line: #273238;
+    --text: #d9e0df;
+    --muted: #a1b0b3;
+    --gold: #eab963;
+    --red: #eb7a6e;
+    --jade: #62c9ab;
+    --purple: #b794f6;
+    --blue: #8cc8ff;
+    --rail: 236px;
+    --controls: 62px;
+    --mast: 0px;
+    --serif: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-padding-top: calc(var(--controls) + var(--mast) + 15px); }
+  body {
+    margin: 0;
+    font: 15.5px/1.8 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--text);
+    background: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  ::selection { background: var(--jade); color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  a { color: inherit; text-underline-offset: .25em; }
+  a:hover { color: var(--gold); }
+  button { font: inherit; color: inherit; }
+  h1, h2, h3, h4, p, ol, ul, blockquote { margin: 0; }
+  h1, h2 { font-family: var(--serif); font-weight: 700; color: #f0e8d6; line-height: 1.25; }
+  h3, h4 { line-height: 1.45; }
+  h3 { font-size: 1.13rem; color: #e7e9df; }
+  h4 { font-size: 1rem; }
+  p + p { margin-top: .72em; }
+  strong { font-weight: 700; }
+  .gold { color: var(--gold); }
+  .red { color: var(--red); }
+  .jade { color: var(--jade); }
+  .purple { color: var(--purple); }
+  .blue { color: var(--blue); }
+  .muted { color: var(--muted); }
+  .skip {
+    position: fixed; top: 10px; left: 10px; z-index: 15; padding: .55rem 1rem;
+    transform: translateY(calc(-100% - 20px)); background: var(--paper);
+  }
+  .skip:focus { transform: none; }
+
+  .rail {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    border-right: 1px solid var(--line);
+    background: #11181b;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+  }
+  .rail-head { padding: 24px 18px 18px; border-bottom: 1px solid var(--line); }
+  .rail-brand {
+    display: flex; gap: 11px; align-items: center; color: #efe5ce;
+    font: 700 1.23rem/1.3 var(--serif); text-decoration: none;
+  }
+  .rail-seal {
+    width: 27px; height: 30px; display: grid; place-items: center;
+    font-size: .9rem; border: 1px solid #94534a; color: var(--red);
+  }
+  .drawer { display: none; }
+  .toc {
+    padding: 14px 12px 24px;
+    overflow: auto; scrollbar-width: thin; scrollbar-color: #46555a transparent;
+    overscroll-behavior: contain;
+  }
+  .toc-caption { margin: 10px 9px 5px; color: var(--muted); font-size: .74rem; letter-spacing: .12em; }
+  .toc a {
+    display: flex; align-items: center; gap: 9px; min-height: 41px;
+    border: 1px solid transparent; border-radius: 5px;
+    padding: 5px 9px; font-size: .87rem; text-decoration: none;
+  }
+  .toc a:hover { background: var(--paper); }
+  .toc a[aria-current="location"] { border-color: #455354; background: #20292d; color: #f1e8d4; }
+  .toc a[aria-current="location"]::after { content: "›"; margin-left: auto; color: var(--gold); font-size: 1.05rem; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--rating, var(--muted)); flex: 0 0 7px; }
+  .good { --rating: var(--jade); }
+  .warn { --rating: var(--gold); }
+  .bad { --rating: var(--red); }
+
+  .page { margin-left: var(--rail); }
+  .controls {
+    position: sticky; top: var(--mast); z-index: 4;
+    background: var(--ink); border-bottom: 1px solid var(--line);
+  }
+  .controls-inner {
+    max-width: 986px; margin: 0 auto; min-height: 60px;
+    display: flex; align-items: center; gap: .7rem; padding: 6px 33px;
+  }
+  .controls-label { color: var(--muted); flex-shrink: 0; font-size: .78rem; letter-spacing: .12em; }
+  .switches { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+  .switches button {
+    background: transparent; border: 1px solid transparent; border-radius: 4px; cursor: pointer;
+    padding: 6px 12px; min-height: 44px; white-space: nowrap; font-size: .85rem;
+  }
+  .switches button:hover { background: var(--paper); }
+  .switches button[aria-pressed="true"] { background: #252a26; border-color: #66573c; color: var(--gold); }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+
+  main { width: min(100% - 66px, 920px); margin: 0 auto; padding: 34px 0 86px; }
+  .intro { margin-bottom: 64px; }
+  .hero {
+    min-height: 274px;
+    padding: clamp(26px, 5vw, 54px);
+    position: relative;
+    isolation: isolate;
+    border: 1px solid #3b423e;
+    border-radius: 5px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 82% -20%, #3d3931 0, transparent 63%),
+      linear-gradient(128deg, #19242a, #11191e 66%, #151c20);
+  }
+  .hero::before {
+    content: "";
+    z-index: -1;
+    position: absolute;
+    inset: 0;
+    opacity: .8;
+    background:
+      repeating-radial-gradient(ellipse at 99% 105%, transparent 0 23px, #9aa9951f 24px 25px, transparent 26px 33px),
+      linear-gradient(97deg, #142025 8%, #142025e8 41%, transparent 84%);
+  }
+  .hero::after {
+    content: "";
+    position: absolute; inset: 10px; border: 1px solid #7e7c6640;
+    pointer-events: none; z-index: -1;
+  }
+  .kicker { color: var(--gold); font-size: .82rem; letter-spacing: .16em; font-weight: 700; }
+  h1 { font-size: clamp(2.3rem, 5.5vw, 4.3rem); margin: .38rem 0 .65rem; letter-spacing: .04em; }
+  .subtitle { font: 700 clamp(1.14rem, 2.4vw, 1.58rem)/1.5 var(--serif); color: #e1dece; }
+  .hero-summary { max-width: 38em; margin-top: 1.2rem; color: #c4d0cf; }
+  .overview-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 16px; margin: 35px 0 12px; }
+  .overview-title h2 { font-size: clamp(1.45rem, 3.3vw, 1.95rem); text-wrap: balance; }
+  .matrix-scroll, .table-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: .88rem; line-height: 1.6; }
+  .title-tail { display: inline-block; }
+  .matrix { min-width: 650px; }
+  .matrix th:nth-child(2) { white-space: nowrap; }
+  .matrix th:first-child { position: sticky; left: 0; background: var(--paper); box-shadow: 1px 0 var(--line); }
+  th, td { padding: 10px 12px; vertical-align: top; border-bottom: 1px solid var(--line); }
+  tbody tr:last-child > * { border-bottom: 0; }
+  thead th, .matrix thead th:first-child { background: #1d2629; color: #e3e8df; }
+  .matrix tbody th { font-weight: 700; white-space: nowrap; }
+  .matrix a { text-decoration-color: #70848a; }
+  .table-hint { display: none; margin: 0; font-size: .8rem; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin-top: 13px; font-size: .82rem; }
+  .legend li { display: flex; align-items: center; gap: .42rem; }
+  .reading-note { color: var(--muted); margin-top: 12px; font-size: .86rem; }
+  .layer-key {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 5px; overflow: hidden; margin-top: 20px;
+  }
+  .layer-key > div { background: #151d20; padding: 16px; }
+  .layer-key h3 { margin-bottom: .35rem; font-size: .98rem; }
+
+  .chapter { margin: 0 0 70px; }
+  .chapter-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px;
+    margin-bottom: 20px; border-top: 1px solid #49504a; padding-top: 20px;
+  }
+  .chapter-head h2, .closing h2 { font-size: clamp(1.7rem, 4.3vw, 2.55rem); }
+  .chapter-head .deck { grid-column: 1 / -1; color: var(--muted); max-width: 48em; }
+  .badge {
+    display: inline-flex; align-items: center; gap: .38em; width: fit-content; height: fit-content;
+    border: 1px solid var(--line); border-radius: 4px; padding: .13em .5em;
+    white-space: nowrap; font-size: .77rem; font-weight: 700; line-height: 1.55;
+    vertical-align: .08em;
+  }
+  .badge.good { color: var(--jade); }
+  .badge.warn, .badge.bad { color: var(--red); }
+  .stair {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+    margin: 0 0 15px; padding: 0; list-style: none; overflow: hidden;
+    background: var(--line); border: 1px solid var(--line); border-radius: 5px;
+  }
+  .stair > li { padding: 14px 13px 15px; position: relative; background: var(--paper); font-size: .87rem; }
+  .stair > li:nth-child(3) { background: #211f1a; }
+  .stair > li:nth-child(4) { background: #1b1b27; }
+  .stair h3 { font-size: .81rem; margin-bottom: 6px; letter-spacing: .035em; }
+  .stair li:not(:last-child) h3::after { content: " →"; color: var(--muted); }
+  .ledger {
+    border: 1px solid var(--line); border-radius: 5px; background: #131a1d;
+    margin-bottom: 16px; padding: 0 15px;
+  }
+  .ledger summary { cursor: pointer; min-height: 44px; padding: 8px 0; color: #c6d5d8; font-weight: 650; }
+  .ledger[open] { padding-bottom: 14px; }
+  .ledger .table-scroll { margin-top: 7px; }
+  .ledger .table-scroll table { min-width: 510px; }
+  .ledger ul { margin: 4px 0 0; padding-left: 1.25em; }
+  .ledger li + li { margin-top: 6px; }
+
+  .comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 12px; }
+  .comparison > :only-child { grid-column: 1 / -1; }
+  .card { padding: clamp(14px, 2.1vw, 20px); border: 1px solid var(--line); border-radius: 5px; background: var(--paper); }
+  .card.diagnosis { border-top: 2px solid #9c5e53; }
+  .card.proposal { border-top: 2px solid #407e70; }
+  .card h3 { margin: 0 0 8px; }
+  .units { list-style: none; padding: 0; }
+  .units > li { padding: 10px 0 0; }
+  .units > li + li { border-top: 1px solid var(--line); margin-top: 11px; }
+  .units h4 { margin-bottom: 4px; }
+  .units h4 .badge { margin-right: .34em; }
+  .units p, .impact p { max-width: 47em; }
+  .units p + p { margin-top: .46em; }
+  .impact { padding: 18px 17px 16px; margin-top: 12px; background: #1c1e1c; border: 1px solid #3d423b; border-radius: 5px; }
+  .impact h3 { margin-bottom: 7px; }
+  .impact blockquote { border-left: 2px solid var(--gold); margin-top: 12px; padding: 2px 0 2px 12px; font: 700 1.14rem/1.55 var(--serif); }
+
+  .closing { border-top: 1px solid #49504a; padding-top: 22px; }
+  .closing > h2 { margin-bottom: 14px; }
+  .closing > div + div { margin-top: 20px; }
+  .atlas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .route { padding: 13px; background: #131a1d; border: 1px solid var(--line); border-radius: 4px; }
+  .route h4 { margin-bottom: 5px; color: var(--jade); }
+  .route-links { margin-block: 7px; color: var(--muted); font-size: .87rem; }
+  .route-links a { display: inline-block; color: var(--blue); padding: 2px 3px; text-underline-offset: .22em; }
+  .route-links a:hover { color: var(--gold); }
+  .ranked { padding-left: 0; list-style: none; counter-reset: change; }
+  .ranked li { padding: 11px 0 11px 34px; position: relative; counter-increment: change; }
+  .ranked li + li { border-top: 1px solid var(--line); }
+  .ranked li::before { content: counter(change, decimal-leading-zero); color: var(--jade); position: absolute; left: 0; font-weight: 700; }
+  .ranked h4 { margin-bottom: 5px; }
+  .colophon { color: var(--muted); font-size: .82rem; padding: 15px 0 0; margin-top: 24px; border-top: 1px solid var(--line); }
+  .colophon a { display: inline-block; min-height: 44px; padding-top: 10px; }
+
+  @media (max-width: 1150px) { :root { --rail: 208px; } }
+  @media (max-width: 940px) {
+    :root { --rail: 0px; }
+    main { width: min(100% - 44px, 920px); padding-top: 22px; }
+    .rail { position: relative; width: auto; border-right: 0; border-bottom: 1px solid var(--line); overflow: hidden; }
+    .js .rail { position: sticky; top: 0; overflow: visible; }
+    .rail-head { min-height: 54px; padding: 4px 17px; border: 0; display: flex; gap: 9px; align-items: center; justify-content: space-between; }
+    .rail-brand { font-size: 1.04rem; }
+    .rail-seal { width: 23px; height: 26px; }
+    .toc { display: flex; flex-wrap: nowrap; overflow-x: auto; padding: 0 10px 4px; }
+    .toc-caption { display: none; }
+    .toc a { flex-shrink: 0; }
+    .js .rail-head .drawer { display: block; border: 1px solid #3a4a4f; border-radius: 4px; background: var(--paper); min-height: 44px; padding: 4px 13px; cursor: pointer; font-size: .84rem; }
+    .js .rail .toc { display: none; }
+    .js .rail[data-open="true"] .toc {
+      display: block; position: absolute; right: 0; top: 100%;
+      width: min(100%, 292px); max-height: 71vh; max-height: 71dvh;
+      border: 1px solid #465356; background: #11181b; padding: 8px 12px 14px;
+      box-shadow: 0 12px 22px #0007;
+    }
+    .js .toc-caption { display: block; }
+    .js .toc a { min-height: 42px; }
+    .controls-inner { padding-inline: 22px; }
+  }
+  @media (max-width: 690px) {
+    main { width: min(100% - 30px, 920px); }
+    .controls-inner { min-height: 49px; padding: 2px 9px; }
+    .controls-label { display: none; }
+    .switches { margin: 0; width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+    .switches button { padding-inline: 3px; white-space: normal; font-size: .82rem; line-height: 1.25; }
+    .hero { min-height: 0; }
+    .table-hint { display: block; }
+    .matrix tbody th { white-space: normal; }
+    .matrix th:first-child { width: 106px; min-width: 106px; max-width: 106px; }
+    .chapter { margin-bottom: 54px; }
+    .stair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stair li:nth-child(2) h3::after { content: " ↓"; }
+    .comparison, .atlas, .layer-key { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+    a, button { transition: background-color .15s, color .15s; }
+  }
+  @media print {
+    :root { --rail: 0px; }
+    .rail, .controls, .skip, .table-hint, .colophon a { display: none !important; }
+    body, .hero, .matrix th:first-child, .card, .route, .stair > li, .impact, .layer-key > div { color: #000; background: #fff; }
+    main { width: 100%; padding: 0; }
+    h1, h2, h3, .subtitle, .gold, .red, .jade, .purple, .blue, .muted, .hero-summary, .chapter-head .deck { color: #151c20; }
+    .hero::before, .hero::after { display: none; }
+    .stair, .route, .units li { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳至正文</a>
+<header class="rail">
+  <div class="rail-head">
+    <a class="rail-brand" href="#overview"><span class="rail-seal" aria-hidden="true">卷</span>问鼎长生录</a>
+    <button class="drawer" type="button" aria-controls="toc" aria-expanded="false">卷目</button>
+  </div>
+  <nav id="toc" class="toc" aria-label="卷目导航">
+    <a href="#overview" aria-current="location"><span class="dot" aria-hidden="true"></span>纵深总览</a>
+    <p class="toc-caption">七大极境主系</p>
+    <a href="#meridians"><span class="dot warn" aria-hidden="true"></span>经脉气海<span class="visually-hidden">，黄牌</span></a>
+    <a href="#cave"><span class="dot good" aria-hidden="true"></span>五方洞府<span class="visually-hidden">，稳健</span></a>
+    <a href="#alchemy"><span class="dot warn" aria-hidden="true"></span>控火丹房<span class="visually-hidden">，黄牌</span></a>
+    <a href="#arsenal"><span class="dot warn" aria-hidden="true"></span>藏剑阁<span class="visually-hidden">，黄牌</span></a>
+    <a href="#stars"><span class="dot warn" aria-hidden="true"></span>问道星盘<span class="visually-hidden">，黄牌</span></a>
+    <a href="#sect"><span class="dot warn" aria-hidden="true"></span>开宗立派<span class="visually-hidden">，黄牌</span></a>
+    <a href="#market"><span class="dot bad" aria-hidden="true"></span>万宝仙坊与万象仙录<span class="visually-hidden">，红牌</span></a>
+    <p class="toc-caption">四大验证与循环</p>
+    <a href="#tower"><span class="dot warn" aria-hidden="true"></span>锁妖塔<span class="visually-hidden">，黄牌</span></a>
+    <a href="#schools"><span class="dot good" aria-hidden="true"></span>天下名门<span class="visually-hidden">，稳健</span></a>
+    <a href="#arena"><span class="dot warn" aria-hidden="true"></span>天骄论道台<span class="visually-hidden">，黄牌</span></a>
+    <a href="#cycles"><span class="dot good" aria-hidden="true"></span>轮回台与九霄飞升<span class="visually-hidden">，稳健</span></a>
+    <a href="#closing"><span class="dot" aria-hidden="true"></span>反哺星图与六策</a>
+  </nav>
+</header>
+<div class="page">
+  <div class="controls" hidden>
+    <div class="controls-inner">
+      <span class="controls-label" aria-hidden="true">阅读视角</span>
+      <div class="switches" role="group" aria-label="全局阅读视角">
+        <button type="button" data-filter="all" aria-pressed="true">全部内容</button>
+        <button type="button" data-filter="diagnosis" aria-pressed="false">阻碍诊断</button>
+        <button type="button" data-filter="proposal" aria-pressed="false">改造提案</button>
+        <button type="button" data-filter="climax" aria-pressed="false">终局质变</button>
+      </div>
+      <span class="visually-hidden" role="status" id="view-status"></span>
+    </div>
+  </div>
+  <main id="main" tabindex="-1">
+    <section class="intro" id="overview" aria-labelledby="handscroll-title">
+      <div class="hero">
+        <p class="kicker">V11 · 万象兵形</p>
+        <h1 id="handscroll-title">问鼎长生录</h1>
+        <p class="subtitle">全系统纵深与破境阻碍调研手卷</p>
+        <p class="hero-summary">破境最值钱的一刻，是玩家因卡关学会了一门本事，下次遇到难题还能用它。一条<strong class="jade">可练、可验证、会反哺</strong>的破局路径，比一面更厚的血条更能养成流派。</p>
+      </div>
+      <div data-view="diagnosis">
+        <div class="overview-title"><h2 id="matrix-title">全系统纵深与<wbr><span class="title-tail">阻碍健康度总览矩阵</span></h2><p class="table-hint">表格可左右滑阅。</p></div>
+        <div class="matrix-scroll" role="region" aria-labelledby="matrix-title" tabindex="0">
+          <table class="matrix">
+            <thead><tr><th scope="col">系统</th><th scope="col">健康度</th><th scope="col">最像本门功课的关</th><th scope="col">突破后最值得追的变化</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="#meridians">经脉气海</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">三脉汇小周天</strong>有路线，极境后段只数注能与淬体。</td><td><strong class="gold">四脉同流，灵气生息</strong></td></tr>
+              <tr><th scope="row"><a href="#cave">五方洞府</a></th><td><strong class="jade">稳健</strong></td><td><strong class="jade">先闭环、再封装、再以旧核养新阵</strong>。</td><td><strong class="gold">相生叠乘，灵海转为战力</strong></td></tr>
+              <tr><th scope="row"><a href="#alchemy">控火丹房</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">辨药配方</strong>必经，炉数和毒量绕过控火技艺。</td><td><strong class="gold">双战备常驻，丹毒化盾</strong></td></tr>
+              <tr><th scope="row"><a href="#arsenal">藏剑阁</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">三条成道路线、亲承雷击</strong>，部分可用库存换成。</td><td><strong class="gold">兵形改招，飞剑斩残</strong></td></tr>
+              <tr><th scope="row"><a href="#stars">问道星盘</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">同宫星印、星核、星宿</strong>确有构筑要求，炼法则易落回进度计数。</td><td><strong class="gold">帝星提速，法则改写规则</strong></td></tr>
+              <tr><th scope="row"><a href="#sect">开宗立派</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">游历抉择与亲身救援</strong>有身份感，占脉仍能靠强打。</td><td><strong class="gold">六护法接力，香火入战</strong></td></tr>
+              <tr><th scope="row"><a href="#market">万宝仙坊与万象仙录</a></th><td><strong class="red">红牌</strong></td><td><strong class="jade">古董真得配成共鸣</strong>，周转额却把买得多当成会经营。</td><td><strong class="gold">财化金雨，掉落回流</strong></td></tr>
+              <tr><th scope="row"><a href="#tower">锁妖塔</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">兵形站位与神签变招</strong>互相抬价，过层可由托管代做。</td><td><strong class="gold">一局里打出完整变招</strong></td></tr>
+              <tr><th scope="row"><a href="#schools">天下名门</a></th><td><strong class="jade">稳健</strong></td><td><strong class="jade">门规改变出招窗口</strong>，本门功课先于晋阶。</td><td><strong class="gold">掌门秘传带出山门</strong></td></tr>
+              <tr><th scope="row"><a href="#arena">天骄论道台</a></th><td><strong class="red">黄牌</strong></td><td><strong class="jade">限招血契与五战补位</strong>有练习价值，普通揭榜留有境界旁门。</td><td><strong class="gold">一套兵形经得住多种规矩</strong></td></tr>
+              <tr><th scope="row"><a href="#cycles">轮回台与九霄飞升</a></th><td><strong class="jade">稳健</strong></td><td><strong class="jade">选择带什么、舍什么，以及何时护雷</strong>。</td><td><strong class="gold">道果、道印与前世长卷滚动积累</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul class="legend" aria-label="健康度判据">
+          <li><span class="dot good" aria-hidden="true"></span><strong class="jade">稳健</strong> 破关实质上要用本门本领</li>
+          <li><span class="dot warn" aria-hidden="true"></span><strong class="red">黄牌</strong> 部分门槛可外借战力、库存或挂机</li>
+          <li><span class="dot bad" aria-hidden="true"></span><strong class="red">红牌</strong> 关键证明指标失真</li>
+        </ul>
+        <p class="reading-note">全卷以 <strong class="blue">2d2b015</strong> 的实际规则为准。阶梯上的进度用于导读，健康度评的是门槛能否逼出本门动作。朱砂标卡点，青玉标解法，鎏金标质变，幽紫标机缘传承，天青标门槛与兵形。</p>
+      </div>
+      <div class="layer-key" data-view="climax">
+        <div>
+          <h3><strong class="blue">浅修收益进共池</strong></h3>
+          <p>多数普通小幅增益同池累加，累高后还有折减。例如已有六成五同池增益，再加两成，实际只比原来强<strong class="blue">约一成二</strong>。六维底蕴的实际收益也会渐近收敛。</p>
+        </div>
+        <div>
+          <h3><strong class="gold">极境主印放大，席位决定份量</strong></h3>
+          <p>七系极境印的伤害收益按席独立叠乘，主至五印增幅权重为 <strong class="blue">100%、65%、45%、30%、30%</strong>。例如<strong class="blue">先天道体主印＋帝星临世次印</strong>，无道途额外加成时，相关伤害的极境一层由 <strong class="gold">×3.8</strong> 叠到 <strong class="gold">约 ×13.19</strong>。擂台还会用自己的折算。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="meridians" aria-labelledby="meridian-title">
+      <header class="chapter-head">
+        <h2 id="meridian-title">经脉气海</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">筑基前学会三脉汇流，元婴后才有真正的行气取舍。先天道体应当奖励懂得什么时候换脉的人。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="经脉气海成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p>炼气从丹田分投吐纳、剑心、悟道。三脉末端都通，再花 <strong class="blue">320 灵气</strong>接入百会小周天。筑基还要 <strong class="blue">1,100 灵气、45 神识、90 灵石、塔 2 层</strong>。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p><strong class="blue">筑基</strong>开六组正经，<strong class="blue">金丹</strong>开四组奇经与灵纹注能。任督大周天末节点耗 <strong class="blue">9,500 灵气</strong>，<strong class="blue">元婴</strong>且贯通后可选四种行气之一。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>全通<strong class="blue">三层共 19 节点</strong>，攒<strong class="blue">灵纹 12 阶、淬体 21 万</strong>，觉醒并装入<strong class="gold">先天道体</strong>。苦修道途把后两项目标降到<strong class="blue">9 阶、157,500</strong>，全通照旧。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p>冲穴与淬体重修。<strong class="purple">前世道忆或太初道忆</strong>让在线和闭关能自动冲基础脉，命门仍可亲点。<strong class="purple">金刚道印</strong>使洞府未开时也能更早立住护体。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看行气取舍与灵气去向</summary>
+        <ul>
+          <li><strong class="blue">吐纳、剑心、悟道</strong>是灵纹的三种聚焦，主选吃全额注能底蕴，另两项各吃四分之一。首次注能花 <strong class="blue">2,400 灵气和 45 神识</strong>，下一阶逐次上涨。</li>
+          <li><strong class="blue">剑脉</strong>提速贯甲，<strong class="blue">聚灵</strong>养灵气与神识，<strong class="blue">霸体</strong>加护体气血、减伤，<strong class="blue">雷神</strong>提雷法与神通积蓄。灵纹聚焦与四条大周天分别选择。</li>
+          <li>越过当境气海容量才可把超额灵气按<strong class="blue">四分之一或全额</strong>炼入根骨。神识也可投入<strong class="jade">万念推演</strong>，攒出能推演功法的点数。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>三脉缺一就筑不了基</h4><p>只铺剑脉可以先登塔，却不能从这里破境。<strong class="jade">小周天强迫回头认识吐纳和神识</strong>，从第一道大关就让三系都有用途。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>淬体深度被灵气库代答</h4><p><strong class="red">满注能和满淬体只查阶数、投入量</strong>，通了大周天也无需用过任一条行气。后期洞府和闭关把储量抬高后，积蓄比切换更能解决卡关。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">任督三息试脉</h4><p>临近先天道体时，试脉按固定脉象依次出虚、滞、冲，玩家<strong class="jade">由聚灵起息，换霸体托住，再用剑脉或雷神贯通</strong>。三段各验对路与接续时机，成功后才开放四流并行，今后切脉过程变成自动接力。</p></li>
+            <li><h4 class="jade">三枚周天纹</h4><p>卡在最后灵纹时，分别从<strong class="jade">洞府闭环吐纳、丹房压炉后的神识回流、守住一次战斗破定窗口</strong>取纹。线索顺序每世可换，<strong class="purple">缺哪纹便追哪条，断线留进度</strong>，凑齐可在新一世更早认出同类脉象。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="经脉气海的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>前期各穴补出第一把副剑和压炉神识，小周天是早期例外，<strong class="gold">吐纳 ×1.6、剑伤 ×1.35</strong>各自放大。登顶装主印后，<strong class="gold">相关伤害 ×3.8、护体气血另乘 ×3.8</strong>，六维账面也 ×3.8，再按原有收益曲线折算。</p>
+        <p><strong class="gold">四条行气从互斥变并行</strong>，灵气存量会参与生息。<strong class="blue">斩岳近战</strong>更敢贴身，<strong class="blue">游龙御剑</strong>提速贯甲，<strong class="blue">引雷天劫</strong>更快攒神通。富余神识去压炉与悟道，下一世用道忆缩短开脉段。</p>
+        <blockquote class="gold">任督一转，四脉齐鸣，提剑时已是雷声满谷。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="cave" aria-labelledby="cave-title">
+      <header class="chapter-head">
+        <h2 id="cave-title">五方洞府</h2><span class="badge good" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>稳健</span>
+        <p class="deck" data-view="foundation">最有说服力的阵师门槛，是看到旧洞府收成一枚核，再亲手把它嵌进新阵。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="五方洞府成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">筑基 5×5</strong>，照水生木、木生火、火生土、土生金、金生水摆四邻。通常每个相生邻位 <strong class="blue">+60%</strong>、相克 <strong class="blue">−35%</strong>。结丹查洞府<strong class="blue">每秒 45 灵气</strong>。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>做出阵法后，持图谱可盖多格奇观。<strong class="blue">元婴</strong>用<strong class="blue">18,000 灵石和 48 万灵气</strong>扩至 <strong class="blue">6×6</strong>。<strong class="blue">炼虚</strong>结成大周天、每秒聚灵 <strong class="blue">330</strong> 后可封核。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>累计<strong class="blue">90 有效建筑阶</strong>、同时开<strong class="blue">4 种阵</strong>、大周天在线并放置多格奇观或洞天核，觉醒<strong class="gold">洞天化界</strong>。阵道降为<strong class="blue">68 阶、3 阵</strong>，两道结构条件仍在。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">图谱、留存阵图</strong>能随世带走。有<strong class="purple">阵图铭心或不灭阵图</strong>后按灵石复建，重修楼阶。九霄飞升可选<strong class="purple">一枚核降为一代、三项产出留 62%</strong>，凡间行囊没有洞天核位。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看七种阵法、奇观与洞天升代</summary>
+        <ul>
+          <li><strong class="blue">水木生息</strong>由水邻两木，<strong class="blue">三昧真火</strong>由丹台邻两木，<strong class="blue">两仪剑阵</strong>用水位或雷建筑邻两处标了剑性的建筑。两处相克压向同一格或落下煞旗可开<strong class="blue">逆行聚煞</strong>。</li>
+          <li><strong class="blue">四象聚灵</strong>占四角，至少凑三种五行或四角均到七级。<strong class="blue">天枢九宫</strong>填满九宫，以阵眼、双属性建筑或洞天核居中。大周天按顺序绕行，最短<strong class="blue">十格正交闭环</strong>，全阵基础产出 <strong class="gold">×2.2</strong>。</li>
+          <li><strong class="blue">剑魄长廊、九霄引雷殿、太极造化池</strong>分别占横二格、纵二格、四格。<strong class="purple">初始三处地脉</strong>随机分布，压中阵眼可提产，玄天道印与五行归墟秘境各能再添一处。</li>
+          <li>建筑实升最高 <strong class="blue">十二阶</strong>，凡、灵、玄、天逐档提产。相邻阵眼可加<strong class="blue">两有效阶</strong>，这部分也计入洞府极境。</li>
+          <li>封装清空盘面并吸收已嵌旧核，新核比吸收的最高代<strong class="blue">多一代</strong>。库存至多<strong class="blue">三枚</strong>，产出按原阵 <strong class="blue">92%</strong> 起算后折减。破合体与大乘分别查<strong class="blue">一代、二代</strong>库存。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>一张阵图解不了两次封装</h4><p><strong class="red">炼虚后被洞天代数卡住</strong>时，需真正合环、腾盘、嵌核、再合环。它逼阵师回看布局，并自然抬高阵术、图谱、复阵道忆的价值。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>早期看总吐纳，后段也吃建筑量</h4><p><strong class="red">结丹只查聚灵 45</strong>，重复摆高产建筑、升阶或借图谱就能凑数。极境有效阶数也可靠阵眼邻格抬高，几种阵能亮就过，布局质量还有空间。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">封界双谱</h4><p>卡二代核时，先按旧核所记的<strong class="jade">供灵、养药或养器</strong>布一张阵，再给同一枚核验证另一张阵。两次记下实际经过的异色相生环，成功后解锁按用途一键切换的阵图。</p></li>
+            <li><h4 class="jade">三地脉寻龙</h4><p>每世在既有地脉上多出<strong class="purple">两条随机山水线索</strong>，可在阵角、丹台旁或奇观边验出交汇点。缺线索时可交换一次探脉方向，<strong class="jade">把指定奇观真正落在交汇处</strong>才通玄，奖励让该奇观把相生传得更远。</p></li>
+            <li><h4 class="jade">相克转用的小考</h4><p>考场给固定建筑，要求同一小阵先养灵草，再用相克丹台炼出煞材。<strong class="jade">读懂什么时候该相生、什么时候故意用相克</strong>，过关后把煞材送入丹房，并获逆阵的复建便捷。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="五方洞府的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>浅修先做加成邻位，再用大周天把整盘产出抬起。洞天化界装主印时，<strong class="gold">相生逐邻相乘，相关伤害另有 ×4.2</strong>，灵海按聚灵量养六维、增伤，并把聚灵变成星轨伤害。</p>
+        <p><strong class="gold">周天星轨压线的回报从摆阵开始</strong>，养剑池温器、三昧阵导出双丹，合用的灵草另有<strong class="purple">每次收获 30% 的极境变异机会</strong>。本世产出长到能封核，下一世继承图谱和阵图能更快重造。</p>
+        <blockquote class="gold">一掌合拢便是一界，把它嵌回阵心，星轨与药田同时起潮。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="alchemy" aria-labelledby="alchemy-title">
+      <header class="chapter-head">
+        <h2 id="alchemy-title">控火丹房</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">辨药有门槛，镇焰有手感。现行极境主要问玩家记住了几张方子、积了多少丹毒。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="控火丹房成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">金丹</strong>开炉。文、武、魔火基础时长<strong class="blue">7.2／5.8／5.5 秒</strong>，越烈越险，各有双丹倾向。神识够且炉温达<strong class="blue">74 减神识减免</strong>时可压炉。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p><strong class="blue">成丹五炉或已有轮回</strong>后可两味试药。金丹到手一张隐藏方、任一火种或已有轮回即可开异火与双战备。试药压炉用<strong class="blue">32 神识</strong>。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>记全<strong class="blue">五方</strong>、引燃任一异火，并满足<strong class="blue">本世成丹 30 炉或丹毒 180</strong>，觉醒<strong class="gold">万药成圣</strong>。丹道要求<strong class="blue">四方，23 炉或丹毒 135</strong>。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">已学古方、异火见闻、灵草变异记载</strong>保留，随身可选<strong class="blue">一火</strong>。重开药田、积丹毒、装战备，<strong class="purple">九幽万毒渊</strong>留下的药效与仙品丹缘可继续用。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看五张古方、五种异火与战备丹</summary>
+        <ul>
+          <li><strong class="purple">五张古方</strong>各需两味。蚀骨毒藤＋幽蝎草出太玄毒煞丹，太古星辰莲＋碧玉凝露兰出顿悟凝神仙丹，霜铃花＋青灵草出霜华涤脉丹并留月霜花粉。</li>
+          <li>赤血参＋雷纹赤芝出赤雷归元丹，紫微太虚芝＋九幽冥毒莲出太虚养道丹。<strong class="jade">对药成功出丹</strong>才记方，乱配即使压炉也留废丹。</li>
+          <li><strong class="purple">异火出处</strong>有塔 <strong class="blue">15 层</strong>青莲、论道雷照衡的紫霄、月渡寻种的太阴，以及黑市的幽冥与混沌。青莲成上品并返神识，紫霄提高双丹机会，太阴减投料，幽冥炼煞，混沌基础四分之一机会出两枚仙品。</li>
+          <li><strong class="blue">燃血、替死、凌波、破甲、凝神</strong>分别给开战暴伤、免一次致命、移步闪避、破反伤与甲、开局满神通。寻常要先备实物，入战结算扣药。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>少一味灵草，阵与游历都有用</h4><p><strong class="jade">凝露兰、太虚芝、冥莲</strong>让丹房回到育种、变异与寻种。炉温过线才有镇焰机会，丹台搭相生或相克也在改丹师要养的药性。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>极境不追问控火质量</h4><p><strong class="red">低阶丹刷炉数，吞煞攒毒量，分身代压炉</strong>，都比亲自辨火时机省事。压中炉温通常给保成与额外成丹，仙品看异火机缘，极境也不验高品实绩。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">残卷亲证一味</h4><p>藏方故意缺一页，把药性暗语放到<strong class="purple">灵草变异、月渡答信、塔中断碑</strong>。每条路可稳拿自己的页，重复线索换缺页指向。随后<strong class="jade">配药并在短窗稳住火</strong>，亲炼的上品才可镌入师承。</p></li>
+            <li><h4 class="jade">两火合丹</h4><p>丹师卡在大成时，从异火库挑两种路数，过<strong class="jade">一炉保药性、一炉保煞性</strong>的手操考。失败保留辨出的火候线索，过关可给战备丹烙入选定药性，让下次进塔直接试出差别。</p></li>
+            <li><h4 class="jade">异变丹劫</h4><p><strong class="purple">合对变异药性才会出现丹劫</strong>，连续没遇到就能引一次小丹劫，镇住晚火与雷声的错位。得到<strong class="jade">一次可调配的仙品先机</strong>，丹师下一局可选保命、破甲或起手神通。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="控火丹房的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>浅修用聚气、回神、洗毒填眼前缺口，战备开始改一场战斗的开局。万药成圣装主印给<strong class="gold">相关伤害 ×3.5</strong>，设置好的<strong class="gold">双战备丹无耗常驻</strong>，丹药药效另乘 <strong class="gold">3.5</strong>，丹毒停止自然衰减，叠成毒伤和开战丹盾。</p>
+        <p><strong class="blue">千蛊瘟域</strong>能靠毒爆接长收割，<strong class="blue">斩岳近战</strong>多一道护盾和替死可顶在刀口。<strong class="jade">古方与带走的一火</strong>让下一世从「找对药」直接走向「选怎么用药」。</p>
+        <blockquote class="gold">炉火一压，毒成甲、丹成命，百蛊踏着丹香出关。</blockquote>
+      </aside>
+    </section>
+    <section class="chapter" id="arsenal" aria-labelledby="arsenal-title">
+      <header class="chapter-head">
+        <h2 id="arsenal-title">藏剑阁</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">单兵、套装、绝学都有独门玩法。各路都应有一件只有练过的人才交得出来的证明。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="藏剑阁成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p>初始青竹剑自动御敌，<strong class="blue">炼气圆满</strong>开藏剑阁。击杀塔 <strong class="blue">5 层</strong>妖王得<strong class="blue">玄铁重刀</strong>，换武器位即变重兵。筑基合装功法才有合击，也可在剑池温养穿戴法宝。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p><strong class="blue">筑基圆满</strong>从穿戴法宝立本命。<strong class="blue">金丹</strong>开洗练与套效，<strong class="blue">化神</strong>开额外本命装备位及引雷。本命道兵可早立，和额外装备位是两项资格。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p><strong class="gold">剑魂通灵</strong>三路择一。单兵取<strong class="blue">通天</strong>加五星、六阶器灵或双天品择一。套装起四件效果并平均<strong class="blue">六阶器灵</strong>，绝学则须装备中有<strong class="blue">五重功法并激活合击</strong>。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">器谱、升星、淬锋、成书</strong>留底，功法悟道重练，成书再修<strong class="blue">×2.5</strong>。行囊选中的法宝留温养、祭炼、词条与淬铭，以残影随境界解封。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看四阶祭炼、五重悟道与三档引雷</summary>
+        <ul>
+          <li><strong class="blue">凡器</strong>立本命即成，进阶要器魄、灵石与对应温养。<strong class="blue">灵宝 40／2,400／100</strong>，可锁一条已洗副纹。升<strong class="blue">古宝 105／12,000／400</strong>，器灵和铭文增益翻倍，至<strong class="blue">通天至宝 200／45,000／900</strong>，器魂入阵。</li>
+          <li>闲置法宝可拆出器魄，剑池能将穿戴法宝的器灵温养至<strong class="blue">十阶</strong>。洗练可在新旧词条间取舍，加一枚洗练石可提高天品机会。<strong class="purple">万象铭文</strong>装在真身法宝上，可让<strong class="blue">三件触发四件套效</strong>。</li>
+          <li>功法从<strong class="blue">入门、小成、大成、圆满、登峰造极</strong>依次进到<strong class="blue">0／120／360／840／1,680</strong>悟道经验。实战养所装备功法，亦可花神识或推演点补每次 <strong class="blue">120</strong>，主修的推演耗材更少。核心功法三重可择支，五重改战技。</li>
+          <li>引雷用<strong class="blue">灵石或心魔</strong>开坛并查神识，<strong class="blue">清霆、紫霄、业火</strong>基准神识为<strong class="blue">620／1,100／1,850</strong>，业火还要化神圆满。九击后器身不破，所得铭文才入器。化神圆满破炼虚要有一件<strong class="jade">有效淬铭</strong>法宝。</li>
+          <li>除五兵形常配的套装，<strong class="blue">丹火焚天</strong>引异火并有机会省战备，<strong class="blue">天机富甲</strong>吃灵石与仙录，<strong class="blue">神念御灵</strong>快分身且有剑傀，<strong class="blue">太虚星辰</strong>强星宿、冻弹并斩残。</li>
+          <li>剑道路把器灵门槛降至<strong class="blue">五阶</strong>并减部分耗材。<strong class="purple">太古剑冢深渊</strong>给本命装备位加成，<strong class="purple">九霄雷池秘境</strong>强化铭文并提高万象铭文机会。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>合击换装，淬铭承雷</h4><p>套装要收齐有用的部位，绝学要挑一对可成合击的功法。<strong class="jade">引雷看器灵承伤和护法时机</strong>，站在塔里打得再痛也替不了挡雷。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>三路有两处可以跳过练招</h4><p>通天需要<strong class="red">900 器灵经验，已恰好六阶</strong>。常规单兵路做到通天即已交够第二项，五星与双天品无需再追。绝学可在家推演到五重，<strong class="red">任一上阵五重与任一合击即可</strong>，两者无需同属一套招法。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">器魂有来路</h4><p>通天炉在器魄之外索要<strong class="jade">两种异源同系器魂</strong>，例如塔段护阵与坊间鉴宝。重复得来的器魂可换下一条出处线索，合器后让闲置同系法宝的共鸣能指定协战招式。</p></li>
+            <li><h4 class="jade">用自己的合击悟终招</h4><p>五重卡在最后一页时，带着该功法的合击同伴，在试剑影身上以<strong class="jade">近身横扫、雷链回跳或星轨定阵</strong>完成一次对应题。固定练习靶给足试错，过关才把该动作刻进招牌战技。</p></li>
+            <li><h4 class="jade">承雷选纹</h4><p>引雷前只给<strong class="purple">随机两种铭文征兆</strong>，用避一雷、灵识化一雷、以器承一雷的次序锁定其一。失败保留征兆，累积感雷证据可预约所需类别，玩家会回来练承雷与配装。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="藏剑阁的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>普通剑伤、器灵、功法成长多入共池，真正换手感的是<strong class="gold">兵形、两件与四件套触发、五重终招</strong>。主修<strong class="blue">青云御剑诀</strong>五重走「一剑破天」可压过武器的兵形选择，<strong class="blue">化毒真经</strong>五重选蚀骨一路则变瘟域。</p>
+        <p>通天本命<strong class="gold">每 1.8 秒由器魂协战</strong>，闲置同系法宝每件再给本命共鸣增势。剑魂通灵主印给<strong class="gold">相关伤害 ×4</strong>，飞剑可斩残，擂台另添破定。缺套部位可追回来，<strong class="purple">下世则能带走已成的那件器</strong>。</p>
+        <blockquote class="gold">主兵未出鞘，剑冢已先应声，器魂替你斩下第一道缺口。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="stars" aria-labelledby="stars-title">
+      <header class="chapter-head">
+        <h2 id="stars-title">问道星盘</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">好的星盘要逼人选哪片天。道韵够买两条法则之后，还缺一关来证明玩家真的会用它们。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="问道星盘成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">金丹</strong>开放问道星盘，境界、塔妖王里程、师门等供悟道点。由主干入剑、丹、阵、运、神、体、雷七宫，沿前置星印点亮，分岔彼此排斥。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>金丹且有<strong class="blue">六枚星印</strong>或已轮回等条件，开星宿与镶核。融合通常要<strong class="blue">两宫各五重</strong>，再满足融合印境界。<strong class="blue">炼虚</strong>起可点本宫终极基石。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>同一宫达<strong class="blue">18 重</strong>（星道<strong class="blue">14 重</strong>）、点终极基石、嵌本宫核、常驻对应主星，觉醒<strong class="gold">帝星临世</strong>。合体织法则初开<strong class="blue">两槽</strong>，大乘常规三槽，上界四槽。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">已悟法则和道韵</strong>过世留底，合体后可重织。行囊常规<strong class="blue">一枚星核</strong>，纳星囊再加一枚。星盘要重铺，过<strong class="purple">星穹太初古殿</strong>永久多一星宿席、悟道点上限加 <strong class="blue">12</strong>。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看同宫四证、星宿席位与天道法则</summary>
+        <ul>
+          <li>每座星宿查两个关联星宫投入重数之和，达到<strong class="blue">5 或 6 重</strong>后再花<strong class="blue">两悟道点</strong>点亮。常驻<strong class="blue">三席</strong>，飞升当下可多一席。星核孔随筑基、金丹、元婴、化神、炼虚、真仙开放，镶嵌另受星盘深度开放约束。</li>
+          <li>帝星各宫对应<strong class="blue">剑破军、丹朱雀、阵天府、运天机、神勾陈、体玄武、雷青龙</strong>。二岔、汇点、终极印让点数形成路径，破界核只越过一枚非终极星印连线。试分配可用三份预设，第一次洗星免费。</li>
+          <li>悟道点通常合计<strong class="blue">96</strong>封顶，推演兑换每世至多<strong class="blue">16 次</strong>。收束在稀缺的重数与星宿席位上，先保一种核心触发更容易看出回报。</li>
+          <li>道韵由洞天封装、塔 <strong class="blue">50 层起</strong>的高层战斗与拓印结算、炼虚后越过<strong class="blue">6,000 香火</strong>的产出等供给。<strong class="blue">二代洞天加两道有效法则</strong>查在破大乘与飞升的门上，单有学会记录还得重新织入。</li>
+          <li><strong class="blue">五行倒悬 36 道韵</strong>令相克变共鸣，<strong class="blue">逆毒化道 44</strong>让毒爆有机会回神通，<strong class="blue">星轨回响 45</strong>照第二目标，<strong class="blue">须弥岁轮 50</strong>加十二小时闭关满效，<strong class="blue">破壁真言 58</strong>削塔防。</li>
+          <li>其余法则各有去处。<strong class="blue">重瞳剑意</strong>接红暴与剑影引雷，<strong class="blue">香火天威</strong>联动合击，<strong class="blue">甲木返生</strong>多收药，<strong class="blue">万象归途</strong>加游历药材，<strong class="blue">雷池返照</strong>回神通，<strong class="blue">时印双账</strong>加扫荡，<strong class="blue">玄都护命</strong>以充能保命。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>四证合一，逼人选宫</h4><p><strong class="jade">终极基石、星核、主星、投入</strong>必须落同一宫，广撒悟道点抵不了。主星虽然写了两宫，亲和只查重数之和，单宫够深也能把它点亮。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>法则装满即可交关</h4><p><strong class="red">叩门只查有效法则条数</strong>，任选两条都能交，塔和宗门也能添道韵。融合的重数门更像配点题，当前无需让两宫效果在同一段实战里相遇。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">双宫同照</h4><p>卡在跨系融合时，弹出一张短星图，用<strong class="jade">两宫各一枚星印分别照亮两侧</strong>。剑丹可先以毒破甲再击要害，体雷可先扛过冲击再引雷。过关把这次真实配合刻为融合触发。</p></li>
+            <li><h4 class="jade">推演法则的三个去处</h4><p>合体后想织第二道规则，先在<strong class="jade">阵图、试斗或出关结算</strong>中验证自选法则一次。用倒悬做一处相克转共鸣、用回响让次目标中光，或用岁轮领一次灵材。完成一项印证后可保存可切换的法则预设。</p></li>
+            <li><h4 class="jade">流星照缺宫</h4><p><strong class="purple">塔与游历的流星线索</strong>优先指向缺核的主修宫，错过可积残光换下一次定向线索。亲手补上连线再嵌核，星宿席的取舍才会从「有什么上什么」变成规划下一局。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="问道星盘的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>散点先在共池加产出，宫核把对应星重增益放大。帝星主印给<strong class="gold">相关伤害 ×4.8、所专星宫星印收益 ×2.5</strong>。周期类星宿触发频率再翻倍，搭<strong class="blue">星宿共鸣核</strong>还能额外提频。</p>
+        <p><strong class="blue">周天星轨</strong>靠天府吃活阵、以法则照第二敌，<strong class="blue">引雷天劫</strong>靠青龙与雷宫追加落雷，<strong class="blue">游龙御剑</strong>可用七杀改变剑雨节律。<strong class="jade">阵图、闭关与法则回供道韵</strong>，下一世可用继承核更早定宫。</p>
+        <blockquote class="gold">把命星按进宫心，天上每一次明灭，都在地上改写一招。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="sect" aria-labelledby="sect-title">
+      <header class="chapter-head">
+        <h2 id="sect-title">开宗立派</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">最像老祖的一刻，是派对人守四方，自己只在他们真的撑不住时下山。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="开宗立派成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">元婴</strong>两具分身，可坐镇丹房、按拓印扫塔、下山游历。<strong class="blue">化神</strong>开放第三席并可花<strong class="blue">3,200 灵石</strong>立宗，有三心化身诀时第三席可提前到元婴。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>最多收<strong class="blue">六弟子</strong>，按灵根和天赋分药园、采掘、秘境、战堂，再灌顶提阶。首占玉壶浅脉后开两侧支路。<strong class="blue">化神破圆满查一脉、480 香火</strong>，再往炼虚查<strong class="blue">两脉、4,500 香火</strong>。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>占<strong class="blue">九脉</strong>、六人均到<strong class="blue">六阶</strong>、香火到顶<strong class="blue">36,000</strong>，立<strong class="gold">无上仙庭</strong>。宗道可用<strong class="blue">七脉、六人五阶、27,000 香火</strong>觉醒。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p>分身岗位、弟子与占脉都重新经营。<strong class="purple">祖庭薪火</strong>保香火合击及分身扫塔、游历提速，道果兑换三心化身诀可在元婴开第三具。护宗古董可选进轮回行囊。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看出征、首席、游历与救援的真门槛</summary>
+        <ul>
+          <li>首招<strong class="blue">1,800 灵石</strong>，每多一名加<strong class="blue">950</strong>，灵根和天赋随机。灌顶直接扣灵气，化神最高教到<strong class="blue">六阶</strong>，化神圆满可到<strong class="blue">七阶</strong>。<strong class="jade">木水灵根宜药园，火灵根宜战堂</strong>，获任首席的弟子入战可布盾、引雷或出剑。</li>
+          <li>战堂弟子一次领一趟攻脉，从<strong class="blue">玉壶浅脉 180 秒、防 300</strong>到<strong class="blue">九州祖脉 1,800 秒、防 4,200</strong>。弟子不够强会进入相持，可凭剑伤、星轨推成的灵压降法相。末脉另要<strong class="blue">5,800 神识</strong>才可降临。</li>
+          <li><strong class="blue">游历每 720 秒</strong>、扫塔每<strong class="blue">150 秒</strong>起算。游历第三、六等每三趟是拍卖，其余故事轮转，可竞价或付出心魔威压截拍。塔拓印达<strong class="blue">12 层</strong>才出扫塔古宝碎片，攒<strong class="blue">12 枚</strong>合巡天道印。</li>
+          <li><strong class="purple">断潮古渡</strong>在塔过 <strong class="blue">20 层</strong>且分身逢劫修封渡时可触发。强脉争夺失败也可能出求援，亲身胜利才收双份灵材和奇观图谱。占脉还会引来外宗掌旗使，护宗奖香火古董。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>分身有限，岗位各有回报</h4><p><strong class="jade">扫塔、压炉、游历</strong>抢少量席位，迫使玩家按当下缺口取舍。弟子根性给出岗位提示，受困时老祖亲临能把岔路变成双份奇珍。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>地脉尽头查谁数值大</h4><p><strong class="red">灌顶、相持后点法相、把香火等满</strong>就能解决主要关卡，末脉与首脉的管理题相似。极境查人数和阶数，岗位多样性、首席选择和护宗成绩都可缺席。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">九州各有脉性</h4><p>祖脉卡关时先配<strong class="jade">探路、稳阵、运药</strong>三种差事，以弟子根性或过往差事签押。每项有两条可证明的路径，成脉后由护法接管同类差事，永久减少出征后勤。</p></li>
+            <li><h4 class="jade">回信一封，善用分身</h4><p>游历出<strong class="purple">可回信的前兆</strong>，可让分身循异火、种源或古董传闻选择下一站。几趟无进展便保留一条可兑现线索，<strong class="jade">追出商路便定期回药种，护住渡口便减少遇险</strong>。</p></li>
+            <li><h4 class="jade">开坛见证六长老</h4><p>满员之后，以<strong class="jade">盾卫掩护、雷援封旗、剑援接应</strong>各保过一次宗门小考，新手可直接重试。完成后把观察到的护法次序编入实战，不用反复等香火才能试阵。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="开宗立派的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>起步是战堂香火、灵脉数量与弟子战力堆合击，过旺后会折减。无上仙庭装主印给<strong class="gold">相关伤害 ×4.5</strong>，额外一轮轮派长老出剑、引雷、护体，灵脉的灵石、香火产出另乘 <strong class="gold">2.5</strong>，达标后的香火可多供道韵，溢出香火仍有回响。</p>
+        <p>盾援给<strong class="blue">斩岳近战</strong>留贴身窗口，雷援替<strong class="blue">引雷天劫</strong>先压一轮，<strong class="jade">香火天威</strong>再把合击牵向星轨和雷法。分身从守炉到供宝，各自有活路，<strong class="purple">祖庭薪火</strong>让下一世宗门早点接过供养。</p>
+        <blockquote class="gold">你只需登上山门，九脉就沿六位长老的令旗一齐应答。</blockquote>
+      </aside>
+    </section>
+    <section class="chapter" id="market" aria-labelledby="market-title">
+      <header class="chapter-head">
+        <h2 id="market-title">万宝仙坊与万象仙录</h2><span class="badge bad" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>红牌</span>
+        <p class="deck" data-view="foundation">图鉴记的是眼界，博古架验的是搭配。周转额把最该考的眼力交给了存款。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="万宝仙坊与万象仙录成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">炼气</strong>先记所得，<strong class="blue">筑基圆满</strong>到仙坊五摊买种子、残卷、图谱或问剑寻宝。残卷同门<strong class="blue">凑三份</strong>可悟功法，拜入师门再开专摊。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p><strong class="blue">金丹</strong>能刷出黑市奇货、可合炼。图鉴<strong class="blue">20 条</strong>或已有两件古董可开基础两席博古架。<strong class="blue">筑基起的轮回者</strong>也可早开，收同组上架才共鸣。</p></li>
+        <li><h3 class="gold">极境　100%</h3><p>同时激活<strong class="blue">三组古董共鸣</strong>，仙录<strong class="blue">80 条</strong>，本世周转<strong class="blue">12 万</strong>，觉醒<strong class="gold">万宝化道</strong>。商道名义门槛降到<strong class="blue">60 条、9 万</strong>，架位仍受领赏限制。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">图鉴、已领里程、图谱、器谱、寻宝保底与定向</strong>继续用，周转、摊位、陈列重来。可带<strong class="blue">一件古董</strong>，博古囊再加一件。旧图鉴的早期被动随境界逐步解封。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看坊价、定向保底、博古陈列与合炼</summary>
+        <ul>
+          <li>常规<strong class="blue">两格锁价</strong>，基础免费刷新一回，之后灵石或神识支付，费用随刷新数涨。<strong class="purple">黑市奇货</strong>通常限时<strong class="blue">45 分钟</strong>，锁定后跨刷新与闭关保留，天机星及<strong class="blue">天机富甲</strong>四件等能提高露脸概率。</li>
+          <li>单寻<strong class="blue">一令或 300 灵石</strong>起价，可十连。玄品以上<strong class="blue">10 抽</strong>、天品<strong class="blue">50 抽</strong>保底，天机问宝缩至<strong class="blue">8／40</strong>。已入器谱的指定同品先有六成半机会，偏离后下一次匹配必到。</li>
+          <li>重复器物先升至<strong class="blue">五星</strong>，之后转天工碎片并淬锋至<strong class="blue">十阶</strong>，指定池内天品可用<strong class="blue">12 碎片</strong>兑换。流派心愿和主修可偏向三选一定向择宝，普通购买、付费刷新与抽宝均可记周转。</li>
+          <li>领仙录<strong class="blue">20／40／60／80 条</strong>里程且到<strong class="blue">筑基／金丹／化神／炼虚</strong>各扩一席，最多六席。三组共鸣须放满三对二件组。仅有的两组三件重叠后仍占五席，塞不下第三组。</li>
+          <li><strong class="jade">剑冢遗韵＋九州同气＋古钟引劫</strong>可用塔 <strong class="blue">20／40 层</strong>、论道首胜、占脉及游历或合铸古钟凑齐。<strong class="jade">丹火炼珠</strong>用四株凝露兰与 120 神识，阵枢炼珠用多余图纸和碎片，合炼图纸会留下原本的一份。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>博古架能用空间逼出收藏路线</h4><p><strong class="jade">剑冢墨拓要配论剑红缨</strong>，单有钱不能代替两处经历。仙录的<strong class="blue">五毒俱全、五行圆满</strong>还会把记录返给毒爆与阵法。</p></li>
+            <li><h4><span class="badge bad">红牌</span>周转额奖励花钱本身</h4><p><strong class="red">反复刷摊和堆抽数就能交足流水</strong>，无需买到本派需要的东西。六席最佳解还挤走三件古董组，商道把条目降至 60 的优惠，最后仍被<strong class="red">六席需领 80 条里程</strong>吃掉。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">鉴宝有来历</h4><p>以<strong class="jade">看器纹、对游记、与同源物上架共鸣</strong>交付三桩交易，替换总流水。钱只用来付成交价，做成后商人按已会判断的器类给定向委托。</p></li>
+            <li><h4 class="jade">黑市识货有保底</h4><p><strong class="purple">罕见奇货先给半张传闻</strong>，锁货后可用塔、丹房或分身所见判真伪。几次未出便能预约类别，验真所得稳进缺位共鸣，积多的钱跳不过辨认。</p></li>
+            <li><h4 class="jade">一组镇架，一组轮展</h4><p>让同一架分别展出<strong class="jade">三件镇架组和不同来路的小对</strong>，亲手完成两轮陈列题。成功后给可保存的展陈与主修委托线索，让买、炼、摆都能回哺别系。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="万宝仙坊与万象仙录的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>散件与古董组的多数增益先入共池，<strong class="gold">万宝化道主印使相关伤害 ×3.6</strong>，再把存灵石转成周期金雨真伤。黑市半价常驻，基础掉落结算额外取<strong class="gold">×2.4</strong>再受适用折减，部分寻仙令来源三倍。</p>
+        <p>金雨可补<strong class="blue">斩岳近战</strong>在远端的损失，也给<strong class="blue">周天星轨</strong>添一轮真伤。掉落回买奇观、异火和本命胚，图鉴及保底跨世把前期搜集的路铺平。</p>
+        <blockquote class="gold">古董落定，账上灵石随手招作满场金雨，每一票新货又开一条道。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="tower" aria-labelledby="tower-title">
+      <header class="chapter-head">
+        <h2 id="tower-title">锁妖塔</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">V11 已能用站位把五种常攻打得各有脾气。最该补的是上层验收，确认赢的是兵形思路。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="锁妖塔成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">炼气</strong>从第一层起手，自动出招，可手动走位或开托管。<strong class="blue">每五层一妖王</strong>，整层过后才开下一段首。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>选段首可预领最多<strong class="blue">三签</strong>，历绩 <strong class="blue">10 层</strong>有一次换签。<strong class="blue">16／31／46 层</strong>换域，分别逼破甲、绕毒抗、把散击变成重击。另有藏宝阁、祭坛与双王层。</p></li>
+        <li><h3 class="gold">终局　100%</h3><p><strong class="blue">60 层</strong>收下界终章，从<strong class="blue">61 层</strong>起进入混沌深渊塔域，飞升后才累计深渊仙绩。每<strong class="blue">15 层</strong>换域词缀和封赏，<strong class="gold">兵形变招＋神签＋法则</strong>可在一局叠成完整克制。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">镇妖碑、历世峰层、首领与特殊层领奖纪录</strong>留存，历世威压继续滋养养成。本世层数、段首、拓印重开。入塔后局内神签只伴此趟。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation" open>
+        <summary>看五大兵形的变招、套装与十枚神签</summary>
+        <div class="table-scroll" role="region" aria-label="五大兵形变招表" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">兵形与常攻</th><th scope="col">实战转折</th><th scope="col">套装与本趟神签</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><strong class="blue">游龙御剑</strong><br>远投飞剑</th><td>近敌触发护身剑弧并击退，攒满剑意进入齐射。远处维持剑雨，贴身也有退路。</td><td><strong class="blue">青冥剑君</strong>增贯穿，<strong class="purple">远剑近斩／万剑齐发</strong>扩为周身剑弧、延长齐射。</td></tr>
+              <tr><th scope="row"><strong class="blue">斩岳近战</strong><br>重兵贴身弧斩</th><td>第三次贴身挥斩裂地，远处改飞月牙。半血以下或短时重创进燃血，范围、挥砍与吸血起势。</td><td><strong class="blue">不动明王</strong>加护体，<strong class="purple">巨刃横空／血战不退</strong>分别扩斩幅、双倍吸血与第三斩破定。</td></tr>
+              <tr><th scope="row"><strong class="blue">引雷天劫</strong><br>点落雷后找近邻</th><td>同一目标<strong class="blue">五层感电</strong>引出劫雷。连续两次劫雷间隔不足六秒会成雷云，贴身另有雷震。</td><td><strong class="blue">九霄镇雷</strong>增跳数与单王回链，<strong class="purple">九霄回链／雷云压顶</strong>补跳转、孤王回链和雷云时长。</td></tr>
+              <tr><th scope="row"><strong class="blue">千蛊瘟域</strong><br>双环染毒</th><td>够近时毒环也在目标周围张开，染毒者死亡可殉爆。丹毒达<strong class="blue">100</strong>或有丹宫终极印，瘟域会扩大。</td><td><strong class="blue">九幽万蛊</strong>扩大毒环与殉爆，<strong class="purple">瘟潮连爆／蛊甲护体</strong>续毒、扩爆并把毒伤化盾。</td></tr>
+              <tr><th scope="row"><strong class="blue">周天星轨</strong><br>环身星枢截弹</th><td>站定<strong class="blue">1.2 秒</strong>聚阵，穿透真伤与破定优势兑现。通天本命可入阵加星枢。</td><td><strong class="blue">太初周天</strong>加星枢与聚阵效力，<strong class="purple">星壁截弹／双轨穿星</strong>扩弹墙、出双束。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li>普通兵形优先看武器，主修到五重的两支绝学可先定形。青竹本命剑与流莹丝剑未锁专属兵形时，合主修的葫芦、阵盘、雷匣可接管，巨剑星印或明王套也有优先权。<strong class="jade">擂台也继承站位变招</strong>，表中十枚神签属于塔内。</li>
+          <li><strong class="purple">两套奇遇同在</strong>。逢四层收尾从古修遗骸、赌石、灵商、魔尊等抽未遇旧事件。另一组八种事件最早从起点加三层出现，之后至少隔四层、跳过妖王层。</li>
+          <li><strong class="purple">古剑冢残剑</strong>可稳得 <strong class="blue">8 器魄</strong>，或押 <strong class="blue">65%</strong> 换 22、失利掉两成气血。无主丹炉可稳采凝露兰或冒险拿冥莲，心魔古镜给功法道悟。灵泉、战鼓、游方剑客还会改当局打法。</li>
+          <li>塔中先发妖王首杀封赏，清完整层才更新当世塔绩与段首。妖王半血转招，还会换冲锋、弹雨、召援等警兆。<strong class="blue">23 层藏宝阁、37 层祭坛试炼、45 层双妖王</strong>分别先出铜钥、破界核加碎片、祭坛古香炉并给首次额外收益。</li>
+          <li>托管会避险、看兵形选签与择时施神通，奇遇<strong class="blue">5 秒</strong>代选，低于七成气血时走稳妥项。<strong class="purple">中途征兆</strong>仍可手动选，手动实战放过十八秒会略过新奇遇。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>换域让上个答案变钝</h4><p><strong class="red">重甲域普通剑伤减 45%</strong>，琉璃域毒伤减 <strong class="blue">60%</strong>，明王域的小单击再打折。<strong class="jade">雷击、真伤星轨或蓄力爆发</strong>让玩家有理由回藏剑阁、洞府和星盘换一套。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>主线验的是层数</h4><p>伤害压制多为有界折扣，<strong class="red">养得足够厚或托管稳过也能交关</strong>。单局奇遇常在「稳拿小包、险拿大包」打转，很少认出玩家具体做成了哪一招。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">五兵形各有一道解题口</h4><p>在一个段首给玩家任选兵形证题，<strong class="jade">引雷连住两只灯傀、斩岳第三斩切断备势、星轨站定截弹</strong>等各自触发机关。证据发生才开路，托管可照常刷物资，亲证换拿永久练习入口和定向试签。</p></li>
+            <li><h4 class="jade">奇遇房追问上一战</h4><p>若刚做成一次破定或毒爆传染，<strong class="purple">下一处分岔可更常遇对应该动作的奇遇</strong>。两次没遇便能以旧线索预约一间，稳妥解可换目标材料，冒险解才给本趟额外神签。</p></li>
+            <li><h4 class="jade">双王必须拆序</h4><p>一王护另一王，先使<strong class="jade">一个破定、另一个离开阵眼</strong>，短窗才结算击杀。弱兵可按序交卷，胜后把该场段首拓印成可练手的战术房。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="锁妖塔的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>浅修靠面板过前域，深化靠兵形和神签各改一处规则。<strong class="gold">孤王回链</strong>把群雷的弱点变成单王劫雷，双轨穿星则用站稳换两束。深渊可用<strong class="blue">破壁真言</strong>抹去大半域防和擦伤折扣，局外极境印放大兑现。</p>
+        <p>塔的长久收益来自<strong class="gold">镇妖碑与历世威压</strong>，<strong class="blue">25 层</strong>延长闭关满效两小时，<strong class="blue">35 层</strong>使丹房炼制快 15%。再用本世拓印供灵草、灵石、道韵与分身扫荡，死亡也不必把已打出的养成重来。</p>
+        <blockquote class="gold">刀势破定、雷链返锋、星轨压场，楼上妖王应各有一套倒法。</blockquote>
+      </aside>
+    </section>
+    <section class="chapter" id="schools" aria-labelledby="school-title">
+      <header class="chapter-head">
+        <h2 id="school-title">天下名门</h2><span class="badge good" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>稳健</span>
+        <p class="deck" data-view="foundation">门派把不同本领摆上了擂台。下一步是让过关条件记住玩家怎样破了门规。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="天下名门成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">筑基圆满</strong>开师门，达入门要求后择一拜入。普通五门直接为外门，<strong class="blue">金刚、太虚、星穹</strong>是晚开的隐世门，从外门考起。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p><strong class="blue">外门 → 内门 → 真传 → 首席</strong>。真传至少金丹并领第一道秘试，首席至少元婴并领第二道。每次都需赢门内考官。</p></li>
+        <li><h3 class="gold">终局　100%</h3><p><strong class="blue">化神</strong>且领第三试后可考护法长老，<strong class="blue">化神圆满</strong>携同一秘试凭据再赢掌门，封<strong class="gold">镇派圣子</strong>。最高阶送<strong class="blue">6 悟道点、15 寻仙令</strong>。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p>师门身份、阶次和当代秘试重来。<strong class="purple">三试道印与掌门过关纪录</strong>均留底，分别带入长线底蕴和实战特权。<strong class="jade">玄天道印</strong>在下世再添地眼。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看八门入门条件、三道秘试与擂台门规</summary>
+        <div class="table-scroll" role="region" aria-label="八门考校表" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">门派</th><th scope="col">入门看什么</th><th scope="col">三道秘试依次领赏</th><th scope="col">擂台怎么破</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">青云剑宗</th><td><strong class="blue">165 剑道</strong></td><td>塔 <strong class="blue">10</strong>、器灵 <strong class="blue">5 阶</strong>、装配剑系<strong class="blue">三星</strong></td><td><strong class="jade">弹反、极闪或破定</strong>开剑罡破绽。</td></tr>
+              <tr><th scope="row">百草丹谷</th><td><strong class="blue">170 灵力、155 神识</strong></td><td>同种植<strong class="blue">三种</strong>、两古方、持三枚非废丹</td><td><strong class="jade">踩清毒灵莲</strong>，择空隙攻。</td></tr>
+              <tr><th scope="row">玄天阵阁</th><td><strong class="blue">180 灵力、一阵、五建筑</strong></td><td>开<strong class="blue">两阵</strong>、一座六阶、结大周天</td><td><strong class="jade">先碎阵眼</strong>，再攻护盾后的本体。</td></tr>
+              <tr><th scope="row">万宝天机楼</th><td><strong class="blue">165 气运</strong></td><td>两类图纸、本世<strong class="blue">十抽</strong>、本世新增十录</td><td><strong class="jade">转火宝傀阵眼</strong>，给连招留破口。</td></tr>
+              <tr><th scope="row">九幽魔殿</th><td><strong class="blue">148 异煞</strong></td><td>积<strong class="blue">90 丹毒、35 心魔</strong>，持一件淬铭</td><td>毒潮中<strong class="jade">借莲或走毒修底蕴</strong>。</td></tr>
+              <tr><th scope="row">不动金刚寺</th><td><strong class="blue">金丹、370 根骨</strong></td><td>塔 <strong class="blue">20</strong>、渡劫底蕴 <strong class="blue">12</strong>、到首席</td><td><strong class="jade">战技和弹反削定</strong>，反震时择机出手。</td></tr>
+              <tr><th scope="row">太虚雷宫</th><td><strong class="blue">金丹、320 剑道、345 神识</strong></td><td>塔 <strong class="blue">25</strong>、两件淬铭、到首席</td><td><strong class="jade">拉雷入柱</strong>，借场地反震破定。</td></tr>
+              <tr><th scope="row">星穹古阁</th><td><strong class="blue">元婴、420 灵力、340 气运</strong></td><td>开三阵、<strong class="blue">100 道韵</strong>、到首席</td><td><strong class="jade">扑向星枢</strong>，碎枢后切回本体。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>门规换出手时机</h4><p>青云剑罡未破只吃四成伤，破绽能放到<strong class="blue">1.55 倍</strong>。<strong class="jade">太虚雷柱、阵阁阵眼、百草清毒莲</strong>用场地教破局，秘试又把弟子引回温养、炼丹和摆阵。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>破门规收益大，判胜仍看气血</h4><p><strong class="red">四成伤害仍可磨死考官</strong>，阵眼盾亦如此，掌门阶段也能靠宽裕杀伤与生存打完。若本世仙录已收得很深，万宝第三试反而卡<strong class="red">十条当世新增</strong>，应给旧藏找新用法。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">掌门先验规、再决胜</h4><p>把最后一段气血的开口绑定<strong class="jade">引一次雷入柱、毁一轮星枢、或弹反后命中破绽</strong>等本门证题。开打前给慢速演练，胜后让刚做成的动作留作跨世秘传。</p></li>
+            <li><h4 class="jade">同门前辈传两句要诀</h4><p>进门先给已具装备可完成的小试。输了按<strong class="jade">错过的是反震、毒莲还是落雷落点</strong>点明，再从专摊或洞府指向一件对应准备，让换装成为主动解题。</p></li>
+            <li><h4 class="jade">万宝旧藏也能交功课</h4><p>第三秘试让玩家拿<strong class="jade">两件旧藏追查来路并拼成一份能用的图谱</strong>。<strong class="purple">商旅偶尔带来缺纹，下一次可自选追查方向</strong>。完考解锁专摊鉴定，让满册也能证明本门所学。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="天下名门的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>入门的折扣、产出和六维先铺底子。晋高阶后，<strong class="gold">弹反三剑、落阵破定、濒死续命、神通冻弹</strong>让一次成功防守变成主动节奏。门派长进兑现于招式窗口与铭文、阵法等联动。</p>
+        <p><strong class="blue">斩岳近战</strong>在金刚体系可用极闪压定，<strong class="blue">引雷天劫</strong>用太虚雷印把战技接成落雷，<strong class="blue">周天星轨</strong>可借玄天阵印抓破绽。<strong class="purple">永久掌门记功</strong>把这些招式特权带进下一世的擂台。</p>
+        <blockquote class="gold">出山多年，仍能用师父教的第一步，破如今最难的一招。</blockquote>
+      </aside>
+    </section>
+
+    <section class="chapter" id="arena" aria-labelledby="arena-title">
+      <header class="chapter-head">
+        <h2 id="arena-title">天骄论道台</h2><span class="badge warn" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>黄牌</span>
+        <p class="deck" data-view="foundation">三榜看一战，血契看少一招还能不能赢，连斩看同一套能撑几轮。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="天骄论道台成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">筑基</strong>揭人榜。自动常攻之外，按预警<strong class="jade">闪避、弹反、开战技、放神通</strong>，削尽定力集中打倒地窗口。擂台可开辅助，手动移步优先。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>胜人榜<strong class="blue">前二或四人</strong>，或到<strong class="blue">元婴</strong>揭地榜。胜<strong class="blue">三名地榜</strong>或到<strong class="blue">化神</strong>揭天榜。金丹开连斩，已胜天骄可追加血契重赛。</p></li>
+        <li><h3 class="gold">终局　100%</h3><p>天榜问鼎白问山，飞升后挑战<strong class="blue">仙榜三绝</strong>。另一支终局是<strong class="gold">四契同立、无尽连斩</strong>，边补气血、边用所选机缘面对数轮不同对手。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">历世首胜、总连斩、单人血契最高数</strong>会留底，历绩能接地榜、天榜的战绩开门。凡间重开后本世排名重打，每位历世初胜为六维各添 <strong class="blue">12</strong>。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看四契约束、五战账本与三绝</summary>
+        <ul>
+          <li><strong class="blue">同境压制</strong>只封气血、剑伤及神通顶值，<strong class="blue">封禁神通</strong>保留战技，<strong class="blue">一剑生死</strong>双方伤害翻倍，<strong class="blue">双骄同台</strong>添同榜敌手。契数升高给灵石、寻仙令、洗练石，破个人旧纪录收益更高。</li>
+          <li><strong class="blue">五战连斩</strong>按境界从凡间天骄中连续取五名，气血与怒气带到下一轮，战间回<strong class="blue">22% 气血</strong>并三选一，战备只在首轮入战时取用。十种机缘可长于续航、削定或神通，例如弹反回春、破防绝杀。</li>
+          <li>无尽每五战起一重，对手逐重<strong class="blue">气血 ×1.24、出伤 ×1.12</strong>。固定五战通关才结算整份，登无尽有胜场后退出或败退可结，五胜起也算全通，给曙光星核、群英旧旗和定向择宝。</li>
+          <li><strong class="purple">雷照衡初胜给紫霄雷火</strong>，石无垒有折云霜锋，墨玄机给太阴池与剑魄长廊图谱，白问山给阵图。<strong class="blue">谢无涯、闻天钧、鸿蒙真君</strong>各用剑冢、雷柱、星眼布场。</li>
+        </ul>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>禁大招后仍要赢</h4><p><strong class="jade">封神通、双敌夹场、连斩续航</strong>都测试构筑的另一面。擂台也压缩养成伤害，一味复制锁妖塔总伤很难得到同样节奏。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>榜阶可绕，血契也有漏风口</h4><p><strong class="red">境界可跳过前榜胜场要求</strong>，同境压制仍可带强触发、套装和备战。连斩奖励按胜场发，未问这一局是弹反活下来的，还是高阶配置撑过所有题。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">三榜各留一笔招谱</h4><p>快速揭榜仍可挑战，但登顶凭证需交一次<strong class="jade">避开预警、反弹来招、在破定窗兑现</strong>的可选组合。三项可分场完成、单项可练，奖励对手的招谱与对应洗练定向。</p></li>
+            <li><h4 class="jade">随兵形立血契</h4><p>选五种等价契之一，如<strong class="jade">以星枢截弹换一次安全聚阵，或对雷柱用回链续劫</strong>。门槛只记动作发生，过契奖励与其相合的星核或器谱线索。</p></li>
+            <li><h4 class="jade">连斩补缺题</h4><p>下一轮如果抽到<strong class="purple">反伤或双敌</strong>，先给可看懂的预告。连续缺关键续航机缘时补一个对症候选。通过<strong class="jade">保气血或破定再斩</strong>赚取可复用的对手练习局。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="天骄论道台的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>浅层首胜攒六维，强构筑在擂台仍抬输出，但会经过<strong class="gold">擂台自己的伤害折算</strong>。连斩里的<strong class="gold">破防绝杀</strong>让倒地伤害到 <strong class="blue">3 倍</strong>并多一秒硬直，真正放大的是抓住破定的那几息。</p>
+        <p><strong class="blue">游龙御剑</strong>可以拉远守位，<strong class="blue">斩岳近战</strong>可以在敌方备招前抢破定，<strong class="blue">周天星轨</strong>凭站稳、截弹去守空档。器宝、异火、图谱与历绩回到养成，<strong class="purple">下一世可接前世的战绩路线</strong>。</p>
+        <blockquote class="gold">五轮灯火依次点灭，手里还攥着下一轮破定的那一招。</blockquote>
+      </aside>
+    </section>
+    <section class="chapter" id="cycles" aria-labelledby="cycle-title">
+      <header class="chapter-head">
+        <h2 id="cycle-title">轮回台与九霄飞升</h2><span class="badge good" data-view="diagnosis"><span class="dot" aria-hidden="true"></span>稳健</span>
+        <p class="deck" data-view="foundation">一世留下什么，比一世囤了多少更重要。好的传承让下次开局早点做要紧的事。</p>
+      </header>
+      <ol class="stair" data-view="foundation" aria-label="轮回台与九霄飞升成长阶梯">
+        <li><h3 class="blue">初开　0%</h3><p><strong class="blue">元婴至大乘</strong>可兵解，先退战并结清当前仪式。行囊选法宝、星核、古董、异火各一类。新世命格<strong class="purple">三择一</strong>，还可选天道试炼和劫阶。</p></li>
+        <li><h3 class="blue">深化　30%–70%</h3><p>用道果买<strong class="purple">前世道忆、阵图铭心、祖庭薪火</strong>等。按本世道途选主修，把装备、命格或试炼实绩拿去开<strong class="purple">五处因果秘境</strong>。</p></li>
+        <li><h3 class="gold">终局　100%</h3><p><strong class="blue">大乘境内极境</strong>，交二代核、两法则与资源，斩心魔并承<strong class="blue">九雷</strong>。登<strong class="gold">太初真仙</strong>后深渊叩五阶，每阶要到层并胜对应仙尊。</p></li>
+        <li><h3 class="purple">跨世保值</h3><p><strong class="purple">道果、仙源、永久天赋、因果通关与长卷</strong>继续积累。飞升另择<strong class="blue">一件已淬铭的玄品或天品法宝，或一枚洞天核</strong>承纪元，重入凡尘再按轮回行囊交接。</p></li>
+      </ol>
+      <details class="ledger" data-view="foundation">
+        <summary>看本世道途、天道试炼、因果与飞升交接</summary>
+        <ul>
+          <li><strong class="purple">命格</strong>可付 <strong class="blue">5 道果</strong>换三选，或付 <strong class="blue">15</strong>钦定。七专修道途对应七系，适用目标按七成半上取整、部分耗材省两成、对口印的完整倍率再乘 <strong class="gold">1.35</strong>。万象通才提高普通同池增益，装两印起另享 <strong class="gold">×1.28</strong>。</li>
+          <li><strong class="blue">极境印默认两席，最多五席</strong>。每次轮回、每两处已通因果及万象通才各可增加对应席位。单次兵解保觉醒史，下一世要重新觉醒与装印。</li>
+          <li><strong class="purple">绝丹证道</strong>本世禁服丹，结金丹可领永久药效 <strong class="blue">+35%</strong>、功法位加一。<strong class="purple">逆行五行</strong>靠相克周天修至元婴，永久大周天倍率加 <strong class="blue">0.4</strong>。<strong class="purple">孤剑破天</strong>以至多一件装备过塔 <strong class="blue">20 层</strong>，永久传承位加一，筑基提早开法衣位。</li>
+          <li>三种试炼在领奖后都会持续到本世结束。</li>
+          <li>道果看境界、本世塔层、新录、占脉和淬铭，金丹品级再抬总账。<strong class="purple">逆天而行</strong>劫阶每增一档，加<strong class="blue">35% 基准敌血、18% 基准敌攻、45% 基准道果</strong>，机缘收益系数也加 <strong class="blue">0.15</strong>。当劫修至元婴可解更高一劫，最高九劫。</li>
+          <li>结金丹还能靠<strong class="jade">五行大周天、塔过十二层、六条仙录与护法感悟</strong>等提高品级。更高品的金丹抬起本世道基，也提高重修时结算出的道果。</li>
+          <li>九霄护法要在劫雷落前最后 <strong class="blue">0.78 秒</strong>，神识化去 <strong class="blue">68%</strong> 向上取整，法宝次数抵整击，有效法则每道给一次九成抵挡。九霄基础气血 <strong class="blue">132</strong>、神识护法基本耗 <strong class="blue">48</strong>。</li>
+          <li>雷劫成功入纪元，初置塔绩、拓印为 <strong class="blue">60 层</strong>，普通养成多重开，所带洞天核降成一代。</li>
+          <li><strong class="purple">历世长卷</strong>最多保留<strong class="blue">20 世</strong>条目，记道途、命格、高境、峰层、本命祭炼、极境与通关因果数。同一世先飞升、再归凡时合记峰层等进展，留飞升题款。</li>
+        </ul>
+        <div class="table-scroll" role="region" aria-label="五处因果秘境与跨世回报" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">因果秘境</th><th scope="col">入场凭据</th><th scope="col">胜后带走</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><strong class="purple">太古剑冢深渊</strong></th><td>天生剑胎，或穿四件 <strong class="blue">青冥剑君</strong></td><td>首得剑魄星核，本命装备位效能 <strong class="gold">+20%</strong>、视同淬锋多两阶。</td></tr>
+              <tr><th scope="row"><strong class="purple">九幽万毒渊</strong></th><td>万毒圣体，或两件 <strong class="blue">九幽万蛊</strong>并点幽冥毒火</td><td>异火丹劫仙品机会翻倍，战备药效 <strong class="gold">+35%</strong>。</td></tr>
+              <tr><th scope="row"><strong class="purple">五行归墟秘境</strong></th><td>先天五行灵体，或过逆行五行试炼</td><td>多一枚地眼，多格奇观往外相生的加成额外 <strong class="gold">+25%</strong>。</td></tr>
+              <tr><th scope="row"><strong class="purple">九霄雷池秘境</strong></th><td>雷劫道体，或两件 <strong class="blue">九霄镇雷</strong>加一件有效淬铭</td><td>万象铭文机会翻倍，天劫铭文强度 <strong class="gold">+25%</strong>。</td></tr>
+              <tr><th scope="row"><strong class="purple">星穹太初古殿</strong></th><td>已轮回<strong class="blue">两次</strong>，本世点亮<strong class="blue">三座星宿</strong></td><td>永久多一星宿席、悟道点上限 <strong class="gold">+12</strong>。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+      <details class="ledger" data-view="foundation">
+        <summary>看凡间破境实数与上界五关</summary>
+        <p>下表是境界主关。在确有大境跃迁处，另有两次境内冲关，灵气各取主关的 <strong class="blue">14% 和 27%</strong> 向上取整。结金丹起遇大境还查守境心魔。</p>
+        <div class="table-scroll" role="region" aria-label="凡间各境门槛" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">晋升目标</th><th scope="col">灵气／神识／灵石</th><th scope="col">当世塔层与其他门槛</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">炼气圆满</th><td><strong class="blue">150／0／无</strong></td><td>起手吐纳积气。</td></tr>
+              <tr><th scope="row">筑基初期</th><td><strong class="blue">1,100／45／90</strong></td><td>塔 <strong class="blue">2</strong>，小周天。</td></tr>
+              <tr><th scope="row">筑基圆满</th><td><strong class="blue">6,500／95／无</strong></td><td>塔 <strong class="blue">5</strong>。</td></tr>
+              <tr><th scope="row">金丹大道</th><td><strong class="blue">46,800／190／420</strong></td><td>塔 <strong class="blue">10</strong>，每秒洞府聚灵 <strong class="blue">45</strong>。</td></tr>
+              <tr><th scope="row">元婴出窍</th><td><strong class="blue">105 万／520／2,400</strong></td><td>塔 <strong class="blue">20</strong>。</td></tr>
+              <tr><th scope="row">化神尊者</th><td><strong class="blue">1,000 万／1,120／12,000</strong></td><td>塔 <strong class="blue">35</strong>，图鉴 <strong class="blue">24 条</strong>。</td></tr>
+              <tr><th scope="row">化神圆满</th><td><strong class="blue">2,400 万／1,950／16,000</strong></td><td>塔 <strong class="blue">40</strong>，一脉，<strong class="blue">480 香火</strong>。</td></tr>
+              <tr><th scope="row">炼虚初期</th><td><strong class="blue">8,000 万／3,200／32,000</strong></td><td>塔 <strong class="blue">50</strong>，图鉴 32，两脉，<strong class="blue">4,500 香火，一件有效淬铭</strong>。</td></tr>
+              <tr><th scope="row">合体初期</th><td><strong class="blue">1.8 亿／4,500／60,000</strong></td><td>塔 <strong class="blue">55</strong>，一代洞天核。</td></tr>
+              <tr><th scope="row">大乘圆满</th><td><strong class="blue">6.8 亿／8,200／96,000</strong></td><td>塔 <strong class="blue">60</strong>，二代核，两道有效法则。</td></tr>
+              <tr><th scope="row">太初真仙</th><td><strong class="blue">22 亿／14,200／150,000</strong></td><td>塔 <strong class="blue">60</strong>，二代核，两道有效法则，心魔胜后走九霄飞升。</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="reading-note">飞升后按<strong class="blue">75／90／105／120／135 层</strong>出地仙、天仙、金仙、太乙真仙、大罗金仙的五位守关者，实际胜擂后晋阶。<strong class="purple">闭关基础满效</strong>为 <strong class="blue">24 小时</strong>，镇妖碑、道忆、命格和岁轮可延长。超出满效的余时每凑四小时积一枚长生匣。</p>
+      </details>
+      <div class="comparison">
+        <div class="card diagnosis" data-view="diagnosis">
+          <h3>现有阻碍</h3>
+          <ul class="units">
+            <li><h4><span class="badge good">好阻碍</span>先选立场，再拿得证据</h4><p><strong class="jade">禁丹、逆阵、孤剑</strong>真的改一世的活法。因果入口还能由命格替代装备或试炼，其中<strong class="jade">两次轮回加三座星宿</strong>的古殿依然要携星盘实绩。</p></li>
+            <li><h4><span class="badge warn">黄牌</span>大道威压兼做历世计数器</h4><p>轮回、秘境首破、三试与飞升历史减弱威压，确实会促人去过另一条路。<strong class="red">威压终究还是敌攻与承伤折算</strong>，塔关可以带更高输出硬过，擂台还留真伤绕道。重复轮回也能替代精修证据。</p></li>
+            <li><h4><span class="badge good">好阻碍</span>最后一道关看承雷时机</h4><p>仙劫查已备法则、器物和神识，再让玩家<strong class="jade">亲手分配哪一雷用哪种护法</strong>。高塔输出不能代替落雷前的选择，这道关值得保住。</p></li>
+          </ul>
+        </div>
+        <div class="card proposal" data-view="proposal">
+          <h3>本体改造提案</h3>
+          <ul class="units">
+            <li><h4 class="jade">长卷择证开新世</h4><p>重修前从本世做过的<strong class="jade">两种道途证据</strong>挑一条带入下世，如亲封二代核、以主修终招破定。下一世初开该系后即兑现一项便捷，<strong class="purple">承上一世的动作也承上一世的选择</strong>。</p></li>
+            <li><h4 class="jade">因果秘境交自己的答案</h4><p>首通要验证秘境本体，例如<strong class="jade">踩五行阵眼再制敌、引雷入柱再接击</strong>。<strong class="purple">命格让你早看懂题</strong>，其它入口给练习条件，破局后留下地眼、淬铭等永久反哺。</p></li>
+            <li><h4 class="jade">九雷里的一问</h4><p>用<strong class="purple">随机排列、提前揭示</strong>的雷兆布一道进阶题，可用剑护器、法则转势或神识保脉回答。<strong class="jade">通过即为该类护法刻一枚感雷印</strong>，本趟护法得新用处，之后九霄多一条可选路。</p></li>
+          </ul>
+        </div>
+      </div>
+      <aside class="impact" data-view="climax" aria-label="轮回台与九霄飞升的强度跃迁">
+        <h3>破关后怎样变强</h3>
+        <p>浅层道果先解缩时与恢复，前世底蕴随境界解封。飞升给<strong class="gold">太初道身</strong>新底子，仙阶、深渊域数和飞升纪元叠出独立战力，<strong class="gold">返照人间</strong>使回凡尘吐纳首阶就乘 <strong class="blue">2.2</strong>。</p>
+        <p><strong class="blue">游龙御剑</strong>可承真身铭文和更多剑意兑现，<strong class="blue">千蛊瘟域</strong>靠万毒渊续药，<strong class="blue">周天星轨</strong>靠阵图或传承核早成型。<strong class="jade">下一世脚步更快，因果与极境印空位又让另一流派值得从头修</strong>。</p>
+        <blockquote class="gold">劫云散尽，袖中带一界下山，长卷翻页时已闻下一世潮声。</blockquote>
+      </aside>
+    </section>
+
+    <section class="closing" id="closing" aria-labelledby="closing-title">
+      <h2 id="closing-title">跨系统反哺星图与改造六策</h2>
+      <div class="card" data-view="climax">
+        <h3>现有反哺星图</h3>
+        <p>箭头指向收获的下一站。绕回出发处时，拿到的已经是当初卡关缺的那样东西。</p>
+        <div class="atlas" role="group" aria-label="六条跨系统反哺路径">
+          <article class="route">
+            <h4>阵养丹，丹助登塔</h4>
+            <p class="route-links"><a href="#cave">五方洞府</a> → <a href="#alchemy">控火丹房</a> → <a href="#tower">锁妖塔</a> → <a href="#cave">五方洞府</a></p>
+            <p><strong class="jade">相生提药产，成丹保命进塔，镇妖碑再送变异率</strong>。以花养丹、以丹养田，药种够用后可以挑药性。</p>
+          </article>
+          <article class="route">
+            <h4>星与兵互相照见</h4>
+            <p class="route-links"><a href="#arsenal">藏剑阁</a> → <a href="#tower">锁妖塔</a> → <a href="#stars">问道星盘</a> → <a href="#arsenal">藏剑阁</a></p>
+            <p><strong class="jade">兵形跨域取核，星宿与套装映星核放大已成的套效</strong>。回炉的剑在同一域多了一种赢法。</p>
+          </article>
+          <article class="route">
+            <h4>脉息生法，法度养山</h4>
+            <p class="route-links"><a href="#sect">开宗立派</a> → <a href="#stars">问道星盘</a> → <a href="#sect">开宗立派</a></p>
+            <p><strong class="jade">高香火生道韵，织香火天威护阵，勾陈提分身与脉产</strong>。三趟游历还能用万象归途把星辰莲送进丹房。</p>
+          </article>
+          <article class="route">
+            <h4>榜赏回铸，重登擂台</h4>
+            <p class="route-links"><a href="#arena">天骄论道台</a> → <a href="#market">万宝仙坊</a> → <a href="#arsenal">藏剑阁</a> → <a href="#arena">天骄论道台</a></p>
+            <p><strong class="jade">寻仙令换同系器物，血契洗练石改词条</strong>。新兵形再去验证定力和气血的窗口。</p>
+          </article>
+          <article class="route">
+            <h4>师承养阵，旧图复山</h4>
+            <p class="route-links"><a href="#schools">天下名门</a> → <a href="#cave">五方洞府</a> → <a href="#cycles">轮回台</a> → <a href="#schools">天下名门</a></p>
+            <p><strong class="jade">玄天秘试要好阵，玄天道印送回地眼</strong>。阵图能跨世复建，下一门的阵试因此更有余裕。</p>
+          </article>
+          <article class="route">
+            <h4>前世道忆缩短开场</h4>
+            <p class="route-links"><a href="#cycles">轮回台</a> → <a href="#meridians">经脉气海</a> → <a href="#tower">锁妖塔</a> → <a href="#cycles">轮回台</a></p>
+            <p><strong class="jade">前世道忆提早汇脉，本世峰层抬道果</strong>。再叠历世威压，新一轮能把更多时间用在另一套手艺上。</p>
+          </article>
+        </div>
+        <p class="reading-note">仙途七卷用阶段任务领路，长生志十二章则兼查各系实绩与章末擂台。<strong class="purple">守志领星核、守仁领古董</strong>。分支收集还可循经络观天记取双轨星核，或循十方行脚笺取远山古钟。</p>
+      </div>
+      <div class="card diagnosis" data-view="diagnosis">
+        <h3>最该重审的三类门槛</h3>
+        <ul class="units">
+          <li><p><strong class="red">数量代替手艺</strong>。周转、成丹炉数、满阶与香火能证明投入，消费、托管和灌顶都能替玩家交卷。</p></li>
+          <li><p><strong class="red">两道门实际只查同一件事</strong>。通天与六阶器灵重合，商道的收录折扣被博古架席位吃掉。</p></li>
+          <li><p><strong class="red">战术有奖，关卡只判胜</strong>。主动引雷、拆阵眼和换兵形有回报，但在足够伤害下仍可跳过。</p></li>
+        </ul>
+      </div>
+      <div class="card proposal" data-view="proposal">
+        <h3>最值得优先改成流派本体阻碍的六策</h3>
+        <p>依次考虑卡点能否被代答、能带动多少其他养成、能否从一处关卡验起。每项都给打算先做的第一题。</p>
+        <ol class="ranked">
+          <li><h4><a href="#market">万宝化道用鉴藏三单换掉流水</a></h4><p><strong class="jade">先做一单「看墨拓、追来历、上架验证」</strong>，并允许轮展证明三件组。验收用灵石充足的档直接购宝时仍缺凭据，拿到塔与论道实物并完成鉴藏的档可以交单。</p></li>
+          <li><h4><a href="#schools">掌门末段必须破一次门规</a></h4><p><strong class="jade">先做青云的弹反后打破绽、太虚的引雷入柱</strong>，沿用已有预警与回击窗口。验收用高伤空打卡在末段，用低面板但破规的对手能开口并取印。</p></li>
+          <li><h4><a href="#alchemy">丹房用亲炼上品替代炉数或毒量</a></h4><p><strong class="jade">先做一张残方、两味变异药与一炉短窗</strong>，另留配方提示与失败进度。验收让分身照常供低阶丹，亲自辨药压炉才点亮万药成圣的试丹凭据。</p></li>
+          <li><h4><a href="#tower">锁妖塔的段首给五兵形证题</a></h4><p><strong class="jade">先在重甲域用三斩破定、连雷牵灯或定阵截弹三择一</strong>，以后补齐五形。验收观察兵形对策能稳定取胜，纯托管刷层仍能供养成，各有用处。</p></li>
+          <li><h4><a href="#arsenal">藏剑阁把五重与合击锁在同一招</a></h4><p><strong class="jade">先给青云二路及化毒终招各一只试练影身</strong>。验收堆满悟道经验只开练习，带所修合击做出对应动作后才拿到绝学凭据。</p></li>
+          <li><h4><a href="#cave">合体后用一张阵和一道法则共同作证</a></h4><p><strong class="jade">先做五行倒悬的相克转共鸣，以及嵌核后的二次成环</strong>。验收灵石与道韵充裕也须布对位置，成功把可切换阵图留给下一轮。</p></li>
+        </ol>
+      </div>
+      <footer class="colophon">
+        <p>核阅版本 <strong class="blue">2d2b015</strong>。门槛与效果以配置、实际动作判定和结算互证。健康度与改造为策划研判，终局定格为体验写照。</p>
+        <a href="#overview">回卷首 ↑</a>
+      </footer>
+    </section>
+  </main>
+</div>
+<script>
+  (() => {
+    "use strict";
+    const rail = document.querySelector(".rail");
+    const railHead = rail.querySelector(".rail-head");
+    const drawer = rail.querySelector(".drawer");
+    const toc = document.querySelector("#toc");
+    const controls = document.querySelector(".controls");
+    const status = document.querySelector("#view-status");
+    const filters = [...controls.querySelectorAll("[data-filter]")];
+    const views = [...document.querySelectorAll("[data-view]")];
+    const links = [...toc.querySelectorAll("a")];
+    const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+    const narrow = window.matchMedia("(max-width: 940px)");
+    let current = -1;
+    let frame = 0;
+
+    function setDrawer(open, restoreFocus = false) {
+      rail.dataset.open = String(open);
+      drawer.setAttribute("aria-expanded", String(open));
+      if (restoreFocus) drawer.focus();
+    }
+
+    function measure() {
+      const style = document.documentElement.style;
+      style.setProperty("--mast", narrow.matches ? railHead.offsetHeight + 1 + "px" : "0px");
+      style.setProperty("--controls", controls.offsetHeight + "px");
+    }
+
+    function follow() {
+      frame = 0;
+      const readingLine = controls.getBoundingClientRect().bottom + 30;
+      let active = 0;
+      for (let index = 1; index < sections.length; index++) {
+        if (sections[index].getBoundingClientRect().top > readingLine) break;
+        active = index;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) active = sections.length - 1;
+      if (active === current) return;
+      if (current >= 0) links[current].removeAttribute("aria-current");
+      current = active;
+      const link = links[current];
+      link.setAttribute("aria-current", "location");
+      if (!narrow.matches || rail.dataset.open === "true") bringIntoRail(link);
+    }
+
+    function bringIntoRail(link) {
+      const item = link.getBoundingClientRect();
+      const panel = toc.getBoundingClientRect();
+      if (item.top < panel.top) toc.scrollTop -= panel.top - item.top + 8;
+      else if (item.bottom > panel.bottom) toc.scrollTop += item.bottom - panel.bottom + 8;
+    }
+
+    function scheduleFollow() {
+      if (!frame) frame = requestAnimationFrame(follow);
+    }
+
+    function filter(button) {
+      const mode = button.dataset.filter;
+      const section = sections[current];
+      const top = section?.getBoundingClientRect().top;
+      const headerBottom = controls.getBoundingClientRect().bottom;
+      for (const view of views) view.hidden = mode !== "all" && view.dataset.view !== mode;
+      for (const option of filters) option.setAttribute("aria-pressed", String(option === button));
+      if (current > 0 && top < headerBottom + 30) {
+        const offset = section.getBoundingClientRect().top - headerBottom - 14;
+        window.scrollBy({ top: offset, behavior: "instant" });
+      }
+      status.textContent = "当前视角　" + button.textContent;
+      scheduleFollow();
+    }
+
+    document.documentElement.classList.add("js");
+    controls.hidden = false;
+    drawer.addEventListener("click", () => {
+      const open = rail.dataset.open !== "true";
+      setDrawer(open);
+      if (open) {
+        const active = links[Math.max(0, current)];
+        bringIntoRail(active);
+        active.focus({ preventScroll: true });
+      }
+    });
+    toc.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (!link || !narrow.matches) return;
+      setDrawer(false);
+      document.getElementById(link.hash.slice(1)).focus({ preventScroll: true });
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && rail.dataset.open === "true") setDrawer(false, true);
+    });
+    document.addEventListener("click", event => {
+      if (rail.dataset.open === "true" && !rail.contains(event.target)) setDrawer(false);
+    });
+    for (const button of filters) button.addEventListener("click", () => filter(button));
+    for (const section of sections) section.setAttribute("tabindex", "-1");
+    narrow.addEventListener("change", () => setDrawer(false));
+    window.addEventListener("scroll", scheduleFollow, { passive: true });
+    window.addEventListener("resize", () => { measure(); scheduleFollow(); });
+    window.addEventListener("hashchange", scheduleFollow);
+    document.addEventListener("toggle", scheduleFollow, true);
+    const observer = new ResizeObserver(() => { measure(); scheduleFollow(); });
+    observer.observe(railHead);
+    observer.observe(controls);
+    measure();
+    follow();
+  })();
+</script>
+</body>
+</html>

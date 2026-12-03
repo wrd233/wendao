@@ -1921,7 +1921,11 @@ export class CombatEngine {
   private spawnThunder(target: Enemy, damage: number, stats: CombatStats): void {
     this.thunderFeedback(target, 2.8);
     const struck = target.hp > 0 ? target : this.findNearestEnemy(target.x, target.y);
-    if (struck) this.damageEnemy(struck, damage * stats.thunderMult, false, 'true', '#93c5fd', stats);
+    if (struck) {
+      const before = this.damageRolling;
+      this.damageEnemy(struck, damage * stats.thunderMult, false, 'true', '#93c5fd', stats);
+      if (this.damageRolling > before) this.witness('thunder');
+    }
     if (stats.gear?.thunderTribulation && this.gearBattle.tribulation()) {
       this.damageArea(target, 170, 8, stats.swordDamage * stats.thunderMult * 1.8, false, 'true', '#c4b5fd', stats);
     }
@@ -2039,8 +2043,8 @@ export class CombatEngine {
     if (enemy.hp <= 0) return;
     const boss = this.bosses.get(enemy.id);
     if (boss && boss.phaseGuard > 0) return;
-    const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) *
-      (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
+    const basePierce = (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
+    const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) * basePierce;
     const wardBreak = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss?.firstHit ? stats.style?.openingStrike ?? 1 : 1;
@@ -2052,7 +2056,10 @@ export class CombatEngine {
     const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
     if (appliedDamage <= 0) return;
     if (boss) boss.firstHit = false;
-    if (stats.laws.towerWardBreak && wardedDamage > damageInSegment(this.segment, localDamage, enemy.maxHp, kind)) {
+    const baseWard = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword
+      ? 1 : 1 - basePierce * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
+    if (stats.laws.towerWardBreak && wardedDamage >
+      damageInSegment(this.segment, localDamage * firstHit * erosion * hunter, enemy.maxHp, kind, baseWard)) {
       this.announceLaw(enemy, '破壁真言', '#e9c1fe');
       this.witnessLaw('wall_word');
     }
@@ -2129,7 +2136,7 @@ export class CombatEngine {
   private handleEnemyKilled(enemy: Enemy, stats: CombatStats, chainDepth: number): void {
     if (!this.enemies.delete(enemy.id)) return;
     const isBoss = enemy.kind === 'boss';
-    if (!enemy.summoned) this.witness('loot');
+    if (!enemy.summoned) { this.witness('kill'); this.witness('loot'); }
     if (isBoss) {
       this.bosses.delete(enemy.id);
       prune(this.telegraphs, (hazard) => hazard.owner !== enemy.id);

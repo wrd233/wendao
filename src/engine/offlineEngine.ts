@@ -1,3 +1,4 @@
+import { carriesUnusedProof } from './daoInheritanceEngine';
 import { fallingStarClue, recordDaoActivity, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
 import { effectiveRelics } from './gearSetEngine';
@@ -184,7 +185,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+    quality: stats.alchemyQualityBonus, stableFirstFire: carriesUnusedProof(state, 'alchemy_sage'), cave, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -254,6 +255,7 @@ export function calculateOfflineProgress(
     ...(rules.sweepEchoEvery && summary.sweepRuns > Math.floor(effectiveSec / SWEEP_INTERVAL_SEC) ? ['mirror_imprint'] : []),
     ...(bounty && effectiveSec >= bounty.intervalHour * 3600 || cultivation.timeDew > state.timeDew ? ['sumeru_wheel'] : []),
   ]) };
+  if (furnace.usedStableFire) dispatched.daoEvidence = { ...dispatched.daoEvidence, carriedProofSpent: true };
   if (clones.report.towerRuns || furnace.produced.some(({ suppression }) => suppression)) {
     dispatched.daoEvidence = { ...dispatched.daoEvidence, cloneService: true };
   }

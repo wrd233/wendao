@@ -1,3 +1,5 @@
+import { DAO_LADDER } from '../../data/daoLadder';
+import { availableDaoProofs, daoProofName, PROOF_PRIVILEGES } from '../../engine/daoInheritanceEngine';
 import { doctrineSummary, LIFE_DOCTRINES, SINGULARITIES } from '../../data/singularities';
 import type { LifeDoctrine } from '../../types/game';
 import { useState } from 'react';
@@ -42,6 +44,7 @@ export function PrestigePanel() {
   const available = canReincarnate(state) || canReturnToMortalRealm(state);
   const prestige = prestigeBreakdown(state);
   const pending = state.pendingDestinyChoices.length > 0;
+  const proofs = availableDaoProofs(state);
   const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
   const destiny = sheet?.startsWith('prestige:destiny:') ? DESTINY_MAP[sheet.slice('prestige:destiny:'.length)] : undefined;
   const upgrade = sheet?.startsWith('prestige:upgrade:') ? DAO_UPGRADE_MAP[sheet.slice('prestige:upgrade:'.length)] : undefined;
@@ -342,6 +345,7 @@ export function PrestigePanel() {
         <div className="doctrine-note-strip">
           <strong>本世道途 · {LIFE_DOCTRINES[state.lifeDoctrine]}</strong>
           <p>{doctrineSummary(state.lifeDoctrine)}</p>
+          {state.carriedProofId && <p>本世承证 · {DAO_LADDER[state.carriedProofId].name}。{PROOF_PRIVILEGES[state.carriedProofId]}</p> }
         </div>
         {state.pendingDestinyChoices.includes(destiny.id) && <div className="sheet-actions">
           <button className="ink-primary" onClick={() => { closeSheet(); state.chooseDestiny(destiny.id); }}>择此命格</button>
@@ -502,6 +506,8 @@ export function PrestigePanel() {
                     <div><dt>塔中战绩</dt><dd>第 {entry.peakTowerWave} 层</dd></div>
                     <div><dt>已破因果</dt><dd>{entry.clearedKarmaCount} 座</dd></div>
                   </dl>
+                  {entry.carriedProofName ? <p className="ink-tag ink-tag-jade">传入新世 · {entry.carriedProofName}</p>
+                    : entry.proofName && <p className="ink-tag ink-tag-gold">本世真证 · {entry.proofName}</p>}
                   {entry.natalWeaponId && <p>本命 · {RELIC_MAP[entry.natalWeaponId].name} · {NATAL_FORGE_TIERS[entry.natalForgeTier].name}</p>}
                   {entry.awakenedSingularities.length > 0 && <p>觉醒 · {entry.awakenedSingularities.map((id) => SINGULARITIES[id].name.split(' · ')[0]).join('、')}</p>}
                   <time className="v9-depth-note" dateTime={new Date(entry.timestamp).toISOString()}>
@@ -544,6 +550,16 @@ export function PrestigePanel() {
         <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
         {calamityDial}
         {renderDoctrinePicker('下一世道途', state.nextLifeDoctrine, state.selectLifeDoctrine, !available)}
+        {proofs.length > 0 && <section className="doctrine-picker" aria-label="带证开新世">
+          <strong>带证开新世</strong>
+          <div className="doctrine-pills">
+            {proofs.map((id) => <button key={id} type="button" className="ink-action" disabled={!available}
+              aria-pressed={state.nextProofId === id} onClick={() => state.selectDaoProof(state.nextProofId === id ? null : id)}>
+              {DAO_LADDER[id].name} · {daoProofName(state, id)}
+            </button>)}
+          </div>
+          <p className="doctrine-summary">{state.nextProofId ? PROOF_PRIVILEGES[state.nextProofId] : '可钦点一枚本世真证。'}</p>
+        </section>}
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>整点行囊</button>
           <button className="ink-action" onClick={() => openSheet('prestige:trials')}>选择试炼</button>

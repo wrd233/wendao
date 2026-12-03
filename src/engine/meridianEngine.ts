@@ -12,13 +12,15 @@ function availableMeridian(unlocked: string[], node: MeridianNodeConfig): boolea
   return !unlocked.includes(node.id) && node.parents.every((parent) => unlocked.includes(parent));
 }
 
+export function meridianLayerOpen(state: Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, node: MeridianNodeConfig) {
+  return node.group === 'regular' ? regularMeridiansUnlocked(state) : node.group === 'extraordinary' ? extraordinaryMeridiansUnlocked(state) : true;
+}
+
 export function canUnlockMeridian(
   state: Pick<GameState, 'qi' | 'unlockedMeridians' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>,
   node: MeridianNodeConfig,
 ): boolean {
-  const layerOpen = node.group === 'regular' ? regularMeridiansUnlocked(state)
-    : node.group === 'extraordinary' ? extraordinaryMeridiansUnlocked(state) : true;
-  return layerOpen && state.realmIndex >= (node.realm ?? 0) && state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
+  return meridianLayerOpen(state, node) && state.realmIndex >= (node.realm ?? 0) && state.qi >= node.qiCost && availableMeridian(state.unlockedMeridians, node);
 }
 
 export function affordableMeridians(state: GameState) {
@@ -86,10 +88,13 @@ export function settleMeridianCultivation(
 
 export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridianRoute | null) {
   if (singularityActive(state, 'meridian_innate')) return null;
-  if (route === null) return { greaterMeridianRoute: null, daoEvidence: { ...state.daoEvidence, selectedMeridianRoute: null } };
-  if (!Object.hasOwn(GREATER_MERIDIAN_ROUTES, route) || state.realmIndex < 5 ||
-      !state.unlockedMeridians.includes('great_cycle')) return null;
-  return { greaterMeridianRoute: route, daoEvidence: { ...state.daoEvidence, selectedMeridianRoute: route } };
+  const inherited = state.carriedProofId === 'meridian_innate';
+  const recall = inherited ? { previousMeridianRoute: state.greaterMeridianRoute } : {};
+  if (route === null) return { greaterMeridianRoute: null, daoEvidence: { ...state.daoEvidence, ...recall, selectedMeridianRoute: null } };
+  if (!Object.hasOwn(GREATER_MERIDIAN_ROUTES, route) || state.realmIndex < 5 || !extraordinaryMeridiansUnlocked(state) ||
+      (!state.unlockedMeridians.includes('great_cycle') && !inherited)) return null;
+  return { greaterMeridianRoute: state.unlockedMeridians.includes('great_cycle') ? route : null,
+    daoEvidence: { ...state.daoEvidence, ...recall, selectedMeridianRoute: route } };
 }
 
 export function greaterMeridianModifiers(state: GameState) {
@@ -99,7 +104,8 @@ export function greaterMeridianModifiers(state: GameState) {
 }
 
 export function hasGreaterMeridianRoute(state: GameState, id: string) {
-  return state.greaterMeridianRoute === id || singularityActive(state, 'meridian_innate');
+  return singularityActive(state, 'meridian_innate') ||
+    state.realmIndex >= 5 && extraordinaryMeridiansUnlocked(state) && state.unlockedMeridians.includes('great_cycle') && state.greaterMeridianRoute === id;
 }
 
 export function meridianUnlockStatus(state: GameState, id: string) {
@@ -110,6 +116,6 @@ export function meridianUnlockStatus(state: GameState, id: string) {
 
 export function recordMeridianUse(state: GameState, route: GreaterMeridianRoute) {
   const e = state.daoEvidence;
-  if (e.selectedMeridianRoute !== route || state.greaterMeridianRoute !== route || e.usedMeridianRoutes?.includes(route)) return {};
+  if (e.selectedMeridianRoute !== route || !hasGreaterMeridianRoute(state, route) || e.usedMeridianRoutes?.includes(route)) return {};
   return { daoEvidence: { ...e, usedMeridianRoutes: [...e.usedMeridianRoutes ?? [], route] } };
 }

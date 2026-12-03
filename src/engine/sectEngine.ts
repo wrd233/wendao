@@ -1,3 +1,4 @@
+import { carriesUnusedProof } from './daoInheritanceEngine';
 import { sectExpeditionUnlocked, sectFoundingUnlocked, sectInfusionUnlocked } from './progressionUnlocks';
 import { doctrineCost, singularityActive } from '../data/singularities';
 import { grantCurio } from './curioEngine';
@@ -26,10 +27,16 @@ export function emptySectReport(): SectReport {
   return { stones: 0, faith: 0, veinFaith: 0, herbs: {}, fragments: 0, securedVeinId: null, contestedVeinId: null };
 }
 
+export function sectFoundingCost(state: GameState) {
+  return carriesUnusedProof(state, 'sect_court') ? 0 : SECT_FOUNDING_COST;
+}
+
 export function foundSect(state: GameState, proposed: string) {
   const name = proposed.trim();
-  if (!sectFoundingUnlocked(state) || state.sect.name || !name || [...name].length > 16 || state.spiritStones < SECT_FOUNDING_COST) return null;
-  return { sect: { ...state.sect, name }, spiritStones: state.spiritStones - SECT_FOUNDING_COST };
+  const cost = sectFoundingCost(state);
+  if (!sectFoundingUnlocked(state) || state.sect.name || !name || [...name].length > 16 || state.spiritStones < cost) return null;
+  return { sect: { ...state.sect, name }, spiritStones: state.spiritStones - cost,
+    ...(cost === 0 ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}) };
 }
 
 export function recruitmentCost(state: GameState) {

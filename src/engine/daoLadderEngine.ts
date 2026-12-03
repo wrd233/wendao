@@ -67,7 +67,7 @@ function hasPriorProof(state: GameState, id: SingularityId, tier: number): boole
     case 'talent_sovereign':
       return [
         STAR_PALACES.some((palace) => palaceInvestment(state, palace) >= 6 &&
-          state.unlockedTalents.some((node) => TALENT_MAP[node].branch === palace && TALENT_MAP[node].exclusiveGroup)),
+          state.unlockedTalents.some((node) => TALENT_MAP[node].branch === palace && TALENT_MAP[node].exclusiveGroup === palace)),
         verified && state.starCoreSockets.some(Boolean) && !!e.constellationTriggered,
         !!e.fusionTriggered || state.realmIndex >= 9 && (e.verifiedLaws?.length ?? 0) > 0,
       ][tier - 1];
@@ -151,4 +151,4 @@ export const FUSION_PROOFS = {
   loot: ['fusion_cave', 'fusion_spirit', 'fusion_luck'],
 } as const;
 
-export type DaoCombatMoment = keyof typeof FUSION_PROOFS | 'break' | 'star';
+export type DaoCombatMoment = keyof typeof FUSION_PROOFS | 'break' | 'star' | 'kill';

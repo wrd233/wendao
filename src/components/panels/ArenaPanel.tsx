@@ -26,7 +26,7 @@ import {
   arenaStandings,
   arenaTierUnlocked,
   gauntletPayout,
-  pactRewardPreview,
+  pactRewardPreview, arenaVictoryTerms, canUseArenaPacts, requiresCrownPact,
   type ArenaGauntlet,
   type GauntletMode,
 } from '../../engine/arenaEngine';
@@ -85,6 +85,8 @@ interface ActiveDuelState {
   wasFirstEver: boolean;
   rankBefore: number;
   pactReward: ReturnType<typeof pactRewardPreview>;
+  terms: ReturnType<typeof arenaVictoryTerms>;
+  firstPrize: boolean;
 }
 
 interface ActiveGauntletState {
@@ -113,7 +115,8 @@ export function ArenaPanel() {
     () => ({ realmIndex, ascensionCount, defeatedMasters, lifeDefeatedMasters }),
     [realmIndex, ascensionCount, defeatedMasters, lifeDefeatedMasters],
   );
-  const standings = useMemo(() => arenaStandings({ defeatedMasters, lifeDefeatedMasters }), [defeatedMasters, lifeDefeatedMasters]);
+  const daoEvidence = useGameStore((state) => state.daoEvidence);
+  const standings = useMemo(() => arenaStandings({ defeatedMasters, lifeDefeatedMasters, daoEvidence }), [defeatedMasters, lifeDefeatedMasters, daoEvidence]);
   const rankById = useMemo(
     () => Object.fromEntries([...standings.masters, ...standings.xianMasters].map((m) => [m.id, m.rank])) as Record<MasterId, number>,
     [standings],
@@ -141,13 +144,16 @@ export function ArenaPanel() {
   const selectedUnlocked = arenaMasterUnlocked(tierState, selectedMaster.id);
   const selectedDefeated = defeatedSet.has(selectedMaster.id);
   const selectedHistoricalVictory = defeatedMasters.includes(selectedMaster.id);
-  const canUsePacts = selectedDefeated || selectedHistoricalVictory;
+  const crownRequired = requiresCrownPact(selectedMaster.id);
+  const crowned = daoEvidence.crownedMasters?.includes(selectedMaster.id);
+  const canUsePacts = canUseArenaPacts(tierState, selectedMaster.id);
   const pactBest = arenaPactClears?.[selectedMaster.id] ?? 0;
   const activePacts = canUsePacts ? selectedPacts : [];
   const pactPreview = pactRewardPreview(selectedMaster.id, activePacts.length, karma.calamityLevel, activePacts.length > pactBest);
 
+  const selectedTerms = arenaVictoryTerms({ lifeDefeatedMasters, daoEvidence }, selectedMaster.id, activePacts.length);
   const selectedRank = rankById[selectedMaster.id];
-  const selectedPrizes = specialRewards(selectedMaster, !selectedHistoricalVictory);
+  const selectedPrizes = specialRewards(selectedMaster, crownRequired ? !pactBest : !selectedHistoricalVictory);
   const selectedPressure = daoPressure(selectedMaster.daoPressureTier ?? 0, karma);
   const selectedRealm = getRealmByIndex(selectedMaster.realmIndex);
   const isOverRealm = selectedMaster.realmIndex > realmIndex;
@@ -173,7 +179,9 @@ export function ArenaPanel() {
   function startDuel(masterId: MasterId, pacts: ArenaPactId[] = []) {
     setSelectedId(masterId);
     const prevBest = useGameStore.getState().arenaPactClears?.[masterId] ?? 0;
+    const terms = arenaVictoryTerms(useGameStore.getState(), masterId, pacts.length);
     setActiveDuel((prev) => ({
+      terms, firstPrize: terms.crownRequired ? terms.newCrown && prevBest === 0 : !defeatedMasters.includes(masterId),
       masterId,
       pacts,
       runKey: (prev?.runKey ?? 0) + 1,
@@ -351,7 +359,7 @@ export function ArenaPanel() {
   if (activeDuel) {
     const master = ARENA_MASTER_MAP[activeDuel.masterId];
     const masterRealm = getRealmByIndex(master.realmIndex);
-    const specialPrizes = specialRewards(master, activeDuel.wasFirstEver);
+    const specialPrizes = specialRewards(master, activeDuel.firstPrize);
     const pactBadges = activeDuel.pacts.length > 0
       ? [
           `血契 ×${activeDuel.pacts.length}`,
@@ -359,25 +367,30 @@ export function ArenaPanel() {
           `洗练石 +${activeDuel.pactReward.reforgeStones}`,
         ]
       : [];
-    const victoryBadges = activeDuel.wasFirstWin
+    const victoryBadges = activeDuel.terms.fullReward
       ? [
-          `灵石 +${formatNumber(master.reward.stones + activeDuel.pactReward.stones)}`,
+          `灵石 +${formatNumber(activeDuel.terms.baseStones + activeDuel.pactReward.stones)}`,
           `寻仙令 +${calamityTokenReward(master.reward.tokens, karma.calamityLevel)}`,
           ...(activeDuel.wasFirstEver ? [`永久威望 +${PRESTIGE_PER_MASTER}`] : []),
+          ...(activeDuel.terms.newCrown ? ['问鼎称雄印'] : []),
           '天机择宝 ×1',
           ...pactBadges,
           ...specialPrizes,
         ]
       : pactBadges.length > 0
         ? [`灵石 +${formatNumber(activeDuel.pactReward.stones)}`, ...pactBadges]
-        : ['切磋得胜 · 剑心愈明'];
+        : activeDuel.terms.firstWin && activeDuel.terms.crownRequired
+          ? [`灵石 +${formatNumber(activeDuel.terms.baseStones)}`, '携血契再胜可领称雄厚赏']
+          : ['切磋得胜 · 剑心愈明'];
 
     const afterRank = standings.playerRank;
-    const rankJumped = activeDuel.wasFirstWin && afterRank < activeDuel.rankBefore;
+    const rankJumped = (activeDuel.wasFirstWin || activeDuel.terms.newCrown) && afterRank < activeDuel.rankBefore;
     const hasCuratedReady = pendingPicks > 0;
     const nextAfterWin = ARENA_MASTERS.find((m) => arenaMasterUnlocked(useGameStore.getState(), m.id) && !defeatedSet.has(m.id) && m.id !== master.id);
 
-    const primaryVictoryAction = hasCuratedReady
+    const primaryVictoryAction = activeDuel.terms.crownRequired && !activeDuel.pacts.length && !daoEvidence.crownedMasters?.includes(master.id)
+      ? { label: '选血契再战', onClick: () => { exitDuel(); setSelectedId(master.id); openSheet('arena:pacts'); } }
+      : hasCuratedReady
       ? { label: '开启天机择宝', onClick: () => { exitDuel(); openSheet('shell:curated'); } }
       : nextAfterWin
         ? { label: `续战 ${nextAfterWin.name}`, onClick: () => startDuel(nextAfterWin.id) }
@@ -391,7 +404,7 @@ export function ArenaPanel() {
           opponentName={master.name}
           opponentTitle={master.title}
           opponentTag={activeDuel.pacts.length > 0 ? `${masterRealm.name} · ${activeDuel.pacts.length}血契` : masterRealm.name}
-          victoryStamp={activeDuel.pacts.length > 0 ? '破契' : activeDuel.wasFirstWin ? '夺魁' : '大捷'}
+          victoryStamp={activeDuel.terms.newCrown ? '称雄' : activeDuel.pacts.length > 0 ? '破契' : activeDuel.wasFirstWin ? '夺魁' : '大捷'}
           victoryHeadline={
             activeDuel.pacts.length > 0
               ? `血契 ×${activeDuel.pacts.length} 斩落 ${master.name}！`
@@ -409,7 +422,7 @@ export function ArenaPanel() {
           victoryBadges={victoryBadges}
           defeatTip={defeatAdvice(master, realmIndex)}
           primaryVictoryAction={primaryVictoryAction}
-          allowRematchOnVictory={!activeDuel.wasFirstWin || activeDuel.pacts.length > 0}
+          allowRematchOnVictory={activeDuel.terms.crownRequired || !activeDuel.wasFirstWin || activeDuel.pacts.length > 0}
           exitLabel="返回论道榜"
           onRematch={() => startDuel(activeDuel.masterId, activeDuel.pacts)}
           onExit={exitDuel}
@@ -538,6 +551,7 @@ export function ArenaPanel() {
                   <span className="ink-tag ink-tag-gold">{selectedTierInfo.name} · {selectedRealm.name}</span>
                   <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
                   {selectedMaster.forceAwakening && <span className="ink-tag ink-tag-gold">二阶真身</span>}
+                  {crowned && <span className="ink-tag ink-tag-gold">问鼎称雄印</span>}
                   {pactBest > 0 && <span className="ink-tag ink-tag-gold">血契金印 {pactBest}/4</span>}
                 </div>
                 <h3>
@@ -567,6 +581,7 @@ export function ArenaPanel() {
               </div>
             </div>
 
+            {crownRequired && !crowned && <p className="progression-whisper">携至少一条论道血契取胜，可落问鼎称雄印并领厚赏。</p>}
             {canUsePacts && selectedUnlocked && (
               <div className="arena-section-block">
                 <button type="button" className="ink-action" onClick={() => openSheet('arena:pacts')}>
@@ -578,11 +593,11 @@ export function ArenaPanel() {
             <div className="arena-section-block arena-prize-block">
               <span className="arena-block-label">
                 <Trophy size={13} aria-hidden="true" />
-                {selectedDefeated ? '本世首胜已领' : '论道赏赐'}
+                {crownRequired && !crowned ? '问鼎封赏' : selectedDefeated ? '本世首胜已领' : '论道赏赐'}
               </span>
               <div className={`arena-prize-grid num-tabular ${selectedDefeated && activePacts.length === 0 ? 'is-claimed' : ''}`}>
                 <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
-                  <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedMaster.reward.stones)}
+                  <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedTerms.baseStones || selectedMaster.reward.stones)}
                 </span>
                 <span className={`arena-prize-pill ${!selectedDefeated ? 'is-life-ready' : ''}`}>
                   <Sparkles size={13} aria-hidden="true" />寻仙令 +{calamityTokenReward(selectedMaster.reward.tokens, karma.calamityLevel)}

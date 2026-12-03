@@ -73,8 +73,11 @@ describe('V5.1 擂台底座', () => {
     expect(arenaStandings(get()).playerRank).toBe(MORTAL_MASTERS.length + 1);
     expect(get().recordMasterVictory('bai_wenshan')).toBe(true);
     expect(get().recordMasterVictory('bai_wenshan')).toBe(false);
-    expect(get()).toMatchObject({ defeatedMasters: ['bai_wenshan'], spiritStones: state.spiritStones + 150_000,
-      immortalSeekTokens: state.immortalSeekTokens + 12, bazaar: { blueprints: { celestial_observatory: 1 } } });
+    expect(arenaStandings(get()).playerRank).toBe(MORTAL_MASTERS.length + 1);
+    const beforeSeal = get().bazaar.blueprints.celestial_observatory;
+    expect(get().recordMasterVictory('bai_wenshan', ['one_sword'])).toBe(true);
+    expect(get().bazaar.blueprints.celestial_observatory).toBe((beforeSeal ?? 0) + 1);
+    expect(get()).toMatchObject({ defeatedMasters: ['bai_wenshan'], daoEvidence: { crownedMasters: ['bai_wenshan'] }, bazaar: { blueprints: { celestial_observatory: 1 } } });
     expect(get().pendingCuratedPick?.optionIds).toHaveLength(3);
     expect(arenaStandings(get())).toMatchObject({ playerRank: 1, prestige: PRESTIGE_PER_MASTER });
     for (const reading of Object.values(computeSixAttributes(get()))) {

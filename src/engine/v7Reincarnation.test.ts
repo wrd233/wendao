@@ -1,14 +1,15 @@
+import { unlockCarriedProof } from './daoInheritanceEngine';
 import { duelPlayerStats } from './arenaEngine';
 import { expect, it } from 'vitest';
 import { CODEX_SYNERGIES } from '../data/codex';
-import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX } from '../data/realms';
+import { GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS } from '../data/realms';
 import { KARMA_REALM_MAP } from '../data/karmaRealms';
 import { NO_MEDICINE } from '../data/alchemyDepth';
 import { PILL_MAP } from '../data/pills';
 import { RELICS, TECHNIQUES } from '../data/relicsAndTechniques';
 import type { GameState } from '../types/game';
 import { useGameStore } from '../store/useGameStore';
-import { gauntletReward, recordMasterVictory } from './arenaEngine';
+import { gauntletReward, pactRewardPreview, recordMasterVictory } from './arenaEngine';
 import { alchemyPlan, alchemyPrivileges, resolveAlchemyBatch } from './alchemyEngine';
 import { prepareBattleMedicine } from './battleMedicine';
 import { evaluateGameCave } from './caveGrid';
@@ -182,7 +183,8 @@ it('天骄和群英连斩每世重领奖励，历世异火、图纸与首胜只�
   const base = { ...createInitialState(1), realmIndex: 10 };
   const thunder = recordMasterVictory(base, 'lei_zhaoheng', () => .5)!;
   const winner = { ...base, ...thunder };
-  const elder = { ...winner, ...recordMasterVictory(winner, 'bai_wenshan', () => .5) };
+  const practice = { ...winner, ...recordMasterVictory(winner, 'bai_wenshan', () => .5) };
+  const elder = { ...practice, ...recordMasterVictory(practice, 'bai_wenshan', ['one_sword'], () => .5) };
   const champ = { ...elder, ...gauntletReward(elder, () => .5) };
   expect(champ).toMatchObject({ lifeGauntletWins: 1, spiritFires: ['thunder'], historicalTechniques: ['tech_qingyun_sword', 'tech_thunder_gate'] });
   useGameStore.setState(champ);
@@ -193,12 +195,26 @@ it('天骄和群英连斩每世重领奖励，历世异火、图纸与首胜只�
   useGameStore.setState({ realmIndex: 10 });
   const reborn = get();
   expect(get().recordMasterVictory('lei_zhaoheng')).toBe(true);
-  expect(get().recordMasterVictory('bai_wenshan')).toBe(true);
+  expect(get().recordMasterVictory('bai_wenshan', ['one_sword'])).toBe(true);
   expect(get().recordMasterVictory('bai_wenshan')).toBe(false);
-  expect(get()).toMatchObject({ spiritFires: [], discoveredSpiritFires: ['thunder'], immortalSeekTokens: reborn.immortalSeekTokens + 17,
-    bazaar: { blueprints: { celestial_observatory: 1 } } });
+  expect(get()).toMatchObject({ spiritFires: [], discoveredSpiritFires: ['thunder'], immortalSeekTokens: reborn.immortalSeekTokens + 17 + pactRewardPreview('bai_wenshan', 1, 0, false).tokens,
+    bazaar: { blueprints: {} } });
   const rematch = { ...get(), ...gauntletReward(get(), () => .5) };
   expect(rematch).toMatchObject({ lifeGauntletWins: 1, arenaGauntletWins: 2 });
   expect(rematch.spiritStones).toBeGreaterThan(get().spiritStones);
   expect(rematch.queuedCuratedPicks.length).toBe(get().queuedCuratedPicks.length + 1);
+});
+
+
+it('轮回可钦点本世三重真证，开藏剑时只兑现一次', () => {
+  const current = { ...createInitialState(), realmIndex: 5, daoTiers: { gear_soul: 3 } };
+  useGameStore.setState(current);
+  useGameStore.getState().selectDaoProof('gear_soul');
+  expect(useGameStore.getState().performReincarnation()).toBe(true);
+  const heir = useGameStore.getState();
+  const opened = { ...heir, realmIndex: 1, unlockedSystems: REALMS[1].unlocksSystems };
+  const reward = unlockCarriedProof(opened);
+  expect([heir.carriedProofId, heir.reincarnationChronicle.at(-1)?.carriedProofName,
+    reward.relicEssence, reward.daoClues?.[0].dao, unlockCarriedProof({ ...opened, ...reward })])
+    .toEqual(['gear_soul', '承雷合招', heir.relicEssence + 30, 'gear_soul', {}]);
 });

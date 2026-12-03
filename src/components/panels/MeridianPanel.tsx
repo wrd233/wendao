@@ -124,12 +124,12 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
   }
 
   function handleSelectRoute(routeId: GreaterMeridianRoute) {
-    if (!greatCycleOpen) {
+    if (!greatCycleOpen && state.carriedProofId !== 'meridian_innate') {
       setLayer('extraordinary');
       openSheet('meridian:map');
       return;
     }
-    const next = state.greaterMeridianRoute === routeId ? null : routeId;
+    const next = (state.greaterMeridianRoute ?? state.daoEvidence.selectedMeridianRoute) === routeId ? null : routeId;
     if (state.setGreaterMeridianRoute(next)) inkSynth.playChime(3);
   }
 
@@ -236,6 +236,10 @@ export function MeridianPanel({ onBreakthrough }: { onBreakthrough: () => void }
                 </button>
               );
             })}
+            {state.carriedProofId === 'meridian_innate' && state.daoEvidence.previousMeridianRoute && greatCycleOpen &&
+              <button type="button" className="ink-action" onClick={() => handleSelectRoute(state.daoEvidence.previousMeridianRoute!)}>
+                换回上一路
+              </button>}
           </div>
         )}
 

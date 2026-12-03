@@ -1,5 +1,4 @@
 import { recordDaoActivity, verifyWeaponClue } from './daoLadderEngine';
-import { hasTalent } from './talentEngine';
 import { destinyBonuses } from '../data/destinies';
 import { hasKarmaClear } from '../data/karmaRealms';
 import { pickWeighted } from '../utils/random';
@@ -19,7 +18,7 @@ export function refiningCosts(state: Pick<GameState, 'activeDestinyId' | 'active
     stones: Math.ceil(tier.stones * multiplier),
     karma: Math.ceil(tier.karma * multiplier),
     minSpirit: Math.ceil(tier.minSpirit * multiplier),
-    guardCost: Math.ceil(tier.guardCost * multiplier * (hasTalent(state, 'thunder_ward') ? .65 : 1)),
+    guardCost: Math.ceil(tier.guardCost * multiplier * (state.unlockedTalents.includes('thunder_ward') ? .65 : 1)),
   };
 }
 

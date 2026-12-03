@@ -2,7 +2,7 @@ import { marketTokenMultiplier } from '../data/singularities';
 import { realmForce } from '../data/heartDemon';
 import { grantStarCore } from './constellationEngine';
 import {
-  ARENA_GAUNTLET, ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, GAUNTLET_BOONS, MORTAL_MASTERS,
+  ARENA_GAUNTLET, ARENA_PACTS, ARENA_MASTERS, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, GAUNTLET_BOONS, MORTAL_MASTERS,
   PRESTIGE_PER_MASTER, XIAN_MASTERS,
   type ArenaPactId, type ArenaTierId, type GauntletBoon, type GauntletBoonId, type MasterId,
 } from '../data/arena';
@@ -52,10 +52,32 @@ export function arenaMasterUnlocked(
   return !!master && arenaTierUnlocked(state, master.tier);
 }
 
-export function arenaStandings(state: Pick<GameState, 'defeatedMasters' | 'lifeDefeatedMasters'>) {
+export function requiresCrownPact(id: MasterId) {
+  return id === 'bai_wenshan' || ARENA_MASTER_MAP[id].tier === 'xian';
+}
+
+export function canUseArenaPacts(state: Pick<GameState, 'defeatedMasters' | 'lifeDefeatedMasters'>, id: MasterId) {
+  return requiresCrownPact(id) || state.defeatedMasters.includes(id) || state.lifeDefeatedMasters.includes(id);
+}
+
+export function activeArenaPacts(state: Pick<GameState, 'defeatedMasters' | 'lifeDefeatedMasters'>, id: MasterId, pacts: readonly ArenaPactId[]) {
+  return canUseArenaPacts(state, id) ? ARENA_PACTS.filter((pact) => pacts.includes(pact.id)).map(({ id }) => id) : [];
+}
+
+export function arenaVictoryTerms(state: Pick<GameState, 'lifeDefeatedMasters' | 'daoEvidence'>, id: MasterId, pactCount: number) {
+  const firstWin = !state.lifeDefeatedMasters.includes(id);
+  const crownRequired = requiresCrownPact(id);
+  const newCrown = crownRequired && pactCount > 0 && !state.daoEvidence.crownedMasters?.includes(id);
+  const fullReward = newCrown || firstWin && !crownRequired;
+  const purse = ARENA_MASTER_MAP[id].reward.stones;
+  const practice = Math.floor(purse * .4);
+  return { firstWin, crownRequired, newCrown, fullReward, baseStones: fullReward ? purse - (firstWin ? 0 : practice) : firstWin ? practice : 0 };
+}
+
+export function arenaStandings(state: Pick<GameState, 'defeatedMasters' | 'lifeDefeatedMasters' | 'daoEvidence'>) {
   const defeated = new Set(state.lifeDefeatedMasters);
   const ordered = MORTAL_MASTERS.slice().reverse();
-  const best = ordered.findIndex(({ id }) => defeated.has(id));
+  const best = ordered.findIndex(({ id }) => defeated.has(id) && (!requiresCrownPact(id) || state.daoEvidence.crownedMasters?.includes(id)));
   const playerRank = best < 0 ? ordered.length + 1 : best + 1;
   return {
     playerRank,
@@ -93,10 +115,10 @@ export function recordMasterVictory(
   const random = typeof pactsOrRandom === 'function' ? pactsOrRandom : randomArg;
   if (state.realmIndex < ARENA_UNLOCK_REALM || !arenaMasterUnlocked(state, masterId)) return null;
   const master = ARENA_MASTER_MAP[masterId];
-  const { style, reward: { stones, tokens, prize, bonusBlueprint, spiritFire } } = master;
-  const firstThisLife = !state.lifeDefeatedMasters.includes(masterId);
-  const pactCount = state.defeatedMasters.includes(masterId) || !firstThisLife ? new Set(pacts).size : 0;
-  if (!firstThisLife && pactCount === 0) return null;
+  const { style, reward: { tokens, prize, bonusBlueprint, spiritFire } } = master;
+  const pactCount = activeArenaPacts(state, masterId, pacts).length;
+  const terms = arenaVictoryTerms(state, masterId, pactCount);
+  if (!terms.firstWin && pactCount === 0) return null;
 
   const prevPactBest = state.arenaPactClears?.[masterId] ?? 0;
   const isNewPactRecord = pactCount > prevPactBest;
@@ -104,27 +126,22 @@ export function recordMasterVictory(
   const nextPactClears = isNewPactRecord
     ? { ...state.arenaPactClears, [masterId]: pactCount } : state.arenaPactClears;
 
-  if (!firstThisLife) {
-    return {
-      arenaPactClears: nextPactClears,
-      spiritStones: state.spiritStones + pactBonus.stones,
-      immortalSeekTokens: state.immortalSeekTokens + pactBonus.tokens * marketTokenMultiplier(state),
-      reforgeStones: state.reforgeStones + pactBonus.reforgeStones,
-    };
-  }
-
   const firstEver = !state.defeatedMasters.includes(masterId);
-  const next = {
-    ...(firstEver && spiritFire ? collectSpiritFire(state, spiritFire) : {}),
-    ownedStarCores: grantStarCore(state, state.lifeDefeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core'),
+  const firstPrize = terms.crownRequired ? terms.newCrown && prevPactBest === 0 : firstEver;
+  const next: Partial<GameState> = {
+    ...(firstPrize && spiritFire ? collectSpiritFire(state, spiritFire) : {}),
+    ...(terms.fullReward ? { ownedStarCores: grantStarCore(state, state.lifeDefeatedMasters.length % 2 ? 'spirit_core' : 'fortune_core') } : {}),
     ...(firstEver ? { defeatedMasters: [...state.defeatedMasters, masterId] } : {}),
-    lifeDefeatedMasters: [...state.lifeDefeatedMasters, masterId],
+    ...(terms.firstWin ? { lifeDefeatedMasters: [...state.lifeDefeatedMasters, masterId] } : {}),
+    ...(terms.newCrown ? { daoEvidence: { ...state.daoEvidence, crownedMasters: [...state.daoEvidence.crownedMasters ?? [], masterId] } } : {}),
     arenaPactClears: nextPactClears,
-    spiritStones: state.spiritStones + stones + pactBonus.stones + (gearCombat(state).stoneRain ? Math.ceil(stones * .18) : 0),
-    immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward((tokens + pactBonus.tokens) * marketTokenMultiplier(state), state.calamityLevel),
+    spiritStones: state.spiritStones + terms.baseStones + pactBonus.stones +
+      (gearCombat(state).stoneRain ? Math.ceil(terms.baseStones * .18) : 0),
+    immortalSeekTokens: state.immortalSeekTokens + (pactBonus.tokens + (terms.fullReward ? calamityTokenReward(tokens, state.calamityLevel) : 0)) * marketTokenMultiplier(state),
     reforgeStones: state.reforgeStones + pactBonus.reforgeStones,
   };
-  if (!prize || (prize.kind === 'blueprint' && !firstEver)) return { ...next, ...queueCuratedPick(state, style, random) };
+  if (!terms.fullReward) return next;
+  if (!prize || (prize.kind === 'blueprint' && !firstPrize)) return { ...next, ...queueCuratedPick(state, style, random) };
   if (prize.kind === 'blueprint') {
     const { bazaar } = state;
     const blueprints = { ...bazaar.blueprints, [prize.itemId]: (bazaar.blueprints[prize.itemId] ?? 0) + 1 };
@@ -262,6 +279,8 @@ export class ArenaGauntlet {
     private readonly medicine: DuelOptions['onStart'],
     private readonly karma?: KarmaBattleProfile,
     readonly mode: GauntletMode = 'five',
+    private readonly witnesses?: Pick<DuelOptions, 'onDaoMoment' | 'onLawWitness' | 'onTechniqueMastery'>,
+    private readonly onRound?: (won: boolean) => void,
   ) {
     this.hp = stats.maxHp;
   }
@@ -307,6 +326,7 @@ export class ArenaGauntlet {
     if (this.result || this.duel || this.pendingBoons.length > 0 || !opp) return null;
     const duel = new DuelEngine(opp, { ...this.stats, gauntletBoons: this.activeBoonIds }, {
       ...options,
+      ...this.witnesses,
       initialHp: this.hp,
       initialRage: this.rage,
       karma: this.karma ?? options.karma,
@@ -317,6 +337,7 @@ export class ArenaGauntlet {
         const hud = duel.getHud();
         this.hp = hud.playerHp;
         this.rage = hud.rage;
+        this.onRound?.(result === 'victory');
         if (result === 'defeat') {
           this.result = 'defeat';
           if (this.mode === 'endless' && this.stage > 0) this.onSettle(this.stage, false);

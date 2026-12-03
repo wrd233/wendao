@@ -37,8 +37,8 @@ export const constellationSlots = (state: Pick<GameState, 'realmIndex' | 'ascens
 export const talentPointLimit = (state: Pick<GameState, 'clearedKarmaRealms'>) =>
   TALENT_POINT_LIMIT + 12 * Number(hasKarmaClear(state, 'astral_palace'));
 
-export const hasConstellation = (state: Pick<GameState, 'activeConstellations'>, id: ConstellationId) =>
-  state.activeConstellations.includes(id);
+export const hasConstellation = (state: Pick<GameState, 'activeConstellations' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, id: ConstellationId) =>
+  starExtensionsUnlocked(state) && state.activeConstellations.includes(id);
 
 export function lightConstellation(state: GameState, id: ConstellationId) {
   if (!starExtensionsUnlocked(state) || !Object.hasOwn(CONSTELLATION_MAP, id) || state.litConstellations.includes(id) ||
@@ -56,7 +56,8 @@ export function setConstellationActive(state: GameState, id: ConstellationId, ac
   return { activeConstellations: [...state.activeConstellations, id] };
 }
 
-export const hasStarCore = (state: Pick<GameState, 'starCoreSockets'>, id: StarCoreId) => state.starCoreSockets.includes(id);
+export const hasStarCore = (state: Pick<GameState, 'starCoreSockets' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, id: StarCoreId) =>
+  starExtensionsUnlocked(state) && state.starCoreSockets.some((core, index) => core === id && state.realmIndex >= STAR_CORE_REALMS[index]);
 
 export function grantStarCore(state: Pick<GameState, 'ownedStarCores'>, id: StarCoreId) {
   return state.ownedStarCores.includes(id) ? state.ownedStarCores : [...state.ownedStarCores, id];

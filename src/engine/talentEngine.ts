@@ -1,4 +1,5 @@
-import { starApexUnlocked, starFusionUnlocked } from './progressionUnlocks';
+import { carriesUnusedProof } from './daoInheritanceEngine';
+import { starApexUnlocked, starExtensionsUnlocked, starFusionUnlocked } from './progressionUnlocks';
 import { doctrineCost } from '../data/singularities';
 import { sovereignPalace } from './singularityEngine';
 import {
@@ -11,7 +12,11 @@ import { hasStarCore, palaceAmplification, palaceInvestment, starRank, talentPoi
   TALENT_PRESET_LIMIT, type TalentPreset } from './constellationEngine';
 import type { GameState } from '../types/game';
 
-export const hasTalent = (state: Pick<GameState, 'unlockedTalents'>, id: string) => state.unlockedTalents.includes(id);
+export function hasTalent(state: Pick<GameState, 'unlockedTalents' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, id: string) {
+  const node = TALENT_MAP[id];
+  return state.unlockedTalents.includes(id) && (!node?.apex || starApexUnlocked(state)) &&
+    (!node?.hybridBranches || starFusionUnlocked(state));
+}
 
 export function talentPointGrant(state: Pick<GameState, 'talentPoints' | 'talentPointsEarned' | 'clearedKarmaRealms'>, amount: number) {
   const earned = Math.min(talentPointLimit(state) - state.talentPointsEarned, amount);
@@ -128,6 +133,7 @@ export function applyTalentPreset(state: GameState, index: number) {
   const preset = state.talentPresets[index];
   if (!preset) return null;
   const { activeConstellations, starCoreSockets } = preset;
+  if (!starExtensionsUnlocked(state) && (activeConstellations.length || starCoreSockets.some(Boolean))) return null;
   const allocation = normalizeTalentAllocation({ ...state, starCoreSockets }, preset.talentRanks);
   if (Object.entries(preset.talentRanks).some(([id, rank]) => allocation.talentRanks[id] !== rank)) return null;
   return { ...allocation, activeConstellations, starCoreSockets };
@@ -149,14 +155,17 @@ export function convertDeductionToTalentPoint(state: GameState) {
     deductionTalentExchanges: state.deductionTalentExchanges + 1 };
 }
 
-export const talentRespecCost = (state: GameState) => state.talentRespecs === 0 ? 0 :
+export const talentRespecCost = (state: GameState) => state.talentRespecs === 0 || carriesUnusedProof(state, 'talent_sovereign') ? 0 :
   Math.ceil((120 + 60 * state.realmIndex) * doctrineCost(state, 'talent_sovereign'));
 
 export function respecTalents(state: GameState) {
   const cost = talentRespecCost(state);
   if (!state.unlockedTalents.length || state.spirit < cost) return null;
   return { spirit: state.spirit - cost, talentPoints: state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST, unlockedTalents: [], talentRanks: {},
-    talentRespecs: state.talentRespecs + 1 };
+    talentRespecs: state.talentRespecs + 1,
+    ...(state.talentRespecs > 0 && carriesUnusedProof(state, 'talent_sovereign') ? {
+      daoEvidence: { ...state.daoEvidence, carriedProofSpent: true },
+    } : {}) };
 }
 
 export function primaryTalentWish(state: GameState) {
@@ -173,4 +182,4 @@ export function spiritResonance(state: GameState) {
   return hasTalent(state, 'spirit_unified') ? 1 + .12 * SPIRIT_RESONANCE_TIERS.filter((tier) => state.spirit >= tier).length : 1;
 }
 
-export const goldenPill = (state: Pick<GameState, 'unlockedTalents'>) => hasTalent(state, 'alchemy_gold');
+export const goldenPill = (state: Pick<GameState, 'unlockedTalents'>) => state.unlockedTalents.includes('alchemy_gold');
