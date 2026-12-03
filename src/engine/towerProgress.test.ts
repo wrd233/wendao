@@ -7,6 +7,7 @@ import { inkSynth } from '../audio/inkSynth';
 import { evaluateGameCave } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress, offlineEfficiencyCap } from './offlineEngine';
+import { advanceTowerAuto } from './towerAutoEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import { nextTowerMilestone, towerBenefits, towerChronicleCount, towerChronicleWave,
   towerMilestoneAt, towerPressure, towerTreasurePayout } from './towerProgress';
@@ -19,37 +20,37 @@ afterEach(() => {
 });
 
 describe('镇妖碑', () => {
-  it('前六十层每五层一座，深渊每十五层发放道韵与仙源并立图鉴', () => {
-    for (const wave of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 75, 90, 105]) {
+  it('前百层每十层一座，深渊每十五层发放道韵与仙源并立图鉴', () => {
+    for (const wave of [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 115, 130, 145]) {
       expect(towerMilestoneAt(wave)?.wave).toBe(wave);
     }
-    for (const wave of [0, 4, 19, 65, 70, 80, 90.1]) expect(towerMilestoneAt(wave)).toBeUndefined();
-    expect(nextTowerMilestone(60)?.wave).toBe(75);
-    expect(towerChronicleCount(90)).toBe(5);
-    expect(Array.from({ length: 5 }, (_, index) => towerChronicleWave(index))).toEqual([50, 55, 60, 75, 90]);
-    expect(towerTreasurePayout(60, 90, true)).toMatchObject({ through: 90, essence: 1800, source: 48, count: 2 });
-    expect(towerTreasurePayout(60, 75, false)).toMatchObject({ essence: 900, source: 0 });
-    expect(towerTreasurePayout(90, 90, true)).toBeNull();
+    for (const wave of [0, 4, 19, 65, 101, 116, 130.1]) expect(towerMilestoneAt(wave)).toBeUndefined();
+    expect(nextTowerMilestone(100)?.wave).toBe(115);
+    expect(towerChronicleCount(130)).toBe(8);
+    expect(Array.from({ length: 8 }, (_, index) => towerChronicleWave(index))).toEqual([50, 60, 70, 80, 90, 100, 115, 130]);
+    expect(towerTreasurePayout(100, 130, true)).toMatchObject({ through: 130, essence: 1800, source: 48, count: 2 });
+    expect(towerTreasurePayout(100, 115, false)).toMatchObject({ essence: 900, source: 0 });
+    expect(towerTreasurePayout(130, 130, true)).toBeNull();
     expect(towerTreasurePayout(60, 999_990, true)?.count).toBeGreaterThan(60_000);
   });
 
   it('妖王首杀、撤退重打和兵解只发一次，首杀未清场可恢复', () => {
     const { storage } = createCombatTestEnvironment();
-    useGameStore.setState({ ...createInitialState(), bestTowerWave: 4, realmIndex: 5 });
+    useGameStore.setState({ ...createInitialState(), bestTowerWave: 9, realmIndex: 5 });
     const get = useGameStore.getState;
-    get().recordTowerBossDefeat(10);
+    get().recordTowerBossDefeat(20);
     expect(get().towerRewardWave).toBe(0);
-    get().recordTowerBossDefeat(5);
-    expect(get()).toMatchObject({ bestTowerWave: 4, towerRewardWave: 5, spiritStones: 285, timeDew: 5 });
+    get().recordTowerBossDefeat(10);
+    expect(get()).toMatchObject({ bestTowerWave: 9, towerRewardWave: 10, spiritStones: 785, timeDew: 8 });
     expect(towerBenefits(get()).mutChance).toBe(.1);
-    expect(parseSave([...storage.values()][0])?.towerRewardWave).toBe(5);
-    get().recordTowerBossDefeat(5);
-    expect(get().spiritStones).toBe(285);
-    get().recordCombatProgress(5, { spiritStones: 0, herbs: {}, newCodexIds: [] });
-    get().chooseTowerStart(6);
-    expect(get().towerStartWave).toBe(6);
+    expect(parseSave([...storage.values()][0])?.towerRewardWave).toBe(10);
+    get().recordTowerBossDefeat(10);
+    expect(get().spiritStones).toBe(785);
+    get().recordCombatProgress(10, { spiritStones: 0, herbs: {}, newCodexIds: [] });
+    get().chooseTowerStart(11);
+    expect(get().towerStartWave).toBe(11);
     get().performReincarnation();
-    expect(get()).toMatchObject({ bestTowerWave: 0, towerPeakWave: 5, towerRewardWave: 5, towerStartWave: null });
+    expect(get()).toMatchObject({ bestTowerWave: 0, towerPeakWave: 10, towerRewardWave: 10, towerStartWave: null });
     const before = get().spiritStones;
     get().claimLegacyTowerTreasures();
     expect(get().spiritStones).toBe(before);
@@ -90,7 +91,7 @@ describe('镇妖威压与永久产出', () => {
     state.caveGrid[1][1] = { row: 1, col: 1, buildingId: 'herb_plot',
       farm: { herbId: 'green_spirit_grass', plantedAt: 0, progressSec: 0 } };
     const base = { ...state, bestTowerWave: 4 };
-    const veteran = { ...state, bestTowerWave: 4, towerPeakWave: 36, towerRewardWave: 35 };
+    const veteran = { ...state, bestTowerWave: 4, towerPeakWave: 51, towerRewardWave: 50 };
     const stats = computeDerivedStats(veteran);
     const original = computeDerivedStats(base);
     expect(stats.qiPerSec).toBeGreaterThan(original.qiPerSec);
@@ -118,4 +119,16 @@ describe('镇妖威压与永久产出', () => {
     expect(get().relicSpiritExp.relic_wooden_sword).toBeCloseTo(cave.relicExpPerSec * 1.15);
     expect(get().caveGrid[1][1].farm?.progressSec).toBeCloseTo(stats.herbGrowthSpeed * cave.cells[1][1].efficiencyMult);
   });
+});
+
+it('后台遇到妖王回退一层，三轮巡塔只结算普通素材', () => {
+  const state = { ...createInitialState(), bestTowerWave: 4, unlockedSystems: REALMS[0].unlocksSystems };
+  const weak = { ...computeDerivedStats(state), swordDamage: 1 };
+  const result = advanceTowerAuto(state, 12 + 45, weak);
+  expect(result).toMatchObject({
+    towerAuto: { mode: 'farm', currentWave: 4, blockedBossWave: 5, progressSec: 0 },
+    spiritStones: state.spiritStones + 54, relicEssence: state.relicEssence + 9,
+    herbs: { green_spirit_grass: (state.herbs.green_spirit_grass ?? 0) + 1 },
+  });
+  expect(Object.keys(result).sort()).toEqual(['discoveredCodex', 'herbs', 'relicEssence', 'spiritStones', 'towerAuto']);
 });

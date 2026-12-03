@@ -6726,8 +6726,11 @@ body { min-height: 0; }
 .hub-quest-dock {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: .42rem;
 }
+.hub-tower-challenge { min-height: 40px; }
 .hub-story-trigger {
   position: relative;
   display: inline-flex;

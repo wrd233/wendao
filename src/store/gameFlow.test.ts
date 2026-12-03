@@ -71,21 +71,21 @@ describe('修仙主线与存档动作', () => {
       meridianFlowFocus: 'sword' as const, unlockedMeridians: MERIDIAN_NODES.map((node) => node.id),
     };
     for (const [row, col, id] of CAVE_LOOP) gold.caveGrid[row][col].buildingId = id;
-    const baseline = measureFight(gold, 26);
-    const swordBaseline = measureFight(gold, 31);
+    const baseline = measureFight(gold, 36);
+    const swordBaseline = measureFight(gold, 50);
     const poison = measureFight({
       ...gold, pillToxicity: 500,
       equippedTechniques: ['tech_qingyun_sword', 'tech_poison_sutra', 'tech_toad_codex'],
       equippedRelics: ['relic_spider_ring', 'relic_venom_gourd'],
-    }, 26);
+    }, 36);
     const sword = measureFight({
       ...gold, equippedTechniques: ['tech_qingyun_sword', 'tech_sword_rain_intent'],
-      equippedRelics: ['relic_wooden_sword', 'relic_cloud_sword'],
-    }, 31);
+      equippedRelics: ['relic_roaring_sword', 'relic_qingming_robe'],
+    }, 50);
     const formation = measureFight({
       ...gold, equippedTechniques: ['tech_five_elements_cannon', 'tech_earth_manual'],
       equippedRelics: ['relic_wooden_sword', 'relic_star_cannon'],
-    }, 26);
+    }, 36);
     expect(sword.maxIntent).toBeGreaterThan(0);
     const peaks = { base: baseline.maxDps, poison: poison.maxDps, sword: sword.maxDps, formation: formation.maxDps, swordBase: swordBaseline.maxDps };
     console.info(peaks);
@@ -95,12 +95,12 @@ describe('修仙主线与存档动作', () => {
     expect(sword.maxDps).toBeGreaterThan(swordBaseline.maxDps * 1.4);
   });
 
-  it('化神构筑从第 31 层打通第 50 层，满足宗门门槛后渡劫炼虚', () => {
+  it('化神构筑从第 76 层打通第 80 层，满足宗门门槛后渡劫炼虚', () => {
     const { canvas, frame } = createCombatTestEnvironment();
     seedCombatRandom(729);
     const state = {
       ...createInitialState(), realmIndex: 7, realmSubStage: 2 as const, goldenCoreGrade: 1, qi: 90_000_000, spirit: 4100, spiritStones: 100_000,
-      bestTowerWave: 30, imprintedSweepWave: 30, tribulationFoundation: 22,
+      bestTowerWave: 75, imprintedSweepWave: 75, tribulationFoundation: 22,
       unlockedSystems: REALMS[7].unlocksSystems, discoveredCodex: CODEX_ENTRIES.slice(0, 38).map((entry) => entry.id),
       unlockedMeridians: MERIDIAN_NODES.map((node) => node.id), daoUpgrades: { dao_sword_mult: 5 },
       meridianFlowFocus: 'sword' as const,
@@ -126,8 +126,8 @@ describe('修仙主线与存档动作', () => {
       onHudUpdate: (snapshot) => { current = snapshot; },
     });
     engine.setControlMode('auto_pilot');
-    engine.startRun(31);
-    for (let i = 0; i < 30 * 900 && (current as CombatHudSnapshot | undefined)?.running && get().bestTowerWave < 50; i++) {
+    engine.startRun(76);
+    for (let i = 0; i < 30 * 900 && (current as CombatHudSnapshot | undefined)?.running && get().bestTowerWave < 80; i++) {
       const options = (current as CombatHudSnapshot | undefined)?.pendingBoonChoices ?? [];
       if (options.length) {
         const suitable = options.find((boon) => boon.archetype === 'sword' || boon.archetype === 'formation');
@@ -137,7 +137,7 @@ describe('修仙主线与存档动作', () => {
     }
     engine.stopRun();
     engine.destroy();
-    expect(get().bestTowerWave).toBeGreaterThanOrEqual(50);
+    expect(get().bestTowerWave).toBeGreaterThanOrEqual(80);
     expect(get().daoEssence).toBeGreaterThan(0);
     const sect = get().sect;
     useGameStore.setState({ sect: { ...sect, faith: 0 } });

@@ -1,4 +1,4 @@
-export const ABYSS_START = 61;
+export const ABYSS_START = 101;
 export const ABYSS_BAND_SIZE = 15;
 const ABYSS_SEED = 0x732bd;
 

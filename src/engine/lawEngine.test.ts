@@ -106,10 +106,10 @@ describe('天道法则', () => {
     state.sect = { ...state.sect, name: '朝元宗', faith: 100_000, controlledVeins: ['jade_spring', 'ember_valley'] };
     expect(advanceSect(state, 8 * 3600).nextState.daoEssence).toBeGreaterThan(10);
     expect(advanceSect({ ...state, realmIndex: 7 }, 8 * 3600).nextState.daoEssence).toBeUndefined();
-    expect(towerDamage(35, 500, 10_000, 'poison', LAW_MAP.wall_word.rules.towerWardBreak))
-      .toBeGreaterThan(towerDamage(35, 500, 10_000, 'poison') * 1.5);
-    expect(towerDamage(50, 200, 10_000, 'sword', LAW_MAP.wall_word.rules.towerWardBreak))
-      .toBeGreaterThan(towerDamage(50, 200, 10_000, 'sword') * 1.5);
+    expect(towerDamage(56, 500, 10_000, 'poison', LAW_MAP.wall_word.rules.towerWardBreak))
+      .toBeGreaterThan(towerDamage(56, 500, 10_000, 'poison') * 1.5);
+    expect(towerDamage(76, 200, 10_000, 'sword', LAW_MAP.wall_word.rules.towerWardBreak))
+      .toBeGreaterThan(towerDamage(76, 200, 10_000, 'sword') * 1.5);
   });
 });
 

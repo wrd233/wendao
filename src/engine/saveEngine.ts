@@ -84,6 +84,10 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     techniqueStars: { tech_qingyun_sword: 1 },
     relicRefineLevels: {}, techniqueRefineLevels: {},
     relicSpiritExp: { relic_wooden_sword: 0 },
+    towerAuto: {
+      enabled: true, mode: 'push', currentWave: 1, blockedBossWave: null, progressSec: 0,
+      bankedLoot: { spiritStones: 0, relicEssence: 0, herbs: 0 },
+    },
     bestTowerWave: 0, towerStartWave: null, imprintedSweepWave: 0,
     towerPeakWave: 0, towerRewardWave: 0, towerTokenWave: 0,
     sceneIntrosSeen: [],
@@ -140,10 +144,10 @@ export function serializeSave(state: GameState, now = Date.now()): string {
   });
 }
 
-export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary): GameState {
+export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary, towerPaused = false): GameState {
   const elapsed = Math.max(0, Math.floor((now - state.lastSavedAt) / 1000));
   const opened = { ...state, ...unlockCarriedProof(state) };
-  const { nextState, summary } = calculateOfflineProgress(opened, elapsed);
+  const { nextState, summary } = calculateOfflineProgress(opened, elapsed, undefined, towerPaused);
   return { ...opened, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
 }
 

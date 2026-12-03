@@ -5,6 +5,7 @@ import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiar
 import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../../test/combatHarness';
 import type { CombatHudSnapshot } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
+import { startingEquipment } from '../gearSetEngine';
 import { computeDerivedStats } from '../modifierEngine';
 import { createInitialState } from '../saveEngine';
 import { CombatEngine } from './CombatEngine';
@@ -41,7 +42,7 @@ afterEach(() => {
 });
 
 describe('前尘机缘', () => {
-  it.each([[1, 0], [6, 1], [11, 2], [16, 3], [81, 3]])('第 %i 层开战前补抽 %i 张，不多清一层', (floor, count) => {
+  it.each([[1, 0], [6, 0], [11, 1], [21, 2], [81, 3]])('第 %i 层开战前补抽 %i 张，不多清一层', (floor, count) => {
     const { engine, hud, frames, onWaveClear } = combat();
     engine.startRun(floor);
     expect(hud()).toMatchObject({ wave: floor, openingPicksLeft: count, pausedForBoon: count > 0 });
@@ -81,9 +82,9 @@ describe('前尘机缘', () => {
 });
 
 describe('妖兽生态和妖王两相', () => {
-  it('六境有不同阵式，前十五尊妖王具名且深层轮换升阶', () => {
-    expect([1, 16, 31, 46, 61, 76].map((floor) => getTowerSegment(floor).biome))
-      .toEqual(['verdant', 'iron', 'glaze', 'king', 'chaos', 'abyss']);
+  it('七域有不同阵式，前十五尊妖王具名且深层轮换升阶', () => {
+    expect([1, 21, 36, 56, 76, 101, 116].map((floor) => getTowerSegment(floor).biome))
+      .toEqual(['verdant', 'forest', 'iron', 'glaze', 'king', 'chaos', 'abyss']);
     const monsters = new Set(Array.from({ length: 7 }, (_, i) => towerBeastAt(17, i, 'iron')));
     expect(monsters).toEqual(new Set(['grunt', 'wolf', 'shield', 'archer', 'brood']));
     const kings = Array.from({ length: 15 }, (_, i) => towerKingAt((i + 1) * 5).name);
@@ -113,14 +114,14 @@ describe('妖兽生态和妖王两相', () => {
       poisonDamageMultiplier: 4,
       activeTriggers: [{ id: 'nova', name: '毒爆', effectKey: 'poison_explode_spread', event: 'onKill', description: '' }],
     }, 300);
-    engine.startRun(16);
+    engine.startRun(36);
     chooseOpeningBoons(engine, hud);
     const stats = engine['getEffectiveCombatStats']();
     engine['spawnEnemy']('shield', { x: 600, y: 240 });
     engine['spawnEnemy']('brood', { x: 400, y: 240 });
     const [shield, brood] = [...engine['enemies'].values()];
     engine['damageEnemy'](shield, 30, false, 'sword', '#fff', stats);
-    expect(shield.maxHp - shield.hp).toBeCloseTo(30 * TOWER_BEASTS.shield.swordFactor * .55);
+    expect(shield.maxHp - shield.hp).toBeCloseTo(30 * TOWER_BEASTS.shield.swordFactor * .62);
     engine['damageEnemy'](brood, 1e6, false, 'true', '#fff', stats);
     expect(engine['kills']).toBeGreaterThanOrEqual(3);
     expect(engine['effects'].some(({ kind }) => kind === 'poison_nova')).toBe(true);
@@ -214,4 +215,39 @@ it('主兵解析五种兵形，托管优先选契合的兵形签', () => {
     boons: [], health: .5 };
   expect(scoreBoonForAuto(BOON_MAP.boon_melee_blood, context))
     .toBeGreaterThan(scoreBoonForAuto(BOON_MAP.boon_sword_salvo, context));
+});
+
+it('镇雷枪主击暴击后累积剑意并触发追雷与装备追斩', () => {
+  const initial = { ...createInitialState(), realmIndex: 4 };
+  const gear = ['relic_jiuxiao_spear', 'relic_qingming_robe'];
+  const loadout = { ...initial, ...startingEquipment(initial, gear), ownedRelics: [...initial.ownedRelics, ...gear] };
+  const stats = computeDerivedStats(loadout);
+  expect(stats.swordDamage).toBeGreaterThan(computeDerivedStats(initial).swordDamage);
+  const { engine } = combat({ ...stats, critChance: 1, activeTriggers: [{
+    id: 'test_thunder', name: '剑鸣引雷', event: 'onCrit', effectKey: 'crit_spawn_thunder', description: '',
+  }] });
+  engine.startRun(36);
+  engine['activeBoons'] = [];
+  engine['spawnEnemy']('grunt', { x: 195, y: 130 });
+  const [target] = engine['enemies'].values();
+  const effective = engine['getEffectiveCombatStats']();
+  engine['formAttack'](effective, engine['player'], target);
+  expect({
+    intent: engine['swordIntentStacks'],
+    echoUsed: !engine['gearBattle'].firstEcho,
+    bonusDamage: target.maxHp - target.hp >
+      effective.swordDamage * effective.swordCount ** .72 * effective.thunderMult * .96 * effective.critMult,
+  }).toEqual({ intent: 1, echoUsed: true, bonusDamage: true });
+});
+
+it('清完普通层立即推进，妖王与祭坛才停下选签', () => {
+  const results = [2, 5, 37].map((wave) => {
+    const { engine, hud, frames } = combat();
+    engine.startRun(wave);
+    chooseOpeningBoons(engine, hud);
+    engine['enemiesRemainingToSpawn'] = 0;
+    frames(8);
+    return [hud().wave, hud().pendingBoonChoices.length];
+  });
+  expect(results).toEqual([[3, 0], [5, 3], [37, 3]]);
 });

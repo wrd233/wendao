@@ -25,6 +25,7 @@ import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
 import { COMBAT_FORMS, type CombatFormId } from '../engine/combat/combatForm';
+import { advanceTowerAuto, followManualTowerClear, retryTowerPush } from '../engine/towerAutoEngine';
 import { isBattleActive } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
@@ -78,7 +79,7 @@ import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBatt
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, SAVE_KEY, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked } from '../engine/combat/runRules';
-import { achievedTowerMilestone, towerHistory, towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
+import { towerMilestoneAt, towerTreasurePayout } from '../engine/towerProgress';
 import { canLearnTechnique, MAX_WARP_SECONDS, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView, claimQuestReward, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
@@ -331,6 +332,8 @@ export interface GameActions {
   toggleEquipRelic: (relicId: string) => void;
 
   // 秘境战斗结算与拓印
+  toggleTowerAuto: () => void;
+  retryTowerAuto: () => void;
   recordCombatProgress: (waveReached: number, loot: CombatLoot) => void;
   takeTowerEventReward: (reward: TowerEventReward, outcome: string, event?: string) => void;
   recordTowerBossDefeat: (wave: number) => void;
@@ -494,7 +497,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (sect.report.contestedVeinId) {
         updated.logs = [makeLog('info', `【${VEIN_MAP[sect.report.contestedVeinId].name}】遇强敌，等候法相降临。`), ...updated.logs].slice(0, 40);
       }
-      return { ...inheritance, ...updated, ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips), ...reconcileCurios({ ...state, ...updated }, mutations) };
+      const settled = { ...inheritance, ...updated, ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips),
+        ...reconcileCurios({ ...state, ...updated }, mutations) };
+      return isBattleActive() ? settled : { ...settled, ...advanceTowerAuto({ ...state, ...settled }, dtSec, stats) };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1727,6 +1732,18 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     else if (!state.equippedBySlot.natal) state.equipRelicSlot('natal', relicId);
   },
 
+  toggleTowerAuto: () => {
+    set(({ towerAuto }) => ({ towerAuto: { ...towerAuto, enabled: !towerAuto.enabled } }));
+    get().saveNow();
+  },
+
+  retryTowerAuto: () => {
+    const { towerAuto } = get();
+    if (towerAuto.blockedBossWave === null) return;
+    set({ towerAuto: retryTowerPush(towerAuto, towerAuto.blockedBossWave) });
+    get().saveNow();
+  },
+
   recordCombatProgress: (waveReached, loot) => {
     set((state) => {
       const herbs = { ...state.herbs };
@@ -1773,11 +1790,12 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
           : grantCurio({ ...state, ...equipment }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
       } : {};
-      return withPracticeTrial(state, {
+      const progress = {
         ...recordAbyssProgress(state, waveReached),
         bestTowerWave: Math.max(state.bestTowerWave, waveReached),
+        towerAuto: followManualTowerClear(state.towerAuto, waveReached),
         ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
-        towerPeakWave: Math.max(towerHistory(state), waveReached),
+        towerPeakWave: Math.max(state.towerPeakWave, waveReached),
         spiritStones: state.spiritStones + loot.spiritStones,
         immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
         daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
@@ -1785,7 +1803,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...equipment,
         ...firstClear,
         logs: logs.slice(0, 40),
-      });
+      };
+      return withPracticeTrial(state, { ...progress, ...reconcileCurios({ ...state, ...progress }, [], waveReached) });
     });
     get().saveNow();
   },
@@ -1826,7 +1845,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       ? collectRelics(state, ['relic_iron_cleaver']) : null;
     const verified = verifyWeaponClue(state, 'combat');
     const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
-    const newSets = wave === 60 || getTowerSegment(wave + 1).minWave === wave + 1
+    const newSets = getTowerSegment(wave + 1).minWave === wave + 1
       ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
     if (!patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
     set({
@@ -1843,7 +1862,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   claimLegacyTowerTreasures: () => {
     const state = get();
-    const patch = towerRewardUpdate(state, achievedTowerMilestone(state));
+    const patch = towerRewardUpdate(state, state.towerPeakWave);
     if (!patch) return;
     set(patch);
     get().saveNow();
@@ -1887,7 +1906,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   resumeFromBackground: (hiddenSince) => {
     const state = get();
-    set(resumeCultivation({ ...state, lastSavedAt: hiddenSince }, Date.now(), state.pendingOfflineSummary));
+    set(resumeCultivation({ ...state, lastSavedAt: hiddenSince }, Date.now(), state.pendingOfflineSummary, isBattleActive()));
     get().saveNow();
   },
 
@@ -1907,7 +1926,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
 
   simulateOfflineHours: (hours) => {
     set((s) => {
-      const { nextState, summary } = calculateOfflineProgress(s, hours * 3600);
+      const { nextState, summary } = calculateOfflineProgress(s, hours * 3600, undefined, isBattleActive());
       inkSynth.playBreakthrough();
       return {
         ...nextState,

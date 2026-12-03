@@ -1,3 +1,4 @@
+import { towerChallengeLabel } from '../../engine/towerAutoEngine';
 import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
 import { TOWER_EVENT_BOON_LABELS } from '../../data/towerEvents';
 import { memo, useEffect, useRef, useState } from 'react';
@@ -6,7 +7,6 @@ import { Bot, MousePointer2, Play, ScrollText, Shield, Square, Stamp, Zap } from
 import { ABYSS_START } from '../../data/abyss';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL, getTowerSegment } from '../../data/roguelike';
-import { TOWER_BIOMES } from '../../data/towerBestiary';
 import { ARENA_HEIGHT, ARENA_WIDTH, CombatEngine } from '../../engine/combat/CombatEngine';
 import { checkpointUnlocked, encounterLock, latestTowerCheckpoint, openingBoonCount, towerCheckpoints } from '../../engine/combat/runRules';
 import { immortalProtection } from '../../engine/ascensionEngine';
@@ -72,7 +72,11 @@ const INITIAL_HUD: CombatHudSnapshot = {
   runLoot: { spiritStones: 0, herbs: {}, newCodexIds: [] },
 };
 
-export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended: boolean }) {
+export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onChallengeStart }: {
+  suspended: boolean;
+  challenge: boolean;
+  onChallengeStart: () => void;
+}) {
   const { sheet, guide, openSheet } = useSceneUi();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const engineRef = useRef<CombatEngine | null>(null);
@@ -81,6 +85,11 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const checkpoint = useGameStore((s) => s.towerStartWave);
   const chooseTowerStart = useGameStore((s) => s.chooseTowerStart);
   const bestTowerWave = useGameStore((s) => s.bestTowerWave);
+  const { enabled, mode, currentWave, blockedBossWave } = useGameStore(useShallow(({ towerAuto }) => ({
+    enabled: towerAuto.enabled, mode: towerAuto.mode, currentWave: towerAuto.currentWave, blockedBossWave: towerAuto.blockedBossWave,
+  })));
+  const toggleTowerAuto = useGameStore((s) => s.toggleTowerAuto);
+  const retryTowerAuto = useGameStore((s) => s.retryTowerAuto);
   const imprintedSweepWave = useGameStore((s) => s.imprintedSweepWave);
   const paidThrough = useGameStore((s) => s.towerRewardWave);
   const imprintBestWave = useGameStore((s) => s.imprintBestWave);
@@ -188,6 +197,14 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     engineRef.current?.setSuspended(suspended);
   }, [suspended]);
 
+  useEffect(() => {
+    if (!challenge || suspended) return;
+    onChallengeStart();
+    if (blockedBossWave === null) return;
+    engineRef.current?.setControlMode('manual_kite');
+    engineRef.current?.startRun(blockedBossWave, true);
+  }, [blockedBossWave, challenge, onChallengeStart, suspended]);
+
   const latest = latestTowerCheckpoint(bestTowerWave);
   const abyssGuided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, bestTowerWave);
   const entry = abyssGuided ? ABYSS_START : checkpoint !== null && checkpointUnlocked(checkpoint, bestTowerWave) ? checkpoint : latest;
@@ -232,15 +249,12 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
 
   return (
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
-      <span className="ink-tag" title={segment.title}>{TOWER_BIOMES[segment.biome].name}</span>
-      <span className="ink-tag ink-tag-gold">第 {hud.running ? hud.wave : entry} 层</span>
+      <span className="ink-tag ink-tag-gold" title={segment.title}>第 {hud.running ? hud.wave : entry} 层</span>
       <span className="ink-tag ink-tag-jade">兵形 · {formName}</span>
-      {hud.running && eventBoons.length > 0 && (
-        <span className="ink-tag ink-tag-jade tower-event-boons" title={eventBoons.join(' · ')}
-          aria-label={`本趟奇遇增益：${eventBoons.join('、')}`}>
-          奇遇 · {eventBoons[0]}{eventBoons.length > 1 ? ` +${eventBoons.length - 1}` : ''}
-        </span>
-      )}
+      <span className="ink-tag ink-tag-jade" title={eventBoons.length ? `本趟奇遇增益：${eventBoons.join('、')}` : undefined}>
+        {bestTowerWave < 1 ? '首层通关后开启后台' : !enabled ? '后台已关闭' : hud.running ? '后台暂停' :
+          mode === 'farm' ? `挂机第 ${currentWave} 层收普通素材` : '后台推进'}
+      </span>
     </>} tools={<>
       <button className="ink-action" aria-label={automated ? '切换到手动走位' : '开启全自动托管'} aria-pressed={automated}
         onClick={() => engineRef.current?.setControlMode(automated ? 'manual_kite' : 'auto_pilot')}>
@@ -254,6 +268,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       <button className="ink-action" onClick={() => openSheet(hud.running ? 'combat:status' : 'combat:prepare')}>
         <ScrollText size={15} aria-hidden="true" />{hud.running ? '战况' : '选层与备战'}
       </button>
+      {!hud.running && bestTowerWave >= 1 && <button className="ink-action" aria-pressed={enabled} onClick={toggleTowerAuto}>
+        {enabled ? '关闭后台' : '开启后台'}
+      </button>}
+      {!hud.running && blockedBossWave !== null && <button className="ink-action" onClick={retryTowerAuto}>重试自动推塔</button>}
       {!hud.running && <button className={`ink-action ${rewardFlash}`} onClick={() => openSheet('combat:milestones')}>镇妖碑</button>}
       {hud.running && <button className="ink-action tower-retreat" onClick={() => engineRef.current?.stopRun()} aria-label="撤退结算战利品">
         <Square size={14} aria-hidden="true" />撤退
@@ -318,18 +336,23 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
             </p>}
           </> : <div className="arena-opening">
             <div className="arena-entry-actions">
-              <button data-guide={entryGuide} className="ink-primary" onClick={() => start(entry, abyssGuided ? entry : checkpoint)}>
+              {blockedBossWave !== null && <button className="ink-primary" onClick={() => {
+                setOpenEvent(null);
+                engineRef.current?.setControlMode('manual_kite');
+                engineRef.current?.startRun(blockedBossWave, true);
+              }}>{towerChallengeLabel(blockedBossWave)}</button>}
+              <button data-guide={entryGuide} className={blockedBossWave === null ? 'ink-primary' : 'ink-action'} onClick={() => start(entry, abyssGuided ? entry : checkpoint)}>
                 <Play size={16} aria-hidden="true" />{entryLabel}
               </button>
-              {entry > 1 && <span className="arena-entry-boons">前尘机缘 · {openingBoonCount(entry)} 次补抽</span>}
-              {upcomingPressure.tier > 0 && upcomingPressure.gap > 0 && (
+              {blockedBossWave === null && openingBoonCount(entry) > 0 && <span className="arena-entry-boons">前尘机缘 · {openingBoonCount(entry)} 次补抽</span>}
+              {blockedBossWave === null && upcomingPressure.tier > 0 && upcomingPressure.gap > 0 && (
                 <div className="arena-entry-pressure">
                   <DaoPressureBadge pressure={upcomingPressure} />
                   <small>第 {upcomingBossWave} 层劫主身负太古道压</small>
                 </div>
               )}
-              {latest > 1 && entry !== latest && <button className="ink-action" onClick={() => start(latest, null)}>{latestLabel}</button>}
-              {entry > 1 && <button className="ink-action" onClick={() => start(1, 1)}>从第 1 层刷签</button>}
+              {blockedBossWave === null && latest > 1 && entry !== latest && <button className="ink-action" onClick={() => start(latest, null)}>{latestLabel}</button>}
+              {blockedBossWave === null && entry > 1 && <button className="ink-action" onClick={() => start(1, 1)}>从第 1 层刷签</button>}
             </div>
           </div>}
         </div>
@@ -422,7 +445,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
         <h3>本局机缘 · {hud.activeBoons.length}</h3>
         {hud.activeBoons.length ? <ul className="sheet-list">{hud.activeBoons.map((boon, index) => (
           <li key={`${boon.id}-${index}`}><strong>{boon.name}</strong><p><TermText text={boon.description} /></p></li>
-        ))}</ul> : <p>每破 2 层抽取一枚机缘签。</p>}
+        ))}</ul> : <p>击败妖王或通关祭坛后抽取机缘签。</p>}
       </InkSheet>}
       {sheet === 'combat:prepare' && <InkSheet id="combat:prepare" title="入塔准备">
         <label className="sheet-field">入塔起始层

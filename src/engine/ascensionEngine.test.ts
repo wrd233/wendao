@@ -19,8 +19,8 @@ function prepared(): GameState {
   const realm = REALMS[MAHAYANA_REALM_INDEX];
   return {
     ...base, realmIndex: realm.index, realmSubStage: 2, ascensionMirrorCleared: true, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
-    spiritStones: 310_000, bestTowerWave: 64, towerPeakWave: 67, towerRewardWave: 60, towerStartWave: 61,
-    imprintedSweepWave: 60, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
+    spiritStones: 310_000, bestTowerWave: 104, towerPeakWave: 107, towerRewardWave: 100, towerStartWave: 101,
+    imprintedSweepWave: 100, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     daoEvidence: { verifiedLaws: ['inverted_elements', 'double_pupil'] },
     learnedLaws: ['inverted_elements', 'double_pupil'], equippedLaws: ['inverted_elements', 'double_pupil'],
@@ -62,8 +62,8 @@ describe('九霄飞升与纪元', () => {
       realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, daoFruits: 120,
       daoEvidence: { verifiedLaws: ['inverted_elements', 'double_pupil'] },
     learnedLaws: ['inverted_elements', 'double_pupil'], trials: { activeId: null, completed: ['no_pills'] },
-      bestTowerWave: 60, imprintedSweepWave: 60, ascensionTrial: null,
-      towerPeakWave: 67, towerRewardWave: 60, towerStartWave: null, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
+      bestTowerWave: 100, imprintedSweepWave: 100, ascensionTrial: null,
+      towerPeakWave: 107, towerRewardWave: 100, towerStartWave: null, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
       mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     });
     expect(state.immortalSource).toBeGreaterThan(30);
@@ -77,7 +77,7 @@ describe('九霄飞升与纪元', () => {
   it('门槛不足与在途仪式无法发起，空手承雷失败且不能提前领仙源', () => {
     const state = prepared();
     for (const missing of [
-      { realmIndex: 9 }, { qi: 2_199_999_999 }, { spirit: 14_199 }, { bestTowerWave: 59 }, { pocketCores: [] },
+      { realmIndex: 9 }, { qi: 2_199_999_999 }, { spirit: 14_199 }, { bestTowerWave: 99 }, { pocketCores: [] },
       { equippedLaws: ['inverted_elements', 'inverted_elements'] }, { spiritStones: 149_999 },
       { pendingDestinyChoices: ['destiny_sword_fetus'] }, { ascensionMirrorCleared: false },
     ]) expect(startAscension({ ...state, ...missing })).toBeNull();
@@ -105,7 +105,7 @@ describe('九霄飞升与纪元', () => {
     const talent = buyImmortalTalent(first, 'mortal_tide')!;
     expect(returnToMortalRealm(first, createInitialState())).toBeNull();
     const mortal = returnToMortalRealm({ ...first, ...talent, ascensionResult: null }, createInitialState(1000))!;
-    expect(mortal).toMatchObject({ realmIndex: 0, bestTowerWave: 0, towerPeakWave: 67, towerRewardWave: 60, ascensionCount: 1, ...talent });
+    expect(mortal).toMatchObject({ realmIndex: 0, bestTowerWave: 0, towerPeakWave: 107, towerRewardWave: 100, ascensionCount: 1, ...talent });
     expect(mortal.pendingDestinyChoices).toHaveLength(3);
     expect(mortal.equippedLaws).toEqual([]);
     const ready = prepared();
@@ -130,12 +130,12 @@ describe('九霄飞升与纪元', () => {
     const purchase = buyImmortalTalent(cleared, 'primordial_memory')!;
     expect(purchase.immortalSource).toBe(cleared.immortalSource - 14);
     expect(buyImmortalTalent({ ...cleared, ...purchase }, 'primordial_memory')).toBeNull();
-    const first = recordAbyssProgress(cleared, 61);
-    expect(first).toEqual({ abyssBestWave: 61, immortalSource: cleared.immortalSource + 3 });
-    const next = { ...cleared, ...recordAbyssProgress({ ...cleared, ...first }, 75) };
+    const first = recordAbyssProgress(cleared, 101);
+    expect(first).toEqual({ abyssBestWave: 101, immortalSource: cleared.immortalSource + 3 });
+    const next = { ...cleared, ...recordAbyssProgress({ ...cleared, ...first }, 115) };
     expect(abyssRewardBand(next)).toBe(2);
     expect(next.immortalSource - first.immortalSource).toBe(8);
-    expect(recordAbyssProgress(next, 74)).toEqual({ abyssBestWave: 75, immortalSource: next.immortalSource });
+    expect(recordAbyssProgress(next, 114)).toEqual({ abyssBestWave: 115, immortalSource: next.immortalSource });
     expect(abyssRewardBand(recordAbyssProgress(next, 10_500))).toBeGreaterThan(600);
   });
 
@@ -163,17 +163,17 @@ describe('九霄飞升与纪元', () => {
     const upper = withstandNineStrikes(mortal);
     const garden = { ...upper, immortalTalents: { heavenly_garden: 1, treasure_luck: 1 } };
     const starter = HERB_MAP.green_spirit_grass;
-    expect(towerHerbs(91, false)).not.toContain(HERB_MAP.heaven_reed);
-    expect(towerHerbs(91, true)).toContain(HERB_MAP.heaven_reed);
+    expect(towerHerbs(131, false)).not.toContain(HERB_MAP.heaven_reed);
+    expect(towerHerbs(131, true)).toContain(HERB_MAP.heaven_reed);
     expect(canPlantHerb(HERB_MAP.heaven_reed, upper)).toBe(false);
     expect(canPlantHerb(HERB_MAP.heaven_reed, garden)).toBe(true);
     expect(rollFarmMutations(mortal, starter, 3, 0, 0, () => 0)).toEqual([{ id: 'jade_dew_orchid', count: 3 }]);
     expect(rollFarmMutations(upper, starter, 3, 0, 0, () => .13)).toEqual([]);
     expect(rollFarmMutations(garden, starter, 3, 0, 0, () => .13)).toEqual([{ id: 'pearl_fern', count: 3 }]);
     const owned = new Set<string>();
-    expect(rollUpperRelic(upper, 65, owned, .15, () => .2)).toBeUndefined();
-    expect(rollUpperRelic(garden, 65, owned, .15, () => .2)?.id).toBe('relic_lucent_vessel');
-    expect(rollUpperRelic(garden, 64, owned, .15, () => 0)).toBeUndefined();
+    expect(rollUpperRelic(upper, 105, owned, .15, () => .2)).toBeUndefined();
+    expect(rollUpperRelic(garden, 105, owned, .15, () => .2)?.id).toBe('relic_lucent_vessel');
+    expect(rollUpperRelic(garden, 104, owned, .15, () => 0)).toBeUndefined();
     upper.clones.slots[0].job = 'travel';
     upper.clones.notices = Array.from({ length: MAX_JOURNEY_NOTICES }, (_, i) => ({ serial: i + 1, eventId: 'lot_jade' }));
     const journey = advanceClones(upper, CLONE_JOBS.travel.seconds! * 8, 1);

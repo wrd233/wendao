@@ -196,7 +196,7 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
     singularities: stats.singularities,
     stars: stats.stars,
     gear: stats.gear, chief: stats.chief,
-    natalSpirit: stats.natalSpirit, techCombat: stats.techCombat,
+    natalSpirit: stats.natalSpirit, techCombat: stats.techCombat, activeTriggers: stats.activeTriggers,
     schoolPerks: schoolCombatPerks(state),
     swordApex: stats.talentCombat.swordApex, bodyApex: stats.talentCombat.bodyApex, swordTrueFraction: stats.swordTrueFraction,
     critChance: stats.critChance, critMultiplier: stats.critMultiplier,

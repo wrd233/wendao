@@ -59,6 +59,7 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>(() =>
     state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
   );
+  const [towerChallenge, setTowerChallenge] = useState(false);
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(null);
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
@@ -131,6 +132,7 @@ export default function App() {
   const returnToHub = useCallback(() => {
     closeSheet();
     setActiveView('hub');
+    setTowerChallenge(false);
   }, [closeSheet]);
 
   const navigate = useCallback((system: SystemId) => {
@@ -138,6 +140,12 @@ export default function App() {
     setActiveTab(system);
     setActiveView(system);
   }, [closeSheet, setActiveTab]);
+
+  const startTowerChallenge = () => {
+    setTowerChallenge(true);
+    navigate('combat');
+  };
+  const clearTowerChallenge = useCallback(() => setTowerChallenge(false), []);
 
   const navigateToGoal = useCallback((system: SystemId) => {
     navigate(system);
@@ -290,6 +298,8 @@ export default function App() {
                 pendingChests={pendingChests}
                 pendingPicks={pendingPicks}
                 canWarp={canWarp}
+                blockedBossWave={state.towerAuto.blockedBossWave}
+                onTowerChallenge={startTowerChallenge}
                 onEnterScene={navigate}
                 onOpenSheet={openSheet}
                 onGuide={followGuide}
@@ -305,7 +315,7 @@ export default function App() {
                 {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
                 {activeView === 'combat' && (
                   <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
-                    <CombatPanel suspended={!!sheet || showSave || blocking} />
+                    <CombatPanel suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />
                   </Suspense>
                 )}
                 {activeView === 'cave' && (

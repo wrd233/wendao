@@ -131,7 +131,7 @@ describe('V4.4 问道星盘与师门', () => {
       strikeTimeLeft: 0, maxHp: 100, relicCharges: 0, lawCharges: 0, strain: 0, guard: null, lastHit: null };
     const ascended = completeAscension({ ...get(), realmIndex: 10, ascensionTrial: trial }, trial, createInitialState(1010));
     expect(ascended).toMatchObject({ activeSchoolId: null, claimedSchoolTrials: [], earnedSchoolSeals: ['qingyun'],
-      pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 21 });
+      pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 29 });
     get().performReincarnation();
     expect(get()).toMatchObject({ activeSchoolId: null, claimedSchoolTrials: [], earnedSchoolSeals: ['qingyun'],
       pendingCuratedPick: selected, unlockedTalents: [], talentPoints: 0 });

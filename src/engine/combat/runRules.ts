@@ -1,3 +1,4 @@
+import { ABYSS_START } from '../../data/abyss';
 import { COMBAT_FORMS } from './combatForm';
 import { pickWeighted } from '../../utils/random';
 import { WISH_WEIGHT } from '../../data/gacha';
@@ -71,12 +72,12 @@ export function latestTowerCheckpoint(bestWave: number) {
 }
 
 export function openingBoonCount(wave: number) {
-  return Math.min(3, Math.max(0, Math.floor((wave - 1) / 5)));
+  return Math.min(3, Math.max(0, Math.floor((wave - 1) / 10)));
 }
 
 export function towerCheckpoints(bestWave: number, include: number) {
   const checkpoint = Math.floor(bestWave / 5);
-  const indices = [...Array.from({ length: Math.min(13, checkpoint + 1) }, (_, index) => index),
+  const indices = [...Array.from({ length: Math.min(Math.ceil(ABYSS_START / 5), checkpoint + 1) }, (_, index) => index),
     ...Array.from({ length: Math.min(8, checkpoint + 1) }, (_, index) => checkpoint - index)];
   const entries = indices.map((index) => index * 5 + 1).filter((wave) => checkpointUnlocked(wave, bestWave));
   if (checkpointUnlocked(include, bestWave)) entries.push(include);
@@ -92,7 +93,10 @@ export function damageInSegment(segment: TowerSegmentRule, raw: number, maxHp: n
   let damage = raw;
   if (kind === 'sword') damage *= 1 - segment.armorReduction * ward;
   if (kind === 'poison') damage *= 1 - segment.poisonResist * ward;
-  if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) damage *= .45 + .55 * wardBreak;
+  if (segment.glanceThreshold && damage < maxHp * segment.glanceThreshold) {
+    const glance = segment.abyss ? .45 : .5;
+    damage *= glance + (1 - glance) * wardBreak;
+  }
   return Math.max(1, damage);
 }
 

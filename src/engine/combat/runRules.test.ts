@@ -32,13 +32,13 @@ describe('神通、奇遇与锁妖塔分段', () => {
   });
 
   it('重甲、净毒和阈值减伤的切换在边界层数生效', () => {
-    expect(towerDamage(15, 100, 1000, 'sword')).toBe(100);
-    expect(towerDamage(16, 100, 1000, 'sword')).toBeCloseTo(55);
-    expect(towerDamage(16, 100, 1000, 'true')).toBe(100);
-    expect(towerDamage(30, 100, 1000, 'poison')).toBe(100);
-    expect(towerDamage(31, 100, 1000, 'poison')).toBe(40);
-    expect(towerDamage(46, 59, 1000, 'true')).toBeCloseTo(26.55);
-    expect(towerDamage(46, 60, 1000, 'true')).toBe(60);
+    expect(towerDamage(35, 100, 1000, 'sword')).toBe(100);
+    expect(towerDamage(36, 100, 1000, 'sword')).toBeCloseTo(62);
+    expect(towerDamage(36, 100, 1000, 'true')).toBe(100);
+    expect(towerDamage(55, 100, 1000, 'poison')).toBe(100);
+    expect(towerDamage(56, 100, 1000, 'poison')).toBeCloseTo(45);
+    expect(towerDamage(76, 54, 1000, 'true')).toBeCloseTo(27);
+    expect(towerDamage(76, 55, 1000, 'true')).toBe(55);
   });
 
   it('新内容的图鉴、套装、灵药与神通引用完整且唯一', () => {

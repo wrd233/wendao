@@ -16,7 +16,7 @@ const SIDE_ROWS = [
   ['vein_survey', '九州寻脉图', 'veins', [1, 3, 6], ['curio', 'ancestral_focus']],
   ['journey_letters', '十方行脚笺', 'journeys', [1, 6, 15], ['curio', 'distant_bell']],
   ['arena_tales', '天骄寻剑帖', 'masters', [1, 4, 8], ['core', 'fortune_core']],
-  ['abyss_traces', '归墟沉碑', 'depth', [61, 75, 95], ['curio', 'celestial_anchor']],
+  ['abyss_traces', '归墟沉碑', 'depth', [101, 115, 135], ['curio', 'celestial_anchor']],
   ['hidden_pills', '丹房秘牒', 'recipes', [1, 2, 3], ['points', 4]],
 ] as const satisfies readonly (readonly [string, string, SideMetric, readonly [number, number, number], SideReward])[];
 

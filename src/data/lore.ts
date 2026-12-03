@@ -17,7 +17,7 @@ export const SCENE_LORE: Record<SceneIntroId, SceneLore> = {
   },
   combat: {
     name: '锁妖残塔', verse: '九重界缝叠作残塔，镇万妖于此。',
-    steps: [['sword', '走位御剑：滑屏躲妖术，飞剑会自动斩杀妖兽'], ['spark', '挑神通签：每破两层三选一，叠强飞剑或流派'], ['shield', '斩王夺宝：通关掉秘宝，拓印后离线也能扫荡']],
+    steps: [['sword', '走位御剑：滑屏躲妖术，飞剑会自动斩杀妖兽'], ['spark', '挑神通签：斩妖王或过祭坛后三选一'], ['shield', '斩王夺宝：通关掉秘宝，拓印后离线也能扫荡']],
   },
   cave: {
     name: '竹下洞天', verse: '凿一泓山水，来日可藏天地。',

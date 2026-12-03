@@ -100,8 +100,8 @@ export const ENCOUNTERS: CombatEncounter[] = [
 ];
 
 export const TOWER_CODEX_MILESTONES = [
-  { wave: 15, id: 'codex_event_first_tower', name: '破玄铁前哨', description: '踏入玄铁重甲域前的最后一战。' },
-  { wave: 30, id: 'codex_event_second_tower', name: '琉璃界碑', description: '长剑撞碎重甲，前方已见净世琉璃。' },
+  { wave: 35, id: 'codex_event_first_tower', name: '破玄铁前哨', description: '踏入玄铁重甲域前的最后一战。' },
+  { wave: 55, id: 'codex_event_second_tower', name: '琉璃界碑', description: '长剑撞碎重甲，前方已见净世琉璃。' },
 ] as const;
 
 export interface TowerSegmentRule {
@@ -117,9 +117,10 @@ export interface TowerSegmentRule {
 
 export const TOWER_SEGMENTS: TowerSegmentRule[] = [
   { minWave: 1, biome: 'verdant', title: '青冥外域', description: '妖兽尚无法则。试剑、拾取灵草，补足开荒灵石。', armorReduction: 0, poisonResist: 0 },
-  { minWave: 16, biome: 'iron', title: '玄铁重甲域', description: '普通剑伤 −45%。毒爆、星轨与雷击绕开护甲。', armorReduction: .45, poisonResist: 0 },
-  { minWave: 31, biome: 'glaze', title: '净世琉璃域', description: '毒伤 −60%，剑伤 −15%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .15, poisonResist: .6 },
-  { minWave: 46, biome: 'king', title: '不动明王域', description: '毒伤 −62%，低于妖兽气血 6% 的单次伤害再减 55%。宜蓄力爆发。', armorReduction: .25, poisonResist: .62, glanceThreshold: .06 },
+  { minWave: 21, biome: 'forest', title: '灵雾古林', description: '疾影妖狼与快攻妖兽出没，留心保持距离。', armorReduction: 0, poisonResist: 0 },
+  { minWave: 36, biome: 'iron', title: '玄铁重甲域', description: '普通剑伤 −38%。毒爆、星轨与雷击绕开护甲。', armorReduction: .38, poisonResist: 0 },
+  { minWave: 56, biome: 'glaze', title: '净世琉璃域', description: '毒伤 −55%，剑伤 −12%。雷剑与灵脉可抗衡净毒佛光。', armorReduction: .12, poisonResist: .55 },
+  { minWave: 76, biome: 'king', title: '不动明王域', description: '毒伤 −58%，剑伤 −22%。低于妖兽气血 5.5% 的一击再减半。', armorReduction: .22, poisonResist: .58, glanceThreshold: .055 },
 ];
 
 export function getTowerSegment(wave: number): TowerSegmentRule {

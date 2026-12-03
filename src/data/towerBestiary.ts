@@ -1,5 +1,6 @@
 export const TOWER_BIOMES = {
   verdant: { name: '青冥外域', center: '#263a33', mid: '#192a28', edge: '#0a141a', accent: '#9acc97', ink: '#0a1814', form: 'leaves' },
+  forest: { name: '灵雾古林', center: '#244036', mid: '#173129', edge: '#0b181a', accent: '#8bd8bb', ink: '#0b1918', form: 'leaves' },
   iron: { name: '玄铁重甲域', center: '#3d2c28', mid: '#2b2021', edge: '#170f17', accent: '#eb9776', ink: '#1a0f16', form: 'sparks' },
   glaze: { name: '净世琉璃域', center: '#26373b', mid: '#1b2933', edge: '#0e1624', accent: '#edcf8a', ink: '#10202a', form: 'dust' },
   king: { name: '不动明王域', center: '#382932', mid: '#291d28', edge: '#150f1c', accent: '#edab7b', ink: '#1d111c', form: 'sigils' },
@@ -22,6 +23,7 @@ export type TowerBeast = keyof typeof TOWER_BEASTS;
 
 const FORMATIONS: Record<TowerBiome, readonly TowerBeast[]> = {
   verdant: ['grunt', 'wolf', 'grunt', 'archer', 'grunt', 'brood', 'shield'],
+  forest: ['wolf', 'archer', 'wolf', 'grunt', 'brood', 'wolf', 'archer'],
   iron: ['shield', 'grunt', 'wolf', 'shield', 'archer', 'brood', 'grunt'],
   glaze: ['archer', 'wolf', 'brood', 'grunt', 'archer', 'shield', 'wolf'],
   king: ['shield', 'brood', 'archer', 'grunt', 'shield', 'wolf', 'archer'],

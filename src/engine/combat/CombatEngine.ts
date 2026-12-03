@@ -9,15 +9,14 @@ import { setBattleActive } from './battleActivity';
 import { NO_MEDICINE, type BattleMedicine } from '../../data/alchemyDepth';
 import { inkSynth } from '../../audio/inkSynth';
 import { towerHerbs } from '../../data/herbs';
-import { ABYSS_START } from '../../data/abyss';
-import { SOFT_CAPS } from '../../data/balance';
+import { towerWaveVitality, towerBossWeight } from '../towerProgress';
 import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
 import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiary';
 import type { TowerBeast, TowerBiome } from '../../data/towerBestiary';
 import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot, CombatProfile, RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { DerivedStats, TriggerRule } from '../../types/modifiers';
 import { towerEssence } from '../lawEngine';
-import { effectiveDropRate, effectiveToxicity, softcap } from '../mathCurves';
+import { effectiveDropRate, effectiveToxicity } from '../mathCurves';
 import { calamityModifiers, daoPressure, towerDaoPressureTier } from '../karmaEngine';
 import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
@@ -254,6 +253,7 @@ export class CombatEngine {
   private waveVitality = 28;
   private waveSpawns = 0;
   private maxWaveReached = 0;
+  private singleFloor = false;
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
@@ -380,9 +380,10 @@ export class CombatEngine {
     this.render(0);
   }
 
-  public startRun(startWave = 1): void {
+  public startRun(startWave = 1, singleFloor = false): void {
     if (this.running) return;
     this.running = true;
+    this.singleFloor = singleFloor;
     setBattleActive(this, true);
     this.starBattle = new StarBattle();
     this.gearBattle = new GearBattle();
@@ -537,6 +538,16 @@ export class CombatEngine {
     const chosen = this.pendingBoonChoices.find((boon) => boon.id === boonId);
     if (!chosen) return;
     this.activeBoons.push(chosen);
+    if (!this.openingPicksLeft && !this.singleFloor && this.wave % 20 === 0) {
+      this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
+      if (this.encounter) {
+        this.seenEncounters.add(this.encounter.id);
+        this.pendingBoonChoices = [];
+        this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
+        this.emitHud();
+        return;
+      }
+    }
     this.resumeAfterChoice();
   }
 
@@ -669,6 +680,10 @@ export class CombatEngine {
       this.emitHud();
       return;
     }
+    if (this.singleFloor) {
+      this.stopRun();
+      return;
+    }
     this.wave += 1;
     this.setupWave(this.wave);
     this.emitHud();
@@ -765,15 +780,7 @@ export class CombatEngine {
     this.specialFloor = specialTowerFloor(waveNum);
     this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
-    const abyss = this.segment.abyss;
-    const { threshold, exponent } = SOFT_CAPS.abyssDepth;
-    const depth = abyss
-      ? (1 + .32 * softcap(abyss.band, threshold, exponent)) * (1 + (waveNum - abyss.minWave) * .019) * abyss.threat.vitality
-      : 1;
-    const mortalWave = Math.min(ABYSS_START - 1, waveNum - 1);
-    const midTower = 1.056 ** Math.max(0, mortalWave - 9);
-    this.waveVitality = 28 * 1.17 ** mortalWave * midTower * depth * calamity.enemyHp *
-      (abyss ? 1 + .11 * abyss.band : 1) * (this.specialFloor ? SPECIAL_TOWER_FLOORS[this.specialFloor].enemyVitality : 1);
+    this.waveVitality = towerWaveVitality(waveNum, this.segment, this.specialFloor) * calamity.enemyHp;
     this.lifeGuardUsed = false;
     this.projectiles = [];
     this.telegraphs = [];
@@ -1012,7 +1019,7 @@ export class CombatEngine {
         }
         this.waveSpawns += 1;
         this.enemiesRemainingToSpawn -= 1;
-        this.spawnTimer = Math.max(0.22, 0.72 - this.wave * 0.02);
+        this.spawnTimer = this.wave <= 30 ? .32 : .22;
       }
     }
 
@@ -1151,17 +1158,13 @@ export class CombatEngine {
       this.orbs = [];
       this.settleWaveLoot(towerEssence(this.wave), true);
       this.offerTowerEvent();
-      if (this.wave % 4 === 0) {
-        this.encounter = rollEncounter(this.wave, this.seenEncounters, Math.random, this.callbacks.getProfile().wishArchetype);
-        if (this.encounter) this.seenEncounters.add(this.encounter.id);
-      }
-      if ((this.wave % 2 === 0 || this.specialFloor === 'altar') && !this.encounter) {
-        this.openBoonChoices();
-      }
-      if (this.encounter || this.pendingBoonChoices.length > 0) {
+      if (this.wave % TOWER_BOSS_INTERVAL === 0 || this.specialFloor === 'altar') this.openBoonChoices();
+      if (this.pendingBoonChoices.length > 0) {
         this.pausedForBoon = true;
         this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
         this.emitHud();
+      } else if (this.singleFloor) {
+        this.stopRun();
       } else {
         this.wave += 1;
         this.setupWave(this.wave);
@@ -1254,11 +1257,12 @@ export class CombatEngine {
       const yWall = vy > 0 ? ARENA_HEIGHT - 26 - origin.y : 26 - origin.y;
       radius = Math.max(0, Math.min(skill.radius, vx === 0 ? Infinity : xWall / vx, vy === 0 ? Infinity : yWall / vy));
     }
-    enemy.telegraphCooldown = boss.enraged ? 2.02 : this.wave < 15 ? 3.5 : 2.95;
+    const weight = towerBossWeight(this.wave);
+    enemy.telegraphCooldown = (boss.enraged ? 2.02 : this.wave < 15 ? 3.5 : 2.95) / weight;
     this.telegraphs.push({
       kind, origin, angle, timer: 0, radius, owner: enemy.id,
       windup: skill.windup,
-      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)) * this.bossPressure.attack,
+      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)) * this.bossPressure.attack * weight,
       hit: false, rewardGiven: false,
     });
     this.autoPlanTimer = 0;
@@ -1460,7 +1464,7 @@ export class CombatEngine {
     const point = at ?? this.spawnPoint(kind === 'boss' ? 44 : -20);
     const extra = summoned && kind === 'shield' ? .38 : 1;
     const bossVitality = this.wave <= 15 ? 8 : this.wave <= 50 ? 9.5 : 11;
-    const maxHp = this.waveVitality * (beast ? beast.vitality * extra : bossVitality);
+    const maxHp = this.waveVitality * (beast ? beast.vitality * extra : bossVitality * towerBossWeight(this.wave));
     const id = this.nextEnemyId++;
     const enemy: Enemy = {
       id, ...point, kind, summoned,
@@ -1611,10 +1615,11 @@ export class CombatEngine {
         break;
       }
       case 'thunder_cast': {
-        const strike = power * Math.max(1, stats.swordCount ** .72) * stats.thunderMult * .68;
+        const strike = power * Math.max(1, stats.swordCount ** .72) * stats.thunderMult * .96;
         const struck = [target.id];
-        this.formInk({ ...target, art: 'bolt', color, radius: 5 });
-        this.formThunderHit(target, strike, stats);
+        this.formInk({ ...target, art: 'bolt', color, radius: 9 });
+        if (main) this.formInk({ ...origin, art: 'chain', to: { x: target.x, y: target.y }, color, radius: 5 }, .28);
+        this.formThunderHit(target, strike, stats, true);
         let previous = target;
         for (let hop = 0; hop < form.thunder.jumps; hop++) {
           const next = this.findNearestEnemy(previous.x, previous.y, struck);
@@ -1649,15 +1654,16 @@ export class CombatEngine {
         const art = awakened ? 'dark_venom' : 'venom';
         const cloudRadius = radius * (main ? 1 : .73);
         const targetRadius = cloudRadius * .48;
-        const hasTargetRing = distance <= cloudRadius + targetRadius + 18;
+        const distant = distance > cloudRadius + targetRadius + 18;
+        const ringRadius = targetRadius * (distant ? .85 : 1);
         this.formInk({ ...origin, art, color: tone, radius: cloudRadius }, .58);
-        if (hasTargetRing) this.formInk({ ...target, art, color: tone, radius: targetRadius }, .52);
+        this.formInk({ ...target, art, color: tone, radius: ringRadius }, .52);
         const toxin = this.venomPower(stats) * scale;
         for (const enemy of [...this.enemies.values()]) {
-          if (distanceSquared(origin.x, origin.y, enemy.x, enemy.y) > cloudRadius ** 2 &&
-              (!hasTargetRing || distanceSquared(target.x, target.y, enemy.x, enemy.y) > targetRadius ** 2)) continue;
+          const withinAura = distanceSquared(origin.x, origin.y, enemy.x, enemy.y) <= cloudRadius ** 2;
+          if (!withinAura && distanceSquared(target.x, target.y, enemy.x, enemy.y) > ringRadius ** 2) continue;
           this.infect(enemy, 1);
-          this.venomHit(enemy, toxin * .64, stats, tone);
+          this.venomHit(enemy, toxin * .64 * (distant && !withinAura ? .72 : 1), stats, tone);
         }
         break;
       }
@@ -1689,11 +1695,14 @@ export class CombatEngine {
     if (this.damageRolling > beforeDamage) this.recordFormHit(form.id);
   }
 
-  private formThunderHit(enemy: Enemy, damage: number, stats: CombatStats) {
+  private formThunderHit(enemy: Enemy, damage: number, stats: CombatStats, primary = false) {
     const color = COMBAT_FORMS.thunder_cast.color;
     if (enemy.hp <= 0) return;
     enemy.shock = (enemy.shock ?? 0) + 1;
-    this.damageEnemy(enemy, damage, false, 'true', color, stats);
+    const critical = Math.random() < stats.critChance;
+    const impact = damage * (critical ? stats.critMult : 1);
+    if (primary) this.hitWithSword(enemy, { damage: impact, critCount: Number(critical), critDamage: critical ? impact : 0 }, stats, 'true');
+    else this.damageEnemy(enemy, impact, critical, 'true', color, stats);
     if (enemy.hp <= 0 || enemy.shock < 5) return;
     enemy.shock = 0;
     this.formInk({ ...enemy, art: 'bolt', color, radius: 13 }, .49);
@@ -1823,9 +1832,10 @@ export class CombatEngine {
     }
   }
 
-  private hitWithSword(enemy: Enemy, sword: Pick<SwordProj, 'damage' | 'critCount' | 'critDamage'>, stats: CombatStats): void {
+  private hitWithSword(enemy: Enemy, sword: Pick<SwordProj, 'damage' | 'critCount' | 'critDamage'>, stats: CombatStats, kind: DamageKind = 'sword'): void {
     const hpBefore = enemy.hp;
     const critical = sword.critCount > 0;
+    if (critical && kind === 'true') this.gainThunderIntent(enemy, sword.critCount, stats);
     if (critical && stats.form.id === 'flying_sword' && this.salvoUntil <= this.formTime) {
       const threshold = Math.max(3, 8 - (stats.techCombat?.swordIntentDrop ?? 0));
       this.swordIntentStacks += sword.critCount;
@@ -1836,7 +1846,7 @@ export class CombatEngine {
       this.spawnThunder(enemy, sword.damage * .52, stats);
     }
     if (stats.style?.plague || stats.style?.duskPoison) this.damageEnemy(enemy, sword.damage * .32 * stats.poisonMult, false, 'poison', '#a855f7', stats);
-    this.damageEnemy(enemy, sword.damage, critical, 'sword', critical ? '#e5b95c' : '#4fd1c5', stats);
+    this.damageEnemy(enemy, sword.damage, critical, kind, kind === 'true' ? COMBAT_FORMS.thunder_cast.color : critical ? '#e5b95c' : '#4fd1c5', stats);
     const redCrit = stats.laws.redCrit;
     if (redCrit) {
       for (let i = 0; i < sword.critCount; i++) {
@@ -1946,22 +1956,23 @@ export class CombatEngine {
     }
 
     if (stats.triggers.has('thunder_gain_sword_intent')) {
-      this.swordIntentStacks += 1;
       this.masteryAcc += .4;
-      const threshold = Math.max(3, (stats.talents.swordApex ? 5 : 8) - (stats.techCombat?.swordIntentDrop ?? 0));
-      if (this.swordIntentStacks >= threshold && stats.triggers.has('intent_release_sword_rain')) {
-        if (stats.form.id === 'flying_sword') this.activateSalvo(stats);
-        this.swordIntentStacks = 0;
-        this.masteryAcc += 2.5;
-        this.addEffect({
-          kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: 0.46, maxLife: 0.46,
-        });
-        this.addShake(4);
-        this.playBattleThunder();
-        this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8 * (1 + .04 * this.talentKillStreak), true, 'true', '#4fd1c5', stats);
-        if (stats.talents.infiniteSword) this.callbacks.onTalentSwordRain?.(30 + 6 * this.wave, 5 + Math.floor(this.wave / 5));
-      }
+      this.gainThunderIntent(target, 1, stats);
     }
+  }
+
+  private gainThunderIntent(target: Enemy, amount: number, stats: CombatStats) {
+    this.swordIntentStacks += amount;
+    const threshold = Math.max(3, (stats.talents.swordApex ? 5 : 8) - (stats.techCombat?.swordIntentDrop ?? 0));
+    if (this.swordIntentStacks < threshold || !stats.triggers.has('intent_release_sword_rain')) return;
+    if (stats.form.id === 'flying_sword') this.activateSalvo(stats);
+    this.swordIntentStacks = 0;
+    this.masteryAcc += 2.5;
+    this.addEffect({ kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: .46, maxLife: .46 });
+    this.addShake(4);
+    this.playBattleThunder();
+    this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8 * (1 + .04 * this.talentKillStreak), true, 'true', '#4fd1c5', stats);
+    if (stats.talents.infiniteSword) this.callbacks.onTalentSwordRain?.(30 + 6 * this.wave, 5 + Math.floor(this.wave / 5));
   }
 
   private addShake(strength: number): void {

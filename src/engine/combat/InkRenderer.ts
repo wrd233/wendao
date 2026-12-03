@@ -48,7 +48,7 @@ export function paintArena(width: number, height: number, biome: TowerBiome): HT
   ctx.translate(width / 2, height / 2);
   ctx.strokeStyle = palette.accent + '34';
   ctx.lineWidth = 1;
-  const sides = { verdant: 0, iron: 4, glaze: 6, king: 8, chaos: 3, abyss: 5 }[biome];
+  const sides = { verdant: 0, forest: 0, iron: 4, glaze: 6, king: 8, chaos: 3, abyss: 5 }[biome];
   ctx.beginPath();
   ctx.arc(0, 0, 159, 0, TAU);
   for (const radius of [76, 145, 203]) {

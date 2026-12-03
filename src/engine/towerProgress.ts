@@ -1,3 +1,4 @@
+import { SPECIAL_TOWER_FLOORS, type SpecialTowerFloor, type TowerSegmentRule } from '../data/roguelike';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
 import { ABYSS_TREASURE, TOWER_MILESTONES, type TowerMilestone } from '../data/towerMilestones';
@@ -5,7 +6,23 @@ import type { GameState } from '../types/game';
 import { softcap } from './mathCurves';
 
 const LAST_MORTAL_MILESTONE = ABYSS_START - 1;
-const LAST_MILESTONE_INTERVAL = 5;
+const LAST_MILESTONE_INTERVAL = 10;
+
+export function mortalTowerVitality(wave: number) {
+  const depth = Math.min(LAST_MORTAL_MILESTONE - 1, wave - 1);
+  return 28 * 1.11 ** Math.min(depth, 29) * 1.135 ** Math.min(25, Math.max(0, depth - 29)) *
+    1.14 ** Math.min(20, Math.max(0, depth - 54)) * 1.145 ** Math.max(0, depth - 74);
+}
+
+export function towerWaveVitality(wave: number, segment: TowerSegmentRule, special: SpecialTowerFloor | null) {
+  const abyss = segment.abyss;
+  const { threshold, exponent } = SOFT_CAPS.abyssDepth;
+  const depth = abyss ? (1 + .32 * softcap(abyss.band, threshold, exponent)) *
+    (1 + (wave - abyss.minWave) * .019) * abyss.threat.vitality * (1 + .11 * abyss.band) : 1;
+  return mortalTowerVitality(wave) * depth * (special ? SPECIAL_TOWER_FLOORS[special].enemyVitality : 1);
+}
+
+export const towerBossWeight = (wave: number) => wave % 10 === 0 ? 1.22 : 1;
 
 type TowerRecord = Pick<GameState, 'bestTowerWave' | 'abyssBestWave' | 'towerPeakWave'>;
 type TowerTreasures = TowerRecord & Pick<GameState, 'towerRewardWave'>;
@@ -14,7 +31,7 @@ export function towerHistory(state: TowerRecord): number {
   return Math.max(state.towerPeakWave, state.bestTowerWave, state.abyssBestWave);
 }
 
-function lastTowerMilestone(wave: number): number {
+export function lastTowerMilestone(wave: number): number {
   if (wave <= LAST_MORTAL_MILESTONE) return Math.floor(wave / LAST_MILESTONE_INTERVAL) * LAST_MILESTONE_INTERVAL;
   return LAST_MORTAL_MILESTONE + abyssTreasureCount(wave) * ABYSS_BAND_SIZE;
 }
@@ -24,17 +41,17 @@ function abyssTreasureCount(wave: number): number {
 }
 
 export function towerMilestoneAt(wave: number): TowerMilestone | undefined {
-  if (!Number.isSafeInteger(wave) || wave < 5 || lastTowerMilestone(wave) !== wave) return;
+  if (!Number.isSafeInteger(wave) || wave < LAST_MILESTONE_INTERVAL || lastTowerMilestone(wave) !== wave) return;
   if (wave <= LAST_MORTAL_MILESTONE) return TOWER_MILESTONES[wave / LAST_MILESTONE_INTERVAL - 1];
   return { wave, ...ABYSS_TREASURE };
 }
 
 export function achievedTowerMilestone(state: TowerTreasures): number {
-  return Math.max(lastTowerMilestone(towerHistory(state)), state.towerRewardWave);
+  return Math.max(lastTowerMilestone(towerHistory(state)), lastTowerMilestone(state.towerRewardWave));
 }
 
 export function nextTowerMilestone(achieved: number): TowerMilestone | undefined {
-  return towerMilestoneAt(achieved + (achieved < LAST_MORTAL_MILESTONE ? LAST_MILESTONE_INTERVAL : ABYSS_BAND_SIZE));
+  return towerMilestoneAt(lastTowerMilestone(achieved) + (achieved < LAST_MORTAL_MILESTONE ? LAST_MILESTONE_INTERVAL : ABYSS_BAND_SIZE));
 }
 
 export function towerPressure(wave: number) {
@@ -53,14 +70,14 @@ export function towerBenefits(state: TowerTreasures) {
   return {
     peak, achieved, pressure,
     qiRate: pressure.qi * (achieved >= 20 ? 1.05 : 1),
-    spiritRate: pressure.spirit * (achieved >= 40 ? 1.08 : 1),
-    farmRate: pressure.farm * (achieved >= 30 ? 1.08 : 1),
-    offlineRate: pressure.offline * (achieved >= 50 ? 1.06 : 1) * (achieved >= 60 ? 1.04 : 1)
+    spiritRate: pressure.spirit * (achieved >= 60 ? 1.08 : 1),
+    farmRate: pressure.farm * (achieved >= 40 ? 1.08 : 1),
+    offlineRate: pressure.offline * (achieved >= 80 ? 1.06 : 1) * (achieved >= 100 ? 1.04 : 1)
       * (1 + seals / (1 + seals / 40) * .005),
-    relicRate: (achieved >= 15 ? 1.15 : 1) * (achieved >= 45 ? 1.1 : 1),
-    furnaceRate: achieved >= 35 ? 1.15 : 1,
-    mutChance: (achieved >= 5 ? .1 : 0) + (achieved >= 55 ? .05 : 0),
-    offlineHours: achieved >= 25 ? 2 : 0,
+    relicRate: (achieved >= 20 ? 1.15 : 1) * (achieved >= 70 ? 1.1 : 1),
+    furnaceRate: achieved >= 50 ? 1.15 : 1,
+    mutChance: (achieved >= 10 ? .1 : 0) + (achieved >= 90 ? .05 : 0),
+    offlineHours: achieved >= 30 ? 2 : 0,
     rerolls: achieved >= 10 ? 1 : 0,
   };
 }

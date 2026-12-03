@@ -1,3 +1,4 @@
+import { advanceTowerAuto } from './towerAutoEngine';
 import { carriesUnusedProof } from './daoInheritanceEngine';
 import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
@@ -109,6 +110,7 @@ export function calculateOfflineProgress(
   state: GameState,
   rawElapsedSec: number,
   random = seededRandom(state.lastSavedAt),
+  towerPaused = false,
 ): OfflineApplyResult {
   const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, Math.floor(rawElapsedSec)) : 0;
   const effectiveSec = Math.min(elapsedSec, offlineEfficiencyCap(state));
@@ -274,7 +276,15 @@ export function calculateOfflineProgress(
   };
   const completion = completePracticeTrial({ ...state, ...settled });
   const reconciled = { ...settled, ...completion?.nextState };
-  const nextState = { ...reconciled, ...reconcileCurios({ ...state, ...reconciled }, Object.keys(summary.mutatedHerbs)) };
+  const updated = { ...reconciled, ...reconcileCurios({ ...state, ...reconciled }, Object.keys(summary.mutatedHerbs)) };
+  const beforeTower = { ...state, ...updated };
+  const tower = towerPaused ? {} : advanceTowerAuto(beforeTower, effectiveSec, stats);
+  const nextState = { ...updated, ...tower };
+  if (tower.spiritStones !== undefined) summary.spiritStonesGained += tower.spiritStones - beforeTower.spiritStones;
+  if (tower.herbs) {
+    const id = 'green_spirit_grass';
+    summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + tower.herbs[id] - (beforeTower.herbs[id] ?? 0);
+  }
   summary.qiGained = cultivation.qi - state.qi;
   summary.spiritGained = furnace.state.spirit - state.spirit;
   summary.immortalSeekTokensGained = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) - state.immortalSeekTokens;

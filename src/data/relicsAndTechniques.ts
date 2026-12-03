@@ -272,17 +272,17 @@ const LEGACY_RELICS: Omit<RelicConfig, 'slot'>[] = [
   {
     ...relic('lucent_vessel', '无垢净瓶', 'epic', 'universal', 0, '灵田生长加快，护体气血随斩妖回补。',
       [['herbGrowthSpeed', 'additive', .5], ['spiritPerSec', 'additive', .36]], [LIFE_LEECH]),
-    upperRealm: true, dropWave: undefined, sweepMinWave: 65,
+    upperRealm: true, dropWave: undefined, sweepMinWave: 105,
   },
   {
     ...relic('primordial_gourd', '太虚万化壶', 'mythic', 'poison', 0, '毒伤 ×1.55，丹毒引动的飞剑伤害随之增强。',
       [['poisonDamageMultiplier', 'more', 1.55], ['critMultiplier', 'flat', .64]]),
-    upperRealm: true, dropWave: undefined, sweepMinWave: 76, bridgeEffect: 'toxicity_to_damage',
+    upperRealm: true, dropWave: undefined, sweepMinWave: 116, bridgeEffect: 'toxicity_to_damage',
   },
   {
     ...relic('dusk_brocade', '归墟霞绫', 'mythic', 'universal', 0, '战利品 ×1.35，神识底蕴增加 1200。',
       [['dropRateMultiplier', 'more', 1.35], ['spiritMax', 'flat', 1200]]),
-    upperRealm: true, dropWave: undefined, sweepMinWave: 91,
+    upperRealm: true, dropWave: undefined, sweepMinWave: 131,
   },
   {
     ...relic('jade_thunder_chime', '青霄引雷磬', 'epic', 'thunder', 0, '提高落雷伤害，神通引起雷火劫。',
@@ -306,11 +306,18 @@ export const RELICS: RelicConfig[] = [
     gearSet: GEAR_SET_PIECES.find(({ id }) => 'relic_' + id === item.id)?.setId,
     legendaryEffect: GEAR_SET_PIECES.find(({ id }) => 'relic_' + id === item.id)?.effect ?? undefined,
   })),
-  ...GEAR_SET_PIECES.filter(({ existing }) => !existing).map(({ id, name, effect, slot, setId, stat, value, wave, archetype }): RelicConfig => ({
-    ...relic(id, name, wave >= 32 ? 'mythic' : 'epic', archetype, wave,
-      effect ? LEGENDARY_EFFECTS[effect] : '', [[stat, 'more', value]]),
-    slot, gearSet: setId, legendaryEffect: effect ?? undefined, ...(wave >= 61 ? { upperRealm: true } : {}),
-  })),
+  ...GEAR_SET_PIECES.filter(({ existing }) => !existing).map(({ id, name, effect, slot, setId, stat, value, wave, archetype }): RelicConfig => {
+    const upperRealm = wave >= 61;
+    const specs: StatSpec[] = [[stat, 'more', value]];
+    if (slot === 'weapon') {
+      specs.push(['swordDamage', 'flat', upperRealm ? 54 : wave < 25 ? 18 : wave < 40 ? 26 : 36]);
+      if (archetype === 'sword' || archetype === 'thunder') specs.push(['critChance', 'flat', .06]);
+    }
+    return {
+      ...relic(id, name, wave >= 32 ? 'mythic' : 'epic', archetype, wave, effect ? LEGENDARY_EFFECTS[effect] : '', specs),
+      slot, gearSet: setId, legendaryEffect: effect ?? undefined, ...(upperRealm ? { upperRealm: true } : {}),
+    };
+  }),
 ];
 
 export const TECHNIQUE_MAP = Object.fromEntries(TECHNIQUES.map((t) => [t.id, t]));

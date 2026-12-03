@@ -10,6 +10,7 @@ import { createInitialState, resumeCultivation } from './saveEngine';
 
 function sleepingState() {
   const state = { ...createInitialState(10_000_000), realmIndex: 4, bestTowerWave: 10, imprintedSweepWave: 10 };
+  state.towerAuto.enabled = false;
   state.unlockedSystems = [...REALMS[4].unlocksSystems];
   state.caveGrid[1][0].buildingId = 'sword_pool';
   state.caveGrid[0][0].buildingId = 'spirit_spring';

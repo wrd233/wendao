@@ -1,3 +1,4 @@
+import { ABYSS_BAND_SIZE, ABYSS_START } from './abyss';
 import type { HerbConfig } from '../types/game';
 
 export const HERBS: HerbConfig[] = [
@@ -127,17 +128,17 @@ export const HERBS: HerbConfig[] = [
   },
   {
     id: 'heaven_reed', name: '太清天芒', rarity: 'epic', element: 'metal', upperRealm: true,
-    growthSec: 900, seedCostStones: 240, sellValue: 630, dropWave: 61,
+    growthSec: 900, seedCostStones: 240, sellValue: 630, dropWave: ABYSS_START,
     ascendedMutationId: 'pearl_fern', codexId: 'codex_herb_heaven_reed',
     description: '细芒映出仙门微光，可培育成星露蕨。',
-    acquisition: '飞升后初破深渊第 61 层，或由更高层掉落与扫荡取得。',
+    acquisition: '飞升后初破深渊第 101 层，或由更高层掉落与扫荡取得。',
   },
   {
     id: 'cloud_lotus', name: '天游仙莲', rarity: 'mythic', element: 'water', upperRealm: true,
-    growthSec: 14400, seedCostStones: 680, sellValue: 3600, dropWave: 76,
+    growthSec: 14400, seedCostStones: 680, sellValue: 3600, dropWave: ABYSS_START + ABYSS_BAND_SIZE,
     ascendedMutationId: 'heaven_orchid', codexId: 'codex_herb_cloud_lotus',
     description: '清辉如水，四小时一熟，偶有虚空兰伴生。',
-    acquisition: '飞升后由深渊第 76 层起掉落，可在同层拓印扫荡。',
+    acquisition: '飞升后由深渊第 116 层起掉落，可在同层拓印扫荡。',
   },
   {
     id: 'pearl_fern', name: '星露蕨', rarity: 'epic', element: 'wood', upperRealm: true,

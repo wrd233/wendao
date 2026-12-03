@@ -84,7 +84,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     daoFruits: state.daoFruits, daoUpgrades: state.daoUpgrades,
     ascensionCount: state.ascensionCount, immortalSource: state.immortalSource, immortalTalents: state.immortalTalents,
     immortalRank: state.immortalRank, abyssBestWave: state.abyssBestWave,
-    towerPeakWave: towerHistory(state), towerRewardWave: state.towerRewardWave, towerTokenWave: state.towerTokenWave,
+    towerPeakWave: state.towerPeakWave, towerRewardWave: state.towerRewardWave, towerTokenWave: state.towerTokenWave,
     clearedSpecialFloors: state.clearedSpecialFloors, starCoreShards: state.starCoreShards, reforgeStones: state.reforgeStones,
     gacha: state.gacha, immortalSeekTokens: state.immortalSeekTokens, longevityChests: state.longevityChests,
     longevityChestProgressSec: state.longevityChestProgressSec,

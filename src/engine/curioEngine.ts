@@ -67,11 +67,11 @@ export function grantCurio(state: Pick<GameState, 'ownedCurios' | 'discoveredCod
       ? state.discoveredCodex : [...state.discoveredCodex, CURIO_MAP[id].codexId] };
 }
 
-export function reconcileCurios(state: GameState, mutations: readonly string[] = []) {
+export function reconcileCurios(state: GameState, mutations: readonly string[] = [], towerClearWave = 0) {
   const farmMutationRecords = mutations.length
     ? [...new Set([...state.farmMutationRecords, ...mutations])] : state.farmMutationRecords;
   const milestones = {
-    tower: Math.min(60, state.towerPeakWave),
+    tower: state.towerPeakWave,
     arena: state.defeatedMasters.length,
     market: -1,
     sect: state.sect.controlledVeins.length,
@@ -81,7 +81,7 @@ export function reconcileCurios(state: GameState, mutations: readonly string[] =
     abyss: state.abyssBestWave,
   };
   const lifeMilestones = { ...milestones,
-    tower: state.bestTowerWave, arena: state.lifeDefeatedMasters.length, abyss: state.bestTowerWave,
+    tower: towerClearWave, arena: state.lifeDefeatedMasters.length, abyss: Math.min(towerClearWave, state.abyssBestWave),
     mutation: 0, alchemy: 0,
   };
   const found = CURIOS.filter(({ source, threshold, id, codexId }) => !state.ownedCurios.includes(id) &&

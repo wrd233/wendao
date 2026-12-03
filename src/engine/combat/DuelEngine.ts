@@ -80,6 +80,7 @@ export interface DuelPlayerStats {
   stars?: import('../../types/modifiers').DerivedStats['stars'];
   natalSpirit?: import('../../types/modifiers').DerivedStats['natalSpirit'];
   techCombat?: import('../../types/modifiers').DerivedStats['techCombat'];
+  activeTriggers?: import('../../types/modifiers').DerivedStats['activeTriggers'];
   schoolPerks?: SchoolCombatPerks;
   gauntletBoons?: readonly GauntletBoonId[];
   swordDamage: number;
@@ -308,6 +309,7 @@ export class DuelEngine {
   private formGuardUntil = 0;
   private formSalvoUntil = 0;
   private formIntent = 0;
+  private thunderCrits = 0;
   private formTribulation = -Infinity;
   private formCloudUntil = 0;
   private formCloudPulse = 0;
@@ -1365,10 +1367,11 @@ export class DuelEngine {
         break;
       }
       case 'thunder_cast': {
-        const power = base * (this.stats.thunderPower ?? 1) * .88;
+        const power = base * (this.stats.thunderPower ?? 1) * .96;
         const struck = new Set([target]);
-        this.formInk({ ...target, art: 'bolt', color, radius: 5 });
-        this.formThunderHit(target, power);
+        this.formInk({ ...target, art: 'bolt', color, radius: 9 });
+        if (main) this.formInk({ ...origin, art: 'chain', to: position(target), color, radius: 5 }, .28);
+        this.formThunderHit(target, power, origin);
         let previous = target;
         for (let i = 0; i < form.thunder.jumps && !this.result; i++) {
           const next = this.formTargets().filter((item) => !struck.has(item))
@@ -1405,13 +1408,15 @@ export class DuelEngine {
         const radius = form.venom.radius * (this.formAwakened ? 1.26 : 1) * (main ? 1 : .74);
         const pigment = this.formAwakened ? '#b276dd' : color;
         const art = this.formAwakened ? 'dark_venom' : 'venom';
-        const aroundTarget = range <= radius * 1.48 + 18;
+        const distant = range > radius * 1.48 + 18;
+        const ringRadius = radius * .48 * (distant ? .85 : 1);
         this.formInk({ ...origin, art, radius, color: pigment }, .58);
-        if (aroundTarget) this.formInk({ ...target, art, radius: radius * .48, color: pigment }, .53);
+        this.formInk({ ...target, art, radius: ringRadius, color: pigment }, .53);
         for (const victim of this.formTargets()) {
-          if (distance(origin, victim) > radius && (!aroundTarget || distance(target, victim) > radius * .48)) continue;
+          const withinAura = distance(origin, victim) <= radius;
+          if (!withinAura && distance(target, victim) > ringRadius) continue;
           this.markFormVenom(victim, 1);
-          this.formVenomHit(victim, base * (this.stats.poisonPower ?? 1) * .63);
+          this.formVenomHit(victim, base * (this.stats.poisonPower ?? 1) * .63 * (distant && !withinAura ? .72 : 1));
         }
         break;
       }
@@ -1431,12 +1436,24 @@ export class DuelEngine {
     }
   }
 
-  private formThunderHit(target: Actor | Turret, power: number) {
+  private formThunderHit(target: Actor | Turret, power: number, origin?: DuelPoint) {
     if (target.hp <= 0 || this.result) return;
     const stacks = (this.formShock.get(target) ?? 0) + 1;
     if (stacks < 5) this.formShock.set(target, stacks);
     else this.formShock.delete(target);
-    this.landForm(target, power, { tone: 'thunder', poise: .022 });
+    const critical = Math.random() < (this.stats.critChance ?? 0);
+    const damage = power * (critical ? this.stats.critMultiplier ?? 1.65 : 1);
+    const tone = critical ? 'critical' : 'thunder';
+    if (origin && target === this.opponent) {
+      this.hitWithSword({ damage, tone, dragon: false }, origin, .022, true);
+      this.recordFormHit();
+    } else if (origin && 'kind' in target) {
+      this.hitTurret(target, { damage, tone });
+      this.recordFormHit();
+    } else {
+      this.landForm(target, damage, { tone, poise: .022 });
+    }
+    this.witness('thunder');
     if (stacks < 5 || target.hp <= 0 || this.result) return;
     const color = COMBAT_FORMS.thunder_cast.color;
     this.formInk({ ...target, art: 'bolt', color, radius: 13 }, .52);
@@ -1693,7 +1710,7 @@ export class DuelEngine {
     }
   }
 
-  private hitTurret(turret: Turret, shot: Shot) {
+  private hitTurret(turret: Turret, shot: Pick<Shot, 'damage' | 'tone' | 'manual'>) {
     this.damageSummon(turret, shot.damage * this.damageBonus, shot.tone, shot.manual);
     if (this.stats.gear?.starChain) {
       this.feedback.effect('chain', this.player, 28, .28, this.opponent, turret);
@@ -1702,10 +1719,11 @@ export class DuelEngine {
     this.rage = Math.min(100, this.rage + 2);
   }
 
-  private hitWithSword(shot: Pick<Shot, 'damage' | 'tone' | 'dragon'>, from: DuelPoint, formPoise?: number) {
+  private hitWithSword(shot: Pick<Shot, 'damage' | 'tone' | 'dragon'>, from: DuelPoint, formPoise?: number, thunderStrike = false) {
     const form = this.stats.combatForm;
+    const critical = shot.tone === 'critical' || shot.tone === 'red';
     if (form.id === 'flying_sword' && this.elapsed >= this.formSalvoUntil) {
-      this.formIntent += shot.tone === 'critical' || shot.tone === 'red' ? 3 : 1;
+      this.formIntent += critical ? 3 : 1;
       if (this.formIntent >= Math.max(3, 8 - (this.stats.techCombat?.swordIntentDrop ?? 0))) {
         this.formIntent = 0;
         this.formSalvoUntil = this.elapsed + form.sword.salvoSeconds;
@@ -1714,7 +1732,7 @@ export class DuelEngine {
       }
     }
     const style = this.stats.style;
-    const reflect = this.reflectTimeLeft > 0 && form.id !== 'heavy_melee' && !this.medicine.pierce;
+    const reflect = !thunderStrike && this.reflectTimeLeft > 0 && form.id !== 'heavy_melee' && !this.medicine.pierce;
     if (reflect) this.fire(this.opponent,
       duelAngle(this.opponent, this.player), 345, this.challenger.damage * 1.1, 'reflection', 6);
     this.rage = Math.min(100, this.rage + 4);
@@ -1732,7 +1750,7 @@ export class DuelEngine {
       this.witness('star');
     }
     const gear = this.stats.gear;
-    const gearCrit = (gear?.echoCrit || gear?.fireLotus) && Math.random() < (this.stats.critChance ?? 0);
+    const gearCrit = thunderStrike ? critical : (gear?.echoCrit || gear?.fireLotus) && Math.random() < (this.stats.critChance ?? 0);
     const gearPoison = gear ? shot.damage * (gear.toxin + .15 * Number(gear.armorToxin)) * (this.stats.poisonPower ?? 1) : 0;
     const gearDamage = gear ? shot.damage * (gear.burn + (gearCrit && gear.fireLotus ? .48 : 0) +
       (gear.starChain ? .20 : 0) + (shot.dragon ? .5 : 0) +
@@ -1765,6 +1783,18 @@ export class DuelEngine {
       this.witness('sword');
       if (starDamage > 0 || stars?.swordRhythm) this.witness('star');
       if (form.id === 'flying_sword') this.recordFormHit();
+    }
+    if (thunderStrike && critical) {
+      this.formIntent += 1;
+      const triggers = this.stats.activeTriggers;
+      if (triggers?.some(({ effectKey }) => effectKey === 'crit_spawn_thunder')) this.gearThunder(1.5);
+      if (triggers?.some(({ effectKey }) => effectKey === 'crit_void_sword') && ++this.thunderCrits % 5 === 0) {
+        this.damageOpponent(this.stats.swordDamage * 3.3, { tone: 'critical', trueDamage: true });
+      }
+      if (this.formIntent >= Math.max(3, 8 - (this.stats.techCombat?.swordIntentDrop ?? 0)) && triggers?.some(({ effectKey }) => effectKey === 'intent_release_sword_rain')) {
+        this.formIntent = 0;
+        this.damageOpponent(this.stats.swordDamage * 2.8, { tone: 'critical', trueDamage: true });
+      }
     }
     const vamp = (this.boons.has('vampiric_blade') ? .04 : 0) + (this.stats.schoolPerks?.jiuyouLeech ?? 0);
     if (vamp > 0) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + totalDmg * vamp);

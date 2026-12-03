@@ -30,7 +30,7 @@ export const REALMS: RealmConfig[] = [
     breakthroughReq: {
       qi: 1100,
       spiritMin: 45,
-      minTowerWave: 2,
+      minTowerWave: 5,
       requireSmallCycle: true,
       spiritStones: 90,
     },
@@ -48,7 +48,7 @@ export const REALMS: RealmConfig[] = [
       lightning: [5, 6, 7, 8, 9, 10, 11, 13, 15],
       unlockHint: '五方洞府与天骄论道台开启。布五行阵聚灵种草，登擂台试剑论道。',
     },
-    breakthroughReq: { qi: 6500, spiritMin: 95, minTowerWave: 5 },
+    breakthroughReq: { qi: 6500, spiritMin: 95, minTowerWave: 15 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena'],
   },
   {
@@ -56,13 +56,13 @@ export const REALMS: RealmConfig[] = [
     index: 3,
     name: '筑基圆满',
     stageLabel: '凝丹前夜',
-    description: '用相生建筑聚灵，再破锁妖塔第十层。备足灵气后可结丹启炉。',
+    description: '用相生建筑聚灵，再破锁妖塔第二十五层。备足灵气后可结丹启炉。',
     qiCap: 310000,
     spiritCapBonus: 260,
     breakthroughReq: {
       qi: 46800,
       spiritMin: 190,
-      minTowerWave: 10,
+      minTowerWave: 25,
       minCaveQi: 45,
       spiritStones: 420,
     },
@@ -83,7 +83,7 @@ export const REALMS: RealmConfig[] = [
     breakthroughReq: {
       qi: 1050000,
       spiritMin: 520,
-      minTowerWave: 20,
+      minTowerWave: 40,
       spiritStones: 2400,
     },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents'],
@@ -103,7 +103,7 @@ export const REALMS: RealmConfig[] = [
     breakthroughReq: {
       qi: 10000000,
       spiritMin: 1120,
-      minTowerWave: 35,
+      minTowerWave: 55,
       minCodexCount: 24,
       spiritStones: 12000,
     },
@@ -121,7 +121,7 @@ export const REALMS: RealmConfig[] = [
       lightning: [7, 8, 9, 10, 11, 12, 13, 14, 18],
       unlockHint: '宗门与引雷台开启。第三具分身亦可受命。',
     },
-    breakthroughReq: { qi: 24000000, spiritMin: 1950, minTowerWave: 40, minFaith: 480, minControlledVeins: 1, spiritStones: 16000 },
+    breakthroughReq: { qi: 24000000, spiritMin: 1950, minTowerWave: 70, minFaith: 480, minControlledVeins: 1, spiritStones: 16000 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
@@ -129,7 +129,7 @@ export const REALMS: RealmConfig[] = [
     description: '凝聚香火、稳固两处灵脉，并携天劫神兵登塔问道。',
     qiCap: 90000000, spiritCapBonus: 4400,
     breakthroughReq: {
-      qi: 80000000, spiritMin: 3200, minTowerWave: 50, minCodexCount: 32, minFaith: 4500,
+      qi: 80000000, spiritMin: 3200, minTowerWave: 80, minCodexCount: 32, minFaith: 4500,
       minControlledVeins: 2, minInscribedRelics: 1, spiritStones: 32000,
     },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents', 'clones', 'prestige', 'sect', 'refining'],
@@ -142,7 +142,7 @@ export const REALMS: RealmConfig[] = [
       lightning: [11, 12, 13, 14, 15, 16, 17, 19, 24],
       unlockHint: '已晋炼虚。前往洞府封装第一枚掌中洞天核。',
     },
-    breakthroughReq: { qi: 180_000_000, spiritMin: 4500, minTowerWave: 55, minPocketGeneration: 1, spiritStones: 60_000 },
+    breakthroughReq: { qi: 180_000_000, spiritMin: 4500, minTowerWave: 90, minPocketGeneration: 1, spiritStones: 60_000 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents', 'clones', 'prestige', 'sect', 'refining'],
   },
   {
@@ -153,7 +153,7 @@ export const REALMS: RealmConfig[] = [
       lightning: [13, 14, 15, 17, 18, 20, 22, 25, 31],
       unlockHint: '已晋合体。大道开启天道法则编织，初有两枚承载槽。',
     },
-    breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 60, minPocketGeneration: 2, minEquippedLaws: 2, spiritStones: 96_000 },
+    breakthroughReq: { qi: 680_000_000, spiritMin: 8200, minTowerWave: 100, minPocketGeneration: 2, minEquippedLaws: 2, spiritStones: 96_000 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },
   {
@@ -164,7 +164,7 @@ export const REALMS: RealmConfig[] = [
       lightning: [16, 18, 20, 23, 24, 26, 28, 32, 37],
       unlockHint: '已晋大乘。天道星盘开放第三枚承载槽。',
     },
-    breakthroughReq: { qi: 2_200_000_000, spiritMin: 14_200, minTowerWave: 60, minPocketGeneration: 2,
+    breakthroughReq: { qi: 2_200_000_000, spiritMin: 14_200, minTowerWave: 100, minPocketGeneration: 2,
       minEquippedLaws: 2, spiritStones: 150_000 },
     unlocksSystems: ['meridian', 'combat', 'codex', 'gear', 'cave', 'arena', 'market', 'school', 'alchemy', 'talents', 'clones', 'prestige', 'sect', 'refining', 'laws'],
   },

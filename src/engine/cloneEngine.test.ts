@@ -13,6 +13,7 @@ import type { CloneJob } from '../types/longLife';
 function nascent(jobs: CloneJob[] = []): GameState {
   const state = { ...createInitialState(), realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, spiritStones: 16000,
     bestTowerWave: 32, imprintedSweepWave: 25, spirit: 1150 };
+  state.towerAuto.enabled = false;
   jobs.forEach((job, index) => { state.clones.slots[index].job = job; });
   return state;
 }

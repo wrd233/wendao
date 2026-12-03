@@ -284,6 +284,15 @@ export interface LongevityChestRewards {
   immortalSeekTokens: number;
 }
 
+export interface TowerAutoState {
+  enabled: boolean;
+  mode: 'push' | 'farm';
+  currentWave: number;
+  blockedBossWave: number | null;
+  progressSec: number;
+  bankedLoot: { spiritStones: number; relicEssence: number; herbs: number };
+}
+
 export interface OfflineSummary {
   elapsedSec: number;
   effectiveSec: number;
@@ -551,6 +560,7 @@ export interface GameState {
 
   // 肉鸽秘境与锁妖塔拓印
   bestTowerWave: number;
+  towerAuto: TowerAutoState;
   towerStartWave: number | null;
   towerPeakWave: number;
   towerRewardWave: number;

@@ -218,7 +218,7 @@ describe('V2.5 数值体检', () => {
       base: runFight(baseline, seed, wave - 4, wave, 240, true),
       build: runFight(specialized, seed, wave - 4, wave, 240, true),
     }));
-    const beyond = seeds.map((seed) => runFight(specialized, seed, 46, 65, 720, true));
+    const beyond = seeds.map((seed) => runFight(specialized, seed, 81, 100, 240, true));
     const bestBeyond = Math.max(...beyond.map((run) => run.cleared));
     console.info(`${name} · 第 ${wave} 层托管`, samples.map(({ base, build }) => [
       base.clearSeconds, build.clearSeconds, base.bossSeconds, build.bossSeconds, build.peak, build.cleared, build.ended,
@@ -229,19 +229,19 @@ describe('V2.5 数值体检', () => {
     expect(totalBossTime('build')).toBeLessThan(totalBossTime('base') * 1.4);
     if (name === '焰雷神通') {
       // The dedicated thunder form can clear this tier. It still needs a sustained run.
-      expect(Math.min(...beyond.map((run) => run.clearSeconds))).toBeGreaterThan(240);
-    } else expect(bestBeyond).toBeLessThan(65);
+      expect(Math.min(...beyond.map((run) => run.clearSeconds))).toBeGreaterThan(120);
+    } else expect(bestBeyond).toBeLessThan(100);
     if (name === '万剑雷链') expect(samples.every(({ build }) => build.maxIntent > 0)).toBe(true);
     if (name === '焰雷神通') expect(samples.every(({ build }) => build.casts > 0)).toBe(true);
   }, 30_000);
 
   it('玄铁护甲、琉璃净毒与明王单发门槛确实改变命中结果', () => {
-    expect(towerDamage(26, 1000, 5000, 'sword')).toBeCloseTo(550);
-    expect(towerDamage(26, 1000, 5000, 'true')).toBe(1000);
-    expect(towerDamage(31, 1000, 5000, 'poison')).toBeCloseTo(400);
-    expect(towerDamage(31, 1000, 5000, 'true')).toBe(1000);
-    expect(towerDamage(46, 290, 5000, 'true')).toBeCloseTo(130.5);
-    expect(towerDamage(46, 310, 5000, 'true')).toBe(310);
+    expect(towerDamage(36, 1000, 5000, 'sword')).toBeCloseTo(620);
+    expect(towerDamage(36, 1000, 5000, 'true')).toBe(1000);
+    expect(towerDamage(56, 1000, 5000, 'poison')).toBeCloseTo(450);
+    expect(towerDamage(56, 1000, 5000, 'true')).toBe(1000);
+    expect(towerDamage(76, 270, 5000, 'true')).toBeCloseTo(135);
+    expect(towerDamage(76, 275, 5000, 'true')).toBe(275);
   });
 
   it('阈值两侧同斜率，丹毒、香火与高层拓印继续正增长', () => {
@@ -272,7 +272,7 @@ describe('V2.5 数值体检', () => {
     assertIncreasing([3.5, 4, 5, 7].map((drop) => advanceClones(waves[2], 28_800, drop).report.stones));
   });
 
-  it('八小时让灵田、器灵、分身、宗门与凝露都有实际产出，闭关仍受破境门槛限制', () => {
+  it('八小时让灵田、器灵、分身、宗门与凝露都有实际产出，闭关推塔后仍需亲自破境', () => {
     const cultivator = withSect(preparedRealm(6, 43), 500);
     cultivator.qi = REALMS[6].qiCap - 15;
     cultivator.timeDew = 0;
@@ -295,8 +295,8 @@ describe('V2.5 数值体检', () => {
     const waking = { ...gold, ...calculateOfflineProgress(gold, 8 * 3600).nextState };
     expect(waking.realmIndex).toBe(4);
     expect(waking.qi).toBeGreaterThan(REALMS[4].qiCap);
-    expect(waking.bestTowerWave).toBe(16);
-    expect(meetsBreakthroughRequirements(waking)).toBe(false);
+    expect(waking.bestTowerWave).toBeGreaterThan(gold.bestTowerWave);
+    expect(meetsBreakthroughRequirements(waking)).toBe(true);
     expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 1 } })).toBe(28 * 3600);
     expect(offlineEfficiencyCap({ ...gold, daoUpgrades: { dao_offline_extend: 3 }, activeDestinyId: 'destiny_year_walker' })).toBe(42 * 3600);
   });
@@ -336,7 +336,7 @@ describe('V2.5 数值体检', () => {
     expect(revived.pendingOfflineSummary?.openedMeridians).toEqual(['百会·小周天']);
     expect(revived.qi).toBeGreaterThanOrEqual(1100);
     useGameStore.setState({ qi: revived.qi, spirit: revived.spirit, unlockedMeridians: revived.unlockedMeridians });
-    store().recordCombatProgress(2, { spiritStones: 220, herbs: {}, newCodexIds: [] });
+    store().recordCombatProgress(5, { spiritStones: 220, herbs: {}, newCodexIds: [] });
     for (let pass = 0; pass < 3; pass++) store().attemptBreakthrough();
     for (let step = 0; step < 200 && store().tribulation; step++) {
       const trial = store().tribulation!;
@@ -401,7 +401,7 @@ describe('V2.5 数值体检', () => {
     expect(advanceClones(resonance, 2160, 1).report.towerRuns).toBeGreaterThan(advanceClones(ancestor, 2160, 1).report.towerRuns);
     expect(computeDerivedStats(resonance).sectFormationDps).toBeGreaterThan(computeDerivedStats(ancestor).sectFormationDps);
 
-    const year = preparedRealm(4, 10);
+    const year = preparedRealm(4, 11);
     year.qi = REALMS[4].qiCap;
     year.caveGrid[0][1].farm = { herbId: 'ancient_star_lotus', plantedAt: year.lastSavedAt, progressSec: 0 };
     const traveler = { ...year, activeDestinyId: 'destiny_year_walker' };
@@ -457,14 +457,14 @@ describe('V3 终局数值体检', () => {
   });
 
   it('重瞳、香火双法则在 Canvas 实战发红暴与共振，破壁提高实伤', () => {
-    const state = withSect(ordinaryLoadout(preparedRealm(9, 50)));
+    const state = withSect(ordinaryLoadout(preparedRealm(9, 90)));
     const axes = ['double_pupil', 'incense_mandate', 'wall_word'];
     const woven = { ...state, learnedLaws: axes, equippedLaws: axes.slice(0, 2) };
-    const first = runFight(woven, 456, 50, 51, 60, false);
+    const first = runFight(woven, 456, 80, 81, 60, false);
     expect(first.combatCues).toContain('天道红暴');
     expect(first.combatCues).toContain('香火天威');
-    const ordinary = runFight(state, 729, 50, 51, 60, false);
-    const breach = runFight({ ...woven, equippedLaws: ['wall_word'] }, 729, 50, 51, 60, false);
+    const ordinary = runFight(state, 729, 95, 96, 60, false);
+    const breach = runFight({ ...woven, equippedLaws: ['wall_word'] }, 729, 95, 96, 60, false);
     expect(breach.combatCues).toContain('破壁真言');
     expect(breach.peak).toBeGreaterThan(ordinary.peak);
   });
@@ -489,7 +489,7 @@ describe('V3 终局数值体检', () => {
     expect(before.newCodexUnlocked).not.toContain('codex_herb_immortal_peach');
 
     const laws = ['sumeru_wheel', 'mirror_imprint'];
-    const upper = { ...mortal, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, bestTowerWave: 90, imprintedSweepWave: 75,
+    const upper = { ...mortal, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, bestTowerWave: 130, imprintedSweepWave: 115,
       learnedLaws: laws, equippedLaws: laws, immortalTalents: { heavenly_garden: 1, dao_divination: 1 } };
     upper.caveGrid[2][2].farm = { herbId: 'green_spirit_grass', progressSec: 0, plantedAt: upper.lastSavedAt };
     const after = calculateOfflineProgress(upper, night, () => 0).summary;
@@ -503,38 +503,38 @@ describe('V3 终局数值体检', () => {
     expect(after.mutatedHerbs.heaven_orchid).toBeGreaterThan(0);
     expect(after.clones.herbs).toMatchObject({ immortal_peach: 5, chaos_tea: 5 });
     expect(after.relicDrops).toContain('relic_lucent_vessel');
-    const deeper = calculateOfflineProgress({ ...upper, imprintedSweepWave: 90 }, night, () => 0).summary;
+    const deeper = calculateOfflineProgress({ ...upper, imprintedSweepWave: 145 }, night, () => 0).summary;
     expect(deeper.daoEssenceGained).toBeGreaterThan(after.daoEssenceGained);
     expect(deeper.spiritStonesGained).toBeGreaterThan(after.spiritStonesGained);
     expect(deeper.clones.stones).toBeGreaterThan(after.clones.stones);
-    console.info('八小时 · 炼虚 / 太初 75 层 / 太初 90 层', [before, after, deeper].map((report) => ({
+    console.info('八小时 · 炼虚 / 太初 115 层 / 太初 145 层', [before, after, deeper].map((report) => ({
       qi: Math.round(report.qiGained), stones: report.spiritStonesGained, essence: Math.round(report.daoEssenceGained),
     })));
   });
 
-  it('深渊每十五层换词缀与实际抗性，太初道身可从 61 层杀入后续新域', () => {
-    expect(getTowerSegment(60).abyss).toBeUndefined();
-    expect(getTowerSegment(61)).toEqual(getTowerSegment(75));
-    const bands = [61, 76, 91].map((wave) => getTowerSegment(wave).abyss!);
-    expect(bands.map(({ minWave }) => minWave)).toEqual([61, 76, 91]);
+  it('深渊每十五层换词缀与实际抗性，太初道身可从 101 层杀入后续新域', () => {
+    expect(getTowerSegment(100).abyss).toBeUndefined();
+    expect(getTowerSegment(101)).toEqual(getTowerSegment(115));
+    const bands = [101, 116, 131].map((wave) => getTowerSegment(wave).abyss!);
+    expect(bands.map(({ minWave }) => minWave)).toEqual([101, 116, 131]);
     expect(new Set(bands.map(({ ward, threat }) => `${ward.name}/${threat.name}`)).size).toBe(3);
     expect(new Set(bands.map(({ minWave }) => towerDamage(minWave, 3000, 20_000, 'poison'))).size).toBe(3);
     expect(towerCheckpoints(20_000, 756)).toContain(756);
     expect(towerCheckpoints(20_000, 756)).toContain(20_001);
-    expect(towerCheckpoints(20_000, 756).length).toBeLessThanOrEqual(22);
+    expect(towerCheckpoints(20_000, 756).length).toBeLessThanOrEqual(30);
     expect(checkpointUnlocked(20_002, 20_000)).toBe(false);
 
     const laws = ['wall_word', 'astral_echo', 'thunder_reprise'];
     const ascended: GameState = { ...createInitialState(1000), realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1,
       reincarnationCount: 3, clearedKarmaRealms: ['sword_abyss', 'five_ruins', 'thunder_pool'],
-      learnedLaws: laws, equippedLaws: laws, bestTowerWave: 60, imprintedSweepWave: 60 };
+      learnedLaws: laws, equippedLaws: laws, bestTowerWave: 100, imprintedSweepWave: 100 };
     const first = runFight(ascended, 619, ABYSS_START, ABYSS_START, 120, true);
     expect(first.cleared).toBe(ABYSS_START);
     expect([...first.combatCues]).toEqual(expect.arrayContaining(['星轨回响', '雷池返照', '破壁真言']));
-    const next = { ...ascended, abyssBestWave: 75, bestTowerWave: 75, immortalTalents: { immortal_vigor: 1 } };
-    expect(runFight(next, 761, 76, 76, 180, true).cleared).toBe(76);
-    const third = { ...next, abyssBestWave: 90, bestTowerWave: 90, immortalTalents: { immortal_vigor: 2 } };
-    expect(runFight(third, 911, 91, 91, 180, true).cleared).toBe(91);
+    const next = { ...ascended, abyssBestWave: 115, bestTowerWave: 115, immortalTalents: { immortal_vigor: 1 } };
+    expect(runFight(next, 761, 116, 116, 180, true).cleared).toBe(116);
+    const third = { ...next, abyssBestWave: 130, bestTowerWave: 130, immortalTalents: { immortal_vigor: 2 } };
+    expect(runFight(third, 911, 131, 131, 180, true).cleared).toBe(131);
     const deep = { ...third, abyssBestWave: 20_000, bestTowerWave: 20_000 };
     expect(Number.isFinite(computeDerivedStats(deep).swordDamage)).toBe(true);
     expect(computeDerivedStats(deep).swordDamage).toBeGreaterThan(computeDerivedStats(third).swordDamage * 4);

@@ -14,7 +14,7 @@ import type { GameState } from '../types/game';
 
 function deity(index = 6): GameState {
   return { ...createInitialState(), daoTiers: { sect_court: 3 }, realmIndex: index, realmSubStage: 2, unlockedSystems: REALMS[index].unlocksSystems,
-    qi: REALMS[index].qiCap, spirit: 3250, spiritStones: 80000, bestTowerWave: 52, imprintedSweepWave: 44 };
+    qi: REALMS[index].qiCap, spirit: 3250, spiritStones: 80000, bestTowerWave: 80, imprintedSweepWave: 44 };
 }
 
 function withSect() {
@@ -97,7 +97,7 @@ describe('宗门、灌顶和版图', () => {
     ready.discoveredCodex = CODEX_ENTRIES.slice(0, 36).map((entry) => entry.id);
     ready.relicInscriptions = { relic_wooden_sword: { id: 'reflux_etch', tierId: 'silver' } };
     expect(meetsBreakthroughRequirements(ready)).toBe(true);
-    expect(meetsBreakthroughRequirements({ ...ready, bestTowerWave: 49 })).toBe(false);
+    expect(meetsBreakthroughRequirements({ ...ready, bestTowerWave: 79 })).toBe(false);
     expect(meetsBreakthroughRequirements({ ...ready, discoveredCodex: [] })).toBe(false);
     expect(meetsBreakthroughRequirements({ ...ready, sect: { ...ready.sect, faith: 4499 } })).toBe(false);
     expect(meetsBreakthroughRequirements({ ...ready, sect: { ...ready.sect, controlledVeins: ['jade_spring'] } })).toBe(false);

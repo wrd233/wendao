@@ -1,3 +1,4 @@
+import { towerChallengeLabel } from '../../engine/towerAutoEngine';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, ArrowRight, BookMarked, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
@@ -178,6 +179,8 @@ interface HubMountainProps {
   pendingChests: number;
   pendingPicks: number;
   canWarp: boolean;
+  blockedBossWave: number | null;
+  onTowerChallenge: () => void;
   onEnterScene: (system: SystemId) => void;
   onOpenSheet: (sheet: SceneSheet) => void;
   onGuide: (route: QuestRoute) => void;
@@ -194,6 +197,8 @@ export function HubMountain({
   pendingChests,
   pendingPicks,
   canWarp,
+  blockedBossWave,
+  onTowerChallenge,
   onEnterScene,
   onOpenSheet,
   onGuide,
@@ -492,6 +497,9 @@ export function HubMountain({
 
       {/* Bottom single-sentence rice-paper quest slip + lightweight 仙途录 scroll trigger */}
       <div className="hub-quest-dock">
+        {blockedBossWave !== null && <button type="button" className="ink-primary hub-tower-challenge" onClick={onTowerChallenge}>
+          {towerChallengeLabel(blockedBossWave)}
+        </button>}
         {(quest || questSeal) && (
           <button
             type="button"

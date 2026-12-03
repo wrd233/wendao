@@ -1,3 +1,4 @@
+import { REALMS } from '../data/realms';
 import { MERIDIAN_NODES } from '../data/meridians';
 import { evaluateGameCave } from '../engine/caveGrid';
 import { CombatEngine } from '../engine/combat/CombatEngine';
@@ -10,7 +11,7 @@ import { createCombatTestEnvironment, seedCombatRandom } from './combatHarness';
 
 const get = useGameStore.getState;
 const meridians = MERIDIAN_NODES.filter((node) => node.parents.length > 0);
-const towerGoals = [2, 2, 5, 10, 20, 35, 100];
+
 export const CAVE_LOOP = [
   [0, 0, 'spirit_spring'], [0, 1, 'herb_plot'], [0, 2, 'pill_furnace_node'], [0, 3, 'meditation_mat'],
   [1, 3, 'sword_pool'], [2, 3, 'spirit_spring'], [2, 2, 'herb_plot'], [2, 1, 'pill_furnace_node'],
@@ -71,7 +72,7 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
           state.selectBuilding(building);
           state.clickCaveCell(row, col);
         }
-        const equip = ['relic_cloud_sword', 'relic_silk_sword'].find((id) => get().ownedRelics.includes(id));
+        const equip = ['relic_shennian_sword', 'relic_roaring_sword', 'relic_iron_cleaver', 'relic_cloud_sword', 'relic_silk_sword'].find((id) => get().ownedRelics.includes(id));
         if (equip && equip !== plannedRelic) {
           if (plannedRelic) state.toggleEquipRelic(plannedRelic);
           state.toggleEquipRelic(equip);
@@ -81,8 +82,9 @@ export function simulateFirstLife(seed: number, layout: readonly (readonly [numb
       if (state.realmIndex === 4) {
         state.unlockTechnique('tech_sword_rain_intent');
         state.unlockTechnique('tech_ember_script');
+        if (!get().equippedTechniques.includes('tech_sword_rain_intent')) get().toggleEquipTechnique('tech_sword_rain_intent');
       }
-      const goal = towerGoals[state.realmIndex];
+      const goal = REALMS[state.realmIndex].breakthroughReq.minTowerWave ?? 2;
       if (hud?.running && state.bestTowerWave >= goal) engine.stopRun();
       if (!hud?.running && state.bestTowerWave < goal && get().unlockedMeridians.includes('sword_1')) {
         engine.startRun(Math.floor(state.bestTowerWave / 5) * 5 + 1);

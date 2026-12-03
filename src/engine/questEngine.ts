@@ -114,8 +114,8 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
     case 'mahayana_realm': return reached(MAHAYANA_REALM_INDEX);
     case 'ascend_immortal': return done(state.ascensionCount > 0);
     case 'immortal_talent': return done(Object.values(state.immortalTalents).some((level) => level > 0));
-    case 'abyss_first': return [state.abyssBestWave, 61];
-    case 'abyss_imprint': return [state.imprintedSweepWave, 61];
+    case 'abyss_first': return [state.abyssBestWave, ABYSS_START];
+    case 'abyss_imprint': return [state.imprintedSweepWave, ABYSS_START];
   }
 }
 

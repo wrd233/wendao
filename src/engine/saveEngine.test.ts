@@ -6,9 +6,10 @@ import { evaluateCaveGrid } from './caveGrid';
 import { createInitialState, decodeSave, encodeSave, parseSave, SAVE_KEY, SCHEMA_VERSION, serializeSave } from './saveEngine';
 
 describe('V19 存档', () => {
-  it('原键名往返保留设置、装备、已投药炉与时间戳', () => {
+  it('原键名往返保留设置、装备、后台镇妖、已投药炉与时间戳', () => {
     const base = createInitialState(1000);
     const state: GameState = { ...base, soundEnabled: false, screenShakeEnabled: false, realmIndex: 4,
+      towerAuto: { ...base.towerAuto, mode: 'farm', currentWave: 9, blockedBossWave: 10, progressSec: 18 },
       inheritedRelicIds: ['relic_wooden_sword'], inheritedStarCores: ['sword_core'], inheritedSpiritFire: 'moon',
       inheritedCurios: ['merchant_weights'], phantomRelicIds: ['relic_wooden_sword'],
       starterReplicaIds: ['tech_qingyun_sword'], discoveredSpiritFires: ['moon', 'thunder'],
@@ -28,8 +29,9 @@ describe('V19 存档', () => {
   });
 
   it('读取时清除临时结算并钳制未来时间戳', () => {
-    const saved = { ...createInitialState(5000), refiningResult: { success: true } };
-    expect(parseSave(JSON.stringify(saved), 3000)).toMatchObject({ lastSavedAt: 3000, refiningResult: null });
+    const { towerAuto, ...oldSave } = createInitialState(5000);
+    const saved = { ...oldSave, refiningResult: { success: true } };
+    expect(parseSave(JSON.stringify(saved), 3000)).toMatchObject({ lastSavedAt: 3000, refiningResult: null, towerAuto });
   });
 
   it('备份码往返保留中文', () => {
