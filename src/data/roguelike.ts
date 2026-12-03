@@ -46,6 +46,16 @@ export const ROGUELIKE_BOONS: RoguelikeBoon[] = [
   { id: 'boon_twilight', name: '故剑余辉', rarity: 'epic', archetype: 'universal', description: '剑伤 ×1.32，神通 ×1.32，暴击倍率 +0.45。', effect: { swordDamageMore: 1.32, ultimateMore: 1.32, critMultFlat: .45 } },
   { id: 'boon_ink_pact', name: '玄灯借命', rarity: 'epic', archetype: 'universal', description: '斩妖回复气血，剑伤 ×1.28，每层额外回复 8% 气血。', effect: { swordDamageMore: 1.28, waveHeal: .08, triggers: ['combat_leech'] } },
   { id: 'boon_ascendant', name: '一步登玄', rarity: 'mythic', archetype: 'universal', description: '神通 ×1.5、剑伤 ×1.35、灵脉 ×1.3。', minWave: 12, effect: { ultimateMore: 1.5, swordDamageMore: 1.35, caveLaserMore: 1.3 } },
+  { id: 'boon_melee_whirl', name: '巨刃横空', rarity: 'epic', archetype: 'sword', form: 'heavy_melee', description: '横斩扩至 320°–360°，范围 +35%。', effect: {} },
+  { id: 'boon_melee_blood', name: '血战不退', rarity: 'epic', archetype: 'sword', form: 'heavy_melee', survival: true, description: '近战吸血翻倍，裂地第三斩破定翻倍。', effect: {} },
+  { id: 'boon_thunder_bounce', name: '九霄回链', rarity: 'epic', archetype: 'thunder', form: 'thunder_cast', description: '链电额外跳转 3 次，孤立妖王可回链 2 次。', effect: {} },
+  { id: 'boon_thunder_cloud', name: '雷云压顶', rarity: 'epic', archetype: 'thunder', form: 'thunder_cast', description: '雷云持续时间翻倍，雷伤 +45%。', effect: { thunderMore: 1.45 } },
+  { id: 'boon_venom_chain', name: '瘟潮连爆', rarity: 'epic', archetype: 'poison', form: 'venom_aura', description: '尸毒殉爆范围翻倍，传染时刷新毒层。', effect: {} },
+  { id: 'boon_venom_shell', name: '蛊甲护体', rarity: 'epic', archetype: 'poison', form: 'venom_aura', survival: true, description: '毒伤转化厚盾，毒环半径 +30%。', effect: {} },
+  { id: 'boon_orbit_aegis', name: '星壁截弹', rarity: 'epic', archetype: 'formation', form: 'orbit_array', survival: true, description: '星枢 +2（兵形至多 6 枢），截弹充能翻倍。', effect: {} },
+  { id: 'boon_orbit_twin', name: '双轨穿星', rarity: 'epic', archetype: 'formation', form: 'orbit_array', description: '站定聚阵后，齐发两束穿透星轨。', effect: {} },
+  { id: 'boon_sword_ring', name: '远剑近斩', rarity: 'epic', archetype: 'sword', form: 'flying_sword', description: '护身剑弧扩至周身，飞剑穿透 +2。', effect: {} },
+  { id: 'boon_sword_salvo', name: '万剑齐发', rarity: 'epic', archetype: 'sword', form: 'flying_sword', description: '剑意满层齐射持续时间翻倍。', effect: {} },
 ];
 
 export const BOON_MAP = Object.fromEntries(ROGUELIKE_BOONS.map((boon) => [boon.id, boon]));

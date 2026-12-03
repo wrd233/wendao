@@ -8622,3 +8622,6 @@ body { min-height: 0; }
   box-shadow: none;
 }
 .scene-seal { transition: opacity .2s ease; }
+
+.gear-form-seal { align-self: center; flex-shrink: 0; }
+.gear-form-detail { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }

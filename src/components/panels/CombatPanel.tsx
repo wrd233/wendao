@@ -1,3 +1,4 @@
+import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
 import { TOWER_EVENT_BOON_LABELS } from '../../data/towerEvents';
 import { memo, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
@@ -91,6 +92,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
   const karma = useGameStore(useShallow(karmaBattleProfile));
   const relicLimit = useGameStore(relicSlots);
   const equippedRelics = useGameStore((s) => s.equippedRelics);
+  const formName = useGameStore((s) => COMBAT_FORMS[resolveCombatForm(s).id].name);
   const encounter = hud.encounter;
   const eventOffer = hud.pausedForBoon ? null : hud.towerEvent;
   const eventFlash = useMilestoneFlash(hud.encounterOutcome);
@@ -216,6 +218,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
       <span className="ink-tag" title={segment.title}>{TOWER_BIOMES[segment.biome].name}</span>
       <span className="ink-tag ink-tag-gold">第 {hud.running ? hud.wave : entry} 层</span>
+      <span className="ink-tag ink-tag-jade">兵形 · {formName}</span>
       {hud.running && eventBoons.length > 0 && (
         <span className="ink-tag ink-tag-jade tower-event-boons" title={eventBoons.join(' · ')}
           aria-label={`本趟奇遇增益：${eventBoons.join('、')}`}>

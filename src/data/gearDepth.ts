@@ -100,7 +100,7 @@ export const CORE_TECHNIQUE_SECRETS: Record<string, CoreTechniqueSecret> = {
       },
       b: {
         name: '一剑破天',
-        desc: '巨剑破定：剑伤 ×1.30，擂台与妖王破定效率 +50%。',
+        desc: '巨剑破定：剑伤 ×1.30，擂台与妖王破定效率 +50%。主修至大成时化为斩岳近战。',
         modifiers: [m('tb_qy_b1', '一剑破天', 'swordDamage', 'more', 1.30)],
         flags: { poiseMult: 1.5 },
       },
@@ -150,9 +150,9 @@ export const CORE_TECHNIQUE_SECRETS: Record<string, CoreTechniqueSecret> = {
     apexFlags: { poisonRadius: 138, poiseBonus: .5 },
     branches: {
       a: {
-        name: '蚀骨永续',
-        desc: '毒伤 ×1.38，飞剑附毒与毒域伤害显著放大。',
-        modifiers: [m('tb_ps_a1', '蚀骨永续', 'poisonDamageMultiplier', 'more', 1.38)],
+        name: '蚀骨毒域',
+        desc: '毒伤 ×1.38，飞剑附毒与毒域伤害显著放大。主修至大成时化为千蛊瘟域。',
+        modifiers: [m('tb_ps_a1', '蚀骨毒域', 'poisonDamageMultiplier', 'more', 1.38)],
       },
       b: {
         name: '毒甲反刺',

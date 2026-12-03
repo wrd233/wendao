@@ -1,3 +1,4 @@
+import { COMBAT_FORMS, relicCombatForm } from '../../engine/combat/combatForm';
 import { gearCombosUnlocked, gearRefiningUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
@@ -188,6 +189,8 @@ export function GearPanel() {
   const selectedSet = sheet?.startsWith('gear:set:') ? GEAR_SET_MAP[sheet.slice('gear:set:'.length)] : undefined;
   const selectedCombo = TECHNIQUE_COMBOS.find(({ id }) => sheet === `gear:combo:${id}`);
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
+  const relicForm = relic && relicCombatForm(relic.id);
+  const formName = COMBAT_FORMS[stats.combatForm.id].name;
   const pendingRoll = state.pendingRelicRoll;
   const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
   const reforgePrice = relic && setAndRefineUnlocked ? reforgeCost(relic.id, state) : null;
@@ -401,6 +404,8 @@ export function GearPanel() {
               })}
             </div>
 
+            <span className="ink-tag ink-tag-jade gear-form-seal">兵形 · {formName}</span>
+
             <div className="loadout-group gear-tech-slots" aria-label="功法槽">
               {Array.from({ length: techniqueLimit }, (_, index) => {
                 const item = TECHNIQUE_MAP[state.equippedTechniques[index]];
@@ -597,6 +602,11 @@ export function GearPanel() {
           eyebrow={`${RANK_NAMES[relic.rarity]} · ${SLOT_LABEL[relic.slot]} · ${ARCHETYPE_LABEL[relic.archetype]}`}
         >
           <SheetItem glyph={relicGlyph(relic)}>
+            {relicForm && <p className="gear-form-detail">
+              <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
+              {relic.slot !== 'weapon' && <small>需配同流派主修功法与通用主兵</small>}
+              {state.equippedRelics.includes(relic.id) && <small>当前 · {formName}</small>}
+            </p>}
             <p>{relic.description}</p>
             {relic.legendaryEffect && (
               <p className="gear-legendary-line">

@@ -1,3 +1,4 @@
+import { resolveCombatForm } from './combat/combatForm';
 import { singularityActive } from '../data/singularities';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { singularityMultiplier } from './singularityEngine';
@@ -5,7 +6,7 @@ import { hasGreaterMeridianRoute } from './meridianEngine';
 import { softcap } from './mathCurves';
 import { chiefDiscipleCombat, elderCombat } from './sectEngine';
 import { activeTechniqueCombat, natalIdleResonanceCount, natalSpiritCombat } from './gearDepthEngine';
-import { activeGearSets, gearCombat } from './gearSetEngine';
+import { gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
 import { realmForce } from '../data/heartDemon';
@@ -68,7 +69,7 @@ export function computeDerivedStats(
   caveEval = evaluateGameCave(state),
 ): DerivedStats & { combatLayers: CombatLayers } {
   const { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
-    baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny } = computeAttributeBasis(state, caveEval);
+    baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets: sets } = computeAttributeBasis(state, caveEval);
   const baseStyle = combatStyle(state);
   const style = hasGreaterMeridianRoute(state, 'thunder') ? { ...baseStyle, rageRate: baseStyle.rageRate * 1.25 } : baseStyle;
   const active = new Set(caveEval.formations.map(({ id }) => id));
@@ -87,7 +88,6 @@ export function computeDerivedStats(
   const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;
   const { qiPower, physique, swordDao, spiritSense, fortune, karmaBane } = attributes;
   const star = (id: Parameters<typeof hasConstellation>[1]) => hasConstellation(state, id);
-  const sets = activeGearSets(state);
   const gear = gearCombat(state, sets);
   if (hasTalent(state, 'cave_apex')) gear.starChain = true;
   if (hasTalent(state, 'alchemy_apex')) gear.toxin += .2;
@@ -195,6 +195,7 @@ export function computeDerivedStats(
     activeTriggers,
     gear,
     natalSpirit,
+    combatForm: resolveCombatForm(state, sets),
     techCombat,
     chief: chiefDiscipleCombat(state),
     singularities: {

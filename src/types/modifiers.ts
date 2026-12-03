@@ -75,6 +75,7 @@ export interface TriggerRule {
 }
 
 export interface DerivedStats {
+  combatForm: import('../engine/combat/combatForm').CombatForm;
   attributes: SixAttributes;
   playerHealthMultiplier: number;
   playerDamageReduction: number;

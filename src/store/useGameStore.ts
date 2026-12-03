@@ -1635,9 +1635,14 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const firstBossDefeat = wave > state.towerTokenWave;
     const core = TOWER_STAR_CORES[wave];
     const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
-    if (!patch && !firstBossDefeat && !core && !rekindleLotus) return;
+    const cleaver = wave === 5 && (!state.ownedRelics.includes('relic_iron_cleaver') ||
+      state.phantomRelicIds.includes('relic_iron_cleaver'))
+      ? collectRelics(state, ['relic_iron_cleaver']) : null;
+    if (!patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver) return;
     set({
       ...patch,
+      ...cleaver,
+      ...(cleaver ? { logs: [makeLog('loot', '锁妖塔第 5 层 · 斩获【玄铁重刀】！'), ...(patch?.logs ?? state.logs)].slice(0, 40) } : {}),
       ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
       ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
       ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) } : {}),

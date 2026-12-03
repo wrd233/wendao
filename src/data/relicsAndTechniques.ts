@@ -209,6 +209,11 @@ const LEGACY_RELICS: Omit<RelicConfig, 'slot'>[] = [
     ],
     bridgeEffect: 'cave_qi_to_laser',
   },
+  {
+    ...relic('iron_cleaver', '玄铁重刀', 'rare', 'sword', 5, '筑基重兵。装入武器位化作斩岳近战，横扫破定并汲取气血。',
+      [['swordDamage', 'flat', 22], ['swordAttackSpeed', 'additive', .12]]),
+    acquisition: '斩杀锁妖塔第 5 层妖王，或在仙坊问剑寻宝取得',
+  },
   relic('silk_sword', '流莹丝剑', 'rare', 'sword', 4, '飞剑伤害和攻速提高。',
     [['swordDamage', 'flat', 16], ['swordAttackSpeed', 'additive', .18]]),
   relic('earth_seal', '坤元玉印', 'rare', 'formation', 7, '温养神识，增益灵脉光束。',
@@ -287,7 +292,7 @@ const LEGACY_RELICS: Omit<RelicConfig, 'slot'>[] = [
 ];
 
 const LEGACY_SLOTS: Record<string, RelicConfig['slot']> = {
-  wooden_sword: 'weapon', venom_gourd: 'artifact', star_cannon: 'artifact', silk_sword: 'weapon',
+  wooden_sword: 'weapon', iron_cleaver: 'weapon', venom_gourd: 'artifact', star_cannon: 'artifact', silk_sword: 'weapon',
   earth_seal: 'artifact', wood_token: 'ornament', water_mirror: 'armor', sun_furnace: 'artifact',
   cloud_sword: 'weapon', spider_ring: 'ornament', ink_lantern: 'artifact', roaring_sword: 'weapon',
   thunder_box: 'artifact', moon_bell: 'ornament', star_sail: 'armor', wandering_seal: 'artifact',

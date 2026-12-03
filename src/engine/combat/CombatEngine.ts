@@ -1,3 +1,4 @@
+import { applyFormBoons, COMBAT_FORMS, ARRAY_FOCUS_TIME, beamTouches, combatAngle, formDistance, insideSweep, MELEE_WAVE_DISTANCE, orbitNodes, SWORD_GUARD_DISTANCE, VENOM_AWAKEN_TOXICITY } from './combatForm';
 import { rollTowerEvent, type TowerEventOffer, type TowerEventReward } from '../../data/towerEvents';
 import { TOWER_BOSS_INTERVAL } from '../../data/gacha';
 import { specialTowerFloor, SPECIAL_TOWER_FLOORS, type SpecialTowerFloor } from '../../data/roguelike';
@@ -21,8 +22,8 @@ import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
 import type { BossHazard } from './bossHazards';
-import { canvasTextPoint, drawArenaDrift, drawEnemy, drawEnemyShots, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
-import type { EnemyShot, InkParticle } from './InkRenderer';
+import { canvasTextPoint, drawArenaDrift, drawEnemy, drawEnemyShots, drawFormInk, drawOrbitArray, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
+import type { EnemyShot, FormInk, InkParticle } from './InkRenderer';
 import { AUTO_REROLL_BELOW, chooseEncounterForAuto, chooseTowerEventForAuto, scoreBoonForAuto, damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
 
@@ -38,6 +39,8 @@ interface Enemy {
   summoned: boolean;
   hitFlash: number;
   erosion?: number;
+  shock?: number;
+  venom?: { stacks: number; until: number };
   telegraphCooldown: number;
 }
 
@@ -48,6 +51,7 @@ interface TowerBoss {
   enraged: boolean;
   phaseGuard: number;
   stagger: number;
+  formPoise?: number;
   casts: number;
   firstHit: boolean;
 }
@@ -69,10 +73,14 @@ interface SwordProj {
   targetId: number;
   heavy?: boolean;
   pierced?: number[];
+  pierceLimit?: number;
+  crescent?: string;
+  straight?: boolean;
 }
 
 interface VisualEffect {
-  kind: 'thunder' | 'poison_nova' | 'laser_beam' | 'sword_rain' | 'ultimate_ring';
+  ink?: FormInk;
+  kind: 'form' | 'thunder' | 'poison_nova' | 'laser_beam' | 'sword_rain' | 'ultimate_ring';
   x: number;
   y: number;
   tx?: number;
@@ -139,6 +147,7 @@ const DAMAGE_NUMBER_LIFE = .55;
 const DAMAGE_MERGE_WINDOW = .16;
 
 interface CombatStats {
+  form: DerivedStats['combatForm'];
   swordDamage: number;
   swordCount: number;
   swordSpeed: number;
@@ -244,6 +253,19 @@ export class CombatEngine {
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
+  private formTime = 0;
+  private meleeSwings = 0;
+  private woundedUntil = 0;
+  private guardUntil = 0;
+  private salvoUntil = 0;
+  private lastTribulation = -Infinity;
+  private thunderCloudUntil = 0;
+  private cloudPulse = 0;
+  private venomPulse = 0;
+  private orbitPulse = 0;
+  private standTime = 0;
+  private starsInOrbit: Vec2[] = [];
+  private strikePause = 0;
   private medicine = NO_MEDICINE;
   private furyLeft = 0;
   private savedByPill = false;
@@ -382,6 +404,10 @@ export class CombatEngine {
     this.playerTrail = [];
     this.velocity = { x: 0, y: 0 };
     this.attackTimer = 0;
+    this.formTime = this.meleeSwings = this.woundedUntil = this.guardUntil = this.salvoUntil = 0;
+    this.thunderCloudUntil = this.cloudPulse = this.venomPulse = this.orbitPulse = this.standTime = this.strikePause = 0;
+    this.lastTribulation = -Infinity;
+    this.starsInOrbit = [];
     this.laserTimer = 0;
     this.sectTimer = 1.8;
     this.invulnTimer = 0;
@@ -392,10 +418,10 @@ export class CombatEngine {
     this.damageRolling = 0;
     this.dpsEstimate = 0;
     this.particles = [];
-    const profile = this.callbacks.getProfile();
+    const stats = this.callbacks.getStats();
+    const profile = this.runProfile(stats.combatForm.id);
     const styles = profile.archetypes.filter((style) => style !== 'universal');
     this.ascended = profile.ascended === true;
-    const stats = this.callbacks.getStats();
     this.robeStyle = stats.talentCombat.bodyApex ? 'body' :
       styles.reduce<NonNullable<typeof this.robeStyle>>((best, style) =>
         styles.filter((tag) => tag === style).length > styles.filter((tag) => tag === best).length ? style : best, 'body');
@@ -507,7 +533,7 @@ export class CombatEngine {
 
   public rerollBoons(): void {
     if (!this.isChoosing() || this.encounter || this.rerollsUsed >= this.rerollsAllowed || !this.hasRerollChoice) return;
-    const fresh = rollBoonChoices(this.wave, this.callbacks.getProfile(), [...this.activeBoons, ...this.pendingBoonChoices]);
+    const fresh = rollBoonChoices(this.wave, this.runProfile(), [...this.activeBoons, ...this.pendingBoonChoices]);
     if (!fresh.length) return;
     this.pendingBoonChoices = [...fresh, ...this.pendingBoonChoices.slice(0, 3 - fresh.length)];
     this.rerollsUsed += 1;
@@ -537,9 +563,13 @@ export class CombatEngine {
     return true;
   }
 
+  private runProfile(form = this.statsCache?.stats.form.id ?? this.callbacks.getStats().combatForm.id): CombatProfile {
+    return { ...this.callbacks.getProfile(), combatForm: form };
+  }
+
   private autoChoiceContext() {
     return {
-      profile: this.callbacks.getProfile(),
+      profile: this.runProfile(),
       boons: this.activeBoons,
       health: this.playerHp / this.playerMaxHp,
     };
@@ -605,7 +635,7 @@ export class CombatEngine {
 
   private openBoonChoices(): void {
     this.autoRerolled = false;
-    const profile = this.callbacks.getProfile();
+    const profile = this.runProfile();
     this.rerollsAllowed = profile.boonRerolls ?? 0;
     this.pendingBoonChoices = rollBoonChoices(this.wave, profile, this.activeBoons);
     if (this.maxWaveReached === this.wave && this.specialFloor === 'altar') {
@@ -614,7 +644,7 @@ export class CombatEngine {
       this.pendingBoonChoices = [...new Map([...exalted, ...this.pendingBoonChoices].map((boon) => [boon.id, boon])).values()].slice(0, 3);
     }
     this.hasRerollChoice = this.rerollsAllowed > this.rerollsUsed &&
-      hasRerollChoice(this.wave, this.activeBoons, this.pendingBoonChoices);
+      hasRerollChoice(this.wave, profile, this.activeBoons, this.pendingBoonChoices);
     this.pausedForBoon = this.pendingBoonChoices.length > 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
   }
@@ -784,6 +814,7 @@ export class CombatEngine {
     }
 
     const stats = {
+      form: applyFormBoons(base.combatForm, this.activeBoons),
       swordDamage,
       swordCount: base.style?.heavySword ? 1 : Math.min(16, Math.floor(swordCount)),
       swordSpeed: Math.min(12, swordSpeed * (1 + swordSpeedAdditive)),
@@ -830,7 +861,8 @@ export class CombatEngine {
 
     const fighting = this.isFighting();
     if (fighting) {
-      this.update(dt);
+      if (this.strikePause > 0) this.strikePause -= dt;
+      else this.update(dt);
     } else if (!this.suspended && this.isChoosing() && this.controlMode === 'auto_pilot') {
       const before = Math.ceil(this.autoChoiceTimeLeft);
       this.autoChoiceTimeLeft = Math.max(0, this.autoChoiceTimeLeft - dt);
@@ -898,10 +930,10 @@ export class CombatEngine {
     const natalSpirit = stats.natalSpirit;
     if (natalSpirit && (this.natalSpiritTimer += dt) >= natalSpirit.interval) {
       this.natalSpiritTimer -= natalSpirit.interval;
-      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      const origin = this.spiritPosition();
+      const target = this.findNearestEnemy(origin.x, origin.y);
       if (target) {
-        this.addEffect({ kind: 'sword_rain', x: target.x, y: target.y, radius: 52, life: .34, maxLife: .34 });
-        this.damageEnemy(target, stats.swordDamage * natalSpirit.damageScale, true, 'true', '#f4d58d', stats);
+        this.formAttack(stats, origin, target, natalSpirit.damageScale);
         this.masteryAcc += 1.5;
       }
     }
@@ -935,7 +967,11 @@ export class CombatEngine {
       this.furyLeft = Math.max(0, this.furyLeft - dt);
       if (!this.furyLeft) this.statsCache = undefined;
     }
+    this.formTime += dt;
+    const previous = this.player;
     this.updatePlayerMovement(dt, stats);
+    this.standTime = stats.form.id === 'orbit_array' && previous === this.player && this.telegraphs.every((hazard) =>
+      hazardClearance(hazard, this.player, Math.max(0, hazard.windup - hazard.timer)) > 12) ? this.standTime + dt : 0;
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
 
     // 2. 刷怪逻辑
@@ -955,15 +991,18 @@ export class CombatEngine {
       }
     }
 
-    // 3. 自动御剑发射
+    this.advanceForm(dt, stats);
     this.attackTimer -= dt;
     if (this.attackTimer <= 0 && this.enemies.size > 0) {
-      this.fireSwords(stats);
-      this.attackTimer = 1 / Math.max(0.4, stats.swordSpeed);
+      const target = this.findNearestEnemy(this.player.x, this.player.y)!;
+      this.formAttack(stats, this.player, target);
+      const cadence = stats.form.id === 'heavy_melee' ? (this.bloodRage ? .72 : .94) :
+        stats.form.id === 'orbit_array' ? 1.28 : stats.form.id === 'venom_aura' ? 1.12 : 1;
+      this.attackTimer = Math.max(.16, cadence / Math.max(.4, stats.swordSpeed));
     }
 
     // 4. 黑科技：洞府灵脉星轨光束自动扫射
-    if (stats.caveLaserDps > 1 && this.enemies.size > 0) {
+    if (stats.form.id !== 'orbit_array' && stats.caveLaserDps > 1 && this.enemies.size > 0) {
       this.laserTimer -= dt;
       if (this.laserTimer <= 0) {
         this.laserTimer = 0.45;
@@ -1024,7 +1063,7 @@ export class CombatEngine {
       }
       // 轻度追踪最近敌人
       const target = this.enemies.get(p.targetId) ?? this.findNearestEnemy(p.x, p.y, p.pierced);
-      if (target) {
+      if (target && !p.straight) {
         const dx = target.x - p.x;
         const dy = target.y - p.y;
         const dist = Math.hypot(dx, dy) || 1;
@@ -1043,9 +1082,10 @@ export class CombatEngine {
 
       // 碰撞检测
       for (const enemy of this.enemies.values()) {
-        if (p.pierced?.includes(enemy.id) || distanceSquared(p.x, p.y, enemy.x, enemy.y) > (enemy.radius + 9) ** 2) continue;
+        if (p.pierced?.includes(enemy.id) || distanceSquared(p.x, p.y, enemy.x, enemy.y) > (enemy.radius + (p.crescent ? 23 : 9)) ** 2) continue;
         this.hitWithSword(enemy, p, stats);
-        if (p.pierced && p.pierced.length < 3) {
+        if (p.crescent) this.strikePoise(enemy, 1);
+        if (p.pierced && p.pierced.length < (p.pierceLimit ?? 3)) {
           p.pierced.push(enemy.id);
           p.targetId = 0;
         } else this.projectiles.splice(i, 1);
@@ -1297,6 +1337,11 @@ export class CombatEngine {
       shot.x += shot.vx * dt;
       shot.y += shot.vy * dt;
       shot.life -= dt;
+      if (this.starsInOrbit.some((node) => distanceSquared(node.x, node.y, shot.x, shot.y) <= (shot.radius + 10) ** 2)) {
+        this.ultimateCharge = Math.min(100, this.ultimateCharge + stats.form.orbit.charge);
+        this.formInk({ art: 'quake', ...shot, radius: 24, color: COMBAT_FORMS.orbit_array.color }, .24);
+        return false;
+      }
       if (distanceSquared(this.player.x, this.player.y, shot.x, shot.y) <= (shot.radius + 10) ** 2) {
         if (this.invulnTimer <= 0 && this.running) this.damagePlayer(shot.damage, stats);
         return false;
@@ -1306,12 +1351,12 @@ export class CombatEngine {
   }
 
   private updatePlayerMovement(dt: number, stats: CombatStats): void {
-    const moveSpeed = (this.controlMode === 'auto_pilot' ? 193 : 228) * (1 + .45 * this.medicine.wind + (stats.style?.affixWind ?? 0));
+    const moveSpeed = (this.controlMode === 'auto_pilot' ? 193 : 228) * (this.controlMode === 'auto_pilot' && stats.form.id === 'heavy_melee' ? 1.18 : 1) * (1 + .45 * this.medicine.wind + (stats.style?.affixWind ?? 0));
     let target = this.cursorTarget;
     if (this.controlMode === 'auto_pilot') {
       this.autoPlanTimer -= dt;
       if (this.autoPlanTimer <= 0) {
-        this.autoTarget = this.autoKiteTarget(moveSpeed);
+        this.autoTarget = this.autoKiteTarget(moveSpeed, stats.form.id);
         this.autoPlanTimer = .065;
       }
       target = this.autoTarget;
@@ -1339,7 +1384,7 @@ export class CombatEngine {
     };
   }
 
-  private autoKiteTarget(moveSpeed: number): Vec2 {
+  private autoKiteTarget(moveSpeed: number, form: CombatStats['form']['id']): Vec2 {
     let orbit: DropOrb | null = null;
     let orbDistance = Infinity;
     for (const orb of this.orbs) {
@@ -1351,6 +1396,9 @@ export class CombatEngine {
     }
     const center = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
     const preferred = orbit ?? center;
+    const focus = this.findNearestEnemy(this.player.x, this.player.y);
+    const distanceGoal = formDistance(form);
+    const tangent = focus ? combatAngle(focus, this.player) + Math.PI / 2 : 0;
     const distanceTo = (a: Vec2, b: Vec2) => Math.hypot(a.x - b.x, a.y - b.y);
 
     const safety = (point: Vec2, future: number) => {
@@ -1363,10 +1411,13 @@ export class CombatEngine {
         score += Math.min(0, clearance - 24) * 6 * urgency;
       }
       const enemy = this.findNearestEnemy(point.x, point.y);
-      if (enemy) score += Math.min(0, distanceTo(point, enemy) - 105) * 2.4;
+      if (enemy && form !== 'heavy_melee') {
+        const safeDistance = form === 'venom_aura' ? 79 : form === 'orbit_array' ? 92 : 105;
+        score += Math.min(0, distanceTo(point, enemy) - safeDistance) * 2.4;
+      }
       for (const shot of this.enemyShots) {
         const distance = Math.sqrt(distanceSquared(point.x, point.y, shot.x + shot.vx * future, shot.y + shot.vy * future));
-        score += Math.min(0, distance - shot.radius - 25) * 5;
+        score += Math.min(0, distance - shot.radius - 25) * (form === 'heavy_melee' ? 1.7 : 5);
       }
       return score;
     };
@@ -1380,8 +1431,16 @@ export class CombatEngine {
         y: this.player.y + Math.sin(angle) * stride,
       });
       const midpoint = { x: (endpoint.x + this.player.x) / 2, y: (endpoint.y + this.player.y) / 2 };
-      const score = safety(endpoint, 0.29) + safety(midpoint, 0.145) * 0.7
-        - distanceTo(endpoint, preferred) * 0.25 - distanceTo(endpoint, center) * 0.09;
+      let score = safety(endpoint, .29) + safety(midpoint, .145) * .7
+        - distanceTo(endpoint, preferred) * .25 - distanceTo(endpoint, center) * .09;
+      if (focus && form !== 'flying_sword') {
+        const weight = form === 'heavy_melee' ? 1.55 : form === 'venom_aura' ? 1.05 : .38;
+        score -= Math.abs(distanceTo(endpoint, focus) - distanceGoal) * weight;
+        if (form === 'venom_aura') score += Math.cos(angle - tangent) * stride * .37;
+        if (form === 'orbit_array' && stride === 0) score += 24;
+      } else if (focus && form === 'flying_sword') {
+        score -= Math.max(0, distanceGoal - distanceTo(endpoint, focus)) * .19;
+      }
       if (score > bestScore) {
         best = endpoint;
         bestScore = score;
@@ -1436,17 +1495,284 @@ export class CombatEngine {
     }
   }
 
-  private fireSwords(stats: CombatStats): void {
-    const heavy = stats.style?.heavySword;
-    if (heavy && this.projectiles.length) return;
+  private get bloodRage() {
+    return this.playerHp < this.playerMaxHp * .5 || this.formTime < this.woundedUntil;
+  }
+
+  private get arrayFocused() {
+    return this.standTime >= ARRAY_FOCUS_TIME;
+  }
+
+  private spiritPosition(): Vec2 {
+    return { x: this.player.x - 25, y: this.player.y - 22 +
+      (this.reducedMotion ? 0 : Math.sin(this.formTime * 4) * 5) };
+  }
+
+  private formInk(ink: FormInk, life = .36) {
+    this.addEffect({ kind: 'form', ink, x: ink.x, y: ink.y, life, maxLife: life });
+  }
+
+  private strikePoise(enemy: Enemy, mult: number) {
+    const boss = this.bosses.get(enemy.id);
+    if (!boss || boss.phaseGuard > 0 || boss.introLeft > 0 || boss.stagger > 0) return;
+    boss.formPoise = (boss.formPoise ?? 0) + mult;
+    if (boss.formPoise < 10) return;
+    boss.formPoise = 0;
+    boss.stagger = .8;
+    this.telegraphs = this.telegraphs.filter((hazard) => hazard.owner !== enemy.id || hazard.timer >= hazard.windup);
+    this.announceLaw(enemy, '破定', '#ffe9b0');
+    inkSynth.playClash();
+  }
+
+  private activateSalvo(stats: CombatStats) {
+    if (this.salvoUntil > this.formTime) return;
+    this.swordIntentStacks = 0;
+    this.salvoUntil = this.formTime + stats.form.sword.salvoSeconds;
+    this.announceLaw(this.player, '万剑归宗', COMBAT_FORMS.flying_sword.color);
+    this.formInk({ ...this.player, art: 'sweep', radius: 82, color: COMBAT_FORMS.flying_sword.color });
+  }
+
+  private pushEnemy(enemy: Enemy, origin: Vec2, force: number) {
+    if (enemy.kind === 'boss') {
+      this.strikePoise(enemy, 1);
+      return;
+    }
+    const angle = combatAngle(origin, enemy);
+    Object.assign(enemy, this.clampToArena({ x: enemy.x + Math.cos(angle) * force, y: enemy.y + Math.sin(angle) * force }));
+  }
+
+  private formAttack(stats: CombatStats, origin: Vec2, target: Enemy, scale = 1) {
+    const { form } = stats;
+    const main = origin === this.player;
+    const angle = combatAngle(origin, target);
+    const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
+    const power = stats.swordDamage * scale;
+    const color = COMBAT_FORMS[form.id].color;
+    switch (form.id) {
+      case 'flying_sword': {
+        if (!stats.swordCount && main) break;
+        if (main && distance < SWORD_GUARD_DISTANCE && this.guardUntil <= this.formTime) {
+          this.guardUntil = this.formTime + 1.25;
+          this.formInk({ ...origin, art: 'sweep', color, radius: SWORD_GUARD_DISTANCE, arc: form.sword.guardArc, angle });
+          for (const enemy of [...this.enemies.values()]) {
+            if (!insideSweep(origin, enemy, angle, SWORD_GUARD_DISTANCE, form.sword.guardArc)) continue;
+            const damage = power * form.sword.guardDamage * stats.critMult;
+            this.hitWithSword(enemy, { damage, critDamage: damage, critCount: 1 }, stats);
+            if (enemy.hp > 0) this.pushEnemy(enemy, origin, 40);
+          }
+        }
+        if (this.enemies.size) this.fireSwords(stats, origin, target.hp > 0 ? target : this.findNearestEnemy(origin.x, origin.y)!, power, main && this.salvoUntil > this.formTime);
+        break;
+      }
+      case 'heavy_melee': {
+        const raging = this.bloodRage;
+        const tone = raging ? '#f17467' : color;
+        const radius = form.melee.radius * (raging ? 1.35 : 1);
+        const crit = Math.random() < stats.critChance;
+        const damage = power * Math.max(1, stats.swordCount ** .74) * (crit ? stats.critMult : 1);
+        inkSynth.playSwordSwing();
+        if (distance > MELEE_WAVE_DISTANCE || distance > radius + 27 + target.radius) {
+          const { x, y } = origin;
+          if (this.projectiles.length < MAX_SWORDS) this.projectiles.push({
+            x, y, tailX: x, tailY: y, bendX: x, bendY: y, vx: Math.cos(angle) * 550, vy: Math.sin(angle) * 550,
+            life: 1.65, damage: damage * .68, count: 1, critCount: Number(crit), critDamage: crit ? damage * .68 : 0,
+            targetId: target.id, straight: true, crescent: tone, pierced: [], pierceLimit: 3,
+          });
+          break;
+        }
+        const quake = main && ++this.meleeSwings % 3 === 0;
+        // Keep the sweep's actual reach consistent with the ink edge. The blade's tip reaches a retreating target.
+        const tip = { x: origin.x + Math.cos(angle) * 27, y: origin.y + Math.sin(angle) * 27 };
+        this.formInk({ ...tip, art: 'sweep', color: tone, radius, arc: form.melee.arc, angle });
+        if (quake) this.formInk({ ...tip, art: 'quake', color: tone, radius: radius * 1.23 }, .43);
+        let lands = 0;
+        for (const enemy of [...this.enemies.values()]) {
+          if (!insideSweep(tip, enemy, angle, radius + enemy.radius, form.melee.arc) &&
+              !(quake && distanceSquared(tip.x, tip.y, enemy.x, enemy.y) <= (radius * 1.23) ** 2)) continue;
+          this.strikePoise(enemy, form.melee.poise * (quake ? 1.5 * form.melee.quakePoise : 1));
+          this.hitWithSword(enemy, { damage, critCount: Number(crit), critDamage: crit ? damage : 0 }, stats);
+          if (quake) this.damageEnemy(enemy, damage * .65, crit, 'true', tone, stats);
+          lands++;
+        }
+        if (lands && main) {
+          this.playerHp = Math.min(this.playerMaxHp, this.playerHp +
+            Math.min(3, lands) * Math.min(this.playerMaxHp, damage) * form.melee.leech * (raging ? 2.1 : 1));
+          this.strikePause = this.reducedMotion ? 0 : quake ? .035 : .018;
+          this.addShake(quake ? 5.6 : 2.6);
+        }
+        break;
+      }
+      case 'thunder_cast': {
+        const strike = power * Math.max(1, stats.swordCount ** .72) * stats.thunderMult * .68;
+        const struck = [target.id];
+        this.formInk({ ...target, art: 'bolt', color, radius: 5 });
+        this.formThunderHit(target, strike, stats);
+        let previous = target;
+        for (let hop = 0; hop < form.thunder.jumps; hop++) {
+          const next = this.findNearestEnemy(previous.x, previous.y, struck);
+          if (!next || distanceSquared(previous.x, previous.y, next.x, next.y) > 215 ** 2) break;
+          this.formInk({ ...previous, art: 'chain', to: { x: next.x, y: next.y }, color, radius: 3 }, .29);
+          this.formThunderHit(next, strike * .83 ** (hop + 1), stats);
+          struck.push(next.id);
+          previous = next;
+        }
+        if (struck.length === 1 && target.kind === 'boss') {
+          for (let bounce = 0; bounce < form.thunder.returns && target.hp > 0; bounce++) {
+            this.formInk({ x: target.x + (bounce ? 59 : -50), y: target.y - 36, art: 'chain', to: { ...target }, color, radius: 3 });
+            this.formThunderHit(target, strike * .46, stats);
+          }
+        }
+        if (main && distance < 88 && this.guardUntil <= this.formTime) {
+          this.guardUntil = this.formTime + 1.5;
+          this.formInk({ ...origin, art: 'quake', color, radius: 93 });
+          for (const enemy of [...this.enemies.values()]) {
+            if (distanceSquared(origin.x, origin.y, enemy.x, enemy.y) > 93 ** 2) continue;
+            this.formThunderHit(enemy, strike * .44, stats);
+            if (enemy.hp > 0) this.pushEnemy(enemy, origin, 34);
+          }
+        }
+        this.playBattleThunder();
+        break;
+      }
+      case 'venom_aura': {
+        const radius = form.venom.radius * (this.venomAwakened(stats) ? 1.26 : 1);
+        const tone = this.venomAwakened(stats) ? '#b276dd' : color;
+        const cloudRadius = radius * (main ? 1 : .73);
+        const targetRadius = cloudRadius * .48;
+        const hasTargetRing = distance <= cloudRadius + targetRadius + 18;
+        this.formInk({ ...origin, art: 'venom', color: tone, radius: cloudRadius }, .58);
+        if (hasTargetRing) this.formInk({ ...target, art: 'venom', color: tone, radius: targetRadius }, .52);
+        const toxin = this.venomPower(stats) * scale;
+        for (const enemy of [...this.enemies.values()]) {
+          if (distanceSquared(origin.x, origin.y, enemy.x, enemy.y) > cloudRadius ** 2 &&
+              (!hasTargetRing || distanceSquared(target.x, target.y, enemy.x, enemy.y) > targetRadius ** 2)) continue;
+          this.infect(enemy, 1);
+          this.venomHit(enemy, toxin * .64, stats, tone);
+        }
+        break;
+      }
+      case 'orbit_array': {
+        // The natal weapon contributes a live, gilded hub to the same array.
+        if (!main) break;
+        const focused = this.arrayFocused;
+        const beams = focused ? form.orbit.beams : 1;
+        const damage = Math.max(power * Math.max(1, stats.swordCount ** .66) * .86, stats.caveLaserDps * .38);
+        const lead = this.starsInOrbit.reduce((nearest, node) =>
+          distanceSquared(node.x, node.y, target.x, target.y) < distanceSquared(nearest.x, nearest.y, target.x, target.y)
+            ? node : nearest, this.starsInOrbit[0]);
+        for (let i = 0; i < beams; i++) {
+          const from = i ? this.starsInOrbit.find((node) => node !== lead)! : lead;
+          const direction = combatAngle(from, target);
+          const to = { x: from.x + 960 * Math.cos(direction), y: from.y + 960 * Math.sin(direction) };
+          this.formInk({ ...from, art: 'beam', to, radius: focused ? 8 : 4, color }, .34);
+          for (const enemy of [...this.enemies.values()]) {
+            if (!beamTouches(from, to, enemy, enemy.radius + (focused ? 12 : 5))) continue;
+            this.damageEnemy(enemy, damage * (focused ? form.orbit.focus : 1) * (i ? .72 : 1), false, 'true', color, stats);
+          }
+        }
+        break;
+      }
+    }
+  }
+
+  private formThunderHit(enemy: Enemy, damage: number, stats: CombatStats) {
+    const color = COMBAT_FORMS.thunder_cast.color;
+    if (enemy.hp <= 0) return;
+    enemy.shock = (enemy.shock ?? 0) + 1;
+    this.damageEnemy(enemy, damage, false, 'true', color, stats);
+    if (enemy.hp <= 0 || enemy.shock < 5) return;
+    enemy.shock = 0;
+    this.formInk({ ...enemy, art: 'bolt', color, radius: 13 }, .49);
+    this.announceLaw(enemy, '九霄劫雷', color);
+    this.strikePoise(enemy, 4.5);
+    this.damageEnemy(enemy, damage * 2.6, true, 'true', '#f5dcff', stats);
+    if (this.formTime - this.lastTribulation < 6) this.thunderCloudUntil = this.formTime + stats.form.thunder.cloudSeconds;
+    this.lastTribulation = this.formTime;
+  }
+
+  private venomAwakened(stats: CombatStats) {
+    return stats.form.venom.awakened || stats.toxicity >= VENOM_AWAKEN_TOXICITY;
+  }
+
+  private venomPower(stats: CombatStats) {
+    return (stats.swordDamage * Math.max(1, stats.swordCount ** .65) +
+      effectiveToxicity(stats.toxicity, stats.laws.toxinThreshold) * .55 * stats.talents.spiritOutputMultiplier) * stats.poisonMult;
+  }
+
+  private infect(enemy: Enemy, stacks: number, refresh = false) {
+    const existing = enemy.venom && enemy.venom.until > this.formTime ? enemy.venom.stacks : 0;
+    enemy.venom = { stacks: Math.min(6, refresh ? Math.max(3, existing, stacks) : existing + stacks), until: this.formTime + 3 };
+  }
+
+  private venomHit(enemy: Enemy, damage: number, stats: CombatStats, tone: string, depth = 0) {
+    const before = enemy.hp;
+    const crit = !!stats.gear?.poisonNest && Math.random() < stats.critChance;
+    this.damageEnemy(enemy, damage * (crit ? stats.critMult : 1), crit, 'poison', tone, stats, depth);
+    const conversion = stats.form.venom.shield + (this.venomAwakened(stats) ? .09 : 0);
+    const cap = this.playerMaxHp * (stats.form.venom.shield ? .55 : .28);
+    if (conversion && before > enemy.hp && this.starBattle.shield < cap) {
+      this.starBattle.shield = Math.min(cap, this.starBattle.shield + (before - enemy.hp) * conversion);
+    }
+  }
+
+  private burstVenom(enemy: Enemy, stats: CombatStats, depth: number) {
+    const toxin = enemy.venom!;
+    const { venom } = stats.form;
+    const radius = venom.burstRadius * (this.venomAwakened(stats) ? 1.26 : 1);
+    const color = this.venomAwakened(stats) ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
+    const damage = this.venomPower(stats) * (.38 + .24 * toxin.stacks) * venom.burstScale * .78 ** depth;
+    this.formInk({ ...enemy, art: 'venom', color, radius }, .46);
+    this.addShake(2.4);
+    for (const other of [...this.enemies.values()]) {
+      if (other.hp <= 0 || distanceSquared(other.x, other.y, enemy.x, enemy.y) > radius ** 2) continue;
+      this.infect(other, Math.max(1, toxin.stacks - 1), venom.refresh);
+      this.venomHit(other, damage, stats, color, depth + 1);
+    }
+  }
+
+  private advanceForm(dt: number, stats: CombatStats) {
+    const { form } = stats;
+    if (form.id === 'orbit_array') {
+      this.starsInOrbit = orbitNodes(this.player, this.formTime, form.orbit.count + Number(!!stats.natalSpirit), this.arrayFocused);
+      if ((this.orbitPulse -= dt) <= 0) {
+        this.orbitPulse = .18;
+        for (const enemy of [...this.enemies.values()]) {
+          if (this.starsInOrbit.some((node) => distanceSquared(node.x, node.y, enemy.x, enemy.y) <= (16 + enemy.radius) ** 2)) {
+            this.damageEnemy(enemy, stats.swordDamage * .33, false, 'true', COMBAT_FORMS.orbit_array.color, stats);
+          }
+        }
+      }
+    } else if (this.starsInOrbit.length) this.starsInOrbit = [];
+    if (form.id === 'thunder_cast' && this.thunderCloudUntil > this.formTime && (this.cloudPulse -= dt) <= 0) {
+      this.cloudPulse = .55;
+      const color = COMBAT_FORMS.thunder_cast.color;
+      this.formInk({ x: this.player.x, y: this.player.y - 54, art: 'cloud', radius: 67, color }, .62);
+      const target = this.findNearestEnemy(this.player.x, this.player.y);
+      if (target && distanceSquared(target.x, target.y, this.player.x, this.player.y) < 290 ** 2) {
+        this.formInk({ ...target, art: 'bolt', color, radius: 7 });
+        this.formThunderHit(target, stats.swordDamage * stats.thunderMult * .85, stats);
+      }
+    }
+    if (form.id === 'venom_aura' && (this.venomPulse -= dt) <= 0) {
+      this.venomPulse = .44;
+      const color = this.venomAwakened(stats) ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
+      const tick = this.venomPower(stats) * .18;
+      for (const enemy of [...this.enemies.values()]) {
+        if (enemy.venom && enemy.venom.until > this.formTime) this.venomHit(enemy, tick * enemy.venom.stacks, stats, color);
+      }
+    }
+  }
+
+  private fireSwords(stats: CombatStats, origin: Vec2, primary: Enemy, power: number, salvo: boolean): void {
+    const count = salvo ? Math.min(16, stats.swordCount + 4) : origin === this.player ? stats.swordCount : 3;
+    const pierce = Math.max(stats.form.sword.pierce + (salvo ? 3 : 0), this.gearBattle.dragon > 0 ? 3 : 0);
     inkSynth.playSwordSwing();
-    const count = stats.swordCount;
     for (let i = 0; i < count; i++) {
-      const target = this.enemyAt(i % this.enemies.size)!;
+      const target = salvo || origin !== this.player ? primary : this.enemyAt(i % this.enemies.size)!;
       const red = this.gearBattle.redDash;
       this.gearBattle.redDash = false;
       const isCrit = red || Math.random() < stats.critChance;
-      const damage = stats.swordDamage * (red ? Math.max(3.5, stats.critMult) : isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
+      const damage = power * (salvo ? .50 : 1) * (red ? Math.max(3.5, stats.critMult) : isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
       if (this.projectiles.length === MAX_SWORDS) {
         const index = this.projectiles.length - 1 - i;
         let existing = this.projectiles[index];
@@ -1465,23 +1791,29 @@ export class CombatEngine {
         }
         continue;
       }
-      const spread = (i - (count - 1) / 2) * 0.14;
-      const angle = Math.atan2(target.y - this.player.y, target.x - this.player.x) + spread;
+      const spread = (i - (count - 1) / 2) * (salvo ? .09 : .14);
+      const angle = combatAngle(origin, target) + spread;
+      const curvedAngle = angle + (salvo ? 0 : i % 2 ? .25 : -.25);
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
-      const x = this.player.x + cos * 18;
-      const y = this.player.y + sin * 18;
+      const x = origin.x + cos * 18;
+      const y = origin.y + sin * 18;
       this.projectiles.push({
-        x, y, vx: cos * 460, vy: sin * 460, tailX: x, tailY: y, bendX: x, bendY: y,
+        x, y, vx: Math.cos(curvedAngle) * 460, vy: Math.sin(curvedAngle) * 460, tailX: x, tailY: y, bendX: x, bendY: y,
         life: 1.6,
         damage, count: 1, critCount: isCrit ? 1 : 0, critDamage: isCrit ? damage : 0,
-        targetId: target.id, heavy, pierced: this.gearBattle.dragon > 0 ? [] : undefined,
+        targetId: target.id, pierced: pierce ? [] : undefined, pierceLimit: pierce, straight: salvo,
       });
     }
   }
 
-  private hitWithSword(enemy: Enemy, sword: SwordProj, stats: CombatStats): void {
+  private hitWithSword(enemy: Enemy, sword: Pick<SwordProj, 'damage' | 'critCount' | 'critDamage'>, stats: CombatStats): void {
     const critical = sword.critCount > 0;
+    if (critical && stats.form.id === 'flying_sword' && this.salvoUntil <= this.formTime) {
+      const threshold = Math.max(3, 8 - (stats.techCombat?.swordIntentDrop ?? 0));
+      this.swordIntentStacks += sword.critCount;
+      if (this.swordIntentStacks >= threshold) this.activateSalvo(stats);
+    }
     if (stats.style?.stormChance && Math.random() < stats.style.stormChance) {
       this.spawnThunder(enemy, sword.damage * .52, stats);
       this.spawnThunder(enemy, sword.damage * .52, stats);
@@ -1581,6 +1913,7 @@ export class CombatEngine {
       this.masteryAcc += .4;
       const threshold = Math.max(3, (stats.talents.swordApex ? 5 : 8) - (stats.techCombat?.swordIntentDrop ?? 0));
       if (this.swordIntentStacks >= threshold && stats.triggers.has('intent_release_sword_rain')) {
+        if (stats.form.id === 'flying_sword') this.activateSalvo(stats);
         this.swordIntentStacks = 0;
         this.masteryAcc += 2.5;
         this.addEffect({
@@ -1645,7 +1978,7 @@ export class CombatEngine {
     if (boss && boss.phaseGuard > 0) return;
     const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) *
       (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
-    const wardBreak = kind === 'sword' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
+    const wardBreak = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss?.firstHit ? stats.style?.openingStrike ?? 1 : 1;
     const erosion = enemy.erosion ? 1.35 : 1;
@@ -1778,9 +2111,13 @@ export class CombatEngine {
       this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (isBoss ? 6 : enemy.summoned ? .5 : 1.5));
     }
 
+    if (stats.form.id === 'venom_aura' && enemy.venom && enemy.venom.until > this.formTime && chainDepth < MAX_CHAIN_DEPTH) {
+      this.burstVenom(enemy, stats, chainDepth);
+    }
+
     // 触发器：击杀毒爆传染！
     const toxicity = stats.toxicity;
-    if ((stats.style?.plague || (toxicity > 10 && stats.triggers.has('poison_explode_spread'))) && chainDepth < MAX_CHAIN_DEPTH) {
+    if ((!enemy.venom || stats.form.id !== 'venom_aura') && (stats.style?.plague || (toxicity > 10 && stats.triggers.has('poison_explode_spread'))) && chainDepth < MAX_CHAIN_DEPTH) {
       const mastery = stats.style?.plague || stats.triggers.has('poison_chain_mastery');
       const radius = mastery ? 132 : 96;
       const novaDmg = (stats.swordDamage + effectiveToxicity(toxicity, stats.laws.toxinThreshold) * .7 * stats.talents.spiritOutputMultiplier)
@@ -1814,7 +2151,11 @@ export class CombatEngine {
 
   private damagePlayer(amount: number, stats: CombatStats): void {
     const danger = this.segment.abyss?.threat.danger ?? 1;
-    const damage = amount * this.enemyAttack * danger * (1 + .009 * Math.max(0, this.wave - 12)) * (1 - stats.damageReduction);
+    const nearest = stats.form.id === 'heavy_melee' ? this.findNearestEnemy(this.player.x, this.player.y) : null;
+    const near = nearest && distanceSquared(nearest.x, nearest.y, this.player.x, this.player.y) <= MELEE_WAVE_DISTANCE ** 2;
+    const damage = amount * this.enemyAttack * danger * (1 + .009 * Math.max(0, this.wave - 12)) *
+      (1 - stats.damageReduction) * (near ? 1 - stats.form.melee.guard : 1);
+    if (damage >= this.playerMaxHp * .13) this.woundedUntil = this.formTime + 3;
     const absorbed = this.starBattle.absorb(damage);
     if (absorbed) inkSynth.playClash();
     this.playerHp = Math.max(0, this.playerHp - damage + absorbed);
@@ -1962,18 +2303,25 @@ export class CombatEngine {
       drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y + 21 }, this.facing, .62, false,
         chief.style === 'thunder' ? 'thunder' : 'sword', 0, 0, .86);
     }
-    if (this.statsCache?.stats.natalSpirit) {
-      const spiritSway = this.reducedMotion ? 0 : Math.sin(timeSec * 4) * 5;
-      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y - 22 + spiritSway }, this.facing,
+    if (this.statsCache?.stats.natalSpirit && this.statsCache.stats.form.id !== 'orbit_array') {
+      drawWanderer(ctx, this.spiritPosition(), this.facing,
         .66, false, 'spirit', 0, 0, .85);
     }
-    for (const projectile of this.projectiles) drawSword(ctx, projectile);
+    if (this.starsInOrbit.length) drawOrbitArray(ctx, this.player, this.starsInOrbit, this.arrayFocused, !!this.statsCache?.stats.natalSpirit);
+    for (const projectile of this.projectiles) {
+      if (projectile.crescent) drawFormInk(ctx, { ...projectile, art: 'crescent', radius: 31,
+        color: projectile.crescent, angle: Math.atan2(projectile.vy, projectile.vx), arc: 2.3 }, .94);
+      else drawSword(ctx, projectile);
+    }
 
     // 7. 流派连锁特效（雷劫、毒爆、灵脉激光、万剑归宗、老祖大招）
     for (const ef of this.effects) {
       const alpha = Math.max(0, ef.life / ef.maxLife);
       ctx.globalAlpha = alpha;
-      if (ef.kind === 'thunder') {
+      if (ef.ink) {
+        ctx.globalAlpha = 1;
+        drawFormInk(ctx, ef.ink, alpha);
+      } else if (ef.kind === 'thunder') {
         ctx.strokeStyle = '#93c5fd';
         ctx.lineWidth = 3;
         ctx.beginPath();

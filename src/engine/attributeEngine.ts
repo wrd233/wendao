@@ -62,7 +62,8 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   }
   const techCombat = activeTechniqueCombat(state);
   modifiers.push(...techCombat.modifiers.map(pool));
-  for (const set of activeGearSets(state)) {
+  const gearSets = activeGearSets(state);
+  for (const set of gearSets) {
     if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
       value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
   }
@@ -336,7 +337,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     codexCount: discoveredSet.size, destiny, synergies,
   });
   return { attributes, modifiers, activeTriggers, hasPoisonBridge, hasCaveLaserBridge, rules, tower,
-    baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny };
+    baneToxicity, baneHeartDemon, sect, sectMore, codexCritBonus, destiny, gearSets };
 }
 
 export function computeSixAttributes(state: GameState, caveEval = evaluateGameCave(state)): SixAttributes {

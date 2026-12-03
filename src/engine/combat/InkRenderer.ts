@@ -1,3 +1,4 @@
+import { combatAngle } from './combatForm';
 import { TOWER_BEASTS, TOWER_BIOMES } from '../../data/towerBestiary';
 import type { TowerBeast, TowerBiome } from '../../data/towerBestiary';
 import type { Vec2 } from '../../types/combat';
@@ -529,4 +530,148 @@ export function drawHazardLabel(ctx: CanvasRenderingContext2D, { kind, origin, t
     ctx.fillText(hint, hintPoint.x, hintPoint.y);
     ctx.restore();
   }
+}
+
+export type FormInk = Vec2 & {
+  art: 'sweep' | 'crescent' | 'quake' | 'bolt' | 'chain' | 'cloud' | 'venom' | 'beam';
+  radius: number;
+  color: string;
+  angle?: number;
+  arc?: number;
+  to?: Vec2;
+};
+
+export function drawFormInk(ctx: CanvasRenderingContext2D, ink: FormInk, alpha: number) {
+  const { x, y, art, radius, color, angle = 0, arc = 2 * Math.PI, to } = ink;
+  ctx.save();
+  ctx.globalAlpha *= alpha;
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineCap = 'round';
+  if (art === 'sweep' || art === 'crescent') {
+    const reach = radius * (1.08 - .22 * alpha);
+    const turn = angle + (1 - alpha) * .35;
+    const half = arc / 2;
+    ctx.beginPath();
+    ctx.arc(x, y, reach, turn - half, turn + half);
+    ctx.ellipse(x, y, reach, reach * .64, turn, half, -half, true);
+    ctx.closePath();
+    ctx.globalAlpha *= .47;
+    ctx.fill();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = art === 'sweep' ? 6 : 4;
+    ctx.beginPath();
+    ctx.arc(x, y, reach, turn - half, turn + half);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff1d1';
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+  } else if (art === 'chain' || art === 'bolt' || art === 'beam') {
+    const start = art === 'bolt' ? { x: x - 38, y: y - 235 } : { x, y };
+    const end = art === 'bolt' ? { x, y } : to!;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const distance = Math.hypot(dx, dy) || 1;
+    ctx.beginPath();
+    ctx.moveTo(start.x, start.y);
+    if (art !== 'beam') {
+      for (let i = 1; i < 8; i++) {
+        const jitter = (i % 2 ? 1 : -1) * (5 + radius * .68) * Math.sin(i * Math.PI / 8);
+        ctx.lineTo(start.x + dx * i / 8 - dy * jitter / distance, start.y + dy * i / 8 + dx * jitter / distance);
+      }
+    }
+    ctx.lineTo(end.x, end.y);
+    ctx.globalAlpha *= .45;
+    ctx.lineWidth = radius * 2.3;
+    ctx.stroke();
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = radius;
+    ctx.stroke();
+    ctx.strokeStyle = '#fff1d1';
+    ctx.lineWidth = Math.max(1, radius * .23);
+    ctx.stroke();
+  } else {
+    const reach = radius * (1 - .28 * alpha);
+    const cloud = art === 'cloud';
+    const halo = ctx.createRadialGradient(x, y, 0, x, y, reach);
+    halo.addColorStop(0, color + (cloud ? '78' : '20'));
+    halo.addColorStop(.76, color + '28');
+    halo.addColorStop(1, color + '00');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(x, y, reach, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = art === 'quake' ? 3.5 : 1.5;
+    ctx.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const theta = i * Math.PI / 20;
+      const edge = reach * (1 + .06 * Math.sin(7 * theta + alpha * 3));
+      const px = x + edge * Math.cos(theta);
+      const py = y + edge * Math.sin(theta);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    if (art === 'venom') {
+      ctx.fillStyle = color;
+      for (let i = 0; i < 7; i++) {
+        const theta = i * Math.PI * 2 / 7 + alpha;
+        ctx.beginPath();
+        ctx.ellipse(x + reach * .86 * Math.cos(theta), y + reach * .86 * Math.sin(theta), 3.6, 1.6, theta + 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  ctx.restore();
+}
+
+export function drawOrbitArray(ctx: CanvasRenderingContext2D, origin: Vec2, nodes: readonly Vec2[], focused: boolean, spirit: boolean) {
+  ctx.save();
+  const radius = focused ? 81 : 55;
+  ctx.strokeStyle = focused ? '#e9c27a99' : '#e3bc7050';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(origin.x, origin.y, radius, 0, Math.PI * 2);
+  ctx.stroke();
+  if (focused) {
+    ctx.beginPath();
+    ctx.arc(origin.x, origin.y, radius * .87, 0, Math.PI * 2);
+    ctx.stroke();
+    for (let sector = 0; sector < 8; sector++) {
+      ctx.save();
+      ctx.translate(origin.x, origin.y);
+      ctx.rotate(sector * Math.PI / 4);
+      for (let line = 0; line < 3; line++) {
+        const x = radius - 7 - line * 5;
+        ctx.beginPath();
+        ctx.moveTo(x, -9);
+        if ((sector >> line) & 1) ctx.lineTo(x, 9);
+        else {
+          ctx.lineTo(x, -2);
+          ctx.moveTo(x, 2);
+          ctx.lineTo(x, 9);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+  for (const [index, node] of nodes.entries()) {
+    ctx.save();
+    ctx.translate(node.x, node.y);
+    ctx.rotate(combatAngle(origin, node));
+    const natal = spirit && index === nodes.length - 1;
+    ctx.fillStyle = natal ? '#ffe4a0' : '#e2c079';
+    ctx.strokeStyle = '#fff6d0';
+    ctx.beginPath();
+    ctx.moveTo(12, 0);
+    ctx.lineTo(0, 5);
+    ctx.lineTo(-9, 0);
+    ctx.lineTo(0, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
 }

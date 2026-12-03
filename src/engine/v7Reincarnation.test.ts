@@ -155,7 +155,7 @@ it('全器谱双席各保底，召回沿用星阶与淬锋，满星真身重复�
   let state: GameState = { ...base, unlockedSystems: ['market'], immortalSeekTokens: 10,
     historicalRelics: RELICS.map(({ id }) => id), historicalTechniques: TECHNIQUES.map(({ id }) => id),
     relicStars: { [relic]: 5 }, relicRefineLevels: { [relic]: 9 }, techniqueStars: { [tech]: 5 }, techniqueRefineLevels: { [tech]: 4 } };
-  expect([RELICS.length, TECHNIQUES.length]).toEqual([48, 18]);
+  expect([RELICS.length, TECHNIQUES.length]).toEqual([49, 18]);
   for (const { id } of RELICS) expect(setTreasureUp(state, 'relic', id)?.gacha.upRelicId).toBe(id);
   for (const { id } of TECHNIQUES) expect(setTreasureUp(state, 'technique', id)?.gacha.upTechniqueId).toBe(id);
   state = { ...state, ...setTreasureUp(state, 'relic', relic) };

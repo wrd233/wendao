@@ -12,8 +12,8 @@ import { createInitialState, parseSave, serializeSave } from './saveEngine';
 const base = () => ({ ...createInitialState(1000), realmIndex: 8 });
 
 describe('V6.2 四象套装', () => {
-  it('48 件法宝、18 部功法、10 组合击、12 种铭文及完整套装部位', () => {
-    expect(RELICS).toHaveLength(48);
+  it('49 件法宝、18 部功法、10 组合击、12 种铭文及完整套装部位', () => {
+    expect(RELICS).toHaveLength(49);
     expect(TECHNIQUES).toHaveLength(18);
     expect(TECHNIQUE_COMBOS).toHaveLength(10);
     expect(INSCRIPTIONS).toHaveLength(12);

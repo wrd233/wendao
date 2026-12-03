@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inkSynth } from '../../audio/inkSynth';
-import { getTowerSegment } from '../../data/roguelike';
+import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
 import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiary';
 import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../../test/combatHarness';
 import type { CombatHudSnapshot } from '../../types/combat';
@@ -8,7 +8,8 @@ import type { DerivedStats } from '../../types/modifiers';
 import { computeDerivedStats } from '../modifierEngine';
 import { createInitialState } from '../saveEngine';
 import { CombatEngine } from './CombatEngine';
-import { latestTowerCheckpoint } from './runRules';
+import { resolveCombatForm } from './combatForm';
+import { latestTowerCheckpoint, scoreBoonForAuto } from './runRules';
 
 const disposables: CombatEngine[] = [];
 
@@ -173,7 +174,7 @@ describe('战斗同屏预算', () => {
     chooseOpeningBoons(engine, hud);
     engine['spawnEnemy']('shield', { x: 760, y: 240 });
     const stats = engine['getEffectiveCombatStats']();
-    for (let i = 0; i < 12; i++) engine['fireSwords'](stats);
+    for (let i = 0; i < 12; i++) engine['formAttack'](stats, engine['player'], engine['enemyAt'](0)!);
     const swords = engine['projectiles'];
     expect(swords).toHaveLength(112);
     expect(swords.reduce((sum, sword) => sum + sword.count, 0)).toBe(192);
@@ -201,4 +202,16 @@ describe('战斗同屏预算', () => {
     for (const enemy of engine['enemies'].values()) engine['showDamage'](enemy, 1, false, '#fff');
     expect(engine['floatingNums']).toHaveLength(32);
   });
+});
+
+it('主兵解析五种兵形，托管优先选契合的兵形签', () => {
+  const state = createInitialState();
+  const weapons = ['wooden_sword', 'iron_cleaver', 'jiuxiao_spear', 'jiuyou_blade', 'zhoutian_ruler'];
+  expect(weapons.map((id) => resolveCombatForm({
+    ...state, equippedBySlot: { ...state.equippedBySlot, weapon: `relic_${id}` },
+  }).id)).toEqual(['flying_sword', 'heavy_melee', 'thunder_cast', 'venom_aura', 'orbit_array']);
+  const context = { profile: { combatForm: 'heavy_melee' as const, archetypes: [], realmIndex: 2, spirit: 50, spiritStones: 0 },
+    boons: [], health: .5 };
+  expect(scoreBoonForAuto(BOON_MAP.boon_melee_blood, context))
+    .toBeGreaterThan(scoreBoonForAuto(BOON_MAP.boon_sword_salvo, context));
 });

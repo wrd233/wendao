@@ -1,3 +1,4 @@
+import { COMBAT_FORMS } from './combatForm';
 import { pickWeighted } from '../../utils/random';
 import { WISH_WEIGHT } from '../../data/gacha';
 import { BOON_MAP, ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
@@ -8,13 +9,19 @@ import type { CombatProfile, EncounterChoice, EncounterReward, RoguelikeBoon } f
 
 const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
 
+function matchesFormPool(boon: RoguelikeBoon, profile: CombatProfile) {
+  if (!boon.form || boon.form === profile.combatForm) return true;
+  // Sword and heavy melee share a school tag but their exclusive tricks do not.
+  return boon.archetype !== 'sword' && profile.archetypes.includes(boon.archetype);
+}
+
 export function rollBoonChoices(
   wave: number,
   profile: CombatProfile,
   taken: readonly RoguelikeBoon[],
   random = Math.random,
 ): RoguelikeBoon[] {
-  const pool = ROGUELIKE_BOONS.filter((boon) => wave >= (boon.minWave ?? 1) && !taken.some(({ id }) => id === boon.id));
+  const pool = ROGUELIKE_BOONS.filter((boon) => wave >= (boon.minWave ?? 1) && matchesFormPool(boon, profile) && !taken.some(({ id }) => id === boon.id));
   const choices: RoguelikeBoon[] = [];
   while (choices.length < 3 && pool.length > 0) {
     const weights = pool.map((boon) => {
@@ -29,9 +36,9 @@ export function rollBoonChoices(
   return choices;
 }
 
-export function hasRerollChoice(wave: number, taken: readonly RoguelikeBoon[], shown: readonly RoguelikeBoon[]): boolean {
+export function hasRerollChoice(wave: number, profile: CombatProfile, taken: readonly RoguelikeBoon[], shown: readonly RoguelikeBoon[]): boolean {
   return shown.length > 0 && ROGUELIKE_BOONS.some((boon) => wave >= (boon.minWave ?? 1) &&
-    !taken.includes(boon) && !shown.includes(boon));
+    matchesFormPool(boon, profile) && !taken.includes(boon) && !shown.includes(boon));
 }
 
 export function rollEncounter(wave: number, seen: ReadonlySet<string>, random = Math.random, wish?: ArchetypeTag | null) {
@@ -103,8 +110,11 @@ export function scoreBoonForAuto(boon: RoguelikeBoon, { profile, boons, health }
   const build = profile.archetypes.filter(sameSchool).length;
   const synergy = boons.filter((owned) => sameSchool(owned.archetype) ||
     owned.effect.triggers?.some((trigger) => boon.effect.triggers?.includes(trigger))).length;
-  const survival = boon.effect.waveHeal || boon.effect.triggers?.includes('combat_leech');
-  return AUTO_RARITY[boon.rarity] + Math.min(3, build) * 2 +
+  const form = profile.combatForm;
+  const formScore = boon.form && form ? (boon.form === form ? 15 : -12) :
+    form && sameSchool(COMBAT_FORMS[form].archetype) ? 4 : 0;
+  const survival = (!boon.form || boon.form === form) && (boon.survival || boon.effect.waveHeal || boon.effect.triggers?.includes('combat_leech'));
+  return AUTO_RARITY[boon.rarity] + formScore + Math.min(3, build) * 2 +
     (sameSchool(profile.wishArchetype ?? 'universal') ? 5 : 0) +
     (health < .55 && survival ? 12 : 0) + Math.min(3, synergy);
 }

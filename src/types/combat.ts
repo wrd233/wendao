@@ -1,3 +1,4 @@
+import type { CombatFormId } from '../engine/combat/combatForm';
 import type { ArchetypeTag } from './game';
 import type { TriggerRule } from './modifiers';
 import type { daoPressure, KarmaBattleProfile } from '../engine/karmaEngine';
@@ -18,6 +19,8 @@ export interface RoguelikeBoon {
   archetype: ArchetypeTag;
   description: string;
   minWave?: number;
+  form?: CombatFormId;
+  survival?: boolean;
   effect: {
     swordDamageMore?: number;
     swordCountFlat?: number;
@@ -37,6 +40,7 @@ export interface RoguelikeBoon {
 }
 
 export interface CombatProfile {
+  combatForm?: CombatFormId;
   ascended?: boolean;
   immortalHpMultiplier?: number;
   karma?: KarmaBattleProfile;
