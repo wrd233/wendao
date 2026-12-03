@@ -1,3 +1,4 @@
+import { DaoGate } from '../layout/SingularityEntry';
 import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
 import { buildCaveCell } from '../../engine/caveBlueprint';
@@ -234,8 +235,8 @@ export function CavePanel() {
   }, [cave.formations]);
 
   const dockBuildings = useMemo(
-    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || canBuildCaveBuilding(state, b.id)),
-    [state.bazaar.blueprints],
+    () => CAVE_BUILDINGS.filter((b) => !b.blueprint || caveWondersUnlocked(state) && canBuildCaveBuilding(state, b.id)),
+    [state.bazaar.blueprints, state.daoTiers, state.awakenedSingularities, state.realmIndex],
   );
 
   const canSeePocket = pocketCoresUnlocked(state);
@@ -636,6 +637,7 @@ export function CavePanel() {
   const ghostBuilding = drag ? CAVE_BUILDING_MAP[drag.source.buildingId] : null;
   const dragRefund = drag?.source.kind === 'cell' ? demolishRefund(drag.source.buildingId, drag.source.level) : 0;
   const activeFormationSet = useMemo(() => new Set(cave.formations.map((f) => f.id)), [cave.formations]);
+  const clueAnchor = state.daoClues.find(({ dao }) => dao === 'cave_world')?.anchor;
   const guides = useMemo(() => formationGuides(order, cave.cycleMultiplier), [order, cave.cycleMultiplier]);
 
   return (
@@ -653,7 +655,7 @@ export function CavePanel() {
         <div className="cave-dock-bar">
           <div className="cave-dock-actions">
             {caveExpansionUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:expansion')}>{boardSize === 6 ? '六方' : '拓府'}</button>}
-            {caveWondersUnlocked(state, cave.formations.length) && <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>}
+            {caveWondersUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>}
             <button type="button" className="ink-action" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
               <Sprout size={14} aria-hidden="true" />种子
             </button>
@@ -668,15 +670,9 @@ export function CavePanel() {
                 onClick={() => openSheet('cave:pocket')}><Orbit size={14} aria-hidden="true" />洞天核</button>
             )}
           </div>
-          {!canSeePocket && (
-            <span className="progression-whisper">
-              {!caveWondersUnlocked(state, cave.formations.length)
-                ? '成首阵启奇观'
-                : !caveExpansionUnlocked(state)
-                  ? '元婴启六方扩府'
-                  : '炼虚启掌中洞天'}
-            </span>
-          )}
+          {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
+            : !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} />
+            : !canSeePocket ? <span className="progression-whisper">炼虚启掌中洞天</span> : null}
         </div>
 
         <div className="cave-dock-stage">
@@ -768,6 +764,7 @@ export function CavePanel() {
                     core ? 'pocket-cell' : '',
                     pocketPlacement !== null && !building ? 'pocket-target' : '',
                     leyline ? 'has-leyline' : '',
+                    row === clueAnchor?.row && col === clueAnchor.col ? 'dao-cave-crossing' : '',
                     isDragOrigin ? 'is-drag-origin' : '',
                     isDragTarget ? (isInvalidDrop ? 'is-drop-invalid' : 'is-drop-target') : '',
                   ].filter(Boolean).join(' ')}
@@ -790,7 +787,7 @@ export function CavePanel() {
                     onPointerDown={(event) => startCellPointer(event, cell)}
                     onFocus={() => setSelected(cell)}
                     onClick={() => actOnTile(cell)}
-                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` Lv.${level}` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}`}
+                    aria-label={`第 ${row + 1} 行第 ${col + 1} 列，${building ? `${building.name}${level ? ` Lv.${level}` : ''}` : '空地'}${leyMeta ? `，${leyMeta.label}` : ''}${farm ? `，${farm.name}生长 ${Math.floor(progress * 100)}%` : ''}${inCycle ? '，大周天阵位' : ''}${hint ? `，建议落位：${hintLabel}` : ''}${row === clueAnchor?.row && col === clueAnchor.col ? '，寻龙交汇位' : ''}`}
                     data-guide={`cave-cell-${row}-${col}`}
                     className={`cave-tile-action ${building ? 'is-draggable' : ''}`}
                   >
@@ -870,7 +867,7 @@ export function CavePanel() {
       {sheet === 'cave:expansion' && <InkSheet id="cave:expansion" title={roomTitle} eyebrow="五方洞府">
         {boardSize < CAVE_EXPANSION.size ? <>
           <p>向东开一列，向南开一行。原有阵位仍在原处。</p>
-          <p>元婴期 · {formatNumber(CAVE_EXPANSION.stones)} 灵石 · {formatNumber(CAVE_EXPANSION.qi)} 灵气</p>
+          <p>金丹大道 · {formatNumber(CAVE_EXPANSION.stones)} 灵石 · {formatNumber(CAVE_EXPANSION.qi)} 灵气</p>
           <button className="ink-primary" disabled={!canExpandCave(state)} onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
         </> : <p>六方阵盘已成。</p>}
       </InkSheet>}

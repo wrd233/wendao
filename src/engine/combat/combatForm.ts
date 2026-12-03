@@ -2,7 +2,7 @@ import { schoolRankScale } from '../../data/schools';
 import { TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import type { RoguelikeBoon, Vec2 } from '../../types/combat';
 import type { ArchetypeTag, GameState } from '../../types/game';
-import { activeGearSets } from '../gearSetEngine';
+import { activeGearSets, effectiveRelics } from '../gearSetEngine';
 import { techniqueMasteryRank } from '../gearDepthEngine';
 import { hasTalent } from '../talentEngine';
 
@@ -60,7 +60,7 @@ export function resolveCombatForm(state: GameState, sets = activeGearSets(state)
   else if (weaponForm && weapon && !GENERIC_SWORDS.has(weapon)) id = weaponForm;
   else if (heavyTalent || mingwang) id = 'heavy_melee';
   else {
-    const core = CORE_ARTIFACTS.find(([relic, form]) => state.equippedRelics.includes(relic) &&
+    const core = CORE_ARTIFACTS.find(([relic, form]) => effectiveRelics(state).includes(relic) &&
       mainTag === COMBAT_FORMS[form].archetype);
     if (core) id = core[1];
   }

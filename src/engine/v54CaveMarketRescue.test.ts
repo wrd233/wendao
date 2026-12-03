@@ -26,6 +26,7 @@ afterEach(() => set(useGameStore.getInitialState(), true));
 describe('六方洞府、黑市与老祖救援', () => {
   it('拓府保留田地坐标与生长，奇观占位、调换、相生和阵图跟随真实足印', () => {
     const state = base();
+    state.daoTiers.cave_world = 2;
     state.reincarnationCount = 1;
     state.daoUpgrades = { dao_cave_blueprint: 1 };
     state.bazaar.blueprints = { sword_corridor: 1, thunder_hall: 1, taiji_pool: 1 };

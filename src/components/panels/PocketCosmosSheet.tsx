@@ -1,3 +1,4 @@
+import { DaoGate } from '../layout/SingularityEntry';
 import { POCKET_CORE_LIMIT, POCKET_MIN_QI_PER_SEC } from '../../data/balance';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { inspectPocketSeal, installedPocketIds } from '../../engine/pocketCosmosEngine';
@@ -74,7 +75,7 @@ export function PocketCosmosSheet({ cave, onChooseCore }: { cave: CaveEvalSummar
           badge={installed.has(core.id) ? '已嵌' : `${core.generation}代`}
           onClick={() => openSheet(`cave:pocket-core:${core.id}`)} />)}
       </div>}
-      <p><TermText text={draft.reason ? SEAL_PROMPTS[draft.reason] : `当前阵盘可炼为第 ${draft.yield.generation} 代掌中洞天核。`} /></p>
+      {draft.reason === 'dao' ? <DaoGate id="cave_world" tier={3} /> : <p><TermText text={draft.reason ? SEAL_PROMPTS[draft.reason] : `当前阵盘可炼为第 ${draft.yield.generation} 代掌中洞天核。`} /></p>}
       <div className="sheet-actions">
         <button className="ink-primary" data-guide="pocket-seal" disabled={!!draft.reason}
           onClick={() => openSheet('cave:pocket-confirm')}>预览封装</button>

@@ -6,7 +6,7 @@ import { activeCurioResonances, claimCodexMilestone, curioSlots, displayCurio, r
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
-const base = () => ({ ...createInitialState(1000), realmIndex: 8 });
+const base = () => ({ ...createInitialState(1000), daoTiers: { market_tycoon: 2 }, realmIndex: 8 });
 
 describe('V6.3 博古架与万象仙录', () => {
   it('图鉴覆盖新物品，羁绊与合炼引用有效', () => {

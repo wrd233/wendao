@@ -9,7 +9,7 @@ import { activeGearSets, equipRelicSlot, equipmentPatch, startingEquipment } fro
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
-const base = () => ({ ...createInitialState(1000), realmIndex: 8 });
+const base = () => ({ ...createInitialState(1000), daoTiers: { gear_soul: 3, alchemy_sage: 2 }, realmIndex: 8 });
 
 describe('V6.2 四象套装', () => {
   it('49 件法宝、18 部功法、10 组合击、12 种铭文及完整套装部位', () => {

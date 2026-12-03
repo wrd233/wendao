@@ -1,3 +1,5 @@
+import { alchemyTrialUnlocked } from './progressionUnlocks';
+import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
 import { doctrineCost } from '../data/singularities';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
@@ -11,6 +13,8 @@ import { hasKarmaClear } from '../data/karmaRealms';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
+const MUTATION_HERBS = new Set(Object.values(HERB_MAP).flatMap(({ mutatesIntoId, ascendedMutationId }) =>
+  [mutatesIntoId, ascendedMutationId].filter(Boolean)));
 type AlchemyInventory = Pick<GameState, 'herbs' | 'pills' | 'learnedRecipes' | 'discoveredCodex'>;
 
 export function collectSpiritFire(state: Pick<GameState, 'spiritFires' | 'discoveredSpiritFires'>, id: SpiritFireId) {
@@ -102,9 +106,10 @@ export function suppressionCost(batch: AlchemyBatch): number {
 }
 
 export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0,
-  random = Math.random, firePower = 1, celestialRate = 1): AlchemyResult {
+  random = Math.random, firePower = 1, celestialRate = 1, manual = false): AlchemyResult {
   if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0, 0, { extraWastePills });
-  return rollCelestial(batch, random, firePower * celestialRate) ?? gradedResult(batch, 2 + bonusPills);
+  return rollCelestial(batch, random, firePower * celestialRate) ?? (manual && (batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD)
+    ? { pillId: `${batch.recipeId}_fine`, count: 2 + bonusPills } : gradedResult(batch, 2 + bonusPills));
 }
 
 export function purifyAlchemyResult(result: AlchemyResult, enabled = false): AlchemyResult {
@@ -137,9 +142,68 @@ export function furnaceDanger(batch: AlchemyBatch): number {
   return Math.min(100, heat);
 }
 
+function advancedIngredients(batch: AlchemyBatch, ingredients: readonly string[]) {
+  const recipe = PILL_MAP[batch.recipeId];
+  return !!(recipe.hidden || recipe.battleOnly || ingredients.some((id) => MUTATION_HERBS.has(id) || HERB_MAP[id].rarity === 'epic' || HERB_MAP[id].rarity === 'mythic'));
+}
+
+export function mutationTrialBatch(state: GameState, batch: AlchemyBatch, ingredients: readonly string[]): AlchemyBatch {
+  if (PILL_MAP[batch.recipeId].isWaste || !alchemyTrialUnlocked(state) || state.daoEvidence.potionTrials ||
+    !advancedIngredients(batch, ingredients)) return batch;
+  const relief = Math.min(.17, (state.daoEvidence.failedPotionTrials ?? 0) * .035);
+  return { ...batch, durationSec: Math.max(4, batch.durationSec),
+    mutationTrial: { opens: .51 - relief, closes: .68 + relief } };
+}
+
+export function inFurnaceWindow(batch: AlchemyBatch, heatRelief = 0) {
+  const progress = batch.elapsedSec / batch.durationSec;
+  return batch.mutationTrial
+    ? progress >= batch.mutationTrial.opens && progress <= batch.mutationTrial.closes
+    : furnaceDanger(batch) >= SUPPRESSION_THRESHOLD - heatRelief;
+}
+
 export function canSuppress(batch: AlchemyBatch | null, spirit: number, heatRelief = 0): boolean {
-  return !!batch && batch.elapsedSec < batch.durationSec &&
-    spirit >= suppressionCost(batch) && furnaceDanger(batch) >= SUPPRESSION_THRESHOLD - heatRelief;
+  return !!batch && batch.elapsedSec < batch.durationSec && spirit >= suppressionCost(batch) && inFurnaceWindow(batch, heatRelief);
+}
+
+export function recordAlchemyProof(state: GameState, results: readonly { pillId: string; experiment?: true; missedTrial?: boolean; manualGold?: boolean; fireProof?: boolean }[]) {
+  let next = state;
+  for (const result of results) {
+    const { pillId, experiment, missedTrial, manualGold, fireProof } = result;
+    const pill = PILL_MAP[pillId];
+    const recipeId = pill.basePillId ?? pillId;
+    const e = next.daoEvidence;
+    if (missedTrial) {
+      const clue = next.daoClues.some(({ dao, source }) => dao === 'alchemy_sage' && source === 'alchemy') ? next.daoClues
+        : [...next.daoClues, { dao: 'alchemy_sage', source: 'alchemy', verified: false } as const];
+      next = { ...next, daoClues: clue, daoEvidence: { ...e, failedPotionTrials: (e.failedPotionTrials ?? 0) + 1 } };
+    }
+    if (experiment && PILL_MAP[recipeId].hidden) {
+      next = { ...next, daoEvidence: { ...next.daoEvidence, experimentalRecipes: [...new Set([...(e.experimentalRecipes ?? []), recipeId])] } };
+      const clue = next.daoClues.find(({ dao, verified, source }) => dao === 'alchemy_sage' && !verified && source !== 'alchemy');
+      if (clue) next = { ...next, ...verifyDaoClue(next, clue.dao, clue.source) };
+    }
+    if (manualGold && pill.basePillId && !pill.isWaste) {
+      next = { ...next, ...verifyDaoClue(next, 'market_tycoon', 'alchemy'), daoEvidence: {
+        ...next.daoEvidence, manualBrews: Math.min(1, (e.manualBrews ?? 0) + 1),
+        ...(fireProof ? { fireBrews: Math.min(3, (e.fireBrews ?? 0) + 1) } : {}),
+      } };
+    }
+  }
+  return { daoEvidence: next.daoEvidence, daoClues: next.daoClues };
+}
+
+export function manualAlchemyProof(state: GameState, batch: AlchemyBatch, result: AlchemyResult) {
+  const manualGold = !!batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD;
+  const fireProof = !!batch.spiritFire && advancedIngredients(batch, Object.keys(PILL_MAP[batch.recipeId].ingredients));
+  return recordAlchemyProof(state, [{ ...result, manualGold, fireProof, experiment: batch.experiment }]);
+}
+
+export function alchemyTravelClues(state: GameState, harvests: number, trips: number, random = Math.random) {
+  let next = state;
+  for (let i = 0; i < Math.min(harvests, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'cave' }], random) };
+  for (let i = 0; i < Math.min(trips, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'clones' }], random) };
+  return { daoClues: next.daoClues, daoPity: next.daoPity };
 }
 
 type FormationYield = Partial<Pick<CaveEvalSummary, 'doublePillChance' | 'extraWastePills'>>;
@@ -179,7 +243,8 @@ export function advanceAlchemyBatch(
     return { batch: { ...batch, elapsedSec }, result: null, remainingSec: 0 };
   }
   return {
-    batch: null, result: resolveAlchemyBatch(batch, random, bonusPills, formation, firePower, celestialRate),
+    batch: null, result: batch.mutationTrial ? { pillId: 'refined_waste_pill', count: 1 }
+      : resolveAlchemyBatch(batch, random, bonusPills, formation, firePower, celestialRate),
     remainingSec: elapsedSec - batch.durationSec,
   };
 }
@@ -203,6 +268,8 @@ export interface FurnaceConditions {
 interface FurnaceOutput extends AlchemyResult {
   suppression: boolean;
   discovery: boolean;
+  experiment?: true;
+  missedTrial?: true;
 }
 
 function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, heatRelief: number): number | null {
@@ -239,7 +306,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     if (!batch) break;
 
-    const guardAt = autoGuard ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
+    const guardAt = autoGuard && !batch.mutationTrial ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
     const advanced = guardAt === null
       ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
       : { batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills, random, privileges?.firePower, privileges?.celestialRate),
@@ -252,7 +319,7 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       const result = purifyAlchemyResult(advanced.result, privileges?.purifyWaste);
       const credited = creditAlchemyResult(next, result);
       if (!PILL_MAP[result.pillId].isWaste) spirit += (privileges?.spiritPerPill ?? 0) * result.count + fireSpiritRefund(batch, result, privileges?.firePower);
-      produced.push({ ...result, suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
+      produced.push({ ...result, ...(batch.experiment && { experiment: true }), ...(batch.mutationTrial && { missedTrial: true }), suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
       next = { ...next, ...credited };
     }
     seconds = advanced.remainingSec;

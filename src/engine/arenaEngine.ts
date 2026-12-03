@@ -13,7 +13,7 @@ import type { DerivedStats } from '../types/modifiers';
 import { DuelEngine, type DuelOptions, type DuelPlayerStats, type DuelResult, type DuelStyle } from './combat/DuelEngine';
 import type { DuelOpponent } from './combat/duelPatterns';
 import { grantCurio } from './curioEngine';
-import { gearCombat } from './gearSetEngine';
+import { effectiveRelics, gearCombat } from './gearSetEngine';
 import { schoolCombatPerks } from './schoolEngine';
 import { hasTalent, talentPointGrant } from './talentEngine';
 import { queueCuratedPick } from './curatedPickEngine';
@@ -152,7 +152,7 @@ export function duelPrimaryStyle(state: GameState): DuelStyle {
     if (style !== 'universal') weights.set(style, (weights.get(style) ?? 0) + amount);
   };
   for (const id of state.equippedTechniques) weigh(TECHNIQUE_MAP[id].archetype, 2);
-  for (const id of state.equippedRelics) weigh(RELIC_MAP[id].archetype, 1);
+  for (const id of effectiveRelics(state)) weigh(RELIC_MAP[id].archetype, 1);
   return [...weights].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'body';
 }
 

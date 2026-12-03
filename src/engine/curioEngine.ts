@@ -1,3 +1,4 @@
+import { daoTier, type DaoState } from './daoLadderEngine';
 import { curioRackUnlocked, curioSynthesisUnlocked } from './progressionUnlocks';
 import { HIDDEN_PILLS } from '../data/pills';
 import { CODEX_ENTRIES, CODEX_MAP } from '../data/codex';
@@ -27,17 +28,20 @@ export function claimCodexMilestone(state: GameState, entries: number) {
 
 const CURIO_SLOT_UNLOCKS = [{ realm: 2, entries: 20 }, { realm: 4, entries: 40 }, { realm: 6, entries: 60 }, { realm: 8, entries: 80 }];
 
-export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMilestones'>) {
+export function curioSlots(state: Pick<GameState, 'realmIndex' | 'claimedCodexMilestones' | 'lifeDoctrine'> & DaoState) {
   const milestone = Math.max(0, ...state.claimedCodexMilestones);
-  return 2 + CURIO_SLOT_UNLOCKS.filter(({ realm, entries }) => state.realmIndex >= realm && milestone >= entries).length;
+  return Math.min(6, 2 + Number(state.lifeDoctrine === 'merchant' && daoTier(state, 'market_tycoon') >= 1) + CURIO_SLOT_UNLOCKS.filter(({ realm, entries }) => state.realmIndex >= realm && milestone >= entries).length);
 }
 
 export function displayCurio(state: GameState, id: CurioId, active: boolean) {
-  if (!curioRackUnlocked(state)) return null;
+  if (active && !curioRackUnlocked(state)) return null;
   if (!state.ownedCurios.includes(id)) return null;
   const exists = state.equippedCurios.includes(id);
   if (exists === active || (active && state.equippedCurios.length >= curioSlots(state))) return null;
-  return { equippedCurios: active ? [...state.equippedCurios, id] : state.equippedCurios.filter((curio) => curio !== id) };
+  const equippedCurios = active ? [...state.equippedCurios, id] : state.equippedCurios.filter((curio) => curio !== id);
+  return { equippedCurios, ...(active ? { daoEvidence: { ...state.daoEvidence,
+    displayedCurioResonance: Math.max(state.daoEvidence.displayedCurioResonance ?? 0, curioResonanceScore({ equippedCurios })),
+  } } : {}) };
 }
 
 export function activeCurioResonances(state: Pick<GameState, 'equippedCurios'>) {
@@ -50,6 +54,7 @@ export function curioResonanceScore(state: Pick<GameState, 'equippedCurios'>) {
 }
 
 export function curioModifiers(state: GameState) {
+  if (!curioRackUnlocked(state)) return [];
   return [
     ...state.equippedCurios.map((id) => CURIO_MAP[id].modifier),
     ...activeCurioResonances(state).map(({ id, name, stat, value }) => ({ id: 'curio_' + id, source: name, stat, bucket: 'more' as const, value })),
@@ -98,7 +103,7 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
   const [kind, target] = recipe.output;
   if ((kind === 'core' && state.ownedStarCores.includes(target as StarCoreId)) ||
       (kind === 'relic' && holdsTrueRelic(state, target as string)) ||
-      (kind === 'curio' && state.ownedCurios.includes(target as CurioId))) return null;
+      (kind === 'curio' && state.ownedCurios.includes(target as CurioId) && (state.daoEvidence.craftedCurios ?? 0) >= 2)) return null;
 
   const next = { ...state, herbs: { ...state.herbs }, clones: { ...state.clones },
     bazaar: { ...state.bazaar, blueprints: { ...state.bazaar.blueprints } } };
@@ -130,6 +135,6 @@ export function synthesizeRecipe(state: GameState, id: SynthesisRecipeId): Parti
     case 'reforge': next.reforgeStones += recipe.output[1]; break;
   }
   const { herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, reforgeStones } = next;
-  return { ...relicReward, herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, reforgeStones, starCoreShards: next.starCoreShards,
+  return { ...relicReward, ...(recipe.output[0] === 'curio' ? { daoEvidence: { ...state.daoEvidence, craftedCurios: (state.daoEvidence.craftedCurios ?? 0) + 1 } } : {}), herbs, bazaar, clones, spirit, spiritStones, immortalSeekTokens, reforgeStones, starCoreShards: next.starCoreShards,
     ownedStarCores: next.ownedStarCores, ...reconcileCurios(next) };
 }

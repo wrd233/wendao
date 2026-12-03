@@ -2,7 +2,7 @@ import { Check, Sparkles } from 'lucide-react';
 import { DAO_CLUES, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
 import { getRealmByIndex } from '../../data/realms';
 import { SINGULARITIES, SINGULARITY_SEAT_LABELS, SINGULARITY_WEIGHTS } from '../../data/singularities';
-import { daoDots, daoPity, daoTierStatus } from '../../engine/daoLadderEngine';
+import { daoDots, daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { singularitySeats } from '../../engine/singularityEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { DaoClue, SingularityId } from '../../types/game';
@@ -33,8 +33,11 @@ export function SingularityEntry({ id }: { id: SingularityId }) {
 
 export function DaoGate({ id, tier }: { id: SingularityId; tier: number }) {
   const { openSheet } = useSceneUi();
+  const passed = useGameStore((state) => daoTier(state, id) >= tier);
+  const [, realm] = DAO_LADDER[id].tiers[tier - 1];
   return <button type="button" className="ink-action" onClick={() => openSheet(daoSheetId(id))}>
-    破{DAO_LADDER[id].name}{DAO_ORDINALS[tier]}·{DAO_LADDER[id].tiers[tier - 1][0]}启
+    {passed ? `${getRealmByIndex(Math.max(id === 'gear_soul' ? 4 : realm, realm)).name}后开启`
+      : `破${DAO_LADDER[id].name}${DAO_ORDINALS[tier]}·${DAO_LADDER[id].tiers[tier - 1][0]}启`}
   </button>;
 }
 

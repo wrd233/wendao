@@ -124,13 +124,21 @@ export const CombatPanel = memo(function CombatPanel({ suspended }: { suspended:
       getProfile: () => combatProfile(useGameStore.getState()),
       spendEncounterStones: (cost) => useGameStore.getState().spendEncounterStones(cost),
       onWaveClear: settle,
-      onTowerEventReward: (reward, outcome) => {
+      onTowerEventReward: (reward, outcome, event) => {
         const state = useGameStore.getState();
-        if (state.saveEpoch === epoch) state.takeTowerEventReward(reward, outcome);
+        if (state.saveEpoch === epoch) state.takeTowerEventReward(reward, outcome, event);
       },
       onTalentSwordRain: (qi, spirit) => {
         const state = useGameStore.getState();
         if (state.saveEpoch === epoch) useGameStore.setState({ qi: state.qi + qi, spirit: state.spirit + spirit });
+      },
+      onDaoForm: (form, combo) => {
+        const state = useGameStore.getState();
+        return state.saveEpoch === epoch ? state.recordWeaponForm(form, combo) : undefined;
+      },
+      onDaoPoisonBurst: () => {
+        const state = useGameStore.getState();
+        if (state.saveEpoch === epoch) state.recordPoisonBurst();
       },
       onTechniqueMastery: (exp) => {
         const state = useGameStore.getState();

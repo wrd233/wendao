@@ -42,7 +42,7 @@ describe('控火炼丹', () => {
       store.setState({ alchemy: { ...previous.alchemy, batch: { ...plan, elapsedSec: plan.durationSec * .65 } } });
       store.getState().suppressFurnaceWithSpirit();
       store.getState().suppressFurnaceWithSpirit();
-      expect(store.getState().pills).toEqual({ qi_gathering_pill: 2 });
+      expect(store.getState().pills).toEqual({ qi_gathering_pill_fine: 2 });
       expect(store.getState().spirit).toBe(80);
     } finally {
       store.setState(previous, true);

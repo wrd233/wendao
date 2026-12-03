@@ -1,4 +1,5 @@
-import { alchemyExperimentsUnlocked, alchemyFireUnlocked } from '../../engine/progressionUnlocks';
+import { DaoGate } from '../layout/SingularityEntry';
+import { alchemyExperimentsUnlocked, alchemyFireUnlocked, alchemyTrialUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { BookOpen, FlaskConical, Flame, Leaf, ShieldAlert, Skull, Sparkles } from 'lucide-react';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
@@ -6,7 +7,7 @@ import { CODEX_MAP } from '../../data/codex';
 import { destinyBonuses } from '../../data/destinies';
 import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
-import { alchemyMaterials, alchemyPlan, alchemyPrivileges, canExperiment, canSuppress, furnaceDanger, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
+import { alchemyMaterials, alchemyPlan, alchemyPrivileges, canExperiment, canSuppress, furnaceDanger, inFurnaceWindow, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
@@ -44,14 +45,14 @@ export function AlchemyPanel() {
   const destiny = destinyBonuses(state);
   const danger = batch ? furnaceDanger(batch) : 0;
   const suppressionThreshold = SUPPRESSION_THRESHOLD - stats.suppressionHeatRelief;
-  const goldenWindow = danger >= suppressionThreshold;
+  const goldenWindow = !!batch && inFurnaceWindow(batch);
   const pressureReady = canSuppress(batch, state.spirit, stats.suppressionHeatRelief);
   const windowFlash = useMilestoneFlash(goldenWindow);
   const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
   const selectedRecipe = sheet?.startsWith('alchemy:recipe:') ? PILL_MAP[sheet.slice('alchemy:recipe:'.length)] : undefined;
   const selectedPill = sheet?.startsWith('alchemy:pill:') ? PILL_MAP[sheet.slice('alchemy:pill:'.length)] : undefined;
   const qty = selectedPill ? state.pills[selectedPill.id] ?? 0 : 0;
-  const fire = state.spiritFire ?? undefined;
+  const fire = alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined;
   const fireConfig = fire ? SPIRIT_FIRES[fire] : null;
   const furnaceFire = batch?.spiritFire ? SPIRIT_FIRES[batch.spiritFire] : batch ? null : fireConfig;
   const inventory = PILLS.filter((pill) => (!pill.basePillId && (!pill.hidden || state.learnedRecipes.includes(pill.id))) || state.pills[pill.id]);
@@ -106,15 +107,14 @@ export function AlchemyPanel() {
               </button>
               <button className={`ink-action ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
                 disabled={!pressureReady} onClick={state.suppressFurnaceWithSpirit}
-                title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />神识压炉</button>
+                title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />{batch?.mutationTrial ? '亲手镇焰' : '神识压炉'}</button>
             </div>
-            {(!alchemyExperimentsUnlocked(state) || !alchemyFireUnlocked(state)) && (
-              <p className="progression-whisper is-centered num-tabular">
-                {!alchemyExperimentsUnlocked(state)
-                  ? `成丹 ${state.alchemyBrewCount}/5 炉后领悟两味试药`
-                  : '参透首张古方或觅得异火后启炉旁战备'}
-              </p>
-            )}
+            {batch?.mutationTrial && <p className="progression-whisper is-centered">
+              异变丹劫 · {goldenWindow ? '镇焰就在此刻' : '静候鎏金火候'}
+            </p>}
+            {!alchemyExperimentsUnlocked(state) ? <DaoGate id="alchemy_sage" tier={1} />
+              : !alchemyFireUnlocked(state) ? <DaoGate id="alchemy_sage" tier={2} />
+              : state.realmIndex >= 5 && !alchemyTrialUnlocked(state) ? <DaoGate id="alchemy_sage" tier={3} /> : null}
           </div>
         </div>
       {sheet === 'alchemy:recipes' && <InkSheet id="alchemy:recipes" title="丹方簿">

@@ -1,5 +1,6 @@
+import { DaoGate } from '../layout/SingularityEntry';
 import { COMBAT_FORMS, relicCombatForm } from '../../engine/combat/combatForm';
-import { gearCombosUnlocked, gearRefiningUnlocked } from '../../engine/progressionUnlocks';
+import { gearCombosUnlocked, gearRefiningUnlocked, gearFourPiecesUnlocked, gearSoulLockUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
@@ -35,7 +36,7 @@ import {
   gearFocusSummary,
   idleMinorRelics,
   natalForgeTier,
-  natalUpgradeCost,
+  natalUpgradeCost, natalUpgradeUnlocked,
   reforgeCost,
   relicDissolveEssence,
   techniqueDeduceCost,
@@ -174,7 +175,7 @@ export function GearPanel() {
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const focusSummary = gearFocusSummary(state);
-  const openSlots = gearSlots(state.realmIndex, state.trials.completed);
+  const openSlots = gearSlots(state, state.trials.completed);
   const techniqueLimit = techniqueSlots(state);
   const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
   const library = guide?.anchor === 'gear-inspect' ? 'relic' : tab;
@@ -462,11 +463,9 @@ export function GearPanel() {
               ))}
             </>
           )}
-          {(!gearCombosUnlocked(state) || !setAndRefineUnlocked) && (
-            <span className="progression-whisper">
-              {!gearCombosUnlocked(state) ? '筑基启功法合击' : '金丹启套装与剑炉洗练'}
-            </span>
-          )}
+          {!gearCombosUnlocked(state) || !gearSoulLockUnlocked(state) ? <DaoGate id="gear_soul" tier={1} />
+            : !gearFourPiecesUnlocked(state) ? <DaoGate id="gear_soul" tier={2} />
+            : !natalSlotUnlocked(state) ? <DaoGate id="gear_soul" tier={3} /> : null}
         </div>
 
         <div className="tile-grid scene-library" data-local-scroll aria-label={library === 'relic' ? '法宝图录' : '功法图录'}>
@@ -547,6 +546,7 @@ export function GearPanel() {
               <li className={active?.four ? 'is-active' : ''}>
                 <strong>{hasWildcard ? '四件套（万象三件即成）' : '四件套'} {active?.four ? '· 已启' : ''}</strong>
                 <p>{selectedSet.bonuses[1]}</p>
+                {!gearFourPiecesUnlocked(state) && <DaoGate id="gear_soul" tier={2} />}
               </li>
             </ul>
             <div className="sheet-actions">
@@ -671,7 +671,8 @@ export function GearPanel() {
                 const isNatal = state.natalWeaponId === relic.id;
                 const tier = natalForgeTier(state, relic.id);
                 const nextCost = natalUpgradeCost(state, relic.id);
-                const canForge = isNatal && !!nextCost && (state.relicEssence ?? 0) >= nextCost.essence &&
+                const forgeUnlocked = !!nextCost && natalUpgradeUnlocked(state, nextCost.nextTier);
+                const canForge = isNatal && !!nextCost && forgeUnlocked && (state.relicEssence ?? 0) >= nextCost.essence &&
                   state.spiritStones >= nextCost.stones && exp >= nextCost.spiritExp;
                 const canDesignate = canSetNatalWeapon(state, relic.id);
                 const canDissolve = canDissolveRelic(state, relic.id);
@@ -703,10 +704,11 @@ export function GearPanel() {
                           disabled={!canDesignate}
                           onClick={() => state.setNatalWeapon(relic.id)}
                         >
-                          {state.realmIndex < NATAL_UNLOCK_REALM ? '筑基圆满可立本命' : equippedSlot ? '立为本命道兵' : '穿戴后可立本命'}
+                          {state.realmIndex < NATAL_UNLOCK_REALM ? '筑基可立本命' : equippedSlot ? '立为本命道兵' : '穿戴后可立本命'}
                         </button>
                       )}
-                      {isNatal && nextCost && (
+                      {isNatal && nextCost && !forgeUnlocked && <DaoGate id="gear_soul" tier={nextCost.nextTier} />}
+                      {isNatal && nextCost && forgeUnlocked && (
                         <button
                           type="button"
                           className={canForge ? 'ink-primary glow-gold-ready' : 'ink-action'}

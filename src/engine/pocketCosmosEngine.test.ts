@@ -56,7 +56,8 @@ describe('掌中洞天', () => {
     expect(cave.cells[1][1].generatesBonusCount).toBe(3);
     expect(cave.relations.filter(({ from, kind }) => from.row === 1 && from.col === 1 && kind === 'generate')).toHaveLength(3);
     expect(cave.totalQiPerSec).toBeGreaterThan(initialQi * 2);
-    const result = sealPocketCosmos(nested)!;
+    expect(inspectPocketSeal(nested).reason).toBe('dao');
+    const result = sealPocketCosmos({ ...nested, daoTiers: { cave_world: 3 } })!;
     expect(result.core).toMatchObject({ id, generation: 2 });
     expect(result.pocketCores.map((core) => core.generation)).toEqual([1, 2, 1]);
     expect(sealPocketCosmos(nested, 1)).toBeNull();

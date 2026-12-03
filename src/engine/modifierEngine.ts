@@ -6,7 +6,7 @@ import { hasGreaterMeridianRoute } from './meridianEngine';
 import { softcap } from './mathCurves';
 import { chiefDiscipleCombat, elderCombat } from './sectEngine';
 import { activeTechniqueCombat, natalIdleResonanceCount, natalSpiritCombat } from './gearDepthEngine';
-import { gearCombat } from './gearSetEngine';
+import { effectiveRelics, gearCombat } from './gearSetEngine';
 import { constellationCombat, hasConstellation, hasStarCore } from './constellationEngine';
 import { combatStyle } from './combat/styleEffects';
 import { realmForce } from '../data/heartDemon';
@@ -80,9 +80,9 @@ export function computeDerivedStats(
   const marketTycoon = singularityActive(state, 'market_tycoon');
   const sealMight = singularityMultiplier(state);
   const seaMight = caveWorld ? 1 + .20 * Math.log1p(caveEval.totalQiPerSec / 140) : 1;
-  const swordArchetypes = gearSoul ? new Set(state.equippedRelics.map((id) => RELIC_MAP[id].archetype)) : null;
+  const swordArchetypes = gearSoul ? new Set(effectiveRelics(state).map((id) => RELIC_MAP[id].archetype)) : null;
   const idleRelics = swordArchetypes ? state.ownedRelics.filter((id) =>
-    !state.equippedRelics.includes(id) && swordArchetypes.has(RELIC_MAP[id].archetype)).length : 0;
+    !effectiveRelics(state).includes(id) && swordArchetypes.has(RELIC_MAP[id].archetype)).length : 0;
   const waterWood = active.has('water_wood') ? CAVE_FORMATIONS.water_wood : null;
   const swordArray = active.has('yin_yang_swords') ? CAVE_FORMATIONS.yin_yang_swords : null;
   const baneArray = active.has('reverse_bane') ? CAVE_FORMATIONS.reverse_bane : null;

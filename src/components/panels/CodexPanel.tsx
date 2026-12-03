@@ -1,3 +1,4 @@
+import { DaoGate } from '../layout/SingularityEntry';
 import { curioRackUnlocked, curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
 import { useState } from 'react';
 import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
@@ -175,7 +176,7 @@ function recipeAlreadyOwned(state: GameState, output: (typeof SYNTHESIS_RECIPES)
   const [kind, target] = output;
   if (kind === 'core') return state.ownedStarCores.includes(target as StarCoreId);
   if (kind === 'relic') return holdsTrueRelic(state, target as string);
-  if (kind === 'curio') return state.ownedCurios.includes(target as CurioId);
+  if (kind === 'curio') return (state.daoEvidence.craftedCurios ?? 0) >= 2 && state.ownedCurios.includes(target as CurioId);
   return false;
 }
 
@@ -295,13 +296,8 @@ export function CodexPanel() {
             </button>}
           </div>
 
-          {mode !== 'cabinet' && (!curioRackUnlocked(state) || !curioSynthesisUnlocked(state)) && (
-            <span className="progression-whisper num-tabular">
-              {!curioRackUnlocked(state)
-                ? `录 ${state.discoveredCodex.length}/20 条启博古架`
-                : '金丹启奇珍合炼'}
-            </span>
-          )}
+          {!curioRackUnlocked(state) ? <DaoGate id="market_tycoon" tier={1} />
+            : !curioSynthesisUnlocked(state) ? <DaoGate id="market_tycoon" tier={2} /> : null}
 
           {mode === 'cabinet' && (
             <button
@@ -610,6 +606,8 @@ export function CodexPanel() {
           >
             <SheetItem glyph={recipeGlyph(selectedRecipe.output[0])}>
               <strong>成物：{recipeOutputLabel(selectedRecipe.output)}</strong>
+              {selectedRecipe.output[0] === 'curio' && !owned && state.ownedCurios.includes(selectedRecipe.output[1]) &&
+                <p>此物已经入藏。可耗用材料复炼，计入本世证道。</p>}
               {selectedRecipe.output[0] === 'core' && (
                 <p>{STAR_CORE_MAP[selectedRecipe.output[1] as StarCoreId]?.description}</p>
               )}

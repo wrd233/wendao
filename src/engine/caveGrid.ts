@@ -1,3 +1,5 @@
+import { caveExpansionUnlocked } from './progressionUnlocks';
+import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
 import { doctrineCost, singularityActive } from '../data/singularities';
 import { caveOccupants, cavePositionKey, footprintAt, withPlacement } from './caveFootprint';
 import { schoolRankScale } from '../data/schools';
@@ -83,6 +85,8 @@ export interface CaveRules {
   caveLeylines?: readonly CaveLeyline[];
   blueprints?: Record<string, number>;
   counterResonance?: number;
+  reverseBane?: boolean;
+  cycleThrough?: GridPosition;
   leylineAmplification?: number;
   formationResonance?: number;
   compoundedGeneration?: boolean;
@@ -97,6 +101,7 @@ export function generationOrder(reversed = false) {
 
 export function caveRules(state: GameState): CaveRules {
   return {
+    reverseBane: caveExpansionUnlocked(state),
     compoundedGeneration: singularityActive(state, 'cave_world'),
     boosted: elementBoostScale(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
     cycleBonus: cycleBonus(state), pocketCores: state.pocketCores, caveLeylines: state.caveLeylines,
@@ -188,7 +193,7 @@ function neighborsOf(layout: CaveLayout, { row, col }: GridPosition) {
   });
 }
 
-function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosition[] {
+function findCycle(layout: CaveLayout, order: readonly ElementType[], through?: GridPosition): GridPosition[] {
   // 五行顺序最短要走两轮，才能在正交棋盘上首尾相接。
   const maxLength = Math.floor(layout.flat().filter(Boolean).length / 10) * 10;
   if (!maxLength) return [];
@@ -212,6 +217,10 @@ function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosit
     return false;
   };
 
+  if (through) {
+    const start = layout[through.row][through.col];
+    return start && matches(start, order[0]) && visit(start) ? path : [];
+  }
   for (const row of layout) {
     for (const cell of row) if (cell && matches(cell, order[0]) && visit(cell)) return path;
   }
@@ -221,7 +230,7 @@ function findCycle(layout: CaveLayout, order: readonly ElementType[]): GridPosit
 export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | boolean = false): CaveEvalSummary {
   const rules: CaveRules = typeof options === 'boolean' ? { boosted: options, reversed: false, cycleBonus: 0 } : options;
   const layout = caveLayout(grid, rules.pocketCores);
-  const cycle = findCycle(layout, generationOrder(rules.reversed));
+  const cycle = findCycle(layout, generationOrder(rules.reversed), rules.cycleThrough);
   const hasFiveElementCycle = cycle.length > 0;
   const cycleMultiplier = CYCLE_MULTIPLIER + rules.cycleBonus;
   const cycleMult = hasFiveElementCycle ? cycleMultiplier : 1;
@@ -311,7 +320,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
         relations.push({ from, to: target, kind: counterStep > 0 ? 'resonate' : 'counter', delta: counterStep });
       }
     }
-    if (counters.length >= 2 || building.id === 'bane_banner') addFormation('reverse_bane', [cell, ...counters]);
+    if (rules.reverseBane !== false && (counters.length >= 2 || building.id === 'bane_banner')) addFormation('reverse_bane', [cell, ...counters]);
 
     const effectiveLevel = level + 2 * neighbors.filter((n) => n.building.aura).length;
     const growth = buildingLevelMultiplier(effectiveLevel) * buildingBlueprintMultiplier(rules.blueprints?.[building.id]);
@@ -398,4 +407,37 @@ export function cavePlacementHints(grid: CaveCellState[][], buildingId: string, 
     }
   }
   return hints;
+}
+
+
+export function recordCaveProof(state: GameState, caveGrid: CaveCellState[][], wonderPlaced?: GridPosition) {
+  const staged = { ...state, caveGrid };
+  const cave = evaluateGameCave(staged);
+  const active = cave.formations.filter(({ id }) => id !== 'reverse_bane').map(({ id }) => id);
+  const e = state.daoEvidence;
+  const clue = state.daoClues.find(({ dao }) => dao === 'cave_world');
+  const anchor = clue?.anchor;
+  const atAnchor = wonderPlaced && anchor && wonderPlaced.row === anchor.row && wonderPlaced.col === anchor.col;
+  const wonder = anchor && caveGrid[anchor.row][anchor.col].buildingId;
+  const wonderAtCrossing = atAnchor && wonder ? wonder : e.wonderAtCrossing === wonder ? wonder : undefined;
+  const occupants = wonderAtCrossing && anchor ? new Set(footprintAt(wonderAtCrossing, anchor).map(cavePositionKey)) : null;
+  const established = !!occupants && cave.formations.some(({ patterns }) =>
+    patterns.some((pattern) => pattern.some((pos) => occupants.has(cavePositionKey(pos)))));
+  const placedWonder = !!e.placedWonder || established;
+  const proof = established ? verifyDaoClue(staged, 'cave_world', 'cave') : {};
+  const embedded = caveGrid.flat().find((cell) => cell.pocketCoreId !== undefined && cell.pocketCoreId === e.sealedCore);
+  const secondaryCycle = !!e.secondaryCycle || !!embedded && (cave.cycle.some(({ row, col }) => row === embedded.row && col === embedded.col) ||
+    cave.hasFiveElementCycle && findCycle(caveLayout(caveGrid, state.pocketCores), generationOrder(caveRules(state).reversed), embedded).length >= 10);
+  return {
+    ...active.length ? recordCaveClue(staged) : {},
+    ...proof,
+    daoEvidence: { ...e, formations: [...new Set([...(e.formations ?? []), ...active])],
+      placedWonder, wonderAtCrossing, secondaryCycle, reversedResonance: !!e.reversedResonance || cave.relations.some(({ kind }) => kind === 'resonate') },
+  };
+}
+
+export function recordCaveClue(state: GameState, random = Math.random) {
+  const inner = state.caveLeylines.filter(({ row, col }) => row > 0 && row < 4 && col > 0 && col < 4);
+  const { row, col } = inner[0] ?? { row: 1, col: 1 };
+  return recordDaoActivity(state, 'cave_world', [{ source: 'cave', anchor: { row, col } }], random);
 }

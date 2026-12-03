@@ -8,7 +8,7 @@ import type { GameState } from '../types/game';
 import { activePracticeTrial, pillMultiplier } from './trialEngine';
 
 export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | null) {
-  if (!alchemyFireUnlocked(state) || (pillId !== null && (!PILL_MAP[pillId]?.battleOnly || !state.pills[pillId]))) return null;
+  if (pillId !== null && (!alchemyFireUnlocked(state) || !PILL_MAP[pillId]?.battleOnly || !state.pills[pillId])) return null;
   const battlePillSlots: GameState['battlePillSlots'] = [...state.battlePillSlots];
   battlePillSlots[slot] = pillId;
   return battlePillSlots;
@@ -18,7 +18,7 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const effects: BattleMedicine = { ...NO_MEDICINE };
   const spent: string[] = [];
   const pills = { ...state.pills };
-  if (activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
+  if (!alchemyFireUnlocked(state) || activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
   const aura = singularityActive(state, 'alchemy_sage');
   effects.aura = aura;
   const venomMastery = hasKarmaClear(state, 'venom_chasm');

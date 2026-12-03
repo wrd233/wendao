@@ -118,4 +118,7 @@ export const BLACK_MARKET_PRODUCTS = [
     product('star-core', id, STAR_CORE_MAP[id].name, 'mythic', 14000 + 5000 * index, 'universal')),
 ];
 
-export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS, ...BLACK_MARKET_PRODUCTS].map((item) => [item.id, item]));
+export const CURIO_RESERVATIONS = CURIOS.map(({ id, name }, index) =>
+  product('curio', id, name, 'mythic', 12000 + 1000 * index, 'universal'));
+
+export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS, ...CURIO_RESERVATIONS, ...BLACK_MARKET_PRODUCTS].map((item) => [item.id, item]));

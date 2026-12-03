@@ -22,7 +22,7 @@ const get = useGameStore.getState;
 const set = useGameStore.setState;
 const realm = GOLDEN_CORE_REALM_INDEX;
 const ready = () => ({
-  ...createInitialState(1000), realmIndex: realm, unlockedSystems: REALMS[realm].unlocksSystems,
+  ...createInitialState(1000), daoTiers: { cave_world: 2 }, realmIndex: realm, unlockedSystems: REALMS[realm].unlocksSystems,
   qi: 10_000, spirit: 250, spiritStones: 2_000,
 });
 

@@ -1,4 +1,5 @@
-import { doctrineCost, MARKET_TURNOVER_GOAL } from '../data/singularities';
+import { daoTier } from './daoLadderEngine';
+import { doctrineCost } from '../data/singularities';
 import { schoolRankScale } from '../data/schools';
 import { pickWeighted } from '../utils/random';
 import { fortunePotential } from '../data/attributes';
@@ -109,8 +110,8 @@ function rollRarity(gacha: GachaState, fortune: number, elevated: number, limits
 
 export function treasureDrawUnitCost(state: GameState, currency: TreasureCurrency) {
   const base = TREASURE_DRAW_COST[currency];
-  return currency === 'stones' && state.marketTurnover >= .6 * MARKET_TURNOVER_GOAL ?
-    Math.ceil(base * 1.25 * doctrineCost(state, 'market_tycoon')) : base;
+  return currency === 'stones' && daoTier(state, 'market_tycoon') >= 3
+    ? Math.ceil(base * doctrineCost(state, 'market_tycoon')) : base;
 }
 
 export function drawTreasurePool(

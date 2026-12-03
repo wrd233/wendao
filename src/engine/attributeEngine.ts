@@ -1,11 +1,11 @@
-import { activeGearSets } from './gearSetEngine';
+import { activeGearSets, effectiveRelics } from './gearSetEngine';
 import { singularityActive } from '../data/singularities';
 import { gearCombosUnlocked } from './progressionUnlocks';
 import { activeCurioResonances, curioModifiers } from './curioEngine';
 import { hasStarCore } from './constellationEngine';
 import { hasConstellation } from './constellationEngine';
 import { NATAL_FORGE_TIERS, activeTechniqueCombos } from '../data/gearDepth';
-import { activeTechniqueCombat, equippedAffixes, natalForgeTier, techniqueMasteryInfo, techniqueMasteryRank } from './gearDepthEngine';
+import { activeTechniqueCombat, equippedAffixes, effectiveNatalForgeTier, techniqueMasteryInfo, techniqueMasteryRank } from './gearDepthEngine';
 import { equipmentTraining } from './equipmentCollection';
 import { natalRelicBonus } from './gearSetEngine';
 import { hasKarmaClear } from '../data/karmaRealms';
@@ -207,7 +207,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     if (t.bridgeEffect === 'cave_qi_to_laser') hasCaveLaserBridge = true;
   }
 
-  for (const rid of state.equippedRelics) {
+  for (const rid of effectiveRelics(state)) {
     const r = RELIC_MAP[rid];
     if (!r) continue;
     const stage = phantomStage(state, rid);
@@ -215,7 +215,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const starBonus = stage >= 2 ? itemStarMultiplier(training.stars) - 1 : 0;
     const natal = natalRelicBonus(state, rid);
     const isNatalWeapon = state.natalWeaponId === rid;
-    const forgeTier = isNatalWeapon && stage >= 2 ? natalForgeTier(state, rid) : 0;
+    const forgeTier = isNatalWeapon && stage >= 2 ? effectiveNatalForgeTier(state, rid) : 0;
     const forgeScale = NATAL_FORGE_TIERS[forgeTier].scale;
     const natalScale = (natal ? 1.20 : 1) * forgeScale;
     const ancientDouble = isNatalWeapon && forgeTier >= 2 && stage >= 3 ? 2 : 1;

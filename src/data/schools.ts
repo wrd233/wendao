@@ -73,7 +73,7 @@ const schools = {
     trials: [
       { id: 'wanbao_blueprint', label: '收藏两种洞府图纸', target: 2, read: (state) => Object.values(state.bazaar.blueprints).filter((count) => count > 0).length },
       { id: 'wanbao_draw', label: '本世寻宝十次', target: 10, read: (state) => state.gacha.totalDraws - state.lifeStartTreasureDraws },
-      { id: 'wanbao_catalogue', label: '本世新收录十项万象图鉴', target: 10, read: (state) => state.discoveredCodex.length - state.lifeStartCodexCount },
+      { id: 'wanbao_catalogue', label: '本世新增十条仙录，或完成两桩鉴真与合炼', target: 10, read: (state) => state.discoveredCodex.length - state.lifeStartCodexCount },
     ],
   },
   jiuyou: {

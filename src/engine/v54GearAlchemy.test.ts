@@ -13,7 +13,7 @@ import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 const base = (): GameState => ({
-  ...createInitialState(1000), realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, spirit: 1200, spiritStones: 10_000,
+  ...createInitialState(1000), daoTiers: { gear_soul: 1, alchemy_sage: 2 }, realmIndex: 5, unlockedSystems: REALMS[5].unlocksSystems, spirit: 1200, spiritStones: 10_000,
 });
 afterEach(() => useGameStore.setState(useGameStore.getInitialState(), true));
 

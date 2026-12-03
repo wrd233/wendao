@@ -174,7 +174,7 @@ export function resetMortalLife(state: GameState, base: GameState, trialId: stri
     ...base,
     ...rebirthLegacy(state, base),
     ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
-    ...startingEquipment({ realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
+    ...startingEquipment({ ...base, realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
     ownedRelics: [...new Set([...base.ownedRelics, ...inheritedRelicIds])],
     starterReplicaIds: starterReplicas(base, inheritedRelicIds),
     phantomRelicIds: inheritedRelicIds, inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire,

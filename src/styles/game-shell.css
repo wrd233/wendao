@@ -8641,3 +8641,8 @@ body { min-height: 0; }
 .dao-tone-gold { color: #edc778; }
 .dao-tone-red { color: #f4a191; }
 .dao-tone-violet { color: #c7a9ec; }
+.cave-tile.dao-cave-crossing {
+  outline: 2px solid #d4ae65;
+  outline-offset: -3px;
+  box-shadow: inset 0 0 13px #d4ae6550;
+}

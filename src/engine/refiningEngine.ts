@@ -1,3 +1,4 @@
+import { recordDaoActivity, verifyWeaponClue } from './daoLadderEngine';
 import { hasTalent } from './talentEngine';
 import { destinyBonuses } from '../data/destinies';
 import { hasKarmaClear } from '../data/karmaRealms';
@@ -55,7 +56,7 @@ export function guardRefining(state: GameState, guard: 'spirit' | 'relic') {
   const trial = state.refiningTrial;
   if (!trial) return null;
   const defended = lightningGuard(trial, guard, state.spirit, refiningCosts(state, REFINING_TIER_MAP[trial.tierId]).guardCost);
-  return defended ? { refiningTrial: defended.trial, spirit: defended.spirit } : null;
+  return defended ? { refiningTrial: { ...defended.trial, guardedByPlayer: true as const }, spirit: defended.spirit } : null;
 }
 
 export function advanceRefining(state: GameState, elapsedSec: number): { nextState: Partial<GameState>; result: RefiningResult | null; struck: boolean } {
@@ -72,8 +73,12 @@ export function advanceRefining(state: GameState, elapsedSec: number): { nextSta
     struck ||= advanced.outcome !== 'waiting';
     if (advanced.outcome === 'success' || advanced.outcome === 'failed') {
       const inscription = advanced.outcome === 'success' ? { id: trial.affixId, tierId: trial.tierId } : null;
+      const clue = recordDaoActivity(state, 'gear_soul', [{ source: 'refining' }]);
+      const proof = inscription ? verifyWeaponClue({ ...state, ...clue }, 'refining') : {};
       return {
         nextState: {
+          ...clue, ...proof,
+          ...(inscription && trial.guardedByPlayer ? { daoEvidence: { ...state.daoEvidence, thunderInscribed: true } } : {}),
           refiningTrial: null,
           relicInscriptions: inscription ? { ...state.relicInscriptions, [trial.relicId]: inscription } : state.relicInscriptions,
         },

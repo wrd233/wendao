@@ -316,6 +316,7 @@ export interface AlchemyBatch {
   failChance: number;
   corrupted: boolean;
   experiment?: true;
+  mutationTrial?: { opens: number; closes: number };
   spiritFire?: SpiritFireId;
 }
 
@@ -356,6 +357,7 @@ export interface DaoEvidence {
   bossSets?: string[];
   formations?: string[];
   placedWonder?: boolean;
+  wonderAtCrossing?: string;
   sealedCore?: number;
   secondaryCycle?: boolean;
   reversedResonance?: boolean;
@@ -520,7 +522,7 @@ export interface GameState {
   relicStars: Record<string, number>;
   relicRefineLevels: Record<string, number>;
   relicAffixes: Record<string, RelicAffixes>;
-  pendingRelicRoll: { relicId: string; affixes: RelicAffixes } | null;
+  pendingRelicRoll: { relicId: string; affixes: RelicAffixes; lockIndex?: 0 | 1 } | null;
   reforgeStones: number;
   techniqueStars: Record<string, number>;
   techniqueRefineLevels: Record<string, number>;

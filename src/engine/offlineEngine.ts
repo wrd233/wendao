@@ -1,5 +1,7 @@
+import { effectiveRelics } from './gearSetEngine';
+import { alchemyFireUnlocked } from './progressionUnlocks';
 import { marketTokenMultiplier } from '../data/singularities';
-import { successfulBrews } from './alchemyEngine';
+import { alchemyTravelClues, recordAlchemyProof, successfulBrews } from './alchemyEngine';
 import { reconcileCurios } from './curioEngine';
 import { seededRandom } from '../utils/random';
 import { BAZAAR_FREE_REROLLS, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
@@ -136,6 +138,7 @@ export function calculateOfflineProgress(
     discovered.add(HERB_MAP[id].codexId);
   };
 
+  let harvestCount = 0;
   const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
     const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
     if (!herb || !cell.farm) return cell;
@@ -143,6 +146,7 @@ export function calculateOfflineProgress(
     const progress = cell.farm.progressSec + productionSec * stats.herbGrowthSpeed * cellEval.efficiencyMult;
     const harvests = Math.floor(progress / herb.growthSec);
     if (harvests > 0) {
+      harvestCount += harvests;
       recordHerb(herb.id, harvests * (rules.cropCopies ?? 1));
       for (const { id, count } of rollFarmMutations(state, herb, harvests, cellEval.generatesBonusCount, stats.farmMutationBonus, random)) {
         recordHerb(id, count);
@@ -164,7 +168,7 @@ export function calculateOfflineProgress(
   }
 
   const relicSpiritExp = { ...state.relicSpiritExp };
-  for (const id of state.equippedRelics) {
+  for (const id of effectiveRelics(state)) {
     const before = relicSpiritExp[id] ?? 0;
     const after = warmRelic(before, cave.relicExpPerSec * stats.tower.relicRate, productionSec);
     if (after <= before) continue;
@@ -178,7 +182,7 @@ export function calculateOfflineProgress(
   }, {
     enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
     seconds: productionSec, spiritRate: stats.spiritPerSec, heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, spiritFire: state.spiritFire ?? undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
+    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
   }, random);
   Object.assign(herbs, furnace.state.herbs);
   furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
@@ -230,6 +234,7 @@ export function calculateOfflineProgress(
       },
     } : {}),
     daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate * (astralSchool ? 1.75 : 1)),
+    ...recordAlchemyProof(state, furnace.produced),
     alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
     mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
     pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
@@ -241,12 +246,13 @@ export function calculateOfflineProgress(
   summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
 
   const dispatched = { ...state, ...production, ...clones.nextState };
+  const clues = alchemyTravelClues(dispatched, Object.keys(summary.mutatedHerbs).length ? 4 : harvestCount, clones.report.trips, random);
   const sect = advanceSect(dispatched, effectiveSec, random);
   summary.sect = sect.report;
-  const refining = advanceRefining(dispatched, effectiveSec);
+  const refining = advanceRefining({ ...dispatched, ...clues }, effectiveSec);
   summary.refining = refining.result;
   const settled = {
-    ...production, ...clones.nextState, ...sect.nextState, ...refining.nextState,
+    ...production, ...clones.nextState, ...sect.nextState, ...clues, ...refining.nextState,
     ...(refining.result && elapsedSec < OFFLINE_NOTICE_SEC ? { refiningResult: refining.result } : {}),
   };
   const completion = completePracticeTrial({ ...state, ...settled });

@@ -35,6 +35,7 @@ it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上�
     techniqueStars: { tech_qingyun_sword: 5 }, techniqueRefineLevels: { tech_qingyun_sword: 8 },
     ownedStarCores: ['sword_core', 'cave_core'], ownedCurios: ['merchant_weights', 'jade_calculator'],
     spiritFires: ['moon', 'nether'], spiritFire: 'nether',
+    daoTiers: { alchemy_sage: 2 }, everDaoTiers: { alchemy_sage: 2 },
     daoUpgrades: { dao_core_pouch: 1 }, daoFruits: 50,
   });
   get().toggleInheritedRelic('relic_thunder_box');
@@ -62,7 +63,7 @@ it.each([false, true])('兵解与重入凡尘共用行囊与择命流程（上�
   expect(get().designateDestiny('destiny_thunder_body')).toBe(true);
   expect(get()).toMatchObject({ daoFruits: fruits - 20, activeDestinyId: 'destiny_thunder_body', pendingDestinyChoices: [] });
   useGameStore.setState({ realmIndex: GOLDEN_CORE_REALM_INDEX, unlockedSystems: ['alchemy'] });
-  expect(get().setSpiritFire('moon')).toBe(true);
+  expect(get().advanceDaoTier('alchemy_sage') && get().advanceDaoTier('alchemy_sage') && get().setSpiritFire('moon')).toBe(true);
 });
 
 it('神器随境解封副词条、套装与淬铭，战利品破影并保留星阶', () => {
@@ -99,7 +100,7 @@ it('历世底蕴逐境恢复，开天一剑到元婴方能触发', () => {
 
 it('因果严格校验，守关胜利只入账一次并扩大对应系统', () => {
   const base = createInitialState(1);
-  const state = { ...base, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, reincarnationCount: 2,
+  const state = { ...base, realmIndex: IMMORTAL_REALM_INDEX, ascensionCount: 1, reincarnationCount: 2, daoTiers: { alchemy_sage: 2 },
     unlockedSystems: [...base.unlockedSystems, 'prestige' as const] };
   useGameStore.setState(state);
   const get = useGameStore.getState;

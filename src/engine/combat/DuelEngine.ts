@@ -176,6 +176,7 @@ export interface DuelOptions {
   onEnd?: (result: DuelResult) => void;
   onHud?: (hud: DuelHud) => void;
   onParry?: () => void;
+  onDaoForm?: (form: NonNullable<DuelPlayerStats['combatForm']>['id'], combo?: boolean) => void;
   onTechniqueMastery?: (exp: number) => void;
   karma?: KarmaBattleProfile;
   screenShakeEnabled?: () => boolean;
@@ -269,6 +270,7 @@ export class DuelEngine {
   private perfectDodgeFlash = 0;
   private counterTimeLeft = 0;
   private hitGrace = 0;
+  private witnessedForm = false;
   private firstStrike = true;
   private medicine = NO_MEDICINE;
   private started = false;
@@ -465,6 +467,7 @@ export class DuelEngine {
     this.skillCooldown = this.skill.cooldown;
     inkSynth.playStyleSkill(this.stats.primaryStyle);
     this.masteryAcc += 5;
+    if (this.stats.combatForm && this.witnessedForm) this.options.onDaoForm?.(this.stats.combatForm.id, true);
     const { player, opponent, cursor } = this;
     const skill = this.stats.singularities?.styleSkill ?? 1;
     const power = this.stats.swordDamage * skill;
@@ -1899,6 +1902,11 @@ export class DuelEngine {
     }
     const applied = before - this.opponent.hp;
     if (applied > 0) {
+      const form = this.stats.combatForm?.id;
+      if (!this.witnessedForm && form) {
+        this.witnessedForm = true;
+        this.options.onDaoForm?.(form);
+      }
       if (tone === 'critical' || tone === 'red') inkSynth.playCrit();
       const poisonPart = applied * poison / damage;
       this.showHit(this.opponent, applied - poisonPart, tone, source, tone === 'normal' ? 38 : 58);

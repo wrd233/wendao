@@ -394,7 +394,7 @@ export function SchoolPanel() {
                       <div className="school-trial-meter" role="progressbar" aria-valuenow={Math.min(trial.target, Math.floor(trial.current))} aria-valuemax={trial.target}>
                         <span style={{ width: `${pct}%` }} />
                       </div>
-                      <small>{Math.floor(trial.current)}/{trial.target}</small>
+                      <small>{Math.floor(trial.current)}/{trial.target}{trial.trades !== null && ` · 鉴合 ${trial.trades}/2`}</small>
                     </div>
 
                     <div className="school-trial-action">

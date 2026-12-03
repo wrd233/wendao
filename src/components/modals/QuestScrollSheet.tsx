@@ -260,7 +260,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
       ) : (
         <>
           <ul className="sheet-list">
-            {DAO_IDS.map((id) => {
+            {[...DAO_IDS].sort((a, b) => Number(b === state.trackedDaoId) - Number(a === state.trackedDaoId)).map((id) => {
               const { tier, next, ready } = daoTierStatus(state, id);
               const current = tier > 0 ? DAO_LADDER[id].tiers[tier - 1][0] : DAO_ORDINALS[0];
               const tracked = state.trackedDaoId === id;

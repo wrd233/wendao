@@ -1,3 +1,4 @@
+import type { DaoClueSource } from './game';
 export type MarketRarity = 'common' | 'rare' | 'epic' | 'mythic';
 export type TreasureKind = 'relic' | 'technique';
 export type TreasureCurrency = 'token' | 'stones';
@@ -17,7 +18,7 @@ export interface BazaarSlot {
 
 export interface BazaarState {
   slots: BazaarSlot[];
-  oddity?: { slot: BazaarSlot; expiresAt: number };
+  oddity?: { slot: BazaarSlot; expiresAt: number; clueSource?: DaoClueSource };
   rerollCount: number;
   freeRerolls: number;
   seeds: Record<string, number>;

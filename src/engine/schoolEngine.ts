@@ -1,3 +1,4 @@
+import { daoDeals } from './daoLadderEngine';
 import { MAX_SCHOOL_RANK, SCHOOL_RANK_DUELS, schoolMinRealm, SCHOOLS, type SchoolId, type SchoolRankDuel } from '../data/schools';
 import type { AttributeId, SixAttributes } from '../types/attributes';
 import type { GameState } from '../types/game';
@@ -70,10 +71,11 @@ export function schoolTrialProgress(state: GameState, cave = evaluateGameCave(st
   const trials = SCHOOLS[state.activeSchoolId].trials;
   return trials.map((trial, index) => {
     const current = trial.read(state, cave);
+    const trades = trial.id === 'wanbao_catalogue' ? daoDeals(state) + (state.daoEvidence.craftedCurios ?? 0) : null;
     const claimed = state.claimedSchoolTrials.includes(trial.id);
-    const claimable = !claimed && current >= trial.target &&
+    const claimable = !claimed && (current >= trial.target || (trades !== null && trades >= 2)) &&
       (index === 0 || state.claimedSchoolTrials.includes(trials[index - 1].id));
-    return { ...trial, current, claimed, claimable };
+    return { ...trial, current, trades, claimed, claimable };
   });
 }
 

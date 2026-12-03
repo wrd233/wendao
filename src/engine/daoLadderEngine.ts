@@ -101,3 +101,9 @@ export function verifyDaoClue(state: GameState, id: SingularityId, source: DaoCl
     ? { daoClues: state.daoClues.map((clue) => clue.dao === id && clue.source === source ? { ...clue, verified: true } : clue) }
     : {};
 }
+
+
+export function verifyWeaponClue(state: GameState, source: DaoClueSource): Partial<Pick<GameState, 'daoClues' | 'relicEssence'>> {
+  const proof = verifyDaoClue(state, 'gear_soul', source);
+  return proof.daoClues ? { ...proof, relicEssence: state.relicEssence + 25 } : {};
+}

@@ -33,7 +33,6 @@ export function doctrineSummary(doctrine: LifeDoctrine): string {
 export const SINGULARITY_SEAT_LABELS = ['主印', '次印', '三印', '四印', '五印'] as const;
 
 export const SINGULARITY_WEIGHTS = [1, .65, .45, .3, .3] as const;
-export const MARKET_TURNOVER_GOAL = 120_000;
 export const MORTAL_TEMPER_GOAL = 210_000;
 
 export const PALACE_CONSTELLATIONS = {

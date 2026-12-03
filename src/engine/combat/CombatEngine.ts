@@ -117,8 +117,10 @@ export interface CombatCallbacks {
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
   onBossDefeat?: (wave: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
+  onDaoForm?: (form: DerivedStats['combatForm']['id'], combo?: boolean) => string | undefined;
+  onDaoPoisonBurst?: () => void;
   onTechniqueMastery?: (exp: number) => void;
-  onTowerEventReward?: (reward: TowerEventReward, outcome: string) => void;
+  onTowerEventReward?: (reward: TowerEventReward, outcome: string, event: string) => void;
   getToxicity: () => number;
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
@@ -285,6 +287,7 @@ export class CombatEngine {
 
   private nextEnemyId = 1;
   private enemies = new Map<number, Enemy>();
+  private readonly witnessedForms = new Set<DerivedStats['combatForm']['id']>();
   private readonly bosses = new Map<number, TowerBoss>();
   private get boss() { return this.bosses.values().next().value; }
   private bossPressure = daoPressure(0);
@@ -612,7 +615,7 @@ export class CombatEngine {
       }
       const outcome = `${offer.event.name} · ${won ? choice.result : `失利，损失 ${Math.round(risk.hurt * 100)}% 气血`}`;
       this.encounterOutcome = outcome;
-      this.callbacks.onTowerEventReward?.(reward, outcome);
+      this.callbacks.onTowerEventReward?.(reward, outcome, offer.event.id);
       inkSynth.playEventCard();
     }
     this.emitHud();
@@ -685,10 +688,10 @@ export class CombatEngine {
   }
 
   public castUltimate(): void {
-    if (this.isFighting() && this.ultimateCharge >= 100) this.releaseUltimate(this.getEffectiveCombatStats());
+    if (this.isFighting() && this.ultimateCharge >= 100) this.releaseUltimate(this.getEffectiveCombatStats(), true);
   }
 
-  private releaseUltimate(stats: CombatStats): void {
+  private releaseUltimate(stats: CombatStats, manual = false): void {
     this.ultimateCharge = this.medicine.focusReserve ?? 0;
     if (this.medicine.focusReserve) this.medicine = { ...this.medicine, focusReserve: 0 };
     if (stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
@@ -719,7 +722,12 @@ export class CombatEngine {
     }
     prune(this.enemyShots, (shot) => distanceSquared(shot.x, shot.y, this.player.x, this.player.y) > 260 ** 2);
     const targetCount = this.enemies.size;
+    const priorDamage = this.damageRolling;
     this.damageArea(this.player, Infinity, Infinity, ultDmg, true, 'true', '#e5b95c', stats);
+    if (manual && this.damageRolling > priorDamage) {
+      const link = this.callbacks.onDaoForm?.(stats.form.id, true);
+      if (link) this.announceLaw(this.player, link, '#edc988');
+    }
     const refund = stats.laws.ultimateRefund;
     if (refund && targetCount) {
       this.ultimateCharge = Math.min(100, this.ultimateCharge + Math.min(refund.max, targetCount * refund.perTarget));
@@ -1520,6 +1528,7 @@ export class CombatEngine {
 
   private formAttack(stats: CombatStats, origin: Vec2, target: Enemy, scale = 1) {
     const { form } = stats;
+    const beforeDamage = this.damageRolling;
     const main = origin === this.player;
     const angle = combatAngle(origin, target);
     const distance = Math.hypot(target.x - origin.x, target.y - origin.y);
@@ -1656,6 +1665,7 @@ export class CombatEngine {
         break;
       }
     }
+    if (this.damageRolling > beforeDamage) this.recordFormHit(form.id);
   }
 
   private formThunderHit(enemy: Enemy, damage: number, stats: CombatStats) {
@@ -1699,6 +1709,7 @@ export class CombatEngine {
   }
 
   private burstVenom(enemy: Enemy, stats: CombatStats, depth: number) {
+    this.callbacks.onDaoPoisonBurst?.();
     const toxin = enemy.venom!;
     const { venom } = stats.form;
     const awakened = this.venomAwakened(stats);
@@ -1792,6 +1803,7 @@ export class CombatEngine {
   }
 
   private hitWithSword(enemy: Enemy, sword: Pick<SwordProj, 'damage' | 'critCount' | 'critDamage'>, stats: CombatStats): void {
+    const hpBefore = enemy.hp;
     const critical = sword.critCount > 0;
     if (critical && stats.form.id === 'flying_sword' && this.salvoUntil <= this.formTime) {
       const threshold = Math.max(3, 8 - (stats.techCombat?.swordIntentDrop ?? 0));
@@ -1882,6 +1894,7 @@ export class CombatEngine {
         }
       }
     }
+    if (enemy.hp < hpBefore && stats.form.id === 'flying_sword') this.recordFormHit(stats.form.id);
   }
 
   private spawnThunder(target: Enemy, damage: number, stats: CombatStats): void {
@@ -1971,6 +1984,12 @@ export class CombatEngine {
       inkSynth.playThunder();
       this.soundCooldown = 0.2;
     }
+  }
+
+  private recordFormHit(form: DerivedStats['combatForm']['id']) {
+    if (this.witnessedForms.has(form)) return;
+    this.witnessedForms.add(form);
+    this.callbacks.onDaoForm?.(form);
   }
 
   private damageEnemy(

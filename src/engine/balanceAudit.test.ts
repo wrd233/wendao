@@ -1,3 +1,4 @@
+import { advanceDaoTier, recordDaoActivity } from './daoLadderEngine';
 import { awakenSingularity } from './singularityEngine';
 import { battlePower } from './arenaEngine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -6,7 +7,7 @@ import { ABYSS_START } from '../data/abyss';
 import { CODEX_ENTRIES, CODEX_MAP, CODEX_SYNERGIES, getActiveSynergies } from '../data/codex';
 import { DESTINIES } from '../data/destinies';
 import { ALL_MERIDIANS, MERIDIAN_NODES } from '../data/meridians';
-import { FIRE_MODES } from '../data/pills';
+import { HIDDEN_PILLS, FIRE_MODES } from '../data/pills';
 import { CONCORD_REALM_INDEX, IMMORTAL_REALM_INDEX, REALMS, VOID_REALM_INDEX } from '../data/realms';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 import { REFINING_TIER_MAP } from '../data/refining';
@@ -377,7 +378,7 @@ describe('V2.5 数值体检', () => {
 
     const master = preparedRealm(5, 28);
     master.activeDestinyId = 'destiny_pill_master';
-    master.alchemyBrewCount = 5;
+    master.daoTiers.alchemy_sage = 1;
     master.herbs = { scorpion_grass: 1, corrosive_vine: 1 };
     master.alchemy.fireMode = 'fierce';
     master.clones.slots[0].job = 'furnace';
@@ -435,7 +436,7 @@ describe('V2.5 数值体检', () => {
 
 describe('V3 终局数值体检', () => {
   it('洞天核反复套娃百代仍收敛，早期升代带来真实产出跃升', () => {
-    let state = preparedRealm(8, 55);
+    let state = { ...preparedRealm(8, 55), daoTiers: { cave_world: 3 } };
     const firstCave = evaluateGameCave(state);
     const rates: number[] = [];
     for (let generation = 1; generation <= 100; generation++) {
@@ -560,7 +561,7 @@ describe('V3 终局数值体检', () => {
 
 describe('V6 跨系统构筑', () => {
   it('套装、星宿、博古和路线叠加时，战力增长有界且线下产出有限', () => {
-    const base = preparedRealm(8, 45);
+    const base = { ...preparedRealm(8, 45), daoTiers: { gear_soul: 2, market_tycoon: 2 } };
     const kit = {
       ...base, equippedRelics: ['relic_cloud_sword', 'relic_qingming_robe', 'relic_qingming_case', 'relic_qingming_mark'],
       activeConstellations: ['ziwei', 'gouchen', 'pojun'] as const,
@@ -590,4 +591,22 @@ it('V9 浅点共用加算池，苦修深挖觉醒后跨过战力分水岭', () =
   const awakened = { ...deep, ...awakenSingularity(deep, 'meridian_innate') };
   expect(battlePower(computeDerivedStats(shallow))).toBeLessThan(2.8 * battlePower(computeDerivedStats(base)));
   expect(battlePower(computeDerivedStats(awakened))).toBeGreaterThan(3 * battlePower(computeDerivedStats(shallow)));
+});
+
+
+it('丹道按序落四重破壁，气机三次不中后一试得残方', () => {
+  let state: GameState = { ...preparedRealm(6, 35), daoEvidence: { manualBrews: 1 } };
+  state = { ...state, ...advanceDaoTier(state, 'alchemy_sage') };
+  for (let n = 0; n < 3; n++) state = { ...state, ...recordDaoActivity(state, 'alchemy_sage', [{ source: 'cave' }], () => .99) };
+  expect([state.daoPity.alchemy_sage, state.daoClues.length]).toEqual([3, 0]);
+  state = { ...state, ...recordDaoActivity(state, 'alchemy_sage', [{ source: 'cave' }], () => .99) };
+  state = { ...state, daoClues: state.daoClues.map((clue) => ({ ...clue, verified: true })),
+    learnedRecipes: HIDDEN_PILLS.map(({ id }) => id),
+    daoEvidence: { ...state.daoEvidence, experimentalRecipes: HIDDEN_PILLS.slice(0, 2).map(({ id }) => id), fireBrews: 3, potionTrials: 1 } };
+  const stages = [state.daoTiers.alchemy_sage];
+  for (let n = 0; n < 3; n++) {
+    state = { ...state, ...advanceDaoTier(state, 'alchemy_sage') };
+    stages.push(state.daoTiers.alchemy_sage);
+  }
+  expect([stages, state.daoPity.alchemy_sage, state.awakenedSingularities]).toEqual([[1, 2, 3, 4], 0, ['alchemy_sage']]);
 });

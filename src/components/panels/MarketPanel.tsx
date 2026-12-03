@@ -1,3 +1,8 @@
+import { curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
+import { DaoClueRow } from '../modals/DaoClueRow';
+import { DaoGate } from '../layout/SingularityEntry';
+import { CURIO_RESERVATIONS } from '../../data/bazaar';
+import type { CurioId } from '../../data/curios';
 import { singularityActive } from '../../data/singularities';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { useMemo, useState } from 'react';
@@ -38,7 +43,7 @@ import { WISH_CHANGE_SPIRIT } from '../../data/talents';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
-import { bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
+import { bazaarClue, bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
 import { marketFortune, treasureDrawUnitCost, treasurePityLimits, treasureUpStatus } from '../../engine/gachaEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
@@ -239,16 +244,18 @@ export function MarketPanel() {
   const stoneRerollCost = bazaarRerollCost(bazaar, 'stones', state);
   const spiritRerollCost = bazaarRerollCost(bazaar, 'spirit', state);
   const lockLimitReached = lockedBazaarSlots(bazaar) >= bazaarLockLimit(state);
-  const allLocked = bazaar.slots.every((slot) => slot.locked) && (state.realmIndex < 4 || bazaar.oddity?.slot.locked);
+  const clue = bazaarClue(state);
+  const activeBox = clue && !clue.purchased;
+  const allLocked = bazaar.slots.every((slot) => slot.locked) && (state.realmIndex < 3 || bazaar.oddity?.slot.locked);
   const canRerollStones = !allLocked && state.spiritStones >= stoneRerollCost;
   const canRerollSpirit = !allLocked && state.spirit >= spiritRerollCost;
 
   const activeSlotIndex = sheet?.startsWith('market:slot:') ? Number(sheet.slice('market:slot:'.length)) : -1;
   const now = Date.now();
   const tycoon = singularityActive(state, 'market_tycoon');
-  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex, now, tycoon) : undefined;
-  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX, now, tycoon);
-  const oddityTime = oddity?.sold ? '已入囊' : oddity?.locked ? '已留宝' : tycoon ? '常驻半价' :
+  const activeSlot = activeSlotIndex >= 0 ? marketSlot(bazaar, activeSlotIndex, now, tycoon || !!clue) : undefined;
+  const oddity = marketSlot(bazaar, ODDITY_SLOT_INDEX, now, tycoon || !!clue);
+  const oddityTime = activeBox ? (clue.verified ? '鉴真半价' : '待印证') : oddity?.sold ? '已入囊' : oddity?.locked ? '已留宝' : tycoon ? '常驻半价' :
     bazaar.oddity ? formatDuration((bazaar.oddity.expiresAt - now) / 1000) : '';
   const shelf = bazaar.slots.map((slot, index) => ({ slot, index }));
   if (oddity) shelf.push({ slot: oddity, index: ODDITY_SLOT_INDEX });
@@ -370,6 +377,8 @@ export function MarketPanel() {
           <span>神识刷新</span>
           <small className="num-tabular">{spiritRerollCost === 0 ? '免费' : `${formatNumber(spiritRerollCost)}神`}</small>
         </button>
+        {curioSynthesisUnlocked(state) ? <button className="ink-action" onClick={() => openSheet('market:reserve')}>缺物预约</button>
+          : state.realmIndex >= 4 && <DaoGate id="market_tycoon" tier={2} />}
       </div>
     </div>
   ) : (
@@ -442,8 +451,9 @@ export function MarketPanel() {
                 const discountFold = slot.discount > 0 ? Math.round((1 - slot.discount) * 100) / 10 : 0;
                 const wishMatched = state.wishArchetype !== null && product.archetype === state.wishArchetype;
                 const isOddity = index === ODDITY_SLOT_INDEX;
+                const displayName = isOddity && activeBox && !clue.verified ? '蒙尘奇匣' : product.name;
                 const isSchoolSlot = index === BAZAAR_SLOT_COUNT && !!state.activeSchoolId;
-                const seal = isOddity ? '黑市奇货' :
+                const seal = isOddity ? activeBox ? '蒙尘奇匣' : '黑市奇货' :
                   isSchoolSlot && state.activeSchoolId ? `${SCHOOLS[state.activeSchoolId].name.slice(0, 2)}特供` : null;
 
                 return (
@@ -460,7 +470,7 @@ export function MarketPanel() {
                     <button
                       type="button"
                       className="bazaar-lock-btn"
-                      disabled={!slot.locked && (slot.sold || lockLimitReached)}
+                      disabled={isOddity && !!clue || !slot.locked && (slot.sold || lockLimitReached)}
                       aria-pressed={slot.locked}
                       aria-label={slot.locked ? `解锁${product.name}` : `锁定${product.name}`}
                       onClick={() => handleToggleLock(index)}
@@ -479,14 +489,14 @@ export function MarketPanel() {
                       type="button"
                       className="bazaar-card-hit"
                       onClick={() => openSheet(`market:slot:${index}`)}
-                      aria-label={`${product.name}，${RANK_NAMES[slot.rarity]}，${slot.sold ? '已入囊' : `${slot.price} 灵石`}`}
+                      aria-label={`${displayName}，${RANK_NAMES[slot.rarity]}，${slot.sold ? '已入囊' : `${slot.price} 灵石`}`}
                     >
                       <div className="bazaar-glyph-wrap">
                         <InkGlyph {...glyph} className="bazaar-glyph" />
                       </div>
 
                       <div className="bazaar-card-copy">
-                        <strong className="bazaar-card-name">{product.name}</strong>
+                        <strong className="bazaar-card-name">{displayName}</strong>
                         <span className="bazaar-card-meta">{isOddity ? `奇货 · ${oddityTime}` : `${CATEGORY_LABEL[product.category]} · ${info.tag}`}</span>
                       </div>
 
@@ -689,14 +699,24 @@ export function MarketPanel() {
         </InkSheet>
       )}
 
+      {sheet === 'market:reserve' && curioSynthesisUnlocked(state) && (
+        <InkSheet id={sheet} title="黑市缺物预约">
+          <p>任选一件未藏奇珍，耗用一次灵石刷新，由黑市直接留货。</p>
+          <ul className="sheet-list">{CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId)).map(({ targetId, name }) => (
+            <li key={targetId}><button className="ink-action" disabled={!!activeBox || !!bazaar.oddity?.slot.locked || lockLimitReached || state.spiritStones < stoneRerollCost}
+              onClick={() => { if (state.rerollBazaar('stones', targetId as CurioId)) openSheet(`market:slot:${ODDITY_SLOT_INDEX}`); }}>{name}</button></li>
+          ))}</ul>
+        </InkSheet>
+      )}
+
       {sheet && activeSlot && activeProduct && activeSummary && (
         <InkSheet
           id={sheet}
-          title={activeProduct.name}
+          title={activeSlotIndex === ODDITY_SLOT_INDEX && activeBox && !clue.verified ? '蒙尘奇匣' : activeProduct.name}
           eyebrow={activeSlotIndex === ODDITY_SLOT_INDEX ? `黑市奇货 · ${oddityTime}` : `${RANK_NAMES[activeSlot.rarity]} · ${ARCHETYPE_LABEL[activeProduct.archetype]}`}
         >
           <SheetItem glyph={productGlyph(activeProduct)}>
-            <p>{activeSummary.desc}</p>
+            <p>{activeSlotIndex === ODDITY_SLOT_INDEX && activeBox && !clue.verified ? '匣封蒙尘，需按传闻去处查证。' : activeSummary.desc}</p>
           </SheetItem>
           <dl className="sheet-metrics">
             <div>
@@ -709,17 +729,17 @@ export function MarketPanel() {
             <div><dt>持有</dt><dd>{activeSummary.tag}</dd></div>
             {activeSlot.bonusCopy && <div><dt>气运</dt><dd>双份</dd></div>}
           </dl>
-          <p>{activeSummary.note}</p>
+          {activeSlotIndex === ODDITY_SLOT_INDEX && activeBox ? <ul className="sheet-list"><DaoClueRow clue={clue} /></ul> : <p>{activeSummary.note}</p>}
           <div className="sheet-actions">
             <button
               type="button"
               className="ink-primary"
-              disabled={activeSlot.sold || activeSummary.blocked || state.spiritStones < activeSlot.price}
+              disabled={activeSlot.sold || (activeSlotIndex === ODDITY_SLOT_INDEX && activeBox ? !clue.verified : activeSummary.blocked) || state.spiritStones < activeSlot.price}
               onClick={() => handleBuy(activeSlotIndex)}
             >
               {activeSlot.sold ? '已入囊' : state.spiritStones < activeSlot.price ? '灵石不足' : `购入 · ${formatNumber(activeSlot.price)} 灵石`}
             </button>
-            {(!activeSlot.sold || activeSlot.locked) && (
+            {!(activeSlotIndex === ODDITY_SLOT_INDEX && clue) && (!activeSlot.sold || activeSlot.locked) && (
               <button
                 type="button"
                 className="ink-action"

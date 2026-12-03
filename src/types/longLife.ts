@@ -108,6 +108,7 @@ export interface AscensionResult {
 }
 
 export interface RefiningTrial extends LightningState {
+  guardedByPlayer?: true;
   relicId: string;
   tierId: string;
   affixId: string;

@@ -1,3 +1,4 @@
+import { gearFourPiecesUnlocked, gearSoulLockUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import type { GearSetId } from '../data/gearSets';
 import { doctrineCost } from '../data/singularities';
 import {
@@ -10,7 +11,7 @@ import type { GameState, TechniqueBranchChoice, WeaponForgeTier } from '../types
 import type { StatModifier } from '../types/modifiers';
 import { phantomStage } from './phantomEngine';
 import { calamityModifiers } from './karmaEngine';
-import { activeGearSets, natalRelicBonus } from './gearSetEngine';
+import { activeGearSets, effectiveRelics, natalRelicBonus } from './gearSetEngine';
 import { relicSpiritLevel } from './progressionEngine';
 
 export function natalForgeTier(state: Pick<GameState, 'weaponForgeTier'>, relicId: string): WeaponForgeTier {
@@ -44,10 +45,21 @@ export function natalUpgradeCost(state: Pick<GameState, 'weaponForgeTier' | 'lif
   };
 }
 
+export function natalUpgradeUnlocked(state: GameState, tier: number) {
+  return tier === 1 || (tier === 2 ? gearFourPiecesUnlocked(state) : natalSlotUnlocked(state));
+}
+
+export function effectiveNatalForgeTier(state: GameState, relicId: string): WeaponForgeTier {
+  const tier = natalForgeTier(state, relicId);
+  if (tier >= 3 && natalSlotUnlocked(state)) return 3;
+  if (tier >= 2 && gearFourPiecesUnlocked(state)) return 2;
+  return tier > 0 ? 1 : 0;
+}
+
 export function upgradeNatalWeapon(state: GameState, relicId: string): Pick<GameState, 'weaponForgeTier' | 'relicEssence' | 'spiritStones'> | null {
   if (state.realmIndex < NATAL_UNLOCK_REALM || state.natalWeaponId !== relicId || !state.ownedRelics.includes(relicId)) return null;
   const cost = natalUpgradeCost(state, relicId);
-  if (!cost) return null;
+  if (!cost || !natalUpgradeUnlocked(state, cost.nextTier)) return null;
   if ((state.relicEssence ?? 0) < cost.essence || state.spiritStones < cost.stones || (state.relicSpiritExp[relicId] ?? 0) < cost.spiritExp) return null;
   return {
     relicEssence: state.relicEssence - cost.essence,
@@ -96,8 +108,8 @@ export function dissolveIdleMinorRelics(state: GameState, trackedSetId: GearSetI
   return ids.length > 0 ? dissolveRelics(state, ids) : null;
 }
 
-export function canLockAffix(state: Pick<GameState, 'weaponForgeTier' | 'relicAffixes' | 'natalWeaponId'>, relicId: string) {
-  return state.natalWeaponId === relicId && natalForgeTier(state, relicId) >= 1 && (state.relicAffixes[relicId]?.length ?? 0) === 2;
+export function canLockAffix(state: Pick<GameState, 'weaponForgeTier' | 'relicAffixes' | 'natalWeaponId' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, relicId: string) {
+  return gearSoulLockUnlocked(state) && state.natalWeaponId === relicId && natalForgeTier(state, relicId) >= 1 && (state.relicAffixes[relicId]?.length ?? 0) === 2;
 }
 
 export function toggleLockAffix(state: GameState, relicId: string, index: 0 | 1): Pick<GameState, 'relicLockedAffix'> | null {
@@ -108,7 +120,7 @@ export function toggleLockAffix(state: GameState, relicId: string, index: 0 | 1)
   return { relicLockedAffix: next };
 }
 
-export function reforgeCost(relicId: string, state: Pick<GameState, 'lifeDoctrine' | 'relicLockedAffix' | 'weaponForgeTier' | 'relicAffixes' | 'natalWeaponId'>) {
+export function reforgeCost(relicId: string, state: Pick<GameState, 'lifeDoctrine' | 'relicLockedAffix' | 'weaponForgeTier' | 'relicAffixes' | 'natalWeaponId' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) {
   const tier = RELIC_MAP[relicId].rarity;
   const scale = tier === 'mythic' ? 3 : tier === 'epic' ? 2 : 1;
   const deep = scale >= 2 ? 1.25 * doctrineCost(state, 'gear_soul') : 1;
@@ -145,28 +157,31 @@ export function startRelicReforge(state: GameState, relicId: string, boosted: bo
   return {
     spirit: state.spirit - cost.spirit, spiritStones: state.spiritStones - cost.stones,
     reforgeStones: state.reforgeStones - Number(boosted),
-    pendingRelicRoll: { relicId, affixes: rollRelicAffixes(random, boosted, calamityModifiers(state.calamityLevel).treasure, locked) },
+    pendingRelicRoll: { relicId, lockIndex: locked?.index, affixes: rollRelicAffixes(random, boosted, calamityModifiers(state.calamityLevel).treasure, locked) },
   };
 }
 
 export function chooseRelicReforge(state: GameState, accept: boolean) {
   const pending = state.pendingRelicRoll;
   if (!pending) return null;
+  const lock = pending.lockIndex;
+  const newMythic = accept && lock !== undefined && pending.affixes[1 - lock].grade === 2;
   return {
+    ...(newMythic ? { daoEvidence: { ...state.daoEvidence, lockedMythic: true } } : {}),
     pendingRelicRoll: null,
     relicAffixes: accept ? { ...state.relicAffixes, [pending.relicId]: pending.affixes } : state.relicAffixes,
   };
 }
 
 export function equippedAffixes(state: GameState) {
-  return state.equippedRelics.flatMap((id) => (state.relicAffixes[id] ?? []).slice(0, phantomStage(state, id) - 1).map((affix) => ({
+  return effectiveRelics(state).flatMap((id) => (state.relicAffixes[id] ?? []).slice(0, phantomStage(state, id) - 1).map((affix) => ({
     rule: REFORGE_AFFIXES[affix.id], value: affixValue(affix) * (natalRelicBonus(state, id) ? 1.20 : 1),
   })));
 }
 
 export function natalIdleResonanceCount(state: GameState) {
   const id = state.natalWeaponId;
-  if (!id || !state.equippedRelics.includes(id) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return 0;
+  if (!id || !effectiveRelics(state).includes(id) || !natalSlotUnlocked(state) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return 0;
   const arch = RELIC_MAP[id]?.archetype;
   if (!arch) return 0;
   return Math.min(12, state.ownedRelics.filter((rid) => !state.equippedRelics.includes(rid) && RELIC_MAP[rid]?.archetype === arch).length);
@@ -174,7 +189,7 @@ export function natalIdleResonanceCount(state: GameState) {
 
 export function natalSpiritCombat(state: GameState) {
   const id = state.natalWeaponId;
-  if (!id || !state.equippedRelics.includes(id) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return null;
+  if (!id || !effectiveRelics(state).includes(id) || !natalSlotUnlocked(state) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return null;
   const relic = RELIC_MAP[id];
   if (!relic) return null;
   return {

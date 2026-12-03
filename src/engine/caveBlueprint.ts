@@ -1,3 +1,4 @@
+import { caveWondersUnlocked, pocketUpgradeUnlocked } from './progressionUnlocks';
 import { canPlaceFootprint } from './caveFootprint';
 import { caveBuildCost } from './caveGrid';
 import { immortalTalentRank } from '../data/ascension';
@@ -15,7 +16,7 @@ export function buildCaveCell(row: number, col: number, buildingId: string, now:
 
 export function canUseCaveBlueprint(state: GameState) {
   return state.unlockedSystems.includes('cave') && ((state.daoUpgrades.dao_cave_blueprint ?? 0) > 0 ||
-    immortalTalentRank(state, 'everlasting_chart') > 0);
+    immortalTalentRank(state, 'everlasting_chart') > 0 || pocketUpgradeUnlocked(state));
 }
 
 export function captureCaveBlueprint(state: GameState): CaveBlueprint | null {
@@ -36,7 +37,7 @@ export function planCaveRestoration(state: GameState) {
   }
   const staged = state.caveGrid.map((row) => [...row]);
   blueprint.forEach((row, r) => row.forEach((buildingId, c) => {
-    if (!buildingId || !canBuildCaveBuilding(state, buildingId)) return;
+    if (!buildingId || !canBuildCaveBuilding(state, buildingId) || (CAVE_BUILDING_MAP[buildingId].blueprint && !caveWondersUnlocked(state))) return;
     const existing = staged[r]?.[c]?.buildingId;
     if (existing === buildingId) return;
     if (!canPlaceFootprint(staged, buildingId, { row: r, col: c })) {

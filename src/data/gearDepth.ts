@@ -22,14 +22,14 @@ export type RelicAffix = { id: keyof typeof REFORGE_AFFIXES; grade: 0 | 1 | 2 };
 export type RelicAffixes = [RelicAffix, RelicAffix];
 export const affixValue = (affix: RelicAffix) => REFORGE_AFFIXES[affix.id].value * REFORGE_GRADES[affix.grade].scale;
 
-export const NATAL_UNLOCK_REALM = 3; // 筑基圆满起可立本命道兵
+export const NATAL_UNLOCK_REALM = 2; // 筑基起可立本命道兵
 export const MAX_WEAPON_FORGE_TIER: WeaponForgeTier = 3;
 
 export const NATAL_FORGE_TIERS = [
   { tier: 0 as WeaponForgeTier, name: '凡器', short: '凡', scale: 1, essence: 0, stones: 0, spiritExp: 0,
     desc: '初立本命道兵，剑池温养效率提升。' },
   { tier: 1 as WeaponForgeTier, name: '灵宝', short: '灵', scale: 1.25, essence: 40, stones: 2400, spiritExp: 100,
-    desc: '解锁「词条锁魂」：洗练可锁定 1 条副词条；飞剑剑光进阶。' },
+    desc: '飞剑剑光进阶，证剑道一重后可锁定一条洗练副词条。' },
   { tier: 2 as WeaponForgeTier, name: '古宝', short: '古', scale: 1.55, essence: 105, stones: 12000, spiritExp: 400,
     desc: '本命传奇/流派特效升维，该法宝器灵阶数与天劫铭文收益翻倍。' },
   { tier: 3 as WeaponForgeTier, name: '通天至宝', short: '通天', scale: 1.95, essence: 200, stones: 45000, spiritExp: 900,

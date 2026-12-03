@@ -81,7 +81,7 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     ...rebirthLegacy(state, base),
     ...talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(60)),
     ...retainRelicTraits(state, carriedRelics),
-    ...startingEquipment({ realmIndex: IMMORTAL_REALM_INDEX, trials }, [...base.equippedRelics, ...carriedRelics]),
+    ...startingEquipment({ ...base, realmIndex: IMMORTAL_REALM_INDEX, trials }, [...base.equippedRelics, ...carriedRelics]),
     realmIndex: IMMORTAL_REALM_INDEX,
     unlockedSystems: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
     activeTab: 'prestige',

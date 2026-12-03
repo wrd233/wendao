@@ -1,3 +1,4 @@
+import { ODDITY_SLOT_INDEX } from '../../data/bazaar';
 import { DAO_LADDER } from '../../data/daoLadder';
 import { SINGULARITIES } from '../../data/singularities';
 import { daoClueText, daoPity } from '../../engine/daoLadderEngine';
@@ -7,20 +8,25 @@ import { useSceneUi } from '../layout/SceneUi';
 
 export function DaoClueRow({ clue }: { clue: DaoClue }) {
   const state = useGameStore();
-  const { navigateTo } = useSceneUi();
+  const { navigateTo, openSheet } = useSceneUi();
   const text = daoClueText(clue);
   if (!text) return null;
   const destination = clue.dao === 'alchemy_sage' ? 'alchemy'
     : clue.dao === 'market_tycoon' && clue.verified ? 'market' : clue.source;
+  function followClue() {
+    navigateTo(destination);
+    if (destination === 'market') openSheet(`market:slot:${ODDITY_SLOT_INDEX}`);
+    if (clue.dao === 'alchemy_sage' && clue.source !== 'alchemy') openSheet('alchemy:clues');
+  }
   return (
     <li className="dao-scroll-row">
       <div>
         <strong className={`dao-tone-${DAO_LADDER[clue.dao].tone}`}>{DAO_LADDER[clue.dao].name} · {text[0]}</strong>
-        <p>{text[1]}</p>
+        <p>{text[1]}{clue.anchor && ` 第 ${clue.anchor.row + 1} 行第 ${clue.anchor.col + 1} 列。`}</p>
         <small>{clue.purchased ? '已成交' : clue.verified ? '已印证' : '待印证'} · 气机 {daoPity(state, clue.dao)}/3</small>
       </div>
       {state.unlockedSystems.includes(destination) && (!clue.verified || clue.dao === 'market_tycoon' && !clue.purchased) && (
-        <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName} onClick={() => navigateTo(destination)}>
+        <button type="button" className="ink-action" title={SINGULARITIES[clue.dao].systemName} onClick={followClue}>
           {clue.verified ? '回坊成交' : '前往印证'}
         </button>
       )}

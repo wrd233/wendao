@@ -1,18 +1,24 @@
 import { GOLDEN_CORE_REALM_INDEX, VOID_REALM_INDEX } from '../data/realms';
 import { TALENT_MAP } from '../data/talents';
-import type { GameState } from '../types/game';
+import { daoTier, type DaoState } from './daoLadderEngine';
+import type { GameState, SingularityId } from '../types/game';
 
-export const gearCombosUnlocked = (state: Pick<GameState, 'realmIndex'>) => state.realmIndex >= 2;
+type DaoProgress = DaoState & Pick<GameState, 'realmIndex'>;
+const opened = (state: DaoProgress, id: SingularityId, realm: number, tier: number) =>
+  state.realmIndex >= realm && daoTier(state, id) >= tier;
+
+export const gearCombosUnlocked = (state: DaoProgress) => opened(state, 'gear_soul', 2, 1);
 export const gearRefiningUnlocked = (state: Pick<GameState, 'realmIndex'>) => state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
-export const natalSlotUnlocked = (realm: number) => realm >= 6;
-export const caveExpansionUnlocked = (state: Pick<GameState, 'realmIndex'>) => state.realmIndex >= 5;
+export const gearSoulLockUnlocked = (state: DaoProgress) => opened(state, 'gear_soul', GOLDEN_CORE_REALM_INDEX, 1);
+export const gearFourPiecesUnlocked = (state: DaoProgress) => opened(state, 'gear_soul', GOLDEN_CORE_REALM_INDEX, 2);
+export const natalSlotUnlocked = (state: DaoProgress) => opened(state, 'gear_soul', 6, 3);
+export const caveExpansionUnlocked = (state: DaoProgress) => opened(state, 'cave_world', 4, 2);
 export const pocketCoresUnlocked = (state: Pick<GameState, 'realmIndex'>) => state.realmIndex >= VOID_REALM_INDEX;
-export const caveWondersUnlocked = (state: Pick<GameState, 'realmIndex' | 'reincarnationCount'>, formations: number) =>
-  formations > 0 || state.realmIndex >= 2 && state.reincarnationCount > 0;
-export const alchemyExperimentsUnlocked = (state: GameState) =>
-  state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.alchemyBrewCount >= 5 || state.reincarnationCount > 0);
-export const alchemyFireUnlocked = (state: GameState) =>
-  state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.learnedRecipes.length > 0 || state.spiritFires.length > 0 || state.reincarnationCount > 0);
+export const pocketUpgradeUnlocked = (state: DaoProgress) => opened(state, 'cave_world', VOID_REALM_INDEX, 3);
+export const caveWondersUnlocked = (state: DaoProgress) => opened(state, 'cave_world', 2, 1);
+export const alchemyExperimentsUnlocked = (state: DaoProgress) => opened(state, 'alchemy_sage', GOLDEN_CORE_REALM_INDEX, 1);
+export const alchemyFireUnlocked = (state: DaoProgress) => opened(state, 'alchemy_sage', GOLDEN_CORE_REALM_INDEX, 2);
+export const alchemyTrialUnlocked = (state: DaoProgress) => opened(state, 'alchemy_sage', 5, 3);
 export const starExtensionsUnlocked = (state: GameState) =>
   state.realmIndex >= GOLDEN_CORE_REALM_INDEX && (state.unlockedTalents.length >= 6 ||
     state.litConstellations.length > 0 || state.starCoreSockets.some(Boolean) || state.reincarnationCount > 0);
@@ -27,6 +33,5 @@ export function starFusionUnlocked(state: GameState) {
   }
   return [...ranks.values()].filter((rank) => rank >= 5).length >= 2;
 }
-export const curioRackUnlocked = (state: GameState) =>
-  state.discoveredCodex.length >= 20 || state.ownedCurios.length >= 2 || state.realmIndex >= 2 && state.reincarnationCount > 0;
-export const curioSynthesisUnlocked = (state: GameState) => state.realmIndex >= GOLDEN_CORE_REALM_INDEX;
+export const curioRackUnlocked = (state: DaoProgress) => opened(state, 'market_tycoon', 3, 1);
+export const curioSynthesisUnlocked = (state: DaoProgress) => opened(state, 'market_tycoon', GOLDEN_CORE_REALM_INDEX, 2);
