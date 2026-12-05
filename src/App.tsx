@@ -1,6 +1,6 @@
 import { DAO_IDS } from './data/daoLadder';
 import { daoSheetId, DaoLadderSheet } from './components/layout/SingularityEntry';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
 import { GlossaryPopover } from './components/glossary/GlossaryPopover';
@@ -41,20 +41,37 @@ import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useGameStore } from './store/useGameStore';
 import type { SceneIntroId, SystemId } from './types/game';
 
-const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(({ CombatPanel }) => ({ default: CombatPanel })));
-const CavePanel = lazy(() => import('./components/panels/CavePanel').then(({ CavePanel }) => ({ default: CavePanel })));
-const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(({ LawsPanel }) => ({ default: LawsPanel })));
-const SectPanel = lazy(() => import('./components/panels/SectPanel').then(({ SectPanel }) => ({ default: SectPanel })));
-const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(({ PrestigePanel }) => ({ default: PrestigePanel })));
-const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(({ CodexPanel }) => ({ default: CodexPanel })));
-const AlchemyPanel = lazy(() => import('./components/panels/AlchemyPanel').then(({ AlchemyPanel }) => ({ default: AlchemyPanel })));
-const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(({ ClonePanel }) => ({ default: ClonePanel })));
-const GearPanel = lazy(() => import('./components/panels/GearPanel').then(({ GearPanel }) => ({ default: GearPanel })));
-const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(({ RefiningPanel }) => ({ default: RefiningPanel })));
+function lazyScene<K extends string, Props>(load: () => Promise<Record<K, ComponentType<Props>>>, name: K) {
+  return lazy(() => load().then((module) => ({ default: module[name] })));
+}
+
+const CombatPanel = lazyScene(() => import('./components/panels/CombatPanel'), 'CombatPanel');
+const CavePanel = lazyScene(() => import('./components/panels/CavePanel'), 'CavePanel');
+const LawsPanel = lazyScene(() => import('./components/panels/LawsPanel'), 'LawsPanel');
+const SectPanel = lazyScene(() => import('./components/panels/SectPanel'), 'SectPanel');
+const PrestigePanel = lazyScene(() => import('./components/panels/PrestigePanel'), 'PrestigePanel');
+const CodexPanel = lazyScene(() => import('./components/panels/CodexPanel'), 'CodexPanel');
+const AlchemyPanel = lazyScene(() => import('./components/panels/AlchemyPanel'), 'AlchemyPanel');
+const ClonePanel = lazyScene(() => import('./components/panels/ClonePanel'), 'ClonePanel');
+const GearPanel = lazyScene(() => import('./components/panels/GearPanel'), 'GearPanel');
+const RefiningPanel = lazyScene(() => import('./components/panels/RefiningPanel'), 'RefiningPanel');
+
+function SceneOpening({ label, children }: { label: string; children: ReactNode }) {
+  return <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">{label}</p>}>{children}</Suspense>;
+}
+
+const SectRtsSandbox = lazy(() => import('./components/sect/SectRtsSandbox'));
 
 export type ActiveView = 'hub' | SystemId;
 
 export default function App() {
+  if (new URLSearchParams(window.location.search).get('sandbox') === 'sect-rts') {
+    return <SceneOpening label="夺脉演武开启中…"><SectRtsSandbox /></SceneOpening>;
+  }
+  return <GameApp />;
+}
+
+function GameApp() {
   const state = useGameStore();
   const [activeView, setActiveView] = useState<ActiveView>(() =>
     state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
@@ -313,54 +330,54 @@ export default function App() {
                 {activeView === 'market' && <MarketPanel />}
                 {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} />}
                 {activeView === 'combat' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">锁妖塔开启中…</p>}>
+                  <SceneOpening label="锁妖塔开启中…">
                     <CombatPanel suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'cave' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">洞府开启中…</p>}>
+                  <SceneOpening label="洞府开启中…">
                     <CavePanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'gear' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">剑匣开启中…</p>}>
+                  <SceneOpening label="剑匣开启中…">
                     <GearPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'alchemy' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">丹房开启中…</p>}>
+                  <SceneOpening label="丹房开启中…">
                     <AlchemyPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'codex' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">仙录展开中…</p>}>
+                  <SceneOpening label="仙录展开中…">
                     <CodexPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'clones' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">元婴出窍中…</p>}>
+                  <SceneOpening label="元婴出窍中…">
                     <ClonePanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'sect' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">宗门开启中…</p>}>
+                  <SceneOpening label="宗门开启中…">
                     <SectPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'refining' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">引雷台开启中…</p>}>
+                  <SceneOpening label="引雷台开启中…">
                     <RefiningPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'prestige' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">轮回台开启中…</p>}>
+                  <SceneOpening label="轮回台开启中…">
                     <PrestigePanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
                 {activeView === 'laws' && (
-                  <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">星盘开启中…</p>}>
+                  <SceneOpening label="星盘开启中…">
                     <LawsPanel />
-                  </Suspense>
+                  </SceneOpening>
                 )}
               </>
             )}

@@ -123,14 +123,15 @@ export function SectPanel() {
       variant="sect"
       title={sect.name ?? '开宗立派'}
       status={
-        sect.name && (
-          <>
+        <>
+          {sect.name && <>
             <span className="ink-tag ink-tag-gold">
               <Flame size={14} aria-hidden="true" />香火 {formatNumber(sect.faith)}
             </span>
             {chief && <span className="ink-tag ink-tag-jade">亲传 · {chief.name}</span>}
-          </>
-        )
+          </>}
+          <a className="ink-tag" href="?sandbox=sect-rts">夺脉演武</a>
+        </>
       }
       tools={
         sect.name && (
