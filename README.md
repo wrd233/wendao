@@ -143,6 +143,8 @@ V2.5 一屏版的基线在 1280×800 和 390×844 下检查了十个场景。两
 - [第二阶段 · 归于无形 · 第一阶段复盘与设计计划](./docs/specs/PHASE_TWO_DESIGN.md)
 - [第二阶段 · 归于无形 Codex Goal](./docs/specs/PHASE_TWO_GOAL.md)
 - [第二阶段 · 可玩版、实拍对照与验收](./docs/specs/PHASE_TWO_REVIEW.md)
+- [第三阶段 · 万物有灵 · 美术、世界与成长体验路线](./docs/specs/PHASE_THREE_DESIGN.md)
+- [3A · 仙途有相 · Codex Goal](./docs/specs/PHASE_3A_GOAL.md)
 
 - [接手与开发指南](./AGENTS.md)
 - [核心游戏设计](./docs/GDD.md)
