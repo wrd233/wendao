@@ -1,41 +1,22 @@
 /* The seated figure and its hit area share a single coordinate system. */
-.hub-mountain { --seat: min(43dvh, 36vw); --seat-y: 44%; }
-.hub-art-bg { filter: brightness(1.38) saturate(.82); }
-.hub-mountain[data-sky=gold] .hub-art-bg { filter: sepia(.21) brightness(1.53); }
-.hub-mountain[data-sky=dawn] .hub-art-bg { filter: brightness(1.94) hue-rotate(-22deg); }
-.cloud-sun,.wild-geese { position:absolute; pointer-events:none; z-index:-1; }
-.cloud-sun { left:63%; top:16%; width:8vmin; aspect-ratio:1; border-radius:50%; background:#fff2cf; box-shadow:0 0 6vmin 2vmin #ffdf927d,0 0 22vmin 10vmin #fcecc941; opacity:.85; }
-.wild-geese { left:33%; top:23%; width:12vmin; fill:#14222b; animation: drift-by 37s ease-in-out infinite alternate; }
-@keyframes drift-by { to { transform: translate(17vw,-4vh) scale(.64) } }
 .hub-mountain .hub-dantian-anchor { position:absolute; top:var(--seat-y); left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column-reverse; align-items:center; gap:0; height:calc(var(--seat)*.875); }
 .hub-mountain .hub-dantian-anchor > button { position:absolute; top:107%; width:max-content; background:#0a1724df; border-radius:4px; }
 .cloud-seat { position:relative; width:var(--seat); padding:0; border:0; background:none; cursor:pointer; }
-.cloud-seat svg { width:100%; display:block; overflow:visible; pointer-events:none; }
 .cloud-seat span,.seat-growth,.hub-mountain .hub-landmark span { color:#fff4d4; letter-spacing:.11em; text-shadow:0 1px 4px #000,0 0 8px #000; white-space:nowrap; }
 .cloud-seat span,.seat-growth { position:absolute; left:50%; transform:translateX(-50%); }
 .cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,#101f28eb 22% 78%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
 .cloud-seat b { color:#aaf2e0; font:500 .88rem system-ui; }
 .cloud-seat:hover span { color:#ffd982 }
-.seat-growth { top:calc(var(--seat-y) + var(--seat)*.435 + 66px); font-size:12px; color:#cbe9db; }
-.seat-light { animation: seat-glow 7s ease-in-out infinite alternate; }
-.seat-ribbon { transform-origin:155px 91px; animation: silk-wave 4s ease-in-out infinite alternate; }
-.seat-sky { transform-origin:160px 120px; animation: sky-turn 90s linear infinite; }
-.seat-inhale { transform-origin:160px 130px; animation: wind-in .78s ease-out forwards; }
-@keyframes wind-in { from {transform:scale(1.65);opacity:0} 40% {opacity:1} to {transform:scale(.09);opacity:0} }
-@keyframes sky-turn { to {transform:rotate(360deg)} }
-@keyframes silk-wave { to {transform:rotate(9deg) scaleY(1.3)} }
-@keyframes seat-glow { from {opacity:.48} to {opacity:.95} }
+
 .hub-mountain .hub-landmarks { display:block; }
 .hub-mountain .hub-landmark { border:none; border-radius:0; box-shadow:none; background:none; backdrop-filter:none; padding:0; flex-direction:column; gap:0; font:600 .96rem var(--font-display); }
 .hub-mountain .hub-landmark span { background:linear-gradient(90deg,transparent,#0b1923cf 20% 80%,transparent); padding:5px 16px; margin-top:-12px; }
 .hub-mountain .hub-landmark .hub-landmark-icon,.hub-mountain .hub-landmark-dot.is-focus:is(.hub-landmark > i) { display:none }
-.peak { width:min(13vmin,128px); filter:drop-shadow(1px 4px 4px #111a); }
 .hub-landmark:hover .peak { filter:drop-shadow(0 0 10px #ffdc91); }
 .hub-mountain .hub-travel-trigger { display:inline-flex; }
 .hub-mountain .hub-side-rail { display:flex; gap:8px; align-items:center; }
 @media(max-width: 44rem) {
-  .hub-mountain { --seat:min(64vw,34dvh); --seat-y:41%; }
-  .hub-mountain .hub-dantian-anchor { grid-area:1/1/-1/-1; place-self:start; }
+  .hub-mountain .hub-dantian-anchor { place-self:start; }
   .hub-mountain .hub-quest-dock { grid-row:3 }
   .hub-mountain .hub-side-rail { grid-row:4; justify-content:space-between; }
   .hub-mountain .hub-landmark { left:12%; top:30%; font-size:13px; }
@@ -43,9 +24,6 @@
   .hub-mountain .peak-cave { left:12%; top:56% }
   .hub-mountain .peak-gear { left:87%; top:56% }
   .hub-mountain .hub-landmark span { padding:5px 8px; }
-  .cloud-sun { top:19%; width:12vmin; }
-  .wild-geese { left:20%; width:19vmin; }
-  .hub-mountain .hub-temper-orb { top:14%; left:84%; }
 }
 .hub-mountain .hub-landmarks { position:absolute; inset:0; overflow:visible; pointer-events:none; }
 .hub-mountain .hub-landmark { position:absolute; transform:translate(-50%,-50%); }
@@ -134,7 +112,6 @@
 }
 @media(prefers-reduced-motion: reduce) {
   .hub-mountain *, .garden-plot *, .weapon-hall * { animation:none!important; transition:none!important; }
-  .seat-inhale { display:none; }
 }
 .garden-view .cave-wonder-tile .cave-tile-action { background:none; padding:0; }
 .proposed-plot { position:relative; z-index:3; pointer-events:none; opacity:.82; margin:0 10% 14%; }
@@ -162,9 +139,6 @@
   .hall-actions button { padding-inline:9px; }
   .grade-seal { font-size:14px; }
 }
-.heaven-river { position:absolute; top:7%; width:100%; height:22%; z-index:-1; pointer-events:none; opacity:.69; }
-.hub-mountain[data-sky=storm] .hub-art-bg { filter:brightness(1.24) hue-rotate(22deg); }
-.hub-mountain[data-sky=storm] .cloud-sun { background:#ffddab; box-shadow:0 0 8vmin 3vmin #eb97786b; }
 .hub-mountain[data-quiet=true] .hub-landmark span { background:none; }
 .hub-mountain[data-quiet=true] .hub-dantian-anchor > button { background:linear-gradient(90deg,transparent,#061622be,transparent); border-color:transparent; box-shadow:none; }
 .practice-note summary { cursor:pointer; color:#e5ce9f; padding-block:7px; }
@@ -222,3 +196,168 @@
 .stele-practice { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#c5dcd4; font-size:.88rem; }
 .stele-practice button { flex:none; }
 .garden-plan .cave-tile .cave-placement-hint { inset:2px 3px auto auto; }
+
+/* 仙途有相 · the rock surface and the folded hem share the same baseline. */
+.hub-mountain {
+  --seat:min(36dvh,32vw);
+  --seat-y:44%;
+  --ground:calc(var(--seat-y) + var(--seat)*.23);
+  --breathing:7.8s;
+  --lift:0%;
+  --reach:3%;
+}
+/* Blurring the moving valley behind the HUD forces extra passes on every frame. */
+.hub-mountain > :is(header,nav,div) :is(button,.hub-resources),.hub-mountain > .hub-fixed-dock { backdrop-filter:none; }
+.wind-silk,.robe-tie,.returning-flock { will-change:transform; }
+.mountain-air,.mountain-air img,.mountain-air svg,.summit-body,.summit-body * {
+  position:absolute; pointer-events:none; user-select:none;
+}
+.mountain-air { inset:0; z-index:-2; overflow:hidden; }
+.summit-sky { inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
+.hub-mountain .hub-vignette {
+  background:linear-gradient(#06132299,transparent 17%,transparent 53%,#08141a77 73%,#06111cee),
+    radial-gradient(ellipse at 50% 39%,transparent 40%,#03131c66);
+}
+.summit-stone {
+  left:50%; top:var(--ground); transform:translate(-50%,-49%);
+  width:min(1180px, max(69vw,99dvh)); max-width:none;
+  mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent),linear-gradient(#000 69%,transparent 99%);
+  mask-composite:intersect;
+}
+[data-sky=void] .summit-stone,[data-sky=tide] .summit-stone { filter:brightness(.8) hue-rotate(170deg) saturate(.65); }
+.cloud-bank { width:76%; max-width:none; opacity:.62; }
+.far-bank { top:30%; left:-14%; animation:valley-wind 61s ease-in-out infinite alternate; }
+.near-bank { top:35%; right:-14%; animation:valley-wind 45s -19s ease-in-out infinite alternate-reverse; }
+@keyframes valley-wind { to { translate:-14% -5% } }
+.hub-mountain:is([data-realm="6"],[data-realm="7"],[data-sky=void],[data-sky=storm],[data-sky=heaven]) {
+  --lift:calc(-6% - var(--altitude)*1.4%); --reach:12%;
+}
+.hub-mountain[data-realm="7"] { --lift:-11%; --reach:17%; }
+.hub-mountain[data-sky=storm] { --reach:23%; --breathing:9s; }
+.hub-mountain[data-sky=heaven] { --breathing:12s; --lift:calc(-13% - var(--altitude)*1%); }
+.hub-mountain:is([data-realm="6"],[data-realm="7"],[data-sky=void],[data-sky=storm],[data-sky=heaven]) .cloud-bank {
+  animation:valley-wind 50s infinite alternate ease-in-out, tide-breath var(--breathing) infinite ease-in-out;
+}
+.hub-mountain .near-bank { animation-delay:-13s,.55s; }
+@keyframes tide-breath { 0%,84%,100% { transform:translateY(0); } 40% { transform:translateY(calc(-1 * var(--reach))); } }
+.returning-flock { left:64%; top:29%; width:9vmin; fill:#1b303a; opacity:0; animation:flock 57s -4s infinite linear; }
+.returning-flock path { animation:wing 1.6s infinite steps(7); }
+@keyframes wing { 28% { d:path("M0 8Q6 0 13 3Q20 -2 29 7Q20 1 13 6Q7 2 0 8"); } }
+@keyframes flock { 3%,33% {opacity:.9} 40%,100% {opacity:0; transform:translate(-44vw,-6vh)} }
+.celestial-weave { width:min(90vw,120dvh); left:50%; top:40%; transform:translate(-50%,-50%); fill:none; stroke:#ffe4a5aa; stroke-width:.45; }
+.summit-dawn { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 50%,#fffce2,#ffe3a5aa,transparent 73%); opacity:0; animation:dawn-opening 2.2s ease-out; }
+@keyframes dawn-opening { 14% {opacity:.87} }
+.cloud-seat { display:block; height:calc(var(--seat)*.875); color:inherit; }
+.summit-body { width:72%; aspect-ratio:1; left:14%; bottom:23.7%; }
+.summit-shadow { bottom:-6%; width:110%; left:-5%; height:19%; background:radial-gradient(ellipse,#071013ec 20%,transparent 70%); }
+.summit-figure { inset:0; translate:0 var(--lift); animation:still-breath var(--breathing) infinite ease-in-out; }
+.summit-robe,.wind-silk,.summit-inhale { width:100%; height:100%; inset:0; overflow:visible; }
+.summit-robe { object-fit:contain; object-position:center bottom; }
+@keyframes still-breath { 40% { transform:translateY(-1%); } 84% {transform:none} }
+.wind-silk { fill:#ab3323; stroke:#ffad66; stroke-width:.45; }
+[data-robe=linen] .wind-silk { top:6%; }
+[data-robe=crown] .wind-silk { top:5%; }
+.wind-silk path { animation:silk-flow 5.3s steps(19) infinite; }
+.wind-silk path+path { animation-delay:-1.4s; fill:#dd5d35; }
+@keyframes silk-flow {
+  32% { d:path("M102 12C76 2 50 16 14 31C48 14 75 -4 102 10Z") }
+  69% { d:path("M102 12C81 23 44 0 15 12C47 -5 80 20 102 10Z") }
+}
+.rock-seal { width:156%; left:-28%; bottom:-14%; color:#ffeba6; filter:drop-shadow(0 1px 2px #503010); }
+[data-ready=true] .rock-seal { stroke-width:2; color:#ffffcf; }
+.summit-weapon { left:85%; bottom:3%; width:46%; height:79%; rotate:16deg; animation:blade-rise 5s ease-in-out alternate infinite; }
+.summit-weapon .armament { inset:0; overflow:visible; filter:drop-shadow(1px 2px 1px #071520) drop-shadow(0 0 2px #fff5cf); }
+.summit-weapon[data-bound=true] { rotate:0deg; bottom:15%; }
+.summit-weapon[data-bound=true] .armament { filter:drop-shadow(0 0 3px #ffce60) drop-shadow(0 2px 1px #54321b); }
+.golden-core { top:52%; left:45%; width:10%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 37% 30%,white,#ffdb69,#ad601a); box-shadow:0 0 10px 4px #ffc143,0 0 32px 12px #ffbc45aa; }
+.young-spirit { width:28%; left:-3%; top:-23%; opacity:.75; filter:brightness(1.7) drop-shadow(0 0 4px #fff4a0); animation:spirit-visit 21s -4s infinite ease-in-out; }
+@keyframes spirit-visit { 0%,70%,100% {opacity:0; transform:translate(87%,148%)} 20%,45% {opacity:.88; transform:translate(0,-23%)} }
+.inner-world { width:46%; aspect-ratio:1; border-radius:50%; left:-20%; top:5%; background:url(/art/summit/void.webp) 35% center/cover; box-shadow:inset 2px 3px 8px #fff,inset -3px -7px 6px #041335,0 0 8px #fff5d0; animation:blade-rise 4s infinite alternate; }
+.summit-inhale { stroke:#fffee4; stroke-width:1.7; filter:drop-shadow(0 0 3px #ffe077); }
+.summit-inhale path { stroke-dasharray:.36 1.1; stroke-dashoffset:-1; animation:qi-thread 1.1s ease-in-out; }
+.summit-inhale path:nth-child(2) { animation-delay:.09s; stroke:#bdfff7; }
+.summit-inhale path:nth-child(3) { animation-delay:.18s; stroke-width:.8; }
+@keyframes qi-thread { from {stroke-dashoffset:.36} to {stroke-dashoffset:-1} }
+.hub-mountain .peak { width:min(16vmin,148px); mask-image:linear-gradient(#000 63%,transparent); }
+.hub-mountain .hub-landmark span { margin-top:-24%; }
+.hub-mountain .hub-float-layer { top:-5%; }
+.hub-mountain .hub-float-text { background:#07151cbe; padding:3px 9px; border-radius:1em; transform:translateX(-50%); }
+.hub-mountain:has(.mountain-air[data-paused=true]) * { animation-play-state:paused!important; }
+@media(max-width:44rem) {
+  .hub-mountain { --seat:min(57vw,31dvh); --seat-y:45%; }
+  .hub-mountain .peak { width:min(21vw,11dvh); }
+  .hub-mountain .hub-landmark { left:13%; }
+  .hub-mountain .peak-combat,.hub-mountain .peak-gear { left:87%; }
+  .summit-stone { width:max(142vw,78dvh); }
+  .cloud-bank { width:116%; }
+  .far-bank { left:-49%; }
+  .near-bank { right:-52%; }
+  .returning-flock { width:17vw; }
+  [data-sky=tide] .summit-sky { object-position:23% top; }
+
+}
+@media(prefers-reduced-motion:reduce) {
+  .returning-flock { opacity:.8; }
+  .summit-inhale,.hub-temper-shockwave { display:none; }
+}
+.seat-growth { top:calc(var(--seat-y) + var(--seat)*.435 + 66px); font-size:12px; color:#d9efe8; }
+.mountain-air::after { content:""; position:absolute; inset:var(--ground) 0 0; background:linear-gradient(transparent,#081824ca 60%,#08141e); }
+[data-robe=crown] .summit-robe { clip-path:polygon(0 5%,40% 5%,44% 0,56% 0,60% 5%,100% 5%,100% 100%,0 100%); }
+@media(max-height:680px) {
+  .seat-growth { display:none; }
+  .hub-mountain { --seat-y:38%; --seat:min(52vw,29dvh); }
+  .hub-mountain .hub-dantian-anchor > button { top:103%; }
+}
+[data-sky=heaven] .summit-shadow,[data-sky=storm] .summit-shadow,[data-sky=void] .summit-shadow { opacity:.48; }
+[data-sky=heaven] .summit-figure { filter:drop-shadow(0 2px 3px #21477399); }
+[data-realm="3"] .rock-seal { stroke-width:1.8; stroke-dasharray:18 2; }
+[data-realm="7"] .summit-weapon,[data-sky=void] .summit-weapon,[data-sky=storm] .summit-weapon,[data-sky=heaven] .summit-weapon { bottom:12%; rotate:6deg; }
+.summit-weapon[data-phase="1"] { opacity:.55; }
+.summit-weapon[data-phase="2"] { opacity:.7; }
+.summit-weapon[data-phase="3"] { opacity:.86; }
+.robe-tie { inset:0; width:100%; overflow:visible; fill:#58706d; stroke:#ffe2af; stroke-width:.7; }
+[data-robe=crane] .robe-tie { fill:#175460; }
+[data-robe=crown] .robe-tie { fill:#62281d; }
+.robe-tie path { animation:sash 7.4s steps(24) infinite; }
+@keyframes sash {
+  46% { d:path("M72 111C43 154 23 129 -26 151C17 139 52 158 72 114Z"); }
+  78% { d:path("M72 111C45 140 9 166 -26 150C9 172 49 140 72 114Z"); }
+}
+[data-watching=true] :is(.hub-hud-top,.hub-landmarks,.hub-side-rail > :not(.summit-watch),.hub-fixed-dock,.hub-dantian-anchor > button,.hub-temper-orb,.cloud-seat span,.hub-float-layer) { visibility:hidden; }
+[data-watching=true] .cloud-seat { visibility:hidden; }
+[data-watching=true] .summit-body { visibility:visible; }
+.hub-mountain[data-watching=true] .hub-side-rail {
+  position:absolute; grid-area:auto; inset:0; z-index:7; transform:none; pointer-events:none;
+}
+.hub-mountain[data-watching=true] .summit-watch {
+  position:absolute; inset:0; width:100%; height:100%; border-radius:0; opacity:0; pointer-events:auto; cursor:zoom-out;
+}
+@media(max-width:44rem) {
+  .hub-mountain .peak-cave,.hub-mountain .peak-gear { top:60%; }
+  .hub-mountain .hub-dantian-anchor > button { max-width:55vw; white-space:normal; }
+}
+@media(min-width:44.01rem) {
+  .hub-mountain:not([data-watching=true]) .summit-watch { position:absolute; right:24px; bottom:142px; z-index:6; }
+}
+/* The near bank veils the cliff foot, leaving the river visible in quiet view. */
+[data-watching=true] .mountain-air::after { opacity:.32; }
+[data-watching=true] .hub-vignette { opacity:.58; }
+.foot-mist { position:absolute; z-index:1; bottom:5%; left:-15%; width:103%; opacity:.32; animation:valley-wind 73s ease-in-out infinite alternate; }
+@media(max-width:44rem) {
+  .foot-mist { width:175%; bottom:14%; left:-40%; }
+  .hub-mountain .hub-temper-orb { top:53%; left:-7%; width:43px; height:43px; font-size:.68rem; }
+}
+@media(max-height:500px) and (orientation:landscape) {
+  .hub-mountain { --seat-y:36%; }
+  .hub-mountain .hub-temper-orb { top:28%; left:calc(100% + 42px); }
+  .hub-mountain .summit-stone { width:80vw; }
+  .hub-mountain .hub-quest-dock { position:absolute; inset:auto auto calc(3.9rem + env(safe-area-inset-bottom)) 50%; transform:translateX(-50%); max-width:48vw; }
+  .hub-mountain .hub-quest-slip { padding:3px 9px; }
+  .hub-mountain .hub-side-rail { align-self:end; }
+  .hub-mountain:not([data-watching=true]) .hub-side-rail { pointer-events:none; }
+  .hub-side-rail > * { pointer-events:auto; }
+  .hub-mountain .hub-landmark { top:36%; }
+  .hub-mountain .peak-cave,.hub-mountain .peak-gear { top:57%; }
+  .hub-mountain .hub-dantian-anchor > button { top:104%; }
+  .hub-mountain .cloud-seat span { padding-block:4px; }
+}

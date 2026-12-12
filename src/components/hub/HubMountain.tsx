@@ -8,7 +8,7 @@ import { MERIDIAN_NODES } from '../../data/meridians';
 import { prestigeBreakdown } from '../../engine/prestigeEngine';
 import { useRef, useState, type CSSProperties } from 'react';
 import {
-  Activity, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
+  Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
   Orbit, RotateCcw, ScrollText, Settings2, ShoppingBag, Sparkles, Sword, Swords,
   UsersRound, Zap, type LucideIcon,
 } from 'lucide-react';
@@ -33,7 +33,7 @@ import type { SceneSheet } from '../layout/sceneRouting';
 import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
-import { CloudSeat, Peak } from './CloudSeat';
+import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
 interface LandmarkSpec {
   id: SystemId;
@@ -200,6 +200,9 @@ export function HubMountain({
 }: HubMountainProps) {
   const meditateRef = useRef<HTMLButtonElement>(null);
   const floatSeq = useRef(0);
+  const [watching, setWatching] = useState(false);
+  const [breath, setBreath] = useState(0);
+  const lastBreath = useRef(-Infinity);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
   const { sheet, tracking } = useSceneUi();
@@ -235,7 +238,7 @@ export function HubMountain({
   function pushFloat(text: string, tone: 'qi' | 'gold') {
     const id = ++floatSeq.current;
     const dx = ((id % 5) - 2) * 14;
-    setFloats((prev) => [...prev.slice(-4), { id, text, tone, dx }]);
+    setFloats((prev) => [...prev.slice(-1), { id, text, tone, dx }]);
     window.setTimeout(() => {
       setFloats((prev) => prev.filter((item) => item.id !== id));
     }, 1250);
@@ -243,6 +246,11 @@ export function HubMountain({
 
   function handleMeditate() {
     state.manualMeditate();
+    const now = performance.now();
+    if (now - lastBreath.current > 850) {
+      lastBreath.current = now;
+      setBreath(n => n + 1);
+    }
     pushFloat(`+${formatNumber(meditateGain)} 灵气`, 'qi');
   }
 
@@ -319,25 +327,12 @@ export function HubMountain({
   }
 
   return (
-    <section className="hub-mountain" data-quiet={tracking === 'off'} data-sky={state.realmIndex >= IMMORTAL_REALM_INDEX ? 'dawn' : state.realmIndex >= 8 ? 'storm' : state.realmIndex >= 4 ? 'gold' : 'mist'} aria-label="水墨仙山全景画卷">
-      <img
-        src="/art/hub-mountain.jpg"
-        alt=""
-        aria-hidden="true"
-        className="hub-art-bg"
-      />
-      <div className="hub-mist-layer" aria-hidden="true" />
+    <section className="hub-mountain" data-watching={watching && tracking === 'off'} data-quiet={tracking === 'off'} data-sky={landscapes[state.realmIndex]}
+      data-realm={state.realmIndex} data-ready={goal.ready}
+      style={{ '--altitude': state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage } as CSSProperties}
+      aria-label="水墨仙山全景画卷">
+      <MountainAir rank={state.realmIndex} stage={state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage}/>
       <div className="hub-vignette" aria-hidden="true" />
-
-      {state.realmIndex >= 5 && <svg className="heaven-river" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="river-light"><stop stopColor="#c5ede7" stopOpacity="0"/><stop offset=".55" stopColor="#f3d594"/><stop offset="1" stopColor="#a4deea" stopOpacity="0"/></linearGradient></defs>
-        {[0,1,2,3,4].map(i=><path key={i} transform={`translate(0 ${i*5})`} d={`M0 165 Q280 ${-18+i*7} 525 75 T1000 10`} fill="none" stroke="url(#river-light)" strokeWidth={i===2?1.5:.5}/>)}
-        {Array.from({length:state.realmIndex*4},(_,i)=><circle key={i} cx={i*137%1000} cy={20+(i*89)%121} r={i%4===0?2:1} fill="#fff5d1"/>)}
-      </svg>}
-      <div className="cloud-sun" aria-hidden="true" />
-      <svg className="wild-geese" viewBox="0 0 120 42" aria-hidden="true">
-        <path d="M0 9Q10 7 16 14Q23 3 36 4L16 18ZM45 25Q54 26 57 31Q65 22 76 24L57 34ZM94 9L105 13Q111 5 119 6L105 16Z" />
-      </svg>
       {/* Top corners: minimal floating ink HUD */}
       <header className="hub-hud-top">
         <div className="hub-corner-left">
@@ -466,7 +461,7 @@ export function HubMountain({
         <div className="hub-dantian-core">
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
-          <CloudSeat rank={state.realmIndex}
+          <CloudSeat state={state} breath={breath}
             fill={state.qi / realm.qiCap}
             gain={meditateGain}
             buttonRef={meditateRef}
@@ -528,6 +523,12 @@ export function HubMountain({
         </button>}
       </div>
       <div className="hub-side-rail">
+        {tracking === 'off' && <button className="hub-circle-seal summit-watch" type="button"
+          title="静观仙山 · 轻触或 Esc 返回" aria-label={watching ? '结束静观' : '静观仙山'}
+          aria-pressed={watching} onClick={() => setWatching(!watching)}
+          onKeyDown={event => { if (event.key === 'Escape') setWatching(false); }}>
+          <Eye size={17} aria-hidden="true"/>
+        </button>}
         <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
         {visibleLandmarks.length > 0 && (
           <button type="button" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
