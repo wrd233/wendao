@@ -32,7 +32,7 @@ import type { SceneSheet } from '../layout/sceneRouting';
 import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
-import { DantianVessel } from '../visuals/DantianVessel';
+import { CloudSeat, Peak } from './CloudSeat';
 
 interface LandmarkSpec {
   id: SystemId;
@@ -284,6 +284,13 @@ export function HubMountain({
     return [step.title + progress, `${lockedUntil ? '修至' + lockedUntil : route.hint} · ${reward}`, act];
   }
   const pursuit = trackedGoal();
+  const missing = goal.gates.find(g => g.current < g.required);
+  const gap = missing ? `${missing.label}还差${formatNumber(missing.required - missing.current)}${missing.unit ?? ''}` : '';
+  const [arrival] = useState(state.qi);
+  const gained = state.qi - arrival;
+  const peaks = [
+    ['combat', '锁妖塔', 82, 44], ['cave', '洞府', 18, 61], ['gear', '藏剑阁', 77, 65],
+  ] as const;
 
   function landmark(item: LandmarkSpec, stamp: boolean) {
     const Icon = item.icon;
@@ -296,6 +303,7 @@ export function HubMountain({
         style={stamp ? undefined : { '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
         onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
         title={signal ? `${label} · ${signal.label}` : label}>
+        {!stamp && <Peak kind={item.id}/>}
         <span className="hub-landmark-icon" aria-hidden="true"><Icon size={16} /></span>
         <span className="hub-landmark-name">{label}</span>
         {signal && <i className="hub-landmark-dot is-focus" aria-hidden="true" />}
@@ -304,7 +312,7 @@ export function HubMountain({
   }
 
   return (
-    <section className="hub-mountain" aria-label="水墨仙山全景画卷">
+    <section className="hub-mountain" data-sky={state.realmIndex >= IMMORTAL_REALM_INDEX ? 'dawn' : state.realmIndex >= 4 ? 'gold' : 'mist'} aria-label="水墨仙山全景画卷">
       <img
         src="/art/hub-mountain.jpg"
         alt=""
@@ -314,6 +322,10 @@ export function HubMountain({
       <div className="hub-mist-layer" aria-hidden="true" />
       <div className="hub-vignette" aria-hidden="true" />
 
+      <div className="cloud-sun" aria-hidden="true" />
+      <svg className="wild-geese" viewBox="0 0 120 42" aria-hidden="true">
+        <path d="M0 9Q10 7 16 14Q23 3 36 4L16 18ZM45 25Q54 26 57 31Q65 22 76 24L57 34ZM94 9L105 13Q111 5 119 6L105 16Z" />
+      </svg>
       {/* Top corners: minimal floating ink HUD */}
       <header className="hub-hud-top">
         <div className="hub-corner-left">
@@ -407,7 +419,6 @@ export function HubMountain({
         </div>
       </header>
 
-      {/* Center plateau focus: Living Ink Dantian + Breakthrough Seal + Direct Temper Orb */}
       <div className="hub-dantian-anchor">
         {nextRealm && (goal.ready ? (
           <button
@@ -427,9 +438,9 @@ export function HubMountain({
             className={`hub-gate-chip num-tabular ${hasGreaterHint ? 'has-greater-hint' : ''}`}
             onClick={() => onOpenSheet('shell:gates')}
             title={hasGreaterHint ? '查看境内与大境终关条件' : '查看破境条件'}
-            aria-label={`破境条件 ${reachedGates}/${goal.gates.length}`}
+            aria-label={`破境条件 ${reachedGates}/${goal.gates.length} ${gap}`}
           >
-            <span>破境 {reachedGates}/{goal.gates.length}</span>
+            <span>破境 {reachedGates}/{goal.gates.length}{gap && ' · ' + gap}</span>
             {hasGreaterHint && <i className="hub-gate-pip" aria-hidden="true" />}
           </button>
         ) : null)}
@@ -443,10 +454,9 @@ export function HubMountain({
         <div className="hub-dantian-core">
           {temperPulse > 0 && <span key={temperPulse} className="hub-temper-shockwave" aria-hidden="true" />}
 
-          <DantianVessel
+          <CloudSeat rank={state.realmIndex}
             fill={state.qi / realm.qiCap}
             gain={meditateGain}
-            ready={goal.ready}
             buttonRef={meditateRef}
             onMeditate={handleMeditate}
           />
@@ -479,8 +489,12 @@ export function HubMountain({
         </div>
       </div>
 
+      {gained > 0 && <small className="seat-growth num-tabular">归山以来 · 灵气净增 {formatNumber(gained)}</small>}
       <nav className="hub-landmarks" aria-label="仙山境地">
-        {visibleLandmarks.map((item) => landmark(item, false))}
+        {visibleLandmarks.filter(item => item.id === 'meridian').map(item => landmark(item, false))}
+        {peaks.map(([id, label, x, y]) => state.unlockedSystems.includes(id) &&
+          <button key={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
+            onClick={() => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
       </nav>
       {sheet === 'shell:mountain-gates' && (
         <InkSheet id="shell:mountain-gates" title="游历山门">

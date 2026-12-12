@@ -41,3 +41,4 @@ window.addEventListener('storage', event => {
     useGameStore.setState({ saveStatus: 'stale' });
   }
 });
+import './styles/landscapes.css';

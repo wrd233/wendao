@@ -1,0 +1,132 @@
+/* The seated figure and its hit area share a single coordinate system. */
+.hub-mountain { --seat: min(43dvh, 36vw); --seat-y: 44%; }
+.hub-art-bg { filter: brightness(1.38) saturate(.82); }
+.hub-mountain[data-sky=gold] .hub-art-bg { filter: sepia(.21) brightness(1.53); }
+.hub-mountain[data-sky=dawn] .hub-art-bg { filter: brightness(1.94) hue-rotate(-22deg); }
+.cloud-sun,.wild-geese { position:absolute; pointer-events:none; z-index:-1; }
+.cloud-sun { left:63%; top:16%; width:8vmin; aspect-ratio:1; border-radius:50%; background:#fff2cf; box-shadow:0 0 6vmin 2vmin #ffdf927d,0 0 22vmin 10vmin #fcecc941; opacity:.85; }
+.wild-geese { left:33%; top:23%; width:12vmin; fill:#14222b; animation: drift-by 37s ease-in-out infinite alternate; }
+@keyframes drift-by { to { transform: translate(17vw,-4vh) scale(.64) } }
+.hub-mountain .hub-dantian-anchor { position:absolute; top:var(--seat-y); left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column-reverse; align-items:center; gap:0; height:calc(var(--seat)*.875); }
+.hub-mountain .hub-dantian-anchor > button { position:absolute; top:107%; width:max-content; background:#0a1724df; border-radius:4px; }
+.cloud-seat { position:relative; width:var(--seat); padding:0; border:0; background:none; cursor:pointer; }
+.cloud-seat svg { width:100%; display:block; overflow:visible; pointer-events:none; }
+.cloud-seat span,.seat-growth,.hub-mountain .hub-landmark span { color:#fff4d4; letter-spacing:.11em; text-shadow:0 1px 4px #000,0 0 8px #000; white-space:nowrap; }
+.cloud-seat span,.seat-growth { position:absolute; left:50%; transform:translateX(-50%); }
+.cloud-seat span { bottom:0; font:600 1.05rem var(--font-display); padding:7px 20px; background:linear-gradient(90deg, transparent,#101f28eb 22% 78%,transparent); border-image:linear-gradient(90deg,transparent,#ffda80,transparent) 1; border-block:1px solid; }
+.cloud-seat b { color:#aaf2e0; font:500 .88rem system-ui; }
+.cloud-seat:hover span { color:#ffd982 }
+.seat-growth { top:calc(var(--seat-y) + var(--seat)*.435 + 66px); font-size:12px; color:#cbe9db; }
+.seat-light { animation: seat-glow 7s ease-in-out infinite alternate; }
+.seat-ribbon { transform-origin:155px 91px; animation: silk-wave 4s ease-in-out infinite alternate; }
+.seat-sky { transform-origin:160px 120px; animation: sky-turn 90s linear infinite; }
+.seat-inhale { transform-origin:160px 130px; animation: wind-in .78s ease-out forwards; }
+@keyframes wind-in { from {transform:scale(1.65);opacity:0} 40% {opacity:1} to {transform:scale(.09);opacity:0} }
+@keyframes sky-turn { to {transform:rotate(360deg)} }
+@keyframes silk-wave { to {transform:rotate(9deg) scaleY(1.3)} }
+@keyframes seat-glow { from {opacity:.48} to {opacity:.95} }
+.hub-mountain .hub-landmarks { display:block; }
+.hub-mountain .hub-landmark { border:none; border-radius:0; box-shadow:none; background:none; backdrop-filter:none; padding:0; flex-direction:column; gap:0; font:600 .96rem var(--font-display); }
+.hub-mountain .hub-landmark span { background:linear-gradient(90deg,transparent,#0b1923cf 20% 80%,transparent); padding:5px 16px; margin-top:-12px; }
+.hub-mountain .hub-landmark .hub-landmark-icon,.hub-mountain .hub-landmark-dot.is-focus:is(.hub-landmark > i) { display:none }
+.peak { width:min(13vmin,128px); filter:drop-shadow(1px 4px 4px #111a); }
+.hub-landmark:hover .peak { filter:drop-shadow(0 0 10px #ffdc91); }
+.hub-mountain .hub-travel-trigger { display:inline-flex; }
+.hub-mountain .hub-side-rail { display:flex; gap:8px; align-items:center; }
+@media(max-width: 44rem) {
+  .hub-mountain { --seat:min(64vw,34dvh); --seat-y:41%; }
+  .hub-mountain .hub-dantian-anchor { grid-area:1/1/-1/-1; place-self:start; }
+  .hub-mountain .hub-quest-dock { grid-row:3 }
+  .hub-mountain .hub-side-rail { grid-row:4; justify-content:space-between; }
+  .hub-mountain .hub-landmark { left:12%; top:30%; font-size:13px; }
+  .hub-mountain .peak-combat { left:87%; top:32% }
+  .hub-mountain .peak-cave { left:12%; top:56% }
+  .hub-mountain .peak-gear { left:87%; top:56% }
+  .hub-mountain .hub-landmark span { padding:5px 8px; }
+  .cloud-sun { top:19%; width:12vmin; }
+  .wild-geese { left:20%; width:19vmin; }
+  .hub-mountain .hub-temper-orb { top:14%; left:84%; }
+}
+.hub-mountain .hub-landmarks { position:absolute; inset:0; overflow:visible; pointer-events:none; }
+.hub-mountain .hub-landmark { position:absolute; transform:translate(-50%,-50%); }
+@media(min-width:44.01rem) {
+  .hub-mountain .hub-travel-trigger { position:absolute; right:24px; bottom:88px; z-index:6; }
+}
+@media(max-width:44rem) {
+  .hub-mountain .hub-dantian-anchor { grid-area:auto; }
+}
+
+/* The bamboo court */
+[data-scene=cave] .scene-art-bg { filter:brightness(1.27) hue-rotate(-28deg); }
+[data-scene=cave] .scene-art-scrim { background:linear-gradient(#071214c9,transparent 32%,#172d2344 60%,#081311ef); }
+.cave-stage .cave-mode-banner { background:#0b1d1be6; border-radius:4px; white-space:normal; max-width:min(96cqw,42rem); padding:6px 12px; }
+.cave-stage { grid-template-columns:minmax(0,1fr); }
+.garden-edge { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:3; }
+.garden-view .cave-board { isolation:isolate; width:min(89cqw,calc(100cqh - 124px),40rem); margin-top:min(6cqh,42px); aspect-ratio:1.14; }
+.garden-view .cave-grid { gap:0; padding:6px; border-radius:1%; box-shadow:0 10px 40px #081a10a3; background:
+  radial-gradient(ellipse at 20% 20%,#a6b2795e,transparent 45%),
+  radial-gradient(ellipse at 80% 70%,#af945b57,transparent 45%),
+  linear-gradient(90deg,#273f32,#4a6142ba,#364d38ed),url(/art/scene-cave.jpg) center/cover; }
+.garden-view .cave-mode-banner { margin-bottom:12px; }
+.garden-view .cave-grid .cave-tile { border:none; outline:none; border-radius:18%; background:none; box-shadow:none; overflow:visible; animation:none; }
+.garden-view .cave-grid .cave-tile:is(:hover,:focus-within) { background:#f9e79b24; outline:1px solid #f8df9e88; }
+.garden-view :is(.cave-element,.cave-level-badge,.cave-links,.cave-leyline-mark,.cave-leyline-dot),.garden-view .cave-grid .cave-tile::before,.garden-view .cave-grid .cave-tile::after { display:none; }
+.garden-plot { position:absolute; width:100%; height:100%; filter:drop-shadow(1px 4px 2px #0a161780); pointer-events:none; }
+.garden-view :is(.is-empty,.is-leyline-empty) .garden-plot { width:64%; opacity:.67; filter:none; }
+.garden-view .has-building .garden-plot { height:113%; width:110%; bottom:0; }
+.plot-name { position:absolute; bottom:3%; background:#101d18ca; color:#ffe7af; font-size:12px; padding-inline:4px; }
+.garden-fall { animation:garden-water 1.6s linear infinite; }
+@keyframes garden-water { to {stroke-dashoffset:-28} }
+.garden-plan .cave-board { width:min(98cqw,calc(100cqh - 115px),31rem); }
+.plot-decision,.plot-details { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
+.plot-details { max-height:3.2em; overflow:auto; color:#aae7d1; }
+.garden-plan .cave-grid .plot-span { background-color:#37615c!important; outline:1px solid #8ae6cc; }
+.garden-plan .cave-grid .plot-pinned { outline:2px solid #ffd891; z-index:2; }
+.plot-decision button { min-height:38px; }
+
+/* Moon gate, polished basalt and the collection rail */
+[data-scene=gear]:has(.weapon-hall) .scene-art-bg { filter:saturate(.44) brightness(.85); }
+[data-scene=gear]:has(.weapon-hall) .scene-art-scrim { background:linear-gradient(#080e19d9,#07152255 42%,#081422f5); }
+.weapon-hall { width:min(100%,1050px); height:100cqh; justify-self:center; display:grid; grid-template-columns:52% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; gap:15px; padding:12px 22px; }
+.moon-window { grid-row:1/3; position:relative; display:grid; place-items:center; isolation:isolate; background:none; border:0; cursor:pointer; container-type:size; padding:0; }
+.moon-lattice { position:absolute; width:min(85cqw,78cqh); aspect-ratio:1; border-radius:50%; border:6px double #a0825b; background:linear-gradient(#cbe8f766,#12394e88),url(/art/hub-mountain.jpg) center / cover; box-shadow:0 0 0 9px #0b1720,0 0 0 11px #947852, inset 0 0 50px #020c18,0 0 90px #70d5f338; }
+.moon-lattice::before { content:''; position:absolute; inset:3%; border-radius:50%; border:1px solid #f8df9b8c; background:repeating-linear-gradient(90deg,transparent 0 22px,#152431 22px 28px); mask:linear-gradient(90deg,black 13%,transparent 23% 77%,black 87%); }
+.armament { display:block; height:100%; width:100%; filter:drop-shadow(3px 6px 4px #0008); }
+.moon-window .armament { height:91%; position:absolute; top:1%; filter:drop-shadow(2px 7px 5px #071220) drop-shadow(0 0 14px #bbecff9c); animation:blade-rise 7s infinite alternate ease-in-out; }
+@keyframes blade-rise { to {transform: translateY(-1.8%)} }
+.sword-dais { position:absolute; bottom:6%; width:65%; height:9%; border-radius:50%; background:radial-gradient(ellipse,#fff,#91dcef 4%,#3c646b 20%,#142933 47%,#d4c795 49%,#13212a 50% 66%,#af8955 68%,#0b111b 70%); box-shadow:0 7px #14252f,0 9px #927344,0 17px #08121c,0 20px 25px #030b13; }
+.weapon-reading { align-self:center; max-height:100%; overflow:auto; padding:16px; background:radial-gradient(ellipse,#081521b3,transparent); font-size:15px; color:#d6e4e3; }
+.weapon-reading small { letter-spacing:.18em; color:#a9ebd7; }
+.weapon-reading h3 { font:500 clamp(26px,4cqw,46px) var(--font-display); letter-spacing:.14em; color:#ffe1a2; margin:12px 0; }
+.weapon-reading p { margin:.55em 0; line-height:1.65; }
+.weapon-reading .build-diff { border-top:1px solid #b3cace47; padding:12px 0 0; display:grid; gap:7px; color:#d6e4e3; font-size:14px; }
+.weapon-reading .gain { color:#9eefd6; }
+.weapon-reading .loss { color:#ffa58c; }
+.hall-actions,.weapon-rack { display:flex; gap:10px; align-items:center; }
+.hall-actions { padding:0 16px 5cqh; }
+.hall-actions button { min-height:42px; }
+.weapon-rack { grid-column:1/-1; overflow:auto; justify-content:safe center; padding:5px; }
+.weapon-rack button { flex:none; color:#c7dce1; display:flex; align-items:center; height:64px; background:linear-gradient(115deg,#51717b45,transparent); border:0; border-bottom:1px solid #87a7af73; padding:0 12px 0 0; cursor:pointer; }
+.weapon-rack button[aria-pressed=true] { border-color:#f4c87e; color:#ffe5ac; background:#aa844f42; }
+.weapon-rack .armament { width:46px; transform:rotate(28deg); }
+.sheet-blade { height:142px; background:radial-gradient(ellipse,#385b6e,transparent 65%); }
+@container (max-width:700px) {
+  .weapon-hall { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto auto; padding:4px 8px; gap:6px; }
+  .moon-window { grid-row:1; }
+  .weapon-reading { max-height:39cqh; padding:4px 12px; font-size:14px; text-align:center; }
+  .weapon-reading h3 { margin:3px 0; font-size:24px; }
+  .weapon-reading p { margin:3px 0; }
+  .weapon-reading .build-diff { padding-top:5px; gap:4px; line-height:1.45; }
+  .hall-actions { justify-content:center; padding:3px; }
+  .weapon-rack button { height:50px; font-size:13px; }
+  .weapon-rack .armament { width:34px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .hub-mountain *, .garden-plot *, .weapon-hall * { animation:none!important; transition:none!important; }
+  .seat-inhale { display:none; }
+}
+.garden-view .cave-wonder-tile .cave-tile-action { background:none; padding:0; }
+.proposed-plot { position:relative; z-index:3; pointer-events:none; opacity:.82; margin:0 10% 14%; }
+.garden-plan .plot-span .placement-rate { z-index:5; color:#fff; text-shadow:0 1px 4px #000; }
+.cloud-seat:focus-visible { outline:none; }
+.cloud-seat:focus-visible span { outline:2px solid #a0edd9; outline-offset:3px; }

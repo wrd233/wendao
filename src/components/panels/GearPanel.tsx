@@ -1,3 +1,5 @@
+import { WeaponHall } from './WeaponHall';
+import { Armament } from '../visuals/Armament';
 import { SwordArtsSheet } from './SwordArtsSheet';
 import { daoTier } from '../../engine/daoLadderEngine';
 import { SINK_CURVES } from '../../data/balance';
@@ -173,6 +175,9 @@ export function GearPanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
+  const [libraryOpen, setLibraryOpen] = useState(!!state.trackedGearSetId);
+  const hasWeapon = state.ownedRelics.some(id => RELIC_MAP[id].slot === 'weapon');
+  const hall = !libraryOpen && hasWeapon;
   const trackedSetId = state.trackedGearSetId;
   const activeTracking = state.gearFocusPath === 'set' ? trackedSetId : null;
   const [relicFilter, setRelicFilter] = useState<RelicFilter>(activeTracking ? 'sets' : 'all');
@@ -190,6 +195,7 @@ export function GearPanel() {
   const setsVisible = setAndRefineUnlocked || gearFourPiecesUnlocked(state) && state.trials.completed.includes('lone_sword');
 
   useEffect(() => {
+    if (guide && guide.anchor !== 'gear-inspect') setLibraryOpen(true);
     if (guide?.anchor === 'gear-sets') {
       setTab('relic');
       if (setsVisible) setRelicFilter('sets');
@@ -270,7 +276,6 @@ export function GearPanel() {
   const natalUnlocked = openSlots.includes('natal') && (state.realmIndex >= 6 || relic?.id === state.natalWeaponId);
 
   const swap = relic && owned && !loanedTo && !equippedSlot ? equipRelicSlot(state, relic.slot, relic.id) : null;
-  const nextSets = swap ? activeGearSets({ ...state, ...swap }) : [];
   const learned = technique && state.unlockedTechniques.includes(technique.id);
   const equippedTechnique = technique && state.equippedTechniques.includes(technique.id);
   const techTraining = technique ? equipmentTraining(state, 'technique', technique.id) : null;
@@ -299,6 +304,8 @@ export function GearPanel() {
       }
       tools={
         <>
+          {hasWeapon && <button className="ink-action" onClick={() => setLibraryOpen(hall)}>{hall ? '全身构筑与功法' : '赏兵'}</button>}
+          {!hall && <>
           {state.realmIndex >= 3 && (
             <button
               type="button"
@@ -328,7 +335,7 @@ export function GearPanel() {
               待定洗练
             </button>
           )}
-          {hiddenCount > 0 && (
+          {(hiddenCount > 0 || showUnobtained) && (
             <button
               type="button"
               className="ink-action"
@@ -339,13 +346,14 @@ export function GearPanel() {
             </button>
           )}
           {daoTier(state, 'gear_soul') >= 3 && <button className="ink-action" onClick={() => openSheet('gear:sword-arts')}>剑道修习</button>}
+          </>}
           <button className="ink-action" onClick={() => openSheet('gear:ledger')}>
             <ScrollText size={15} aria-hidden="true" />战力明细
           </button>
         </>
       }
     >
-      <div className={setAndRefineUnlocked ? 'gear-stage has-focus' : 'gear-stage'}>
+      {hall ? <WeaponHall inspect={inspect}/> : <div className={setAndRefineUnlocked ? 'gear-stage has-focus' : 'gear-stage'}>
         {setAndRefineUnlocked && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
           <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
             {GEAR_FOCUS_PATHS.map((path) => (
@@ -572,7 +580,7 @@ export function GearPanel() {
                 );
               })}
         </div>
-      </div>
+      </div>}
 
       {sheet === 'gear:dissolve-idle' && setAndRefineUnlocked && (
         <InkSheet id="gear:dissolve-idle" title="炼魄闲置凡/灵器">
@@ -656,6 +664,7 @@ export function GearPanel() {
           title={relic.name}
           eyebrow={`${RANK_NAMES[relic.rarity]} · ${SLOT_LABEL[relic.slot]} · ${ARCHETYPE_LABEL[relic.archetype]}`}
         >
+          {relic.slot === 'weapon' && <div className="sheet-blade"><Armament item={relic}/></div>}
           <SheetItem glyph={relicGlyph(relic)}>
             {relicForm && <p className="gear-form-detail">
               <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
@@ -674,11 +683,6 @@ export function GearPanel() {
             <p>试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}
               {state.mainTechniqueId && <> · 主修{TECHNIQUE_MAP[state.mainTechniqueId].name}</>}</p>
             <BuildChanges state={state} patch={swap} />
-            {GEAR_SETS.map(set => {
-              const old = sets.find(s => s.id === set.id), next = nextSets.find(s => s.id === set.id);
-              const tier = (s: typeof old) => s?.four ? '四件共鸣' : s?.two ? '两件共鸣' : '未成套';
-              return tier(old) !== tier(next) && <p key={set.id}>{set.name} · {tier(old)} → {tier(next)}</p>;
-            })}
           </>}
           {owned && !loanedTo && (
               <div className="sheet-actions">

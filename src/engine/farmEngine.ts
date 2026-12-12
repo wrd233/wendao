@@ -55,3 +55,7 @@ export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'>
   if (herb.id === 'green_spirit_grass' && state.sectLegacySupplies?.grass) return 0;
   return state.bazaar.seeds[herb.id] > 0 ? 0 : herb.seedCostStones;
 }
+
+export function infusionCost(qi: number) {
+  return Math.max(80, qi * .2);
+}

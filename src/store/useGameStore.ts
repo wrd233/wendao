@@ -77,7 +77,7 @@ import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, createBazaarState, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
-import { canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
+import { infusionCost, canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
@@ -133,6 +133,7 @@ const sectRtsTransactions = new WeakMap<SectRtsLaunchConfig, number>();
 import { resumeSnapshot, saveSession, type SaveStatus } from './saveSession';
 
 interface GameSession {
+  lastHarvest: string;
   nextLifeDoctrine: LifeDoctrine;
   nextProofId: SingularityId | null;
   saveStatus: SaveStatus;
@@ -422,7 +423,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   nextProofId: null,
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
-  trackedGearSetId: null,
+  lastHarvest: '', trackedGearSetId: null,
 
   setRetreatIntent: (retreatIntent) => {
     if (!canSetRetreatIntent(get(), retreatIntent)) return;
@@ -491,6 +492,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const herbs = { ...state.herbs };
       const discovered = new Set(state.discoveredCodex);
       const mutations: string[] = [];
+      const picked: Record<string, number> = {};
       let harvestCount = 0;
       let gridChanged = false;
       const nextGrid = state.caveGrid.map((row, r) =>
@@ -504,6 +506,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
           const harvests = Math.floor(nextProg / herb.growthSec);
           if (harvests > 0) {
             harvestCount += harvests;
+            picked[herb.name] = (picked[herb.name] ?? 0) + harvests * (rules.cropCopies ?? 1);
             herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests * (rules.cropCopies ?? 1);
             discovered.add(herb.codexId);
             for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, stats.farmMutationBonus)) {
@@ -578,7 +581,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       if (sect.report.contestedVeinId) {
         updated.logs = [makeLog('info', `【${VEIN_MAP[sect.report.contestedVeinId].name}】遇强敌，等候法相降临。`), ...updated.logs].slice(0, 40);
       }
-      const settled = { ...inheritance, ...updated, ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips),
+      const settled = { ...inheritance, ...updated,
+        ...(harvestCount ? { lastHarvest: Object.entries(picked).map(([name, count]) => name + ' ×' + count).join('、') } : {}),
+        ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips),
         ...reconcileCurios({ ...state, ...updated }, mutations) };
       return isBattleActive() ? settled : { ...settled, ...advanceTowerAuto({ ...state, ...settled }, dtSec, stats, economySideRoutes(state, caveEval.totalStonesPerSec)) };
     });
@@ -1546,7 +1551,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     set((s) => {
       const cell = s.caveGrid[row]?.[col];
       if (!cell || cell.buildingId !== 'herb_plot' || !cell.farm?.herbId) return s;
-      const costQi = Math.max(80, s.qi * 0.2);
+      const costQi = infusionCost(s.qi);
       if (s.qi < costQi) return s;
       const herb = HERB_MAP[cell.farm.herbId];
       if (!herb) return s;
@@ -2218,7 +2223,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
     const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     inkSynth.playBreakthrough();
-    set({ ...next, nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
     return true;
@@ -2623,7 +2628,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     if (isBattleActive()) return false;
     const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     if (!next) return false;
-    set({ ...next, nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
+    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
       `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
     get().saveNow();
     return true;
@@ -2664,7 +2669,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return false;
     }
     inkSynth.enabled = next.soundEnabled;
-    set({ ...next, nextLifeDoctrine: 'free', nextProofId: null, trackedGearSetId: null, saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
+    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, trackedGearSetId: null, saveEpoch: get().saveEpoch + 1, saveStatus: 'ready' });
     return true;
   },
 
@@ -2673,6 +2678,6 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     const saveStatus = saveSession.write(serializeSave(initial), true);
     if (saveStatus !== 'ready') return set({ saveStatus });
     inkSynth.enabled = initial.soundEnabled;
-    set({ ...initial, nextLifeDoctrine: 'free', nextProofId: null, trackedGearSetId: null, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
+    set({ ...initial, nextLifeDoctrine: 'free', nextProofId: null, lastHarvest: '', trackedGearSetId: null, saveStatus: 'ready', saveEpoch: get().saveEpoch + 1 });
   },
 }));
