@@ -11,11 +11,14 @@ export function InkSheet({ id, title, eyebrow, wide, onClose, children }: {
   onClose?: () => void;
   children: ReactNode;
 }) {
-  const { closeSheet, guide } = useSceneUi();
+  const { closeSheet, guide, back } = useSceneUi();
   const hint = guide && sheetForGuide(guide) === id ? guide.hint : undefined;
   return (
     <InkDialog key={id} title={title} eyebrow={hint ?? eyebrow} onClose={onClose ?? closeSheet} sheetId={id} wide={wide}>
-      <div className="ink-dialog-body sheet-body">{children}</div>
+      <div className="ink-dialog-body sheet-body">
+        {back && <button className="sheet-origin ink-action" onClick={back.restore}>↩ 返回{back.label}</button>}
+        {children}
+      </div>
     </InkDialog>
   );
 }

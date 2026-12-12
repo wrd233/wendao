@@ -17,7 +17,8 @@ import type { AttributeId } from './attributes';
 import type { BazaarState, GachaState } from './market';
 import type { MainQuestProgress } from '../data/mainQuest';
 import type { AscensionResult, AscensionTrial, CloneReport, CloneState, EpochInheritance, LightningState, PracticeTrialState,
-  RefiningResult, RefiningTrial, RelicInscription, SectReport, SectState } from './longLife';
+  RefiningResult, RefiningTrial, RelicInscription, SectLegacyPending, SectLegacySupplies, SectReport,
+  SectState, SectStele, SectTeaching, SectTournament } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
 export type SystemId =
@@ -37,7 +38,7 @@ export type SystemId =
   | 'talents'
   | 'school';
 
-export type SceneIntroId = Exclude<SystemId, 'codex'>;
+export type SceneIntroId = SystemId;
 
 export type ElementType = 'metal' | 'wood' | 'water' | 'fire' | 'earth' | 'none';
 
@@ -132,6 +133,7 @@ export interface CaveCellState {
   farm?: FarmPlotState;
   pocketCoreId?: number;
   carriedWonder?: true;
+  boundBuildCashPaid?: number;
 }
 
 export interface CaveLeyline {
@@ -278,6 +280,8 @@ export type LongevityChests = Partial<Record<number, number>>;
 
 export interface LongevityChestRewards {
   count: number;
+  relicEssence: number;
+  reforgeStones: number;
   spiritStones: number;
   spirit: number;
   mutatedHerbs: Record<string, number>;
@@ -286,16 +290,46 @@ export interface LongevityChestRewards {
   immortalSeekTokens: number;
 }
 
+export type RetreatIntentId = 'breakthrough' | 'treasure' | 'alchemy';
+export type ChestFocus = 'balanced' | 'herbs' | 'essence' | 'dao';
+
+export interface OfflineStoneBreakdown {
+  sweep: number;
+  towerAuto: number;
+  cave: number;
+  clones: number;
+  sect: number;
+}
+
 export interface TowerAutoState {
   enabled: boolean;
   mode: 'push' | 'farm';
   currentWave: number;
   blockedBossWave: number | null;
+  blockedKind: 'normal' | 'minor_boss' | 'major_boss' | null;
+  blockedRequiredPower: number | null;
+  blockedPowerRatio: number | null;
+  bossReadyToChallenge: boolean;
   progressSec: number;
   bankedLoot: { spiritStones: number; relicEssence: number; herbs: number };
 }
 
 export interface OfflineSummary {
+  retreatIntentApplied: RetreatIntentId;
+  spiritStonesBreakdown: OfflineStoneBreakdown;
+  relicEssenceGained: number;
+  bodyTemperGained: number;
+  towerAutoFromWave: number;
+  towerAutoToWave: number;
+  towerAutoBlockedWave: number | null;
+  towerAutoAutoRetried: boolean;
+  starPointsGained: number;
+  starDustGained: number;
+  bossBreakStacksGained: number;
+  travelMemoirsGained: number;
+  urgentDispatchSpawned: boolean;
+  sweepRelicRemnants: number;
+  diagnosis: import('../engine/offlineReturnEngine').OfflineReturnDiagnosis;
   elapsedSec: number;
   effectiveSec: number;
   qiGained: number;
@@ -356,6 +390,17 @@ export interface DaoClue {
   anchor?: { row: number; col: number };
 }
 
+export interface SectRtsProgress {
+  firstClearedVeins: string[];
+  everVictories: number;
+  everClearedRoots: string[];
+  bestClearSec: Record<string, number>;
+  clearedRivalStages: string[];
+  clearedRivalSects: string[];
+  clearedDrills: string[];
+  maxUpsetGap: number;
+}
+
 export interface DaoEvidence {
   manualBrews?: number;
   fireBrews?: number;
@@ -386,6 +431,13 @@ export interface DaoEvidence {
   journeyChoice?: boolean;
   cloneService?: boolean;
   sectRescueWon?: boolean;
+  sectRtsWins?: number;
+  sectRtsFlankTriggered?: boolean;
+  sectRtsRecaptureTriggered?: boolean;
+  sectRtsFfaWon?: boolean;
+  sectHighDefenseWon?: boolean;
+  sectTournamentWon?: boolean;
+  sectChampionshipWon?: boolean;
   arenaWinStreak?: number;
   crownedMasters?: import('../data/arena').MasterId[];
   carriedProofOpened?: boolean;
@@ -413,10 +465,41 @@ export interface ReincarnationEntry {
   timestamp: number;
 }
 
+export interface CrossRealmRecord {
+  lifeNumber: number;
+  dao: SingularityId;
+  tier: import('../data/daoLadder').DaoTargetTier;
+  realmIndex: number;
+  gap: 1 | 2;
+  reward: number;
+}
+
+export interface SwordTrials {
+  exams: Partial<Record<SingularityId, Partial<Record<import('../data/daoLadder').DaoTargetTier, import('../data/daoLadder').DaoGap>>>>;
+  tombCleared: number;
+  tombBoons: import('../data/arena').GauntletBoonId[];
+  thunderProof: boolean;
+  nineThunderRelics: string[];
+}
+
+export interface LegacyV20Privileges {
+  natalSlot: boolean;
+  fullSeals: SingularityId[];
+  sectInfusion: boolean;
+}
+
 export interface GameState {
   reincarnationChronicle: ReincarnationEntry[];
   daoTiers: Partial<Record<SingularityId, number>>;
   everDaoTiers: Partial<Record<SingularityId, number>>;
+  crossRealmRecords: CrossRealmRecord[];
+  swordGrimoire: import('../data/swordDao').SwordGrimoireId[];
+  equippedGrimoire: import('../data/swordDao').SwordGrimoireId[];
+  tamedSwordSpirits: import('../data/swordDao').SwordSpiritId[];
+  boundSwordSpirits: Record<string, import('../data/swordDao').SwordSpiritId>;
+  swordTrials: SwordTrials;
+  swordBreakerStance: boolean;
+  legacyV20Privileges: LegacyV20Privileges | null;
   daoClues: DaoClue[];
   daoPity: Partial<Record<SingularityId, number>>;
   trackedDaoId: SingularityId | null;
@@ -474,6 +557,31 @@ export interface GameState {
   qi: number;
   spirit: number;
   bodyTemperExp: number;
+  retreatIntent: RetreatIntentId;
+  leylineLevel: number;
+  swordVaultLevel: number;
+  pillRefinedEssence: number;
+  combinedFinePills: Record<string, number>;
+  pillRefinedCounts: Record<string, number>;
+  pillTributeCounts: Record<number, number>;
+  discipleTraining: Record<number, number>;
+  retreatBonusQi: number;
+  bossInsightLevels: Record<string, number>;
+  bossBreakStacks: number;
+  bossBreakProgressSec: number;
+  towerManualFirstClears: number[];
+  lifeManualTowerWave: number;
+  goldenCoreCombatProof: boolean;
+  sweepRelicPity: number;
+  sweepProgressSec: number;
+  sweepSerial: number;
+  caveStoneCarry: number;
+  dispatchStoneCarry: number;
+  caveStoneOverflow: number;
+  dispatchStoneOverflow: number;
+  starDust: number;
+  starDustLevel: number;
+  starDustProgressSec: number;
   deductionPoints: number;
   deductionPointsEarned: number; // 当世累计，用于推演属性成长
   talentPoints: number;
@@ -501,6 +609,7 @@ export interface GameState {
   queuedCuratedPicks: (ArchetypeTag | null)[];
   longevityChests: LongevityChests;
   longevityChestProgressSec: number;
+  longevityEssenceOpens: number;
   immortalSeekTokens: number;
   wishArchetype: ArchetypeTag | null;
   bazaar: BazaarState;
@@ -559,6 +668,7 @@ export interface GameState {
   relicAffixes: Record<string, RelicAffixes>;
   pendingRelicRoll: { relicId: string; affixes: RelicAffixes; lockIndex?: 0 | 1 } | null;
   reforgeStones: number;
+  immortalReforge: { day: string; used: number };
   techniqueStars: Record<string, number>;
   techniqueRefineLevels: Record<string, number>;
   relicSpiritExp: Record<string, number>; // 法宝温养灵性
@@ -574,6 +684,15 @@ export interface GameState {
   imprintedSweepWave: number;
   clones: CloneState;
   sect: SectState;
+  sectRts: SectRtsProgress;
+  sectTeaching: Record<number, SectTeaching>;
+  sectSteles: SectStele[];
+  sectLegacyPending: SectLegacyPending | null;
+  sectLegacySupplies: SectLegacySupplies;
+  sectLegacyElders: string[];
+  sectCauldronLife: number | null;
+  hereditaryVeinId: string | null;
+  sectTournament: SectTournament | null;
   relicInscriptions: Record<string, RelicInscription>;
   refiningTrial: RefiningTrial | null;
   refiningResult: RefiningResult | null;

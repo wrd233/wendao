@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Gift, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { HERB_MAP } from '../../data/herbs';
-import { LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../../data/longevity';
+import { CHEST_FOCUS, LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../../data/longevity';
 import { REALMS } from '../../data/realms';
 import { totalLongevityChests } from '../../engine/glossaryEngine';
 import { useGameStore } from '../../store/useGameStore';
-import type { LongevityChestRewards } from '../../types/game';
+import type { ChestFocus, LongevityChestRewards } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkSheet } from './InkSheet';
 
@@ -20,6 +20,8 @@ export function LongevityRewardCard({ rewards }: { rewards: LongevityChestReward
         <div><dt>神识储备</dt><dd>+{formatNumber(rewards.spirit)}</dd></div>
         <div><dt>岁月凝露</dt><dd>+{formatNumber(rewards.timeDew)} 滴</dd></div>
         <div><dt>寻仙令</dt><dd>+{formatNumber(rewards.immortalSeekTokens)} 枚</dd></div>
+        {rewards.relicEssence > 0 && <div><dt>器魄</dt><dd>+{formatNumber(rewards.relicEssence)}</dd></div>}
+        {rewards.reforgeStones > 0 && <div><dt>洗练石</dt><dd>+{rewards.reforgeStones}</dd></div>}
         {rewards.daoEssence > 0 && <div><dt>道韵</dt><dd>+{formatNumber(rewards.daoEssence)}</dd></div>}
       </dl>
       {herbs.length > 0 && (
@@ -33,6 +35,7 @@ export function LongevityRewardCard({ rewards }: { rewards: LongevityChestReward
 
 export function LongevityChestSheet() {
   const state = useGameStore();
+  const [focus, setFocus] = useState<ChestFocus>('balanced');
   const [lastRewards, setLastRewards] = useState<LongevityChestRewards | null>(null);
 
   const total = totalLongevityChests(state.longevityChests);
@@ -42,10 +45,11 @@ export function LongevityChestSheet() {
     .filter((item) => item.count > 0);
 
   const openChests = (all: boolean) => {
-    const rewards = state.openLongevityChest(all);
+    const rewards = state.openLongevityChest(all, focus);
     if (!rewards) return;
     inkSynth.playBreakthrough();
     setLastRewards(rewards);
+    setFocus('balanced');
   };
 
   return (
@@ -85,6 +89,11 @@ export function LongevityChestSheet() {
             })}
           </ul>
 
+          <div className="return-chest-choices" role="group" aria-label="开匣倾向">
+            {CHEST_FOCUS.filter(([id]) => id !== 'dao' || tiers.some(({ realm }) => realm.index >= 8))
+              .map(([id, label]) => <button type="button" className="ink-action" key={id}
+                aria-pressed={focus === id} onClick={() => setFocus(id)}>{label}</button>)}
+          </div>
           <div className="sheet-actions">
             <button type="button" className="ink-action" onClick={() => openChests(false)}>
               <Gift size={15} aria-hidden="true" />开启一匣

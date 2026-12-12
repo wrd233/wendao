@@ -15,13 +15,15 @@ import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../../data/r
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { calamityModifiers, karmaBreakPower, karmaRealmsView, maxSelectableCalamity } from '../../engine/karmaEngine';
-import { canInheritRelic, canReincarnate, canReturnToMortalRealm, chronicleTotals, lifeEpithet, DESTINY_DESIGNATION_COST, DESTINY_REROLL_COST, prestigeBreakdown,
+import { packedInheritance, canInheritRelic, canReincarnate, canReturnToMortalRealm, chronicleTotals, lifeEpithet, DESTINY_DESIGNATION_COST, DESTINY_REROLL_COST, prestigeBreakdown,
   reincarnationBagLimits } from '../../engine/prestigeEngine';
 import { activePracticeTrial, practiceTrialProgress } from '../../engine/trialEngine';
+import { rebirthPreviewReady } from '../../engine/questEngine';
 import { useGameStore } from '../../store/useGameStore';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
+import { SectLegacySheet } from './SectLegacySheet';
 import { archetypeTones, InkGlyph, relicGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 import { AscensionScene } from './AscensionScene';
@@ -43,6 +45,13 @@ export function PrestigePanel() {
   const limits = reincarnationBagLimits(state);
   const available = canReincarnate(state) || canReturnToMortalRealm(state);
   const prestige = prestigeBreakdown(state);
+  const bag = packedInheritance(state);
+  const carried = [
+    ...bag.inheritedRelicIds.map(id => RELIC_MAP[id].name + '虚影'),
+    ...bag.inheritedStarCores.map(id => STAR_CORE_MAP[id].name),
+    ...bag.inheritedCurios.map(id => CURIO_MAP[id].name),
+    ...(bag.inheritedSpiritFire ? [SPIRIT_FIRES[bag.inheritedSpiritFire].name] : []),
+  ];
   const pending = state.pendingDestinyChoices.length > 0;
   const proofs = availableDaoProofs(state);
   const currentDestiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
@@ -56,7 +65,7 @@ export function PrestigePanel() {
   const calamity = Math.min(nextCalamity, maxCalamity);
   const nextModifiers = calamityModifiers(calamity);
   const rebirthLabel = immortal ? '重入凡尘' : '兵解重修';
-  const effectiveTab = guide?.anchor === 'prestige-rebirth' ? 'altar' : stageTab;
+  const effectiveTab = guide?.anchor === 'prestige-rebirth' || guide?.anchor === 'rebirth-preview' ? 'altar' : stageTab;
   const karmaRealms = karmaRealmsView(state);
   const selectedKarma = sheet?.startsWith('prestige:karma:')
     ? karmaRealms.find((realm) => realm.id === sheet.slice('prestige:karma:'.length))
@@ -138,7 +147,7 @@ export function PrestigePanel() {
       <div className="calamity-metrics num-tabular">
         <span>敌血 <strong>×{nextModifiers.enemyHp.toFixed(2)}</strong></span>
         <span>敌攻 <strong>×{nextModifiers.enemyAttack.toFixed(2)}</strong></span>
-        <span className="is-gold">道果 <strong>×{nextModifiers.daoFruits.toFixed(2)}</strong></span>
+        <span className="is-gold">道果 <strong>×{(1 + .10 * calamity).toFixed(2)}</strong></span>
         <span className="is-jade">掉宝 <strong>×{nextModifiers.treasure.toFixed(2)}</strong></span>
       </div>
     </section>
@@ -179,6 +188,8 @@ export function PrestigePanel() {
       <button className="ink-action" onClick={() => openSheet('prestige:chronicle')}>
         <BookOpen size={15} aria-hidden="true" />历世长卷
       </button>
+      {state.realmIndex >= 2 && (state.sectLegacyPending || state.sectSteles.length > 0) &&
+        <button className="ink-action" onClick={() => openSheet('prestige:sect-legacy')}>旧日祖庭遗泽</button>}
       <button className={`ink-primary ${available ? 'glow-gold-ready' : ''}`} data-guide="prestige-rebirth" disabled={!available}
         onClick={() => openSheet('prestige:confirm')}><RotateCcw size={15} aria-hidden="true" />{rebirthLabel}</button>
       {unlockedAscension && <button className="ink-action" onClick={() => setShowAscension(true)}><Orbit size={15} aria-hidden="true" />{immortal ? '太初仙门' : '飞升'}</button>}
@@ -256,15 +267,28 @@ export function PrestigePanel() {
                 <ellipse cx="160" cy="132" rx="119" ry="38" fill="none" stroke="#b79cc6" strokeOpacity=".28" />
                 <path d="M34 139q-13-30 110-33t143 35M66 169q121 27 204-15" fill="none" stroke="#c4a3d4" strokeOpacity=".24" />
               </svg>
-              <button className="altar-relic" onClick={() => openSheet(currentDestiny ? `prestige:destiny:${currentDestiny.id}` : 'prestige:rules')}
-                aria-label={currentDestiny?.name ?? '轮回结算规则'}>
-                <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
-                <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
-                <div className="altar-pair-tags">
-                  <span className="ink-tag ink-tag-gold">{LIFE_DOCTRINES[state.lifeDoctrine]}</span>
-                  <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
-                </div>
-              </button>
+              <div className="altar-relic-stack">
+                <button type="button" className="altar-relic" onClick={() => openSheet(currentDestiny ? `prestige:destiny:${currentDestiny.id}` : 'prestige:rules')}
+                  aria-label={currentDestiny?.name ?? '轮回结算规则'}>
+                  <InkGlyph kind="charm" tone={currentDestiny ? archetypeTones[currentDestiny.archetype] : 'violet'} />
+                  <strong>{currentDestiny?.name ?? '轮回玉佩'}</strong>
+                  <div className="altar-pair-tags">
+                    <span className="ink-tag ink-tag-gold">{LIFE_DOCTRINES[state.lifeDoctrine]}</span>
+                    <span className="ink-tag ink-tag-violet">{available ? `道果 +${prestige.fruits}` : immortal ? '太初纪元' : '元婴可兵解'}</span>
+                  </div>
+                </button>
+                {available && rebirthPreviewReady(state) && (
+                  <button
+                    type="button"
+                    className="prestige-mirror-seal"
+                    data-guide="rebirth-preview"
+                    onClick={() => openSheet('prestige:preview')}
+                  >
+                    <Sparkles size={13} aria-hidden="true" />
+                    <span>轮回推演镜 · {prestige.fruits} 道果</span>
+                  </button>
+                )}
+              </div>
               {currentDestiny && <button className="altar-info ink-action" onClick={() => openSheet('prestige:rules')}>结算</button>}
             </div>
           ) : (
@@ -370,6 +394,98 @@ export function PrestigePanel() {
           ))}
         </ul>
       </InkSheet>}
+      {sheet === 'prestige:preview' && (() => {
+        const totalFruits = state.daoFruits + prestige.fruits;
+        const autoCards = [
+          {
+            id: 'dao_auto_meridian',
+            name: '前世道忆',
+            cost: 36,
+            desc: '自动贯通基础经脉',
+            owned: (state.daoUpgrades['dao_auto_meridian'] ?? 0) >= 1,
+          },
+          {
+            id: 'dao_cave_blueprint',
+            name: '阵图铭心',
+            cost: 48,
+            desc: '按余额一键复原洞府',
+            owned: (state.daoUpgrades['dao_cave_blueprint'] ?? 0) >= 1,
+          },
+        ] as const;
+
+        return (
+          <InkSheet id="prestige:preview" title="轮回推演镜" eyebrow="首周宿命双照 · 留世或兵解">
+            <div className="rebirth-mirror">
+              <section className="rebirth-mirror-hero" aria-label="本世道果推演">
+                <div className="rebirth-mirror-hero-top">
+                  <div className="rebirth-mirror-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" width="46" height="46">
+                      <ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(-26 24 24)" fill="none" stroke="#c49bff" strokeWidth="1.35" strokeOpacity="0.72" />
+                      <ellipse cx="24" cy="24" rx="20" ry="9" transform="rotate(26 24 24)" fill="none" stroke="#e5b95c" strokeWidth="1.25" strokeOpacity="0.62" strokeDasharray="3 2.5" />
+                      <circle cx="24" cy="24" r="7.5" fill="rgba(196, 155, 255, 0.14)" stroke="#f6cd86" strokeWidth="1.4" />
+                      <path d="M24 14.5 L25.6 22.4 L33.5 24 L25.6 25.6 L24 33.5 L22.4 25.6 L14.5 24 L22.4 22.4 Z" fill="#f6cd86" />
+                    </svg>
+                  </div>
+                  <div className="rebirth-mirror-numbers num-tabular">
+                    <div className="rebirth-mirror-gain">
+                      <span>本世可得</span>
+                      <strong>+{prestige.fruits}</strong>
+                      <em>道果</em>
+                    </div>
+                    <div className="rebirth-mirror-total">
+                      结算后共 <b>{totalFruits}</b> 道果
+                      {prestige.crossRealmFruits > 0 && <p>含越境嘉奖 +{prestige.crossRealmFruits}</p>}
+                    </div>
+                  </div>
+                </div>
+                <span className="rebirth-speed-chip">
+                  <Sparkles size={12} aria-hidden="true" />
+                  携本命与自动化重修 · 重返元婴参考提速 ≈ 3.5×
+                </span>
+              </section>
+
+              <section className="rebirth-auto-grid" aria-label="跨世自动化玉牌">
+                {autoCards.map((card) => {
+                  const statusTone = card.owned ? 'is-owned' : totalFruits >= card.cost ? 'is-ready' : 'is-short';
+                  const statusText = card.owned ? '已习得' : totalFruits >= card.cost ? '立即可购' : `尚差 ${card.cost - totalFruits} 道果`;
+                  return (
+                    <div key={card.id} className={`rebirth-auto-card ${statusTone}`}>
+                      <div className="rebirth-auto-head">
+                        <strong>{card.name}</strong>
+                        <span className={`rebirth-auto-badge ${statusTone} num-tabular`}>{statusText}</span>
+                      </div>
+                      <p className="rebirth-auto-desc num-tabular">
+                        <em>{card.cost} 道果</em>
+                        <span>{card.desc}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </section>
+
+              <div className="rebirth-ledger-strip" aria-label="轮回留归对照">
+                <div className="rebirth-ledger-row is-keep">
+                  <span className="rebirth-ledger-tag">永留</span>
+                  <p>万象仙录、历史器谱、古宝保底槽、道果树与择定传承</p>
+                </div>
+                <div className="rebirth-ledger-row is-reset">
+                  <span className="rebirth-ledger-tag">归尘折果</span>
+                  <p>境界、灵气灵石、地脉与剑匣（每 5 重已折入本世道果）</p>
+                </div>
+              </div>
+
+              <div className="sheet-actions rebirth-mirror-actions">
+                <button type="button" className="ink-action rebirth-stay-btn" onClick={closeSheet}>
+                  继续本世 · 问鼎化神立宗
+                </button>
+                <button type="button" className="ink-primary glow-gold-ready rebirth-go-btn" onClick={() => openSheet('prestige:confirm')}>
+                  先兵解 · 启二周目天道试炼
+                </button>
+              </div>
+            </div>
+          </InkSheet>
+        );
+      })()}
       {sheet === 'prestige:rules' && <InkSheet id="prestige:rules" title="轮回结算">
         <p>跨世保留历世道果、全历史器谱与淬锋、因果秘境首破、试炼勋章、奇观蓝图及行囊精选四宝。</p>
         <p>当世境界、洞府、天骄本世战绩与常规资源重铸。重生后择一道先天命格再启长生。</p>
@@ -380,6 +496,7 @@ export function PrestigePanel() {
           <div><dt>本世劫数</dt><dd>{CALAMITY_LABELS[state.calamityLevel]} · 道果 ×{prestige.calamityMult.toFixed(2)}</dd></div>
         </dl>}
       </InkSheet>}
+      {sheet === 'prestige:sect-legacy' && <SectLegacySheet id={sheet} />}
       {sheet === 'prestige:inherit' && <InkSheet id="prestige:inherit" title="轮回行囊" eyebrow="四分区精选随世" wide>
         <div className="bag-quota-bar num-tabular">
           <span className={state.inheritedRelicIds.length ? 'is-filled' : ''}>法宝 {state.inheritedRelicIds.length}/{limits.relics}</span>
@@ -539,14 +656,12 @@ export function PrestigePanel() {
         </div>
       </InkSheet>}
       {sheet === 'prestige:confirm' && <InkSheet id="prestige:confirm" title={'确认' + rebirthLabel} eyebrow={immortal ? '太初重入凡尘' : '兵解轮回'}>
-        <p>{immortal
-          ? `以太初道身重入凡尘，结算 ${prestige.fruits} 枚历世道果，同样享轮回行囊、历世劫数与先天命格三选一。`
-          : `散去本世修为，结算 ${prestige.fruits} 枚历世道果后，择一道先天命格再启长生。`}</p>
-        <div className="bag-quota-bar num-tabular">
-          <span className={state.inheritedRelicIds.length ? 'is-filled' : ''}>法宝 {state.inheritedRelicIds.length}/{limits.relics}</span>
-          <span className={state.inheritedStarCores.length ? 'is-filled' : ''}>星核 {state.inheritedStarCores.length}/{limits.cores}</span>
-          <span className={state.inheritedSpiritFire ? 'is-filled' : ''}>火种 {Number(!!state.inheritedSpiritFire)}/{limits.fire}</span>
-          <span className={state.inheritedCurios.length ? 'is-filled' : ''}>奇珍 {state.inheritedCurios.length}/{limits.curios}</span>
+        <div className="epoch-record">
+          <strong>{REALMS[state.realmIndex].name} · 当世通塔 {state.bestTowerWave} 层 · 道果 {state.daoFruits} → {state.daoFruits + prestige.fruits}</strong>
+          <p>留存 · 历世塔峰、仙录 {state.discoveredCodex.length} 项、器谱与淬锋、道果树、试炼勋章。</p>
+          <p>重修 · 境界、灵石、星印与洞府重新起步。未携法宝需重新寻回。</p>
+          <p>随身 · {carried.join('、') || '行囊为空，可先整点再入世'}{bag.inheritedRelicIds.length > 0 && ' · 虚影随境界解封'}</p>
+          <p>第 {state.reincarnationCount + 2} 世 · 择一先天命格，花道果修前世道忆。</p>
         </div>
         <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
         {calamityDial}

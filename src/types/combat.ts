@@ -1,7 +1,7 @@
 import type { CombatFormId } from '../engine/combat/combatForm';
 import type { ArchetypeTag } from './game';
 import type { TriggerRule } from './modifiers';
-import type { daoPressure, KarmaBattleProfile } from '../engine/karmaEngine';
+import type { KarmaBattleProfile } from '../engine/karmaEngine';
 
 export type CombatControlMode = 'manual_kite' | 'auto_pilot';
 
@@ -40,6 +40,11 @@ export interface RoguelikeBoon {
 }
 
 export interface CombatProfile {
+  manualFirstClears?: readonly number[];
+  bossInsightLevels?: Readonly<Record<string, number>>;
+  bossBreakStacks?: number;
+  intentWave?: number | null;
+  maxWave?: number;
   combatForm?: CombatFormId;
   ascended?: boolean;
   immortalHpMultiplier?: number;
@@ -92,7 +97,6 @@ export interface CombatLoot {
 
 export interface TowerBossSnapshot {
   name: string; verse: string; health: number; enraged: boolean; entering: boolean;
-  daoPressure?: ReturnType<typeof daoPressure>;
 }
 
 export interface CombatHudSnapshot {
@@ -101,6 +105,7 @@ export interface CombatHudSnapshot {
   realmId: string;
   wave: number;
   maxWaveReachedInRun: number;
+  reachedWorldLimit?: boolean;
   specialFloor?: import('../data/roguelike').SpecialTowerFloor | null;
   playerHp: number;
   playerMaxHp: number;

@@ -1,3 +1,5 @@
+import { closedDaoTrial, closedDaoTrialTitle, type ClosedDaoTrial } from '../../engine/daoExamEngine';
+import { BossInsight } from '../layout/RetreatActions';
 import { useEffect, useState } from 'react';
 import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
@@ -36,6 +38,7 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
       {run === 0 ? (
         <InkSheet id="arena:cultivation" title={rescue ? '禁地遇险' : opponent.name} eyebrow={opponent.title} onClose={exit}>
           <p>{mirror ? '心魔照见主修道法。胜后叩关，败可归山再备。' : rescue ? '同门被劫修截下。扫清险地，带同门归山。' : '守关仙尊立于云巅。胜则受封，仙阶道果永存。'}</p>
+          {mirror && <BossInsight target="demon" index={useGameStore.getState().realmIndex + 1} />}
           {pressure.tier > 0 && <DaoPressureBadge pressure={pressure} showHint />}
           {(pressure.taunt || opponent.openingLine) && (
             <blockquote className="arena-taunt-quote">「{pressure.taunt ?? opponent.openingLine}」</blockquote>
@@ -44,7 +47,7 @@ export function CultivationDuel({ kind, onExit }: { kind: CultivationDuelKind; o
           <button className="ink-primary" onClick={() => setRun(1)}>{rescue ? '老祖救场' : '登台'}</button>
         </InkSheet>
       ) : (
-        <DuelStage battleKey={`${opponent.id}-${run}`} paused={showHelp} createEngine={(options) => createDuel(kind, options)}
+        <DuelStage battleKey={`${opponent.id}-${run}`} paused={showHelp} manualOnly={kind !== 'rescue'} createEngine={(options) => createDuel(kind, options)}
           opponentName={opponent.name} opponentTitle={opponent.title}
           victoryStamp={mirror ? '斩妄' : rescue ? '护归' : '受封'} victoryHeadline={mirror ? '心魔已斩' : rescue ? '同门已护回' : '仙阶已立'}
           victoryBadges={rescue ? [`${HERB_MAP[rescue.herb].name} ×${rescue.baselineHerbs * 2}`, `${CAVE_BUILDING_MAP[rescue.blueprint].name}图 ×2`, `灵石 +${rescue.baselineStones * 2}`] : []} defeatTip="归山服丹、洗宝、布阵，或闭关淬体后再来。"
@@ -188,4 +191,45 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
       )}
     </SceneFrame>
   );
+}
+
+export function ClosedDaoDuel({ trial, onExit }: { trial: ClosedDaoTrial; onExit: () => void }) {
+  const [encounter] = useState(() => closedDaoTrial(useGameStore.getState(), trial));
+  const [started, setStarted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const create = useGameStore((state) => state.createClosedDaoDuel);
+  const title = closedDaoTrialTitle(trial);
+  useEffect(() => {
+    const exitOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        event.preventDefault();
+        onExit();
+      }
+    };
+    window.addEventListener('keydown', exitOnEscape);
+    return () => window.removeEventListener('keydown', exitOnEscape);
+  }, [onExit]);
+  if (!encounter) return <InkSheet id="arena:closed-dao" title={title} onClose={onExit}><p>此考场已结清或尚未取得入场实证。</p></InkSheet>;
+
+  const { opponent, terms } = encounter;
+  return <SceneFrame variant="arena" title={title} onBack={onExit}>
+    {started ? <DuelStage battleKey={`${opponent.id}-${attempt}`} manualOnly createEngine={(options) => create(trial, options)}
+      opponentName={opponent.name} opponentTitle={title} victoryStamp="证成"
+      victoryHeadline={trial.kind === 'tomb' ? `${opponent.name}已过` : '获颁封闭考官道证'}
+      victoryBadges={[]} defeatTip="重整构筑，或调整走位与主动招式后再试。"
+      exitLabel={trial.kind === 'tomb' ? '回古剑冢' : '回阶碑'} onExit={onExit} onRematch={() => setAttempt(attempt + 1)} />
+    : <InkSheet id="arena:closed-dao" title={opponent.name} eyebrow={title} onClose={onExit}>
+        <p>两相均须以战技、弹反或神通主动命中。</p>
+        {terms.gap > 0 && <p className={`ink-tag ${terms.gap === 2 ? 'ink-tag-danger' : 'ink-tag-gold'}`}>
+          {terms.gap === 2 ? '逆天证道' : '逆境证道'} · 后相亲手弹反或破定 {terms.gap} 次
+        </p>}
+        <dl className="sheet-metrics">
+          <div><dt>考官气血</dt><dd>{formatNumber(opponent.maxHp)}</dd></div>
+          <div><dt>考官伤害</dt><dd>{formatNumber(opponent.damage)}</dd></div>
+          <div><dt>战技与弹反间隔</dt><dd>×{terms.examCost}</dd></div>
+          <div><dt>弹反窗口</dt><dd>{terms.examWindow.toFixed(2)} 秒</dd></div>
+        </dl>
+        <button className="ink-primary" onClick={() => setStarted(true)}>入场应考</button>
+      </InkSheet>}
+  </SceneFrame>;
 }

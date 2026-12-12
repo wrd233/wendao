@@ -98,7 +98,7 @@ interface ActiveGauntletState {
 }
 
 export function ArenaPanel() {
-  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const realmIndex = useGameStore((s) => s.realmIndex);
   const ascensionCount = useGameStore((s) => s.ascensionCount);
   const defeatedMasters = useGameStore((s) => s.defeatedMasters);
@@ -136,6 +136,11 @@ export function ArenaPanel() {
   const gauntletRef = useRef<ArenaGauntlet | null>(null);
 
   useEffect(() => () => { gauntletRef.current?.abandon(); }, []);
+
+  useEffect(() => {
+    if (guide?.anchor === 'arena-gauntlet') setMode('gauntlet');
+    else if (guide?.anchor === 'arena-ladder') setMode('ladder');
+  }, [guide]);
 
   const tierMasters = useMemo(() => ARENA_MASTERS.filter((m) => m.tier === tierTab), [tierTab]);
   const selectedMaster = ARENA_MASTER_MAP[selectedId] ?? tierMasters[0] ?? nextUndefeated;
@@ -506,6 +511,7 @@ export function ArenaPanel() {
             <div className="arena-cta-bar">
               <button
                 type="button"
+                data-guide="arena-gauntlet"
                 disabled={!gauntletUnlocked}
                 className={`ink-primary arena-challenge-btn ${gauntletUnlocked ? 'glow-gold-ready' : ''}`}
                 onClick={() => startGauntlet(gauntletMode)}
@@ -599,6 +605,7 @@ export function ArenaPanel() {
             <div className="arena-cta-bar">
               <button
                 type="button"
+                data-guide="arena-ladder"
                 disabled={!selectedUnlocked}
                 className={`ink-primary arena-challenge-btn ${selectedUnlocked && (!selectedDefeated || activePacts.length > 0) ? 'glow-gold-ready' : ''}`}
                 onClick={() => startDuel(selectedMaster.id, activePacts)}
@@ -617,7 +624,8 @@ export function ArenaPanel() {
                   ? selectedTierInfo.unlockHint
                   : isOverRealm
                     ? '此敌高出当前境界，可先归山淬体升星再战。'
-                    : '飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通'}
+                    : <><span className="duel-touch-hint">拖动走位 · 看准敌招弹反，也可开启托管</span>
+                      <span className="duel-key-hint">飞剑自动出击 · Q 战技 · E 弹反 · Shift 闪避 · 空格放神通</span></>}
               </p>
             </div>
           </article>

@@ -1,3 +1,4 @@
+import { saveSession } from '../store/saveSession';
 import { vi } from 'vitest';
 import { inkSynth } from '../audio/inkSynth';
 import type { CombatEngine } from '../engine/combat/CombatEngine';
@@ -32,6 +33,7 @@ export function createCombatTestEnvironment(onText?: (text: string) => void) {
   });
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', { setItem: (key: string, value: string) => storage.set(key, value), getItem: (key: string) => storage.get(key) ?? null });
+  saveSession.load(); // Each simulated browser has a new localStorage.
   vi.spyOn(Date, 'now').mockImplementation(() => 1_790_000_000_000 + Math.floor(milliseconds));
   inkSynth.enabled = false;
   return {

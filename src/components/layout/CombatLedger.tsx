@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useViewSelection } from './SceneUi';
+import { COMBAT_FORMS } from '../../engine/combat/combatForm';
 import { LAW_MAP } from '../../data/laws';
 import type { CombatLayers, DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
@@ -16,7 +17,8 @@ const DAMAGE_ROWS = [
 const factor = (value: number) => `×${value.toLocaleString('zh-CN', { maximumFractionDigits: 4 })}`;
 
 export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: CombatLayers } }) {
-  const [selected, setSelected] = useState<keyof CombatLayers>('sword');
+  const [selected, setSelected] = useViewSelection<keyof CombatLayers>('damage-source', stats.combatForm.id === 'venom_aura' ? 'poison' :
+    stats.combatForm.id === 'thunder_cast' ? 'thunder' : stats.combatForm.id === 'orbit_array' ? 'laser' : 'sword');
   const bridgeNote: Record<keyof CombatLayers, string> = {
     sword: `${stats.swordCount} 柄 · ${Math.round(stats.critChance * 100)}% 暴击 · 暴伤 ${factor(stats.critMultiplier)}`,
     poison: '丹毒与心魔增益附毒与毒爆。',
@@ -27,7 +29,8 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
   const layer = stats.combatLayers[selected];
   return (
     <div className="ledger-sheet" aria-label="战力明细">
-      <div className="ledger-index" role="group" aria-label="伤害来源">
+      <strong>兵形 · {COMBAT_FORMS[stats.combatForm.id].name} · 各项分列，不计为总秒伤</strong>
+      <div className="ledger-index"  role="group" aria-label="伤害来源">
         {DAMAGE_ROWS.map(({ id, title, unit }) => {
           const value = stats.combatLayers[id].result;
           return (
@@ -50,6 +53,15 @@ export function CombatLedger({ stats }: { stats: DerivedStats & { combatLayers: 
           大道极境独立乘区已并入跨界相济：<strong>{factor(stats.singularities.multiplier)}</strong>
         </p>
       )}
+      <dl className="sheet-metrics num-tabular">
+        <div><dt>境界攻伐</dt><dd>{factor(stats.growthLayers.martialTraining)}</dd></div>
+        <div><dt>仙阶道体</dt><dd>{factor(stats.growthLayers.celestialMight)}</dd></div>
+        <div><dt>星印</dt><dd>{factor(stats.growthLayers.starMight)}</dd></div>
+        <div><dt>地脉 · 剑匣 · 星微悟</dt><dd>{factor(stats.growthLayers.leylineMight)} · {factor(stats.growthLayers.vaultMight)} · {factor(stats.growthLayers.starDustMight)}</dd></div>
+        <div><dt>温养实战合计</dt><dd>{factor(stats.growthLayers.sinkMight)}</dd></div>
+        <div><dt>阵上 → 入体</dt><dd>{formatNumber(stats.caveQiPerSec)} → {formatNumber(stats.growthLayers.caveInfusion)}/秒</dd></div>
+        <div><dt>境界聚灵 · 实际入账</dt><dd>{factor(stats.growthLayers.cultivation)} · {formatNumber(stats.qiPerSec)}/秒</dd></div>
+      </dl>
       <TowerPressure tower={stats.tower} />
       {!!stats.activeLawIds?.length && <>
         <h3>生效法则</h3>

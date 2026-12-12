@@ -80,7 +80,7 @@ describe('V6.4 长生志与江湖', () => {
   });
 
   it('灵脉生成来犯，亲传护法进入战斗属性，守山奖励只结算一次', () => {
-    expect(SPIRIT_VEINS).toHaveLength(9);
+    expect(SPIRIT_VEINS).toHaveLength(16);
     expect(Object.keys(DISCIPLE_TRAITS)).toHaveLength(12);
     const state = base();
     state.sect = { ...state.sect, name: '青川宗', controlledVeins: ['jade_spring'], disciples: [
@@ -164,7 +164,7 @@ describe('V6.4 长生志与江湖', () => {
       expect(dualRoster).toHaveLength(2);
       expect(new Set(dualRoster).size).toBe(2);
       expect(loot).toMatchObject({ specialFloor: 'twin_kings', daoEssence: 2 });
-      expect(defeated).toHaveBeenCalledExactlyOnceWith(45);
+      expect(defeated).toHaveBeenCalledExactlyOnceWith(45, true, false);
     } finally {
       engine.destroy();
     }

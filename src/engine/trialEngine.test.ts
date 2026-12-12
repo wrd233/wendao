@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { evaluatePillConsume } from './alchemyEngine';
 import { REALMS } from '../data/realms';
 import { useGameStore } from '../store/useGameStore';
 import { evaluateGameCave } from './caveGrid';
@@ -31,9 +32,12 @@ describe('天道试炼', () => {
     useGameStore.getState().consumePill('waste_pill', 5);
     useGameStore.getState().consumePill('qi_gathering_pill');
     expect(useGameStore.getState().pills).toEqual(state.pills);
-    useGameStore.setState({ trials: { ...completed.trials, activeId: null } });
+    const released = { ...completed, trials: { ...completed.trials, activeId: null } };
+    useGameStore.setState(released);
+    const expected = evaluatePillConsume(released, 'qi_gathering_pill', 1)!;
     useGameStore.getState().consumePill('qi_gathering_pill');
-    expect(useGameStore.getState().qi).toBe(state.qi + 2400 * 1.35);
+    expect(expected.baseQiTotal).toBe(1800 * 1.35);
+    expect(useGameStore.getState().qi).toBe(state.qi + expected.totalQi);
   }));
 
   it('逆行替换生克和循环顺序，奖励在已完成的轮回与后世叠加', () => {

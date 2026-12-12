@@ -1,10 +1,47 @@
 import { useId, type CSSProperties } from 'react';
 import type { FireMode } from '../../types/game';
 
-export function BronzeFurnace({ fire, burning, windowOpen, flame }: { fire: FireMode; burning: boolean; windowOpen: boolean; flame?: string }) {
+export type FurnaceHeatStage = 'idle' | 'calm' | 'rising' | 'window';
+
+export function furnaceHeatStage(burning: boolean, danger: number, threshold: number, windowOpen: boolean): FurnaceHeatStage {
+  if (!burning) return 'idle';
+  if (windowOpen || danger >= threshold) return 'window';
+  if (danger >= 55) return 'rising';
+  return 'calm';
+}
+
+export function BronzeFurnace({
+  fire,
+  burning,
+  windowOpen,
+  flame,
+  danger = 0,
+  threshold = 74,
+}: {
+  fire: FireMode;
+  burning: boolean;
+  windowOpen: boolean;
+  flame?: string;
+  danger?: number;
+  threshold?: number;
+}) {
   const id = useId();
+  const heat = furnaceHeatStage(burning, danger, threshold, windowOpen);
+  const style: CSSProperties = {
+    ...(flame ? { '--furnace-flame': flame, '--furnace-flame-core': flame } : {}),
+    '--furnace-heat-ratio': String(Math.min(1, Math.max(0, danger / 100))),
+  } as CSSProperties;
+
   return (
-    <div className="furnace-art" data-fire={fire} data-burning={burning} data-window={windowOpen} style={flame ? { '--furnace-flame': flame, '--furnace-flame-core': flame } as CSSProperties : undefined} aria-hidden="true">
+    <div
+      className="furnace-art"
+      data-fire={fire}
+      data-burning={burning}
+      data-window={windowOpen}
+      data-heat={heat}
+      style={style}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 270 198">
         <defs>
           <linearGradient id={`${id}-bronze`} x2="1" y2="1">
@@ -19,10 +56,16 @@ export function BronzeFurnace({ fire, burning, windowOpen, flame }: { fire: Fire
             <stop offset="1" stopColor="#383b2e" />
           </linearGradient>
           <radialGradient id={`${id}-fire`}>
-            <stop stopColor="var(--furnace-flame)" stopOpacity=".5" />
+            <stop stopColor="var(--furnace-flame)" stopOpacity=".54" />
             <stop offset="1" stopColor="var(--furnace-flame)" stopOpacity="0" />
           </radialGradient>
+          <radialGradient id={`${id}-aura`}>
+            <stop stopColor="var(--furnace-heat-aura, var(--furnace-flame))" stopOpacity=".58" />
+            <stop offset=".55" stopColor="var(--furnace-heat-aura, var(--furnace-flame))" stopOpacity=".2" />
+            <stop offset="1" stopColor="var(--furnace-heat-aura, var(--furnace-flame))" stopOpacity="0" />
+          </radialGradient>
         </defs>
+        <ellipse className="furnace-heat-aura" cx="135" cy="158" rx="112" ry="44" fill={`url(#${id}-aura)`} />
         <path d="M15 161q45-16 93-10t147-2M7 172q84-13 130-7t126-9M51 181q74-11 168-3" fill="none" stroke="#9b8b70" strokeOpacity=".17" strokeLinecap="round" />
         <ellipse className="furnace-ember" cx="135" cy="154" rx="79" ry="37" fill={`url(#${id}-fire)`} />
         <g className="furnace-fire">

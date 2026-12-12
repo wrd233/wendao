@@ -1,3 +1,4 @@
+import { OFFLINE_ECONOMY } from './balance';
 import { CURIOS } from './curios';
 import { STAR_CORE_MAP } from './starCores';
 import { SPIRIT_FIRES } from './alchemyDepth';
@@ -122,3 +123,7 @@ export const CURIO_RESERVATIONS = CURIOS.map(({ id, name }, index) =>
   product('curio', id, name, 'mythic', 12000 + 1000 * index, 'universal'));
 
 export const BAZAAR_PRODUCT_MAP = Object.fromEntries([...BAZAAR_PRODUCTS, ...SCHOOL_CURATED_PRODUCTS, ...CURIO_RESERVATIONS, ...BLACK_MARKET_PRODUCTS].map((item) => [item.id, item]));
+
+export function bazaarBasePrice(product: BazaarProduct, realmIndex: number) {
+  return Math.round(product.price * OFFLINE_ECONOMY.bazaarPriceScale[realmIndex]);
+}

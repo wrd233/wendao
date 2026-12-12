@@ -1,3 +1,4 @@
+import { hyperbolic } from './mathCurves';
 import { marketTokenMultiplier } from '../data/singularities';
 import { realmForce } from '../data/heartDemon';
 import { grantStarCore } from './constellationEngine';
@@ -175,14 +176,9 @@ export function duelPrimaryStyle(state: GameState): DuelStyle {
 
 export function duelPlayerStats(state: GameState, stats = computeDerivedStats(state)): DuelPlayerStats {
   const { realmIndex } = state;
-  const swordDps = stats.swordDamage * stats.swordAttackSpeed * Math.sqrt(stats.swordCount) *
-    (1 + stats.critChance * (stats.critMultiplier - 1));
-  const sealMight = stats.singularities?.multiplier ?? 1;
-  // Normalize out double-compounding REALM_FORCE already embedded inside swordDps so same-realm duels stay in 25-45s window.
-  const rf = Math.max(1, realmForce(realmIndex));
-  const normalizedDps = (swordDps + .65 * stats.caveLaserDps) / (sealMight * Math.pow(rf, .52));
-  const equipment = Math.pow((normalizedDps + 14) / 52, .44) * Math.pow(rf, .23);
-  const swordDamage = 25 * equipment * Math.pow(sealMight, .75);
+  const sword = stats.combatLayers.sword;
+  const swordDamage = (24 + 55 * hyperbolic(Math.max(0, sword.flat - 14), 22)) *
+    realmForce(realmIndex) ** .58 * sword.additive * sword.bridgeMore;
   return {
     primaryStyle: duelPrimaryStyle(state),
     combatForm: stats.combatForm,
@@ -193,7 +189,7 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
     damageReduction: stats.playerDamageReduction,
     swordDamage: swordDamage * (stats.combatForm.id === 'heavy_melee' && stats.style?.heavySword ? 6.5 ** .54 : 1),
     style: stats.style,
-    singularities: stats.singularities,
+    singularities: stats.singularities, swordDao: stats.swordDao,
     stars: stats.stars,
     gear: stats.gear, chief: stats.chief,
     natalSpirit: stats.natalSpirit, techCombat: stats.techCombat, activeTriggers: stats.activeTriggers,
@@ -201,9 +197,9 @@ export function duelPlayerStats(state: GameState, stats = computeDerivedStats(st
     swordApex: stats.talentCombat.swordApex, bodyApex: stats.talentCombat.bodyApex, swordTrueFraction: stats.swordTrueFraction,
     critChance: stats.critChance, critMultiplier: stats.critMultiplier,
     thunderPower: Math.sqrt(stats.thunderDamageMultiplier),
-    poisonPower: 1 + .35 * Math.log1p(stats.poisonDamageMultiplier),
+    poisonPower: 1 + .55 * hyperbolic(Math.max(0, stats.poisonDamageMultiplier - 1), .8),
     swordInterval: Math.max(.38, .68 / Math.pow(stats.swordAttackSpeed / 1.1, .4)),
-    ultimateDamage: swordDamage * 5.2 * Math.sqrt(stats.ultimateDamageMultiplier),
+    ultimateDamage: swordDamage * 5.2 * stats.ultimateDamageMultiplier,
   };
 }
 

@@ -16,6 +16,7 @@ import { nextWeavableLaw } from './lawEngine';
 import { affordableMeridians } from './meridianEngine';
 import { inspectPocketSeal } from './pocketCosmosEngine';
 import { canLearnTechnique } from './progressionEngine';
+import { firstNascentStarReady, nascentCloneProgress } from './questEngine';
 import { canManifestAtVein } from './sectEngine';
 import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
 import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
@@ -88,7 +89,7 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);
   add('todo', 'gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
   add('todo', 'clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
-  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length);
+  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice));
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
   add('todo', 'cave', '可封装洞天', Number(unlocked.has('cave') && !inspectPocketSeal(state).reason));
@@ -121,5 +122,13 @@ export function gameAttention(state: GameState, stats: DerivedStats, breakthroug
   if (exam.unlocked && exam.gate?.isGrandmaster) mark('school', '掌门可考校');
   if (breakthroughReady) mark(ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '破境就绪');
   if (state.rescueEvent?.source === 'clones') mark('clones', '分身求援');
+  if (state.realmIndex === 5) {
+    if (nascentCloneProgress(state) < 2) mark('clones', '派遣分身');
+    else if (firstNascentStarReady(state)) mark('talents', '点亮星印');
+    else if (state.bestTowerWave >= 45 || state.activeSchoolId || (systems.school?.length ?? 0) > 0) {
+      mark('school', '问道拜门');
+      mark('prestige', '推演轮回');
+    }
+  }
   return { systems, shortcut, landmarks, daoReady };
 }

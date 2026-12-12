@@ -5,7 +5,7 @@ import type { AuthorityRequirement } from '../../data/clones';
 import { HERB_MAP } from '../../data/herbs';
 import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
+import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, memoirExchangeCost, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
 import { holdsTrueRelic } from '../../engine/equipmentCollection';
 import { useGameStore } from '../../store/useGameStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
@@ -29,7 +29,9 @@ export function ClonePanel() {
   const [selectedSerial, setSelectedSerial] = useState<number | null>(null);
   const [bid, setBid] = useState('');
   const forgeReady = canForgeFragmentRelic(state);
-  const notice = state.clones.notices.find((item) => item.serial === selectedSerial);
+  const urgent = state.clones.urgentNotice;
+  const mail = urgent ? [urgent, ...state.clones.notices] : state.clones.notices;
+  const notice = mail.find((item) => item.serial === selectedSerial);
   const event = notice ? JOURNEY_MAP[notice.eventId] : null;
   const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && holdsTrueRelic(state, event.reward.relicId);
   const minimumBid = event?.kind === 'auction' && notice ? rivalBid(event, notice.serial) + event.increment : 0;
@@ -37,7 +39,8 @@ export function ClonePanel() {
   const settle = (decision: JourneyDecision) => {
     if (!notice) return;
     state.settleJourney(notice.serial, decision);
-    if (!useGameStore.getState().clones.notices.some((item) => item.serial === notice.serial)) {
+    const inbox = useGameStore.getState().clones;
+    if (inbox.urgentNotice?.serial !== notice.serial && !inbox.notices.some((item) => item.serial === notice.serial)) {
       closeSheet();
       setSelectedSerial(null);
     }
@@ -52,7 +55,7 @@ export function ClonePanel() {
     <SceneFrame variant="clones" title="元婴分身" daoId={state.unlockedSystems.includes('sect') ? undefined : 'sect_court'}
       status={<span className="ink-tag">{capacity}/3 席</span>} tools={<>
       <button className={`ink-action ${state.clones.notices.length ? 'glow-jade-action' : ''}`} data-guide="journey-wait"
-        onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />信札 {state.clones.notices.length}</button>
+        onClick={() => openSheet('clones:letters')}><Compass size={15} aria-hidden="true" />信札 {state.clones.notices.length}{urgent && ' · 急报'}</button>
       <button className={`ink-action ${forgeReady ? 'glow-jade-action' : ''}`} onClick={() => openSheet('clones:forge')}>
         <Gem size={15} aria-hidden="true" />拼合 {state.clones.fragments}/{FRAGMENTS_PER_RELIC}
       </button>
@@ -62,23 +65,24 @@ export function ClonePanel() {
           <ItemTile key={index} className="clone-tile" name={`分身 ${['一', '二', '三'][index]}`} short={CLONE_JOBS[unit.job].name}
             aria-label={`分身 ${['一', '二', '三'][index]} · ${CLONE_JOBS[unit.job].name}`}
             glyph={{ kind: 'figure', tone: JOB_TONES[unit.job] }} marked={unit.job === 'idle' ? undefined : 'active'}
-            badge={index + 1} onClick={() => openSheet(`clones:job:${index}`)} />
+            badge={unit.job === 'idle' ? '待派' : unit.job === 'furnace' ? '护炉' : unit.job === 'tower' && !state.imprintedSweepWave ? '待拓印' :
+              formatDuration(Math.ceil((CLONE_JOBS[unit.job].seconds - unit.progressSec) / cloneJobSpeed(state, unit.job)))} onClick={() => openSheet(`clones:job:${index}`)} />
         ))}
       </div>
       {sheet && slot && job && <InkSheet id={sheet} title={`分身 ${['一', '二', '三'][jobIndex]}`} eyebrow={job.name}>
         <SheetItem glyph={{ kind: 'figure', tone: JOB_TONES[slot.job] }}><p><TermText text={job.description} /></p></SheetItem>
-        <label className="sheet-field" data-guide={`clone-job-${jobIndex}`}>派遣岗位
-          <select className="ink-select" value={slot.job} onChange={(event) => {
-            const nextJob = event.target.value as CloneJob;
-            state.assignCloneJob(jobIndex, nextJob);
-            if (guide?.anchor === `clone-job-${jobIndex}` && nextJob !== 'idle') closeSheet();
-          }}>
-            {Object.entries(CLONE_JOBS).map(([id, role]) => (
-              <option key={id} value={id} disabled={id === 'furnace' && slot.job !== id &&
-                state.clones.slots.slice(0, capacity).some((unit) => unit.job === id)}>{role.name}</option>
-            ))}
-          </select>
-        </label>
+         {!!slot.progressSec && <p>改派将从头计时，已入囊的收获保留。</p>}
+        <div className="sheet-actions clone-jobs" role="group" aria-label="派遣岗位"  data-guide={`clone-job-${jobIndex}`}>
+          {(Object.keys(CLONE_JOBS) as CloneJob[]).map((id) => <button type="button" key={id}
+            className="ink-action" aria-pressed={slot.job === id}
+            disabled={id === 'furnace' && slot.job !== id && state.clones.slots.slice(0, capacity).some((unit) => unit.job === id)}
+            onClick={() => {
+              state.assignCloneJob(jobIndex, id);
+              if (guide?.anchor === `clone-job-${jobIndex}` && id !== 'idle') closeSheet();
+            }}><b>{CLONE_JOBS[id].name}</b><small>{id === 'tower' && !state.imprintedSweepWave ? '须先拓印' :
+              CLONE_JOBS[id].seconds ? formatDuration(Math.ceil(CLONE_JOBS[id].seconds / cloneJobSpeed(state, id))) + ' 一趟' :
+              id === 'furnace' ? '耗神识压炉' : '暂停差事'}</small></button>)}
+        </div>
         {slot.job === 'tower' && state.imprintedSweepWave === 0 ? <p>先在锁妖塔拓印战绩。</p> : job.seconds > 0 && <>
           <div className="ink-meter" role="progressbar" aria-label="派遣进度" aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
             <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
@@ -90,15 +94,24 @@ export function ClonePanel() {
         </>}
       </InkSheet>}
       {sheet === 'clones:letters' && <InkSheet id="clones:letters" title="游历信札" eyebrow={`${state.clones.notices.length}/${MAX_JOURNEY_NOTICES} 封`}>
-        {state.rescueEvent?.source === 'clones' && <button className="ink-primary" onClick={() => openSheet('shell:rescue-duel')}>劫渡求援 · 老祖救场</button>}
+        {state.rescueEvent?.source === 'clones' && <button className="ink-primary" data-guide="clone-rescue" onClick={() => openSheet('shell:rescue-duel')}>劫渡求援 · 老祖救场</button>}
+        <div className="sink-preview" data-guide="clone-notices" tabIndex={-1}>
+          <strong>游历见闻 {state.clones.memoirs}</strong>
+          <div className="sheet-actions">
+            <button className="ink-action" disabled={state.clones.memoirs < memoirExchangeCost(state)}
+              onClick={() => state.exchangeMemoirs('refresh')}>换仙坊刷新 · {memoirExchangeCost(state)} 见闻</button>
+            <button className="ink-action" disabled={state.clones.memoirs < memoirExchangeCost(state)}
+              onClick={() => state.exchangeMemoirs('herbs')}>换灵草包 · {memoirExchangeCost(state)} 见闻</button>
+          </div>
+        </div>
         <dl className="sheet-metrics">
           <div><dt>灵压</dt><dd>{spiritPressure(state)}</dd></div><div><dt>心魔</dt><dd>{formatNumber(state.heartDemon)}</dd></div>
         </dl>
         {state.clones.notices.length === 0 && <p>游历归来会留下信札。</p>}
         <div className="tile-grid">
-          {state.clones.notices.map((item, index) => {
+          {mail.map((item, index) => {
             const letter = JOURNEY_MAP[item.eventId];
-            return <ItemTile key={item.serial} name={letter.name} glyph={{ kind: 'scroll', tone: letter.kind === 'auction' ? 'gold' : 'jade' }}
+            return <ItemTile key={item.serial} name={item === urgent ? '万里急报 · ' + letter.name : letter.name} glyph={{ kind: 'scroll', tone: letter.kind === 'auction' ? 'gold' : 'jade' }}
               badge={letter.kind === 'auction' ? <Gavel size={13} aria-label="拍卖" /> : '新'}
               marked="ready" data-guide={index === 0 ? 'journey-letter' : undefined}
               onClick={() => { setSelectedSerial(item.serial); setBid(''); openSheet('clones:letter'); }} />;

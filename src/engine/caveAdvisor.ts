@@ -8,7 +8,7 @@ import {
   type CaveEvalSummary, type CaveRules, type GridPosition,
 } from './caveGrid';
 
-export function caveBestPlacements(grid: CaveCellState[][], buildingId: string, rules: CaveRules) {
+export function caveBestPlacements(grid: CaveCellState[][], buildingId: string, rules: CaveRules, limit = 3) {
   const baseline = evaluateCaveGrid(grid, rules);
   const active = new Set(baseline.formations.map(({ id }) => id));
   return grid.flat().flatMap((cell) => {
@@ -21,7 +21,7 @@ export function caveBestPlacements(grid: CaveCellState[][], buildingId: string, 
       spiritDelta: result.totalSpiritPerSec - baseline.totalSpiritPerSec,
       warmthDelta: result.relicExpPerSec - baseline.relicExpPerSec }];
   }).sort((a, b) => b.formations.length - a.formations.length || b.qiDelta - a.qiDelta ||
-    b.warmthDelta - a.warmthDelta || b.spiritDelta - a.spiritDelta).slice(0, 3);
+    b.warmthDelta - a.warmthDelta || b.spiritDelta - a.spiritDelta).slice(0, limit);
 }
 
 export const CAVE_TEMPLATES = {

@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { CODEX_ENTRIES } from '../data/codex';
 import { REALMS } from '../data/realms';
-import { DISCIPLE_TRAITS, FAITH_CAP, SECT_FOUNDING_COST, VEIN_MAP } from '../data/sect';
+import { DISCIPLE_TRAITS, FAITH_CAP, VEIN_MAP } from '../data/sect';
 import { computeDerivedStats } from './modifierEngine';
 import { calculateOfflineProgress } from './offlineEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 import {
-  advanceSect, assignDisciple, disciplePower, foundSect, infuseDisciple, infusionCost, manifestAtVein,
-  manifestationCost, recruitDisciple, startExpedition,
+  advanceSect, applyDiscipleTraitReroll, assignDisciple, autoAssignOuterDisciples, disciplePower,
+  dismissDisciple, foundSect, generateRecruitPool, infuseDisciple, infusionCost, innerDiscipleLimit,
+  isInnerDisciple, manifestAtVein, manifestationCost, recruitDisciple, recruitFromPool,
+  refreshRecruitPool, rollTraitChoices, setDiscipleTier, startExpedition, totalDiscipleLimit,
 } from './sectEngine';
 import { meetsBreakthroughRequirements } from './tribulationEngine';
 import type { GameState } from '../types/game';
 
 function deity(index = 6): GameState {
   return { ...createInitialState(), daoTiers: { sect_court: 3 }, realmIndex: index, realmSubStage: 2, unlockedSystems: REALMS[index].unlocksSystems,
-    qi: REALMS[index].qiCap, spirit: 3250, spiritStones: 80000, bestTowerWave: 80, imprintedSweepWave: 44 };
+    qi: REALMS[index].qiCap, spirit: REALMS[index].breakthroughReq.spiritMin, spiritStones: 280_000, towerManualFirstClears: [80], bestTowerWave: 80, imprintedSweepWave: 44 };
 }
 
 function withSect() {
@@ -29,7 +31,7 @@ describe('宗门、灌顶和版图', () => {
     expect(foundSect({ ...state, realmIndex: 5 }, '听松宗')).toBeNull();
     expect(foundSect(state, '  ')).toBeNull();
     const founded = foundSect(state, ' 听松宗 ')!;
-    expect(founded.spiritStones).toBe(state.spiritStones - SECT_FOUNDING_COST);
+    expect(founded.spiritStones).toBe(state.spiritStones - Math.round(.12 * REALMS[6].breakthroughReq.spiritStones!));
     const adjusted = { ...state, ...founded };
     expect(foundSect(adjusted, '改名')).toBeNull();
     const recruit = recruitDisciple(adjusted, () => 0)!;
@@ -71,6 +73,7 @@ describe('宗门、灌顶和版图', () => {
     const discipleId = state.sect.disciples[0].id;
     state.sect = assignDisciple(state, discipleId, 'guard')!;
     state.sect.disciples[0].rank = 3;
+    state.sectRts.firstClearedVeins = ['jade_spring'];
     const garden = recruitDisciple(state, () => .35)!;
     Object.assign(state, garden.nextState);
     state.sect = assignDisciple(state, garden.disciple.id, 'garden')!;
@@ -85,7 +88,7 @@ describe('宗门、灌顶和版图', () => {
     const night = calculateOfflineProgress(state, 28800);
     expect(night.summary.sect.securedVeinId).toBe('jade_spring');
     expect(night.summary.sect.faith).toBeGreaterThan(1000);
-    expect(night.summary.sect.stones).toBeGreaterThan(1000);
+    expect(night.summary.sect.stones).toBe(night.summary.spiritStonesBreakdown.sect);
     const advanced = { ...state, ...night.nextState };
     expect(computeDerivedStats(advanced).sectFormationDps).toBeGreaterThan(100);
     expect(advanceSect({ ...advanced, sect: { ...advanced.sect, faith: FAITH_CAP } }, 3600).report.faith).toBe(0);
@@ -94,6 +97,7 @@ describe('宗门、灌顶和版图', () => {
   it('炼虚门槛同时检验塔层、图鉴、香火、占领与淬铭', () => {
     const ready = deity(7);
     ready.sect = { ...ready.sect, name: '听松宗', faith: 5600, controlledVeins: ['jade_spring', 'ember_valley'] };
+    ready.sectRts.firstClearedVeins = [...ready.sect.controlledVeins];
     ready.discoveredCodex = CODEX_ENTRIES.slice(0, 36).map((entry) => entry.id);
     ready.relicInscriptions = { relic_wooden_sword: { id: 'reflux_etch', tierId: 'silver' } };
     expect(meetsBreakthroughRequirements(ready)).toBe(true);
@@ -110,5 +114,74 @@ describe('宗门、灌顶和版图', () => {
     current.sect = startExpedition(current, 'jade_spring', current.sect.disciples[0].id)!;
     const ticked = { ...current, ...advanceSect(current, 41.2).nextState };
     expect(parseSave(serializeSave(ticked))!.sect).toEqual(ticked.sect);
+  });
+
+  it('内外门分层、招贤榜三选一、放归红尘与洗髓重悟可稳定往返', () => {
+    let state = withSect();
+    state.sect.faith = 1200;
+    expect(innerDiscipleLimit(state)).toBe(7); // daoTier 3 -> 7 inner seats
+    expect(totalDiscipleLimit(state)).toBe(18);
+
+    // Recruit board with bias root
+    state = { ...state, ...refreshRecruitPool({ ...state, sect: { ...state.sect, freeRecruitRefreshes: 2 } }, 'free', 'fire', () => 0.4)! };
+    expect(state.sect.recruitPool).toHaveLength(3);
+    expect(state.sect.recruitPool![0].root).toBe('fire');
+
+    const pickedUid = state.sect.recruitPool![0].uid;
+    const rec = recruitFromPool(state, pickedUid, () => 0.2)!;
+    state = { ...state, ...rec.nextState };
+    expect(rec.disciple.root).toBe('fire');
+    expect(isInnerDisciple(rec.disciple)).toBe(true);
+
+    // Fill remaining inner seats then overflow into outer
+    for (let i = 0; i < 8; i++) {
+      const next = recruitDisciple(state, () => (i * 0.11) % 0.99)!;
+      state = { ...state, ...next.nextState };
+    }
+    const inner = state.sect.disciples.filter(isInnerDisciple);
+    const outer = state.sect.disciples.filter((d) => !isInnerDisciple(d));
+    expect(inner).toHaveLength(7);
+    expect(outer).toHaveLength(3);
+
+    // Outer auto-assign & production
+    const reassigned = autoAssignOuterDisciples(state);
+    if (reassigned) state = { ...state, sect: reassigned };
+    const outerReport = advanceSect(state, 300).report;
+    expect(outerReport.stones + outerReport.faith).toBeGreaterThan(0);
+
+    // Demote inner to outer returns relic/supply & clears chief
+    const targetId = inner[0].id;
+    state.chiefDiscipleId = targetId;
+    state.sectTeaching[targetId] = { art: { techniqueId: 'tech_qingyun_sword', score: 1 }, relicId: 'relic_wooden_sword' };
+    state = { ...state, ...setDiscipleTier(state, targetId, 'outer')! };
+    expect(state.chiefDiscipleId).toBeNull();
+    expect(state.sectTeaching[targetId]?.relicId).toBeUndefined();
+
+    // Promote an outer back to inner
+    state = { ...state, ...setDiscipleTier(state, outer[0].id, 'inner')! };
+    expect(state.sect.disciples.filter(isInnerDisciple)).toHaveLength(7);
+
+    // Trait reroll keeps rank & deducts faith
+    const rerollTarget = state.sect.disciples.find((d) => d.id === outer[0].id)!;
+    const choices = rollTraitChoices(rerollTarget, () => 0.3);
+    expect(choices).toHaveLength(3);
+    expect(choices).not.toContain(rerollTarget.trait);
+    const faithBefore = state.sect.faith;
+    state = { ...state, ...applyDiscipleTraitReroll(state, rerollTarget.id, choices[0])! };
+    expect(state.sect.faith).toBe(faithBefore - 300);
+    expect(state.sect.disciples.find((d) => d.id === rerollTarget.id)!.trait).toBe(choices[0]);
+
+    // Dismiss disciple removes from roster & refunds
+    const countBefore = state.sect.disciples.length;
+    const dis = dismissDisciple(state, targetId)!;
+    state = { ...state, ...dis.nextState };
+    expect(state.sect.disciples).toHaveLength(countBefore - 1);
+    expect(state.sectTeaching[targetId]).toBeUndefined();
+
+    // Save round-trip with new fields
+    state.sect.recruitPool = generateRecruitPool(state, () => 0.5);
+    const roundTrip = parseSave(serializeSave(state))!;
+    expect(roundTrip.sect.disciples).toEqual(state.sect.disciples);
+    expect(roundTrip.sect.recruitPool).toEqual(state.sect.recruitPool);
   });
 });

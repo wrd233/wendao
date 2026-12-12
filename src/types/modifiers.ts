@@ -75,6 +75,17 @@ export interface TriggerRule {
 }
 
 export interface DerivedStats {
+  growthLayers: {
+    sinkMight: number;
+    leylineMight: number;
+    vaultMight: number;
+    starDustMight: number;
+    starMight: number;
+    martialTraining: number;
+    caveInfusion: number;
+    cultivation: number;
+    celestialMight: number;
+  };
   combatForm: import('../engine/combat/combatForm').CombatForm;
   attributes: SixAttributes;
   playerHealthMultiplier: number;
@@ -103,6 +114,7 @@ export interface DerivedStats {
   breakthroughSuccessBonus: number;
   dropRateMultiplier: number;
   activeTriggers: TriggerRule[];
+  swordDao?: ReturnType<typeof import('../engine/swordDaoEngine').swordCombat>;
   singularities?: {
     multiplier: number;
     swordExecution: number;

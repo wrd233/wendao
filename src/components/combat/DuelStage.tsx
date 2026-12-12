@@ -71,6 +71,7 @@ export function DaoPressureBadge({
 export interface DuelStageProps {
   battleKey: string;
   paused?: boolean;
+  manualOnly?: boolean;
   createEngine: (options: DuelOptions) => DuelEngine | null;
   opponentName: string;
   opponentTitle?: string;
@@ -91,6 +92,7 @@ export interface DuelStageProps {
 export function DuelStage({
   battleKey,
   paused = false,
+  manualOnly = false,
   createEngine,
   opponentName,
   opponentTitle,
@@ -438,7 +440,7 @@ export function DuelStage({
             </span>
           </button>
 
-          <button
+          {!manualOnly && <button
             type="button"
             className={`ink-action duel-util-btn duel-assist-btn ${assisted ? 'is-on' : ''}`}
             aria-pressed={assisted}
@@ -448,7 +450,7 @@ export function DuelStage({
           >
             {assisted ? <Bot size={14} aria-hidden="true" /> : <MousePointer2 size={14} aria-hidden="true" />}
             <span>{assisted ? '辅助' : '手动'}</span>
-          </button>
+          </button>}
 
           <button
             type="button"

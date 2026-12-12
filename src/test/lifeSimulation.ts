@@ -7,7 +7,7 @@ import { createInitialState } from '../engine/saveEngine';
 import { TRIBULATION_GUARD_WINDOW } from '../engine/tribulationEngine';
 import { useGameStore } from '../store/useGameStore';
 import type { CombatHudSnapshot } from '../types/combat';
-import { createCombatTestEnvironment, seedCombatRandom } from './combatHarness';
+import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from './combatHarness';
 
 const get = useGameStore.getState;
 const meridians = MERIDIAN_NODES.filter((node) => node.parents.length > 0);
@@ -22,84 +22,72 @@ export const CAVE_LOOP = [
 export function fightMirror() {
   const duel = get().createCultivationDuel('mirror');
   if (!duel) return null;
-  duel.setAssist(true);
   for (let frame = 0; frame < 60 * 110 && !duel.getHud().result; frame++) {
+    const angle = frame / 117;
+    duel.setPointerTarget({ x: 470 + 250 * Math.cos(angle), y: 260 + 150 * Math.sin(angle) });
+    if (frame % 48 === 0) { duel.castUltimate(); duel.triggerDash(); }
+    if (frame % 63 === 0) duel.castStyleSkill();
+    if (frame % 68 === 0) duel.triggerParry();
     duel.step();
-    if (duel.getHud().dashCooldown < .02) duel.triggerDash();
   }
   return duel.getHud().result;
 }
 
-export function simulateFirstLife(seed: number, layout: readonly (readonly [number, number, string])[] = CAVE_LOOP, stopAtRealm = 5) {
+export function simulateFirstFoundation(seed: number) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(seed);
   useGameStore.setState(createInitialState(seed));
   const milestones = [0];
-  let starterCave: ReturnType<typeof get>['caveGrid'] | undefined;
   let hud: CombatHudSnapshot | undefined;
-  let plannedRelic = '';
   let stats = computeDerivedStats(get());
   const engine = new CombatEngine(canvas, {
-    getStats: () => stats, getToxicity: () => get().pillToxicity, screenShakeEnabled: () => false,
+    getStats: () => stats, getToxicity: () => 0, screenShakeEnabled: () => false,
     getProfile: () => ({
       archetypes: ['sword'], realmIndex: get().realmIndex, spirit: get().spirit, spiritStones: get().spiritStones,
+      manualFirstClears: get().towerManualFirstClears,
     }),
     spendEncounterStones: (cost) => get().spendEncounterStones(cost),
     onHudUpdate: (snapshot) => { hud = snapshot; },
     onRunEnd: (wave, loot) => get().recordCombatProgress(wave, loot),
-    onWaveClear: (wave, loot) => get().recordCombatProgress(wave, loot),
-    onBossDefeat: (wave) => get().recordTowerBossDefeat(wave),
+    onWaveClear: (wave, loot, manual) => get().recordCombatProgress(wave, loot, manual),
+    onBossDefeat: (wave, manual, doubleBreak) => get().recordTowerBossDefeat(wave, manual, doubleBreak),
   });
-  engine.setControlMode('auto_pilot');
 
-  for (let i = 0; i < 30 * 1800 && get().realmIndex < stopAtRealm; i++) {
-    if (i % 3 === 0) {
+  let seconds = 0;
+  for (let i = 0; i < 30 * 2400 && get().realmIndex < 2; i++) {
+    seconds = i / 30;
+    if (i % 3 === 0 && get().tribulation) {
+      const trial = get().tribulation!;
+      if (trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
+        get().guardTribulation(trial.relicCharges ? 'relic' : 'spirit');
+      }
       get().tick(.1);
-      if (get().realmIndex !== milestones.length - 1) {
-        milestones.push(i / 30);
-        if (get().realmIndex === 2) starterCave = get().caveGrid;
-      }
-      const trial = get().tribulation;
-      if (trial && trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW && !trial.guard) {
-        get().guardTribulation(trial.relicCharges > 0 ? 'relic' : 'spirit');
-      }
     }
     if (i % 30 === 0) {
       const state = get();
-      if (state.tribulationResult) state.dismissTribulationResult();
+      if (!state.tribulation) state.tick(1);
+      if (state.realmIndex !== milestones.length - 1) milestones.push(seconds);
       if (state.realmCelebration) state.dismissRealmCelebration();
-      for (const node of meridians) state.unlockMeridian(node.id);
-      if (state.realmIndex >= 2) {
-        const position = layout.find(([row, col]) => !state.caveGrid[row][col].buildingId);
-        if (position) {
-          const [row, col, building] = position;
-          state.selectBuilding(building);
-          state.clickCaveCell(row, col);
-        }
-        const equip = ['relic_shennian_sword', 'relic_roaring_sword', 'relic_iron_cleaver', 'relic_cloud_sword', 'relic_silk_sword'].find((id) => get().ownedRelics.includes(id));
-        if (equip && equip !== plannedRelic) {
-          if (plannedRelic) state.toggleEquipRelic(plannedRelic);
-          state.toggleEquipRelic(equip);
-          plannedRelic = equip;
-        }
+      for (const node of meridians) {
+        if (node.id !== 'mingmen' && (state.realmIndex > 0 || node.qiCost <= REALMS[0].qiCap)) state.unlockMeridian(node.id);
       }
-      if (state.realmIndex === 4) {
-        state.unlockTechnique('tech_sword_rain_intent');
-        state.unlockTechnique('tech_ember_script');
-        if (!get().equippedTechniques.includes('tech_sword_rain_intent')) get().toggleEquipTechnique('tech_sword_rain_intent');
+      if (get().bestTowerWave > get().imprintedSweepWave) state.imprintBestWave();
+      const goal = REALMS[state.realmIndex].breakthroughReq.minTowerWave!;
+      if (hud?.running && get().bestTowerWave >= goal) engine.stopRun();
+      if (!hud?.running && get().bestTowerWave < goal && get().unlockedMeridians.includes('sword_1')) {
+        engine.startRun(Math.floor(get().bestTowerWave / 5) * 5 + 1);
+        chooseOpeningBoons(engine, () => hud);
       }
-      const goal = REALMS[state.realmIndex].breakthroughReq.minTowerWave ?? 2;
-      if (hud?.running && state.bestTowerWave >= goal) engine.stopRun();
-      if (!hud?.running && state.bestTowerWave < goal && get().unlockedMeridians.includes('sword_1')) {
-        engine.startRun(Math.floor(state.bestTowerWave / 5) * 5 + 1);
-      }
-      state.setMeridianFlowFocus(hud?.running ? 'sword' : 'qi');
-      if (!hud?.running && state.attemptBreakthrough() === 'mirror') fightMirror();
+      if (!hud?.running && !state.tribulation) get().attemptBreakthrough();
+      stats = computeDerivedStats(get());
     }
-    if (i % 5 === 0) stats = computeDerivedStats(get());
-    frame();
+    if (hud?.running) {
+      const angle = i / 160 * Math.PI * 2;
+      engine.setCursorTarget({ x: 400 + 185 * Math.cos(angle), y: 240 + 128 * Math.sin(angle) });
+      engine.castUltimate();
+      frame();
+    }
   }
   engine.destroy();
-  return { milestones, starterCave, reached: get().realmIndex, tower: get().bestTowerWave, grade: get().goldenCoreGrade, cave: evaluateGameCave(get()) };
+  return { milestones: [...milestones, seconds], state: get(), cave: evaluateGameCave(get()) };
 }
-

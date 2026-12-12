@@ -1,0 +1,1349 @@
+.v5-shell .game-scene[data-scene="sect"] .scene-stage:has(.vein-map) {
+  width: 100%;
+  padding: 0;
+}
+.game-scene[data-scene="sect"] .scene-topbar { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
+.game-scene[data-scene="sect"] .scene-topbar :is(.scene-back-btn, .scene-info-btn) { min-width: 36px; min-height: 36px; }
+.sect-map-stage {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+.sect-map-stage::-webkit-scrollbar { display: none; }
+.vein-map {
+  --vein-crest: clamp(2.15rem, 6.2cqw, 3.1rem);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  min-height: 100%;
+}
+.vein-landscape, .vein-routes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.vein-landscape { mask-image: radial-gradient(ellipse 68% 72% at 50% 51%, #000 42%, transparent 92%); }
+.vein-route { fill: none; stroke: #a8b5a634; stroke-width: 1.5; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; }
+.vein-route[data-open="true"] { stroke: #86c6ac9c; }
+.vein-route[data-held="true"] { stroke: #eec981a6; stroke-dasharray: none; }
+.vein-node {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: .14rem;
+  min-width: 4.4rem;
+  min-height: 3.7rem;
+  padding: .15rem .2rem;
+  transform: translate(-50%, calc(-.5 * var(--vein-crest) - .15rem));
+  color: #e3e9dc;
+  font-size: .8rem;
+  text-shadow: 0 1px 4px #0a1419;
+  cursor: pointer;
+}
+.vein-node strong { white-space: nowrap; font-size: .79rem; }
+.vein-crest {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: var(--vein-crest);
+  aspect-ratio: 1;
+  border: 1px solid #bfcdb760;
+  border-radius: 50%;
+  background: #293638;
+  color: #d4e6d6;
+  box-shadow: 0 0 0 3px #11181b88;
+}
+.vein-node[aria-pressed="true"] .vein-crest, .vein-node:hover .vein-crest { outline: 1px solid #dbedbcb8; outline-offset: 4px; }
+.vein-status { border-radius: .25rem; padding: .02rem .3rem; color: #d6dcd2; background: #162121; font-size: .72rem; white-space: nowrap; }
+.vein-node[data-state="held"] .vein-crest { border-color: #ffdd91; color: #ffe3a5; background: #584723; box-shadow: 0 0 16px #f3cd6e69; }
+.vein-node[data-state="held"] .vein-status { color: #f7d99e; background: #332b19; }
+.vein-node[data-state="marching"] .vein-crest { border-color: #8de3c7; color: #c6f6dc; background: #225047; box-shadow: 0 0 15px #60c3a982; animation: veil-jade 1.8s ease-in-out infinite alternate; }
+.vein-node[data-state="contested"] .vein-crest { border-color: #ee9b84; color: #ffbbab; background: #653831; box-shadow: 0 0 15px #ec78557e; animation: veil-red 1.65s ease-in-out infinite alternate; }
+.vein-node[data-state="contested"] .vein-status { background: #482b29; color: #ffbcab; }
+@keyframes veil-jade { to { box-shadow: 0 0 5px #60c3a941; } }
+@keyframes veil-red { to { box-shadow: 0 0 6px #ec78554a; } }
+
+.vein-crest .ink-glyph { width: 86%; height: auto; }
+.vein-state-icon { position: absolute; right: -.15rem; top: -.05rem; border-radius: 50%; background: #14242a; padding: .05rem; color: inherit; }
+.vein-node[data-state="closed"] { opacity: .42; }
+.vein-node[data-state="available"] .vein-crest { border-color: #91e5c4; color: #c9f8e1; background: #173a34; }
+.vein-node:is([data-state="available"], .is-invaded) .vein-crest::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid #91e5c4a8;
+  box-shadow: 0 0 9px #91e5c442;
+  pointer-events: none;
+  animation: vein-jade-pulse 2.8s ease-in-out infinite;
+}
+.vein-node.is-invaded .vein-crest::after {
+  border-color: #f48e79;
+  box-shadow: 0 0 10px #f48e7975;
+  animation: vein-alarm 1.7s ease-out infinite;
+}
+@keyframes vein-jade-pulse { 50% { transform: scale(1.1); opacity: .38; } }
+@keyframes vein-alarm { from { opacity: .95; } to { transform: scale(1.55); opacity: 0; } }
+
+.vein-map-v6 .vein-tier-headers {
+  position: absolute;
+  inset: .65rem 0 auto;
+  pointer-events: none;
+  z-index: 2;
+}
+.vein-map-v6 .vein-tier-headers span {
+  position: absolute;
+  transform: translateX(-50%);
+  padding: .1rem .46rem;
+  border-bottom: 1px solid #c5a46747;
+  text-shadow: 0 1px 5px #0d1118;
+  color: #cbbba0;
+  font-size: .72rem;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+.sect-sandbox-link { min-height: 2.25rem; text-decoration: none; white-space: nowrap; }
+.sect-battle-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+.sect-battle-tabs button { justify-content: center; min-height: 2.5rem; }
+.sect-battle-tabs button[aria-pressed="true"] {
+  border-color: #d7af6e;
+  color: #ffe3a8;
+  background: #50392166;
+}
+.sheet-body > .sect-battle-reward, .sect-battle-reward { margin: 0; color: #edc987; font-size: .8rem; }
+.sect-battle-note { margin: 0; color: var(--ink-soft); font-size: .8rem; }
+.sect-rts-brief {
+  display: grid;
+  gap: .2rem;
+  padding: .48rem .6rem;
+  border: 1px solid #c3ae7c2e;
+  border-radius: .42rem;
+  background: #101b1e;
+  font-size: .77rem;
+  line-height: 1.45;
+  color: #dcd1b9;
+}
+.sect-rts-brief strong { color: #f6d591; }
+
+/* Pre-battle Enemy Intel Card */
+.sect-intel-card {
+  display: grid;
+  gap: .42rem;
+  padding: .62rem .72rem;
+  border: 1px solid #cfa96a52;
+  border-radius: .5rem .25rem .5rem .25rem;
+  background: linear-gradient(155deg, #1b2727e6, #111a1ef2 78%);
+  box-shadow: inset 0 0 18px #00000038;
+}
+.sect-intel-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.sect-intel-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+.sect-flag-pip {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background: var(--flag-color, #f48e79);
+  box-shadow: 0 0 7px var(--flag-color, #f48e79);
+}
+.sect-intel-identity strong {
+  color: #f6e7c6;
+  font: 700 .92rem/1.2 var(--font-display);
+}
+.sect-intel-commander {
+  color: #cbbba0;
+  font-size: .78rem;
+}
+.sect-intel-gap-group {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+.sect-tier-vs {
+  font-size: .75rem;
+  color: #dfd2b5;
+  white-space: nowrap;
+}
+.sect-gap-stamp {
+  padding: .08rem .42rem;
+  border-radius: .24rem;
+  font: 700 .72rem/1.3 var(--font-display);
+  white-space: nowrap;
+}
+.sect-gap-stamp[data-tone="crimson"] { border: 1px solid #f48e79aa; background: #4c211d; color: #ffd0c6; }
+.sect-gap-stamp[data-tone="warn"] { border: 1px solid #e6a86aa6; background: #452e1b; color: #ffe0b5; }
+.sect-gap-stamp[data-tone="jade"] { border: 1px solid #82d6b388; background: #183a31; color: #c7f7e0; }
+.sect-gap-stamp[data-tone="neutral"] { border: 1px solid #c3ae7c52; background: #1e2a2b; color: #e2d5b7; }
+
+.sect-intel-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+}
+.sect-intel-chip {
+  padding: .1rem .44rem;
+  border-radius: 99px;
+  border: 1px solid #c3ae7c44;
+  background: #142224;
+  color: #e4d8bd;
+  font-size: .72rem;
+  line-height: 1.35;
+}
+.sect-intel-chip[data-tone="gold"] { border-color: #e5bd7470; color: #f8de9f; background: #2c2416; }
+.sect-intel-chip[data-tone="red"] { border-color: #f48e7970; color: #ffc8bc; background: #311d1a; }
+.sect-intel-chip[data-tone="frost"] { border-color: #7cc7e870; color: #c2ecff; background: #142832; }
+.sect-intel-chip[data-tone="jade"] { border-color: #7cd69f70; color: #c3f5d5; background: #152c22; }
+.sect-intel-chip[data-tone="violet"] { border-color: #c49bff70; color: #e4d0ff; background: #261b34; }
+.sect-intel-chip[data-tone="muted"] { border-color: #9e968642; color: #b4ab9a; }
+
+.sect-intel-advice {
+  margin: 0;
+  font-size: .78rem;
+  line-height: 1.48;
+  color: #eadfc8;
+}
+.sect-intel-advice b { color: #f0c97e; font-weight: 650; }
+
+/* Three-Layer Roster & Build Badges */
+.sect-roster-sandbox {
+  display: grid;
+  gap: .5rem;
+  min-width: 0;
+}
+.sect-roster-empty { margin: 0; font-size: .8rem; color: #d8bca6; }
+.sect-launch-blocker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin: 0;
+  padding: .46rem .62rem;
+  border: 1px solid #e6a86a7a;
+  border-radius: .4rem;
+  background: #332117cc;
+  color: #ffe0b8;
+  font-size: .79rem;
+  line-height: 1.45;
+}
+.sect-launch-blocker .ink-action {
+  min-height: 2rem;
+  padding: .2rem .58rem;
+  font-size: .75rem;
+}
+.sect-build-layers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .36rem;
+}
+.sect-build-chip {
+  display: grid;
+  gap: .08rem;
+  padding: .36rem .5rem;
+  border: 1px solid #a89c8038;
+  border-radius: .38rem;
+  background: #121c20;
+  opacity: .7;
+}
+.sect-build-chip[data-active="true"] {
+  opacity: 1;
+  border-color: #82cfb066;
+  background: linear-gradient(155deg, #172b28, #111d20);
+}
+.sect-build-chip.sect-build-seal {
+  border-color: #e5bd7480;
+  background: linear-gradient(155deg, #332717, #1b1710);
+}
+.sect-build-chip small { font-size: .68rem; color: #b7ae9a; }
+.sect-build-chip strong { font-size: .75rem; font-weight: 600; color: #efe5ce; line-height: 1.3; }
+.sect-build-chip.sect-build-seal strong { color: #ffe2a4; font-family: var(--font-display); }
+.sect-deputy-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .76rem;
+  color: #f3d592;
+}
+.sect-deputy-none { --root-ink: #b9ae94; }
+
+/* 7-Rival Chronicle Drawer (九州宗门录) */
+.sect-rivals-body {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+.sect-rival-ribbon {
+  display: flex;
+  gap: .36rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: .15rem .1rem .35rem;
+}
+.sect-rival-tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  padding: .28rem .52rem;
+  border: 1px solid #a6997b46;
+  border-radius: 7px 3px 7px 3px;
+  background: #141f22;
+  color: #e9dec5;
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.sect-rival-tab[aria-selected="true"] {
+  border-color: var(--flag-color, #f6cd86);
+  background: color-mix(in srgb, var(--flag-color, #f6cd86) 15%, #162124);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--flag-color, #f6cd86) 24%, transparent);
+  transform: translateY(-1px);
+}
+.sect-rival-tab-flag {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--flag-color, #f6cd86) 65%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--flag-color, #f6cd86) 16%, #10181a);
+  color: var(--flag-color, #f6cd86);
+  font: 700 .85rem/1 var(--font-display);
+}
+.sect-rival-tab-text { display: grid; line-height: 1.2; }
+.sect-rival-tab-text strong { font-size: .8rem; white-space: nowrap; }
+.sect-rival-tab-text small { font-size: .66rem; color: #c4b89e; white-space: nowrap; }
+
+.sect-rival-dossier {
+  display: grid;
+  gap: .38rem;
+  padding: .65rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--flag-color, #f6cd86) 44%, transparent);
+  border-left: 3px solid var(--flag-color, #f6cd86);
+  border-radius: .42rem;
+  background: color-mix(in srgb, var(--flag-color, #f6cd86) 7%, #121d20);
+}
+.sect-rival-dossier-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.sect-rival-dossier h3 {
+  margin: 0;
+  color: var(--flag-color, #f6cd86);
+  font: 700 1.02rem/1.2 var(--font-display);
+}
+.sect-rival-leader { margin: .15rem 0 0; font-size: .78rem; color: #dfd2b6; }
+.sect-rival-leader b { color: #f6d591; }
+.sect-conquered-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+  padding: .14rem .48rem;
+  border: 1px solid #f0c678aa;
+  border-radius: 99px;
+  background: #3d2e17;
+  color: #ffe5a6;
+  font: 700 .72rem/1.3 var(--font-display);
+}
+.sect-seal-preview {
+  padding: .14rem .46rem;
+  border: 1px solid #c3ae7c44;
+  border-radius: 99px;
+  background: #172325;
+  color: #d7c9ab;
+  font-size: .7rem;
+}
+.sect-rival-lore {
+  margin: 0;
+  font-size: .79rem;
+  line-height: 1.5;
+  color: #d9cfb8;
+}
+.sect-rival-counter {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: .32rem;
+  font-size: .76rem;
+  color: #bfead5;
+}
+.sect-rival-counter svg { flex: none; margin-top: 2px; }
+
+/* Three Progressive Stage Steles */
+.sect-rival-steles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .4rem;
+}
+.sect-stage-stele {
+  display: grid;
+  gap: .16rem;
+  padding: .48rem .46rem;
+  min-height: 68px;
+  border: 1px solid #a89c7f48;
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(180deg, #1b2829, #121a1e);
+  color: #ebe0c8;
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.sect-stage-stele[data-unlocked="false"] { opacity: .55; }
+.sect-stage-stele[data-cleared="true"] { border-color: #7cc9a775; }
+.sect-stage-stele[aria-pressed="true"] {
+  border-color: #f0c678;
+  background: linear-gradient(180deg, #352b1b, #191812);
+  box-shadow: 0 3px 10px #e5b95c2a;
+  transform: translateY(-1px);
+}
+.sect-stele-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .2rem;
+  font-size: .68rem;
+}
+.sect-stele-head em { font-style: normal; color: #cbbba0; }
+.sect-stele-head b { color: #f6cd86; }
+.sect-stage-stele strong {
+  font: 700 .8rem/1.25 var(--font-display);
+  color: #f6ecd4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sect-stele-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .18rem;
+  font-size: .68rem;
+  color: #b7d7c6;
+}
+
+/* 5-Trial Drills Drawer (演武五试) */
+.sect-drills-body {
+  display: grid;
+  gap: .6rem;
+  min-width: 0;
+}
+.sect-drills-intro {
+  margin: 0;
+  font-size: .8rem;
+  color: #cfc5ae;
+}
+.sect-drill-list {
+  display: grid;
+  gap: .45rem;
+}
+.sect-drill-card {
+  --root-ink: #f2d48e;
+  display: grid;
+  gap: .28rem;
+  padding: .58rem .68rem;
+  border: 1px solid #a89b7e48;
+  border-radius: .46rem .24rem .46rem .24rem;
+  background: linear-gradient(155deg, #192627, #111a1e 80%);
+  color: #efe4cc;
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.sect-drill-card[data-root="fire"] { --root-ink: #f48e79; }
+.sect-drill-card[data-root="earth"] { --root-ink: #e5b476; }
+.sect-drill-card[data-root="wood"] { --root-ink: #91e5c4; }
+.sect-drill-card[data-root="water"] { --root-ink: #9dd7ed; }
+.sect-drill-card[aria-checked="true"] {
+  border-color: var(--root-ink);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--root-ink) 14%, #1a2727), #131c20 82%);
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--root-ink) 20%, transparent);
+}
+.sect-drill-card-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .36rem;
+}
+.sect-drill-ordinal {
+  padding: .08rem .38rem;
+  border: 1px solid color-mix(in srgb, var(--root-ink) 55%, transparent);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--root-ink) 12%, #111b1c);
+  color: var(--root-ink);
+  font: 700 .72rem/1.2 var(--font-display);
+}
+.sect-drill-card-top strong {
+  font: 700 .9rem/1.2 var(--font-display);
+  color: #f8edd5;
+}
+.sect-drill-meta-pills {
+  display: inline-flex;
+  gap: .25rem;
+  margin-left: auto;
+}
+.sect-drill-tier, .sect-drill-root {
+  font-style: normal;
+  padding: .06rem .34rem;
+  border-radius: 99px;
+  border: 1px solid #c3ae7c3d;
+  background: #162224;
+  font-size: .68rem;
+  color: #dacca8;
+}
+.sect-drill-root { color: var(--root-ink); border-color: color-mix(in srgb, var(--root-ink) 45%, transparent); }
+.sect-drill-cleared {
+  display: inline-flex;
+  align-items: center;
+  gap: .15rem;
+  padding: .06rem .38rem;
+  border-radius: 99px;
+  border: 1px solid #7cd69f78;
+  background: #17362b;
+  color: #c4f6d7;
+  font-size: .68rem;
+  font-weight: 650;
+}
+.sect-drill-obj {
+  margin: 0;
+  font-size: .78rem;
+  line-height: 1.45;
+  color: #dfd5bf;
+}
+.sect-drill-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  font-size: .71rem;
+  color: #bcae92;
+}
+.sect-drill-foot span:last-child { color: #edc987; }
+
+.vein-node.is-invaded .vein-crest {
+  box-shadow: 0 0 14px #e5534b88;
+}
+
+.sect-commander-picker { display: grid; min-width: 0; gap: .2rem; font-size: .82rem; }
+.sect-commander-strip {
+  display: flex;
+  gap: .4rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  padding: .3rem .15rem .4rem;
+}
+.sect-commander-seal {
+  --root-ink: #f2d48e;
+  flex: 0 0 102px;
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  height: 54px;
+  padding: .28rem .35rem;
+  text-align: left;
+  border: 1px solid #aaa3834b;
+  border-radius: 7px 3px 7px 3px;
+  background: linear-gradient(145deg, #273630, #151e22 78%);
+  color: #f0e6d0;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.sect-commander-seal[data-root="fire"] { --root-ink: #f48e79; }
+.sect-commander-seal[data-root="earth"] { --root-ink: #e5b476; }
+.sect-commander-seal[data-root="wood"] { --root-ink: #91e5c4; }
+.sect-commander-seal[data-root="water"] { --root-ink: #9dd7ed; }
+.sect-commander-seal:disabled { opacity: .45; }
+.sect-commander-seal[aria-pressed="true"] {
+  transform: translateY(-1px);
+  border-color: var(--root-ink);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--root-ink) 23%, transparent);
+}
+.sect-commander-root {
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  height: 26px;
+  border: 1px solid color-mix(in srgb, var(--root-ink) 55%, transparent);
+  border-radius: 5px 2px;
+  background: color-mix(in srgb, var(--root-ink) 12%, #13201f);
+  color: var(--root-ink);
+  font: 700 1rem/1 var(--font-display);
+}
+.sect-commander-seal strong, .sect-commander-seal small { display: block; white-space: nowrap; }
+.sect-commander-seal strong { font-size: .82rem; }
+.sect-commander-seal small { font-size: .65rem; color: #c9bc9f; }
+
+/* Mobile horizontal ink-scroll for 16 veins (zero crowding, zero framing) */
+@media (max-width: 680px) {
+  .vein-map {
+    min-width: 660px;
+    --vein-crest: 2.35rem;
+  }
+  .vein-landscape { opacity: .82; }
+}
+
+@media (max-width: 480px) {
+  .game-scene[data-scene="sect"] .scene-topbar-left { flex: 1; gap: .38rem; }
+  .game-scene[data-scene="sect"] .scene-topbar-right { flex: none; }
+  .game-scene[data-scene="sect"] .scene-topbar-title { letter-spacing: 0; }
+  .game-scene[data-scene="sect"] .singularity-stamp-dots { display: none; }
+  .v5-shell .game-scene[data-scene="sect"]:has(.vein-map) .scene-tools {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+    gap: .28rem;
+    padding-inline: .35rem;
+  }
+  .v5-shell .game-scene[data-scene="sect"]:has(.vein-map) .scene-tools::-webkit-scrollbar { display: none; }
+  .v5-shell .game-scene[data-scene="sect"]:has(.vein-map) .scene-tools > :is(button, a) {
+    flex: 0 0 auto;
+    gap: .2rem;
+    padding-inline: .45rem;
+    font-size: .74rem;
+    white-space: nowrap;
+  }
+  .game-scene[data-scene="sect"] .scene-tools svg { width: 12px; height: 12px; }
+  .vein-node { min-width: 4.1rem; }
+  .vein-node strong { font-size: .76rem; }
+  .sect-build-layers { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .game-scene[data-scene="sect"] .scene-tools svg { display: none; }
+}
+
+[data-scene="sect"] .scene-tools a,
+dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"], [data-sheet="shell:dao:sect_court"]) :is(button, summary) {
+  min-inline-size: 36px;
+  min-block-size: 36px;
+}
+
+.sect-disciple-lesson {
+  display: grid;
+  gap: .45rem;
+  margin-block: .85rem;
+  padding-block-start: .65rem;
+  border-block-start: 1px solid color-mix(in srgb, var(--ink-gold) 25%, transparent);
+}
+.sect-disciple-lesson h3 { margin: 0; color: var(--ink-gold); font-size: .95rem; }
+.sect-disciple-lesson summary {
+  align-content: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+}
+.sect-disciple-lesson summary::marker { color: var(--ink-jade); }
+.sect-disciple-lesson summary:focus-visible { outline: 2px solid var(--ink-jade); }
+.sect-disciple-lesson details[open] > :not(summary) { margin-block: .35rem; }
+dialog:is([data-sheet="sect:tournament"], [data-sheet$=":sect-legacy"], [data-sheet="sect:legacy"]) .ink-tag { width: fit-content; }
+dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-action[aria-pressed="true"] {
+  color: var(--ink-jade);
+  border-color: var(--ink-jade);
+  background: color-mix(in srgb, var(--ink-jade) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[data-sheet^="sect:"] :is(.sect-commander-seal, .sect-rival-tab, .sect-stage-stele, .sect-drill-card, .tourney-clash-orb) { transition: none; animation: none; }
+  .vein-node[data-state="marching"] .vein-crest,
+  .vein-node[data-state="contested"] .vein-crest,
+  .vein-node:is([data-state="available"], .is-invaded) .vein-crest::after { animation: none; }
+}
+
+/* Signature Relic Highlight & Pre-Battle Meta Summary */
+.sect-build-chip.sect-build-sig {
+  border-color: #f0c678aa;
+  background: linear-gradient(155deg, #352916, #171d1e);
+  box-shadow: inset 0 0 12px #f0c67822;
+}
+.sect-sig-tag {
+  margin-left: .3rem;
+  font-style: normal;
+  color: #ffd98a;
+  font-weight: 700;
+}
+.sect-meta-summary {
+  display: grid;
+  gap: .36rem;
+  padding: .46rem .56rem;
+  border: 1px solid #c3ae7c32;
+  border-radius: .42rem;
+  background: #0f191c;
+}
+.sect-meta-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .28rem;
+}
+.sect-meta-pill {
+  padding: .08rem .42rem;
+  border: 1px solid #c3ae7c3a;
+  border-radius: 99px;
+  background: #162426;
+  color: #dfd3ba;
+  font-size: .7rem;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.sect-meta-pill[data-lit="true"] {
+  border-color: #82d6b380;
+  background: #16362d;
+  color: #c7f7e0;
+}
+.sect-meta-note {
+  margin: 0;
+  font-size: .73rem;
+  color: #e9c987;
+  line-height: 1.4;
+}
+.sect-meta-hints {
+  display: grid;
+  gap: .28rem;
+}
+.sect-meta-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  font-size: .74rem;
+  color: #cfc3ab;
+}
+.sect-meta-hint .ink-action {
+  flex: none;
+  min-height: 28px;
+  padding: .12rem .5rem;
+  font-size: .72rem;
+}
+
+/* Disciples Hall: Inner / Outer / Recruit Board */
+.sect-hall-wrap, .sect-hall-section, .sect-disciple-detail {
+  display: grid;
+  gap: .58rem;
+  min-width: 0;
+}
+.sect-hall-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .36rem;
+}
+.sect-hall-tabs button {
+  justify-content: center;
+  font-size: .78rem;
+  padding-inline: .35rem;
+}
+.sect-hall-tabs button[aria-selected="true"] {
+  border-color: #d7af6e;
+  color: #ffe3a8;
+  background: #50392166;
+}
+.sect-hall-sub {
+  margin: 0;
+  font-size: .76rem;
+  color: #c8bda6;
+  line-height: 1.45;
+}
+.sect-inner-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: .42rem;
+  max-height: 44dvh;
+  overflow-y: auto;
+}
+.sect-inner-card {
+  --root-ink: #f2d48e;
+  display: grid;
+  gap: .3rem;
+  padding: .52rem .6rem;
+  border: 1px solid #a89c8044;
+  border-radius: .46rem .24rem .46rem .24rem;
+  background: linear-gradient(155deg, #1b2829, #111a1e 80%);
+  color: #efe4cc;
+  text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.sect-inner-card[data-root="fire"], .sect-outer-row[data-root="fire"], .sect-recruit-card[data-root="fire"], .tourney-fighter[data-root="fire"] { --root-ink: #f48e79; }
+.sect-inner-card[data-root="earth"], .sect-outer-row[data-root="earth"], .sect-recruit-card[data-root="earth"], .tourney-fighter[data-root="earth"] { --root-ink: #e5b476; }
+.sect-inner-card[data-root="wood"], .sect-outer-row[data-root="wood"], .sect-recruit-card[data-root="wood"], .tourney-fighter[data-root="wood"] { --root-ink: #91e5c4; }
+.sect-inner-card[data-root="water"], .sect-outer-row[data-root="water"], .sect-recruit-card[data-root="water"], .tourney-fighter[data-root="water"] { --root-ink: #9dd7ed; }
+.sect-inner-card[data-root="metal"], .sect-outer-row[data-root="metal"], .sect-recruit-card[data-root="metal"], .tourney-fighter[data-root="metal"] { --root-ink: #f2d48e; }
+.sect-inner-card[data-chief="true"] { border-color: #f0c67890; }
+.sect-inner-card:hover { border-color: var(--root-ink); transform: translateY(-1px); }
+.sect-inner-top {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.sect-inner-title {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.sect-inner-title strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .86rem;
+  color: #f7ebd2;
+}
+.sect-inner-title small { font-size: .7rem; color: #bfb49d; }
+.sect-inner-traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .28rem .5rem;
+  font-size: .72rem;
+  color: #d9cfb8;
+}
+.sect-trait-name { color: #f4d38b; font-weight: 600; }
+.sect-trait-rts { color: #b7e6d1; }
+.sect-mini-badge {
+  font-style: normal;
+  padding: .04rem .32rem;
+  border-radius: 99px;
+  font-size: .64rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sect-mini-badge.gold { border: 1px solid #f0c67899; background: #3b2d18; color: #ffe5a6; }
+.sect-mini-badge.sig { border: 1px solid #f6cd86aa; background: #473215; color: #ffeaad; }
+
+.sect-outer-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  font-size: .76rem;
+  color: #ded2b9;
+}
+.sect-outer-halls, .sect-root-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .26rem;
+}
+.sect-outer-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.sect-root-filters .ink-action {
+  min-height: 30px;
+  padding: .14rem .46rem;
+  font-size: .73rem;
+}
+.sect-outer-list {
+  display: grid;
+  gap: .36rem;
+  max-height: 38dvh;
+  overflow-y: auto;
+}
+.sect-outer-row {
+  display: flex;
+  align-items: center;
+  gap: .46rem;
+  padding: .42rem .54rem;
+  border: 1px solid #a89c8036;
+  border-radius: .38rem;
+  background: #121d20;
+}
+.sect-outer-info {
+  display: grid;
+  gap: .1rem;
+  flex: 1;
+  min-width: 0;
+}
+.sect-outer-info strong { font-size: .8rem; color: #f2e6ce; }
+.sect-outer-info strong small { font-weight: 500; color: #e2c588; margin-left: .25rem; }
+.sect-outer-info span { font-size: .71rem; color: #beb39b; line-height: 1.35; }
+.sect-outer-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  flex: none;
+}
+.sect-outer-btns .ink-action {
+  min-height: 30px;
+  padding: .12rem .42rem;
+  font-size: .72rem;
+}
+.sect-danger-btn {
+  border-color: #f48e7966 !important;
+  color: #ffc8bc !important;
+}
+
+/* Recruit Board */
+.sect-recruit-bar, .sect-bias-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+  font-size: .76rem;
+  color: #ddd1b8;
+}
+.sect-bias-row { justify-content: flex-start; }
+.sect-bias-row .ink-action { min-height: 28px; padding: .1rem .44rem; font-size: .72rem; }
+.sect-recruit-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: .45rem;
+}
+.sect-recruit-card {
+  display: grid;
+  gap: .32rem;
+  align-content: start;
+  padding: .58rem .64rem;
+  border: 1px solid color-mix(in srgb, var(--root-ink, #f2d48e) 42%, transparent);
+  border-radius: .46rem .24rem .46rem .24rem;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--root-ink, #f2d48e) 8%, #182526), #10191d 80%);
+}
+.sect-recruit-head {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.sect-recruit-head strong { display: block; font-size: .88rem; color: #f9eed7; }
+.sect-recruit-head small { font-size: .72rem; color: #e9c987; }
+.sect-recruit-line {
+  margin: 0;
+  font-size: .73rem;
+  line-height: 1.4;
+  color: #e4dac4;
+}
+.sect-recruit-line.muted { color: #b7cdbf; }
+.sect-recruit-card .ink-primary { margin-top: .2rem; width: 100%; justify-content: center; font-size: .76rem; }
+
+/* Dual-Track Disciple Detail */
+.sect-dual-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: .48rem;
+}
+.sect-track-card {
+  display: grid;
+  gap: .28rem;
+  align-content: start;
+  padding: .56rem .64rem;
+  border: 1px solid #c3ae7c3d;
+  border-radius: .45rem;
+  background: #121d20;
+}
+.sect-track-card.rts {
+  border-color: #82d6b355;
+  background: linear-gradient(155deg, #152825, #101a1e 80%);
+}
+.sect-track-card header {
+  display: flex;
+  align-items: center;
+  gap: .46rem;
+}
+.sect-track-card header strong { display: block; font-size: .84rem; color: #f6e7c6; }
+.sect-track-card header small { font-size: .71rem; color: #c4b89e; }
+.sect-track-card p { margin: 0; font-size: .74rem; line-height: 1.42; color: #e2d8c2; }
+.sect-track-card p.muted { color: #b3c5bc; }
+.sect-lesson-list {
+  display: grid;
+  gap: .32rem;
+  max-height: 30dvh;
+  overflow-y: auto;
+}
+.sect-lesson-row {
+  display: grid;
+  gap: .12rem;
+  padding: .44rem .56rem;
+  border: 1px solid #a89c8040;
+  border-radius: .38rem;
+  background: #142124;
+  color: #efe4cc;
+  text-align: left;
+}
+.sect-lesson-row[aria-pressed="true"] {
+  border-color: #82d6b3;
+  background: #19322c;
+}
+.sect-lesson-row[data-sig="true"] {
+  border-color: #f0c67888;
+  background: linear-gradient(155deg, #322615, #161f21);
+}
+.sect-lesson-row strong {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  font-size: .8rem;
+  color: #f8edd5;
+}
+.sect-lesson-row strong em { font-style: normal; font-size: .7rem; color: #d8c393; }
+.sect-lesson-row span { font-size: .73rem; color: #c5e8d6; }
+.sect-lesson-row small { font-size: .7rem; color: #beb29a; line-height: 1.38; }
+.sect-current-relic {
+  padding: .44rem .56rem;
+  border: 1px solid #e5bd7455;
+  border-radius: .38rem;
+  background: #1e1c14;
+  font-size: .74rem;
+  line-height: 1.45;
+  color: #ece1c9;
+}
+.sect-current-relic p { margin: 0 0 .22rem; }
+.sect-current-relic p:last-child { margin-bottom: 0; }
+.sect-gold-text { color: #ffd98a; }
+.sect-reroll-box {
+  display: grid;
+  gap: .42rem;
+  padding: .5rem .6rem;
+  border: 1px solid #c49bff48;
+  border-radius: .42rem;
+  background: #191625;
+}
+.sect-reroll-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+  font-size: .76rem;
+  color: #e4d6ff;
+}
+.sect-reroll-choices { display: grid; gap: .32rem; }
+.sect-infuse-preview {
+  margin: 0;
+  padding: .36rem .52rem;
+  border-left: 2px solid #82d6b3;
+  background: #132522;
+  font-size: .74rem;
+  color: #c8f3df;
+}
+
+/* Light-Stage Ink Arena for Sect Tournament */
+dialog[data-sheet="sect:tournament"] .sheet-card {
+  width: min(820px, 94vw);
+}
+.tourney-lobby, .tourney-stage-wrap {
+  display: grid;
+  gap: .62rem;
+  min-width: 0;
+}
+.tourney-plaque {
+  display: grid;
+  gap: .42rem;
+  padding: .6rem .72rem;
+  border: 1px solid #e5bd7478;
+  border-radius: .48rem;
+  background: linear-gradient(155deg, #2e2416, #141c1f);
+}
+.tourney-plaque[data-won="false"] {
+  border-color: #f48e7966;
+  background: linear-gradient(155deg, #2d1b19, #141a1e);
+}
+.tourney-plaque-head {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  color: #ffe2a4;
+  font: 700 .92rem/1.3 var(--font-display);
+}
+.tourney-plaque[data-won="false"] .tourney-plaque-head { color: #ffc6b9; }
+.tourney-advice { margin: 0; font-size: .75rem; color: #dfd4bd; }
+.tourney-bracket {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+.tourney-bracket-step {
+  position: relative;
+  display: grid;
+  gap: .16rem;
+  padding: .56rem .62rem;
+  border: 1px solid #c3ae7c48;
+  border-radius: .46rem .22rem .46rem .22rem;
+  background: linear-gradient(180deg, #1b2729, #11191d);
+}
+.tourney-bracket-round { font-size: .68rem; color: #d5be8d; }
+.tourney-bracket-step strong { font: 700 .92rem/1.25 var(--font-display); color: #f9eed6; }
+.tourney-bracket-step small { font-size: .72rem; color: #b8cebf; }
+.tourney-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.tourney-check {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .18rem .52rem;
+  border: 1px solid #f48e7966;
+  border-radius: 99px;
+  background: #2e1b1a;
+  color: #ffc8bc;
+  font-size: .74rem;
+}
+.tourney-check[data-ok="true"] {
+  border-color: #7cd69f66;
+  background: #153127;
+  color: #c6f6d8;
+}
+.tourney-stake-box { display: grid; gap: .32rem; }
+.tourney-stake-label { font-size: .75rem; color: #cdc1a9; }
+
+.tourney-progress-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.tourney-lanterns { display: flex; gap: .32rem; flex-wrap: wrap; }
+.tourney-lantern {
+  padding: .14rem .54rem;
+  border: 1px solid #a89c8044;
+  border-radius: 99px;
+  background: #141f22;
+  color: #aca38f;
+  font-size: .72rem;
+}
+.tourney-lantern[data-state="active"] {
+  border-color: #f0c678;
+  background: #3a2d19;
+  color: #ffe5a6;
+  font-weight: 700;
+}
+.tourney-lantern[data-state="done"] {
+  border-color: #7cd69f66;
+  background: #163329;
+  color: #c5f6d7;
+}
+.tourney-score-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .16rem .62rem;
+  border: 1px solid #d2b47566;
+  border-radius: 99px;
+  background: #1a2425;
+  font-size: .76rem;
+  color: #ece0c7;
+}
+.tourney-score-pill strong { color: #ffd98a; font-size: .88rem; }
+
+.tourney-arena {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(136px, 0.72fr) minmax(0, 1fr);
+  gap: .55rem;
+  align-items: stretch;
+  padding: .72rem;
+  border: 1px solid #cfa96a58;
+  border-radius: .56rem .26rem .56rem .26rem;
+  background: radial-gradient(ellipse at 50% 45%, #1d2d2e, #0e161a 78%);
+  box-shadow: inset 0 0 28px #00000050;
+}
+.tourney-side {
+  display: grid;
+  gap: .42rem;
+  align-content: start;
+}
+.tourney-side-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .35rem;
+  padding-bottom: .24rem;
+  border-bottom: 1px solid #c3ae7c30;
+}
+.tourney-side.player .tourney-side-head strong { color: #91e5c4; font: 700 .92rem/1.2 var(--font-display); }
+.tourney-side.enemy .tourney-side-head strong { color: #f48e79; font: 700 .92rem/1.2 var(--font-display); }
+.tourney-side-head small { font-size: .73rem; color: #dfd3ba; }
+.tourney-fighters { display: grid; gap: .32rem; }
+.tourney-fighter {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+  padding: .36rem .46rem;
+  border: 1px solid color-mix(in srgb, var(--root-ink, #f2d48e) 42%, transparent);
+  border-radius: .38rem;
+  background: #131f22;
+}
+.tourney-fighter-meta { display: grid; min-width: 0; flex: 1; }
+.tourney-fighter-meta strong { font-size: .8rem; color: #f6ebd3; }
+.tourney-fighter-meta small { font-size: .68rem; color: #bfb49d; }
+.tourney-elem-tag {
+  padding: .05rem .34rem;
+  border-radius: 99px;
+  font-size: .66rem;
+  font-weight: 700;
+}
+.tourney-elem-tag[data-rel="adv"] { background: #173a2f; color: #98f0c8; border: 1px solid #7cd69f66; }
+.tourney-elem-tag[data-rel="dis"] { background: #3b1e1b; color: #ffbfb2; border: 1px solid #f48e7966; }
+.tourney-empty-slot { margin: 0; font-size: .75rem; color: #cbbba0; padding: .45rem 0; }
+.tourney-side-badges { display: flex; flex-wrap: wrap; gap: .26rem; }
+
+.tourney-center {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .36rem;
+  text-align: center;
+  padding-inline: .25rem;
+}
+.tourney-clash-orb {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #e5bd74aa;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 30%, #4b391e, #181a18);
+  color: #ffe3a3;
+  box-shadow: 0 0 14px #e5bd7438;
+}
+.tourney-arena[data-clashing="true"] .tourney-clash-orb {
+  animation: tourney-clash-pop 450ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+@keyframes tourney-clash-pop {
+  0% { transform: scale(0.85) rotate(-18deg); box-shadow: 0 0 24px #ffd98acc; }
+  45% { transform: scale(1.2) rotate(12deg); box-shadow: 0 0 28px #91e5c4cc; }
+  100% { transform: scale(1) rotate(0); }
+}
+.tourney-turn-label { font: 700 .8rem/1.2 var(--font-display); color: #f6d591; }
+.tourney-exchange-flags { display: flex; gap: .32rem; }
+.tourney-flag {
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+  border: 1px solid #c3ae7c66;
+  background: #1a2426;
+}
+.tourney-flag[data-res="win"] { background: #82e0b8; border-color: #c8ffe7; box-shadow: 0 0 7px #82e0b888; }
+.tourney-flag[data-res="lose"] { background: #e87764; border-color: #ffc5b8; }
+.tourney-power-bar {
+  width: 100%;
+  height: 7px;
+  border-radius: 99px;
+  overflow: hidden;
+  border: 1px solid #c3ae7c55;
+  background: #c75b4c;
+}
+.tourney-power-bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4da885, #91e5c4);
+  transition: width 180ms ease;
+}
+.tourney-elem-rule { font-size: .64rem; color: #b7ad97; line-height: 1.3; }
+
+.tourney-stance {
+  display: grid;
+  gap: .2rem;
+  padding: .42rem .5rem;
+  border: 1px solid #c3ae7c3d;
+  border-radius: .38rem;
+  background: #121c1f;
+  font-size: .72rem;
+  color: #dfd4bd;
+}
+.tourney-stance[data-revealed="true"] {
+  border-color: #82d6b388;
+  background: #142c27;
+}
+.tourney-stance p { margin: 0; line-height: 1.4; }
+.tourney-stance b { color: #ffe2a4; }
+.tourney-stance-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  width: fit-content;
+  font-size: .68rem;
+  font-weight: 700;
+  color: #e6c684;
+}
+.tourney-stance-badge.revealed { color: #96f0ca; }
+
+.tourney-breakdown {
+  display: grid;
+  gap: .3rem;
+  padding: .48rem .6rem;
+  border: 1px solid #7cd69f55;
+  border-radius: .42rem;
+  background: #132522;
+}
+.tourney-breakdown[data-won="false"] {
+  border-color: #f48e7955;
+  background: #271919;
+}
+.tourney-breakdown-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .3rem;
+  font-size: .76rem;
+  color: #f3e7ce;
+}
+.tourney-verdict[data-won="true"] { color: #96f0ca; font-weight: 700; }
+.tourney-verdict[data-won="false"] { color: #ffb9ab; font-weight: 700; }
+.tourney-factor-pills { display: flex; flex-wrap: wrap; gap: .26rem; }
+.tourney-factor {
+  padding: .06rem .42rem;
+  border-radius: 99px;
+  font-size: .69rem;
+  border: 1px solid #c3ae7c38;
+  background: #172325;
+  color: #d8ccb4;
+}
+.tourney-factor[data-sign="pos"] { border-color: #7cd69f66; color: #c4f6d7; background: #163329; }
+.tourney-factor[data-sign="neg"] { border-color: #f48e7966; color: #ffc5b8; background: #361d1b; }
+.tourney-factor[data-sign="gold"] { border-color: #f0c67888; color: #ffe5a6; background: #3b2d18; }
+
+.tourney-stratagem-box { display: grid; gap: .26rem; }
+.tourney-stratagem-note { margin: 0; font-size: .74rem; color: #d5c9b1; }
+.tourney-tactics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .42rem;
+}
+.tourney-tactic-btn {
+  display: grid;
+  justify-items: center;
+  gap: .12rem;
+  padding: .52rem .4rem;
+  border: 1px solid #b5a27c55;
+  border-radius: .44rem;
+  background: linear-gradient(180deg, #1d2a2b, #121b1e);
+  color: #f2e7cf;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+.tourney-tactic-btn strong { font: 700 .92rem/1.2 var(--font-display); }
+.tourney-tactic-btn small { font-size: .7rem; color: #c5b9a0; }
+.tourney-tactic-btn[data-recommended="true"] { border-color: #7cd69f88; }
+.tourney-tactic-btn[aria-pressed="true"] {
+  border-color: #f0c678;
+  background: linear-gradient(180deg, #43331c, #211c14);
+  color: #ffe8b5;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px #e5b95c2e;
+}
+
+@media (max-width: 680px) {
+  .tourney-arena { grid-template-columns: 1fr; }
+  .tourney-bracket { grid-template-columns: 1fr; }
+  .sect-outer-row { flex-wrap: wrap; }
+}
+

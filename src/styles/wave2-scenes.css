@@ -1,0 +1,837 @@
+/* ==========================================================================
+   《问鼎长生录》Wave 2 · 核心养成三巨头（洞府 · 丹房 · 藏剑阁）美学与手感样式
+   严格遵循 docs/specs/WAVE2_CORE_SCENES_POLISH_SPEC.md
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. 公共微件：器物升级微点 · 唯一鎏金守恒（工具坞开关态退暗描边）
+   -------------------------------------------------------------------------- */
+
+.sink-level-btn {
+  position: relative;
+}
+
+.sink-ready-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: wave2-dot-breathe 2.2s ease-in-out infinite;
+}
+
+.sink-ready-dot.is-jade {
+  background: #91e5c4;
+  box-shadow: 0 0 8px rgba(145, 229, 196, 0.85);
+}
+
+.sink-ready-dot.is-gold {
+  background: #f6cd86;
+  box-shadow: 0 0 8px rgba(246, 205, 134, 0.85);
+}
+
+.scene-tools .ink-action[aria-pressed="true"] {
+  background: rgba(110, 196, 168, 0.14);
+  border-color: #6ec4a8;
+  color: #91e5c4;
+  box-shadow: inset 0 0 10px rgba(110, 196, 168, 0.14);
+}
+
+/* --------------------------------------------------------------------------
+   1. 五方洞府（CavePanel）：去矩形外框 · 三档明暗 · 五行灵脉流光 · 磁吸落位
+   -------------------------------------------------------------------------- */
+
+.cave-stage .cave-board {
+  width: min(calc(100cqw - .3rem), calc(100cqh - 1.95rem), 28.5rem);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 14px;
+  background: radial-gradient(circle at 50% 50%, rgba(10, 18, 22, 0.28) 0%, rgba(10, 18, 22, 0.08) 72%, transparent 100%);
+  box-shadow: none;
+}
+
+.cave-stage .cave-board.has-cycle {
+  box-shadow: 0 0 34px rgba(246, 205, 134, 0.16);
+}
+
+.cave-stage .cave-grid {
+  width: 100%;
+  height: 100%;
+  grid-auto-rows: auto;
+  gap: 4px;
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cave-stage .cave-tile {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  border-radius: 7px;
+  overflow: hidden;
+  transition: transform 110ms cubic-bezier(0.22, 1.25, 0.36, 1), border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+/* 三档明暗：1) 空格压暗退后 */
+.cave-stage .cave-tile.is-empty {
+  background: rgba(12, 21, 25, 0.36);
+  border: 1px solid rgba(168, 150, 116, 0.14);
+  box-shadow: none;
+}
+
+.cave-stage .cave-tile.is-empty:hover {
+  background: rgba(18, 30, 35, 0.52);
+  border-color: rgba(168, 150, 116, 0.28);
+}
+
+.cave-stage .cave-tile.is-empty .cave-empty-mark {
+  color: #a89674;
+  opacity: 0.28;
+  transition: opacity 140ms ease, color 140ms ease;
+}
+
+.cave-stage .cave-tile.is-empty:hover .cave-empty-mark,
+.cave-stage .cave-tile.is-empty:focus-within .cave-empty-mark {
+  color: #d8c7a0;
+  opacity: 0.62;
+}
+
+/* 三档明暗：2) 地脉灵眼空位 */
+.cave-stage .cave-tile.is-leyline-empty {
+  border: 1px solid rgba(168, 150, 116, 0.24);
+  box-shadow: inset 0 0 14px rgba(110, 196, 168, 0.08);
+}
+
+/* 三档明暗：3) 已建建筑高对比突出 */
+.cave-stage .cave-tile.has-building {
+  background: rgba(14, 24, 30, 0.86);
+  border: 1px solid rgba(190, 172, 132, 0.36);
+  box-shadow: 0 3px 10px rgba(4, 9, 13, 0.42), inset 0 1px 0 rgba(255, 246, 224, 0.08);
+}
+
+.cave-stage .cave-tile.has-building .cave-level-badge {
+  left: auto;
+  right: .14rem;
+  bottom: .14rem;
+}
+
+.cave-stage .cave-tile.has-building:has(.cave-farm-meter) .cave-level-badge {
+  bottom: .26rem;
+}
+
+.cave-stage .cave-farm-meter {
+  position: absolute;
+  bottom: .08rem;
+  inset-inline: .24rem;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(8, 16, 20, 0.7);
+  z-index: 4;
+}
+
+.cave-stage .cave-farm-meter > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #6ec4a8, #91e5c4);
+}
+
+/* 五行大周天成阵：节点鎏金呼吸环 */
+.cave-stage .cave-tile.in-cycle {
+  border-color: rgba(246, 205, 134, 0.85);
+  box-shadow: 0 0 14px rgba(246, 205, 134, 0.34), inset 0 0 12px rgba(246, 205, 134, 0.2);
+  animation: wave2-cycle-halo 2.6s ease-in-out infinite alternate;
+}
+
+/* 拖拽磁吸高亮 + 240ms 青玉落位涟漪 */
+.cave-stage .cave-tile.is-drop-target {
+  transform: scale(1.04);
+  border-color: #91e5c4;
+  box-shadow: 0 0 16px rgba(110, 196, 168, 0.48), inset 0 0 14px rgba(110, 196, 168, 0.28);
+  z-index: 5;
+}
+
+.cave-stage .cave-tile.is-drop-invalid {
+  border-color: #f48e79;
+  box-shadow: inset 0 0 12px rgba(217, 107, 89, 0.45);
+}
+
+.cave-drop-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  border-radius: 50%;
+  border: 2px solid #91e5c4;
+  background: radial-gradient(circle, rgba(110, 196, 168, 0.42) 0%, transparent 72%);
+  transform: translate(-50%, -50%) scale(0.45);
+  pointer-events: none;
+  z-index: 6;
+  animation: wave2-cave-drop-ripple 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* SVG 五行灵脉连线层 */
+.cave-stage .cave-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.cave-links .cave-vein-base,
+.cave-links .cave-vein-flow {
+  fill: none;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.cave-links .cave-vein-base.generate,
+.cave-links .cave-vein-base.resonate {
+  stroke: #6ec4a8;
+  stroke-opacity: 0.46;
+  stroke-width: 2.8;
+  filter: drop-shadow(0 0 3px rgba(110, 196, 168, 0.55));
+}
+
+.cave-links .cave-vein-flow.generate,
+.cave-links .cave-vein-flow.resonate {
+  stroke: #91e5c4;
+  stroke-opacity: 0.92;
+  stroke-width: 1.75;
+  stroke-dasharray: 2.6 7.4;
+  animation: wave2-vein-flow 2.8s linear infinite;
+}
+
+.cave-links .cave-vein-base.counter {
+  stroke: #c49bff;
+  stroke-opacity: 0.72;
+  stroke-width: 1.65;
+  stroke-dasharray: 3.5 3.5;
+  filter: drop-shadow(0 0 2px rgba(244, 142, 121, 0.42));
+}
+
+.cave-links .cave-vein-node {
+  stroke: none;
+}
+
+.cave-links .cave-vein-node.generate,
+.cave-links .cave-vein-node.resonate {
+  fill: #91e5c4;
+  fill-opacity: 0.85;
+}
+
+.cave-links .cave-vein-node.counter {
+  fill: #f48e79;
+  fill-opacity: 0.76;
+}
+
+.cave-links .cave-vein.is-preview .cave-vein-base.generate,
+.cave-links .cave-vein.is-preview .cave-vein-base.resonate {
+  stroke-opacity: 0.78;
+  stroke-width: 3.4;
+}
+
+.cave-links .cave-vein.is-preview .cave-vein-flow {
+  stroke-opacity: 1;
+  stroke-width: 2.2;
+  animation-duration: 1.4s;
+}
+
+.cave-links .cave-vein.is-preview .cave-vein-base.counter {
+  stroke: #f48e79;
+  stroke-opacity: 0.92;
+}
+
+.cave-links .cave-vein.is-focused .cave-vein-base {
+  stroke-opacity: 0.72;
+}
+
+.cave-links .cave-cycle-base {
+  stroke: rgba(246, 205, 134, 0.52);
+  stroke-width: 2.2;
+}
+
+.cave-links .cave-cycle-flow {
+  stroke: #f6cd86;
+  stroke-opacity: 0.9;
+  stroke-width: 2;
+  stroke-dasharray: 5 18;
+  filter: drop-shadow(0 0 4px rgba(246, 205, 134, 0.65));
+}
+
+/* --------------------------------------------------------------------------
+   2. 控火丹房（AlchemyPanel & BronzeFurnace）：唯一鎏金守恒 · 火候张力 · 槽位降噪
+   -------------------------------------------------------------------------- */
+
+.furnace-vessel-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+/* 炉火三态平滑过渡：青玉 → 暖金 → 炽红/幽紫 */
+.furnace-art .furnace-heat-aura {
+  opacity: 0.24;
+  transition: opacity 240ms ease;
+}
+
+.furnace-art[data-heat="idle"] {
+  --furnace-heat-aura: #6ec4a8;
+}
+
+.furnace-art[data-heat="calm"] {
+  --furnace-heat-aura: #6ec4a8;
+}
+
+.furnace-art[data-heat="calm"] .furnace-heat-aura {
+  opacity: 0.54;
+}
+
+.furnace-art[data-heat="rising"] {
+  --furnace-heat-aura: #f6cd86;
+}
+
+.furnace-art[data-heat="rising"] .furnace-heat-aura {
+  opacity: 0.84;
+  animation: wave2-hearth-pulse 0.92s ease-in-out infinite alternate;
+}
+
+.furnace-art[data-heat="window"] {
+  --furnace-heat-aura: #f48e79;
+}
+
+.furnace-art[data-heat="window"][data-fire="demonic"] {
+  --furnace-heat-aura: #c49bff;
+}
+
+.furnace-art[data-heat="window"] .furnace-heat-aura {
+  opacity: 1;
+  animation: wave2-hearth-pulse 0.46s ease-in-out infinite alternate;
+}
+
+.furnace-art[data-heat="window"] svg {
+  filter: drop-shadow(0 0 14px rgba(244, 142, 121, 0.58));
+  animation: wave2-furnace-tremor 120ms ease-in-out infinite alternate;
+}
+
+.furnace-art[data-heat="window"][data-fire="demonic"] svg {
+  filter: drop-shadow(0 0 14px rgba(196, 155, 255, 0.62));
+}
+
+.furnace-altar[data-heat="rising"] .furnace-gauge > div {
+  background: linear-gradient(90deg, #6ec4a8 0%, #f6cd86 100%);
+}
+
+.furnace-altar[data-heat="window"] .furnace-gauge > div {
+  background: linear-gradient(90deg, #f6cd86 0%, #f48e79 100%);
+}
+
+.furnace-altar[data-heat="window"] .furnace-gauge > span {
+  width: 3px;
+  background: #fff1c4;
+  box-shadow: 0 0 10px #f6cd86, 0 0 4px #fff1c4;
+}
+
+/* 压炉成功 280ms 镇焰墨晕扩散环 + 成丹回声 */
+.furnace-suppress-ring {
+  position: absolute;
+  left: 50%;
+  top: 54%;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 2.5px solid #f6cd86;
+  box-shadow: 0 0 20px rgba(246, 205, 134, 0.65), inset 0 0 16px rgba(110, 196, 168, 0.36);
+  transform: translate(-50%, -50%) scale(0.45);
+  pointer-events: none;
+  z-index: 6;
+  animation: wave2-suppress-ring 280ms cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+}
+
+.furnace-suppress-echo {
+  position: absolute;
+  left: 50%;
+  top: 10%;
+  transform: translateX(-50%);
+  padding: 5px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 205, 134, 0.68);
+  background: rgba(12, 20, 24, 0.92);
+  color: #fae4b8;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 7;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  animation: wave2-echo-rise 1700ms ease forwards;
+}
+
+/* 异火与战备丹三槽降噪 */
+.furnace-v5-slots .item-tile.is-slot-empty {
+  opacity: 0.62;
+  border-color: rgba(168, 150, 116, 0.2);
+  transition: opacity 140ms ease, border-color 140ms ease;
+}
+
+.furnace-v5-slots .item-tile.is-slot-empty:hover,
+.furnace-v5-slots .item-tile.is-slot-empty:focus-visible {
+  opacity: 0.9;
+}
+
+.furnace-v5-slots .item-tile.is-slot-lit.is-fire-slot {
+  opacity: 1;
+  border-color: rgba(246, 205, 134, 0.74);
+  box-shadow: 0 0 12px rgba(246, 205, 134, 0.24), inset 0 0 10px rgba(196, 155, 255, 0.16);
+}
+
+.furnace-v5-slots .item-tile.is-slot-lit.is-pill-slot {
+  opacity: 1;
+  border-color: rgba(110, 196, 168, 0.74);
+  box-shadow: 0 0 12px rgba(110, 196, 168, 0.24), inset 0 0 10px rgba(110, 196, 168, 0.14);
+}
+
+/* 彻底清除「文火温炉 自动」实心鎏金竞争，改为暗底青玉亮边 + 静谧呼吸圆点 */
+.furnace-actions .furnace-auto-btn[aria-pressed="true"] {
+  background: rgba(110, 196, 168, 0.14);
+  border: 1.5px solid #6ec4a8;
+  color: #91e5c4;
+  box-shadow: inset 0 0 10px rgba(110, 196, 168, 0.14);
+}
+
+.furnace-actions .furnace-auto-btn.is-auto-paused[aria-pressed="true"] {
+  background: rgba(168, 150, 116, 0.14);
+  border: 1.5px solid rgba(214, 184, 124, 0.58);
+  color: #dcc59a;
+  box-shadow: none;
+}
+
+.furnace-auto-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #91e5c4;
+  box-shadow: 0 0 8px rgba(145, 229, 196, 0.85);
+  flex-shrink: 0;
+  animation: wave2-dot-breathe 2.2s ease-in-out infinite;
+}
+
+.furnace-actions .furnace-suppress-btn.furnace-qte {
+  background: linear-gradient(180deg, #f6cd86, #e5b95c);
+  border: 1px solid #fae1a8;
+  color: #17140d;
+  font-weight: 700;
+  box-shadow: 0 0 18px rgba(246, 205, 134, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   3. 藏剑阁（GearPanel）：拆除双大黑框 · 剑台主舞台 · 手机端零横滚零裁切
+   -------------------------------------------------------------------------- */
+
+.gear-stage {
+  min-width: 0;
+  gap: 8px;
+}
+
+/* 顶部无框流派胶囊行 + 1行精简青玉微语 */
+.gear-focus-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.gear-focus-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.gear-focus-whisper {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  color: #91e5c4;
+  font-size: 0.76rem;
+  line-height: 1.3;
+}
+
+.gear-focus-whisper svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.gear-focus-whisper span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gear-focus-whisper.is-ready {
+  color: #f6cd86;
+}
+
+/* 兵形徽标与套装共鸣置顶同行 */
+.gear-loadout-zone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gear-aura-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.gear-form-seal {
+  min-height: 28px;
+  padding: 2px 10px;
+  font-size: 0.74rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.gear-slot-unlock-tag {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 9px;
+  border: 1px dashed rgba(168, 150, 116, 0.28);
+  border-radius: 999px;
+  color: #9f9686;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* 穿戴阵去外盒：以极淡底晕托起居中两排器物槽 */
+.loadout-rack.gear-v6-rack {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 6px 0 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(168, 150, 116, 0.16);
+  border-radius: 0;
+  background: radial-gradient(ellipse at 50% 44%, rgba(22, 34, 38, 0.34) 0%, rgba(12, 18, 24, 0.08) 68%, transparent 100%);
+}
+
+.gear-v6-rack .gear-five-slots {
+  display: grid;
+  grid-template-columns: repeat(var(--slot-count, 4), minmax(0, 5.2rem));
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.gear-v6-rack .gear-tech-slots {
+  display: grid;
+  grid-template-columns: repeat(var(--tech-count, 3), minmax(0, 5.2rem));
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.gear-v6-rack .gear-seat {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+}
+
+.gear-v6-rack .item-tile,
+.gear-v6-rack .empty-slot {
+  width: 100%;
+  min-width: 0;
+  min-height: 4.35rem;
+  --tile-glyph: 2.1rem;
+}
+
+/* 宝库筛选带：模式固定左侧 + 分类筛选右缘渐隐防裁切 */
+.gear-library-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding-block: 2px;
+}
+
+.gear-library-modes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.gear-filter-scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.gear-filter-scroll {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.gear-filter-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.gear-filter-scroll > button {
+  flex: 0 0 auto;
+}
+
+/* 底部工具坞「炼魄」钮状态分化 */
+.gear-bulk-dissolve {
+  font-size: 0.78rem;
+}
+
+.gear-bulk-dissolve.has-minor-relics {
+  border-color: rgba(110, 196, 168, 0.74);
+  background: rgba(110, 196, 168, 0.12);
+  color: #91e5c4;
+}
+
+.gear-bulk-dissolve:disabled {
+  opacity: 0.46;
+}
+
+@media (max-width: 44rem) {
+  .gear-focus-bar {
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .gear-aura-strip {
+    gap: 5px;
+  }
+
+  .gear-form-seal {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+  }
+
+  .gear-slot-unlock-tag {
+    font-size: 0.68rem;
+    padding: 2px 8px;
+  }
+
+  .loadout-rack.gear-v6-rack {
+    gap: 8px;
+    padding: 4px 0 8px;
+  }
+
+  .gear-v6-rack .gear-five-slots {
+    grid-template-columns: repeat(var(--slot-count, 4), minmax(0, 5.4rem));
+    gap: 6px;
+    padding-inline: 2px;
+  }
+
+  .gear-v6-rack .gear-tech-slots {
+    grid-template-columns: repeat(var(--tech-count, 3), minmax(0, 5.2rem));
+    gap: 6px;
+    padding-inline: 2px;
+  }
+
+  .gear-v6-rack .item-tile,
+  .gear-v6-rack .empty-slot {
+    min-height: 4.2rem;
+    height: 4.2rem;
+    --tile-glyph: 1.65rem;
+    padding-inline: 2px;
+  }
+
+  .gear-v6-rack .item-name {
+    white-space: normal;
+    overflow: visible;
+    font-size: 0.64rem;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+
+  .gear-v6-rack .item-badge {
+    font-size: 0.58rem;
+    line-height: 1.1;
+  }
+}
+
+@media (max-width: 560px) {
+  .gear-filter-scroll {
+    padding-right: 18px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  }
+
+  .gear-mode-pill,
+  .gear-filter-pill {
+    min-height: 36px;
+    padding-inline: 10px;
+  }
+
+  .gear-set-pill,
+  .gear-combo-pill {
+    min-height: 36px;
+    padding-inline: 9px;
+  }
+
+  .game-scene[data-scene="gear"] .scene-tools {
+    gap: 5px;
+  }
+
+  .game-scene[data-scene="gear"] .scene-tools .ink-action {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 0.74rem;
+    gap: 4px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. 关键帧与减少动态效果降级（严格遵循 100ms~280ms 微动效与无障碍规范）
+   -------------------------------------------------------------------------- */
+
+@keyframes wave2-dot-breathe {
+  0%, 100% { opacity: 0.62; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes wave2-vein-flow {
+  from { stroke-dashoffset: 10; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes wave2-cycle-halo {
+  from { box-shadow: 0 0 10px rgba(246, 205, 134, 0.24), inset 0 0 8px rgba(246, 205, 134, 0.14); }
+  to { box-shadow: 0 0 18px rgba(246, 205, 134, 0.44), inset 0 0 14px rgba(246, 205, 134, 0.28); }
+}
+
+@keyframes wave2-cave-drop-ripple {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.8);
+  }
+}
+
+@keyframes wave2-hearth-pulse {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
+}
+
+@keyframes wave2-furnace-tremor {
+  from { transform: translate(-1.2px, 0.35px); }
+  to { transform: translate(1.2px, -0.35px); }
+}
+
+@keyframes wave2-suppress-ring {
+  0% {
+    opacity: 0.96;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(3.2);
+  }
+}
+
+@keyframes wave2-echo-rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -4px);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sink-ready-dot,
+  .furnace-auto-dot,
+  .cave-stage .cave-tile.in-cycle,
+  .cave-links .cave-vein-flow,
+  .cave-drop-ripple,
+  .furnace-art .furnace-heat-aura,
+  .furnace-art[data-heat="window"] svg,
+  .furnace-suppress-ring,
+  .furnace-suppress-echo {
+    animation: none !important;
+  }
+
+  .cave-links .cave-vein-flow.generate,
+  .cave-links .cave-vein-flow.resonate {
+    stroke-dasharray: none;
+    stroke-opacity: 0.78;
+  }
+
+  .cave-stage .cave-tile.is-drop-target {
+    transform: none;
+  }
+}
+
+/* Sword bindings and equipped seals keep their selected state without competing with the primary action. */
+[data-sheet="gear:sword-spirits"] .ink-action[aria-pressed="true"],
+[data-sheet^="shell:dao:"] .singularity-seal-grid .ink-action[aria-pressed="true"] {
+  color: var(--ink-gold);
+  background: var(--ink-paper);
+  border-color: var(--ink-gold);
+}
+
+.furnace-reserve { text-align:center; color:#a2dfc9; font-size:.8rem; }
+.gear-library-modes { flex-shrink:1; min-width:0; }
+@media (max-width: 660px) {
+  .gear-library-bar { flex-wrap:wrap; }
+  .gear-library-bar .gear-bar-sep { display:none; }
+  .gear-library-bar .gear-filter-scroll-wrap { flex:1 0 100%; }
+  .gear-library-modes > button { flex-shrink:0; }
+  .gear-library-modes > :nth-child(3) { font-size:.72rem; line-height:1.3; }
+}

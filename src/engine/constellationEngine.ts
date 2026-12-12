@@ -1,5 +1,5 @@
 import { verifyDaoClue } from './daoLadderEngine';
-import { singularityActive } from '../data/singularities';
+import { activeSealRelease } from './daoLadderEngine';
 import { starExtensionsUnlocked } from './progressionUnlocks';
 import { CONSTELLATIONS, CONSTELLATION_MAP, CONSTELLATION_POINT_COST, type ConstellationId } from '../data/constellations';
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../data/starCores';
@@ -91,7 +91,7 @@ export function palaceAmplification(state: GameState, palace: TalentBranch) {
 
 export function constellationCombat(state: GameState, overflowCrit: number, formationCount: number) {
   const active = (id: ConstellationId) => hasConstellation(state, id);
-  const pace = (hasStarCore(state, 'constellation_core') ? 1.45 : 1) * (singularityActive(state, 'talent_sovereign') ? 2 : 1);
+  const pace = (hasStarCore(state, 'constellation_core') ? 1.45 : 1) * (1 + activeSealRelease(state, 'talent_sovereign'));
   return {
     swordRainInterval: active('pojun') ? 8 / pace : 0,
     freezeInterval: active('taiyin') ? 14 / pace : 0,

@@ -69,6 +69,8 @@ export function RefiningPanel() {
           >
             <InkGlyph {...relicGlyph(relic)} />
             <strong>{relic.name}</strong>
+            <small>{tier.name} · 铭文 ×{tier.strength} · {state.spirit < cost.minSpirit
+              ? '缺 ' + Math.ceil(cost.minSpirit - state.spirit) + ' 神识' : formatNumber(cost.stones) + ' 灵石或 ' + cost.karma + ' 业障'}</small>
             <span className={`ink-tag ${original?.id === 'set_wildcard' ? 'ink-tag-gold' : ''}`}>
               {original
                 ? `${INSCRIPTION_MAP[original.id].name}${original.id === 'set_wildcard' ? ' · 套装三成四' : ''}`

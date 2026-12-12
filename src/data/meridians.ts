@@ -22,10 +22,10 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     id: 'qi_1',
     name: '灵海穴',
     branch: 'qi',
-    x: 24,
+    x: 17,
     y: 66,
     parents: ['dantian'],
-    qiCost: 35,
+    qiCost: 140,
     description: '吐纳效率显著提升。',
     modifiers: [{ id: 'm_qi1', source: '灵海穴', stat: 'qiPerSec', bucket: 'flat', value: 6 }],
   },
@@ -33,10 +33,10 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     id: 'qi_2',
     name: '涌泉脉',
     branch: 'qi',
-    x: 20,
+    x: 17,
     y: 40,
     parents: ['qi_1'],
-    qiCost: 140,
+    qiCost: 560,
     description: '灵气流速额外增加 +45%。',
     modifiers: [{ id: 'm_qi2', source: '涌泉脉', stat: 'qiPerSec', bucket: 'additive', value: 0.45 }],
   },
@@ -48,7 +48,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 62,
     parents: ['dantian'],
-    qiCost: 45,
+    qiCost: 180,
     description: '飞剑基础威力 +8，并凝聚第 2 柄灵剑。',
     modifiers: [
       { id: 'm_sw1_d', source: '剑骨穴', stat: 'swordDamage', bucket: 'flat', value: 8 },
@@ -62,7 +62,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 38,
     parents: ['sword_1'],
-    qiCost: 180,
+    qiCost: 720,
     description: '飞剑攻速 +30%，暴击率 +10%。',
     modifiers: [
       { id: 'm_sw2_s', source: '锋芒脉', stat: 'swordAttackSpeed', bucket: 'additive', value: 0.3 },
@@ -74,10 +74,10 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     id: 'spirit_1',
     name: '印堂穴',
     branch: 'spirit',
-    x: 76,
+    x: 83,
     y: 66,
     parents: ['dantian'],
-    qiCost: 40,
+    qiCost: 160,
     description: '开启神识温养，神识回复 +1.5/s，上限 +25。',
     modifiers: [
       { id: 'm_sp1_r', source: '印堂穴', stat: 'spiritPerSec', bucket: 'flat', value: 1.5 },
@@ -88,10 +88,10 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     id: 'spirit_2',
     name: '泥丸宫',
     branch: 'spirit',
-    x: 80,
+    x: 83,
     y: 40,
     parents: ['spirit_1'],
-    qiCost: 160,
+    qiCost: 640,
     description: '神识底蕴 +60，炼丹品质与神识压炉效率提升。',
     modifiers: [
       { id: 'm_sp2_m', source: '泥丸宫', stat: 'spiritMax', bucket: 'flat', value: 60 },
@@ -106,7 +106,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     x: 50,
     y: 16,
     parents: ['qi_2', 'sword_2', 'spirit_2'],
-    qiCost: 320,
+    qiCost: 1280,
     description: '三脉贯通成小周天闭环！全灵气产出独立 ×1.6，飞剑伤害 ×1.35（筑基必备）。',
     modifiers: [
       { id: 'm_cyc_q', source: '小周天闭环', stat: 'qiPerSec', bucket: 'more', value: 1.6 },
@@ -114,7 +114,7 @@ export const MERIDIAN_NODES: MeridianNodeConfig[] = [
     ],
   },
   {
-    id: 'mingmen', name: '命门穴', branch: 'cycle', x: 70, y: 16, parents: ['small_cycle'], qiCost: 460,
+    id: 'mingmen', name: '命门穴', branch: 'cycle', x: 83, y: 16, parents: ['small_cycle'], qiCost: 1840,
     description: '小周天后开命门，补益护体根骨。', modifiers: [],
   },
 ];
@@ -138,7 +138,7 @@ const EXTRA_ROWS: readonly MeridianRow[] = [
 
 function expandedMeridians(rows: readonly MeridianRow[], realm: number, group: 'regular' | 'extraordinary') {
   return rows.map(([id, name, qiCost, attribute, stat, value, parents], i) => ({
-    id, name, qiCost, parents, attribute, realm, group, branch: 'cycle' as const,
+    id, name, qiCost: qiCost * (group === 'regular' ? 3 : 4), parents, attribute, realm, group, branch: 'cycle' as const,
     x: 25 + i % 2 * 50, y: 82 - Math.floor(i / 2) * 28,
     description: '贯通后增强对应六维与经脉流转。',
     modifiers: [{ id, source: name, stat, value, bucket: 'more' as const }],

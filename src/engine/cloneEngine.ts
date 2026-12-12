@@ -16,7 +16,7 @@ import { legacyUnsealScale, scaleBonus } from './phantomEngine';
 import { collectSpiritFire } from './alchemyEngine';
 
 export function createCloneState(): CloneState {
-  return { slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
+  return { overflowTrips: 0, memoirs: 0, memoirExchanges: 0, urgentNotice: null, slots: Array.from({ length: 3 }, () => ({ job: 'idle', progressSec: 0, cycles: 0 })), trips: 0, notices: [], fragments: 0 };
 }
 
 export function emptyCloneReport(): CloneReport {
@@ -58,7 +58,7 @@ export function journeyForTrip(serial: number) {
   return serial % 3 === 0 ? auctions[(auctionsHeld - 1) % auctions.length] : tours[(serial - auctionsHeld - 1) % tours.length];
 }
 
-export function advanceClones(state: GameState, elapsedSec: number, dropMultiplier: number, random = Math.random) {
+export function advanceClones(state: GameState, elapsedSec: number, dropMultiplier: number, random = Math.random, travelRate = 1) {
   const report = emptyCloneReport();
   const nextState: Partial<GameState> = {};
   const capacity = cloneCapacity(state);
@@ -74,7 +74,7 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     const interval = CLONE_JOBS[slot.job].seconds;
     if (index >= capacity || !interval || (slot.job === 'tower' && wave <= 0)) return slot;
     changed = true;
-    const elapsed = slot.progressSec + elapsedSec * cloneJobSpeed(state, slot.job);
+    const elapsed = slot.progressSec + elapsedSec * cloneJobSpeed(state, slot.job) * (slot.job === 'travel' ? travelRate : 1);
     const completed = Math.floor((elapsed + 1e-7) / interval);
     if (seekTokens) tokens += Math.floor((slot.cycles + completed) / 6) - Math.floor(slot.cycles / 6);
     if (slot.job === 'travel') {
@@ -98,6 +98,8 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
   if (!changed) return { report, nextState };
 
   const notices = [...state.clones.notices];
+  let { overflowTrips, urgentNotice } = state.clones;
+  const beforeOverflow = overflowTrips;
   const giftEvery = lawRules(state).travelGiftEvery;
   for (let i = 1; i <= report.trips; i++) {
     const serial = state.clones.trips + i;
@@ -108,7 +110,14 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
       Object.assign(nextState, recordLawProof(state, ['return_journey']));
     }
     if (state.ascensionCount && serial % 4 === 0) addHerb(serial % 8 === 4 ? 'immortal_peach' : 'chaos_tea');
-    if (notices.length >= MAX_JOURNEY_NOTICES) continue;
+    if (notices.length >= MAX_JOURNEY_NOTICES) {
+      overflowTrips++;
+      if (overflowTrips % 12 === 0) {
+        const event = auctions[(Math.floor(overflowTrips / 12) - 1) % auctions.length];
+        urgentNotice = { serial, eventId: event.id };
+      }
+      continue;
+    }
     const event = journeyForTrip(serial);
     if (!state.rescueEvent && !nextState.rescueEvent && event.id === 'robber_pass' && state.bestTowerWave >= 20 && random() < .24) {
       nextState.rescueEvent = { source: 'clones', serial };
@@ -117,7 +126,8 @@ export function advanceClones(state: GameState, elapsedSec: number, dropMultipli
     report.notices.push(nextState.rescueEvent?.source === 'clones' && nextState.rescueEvent.serial === serial
       ? '断潮古渡求援' : event.name);
   }
-  nextState.clones = { slots, trips: state.clones.trips + report.trips, notices, fragments: state.clones.fragments + report.fragments };
+  nextState.clones = { ...state.clones, slots, overflowTrips, urgentNotice,
+    memoirs: state.clones.memoirs + Math.floor(overflowTrips / 3) - Math.floor(beforeOverflow / 3), trips: state.clones.trips + report.trips, notices, fragments: state.clones.fragments + report.fragments };
   if (tokens) nextState.immortalSeekTokens = state.immortalSeekTokens + tokens;
   if (report.stones) nextState.spiritStones = state.spiritStones + report.stones;
   if (Object.keys(report.herbs).length) {
@@ -162,10 +172,12 @@ function creditReward(state: GameState, reward: JourneyReward, cost: number, cod
 export function resolveJourney(state: GameState, serial: JourneyNotice['serial'], decision: JourneyDecision): { nextState: Partial<GameState>; text: string } | null {
   if (!cloneCapacity(state)) return null;
   if (state.rescueEvent?.source === 'clones' && state.rescueEvent.serial === serial) return null;
-  const notice = state.clones.notices.find((item) => item.serial === serial);
+  const notice = state.clones.notices.find((item) => item.serial === serial) ??
+    (state.clones.urgentNotice?.serial === serial ? state.clones.urgentNotice : null);
   if (!notice) return null;
   const event = JOURNEY_MAP[notice.eventId];
-  const clones = { ...state.clones, notices: state.clones.notices.filter((item) => item.serial !== serial) };
+  const clones = { ...state.clones, notices: state.clones.notices.filter((item) => item.serial !== serial),
+    urgentNotice: state.clones.urgentNotice === notice ? null : state.clones.urgentNotice };
   if ('pass' in decision) return { nextState: { clones }, text: `辞去【${event.name}】。` };
 
   let reward: JourneyReward;
@@ -206,4 +218,16 @@ export function forgeFragmentRelic(state: GameState) {
     ...collectRelics(state, [FRAGMENT_RELIC]),
     clones: { ...state.clones, fragments: state.clones.fragments - FRAGMENTS_PER_RELIC },
   };
+}
+
+export function memoirExchangeCost(state: GameState) {
+  return Math.ceil(4 + .55 * state.clones.memoirExchanges);
+}
+
+export function exchangeTravelMemoirs(state: GameState, reward: 'refresh' | 'herbs') {
+  const cost = memoirExchangeCost(state);
+  if (state.clones.memoirs < cost) return null;
+  const clones = { ...state.clones, memoirs: state.clones.memoirs - cost, memoirExchanges: state.clones.memoirExchanges + 1 };
+  if (reward === 'refresh') return { clones, bazaar: { ...state.bazaar, freeRerolls: state.bazaar.freeRerolls + 1 } };
+  return { clones, herbs: { ...state.herbs, ancient_star_lotus: (state.herbs.ancient_star_lotus ?? 0) + 2 } };
 }

@@ -74,6 +74,7 @@ export interface DuelPlayerStats {
   swordTrueFraction?: number;
   swordApex?: boolean;
   bodyApex?: boolean;
+  swordDao?: import('../../types/modifiers').DerivedStats['swordDao'];
   singularities?: import('../../types/modifiers').DerivedStats['singularities'];
   chief?: import('../../types/modifiers').DerivedStats['chief'];
   gear?: import('../../types/modifiers').DerivedStats['gear'];
@@ -182,12 +183,16 @@ export interface DuelView {
 
 export interface DuelOptions {
   initialHp?: number;
+  manualOnly?: boolean;
   initialRage?: number;
   forbidUltimate?: boolean;
   oneSwordDuel?: boolean;
   twinPartner?: { name: string; hp: number; damage: number };
+  closedExam?: { gap: number; examCost: number; examWindow: number; peer: boolean };
   onStart?: () => BattleMedicine | undefined;
-  onEnd?: (result: DuelResult) => void;
+  onEnd?: (result: DuelResult, proof?: { hpFraction: number; manualCounters: number }) => void;
+  bossInsight?: ReturnType<typeof import('../sinkEngine').bossInsightBonuses>;
+  onSpendBossIntent?: (stacks: number) => void;
   onHud?: (hud: DuelHud) => void;
   onParry?: () => void;
   onDaoMoment?: (moment: DaoCombatMoment) => void;
@@ -272,6 +277,16 @@ export class DuelEngine {
   private manualDash = false;
   private manualParry = false;
   private manualThunder = false;
+  private manualCounters = 0;
+  private examManualHit = false;
+  private examPhaseCounters = 0;
+  private examPhaseGuardUntil = 0;
+  private lastSwordPulse = -Infinity;
+  private swordWardUntil = 0;
+  private lastSwordUltimate = -Infinity;
+  private swordThunderCharges = 0;
+  private swordBloodHealed = false;
+  private firstPoiseBroken = false;
   private parryCooldown = 0;
   private parryTimeLeft = 0;
   private poise = MAX_POISE;
@@ -309,6 +324,7 @@ export class DuelEngine {
   private formGuardUntil = 0;
   private formSalvoUntil = 0;
   private formIntent = 0;
+  private bossIntentPending = 0;
   private thunderCrits = 0;
   private formTribulation = -Infinity;
   private formCloudUntil = 0;
@@ -353,12 +369,13 @@ export class DuelEngine {
 
   constructor(challenger: DuelOpponent, private readonly stats: DuelPlayerStats,
     private readonly options: DuelOptions = {}) {
+    this.swordThunderCharges = stats.swordDao?.thunderCharges ?? 0;
     this.arena = new DuelArena(challenger.arenaMechanic);
     this.boons = new Set(stats.gauntletBoons ?? []);
     this.maxPoise = challenger.schoolRule === 'vajra_bell' ? MAX_POISE * 1.5 : MAX_POISE;
     this.poise = this.maxPoise;
     const baseSkill = DUEL_STYLE_SKILLS[stats.primaryStyle];
-    const cdMult = this.boons.has('quick_skill') ? .5 : 1;
+    const cdMult = (this.boons.has('quick_skill') ? .5 : 1) * (options.closedExam?.examCost ?? 1);
     this.skill = stats.techCombat?.apexSkillName && stats.techCombat.apexStyle === stats.primaryStyle
       ? { name: stats.techCombat.apexSkillName, cooldown: baseSkill.cooldown * cdMult }
       : { ...baseSkill, cooldown: baseSkill.cooldown * cdMult };
@@ -426,6 +443,7 @@ export class DuelEngine {
   stop() {
     setBattleActive(this, false);
     if (!this.ctx) return;
+    this.spendBossIntent();
     cancelAnimationFrame(this.frameId);
     this.resizeObserver?.disconnect();
     const { canvas } = this.ctx;
@@ -461,7 +479,7 @@ export class DuelEngine {
   }
 
   setAssist(enabled: boolean) {
-    this.assisted = enabled;
+    this.assisted = enabled && !this.options.manualOnly;
     this.assistIn = 0;
     this.assistPoint = null;
   }
@@ -498,6 +516,11 @@ export class DuelEngine {
     const tech = this.stats.techCombat;
     const apex = tech?.apexStyle === this.stats.primaryStyle ? tech.apexFlags : null;
     const poiseBonus = 1 + (apex?.poiseBonus ?? 0);
+    if (manual && this.swordThunderCharges > 0) {
+      this.swordThunderCharges--;
+      this.rage = Math.min(100, this.rage + 15);
+    }
+    if (manual && apex && tech?.swordApexBranch === 'b') this.rage = Math.min(100, this.rage + 10 * tech.apexRelease);
     const perks = this.stats.schoolPerks;
     const skillHeal = (tech?.healOnSkill ?? 0) + (perks?.baicaoSkillHeal ?? 0);
     if (skillHeal) this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * skillHeal);
@@ -556,9 +579,9 @@ export class DuelEngine {
 
   triggerParry(manual = true): boolean {
     if (this.paused || this.result || this.sealShatterLeft || this.parryCooldown > 0 || this.dashTimeLeft > 0) return false;
-    this.parryTimeLeft = PARRY_WINDOW;
+    this.parryTimeLeft = this.options.closedExam?.examWindow ?? PARRY_WINDOW;
     this.manualParry = manual;
-    this.parryCooldown = DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1);
+    this.parryCooldown = DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1) * (this.options.closedExam?.examCost ?? 1);
     return true;
   }
 
@@ -584,6 +607,11 @@ export class DuelEngine {
     this.damageOpponent(damage * (this.reflectTimeLeft > 0 && !this.medicine.pierce ? .5 : 1),
       { tone: 'critical', poise: interrupted ? .30 : .10, manual });
     if (before > this.opponent.hp) {
+      const refund = this.stats.swordDao?.ultimateReturn ?? 0;
+      if (manual && refund && this.elapsed - this.lastSwordUltimate >= 4) {
+        this.lastSwordUltimate = this.elapsed;
+        this.formIntent += Math.ceil(3 * refund);
+      }
       this.witness('ultimate');
       if (this.stats.stars?.ultimatePower) this.witness('star');
     }
@@ -715,6 +743,8 @@ export class DuelEngine {
   private beginCombat() {
     if (this.started) return;
     this.started = true;
+    this.bossIntentPending = this.options.bossInsight?.intentStacks ?? 0;
+    this.formIntent += this.bossIntentPending;
     this.medicine = this.options.onStart?.() ?? NO_MEDICINE;
     if (this.medicine.focus) this.rage = 100;
     const initShield = Math.max(
@@ -1182,7 +1212,7 @@ export class DuelEngine {
     this.turn++;
     if (plan.blinkTo) this.queueGlide(plan.blinkTo);
     if (id === 'thunder_pillars') this.rodsLeft = plan.windup + 2.35;
-    this.cast = { id, plan, left: plan.windup };
+    this.cast = { id, plan, left: plan.windup + (this.options.bossInsight?.warning ?? 0) };
   }
 
   private activateHazards(hazards: NonNullable<DuelPatternPlan['hazards']>) {
@@ -1874,9 +1904,10 @@ export class DuelEngine {
   }
 
   private parryAttack(damage: number, origin: DuelPoint) {
+    if (this.manualParry) this.manualCounters++;
     inkSynth.playParry();
     this.parryTimeLeft = 0;
-    this.parryCooldown = (DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1)) / 2;
+    this.parryCooldown = (DUEL_PARRY_COOLDOWN * (this.stats.techCombat?.parryCdMult ?? 1) * (this.options.closedExam?.examCost ?? 1)) / 2;
     this.masteryAcc += 6;
     if (this.breakGrandmasterSeal('sword_aura', this.manualParry)) {
       this.options.onParry?.();
@@ -1997,7 +2028,7 @@ export class DuelEngine {
   }
 
   private damageOpponent(damage: number, { tone = 'normal', source = this.player, poison = 0, poise = 0, execute = 0, trueDamage = false, manual = false, techniqueLink = false }: BossImpact = {}) {
-    if (this.result || this.sealShatterLeft || damage <= 0) return;
+    if (this.result || this.sealShatterLeft || this.elapsed < this.examPhaseGuardUntil || damage <= 0) return;
     if (this.opponent.hp === 0) {
       const twin = this.turrets.find(({ kind }) => kind === 'twin')!;
       this.damageSummon(twin, damage * this.damageBonus, tone);
@@ -2007,7 +2038,11 @@ export class DuelEngine {
     this.firstStrike = false;
     const wasSealed = this.sealActive;
     const sealFloor = this.challenger.grandmasterSeal ? this.challenger.maxHp * GRANDMASTER_SEAL_HP : 0;
-    const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2 : sealFloor;
+    const exam = this.options.closedExam;
+    if (exam && manual) this.examManualHit = true;
+    const examUnproven = exam && (!this.examManualHit || this.manualCounters - this.examPhaseCounters < (this.phase === 2 ? exam.gap : 0));
+    const floor = this.phase === 1 && this.challenger.forceAwakening ? this.challenger.maxHp / 2
+      : Math.max(sealFloor, examUnproven ? 1 : 0);
     const field = this.field;
     const poisoned = field?.kind === 'poison' && distance(field, this.opponent) <= field.radius + ENEMY_RADIUS;
     const vulnerability = this.poisonExposure > 0 ? 1.35 : poisoned ? 1.25 : 1;
@@ -2019,15 +2054,18 @@ export class DuelEngine {
     } else if (this.challenger.schoolRule === 'array_nodes' && this.arrayNodeCount > 0) {
       ruleFactor = .40;
     }
-    const damageTaken = damage * this.damageBonus * opening * ruleFactor * (trueDamage ? 1 : this.daoPressure.damageTaken * vulnerability) *
+    const wardBreak = this.elapsed < this.swordWardUntil && !exam?.peer ? this.stats.swordDao?.wardBreak ?? 0 : 0;
+    const wardFactor = this.daoPressure.damageTaken + (1 - this.daoPressure.damageTaken) * wardBreak;
+    const damageTaken = damage * this.damageBonus * opening * ruleFactor * (trueDamage ? 1 :
+      wardFactor * vulnerability / (this.options.bossInsight?.resistance ?? 1)) *
       (1 + (this.stats.style?.affixHunter ?? 0) + (this.stats.gear?.spiritHunter ?? 0));
     const before = this.opponent.hp;
     const healthBand = this.challenger.daoPressureTier === 3 && this.challenger.forceAwakening
       ? this.challenger.maxHp * .14 : Infinity;
     this.opponent.hp = Math.max(floor, before - Math.min(healthBand, damageTaken));
-    if (!floor && execute && this.opponent.hp < this.challenger.maxHp * execute) {
+    if (!floor && (!exam || this.phase === 2 && manual) && execute && this.opponent.hp < this.challenger.maxHp * execute) {
       this.opponent.hp = 0;
-    } else if (!floor && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) {
+    } else if (!floor && (!exam || this.phase === 2 && manual) && this.opponent.hp < this.challenger.maxHp * (this.stats.gear?.execution ?? 0)) {
       this.opponent.hp *= 1 - this.daoPressure.damageTaken;
     }
     if (sealFloor && this.opponent.hp === sealFloor && !this.sealActive) {
@@ -2062,13 +2100,26 @@ export class DuelEngine {
         this.hazards.length = 0;
         this.strikes = null;
       }
-    } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2) {
+    } else if (this.phase === 1 && this.opponent.hp <= this.challenger.maxHp / 2 && !examUnproven) {
       this.phase = 2;
+      if (exam) {
+        this.examManualHit = false;
+        this.examPhaseCounters = this.manualCounters;
+        this.examPhaseGuardUntil = this.elapsed + 1.75;
+        this.swordWardUntil = 0;
+      }
       this.dialogueTimeLeft = 2.6;
       this.patternIn = Math.min(this.patternIn, .7);
       this.blinkIn = Math.min(this.blinkIn, 1.4);
     }
-    if (this.opponent.hp > 0) this.depletePoise(poise, manual && (!this.sealActive || wasSealed));
+    if (this.opponent.hp > 0 && this.elapsed >= this.examPhaseGuardUntil) {
+      const sword = this.stats.swordDao;
+      const pulse = manual && sword?.breaker && this.elapsed - this.lastSwordPulse >= .65;
+      if (pulse) this.lastSwordPulse = this.elapsed;
+      const apexPoise = manual && techniqueLink && this.stats.techCombat?.swordApexBranch === 'a' ? .10 * this.stats.techCombat.apexRelease : 0;
+      const thunderPoise = manual && tone === 'thunder' && sword?.thunder ? .035 : 0;
+      this.depletePoise(poise + apexPoise + thunderPoise + (pulse ? .18 : 0), manual && (!this.sealActive || wasSealed));
+    }
   }
 
   private depletePoise(fraction: number, manual = false) {
@@ -2076,10 +2127,21 @@ export class DuelEngine {
     const lowHpPoise = this.boons.has('low_hp_poise') && this.player.hp < this.stats.maxHp * .6 ? 2 : 1;
     const vajraSkillBonus = this.challenger.schoolRule === 'vajra_bell' && fraction >= .08 ? 1.8 : 1;
     const schoolPoise = 1 + (this.stats.schoolPerks?.qingyunPoiseBonus ?? 0);
-    const scaled = fraction * (this.stats.techCombat?.poiseMult ?? 1) * lowHpPoise * vajraSkillBonus * schoolPoise;
+    const sword = this.stats.swordDao;
+    const swordPoise = manual && sword ? sword.poiseRate * (1 + sword.poiseShare) : 1;
+    const scaled = fraction * swordPoise * (this.stats.techCombat?.poiseMult ?? 1) * lowHpPoise * vajraSkillBonus * schoolPoise;
     const floor = this.sealActive && this.challenger.schoolRule === 'vajra_bell' && !manual ? 1 : 0;
-    this.poise = Math.max(floor, this.poise - MAX_POISE * scaled);
-    if (this.poise <= 1e-8 && !this.breakGrandmasterSeal('vajra_bell', manual)) this.breakPoise();
+    const insight = this.options.bossInsight;
+    const bonus = insight && manual ? this.phase === 1 && !this.firstPoiseBroken ? insight.breakBonus : insight.insightBreakBonus : 0;
+    this.poise = Math.max(floor, this.poise - MAX_POISE * scaled * (1 + bonus));
+    if (this.poise <= 1e-8 && !this.breakGrandmasterSeal('vajra_bell', manual)) {
+      if (manual) this.manualCounters++;
+      if (manual && sword?.blood && !this.swordBloodHealed) {
+        this.swordBloodHealed = true;
+        this.player.hp = Math.min(this.stats.maxHp, this.player.hp + this.stats.maxHp * .08);
+      }
+      this.breakPoise();
+    }
   }
 
   private breakGrandmasterSeal(rule: SchoolExamRule, manual: boolean) {
@@ -2110,6 +2172,8 @@ export class DuelEngine {
   }
 
   private breakPoise() {
+    this.firstPoiseBroken = true;
+    this.swordWardUntil = this.elapsed + 1.25;
     this.witness('break');
     inkSynth.playPoiseBreak();
     this.poise = 0;
@@ -2130,14 +2194,21 @@ export class DuelEngine {
     this.feedback.shake = .09;
   }
 
+  private spendBossIntent() {
+    const stacks = this.bossIntentPending;
+    this.bossIntentPending = 0;
+    if (stacks) this.options.onSpendBossIntent?.(stacks);
+  }
+
   private finish(result: DuelResult) {
     if (result === 'victory') this.witness('kill');
     this.result = result;
+    this.spendBossIntent();
     setBattleActive(this, false);
     const mastery = Math.floor(this.masteryAcc + (result === 'victory' ? 18 + Math.min(18, Math.floor(4 * Math.log2(1 + this.challenger.maxHp / 1800))) : 4));
     if (mastery > 0) this.options.onTechniqueMastery?.(mastery);
     this.options.onHud?.(this.getHud());
-    this.options.onEnd?.(result);
+    this.options.onEnd?.(result, { hpFraction: this.player.hp / this.stats.maxHp, manualCounters: this.manualCounters });
   }
 
   private resizeCanvas = () => {

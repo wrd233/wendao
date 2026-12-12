@@ -1,3 +1,4 @@
+import type { ChestFocus } from '../types/game';
 import { IMMORTAL_REALM_INDEX, VOID_REALM_INDEX } from './realms';
 
 export const LONGEVITY_CHEST_INTERVAL_SEC = 4 * 3600;
@@ -20,3 +21,7 @@ export function longevityChestContents(realmIndex: number) {
     immortalSeekTokens: 1,
   };
 }
+
+export const CHEST_FOCUS = [
+  ['balanced', '均衡'], ['herbs', '偏灵草'], ['essence', '偏器魄'], ['dao', '偏道韵'],
+] as const satisfies readonly (readonly [ChestFocus, string])[];

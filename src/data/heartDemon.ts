@@ -25,6 +25,7 @@ export const IMMORTAL_RANKS = [
 export const immortalRankName = (rank: number) => IMMORTAL_RANKS[rank - 1]?.[0] ?? '太初真仙';
 export const rankGateWave = (rank: number) => ABYSS_START - 1 + rank * ABYSS_BAND_SIZE;
 export const realmForce = (index: number) => REALM_FORCE[index] ?? 1;
+export const realmMartialTraining = (index: number) => 1.105 ** (10.8 * Math.min(9, Math.max(0, index - 1)) + 7 * Math.max(0, index - 10));
 export const isGreaterPass = (index: number) => realmForce(index + 1) > realmForce(index);
 export const subStageCost = (state: Pick<GameState, 'realmIndex' | 'realmSubStage'>) =>
   Math.ceil(getRealmByIndex(state.realmIndex).breakthroughReq.qi * (state.realmSubStage === 0 ? .14 : .27));
@@ -44,11 +45,11 @@ export function scalingChallenger(id: string, name: string, title: string, might
     openingLine: '此关，唯胜者可过。', awakeningLine: '且试我真正的手段。' };
 }
 export function heartDemonChallenger(realm: number, style: DuelStyle) {
-  const daoPressureTier: DaoPressureTier = realm === 5 ? 1 : realm >= 6 ? 2 : 0;
+  const daoPressureTier: DaoPressureTier = 0;
   const { patterns, arenaTheme } = mirrors[style];
   const force = realmForce(realm);
   const opponent = scalingChallenger(`mirror-${realm}`, '守境心魔', getRealmByIndex(realm + 1).name, force, patterns);
-  return { ...opponent, maxHp: Math.round(760 * force ** .67), damage: Math.round(29 * force ** .22),
+  return { ...opponent, maxHp: Math.round(1450 * force ** .64), damage: Math.round(24 * force ** .16),
     arenaTheme, daoPressureTier };
 }
 
@@ -56,5 +57,5 @@ export function immortalRankChallenger(rank: number) {
   const entry = IMMORTAL_RANKS[rank - 1];
   if (!entry) return null;
   const [, title, keeper, arenaTheme, patterns] = entry;
-  return { ...scalingChallenger(`immortal-${rank}`, keeper, title, 2500 * 2.3 ** (rank - 1), patterns), arenaTheme };
+  return { ...scalingChallenger(`immortal-${rank}`, keeper, title, 2500 * 2.3 ** (rank - 1), patterns), maxHp: Math.round(135_000 * 1.32 ** (rank - 1)), damage: 30 + 7 * rank, arenaTheme };
 }

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
 import { ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
 import { DESTINY_MAP } from '../../data/destinies';
 import { getRealmByIndex } from '../../data/realms';
@@ -16,8 +16,8 @@ import type { AttributeId } from '../../types/attributes';
 import type { SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { CombatLedger } from '../layout/CombatLedger';
-import { useSceneUi } from '../layout/SceneUi';
-import { SCHOOL_THEME } from '../panels/SchoolPanel';
+import { useViewSelection, useSceneUi } from '../layout/SceneUi';
+import { SCHOOL_THEME } from '../visuals/schoolTheme';
 import { ATTRIBUTE_META, ATTRIBUTE_ORDER, SixAttrRadar } from '../visuals/SixAttrRadar';
 import { InkSheet } from './InkSheet';
 
@@ -51,9 +51,9 @@ function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentB
 
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
-  const { closeSheet } = useSceneUi();
-  const [view, setView] = useState<'bag' | 'attributes' | 'ledger'>('bag');
-  const [selected, setSelected] = useState<AttributeId>('qiPower');
+  const { followGuide } = useSceneUi();
+  const [view, setView] = useViewSelection<'bag' | 'attributes' | 'ledger'>('bag-tab', 'bag');
+  const [selected, setSelected] = useViewSelection<AttributeId>('bag-stat', 'qiPower');
 
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
@@ -78,10 +78,10 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
   const sideMajor = primarySideBranch(state.unlockedTalents);
 
   const admissionsBySchool = Object.fromEntries(
-    SCHOOL_LIST.map(([id]) => [id, schoolAdmission(state, id, cave, stats.attributes)]),
+    (view === 'attributes' && canJumpSchool && !state.activeSchoolId ? SCHOOL_LIST : []).map(([id]) => [id, schoolAdmission(state, id, cave, stats.attributes)]),
   ) as Record<SchoolId, ReturnType<typeof schoolAdmission>>;
 
-  const eligibleSchoolCount = !state.activeSchoolId
+  const eligibleSchoolCount = view === 'attributes' && canJumpSchool && !state.activeSchoolId
     ? SCHOOL_LIST.filter(([id]) => admissionsBySchool[id].eligible).length
     : 0;
 
@@ -90,7 +90,6 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
     : [];
 
   function jumpTo(system: SystemId) {
-    closeSheet();
     onNavigate(system);
   }
 
@@ -126,7 +125,10 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
               <strong className="num-tabular">{formatNumber(count)}</strong>
               <p>{source}<small> · {idleRateLabel(rate)}</small></p>
               <p>{usage}</p>
-              {jump && <button type="button" className="ink-action" onClick={() => jumpTo(jump)}>前往{SYSTEM_LABELS[jump]}</button>}
+              {jump === 'alchemy' ? <button className="ink-action" onClick={() => followGuide({
+                system: jump, anchor: name === '丹药' ? 'alchemy-pills' : 'furnace-ingredients',
+                hint: name === '丹药' ? '选择丹药查看用途与服用条件' : '选择丹方核对所需灵草',
+              })}>{name === '丹药' ? '查看玉瓶' : '挑选丹方'}</button> : jump && <button type="button" className="ink-action" onClick={() => jumpTo(jump)}>前往{SYSTEM_LABELS[jump]}</button>}
               {name === '悟道点' && state.unlockedSystems.includes('sect') && (
                 <div className="specialty-incense">
                   <strong>香火 {formatNumber(state.sect.faith)}</strong>

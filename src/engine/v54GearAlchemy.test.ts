@@ -8,7 +8,8 @@ import { resolveAlchemyBatch, startAlchemyBatch } from './alchemyEngine';
 import { prepareBattleMedicine } from './battleMedicine';
 import { computeAttributeBasis } from './attributeEngine';
 import { evaluateGameCave } from './caveGrid';
-import { chooseRelicReforge, startRelicReforge } from './gearDepthEngine';
+import { chooseRelicReforge, immortalReforgeQuote, startRelicReforge } from './gearDepthEngine';
+import { towerIncome } from './towerProgress';
 import { computeDerivedStats } from './modifierEngine';
 import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
@@ -18,6 +19,27 @@ const base = (): GameState => ({
 afterEach(() => useGameStore.setState(useGameStore.getInitialState(), true));
 
 describe('丹火战备与剑炉洗练', () => {
+  it('通透五域并击败仙尊后按域末层报价，每日只可深养三枚材料', () => {
+    const original = { ...base(), realmIndex: 11, immortalRank: 5, abyssBestWave: 175, reforgeStones: 4,
+      spiritStones: Math.ceil(6 * towerIncome(175)), spirit: 90_000 };
+    const now = new Date(2026, 11, 6, 12).getTime();
+    expect(immortalReforgeQuote({ ...original, abyssBestWave: 174 }, now)).toBeNull();
+    const quote = immortalReforgeQuote(original, now)!;
+    expect(quote.stones).toBe(Math.floor(1.22 * towerIncome(175)));
+    const relic = 'relic_wooden_sword';
+    let state = original;
+    for (let index = 0; index < 3; index++) {
+      const roll = startRelicReforge(state, relic, 'immortal', () => .6, now);
+      expect(roll).not.toBeNull();
+      state = { ...state, ...roll };
+      state = { ...state, ...chooseRelicReforge(state, false) };
+    }
+    state = { ...state, ...parseSave(serializeSave(state, now), now) };
+    expect(state.spiritStones).toBe(original.spiritStones - 3 * quote.stones);
+    expect(state.reforgeStones).toBe(1);
+    expect(startRelicReforge(state, relic, 'immortal', () => .6, now)).toBeNull();
+    expect(immortalReforgeQuote(state, now + 86_400_000)?.left).toBe(3);
+  });
   it('五火改变同一批炉方的实际结算，寒焰减半扣料', () => {
     const cave = evaluateGameCave(base());
     const pill = PILL_MAP.battle_fury;

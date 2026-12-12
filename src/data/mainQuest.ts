@@ -37,7 +37,7 @@ const QUEST_VOLUMES = [
     { id: 'nascent_soul', title: '碎丹成婴', system: 'meridian', reward: { kind: 'stones', amount: 150 } },
   ] },
   { name: '卷四 · 元婴轮回', realm: 5, steps: [
-    { id: 'dispatch_clone', title: '给第一具分身派个差事', system: 'clones', reward: { kind: 'stones', amount: 100 } },
+    { id: 'dispatch_clone', title: '派两具分身游历与修行', system: 'clones', reward: { kind: 'stones', amount: 100 } },
     { id: 'journey_letter', title: '处理一封游历或拍卖信札', system: 'clones', reward: { kind: 'dew', amount: 1 } },
     { id: 'deity_or_rebirth', title: '踏入化神，或兵解重修', system: 'meridian', reward: { kind: 'stones', amount: 180 } },
   ] },

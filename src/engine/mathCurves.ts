@@ -1,5 +1,7 @@
 import { POCKET_YIELD, SOFT_CAPS } from '../data/balance';
 
+export const hyperbolic = (value: number, half: number) => value / (value + half);
+
 export function addUpToCap(current: number, earned: number, cap: number): number {
   return current + Math.max(0, Math.min(earned, cap - current));
 }
@@ -17,7 +19,7 @@ export const effectiveSweepWave = (value: number) => softcap(value, SOFT_CAPS.sw
 export const effectiveDropRate = (value: number) => softcap(value, SOFT_CAPS.dropRate.threshold, SOFT_CAPS.dropRate.exponent);
 export const caveInfusionRate = (value: number) => softcap(value, SOFT_CAPS.caveInfusion.threshold, SOFT_CAPS.caveInfusion.exponent);
 
-export function pocketYield(value: number, resource: 'pocketQi' | 'pocketSpirit' | 'pocketWarming') {
+export function pocketYield(value: number, resource: 'pocketQi' | 'pocketSpirit' | 'pocketWarming', yieldRate = POCKET_YIELD) {
   const { threshold, exponent } = SOFT_CAPS[resource];
-  return softcap(Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, value)) * POCKET_YIELD, threshold, exponent);
+  return softcap(Math.min(Number.MAX_SAFE_INTEGER, Math.max(0, value)) * yieldRate, threshold, exponent);
 }

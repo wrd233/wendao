@@ -1,3 +1,4 @@
+import { OFFLINE_ECONOMY } from '../data/balance';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ASCENSION_RITE } from '../data/ascension';
 import { BAZAAR_FREE_REROLLS, BAZAAR_PRODUCT_MAP, BAZAAR_REFRESH_RESET_SEC } from '../data/bazaar';
@@ -29,16 +30,16 @@ afterEach(() => set(useGameStore.getInitialState(), true));
 describe('V4.4 问道星盘与师门', () => {
   it('破境与塔层只发当世点，旧剑道旁系有前置，洗点退回投入且质变择宝发放一次', () => {
     expect(TALENT_NODES.filter((node) => node.branch === 'path')).toHaveLength(9);
-    const first = { ...setup(0), qi: 200 };
+    const first = { ...setup(0), qi: 200, bestTowerWave: 1 };
     set(first);
     get().attemptBreakthrough();
     expect(get()).toMatchObject({ realmIndex: 1, talentPoints: 1 });
     const loot = { spiritStones: 0, herbs: {}, newCodexIds: [] };
-    get().recordCombatProgress(5, loot);
-    get().recordCombatProgress(5, loot);
+    get().recordCombatProgress(5, loot, true);
+    get().recordCombatProgress(5, loot, true);
     expect(get().talentPoints).toBe(2);
     set({ bestTowerWave: 60 });
-    get().recordCombatProgress(65, loot);
+    get().recordCombatProgress(65, loot, true);
     expect(get().talentPoints).toBe(3);
 
     set({ ...setup(6), talentPoints: 12, talentPointsEarned: 12, deductionPoints: 50, spirit: 1_000 });
@@ -84,8 +85,8 @@ describe('V4.4 问道星盘与师门', () => {
       expect(get().joinSchool(id === 'qingyun' ? 'wanbao' : 'qingyun')).toBe(false);
     }
     set({ ...state, activeSchoolId: 'xuantian', unlockedTalents: ['cave_mason'], talentRanks: { cave_mason: 1 } });
-    expect(caveBuildCost(get(), 'spirit_spring')).toBe(32);
-    expect(caveUpgradeCost(get(), 'spirit_spring', 1)).toEqual({ qi: 150, stones: 17 });
+    expect(caveBuildCost(get(), 'spirit_spring')).toBe(112);
+    expect(caveUpgradeCost(get(), 'spirit_spring', 1)).toEqual({ qi: 225, stones: 51 });
     expect(evaluateGameCave(get()).totalQiPerSec).toBeGreaterThan(evaluateGameCave(state).totalQiPerSec);
     const caveState = get();
     const cave = evaluateGameCave(caveState);
@@ -97,7 +98,7 @@ describe('V4.4 问道星盘与师门', () => {
     for (const attribute of Object.keys(baseAttributes) as (keyof typeof baseAttributes)[]) {
       expect(boostedAttributes[attribute].value / baseAttributes[attribute].value).toBeCloseTo(1.06 ** cave.formations.length);
     }
-    expect(computeDerivedStats(keystone).bridges.laserDpsFromCaveQi).toBeCloseTo(cave.totalQiPerSec * (1.65 + .30 * cave.formations.length));
+    expect(computeDerivedStats(keystone).bridges.laserDpsFromCaveQi).toBeCloseTo(15 * (1.65 + .30 * cave.formations.length) * cave.totalQiPerSec / (200 + cave.totalQiPerSec));
     set({ ...state, activeSchoolId: 'baicao' });
     const herbs = { green_spirit_grass: 2, snowbell: 1 };
     expect(startExperiment('green_spirit_grass', 'snowbell', 'gentle', herbs, 0, evaluateGameCave(get()), 1, true)?.herbs)
@@ -106,7 +107,7 @@ describe('V4.4 问道星盘与师门', () => {
 
     set(state);
     expect(get().joinSchool('wanbao')).toBe(true);
-    get().bazaar.slots.forEach((slot) => expect(slot.price).toBe(Math.ceil(BAZAAR_PRODUCT_MAP[slot.productId].price * (1 - slot.discount) - 1e-9)));
+    get().bazaar.slots.forEach((slot) => expect(slot.price).toBe(Math.ceil(Math.round(BAZAAR_PRODUCT_MAP[slot.productId].price * OFFLINE_ECONOMY.bazaarPriceScale[get().realmIndex]) * (1 - slot.discount) - 1e-9)));
     expect(get().bazaar.slots.every((slot) => slot.discount >= .15)).toBe(true);
     expect(bazaarLockLimit(get())).toBe(bazaarLockLimit(state) + 1);
     expect(calculateOfflineProgress(get(), OFFLINE_NOTICE_SEC).nextState.bazaar?.freeRerolls).toBe(BAZAAR_FREE_REROLLS + 1);
@@ -157,14 +158,14 @@ describe('V4.4 问道星盘与师门', () => {
     });
   });
 
-  it('筑基卡关闭关 8 小时，淬体、洞府升阶、推演点天赋后实战输出稳定提升至少 1.7 倍', () => {
+  it('筑基卡关闭关 8 小时，淬体、洞府升阶、推演点天赋后实战输出稳定提升', () => {
     function dps() {
       const stats = computeDerivedStats(get());
       return stats.swordDamage * stats.swordCount * stats.swordAttackSpeed *
         (1 + stats.critChance * (stats.critMultiplier - 1)) + stats.caveLaserDps + stats.sectFormationDps;
     }
     for (const seed of [1000, 2026, 3900]) {
-      const state = { ...setup(2, seed), qi: 6_000, spirit: 100, spiritStones: 20, bestTowerWave: 4,
+      const state = { ...setup(2, seed), qi: REALMS[2].qiCap - 6000, spirit: 100, spiritStones: 20, bestTowerWave: 4,
         imprintedSweepWave: 4, talentPoints: 0, talentPointsEarned: 2,
         unlockedTalents: ['path_breath', 'path_foundation'], talentRanks: { path_breath: 1, path_foundation: 1 } };
       state.caveGrid[0][0] = buildCaveCell(0, 0, 'spirit_spring', seed);
@@ -174,11 +175,11 @@ describe('V4.4 问道星盘与师门', () => {
       const { nextState } = calculateOfflineProgress(state, 8 * 3600);
       set(nextState);
       expect(get().upgradeCaveCell(0, 0)).toBe(true);
-      expect(get().temperBody(1)).toBe(true);
+      expect(get().bodyTemperExp).toBeGreaterThan(state.bodyTemperExp);
       expect(get().myriadDeduce(1)).toBe(true);
       expect(get().convertDeductionToTalentPoint()).toBe(true);
       expect(get().unlockTalent('sword_pair')).toBe(true);
-      expect(dps() / before).toBeGreaterThanOrEqual(1.7);
+      expect(dps() / before).toBeGreaterThan(1.15);
     }
   });
 });

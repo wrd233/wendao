@@ -2,7 +2,7 @@ import { isGreaterPass, subStageCost } from '../data/heartDemon';
 import { REALMS } from '../data/realms';
 import { evaluateGameCave } from './caveGrid';
 import { verifiedActiveLaws } from './lawEngine';
-import { highestPocketGeneration } from './pocketCosmosEngine';
+import { highestPocketGeneration, installedPocketIds } from './pocketCosmosEngine';
 import type { LightningState } from '../types/longLife';
 import type { GameState, SystemId, TribulationState } from '../types/game';
 import { activeRelicInscription, phantomStage } from './phantomEngine';
@@ -25,7 +25,12 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
   if (isGreaterPass(state.realmIndex) && state.realmSubStage < 2) {
     return [{ id: 'qi', label: '灵气', system: 'meridian', current: state.qi, required: subStageCost(state) }];
   }
-  const req = current.breakthroughReq;
+  return greaterBreakthroughGates(state, caveQiPerSec);
+}
+
+export function greaterBreakthroughGates(state: GameState, caveQiPerSec?: number): BreakthroughGate[] {
+  const req = REALMS[state.realmIndex].breakthroughReq;
+  const installed = req.minPocketGeneration ? installedPocketIds(state.caveGrid) : null;
   const make = (id: string, label: string, system: SystemId, current: number, required = 0, unit?: string) =>
     ({ id, label, system, current, required, unit });
   const gates: BreakthroughGate[] = [
@@ -35,9 +40,9 @@ export function breakthroughGates(state: GameState, caveQiPerSec?: number): Brea
     make('cave', '洞府聚灵', 'cave', req.minCaveQi ? caveQiPerSec ?? evaluateGameCave(state).totalQiPerSec : 0, req.minCaveQi, '每秒'),
     make('codex', '万象仙录', 'codex', state.discoveredCodex.length, req.minCodexCount, '条'),
     make('faith', '宗门香火', 'sect', state.sect.faith, req.minFaith),
-    make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.length, req.minControlledVeins, '处'),
+    make('veins', '占领灵脉', 'sect', state.sect.controlledVeins.filter((id) => state.sectRts.firstClearedVeins.includes(id)).length, req.minControlledVeins, '处'),
     make('inscription', '天劫淬铭', 'refining', Object.keys(state.relicInscriptions).filter((id) => activeRelicInscription(state, id)).length, req.minInscribedRelics, '件'),
-    make('pocket', '掌中洞天', 'cave', highestPocketGeneration(state), req.minPocketGeneration, '代'),
+    make('pocket', '掌中洞天', 'cave', highestPocketGeneration({ pocketCores: state.pocketCores.filter((core) => installed?.has(core.id)) }), req.minPocketGeneration, '代'),
     make('laws', '装配真法', 'laws', verifiedActiveLaws(state).length, req.minEquippedLaws, '道'),
     make('stones', '灵石', 'combat', state.spiritStones, req.spiritStones),
   ];
@@ -71,7 +76,7 @@ export function startTribulation(state: GameState): TribulationState {
     hp: 100,
     relicCharges,
     guard: null,
-    insight: 0,
+    insight: 0, lateGuards: 0,
     lastHit: null,
   };
 }
@@ -97,6 +102,7 @@ export function advanceLightning<T extends LightningState>(trial: T, lightning: 
     strike,
     strikeTimeLeft: strikeDuration(strike),
     guard: null,
+    lateGuards: (trial.lateGuards ?? 0) + Number(trial.strike >= lightning.length - 3 && !!trial.guard),
     insight: trial.insight + (trial.guard === 'relic' || trial.guard === 'law' ? 3 : trial.guard === 'spirit' ? 2 : 0),
     lastHit: { damage: attack - absorbed, absorbed },
   };
@@ -110,8 +116,8 @@ export function advanceTribulation(trial: TribulationState, seconds: number, str
   return { ...result, trial: { ...result.trial, strikeTimeLeft: Math.max(0, result.trial.strikeTimeLeft - result.remainingSec) } };
 }
 
-export function lightningGuard<T extends LightningState>(trial: T, guard: 'spirit' | 'relic', spirit: number, cost: number) {
-  if (trial.guard || trial.strikeTimeLeft > TRIBULATION_GUARD_WINDOW ||
+export function lightningGuard<T extends LightningState>(trial: T, guard: 'spirit' | 'relic', spirit: number, cost: number, window = TRIBULATION_GUARD_WINDOW) {
+  if (trial.guard || trial.strikeTimeLeft > window ||
     (guard === 'spirit' ? spirit < cost : trial.relicCharges <= 0)) return null;
   return {
     trial: { ...trial, guard, relicCharges: trial.relicCharges - Number(guard === 'relic') },
@@ -119,9 +125,22 @@ export function lightningGuard<T extends LightningState>(trial: T, guard: 'spiri
   };
 }
 
-export function gradeGoldenCore(state: GameState, hasCycle: boolean, insight: number): number {
-  const score = Number(hasCycle) * 3 + Number(state.bestTowerWave >= 12) * 2 +
-    Number(state.discoveredCodex.length >= 6) * 2 + Number(state.spirit >= 220) +
-    Math.min(3, Math.floor(insight / 4));
-  return Math.max(1, 9 - score);
+export function gradeGoldenCore(state: GameState, hasCycle: boolean, insight: number, lateGuards = 0, hp = 0): number {
+  const cave = evaluateGameCave(state);
+  const used = new Set<string>();
+  let pairs = 0;
+  for (const { from, to, kind } of cave.relations) {
+    if (kind !== 'generate' || state.caveGrid[from.row][from.col].buildingId !== 'spirit_spring' ||
+      state.caveGrid[to.row][to.col].buildingId !== 'herb_plot') continue;
+    const source = from.row + ':' + from.col;
+    const target = to.row + ':' + to.col;
+    if (used.has(source) || used.has(target)) continue;
+    used.add(source);
+    used.add(target);
+    pairs++;
+  }
+  const score = Math.min(4, Math.floor(insight / 5)) + 2 * Number(hasCycle) +
+    Number(pairs >= 3 || new Set(cave.formations.map(({ id }) => id)).size >= 3) +
+    Number(lateGuards >= 2 && hp >= 35) + Number(state.goldenCoreCombatProof);
+  return Math.min(9, 10 - score);
 }

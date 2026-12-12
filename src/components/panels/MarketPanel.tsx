@@ -5,7 +5,7 @@ import { CURIO_RESERVATIONS } from '../../data/bazaar';
 import type { CurioId } from '../../data/curios';
 import { singularityActive } from '../../data/singularities';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
   Compass,
@@ -24,7 +24,7 @@ import {
 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import {
-  BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, ODDITY_SLOT_INDEX,
+  bazaarBasePrice, BAZAAR_PRODUCT_MAP, BAZAAR_SLOT_COUNT, ODDITY_SLOT_INDEX,
   TECHNIQUE_SCROLLS_REQUIRED,
   type BazaarProduct,
 } from '../../data/bazaar';
@@ -225,15 +225,34 @@ function productSummary(product: BazaarProduct, slot: BazaarSlot, state: GameSta
   }
 }
 
+function slotOriginPrice(product: BazaarProduct, slot: BazaarSlot, realmIndex: number) {
+  const scaled = bazaarBasePrice(product, realmIndex);
+  if (slot.discount <= 0 || slot.discount >= 1) return scaled;
+  const expected = Math.ceil(scaled * (100 - Math.round(slot.discount * 100)) / 100);
+  return expected === slot.price ? scaled : Math.max(slot.price, Math.round(slot.price / (1 - slot.discount)));
+}
+
 export function MarketPanel() {
   const state = useGameStore();
-  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   const [mode, setMode] = useState<MarketMode>('bazaar');
   const [currency, setCurrency] = useState<TreasureCurrency>('token');
   const [reveal, setReveal] = useState<RevealSession | null>(null);
   const [boughtPulse, setBoughtPulse] = useState<number | null>(null);
+  const [lockPulseIndex, setLockPulseIndex] = useState<number | null>(null);
   const [upRarityFilter, setUpRarityFilter] = useState<UpRarityFilter>('all');
   const [upQuery, setUpQuery] = useState('');
+
+  useEffect(() => {
+    if (guide?.anchor === 'market-bazaar' || guide?.anchor === 'market-oddity') setMode('bazaar');
+    else if (guide?.anchor === 'market-gacha') setMode('gacha');
+  }, [guide]);
+
+  useEffect(() => {
+    if (lockPulseIndex === null) return;
+    const timer = window.setTimeout(() => setLockPulseIndex(null), 190);
+    return () => window.clearTimeout(timer);
+  }, [lockPulseIndex]);
 
   const fortune = marketFortune(state);
   const fortunePct = Math.round(fortune * 100);
@@ -293,7 +312,8 @@ export function MarketPanel() {
     if (!slot || (slot.sold && !slot.locked)) return;
     const ok = state.toggleLockBazaarSlot(index);
     if (!ok) return;
-    inkSynth.playChime(slot.locked ? 1 : 4);
+    setLockPulseIndex(index);
+    inkSynth.playChime(2);
   }
 
   function handleBuy(index: number) {
@@ -369,7 +389,7 @@ export function MarketPanel() {
         </button>
         <button
           type="button"
-          className="ink-primary bazaar-reroll-btn is-spirit"
+          className="ink-action bazaar-reroll-btn is-spirit"
           disabled={!canRerollSpirit}
           onClick={() => handleReroll('spirit')}
         >
@@ -441,7 +461,7 @@ export function MarketPanel() {
 
         {mode === 'bazaar' ? (
           <div className="bazaar-arena" data-local-scroll aria-label="万宝仙坊货架">
-            <div className="bazaar-shelf" data-count={shelf.length}>
+            <div className="bazaar-shelf" data-guide="market-bazaar" data-count={shelf.length}>
               {shelf.map(({ slot, index }) => {
                 const product = BAZAAR_PRODUCT_MAP[slot.productId];
                 if (!product) return null;
@@ -464,12 +484,13 @@ export function MarketPanel() {
                     data-school-slot={isSchoolSlot ? state.activeSchoolId : undefined}
                     data-locked={slot.locked ? 'true' : undefined}
                     data-sold={slot.sold ? 'true' : undefined}
+                    data-short={!affordable && !slot.sold ? 'true' : undefined}
                     data-wish={wishMatched ? 'true' : undefined}
                   >
                     {seal && <span className="bazaar-card-seal">{seal}</span>}
                     <button
                       type="button"
-                      className="bazaar-lock-btn"
+                      className={`bazaar-lock-btn ${lockPulseIndex === index ? 'is-stamping' : ''}`}
                       disabled={isOddity && !!clue || !slot.locked && (slot.sold || lockLimitReached)}
                       aria-pressed={slot.locked}
                       aria-label={slot.locked ? `解锁${product.name}` : `锁定${product.name}`}
@@ -502,7 +523,7 @@ export function MarketPanel() {
 
                       <div className={`bazaar-price-bar num-tabular ${!affordable && !slot.sold ? 'is-short' : ''}`}>
                         <Coins size={12} aria-hidden="true" />
-                        {slot.discount > 0 && <s className="bazaar-origin-price">{formatNumber(product.price)}</s>}
+                        {slot.discount > 0 && <s className="bazaar-origin-price">{formatNumber(slotOriginPrice(product, slot, state.realmIndex))}</s>}
                         <strong>{formatNumber(slot.price)}</strong>
                       </div>
                     </button>
@@ -702,7 +723,7 @@ export function MarketPanel() {
       {sheet === 'market:reserve' && curioSynthesisUnlocked(state) && (
         <InkSheet id={sheet} title="黑市缺物预约">
           <p>任选一件未藏奇珍，耗用一次灵石刷新，由黑市直接留货。</p>
-          <ul className="sheet-list">{CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId)).map(({ targetId, name }) => (
+          <ul className="sheet-list" data-guide="market-reserve">{CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId)).map(({ targetId, name }) => (
             <li key={targetId}><button className="ink-action" disabled={!!activeBox || !!bazaar.oddity?.slot.locked || lockLimitReached || state.spiritStones < stoneRerollCost}
               onClick={() => { if (state.rerollBazaar('stones', targetId as CurioId)) openSheet(`market:slot:${ODDITY_SLOT_INDEX}`); }}>{name}</button></li>
           ))}</ul>
@@ -723,14 +744,16 @@ export function MarketPanel() {
               <dt>售价</dt>
               <dd className="num-tabular">
                 {formatNumber(activeSlot.price)} 灵石
-                {activeSlot.discount > 0 && `（原 ${formatNumber(activeProduct.price)}）`}
+                {activeSlot.discount > 0 && `（原 ${formatNumber(slotOriginPrice(activeProduct, activeSlot, state.realmIndex))}）`}
               </dd>
             </div>
             <div><dt>持有</dt><dd>{activeSummary.tag}</dd></div>
+            {!activeSlot.sold && <div><dt>{state.spiritStones >= activeSlot.price ? '购后余石' : '尚缺灵石'}</dt>
+              <dd>{Math.abs(Math.floor(state.spiritStones) - activeSlot.price).toLocaleString('zh-CN')}</dd></div>}
             {activeSlot.bonusCopy && <div><dt>气运</dt><dd>双份</dd></div>}
           </dl>
           {activeSlotIndex === ODDITY_SLOT_INDEX && activeBox ? <ul className="sheet-list"><DaoClueRow clue={clue} /></ul> : <p>{activeSummary.note}</p>}
-          <div className="sheet-actions">
+          <div className="sheet-actions" data-guide={activeSlotIndex === ODDITY_SLOT_INDEX ? 'market-oddity' : undefined}>
             <button
               type="button"
               className="ink-primary"
@@ -739,6 +762,8 @@ export function MarketPanel() {
             >
               {activeSlot.sold ? '已入囊' : state.spiritStones < activeSlot.price ? '灵石不足' : `购入 · ${formatNumber(activeSlot.price)} 灵石`}
             </button>
+            {!activeSlot.sold && state.spiritStones < activeSlot.price && state.unlockedSystems.includes('combat') &&
+              <button className="ink-action" onClick={() => navigateTo('combat')}>入塔赚灵石</button>}
             {!(activeSlotIndex === ODDITY_SLOT_INDEX && clue) && (!activeSlot.sold || activeSlot.locked) && (
               <button
                 type="button"

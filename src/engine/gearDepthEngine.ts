@@ -1,3 +1,6 @@
+import { daoTier, daoTierRelease } from './daoLadderEngine';
+import { IMMORTAL_RANKS, rankGateWave } from '../data/heartDemon';
+import { IMMORTAL_REALM_INDEX, realmSpiritReference, realmStonePrice } from '../data/realms';
 import { gearFourPiecesUnlocked, gearSoulLockUnlocked, natalSlotUnlocked } from './progressionUnlocks';
 import type { GearSetId } from '../data/gearSets';
 import { doctrineCost } from '../data/singularities';
@@ -13,6 +16,8 @@ import { phantomStage } from './phantomEngine';
 import { calamityModifiers } from './karmaEngine';
 import { activeGearSets, effectiveRelics, natalRelicBonus } from './gearSetEngine';
 import { relicSpiritLevel } from './progressionEngine';
+import { towerIncome } from './towerProgress';
+import { isSectRelicGifted } from './sectLegacyEngine';
 
 export function natalForgeTier(state: Pick<GameState, 'weaponForgeTier'>, relicId: string): WeaponForgeTier {
   return (state.weaponForgeTier?.[relicId] ?? 0) as WeaponForgeTier;
@@ -31,15 +36,18 @@ export function setNatalWeapon(state: GameState, relicId: string): Pick<GameStat
   return { natalWeaponId: relicId };
 }
 
-export function natalUpgradeCost(state: Pick<GameState, 'weaponForgeTier' | 'lifeDoctrine'>, relicId: string) {
+export function natalUpgradeCost(state: Pick<GameState, 'weaponForgeTier' | 'lifeDoctrine'> &
+  Partial<Pick<GameState, 'sectLegacySupplies'>>, relicId: string) {
   const tier = natalForgeTier(state, relicId);
   if (tier >= MAX_WEAPON_FORGE_TIER) return null;
   const next = NATAL_FORGE_TIERS[tier + 1];
   const discount = doctrineCost(state, 'gear_soul');
+  const boundFragments = next.tier === 1 ? state.sectLegacySupplies?.fragments ?? 0 : 0;
   return {
     nextTier: next.tier,
     name: next.name,
-    essence: Math.ceil(next.essence * discount),
+    essence: Math.ceil(next.essence * discount) - boundFragments * 10,
+    boundFragments,
     stones: Math.ceil(next.stones * discount),
     spiritExp: next.spiritExp,
   };
@@ -56,14 +64,17 @@ export function effectiveNatalForgeTier(state: GameState, relicId: string): Weap
   return tier > 0 ? 1 : 0;
 }
 
-export function upgradeNatalWeapon(state: GameState, relicId: string): Pick<GameState, 'weaponForgeTier' | 'relicEssence' | 'spiritStones'> | null {
-  if (state.realmIndex < NATAL_UNLOCK_REALM || state.natalWeaponId !== relicId || !state.ownedRelics.includes(relicId)) return null;
+export function upgradeNatalWeapon(state: GameState, relicId: string): Partial<GameState> | null {
+  if (state.realmIndex < NATAL_UNLOCK_REALM || state.natalWeaponId !== relicId ||
+    !state.ownedRelics.includes(relicId) || isSectRelicGifted(state, relicId)) return null;
   const cost = natalUpgradeCost(state, relicId);
   if (!cost || !natalUpgradeUnlocked(state, cost.nextTier)) return null;
   if ((state.relicEssence ?? 0) < cost.essence || state.spiritStones < cost.stones || (state.relicSpiritExp[relicId] ?? 0) < cost.spiritExp) return null;
   return {
     relicEssence: state.relicEssence - cost.essence,
     spiritStones: state.spiritStones - cost.stones,
+    ...(cost.boundFragments ? { sectLegacySupplies: { ...state.sectLegacySupplies,
+      fragments: state.sectLegacySupplies.fragments - cost.boundFragments } } : {}),
     weaponForgeTier: { ...state.weaponForgeTier, [relicId]: cost.nextTier },
   };
 }
@@ -75,9 +86,10 @@ export function relicDissolveEssence(state: Pick<GameState, 'relicStars'>, relic
   return DISSOLVE_RELIC_ESSENCE[relic.rarity] + (stars - 1) * 15;
 }
 
-export function canDissolveRelic(state: Pick<GameState, 'ownedRelics' | 'equippedRelics' | 'natalWeaponId'>, relicId: string) {
+export function canDissolveRelic(state: Pick<GameState, 'ownedRelics' | 'equippedRelics' | 'natalWeaponId'> &
+  Partial<Pick<GameState, 'sectTeaching'>>, relicId: string) {
   return state.ownedRelics.length > 1 && state.ownedRelics.includes(relicId) &&
-    !state.equippedRelics.includes(relicId) && state.natalWeaponId !== relicId;
+    !state.equippedRelics.includes(relicId) && state.natalWeaponId !== relicId && !isSectRelicGifted(state, relicId);
 }
 
 export function idleMinorRelics(state: GameState, trackedSetId: GearSetId | null) {
@@ -95,6 +107,7 @@ function dissolveRelics(state: GameState, relicIds: readonly string[]): Partial<
     ownedRelics: state.ownedRelics.filter(keep),
     phantomRelicIds: state.phantomRelicIds.filter(keep),
     inheritedRelicIds: state.inheritedRelicIds.filter(keep),
+    boundSwordSpirits: Object.fromEntries(Object.entries(state.boundSwordSpirits).filter(([id]) => keep(id))),
     relicEssence: state.relicEssence + relicIds.reduce((sum, id) => sum + relicDissolveEssence(state, id), 0),
   };
 }
@@ -125,7 +138,7 @@ export function reforgeCost(relicId: string, state: Pick<GameState, 'lifeDoctrin
   const scale = tier === 'mythic' ? 3 : tier === 'epic' ? 2 : 1;
   const deep = scale >= 2 ? 1.25 * doctrineCost(state, 'gear_soul') : 1;
   const locked = state.relicLockedAffix?.[relicId] !== undefined && canLockAffix(state, relicId) ? 1.45 : 1;
-  return { stones: Math.ceil(620 * scale * deep * locked), spirit: Math.ceil(115 * scale * deep * locked) };
+  return { stones: Math.ceil(Math.ceil(.022 * realmStonePrice(state.realmIndex)) * scale * deep * locked), spirit: Math.ceil(Math.max(90, Math.ceil(.05 * realmSpiritReference(state.realmIndex))) * scale * deep * locked) };
 }
 
 export function rollRelicAffixes(
@@ -147,17 +160,36 @@ export function rollRelicAffixes(
   return [roll(), roll()];
 }
 
-export function startRelicReforge(state: GameState, relicId: string, boosted: boolean, random = Math.random) {
+export function immortalReforgeQuote(state: GameState, now = Date.now()) {
+  const rank = IMMORTAL_RANKS.length;
+  const wave = rankGateWave(rank);
+  if (state.realmIndex !== IMMORTAL_REALM_INDEX || state.immortalRank < rank || state.abyssBestWave < wave) return null;
+  const day = new Date(now).toDateString();
+  const used = state.immortalReforge.day === day ? state.immortalReforge.used : 0;
+  return { day, used, left: 3 - used, stones: Math.floor(1.22 * towerIncome(wave)) };
+}
+
+export function startRelicReforge(state: GameState, relicId: string, boosted: boolean | 'immortal', random = Math.random, now = Date.now()) {
   if (state.pendingRelicRoll || !state.ownedRelics.includes(relicId) || boosted && !state.reforgeStones) return null;
   const cost = reforgeCost(relicId, state);
-  if (state.spirit < cost.spirit || state.spiritStones < cost.stones) return null;
+  const immortal = boosted === 'immortal' ? immortalReforgeQuote(state, now) : null;
+  if (boosted === 'immortal' && !immortal?.left) return null;
+  const stones = immortal?.stones ?? cost.stones;
+  if (state.spirit < cost.spirit || state.spiritStones < stones) return null;
   const lockIndex = canLockAffix(state, relicId) ? state.relicLockedAffix[relicId] : undefined;
   const existing = state.relicAffixes[relicId];
   const locked = lockIndex !== undefined && existing?.[lockIndex] ? { index: lockIndex, affix: existing[lockIndex] } : undefined;
+  const quality = calamityModifiers(state.calamityLevel).treasure;
+  let affixes = rollRelicAffixes(random, !!boosted, quality, locked);
+  if (immortal) {
+    const second = rollRelicAffixes(random, true, quality, locked);
+    if (second[0].grade + second[1].grade > affixes[0].grade + affixes[1].grade) affixes = second;
+  }
   return {
-    spirit: state.spirit - cost.spirit, spiritStones: state.spiritStones - cost.stones,
-    reforgeStones: state.reforgeStones - Number(boosted),
-    pendingRelicRoll: { relicId, lockIndex: locked?.index, affixes: rollRelicAffixes(random, boosted, calamityModifiers(state.calamityLevel).treasure, locked) },
+    spirit: state.spirit - cost.spirit, spiritStones: state.spiritStones - stones,
+    reforgeStones: state.reforgeStones - Number(!!boosted),
+    ...(immortal ? { immortalReforge: { day: immortal.day, used: immortal.used + 1 } } : {}),
+    pendingRelicRoll: { relicId, lockIndex: locked?.index, affixes },
   };
 }
 
@@ -181,10 +213,11 @@ export function equippedAffixes(state: GameState) {
 
 export function natalIdleResonanceCount(state: GameState) {
   const id = state.natalWeaponId;
-  if (!id || !effectiveRelics(state).includes(id) || !natalSlotUnlocked(state) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return 0;
+  if (!id || state.realmIndex < 6 || !effectiveRelics(state).includes(id) || !natalSlotUnlocked(state) || natalForgeTier(state, id) < 3 || phantomStage(state, id) < 3) return 0;
   const arch = RELIC_MAP[id]?.archetype;
   if (!arch) return 0;
-  return Math.min(12, state.ownedRelics.filter((rid) => !state.equippedRelics.includes(rid) && RELIC_MAP[rid]?.archetype === arch).length);
+  return Math.min(12, [...new Set(state.ownedRelics)].filter((rid) => !state.equippedRelics.includes(rid) && !isSectRelicGifted(state, rid) && (state.legacyV20Privileges?.natalSlot ||
+    !state.phantomRelicIds.includes(rid) && !state.starterReplicaIds.includes(rid)) && RELIC_MAP[rid]?.archetype === arch).length);
 }
 
 export function natalSpiritCombat(state: GameState) {
@@ -197,8 +230,8 @@ export function natalSpiritCombat(state: GameState) {
     name: relic.name,
     archetype: relic.archetype,
     interval: 1.8,
-    damageScale: 1.35,
-    poise: .12,
+    damageScale: 1.35 * daoTierRelease(state, 'gear_soul', 4),
+    poise: .12 * daoTierRelease(state, 'gear_soul', 4),
   };
 }
 
@@ -329,6 +362,9 @@ export function activeTechniqueCombat(state: GameState) {
     }
   }
 
+  const swordApexBranch = apexSecret && apexSecret.techId === state.mainTechniqueId && daoTier(state, 'gear_soul') >= 5
+    ? state.techniqueBranch[apexSecret.techId] ?? null : null;
+  const apexRelease = swordApexBranch ? daoTierRelease(state, 'gear_soul', 5) : 0;
   return {
     modifiers,
     poiseMult,
@@ -341,7 +377,8 @@ export function activeTechniqueCombat(state: GameState) {
     swordIntentDrop,
     healOnSkill,
     shieldOnSkill,
-    apexSkillName: apexSecret?.secret.apexSkillName ?? null,
+    swordApexBranch, apexRelease,
+    apexSkillName: apexSecret ? apexSecret.secret.apexSkillName + (swordApexBranch ? swordApexBranch === 'a' ? ' · 破锋' : ' · 返意' : '') : null,
     apexStyle: apexSecret?.secret.style ?? null,
     apexFlags: apexSecret?.secret.apexFlags ?? null,
   };

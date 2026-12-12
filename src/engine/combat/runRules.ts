@@ -1,12 +1,27 @@
+import { rankGateWave } from '../../data/heartDemon';
 import { ABYSS_START } from '../../data/abyss';
 import { COMBAT_FORMS } from './combatForm';
 import { pickWeighted } from '../../utils/random';
-import { WISH_WEIGHT } from '../../data/gacha';
+import { TOWER_BOSS_INTERVAL, WISH_WEIGHT } from '../../data/gacha';
 import { BOON_MAP, ENCOUNTERS, getTowerSegment, ROGUELIKE_BOONS } from '../../data/roguelike';
 import type { TowerSegmentRule } from '../../data/roguelike';
 import type { TowerEventOffer } from '../../data/towerEvents';
 import type { ArchetypeTag } from '../../types/game';
 import type { CombatProfile, EncounterChoice, EncounterReward, RoguelikeBoon } from '../../types/combat';
+
+export function isFirstTowerBoss(wave: number, receipts: readonly number[]) {
+  return wave > 0 && wave % TOWER_BOSS_INTERVAL === 0 && !receipts.includes(wave);
+}
+
+export function towerWorldLimit(ascended: boolean, rank: number) {
+  return ascended ? rank >= 5 ? Infinity : rankGateWave(rank + 1) : ABYSS_START - 1;
+}
+
+export function towerWorldLimitHint(worldLimit: number) {
+  return worldLimit < ABYSS_START
+    ? '凡间锁妖塔已登顶第 100 层，前往【兵解与飞升】踏入无尽混沌深渊'
+    : `当前仙阶封顶第 ${worldLimit} 层，击败守关仙尊解锁下一深渊域`;
+}
 
 const RARITY_WEIGHT = { common: 1, rare: .85, epic: .62, mythic: .35 };
 
@@ -63,24 +78,24 @@ export function resolveEncounter(choice: EncounterChoice, random = Math.random) 
 
 export type DamageKind = 'sword' | 'poison' | 'true';
 
-export function checkpointUnlocked(wave: number, bestWave: number) {
-  return Number.isSafeInteger(wave) && wave >= 1 && (wave - 1) % 5 === 0 && wave - 1 <= bestWave;
+export function checkpointUnlocked(wave: number, bestWave: number, worldLimit = Infinity) {
+  return Number.isSafeInteger(wave) && wave >= 1 && wave <= worldLimit && (wave - 1) % 5 === 0 && wave - 1 <= bestWave;
 }
 
-export function latestTowerCheckpoint(bestWave: number) {
-  return Math.floor(bestWave / 5) * 5 + 1;
+export function latestTowerCheckpoint(bestWave: number, worldLimit = Infinity) {
+  return Math.floor(Math.min(bestWave, worldLimit - 1) / 5) * 5 + 1;
 }
 
 export function openingBoonCount(wave: number) {
   return Math.min(3, Math.max(0, Math.floor((wave - 1) / 10)));
 }
 
-export function towerCheckpoints(bestWave: number, include: number) {
-  const checkpoint = Math.floor(bestWave / 5);
+export function towerCheckpoints(bestWave: number, include: number, worldLimit = Infinity) {
+  const checkpoint = (latestTowerCheckpoint(bestWave, worldLimit) - 1) / 5;
   const indices = [...Array.from({ length: Math.min(Math.ceil(ABYSS_START / 5), checkpoint + 1) }, (_, index) => index),
     ...Array.from({ length: Math.min(8, checkpoint + 1) }, (_, index) => checkpoint - index)];
-  const entries = indices.map((index) => index * 5 + 1).filter((wave) => checkpointUnlocked(wave, bestWave));
-  if (checkpointUnlocked(include, bestWave)) entries.push(include);
+  const entries = indices.map((index) => index * 5 + 1).filter((wave) => checkpointUnlocked(wave, bestWave, worldLimit));
+  if (checkpointUnlocked(include, bestWave, worldLimit)) entries.push(include);
   return [...new Set(entries)].sort((a, b) => a - b);
 }
 

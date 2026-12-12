@@ -3,7 +3,7 @@ import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
 import { SOFT_CAPS } from '../data/balance';
 import { ABYSS_TREASURE, TOWER_MILESTONES, type TowerMilestone } from '../data/towerMilestones';
 import type { GameState } from '../types/game';
-import { softcap } from './mathCurves';
+import { hyperbolic, softcap } from './mathCurves';
 
 const LAST_MORTAL_MILESTONE = ABYSS_START - 1;
 const LAST_MILESTONE_INTERVAL = 10;
@@ -15,11 +15,24 @@ export function mortalTowerVitality(wave: number) {
 }
 
 export function towerWaveVitality(wave: number, segment: TowerSegmentRule, special: SpecialTowerFloor | null) {
-  const abyss = segment.abyss;
-  const { threshold, exponent } = SOFT_CAPS.abyssDepth;
-  const depth = abyss ? (1 + .32 * softcap(abyss.band, threshold, exponent)) *
-    (1 + (wave - abyss.minWave) * .019) * abyss.threat.vitality * (1 + .11 * abyss.band) : 1;
-  return mortalTowerVitality(wave) * depth * (special ? SPECIAL_TOWER_FLOORS[special].enemyVitality : 1);
+  const rawDepth = Math.max(0, wave - ABYSS_START);
+  const rawBand = Math.floor(rawDepth / ABYSS_BAND_SIZE);
+  const depth = rawDepth > 74 ? 74 + 60 * Math.log1p((rawDepth - 74) / 60) : rawDepth;
+  const band = rawBand > 4 ? 4 + 8 * Math.log1p((rawBand - 4) / 8) : rawBand;
+  const upper = segment.abyss ? 1.22 * Math.exp(.023 * depth + .14 * band) * (1 + .035 * segment.poisonResist) : 1;
+  return mortalTowerVitality(wave) * upper * (special ? SPECIAL_TOWER_FLOORS[special].enemyVitality : 1);
+}
+
+const smoothKnee = (x: number, k: number) => (x + Math.hypot(x, k) - k) / 2;
+const kneeSlope = (x: number, k: number) => .5 + .5 * x / Math.hypot(x, k);
+const tailSlope = .147 - .098 * kneeSlope(136, 5) - .030 * kneeSlope(75, 7);
+
+export function towerIncome(wave: number) {
+  if (wave < 1) return 0;
+  const d = Math.min(wave - 1, 174);
+  const base = 177 * Math.exp(.147 * d - .098 * (smoothKnee(d - 38, 5) - smoothKnee(-38, 5)) -
+    .030 * (smoothKnee(d - 99, 7) - smoothKnee(-99, 7)));
+  return wave <= 175 ? base : base * (1 + 8 * hyperbolic(wave - 175, 8 / tailSlope));
 }
 
 export const towerBossWeight = (wave: number) => wave % 10 === 0 ? 1.22 : 1;
@@ -28,7 +41,7 @@ type TowerRecord = Pick<GameState, 'bestTowerWave' | 'abyssBestWave' | 'towerPea
 type TowerTreasures = TowerRecord & Pick<GameState, 'towerRewardWave'>;
 
 export function towerHistory(state: TowerRecord): number {
-  return Math.max(state.towerPeakWave, state.bestTowerWave, state.abyssBestWave);
+  return Math.max(state.towerPeakWave, state.abyssBestWave);
 }
 
 export function lastTowerMilestone(wave: number): number {

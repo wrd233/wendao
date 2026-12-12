@@ -10,6 +10,7 @@ import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
 import { claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
 import { createInitialState } from './saveEngine';
+import { sheetForGuide } from '../components/layout/sceneRouting';
 
 function atRealm(index: number): GameState {
   return { ...createInitialState(1000), realmIndex: index, unlockedSystems: REALMS[index].unlocksSystems, spiritStones: 2000 };
@@ -55,8 +56,9 @@ describe('仙途主线', () => {
     state.mainQuest = { meditate: 'claimed', first_meridian: 'claimed', tower_two: 'claimed' };
     state.unlockedMeridians = MERIDIAN_NODES.filter(({ id }) => id !== 'small_cycle').map(({ id }) => id);
     state.qi = 200;
+    state.bestTowerWave = 2;
     expect(mainQuestView(state)).toMatchObject({ step: { id: 'small_cycle' }, route: { anchor: 'breakthrough' }, progress: 6 / 7 });
-    expect(mainQuestView({ ...state, realmIndex: 1, qi: 320 })).toMatchObject({ route: { anchor: 'meridian-small_cycle' } });
+    expect(mainQuestView({ ...state, realmIndex: 1, qi: 1280 })).toMatchObject({ route: { anchor: 'meridian-small_cycle' } });
   });
 
   it('相生遵循本世规则，拆阵后已达成的步骤仍可领奖', () => {
@@ -109,8 +111,26 @@ describe('仙途主线', () => {
     expect(mainQuestView(returned)).toMatchObject({
       step: { id: 'found_sect' }, lockedUntil: '化神尊者', route: { system: 'prestige', anchor: 'destiny-choice' },
     });
-    expect(mainQuestView({ ...returned, pendingDestinyChoices: [] })?.route?.system).toBe('meridian');
+    expect(mainQuestView({ ...returned, pendingDestinyChoices: [] })?.route?.system).toBe('combat');
     expect(claimQuestReward(returned, 'deity_or_rebirth')).toBeNull();
+  });
+
+  it('元婴先派游历与修行分身，再聚光首颗星印，最后引出轮回推演', () => {
+    const state = atRealm(5);
+    state.mainQuest = claimedBefore('dispatch_clone');
+    state.clones.slots = [{ job: 'tower', progressSec: 0, cycles: 0 }, { job: 'tower', progressSec: 0, cycles: 0 }];
+    expect(mainQuestView(state)).toMatchObject({ ready: false, route: { anchor: 'clone-job-0' } });
+    state.clones.slots[0].job = 'travel';
+    const dispatch = claimQuestReward(state, 'dispatch_clone');
+    expect(dispatch).not.toBeNull();
+    Object.assign(state, dispatch, { talentPoints: 1 });
+    expect(mainQuestView(state)?.route).toMatchObject({ system: 'talents', anchor: 'nascent-first-star' });
+    state.unlockedTalents = ['path_breath'];
+    expect(mainQuestView(state)?.route).toMatchObject({ system: 'clones', anchor: 'journey-wait' });
+    state.mainQuest = claimedBefore('deity_or_rebirth');
+    state.bestTowerWave = 45;
+    expect(mainQuestView(state)).toMatchObject({ rebirthPreview: true });
+    expect(sheetForGuide({ system: 'prestige', anchor: 'rebirth-preview', hint: '' })).toBe('prestige:preview');
   });
 
   it('前五卷二十四步按已有实绩结算后接入卷六', () => {

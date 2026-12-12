@@ -1,3 +1,4 @@
+import { hyperbolic } from './mathCurves';
 import { ALL_MERIDIANS } from '../data/meridians';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { HIDDEN_PILLS } from '../data/pills';
@@ -12,32 +13,68 @@ import { evaluateGameCave } from './caveGrid';
 import { palaceInvestment } from './constellationEngine';
 import { curioResonanceScore } from './curioEngine';
 import { TECHNIQUE_MASTERY_RANKS } from '../data/gearDepth';
-import { daoDeals, mainTechniqueCombos } from './daoLadderEngine';
-import { DAO_LADDER } from '../data/daoLadder';
+import { daoDeals, daoGap, daoTier, daoTierRelease, mainTechniqueCombos } from './daoLadderEngine';
+import { DAO_LADDER, TWO_DAO_SCALE, type DaoTargetTier } from '../data/daoLadder';
 import { natalForgeTier, techniqueMasteryRank } from './gearDepthEngine';
 import { activeGearSets } from './gearSetEngine';
 import { phantomStage } from './phantomEngine';
 import { relicSpiritLevel } from './progressionEngine';
+import { hasLaterSectCauldron } from './sectLegacyEngine';
 
-interface Requirement {
+export type DaoAction = 'recipeClue' | 'experiment' | 'fire' | 'synergy' | 'synthesis' | 'display' | 'collection' | 'appraisal' | 'tomb' | 'scrolls' | 'paths' | 'sets' | 'mastery' | 'wonder' | 'pocket' | 'formation' | 'temper' | 'overclock' | 'routes' | 'trace' | 'regular' | 'extra' | 'core' | 'constellation' | 'fusion' | 'letter' | 'tournament' | 'stele' | 'defense' | 'teach' | 'disciple' | 'practice';
+export interface DaoObjective {
+  action: DaoAction;
   label: string;
+  jumpSystem?: SystemId;
+}
+interface Requirement extends DaoObjective {
   current: number;
   required: number;
-  jumpSystem?: SystemId;
 }
 
 export function singularitySeats(state: GameState) {
-  return Math.min(5, 2 + state.reincarnationCount + Math.floor(state.clearedKarmaRealms.length / 2) +
+  const ordinary = Math.min(5, 2 + state.reincarnationCount + Math.floor(state.clearedKarmaRealms.length / 2) +
     Number(state.lifeDoctrine === 'polymath'));
+  return ordinary + Number(ordinary === 5 && hasLaterSectCauldron(state));
+}
+
+export function singularityContributions(state: GameState) {
+  const ids = [...new Set(state.activeSingularities)]
+    .filter((id) => Object.hasOwn(SINGULARITIES, id) && state.awakenedSingularities.includes(id) && daoTier(state, id) >= 4)
+    .slice(0, singularitySeats(state));
+  return ids.map((id, index) => {
+    const definition = SINGULARITIES[id];
+    return { id, points: (definition.multiplier - 1) * SINGULARITY_WEIGHTS[index] * effectiveTierScale(state, id) *
+      (definition.doctrine === state.lifeDoctrine ? 1.15 : 1) };
+  });
+}
+
+export function effectiveTierScale(state: GameState, id: SingularityId) {
+  const tier = daoTier(state, id);
+  const cap = DAO_LADDER[id].maxTier;
+  let scale = state.legacyV20Privileges?.fullSeals.includes(id) ? 1 : 0;
+  for (let level = 4; level <= Math.min(tier, cap); level++) {
+    const release = daoTierRelease(state, id, level as DaoTargetTier);
+    scale = Math.max(scale, (cap === 7 ? TWO_DAO_SCALE[level] : 1) * release);
+  }
+  return scale;
+}
+
+export function sectSealProduction(state: GameState) {
+  if (!singularityActive(state, 'sect_court')) return { court: 1, faith: 1 };
+  if (state.legacyV20Privileges?.fullSeals.includes('sect_court')) return { court: 2.5, faith: 2.5 };
+  const tier = daoTier(state, 'sect_court');
+  if (tier < 4) return { court: 1, faith: 1 };
+  const stage = [.72, .13, .09, .06].slice(0, tier - 3).reduce((sum, delta, index) =>
+    sum + delta * daoTierRelease(state, 'sect_court', (index + 4) as DaoTargetTier), 0);
+  const court = 1 + 1.5 * stage;
+  return { court, faith: state.realmIndex === 6 ? Math.min(1.15, court) : court };
 }
 
 export function singularityMultiplier(state: GameState) {
-  const resonance = state.lifeDoctrine === 'polymath' && state.activeSingularities.length >= 2 ? 1.28 : 1;
-  return state.activeSingularities.reduce((product, id, index) => {
-    const definition = SINGULARITIES[id];
-    const full = definition.multiplier * (definition.doctrine === state.lifeDoctrine ? 1.35 : 1);
-    return product * (1 + (full - 1) * SINGULARITY_WEIGHTS[index]);
-  }, resonance);
+  const entries = singularityContributions(state);
+  const resonance = state.lifeDoctrine === 'polymath' && entries.length >= 2 ? .15 : 0;
+  return 1 + .85 * hyperbolic(entries.reduce((sum, entry) => sum + entry.points, resonance), 2.5);
 }
 
 const progressOf = (requirements: Requirement[]) =>
@@ -47,10 +84,10 @@ function palaceRequirements(state: GameState, requiredRanks: number) {
   return STAR_PALACES.map((palace) => ({
     palace,
     requirements: [
-      { label: '星宫投入重数', current: palaceInvestment(state, palace), required: requiredRanks },
-      { label: '点亮终极基石', current: Number(state.unlockedTalents.includes(palace + '_apex')), required: 1 },
-      { label: '镶嵌本宫星核', current: Number(state.starCoreSockets.some((id) => id === palace + '_core')), required: 1 },
-      { label: '激活本宫主星宿', current: Number(state.activeConstellations.includes(PALACE_CONSTELLATIONS[palace])), required: 1 },
+      { action: 'practice' as const, label: '星宫投入重数', current: palaceInvestment(state, palace), required: requiredRanks },
+      { action: 'practice' as const, label: '点亮终极基石', current: Number(state.unlockedTalents.includes(palace + '_apex')), required: 1 },
+      { action: 'core' as const, label: '镶嵌本宫星核', current: Number(state.starCoreSockets.some((id) => id === palace + '_core')), required: 1 },
+      { action: 'constellation' as const, label: '激活本宫主星宿', current: Number(state.activeConstellations.includes(PALACE_CONSTELLATIONS[palace])), required: 1 },
     ],
   })).sort((a, b) => progressOf(b.requirements) - progressOf(a.requirements) ||
     b.requirements[0].current - a.requirements[0].current);
@@ -61,106 +98,99 @@ export function sovereignPalace(state: GameState) {
   return palaceRequirements(state, state.lifeDoctrine === 'star' ? 14 : 18)[0].palace;
 }
 
-export function singularityStatus(state: GameState, id: SingularityId) {
-  const threshold = (value: number) => Math.ceil(value * (state.lifeDoctrine === SINGULARITIES[id].doctrine ? .75 : 1));
-  const need = (label: string, current: number, required: number): Requirement => ({ label, current, required });
-  const gate = (label: string, satisfied: boolean) => need(label, Number(satisfied), 1);
+const need = (action: DaoAction, label: string, current: number, required: number): Requirement => ({ action, label, current, required });
+const gate = (action: DaoAction, label: string, satisfied: boolean) => need(action, label, Number(satisfied), 1);
+
+export function swordPathProofs(state: GameState, final = false) {
+  const natal = state.natalWeaponId;
+  const worn = !!natal && state.equippedRelics.includes(natal) && phantomStage(state, natal) >= 3;
+  const stars = worn ? state.relicStars[natal] ?? 1 : 0;
+  const mythic = worn ? (state.relicAffixes[natal] ?? []).filter(({ grade }) => grade === 2).length : 0;
+  const solo = [
+    need('practice', final ? '单兵·通天至宝本命' : '单兵·古宝本命', worn ? natalForgeTier(state, natal) : 0, final ? 3 : 2),
+    mythic >= 2 ? need('practice', '单兵·本命双天品', mythic, 2) : need('practice', '单兵·本命五星（或双天品）', stars, 5),
+  ];
+  const setProofs = activeGearSets(state).map((set) => {
+    const relics = [...new Set(state.equippedRelics)].filter((id) =>
+      RELIC_MAP[id].gearSet === set.id && phantomStage(state, id) === 4);
+    const spirit = relics.reduce((sum, id) => sum + relicSpiritLevel(state.relicSpiritExp[id] ?? 0), 0);
+    return [
+      need('sets', `套装·${set.name}真身四件`, relics.length, 4),
+      gate('sets', '套装·实战斩杀换域妖王', !!state.daoEvidence.bossSets?.includes(set.id)),
+      need('sets', '套装·平均器灵阶数', spirit / Math.max(1, relics.length), 6),
+    ];
+  });
+  const set = setProofs.sort((a, b) => progressOf(b) - progressOf(a))[0] ?? [need('sets', '套装·真身四件', 0, 4)];
+  const main = state.mainTechniqueId;
+  const technique = [
+    need('mastery', '绝学·主修功法登峰造极', main ? techniqueMasteryRank(state.techniqueMasteryExp[main]) : 0, 5),
+    gate('mastery', '绝学·主修参与对应合击', mainTechniqueCombos(state).length > 0),
+    need('mastery', '绝学·主修实战悟道', main ? state.daoEvidence.combatMastery?.[main] ?? 0 : 0, TECHNIQUE_MASTERY_RANKS[4].exp),
+    ...(final ? [gate('mastery', '绝学·选定主修秘诀', !!main && !!state.techniqueBranch[main])] : []),
+  ];
+  return [{ requirements: solo }, { requirements: set }, { requirements: technique }];
+}
+
+export function singularityStatus(state: GameState, id: SingularityId, multiplier?: number, final = false) {
+  const matched = state.lifeDoctrine === SINGULARITIES[id].doctrine;
+  const cross = daoGap(state, id, 4) > 0;
+  const threshold = (value: number) => Math.ceil(value * (cross ? multiplier ?? 1 : matched ? .75 : 1));
   let requirements: Requirement[];
   switch (id) {
     case 'cave_world': {
       const cave = evaluateGameCave(state);
       requirements = [
-        need('建筑总有效阶数', cave.cells.flat().reduce((sum, cell) => sum + cell.effectiveLevel, 0), threshold(90)),
-        need('同时运转的阵法', cave.formations.length, 4),
-        gate('运转五行大周天', cave.hasFiveElementCycle),
-        gate('持有二代洞天核或亲证相克转共鸣', state.pocketCores.some(({ generation }) => generation >= 2) || !!state.daoEvidence.reversedResonance),
+        need('practice', '建筑总有效阶数', cave.cells.flat().reduce((sum, cell) => sum + cell.effectiveLevel, 0), threshold(90)),
+        need('formation', '同时运转的阵法', cave.formations.length, 4),
+        gate('formation', '运转五行大周天', cave.hasFiveElementCycle),
+        gate('display', '持有二代洞天核或亲证相克转共鸣', state.pocketCores.some(({ generation }) => generation >= 2) || !!state.daoEvidence.reversedResonance),
       ];
       break;
     }
     case 'alchemy_sage': {
       requirements = [
-        need('参透隐藏古丹方', HIDDEN_PILLS.filter(({ id: pill }) => state.learnedRecipes.includes(pill)).length, state.lifeDoctrine === 'alchemy' ? 4 : 5),
-        need('亲手镇住异变丹劫', state.daoEvidence.potionTrials ?? 0, 1),
+        need('experiment', '参透隐藏古丹方', HIDDEN_PILLS.filter(({ id: pill }) => state.learnedRecipes.includes(pill)).length, !cross && matched ? 4 : 5),
+        need('practice', '亲手镇住异变丹劫', state.daoEvidence.potionTrials ?? 0, 1),
       ];
       break;
     }
-    case 'gear_soul': {
-      // 三通道任意一条达标均可觉醒藏剑阁极境：单兵道 / 套装道 / 绝学道
-      const candidates: Requirement[][] = [];
-      const natalId = state.natalWeaponId;
-      const forgeTier = natalId ? natalForgeTier(state, natalId) : 0;
-      const natalStars = natalId ? state.relicStars[natalId] ?? 1 : 0;
-      const natalSpirit = natalId ? relicSpiritLevel(state.relicSpiritExp[natalId] ?? 0) : 0;
-      const natalMythic = natalId ? (state.relicAffixes[natalId] ?? []).filter((a) => a.grade === 2).length : 0;
-      const soloSecondary = natalMythic >= 2
-        ? need('单兵·本命双天品词条', natalMythic, 2)
-        : natalStars / 5 >= natalSpirit / 10
-          ? need('单兵·本命星阶(或十阶器灵/双天品)', natalStars, 5)
-          : need('单兵·本命器灵阶数(或五星/双天品)', natalSpirit, 10);
-      candidates.push([
-        need('单兵·本命祭炼通天至宝', forgeTier, 3),
-        soloSecondary,
-      ]);
-
-      for (const set of activeGearSets(state)) {
-        const relics = state.equippedRelics.filter((relicId) =>
-          RELIC_MAP[relicId].gearSet === set.id && phantomStage(state, relicId) >= 3);
-        const spirit = relics.reduce((sum, relicId) => sum + relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0), 0);
-        candidates.push([
-          need(`套装·激活${set.name}核心套装`, set.count, set.four ? set.count : 4),
-          gate('套装·实战斩杀换域妖王', !!state.daoEvidence.bossSets?.includes(set.id)),
-          need('套装·平均器灵阶数', Math.floor(spirit * 10 / Math.max(1, relics.length)) / 10, 6),
-        ]);
-      }
-
-      const main = state.mainTechniqueId;
-      candidates.push([
-        need('绝学·主修功法登峰造极', main ? techniqueMasteryRank(state.techniqueMasteryExp[main]) : 0, 5),
-        gate('绝学·主修参与对应合击', mainTechniqueCombos(state).length > 0),
-        need('绝学·主修实战悟道', main ? state.daoEvidence.combatMastery?.[main] ?? 0 : 0, TECHNIQUE_MASTERY_RANKS[4].exp),
-      ]);
-
-      requirements = candidates.sort((a, b) => progressOf(b) - progressOf(a))[0];
+    case 'gear_soul':
+      requirements = swordPathProofs(state, final).map(({ requirements }) => requirements)
+        .sort((a, b) => progressOf(b) - progressOf(a))[0];
       break;
-    }
     case 'meridian_innate':
       requirements = [
-        need('贯通三层经脉', ALL_MERIDIANS.filter(({ id }) => state.unlockedMeridians.includes(id)).length, ALL_MERIDIANS.length),
-        need('经脉灵纹阶数', state.meridianOverclockLevel, threshold(12)),
-        need('灵力淬体', state.bodyTemperExp, threshold(MORTAL_TEMPER_GOAL)),
-        need('三处周天真纹', state.daoClues.filter(({ dao, verified }) => dao === id && verified).length, 3),
+        need('extra', '贯通三层经脉', ALL_MERIDIANS.filter(({ id }) => state.unlockedMeridians.includes(id)).length, ALL_MERIDIANS.length),
+        need('overclock', '经脉灵纹阶数', state.meridianOverclockLevel, !cross && matched ? 9 : 12),
+        need('temper', '灵力淬体', state.bodyTemperExp, threshold(MORTAL_TEMPER_GOAL)),
+        need('trace', '三处周天真纹', state.daoClues.filter(({ dao, verified }) => dao === id && verified).length, 3),
       ];
       break;
     case 'talent_sovereign':
       requirements = palaceRequirements(state, threshold(18))[0].requirements;
-      requirements.push({ ...need('亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2), jumpSystem: 'laws' });
+      requirements.push({ ...need('practice', '亲证真法', state.daoEvidence.verifiedLaws?.length ?? 0, 2), jumpSystem: 'laws' });
       break;
     case 'sect_court':
       requirements = [
-        need('占领七条灵脉', state.sect.controlledVeins.length, 7),
-        need(`弟子达 ${threshold(MAX_DISCIPLE_RANK - 1)} 阶`, state.sect.disciples.filter(({ rank }) =>
-          rank >= threshold(MAX_DISCIPLE_RANK - 1)).length, MAX_DISCIPLES),
-        need('宗门香火', state.sect.faith, FAITH_CAP),
-        need('弟子岗位各有所司', new Set(state.sect.disciples.map(({ job }) => job)).size, 4),
+        need('practice', '占领七条灵脉', state.sect.controlledVeins.length, 7),
+        need('disciple', '高阶弟子满编', state.sect.disciples.filter(({ rank }) =>
+          rank >= (!cross && matched ? Math.ceil((MAX_DISCIPLE_RANK - 1) * .75) : MAX_DISCIPLE_RANK - 1)).length, MAX_DISCIPLES),
+        need('practice', '宗门香火', state.sect.faith, FAITH_CAP),
+        need('disciple', '弟子岗位各有所司', new Set(state.sect.disciples.map(({ job }) => job)).size, 4),
       ];
       break;
     case 'market_tycoon':
       requirements = [
-        need('激活古董共鸣', curioResonanceScore(state), 3),
-        { ...need('万象仙录收录', state.discoveredCodex.length, state.lifeDoctrine === 'merchant' ? 60 : 80), jumpSystem: 'codex' },
-        need('不同来路的鉴真成单', daoDeals(state), 3),
+        need('display', '激活古董共鸣', curioResonanceScore(state), 3),
+        { ...need('collection', '万象仙录收录', state.discoveredCodex.length, threshold(80)), jumpSystem: 'codex' },
+        need('appraisal', '不同来路的鉴真成单', daoDeals(state), 3),
       ];
       break;
   }
-  const unlocked = state.unlockedSystems.includes(SINGULARITIES[id].system);
-  const ready = unlocked && state.realmIndex >= DAO_LADDER[id].tiers[3][1] && requirements.every(({ current, required }) => current >= required);
-  const awakened = state.awakenedSingularities.includes(id);
-  return { requirements, ready, awakened, progress: awakened ? 1 : progressOf(requirements) };
+  return { requirements };
 }
 
 export function awakenSingularity(state: GameState, id: SingularityId) {
-  const { ready, awakened } = singularityStatus(state, id);
-  if (!ready || awakened || state.daoTiers[id] !== 3) return null;
   return {
     awakenedSingularities: [...state.awakenedSingularities, id],
     everAwakenedSingularities: [...new Set([...state.everAwakenedSingularities, id])],

@@ -12,12 +12,12 @@ const BASE_PILLS: PillConfig[] = [
   {
     id: 'qi_gathering_pill',
     name: '聚气丹',
-    description: '吞服立刻增长大量灵气，略微积攒丹毒。',
+    description: '温补灵气（随境界增益），略微积攒丹毒。自动成丹宜作「十丹合一」或「丹气反哺」之材；黄金窗口手压上品可得巨量破境灵气。',
     ingredients: { green_spirit_grass: 2 },
     spiritCostToSuppress: 20,
     baseSuccessRate: 0.85,
     baseToxicity: 12,
-    effects: { qiGain: 2400 },
+    effects: { qiGain: 1800 },
   },
   {
     id: 'spirit_focus_pill',
@@ -42,7 +42,7 @@ const BASE_PILLS: PillConfig[] = [
   {
     id: 'star_breakthrough_pill',
     name: '太虚破境丹',
-    description: '用过夜太古星辰莲炼成，巨幅增长修为与神识！',
+    description: '用过夜太古星辰莲炼成，按当前境界大幅增益灵气并回复 120 神识；手压上品更佳。',
     ingredients: { ancient_star_lotus: 1, crimson_ginseng: 1 },
     spiritCostToSuppress: 60,
     baseSuccessRate: 0.7,
@@ -92,13 +92,13 @@ const BASE_PILLS: PillConfig[] = [
     hidden: { codexId: 'codex_recipe_frost_breath', hint: '最常见的青灵草，遇冷铃可凝霜。', byproductHerbId: 'frost_pollen' },
   },
   {
-    id: 'hidden_crimson_light', name: '赤雷归元丹', description: '炼雷火入体，回复 230 神识、增加 42,000 灵气。',
+    id: 'hidden_crimson_light', name: '赤雷归元丹', description: '炼雷火入体，回复 230 神识并按当前境界增益可观灵气。',
     ingredients: { crimson_ginseng: 1, thunder_fungus: 1 }, spiritCostToSuppress: 42,
     baseSuccessRate: .83, baseToxicity: 34, effects: { qiGain: 42000, spiritGain: 230 },
     hidden: { codexId: 'codex_recipe_crimson_light', hint: '赤参为引，雷纹作火，二阳同炉。' },
   },
   {
-    id: 'hidden_void_bloom', name: '太虚养道丹', description: '恢复 320 神识、增加 100,000 灵气，累积 42 丹毒。',
+    id: 'hidden_void_bloom', name: '太虚养道丹', description: '回复 320 神识并按当前境界大幅增益灵气，累积 42 丹毒。',
     ingredients: { star_purple_lingzhi: 1, nether_lotus: 1 }, spiritCostToSuppress: 62,
     baseSuccessRate: .78, baseToxicity: 42, effects: { qiGain: 100000, spiritGain: 320 },
     hidden: { codexId: 'codex_recipe_void_bloom', hint: '太虚仙芝须配冥莲，一阴一阳唤醒药性。' },
@@ -110,3 +110,10 @@ export const PILLS = [...recipes, ...recipes.flatMap(fireGradePills)];
 export const CRAFTABLE_PILLS = recipes.filter((p) => !p.isWaste);
 export const HIDDEN_PILLS = CRAFTABLE_PILLS.filter((pill) => pill.hidden);
 export const PILL_MAP: Record<string, PillConfig> = Object.fromEntries(PILLS.map((p) => [p.id, p]));
+
+export const BATTLE_PILL_CONDENSATION: Partial<Record<string, string>> = {
+  qi_gathering_pill: 'battle_wind',
+  spirit_focus_pill: 'battle_focus',
+  toxic_fiend_pill: 'battle_fury',
+  star_breakthrough_pill: 'battle_life',
+};

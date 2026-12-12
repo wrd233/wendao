@@ -1,6 +1,6 @@
 import { DaoGate } from '../layout/SingularityEntry';
 import { curioRackUnlocked, curioSynthesisUnlocked } from '../../engine/progressionUnlocks';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Award, BookMarked, Eye, Flame, Link2, Lock, Plus, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CAVE_BUILDING_MAP } from '../../data/buildings';
@@ -213,10 +213,15 @@ function TowerChronicles() {
 
 export function CodexPanel() {
   const state = useGameStore();
-  const { sheet, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [mode, setMode] = useState<CodexMode>('encyclopedia');
   const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
-  const [showMissing, setShowMissing] = useState(false);
+  const [showMissing, setShowMissing] = useState(true);
+
+  useEffect(() => {
+    if (guide?.anchor === 'codex-curios' && curioRackUnlocked(state)) setMode('cabinet');
+    else if (guide?.anchor === 'codex-synthesis' && curioSynthesisUnlocked(state)) setMode('synthesis');
+  }, [guide]);
 
   const discoveredSet = new Set(state.discoveredCodex);
   const showUpper = state.ascensionCount > 0;
@@ -296,8 +301,8 @@ export function CodexPanel() {
             </button>}
           </div>
 
-          {!curioRackUnlocked(state) ? <DaoGate id="market_tycoon" tier={1} />
-            : !curioSynthesisUnlocked(state) ? <DaoGate id="market_tycoon" tier={2} /> : null}
+          {!curioRackUnlocked(state) ? <span data-guide="codex-curios"><DaoGate id="market_tycoon" tier={1} /></span>
+            : !curioSynthesisUnlocked(state) ? <span data-guide="codex-synthesis"><DaoGate id="market_tycoon" tier={2} /></span> : null}
 
           {mode === 'cabinet' && (
             <button
@@ -323,7 +328,7 @@ export function CodexPanel() {
                   aria-pressed={id === volume}
                   onClick={() => setVolume(id as CodexEntryConfig['category'])}
                 >
-                  {title}
+                  {title}{id === volume && ' ' + discoveredEntries.length + '/' + allEntries.length}
                 </button>
               ))}
             </div>
@@ -337,7 +342,7 @@ export function CodexPanel() {
                     glyph={codexGlyph(entry)}
                     rank={entry.rarity}
                     marked={unlocked ? 'active' : 'locked'}
-                    badge={unlocked ? '✓' : undefined}
+                    badge={unlocked ? '✓' : '寻踪'}
                     onClick={() => openSheet(`codex:entry:${entry.id}`)}
                   />
                 );
@@ -348,7 +353,7 @@ export function CodexPanel() {
 
         {mode === 'cabinet' && (
           <div className="cabinet-stage">
-            <div className="cabinet-rack" aria-label="六格博古展柜">
+            <div className="cabinet-rack" data-guide="codex-curios" aria-label="六格博古展柜">
               {Array.from({ length: 6 }, (_, index) => {
                 const unlocked = index < rackLimit;
                 const curioId = state.equippedCurios[index];
@@ -398,7 +403,7 @@ export function CodexPanel() {
         )}
 
         {mode === 'synthesis' && (
-          <div className="tile-grid scene-library" data-local-scroll aria-label="奇珍合炼配方">
+          <div className="tile-grid scene-library" data-guide="codex-synthesis" data-local-scroll aria-label="奇珍合炼配方">
             {SYNTHESIS_RECIPES.map((recipe) => {
               const owned = recipeAlreadyOwned(state, recipe.output);
               const realmOk = state.realmIndex >= recipe.realm;
@@ -439,7 +444,7 @@ export function CodexPanel() {
       {sheet === 'codex:milestones' && (
         <InkSheet id="codex:milestones" title="仙录里程碑" eyebrow={`已录 ${state.discoveredCodex.length} 条 · 博古架 ${rackLimit}/6 格`}>
           <p>收录达标可领永久道果，并随境界开启更多洞天博古展格。</p>
-          <ul className="sheet-list">
+          <ul className="sheet-list" data-guide="codex-milestones">
             {milestones.map((goal) => (
               <li key={goal.entries} className="milestone-row">
                 <div>
@@ -471,7 +476,7 @@ export function CodexPanel() {
       {sheet === 'codex:synergies' && (
         <InkSheet id="codex:synergies" title="图鉴羁绊" eyebrow={`已激活 ${synergies}/${CODEX_SYNERGIES.length} 组`}>
           <p>每条仙录圆满时增加 0.04 暴伤。当世境界已唤醒 {Math.round(100 * legacyUnsealScale(state.realmIndex))}% 底蕴。</p>
-          <ul className="sheet-list">
+          <ul className="sheet-list" data-guide="codex-synergies">
             {CODEX_SYNERGIES.map((link) => (
               <li key={link.id}>
                 <strong>{link.name}</strong>
@@ -556,7 +561,7 @@ export function CodexPanel() {
           wide
         >
           <p>同时陈列同组奇珍于洞天博古架，立即触发永久独立乘区增益。</p>
-          <ul className="sheet-list resonance-sheet-list">
+          <ul className="sheet-list resonance-sheet-list" data-guide="codex-resonances">
             {CURIO_RESONANCES.map((res) => {
               const lit = resonanceIdSet.has(res.id);
               return (

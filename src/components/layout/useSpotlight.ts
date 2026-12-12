@@ -23,7 +23,8 @@ export function useSpotlight(
 ) {
   useEffect(() => {
     const root = shell.current;
-    if (!request || !root) return;
+    if (!request || !request.anchor || !root) return;
+    let targetEl: HTMLElement | null = null;
     let cleanup: (() => void) | undefined;
     const dismiss = () => clear(request);
     // Prolong the guide through the control's own handler, including native pickers.
@@ -31,7 +32,12 @@ export function useSpotlight(
     const afterClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element && event.target.closest('input, select'))) afterAction();
     };
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') dismiss(); };
+    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape' && !request.sheet) dismiss(); };
+    const dimRing = () => {
+      if (!targetEl) return;
+      targetEl.classList.remove('guide-spotlight');
+      delete targetEl.dataset.guideHint;
+    };
     const reveal = () => {
       const surface = request.sheet
         ? root.querySelector(`dialog[open][data-sheet="${CSS.escape(request.sheet)}"]`)
@@ -39,6 +45,7 @@ export function useSpotlight(
       const target = surface?.querySelector<HTMLElement>(`[data-guide="${CSS.escape(request.anchor)}"]`);
       if (!target) return;
       observer.disconnect();
+      targetEl = target;
       target.classList.add('guide-spotlight');
       target.dataset.guideHint = request.hint;
       revealInList(target);
@@ -48,8 +55,7 @@ export function useSpotlight(
       target.addEventListener('change', afterAction);
       target.addEventListener('keydown', escape);
       cleanup = () => {
-        target.classList.remove('guide-spotlight');
-        delete target.dataset.guideHint;
+        dimRing();
         target.removeEventListener('click', afterClick);
         target.removeEventListener('change', afterAction);
         target.removeEventListener('keydown', escape);
@@ -58,7 +64,11 @@ export function useSpotlight(
     const observer = new MutationObserver(reveal);
     observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
     reveal();
-    const timer = window.setTimeout(dismiss, 7600);
+    // After 12s only dim the visual spotlight ring; keep the top GuideBanner until user acts or dismisses.
+    const timer = window.setTimeout(() => {
+      observer.disconnect();
+      dimRing();
+    }, 12000);
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);

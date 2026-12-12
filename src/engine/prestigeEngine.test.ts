@@ -14,11 +14,11 @@ describe('历世道果', () => {
 
   it('按境界、塔层、本世新收录与金丹品阶取整，去重并扣除旧图鉴基线', () => {
     const state = {
-      ...createInitialState(), realmIndex: 5, bestTowerWave: 20, goldenCoreGrade: 3,
+      ...createInitialState(), realmIndex: 5, bestTowerWave: 20, lifeManualTowerWave: 20, goldenCoreGrade: 3,
       discoveredCodex: ['a', 'b', 'c', 'd', 'e', 'f', 'f'], lifeStartCodexCount: 4,
     };
-    expect(calculatePrestigeDaoFruits(state)).toBe(Math.floor((75 + 20 ** 1.35 + 4) * 1.7));
-    expect(calculatePrestigeDaoFruits({ ...state, lifeStartCodexCount: 6 })).toBe(Math.floor((75 + 20 ** 1.35) * 1.7));
+    expect(calculatePrestigeDaoFruits(state)).toBe(Math.floor((28 + 28 * 20 / 68 + 16 * 2 / 20) * 1.09));
+    expect(calculatePrestigeDaoFruits({ ...state, lifeStartCodexCount: 6 })).toBe(Math.floor((28 + 28 * 20 / 68) * 1.09));
     expect(calculatePrestigeDaoFruits({ ...state, goldenCoreGrade: 1 })).toBeGreaterThan(calculatePrestigeDaoFruits(state));
   });
 

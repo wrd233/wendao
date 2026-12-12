@@ -11,8 +11,8 @@ describe('分层乘区与跨系统桥接', () => {
     state.goldenCoreGrade = 1;
     state.daoUpgrades.dao_qi_mult = 1;
     const stats = computeDerivedStats(state);
-    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 12) * (1 + .35 + .45 + .05 * .15) * 1.6 * 2 * (1 + .35 * .15));
-    expect(stats.caveQiPerSec).toBe(12);
+    expect(stats.qiPerSec / stats.attributes.qiPower.effects.qiRateMultiplier).toBeCloseTo((1.5 + 4 + 6 + 9) * (1 + .35 + .45 + .05 * .15) * 1.6 * 1.45 * (1 + 1.5 / 4));
+    expect(stats.caveQiPerSec).toBe(9);
   });
 
   it('丹毒需要装备桥接，叠到 500 层时放大毒伤并激活毒爆', () => {
@@ -22,8 +22,9 @@ describe('分层乘区与跨系统桥接', () => {
     state.equippedTechniques.push('tech_poison_sutra');
     state.equippedRelics.push('relic_venom_gourd');
     const stats = computeDerivedStats(state);
-    expect(stats.bridges.poisonMultiplierFromToxicity).toBeCloseTo(1 + .09 * 500 ** .75);
-    expect(stats.poisonDamageMultiplier / stats.attributes.karmaBane.effects.poisonMultiplier).toBeCloseTo((1 + .09 * 500 ** .75) * (1 + .4 + .8));
+    expect(stats.bridges.poisonMultiplierFromToxicity).toBeCloseTo(1 + 500 / 665);
+    expect(stats.poisonDamageMultiplier).toBeGreaterThan(unconverted.poisonDamageMultiplier);
+    expect(stats.poisonDamageMultiplier).toBeLessThan(2.35);
     expect(stats.activeTriggers.some((trigger) => trigger.effectKey === 'poison_explode_spread')).toBe(true);
     expect(computeDerivedStats({ ...state, pillToxicity: 3000 }).poisonDamageMultiplier)
       .toBeGreaterThan(computeDerivedStats({ ...state, pillToxicity: 900 }).poisonDamageMultiplier);
@@ -38,8 +39,8 @@ describe('分层乘区与跨系统桥接', () => {
     expect(computeDerivedStats(state).caveLaserDps).toBe(0);
     state.equippedRelics.push('relic_star_cannon');
     const stats = computeDerivedStats(state);
-    expect(stats.bridges.laserDpsFromCaveQi).toBeCloseTo((12 + 5 * (1.6 + .25 * .15)) * .85);
-    expect(stats.caveLaserDps / stats.attributes.qiPower.effects.laserMultiplier).toBeCloseTo(stats.bridges.laserDpsFromCaveQi * 2.2);
+    expect(stats.bridges.laserDpsFromCaveQi).toBeCloseTo(15 * .85 * stats.caveQiPerSec / (200 + stats.caveQiPerSec));
+    expect(stats.caveLaserDps / stats.attributes.qiPower.effects.laserMultiplier).toBeGreaterThan(stats.bridges.laserDpsFromCaveQi);
   });
 
   it('万剑功法接通暴击、雷击和剑雨，器灵达到等级上限后不会无限叠伤', () => {

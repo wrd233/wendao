@@ -4,6 +4,7 @@ import { pocketCoresUnlocked, pocketUpgradeUnlocked } from './progressionUnlocks
 import type { CaveCellState, GameState, PocketCore } from '../types/game';
 import { canPlaceFootprint } from './caveFootprint';
 import { createEmptyCaveGrid, evaluateGameCave } from './caveGrid';
+import { leylineBonuses } from './sinkEngine';
 import { pocketYield } from './mathCurves';
 
 const CORE_SLOTS = Array.from({ length: POCKET_CORE_LIMIT }, (_, index) => index + 1);
@@ -27,14 +28,15 @@ export function inspectPocketSeal(state: GameState, cave = evaluateGameCave(stat
   const slots = CORE_SLOTS.filter((slot) => !retained.some((core) => core.id === slot));
   const reason: 'realm' | 'cycle' | 'output' | 'capacity' | 'dao' | null = !pocketCoresUnlocked(state) ? 'realm' : !cave.hasFiveElementCycle ? 'cycle' :
     cave.totalQiPerSec < POCKET_MIN_QI_PER_SEC ? 'output' : slots.length === 0 ? 'capacity' : absorbed.length && !pocketUpgradeUnlocked(state) ? 'dao' : null;
+  const yieldRate = leylineBonuses(state.leylineLevel).core;
   const generation = Math.min(Number.MAX_SAFE_INTEGER, 1 + highestPocketGeneration({ pocketCores: absorbed }));
   return {
     reason, slots, retained, absorbed,
     yield: {
       generation,
-      qiPerSec: pocketYield(cave.totalQiPerSec, 'pocketQi'),
-      spiritPerSec: pocketYield(cave.totalSpiritPerSec, 'pocketSpirit'),
-      relicExpPerSec: pocketYield(cave.relicExpPerSec, 'pocketWarming'),
+      qiPerSec: pocketYield(cave.totalQiPerSec, 'pocketQi', yieldRate),
+      spiritPerSec: pocketYield(cave.totalSpiritPerSec, 'pocketSpirit', yieldRate),
+      relicExpPerSec: pocketYield(cave.relicExpPerSec, 'pocketWarming', yieldRate),
     },
   };
 }

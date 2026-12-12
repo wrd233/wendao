@@ -4,6 +4,7 @@ import { ALL_MERIDIANS, MERIDIAN_NODES, GREATER_MERIDIAN_ROUTES, type GreaterMer
 import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from './progressionUnlocks';
 import { daoTier } from './daoLadderEngine';
 import type { GameState, MeridianNodeConfig } from '../types/game';
+import { RETREAT_INTENTS } from '../data/balance';
 import { settleCultivation } from './progressionEngine';
 
 const AUTOMATIC_MERIDIANS = MERIDIAN_NODES.filter(({ id }) => id !== 'mingmen');
@@ -55,11 +56,14 @@ export function settleMeridianCultivation(
   qiRate: number,
   seconds: number,
   recalculateRate: (state: GameState) => number,
+  retreat = false,
 ) {
   const opened: MeridianNodeConfig[] = [];
   let current = state;
   let remaining = seconds;
-  let rate = qiRate;
+  const intent = retreat ? RETREAT_INTENTS.breakthrough.qi : 1;
+  const conversion = retreat ? RETREAT_INTENTS.breakthrough.conversion : 1;
+  let rate = qiRate * intent;
 
   if ((state.daoUpgrades.dao_auto_meridian > 0 || immortalTalentRank(state, 'primordial_memory') > 0) &&
     AUTOMATIC_MERIDIANS.some((node) => availableMeridian(state.unlockedMeridians, node))) {
@@ -72,7 +76,7 @@ export function settleMeridianCultivation(
       const wait = current.qi >= next.qiCost ? 0 : (next.qiCost - current.qi) / rate;
       if (wait > remaining) break;
       remaining -= wait;
-      const accrued = settleCultivation(current, rate, wait);
+      const accrued = settleCultivation(current, rate, wait, conversion);
       current = {
         ...current,
         ...accrued,
@@ -80,10 +84,10 @@ export function settleMeridianCultivation(
         unlockedMeridians: [...current.unlockedMeridians, next.id],
       };
       opened.push(next);
-      rate = recalculateRate(current);
+      rate = recalculateRate(current) * intent;
     }
   }
-  return { ...settleCultivation(current, rate, remaining), unlockedMeridians: current.unlockedMeridians, opened };
+  return { ...settleCultivation(current, rate, remaining, conversion), unlockedMeridians: current.unlockedMeridians, opened };
 }
 
 export function setGreaterMeridianRoute(state: GameState, route: GreaterMeridianRoute | null) {

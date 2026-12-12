@@ -19,7 +19,7 @@ const lawGlyph = (law: LawConfig) => ({ kind: 'sigil' as const, tone: TONE[law.s
 
 export function LawsPanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   const equipped = activeLaws(state);
   const capacity = lawSlots(state);
   const chosen = sheet?.startsWith('laws:seal:') ? LAW_MAP[sheet.slice('laws:seal:'.length)] : undefined;
@@ -72,6 +72,9 @@ export function LawsPanel() {
         <SheetItem glyph={lawGlyph(chosen)}><p><TermText text={chosen.effect} /></p></SheetItem>
         <p>{isTrueLaw(chosen.id) ? '已印证，织入后计入大乘与飞升门槛。' : `织入后，${LAW_WITNESSES[chosen.id]}，即可证成真法。`}</p>
         {isTrueLaw(chosen.id) && daoTier(state, 'talent_sovereign') < 3 && <DaoGate id="talent_sovereign" tier={3} />}
+        {!learned && (state.daoEssence < chosen.cost
+          ? <button className="ink-action" onClick={() => openSheet('laws:income')}>缺 {chosen.cost - state.daoEssence} 道韵 · 查看来处</button>
+          : <p>道韵 {state.daoEssence} → {state.daoEssence - chosen.cost} · {free ? '自动织入空槽' : '先记入图谱，空槽后可织入'}</p>)}
         <div className="sheet-actions">
           <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
             disabled={learned ? !chosenEquipped && !free : !canLearnLaw(state, chosen)}
@@ -92,8 +95,8 @@ export function LawsPanel() {
           <li><strong>宗门香火</strong><p><TermText text="炼虚且香火达 6,000 后，新增香火每 550 点另炼一缕道韵。" /></p></li>
         </ul>
         <div className="sheet-actions">
-          <button className="ink-primary" data-guide="law-essence" onClick={() => { closeSheet(); state.setActiveTab('combat'); }}>前往锁妖塔</button>
-          <button className="ink-action" onClick={() => { closeSheet(); state.setActiveTab('cave'); }}>回洞府</button>
+          <button className="ink-primary" data-guide="law-essence" onClick={() => navigateTo('combat')}>前往锁妖塔</button>
+          <button className="ink-action" onClick={() => navigateTo('cave')}>回洞府</button>
         </div>
       </InkSheet>}
     </SceneFrame>

@@ -12,6 +12,10 @@ export interface JourneyNotice {
 }
 
 export interface CloneState {
+  overflowTrips: number;
+  memoirs: number;
+  memoirExchanges: number;
+  urgentNotice: JourneyNotice | null;
   slots: CloneSlot[];
   trips: number;
   notices: JourneyNotice[];
@@ -39,6 +43,7 @@ export interface PracticeTrialState {
 }
 
 export type DiscipleJob = 'mine' | 'garden' | 'expedition' | 'guard';
+export type DiscipleTier = 'inner' | 'outer';
 
 export interface Disciple {
   id: number;
@@ -48,6 +53,97 @@ export interface Disciple {
   rank: number;
   job: DiscipleJob;
   progressSec: number;
+  tier?: DiscipleTier;
+  traitRerolls?: number;
+}
+
+export interface SectRecruitCandidate {
+  uid: string;
+  name: string;
+  root: SectRoot;
+  trait: string;
+}
+
+export type SectRoot = 'metal' | 'wood' | 'water' | 'fire' | 'earth';
+export type SectTactic = 'press' | 'guard' | 'feint';
+export type SectSupply = { kind: 'pill' | 'curio'; id: string };
+
+export interface SectArt {
+  techniqueId: string;
+  score: 1 | 2 | 3;
+  steleId?: string;
+}
+
+export interface SectTeaching {
+  art?: SectArt;
+  relicId?: string;
+  supply?: SectSupply;
+  practiceSec?: number;
+  studiedStele?: true;
+}
+
+export interface SectStele {
+  id: string;
+  lifeNumber: number;
+  discipleId: number;
+  name: string;
+  root: SectRoot;
+  art: SectArt;
+  traits: [string, string];
+}
+
+export interface SectLegacySupplies {
+  stones: number;
+  grass: number;
+  fragments: number;
+  pages: number;
+}
+
+export interface SectLegacyPending {
+  sourceLife: number;
+  claimLife: number;
+  faith: number;
+  personalVeins: number;
+  claimed: boolean;
+}
+
+export interface SectExchangeBreakdown {
+  turn: number;
+  playerTactic: SectTactic;
+  enemyTactic: SectTactic;
+  won: boolean;
+  margin: number;
+  powerDelta: number;
+  bonusDelta: number;
+  tacticDelta: number;
+  elementDelta: number;
+  auraDelta: number;
+  signatureDelta: number;
+  artSaved?: boolean;
+}
+
+export interface SectBout {
+  names: string[];
+  roots: SectRoot[];
+  power: number;
+  bonus: number;
+  artTactic: SectTactic | null;
+  aura: string | null;
+  exchanges: boolean[];
+  signatureBonus?: number;
+  signatureNames?: string[];
+  hasSpiritEye?: boolean;
+  lastExchange?: SectExchangeBreakdown;
+}
+
+export interface SectTournament {
+  kind: 'regular' | 'champion' | 'challenge';
+  veinId: string | null;
+  round: number;
+  results: boolean[];
+  bout: SectBout | null;
+  lastBout: { won: boolean; margin: number; lastExchange?: SectExchangeBreakdown } | null;
+  status: 'active' | 'won' | 'lost';
 }
 
 export interface SectExpedition {
@@ -64,6 +160,10 @@ export interface SectState {
   faith: number;
   controlledVeins: string[];
   expedition: SectExpedition | null;
+  recruitPool?: SectRecruitCandidate[];
+  freeRecruitRefreshes?: number;
+  recruitBiasRoot?: SectRoot | null;
+  recruitRefreshProgressSec?: number;
 }
 
 export interface SectReport {
@@ -88,6 +188,7 @@ export interface LightningState {
   relicCharges: number;
   guard: 'spirit' | 'relic' | 'law' | null;
   insight: number;
+  lateGuards?: number;
   lastHit: { damage: number; absorbed: number } | null;
 }
 
@@ -109,6 +210,8 @@ export interface AscensionResult {
 
 export interface RefiningTrial extends LightningState {
   guardedByPlayer?: true;
+  manualGuards?: number;
+  daoExam?: { guardCost: number; guardWindow: number; attack: number };
   relicId: string;
   tierId: string;
   affixId: string;
@@ -117,6 +220,7 @@ export interface RefiningTrial extends LightningState {
 }
 
 export interface RefiningResult {
+  daoProof?: boolean;
   relicId: string;
   inscription: RelicInscription | null;
 }

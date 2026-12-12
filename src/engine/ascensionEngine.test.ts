@@ -17,9 +17,10 @@ import { createInitialState, parseSave, serializeSave } from './saveEngine';
 function prepared(): GameState {
   const base = createInitialState(1000);
   const realm = REALMS[MAHAYANA_REALM_INDEX];
+  base.caveGrid[2][2] = { row: 2, col: 2, buildingId: 'pocket_core', pocketCoreId: 2 };
   return {
-    ...base, realmIndex: realm.index, realmSubStage: 2, ascensionMirrorCleared: true, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: 16_000,
-    spiritStones: 310_000, bestTowerWave: 104, towerPeakWave: 107, towerRewardWave: 100, towerStartWave: 101,
+    ...base, realmIndex: realm.index, realmSubStage: 2, ascensionMirrorCleared: true, unlockedSystems: realm.unlocksSystems, qi: realm.qiCap, spirit: realm.breakthroughReq.spiritMin,
+    spiritStones: realm.breakthroughReq.spiritStones!, towerManualFirstClears: [100], bestTowerWave: 104, towerPeakWave: 107, towerRewardWave: 100, towerStartWave: 101,
     imprintedSweepWave: 100, daoFruits: 120, sceneIntrosSeen: ['meridian', 'laws', 'prestige'],
     mainQuest: { meditate: 'claimed', weave_law: 'claimed' },
     daoEvidence: { verifiedLaws: ['inverted_elements', 'double_pupil'] },
@@ -113,7 +114,7 @@ describe('九霄飞升与纪元', () => {
       ...mortal, pendingDestinyChoices: [], activeDestinyId: mortal.pendingDestinyChoices[0],
       realmIndex: ready.realmIndex, realmSubStage: ready.realmSubStage, ascensionMirrorCleared: ready.ascensionMirrorCleared, unlockedSystems: ready.unlockedSystems, qi: ready.qi,
       spirit: ready.spirit, spiritStones: ready.spiritStones, bestTowerWave: ready.bestTowerWave,
-      daoEvidence: ready.daoEvidence, equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores,
+      daoEvidence: ready.daoEvidence, equippedLaws: ready.equippedLaws, pocketCores: ready.pocketCores, caveGrid: ready.caveGrid,
     });
     expect(next.ascensionCount).toBe(2);
     expect(next.immortalSource).toBeGreaterThan(mortal.immortalSource);
@@ -154,8 +155,8 @@ describe('九霄飞升与纪元', () => {
     expect(calculateOfflineProgress(origin, 900).summary.openedMeridians.length).toBeGreaterThanOrEqual(1);
     expect(calculateOfflineProgress(ordinary, 900).summary.openedMeridians).toEqual([]);
     expect(restoreCaveBlueprint(origin, 1000)).toBeNull();
-    const openedCave = { ...origin, realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };
-    expect(restoreCaveBlueprint(openedCave, 1000)).toMatchObject({ restored: 1, cost: 40, spiritStones: 35 });
+    const openedCave = { ...origin, spiritStones: 175, realmIndex: 2, unlockedSystems: REALMS[2].unlocksSystems };
+    expect(restoreCaveBlueprint(openedCave, 1000)).toMatchObject({ restored: 1, cost: 140, spiritStones: 35 });
   });
 
   it('上界种庭和仙藏实际改变异变、种子和宝物概率，分身包裹独立于信札', () => {

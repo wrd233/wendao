@@ -10,6 +10,7 @@ interface LightningRitualProps {
   maxHp: number;
   spirit: number;
   spiritCost: number;
+  guardWindow?: number;
   title: string;
   eyebrow: string;
   onGuard: (guard: 'spirit' | 'relic') => void;
@@ -17,8 +18,8 @@ interface LightningRitualProps {
   ascension?: { phases: readonly string[]; lawCharges: number; onLawGuard: () => void };
 }
 
-export function LightningRitual({ trial, maxHp, spirit, spiritCost, title, eyebrow, onGuard, hint, ascension }: LightningRitualProps) {
-  const windowOpen = trial.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW;
+export function LightningRitual({ trial, maxHp, spirit, spiritCost, guardWindow = TRIBULATION_GUARD_WINDOW, title, eyebrow, onGuard, hint, ascension }: LightningRitualProps) {
+  const windowOpen = trial.strikeTimeLeft <= guardWindow;
   const progress = Math.max(0, Math.min(1, 1 - trial.strikeTimeLeft / strikeDuration(trial.strike)));
   const phase = (ascension?.phases ?? ['引雷', '淬体', '问道'])[Math.floor(trial.strike / 3)];
   const guardKind = trial.guard ?? 'none';

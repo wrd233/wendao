@@ -1,5 +1,5 @@
 import { alchemyTrialUnlocked } from './progressionUnlocks';
-import { singularityActive } from '../data/singularities';
+import { activeSealRelease } from './daoLadderEngine';
 import { gearSlots } from './gearSetEngine';
 import { goldenPill } from './talentEngine';
 import { PRACTICE_TRIAL_MAP, PRACTICE_TRIALS } from '../data/trials';
@@ -19,9 +19,9 @@ export const relicSlots = (state: TrialHistory & Pick<GameState, 'realmIndex' | 
   Math.min(gearSlots(state, state.trials.completed).length, activePracticeTrial(state)?.rules.maxEquippedRelics ?? Infinity);
 export const techniqueSlots = (state: TrialHistory) => 3 + permanentBonus(state, 'techniqueSlots');
 export const inheritanceSlots = (state: TrialHistory) => 1 + permanentBonus(state, 'inheritanceSlots');
-export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents' | 'activeSingularities' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
+export const pillMultiplier = (state: TrialHistory & Pick<GameState, 'unlockedTalents' | 'activeSingularities' | 'lifeDoctrine' | 'legacyV20Privileges' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>) =>
   (alchemyTrialUnlocked(state) ? 1.25 : 1) * (1 + permanentBonus(state, 'pillEffect')) * (goldenPill(state) ? 2.5 : 1) *
-  (singularityActive(state, 'alchemy_sage') ? 3.5 : 1);
+  (1 + 2.5 * activeSealRelease(state, 'alchemy_sage'));
 export const cycleBonus = (state: TrialHistory) => permanentBonus(state, 'cycleBonus');
 
 export function practiceTrialProgress(state: GameState, trial = activePracticeTrial(state)) {

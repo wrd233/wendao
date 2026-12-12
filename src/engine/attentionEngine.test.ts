@@ -1,3 +1,4 @@
+import { diagnoseOfflineReturn } from './offlineReturnEngine';
 import { describe, expect, it } from 'vitest';
 import { FRAGMENT_RELIC, FRAGMENTS_PER_RELIC } from '../data/clones';
 import { realmStageDisplay } from '../data/heartDemon';
@@ -11,7 +12,7 @@ import { startAscension } from './ascensionEngine';
 import { cultivationGoal, gameAttention } from './attentionEngine';
 import { evaluateGameCave } from './caveGrid';
 import { computeDerivedStats } from './modifierEngine';
-import { calculateOfflineProgress, offlineFollowUps } from './offlineEngine';
+import { calculateOfflineProgress } from './offlineEngine';
 import { sealPocketCosmos } from './pocketCosmosEngine';
 import { createInitialState } from './saveEngine';
 import { manifestationCost, manifestationPower } from './sectEngine';
@@ -49,7 +50,7 @@ describe('问道罗盘与行动信号', () => {
   it('常规属性增长保持安静，只计入实际可冲开的穴位', () => {
     const initial = createInitialState();
     expect(attention({ ...initial, spiritStones: 999_999, spirit: 50, timeDew: 120 })).toMatchObject({ systems: {} });
-    const affordable = { ...initial, qi: 40 };
+    const affordable = { ...initial, qi: 160 };
     expect(attention(affordable).systems.meridian).toEqual([
       { system: 'meridian', label: '可冲穴', count: 2, level: 'todo' },
     ]);
@@ -123,6 +124,7 @@ describe('问道罗盘与行动信号', () => {
     state.qi = req.qi;
     state.spirit = req.spiritMin;
     state.bestTowerWave = req.minTowerWave!;
+    state.towerManualFirstClears = [req.minTowerWave!];
     state.spiritStones = req.spiritStones!;
     expect(cultivationGoal(state).gates).toContainEqual(expect.objectContaining({ id: 'cave', system: 'cave', required: 45 }));
     for (const [r, c] of [[0, 0], [2, 0], [4, 0]]) {
@@ -137,7 +139,7 @@ describe('问道罗盘与行动信号', () => {
     expect(cultivationGoal({ ...atRealm(IMMORTAL_REALM_INDEX), ascensionCount: 1 })).toMatchObject({
       ready: false, detail: expect.stringContaining('太初真仙'),
     });
-    const early = { ...atRealm(0), qi: REALMS[0].breakthroughReq.qi };
+    const early = { ...atRealm(0), bestTowerWave: 1, qi: REALMS[0].breakthroughReq.qi };
     expect(cultivationGoal(early)).toMatchObject({ ready: true, requiresLightning: false });
     expect(breakthroughGates(atRealm(7)).map(({ system }) => system)).toEqual([
       'meridian', 'meridian', 'combat', 'codex', 'sect', 'sect', 'refining', 'combat',
@@ -146,13 +148,15 @@ describe('问道罗盘与行动信号', () => {
 
   it('洞天大周天达标时只提示青玉待办，封装后由合体门槛读取核心', () => {
     const state = atRealm(VOID_REALM_INDEX);
-    for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col].buildingId = id;
+    for (const [row, col, id] of CAVE_LOOP) state.caveGrid[row][col] = { row, col, buildingId: id, level: 3 };
     expect(attention({ ...state, realmIndex: 7 }).systems.cave).toBeUndefined();
     expect(attention(state).systems.cave).toEqual([{ system: 'cave', label: '可封装洞天', count: 1, level: 'todo' }]);
     const result = sealPocketCosmos(state)!;
     const next = { ...state, ...result };
     expect(attention(next).systems.cave).toBeUndefined();
-    expect(breakthroughGates(next).find(({ id }) => id === 'pocket')).toMatchObject({ current: 1, required: 1 });
+    expect(breakthroughGates(next).find(({ id }) => id === 'pocket')).toMatchObject({ current: 0, required: 1 });
+    next.caveGrid[2][2] = { row: 2, col: 2, buildingId: 'pocket_core', pocketCoreId: result.core.id };
+    expect(breakthroughGates(next).find(({ id }) => id === 'pocket')?.current).toBe(1);
   });
 
   it('法则只有可领悟或可织入时才提示，破境读取实际装配', () => {
@@ -169,10 +173,11 @@ describe('问道罗盘与行动信号', () => {
     const requirement = REALMS[state.realmIndex].breakthroughReq;
     Object.assign(state, {
       qi: requirement.qi, spirit: requirement.spiritMin, bestTowerWave: requirement.minTowerWave, spiritStones: requirement.spiritStones,
-      pocketCores: [{ id: 1, generation: 2, qiPerSec: 900, spiritPerSec: 70, relicExpPerSec: .4 }],
+      towerManualFirstClears: [100], pocketCores: [{ id: 1, generation: 2, qiPerSec: 900, spiritPerSec: 70, relicExpPerSec: .4 }],
       daoEvidence: { verifiedLaws: ['wall_word', 'double_pupil'] },
       learnedLaws: ['wall_word', 'double_pupil'], equippedLaws: ['wall_word', 'double_pupil'],
     });
+    state.caveGrid[2][2] = { row: 2, col: 2, buildingId: 'pocket_core', pocketCoreId: 1 };
     expect(cultivationGoal(state)).toMatchObject({ ready: true, requiresLightning: true, requiresAscension: true });
     expect(attention(state).systems.prestige).toEqual([{ system: 'prestige', label: '可飞升', count: 1, level: 'focus' }]);
     expect(cultivationGoal({ ...state, equippedLaws: ['wall_word'] })).toMatchObject({
@@ -197,15 +202,15 @@ describe('问道罗盘与行动信号', () => {
     expect(cultivationGoal(state)).toMatchObject({ title: '下一境 · 金丹大道', detail: '试炼道果已入碑，本世规则仍生效。' });
   });
 
-  it('晨起最多两个实际收益相关的入口，锁定的面板不出现在简报中', () => {
+  it('晨起定论只保留两个不同系统的实际收益入口', () => {
     const state = atRealm(6);
     const { summary } = calculateOfflineProgress(state, 0);
-    expect(offlineFollowUps(summary, state.unlockedSystems)).toEqual([]);
+    expect(summary.diagnosis.secondaryActions).toEqual([]);
     summary.mutatedHerbs.star_purple_lingzhi = 1;
     summary.relicDrops.push('relic_moon_bell');
     summary.clones.notices.push('黑市拍卖');
-    expect(offlineFollowUps(summary, state.unlockedSystems).map(({ system }) => system)).toEqual(['clones', 'gear']);
-    expect(offlineFollowUps(summary, REALMS[3].unlocksSystems).map(({ system }) => system)).toEqual(['gear', 'cave']);
-    expect(offlineFollowUps(summary, REALMS[0].unlocksSystems)).toEqual([]);
+    const diagnosis = diagnoseOfflineReturn(state, state, summary, computeDerivedStats(state));
+    expect(diagnosis.primaryAction).toMatchObject({ kind: 'high_value_discovery', targetSystem: 'gear' });
+    expect(diagnosis.secondaryActions.map(({ targetSystem }) => targetSystem)).toEqual(['clones', 'alchemy']);
   });
 });

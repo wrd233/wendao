@@ -140,7 +140,7 @@ export function drawArenaDrift(
 
 export function drawEnemy(ctx: CanvasRenderingContext2D, enemy: Vec2 & {
   kind: TowerBeast | 'boss'; radius: number; hp: number; maxHp: number; hitFlash: number;
-}, angle: number, enraged = false) {
+}, angle: number, enraged = false, portrait = false) {
   const { kind, radius: r } = enemy;
   const beast = kind === 'boss' ? null : TOWER_BEASTS[kind];
   ctx.save();
@@ -222,11 +222,15 @@ export function drawEnemy(ctx: CanvasRenderingContext2D, enemy: Vec2 & {
   ctx.restore();
 
   if (kind !== 'boss' && enemy.hp < enemy.maxHp) {
+    ctx.save();
+    ctx.translate(enemy.x, enemy.y);
+    if (portrait) ctx.rotate(-Math.PI / 2);
     const width = r * 2.2;
     ctx.fillStyle = '#0009';
-    ctx.fillRect(enemy.x - width / 2, enemy.y - r - 8, width, 3);
+    ctx.fillRect(-width / 2, -r - 8, width, 3);
     ctx.fillStyle = beast?.stroke ?? '#a48da8';
-    ctx.fillRect(enemy.x - width / 2, enemy.y - r - 8, width * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    ctx.fillRect(-width / 2, -r - 8, width * Math.max(0, enemy.hp / enemy.maxHp), 3);
+    ctx.restore();
   }
 }
 
@@ -515,14 +519,14 @@ export function drawHazard(ctx: CanvasRenderingContext2D, hazard: BossHazard) {
 }
 
 export function drawHazardLabel(ctx: CanvasRenderingContext2D, { kind, origin, timer, windup }: BossHazard,
-  width: number, height: number) {
+  width: number, height: number, anchor = origin) {
   if (timer < windup) {
     ctx.save();
     ctx.font = '600 13px serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffcfbc';
     const { title, hint } = BOSS_SKILLS[kind];
-    const titlePoint = canvasTextPoint(ctx, title, origin.x, origin.y - 13, width, height, 10, 30);
+    const titlePoint = canvasTextPoint(ctx, title, anchor.x, anchor.y - 13, width, height, 10, 30);
     ctx.fillText(title, titlePoint.x, titlePoint.y);
     ctx.font = '11px serif';
     ctx.fillStyle = '#f4bcac';

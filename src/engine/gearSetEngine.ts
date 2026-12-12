@@ -6,15 +6,19 @@ import { hasKarmaClear } from '../data/karmaRealms';
 import type { GameState } from '../types/game';
 import { activePracticeTrial } from './trialEngine';
 import { activeRelicInscription, phantomStage, type PhantomState } from './phantomEngine';
+import { isSectRelicGifted } from './sectLegacyEngine';
 
 const SLOT_REALMS: Record<EquipmentSlot, number> = { weapon: 0, artifact: 0, armor: 4, ornament: 5, natal: 6 };
 
-type GearState = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities' | 'trials' | 'ownedRelics' | 'equippedBySlot'>;
+type SlotProgress = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'> &
+  Partial<Pick<GameState, 'legacyV20Privileges'>>;
+type GearState = SlotProgress & Pick<GameState, 'trials' | 'ownedRelics' | 'equippedBySlot' | 'natalWeaponId'> &
+  Partial<Pick<GameState, 'sectTeaching'>>;
 
-export const gearSlots = (state: Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
+export const gearSlots = (state: SlotProgress, completedTrials: readonly string[] = []) => EQUIPMENT_SLOTS
   .filter((slot) => slot === 'natal' ? natalSlotUnlocked(state) : state.realmIndex >= SLOT_REALMS[slot] || (slot === 'armor' && state.realmIndex >= 2 && completedTrials.includes('lone_sword')));
 
-type ActiveRelicState = Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities' | 'equippedRelics' | 'equippedBySlot'>;
+type ActiveRelicState = SlotProgress & Pick<GameState, 'equippedRelics' | 'equippedBySlot'>;
 
 export function effectiveRelics(state: ActiveRelicState) {
   const natal = state.equippedBySlot.natal;
@@ -31,7 +35,7 @@ export function equipmentPatch(equippedBySlot: EquippedBySlot) {
   return { equippedBySlot, equippedRelics };
 }
 
-export function startingEquipment(state: Pick<GameState, 'realmIndex' | 'daoTiers' | 'awakenedSingularities' | 'trials'>, relics: readonly string[]) {
+export function startingEquipment(state: SlotProgress & Pick<GameState, 'trials'>, relics: readonly string[]) {
   const bySlot = emptyEquipment();
   const slots = gearSlots(state, state.trials.completed);
   const limit = activePracticeTrial(state)?.rules.maxEquippedRelics ?? slots.length;
@@ -40,7 +44,7 @@ export function startingEquipment(state: Pick<GameState, 'realmIndex' | 'daoTier
     if (count === limit) break;
     const native = RELIC_MAP[id].slot;
     const slot = slots.includes(native) && !bySlot[native] ? native : 'natal';
-    if (!slots.includes(slot) || bySlot[slot]) continue;
+    if (!slots.includes(slot) || bySlot[slot] || (slot === 'natal' && state.realmIndex < 6)) continue;
     bySlot[slot] = id;
     count++;
   }
@@ -49,7 +53,8 @@ export function startingEquipment(state: Pick<GameState, 'realmIndex' | 'daoTier
 
 export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string | null) {
   const slots = gearSlots(state, state.trials.completed);
-  if (id && (!slots.includes(slot) || !state.ownedRelics.includes(id) || (slot !== 'natal' && RELIC_MAP[id].slot !== slot))) return null;
+  if (id && (!slots.includes(slot) || !state.ownedRelics.includes(id) || isSectRelicGifted(state, id) ||
+    (slot !== 'natal' ? RELIC_MAP[id].slot !== slot : state.realmIndex < 6 && id !== state.natalWeaponId))) return null;
   const current = { ...state.equippedBySlot };
   for (const position of EQUIPMENT_SLOTS) if (id && current[position] === id) current[position] = null;
   current[slot] = id;
@@ -59,16 +64,21 @@ export function equipRelicSlot(state: GearState, slot: EquipmentSlot, id: string
 }
 
 type WornRelics = PhantomState & ActiveRelicState;
-type SetState = WornRelics & Pick<GameState, 'relicInscriptions' | 'realmIndex' | 'daoTiers' | 'awakenedSingularities'>;
+type SetState = WornRelics & Pick<GameState, 'relicInscriptions' | 'trials'>;
 
 export function activeGearSets(state: SetState) {
   const equipped = [...new Set(effectiveRelics(state))].filter((id) => phantomStage(state, id) >= 3);
   const threshold = equipped.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard') ? 3 : 4;
-  if (!gearRefiningUnlocked(state)) return [];
+  const virtual = state.realmIndex < 5 && state.trials.completed.includes('lone_sword') && gearFourPiecesUnlocked(state);
+  const ordinary = gearRefiningUnlocked(state);
+  if (!ordinary && !virtual) return [];
   return GEAR_SETS.map((set) => {
-    const count = equipped.filter((id) => RELIC_MAP[id]?.gearSet === set.id).length;
-    return { ...set, count, two: count >= 2, four: gearFourPiecesUnlocked(state) && count >= threshold };
-  }).filter(({ count }) => count > 0);
+    const pieces = equipped.filter((id) => RELIC_MAP[id]?.gearSet === set.id);
+    const count = pieces.length;
+    const virtualFour = virtual && pieces.filter((id) => phantomStage(state, id) === 4).length >= 3;
+    return { ...set, count, two: count >= 2 && (ordinary || virtualFour),
+      four: virtualFour || ordinary && gearFourPiecesUnlocked(state) && count >= threshold };
+  }).filter(({ count, four }) => count > 0 && (ordinary || four));
 }
 
 export function hasSetBonus(state: SetState, id: GearSetId, pieces: 2 | 4) {

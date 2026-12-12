@@ -1,3 +1,4 @@
+import { leylineBonuses } from './sinkEngine';
 import { caveClueAnchor } from './daoInheritanceEngine';
 import { caveExpansionUnlocked } from './progressionUnlocks';
 import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
@@ -93,6 +94,8 @@ export interface CaveRules {
   compoundedGeneration?: boolean;
   doublePillBonus?: number;
   warmthBonus?: number;
+  leylineQi?: number;
+  leylineAdjacency?: number;
   wonderOutwardBonus?: number;
 }
 
@@ -101,7 +104,9 @@ export function generationOrder(reversed = false) {
 }
 
 export function caveRules(state: GameState): CaveRules {
+  const leyline = leylineBonuses(state.leylineLevel);
   return {
+    leylineQi: leyline.qi, leylineAdjacency: leyline.adjacency,
     reverseBane: caveExpansionUnlocked(state),
     compoundedGeneration: singularityActive(state, 'cave_world'),
     boosted: elementBoostScale(state), reversed: !!activePracticeTrial(state)?.rules.reverseElements,
@@ -119,10 +124,16 @@ export function caveBuildCost(state: Pick<GameState, 'activeSchoolId' | 'schoolR
   return Math.ceil(CAVE_BUILDING_MAP[buildingId].costStones * (state.activeSchoolId === 'xuantian' ? 1 - .20 * schoolRankScale(state.schoolRank) : 1));
 }
 
+export function caveBuildPayment(state: GameState, id: string, free = false) {
+  const price = free ? 0 : caveBuildCost(state, id);
+  const bound = CAVE_BUILDING_MAP[id].category === 'base' ? Math.min(price, state.sectLegacySupplies.stones) : 0;
+  return { stones: price - bound, bound };
+}
+
 export function caveDemolitionRefund(cell: CaveCellState) {
   const id = cell.buildingId;
   if (!id || id === POCKET_CORE_BUILDING) return 0;
-  let spent = cell.carriedWonder ? 0 : CAVE_BUILDING_MAP[id].costStones;
+  let spent = cell.carriedWonder ? 0 : cell.boundBuildCashPaid ?? CAVE_BUILDING_MAP[id].costStones;
   for (let level = 1; level < (cell.level ?? 1); level++) spent += buildingUpgradeCost(id, level).stones;
   return Math.floor(spent * .6);
 }
@@ -159,7 +170,7 @@ export function createStarterCaveGrid(size: number, now: number) {
   const center = Math.floor(size / 2);
   grid[center][center + 1].buildingId = 'spirit_spring';
   grid[center][center] = { row: center, col: center, buildingId: 'herb_plot',
-    farm: { herbId: 'green_spirit_grass', plantedAt: now, progressSec: 0 } };
+    farm: { herbId: 'green_spirit_grass', plantedAt: now, progressSec: 240 } };
   return grid;
 }
 
@@ -252,7 +263,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
   const hasFiveElementCycle = cycle.length > 0;
   const cycleMultiplier = CYCLE_MULTIPLIER + rules.cycleBonus;
   const cycleMult = hasFiveElementCycle ? cycleMultiplier : 1;
-  const genStep = elementGenerationBonus(rules.boosted);
+  const genStep = elementGenerationBonus(rules.boosted) + (rules.leylineAdjacency ?? 0);
   const counterStep = rules.counterResonance ?? -.35;
   const relations: CellRelation[] = [];
   const formations = new Map<CaveFormationId, GridPosition[][]>();
@@ -347,7 +358,7 @@ export function evaluateCaveGrid(grid: CaveCellState[][], options: CaveRules | b
     const adjacency = Math.max(.25, (rules.compoundedGeneration ? compoundedGeneration : 1 + generationBonus) + counters.length * counterStep);
     const efficiencyMult = adjacency * cycleMult * growth * eyeMult;
     const attributeMultiplier = footprint.some(({ row, col }) => palaceCells.has(layout[row][col]!)) ? CAVE_FORMATIONS.celestial_palace.attributeMultiplier : 1;
-    const qiPerSec = (core?.qiPerSec ?? building.baseQiPerSec) * efficiencyMult;
+    const qiPerSec = (core?.qiPerSec ?? building.baseQiPerSec * (rules.leylineQi ?? 1)) * efficiencyMult;
     const spiritPerSec = (core?.spiritPerSec ?? building.baseSpiritPerSec) * efficiencyMult;
     const stonesPerSec = (building.baseStonesPerSec ?? 0) * efficiencyMult;
     totalQiPerSec += qiPerSec;

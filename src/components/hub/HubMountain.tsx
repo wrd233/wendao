@@ -1,13 +1,21 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { RetreatSealCase } from '../layout/RetreatActions';
+import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
+import { daoSheetId } from '../layout/SingularityEntry';
+import { daoTierStatus } from '../../engine/daoLadderEngine';
+import { DAO_LADDER } from '../../data/daoLadder';
+import { MERIDIAN_NODES } from '../../data/meridians';
+import { prestigeBreakdown } from '../../engine/prestigeEngine';
+import { useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
   Orbit, RotateCcw, ScrollText, Settings2, ShoppingBag, Sparkles, Sword, Swords,
   UsersRound, Zap, type LucideIcon,
 } from 'lucide-react';
-import { TOWER_BOSS_INTERVAL } from '../../data/gacha';
+import { towerWorldLimit, towerWorldLimitHint } from '../../engine/combat/runRules';
+import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
 import { inkSynth } from '../../audio/inkSynth';
-import { questRewardLabel, type MainQuestId } from '../../data/mainQuest';
+import { questRewardLabel } from '../../data/mainQuest';
 import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
@@ -23,6 +31,7 @@ import { formatNumber } from '../../utils/format';
 import type { SceneSheet } from '../layout/sceneRouting';
 import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
+import { CueText } from '../visuals/CueText';
 import { DantianVessel } from '../visuals/DantianVessel';
 
 interface LandmarkSpec {
@@ -161,7 +170,6 @@ interface HubMountainProps {
   onEnterScene: (system: SystemId) => void;
   onOpenSheet: (sheet: SceneSheet) => void;
   onGuide: (route: QuestRoute) => void;
-  onClaimQuest: (id: MainQuestId) => boolean;
   onBreakthrough: () => void;
 }
 
@@ -178,7 +186,6 @@ export function HubMountain({
   onEnterScene,
   onOpenSheet,
   onGuide,
-  onClaimQuest,
   onBreakthrough,
 }: HubMountainProps) {
   const state = useGameStore();
@@ -186,8 +193,7 @@ export function HubMountain({
   const floatSeq = useRef(0);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
-  const { sheet } = useSceneUi();
-  const [questSeal, setQuestSeal] = useState<{ id: MainQuestId; reward: string } | null>(null);
+  const { sheet, tracking } = useSceneUi();
 
   const realm = getRealmByIndex(state.realmIndex);
   const realmDisplay = isGreaterPass(state.realmIndex)
@@ -201,21 +207,21 @@ export function HubMountain({
   const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
   const startedCultivating = state.qi > 0 || state.realmIndex > 0 || state.unlockedMeridians.length > 1;
   const reachedGates = goal.gates.filter((gate) => gate.current >= gate.required).length;
+  const hasGreaterHint = goal.minor && (
+    state.realmIndex >= 3 ||
+    greaterBreakthroughGates(state, stats.caveQiPerSec).some((gate) => gate.id !== 'qi' && gate.current < gate.required)
+  );
   const riteLabel = goal.minor ? '境内冲关' : goal.requiresAscension ? '飞升上界' : goal.requiresLightning ? '渡劫破境' : '凝气破境';
 
-  const { blockedBossWave, currentWave, enabled } = state.towerAuto;
-  const isTowerBoss = blockedBossWave !== null && blockedBossWave % TOWER_BOSS_INTERVAL === 0;
+  const { currentWave, enabled } = state.towerAuto;
+  const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
+  const atWorldLimit = state.bestTowerWave >= worldLimit;
+  const powerBlock = towerPowerBlock(state.towerAuto, state.bestTowerWave, worldLimit);
   const questSignal = quest?.ready || goal.ready || attention.daoReady || sideQuestView(state).some(({ ready }) => ready) ||
     storyChaptersView(state, cave).some(({ ready, choice, challengeReady }) => ready && !choice || challengeReady);
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
   );
-
-  useEffect(() => {
-    if (!questSeal) return;
-    const timer = window.setTimeout(() => setQuestSeal(null), 1900);
-    return () => window.clearTimeout(timer);
-  }, [questSeal]);
 
   function pushFloat(text: string, tone: 'qi' | 'gold') {
     const id = ++floatSeq.current;
@@ -244,25 +250,38 @@ export function HubMountain({
     pushFloat(`灵力 ${formatAttrDelta(dq)} · 根骨 ${formatAttrDelta(dp)}`, 'gold');
   }
 
-  function handleQuestClick() {
-    if (!quest) return;
-    if (quest.ready) {
-      if (onClaimQuest(quest.step.id)) {
-        inkSynth.playChime(5);
-        setQuestSeal({ id: quest.step.id, reward: questRewardLabel(quest.step.reward) });
+  function trackedGoal(): [string, string, () => void] | null {
+    switch (tracking) {
+      case 'off': return null;
+      case 'gates': return [goal.title, goal.ready ? '已就绪 · 查看条件' : `已成 ${reachedGates}/${goal.gates.length} · 查看缺项`, () => onOpenSheet('shell:gates')];
+      case 'combat': return [`锁妖塔 · 已过 ${state.bestTowerWave} 层`, powerBlock ? towerChallengeLabel(powerBlock.wave, powerBlock.ratio) : '入塔试剑 · 取灵石与器魄', () => powerBlock ? onTowerChallenge() : onEnterScene('combat')];
+      case 'gear': return ['锤炼法宝 · 器魄 ' + formatNumber(state.relicEssence), '对照兵形与主修', () => onGuide({ system:'gear', anchor:'gear-inspect', hint:'检视法宝' })];
+      case 'sect': return [state.sect.name || '开山立宗', `弟子 ${state.sect.disciples.length} · 已占 ${state.sect.controlledVeins.length} 脉`, () => onEnterScene('sect')];
+      case 'prestige': return ['推演传承', `本世可得道果 ${prestigeBreakdown(state).fruits}`, () => onEnterScene('prestige')];
+      case 'dao': {
+        const id = state.trackedDaoId;
+        if (!id) break;
+        const { detail, ready, tier, canExam } = daoTierStatus(state, id);
+        const need = detail?.checklist.find(item => !item.met);
+        return [`${DAO_LADDER[id].name} · ${detail?.title ?? '圆满'}`, ready ? '实证已齐 · 去破壁' : canExam ? '挑战考官' :
+          !detail ? `已至 ${tier} 阶` : !detail.realmMet ? `修至${detail.minRealmName}` : need ? `${need.label} ${formatNumber(need.current)}/${formatNumber(need.required)}` : '查看准入条件', () => onOpenSheet(daoSheetId(id))];
       }
-      return;
     }
-    if (quest.route) onGuide(quest.route);
+    if (!quest) return null;
+    const { step, route, current, required, ready, lockedUntil } = quest;
+    const reward = questRewardLabel(step.reward);
+    if (ready) return [step.title, canWarp ? '凝露将满 · 用一滴加速' : '凝露将满 · 奖励暂存', () => { if (canWarp) state.useTimeDewWarp(); else onOpenSheet('shell:dispatch'); }];
+    if (!route) return null;
+    const act = route.anchor === 'dantian' ? handleMeditate : () => onGuide(route);
+    if (step.id === 'first_meridian') {
+      const first = MERIDIAN_NODES.find(n => n.id === 'qi_1')!;
+      return [`冲开${first.name} · ${Math.floor(state.qi)}/${first.qiCost}`, route.anchor === 'dantian'
+        ? `吐纳 +${formatNumber(meditateGain)} · 冲穴后自动聚气更快` : '灵气已足 · 去冲穴', act];
+    }
+    const progress = required > 1 ? ` ${formatNumber(current)}/${formatNumber(required)}` : '';
+    return [step.title + progress, `${lockedUntil ? '修至' + lockedUntil : route.hint} · ${reward}`, act];
   }
-
-  const questText = questSeal
-    ? `已成 · ${questSeal.reward}`
-    : quest?.ready
-      ? `领赏 · ${quest.step.title}`
-      : quest?.lockedUntil
-        ? `修至${quest.lockedUntil} · ${quest.step.title}`
-        : quest?.route?.hint ?? quest?.step.title ?? '';
+  const pursuit = trackedGoal();
 
   function landmark(item: LandmarkSpec, stamp: boolean) {
     const Icon = item.icon;
@@ -327,7 +346,7 @@ export function HubMountain({
                 className={`hub-dew-chip ${canWarp ? 'is-ready' : ''}`}
                 disabled={!canWarp}
                 onClick={state.useTimeDewWarp}
-                title="岁月凝露：开启 5× 流速 60 秒"
+                title="岁月凝露 · 聚灵 5× 持续 900 秒"
                 aria-label={`岁月凝露 ${Math.floor(state.timeDew)} 滴`}
               >
                 <Hourglass size={12} aria-hidden="true" />
@@ -403,11 +422,13 @@ export function HubMountain({
           <button
             type="button"
             data-guide="breakthrough"
-            className="hub-gate-chip num-tabular"
+            className={`hub-gate-chip num-tabular ${hasGreaterHint ? 'has-greater-hint' : ''}`}
             onClick={() => onOpenSheet('shell:gates')}
+            title={hasGreaterHint ? '查看境内与大境终关条件' : '查看破境条件'}
             aria-label={`破境条件 ${reachedGates}/${goal.gates.length}`}
           >
-            破境 {reachedGates}/{goal.gates.length}
+            <span>破境 {reachedGates}/{goal.gates.length}</span>
+            {hasGreaterHint && <i className="hub-gate-pip" aria-hidden="true" />}
           </button>
         ) : null)}
 
@@ -468,47 +489,31 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
-        {blockedBossWave !== null && state.unlockedSystems.includes('combat') && (
-          <button type="button" className="hub-tower-challenge" onClick={onTowerChallenge}>
-            <span>锁妖塔第 {currentWave} 层挂材</span><strong>手打第 {blockedBossWave} 层{isTowerBoss ? '妖王' : ''} →</strong>
-          </button>
-        )}
-        {(quest || questSeal) && (
-          <button
-            type="button"
-            className={`hub-quest-slip ${quest?.ready ? 'is-ready glow-gold-ready' : ''} ${questSeal ? 'is-claimed' : ''}`}
-            onClick={handleQuestClick}
-            disabled={!quest && !!questSeal}
-            aria-label={quest?.ready ? `领赏：${quest.step.title}` : questText}
-          >
-            {quest?.ready ? (
-              <Sparkles size={14} aria-hidden="true" />
-            ) : (
-              <ScrollText size={14} aria-hidden="true" />
-            )}
-            <span>{questText}</span>
-            {quest?.ready ? (
-              <em className="hub-quest-spark" aria-hidden="true">✨</em>
-            ) : !questSeal ? (
-              <ArrowRight size={13} aria-hidden="true" />
-            ) : null}
+        {pursuit && <button type="button" className="hub-quest-slip" onClick={pursuit[2]}>
+          <ScrollText size={16} aria-hidden="true" />
+          <span><b>{pursuit[0]}</b><small><CueText text={pursuit[1]} /></small></span>
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>}
+      </div>
+      <div className="hub-side-rail">
+        <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
+        {visibleLandmarks.length > 0 && (
+          <button type="button" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
+            <Grid2X2 size={14} aria-hidden="true" />游历山门
           </button>
         )}
       </div>
-      {visibleLandmarks.length > 0 && (
-        <button type="button" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
-          <Grid2X2 size={14} aria-hidden="true" />游历山门
-        </button>
-      )}
       <nav className="hub-fixed-dock" aria-label="灵犀坞">
         <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
         {state.unlockedSystems.includes('gear') && (
           <button type="button" onClick={() => onEnterScene('gear')}><Sword size={17} aria-hidden="true" />藏剑阁</button>
         )}
         {state.unlockedSystems.includes('combat') && (
-          <button type="button" onClick={() => onEnterScene('combat')}>
+          <button type="button" onClick={() => onEnterScene('combat')}
+            aria-label={powerBlock ? `锁妖塔 · ${towerChallengeLabel(powerBlock.wave, powerBlock.ratio)}` : undefined}>
             <Swords size={17} aria-hidden="true" />锁妖塔
-            {blockedBossWave !== null ? <small className="is-boss" title={isTowerBoss ? `破 ${blockedBossWave} 层妖王` : undefined}>破关 · {blockedBossWave}</small>
+            {atWorldLimit ? <small title={towerWorldLimitHint(worldLimit)}>界域封顶</small>
+              : powerBlock ? <small className="is-boss" title={towerChallengeLabel(powerBlock.wave, powerBlock.ratio)}>破关 {powerBlock.wave} · {Math.round(powerBlock.ratio * 100)}%</small>
               : enabled && state.bestTowerWave > 0 ? <small>第 {currentWave} 层</small> : null}
           </button>
         )}

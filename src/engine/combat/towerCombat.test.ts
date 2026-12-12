@@ -1,35 +1,39 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NO_MEDICINE } from '../../data/alchemyDepth';
 import { inkSynth } from '../../audio/inkSynth';
 import { BOON_MAP, getTowerSegment } from '../../data/roguelike';
 import { TOWER_BEASTS, towerBeastAt, towerKingAt } from '../../data/towerBestiary';
 import { chooseOpeningBoons, createCombatTestEnvironment, seedCombatRandom } from '../../test/combatHarness';
-import type { CombatHudSnapshot } from '../../types/combat';
+import type { CombatHudSnapshot, CombatProfile } from '../../types/combat';
 import type { DerivedStats } from '../../types/modifiers';
 import { startingEquipment } from '../gearSetEngine';
 import { computeDerivedStats } from '../modifierEngine';
 import { createInitialState } from '../saveEngine';
+import { bossInsightBonuses } from '../sinkEngine';
 import { CombatEngine } from './CombatEngine';
 import { resolveCombatForm } from './combatForm';
-import { latestTowerCheckpoint, scoreBoonForAuto } from './runRules';
+import { latestTowerCheckpoint, scoreBoonForAuto, towerWorldLimit } from './runRules';
 
 const disposables: CombatEngine[] = [];
 
-function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0, boonRerolls = 0) {
+function combat(overrides: Partial<DerivedStats> = {}, toxicity = 0, boonRerolls = 0, manualFirstClears?: number[], profile?: Partial<CombatProfile>) {
   const { canvas, frame } = createCombatTestEnvironment();
   seedCombatRandom(73);
   const stats = { ...computeDerivedStats(createInitialState()), swordCount: 0, ...overrides };
   let hud: CombatHudSnapshot;
   const getStats = vi.fn(() => stats);
   const onWaveClear = vi.fn();
+  const onRunEnd = vi.fn();
+  const consumeBattlePills = vi.fn(() => NO_MEDICINE);
   const engine = new CombatEngine(canvas, {
     getStats, onWaveClear, getToxicity: () => toxicity, screenShakeEnabled: () => false,
-    getProfile: () => ({ realmIndex: 6, spirit: 2000, spiritStones: 1000, archetypes: ['sword'], boonRerolls }),
-    spendEncounterStones: () => false, onRunEnd: () => {},
+    getProfile: () => ({ realmIndex: 6, spirit: 2000, spiritStones: 1000, archetypes: ['sword'], boonRerolls, manualFirstClears, ...profile }),
+    spendEncounterStones: () => false, onRunEnd, consumeBattlePills,
     onHudUpdate(snapshot) { hud = snapshot; },
   });
   disposables.push(engine);
   return {
-    engine, getStats, onWaveClear, hud: () => hud,
+    engine, getStats, onWaveClear, onRunEnd, consumeBattlePills, hud: () => hud,
     frames: (count: number) => { for (let i = 0; i < count; i++) frame(); },
   };
 }
@@ -236,7 +240,7 @@ it('镇雷枪主击暴击后累积剑意并触发追雷与装备追斩', () => {
     intent: engine['swordIntentStacks'],
     echoUsed: !engine['gearBattle'].firstEcho,
     bonusDamage: target.maxHp - target.hp >
-      effective.swordDamage * effective.swordCount ** .72 * effective.thunderMult * .96 * effective.critMult,
+      Math.min(target.maxHp * .5, effective.swordDamage * effective.swordCount ** .72 * effective.thunderMult * .96 * effective.critMult),
   }).toEqual({ intent: 1, echoUsed: true, bonusDamage: true });
 });
 
@@ -250,4 +254,107 @@ it('清完普通层立即推进，妖王与祭坛才停下选签', () => {
     return [hud().wave, hud().pendingBoonChoices.length];
   });
   expect(results).toEqual([[3, 0], [5, 3], [37, 3]]);
+});
+
+it('妖弹触发护体反伤击杀妖王后，清屏不会在绘制队列留下空位', () => {
+  const stats = computeDerivedStats(createInitialState());
+  const { engine, frames } = combat({ gear: { ...stats.gear!, retaliation: 1 } });
+  engine.startRun(5);
+  const player = engine['player'];
+  engine['spawnEnemy']('boss', { x: player.x + 25, y: player.y });
+  const [detail] = engine['bosses'].values();
+  detail.introLeft = 0;
+  detail.enraged = true;
+  detail.enemy.hp = 1;
+  engine['enemyShots'].push(
+    { x: 80, y: 80, vx: 0, vy: 0, radius: 4, life: 1, damage: 1 },
+    { ...player, vx: 0, vy: 0, radius: 4, life: 1, damage: 1 },
+  );
+  engine['updateEnemyShots'](.02, engine['getEffectiveCombatStats']());
+  expect(engine['bosses'].size).toBe(0);
+  expect(engine['enemyShots']).toEqual([]);
+  expect(() => frames(1)).not.toThrow();
+});
+
+it('破阵剑意仅加强妖王第一相首次破定，退场只结算一次', () => {
+  const { engine } = combat();
+  const spend = vi.fn();
+  engine['callbacks'].onSpendBossIntent = spend;
+  engine.setControlMode('manual_kite');
+  engine.startRun(5);
+  engine['bossIntentPending'] = 4;
+  engine['bossInsight'] = bossInsightBonuses(2, 4);
+  const opening = engine['swordIntentStacks'];
+  engine['markBossInput']();
+  engine['markBossInput']();
+  expect(engine['swordIntentStacks'] - opening).toBe(4);
+  const player = engine['player'];
+  engine['spawnEnemy']('boss', { x: player.x + 25, y: player.y });
+  const [boss] = engine['bosses'].values();
+  boss.introLeft = 0;
+  engine['strikePoise'](boss.enemy, 1);
+  expect(boss.formPoise).toBeGreaterThan(1.8);
+  boss.enraged = true;
+  boss.formPoise = 0;
+  engine['strikePoise'](boss.enemy, 1);
+  expect(boss.formPoise).toBeCloseTo(1.22);
+  engine.stopRun();
+  engine.stopRun();
+  expect(spend).toHaveBeenCalledExactlyOnceWith(4);
+});
+
+it('初见妖王仍在半血相变期间阻止后续伤害', () => {
+  const { engine, onWaveClear } = combat({ swordDamage: 1_000_000 }, 0, 0, []);
+  engine.startRun(5);
+  engine.setCursorTarget({ x: 390, y: 240 });
+  engine['spawnEnemy']('boss', { x: 500, y: 240 });
+  const [boss] = engine['bosses'].values();
+  boss.introLeft = 0;
+  const stats = engine['getEffectiveCombatStats']();
+  engine['damageEnemy'](boss.enemy, 1_000_000, false, 'true', '#fff', stats);
+  expect(boss.enemy.hp / boss.enemy.maxHp).toBeCloseTo(.5);
+  expect(boss.phaseGuard).toBe(1.75);
+  engine['damageEnemy'](boss.enemy, 1_000_000, false, 'true', '#fff', stats);
+  expect(boss.enemy.hp / boss.enemy.maxHp).toBeCloseTo(.5);
+  expect(onWaveClear).not.toHaveBeenCalled();
+});
+
+it('托管可打完初见妖王两相并随时切回手动', () => {
+  const { engine, frames, hud, onWaveClear } = combat({ swordDamage: 1_000_000, swordCount: 8 }, 0, 0, []);
+  engine.setControlMode('auto_pilot');
+  engine.startRun(5);
+  expect(engine.isFighting()).toBe(true);
+  engine.setControlMode('manual_kite');
+  expect(hud().controlMode).toBe('manual_kite');
+  engine.setControlMode('auto_pilot');
+  for (let tick = 0; tick < 60 && !onWaveClear.mock.calls.length; tick++) frames(30);
+  expect(onWaveClear).toHaveBeenCalledExactlyOnceWith(5, expect.objectContaining({ spiritStones: expect.any(Number) }), false);
+  expect(hud()).toMatchObject({ running: true, pausedForBoon: true, maxWaveReachedInRun: 5 });
+});
+
+it.each([
+  [false, 0, 100], [true, 0, 115], [true, 1, 130], [true, 2, 145], [true, 3, 160], [true, 4, 175],
+])('飞升 %s · 仙阶 %i 在第 %i 层结算后结束，超限入场不消耗战备', (ascended, rank, cap) => {
+  const maxWave = towerWorldLimit(ascended, rank);
+  expect(maxWave).toBe(cap);
+  const { engine, hud, frames, onRunEnd, onWaveClear, consumeBattlePills } = combat(
+    { swordDamage: 1_000_000_000, swordCount: 12, playerHealthMultiplier: 100 }, 0, 0, [],
+    { ascended, maxWave },
+  );
+  engine.startRun(cap + 1);
+  expect(consumeBattlePills).not.toHaveBeenCalled();
+  expect(engine.isFighting()).toBe(false);
+  expect(onRunEnd).not.toHaveBeenCalled();
+
+  engine.setControlMode('auto_pilot');
+  engine.startRun(cap);
+  chooseOpeningBoons(engine, hud);
+  for (let tick = 0; tick < 90 && hud().running; tick++) frames(30);
+  expect(hud()).toMatchObject({ wave: cap, maxWaveReachedInRun: cap, reachedWorldLimit: true,
+    running: false, pausedForBoon: false, pendingBoonChoices: [] });
+  expect(onWaveClear).toHaveBeenCalledExactlyOnceWith(cap, expect.objectContaining({
+    spiritStones: expect.any(Number), daoEssence: expect.any(Number),
+  }), false);
+  expect(onRunEnd).toHaveBeenCalledExactlyOnceWith(cap, { spiritStones: 0, herbs: {}, newCodexIds: [] });
+  expect(engine.isFighting()).toBe(false);
 });

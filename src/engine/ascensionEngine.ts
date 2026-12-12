@@ -1,26 +1,29 @@
+import { hyperbolic, softcap } from './mathCurves';
 import { startingEquipment } from './gearSetEngine';
 import { goldenPill, realmTalentMilestones, talentPointGrant, towerTalentMilestones } from './talentEngine';
 import { canReturnToMortalRealm, inscribeLife, rebirthLegacy, resetMortalLife, retainRelicTraits, starterReplicas } from './prestigeEngine';
 import { ASCENSION_CODEX_ID, ASCENSION_RITE, IMMORTAL_TALENT_MAP, immortalTalentRank, type ImmortalTalentConfig } from '../data/ascension';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../data/abyss';
-import { SOFT_CAPS } from '../data/balance';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX, REALMS } from '../data/realms';
 import { RELICS, RELIC_MAP } from '../data/relicsAndTechniques';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import type { GameState } from '../types/game';
 import type { AscensionTrial, EpochInheritance } from '../types/longLife';
 import { activeLaws, creditDaoEssence, verifiedActiveLaws } from './lawEngine';
-import { effectiveSweepWave, softcap } from './mathCurves';
+import { effectiveSweepWave } from './mathCurves';
 import { highestPocketGeneration } from './pocketCosmosEngine';
 import { advanceLightning, lightningGuard, meetsBreakthroughRequirements, startTribulation, TRIBULATION_GUARD_WINDOW } from './tribulationEngine';
 import { legacyUnsealScale, scaleBonus } from './phantomEngine';
 import { canSelectCalamity } from './karmaEngine';
+import { isSectRelicGifted } from './sectLegacyEngine';
 
-export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'>, choice: EpochInheritance | null) {
+export function validEpochInheritance(state: Pick<GameState, 'ownedRelics' | 'relicInscriptions' | 'pocketCores'> &
+  Partial<Pick<GameState, 'sectTeaching'>>, choice: EpochInheritance | null) {
   if (!choice) return null;
   if (choice.kind === 'core') return state.pocketCores.some((core) => core.id === choice.id) ? choice : null;
   const relic = RELIC_MAP[choice.id];
-  return relic && relic.rarity !== 'rare' && state.ownedRelics.includes(choice.id) && !!state.relicInscriptions[choice.id] ? choice : null;
+  return relic && relic.rarity !== 'rare' && state.ownedRelics.includes(choice.id) &&
+    !!state.relicInscriptions[choice.id] && !isSectRelicGifted(state, choice.id) ? choice : null;
 }
 
 export function inheritanceLabel(state: Pick<GameState, 'pocketCores'>, choice: EpochInheritance | null) {
@@ -71,6 +74,13 @@ export function ascensionReward(state: GameState, insight = 0) {
     3 * effectiveSweepWave(highestPocketGeneration(state)) + state.learnedLaws.length * 3 + insight * .75);
 }
 
+export const UPPER_START_STONES = 30_000;
+export const CORE_RETENTION = .62;
+
+export function keepsAscendedSect(state: GameState) {
+  return (state.daoTiers.sect_court ?? 0) >= 5 || !!state.daoEvidence.sectTournamentWon;
+}
+
 function enterUpperRealm(state: GameState, base: GameState, choice: EpochInheritance | null): GameState {
   const carriedRelics = choice?.kind === 'relic' ? [choice.id] : [];
   const core = choice?.kind === 'core' ? state.pocketCores.find((entry) => entry.id === choice.id) : undefined;
@@ -81,11 +91,11 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     ...rebirthLegacy(state, base),
     ...talentPointGrant(base, realmTalentMilestones(IMMORTAL_REALM_INDEX) + towerTalentMilestones(ABYSS_START - 1)),
     ...retainRelicTraits(state, carriedRelics),
-    ...startingEquipment({ ...base, realmIndex: IMMORTAL_REALM_INDEX, trials }, [...base.equippedRelics, ...carriedRelics]),
+    ...startingEquipment({ ...base, realmIndex: IMMORTAL_REALM_INDEX, trials, daoTiers: state.daoTiers, legacyV20Privileges: state.legacyV20Privileges }, [...base.equippedRelics, ...carriedRelics]),
     realmIndex: IMMORTAL_REALM_INDEX,
     unlockedSystems: [...REALMS[IMMORTAL_REALM_INDEX].unlocksSystems],
     activeTab: 'prestige',
-    qi: 42_000_000, spirit: 9500, spiritStones: 30_000, bestTowerWave: ABYSS_START - 1, imprintedSweepWave: ABYSS_START - 1,
+    qi: 42_000_000, spirit: 9500, spiritStones: UPPER_START_STONES, bestTowerWave: ABYSS_START - 1, imprintedSweepWave: ABYSS_START - 1,
     ownedRelics, phantomRelicIds: carriedRelics.filter((id) => state.phantomRelicIds.includes(id)),
     starterReplicaIds: starterReplicas(base, carriedRelics),
     inheritedRelicIds: state.inheritedRelicIds.filter((id) => ownedRelics.includes(id)),
@@ -93,10 +103,23 @@ function enterUpperRealm(state: GameState, base: GameState, choice: EpochInherit
     spiritFires: state.spiritFires, spiritFire: state.spiritFire,
     ownedStarCores: state.ownedStarCores, ownedCurios: state.ownedCurios,
     pocketCores: core ? [{
-      ...core, generation: 1, qiPerSec: core.qiPerSec * .62, spiritPerSec: core.spiritPerSec * .62, relicExpPerSec: core.relicExpPerSec * .62,
+      ...core, generation: 1, qiPerSec: core.qiPerSec * CORE_RETENTION, spiritPerSec: core.spiritPerSec * CORE_RETENTION, relicExpPerSec: core.relicExpPerSec * CORE_RETENTION,
     }] : [],
     epochInheritance: choice,
+    sectSteles: state.sectSteles, sectLegacyPending: state.sectLegacyPending, sectLegacySupplies: state.sectLegacySupplies,
+    sectLegacyElders: state.sectLegacyElders, sectCauldronLife: state.sectCauldronLife, hereditaryVeinId: state.hereditaryVeinId,
+    ...(keepsAscendedSect(state) ? {
+      sect: state.sect, sectRts: state.sectRts, sectInvasion: state.sectInvasion,
+      sectDefenseWins: state.sectDefenseWins, chiefDiscipleId: state.chiefDiscipleId, discipleTraining: state.discipleTraining,
+      sectTournament: state.sectTournament,
+      sectTeaching: Object.fromEntries(Object.entries(state.sectTeaching).map(([id, { art, practiceSec, studiedStele }]) =>
+        [id, { art, practiceSec, studiedStele }])),
+    } : {}),
     equippedLaws: activeLaws(state).map((law) => law.id),
+    crossRealmRecords: state.crossRealmRecords, swordTrials: state.swordTrials,
+    swordGrimoire: state.swordGrimoire, equippedGrimoire: state.equippedGrimoire, tamedSwordSpirits: state.tamedSwordSpirits,
+    boundSwordSpirits: Object.fromEntries(Object.entries(state.boundSwordSpirits).filter(([id]) => ownedRelics.includes(id))),
+    legacyV20Privileges: state.legacyV20Privileges, swordBreakerStance: state.swordBreakerStance,
     daoEvidence: state.daoEvidence, daoTiers: state.daoTiers, daoClues: state.daoClues, daoPity: state.daoPity,
     trackedDaoId: state.trackedDaoId, carriedProofId: state.carriedProofId,
     awakenedSingularities: state.awakenedSingularities, activeSingularities: state.activeSingularities,
@@ -151,10 +174,8 @@ export function abyssRewardBand(state: Pick<GameState, 'abyssBestWave'>) {
 }
 
 export function astralPower(state: GameState): number {
-  const rank = SOFT_CAPS.immortalRank;
-  const eras = SOFT_CAPS.ascensionCount;
-  return 1 + .28 * state.immortalRank + .48 * softcap(abyssRewardBand(state) - 1, rank.threshold, rank.exponent) +
-    .27 * softcap(Math.max(0, state.ascensionCount - 1), eras.threshold, eras.exponent);
+  return 1 + .65 * hyperbolic(state.immortalRank, 3) + .45 * hyperbolic(abyssRewardBand(state) - 1, 4) +
+    .25 * hyperbolic(Math.max(0, state.ascensionCount - 1), 6);
 }
 
 export function immortalProtection(state: GameState) {
@@ -167,8 +188,11 @@ export function recordAbyssProgress(state: GameState, clearedWave: number): Pick
   if (!state.ascensionCount || !Number.isFinite(clearedWave) || best < ABYSS_START || best <= state.abyssBestWave) {
     return { abyssBestWave: state.abyssBestWave, immortalSource: state.immortalSource };
   }
-  const advanced = abyssRewardBand({ abyssBestWave: best }) - abyssRewardBand(state);
-  const source = Math.floor((advanced * 8 + (state.abyssBestWave < ABYSS_START ? 3 : 0)) * (1 + .15 * state.immortalRank));
+  const from = abyssRewardBand(state) - 1;
+  const to = abyssRewardBand({ abyssBestWave: best }) - 1;
+  const advanced = to - from;
+  const domainSource = Math.max(advanced, Math.floor(8 * (softcap(to, 16, .54) - softcap(from, 16, .54))));
+  const source = Math.floor((domainSource + (state.abyssBestWave < ABYSS_START ? 3 : 0)) * (1 + .15 * state.immortalRank));
   return { abyssBestWave: best, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, state.immortalSource + source) };
 }
 

@@ -17,7 +17,7 @@ import { rescueKey, settleRescue } from './rescueEngine';
 const now = 100_000;
 const base = (realmIndex = 5): GameState => ({
   ...createInitialState(now), realmIndex, unlockedSystems: REALMS[realmIndex].unlocksSystems,
-  qi: 900_000, spirit: 1100, spiritStones: 90_000, bestTowerWave: 25, realmSubStage: 2,
+  qi: 900_000, spirit: 1100, spiritStones: 250_000, bestTowerWave: 25, realmSubStage: 2,
 });
 const get = useGameStore.getState;
 const set = useGameStore.setState;

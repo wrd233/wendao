@@ -33,7 +33,7 @@ it('阵法模板保留已栽培的灵田，并按阵位计算补建成阵与收�
   const moved = plan.grid.flat().find(({ buildingId }) => buildingId === 'herb_plot');
   const qi = planCaveTemplate(state, 'qi');
   expect({ moved, cost: plan.cost, gain: plan.builtGain, qi: qi.builtGain.formations }).toMatchObject({
-    moved: { level: 3, farm: plot.farm }, cost: 175,
+    moved: { level: 3, farm: plot.farm }, cost: 615,
     gain: { formations: expect.arrayContaining(['water_wood', 'samadhi_fire']), furnace: .35 },
     qi: expect.arrayContaining(['five_element_cycle']),
   });

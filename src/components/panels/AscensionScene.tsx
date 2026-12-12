@@ -3,7 +3,8 @@ import { IMMORTAL_RANKS, immortalRankName, rankGateWave } from '../../data/heart
 import { IMMORTAL_TALENTS, IMMORTAL_TALENT_MAP, immortalTalentRank } from '../../data/ascension';
 import { IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
-import { ascensionReward, canStartAscension, immortalTalentCost, inheritanceLabel,
+import { ABYSS_START } from '../../data/abyss';
+import { CORE_RETENTION, keepsAscendedSect, UPPER_START_STONES, ascensionReward, canStartAscension, immortalTalentCost, inheritanceLabel,
   validEpochInheritance } from '../../engine/ascensionEngine';
 import { breakthroughGates } from '../../engine/tribulationEngine';
 import { useGameStore } from '../../store/useGameStore';
@@ -33,6 +34,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
   const nextRank = IMMORTAL_RANKS[state.immortalRank];
   const mayAscend = state.realmIndex === MAHAYANA_REALM_INDEX;
   const choice = validEpochInheritance(state, state.epochInheritance);
+  const core = choice?.kind === 'core' && state.pocketCores.find(c => c.id === choice.id);
   const picked = inheritanceLabel(state, choice);
   const chosenTalent = sheet?.startsWith('prestige:ascension:talent:')
     ? IMMORTAL_TALENT_MAP[sheet.slice('prestige:ascension:talent:'.length)] : undefined;
@@ -70,7 +72,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
       </div>
 
       {sheet === RANKS && <InkSheet id={RANKS} title="上界五重仙阶" eyebrow={immortalRankName(state.immortalRank)}>
-        <ul className="sheet-list">
+        <ul className="sheet-list" data-guide="ascend-ranks">
           {IMMORTAL_RANKS.map(([name, title, keeper], index) => (
             <li key={name}><strong>{name} · {title}</strong><span>
               {state.immortalRank > index ? '已受封' : state.immortalRank === index ? `深渊 ${rankGateWave(index + 1)} 层 · ${keeper}` : '云遮仙山'}
@@ -91,7 +93,13 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
         {!ready && <ul className="sheet-list" aria-label="未达飞升门槛">
           {breakthroughGates(state).filter((gate) => gate.current < gate.required).map((gate) => <li key={gate.id}><GateProgress gate={gate} /></li>)}
         </ul>}
-        <p>成功后以太初道身开启新纪元，当世阵盘与普通资源重开。仙录、试炼勋章、法则图谱和所选传承随身。</p>
+        <div className="epoch-record">
+          <strong>当世通塔 {state.bestTowerWave} 层 · 已悟 {state.learnedLaws.length} 道法则</strong>
+          <p>留存 · 仙录、法则、试炼勋章、星核、火种、奇珍{state.sect.name && keepsAscendedSect(state) && '、宗门'}。</p>
+          <p>重开 · 阵盘、星印{state.sect.name && !keepsAscendedSect(state) && '、宗门'}与普通物资。未传承的洞天核与非初始法宝不随身。</p>
+          {core && <p>一代雏形 · 聚灵 {formatNumber(core.qiPerSec)} → {formatNumber(core.qiPerSec * CORE_RETENTION)}/秒</p>}
+          <p>太初真仙 · 携 {formatNumber(UPPER_START_STONES)} 灵石，以仙源悟天赋，挑战深渊第 {ABYSS_START} 层。</p>
+        </div>
         <div className="sheet-actions">
           <button className="ink-action" onClick={() => openSheet(HERITAGE)}>选择纪元传承</button>
           <button className="ink-primary" data-guide="ascend-start" disabled={!ready}
@@ -102,7 +110,7 @@ export function AscensionScene({ onReturn, onRebirth }: { onReturn: () => void; 
         </div>
       </InkSheet>}
       {sheet === HERITAGE && <InkSheet id={HERITAGE} title="上界纪元传承" eyebrow={`${choice ? 1 : 0}/1 席`}>
-        <p>择一件玄品以上淬铭法宝，或将一枚洞天核带作雏形。洞天雏形保留 62% 产出。</p>
+        <p>择一件玄品以上淬铭法宝，或将一枚洞天核带作雏形。洞天雏形保留 {CORE_RETENTION * 100}% 产出。</p>
         <div className="tile-grid">
           {state.ownedRelics.filter((id) => validEpochInheritance(state, { kind: 'relic', id })).map((id) => {
             const item = RELIC_MAP[id];

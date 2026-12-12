@@ -26,11 +26,11 @@ export function rollMutations(harvests: number, chance: number, random = Math.ra
 type SeedState = Pick<GameState, 'discoveredCodex' | 'ascensionCount' | 'immortalTalents'>;
 
 export function rollFarmMutations(
-  state: SeedState & Pick<GameState, 'activeSingularities'>, herb: HerbConfig, harvests: number, neighbors: number, bonus: number, random = Math.random,
+  state: SeedState & Pick<GameState, 'activeSingularities'>, herb: HerbConfig, harvests: number, neighbors: number, bonus: number, random = Math.random, rate = 1,
 ): { id: string; count: number }[] {
   const mutations: { id: string; count: number }[] = [];
   if (herb.mutatesIntoId) {
-    const count = rollMutations(harvests, mutationChance(herb, neighbors, bonus), random);
+    const count = rollMutations(harvests, Math.min(1, mutationChance(herb, neighbors, bonus) * rate), random);
     if (count > 0) mutations.push({ id: herb.mutatesIntoId, count });
   }
   if (state.ascensionCount && herb.ascendedMutationId) {
@@ -51,6 +51,7 @@ export function canPlantHerb(herb: HerbConfig | undefined, state: SeedState & Pi
     (!herb.seedUnlockCodexId || state.discoveredCodex.includes(herb.seedUnlockCodexId))));
 }
 
-export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'>): number {
+export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'> & Partial<Pick<GameState, 'sectLegacySupplies'>>): number {
+  if (herb.id === 'green_spirit_grass' && state.sectLegacySupplies?.grass) return 0;
   return state.bazaar.seeds[herb.id] > 0 ? 0 : herb.seedCostStones;
 }

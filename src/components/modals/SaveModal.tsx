@@ -1,6 +1,7 @@
 import { Clipboard, Copy, Volume2, Vibrate } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useGameStore } from '../../store/useGameStore';
+import { saveSession } from '../../store/saveSession';
 import { InkDialog } from './InkDialog';
 
 export function SaveModal({ onClose }: { onClose: () => void }) {
@@ -13,6 +14,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const output = useRef<HTMLTextAreaElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
 
   async function copyBackup() {
     const code = useGameStore.getState().exportSaveBase64();
@@ -37,6 +39,18 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
     }
   }
 
+  async function readBackupFile(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    try {
+      setIncoming(await file.text());
+      setMessage(`已读取 ${file.name}。`);
+    } catch {
+      setMessage('无法读取备份文件。');
+    }
+  }
+
   function importBackup() {
     const store = useGameStore.getState();
     if (store.importSaveBase64(incoming)) {
@@ -45,7 +59,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
     }
     setMessage(useGameStore.getState().saveStatus === 'unavailable'
       ? '本地存储不可写，导入尚未生效。'
-      : '无法读取这份存档码。请检查是否完整，或尝试导出它的游戏版本。');
+      : '无法读取这份存档。请检查是否完整及版本是否受支持。');
   }
 
   return (
@@ -61,10 +75,22 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
         </div>
         {status !== 'ready' && (
           <p role="status" className="text-sm text-[#f4a79b]">
-            {status === 'invalid' ? '旧存档无法读取，本地原码已保留。成功导入或确认重置后会恢复自动存档。'
+            {status === 'stale' ? '另一页已更新存档。本页已停存，可先导出本页进度。' :
+              status === 'invalid' ? '存档无法读取，已保护原码。关闭后仅临时试玩，进度不会保存。'
               : '本地存储暂不可写。请复制一份备份码保留进度。'}
           </p>
         )}
+        {status !== 'ready' && <div className="sheet-actions">
+          <button className="ink-primary" onClick={() => location.reload()}>读取最新存档</button>
+          {status === 'invalid' && <>
+            <button className="ink-action" onClick={() => setBackup(saveSession.original() ?? '')}>导出原码到下框</button>
+            <button className="ink-action" onClick={() => {
+              const raw = saveSession.previous();
+              if (raw) setIncoming(raw);
+              setMessage(raw ? '已填入上一份快照，请确认导入。' : '尚无可用快照。');
+            }}>找回上次快照</button>
+          </>}
+        </div>}
         <section className="save-tools">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="save-export">导出当前进度</label>
@@ -74,12 +100,16 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
         </section>
         <section className="save-tools">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="save-import">从备份码恢复</label>
-            <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
+            <label htmlFor="save-import">从备份恢复</label>
+            <div className="flex flex-wrap gap-2">
+              <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
+              <button className="ink-action" onClick={() => fileInput.current?.click()}>读取备份文件</button>
+            </div>
           </div>
+          <input ref={fileInput} type="file" accept=".json,.txt,application/json,text/plain" hidden onChange={readBackupFile} />
           <textarea id="save-import" ref={input} value={incoming} rows={3} spellCheck={false}
-            placeholder="粘贴完整的存档码" onChange={(event) => { setIncoming(event.target.value); setMessage(''); }} />
-          <button className="ink-primary" onClick={importBackup} disabled={!incoming.trim()}>导入并替换当前进度</button>
+            placeholder="粘贴存档码或 JSON 存档" onChange={(event) => { setIncoming(event.target.value); setMessage(''); }} />
+          <button className="ink-primary" onClick={importBackup} disabled={!incoming.trim() || status === 'stale'}>导入并替换当前进度</button>
         </section>
         {message && <p role="status" className="text-sm text-[#f1cc9c]">{message}</p>}
         {import.meta.env.DEV && (
@@ -103,7 +133,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
                 <button className="ink-action save-destructive" onClick={() => { useGameStore.getState().hardReset(); onClose(); }}>确认重置</button>
               </div>
             </>
-          ) : <button className="ink-action save-destructive" onClick={() => setConfirming(true)}>重置存档</button>}
+          ) : <button className="ink-action save-destructive" disabled={status === 'stale'} onClick={() => setConfirming(true)}>重置存档</button>}
         </div>
       </div>
     </InkDialog>

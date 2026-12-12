@@ -15,15 +15,17 @@ afterEach(() => {
 });
 
 describe('初见开卷', () => {
-  it('十四个核心系统各有一句境语和三步指引', () => {
-    expect(Object.keys(SCENE_LORE)).toHaveLength(14);
+  it('十五个核心系统各有一句境语和三步指引', () => {
+    expect(Object.keys(SCENE_LORE)).toHaveLength(15);
     expect(REALM_VERSES).toHaveLength(REALMS.length);
     for (const lore of Object.values(SCENE_LORE)) {
       expect([...lore.verse].length).toBeLessThanOrEqual(24);
+      expect(lore.role.length).toBeGreaterThanOrEqual(12);
       expect(lore.steps).toHaveLength(3);
+      expect(lore.tips.length).toBeGreaterThanOrEqual(1);
       for (const [, label] of lore.steps) {
         expect([...label].length).toBeGreaterThanOrEqual(14);
-        expect([...label].length).toBeLessThanOrEqual(22);
+        expect([...label].length).toBeLessThanOrEqual(46);
       }
     }
   });

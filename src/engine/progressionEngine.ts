@@ -1,3 +1,4 @@
+import { activeSealRelease } from './daoLadderEngine';
 import { singularityActive } from '../data/singularities';
 import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { destinyBonuses, DESTINY_MAP } from '../data/destinies';
@@ -7,10 +8,11 @@ import type { GameState, TechniqueConfig } from '../types/game';
 import { hasTalent } from './talentEngine';
 import { lawRules } from './lawEngine';
 import { legacyUnsealScale, phantomStage } from './phantomEngine';
-import { addUpToCap } from './mathCurves';
+import { addUpToCap, softcap } from './mathCurves';
 
 export const TIME_DEW_CAP = 120;
-export const MAX_WARP_SECONDS = 300;
+export const DEW_SECONDS = 900;
+export const MAX_WARP_SECONDS = 7200;
 export const MAX_RELIC_LEVEL = 10;
 export const RELIC_MAX_EXP = MAX_RELIC_LEVEL ** 2 * 25;
 
@@ -37,9 +39,13 @@ export function toxicityDecayPerSec(state: GameState): number {
 
 export type InvestmentFraction = 0.25 | 1;
 
+export function overflowTemper(qi: number, requirement: number, rate = 1) {
+  return Math.floor(.0126 * softcap(qi, requirement, .55) * rate);
+}
+
 export function temperBody(state: GameState, fraction: InvestmentFraction) {
   const spent = Math.max(0, state.qi - getRealmByIndex(state.realmIndex).qiCap) * fraction;
-  return spent > 0 ? { qi: state.qi - spent, bodyTemperExp: state.bodyTemperExp + spent } : null;
+  return spent > 0 ? { qi: state.qi - spent, bodyTemperExp: state.bodyTemperExp + overflowTemper(spent, getRealmByIndex(state.realmIndex).breakthroughReq.qi) } : null;
 }
 
 export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
@@ -50,14 +56,34 @@ export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
     deductionPointsEarned: state.deductionPointsEarned + earned };
 }
 
-export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number) {
+export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number, conversion = 1) {
   const cap = getRealmByIndex(state.realmIndex).qiCap;
-  const compounded = singularityActive(state, 'meridian_innate') ? Math.expm1(.000018 * effectiveSec) : 0;
-  const production = compounded ? (state.qi + qiRate / .000018) * compounded : qiRate * effectiveSec;
+  const growth = .000018 * activeSealRelease(state, 'meridian_innate');
+  const production = growth ? (state.qi + qiRate / growth) * Math.expm1(growth * effectiveSec) : qiRate * effectiveSec;
   const excess = Math.max(0, production - Math.max(0, cap - state.qi));
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewYield = excess / dewCost *
     (1 + (state.daoUpgrades.dao_spirit_cap ?? 0) * .25 * legacyUnsealScale(state.realmIndex)) *
     (destinyBonuses(state)?.dewYield ?? 1) * (lawRules(state).dewYield ?? 1);
-  return { qi: state.qi + production, timeDew: addUpToCap(state.timeDew, dewYield, TIME_DEW_CAP) };
+  return { qi: state.qi + production, timeDew: addUpToCap(state.timeDew, dewYield * conversion, TIME_DEW_CAP) };
+}
+
+export function breakthroughReserve(state: GameState) {
+  const old = getRealmByIndex(state.realmIndex).breakthroughReq.qi;
+  const cap = Math.floor(.20 * getRealmByIndex(state.realmIndex + 1).breakthroughReq.qi);
+  const balance = Math.max(0, state.qi - .65 * old);
+  return { qi: Math.min(balance, cap),
+    bodyTemperExp: state.bodyTemperExp + overflowTemper(Math.max(0, balance - cap), old),
+    retreatBonusQi: 0 };
+}
+
+export function retreatQiAllowance(state: GameState) {
+  const q = getRealmByIndex(state.realmIndex).breakthroughReq.qi;
+  return q * (state.realmIndex < 2 ? .15 : [3, 4, 5, 7, 8, 9, 10].includes(state.realmIndex) ? .62 : .60);
+}
+
+export function spiritRecovery(spirit: number, reference: number, rate: number, seconds: number) {
+  const production = rate * seconds;
+  const full = Math.min(production, Math.max(0, 2.5 * reference - spirit));
+  return full + (production - full) * .25;
 }

@@ -1,156 +1,194 @@
-import { useState } from 'react';
-import { ArrowUpRight, Gift, Sparkles } from 'lucide-react';
-import { inkSynth } from '../../audio/inkSynth';
-import { LONGEVITY_CHEST_INTERVAL_SEC } from '../../data/longevity';
-import { CODEX_MAP } from '../../data/codex';
+import { useState, type CSSProperties } from 'react';
+import { ArrowUpRight, ChevronDown, Gift } from 'lucide-react';
+import { RETREAT_INTENTS } from '../../data/balance';
 import { HERB_MAP } from '../../data/herbs';
+import { CHEST_FOCUS } from '../../data/longevity';
 import { PILL_MAP } from '../../data/pills';
-import { INSCRIPTION_MAP } from '../../data/refining';
-import { VEIN_MAP } from '../../data/sect';
-import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { totalLongevityChests } from '../../engine/glossaryEngine';
-import { offlineFollowUps } from '../../engine/offlineEngine';
 import { useGameStore } from '../../store/useGameStore';
-import type { LongevityChestRewards, SystemId } from '../../types/game';
+import type { ChestFocus, OfflineSummary, SystemId } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
-import { TermText } from '../glossary/TermText';
-import { InkDialog } from './InkDialog';
-import { LongevityRewardCard } from './LongevityChestSheet';
+import { InkSheet } from './InkSheet';
 
-export function OfflineBriefingModal({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
-  const summary = useGameStore((state) => state.pendingOfflineSummary);
-  const dismiss = useGameStore((state) => state.dismissOfflineSummary);
-  const unlocked = useGameStore((state) => state.unlockedSystems);
-  const longevityChests = useGameStore((state) => state.longevityChests);
-  const openLongevityChest = useGameStore((state) => state.openLongevityChest);
-  const [openedRewards, setOpenedRewards] = useState<LongevityChestRewards | null>(null);
+function highlightTone(label: string): 'gold' | 'jade' | 'violet' | 'teal' {
+  if (label.includes('古宝')) return 'gold';
+  if (label.includes('剑意')) return 'jade';
+  if (label.includes('星辉') || label.includes('传讯')) return 'violet';
+  return 'teal';
+}
 
-  if (!summary) return null;
-  const followUps = offlineFollowUps(summary, unlocked);
-  const herbs = Object.entries(summary.herbsHarvested);
-  const mutations = Object.entries(summary.mutatedHerbs);
-  const pills = Object.entries(summary.pillsCrafted);
-  const pendingChests = totalLongevityChests(longevityChests);
+export function isQuietReturn(summary: OfflineSummary | null) {
+  return summary?.diagnosis.primaryAction.kind === 'steady_claim' && !summary.longevityChestsGained &&
+    !summary.diagnosis.highlights.length && !summary.refining;
+}
 
-  const handleOpen = (all: boolean) => {
-    const rewards = openLongevityChest(all);
-    if (!rewards) return;
-    inkSynth.playBreakthrough();
-    setOpenedRewards(rewards);
-  };
+export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
+  summary: OfflineSummary;
+  dismiss: () => void;
+  onNavigate: (system: SystemId, anchor?: string, wave?: number) => void;
+}) {
+  const chests = useGameStore((state) => state.longevityChests);
+  const openChests = useGameStore((state) => state.openLongevityChest);
+  const [focus, setFocus] = useState<ChestFocus>('balanced');
+  const [opened, setOpened] = useState(0);
+  const [ledgerOpen, setLedgerOpen] = useState(false);
 
-  const handleDismiss = () => {
-    setOpenedRewards(null);
+
+  const { diagnosis } = summary;
+  const count = totalLongevityChests(chests);
+  const choices = CHEST_FOCUS.filter(([id]) => id !== 'dao' || Object.entries(chests).some(([realm, amount]) => Number(realm) >= 8 && !!amount));
+  const action = (entry: typeof diagnosis.secondaryActions[number]) => {
     dismiss();
+    if (entry.targetSystem) onNavigate(entry.targetSystem, entry.guideTarget, entry.towerWave);
   };
+  const income = summary.spiritStonesBreakdown;
+  const figures = [
+    ['灵气', summary.qiGained], ['灵石', summary.spiritStonesGained],
+    ['器魄', summary.relicEssenceGained], ['神识', summary.spiritGained],
+  ] as const;
+
+  const cloneSectParts = [
+    income.clones > 0 ? `分身 ${formatNumber(income.clones)}` : '',
+    income.sect > 0 ? `宗门 ${formatNumber(income.sect)}` : '',
+  ].filter(Boolean).join(' · ');
+
+  const ledger = ([
+    ['拓印扫荡', income.sweep, `${summary.sweepRuns} 轮`],
+    ['后台锁妖塔', income.towerAuto, `探至 ${summary.towerAutoToWave} 层`],
+    ['洞府丹房', income.cave, ''],
+    ['分身宗门', income.clones + income.sect, cloneSectParts],
+  ] as const).filter(([, stones]) => stones > 0);
+
+  const delta = diagnosis.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
+    ? diagnosis.goalDelta
+    : null;
+  const deltaExceeded = !!delta && delta.afterPct >= 100;
+  const deltaScale = delta
+    ? (delta.afterPct <= 100 ? 100 : Math.max(125, delta.afterPct))
+    : 100;
+  const beforeWidth = delta ? Math.min(100, Math.max(0, (delta.beforePct / deltaScale) * 100)) : 0;
+  const afterWidth = delta ? Math.min(100, Math.max(beforeWidth, (delta.afterPct / deltaScale) * 100)) : 0;
+  const markPosition = Math.max(12, Math.min(100, (100 / deltaScale) * 100));
 
   return (
-    <InkDialog eyebrow="昨夜闭关" title="出关简报" onClose={handleDismiss}>
-      <div className="offline-dawn" aria-hidden="true"><span>归</span></div>
-      <div className="ink-dialog-body space-y-4">
-        <p className="text-sm text-[#e4d9c3]">
-          闭关 {formatDuration(summary.elapsedSec)}
-          {summary.overflowSec > 0 && (
-            <> · 满效 {formatDuration(summary.effectiveSec)}，余时已凝岁华匣</>
-          )}
-        </p>
-        <dl className="grid grid-cols-2 gap-2.5 text-sm num-tabular">
-          {[
-            ['纳气', `${summary.qiGained >= 0 ? '+' : ''}${formatNumber(summary.qiGained)} 灵气`],
-            ['温养', `${summary.spiritGained >= 0 ? '+' : ''}${formatNumber(summary.spiritGained)} 神识`],
-            [`灵石收益 · 扫荡 ${summary.sweepRuns} 次`, `+${formatNumber(summary.spiritStonesGained)} 灵石`],
-            ['岁月凝露', `+${formatNumber(summary.timeDewGained)} 滴`],
-          ].map(([label, value]) => (
-            <div className="offline-stat" key={label}><dt>{label}</dt><dd>{value}</dd></div>
-          ))}
-        </dl>
-
-        {(summary.overflowSec > 0 || pendingChests > 0 || openedRewards) && (
-          <section className="offline-chests">
-            <div className="chest-tier-top">
-              <h3><Gift size={15} aria-hidden="true" /><TermText text="长生岁华匣" /></h3>
-              <span className="ink-tag ink-tag-gold num-tabular">
-                本次 +{summary.longevityChestsGained} · 待开 {pendingChests} 匣
-              </span>
-            </div>
-            <p className="ink-caption num-tabular">
-              下只进度 {formatDuration(summary.longevityChestProgressSec)} / {formatDuration(LONGEVITY_CHEST_INTERVAL_SEC)}
-            </p>
-            {openedRewards && <LongevityRewardCard rewards={openedRewards} />}
-            {pendingChests > 0 && (
-              <div className="sheet-actions">
-                <button type="button" className="ink-action" onClick={() => handleOpen(false)}>
-                  <Gift size={14} aria-hidden="true" />开启一匣
-                </button>
-                <button type="button" className="ink-primary" onClick={() => handleOpen(true)}>
-                  <Sparkles size={14} aria-hidden="true" />全部开启 ({pendingChests})
-                </button>
+    <InkSheet id="shell:offline" title="出关简报 · 收益已到账" eyebrow={`${formatDuration(summary.effectiveSec)} 满效 · ${RETREAT_INTENTS[summary.retreatIntentApplied].name}`} onClose={dismiss}>
+      <div className="return-briefing">
+        {!!summary.overflowSec && <p>超出满效 {formatDuration(summary.overflowSec)} · 岁华匣 +{summary.longevityChestsGained}，余时留至下次</p>}
+        <section className="return-verdict" aria-label="出关定论">
+          <header><span>出关定论</span><h3>{diagnosis.headline}</h3><p>{diagnosis.subline}</p></header>
+          {delta && (
+            <div className="return-delta-block">
+              <div className="return-delta num-tabular">
+                <span>{delta.label}</span>
+                <strong className={deltaExceeded ? 'is-exceeded' : undefined}>
+                  {delta.beforePct}% → {delta.afterPct}%
+                </strong>
               </div>
-            )}
-          </section>
-        )}
+              <div
+                className={`return-delta-bar ${deltaExceeded ? 'is-exceeded' : ''}`}
+                role="progressbar"
+                aria-label={`${delta.label}，由 ${delta.beforePct}% 增至 ${delta.afterPct}%`}
+                aria-valuenow={delta.afterPct}
+                aria-valuemin={0}
+                aria-valuemax={deltaScale}
+                style={{ '--mark-pos': `${markPosition}%` } as CSSProperties}
+              >
+                <span className="return-delta-before" style={{ width: `${beforeWidth}%` }} />
+                <span className="return-delta-gain" style={{ left: `${beforeWidth}%`, width: `${afterWidth - beforeWidth}%` }} />
+                <i className="return-delta-mark" aria-hidden="true" />
+              </div>
+            </div>
+          )}
+          <button type="button" className="ink-primary return-main" onClick={() => action(diagnosis.primaryAction)}>
+            {diagnosis.primaryAction.label}{diagnosis.primaryAction.targetSystem && <ArrowUpRight size={16} aria-hidden="true" />}
+          </button>
+        </section>
 
-        {summary.daoEssenceGained > 0 && <p><TermText text="道韵" /> +{formatNumber(summary.daoEssenceGained)}</p>}
-        {summary.lawBounty > 0 && <p>须弥岁轮额外收获灵材 {summary.lawBounty} 份。</p>}
-        {summary.openedMeridians.length > 0 && <p className="text-xs text-[#9de0ca]">前世道忆 · {summary.openedMeridians.join('、')}</p>}
-        {herbs.length > 0 && (
-          <section className="offline-rewards"><h3>灵草入库</h3>
-            <p>{herbs.map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、')}</p>
-            {mutations.length > 0 && <p className="text-[#f5d992]">异变 · {mutations.map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、')}</p>}
-          </section>
-        )}
-        {(summary.relicGrowth.length > 0 || summary.relicDrops.length > 0) && (
-          <section className="offline-rewards"><h3>古宝与器灵</h3>
-            {summary.relicDrops.map((id) => <p key={id} className="text-[#f5d992]">扫荡出货 · {RELIC_MAP[id].name}</p>)}
-            {summary.relicGrowth.map((growth) => <p key={growth.id}>
-              {RELIC_MAP[growth.id].name} · 灵性 +{formatNumber(growth.exp)}
-              {growth.toLevel > growth.fromLevel && <span className="text-[#add8c6]"> · 器灵 Lv.{growth.fromLevel} → Lv.{growth.toLevel}</span>}
-            </p>)}
-          </section>
-        )}
-        {pills.length > 0 && (
-          <section className="offline-rewards"><h3>丹炉出货</h3>
-            <p>{pills.map(([id, count]) => `${PILL_MAP[id].name} ×${count}`).join('、')}</p>
-          </section>
-        )}
-        {(summary.clones.trips > 0 || summary.clones.towerRuns > 0 || summary.clones.suppressions > 0) && (
-          <section className="offline-rewards"><h3>元婴分身</h3>
-            {summary.clones.suppressions > 0 && <p>分身压炉 {summary.clones.suppressions} 次</p>}
-            {summary.clones.towerRuns > 0 && <p>锁妖塔额外扫荡 {summary.clones.towerRuns} 次 · 古宝碎片 +{summary.clones.fragments}</p>}
-            {summary.clones.trips > 0 && <p>下山游历 {summary.clones.trips} 趟{summary.clones.notices.length > 0 && ` · 待阅 ${summary.clones.notices.join('、')}`}</p>}
-            {summary.clones.stones > 0 && <p>额外灵石 +{formatNumber(summary.clones.stones)} · 灵草 {Object.entries(summary.clones.herbs).map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、') || '0'}</p>}
-          </section>
-        )}
-        {(summary.sect.faith > 0 || summary.sect.stones > 0 || Object.keys(summary.sect.herbs).length > 0 || summary.sect.securedVeinId || summary.sect.contestedVeinId) && (
-          <section className="offline-rewards"><h3>宗门与灵脉</h3>
-            <p>香火 +{formatNumber(summary.sect.faith)}（灵脉供奉 {formatNumber(summary.sect.veinFaith)}）· 灵石 +{formatNumber(summary.sect.stones)}</p>
-            {Object.entries(summary.sect.herbs).length > 0 && <p>药园与探险 · {Object.entries(summary.sect.herbs).map(([id, count]) => `${HERB_MAP[id].name} ×${count}`).join('、')}</p>}
-            {summary.sect.fragments > 0 && <p>探险古宝碎片 +{summary.sect.fragments}</p>}
-            {summary.sect.securedVeinId && <p>弟子已占领 · {VEIN_MAP[summary.sect.securedVeinId].name}</p>}
-            {summary.sect.contestedVeinId && <p>{VEIN_MAP[summary.sect.contestedVeinId].name}遇强敌，等待法相降临。</p>}
-          </section>
-        )}
-        {summary.refining && (
-          <section className="offline-rewards"><h3>引雷台</h3>
-            <p>{RELIC_MAP[summary.refining.relicId].name} · {summary.refining.inscription ? `铭刻${INSCRIPTION_MAP[summary.refining.inscription.id].name}` : '承雷未成，原有词条照常生效'}</p>
-          </section>
-        )}
-        {summary.newCodexUnlocked.length > 0 && (
-          <p className="text-xs text-[#9de0ca]">仙录新页 · {summary.newCodexUnlocked.map((id) => CODEX_MAP[id].name).join('、')}</p>
-        )}
-        <div className="offline-actions">
-          {followUps.length > 0 && (
-            <div className="offline-follow-ups">
-              {followUps.map(({ system, label }) => (
-                <button key={system} className="ink-action" onClick={() => { handleDismiss(); onNavigate(system); }}>
-                  纳于丹田并前往 · {label} <ArrowUpRight size={14} aria-hidden="true" />
+        {diagnosis.highlights.length > 0 && <ul className="return-highlights" aria-label="闭关亮点" data-local-scroll>
+          {diagnosis.highlights.map(({ label, value }) => (
+            <li key={label} data-tone={highlightTone(label)}>
+              <small>{label}</small>
+              <strong>{value}</strong>
+            </li>
+          ))}
+        </ul>}
+
+        {count > 0 && <section className="return-chests" aria-label="岁华匣">
+          <h3><Gift size={15} aria-hidden="true" /> 岁华匣 <span>待开 {count} 匣</span></h3>
+          <div className="return-chest-row">
+            <div className="return-chest-choices" role="group" aria-label="开匣倾向">
+              {choices.map(([id, label]) => (
+                <button key={id} type="button" className="ink-action" aria-pressed={focus === id} onClick={() => setFocus(id)}>
+                  {label}
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              className="ink-action return-chest-open"
+              onClick={() => {
+                const reward = openChests(true, focus);
+                if (reward) { setOpened(opened + reward.count); setFocus('balanced'); }
+              }}
+            >
+              全部开启
+            </button>
+          </div>
+        </section>}
+        {!!opened && <p className="ink-caption" role="status">已开 {opened} 匣 · 所得已入行囊</p>}
+
+        <section className={`return-ledger ${ledgerOpen ? 'is-open' : ''}`} aria-label="闭关明细">
+          <button
+            type="button"
+            className="return-ledger-toggle"
+            aria-expanded={ledgerOpen}
+            aria-controls="return-ledger-rows"
+            onClick={() => setLedgerOpen((prev) => !prev)}
+          >
+            <strong>闭关明细</strong>
+            <span>
+              {ledgerOpen ? '收起账本' : '展开账本'}
+              <ChevronDown size={15} aria-hidden="true" className="return-ledger-chevron" />
+            </span>
+          </button>
+          {ledgerOpen && (
+            <div id="return-ledger-rows" className="return-ledger-rows">
+              {ledger.map(([label, stones, trace]) => (
+                <div key={label}>
+                  <span>{label}{trace && <small>{trace}</small>}</span>
+                  <strong className="num-tabular">灵石 +{formatNumber(stones)}</strong>
+                </div>
+              ))}
+              {!!summary.bodyTemperGained && <div><span>溢灵淬体</span><strong className="num-tabular">+{formatNumber(summary.bodyTemperGained)}</strong></div>}
+              {!!summary.timeDewGained && <div><span>岁月凝露</span><strong className="num-tabular">+{formatNumber(summary.timeDewGained)}</strong></div>}
+              {!!summary.daoEssenceGained && <div><span>道韵</span><strong className="num-tabular">+{formatNumber(summary.daoEssenceGained)}</strong></div>}
+              {!!summary.immortalSeekTokensGained && <div><span>寻仙令</span><strong className="num-tabular">+{formatNumber(summary.immortalSeekTokensGained)}</strong></div>}
+              {!!summary.starPointsGained && <div><span>观星</span><strong className="num-tabular">悟道点 +{summary.starPointsGained}</strong></div>}
+              {!!summary.starDustGained && <div><span>星辉余悟</span><strong className="num-tabular">星辉 +{summary.starDustGained}</strong></div>}
+              {!!summary.travelMemoirsGained && <div><span>游历见闻</span><strong className="num-tabular">见闻 +{summary.travelMemoirsGained}</strong></div>}
+              {!!summary.sweepRelicRemnants && <div><span>古宝保底折残魂</span><strong className="num-tabular">{summary.sweepRelicRemnants} 份</strong></div>}
+              {Object.entries(summary.herbsHarvested).filter(([, amount]) => amount > 0).map(([id, amount]) => (
+                <div key={id}><span>{HERB_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
+              ))}
+              {Object.entries(summary.pillsCrafted).filter(([, amount]) => amount > 0).map(([id, amount]) => (
+                <div key={id}><span>{PILL_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
+              ))}
+            </div>
           )}
-          <button onClick={handleDismiss} className="ink-primary w-full">尽数纳于丹田</button>
+        </section>
+
+        <div className="return-figures num-tabular">
+          {figures.map(([label, value]) => <span key={label}>{label} <strong>{value >= 0 ? '+' : ''}{formatNumber(value)}</strong></span>)}
         </div>
+
+        {diagnosis.secondaryActions.length > 0 && <div className="sheet-actions return-secondary">
+          {diagnosis.secondaryActions.map((entry) => (
+            <button type="button" className="ink-action" key={entry.label} onClick={() => action(entry)}>
+              {entry.label}
+            </button>
+          ))}
+        </div>}
       </div>
-    </InkDialog>
+    </InkSheet>
   );
 }

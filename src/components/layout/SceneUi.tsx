@@ -1,21 +1,29 @@
-import { SINGULARITIES } from '../../data/singularities';
-import type { SingularityId } from '../../types/game';
-import { SingularityEntry } from './SingularityEntry';
-import { createContext, useContext, type ReactNode } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { useState, createContext, useContext, type ReactNode } from 'react';
+import { ArrowLeft, Compass, X } from 'lucide-react';
 import { isSceneIntroId } from '../../data/lore';
-import type { SystemId } from '../../types/game';
+import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
-import { InkSheet } from '../modals/InkSheet';
+import type { SingularityId, SystemId } from '../../types/game';
+import { CueText } from '../visuals/CueText';
 import type { SceneSheet } from './sceneRouting';
+import { SingularityEntry } from './SingularityEntry';
+import type { SpotlightRequest } from './useSpotlight';
+
+export type Tracking = 'main' | 'gates' | 'combat' | 'gear' | 'sect' | 'prestige' | 'dao' | 'off';
 
 interface SceneUi {
+  back: { label: string; restore: () => void } | null;
+  memory: React.RefObject<Map<string, unknown>>;
+  tracking: Tracking;
+  track: (goal: Tracking) => void;
   sheet: SceneSheet | null;
-  guide: QuestRoute | null;
+  guide: SpotlightRequest | null;
   openSheet: (sheet: SceneSheet) => void;
   closeSheet: () => void;
   returnToHub: () => void;
   navigateTo: (system: SystemId) => void;
+  followGuide: (route: QuestRoute) => void;
+  dismissGuide: () => void;
 }
 
 export const SceneUiContext = createContext<SceneUi | null>(null);
@@ -24,6 +32,12 @@ export function useSceneUi() {
   const value = useContext(SceneUiContext);
   if (!value) throw new Error('Scene UI provider is missing');
   return value;
+}
+
+export function useViewSelection<T>(key: string, initial: T) {
+  const { memory } = useSceneUi();
+  const [value, set] = useState<T>(() => memory.current.has(key) ? memory.current.get(key) as T : initial);
+  return [value, (next: T) => { memory.current.set(key, next); set(next); }] as const;
 }
 
 export const SCENE_ART: Record<SystemId | 'ascension', string> = {
@@ -45,13 +59,6 @@ export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   arena: '/art/scene-sanctuary.jpg',
 };
 
-const SCENE_INFO_NOTES: Partial<Record<SystemId, readonly string[]>> = {
-  codex: [
-    '收录百草、法宝、功法与古方跨世永存，每条提升暴击伤害。',
-    '凑齐同卷羁绊可激活跨系统永久增益。',
-  ],
-};
-
 export function SceneFrame({ variant, title, status, children, tools, onBack, onInfo, daoId }: {
   variant: SystemId | 'ascension';
   title: string;
@@ -62,19 +69,15 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
   onInfo?: () => void;
   daoId?: SingularityId;
 }) {
-  const { sheet, openSheet, returnToHub } = useSceneUi();
+  const { back, sheet, guide, openSheet, returnToHub, followGuide, dismissGuide } = useSceneUi();
   const systemKey: SystemId = variant === 'ascension' ? 'prestige' : variant;
   const singularity = daoId ?? (Object.keys(SINGULARITIES) as SingularityId[]).find((id) => SINGULARITIES[id].system === variant);
-  const hasIntro = isSceneIntroId(systemKey);
-  const infoNotes = !hasIntro ? SCENE_INFO_NOTES[systemKey] : undefined;
-  const infoSheetId: SceneSheet | null = hasIntro
-    ? `${systemKey}:intro`
-    : infoNotes
-      ? `${systemKey}:info`
-      : null;
+  const infoSheetId: SceneSheet | null = isSceneIntroId(systemKey) ? `${systemKey}:intro` : null;
+  const activeGuide = guide && guide.system === systemKey && (guide.stepHint || guide.hint) ? guide : null;
+  const canRelocate = !!activeGuide?.sheet && sheet !== activeGuide.sheet;
 
   return (
-    <section className="game-scene" data-scene={variant} aria-label={title}>
+    <section className="game-scene" data-scene={variant} data-guided={activeGuide ? 'true' : undefined} aria-label={title}>
       <img
         src={SCENE_ART[variant]}
         alt=""
@@ -107,27 +110,47 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
               type="button"
               className="scene-info-btn"
               onClick={onInfo ?? (() => { if (infoSheetId) openSheet(infoSheetId); })}
-              aria-label={`查看${title}简要说明`}
-              title="场景说明"
+              aria-label={`查看${title}玩法速查`}
+              title="玩法速查"
             >
-              <span aria-hidden="true">{hasIntro ? '?' : 'i'}</span>
+              <span aria-hidden="true">?</span>
             </button>
           )}
         </div>
       </header>
 
+      {back && !sheet && <button className="origin-link ink-action" onClick={back.restore}>↩ 返回{back.label}</button>}
+      {activeGuide && (
+        <div className="scene-guide-banner" role="status" aria-live="polite">
+          <Compass size={15} aria-hidden="true" />
+          <p className="scene-guide-banner-text">
+            <CueText text={activeGuide.stepHint ?? activeGuide.hint} />
+          </p>
+          <div className="scene-guide-banner-actions">
+            {canRelocate && (
+              <button
+                type="button"
+                className="ink-action scene-guide-locate"
+                onClick={() => followGuide(activeGuide)}
+              >
+                定位
+              </button>
+            )}
+            <button
+              type="button"
+              className="scene-guide-dismiss"
+              onClick={dismissGuide}
+              aria-label="关闭引路条"
+              title="关闭引路条"
+            >
+              <X size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="scene-stage">{children}</div>
       {tools && <div className="scene-tools">{tools}</div>}
-
-      {infoNotes && sheet === `${systemKey}:info` && (
-        <InkSheet id={`${systemKey}:info`} title={title} eyebrow="境中要诀">
-          <ul className="sheet-list">
-            {infoNotes.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </InkSheet>
-      )}
     </section>
   );
 }

@@ -1,49 +1,52 @@
+import { basePillSurplus } from '../../engine/sinkEngine';
+import { PILL_MAP } from '../../data/pills';
 import { sectFoundingCost } from '../../engine/sectEngine';
-import { sectExpeditionUnlocked, sectFoundingUnlocked, sectInfusionUnlocked } from '../../engine/progressionUnlocks';
+import { sectExpeditionUnlocked, sectFoundingUnlocked } from '../../engine/progressionUnlocks';
 import { DaoGate } from '../layout/SingularityEntry';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Crown, Flame, Mountain, ShieldAlert, Swords, UsersRound } from 'lucide-react';
-import { inkSynth } from '../../audio/inkSynth';
 import {
-  DISCIPLE_JOBS,
   DISCIPLE_REALMS,
-  DISCIPLE_TRAITS,
   FAITH_CAP,
-  MAX_DISCIPLE_RANK,
-  MAX_DISCIPLES,
-  SECT_CYCLE_SECONDS,
-
-  SPIRIT_ROOTS,
   SPIRIT_VEINS,
   VEIN_MAP,
   type SpiritVein,
 } from '../../data/sect';
+import { CURIO_MAP } from '../../data/curios';
+import { daoAuthorities, type REGULAR_RTS_MAPS, type RtsMapId } from '../../data/sectRts';
+import { RIVAL_BY_ID, type RtsRivalStageId } from '../../data/sectRivals';
+import { RTS_DRILLS, type RtsDrillId } from '../../data/sectRtsDrills';
+import { buildSectRtsContext, canPersonallyContestVein, hasVeinChallenge, SECT_RTS_FIRST_CLEAR, type SectRtsLaunchConfig } from '../../engine/sectRtsBridge';
+import { daoTier } from '../../engine/daoLadderEngine';
+import { canStartSectTournament } from '../../engine/sectTournamentEngine';
 import type { DuelOpponent } from '../../engine/combat/duelPatterns';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import {
   availableVein,
   canManifestAtVein,
-  disciplePower,
-  infusionCost,
+  innerDiscipleLimit,
+  innerDisciples,
+  isInnerDisciple,
   manifestationCost,
   manifestationPower,
-  recruitmentCost,
+  outerDisciples,
+  sectDefenseReward,
   sectInvasionOpponent,
+  totalDiscipleLimit,
 } from '../../engine/sectEngine';
 import { useGameStore } from '../../store/useGameStore';
-import type { DiscipleJob } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
-import { InkGlyph, type InkTone } from '../visuals/InkGlyph';
-import { ItemTile, SheetItem } from '../visuals/ItemTile';
+import { InkGlyph } from '../visuals/InkGlyph';
+import { SheetItem } from '../visuals/ItemTile';
 import { SpiritVeinMap } from '../visuals/SpiritVeinMap';
-
-const ROOT_TONES = { metal: 'bone', wood: 'jade', water: 'frost', fire: 'red', earth: 'gold' } as const satisfies Record<
-  keyof typeof SPIRIT_ROOTS,
-  InkTone
->;
+import { DiscipleSeals, SectBattleTabs, SectTournamentSheet } from './SectTournamentSheet';
+import { SectDiscipleDetailContent, SectDisciplesHallContent } from './SectDiscipleSheets';
+import { SectLegacySheet } from './SectLegacySheet';
+import { DrillsFiveTrialsContent, EnemyIntelCard, RivalsChronicleContent, ThreeLayerRoster } from './SectRtsBriefing';
+import sectPanelStyles from './sectPanel.css?inline';
 
 interface ActiveDefense {
   runKey: number;
@@ -52,13 +55,8 @@ interface ActiveDefense {
   veinTier: SpiritVein['tier'];
 }
 
-const VEIN_TIER_LABEL = { 1: '一阶 · 近山', 2: '二阶 · 九州', 3: '三阶 · 仙脉' } as const;
-
-function chiefStyleNote(root: keyof typeof SPIRIT_ROOTS) {
-  if (root === 'water' || root === 'wood') return '入塔与论道时周期张盾回血护体';
-  if (root === 'fire') return '入塔与论道时周期降落紫雷助战';
-  return '入塔与论道时周期御剑合击破敌';
-}
+const VEIN_TIER_LABEL = { 1: '一阶 · 近山凡脉', 2: '二阶 · 九州灵脉', 3: '三阶 · 仙阶宝脉', 4: '四阶 · 争霸祖脉' } as const;
+const SectRtsStage = lazy(() => import('../sect/SectRtsStage'));
 
 export function SectPanel() {
   const state = useGameStore();
@@ -66,13 +64,25 @@ export function SectPanel() {
   const [name, setName] = useState('问鼎宗');
   const [selectedGuard, setSelectedGuard] = useState(0);
   const [activeDefense, setActiveDefense] = useState<ActiveDefense | null>(null);
+  const [commanderId, setCommanderId] = useState(0);
+  const [deputyId, setDeputyId] = useState<string>();
+  const [rivalId, setRivalId] = useState<RtsRivalStageId>('chixiao_1');
+  const [drillId, setDrillId] = useState(RTS_DRILLS[0].mapId);
+  const [activeRts, setActiveRts] = useState<SectRtsLaunchConfig | null>(null);
+  const [rtsRound, setRtsRound] = useState(0);
 
   const stats = computeDerivedStats(state);
   const foundingCost = sectFoundingCost(state);
   const { sect } = state;
-  const guards = sect.disciples.filter((disciple) => disciple.job === 'guard');
-  const guardId = guards.some((disciple) => disciple.id === selectedGuard) ? selectedGuard : guards[0]?.id ?? 0;
   const expedition = sect.expedition;
+  const innerList = innerDisciples(state);
+  const outerList = outerDisciples(state);
+  const innerLimit = innerDiscipleLimit(state);
+  const totalLimit = totalDiscipleLimit(state);
+  const rosterForBattle = innerList.length > 0 ? innerList : sect.disciples;
+  const idle = rosterForBattle.filter(({ id }) => id !== expedition?.discipleId);
+  const guards = idle.filter((disciple) => disciple.job === 'guard');
+  const guardId = guards.some((disciple) => disciple.id === selectedGuard) ? selectedGuard : guards[0]?.id ?? 0;
   const enemy = expedition && VEIN_MAP[expedition.veinId];
   const invasion = state.sectInvasion;
   const invader = sectInvasionOpponent(state);
@@ -82,15 +92,93 @@ export function SectPanel() {
   const chosenVein = sheet?.startsWith('sect:vein:') ? VEIN_MAP[sheet.slice('sect:vein:'.length)] : undefined;
   const chosenHeld = !!chosenVein && sect.controlledVeins.includes(chosenVein.id);
   const chosenDeployed = !!chosenVein && expedition?.veinId === chosenVein.id;
+  const commander = idle.find(({ id }) => id === commanderId) ?? idle[0];
+  const contestable = !!chosenVein && canPersonallyContestVein(state, chosenVein.id);
+  const parley = !!chosenVein && !chosenHeld && hasVeinChallenge(chosenVein.id);
+  const sectTier = daoTier(state, 'sect_court');
+  const deputy = daoAuthorities(sectTier).allowDeputy && state.sectSteles.some(({ id }) => id === deputyId) ? deputyId : undefined;
+  const conquest = chosenVein && commander && contestable ? buildSectRtsContext(state, commander.id, chosenVein.id, 'conquest', stats, deputy) : null;
+  const defense = sheet === 'sect:defense' && invadedVein && commander
+    ? buildSectRtsContext(state, commander.id, invadedVein.id, 'defense', stats, deputy) : null;
+  const defenseReward = invadedVein && sectDefenseReward(state.sectDefenseWins, invadedVein.tier);
+  const firstClear = chosenVein && !state.sectRts.firstClearedVeins.includes(chosenVein.id)
+    ? SECT_RTS_FIRST_CLEAR[chosenVein.id as keyof typeof REGULAR_RTS_MAPS] : null;
   const chosenDisciple =
     sheet === 'sect:first-disciple'
-      ? sect.disciples[0]
+      ? (innerList[0] ?? sect.disciples[0])
       : sheet?.startsWith('sect:disciple:')
         ? sect.disciples.find((item) => item.id === Number(sheet.slice('sect:disciple:'.length)))
         : undefined;
-  const root = chosenDisciple ? (chosenDisciple.root as keyof typeof SPIRIT_ROOTS) : undefined;
-  const trait = chosenDisciple && DISCIPLE_TRAITS[chosenDisciple.trait];
   const avatarReady = canManifestAtVein(state, stats);
+  const rivalLaunch = commander && sheet === 'sect:rivals' ? buildSectRtsContext(state, commander.id, rivalId, 'rival', stats, deputy) : null;
+  const drillLaunch = commander && sheet === 'sect:rts-drills' ? buildSectRtsContext(state, commander.id, drillId, 'drill', stats) : null;
+  const playingMeet = state.sectTournament?.status === 'active';
+  const meetName = state.sectTournament?.kind === 'challenge' ? '「灵脉约战」' : '「九州宗门大比」';
+  const commonRtsBlocker: { text: string; actionLabel?: string; targetSheet?: `sect:${string}` } | null =
+    state.realmIndex < 6
+      ? { text: '须达化神境方可亲临督战。' }
+      : playingMeet
+        ? { text: `当前有未结赛的${meetName}，须先结赛方可出战。`, actionLabel: '前往结赛', targetSheet: 'sect:tournament' }
+        : !sect.disciples.length
+          ? { text: '山门尚未招纳弟子，须先前往弟子堂招徒挂帅。', actionLabel: '前往弟子堂', targetSheet: 'sect:disciples' }
+          : !commander
+            ? { text: '全部弟子均已外出出征，须留一名空闲弟子挂帅。', actionLabel: '查看出征', targetSheet: 'sect:expedition' }
+            : null;
+  const conquestBlocker = (() => {
+    if (!chosenVein || conquest) return null;
+    if (commonRtsBlocker) return commonRtsBlocker;
+    if (chosenVein.tier >= 2 && !sectExpeditionUnlocked(state)) {
+      return { text: '二阶及以上灵脉须先证得「宗道二阶 · 开山立庭」。' };
+    }
+    if (!chosenHeld && !availableVein(state, chosenVein.id)) {
+      const missing = chosenVein.prerequisite
+        .filter((id) => !sect.controlledVeins.includes(id))
+        .map((id) => VEIN_MAP[id].name);
+      return {
+        text: missing.length > 0
+          ? `前路未通：须先攻占「${missing.join('、')}」。`
+          : '此灵脉暂不可亲临争夺。',
+      };
+    }
+    return { text: '当前暂不满足亲临夺脉条件。' };
+  })();
+  const defenseBlocker = !defense ? (commonRtsBlocker ?? { text: '当前暂不满足亲临守山条件。' }) : null;
+
+  function beginRts(launch: SectRtsLaunchConfig) {
+    closeSheet();
+    setActiveRts(launch);
+  }
+
+  function startDrillById(targetDrillId: RtsDrillId) {
+    const latest = useGameStore.getState();
+    const availableDisciple = latest.sect.disciples.find(({ id }) => id !== latest.sect.expedition?.discipleId) ?? latest.sect.disciples[0];
+    if (!availableDisciple) return;
+    const next = buildSectRtsContext(latest, availableDisciple.id, targetDrillId, 'drill');
+    if (next) {
+      setDrillId(targetDrillId);
+      setRtsRound((round) => round + 1);
+      setActiveRts(next);
+    }
+  }
+
+  if (activeRts) {
+    return <Suspense fallback={<p className="ink-panel panel-loading" role="status">战场展开中…</p>}>
+      <SectRtsStage key={rtsRound} formal={{
+        launch: activeRts,
+        onRetry: () => {
+          const retry = buildSectRtsContext(useGameStore.getState(), activeRts.discipleId, activeRts.veinId, activeRts.mode, undefined, activeRts.deputyId);
+          if (retry) { setRtsRound((round) => round + 1); setActiveRts(retry); }
+        },
+        onStartDrill: startDrillById,
+        onExit: () => {
+          setActiveRts(null);
+          const anchor = activeRts.mode === 'rival' ? 'sect-rivals-entry' : activeRts.mode === 'drill' ? 'sect-rts-drills-entry'
+            : `sect-node-${activeRts.veinId}`;
+          requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-guide="${anchor}"]`)?.focus());
+        },
+      }} />
+    </Suspense>;
+  }
 
   if (activeDefense) {
     const { runKey, invader, veinName, veinTier } = activeDefense;
@@ -122,26 +210,24 @@ export function SectPanel() {
     <SceneFrame
       variant="sect"
       title={sect.name ?? '开宗立派'}
-      status={
+      status={sect.name && <span className="ink-tag ink-tag-gold">
+        <Flame size={14} aria-hidden="true" />香火 {formatNumber(sect.faith)}
+      </span>}
+      tools={
         <>
           {sect.name && <>
-            <span className="ink-tag ink-tag-gold">
-              <Flame size={14} aria-hidden="true" />香火 {formatNumber(sect.faith)}
-            </span>
-            {chief && <span className="ink-tag ink-tag-jade">亲传 · {chief.name}</span>}
-          </>}
-          <a className="ink-tag" href="?sandbox=sect-rts">夺脉演武</a>
-        </>
-      }
-      tools={
-        sect.name && (
-          <>
+            {sect.disciples.length > 0 && <button className="ink-action" onClick={() => openSheet('sect:pill-tribute')}>丹堂供奉</button>}
             <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>
-              <UsersRound size={15} aria-hidden="true" />弟子 {sect.disciples.length}/{MAX_DISCIPLES}
+              <UsersRound size={15} aria-hidden="true" />真传 {innerList.length}/{innerLimit}{outerList.length > 0 ? ` · 外${outerList.length}` : ''}
             </button>
             <button type="button" className="ink-action" onClick={() => openSheet('sect:income')}>
               <Mountain size={15} aria-hidden="true" />灵脉 {sect.controlledVeins.length}/{SPIRIT_VEINS.length}
             </button>
+            {(sectTier >= 3 || playingMeet) && <button type="button" className="ink-action" onClick={() => openSheet('sect:tournament')}>
+              {playingMeet && state.sectTournament?.kind === 'challenge' ? '继续灵脉约战' : '九州宗门大比'}
+            </button>}
+            {(sectTier >= 4 || state.sectSteles.length > 0) && <button type="button" className="ink-action"
+              onClick={() => openSheet('sect:legacy')}>祖庭英灵谱</button>}
             {invader && (
               <button type="button" className="ink-seal glow-gold-ready" onClick={() => openSheet('sect:defense')}>
                 <Swords size={15} aria-hidden="true" />守山迎战
@@ -156,17 +242,23 @@ export function SectPanel() {
                 <Crown size={15} aria-hidden="true" />{expedition.contested ? '法相降临' : '出征中'}
               </button>
             )}
-          </>
-        )
+          </>}
+          {sect.name && <>
+            <button type="button" className="ink-action" data-guide="sect-rivals-entry" onClick={() => openSheet('sect:rivals')}>九州宗门录</button>
+            <button type="button" className="ink-action" data-guide="sect-rts-drills-entry" onClick={() => openSheet('sect:rts-drills')}>兵法五试</button>
+          </>}
+          <a className="ink-action sect-sandbox-link" href="?sandbox=sect-rts" target="_blank" rel="noopener">独立演武</a>
+        </>
       }
     >
+      <style href="sect-panel" precedence="scene">{sectPanelStyles}</style>
       {!sect.name ? (
         <div className="sect-foundation">
           <InkGlyph kind="peak" tone="gold" />
           {!sectFoundingUnlocked(state) ? <div data-guide="sect-found"><DaoGate id="sect_court" tier={1} /></div>
             : <form onSubmit={(event) => { event.preventDefault(); state.establishSect(name); }}>
             <label data-guide="sect-found" className="sheet-field">
-              山门名号
+              山门名号 · 立宗后招真传，择灵脉
               <input className="ink-select" value={name} maxLength={16} onChange={(event) => setName(event.target.value)} />
             </label>
             <button type="submit" className="ink-primary" disabled={!name.trim() || state.spiritStones < foundingCost}>
@@ -175,142 +267,147 @@ export function SectPanel() {
           </form>}
         </div>
       ) : (
-        <div className="sect-map-stage">
+        <div className="sect-map-stage" data-local-scroll>
           <SpiritVeinMap
             sect={sect}
             selected={chosenVein?.id ?? expedition?.veinId ?? ''}
             invadedVeinId={invasion?.veinId}
+            canContest={(id) => canPersonallyContestVein(state, id)}
             onSelect={(id) =>
               openSheet(
                 invasion?.veinId === id
                   ? 'sect:defense'
-                  : expedition?.veinId === id
-                    ? 'sect:expedition'
-                    : `sect:vein:${id}`,
+                  : `sect:vein:${id}`,
               )
             }
           />
         </div>
       )}
+      {sheet === 'sect:tournament' && <SectTournamentSheet id={sheet} />}
+      {sheet === 'sect:legacy' && <SectLegacySheet id={sheet} />}
 
       {sheet === 'sect:disciples' && (
-        <InkSheet id="sect:disciples" title="宗门弟子" eyebrow={`${sect.disciples.length}/${MAX_DISCIPLES} 席${chief ? ` · 亲传 ${chief.name}` : ''}`}>
-          <div className="tile-grid">
-            {sect.disciples.map((disciple) => {
-              const isChief = state.chiefDiscipleId === disciple.id;
-              return (
-                <ItemTile
-                  key={disciple.id}
-                  name={disciple.name}
-                  glyph={{ kind: 'figure', tone: ROOT_TONES[disciple.root as keyof typeof ROOT_TONES] }}
-                  badge={isChief ? '亲传' : DISCIPLE_REALMS[disciple.rank - 1]}
-                  marked={isChief ? 'active' : disciple.job === 'guard' ? 'ready' : undefined}
-                  onClick={() => openSheet(`sect:disciple:${disciple.id}`)}
-                />
-              );
-            })}
-          </div>
-          <div className="sheet-actions">
-            <button
-              type="button"
-              className="ink-primary"
-              data-guide="sect-recruit"
-              disabled={sect.disciples.length >= MAX_DISCIPLES || state.spiritStones < recruitmentCost(state)}
-              onClick={() => {
-                state.recruitSectDisciple();
-                if (guide?.anchor === 'sect-recruit') closeSheet();
-              }}
-            >
-              招纳弟子 · {formatNumber(recruitmentCost(state))} 灵石
-            </button>
-          </div>
+        <InkSheet
+          id="sect:disciples"
+          title="宗门弟子堂"
+          eyebrow={`真传 ${innerList.length}/${innerLimit} · 总门人 ${sect.disciples.length}/${totalLimit}${chief ? ` · 亲传 ${chief.name}` : ''}`}
+        >
+          {!sect.disciples.length && <p>先收一位真传。亲临可任选一人挂帅，遣徒须派往护宗战堂。</p>}
+          <SectDisciplesHallContent
+            guideAnchor={guide?.anchor}
+            onOpenDisciple={(id) => openSheet(`sect:disciple:${id}`)}
+            onCloseAfterRecruit={closeSheet}
+          />
         </InkSheet>
       )}
 
-      {sheet && chosenDisciple && root && trait && (() => {
-        const isChief = state.chiefDiscipleId === chosenDisciple.id;
-        return (
-          <InkSheet
-            id={sheet}
-            title={chosenDisciple.name}
-            eyebrow={`${DISCIPLE_REALMS[chosenDisciple.rank - 1]}${isChief ? ' · 亲传护法' : ''}`}
-          >
-            <SheetItem glyph={{ kind: 'figure', tone: ROOT_TONES[root] }}>
-              <strong>{SPIRIT_ROOTS[root].name} · {trait.name}</strong>
-              <p>{trait.note}</p>
-              <p className="sect-chief-note">护法效用：{chiefStyleNote(root)}。</p>
-            </SheetItem>
-            <dl className="sheet-metrics">
-              <div><dt>战力</dt><dd>{disciplePower(chosenDisciple)}</dd></div>
-              <div><dt>下次回报</dt><dd>{formatDuration(Math.ceil(SECT_CYCLE_SECONDS - chosenDisciple.progressSec))}</dd></div>
-            </dl>
-            <label className="sheet-field" data-guide={sheet === 'sect:first-disciple' ? 'sect-first-job' : undefined}>
-              {expedition?.discipleId === chosenDisciple.id ? '争夺灵脉中' : '弟子差事'}
-              <select
-                className="ink-select"
-                aria-label={`${chosenDisciple.name}差事`}
-                disabled={expedition?.discipleId === chosenDisciple.id}
-                value={chosenDisciple.job}
-                onChange={(event) => {
-                  const job = event.target.value as DiscipleJob;
-                  state.assignDiscipleJob(chosenDisciple.id, job);
-                  if (guide?.anchor === 'sect-first-job' && job === 'guard') closeSheet();
-                }}
-              >
-                {Object.entries(DISCIPLE_JOBS).map(([id, role]) => (
-                  <option key={id} value={id}>{role.name}</option>
-                ))}
-              </select>
-            </label>
-            <p>{DISCIPLE_JOBS[chosenDisciple.job].note}</p>
-            <div className="sheet-actions">
-              <button
-                type="button"
-                className={isChief ? 'ink-action' : 'ink-primary'}
-                onClick={() => {
-                  if (state.appointChiefDisciple(isChief ? null : chosenDisciple.id)) {
-                    inkSynth.playChime(isChief ? 2 : 4);
-                  }
-                }}
-              >
-                <Crown size={14} aria-hidden="true" />
-                {isChief ? '卸任亲传护法' : '任命亲传护法'}
-              </button>
-              {chosenDisciple.rank >= 4 && !sectInfusionUnlocked(state) ? <DaoGate id="sect_court" tier={3} /> : <button
-                type="button"
-                className="ink-action"
-                disabled={chosenDisciple.rank >= Math.min(MAX_DISCIPLE_RANK, state.realmIndex) || state.qi < infusionCost(state, chosenDisciple)}
-                onClick={() => state.infuseSectDisciple(chosenDisciple.id)}
-              >
-                醍醐灌顶 · {formatNumber(infusionCost(state, chosenDisciple))} 灵气
-              </button>}
-              <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>回到弟子堂</button>
-            </div>
-          </InkSheet>
-        );
-      })()}
+      {sheet && chosenDisciple && (
+        <InkSheet
+          id={sheet}
+          title={chosenDisciple.name}
+          eyebrow={`${isInnerDisciple(chosenDisciple) ? '内门真传' : '外门执事'} · ${DISCIPLE_REALMS[chosenDisciple.rank - 1]}${state.chiefDiscipleId === chosenDisciple.id ? ' · 亲传护法' : ''}`}
+        >
+          <SectDiscipleDetailContent
+            disciple={chosenDisciple}
+            sheetId={sheet}
+            guideAnchor={guide?.anchor}
+            onBackToHall={() => openSheet('sect:disciples')}
+            onCloseAfterJob={closeSheet}
+          />
+        </InkSheet>
+      )}
 
-      {sheet === 'sect:defense' && invader && invadedVein && (
+      {sheet === 'sect:rivals' && (
+        <InkSheet id="sect:rivals" title="九州宗门录" eyebrow={`已破宗 ${state.sectRts.clearedRivalSects.length}/7 · 破关 ${state.sectRts.clearedRivalStages.length}/21`}>
+          <RivalsChronicleContent
+            state={state}
+            sectTier={sectTier}
+            rivalId={rivalId}
+            commander={commander}
+            deputyId={deputy}
+            rivalLaunch={rivalLaunch}
+            onSelectStage={setRivalId}
+            onChooseCommander={setCommanderId}
+            onChooseDeputy={setDeputyId}
+            onStartBattle={beginRts}
+            blocker={commonRtsBlocker}
+            onOpenSheet={openSheet}
+          />
+        </InkSheet>
+      )}
+
+      {sheet === 'sect:rts-drills' && (
+        <InkSheet id="sect:rts-drills" title="兵法残局 · 演武五试" eyebrow={`已通 ${state.sectRts.clearedDrills.length}/${RTS_DRILLS.length} 试`}>
+          <DrillsFiveTrialsContent
+            state={state}
+            drillId={drillId}
+            drillLaunch={drillLaunch}
+            onSelectDrill={setDrillId}
+            onStartDrill={beginRts}
+            blocker={commonRtsBlocker}
+            onOpenSheet={openSheet}
+          />
+        </InkSheet>
+      )}
+
+      {sheet === 'sect:defense' && invader && invadedVein && defenseReward && (
         <InkSheet id="sect:defense" title={invader.name} eyebrow={`外宗来犯 · ${invadedVein.name}`}>
-          <p>「{invader.openingLine}」</p>
-          <ul className="sheet-list">
-            {invader.patterns.map((p) => (
-              <li key={p}><ShieldAlert size={13} aria-hidden="true" /> {DUEL_PATTERN_LABEL[p]}</li>
-            ))}
-          </ul>
-          <p>老祖亲临一战，击退来敌可得宗门奇珍、悟道点与丰厚灵石。</p>
-          <div className="sheet-actions">
-            <button
-              type="button"
-              className="ink-primary glow-gold-ready"
-              onClick={() => {
+          <SectBattleTabs labels={['守山夺脉战', '老祖擂台战']} personal={<>
+            <EnemyIntelCard
+              launch={defense}
+              playerTier={sectTier}
+              mapId={invadedVein.id as RtsMapId}
+              mode="defense"
+              adviceOverride={defense?.builds.enemy.sectId
+                ? `「${RIVAL_BY_ID[defense.builds.enemy.sectId].opening}」 ${RIVAL_BY_ID[defense.builds.enemy.sectId].advice}`
+                : undefined}
+            />
+            <p className="sect-battle-reward">守山胜赏
+              {!state.ownedCurios.includes(defenseReward.curio) && ` · 奇珍 · ${CURIO_MAP[defenseReward.curio].name}`}
+              {' · '}悟道点 +{defenseReward.points} · 灵石 +{formatNumber(defenseReward.stones)}
+            </p>
+            <ThreeLayerRoster
+              disciples={rosterForBattle}
+              deployedId={expedition?.discipleId}
+              chosen={commander}
+              launch={defense}
+              mapId={invadedVein.id as RtsMapId}
+              sectTier={sectTier}
+              steles={state.sectSteles}
+              deputyId={deputy}
+              onChooseCommander={setCommanderId}
+              onChooseDeputy={setDeputyId}
+              state={state}
+              onOpenSheet={openSheet}
+            />
+            {defenseBlocker && (
+              <p className="sect-launch-blocker" role="status">
+                <span>{defenseBlocker.text}</span>
+                {defenseBlocker.actionLabel && defenseBlocker.targetSheet && (
+                  <button type="button" className="ink-action" onClick={() => openSheet(defenseBlocker.targetSheet!)}>
+                    {defenseBlocker.actionLabel}
+                  </button>
+                )}
+              </p>
+            )}
+            <div className="sheet-actions">
+              <button type="button" className="ink-primary" disabled={!defense}
+                data-guide="sect-defense" onClick={() => { if (defense) beginRts(defense); }}>亲临守山</button>
+            </div>
+          </>} alternate={<>
+            <p>「{invader.openingLine}」</p>
+            <ul className="sheet-list">
+              {invader.patterns.map((pattern) => (
+                <li key={pattern}><ShieldAlert size={13} aria-hidden="true" /> {DUEL_PATTERN_LABEL[pattern]}</li>
+              ))}
+            </ul>
+            <div className="sheet-actions">
+              <button type="button" className="ink-primary" onClick={() => {
                 closeSheet();
                 setActiveDefense({ runKey: 1, invader, veinName: invadedVein.name, veinTier: invadedVein.tier });
-              }}
-            >
-              <Swords size={14} aria-hidden="true" />亲临守山决战
-            </button>
-          </div>
+              }}><Swords size={14} aria-hidden="true" />老祖亲临擂台</button>
+            </div>
+          </>} />
         </InkSheet>
       )}
 
@@ -320,52 +417,77 @@ export function SectPanel() {
           title={chosenVein.name}
           eyebrow={`${VEIN_TIER_LABEL[chosenVein.tier]} · ${chosenHeld ? '宗门领地' : '待争夺'}`}
         >
-          <SheetItem glyph={{ kind: 'peak', tone: chosenHeld ? 'gold' : 'jade' }}>
-            <p>{chosenVein.description}</p>
-          </SheetItem>
-          <dl className="sheet-metrics">
-            <div><dt>守关战力</dt><dd>{chosenVein.defense}</dd></div>
-            <div><dt>香火</dt><dd>+{formatNumber(chosenVein.faithRate * 60)}/分</dd></div>
-            <div><dt>灵石</dt><dd>+{formatNumber(chosenVein.stonesRate * 60)}/分</dd></div>
-          </dl>
-          {chosenVein.prerequisite.length > 0 && (
-            <p>前路 · {chosenVein.prerequisite.map((id) => VEIN_MAP[id].name).join('、')}</p>
-          )}
-          {!chosenHeld && (
-            <>
-              {guards.length > 0 ? (
-                <label className="sheet-field">
-                  出征弟子
-                  <select className="ink-select" value={guardId} onChange={(event) => setSelectedGuard(Number(event.target.value))}>
-                    {guards.map((disciple) => (
-                      <option key={disciple.id} value={disciple.id}>
-                        {disciple.name} · 战力 {disciplePower(disciple)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ) : (
-                <p>出征前须任命一位护宗战堂弟子。</p>
-              )}
-              <div className="sheet-actions">
-                <button
-                  type="button"
-                  className="ink-primary"
-                  disabled={!availableVein(state, chosenVein.id) || !!expedition || guardId === 0}
-                  onClick={() => { state.dispatchVeinExpedition(chosenVein.id, guardId); closeSheet(); }}
-                >
-                  出征 · {formatDuration(chosenVein.seconds)}
-                </button>
-                {chosenDeployed && (
-                  <button type="button" className="ink-action" onClick={() => openSheet('sect:expedition')}>出征战况</button>
+          {chosenHeld && !contestable ? <>
+            <SheetItem glyph={{ kind: 'peak', tone: 'gold' }}><p>{chosenVein.description}</p></SheetItem>
+            <dl className="sheet-metrics">
+              <div><dt>香火</dt><dd>+{Number((chosenVein.faithRate * 60).toFixed(1))}/分</dd></div>
+              <div><dt>灵石</dt><dd>+{Number((chosenVein.stonesRate * 60).toFixed(1))}/分</dd></div>
+            </dl>
+          </> : <SectBattleTabs key={sheet} labels={['亲临夺脉', '遣徒出征']} personal={<>
+            <EnemyIntelCard
+              launch={conquest}
+              playerTier={sectTier}
+              mapId={chosenVein.id as RtsMapId}
+              mode="conquest"
+            />
+            <p className="sect-battle-note">{chosenHeld ? '此脉已入宗门，亲临取首夺实证。' : '首胜直占此脉，战败无损。'}</p>
+            {firstClear && <p className="sect-battle-reward">亲征首胜：香火 +{formatNumber(firstClear.faith)}
+              {firstClear.stones && ` · 灵石 +${formatNumber(firstClear.stones)}`}
+              {firstClear.points && ` · 悟道点 +${firstClear.points}`}
+              {firstClear.curio && ` · 奇珍 · ${CURIO_MAP[firstClear.curio].name}`}</p>}
+            <ThreeLayerRoster
+              disciples={rosterForBattle}
+              deployedId={expedition?.discipleId}
+              chosen={commander}
+              launch={conquest}
+              mapId={chosenVein.id as RtsMapId}
+              sectTier={sectTier}
+              steles={state.sectSteles}
+              deputyId={deputy}
+              onChooseCommander={setCommanderId}
+              onChooseDeputy={setDeputyId}
+              state={state}
+              onOpenSheet={openSheet}
+            />
+            {conquestBlocker && (
+              <p className="sect-launch-blocker" role="status">
+                <span>{conquestBlocker.text}</span>
+                {conquestBlocker.actionLabel && conquestBlocker.targetSheet && (
+                  <button type="button" className="ink-action" onClick={() => openSheet(conquestBlocker.targetSheet!)}>
+                    {conquestBlocker.actionLabel}
+                  </button>
                 )}
-                {!guards.length && (
-                  <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>前往弟子堂</button>
-                )}
-              </div>
-            </>
-          )}
-        {chosenVein.tier >= 3 && !sectExpeditionUnlocked(state) && <DaoGate id="sect_court" tier={2} />}
+              </p>
+            )}
+            <div className="sheet-actions">
+              <button type="button" className="ink-primary" data-guide={`sect-vein-${chosenVein.id}`} disabled={!conquest}
+                onClick={() => { if (conquest) beginRts(conquest); }}>{conquest?.duration === 60 ? '强攻 60 秒' : parley ? '亲临强攻' : '亲临夺脉'}</button>
+              {parley && <button className="ink-action" disabled={!canStartSectTournament(state, 'challenge', chosenVein.id)}
+                onClick={() => { if (state.startSectMeet('challenge', chosenVein.id)) openSheet('sect:tournament'); }}>接受 1v1 约战</button>}
+              <button type="button" className="ink-action" onClick={() => openSheet('sect:rts-drills')}>演武五试</button>
+            </div>
+          </>} alternate={<>
+            <dl className="sheet-metrics">
+              <div><dt>守关战力</dt><dd>{chosenVein.defense}</dd></div>
+              <div><dt>香火</dt><dd>+{Number((chosenVein.faithRate * 60).toFixed(1))}/分</dd></div>
+              <div><dt>灵石</dt><dd>+{Number((chosenVein.stonesRate * 60).toFixed(1))}/分</dd></div>
+            </dl>
+            {guards.length > 0 ? (
+              <DiscipleSeals label="托管弟子" disciples={guards} chosenId={guardId} onChoose={setSelectedGuard} showPower />
+            ) : <p>遣徒自动出征需 1 名空闲「护宗战堂」弟子，可前往弟子堂指派，或切至「亲临夺脉」任选弟子挂帅。</p>}
+            <div className="sheet-actions">
+              <button type="button" className="ink-primary"
+                disabled={!availableVein(state, chosenVein.id) || !!expedition || guardId === 0}
+                onClick={() => { state.dispatchVeinExpedition(chosenVein.id, guardId); closeSheet(); }}>
+                遣徒出征 · {chosenVein.seconds / 60}分
+              </button>
+              {chosenDeployed && <button type="button" className="ink-action" onClick={() => openSheet('sect:expedition')}>出征战况</button>}
+              {guards.length === 0 && <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>前往弟子堂</button>}
+            </div>
+          </>} />}
+          {!chosenHeld && !availableVein(state, chosenVein.id) && chosenVein.prerequisite.length > 0 &&
+            <p>前路 · {chosenVein.prerequisite.map((id) => VEIN_MAP[id].name).join('、')}</p>}
+          {chosenVein.tier >= 2 && !sectExpeditionUnlocked(state) && <DaoGate id="sect_court" tier={2} />}
         </InkSheet>
       )}
 
@@ -411,6 +533,22 @@ export function SectPanel() {
         </InkSheet>
       )}
 
+      {sheet === 'sect:pill-tribute' && <InkSheet id="sect:pill-tribute" title="丹堂供奉" eyebrow="每十枚一份 · 同种丹保留二十枚 · 满 800 修为：夺脉祖庭 +4 兵、产兵 +6%">
+        {rosterForBattle.map((member) => {
+          const tr = Math.min(800, state.discipleTraining[member.id] ?? 0);
+          return <section className="sink-preview" key={member.id}>
+            <h3>
+              {member.name} · 修为 {tr}/800
+              <small style={{ marginLeft: 8, opacity: 0.8 }}>（夺脉：祖庭 +{Math.floor(tr / 200)} 兵 / 产兵 +{Number(((tr / 100) * 0.75).toFixed(1))}%）</small>
+            </h3>
+            <div className="sheet-actions">
+              {Object.keys(state.pills).filter((id) => basePillSurplus(state, id) >= 10).map((id) =>
+                <button className="ink-action" key={id} onClick={() => state.tributeBasePills(id, member.id)}>{PILL_MAP[id].name} · 供奉盈余</button>)}
+            </div>
+          </section>;
+        })}
+        {!Object.keys(state.pills).some((id) => basePillSurplus(state, id) >= 10) && <p>余丹至少十枚可供奉。</p>}
+      </InkSheet>}
       {sheet === 'sect:income' && (
         <InkSheet id="sect:income" title="宗门供奉" eyebrow={`已胜守山 ${state.sectDefenseWins} 次`}>
           <dl className="sheet-metrics">

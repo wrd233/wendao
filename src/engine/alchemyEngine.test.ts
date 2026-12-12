@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { PILL_MAP } from '../data/pills';
+import { REALMS } from '../data/realms';
 import { useGameStore } from '../store/useGameStore';
-import { alchemyPlan, advanceAlchemyBatch, canSuppress, furnaceDanger, startAlchemyBatch, SUPPRESSION_THRESHOLD } from './alchemyEngine';
+import { alchemyPlan, advanceAlchemyBatch, canSuppress, evaluatePillConsume, furnaceDanger, startAlchemyBatch, SUPPRESSION_THRESHOLD } from './alchemyEngine';
 import { createEmptyCaveGrid, evaluateCaveGrid } from './caveGrid';
+import { retreatQiAllowance } from './progressionEngine';
+import { createInitialState } from './saveEngine';
 
 describe('控火炼丹', () => {
   const recipe = PILL_MAP.qi_gathering_pill;
@@ -48,4 +51,55 @@ describe('控火炼丹', () => {
       store.setState(previous, true);
     }
   });
+
+  it('各品阶灵气丹按境界比例递增且共享本境加速上限', () => {
+    const base = {
+      ...createInitialState(),
+      realmIndex: 4,
+      pills: {
+        qi_gathering_pill: 10,
+        star_breakthrough_pill: 2,
+        qi_gathering_pill_fine: 2,
+        qi_gathering_pill_celestial: 1,
+      },
+      combinedFinePills: { qi_gathering_pill_fine: 1 },
+    };
+    const q = REALMS[4].breakthroughReq.qi;
+    const plain = evaluatePillConsume(base, 'qi_gathering_pill', 1)!;
+    const star = evaluatePillConsume(base, 'star_breakthrough_pill', 1)!;
+    const combinedFine = evaluatePillConsume(base, 'qi_gathering_pill_fine', 1)!;
+    const manualFine = evaluatePillConsume({ ...base, combinedFinePills: {} }, 'qi_gathering_pill_fine', 1)!;
+    const celestial = evaluatePillConsume(base, 'qi_gathering_pill_celestial', 1)!;
+
+    expect(plain.scaledBonus).toBeCloseTo(q * 0.0004, 4);
+    expect(star.scaledBonus).toBeCloseTo(q * 0.002, 4);
+    expect(combinedFine.scaledBonus).toBeCloseTo(q * 0.005, 4);
+    expect(manualFine.scaledBonus).toBeCloseTo(q * 0.015, 4);
+    expect(celestial.scaledBonus).toBeCloseTo(q * 0.022, 4);
+    // 十丹合一仍严格优于生吞 10 枚普通聚气丹的境界比例
+    expect(combinedFine.scaledBonus).toBeGreaterThan(plain.scaledBonus * 10);
+
+    const capped = evaluatePillConsume({ ...base, retreatBonusQi: retreatQiAllowance(base) }, 'qi_gathering_pill_celestial', 1)!;
+    expect(capped.scaledBonus).toBe(0);
+    expect(capped.totalQi).toBeCloseTo(1800 * 1.6, 4);
+  });
+});
+
+it('十分钟文火按实际炉次消耗，续炉、最后一炉与行囊速率一致', async () => {
+  const { advanceFurnace, furnaceStock, warmSeconds } = await import('./alchemyEngine');
+  const { specialtyInventory } = await import('./specialtyInventory');
+  const { computeDerivedStats } = await import('./modifierEngine');
+  const state = { ...createInitialState(), realmIndex: 4, unlockedSystems: [...REALMS[4].unlocksSystems], herbs: { green_spirit_grass: 12 } };
+  const cave = evaluateCaveGrid(state.caveGrid);
+  const stats = computeDerivedStats(state, cave);
+  const conditions = { enabled: true, autoGuard: false, seconds: 600, spiritRate: 0, spiritReference: 30, quality: 0, cave };
+  const result = advanceFurnace(state, conditions, () => .99);
+  expect(warmSeconds()).toBe(105);
+  expect(warmSeconds(2)).toBe(95);
+  expect(result.produced.map(({ count }) => count)).toEqual([1, 1, 1, 1, 1]);
+  expect(result.state.alchemy.batch?.elapsedSec).toBe(75);
+  expect(furnaceStock(PILL_MAP.qi_gathering_pill, result.state.herbs).batches).toBe(0);
+  const rate = (s: typeof state | ReturnType<typeof createInitialState>) => specialtyInventory(s, stats, cave).find(item => item.name === '丹药')!.rate;
+  expect(rate(state) * 60).toBeCloseTo(.6, 1);
+  expect(rate({ ...state, ...result.state })).toBe(0);
 });

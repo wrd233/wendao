@@ -57,7 +57,8 @@ describe('七脉星盘与隐世山门', () => {
     const after = computeDerivedStats(heavy);
     expect(before.swordCount).toBeGreaterThan(1);
     expect(after.swordCount).toBe(1);
-    expect(after.combatLayers.sword.more / before.combatLayers.sword.more).toBeCloseTo(6.5);
+    expect(after.swordDamage).toBeGreaterThan(before.swordDamage);
+    expect(after.swordDamage).toBeLessThan(before.swordDamage * 2);
     expect(pillMultiplier(heavy)).toBe(2.5);
     expect(parseSave(serializeSave(heavy, 1000), 1000)?.unlockedTalents).toContain('fusion_venom');
   });

@@ -55,7 +55,9 @@ describe('元婴分身', () => {
       towerRuns: Math.floor(8 * 3600 / CLONE_JOBS.tower.seconds), trips: 40, suppressions: 1,
     });
     expect(night.summary.clones.notices).toHaveLength(MAX_JOURNEY_NOTICES);
-    expect(night.summary.clones.stones).toBeGreaterThan(night.summary.spiritStonesGained);
+    expect(night.summary.clones.stones).toBe(night.summary.spiritStonesBreakdown.clones);
+    expect(night.nextState.clones?.urgentNotice).toBeTruthy();
+    expect(night.nextState.clones?.memoirs).toBeGreaterThan(0);
     expect(night.nextState.pills?.qi_gathering_pill).toBe(8);
     expect(night.nextState.herbs?.green_spirit_grass).toBeLessThan(night.summary.clones.towerRuns);
     const atLimit = calculateOfflineProgress(state, 26 * 3600, () => 0);
@@ -66,13 +68,19 @@ describe('元婴分身', () => {
     const state = nascent();
     const cave = evaluateCaveGrid(state.caveGrid);
     const batch = alchemyPlan(PILL_MAP.qi_gathering_pill, 'fierce', 0, cave);
-    const conditions = { enabled: true, autoGuard: true, seconds: 20, spiritRate: 0, quality: 0, cave };
+    const conditions = { enabled: true, autoGuard: true, seconds: 20, spiritRate: 0, spiritReference: 100, quality: 0, cave };
     const source = { ...state, spirit: 30, alchemy: { ...state.alchemy, batch, autoCraft: false } };
     const success = advanceFurnace(source, conditions, () => 0);
     expect(success.produced).toEqual([{ pillId: 'qi_gathering_pill', count: 2, suppression: true, discovery: false }]);
     expect(success.state.spirit).toBe(10);
     expect(advanceFurnace(success.state, conditions).produced).toEqual([]);
     expect(advanceFurnace({ ...source, spirit: 18 }, conditions, () => 0).produced[0]).toMatchObject({ pillId: 'waste_pill', suppression: false });
+    const growing = { ...conditions, spiritRate: 2, spiritReference: 12 };
+    const full = advanceFurnace(source, growing, () => 0);
+    const firstSecond = advanceFurnace(source, { ...growing, seconds: 1 }, () => 0);
+    const remaining = advanceFurnace(firstSecond.state, { ...growing, seconds: 19 }, () => 0);
+    expect([...firstSecond.produced, ...remaining.produced]).toEqual(full.produced);
+    expect(remaining.state.spirit).toBeCloseTo(full.state.spirit, 1);
   });
 
   it('威压需要实力，拍卖按实付结算且券只结算一次', () => {

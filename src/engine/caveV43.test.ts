@@ -51,9 +51,9 @@ describe('V4.3 洞府与经脉', () => {
     expect(result.cells[4][4].attributeMultiplier).toBe(1);
     expect(result.doublePillChance).toBe(.35);
     const stats = computeDerivedStats(state, result);
-    expect(stats.herbGrowthSpeed).toBeGreaterThan(1.4);
+    expect(stats.herbGrowthSpeed).toBeGreaterThan(1.35);
     expect(stats.critChance).toBeGreaterThan(.19);
-    expect(stats.poisonDamageMultiplier).toBeGreaterThan(1.4);
+    expect(stats.poisonDamageMultiplier).toBeGreaterThan(1.35);
     const plan = alchemyPlan(PILL_MAP.qi_gathering_pill, 'gentle', 0, result);
     const rolls = [.99, .3];
     expect(resolveAlchemyBatch(plan, () => rolls.shift()!, 0, result)).toEqual({ pillId: plan.recipeId, count: 2 });
@@ -103,7 +103,7 @@ describe('V4.3 洞府与经脉', () => {
     expect(get().caveGrid[0][0]).toMatchObject({ row: 0, col: 0, pocketCoreId: core.id });
     expect(get().moveOrSwapCaveCell(1, 1, 4, 4)).toBe(true);
     expect(get().demolishCaveCell(4, 4)).toBe(true);
-    expect(get().spiritStones).toBeCloseTo(spiritStones - cost.stones + Math.floor(.6 * (55 + cost.stones)));
+    expect(get().spiritStones).toBeCloseTo(spiritStones - cost.stones + Math.floor(.6 * (190 + cost.stones)));
     expect([1, 4, 7, 10, 12].map(buildingTier)).toEqual(['凡', '灵', '玄', '天', '天']);
   });
 
@@ -117,7 +117,8 @@ describe('V4.3 洞府与经脉', () => {
     const offline = calculateOfflineProgress(state, 600);
     set(state);
     get().tick(600);
-    expect(offline.summary.spiritStonesGained).toBeCloseTo(cave.totalStonesPerSec * 600);
+    expect(offline.summary.spiritStonesBreakdown.cave).toBe(0);
+    expect(offline.summary.relicEssenceGained).toBeGreaterThan(0);
     expect(get().spiritStones).toBeCloseTo(offline.nextState.spiritStones!);
   });
 

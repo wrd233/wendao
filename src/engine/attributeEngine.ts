@@ -1,3 +1,5 @@
+import { swordShare } from './swordDaoEngine';
+import { activeSealRelease, daoTierRelease } from './daoLadderEngine';
 import { activeGearSets, effectiveRelics } from './gearSetEngine';
 import { singularityActive } from '../data/singularities';
 import { gearCombosUnlocked } from './progressionUnlocks';
@@ -9,7 +11,7 @@ import { activeTechniqueCombat, equippedAffixes, effectiveNatalForgeTier, techni
 import { equipmentTraining } from './equipmentCollection';
 import { natalRelicBonus } from './gearSetEngine';
 import { hasKarmaClear } from '../data/karmaRealms';
-import { realmForce } from '../data/heartDemon';
+import { realmMartialTraining } from '../data/heartDemon';
 import { PRESTIGE_PER_MASTER } from '../data/arena';
 import { schoolRankScale } from '../data/schools';
 import { SOFT_CAPS } from '../data/balance';
@@ -33,10 +35,12 @@ import { relicSpiritLevel } from './progressionEngine';
 import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { astralPower } from './ascensionEngine';
 import { lawRules } from './lawEngine';
-import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity } from './mathCurves';
+import { caveInfusionRate, effectiveHeartDemon, effectiveToxicity, hyperbolic } from './mathCurves';
 import { greaterMeridianModifiers, meridianLayerOpen, meridianOverclockAttributes } from './meridianEngine';
 import { towerBenefits } from './towerProgress';
 import { activeRelicInscription, legacyUnsealScale, PHANTOM_STAGES, phantomStage, refineMultiplier, scaleBonus, scaleModifier } from './phantomEngine';
+
+const combatMaturity = (scale: number) => scale <= 1 ? scale : 1 + .45 * hyperbolic(scale - 1, 1);
 
 export function itemStarMultiplier(stars = 1): number {
   const clamped = Math.max(1, Math.floor(stars));
@@ -47,17 +51,19 @@ export function itemStarMultiplier(stars = 1): number {
 export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummary) {
   const legacyScale = legacyUnsealScale(state.realmIndex);
   // Ordinary system bonuses share one pool. Realm force and late rule changes retain their own layers.
-  const pool = (modifier: StatModifier): StatModifier => modifier.bucket === 'more' && modifier.value < 3 ?
+  const pool = (modifier: StatModifier): StatModifier => modifier.bucket === 'more' && modifier.value >= 1 ?
     { ...modifier, bucket: 'additive', value: modifier.value - 1 } : modifier;
   const modifiers: StatModifier[] = [...talentModifiers(state), ...curioModifiers(state)].map(pool);
   const curioPower = hasStarCore(state, 'curio_core') ? activeCurioResonances(state).length : 0;
   if (curioPower) modifiers.push({ id: 'curio_core', source: '博古映星核', stat: 'ultimateDamageMultiplier', bucket: 'additive', value: .18 * curioPower });
+  const comboShare = swordShare(state, 'combo');
+  const setShare = swordShare(state, 'set');
   for (const combo of gearCombosUnlocked(state) ? activeTechniqueCombos(state.equippedTechniques) : []) {
     const apexBoost = combo.pair.some((id) => techniqueMasteryRank(state.techniqueMasteryExp?.[id] ?? 0) >= 5) ? 1.5 : 1;
     modifiers.push({
       id: combo.id, source: combo.name, stat: combo.stat,
       bucket: combo.stat === 'swordTrueFraction' ? 'more' : 'additive',
-      value: Number(combo.stat === 'swordTrueFraction') + (combo.scale - 1) * apexBoost * (singularityActive(state, 'gear_soul') ? 2 : 1),
+      value: Number(combo.stat === 'swordTrueFraction') + (combo.scale - 1) * apexBoost * (1 + comboShare),
     });
   }
   const techCombat = activeTechniqueCombat(state);
@@ -65,7 +71,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const gearSets = activeGearSets(state);
   for (const set of gearSets) {
     if (set.four) modifiers.push({ id: set.id + '_four', source: set.name, stat: set.stat, bucket: 'more',
-      value: 1 + (set.value - 1) * (singularityActive(state, 'gear_soul') ? 4 : 2) });
+      value: 1 + (set.value - 1) * (1 + .40 * setShare) });
   }
   for (const { rule, value } of equippedAffixes(state)) if ('stat' in rule) modifiers.push({
     id: `reforge_${rule.stat}`, source: rule.name, stat: rule.stat, bucket: 'flat', value,
@@ -85,18 +91,15 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   const realm = getRealmByIndex(state.realmIndex);
   const vigor = immortalTalentRank(state, 'immortal_vigor');
   const immortal = state.realmIndex === IMMORTAL_REALM_INDEX && state.ascensionCount > 0;
-  const celestialMight = scaleBonus((immortal ? astralPower(state) : 1) * (1 + .28 * vigor), legacyScale);
+  const celestialMight = scaleBonus((immortal ? astralPower(state) : 1) * (1 + .24 * hyperbolic(vigor, 3)), legacyScale);
   if (immortal) {
     modifiers.push(
-      { id: 'immortal_sword', source: '太初道身', stat: 'swordDamage', bucket: 'flat', value: 5400 },
-      { id: 'immortal_swords', source: '太初道身', stat: 'swordCount', bucket: 'flat', value: 5 },
-      { id: 'immortal_rapidity', source: '太初道身', stat: 'swordAttackSpeed', bucket: 'flat', value: .95 },
-      { id: 'immortal_laser', source: '太初道身', stat: 'caveLaserDps', bucket: 'flat', value: 1800 },
-      { id: 'immortal_breath', source: '太初道身', stat: 'qiPerSec', bucket: 'flat', value: 1250 },
+      { id: 'immortal_swords', source: '太初道身', stat: 'swordCount', bucket: 'flat', value: 1 },
+      { id: 'immortal_rapidity', source: '太初道身', stat: 'swordAttackSpeed', bucket: 'flat', value: .20 },
     );
   }
   if (celestialMight > 1) {
-    for (const stat of ['swordDamage', 'caveLaserDps', 'thunderDamageMultiplier', 'ultimateDamageMultiplier'] as const) {
+    for (const stat of ['swordDamage', 'caveLaserDps'] as const) {
       modifiers.push({ id: `ascendant_${stat}`, source: '仙阶与不朽道体', stat, bucket: 'more', value: celestialMight });
     }
   }
@@ -115,14 +118,13 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     modifiers.push({ id: 'realm_cultivation', source: realm.name, stat: 'qiPerSec', bucket: 'more', value: realm.cultivationMultiplier });
   }
 
-  const force = realmForce(state.realmIndex) * (1 + .12 * state.realmSubStage);
+  const force = realmMartialTraining(state.realmIndex) * (1 + .08 * state.realmSubStage);
   for (const stat of ['swordDamage', 'caveLaserDps'] as const) {
     modifiers.push({ id: `realm_${stat}`, source: realm.name, stat, bucket: 'more', value: force });
   }
 
-  // 金丹品阶加成（1品最佳 ×2.0，9品 ×1.15）
   if (state.goldenCoreGrade > 0) {
-    const coreMult = 1.15 + ((9 - state.goldenCoreGrade) / 8) * 0.85;
+    const coreMult = 1.12 + ((9 - state.goldenCoreGrade) / 8) * .33;
     modifiers.push({
       id: 'core_qi_more',
       source: `${state.goldenCoreGrade}品金丹`,
@@ -145,7 +147,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
       source: '九霄渡劫',
       stat: 'swordDamage',
       bucket: 'more',
-      value: 1 + state.tribulationFoundation * 0.015,
+      value: 1 + .22 * hyperbolic(state.tribulationFoundation, 15),
     });
   }
 
@@ -163,6 +165,8 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
   } else {
     modifiers.push({ id: 'focus_sp', source: '经脉导流·悟道', stat: 'spiritPerSec', bucket: 'additive', value: 0.5 });
   }
+
+  if (state.realmIndex >= 2) modifiers.push({ id: 'cycle_breath', source: '周天气海', stat: 'qiPerSec', bucket: 'flat', value: 53 });
 
   // 2. 洞府五行阵产出
   const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
@@ -200,7 +204,7 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     if (!t) continue;
     const { stars, refinement } = equipmentTraining(state, 'technique', tid);
     const mastery = techniqueMasteryInfo(state, tid);
-    const scale = itemStarMultiplier(stars) * refineMultiplier(refinement) * mastery.scale;
+    const scale = combatMaturity(itemStarMultiplier(stars) * refineMultiplier(refinement) * mastery.scale);
     modifiers.push(...t.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (t.triggers) activeTriggers.push(...t.triggers);
     if (t.bridgeEffect === 'toxicity_to_damage') hasPoisonBridge = true;
@@ -216,12 +220,13 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
     const natal = natalRelicBonus(state, rid);
     const isNatalWeapon = state.natalWeaponId === rid;
     const forgeTier = isNatalWeapon && stage >= 2 ? effectiveNatalForgeTier(state, rid) : 0;
-    const forgeScale = NATAL_FORGE_TIERS[forgeTier].scale;
+    const baseForge = NATAL_FORGE_TIERS[Math.min(2, forgeTier)].scale;
+    const forgeScale = baseForge + (NATAL_FORGE_TIERS[forgeTier].scale - baseForge) * daoTierRelease(state, 'gear_soul', 4);
     const natalScale = (natal ? 1.20 : 1) * forgeScale;
     const ancientDouble = isNatalWeapon && forgeTier >= 2 && stage >= 3 ? 2 : 1;
     const refinement = stage === 4 ? refineMultiplier(training.refinement + (natal ? 2 : 0)) : 1;
-    const scale = PHANTOM_STAGES[stage].baseScale * (1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) *
-      refinement * natalScale;
+    const scale = PHANTOM_STAGES[stage].baseScale *
+      combatMaturity((1 + starBonus * (hasTalent(state, 'alchemy_stars') ? 1.65 : 1)) * refinement * natalScale);
     modifiers.push(...r.modifiers.map((modifier) => pool(scaleModifier(modifier, scale))));
     if (stage >= 3) {
       if (r.triggers) activeTriggers.push(...r.triggers);
@@ -284,11 +289,11 @@ export function computeAttributeBasis(state: GameState, caveEval: CaveEvalSummar
       source: '道果·太初引灵',
       stat: 'qiPerSec',
       bucket: 'more',
-      value: scaleBonus(1.35 ** daoQiLv, legacyScale),
+      value: 1 + 1.5 * hyperbolic(daoQiLv, 3),
     });
   }
   const daoSwLv = state.daoUpgrades.dao_sword_mult ?? 0;
-  const daoSwordMultiplier = scaleBonus(1.3 ** daoSwLv, legacyScale);
+  const daoSwordMultiplier = 1 + .70 * hyperbolic(daoSwLv, 4);
   if (daoSwLv > 0) {
     modifiers.push({
       id: 'dao_sw',
@@ -450,8 +455,8 @@ function readAttributes(state: GameState, cave: CaveEvalSummary, modifiers: Stat
     if (id === 'swordDao' && state.activeSchoolId === 'qingyun') add(id, '青云剑宗', total() * .12 * schoolRankScale(state.schoolRank));
     if (id === 'swordDao' && state.earnedSchoolSeals.includes('qingyun')) add(id, '青云道印', total() * .05 * legacyScale);
     if (hasTalent(state, 'cave_body')) add(id, '洞天即身', total() * (1.06 ** active.size - 1));
-    if (singularityActive(state, 'cave_world')) add(id, '自生灵海', 95 * Math.log1p(cave.totalQiPerSec / 80));
-    if (singularityActive(state, 'meridian_innate')) add(id, '四脉同流', total() * 2.8);
+    if (singularityActive(state, 'cave_world')) add(id, '自生灵海', 95 * Math.log1p(cave.totalQiPerSec / 80) * activeSealRelease(state, 'cave_world'));
+    if (singularityActive(state, 'meridian_innate')) add(id, '四脉同流', total() * 2.8 * activeSealRelease(state, 'meridian_innate'));
     const entries: AttributeSource[] = [...sources[id]].map(([label, value]) => ({ label, value }));
     entries.sort((a, b) => b.value - a.value);
     const growth = entries.reduce((sum, entry) => sum + entry.value, 0);

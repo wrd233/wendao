@@ -11,7 +11,7 @@ import { createInitialState, parseSave, serializeSave } from './saveEngine';
 
 function arrangedCave(state: GameState = { ...createInitialState(1000), realmIndex: 8, unlockedSystems: REALMS[8].unlocksSystems }): GameState {
   const caveGrid = state.caveGrid.map((row) => [...row]);
-  for (const [row, col, building] of CAVE_LOOP) caveGrid[row][col] = buildCaveCell(row, col, building, 1000);
+  for (const [row, col, building] of CAVE_LOOP) caveGrid[row][col] = { ...buildCaveCell(row, col, building, 1000), level: 3 };
   return { ...state, caveGrid };
 }
 
@@ -66,7 +66,7 @@ describe('掌中洞天', () => {
   it('存档、阵图与闭关都使用实际落位的核心', () => {
     const original = arrangedCave();
     const sealed = sealPocketCosmos(original)!;
-    const empty = { ...original, ...sealed, spiritStones: 2000, daoUpgrades: { dao_cave_blueprint: 1 } };
+    const empty = { ...original, ...sealed, spiritStones: 5000, daoUpgrades: { dao_cave_blueprint: 1 } };
     const positioned = { ...empty, caveGrid: placePocketCore(empty, sealed.core.id, 1, 1)! };
     const stowed = stowPocketCore(positioned, 1, 1)!;
     expect(evaluateGameCave({ ...positioned, caveGrid: stowed }).totalQiPerSec).toBe(0);

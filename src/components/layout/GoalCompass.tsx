@@ -2,9 +2,11 @@ import { ArrowUpRight, Check, Zap } from 'lucide-react';
 import type { AttentionItem, cultivationGoal } from '../../engine/attentionEngine';
 import type { mainQuestView, QuestRoute } from '../../engine/questEngine';
 import type { BreakthroughGate } from '../../engine/tribulationEngine';
-import type { SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { InkSheet } from '../modals/InkSheet';
+import { CueText } from '../visuals/CueText';
+import { GreaterGatePreview } from './RetreatActions';
+import { attentionShortcutRoute } from './sceneRouting';
 
 export function GateProgress({ gate }: { gate: BreakthroughGate }) {
   return (
@@ -20,7 +22,6 @@ interface BreakthroughGatesSheetProps {
   goal: ReturnType<typeof cultivationGoal>;
   shortcut?: AttentionItem;
   onGuide: (route: QuestRoute) => void;
-  onNavigate: (system: SystemId) => void;
   onGate: (gate: BreakthroughGate) => void;
   onBreakthrough: () => void;
 }
@@ -30,7 +31,6 @@ export function BreakthroughGatesSheet({
   goal,
   shortcut,
   onGuide,
-  onNavigate,
   onGate,
   onBreakthrough,
 }: BreakthroughGatesSheetProps) {
@@ -39,7 +39,7 @@ export function BreakthroughGatesSheet({
   return (
     <InkSheet id="shell:gates" eyebrow="破境总览" title={goal.title}>
       <div className="gate-list">
-        {goal.detail && <p>{goal.detail}</p>}
+        {goal.detail && <p><CueText text={goal.detail} /></p>}
         {goal.trialGate && (
           <button className="goal-gate" onClick={() => goal.trialGate && onGate(goal.trialGate)}>
             <GateProgress gate={goal.trialGate} />
@@ -66,17 +66,18 @@ export function BreakthroughGatesSheet({
             );
           })}
         </ul>
+        {goal.minor && <GreaterGatePreview onGuide={onGuide} />}
         {shortcut && (
-          <button className="goal-gate goal-shortcut" onClick={() => onNavigate(shortcut.system)}>
+          <button className="goal-gate goal-shortcut" onClick={() => onGuide(attentionShortcutRoute(shortcut))}>
             {shortcut.label} <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         )}
-        {quest?.step.id === 'deity_or_rebirth' && !quest.ready && !quest.lockedUntil && (
+        {quest?.rebirthPreview && (
           <button
             className="goal-gate"
-            onClick={() => onGuide({ system: 'prestige', anchor: 'prestige-rebirth', hint: '预览兵解与传承' })}
+            onClick={() => onGuide({ system: 'prestige', anchor: 'rebirth-preview', hint: '推演兵解与传承' })}
           >
-            查看兵解与传承 <ArrowUpRight size={15} aria-hidden="true" />
+            打开轮回推演镜 <ArrowUpRight size={15} aria-hidden="true" />
           </button>
         )}
         {goal.ready && (

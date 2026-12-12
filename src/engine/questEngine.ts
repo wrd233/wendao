@@ -5,9 +5,13 @@ import { RELIC_MAP } from '../data/relicsAndTechniques';
 import { grantStarCore } from './constellationEngine';
 import { grantCurio } from './curioEngine';
 import { talentPointGrant } from './talentEngine';
+import { SCHOOL_LIST } from '../data/schools';
+import { schoolAdmission } from './schoolEngine';
+import { computeSixAttributes } from './attributeEngine';
 import { grantTreasure } from './gachaEngine';
 import { ABYSS_START } from '../data/abyss';
 import { IMMORTAL_TALENTS } from '../data/ascension';
+import { DEDUCTION_SPIRIT_COST } from '../data/attributes';
 import { CAVE_BUILDING_MAP, CAVE_BUILDINGS } from '../data/buildings';
 import { HERB_MAP, PLANTABLE_HERBS } from '../data/herbs';
 import { MAIN_QUEST, type MainQuestId, type MainQuestProgress, type MainQuestStep } from '../data/mainQuest';
@@ -39,15 +43,36 @@ export interface QuestRoute {
   system: SystemId;
   anchor: string;
   hint: string;
+  stepHint?: string;
 }
 
-const route = (system: SystemId, anchor: string, hint: string): QuestRoute => ({ system, anchor, hint });
+const route = (system: SystemId, anchor: string, hint: string, stepHint?: string): QuestRoute =>
+  stepHint ? { system, anchor, hint, stepHint } : { system, anchor, hint };
 const tower = (hint = '点击入塔试剑') => route('combat', 'tower-enter', hint);
-const abyss = (state: GameState) => checkpointUnlocked(ABYSS_START, state.bestTowerWave)
-  ? route('combat', 'abyss-enter', `从第 ${ABYSS_START} 层进入深渊`)
-  : tower(`先打通锁妖塔第 ${ABYSS_START - 1} 层`);
+const abyss = (state: GameState) => {
+  if (!state.ascensionCount) return route('prestige', 'ascend-start', '飞升后踏入无尽混沌深渊');
+  return checkpointUnlocked(ABYSS_START, state.bestTowerWave)
+    ? route('combat', 'abyss-enter', `从第 ${ABYSS_START} 层进入深渊`)
+    : tower(`先打通锁妖塔第 ${ABYSS_START - 1} 层`);
+};
 const restoreStones = () => tower('入塔积攒灵石');
 const meditate = () => route('meridian', 'dantian', '点丹田吐纳');
+
+export function nascentCloneProgress(state: GameState) {
+  const jobs = state.clones.slots.slice(0, 2).map(({ job }) => job);
+  return Number(jobs.includes('travel')) + Number(jobs.includes('tower') || jobs.includes('furnace'));
+}
+
+export function firstNascentStarReady(state: GameState) {
+  return !state.unlockedTalents.length && (!!state.talentPoints || state.clones.trips > 0 || state.clones.notices.length > 0);
+}
+
+export function rebirthPreviewReady(state: GameState, cave = evaluateGameCave(state)) {
+  if (state.realmIndex < 5) return false;
+  if (state.bestTowerWave >= 45 || state.activeSchoolId) return true;
+  const attributes = computeSixAttributes(state, cave);
+  return SCHOOL_LIST.some(([id]) => schoolAdmission(state, id, cave, attributes).eligible);
+}
 
 export function rememberQuest(progress: MainQuestProgress, id: MainQuestId): MainQuestProgress {
   return progress[id] ? progress : { ...progress, [id]: 'complete' };
@@ -70,7 +95,7 @@ export function rememberCaveGeneration(state: GameState, caveGrid: GameState['ca
     ? rememberQuest(state.mainQuest, 'first_generation') : state.mainQuest;
 }
 
-function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): [current: number, target: number] {
+function reading(state: GameState, step: MainQuestStep, cave?: CaveEvalSummary): [current: number, target: number] {
   const holes = state.unlockedMeridians.length - 1;
   const reached = (realm: number): [number, number] => [Number(state.realmIndex >= realm), 1];
   const done = (value: boolean): [number, number] => [Number(value), 1];
@@ -81,7 +106,7 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
     case 'small_cycle': return state.unlockedMeridians.includes('small_cycle')
       ? [CYCLE_NODE_COUNT, CYCLE_NODE_COUNT] : [Math.min(holes, CYCLE_NODE_COUNT - 1), CYCLE_NODE_COUNT];
     case 'foundation': return reached(2);
-    case 'first_generation': return [firstGeneration(cave) ? 2 : Number(state.caveGrid.flat().some((cell) => cell.buildingId)), 2];
+    case 'first_generation': return [firstGeneration(cave ?? evaluateGameCave(state)) ? 2 : Number(state.caveGrid.flat().some((cell) => cell.buildingId)), 2];
     case 'plant_herb': return [0, 1];
     case 'inspect_sword': return [0, 1];
     case 'tower_ten': return [state.bestTowerWave, 10];
@@ -95,7 +120,7 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
     ];
     case 'tower_twenty': return [state.bestTowerWave, 20];
     case 'nascent_soul': return reached(5);
-    case 'dispatch_clone': return done(state.clones.slots.some((slot) => slot.job !== 'idle') || state.clones.trips > 0);
+    case 'dispatch_clone': return [nascentCloneProgress(state), 2];
     case 'journey_letter': return [state.clones.trips > 0 && !state.clones.notices.length ? 2 : Number(state.clones.notices.length > 0), 2];
     case 'deity_or_rebirth': return done(state.realmIndex >= 6 || state.reincarnationCount > 0);
     case 'found_sect': return done(!!state.sect.name);
@@ -117,7 +142,7 @@ function reading(state: GameState, step: MainQuestStep, cave: CaveEvalSummary): 
   }
 }
 
-function accomplished(state: GameState, step: MainQuestStep, cave: CaveEvalSummary) {
+function accomplished(state: GameState, step: MainQuestStep, cave?: CaveEvalSummary) {
   if (state.mainQuest[step.id]) return true;
   const [current, target] = reading(state, step, cave);
   return current >= target;
@@ -134,9 +159,16 @@ const currentStep = (state: GameState) => MAIN_QUEST.find((step) => {
   return status !== 'claimed' && status !== 'archived';
 });
 
+// A full dew flask must never silently discard an earned reward.
+export function fixedRewardReady(state: GameState) {
+  const step = currentStep(state);
+  if (!step || (step.reward.kind === 'dew' && state.timeDew + step.reward.amount > TIME_DEW_CAP)) return null;
+  return accomplished(state, step) ? step : null;
+}
+
 export function claimQuestReward(state: GameState, id: MainQuestId): Partial<GameState> | null {
   const step = currentStep(state);
-  if (step?.id !== id || !accomplished(state, step, evaluateGameCave(state))) return null;
+  if (step?.id !== id || !accomplished(state, step)) return null;
   return grantQuestReward(state, step);
 }
 
@@ -210,8 +242,20 @@ function cloneRoute(state: GameState, readLetter = false) {
   if (readLetter && state.clones.slots.some((slot) => slot.job === 'travel')) {
     return route('clones', 'journey-wait', '分身游历中，等候回信');
   }
-  const idle = state.clones.slots.slice(0, 2).findIndex((slot) => slot.job === 'idle');
-  return route('clones', `clone-job-${Math.max(0, idle)}`, '将分身派去游历');
+  const slots = state.clones.slots.slice(0, 2);
+  const travel = slots.findIndex(({ job }) => job === 'travel');
+  const idle = slots.findIndex(({ job }) => job === 'idle');
+  const index = idle >= 0 ? idle : travel === 0 ? 1 : 0;
+  return route('clones', `clone-job-${index}`, travel >= 0 ? '派另一具分身扫塔或守炉' : '将分身派去游历');
+}
+
+function firstNascentStarRoute(state: GameState): QuestRoute | null {
+  if (state.realmIndex !== 5 || !firstNascentStarReady(state)) return null;
+  if (state.talentPoints > 0) return route('talents', 'nascent-first-star', '点亮第一枚星印');
+  if (!state.clones.notices.length && state.spirit >= DEDUCTION_SPIRIT_COST) {
+    return route('talents', 'talent-enlighten', '燃念悟道，点亮第一枚星印');
+  }
+  return null;
 }
 
 function veinRoute(state: GameState) {
@@ -321,7 +365,7 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
         : restoreStones();
     }
     case 'dispatch_clone': return cloneRoute(state);
-    case 'journey_letter': return cloneRoute(state, true);
+    case 'journey_letter': return firstNascentStarRoute(state) ?? cloneRoute(state, true);
     case 'found_sect': return state.spiritStones < sectFoundingCost(state) ? restoreStones() : route('sect', 'sect-found', '给山门取名');
     case 'recruit_disciple': return state.spiritStones < recruitmentCost(state) ? restoreStones() : route('sect', 'sect-recruit', '点此招纳弟子');
     case 'first_vein': return veinRoute(state);
@@ -337,10 +381,10 @@ function stepRoute(state: GameState, step: MainQuestStep, gates: BreakthroughGat
     }
     case 'abyss_first': return abyss(state);
     case 'abyss_imprint': return route('combat', 'tower-imprint', '点此拓印深渊战绩');
+    case 'deity_or_rebirth': return firstNascentStarRoute(state) ?? nextBreakthroughRoute(state, gates);
     case 'foundation':
     case 'golden_core':
     case 'nascent_soul':
-    case 'deity_or_rebirth':
     case 'void_refiner':
     case 'concord_realm':
     case 'mahayana_realm':
@@ -352,6 +396,12 @@ const BREAKTHROUGH_STEPS: readonly MainQuestId[] = [
   'foundation', 'golden_core', 'nascent_soul', 'deity_or_rebirth', 'void_refiner', 'concord_realm', 'mahayana_realm', 'ascend_immortal',
 ];
 
+export function mainQuestStepRoute(state: GameState, id: MainQuestId): QuestRoute {
+  const step = MAIN_QUEST.find((item) => item.id === id)!;
+  const cave = evaluateGameCave(state);
+  return stepRoute(state, step, breakthroughGates(state, cave.totalQiPerSec));
+}
+
 export function mainQuestView(state: GameState, cave = evaluateGameCave(state), gates = breakthroughGates(state, cave.totalQiPerSec)) {
   const step = currentStep(state);
   if (!step) return null;
@@ -361,12 +411,13 @@ export function mainQuestView(state: GameState, cave = evaluateGameCave(state), 
   const approachingRealm = locked || BREAKTHROUGH_STEPS.includes(step.id);
   const gateProgress = gates.filter((gate) => gate.current >= gate.required).length;
   return {
-    step,
+    step, current: value, required: max,
     position: MAIN_QUEST.indexOf(step) + 1,
     total: MAIN_QUEST.length,
     ready,
     progress: ready ? 1 : approachingRealm && gates.length ? gateProgress / gates.length : value / max,
     lockedUntil: locked && !ready ? REALMS[step.realm].name : undefined,
+    rebirthPreview: step.id === 'deity_or_rebirth' && !ready && rebirthPreviewReady(state, cave),
     route: ready ? null : stepRoute(state, step, gates),
   };
 }

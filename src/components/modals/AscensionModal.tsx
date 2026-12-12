@@ -9,6 +9,7 @@ import { LightningRitual } from './LightningRitual';
 export function AscensionModal() {
   const trial = useGameStore((state) => state.ascensionTrial);
   const celebration = useGameStore((state) => state.realmCelebration);
+  const swordAuthority = useGameStore((state) => state.daoTiers.gear_soul === 7);
   const result = useGameStore((state) => state.ascensionResult);
   const unlockedTalents = useGameStore((state) => state.unlockedTalents);
   const spirit = useGameStore((state) => state.spirit);
@@ -27,6 +28,7 @@ export function AscensionModal() {
       <div className="realm-celebration">
         <h3>太初真仙</h3>
         <p>九雷俱寂，万里天开</p>
+        {swordAuthority && <p className="ink-tag ink-tag-gold">真仙权柄 · 万兵归宗</p>}
         {celebration && <p className="num-tabular">战力 {formatNumber(celebration.before)} → {formatNumber(celebration.after)}</p>}
         <p>仙源 +{result.source}{result.inheritance ? ` · ${result.inheritance}随身` : ''}</p>
         <button className="ink-primary" onClick={dismiss}>收卷</button>

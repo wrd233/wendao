@@ -1,3 +1,7 @@
+import { arenaView, ARENA_WIDTH, ARENA_HEIGHT } from './arenaView';
+import { isFirstTowerBoss } from './runRules';
+import { hyperbolic } from '../mathCurves';
+import { bossInsightBonuses } from '../sinkEngine';
 import type { DaoCombatMoment } from '../daoLadderEngine';
 import { applyFormBoons, COMBAT_FORMS, ARRAY_FOCUS_TIME, beamTouches, combatAngle, formDistance, insideSweep, MELEE_WAVE_DISTANCE, orbitNodes, SWORD_GUARD_DISTANCE, VENOM_AWAKEN_TOXICITY } from './combatForm';
 import { rollTowerEvent, type TowerEventOffer, type TowerEventReward } from '../../data/towerEvents';
@@ -17,7 +21,7 @@ import type { CombatControlMode, CombatEncounter, CombatHudSnapshot, CombatLoot,
 import type { DerivedStats, TriggerRule } from '../../types/modifiers';
 import { towerEssence } from '../lawEngine';
 import { effectiveDropRate, effectiveToxicity } from '../mathCurves';
-import { calamityModifiers, daoPressure, towerDaoPressureTier } from '../karmaEngine';
+import { calamityModifiers } from '../karmaEngine';
 import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
@@ -52,6 +56,10 @@ interface TowerBoss {
   phaseGuard: number;
   stagger: number;
   formPoise?: number;
+  swordPulseAt?: number;
+  swordWardUntil?: number;
+  swordBloodHealed?: boolean;
+  activeAfterPhase?: boolean;
   casts: number;
   firstHit: boolean;
 }
@@ -115,7 +123,8 @@ export interface CombatCallbacks {
   getStats: () => DerivedStats;
   consumeBattlePills?: () => BattleMedicine;
   onEnemyDamage?: (appliedDamage: number, isBoss: boolean, kind: DamageKind) => void;
-  onBossDefeat?: (wave: number) => void;
+  onBossDefeat?: (wave: number, manual: boolean, doubleBreak: boolean) => void;
+  onSpendBossIntent?: (stacks: number) => void;
   onTalentSwordRain?: (qi: number, spirit: number) => void;
   onDaoMoment?: (moment: DaoCombatMoment) => void;
   onLawWitness?: (id: string) => void;
@@ -127,13 +136,26 @@ export interface CombatCallbacks {
   screenShakeEnabled: () => boolean;
   getProfile: () => CombatProfile;
   spendEncounterStones: (cost: number) => boolean;
-  onWaveClear: (wave: number, loot: CombatHudSnapshot['runLoot']) => void;
+  onWaveClear: (wave: number, loot: CombatHudSnapshot['runLoot'], manual: boolean) => void;
   onHudUpdate: (snapshot: CombatHudSnapshot) => void;
+  onReport?: (report: TowerReport) => void;
   onRunEnd: (maxWave: number, loot: CombatHudSnapshot['runLoot']) => void;
 }
 
-export const ARENA_WIDTH = 800;
-export const ARENA_HEIGHT = 480;
+export { ARENA_WIDTH, ARENA_HEIGHT } from './arenaView';
+
+export interface TowerReport {
+  reason: 'retreat' | 'defeat' | 'victory';
+  start: number;
+  wave: number;
+  cleared: number;
+  kills: number;
+  casts: number;
+  breaks: number;
+  cause: string;
+  bosses: { name: string; health: number }[];
+  lastEvent: string | null;
+}
 const AUTO_CHOICE_SECONDS = 4;
 const AUTO_EVENT_SECONDS = 5;
 const MANUAL_EVENT_SECONDS = 18;
@@ -173,6 +195,7 @@ interface CombatStats {
   techCombat: DerivedStats['techCombat'];
   chief: DerivedStats['chief'];
   singularities: DerivedStats['singularities'];
+  swordDao: DerivedStats['swordDao'];
   talents: DerivedStats['talentCombat'];
   style: DerivedStats['style'];
 }
@@ -204,6 +227,11 @@ export class CombatEngine {
   private callbacks: CombatCallbacks;
   private backdrop: HTMLCanvasElement;
   private arenaImages = new Map<TowerBiome, HTMLCanvasElement>();
+  private view = arenaView(false);
+  private entry = 1;
+  private casts = 0;
+  private breaks = 0;
+  private cause = '';
   private pixelScale = 1;
   private resizeObserver: ResizeObserver | undefined;
   private motionPreference: MediaQueryList;
@@ -253,6 +281,12 @@ export class CombatEngine {
   private waveVitality = 28;
   private waveSpawns = 0;
   private maxWaveReached = 0;
+  private firstBoss = false;
+  private reachedWorldLimit = false;
+  private bossBreaks = 0;
+  private bossInput = false;
+  private bossInsight = bossInsightBonuses(0, 0);
+  private bossIntentPending = 0;
   private enemiesRemainingToSpawn = 0;
   private spawnTimer = 0;
   private attackTimer = 0;
@@ -276,6 +310,9 @@ export class CombatEngine {
   private sectTimer = 0;
   private ultimateCharge = 35;
   private swordIntentStacks = 0;
+  private swordUltimateAt = -Infinity;
+  private lastManualSteer = -Infinity;
+  private swordThunderCharges = 0;
   private gearBattle = new GearBattle();
   private starBattle = new StarBattle();
   private constellationFirstStrike = true;
@@ -294,7 +331,6 @@ export class CombatEngine {
   private readonly witnessedForms = new Set<DerivedStats['combatForm']['id']>();
   private readonly bosses = new Map<number, TowerBoss>();
   private get boss() { return this.bosses.values().next().value; }
-  private bossPressure = daoPressure(0);
   private enemyAttack = 1;
   private specialFloor: SpecialTowerFloor | null = null;
   private chiefTimer = 0;
@@ -338,13 +374,13 @@ export class CombatEngine {
   }
 
   private resizeCanvas(canvas: HTMLCanvasElement): void {
-    const cssWidth = canvas.getBoundingClientRect().width;
-    if (cssWidth <= 0) return;
-    const dpr = window.devicePixelRatio || 1;
-    // Round to a multiple of five to preserve the logical 5:3 arena exactly.
-    const width = Math.max(5, Math.min(ARENA_WIDTH * 2, Math.round(cssWidth * dpr / 5) * 5));
-    this.pixelScale = width / ARENA_WIDTH;
-    const height = Math.round(ARENA_HEIGHT * this.pixelScale);
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    this.view = arenaView(rect.height > rect.width);
+    const long = this.view.portrait ? rect.height : rect.width;
+    this.pixelScale = Math.max(1, Math.min(320, Math.round(long * (window.devicePixelRatio || 1) / 5))) / 160;
+    const width = Math.round(this.view.width * this.pixelScale);
+    const height = Math.round(this.view.height * this.pixelScale);
     if (canvas.width === width && canvas.height === height) return;
     canvas.width = width;
     canvas.height = height;
@@ -380,7 +416,9 @@ export class CombatEngine {
   }
 
   public startRun(startWave = 1): void {
-    if (this.running) return;
+    if (this.running || !Number.isSafeInteger(startWave) || startWave < 1 ||
+      startWave > (this.callbacks.getProfile().maxWave ?? Infinity)) return;
+    this.reachedWorldLimit = false;
     this.running = true;
     setBattleActive(this, true);
     this.starBattle = new StarBattle();
@@ -404,6 +442,9 @@ export class CombatEngine {
     this.critStreak = 0;
     this.laserShots = 0;
     this.pausedForBoon = false;
+    this.entry = startWave;
+    this.casts = this.breaks = 0;
+    this.cause = '';
     this.wave = startWave;
     this.maxWaveReached = 0;
     this.player = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
@@ -427,6 +468,7 @@ export class CombatEngine {
     this.dpsEstimate = 0;
     this.particles = [];
     const stats = this.callbacks.getStats();
+    this.swordThunderCharges = stats.swordDao?.thunderCharges ?? 0;
     const profile = this.runProfile(stats.combatForm.id);
     const styles = profile.archetypes.filter((style) => style !== 'universal');
     this.ascended = profile.ascended === true;
@@ -439,6 +481,8 @@ export class CombatEngine {
     this.starBattle.shield = this.playerMaxHp * (stats.singularities?.toxinShield ?? 0);
     this.ultimateCharge = this.medicine.focus ? 100 : 50;
     this.swordIntentStacks = stats.talentCombat.openingSwordIntent;
+    this.swordUltimateAt = -Infinity;
+    this.lastManualSteer = -Infinity;
     this.talentKillStreak = 0;
     this.talentKillTimer = 0;
     this.kills = 0;
@@ -480,6 +524,10 @@ export class CombatEngine {
       this.towerEvent = null;
       this.pendingBoonChoices = [];
       this.openingPicksLeft = 0;
+      this.spendBossIntent();
+      const bosses = Array.from(this.bosses.values(), ({ identity, enemy }) => ({
+        name: identity.name, health: Math.ceil(enemy.hp / enemy.maxHp * 100),
+      }));
       this.bosses.clear();
       const loot = this.runLoot;
       this.runLoot = emptyLoot();
@@ -488,6 +536,11 @@ export class CombatEngine {
         this.masteryAcc = 0;
       }
       this.callbacks.onRunEnd(this.maxWaveReached, loot);
+      if (emit) this.callbacks.onReport?.({
+        reason: this.reachedWorldLimit ? 'victory' : this.playerHp <= 0 ? 'defeat' : 'retreat',
+        start: this.entry, wave: this.wave, cleared: this.maxWaveReached, kills: this.kills, bosses,
+        casts: this.casts, breaks: this.breaks, cause: this.cause, lastEvent: this.encounterOutcome,
+      });
     }
     if (this.rafId !== null) {
       cancelAnimationFrame(this.rafId);
@@ -528,6 +581,7 @@ export class CombatEngine {
   }
 
   public setCursorTarget(pos: Vec2 | null): void {
+    if (pos && this.controlMode === 'manual_kite') this.lastManualSteer = this.formTime;
     this.cursorTarget = pos;
   }
 
@@ -700,20 +754,25 @@ export class CombatEngine {
       this.callbacks.onTechniqueMastery?.(Math.floor(this.masteryAcc));
       this.masteryAcc = 0;
     }
-    this.callbacks.onWaveClear(this.wave, loot);
+    this.callbacks.onWaveClear(this.wave, loot, this.controlMode === 'manual_kite');
   }
 
   public castUltimate(): void {
-    if (this.isFighting() && this.ultimateCharge >= 100) this.releaseUltimate(this.getEffectiveCombatStats(), true);
+    if (this.isFighting() && this.ultimateCharge >= 100) {
+      this.markBossInput();
+      this.releaseUltimate(this.getEffectiveCombatStats(), true);
+    }
   }
 
   private releaseUltimate(stats: CombatStats, manual = false): void {
+    this.casts++;
     this.ultimateCharge = this.medicine.focusReserve ?? 0;
     if (this.medicine.focusReserve) this.medicine = { ...this.medicine, focusReserve: 0 };
     if (stats.gear?.freeze) this.starBattle.frozen = Math.max(2, this.starBattle.frozen);
     if (stats.gear?.swordDragon) this.gearBattle.dragon = 8;
     if (stats.gear?.executeUltimate) for (const enemy of this.enemies.values()) {
-      if (enemy.hp < enemy.maxHp * stats.gear.executeUltimate) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+      if ((!this.firstBoss || !this.bosses.has(enemy.id) || this.bosses.get(enemy.id)?.activeAfterPhase) &&
+        enemy.hp < enemy.maxHp * stats.gear.executeUltimate) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
     }
     this.addShake(6);
     const ultDmg = (stats.swordDamage * 6.5 + stats.caveLaserDps * 2.5) * stats.ultimateMult;
@@ -739,9 +798,19 @@ export class CombatEngine {
     prune(this.enemyShots, (shot) => distanceSquared(shot.x, shot.y, this.player.x, this.player.y) > 260 ** 2);
     const targetCount = this.enemies.size;
     const priorDamage = this.damageRolling;
-    this.damageArea(this.player, Infinity, Infinity, ultDmg, true, 'true', '#e5b95c', stats);
+    this.damageArea(this.player, Infinity, Infinity, ultDmg, true, 'true', '#e5b95c', stats, 0, manual);
     const hit = this.damageRolling > priorDamage;
     if (hit) {
+      if (manual && this.swordThunderCharges > 0) {
+        this.swordThunderCharges--;
+        this.ultimateCharge = Math.min(100, this.ultimateCharge + 15);
+      }
+      if (manual && stats.techCombat?.swordApexBranch === 'b') this.swordIntentStacks += 2 * stats.techCombat.apexRelease;
+      const refund = stats.swordDao?.ultimateReturn ?? 0;
+      if (manual && refund && this.formTime - this.swordUltimateAt >= 4) {
+        this.swordUltimateAt = this.formTime;
+        this.swordIntentStacks += Math.ceil(3 * refund);
+      }
       this.witness('ultimate');
       if (stats.stars?.ultimatePower) this.witness('star');
     }
@@ -767,9 +836,15 @@ export class CombatEngine {
 
   private setupWave(waveNum: number): void {
     this.segment = getTowerSegment(waveNum);
-    const karma = this.callbacks.getProfile().karma;
+    const profile = this.callbacks.getProfile();
+    this.firstBoss = profile.manualFirstClears !== undefined && isFirstTowerBoss(waveNum, profile.manualFirstClears);
+    this.bossBreaks = 0;
+    this.bossInput = false;
+    const stacks = profile.intentWave === waveNum ? profile.bossBreakStacks ?? 0 : 0;
+    this.bossInsight = bossInsightBonuses(profile.bossInsightLevels?.['tower:' + waveNum] ?? 0, stacks);
+    this.bossIntentPending = stacks;
+    const karma = profile.karma;
     const calamity = calamityModifiers(karma?.calamityLevel ?? 0);
-    this.bossPressure = daoPressure(towerDaoPressureTier(waveNum), karma);
     this.enemyAttack = calamity.enemyAttack;
     this.specialFloor = specialTowerFloor(waveNum);
     this.backdrop = this.arenaImage(this.segment.biome);
@@ -858,7 +933,7 @@ export class CombatEngine {
       natalSpirit: base.natalSpirit,
       techCombat: base.techCombat,
       chief: base.chief,
-      singularities: base.singularities,
+      singularities: base.singularities, swordDao: base.swordDao,
       style: base.style,
     };
     this.statsCache = { base, boons: this.activeBoons.length, primer, stats };
@@ -912,6 +987,8 @@ export class CombatEngine {
   }
 
   private update(dt: number): void {
+    if (!this.isFighting()) return;
+    if (this.cursorTarget) this.markBossInput();
     const stats = this.getEffectiveCombatStats();
     const seals = stats.singularities;
     if (seals && (seals.goldRain || seals.elders.length) && (this.sealPulseTimer -= dt) <= 0) {
@@ -1023,7 +1100,7 @@ export class CombatEngine {
       const target = this.findNearestEnemy(this.player.x, this.player.y)!;
       this.formAttack(stats, this.player, target);
       const cadence = stats.form.id === 'heavy_melee' ? (this.bloodRage ? .72 : .94) :
-        stats.form.id === 'orbit_array' ? 1.28 : stats.form.id === 'venom_aura' ? 1.12 : 1;
+        stats.form.id === 'orbit_array' ? 1.10 : stats.form.id === 'venom_aura' ? 1.12 : 1;
       this.attackTimer = Math.max(.16, cadence / Math.max(.4, stats.swordSpeed));
     }
 
@@ -1151,6 +1228,11 @@ export class CombatEngine {
       }
       this.orbs = [];
       this.settleWaveLoot(towerEssence(this.wave), true);
+      if (this.wave >= (this.callbacks.getProfile().maxWave ?? Infinity)) {
+        this.reachedWorldLimit = true;
+        this.stopRun();
+        return;
+      }
       this.offerTowerEvent();
       if (this.wave % TOWER_BOSS_INTERVAL === 0 || this.specialFloor === 'altar') this.openBoonChoices();
       if (this.pendingBoonChoices.length > 0) {
@@ -1212,7 +1294,7 @@ export class CombatEngine {
       }
       if (distanceSquared(this.player.x, this.player.y, enemy.x, enemy.y) < (enemy.radius + 11) ** 2
         && this.invulnTimer <= 0 && !boss?.stagger) {
-        this.damagePlayer(enemy.kind === 'boss' ? (boss?.enraged ? 24 : 18) * this.bossPressure.attack : TOWER_BEASTS[enemy.kind].touch, stats);
+        this.damagePlayer(enemy.kind === 'boss' ? (boss?.enraged ? 24 : 18) : TOWER_BEASTS[enemy.kind].touch, stats);
         if (!this.running) return;
       }
     }
@@ -1253,8 +1335,8 @@ export class CombatEngine {
     enemy.telegraphCooldown = (boss.enraged ? 2.02 : this.wave < 15 ? 3.5 : 2.95) / weight;
     this.telegraphs.push({
       kind, origin, angle, timer: 0, radius, owner: enemy.id,
-      windup: skill.windup,
-      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)) * this.bossPressure.attack * weight,
+      windup: skill.windup + (this.controlMode === 'manual_kite' ? this.bossInsight.warning : 0),
+      damage: skill.damage * (1 + Math.min(1.15, this.wave * .016)) * weight,
       hit: false, rewardGiven: false,
     });
     this.autoPlanTimer = 0;
@@ -1278,7 +1360,7 @@ export class CombatEngine {
       if (!hazard.hit && hazardHits(hazard, this.player, previousTimer, 10)) {
         hazard.hit = true;
         if (this.invulnTimer <= 0) {
-          this.damagePlayer(hazard.damage, stats);
+          this.damagePlayer(hazard.damage, stats, BOSS_SKILLS[hazard.kind].title);
           if (!this.running) return;
         }
       }
@@ -1344,7 +1426,7 @@ export class CombatEngine {
         return false;
       }
       if (distanceSquared(this.player.x, this.player.y, shot.x, shot.y) <= (shot.radius + 10) ** 2) {
-        if (this.invulnTimer <= 0 && this.running) this.damagePlayer(shot.damage, stats);
+        if (this.invulnTimer <= 0 && this.running) this.damagePlayer(shot.damage, stats, '远程妖弹');
         return false;
       }
       return shot.life > 0 && shot.x > -20 && shot.y > -20 && shot.x < ARENA_WIDTH + 20 && shot.y < ARENA_HEIGHT + 20;
@@ -1513,13 +1595,26 @@ export class CombatEngine {
     this.addEffect({ kind: 'form', ink, x: ink.x, y: ink.y, life, maxLife: life });
   }
 
-  private strikePoise(enemy: Enemy, mult: number) {
+  private strikePoise(enemy: Enemy, mult: number, stats = this.statsCache?.stats, active = false) {
     const boss = this.bosses.get(enemy.id);
     if (!boss || boss.phaseGuard > 0 || boss.introLeft > 0 || boss.stagger > 0) return;
-    boss.formPoise = (boss.formPoise ?? 0) + mult;
+    const firstBreak = this.bossInput && !boss.enraged && !(this.bossBreaks & 1);
+    const bonus = this.controlMode === 'manual_kite'
+      ? firstBreak ? this.bossInsight.breakBonus : this.bossInsight.insightBreakBonus
+      : 0;
+    const sword = stats?.swordDao;
+    const pressure = active && sword ? sword.poiseRate * (1 + sword.poiseShare) : 1;
+    boss.formPoise = (boss.formPoise ?? 0) + mult * (1 + bonus) * pressure;
     if (boss.formPoise < 10) return;
     boss.formPoise = 0;
+    if (this.controlMode === 'manual_kite' && this.bossInput) this.bossBreaks |= boss.enraged ? 2 : 1;
+    this.breaks++;
     boss.stagger = .8;
+    boss.swordWardUntil = this.formTime + 1.25;
+    if (active && sword?.blood && !boss.swordBloodHealed) {
+      boss.swordBloodHealed = true;
+      this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * .08);
+    }
     this.telegraphs = this.telegraphs.filter((hazard) => hazard.owner !== enemy.id || hazard.timer >= hazard.windup);
     this.announceLaw(enemy, '破定', '#ffe9b0');
     this.witness('break');
@@ -1664,7 +1759,7 @@ export class CombatEngine {
         if (!main) break;
         const focused = this.arrayFocused;
         const beams = focused ? form.orbit.beams : 1;
-        const damage = Math.max(power * Math.max(1, stats.swordCount ** .66) * .86, stats.caveLaserDps * .38);
+        const damage = Math.max(power * Math.max(1, stats.swordCount ** .66) * .94, stats.caveLaserDps * .38);
         const lead = this.starsInOrbit.reduce((nearest, node) =>
           distanceSquared(node.x, node.y, target.x, target.y) < distanceSquared(nearest.x, nearest.y, target.x, target.y)
             ? node : nearest, this.starsInOrbit[0]);
@@ -1709,9 +1804,9 @@ export class CombatEngine {
     return stats.form.venom.awakened || stats.toxicity >= VENOM_AWAKEN_TOXICITY;
   }
 
-  private venomPower(stats: CombatStats) {
+  private venomPower(stats: CombatStats, burst = false) {
     return (stats.swordDamage * Math.max(1, stats.swordCount ** .65) +
-      effectiveToxicity(stats.toxicity, stats.laws.toxinThreshold) * .55 * stats.talents.spiritOutputMultiplier) * stats.poisonMult;
+      (burst ? .38 : .32) * stats.swordDamage * hyperbolic(stats.toxicity, 220)) * stats.poisonMult;
   }
 
   private infect(enemy: Enemy, stacks: number, refresh = false) {
@@ -1737,7 +1832,7 @@ export class CombatEngine {
     const awakened = this.venomAwakened(stats);
     const radius = venom.burstRadius * (awakened ? 1.26 : 1);
     const color = awakened ? '#b276dd' : COMBAT_FORMS.venom_aura.color;
-    const damage = this.venomPower(stats) * (.38 + .24 * toxin.stacks) * venom.burstScale * .78 ** depth;
+    const damage = this.venomPower(stats, true) * (.38 + .24 * toxin.stacks) * venom.burstScale * .78 ** depth;
     this.formInk({ ...enemy, art: awakened ? 'dark_venom' : 'venom', color, radius }, .46);
     this.addShake(2.4);
     for (const other of [...this.enemies.values()]) {
@@ -1789,7 +1884,7 @@ export class CombatEngine {
       const red = this.gearBattle.redDash;
       this.gearBattle.redDash = false;
       const isCrit = red || Math.random() < stats.critChance;
-      const damage = power * (salvo ? .50 : 1) * (red ? Math.max(3.5, stats.critMult) : isCrit ? stats.critMult : 1) * (1 + .04 * this.talentKillStreak);
+      const damage = power * (salvo ? .50 : 1) * (red ? Math.max(3.5, stats.critMult) : isCrit ? stats.critMult : 1) * (1 + .32 * hyperbolic(this.talentKillStreak, 8));
       if (this.projectiles.length === MAX_SWORDS) {
         const index = this.projectiles.length - 1 - i;
         let existing = this.projectiles[index];
@@ -1827,10 +1922,10 @@ export class CombatEngine {
   private hitWithSword(enemy: Enemy, sword: Pick<SwordProj, 'damage' | 'critCount' | 'critDamage'>, stats: CombatStats, kind: DamageKind = 'sword'): void {
     const hpBefore = enemy.hp;
     const critical = sword.critCount > 0;
-    if (critical && kind === 'true') this.gainThunderIntent(enemy, sword.critCount, stats);
+    if (critical && kind === 'true') this.gainThunderIntent(enemy, Math.min(2, sword.critCount), stats);
     if (critical && stats.form.id === 'flying_sword' && this.salvoUntil <= this.formTime) {
       const threshold = Math.max(3, 8 - (stats.techCombat?.swordIntentDrop ?? 0));
-      this.swordIntentStacks += sword.critCount;
+      this.swordIntentStacks += Math.min(2, sword.critCount);
       if (this.swordIntentStacks >= threshold) this.activateSalvo(stats);
     }
     if (stats.style?.stormChance && Math.random() < stats.style.stormChance) {
@@ -1838,10 +1933,11 @@ export class CombatEngine {
       this.spawnThunder(enemy, sword.damage * .52, stats);
     }
     if (stats.style?.plague || stats.style?.duskPoison) this.damageEnemy(enemy, sword.damage * .32 * stats.poisonMult, false, 'poison', '#a855f7', stats);
-    this.damageEnemy(enemy, sword.damage, critical, kind, kind === 'true' ? COMBAT_FORMS.thunder_cast.color : critical ? '#e5b95c' : '#4fd1c5', stats);
+    this.damageEnemy(enemy, sword.damage, critical, kind, kind === 'true' ? COMBAT_FORMS.thunder_cast.color : critical ? '#e5b95c' : '#4fd1c5',
+      stats, 0, this.controlMode === 'manual_kite' && this.formTime - this.lastManualSteer <= .8);
     const redCrit = stats.laws.redCrit;
     if (redCrit) {
-      for (let i = 0; i < sword.critCount; i++) {
+      for (let i = 0; i < Math.min(2, sword.critCount); i++) {
         if (Math.random() >= redCrit.chance) continue;
         const echo = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
         if (echo) {
@@ -1873,7 +1969,9 @@ export class CombatEngine {
       if (gear.siphon) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + Math.min(sword.damage, this.playerMaxHp) * gear.siphon);
       if (gear.spiritOnHit || (gear.toxinFocus && (gear.toxin || stats.toxicity > 0))) this.ultimateCharge = Math.min(100, this.ultimateCharge + 2);
       const execution = Math.max(gear.execution, stats.singularities?.swordExecution ?? 0);
-      if (execution && enemy.hp < enemy.maxHp * execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
+      const boss = this.bosses.get(enemy.id);
+      if (execution && (!boss || boss.enraged && (!this.firstBoss || boss.activeAfterPhase)) &&
+        enemy.hp < enemy.maxHp * execution) this.damageEnemy(enemy, enemy.maxHp, false, 'true', '#edbd73', stats);
     }
     const stars = stats.stars;
     if (stars?.firstStrike && stars.firstStrike > 1 && this.constellationFirstStrike && enemy.hp > 0) {
@@ -1905,7 +2003,7 @@ export class CombatEngine {
     if (stats.toxicity > 5 && stats.poisonMult > 1.05) {
       this.damageEnemy(enemy, sword.damage * .25 * (stats.poisonMult - 1), false, 'poison', '#c084fc', stats);
     }
-    for (let i = 0; i < sword.critCount; i++) {
+    for (let i = 0; i < Math.min(2, sword.critCount); i++) {
       if (stats.talents.redCrit && Math.random() < .22) {
         const target = enemy.hp > 0 ? enemy : this.findNearestEnemy(enemy.x, enemy.y);
         if (target) {
@@ -1963,7 +2061,7 @@ export class CombatEngine {
     this.addEffect({ kind: 'sword_rain', x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2, life: .46, maxLife: .46 });
     this.addShake(4);
     this.playBattleThunder();
-    this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8 * (1 + .04 * this.talentKillStreak), true, 'true', '#4fd1c5', stats);
+    this.damageArea(target, Infinity, Infinity, stats.swordDamage * 2.8 * (1 + .32 * hyperbolic(this.talentKillStreak, 8)), true, 'true', '#4fd1c5', stats);
     if (stats.talents.infiniteSword) this.callbacks.onTalentSwordRain?.(30 + 6 * this.wave, 5 + Math.floor(this.wave / 5));
   }
 
@@ -2061,23 +2159,37 @@ export class CombatEngine {
     color: string,
     stats: CombatStats,
     chainDepth = 0,
+    active = false,
   ): void {
     if (enemy.hp <= 0) return;
     const boss = this.bosses.get(enemy.id);
     if (boss && boss.phaseGuard > 0) return;
     const basePierce = (1 - (stats.style?.affixPierce ?? 0)) * (1 - this.medicine.pierce);
     const lawWardBreak = 1 - (1 - (stats.laws.towerWardBreak ?? 0)) * basePierce;
-    const wardBreak = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
+    const existingWardBreak = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword
+      ? 1 : 1 - (1 - lawWardBreak) * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
+    const swordWard = boss && this.formTime < (boss.swordWardUntil ?? 0) ? stats.swordDao?.wardBreak ?? 0 : 0;
+    const wardBreak = Math.max(existingWardBreak, swordWard);
     const localDamage = kind === 'sword' && enemy.kind !== 'boss' ? rawDmg * TOWER_BEASTS[enemy.kind].swordFactor : rawDmg;
     const firstHit = boss?.firstHit ? stats.style?.openingStrike ?? 1 : 1;
     const erosion = enemy.erosion ? 1.35 : 1;
     const hunter = boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1;
-    const wardedDamage = damageInSegment(this.segment, localDamage * firstHit * erosion * hunter, enemy.maxHp, kind, wardBreak);
-    const finalDmg = boss ? wardedDamage * this.bossPressure.damageTaken : wardedDamage;
-    const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5) : 0;
-    const appliedDamage = Math.min(enemy.hp - floor, finalDmg);
+    const wardedDamage = damageInSegment(this.segment, localDamage * firstHit * erosion * hunter, enemy.maxHp, kind, boss && this.controlMode === 'manual_kite' ? 1 - (1 - wardBreak) * this.bossInsight.resistance : wardBreak);
+    const floor = boss && !boss.enraged ? enemy.maxHp * (boss.introLeft > 0 ? .51 : .5)
+      : boss && this.firstBoss && this.controlMode === 'manual_kite' && !this.bossInput ? 1 : 0;
+    const appliedDamage = Math.min(enemy.hp - floor, wardedDamage);
     if (appliedDamage <= 0) return;
-    if (boss) boss.firstHit = false;
+    if (boss) {
+      boss.firstHit = false;
+      if (active && boss.enraged) boss.activeAfterPhase = true;
+      if (active && stats.techCombat?.swordApexBranch === 'a' && color === '#e5b95c' && kind === 'true')
+        this.strikePoise(enemy, 2 * stats.techCombat.apexRelease, stats, true);
+      if (active && stats.swordDao && this.formTime - (boss.swordPulseAt ?? -Infinity) >= .65 &&
+        (stats.swordDao.breaker || stats.swordDao.poiseShare > 0 || stats.swordDao.blood)) {
+        boss.swordPulseAt = this.formTime;
+        this.strikePoise(enemy, stats.swordDao.breaker ? 3 : 1, stats, true);
+      }
+    }
     const baseWard = kind === 'sword' && stats.form.id === 'heavy_melee' && stats.style?.heavySword
       ? 1 : 1 - basePierce * (kind === 'sword' && stats.talents.redCrit ? .70 : 1);
     if (stats.laws.towerWardBreak && wardedDamage >
@@ -2106,9 +2218,23 @@ export class CombatEngine {
     if (enemy.hp <= 0) this.handleEnemyKilled(enemy, stats, chainDepth);
   }
 
+  private markBossInput() {
+    if (this.controlMode !== 'manual_kite' || this.bossInput) return;
+    this.bossInput = true;
+    this.swordIntentStacks += this.bossIntentPending;
+  }
+
+  private spendBossIntent() {
+    if (!this.bossIntentPending || !this.bossInput) return;
+    const stacks = this.bossIntentPending;
+    this.bossIntentPending = 0;
+    this.callbacks.onSpendBossIntent?.(stacks);
+  }
+
   private enrageBoss(boss: TowerBoss): void {
     boss.enraged = true;
-    boss.phaseGuard = BOSS_PHASE_GUARD;
+    boss.swordWardUntil = 0;
+    boss.phaseGuard = this.firstBoss ? 1.75 : BOSS_PHASE_GUARD;
     boss.casts = 0;
     boss.enemy.telegraphCooldown = .28;
     prune(this.telegraphs, (hazard) => hazard.owner !== boss.enemy.id || (hazard.timer >= hazard.windup && hazard.kind !== 'charge'));
@@ -2142,7 +2268,7 @@ export class CombatEngine {
 
   private damageArea(
     point: Vec2, radius: number, limit: number, damage: number, critical: boolean,
-    kind: DamageKind, color: string, stats: CombatStats, chainDepth = 0,
+    kind: DamageKind, color: string, stats: CombatStats, chainDepth = 0, active = false,
   ): void {
     const reach = radius ** 2;
     // Each chain keeps its own target snapshot so a nested nova cannot extend the parent hit limit.
@@ -2152,7 +2278,7 @@ export class CombatEngine {
       targets.push(enemy);
       if (--limit === 0) break;
     }
-    for (const enemy of targets) this.damageEnemy(enemy, damage, critical, kind, color, stats, chainDepth);
+    for (const enemy of targets) this.damageEnemy(enemy, damage, critical, kind, color, stats, chainDepth, active);
     targets.length = 0;
   }
 
@@ -2164,8 +2290,10 @@ export class CombatEngine {
       this.bosses.delete(enemy.id);
       prune(this.telegraphs, (hazard) => hazard.owner !== enemy.id);
       if (this.bosses.size === 0) {
-        this.enemyShots.length = 0;
-        this.callbacks.onBossDefeat?.(this.wave);
+        // Retaliation can defeat the boss while the current shot list is being compacted.
+        this.enemyShots = [];
+        this.spendBossIntent();
+        this.callbacks.onBossDefeat?.(this.wave, this.controlMode === 'manual_kite', this.bossBreaks === 3);
       }
     }
     if (enemy.kind === 'brood') {
@@ -2203,8 +2331,8 @@ export class CombatEngine {
         this.orbs.push({ x: enemy.x + 8, y: enemy.y - 6, kind: 'herb', value: 1, herbId: herb.id });
       }
     }
-    if (stats.style?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * (stats.style.frenzy ? .025 : .013));
-    if (stats.triggers.has('combat_leech')) {
+    if (!stats.swordDao?.blood && stats.style?.leech) this.playerHp = Math.min(this.playerMaxHp, this.playerHp + this.playerMaxHp * (stats.style.frenzy ? .025 : .013));
+    if (!stats.swordDao?.blood && stats.triggers.has('combat_leech')) {
       this.playerHp = Math.min(this.playerMaxHp, this.playerHp + (isBoss ? 6 : enemy.summoned ? .5 : 1.5));
     }
 
@@ -2247,11 +2375,13 @@ export class CombatEngine {
     if (isBoss) this.emitHud();
   }
 
-  private damagePlayer(amount: number, stats: CombatStats): void {
+  private damagePlayer(amount: number, stats: CombatStats, cause = '近身碰撞'): void {
+    this.cause = cause;
     const danger = this.segment.abyss?.threat.danger ?? 1;
     const nearest = stats.form.id === 'heavy_melee' ? this.findNearestEnemy(this.player.x, this.player.y) : null;
     const near = nearest && distanceSquared(nearest.x, nearest.y, this.player.x, this.player.y) <= MELEE_WAVE_DISTANCE ** 2;
-    const damage = amount * this.enemyAttack * danger * (1 + .009 * Math.max(0, this.wave - 12)) *
+    const orbitWard = stats.form.id === 'orbit_array' ? this.arrayFocused ? .73 : .88 : 1;
+    const damage = amount * this.enemyAttack * danger * (1 + .55 * hyperbolic(Math.max(0, this.wave - 12), 70)) * orbitWard *
       (1 - stats.damageReduction) * (near ? 1 - stats.form.melee.guard : 1);
     if (damage >= this.playerMaxHp * .13) this.woundedUntil = this.formTime + 3;
     const absorbed = this.starBattle.absorb(damage);
@@ -2321,9 +2451,7 @@ export class CombatEngine {
   private emitHud(): void {
     const bosses = [...this.bosses.values()].map((boss) => ({
       ...boss.identity, health: Math.ceil(boss.enemy.hp / boss.enemy.maxHp * 100),
-      verse: boss.introLeft > 0 && this.bossPressure.taunt ? this.bossPressure.taunt : boss.identity.verse,
       enraged: boss.enraged, entering: boss.introLeft > 0,
-      daoPressure: this.bossPressure.tier ? this.bossPressure : undefined,
     }));
     this.callbacks.onHudUpdate({
       running: this.running,
@@ -2331,6 +2459,7 @@ export class CombatEngine {
       realmId: 'tower',
       wave: this.wave,
       maxWaveReachedInRun: this.maxWaveReached,
+      reachedWorldLimit: this.reachedWorldLimit,
       specialFloor: this.specialFloor,
       playerHp: Math.ceil(this.playerHp),
       playerMaxHp: Math.ceil(this.playerMaxHp),
@@ -2360,8 +2489,8 @@ export class CombatEngine {
 
   private render(timeSec: number): void {
     const ctx = this.ctx;
-    const scale = this.ctx.canvas.width / ARENA_WIDTH;
-    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    const { view, pixelScale: scale } = this;
+    view.transform(ctx, scale);
     ctx.drawImage(this.backdrop, 0, 0);
     if (!this.running) return;
     if (!this.reducedMotion) drawArenaDrift(ctx, this.segment.biome, timeSec, ARENA_WIDTH, ARENA_HEIGHT);
@@ -2382,7 +2511,7 @@ export class CombatEngine {
 
     for (const enemy of this.enemies.values()) {
       const facing = Math.atan2(this.player.y - enemy.y, this.player.x - enemy.x);
-      drawEnemy(ctx, enemy, facing, this.bosses.get(enemy.id)?.enraged ?? false);
+      drawEnemy(ctx, enemy, facing, this.bosses.get(enemy.id)?.enraged ?? false, view.portrait);
     }
     drawEnemyShots(ctx, this.enemyShots);
 
@@ -2396,17 +2525,21 @@ export class CombatEngine {
       ctx.fillStyle = '#dcfff0';
       ctx.fillRect(x - 1, y - 1, 2, 2);
     }
-    for (const trail of this.playerTrail) drawWanderer(ctx, trail, trail.facing, trail.life * 0.64, false, this.robeStyle, .8, timeSec);
-    drawWanderer(ctx, this.player, this.facing, 1, this.invulnTimer > 0, this.robeStyle, this.reducedMotion ? 0 : .65, this.reducedMotion ? 0 : timeSec);
+    ctx.save();
+    if (view.portrait) { ctx.translate(0, ARENA_HEIGHT); ctx.rotate(-Math.PI / 2); }
+    const turn = view.portrait ? Math.PI / 2 : 0;
+    for (const trail of this.playerTrail) drawWanderer(ctx, view.project(trail), trail.facing + turn, trail.life * 0.64, false, this.robeStyle, .8, timeSec);
+    drawWanderer(ctx, view.project(this.player), this.facing + turn, 1, this.invulnTimer > 0, this.robeStyle, this.reducedMotion ? 0 : .65, this.reducedMotion ? 0 : timeSec);
     const chief = this.statsCache?.stats.chief;
     if (chief) {
-      drawWanderer(ctx, { x: this.player.x - 25, y: this.player.y + 21 }, this.facing, .62, false,
+      drawWanderer(ctx, view.project({ x: this.player.x - 25, y: this.player.y + 21 }), this.facing + turn, .62, false,
         chief.style === 'thunder' ? 'thunder' : 'sword', 0, 0, .86);
     }
     if (this.statsCache?.stats.natalSpirit && this.statsCache.stats.form.id !== 'orbit_array') {
-      drawWanderer(ctx, this.spiritPosition(), this.facing,
+      drawWanderer(ctx, view.project(this.spiritPosition()), this.facing + turn,
         .66, false, 'spirit', 0, 0, .85);
     }
+    ctx.restore();
     if (this.starsInOrbit.length) drawOrbitArray(ctx, this.player, this.starsInOrbit, this.arrayFocused, !!this.statsCache?.stats.natalSpirit);
     for (const projectile of this.projectiles) {
       if (projectile.crescent) drawFormInk(ctx, { ...projectile, art: 'crescent', radius: 31,
@@ -2471,14 +2604,16 @@ export class CombatEngine {
 
     ctx.restore();
     ctx.save();
-    for (const hazard of this.telegraphs) drawHazardLabel(ctx, hazard, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    for (const hazard of this.telegraphs) drawHazardLabel(ctx, hazard, view.width, view.height, view.project(hazard.origin));
     ctx.textAlign = 'center';
     // 8. 分级伤害飘字
     for (const f of this.floatingNums) {
       ctx.font = f.font;
       ctx.fillStyle = f.color;
       ctx.globalAlpha = Math.min(1, f.life * 2);
-      const { x, y } = canvasTextPoint(ctx, f.text, f.x, f.y, ARENA_WIDTH, ARENA_HEIGHT);
+      const point = view.project(f);
+      const { x, y } = canvasTextPoint(ctx, f.text, point.x, point.y, view.width, view.height);
       ctx.fillText(f.text, x, y);
     }
     ctx.restore();

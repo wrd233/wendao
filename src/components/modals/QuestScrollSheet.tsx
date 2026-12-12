@@ -4,9 +4,10 @@ import { SINGULARITIES } from '../../data/singularities';
 import { DAO_CLUE_TIERS, DAO_IDS, DAO_LADDER, DAO_ORDINALS } from '../../data/daoLadder';
 import { daoDots, daoPity, daoTier, daoTierStatus } from '../../engine/daoLadderEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
-import { useSceneUi } from '../layout/SceneUi';
+import { sideQuestRoute, storyGoalRoute } from '../layout/sceneRouting';
+import { type Tracking, useViewSelection, useSceneUi } from '../layout/SceneUi';
+import { CueText } from '../visuals/CueText';
 import { DaoClueRow } from './DaoClueRow';
-import { useState } from 'react';
 import { ArrowRight, Check, Compass, ScrollText, Sparkles, Swords } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { CURIO_MAP } from '../../data/curios';
@@ -22,6 +23,7 @@ import { formatNumber } from '../../utils/format';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { InkSheet } from './InkSheet';
 
+const TRACKS: [Tracking, string][] = [['main','主线'], ['gates','破境'], ['combat','锁妖塔'], ['gear','装备'], ['sect','宗门'], ['prestige','传承'], ['dao','大道升阶'], ['off','自由修行']];
 const CHAPTER_NUMS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二'] as const;
 
 const SIDE_SYSTEM: Record<(typeof SIDE_QUESTS)[number]['metric'], SystemId> = {
@@ -40,18 +42,18 @@ const SIDE_SYSTEM: Record<(typeof SIDE_QUESTS)[number]['metric'], SystemId> = {
 };
 
 const SIDE_HINT: Record<(typeof SIDE_QUESTS)[number]['metric'], string> = {
-  fires: '收服异火',
-  qingming: '集齐青冥剑君件',
-  constellations: '点亮上古星宿',
-  jiuyou: '集齐九幽万蛊件',
-  curios: '收集稀世奇珍',
-  disciples: '招纳宗门弟子',
-  meridians: '贯通周天穴位',
-  veins: '占领九州灵脉',
-  journeys: '完成分身游历',
-  masters: '击败天骄高手',
-  depth: '闯过混沌深渊层',
-  recipes: '悟出隐藏古丹方',
+  fires: '收服「五色异火」',
+  qingming: '集齐「青冥剑君」套装件',
+  constellations: '点亮「上古星宿」',
+  jiuyou: '集齐「九幽万蛊」套装件',
+  curios: '收集「稀世奇珍」',
+  disciples: '招纳「宗门弟子」',
+  meridians: '贯通「周天穴位」',
+  veins: '占领「九州灵脉」',
+  journeys: '完成「分身游历」',
+  masters: '击败「天骄高手」',
+  depth: '闯过「混沌深渊」层',
+  recipes: '悟出「隐藏古丹方」',
 };
 
 function sideRewardText(reward: SideReward): string {
@@ -63,13 +65,12 @@ function sideRewardText(reward: SideReward): string {
 }
 
 interface QuestScrollSheetProps {
-  onNavigate: (system: SystemId) => void;
   onStartStoryDuel: (id: StoryChapterId) => void;
 }
 
-export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSheetProps) {
+export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const state = useGameStore();
-  const { openSheet } = useSceneUi();
+  const { openSheet, followGuide, tracking, track } = useSceneUi();
   const chapters = storyChaptersView(state);
   const sideQuests = sideQuestView(state).filter((q) => state.unlockedSystems.includes(SIDE_SYSTEM[q.metric]) &&
     (q.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || q.current >= ABYSS_START));
@@ -80,8 +81,8 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
   const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
 
   const defaultChapter = chapters.find((c) => !c.won)?.id ?? chapters[chapters.length - 1].id;
-  const [tab, setTab] = useState<'main' | 'side' | 'dao'>('main');
-  const [selectedId, setSelectedId] = useState<StoryChapterId>(defaultChapter);
+  const [tab, setTab] = useViewSelection<'main' | 'side' | 'dao'>('scroll-tab', 'main');
+  const [selectedId, setSelectedId] = useViewSelection<StoryChapterId>('chapter', defaultChapter);
 
   const chapterIndex = Math.max(0, chapters.findIndex((c) => c.id === selectedId));
   const chapter = chapters[chapterIndex] ?? chapters[0];
@@ -100,6 +101,12 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
       title="长生仙途录"
       eyebrow={`正传 ${chapters.filter((c) => c.won).length}/12 章 · 奇闻 ${sideQuests.filter((q) => q.claimed >= q.goals.length).length}/${sideQuests.length} 卷`}
     >
+      <details className="track-options">
+        <summary>仙山追踪 · {TRACKS.find(([id]) => id === tracking)?.[1]}</summary>
+        <div className="sheet-actions">{TRACKS.filter(([id]) => id === 'main' || id === 'off' || id === 'gates' ||
+          (id === 'dao' ? !!state.trackedDaoId : state.unlockedSystems.includes(id))).map(([id, label]) =>
+          <button key={id} className="ink-action" aria-pressed={tracking === id} onClick={() => track(id)}>{label}</button>)}</div>
+      </details>
       <div className="story-sheet-tabs" role="group" aria-label="切换仙途录分卷">
         <button type="button" className="ink-action" aria-pressed={tab === 'main'} onClick={() => setTab('main')}>
           <ScrollText size={14} aria-hidden="true" />
@@ -154,14 +161,14 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
                     <span className="story-goal-mark" aria-hidden="true">
                       {step.completed ? <Check size={13} /> : '○'}
                     </span>
-                    <span className="story-goal-title">{step.title}</span>
+                    <span className="story-goal-title"><CueText text={step.title} /></span>
                     {step.completed ? (
                       <strong className="is-done">已成</strong>
                     ) : (
                       <div className="story-goal-right">
                         <small>{Math.min(step.current, step.target)}/{step.target}</small>
                         {canJump && (
-                          <button type="button" className="ink-action story-jump-btn" onClick={() => onNavigate(step.system)}>
+                          <button type="button" className="ink-action story-jump-btn" onClick={() => followGuide(storyGoalRoute(state, step.id))}>
                             前往<ArrowRight size={11} aria-hidden="true" />
                           </button>
                         )}
@@ -235,7 +242,6 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
             {sideQuests.map((q) => {
               const done = q.claimed >= q.goals.length;
               const target = done ? q.goals[q.goals.length - 1] : q.goals[q.claimed];
-              const system = SIDE_SYSTEM[q.metric];
               const canJump = !done && !q.ready;
               const [rewardKind] = q.reward;
               const rewardVisible = rewardKind === 'relic' ||
@@ -250,7 +256,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
                       </span>
                     </div>
                     <p>
-                      {SIDE_HINT[q.metric]}：{Math.min(q.current, target)} / {target}{rewardVisible ? ` · 终赏 ${sideRewardText(q.reward)}` : null}
+                      <CueText text={`${SIDE_HINT[q.metric]}：${Math.min(q.current, target)} / ${target}${rewardVisible ? ` · 终赏 ${sideRewardText(q.reward)}` : ''}`} />
                     </p>
                   </div>
                   {done ? (
@@ -266,7 +272,7 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
                       <Sparkles size={13} aria-hidden="true" />领赏
                     </button>
                   ) : canJump ? (
-                    <button type="button" className="ink-action" onClick={() => onNavigate(system)}>
+                    <button type="button" className="ink-action" onClick={() => followGuide(sideQuestRoute(state, q.metric))}>
                       前往
                     </button>
                   ) : null}
@@ -286,16 +292,16 @@ export function QuestScrollSheet({ onNavigate, onStartStoryDuel }: QuestScrollSh
               return (
                 <li key={id} className={`dao-scroll-row ${ready ? 'is-ready' : ''}`}>
                   <div>
-                    <strong>{DAO_LADDER[id].name} · {current} <span aria-label={DAO_ORDINALS[tier]}>{daoDots(tier)}</span></strong>
-                    {next && <p>{next[2]}</p>}
+                    <strong>{DAO_LADDER[id].name} · {current} <span aria-label={DAO_ORDINALS[tier]}>{daoDots(tier, DAO_LADDER[id].maxTier)}</span></strong>
+                    {next && <p><CueText text={next[2]} /></p>}
                   </div>
                   <div className="dao-scroll-actions">
-                    <button type="button" className={ready ? 'ink-primary glow-gold-ready' : 'ink-action'}
+                    <button type="button" className={ready ? 'ink-action glow-gold-ready' : 'ink-action'}
                       onClick={() => openSheet(daoSheetId(id))}>
                       {ready ? '可破壁' : '看阶碑'}
                     </button>
                     <button type="button" className="ink-action" aria-pressed={tracked}
-                      onClick={() => state.trackDao(tracked ? null : id)}>{tracked ? '已追踪' : '追踪'}</button>
+                      onClick={() => { state.trackDao(tracked ? null : id); track(tracked ? 'main' : 'dao'); }}>{tracked ? '已追踪' : '追踪'}</button>
                   </div>
                 </li>
               );

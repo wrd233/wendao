@@ -29,7 +29,7 @@ export function daoPressure(tier: DaoPressureTier, profile?: KarmaBattleProfile)
   return { tier, required, power, gap, damageTaken: 1 / (1 + gap * 3.8), attack: 1 + gap * .6, taunt };
 }
 
-export const towerDaoPressureTier = (wave: number): DaoPressureTier => wave === 40 ? 1 : wave === 50 ? 2 : wave === 60 ? 3 : 0;
+export const towerDaoPressureTier = (_wave?: number): DaoPressureTier => 0;
 
 export function calamityModifiers(level: number) {
   return { enemyHp: 1 + .35 * level, enemyAttack: 1 + .18 * level, daoFruits: 1 + .45 * level, treasure: 1 + .15 * level };

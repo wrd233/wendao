@@ -75,7 +75,7 @@ export function resolveCombatForm(state: GameState, sets = activeGearSets(state)
     thunder: { jumps: 2 + jiuxiao + Number(storm >= .7), returns: jiuxiao === 2 ? 1 : 0, cloudSeconds: 4 },
     venom: { radius: 113 + 12 * jiuyou, burstRadius: 90, burstScale: 1 + .28 * jiuyou,
       shield: 0, refresh: false, awakened: hasTalent(state, 'alchemy_apex') },
-    orbit: { count: 3 + zhoutian, focus: 1.65 + .15 * zhoutian, charge: 3, beams: 1 },
+    orbit: { count: 3 + zhoutian, focus: 1.80 + .15 * zhoutian, charge: 3, beams: 1 },
     sword: { pierce: qingming, guardArc: radians(235 + 55 * qingming),
       guardDamage: .95 + .20 * qingming, salvoSeconds: 4 },
   };

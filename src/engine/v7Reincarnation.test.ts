@@ -147,7 +147,7 @@ it('太古道压改变实战命中与敌伤，元婴兵解的道果和下一世�
   for (const fight of [first, reborn]) { fight.step(); expect(fight.castUltimate()).toBe(true); }
   expect(first.getHud().opponentMaxHp - first.getHud().opponentHp).toBeCloseTo(100 / 4.8);
   expect(reborn.getHud().opponentMaxHp - reborn.getHud().opponentHp).toBeCloseTo(100);
-  expect(calculatePrestigeDaoFruits(base)).toBe(Math.floor(75 * 1.9));
+  expect(calculatePrestigeDaoFruits(base)).toBe(Math.floor(28 * 1.2));
   expect(maxSelectableCalamity(base)).toBe(3);
 });
 
@@ -219,5 +219,5 @@ it('轮回可钦点本世三重真证，开藏剑时只兑现一次', () => {
   const reward = unlockCarriedProof(opened);
   expect([heir.carriedProofId, heir.reincarnationChronicle.at(-1)?.carriedProofName,
     reward.relicEssence, reward.daoClues?.[0].dao, unlockCarriedProof({ ...opened, ...reward })])
-    .toEqual(['gear_soul', '承雷合招', heir.relicEssence + 30, 'gear_soul', {}]);
+    .toEqual(['gear_soul', '合招破势', heir.relicEssence + 30, 'gear_soul', {}]);
 });

@@ -1,3 +1,4 @@
+import { realmSpiritReference, realmStonePrice } from '../data/realms';
 import { carriesUnusedProof } from './daoInheritanceEngine';
 import { DAO_CLUES } from '../data/daoLadder';
 import { CURIO_RESONANCES } from '../data/curios';
@@ -13,7 +14,7 @@ import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { rollRelicAffixes } from './gearDepthEngine';
 import {
-  BLACK_MARKET_PRODUCTS, CURIO_RESERVATIONS, ODDITY_LIFETIME_MS, ODDITY_SLOT_INDEX,
+  bazaarBasePrice, BLACK_MARKET_PRODUCTS, CURIO_RESERVATIONS, ODDITY_LIFETIME_MS, ODDITY_SLOT_INDEX,
   BAZAAR_DISCOUNT, BAZAAR_FREE_REROLLS, BAZAAR_PRODUCTS, BAZAAR_PRODUCT_MAP, BAZAAR_REROLL_BASE, BAZAAR_SLOT_COUNT,
   TECHNIQUE_SCROLLS_REQUIRED, type BazaarProduct,
 } from '../data/bazaar';
@@ -28,9 +29,9 @@ import { grantTreasure, marketFortune, wishWeight } from './gachaEngine';
 import { calamityModifiers } from './karmaEngine';
 import { collectSpiritFire } from './alchemyEngine';
 
-export function makeBazaarSlot(product: BazaarProduct, discount = 0, bonusCopy = false): BazaarSlot {
+export function makeBazaarSlot(product: BazaarProduct, discount = 0, bonusCopy = false, realm = 0): BazaarSlot {
   return { productId: product.id, category: product.category, rarity: product.rarity,
-    price: Math.ceil(product.price * (100 - Math.round(discount * 100)) / 100), discount, bonusCopy, locked: false, sold: false };
+    price: Math.ceil(bazaarBasePrice(product, realm) * (100 - Math.round(discount * 100)) / 100), discount, bonusCopy, locked: false, sold: false };
 }
 
 export function schoolBazaarDiscount(school: SchoolId | null, rank: SchoolRank | 0) {
@@ -46,14 +47,15 @@ export function repriceSchoolBazaar(state: GameState, rank: SchoolRank): BazaarS
   const next = schoolBazaarDiscount(state.activeSchoolId, rank);
   const onSale = combineBazaarDiscount(BAZAAR_DISCOUNT, previous);
   return { ...state.bazaar, slots: state.bazaar.slots.map((slot) => {
+    if (slot.locked || slot.sold) return slot;
     const discount = slot.discount === onSale ? combineBazaarDiscount(BAZAAR_DISCOUNT, next) : next;
-    return { ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], discount, slot.bonusCopy),
+    return { ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], discount, slot.bonusCopy, state.realmIndex),
       locked: slot.locked, sold: slot.sold };
   }) };
 }
 
 function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortune = 0, wish: ArchetypeTag | null = null,
-  schoolDiscount = 0, curioWeight = 1) {
+  schoolDiscount = 0, curioWeight = 1, realm = 0) {
   const weights = { common: 12, rare: 7, epic: 3 + 3 * fortune, mythic: .7 + 1.6 * fortune };
   const product = pickWeighted(remaining, (item) => weights[item.rarity] * wishWeight(item.archetype, wish) *
     (item.category === 'curio' ? curioWeight : 1), random);
@@ -61,13 +63,13 @@ function rollBazaarSlot(remaining: BazaarProduct[], random: () => number, fortun
   const discount = random() < .12 + .24 * fortune ? BAZAAR_DISCOUNT : 0;
   const bonusCopy = (product.category === 'seed' || product.category === 'pill' || product.category === 'token') &&
     random() < .03 + .09 * fortune;
-  return makeBazaarSlot(product, combineBazaarDiscount(discount, schoolDiscount), bonusCopy);
+  return makeBazaarSlot(product, combineBazaarDiscount(discount, schoolDiscount), bonusCopy, realm);
 }
 
-export function createBazaarState(random: () => number): BazaarState {
+export function createBazaarState(random: () => number, realm = 0): BazaarState {
   const remaining = [...BAZAAR_PRODUCTS];
   return {
-    slots: Array.from({ length: BAZAAR_SLOT_COUNT }, () => rollBazaarSlot(remaining, random)),
+    slots: Array.from({ length: BAZAAR_SLOT_COUNT }, () => rollBazaarSlot(remaining, random, 0, null, 0, 1, realm)),
     rerollCount: 0, freeRerolls: BAZAAR_FREE_REROLLS, seeds: {}, scrolls: {}, blueprints: {},
   };
 }
@@ -79,17 +81,20 @@ export function bazaarLockLimit(state: GameState) {
 export function addSchoolBazaarSlot(state: GameState, id: SchoolId, random = Math.random): BazaarState {
   const school = SCHOOLS[id];
   const discount = schoolBazaarDiscount(id, state.schoolRank);
-  const slots = discount ? state.bazaar.slots.map((slot) => ({
-    ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], combineBazaarDiscount(slot.discount, discount), slot.bonusCopy),
+  const slots = discount ? state.bazaar.slots.map((slot) => slot.locked || slot.sold ? slot : ({
+    ...makeBazaarSlot(BAZAAR_PRODUCT_MAP[slot.productId], combineBazaarDiscount(slot.discount, discount), slot.bonusCopy, state.realmIndex),
     locked: slot.locked, sold: slot.sold,
   })) : state.bazaar.slots;
   const onShelf = new Set(slots.map((slot) => slot.productId));
   const stock = school.stock.filter((product) => !onShelf.has(product)).map((product) => BAZAAR_PRODUCT_MAP[product]);
-  return { ...state.bazaar, slots: [...slots, rollBazaarSlot(stock, random, marketFortune(state), state.wishArchetype, discount)] };
+  return { ...state.bazaar, slots: [...slots, rollBazaarSlot(stock, random, marketFortune(state), state.wishArchetype, discount, 1, state.realmIndex)] };
 }
 
 export function bazaarRerollCost(bazaar: BazaarState, payWith: BazaarPayment, state?: GameState) {
-  return bazaar.freeRerolls > 0 ? 0 : Math.ceil(BAZAAR_REROLL_BASE[payWith] * (1 + .25 * bazaar.rerollCount) *
+  const base = !state ? BAZAAR_REROLL_BASE[payWith] : payWith === 'stones'
+    ? Math.max(55, Math.ceil(.006 * realmStonePrice(state.realmIndex)))
+    : Math.max(20, Math.ceil(.008 * realmSpiritReference(state.realmIndex)));
+  return bazaar.freeRerolls > 0 ? 0 : Math.ceil(base * (1 + .25 * bazaar.rerollCount) *
     (state && hasTalent(state, 'fortune_reroll') ? .70 : 1) *
     (state && daoTier(state, 'market_tycoon') >= 3 ? doctrineCost(state, 'market_tycoon') : 1));
 }
@@ -119,7 +124,7 @@ function rollOddity(state: GameState, fortune: number, discount: number, random:
     (category !== 'star-core' || !state.ownedStarCores.includes(targetId as StarCoreId)));
   const stock = available.length ? available : BLACK_MARKET_PRODUCTS.filter(({ category }) =>
     category !== 'spirit-fire' && category !== 'curio' && category !== 'star-core');
-  return { slot: rollBazaarSlot(stock, random, fortune, state.wishArchetype, discount, calamityModifiers(state.calamityLevel).treasure),
+  return { slot: rollBazaarSlot(stock, random, fortune, state.wishArchetype, discount, calamityModifiers(state.calamityLevel).treasure, state.realmIndex),
     expiresAt: permanent ? Number.MAX_SAFE_INTEGER : now + ODDITY_LIFETIME_MS };
 }
 
@@ -149,11 +154,11 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   let specialty = bazaar.slots[BAZAAR_SLOT_COUNT];
   if (state.activeSchoolId && !specialty.locked) {
     const stock = SCHOOLS[state.activeSchoolId].stock.filter((id) => !locked.has(id)).map((id) => BAZAAR_PRODUCT_MAP[id]);
-    specialty = rollBazaarSlot(stock, random, fortune, state.wishArchetype, discount);
+    specialty = rollBazaarSlot(stock, random, fortune, state.wishArchetype, discount, 1, state.realmIndex);
   }
   const remaining = BAZAAR_PRODUCTS.filter((item) => !locked.has(item.id) && item.id !== specialty?.productId);
   const slots = bazaar.slots.slice(0, BAZAAR_SLOT_COUNT).map((slot) => slot.locked ? slot :
-    rollBazaarSlot(remaining, random, fortune, state.wishArchetype, discount));
+    rollBazaarSlot(remaining, random, fortune, state.wishArchetype, discount, 1, state.realmIndex));
   if (state.activeSchoolId) slots.push(specialty);
   let oddity = rollOddity(state, fortune, discount, random, now);
   const carried = carriesUnusedProof(state, 'market_tycoon');
@@ -162,11 +167,11 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
   const reservedProduct = reserved ? BAZAAR_PRODUCT_MAP['curio:' + reserved] : undefined;
   if (reserved) {
     if (!curioSynthesisUnlocked(state) || pendingBox || lockedBazaarSlots(bazaar) >= bazaarLockLimit(state) || bazaar.oddity?.slot.locked || state.ownedCurios.includes(reserved) || !reservedProduct) return null;
-    oddity = { slot: makeBazaarSlot(reservedProduct, discount),
+    oddity = { slot: makeBazaarSlot(reservedProduct, discount, false, state.realmIndex),
       expiresAt: now + ODDITY_LIFETIME_MS };
   }
   if ((!reserved || carried) && !pendingBox && !bazaar.oddity?.slot.locked &&
-      (state.realmIndex >= 4 || carried) && !state.awakenedSingularities.includes('market_tycoon')) {
+      (state.realmIndex >= 3 || carried) && !state.awakenedSingularities.includes('market_tycoon')) {
     const candidates = (['combat', 'alchemy', 'clones'] as const)
       .filter((source) => state.unlockedSystems.includes(source) && DAO_CLUES.market_tycoon[source])
       .map((source) => ({ source }));
@@ -178,7 +183,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
     if (clue) {
       let slot: BazaarSlot;
       if (reservedProduct) {
-        slot = makeBazaarSlot(reservedProduct, discount);
+        slot = makeBazaarSlot(reservedProduct, discount, false, state.realmIndex);
       } else {
         const missing = CURIO_RESERVATIONS.filter(({ targetId }) => !state.ownedCurios.includes(targetId as CurioId));
         const group = [...CURIO_RESONANCES].filter(({ members }) => members.some((id) => !state.ownedCurios.includes(id)))
@@ -187,7 +192,7 @@ export function rerollBazaar(state: GameState, payWith: BazaarPayment, random = 
         const supplement = daoTier(state, 'market_tycoon') >= 3 && group
           ? missing.filter(({ targetId }) => group.members.some((id) => id === targetId)) : [];
         const stock = supplement.length ? supplement : missing.length ? missing : BLACK_MARKET_PRODUCTS.filter(({ category }) => category === 'relic-blank');
-        slot = rollBazaarSlot(stock, random, fortune, state.wishArchetype, 0);
+        slot = rollBazaarSlot(stock, random, fortune, state.wishArchetype, 0, 1, state.realmIndex);
       }
       oddity = { slot, expiresAt: Number.MAX_SAFE_INTEGER, clueSource: clue.source };
     }

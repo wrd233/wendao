@@ -30,16 +30,20 @@ export function starIdleStatus(state: GameState) {
   };
 }
 
-export function advanceStarIdle(state: GameState, seconds: number) {
+export function advanceStarIdle(state: GameState, seconds: number, dustRate = 1) {
   if (!state.unlockedSystems.includes('talents')) return {};
   const { interval, remaining } = starIdleStatus(state);
-  if (remaining <= 0) return {};
   const elapsed = state.starIdleProgressSec + seconds;
-  const points = Math.min(remaining, Math.floor(elapsed / interval));
+  const points = Math.min(Math.max(0, remaining), Math.floor(elapsed / interval));
+  const filled = remaining <= points;
+  const dustInterval = 7200 - Math.max(0, state.realmIndex - 5) * 180;
+  const dustTime = state.starDustProgressSec + (filled ? (elapsed - points * interval) * dustRate : 0);
   return {
     ...talentPointGrant(state, points),
-    starIdleProgressSec: points === remaining ? 0 : elapsed % interval,
+    starIdleProgressSec: filled ? 0 : elapsed % interval,
     starIdlePointsEarned: state.starIdlePointsEarned + points,
+    starDust: state.starDust + Math.floor(dustTime / dustInterval),
+    starDustProgressSec: dustTime % dustInterval,
   };
 }
 

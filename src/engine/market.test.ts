@@ -65,7 +65,7 @@ describe('V4.2 万宝仙坊与问剑寻宝', () => {
     const free = rerollBazaar(state, 'spirit', () => 0)!;
     expect(free).toMatchObject({ spirit: state.spirit, bazaar: { freeRerolls: 0, rerollCount: 1 } });
     expect(free.bazaar!.slots[1]).toEqual({ ...slot, sold: true });
-    state = { ...state, ...free, imprintedSweepWave: 20 };
+    state = { ...state, ...free, bestTowerWave: 20, imprintedSweepWave: 20 };
     const paid = rerollBazaar(state, 'stones', () => 0)!;
     expect(paid.spiritStones).toBe(state.spiritStones - bazaarRerollCost(state.bazaar, 'stones'));
     expect(calculateOfflineProgress(state, BAZAAR_REFRESH_RESET_SEC - 1).nextState.bazaar).toBeUndefined();
@@ -91,13 +91,13 @@ describe('V4.2 万宝仙坊与问剑寻宝', () => {
   it('第 65 层妖王首次击杀发令一次，重打及读档后不重复发放', () => {
     const state = { ...unlocked(), realmIndex: 11, ascensionCount: 1, bestTowerWave: 64, towerTokenWave: 60 };
     useGameStore.setState(state);
-    useGameStore.getState().recordTowerBossDefeat(65);
+    useGameStore.getState().recordTowerBossDefeat(65, true);
     const awarded = useGameStore.getState();
     expect(awarded).toMatchObject({ towerTokenWave: 65, immortalSeekTokens: state.immortalSeekTokens + 1 });
     const restored = parseSave(serializeSave(awarded, 1000), 1000)!;
     expect(restored.towerTokenWave).toBe(65);
     useGameStore.setState(restored);
-    useGameStore.getState().recordTowerBossDefeat(65);
+    useGameStore.getState().recordTowerBossDefeat(65, true);
     expect(useGameStore.getState().immortalSeekTokens).toBe(awarded.immortalSeekTokens);
   });
 });

@@ -1,9 +1,13 @@
+import { SINK_CURVES } from '../../data/balance';
+import { sinkLevelCost } from '../../engine/sinkEngine';
+import { LevelSinkSheet } from '../layout/RetreatActions';
 import { carriesUnusedProof } from '../../engine/daoInheritanceEngine';
 import { DaoGate } from '../layout/SingularityEntry';
 import { caveExpansionUnlocked, caveWondersUnlocked, pocketCoresUnlocked } from '../../engine/progressionUnlocks';
 import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprintAt, moveCaveFootprint, withPlacement } from '../../engine/caveFootprint';
 import { buildCaveCell } from '../../engine/caveBlueprint';
-import { caveBuildCost, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
+import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
+import { useShallow } from 'zustand/react/shallow';
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpCircle, Droplets, Gem, Grid2X2, Orbit, Plus, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
@@ -206,6 +210,7 @@ export function CavePanel() {
   const [buildingGroup, setBuildingGroup] = useState<CaveBuildingConfig['category']>('base');
   const [templatePreview, setTemplatePreview] = useState<CaveTemplateId | null>(null);
   const [drag, setDrag] = useState<ActiveDrag | null>(null);
+  const [dropRipple, setDropRipple] = useState<{ row: number; col: number; seq: number } | null>(null);
 
   const boardRef = useRef<HTMLDivElement>(null);
   const dockRef = useRef<HTMLDivElement>(null);
@@ -213,13 +218,30 @@ export function CavePanel() {
   const pendingRef = useRef<PendingDrag | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
   const suppressClickRef = useRef(false);
+  const rippleTimerRef = useRef<number | null>(null);
   const lastBuilding = useRef(state.selectedBuildingId ?? 'spirit_spring');
 
-  const rules = caveRules(state);
-  const cave = evaluateCaveGrid(state.caveGrid, rules);
+  function triggerDropRipple(pos: GridPosition) {
+    if (rippleTimerRef.current !== null) window.clearTimeout(rippleTimerRef.current);
+    setDropRipple({ row: pos.row, col: pos.col, seq: Date.now() });
+    rippleTimerRef.current = window.setTimeout(() => {
+      setDropRipple(null);
+      rippleTimerRef.current = null;
+    }, 950);
+  }
+
+  useEffect(() => () => {
+    if (rippleTimerRef.current !== null) window.clearTimeout(rippleTimerRef.current);
+  }, []);
+
+  const rules = useGameStore(useShallow(caveRules));
+  const cave = useMemo(() => evaluateCaveGrid(state.caveGrid, rules), [state.caveGrid, rules]);
   const boardSize = state.caveGrid.length;
   const buildSelection = !planting && pocketPlacement === null ? state.selectedBuildingId : null;
-  const placementHints = buildSelection && !templatePreview ? caveBestPlacements(state.caveGrid, buildSelection, rules) : [];
+  const placements = useMemo(() => buildSelection && !templatePreview
+    ? caveBestPlacements(state.caveGrid, buildSelection, rules, boardSize ** 2) : [],
+    [buildSelection, templatePreview, state.caveGrid, rules, boardSize]);
+  const placementHints = placements.slice(0, 3);
   const templates = sheet === 'cave:layout' || templatePreview
     ? (Object.keys(CAVE_TEMPLATES) as CaveTemplateId[]).filter((id) => sheet === 'cave:layout' || id === templatePreview)
       .map((id) => ({ id, ...CAVE_TEMPLATES[id], plan: planCaveTemplate(state, id) })) : [];
@@ -248,7 +270,7 @@ export function CavePanel() {
   }, [cave.formations]);
 
   const freeWonder = carriesUnusedProof(state, 'cave_world');
-  const buildingPrice = (id: string) => freeWonder && CAVE_BUILDING_MAP[id].footprint ? 0 : caveBuildCost(state, id);
+  const buildingPrice = (id: string) => caveBuildPayment(state, id, freeWonder && !!CAVE_BUILDING_MAP[id].footprint).stones;
   const canChooseBuilding = (id: string) => canBuildCaveBuilding(state, id) || freeWonder && !!CAVE_BUILDING_MAP[id].footprint;
   const dockBuildings = useMemo(
     () => CAVE_BUILDINGS.filter((b) => !b.blueprint || caveWondersUnlocked(state) &&
@@ -271,7 +293,7 @@ export function CavePanel() {
   const restoration = sheet === 'cave:blueprint' && canUseCaveBlueprint(state) ? planCaveRestoration(state) : null;
 
   // Keep latest state actions accessible to window pointer listeners without re-binding mid-drag.
-  const latestRef = useRef({ state, chooseBuildingSilent });
+  const latestRef = useRef({ state, chooseBuildingSilent, triggerDropRipple });
   function chooseBuildingSilent(id: string) {
     setTemplatePreview(null);
     lastBuilding.current = id;
@@ -279,7 +301,7 @@ export function CavePanel() {
     setPocketPlacement(null);
     state.selectBuilding(id);
   }
-  latestRef.current = { state, chooseBuildingSilent };
+  latestRef.current = { state, chooseBuildingSilent, triggerDropRipple };
 
   function computeHit(clientX: number, clientY: number, source: DragSource) {
     const boardRect = boardRef.current?.getBoundingClientRect();
@@ -374,14 +396,15 @@ export function CavePanel() {
 
       if (cancelled) return;
 
-      const { state: s, chooseBuildingSilent: selectB } = latestRef.current;
+      const { state: s, chooseBuildingSilent: selectB, triggerDropRipple: rippleAt } = latestRef.current;
       const { source } = activeDrag;
       const { target, overRecycle } = computeHit(event.clientX, event.clientY, source);
 
       if (source.kind === 'palette') {
         if (target && !s.caveGrid[target.row][target.col].buildingId) {
           if (s.placeCaveBuilding(target.row, target.col, source.buildingId)) {
-            inkSynth.playChime(4);
+            inkSynth.playChime(3);
+            rippleAt(target);
             selectB(source.buildingId);
             setSelected(target);
           }
@@ -394,8 +417,10 @@ export function CavePanel() {
       } else if (target && (target.row !== source.row || target.col !== source.col)) {
         const destination = caveOccupants(s.caveGrid).get(cavePositionKey(target));
         if (s.moveOrSwapCaveCell(source.row, source.col, target.row, target.col)) {
+          const landed = destination && !samePos(destination, source) ? destination : target;
           inkSynth.playChime(3);
-          setSelected(destination && !samePos(destination, source) ? destination : target);
+          rippleAt(landed);
+          setSelected(landed);
         }
       }
     }
@@ -504,8 +529,17 @@ export function CavePanel() {
   }, [cave, drag, hovered, occupied, pocketPlacement, planting, rules, selected, state]);
 
   const isFocusPos = (pos: GridPosition) => previewState.focusPositions.some((p) => samePos(p, pos));
-  const relations = previewState.summary.relations.filter(({ from, to }) => isFocusPos(from) || isFocusPos(to));
+  const baseRelationKeys = useMemo(
+    () => new Set(cave.relations.map(({ from, to, kind }) => `${from.row}-${from.col}-${to.row}-${to.col}-${kind}`)),
+    [cave.relations],
+  );
+  const allRelations = previewState.summary.relations;
+  const focusedRelations = allRelations.filter(({ from, to }) => isFocusPos(from) || isFocusPos(to));
   const cyclePoints = previewState.summary.cycle.map(({ row, col }) => `${col + 0.5},${row + 0.5}`).join(' ');
+  const leylineLevel = state.leylineLevel ?? 0;
+  const leylineCost = sinkLevelCost('leyline', leylineLevel);
+  const canUpgradeLeyline = state.realmIndex >= SINK_CURVES.leyline.realm &&
+    Number.isSafeInteger(leylineCost) && state.spiritStones >= leylineCost;
 
   // Next-level upgrade preview for currently open cell detail sheet
   const cellUpgradePreview = useMemo(() => {
@@ -585,7 +619,8 @@ export function CavePanel() {
       if (!planting || guided) {
         const buildId = state.selectedBuildingId ?? lastBuilding.current;
         if (buildId && state.placeCaveBuilding(row, col, buildId)) {
-          inkSynth.playChime(4);
+          inkSynth.playChime(3);
+          triggerDropRipple({ row, col });
         }
       }
       return;
@@ -599,6 +634,7 @@ export function CavePanel() {
   }
 
   const stageBanner = (() => {
+    const qiDelta = previewState.summary.totalQiPerSec - cave.totalQiPerSec;
     if (drag) {
       const b = CAVE_BUILDING_MAP[drag.source.buildingId];
       if (drag.source.kind === 'cell' && drag.overRecycle) {
@@ -613,7 +649,7 @@ export function CavePanel() {
       if (previewState.newlyActivated.length > 0) {
         return {
           tone: 'formation' as const,
-          text: `可成 · ${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}`,
+          text: `✦ 成【${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}】${Math.abs(qiDelta) >= 0.05 ? ` · 聚灵 ${signedGain(qiDelta)}/秒` : ''}`,
         };
       }
       if (previewState.brokenFormations.length > 0) {
@@ -625,32 +661,42 @@ export function CavePanel() {
       if (drag.source.kind === 'palette' && drag.target) {
         if (!previewState.isSimulated) return { tone: 'warn' as const, text: '此处余地不足' };
         if (b && state.spiritStones < buildingPrice(b.id)) return { tone: 'warn' as const, text: `灵石不足（需 ${buildingPrice(b.id)}）` };
-        return { tone: 'ready' as const, text: `松手建造 · ${b && formatNumber(buildingPrice(b.id))} 灵石` };
+        return {
+          tone: 'ready' as const,
+          text: `落此格 · 聚灵 ${signedGain(qiDelta)}/秒`,
+        };
       }
       if (drag.source.kind === 'cell') {
         const swapped = drag.target && occupied.has(cavePositionKey(drag.target)) &&
           !samePos(drag.target, drag.source);
+        if (drag.target && !previewState.isSimulated) return { tone: 'warn' as const, text: '此处无法换位' };
+        if (drag.target && Math.abs(qiDelta) >= 0.05) {
+          return { tone: 'ready' as const, text: `落此格 · 聚灵 ${signedGain(qiDelta)}/秒` };
+        }
         return {
           tone: 'ready' as const,
-          text: drag.target && !previewState.isSimulated ? '此处无法换位' : swapped ? '松手互换阵位' : '松手换位',
+          text: swapped ? '落此格 · 互换阵位' : '落此格 · 换位',
         };
       }
       return { tone: 'neutral' as const, text: '拖往阵盘空地' };
     }
+    if (dropRipple) return { tone: 'ready' as const, text: '阵脉已通 · 全阵聚灵 ' + formatNumber(cave.totalQiPerSec) + '/秒' };
     if (previewTemplate) return { tone: 'formation' as const, text: `预览 · ${previewTemplate.name}` };
     if (buildSelection && (previewState.isSimulated || placementHints.length > 0)) {
       const best = placementHints[0];
-      const qi = previewState.isSimulated ? previewState.summary.totalQiPerSec - cave.totalQiPerSec : best.qiDelta;
+      const qi = previewState.isSimulated ? qiDelta : best.qiDelta;
       const formation = previewState.isSimulated ? previewState.newlyActivated[0] : best.formations[0];
       return {
         tone: formation ? 'formation' as const : 'ready' as const,
-        text: `${previewState.isSimulated ? '落此' : '推荐位'} · 灵气 ${signedGain(qi)}/秒${formation ? ' · 成' + CAVE_FORMATIONS[formation].name : ''}`,
+        text: previewState.isSimulated
+          ? (formation ? `✦ 成【${CAVE_FORMATIONS[formation].name}】 · 聚灵 ${signedGain(qi)}/秒` : `落此格 · 聚灵 ${signedGain(qi)}/秒`)
+          : `推荐位 · 聚灵 ${signedGain(qi)}/秒${formation ? ` · ✦ 成【${CAVE_FORMATIONS[formation].name}】` : ''}`,
       };
     }
     if (previewState.newlyActivated.length > 0) {
       return {
         tone: 'formation' as const,
-        text: `可成 · ${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}`,
+        text: `✦ 成【${CAVE_FORMATIONS[previewState.newlyActivated[0]].name}】`,
       };
     }
     if (pocketPlacement !== null) return { tone: 'ready' as const, text: '点选空地嵌入掌中洞天核' };
@@ -679,9 +725,19 @@ export function CavePanel() {
       <div className="cave-toolset" ref={dockRef}>
         <div className="cave-dock-bar">
           <div className="cave-dock-actions">
+            <button
+              type="button"
+              className={`ink-action sink-level-btn ${canUpgradeLeyline ? 'has-upgrade-dot' : ''}`}
+              data-guide="leyline-sink"
+              aria-label={leylineLevel > 0 ? `地脉温养，当前第 ${leylineLevel} 重${canUpgradeLeyline ? '，可升级' : ''}` : `地脉温养${canUpgradeLeyline ? '，可升级' : ''}`}
+              onClick={() => openSheet('cave:leyline')}
+            >
+              {leylineLevel > 0 ? `地脉 · ${leylineLevel}重` : '地脉温养'}
+              {canUpgradeLeyline && <span className="sink-ready-dot is-jade" aria-hidden="true" />}
+            </button>
             {caveExpansionUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:expansion')}>{boardSize === 6 ? '六方' : '拓府'}</button>}
             {caveWondersUnlocked(state) && <button className="ink-action" onClick={() => openSheet('cave:wonders')}>奇观</button>}
-            <button type="button" className="ink-action" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
+            <button type="button" className="ink-action" data-guide="cave-seed" aria-pressed={planting} onClick={() => openSheet('cave:seeds')}>
               <Sprout size={14} aria-hidden="true" />种子
             </button>
             <button type="button" className="ink-action" onClick={() => openSheet('cave:layout')}>
@@ -748,7 +804,7 @@ export function CavePanel() {
           {stageBanner.text}
           {previewTemplate && <button type="button" className="ink-action" onClick={() => setTemplatePreview(null)}>结束预览</button>}
         </div>
-        <div ref={boardRef} className={`cave-board ${drag ? 'is-dragging' : ''}`} data-guide="cave-grid" tabIndex={-1} aria-label="五行阵盘">
+        <div ref={boardRef} className={`cave-board ${drag ? 'is-dragging' : ''} ${previewState.summary.hasFiveElementCycle ? 'has-cycle' : ''}`} data-guide="cave-grid" tabIndex={-1} aria-label="五行阵盘">
           <div className="cave-grid" style={{ gridTemplateRows: `repeat(${boardSize}, minmax(0, 1fr))`, gridTemplateColumns: `repeat(${boardSize}, minmax(0, 1fr))` }}>
             {state.caveGrid.flat().map((cell) => {
               const { row, col } = cell;
@@ -772,12 +828,20 @@ export function CavePanel() {
               const isDragOrigin = drag?.source.kind === 'cell' && samePos(drag.source, cell);
               const isDragTarget = !!drag && !drag.overRecycle && samePos(drag.target, cell);
               const isInvalidDrop = isDragTarget && !previewState.isSimulated;
-              const relation = relations.find(({ from, to }) => !isFocusPos(cell) &&
+              const hasRipple = !!dropRipple && dropRipple.row === row && dropRipple.col === col;
+              const relation = focusedRelations.find(({ from, to }) => !isFocusPos(cell) &&
                 ((from.row === row && from.col === col) || (to.row === row && to.col === col)));
-              const tileBg = element && secondaryElement
-                ? `linear-gradient(135deg, ${element.bg} 0%, ${secondaryElement.bg} 100%)`
-                : element?.bg ?? leyMeta?.bg;
+              const tileBg = building
+                ? (element && secondaryElement
+                  ? `linear-gradient(145deg, ${element.bg} 0%, ${secondaryElement.bg} 55%, rgba(14, 23, 28, 0.88) 100%)`
+                  : element
+                    ? `linear-gradient(155deg, ${element.bg} 0%, rgba(14, 23, 28, 0.88) 100%)`
+                    : undefined)
+                : leyMeta
+                  ? `radial-gradient(circle at 50% 50%, ${leyMeta.bg} 0%, rgba(12, 21, 25, 0.42) 82%)`
+                  : undefined;
 
+              const yieldHere = placements.find(entry => samePos(entry, cell));
               const hint = placementHints.find((entry) => samePos(entry, cell));
               const formationHint = hint?.formations[0];
               const hintLabel = formationHint ? `成·${FORMATION_SHORT[formationHint]}` : '荐';
@@ -788,7 +852,9 @@ export function CavePanel() {
                   data-placement={formationHint ? 'formation' : hint ? 'generate' : undefined}
                   data-leyline={leyline?.kind}
                   className={[
-                    'cave-tile', footprint ? 'cave-wonder-tile' : '',
+                    'cave-tile',
+                    building ? 'has-building' : leyMeta ? 'is-leyline-empty' : 'is-empty',
+                    footprint ? 'cave-wonder-tile' : '',
                     isFocusPos(cell) ? 'is-active' : '',
                     relation?.kind ?? '',
                     inCycle ? 'in-cycle' : '',
@@ -804,6 +870,7 @@ export function CavePanel() {
                   onPointerEnter={() => { if (!dragRef.current) setHovered(cell); }}
                   onPointerLeave={() => { if (!dragRef.current) setHovered(null); }}
                 >
+                  {hasRipple && <span key={dropRipple.seq} className="cave-drop-ripple" aria-hidden="true" />}
                   {leyMeta && (
                     <span className={`cave-leyline-mark ${building ? 'is-occupied' : ''}`}
                       style={{ color: leyMeta.color }} aria-hidden="true">
@@ -835,6 +902,7 @@ export function CavePanel() {
                       <Plus size={16} className="cave-empty-mark" aria-hidden="true" />
                     ) : null}
 
+                    {yieldHere && !building && <span className="placement-rate">{signedGain(yieldHere.qiDelta)}</span>}
                     {hint && <span className="cave-placement-hint" aria-hidden="true">{hintLabel}</span>}
                     {element && (
                       <span className="cave-element" style={{ color: element.color }}>
@@ -869,19 +937,31 @@ export function CavePanel() {
             ))}
           </div>
           <svg viewBox={`0 0 ${boardSize} ${boardSize}`} preserveAspectRatio="none" className="cave-links" aria-hidden="true">
-            {cyclePoints && <><polygon points={cyclePoints} className="cave-cycle-base" /><polygon points={cyclePoints} className="cave-cycle-flow" /></>}
-            {relations.map(({ from, to, kind }) => {
+            {cyclePoints && (
+              <>
+                <polygon points={cyclePoints} className="cave-cycle-base" />
+                <polygon points={cyclePoints} className="cave-cycle-flow" />
+              </>
+            )}
+            {allRelations.map(({ from, to, kind }) => {
+              const key = `${from.row}-${from.col}-${to.row}-${to.col}-${kind}`;
+              const isPreview = previewState.isSimulated && !baseRelationKeys.has(key);
+              const isFocused = isFocusPos(from) || isFocusPos(to);
               const dx = to.col - from.col;
               const dy = to.row - from.row;
-              const x = from.col + 0.5;
-              const y = from.row + 0.5;
-              const tipX = x + dx * 0.67;
-              const tipY = y + dy * 0.67;
-              const tailX = tipX - dx * 0.07;
-              const tailY = tipY - dy * 0.07;
+              const sx = from.col + 0.5 + dx * 0.22;
+              const sy = from.row + 0.5 + dy * 0.22;
+              const ex = from.col + 0.5 + dx * 0.78;
+              const ey = from.row + 0.5 + dy * 0.78;
+              const d = `M${sx} ${sy} L${ex} ${ey}`;
+              const isPositive = kind === 'generate' || kind === 'resonate';
               return (
-                <path key={`${from.row}-${from.col}-${to.row}-${to.col}-${kind}`} className={kind}
-                  d={`M${x + dx * 0.31} ${y + dy * 0.31} L${tipX} ${tipY} M${tailX + dy * 0.04} ${tailY + dx * 0.04} L${tipX} ${tipY} L${tailX - dy * 0.04} ${tailY - dx * 0.04}`} />
+                <g key={key} className={`cave-vein is-${kind} ${isPreview ? 'is-preview' : ''} ${isFocused ? 'is-focused' : ''}`}>
+                  <path className={`cave-vein-base ${kind}`} d={d} />
+                  {isPositive && <path className={`cave-vein-flow ${kind}`} d={d} pathLength={10} />}
+                  <circle cx={sx} cy={sy} r="0.042" className={`cave-vein-node ${kind}`} />
+                  <circle cx={ex} cy={ey} r="0.042" className={`cave-vein-node ${kind}`} />
+                </g>
               );
             })}
           </svg>
@@ -908,15 +988,16 @@ export function CavePanel() {
       )}
 
       {/* Building catalog detail sheet (preserves cave-building-* quest guides) */}
+      {sheet === 'cave:leyline' && <LevelSinkSheet id="leyline" sheet={sheet} />}
       {sheet === 'cave:expansion' && caveExpansionUnlocked(state) && <InkSheet id="cave:expansion" title={roomTitle} eyebrow="五方洞府">
         {boardSize < CAVE_EXPANSION.size ? <>
           <p>向东开一列，向南开一行。原有阵位仍在原处。</p>
           <p>金丹大道 · {formatNumber(CAVE_EXPANSION.stones)} 灵石 · {formatNumber(CAVE_EXPANSION.qi)} 灵气</p>
-          <button className="ink-primary" disabled={!canExpandCave(state)} onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
+          <button className="ink-primary" data-guide="cave-expansion" disabled={!canExpandCave(state)} onClick={() => { if (state.expandCave()) closeSheet(); }}>拓为六方阵盘</button>
         </> : <p>六方阵盘已成。</p>}
       </InkSheet>}
       {sheet === 'cave:wonders' && caveWondersUnlocked(state) && <InkSheet id="cave:wonders" title="洞府奇观">
-        <div className="tile-grid">
+        <div className="tile-grid" data-guide="cave-wonders">
           {WONDER_IDS.map((id) => {
             const building = CAVE_BUILDING_MAP[id];
             const owned = canChooseBuilding(id);
@@ -937,7 +1018,7 @@ export function CavePanel() {
             {buildingDetail.footprint && <p>图纸见于{WONDER_SOURCES[buildingDetail.id as keyof typeof WONDER_SOURCES]}。</p>}
           </SheetItem>
           <dl className="sheet-metrics">
-            <div><dt>造价</dt><dd>{freeWonder && buildingDetail.footprint ? '真证免灵石' : `${caveBuildCost(state, buildingDetail.id)} 灵石`}</dd></div>
+            <div><dt>造价</dt><dd>{freeWonder && buildingDetail.footprint ? '真证免灵石' : `${buildingPrice(buildingDetail.id)} 灵石实付`}</dd></div>
             <div><dt>聚灵</dt><dd>+{buildingDetail.baseQiPerSec}/秒</dd></div>
             <div><dt>温养神识</dt><dd>+{buildingDetail.baseSpiritPerSec}/秒</dd></div>
             {buildingDetail.baseStonesPerSec && <div><dt>产灵石</dt><dd>+{buildingDetail.baseStonesPerSec}/秒</dd></div>}
@@ -1119,7 +1200,7 @@ export function CavePanel() {
         <InkSheet id="cave:layout" title="阵法参谋" eyebrow={`已激活 ${cave.formations.length} / 7 阵`} wide>
           {!caveWondersUnlocked(state) ? <DaoGate id="cave_world" tier={1} />
             : state.realmIndex >= 4 && !caveExpansionUnlocked(state) ? <DaoGate id="cave_world" tier={2} /> : null}
-          <div className="cave-advisor-list">
+          <div className="cave-advisor-list" data-guide="cave-layout">
             {templates.map(({ id, name, purpose, plan }) => {
               const gain = plan.gain;
               const missing = new Map<string, number>();

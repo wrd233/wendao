@@ -1,15 +1,19 @@
 import { alchemyTrialUnlocked } from './progressionUnlocks';
 import { recordDaoActivity, verifyDaoClue } from './daoLadderEngine';
-import { doctrineCost } from '../data/singularities';
+import { doctrineCost, singularityActive } from '../data/singularities';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { schoolRankScale } from '../data/schools';
 import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
+import { CAVE_FORMATIONS } from '../data/formations';
+import { REALMS } from '../data/realms';
 import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/game';
-import { hasTalent } from './talentEngine';
-import type { CaveEvalSummary } from './caveGrid';
+import { goldenPill, hasTalent } from './talentEngine';
+import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { hasKarmaClear } from '../data/karmaRealms';
+import { retreatQiAllowance, spiritRecovery } from './progressionEngine';
+import { pillMultiplier } from './trialEngine';
 
 export const SUPPRESSION_THRESHOLD = 74;
 const EXPERIMENT_SPIRIT_COST = 32;
@@ -64,7 +68,26 @@ export function alchemyPlan(recipe: PillConfig, fire: FireMode, quality: number,
   };
 }
 
+export const warmSeconds = (speed = 1, rate = 1) => Math.max(95, 105 / speed) / rate;
+
+export function furnaceStock(recipe: PillConfig, herbs: GameState['herbs'], saveHerb = false, fire?: SpiritFireId, deep = 1) {
+  const materials = alchemyMaterials(recipe, saveHerb, fire, deep);
+  const missing = materials.filter(([id, cost]) => (herbs[id] ?? 0) < cost);
+  const batches = missing.length ? 0 : Math.min(...materials.map(([id, cost]) =>
+    keepsMain(recipe, id, saveHerb, fire) ? Infinity : Math.floor(herbs[id] / cost)));
+  return { batches, missing };
+}
+
+const keepsMain = (recipe: PillConfig, id: string, saveHerb: boolean, fire?: SpiritFireId) =>
+  indexOfMain(recipe) === id && recipe.ingredients[id] === 1 && saveHerb && fire !== 'moon';
+
 const indexOfMain = (recipe: PillConfig) => Object.keys(recipe.ingredients)[0];
+
+// A warm batch already paid its ingredients. Hand firing starts a fresh
+// timing window with the original recipe and fire, never a second debit.
+export function takeOverWarmBatch(batch: AlchemyBatch, quality: number, cave: CaveEvalSummary, speed: number) {
+  return batch.autoWarm ? alchemyPlan(PILL_MAP[batch.recipeId], batch.fireMode, quality, cave, speed) : null;
+}
 
 export function startAlchemyBatch(
   recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
@@ -73,7 +96,7 @@ export function startAlchemyBatch(
   if (!hasIngredients(recipe, herbs, saveHerb, spiritFire, deepMaterials)) return null;
   const stock = { ...herbs };
   for (const [id, count] of alchemyMaterials(recipe, saveHerb, spiritFire, deepMaterials)) {
-    const savedSingle = indexOfMain(recipe) === id && recipe.ingredients[id] === 1 && saveHerb && spiritFire !== 'moon';
+    const savedSingle = keepsMain(recipe, id, saveHerb, spiritFire);
     stock[id] -= savedSingle ? 0 : count;
   }
   return { batch: alchemyPlan(recipe, fire, quality, cave, speed, spiritFire), herbs: stock };
@@ -204,10 +227,11 @@ export function manualAlchemyProof(state: GameState, batch: AlchemyBatch, result
   return recordAlchemyProof(state, [{ ...result, manualGold, fireProof, experiment: batch.experiment }]);
 }
 
-export function alchemyTravelClues(state: GameState, harvests: number, trips: number, random = Math.random) {
+export function alchemyTravelClues(state: GameState, harvests: number, trips: number, random = Math.random, clueRate = 1) {
   let next = state;
-  for (let i = 0; i < Math.min(harvests, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'cave' }], random) };
-  for (let i = 0; i < Math.min(trips, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'clones' }], random) };
+  const clueRandom = clueRate === 1 ? random : () => random() / clueRate;
+  for (let i = 0; i < Math.min(harvests, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'cave' }], clueRandom) };
+  for (let i = 0; i < Math.min(trips, 4); i++) next = { ...next, ...recordDaoActivity(next, 'alchemy_sage', [{ source: 'clones' }], clueRandom) };
   return { daoClues: next.daoClues, daoPity: next.daoPity };
 }
 
@@ -261,10 +285,12 @@ export interface FurnaceConditions {
   autoGuard: boolean;
   seconds: number;
   spiritRate: number;
+  spiritReference: number;
   heatRelief?: number;
   quality: number;
   cave: CaveEvalSummary;
   speed?: number;
+  autoWarmRate?: number;
   spiritFire?: SpiritFireId;
   bonusPills?: number;
   privileges?: ReturnType<typeof alchemyPrivileges>;
@@ -277,10 +303,12 @@ interface FurnaceOutput extends AlchemyResult {
   missedTrial?: true;
 }
 
-function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, heatRelief: number): number | null {
+function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rate: number, reference: number, heatRelief: number): number | null {
   const cost = suppressionCost(batch);
-  if (spirit < cost && rate <= 0) return null;
-  const first = spirit >= cost ? 0 : (cost - spirit) / rate;
+  const need = Math.max(0, cost - spirit);
+  if (need > 0 && rate <= 0) return null;
+  const full = Math.min(need, Math.max(0, 2.5 * reference - spirit));
+  const first = need === 0 ? 0 : (full + 4 * (need - full)) / rate;
   const end = Math.min(seconds, batch.durationSec - batch.elapsedSec);
   // Sample the real danger curve inside this interval, including when an offline step crosses the window.
   for (let time = first; time <= end && batch.elapsedSec + time < batch.durationSec; time = Math.min(end, time + .02)) {
@@ -295,8 +323,84 @@ export function canAutoWarm(alchemy: GameState['alchemy'], spiritFire?: SpiritFi
   return alchemy.fireMode === 'gentle' && !spiritFire && !recipe.hidden && !recipe.battleOnly;
 }
 
+const PLAIN_PILL_QI_SHARE: Readonly<Record<string, number>> = {
+  qi_gathering_pill: 0.0004,
+  toxic_fiend_pill: 0.0004,
+  star_breakthrough_pill: 0.002,
+  hidden_crimson_light: 0.0025,
+  hidden_void_bloom: 0.0035,
+};
+
+export interface PillConsumePreview {
+  baseQiTotal: number;
+  scaledBonus: number;
+  uncappedScaledBonus: number;
+  totalQi: number;
+  totalSpirit: number;
+  toxicityDelta: number;
+  nextToxicity: number;
+  combinedUsed: number;
+  remainingAllowance: number;
+  realmQiReq: number;
+  manualShare: number;
+  combinedShare: number;
+}
+
+export function pillManualQiShare(pillId: string): number {
+  const pill = PILL_MAP[pillId];
+  if (!pill || pill.isWaste || pill.battleOnly || !(pill.effects.qiGain ?? 0)) return 0;
+  if (pill.potency) return pillId.endsWith('_celestial') ? 0.022 : 0.015;
+  const baseId = pillId.replace(/_(fine|exquisite|celestial)$/, '');
+  return PLAIN_PILL_QI_SHARE[baseId] ?? 0.0004;
+}
+
+export function evaluatePillConsume(state: GameState, pillId: string, count = 1, options?: { ignoreInventory?: boolean }): PillConsumePreview | null {
+  const pill = PILL_MAP[pillId];
+  if (!pill || pill.battleOnly) return null;
+  const requested = Math.max(0, Math.floor(count));
+  const amount = options?.ignoreInventory ? requested : Math.min(requested, state.pills[pillId] ?? 0);
+  if (!amount) return null;
+
+  const effectiveness = pillMultiplier(state) * (pill.potency ?? 1);
+  const rawTox = pill.effects.toxicityDelta === undefined ? pill.baseToxicity : pill.effects.toxicityDelta * effectiveness;
+  const wastePotency = pill.isWaste && evaluateGameCave(state).formations.some(({ id }) => id === 'reverse_bane')
+    ? CAVE_FORMATIONS.reverse_bane.wastePotencyMultiplier : 1;
+  const appliedToxPerPill = (goldenPill(state) && !singularityActive(state, 'alchemy_sage') ? Math.min(0, rawTox) : rawTox) * wastePotency;
+  const toxicityDelta = appliedToxPerPill * amount;
+  const nextToxicity = Math.max(0, state.pillToxicity + toxicityDelta);
+
+  const baseId = pillId.replace(/_(fine|exquisite|celestial)$/, '');
+  const realmQiReq = REALMS[state.realmIndex].breakthroughReq.qi;
+  const baseQi = baseId === 'qi_gathering_pill' ? Math.min(1800, .00012 * realmQiReq) : pill.effects.qiGain ?? 0;
+  const baseQiTotal = baseQi * amount * effectiveness;
+
+  const combinedUsed = pill.potency ? Math.min(amount, state.combinedFinePills[pillId] ?? 0) : 0;
+  const manualShare = pillManualQiShare(pillId);
+  const combinedShare = pill.potency && baseQi > 0 ? 0.005 : 0;
+  const uncappedScaledBonus = baseQi > 0 && !pill.isWaste
+    ? realmQiReq * (combinedShare * combinedUsed + manualShare * (amount - combinedUsed))
+    : 0;
+  const remainingAllowance = Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi);
+  const scaledBonus = Math.min(uncappedScaledBonus, remainingAllowance);
+
+  return {
+    baseQiTotal,
+    scaledBonus,
+    uncappedScaledBonus,
+    totalQi: baseQiTotal + scaledBonus,
+    totalSpirit: (pill.effects.spiritGain ?? 0) * amount * effectiveness,
+    toxicityDelta,
+    nextToxicity,
+    combinedUsed,
+    remainingAllowance,
+    realmQiReq,
+    manualShare,
+    combinedShare,
+  };
+}
+
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
-  const { enabled, autoGuard, spiritRate, heatRelief = 0, quality, cave, speed, bonusPills, privileges } = conditions;
+  const { enabled, autoGuard, spiritRate, spiritReference, heatRelief = 0, quality, cave, speed, bonusPills, privileges } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
@@ -308,20 +412,20 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     if (!batch && current.autoCraft && canAutoWarm(current, conditions.spiritFire)) {
       const started = startAlchemyBatch(PILL_MAP[current.selectedRecipeId], 'gentle', next.herbs, quality, cave, speed, privileges?.saveHerb);
       if (started) {
-        batch = { ...started.batch, failChance: 0, corrupted: false, autoWarm: true };
+        batch = { ...started.batch, durationSec: warmSeconds(speed, conditions.autoWarmRate), failChance: 0, corrupted: false, autoWarm: true };
         next = { ...next, herbs: started.herbs };
       }
     }
     if (!batch) break;
 
-    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial ? nextGuardTime(batch, seconds, spirit, spiritRate, heatRelief) : null;
+    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial
+      ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritReference, heatRelief) : null;
     const advanced = guardAt === null
       ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
       : { batch: null, result: suppressedAlchemyResult(batch, bonusPills, cave.extraWastePills, random, privileges?.firePower, privileges?.celestialRate),
         remainingSec: seconds - guardAt };
-    spirit = guardAt === null
-      ? spirit + (seconds - advanced.remainingSec) * spiritRate
-      : Math.max(0, spirit + guardAt * spiritRate - suppressionCost(batch));
+    spirit += spiritRecovery(spirit, spiritReference, spiritRate, seconds - advanced.remainingSec);
+    if (guardAt !== null) spirit = Math.max(0, spirit - suppressionCost(batch));
     next = { ...next, alchemy: { ...next.alchemy, batch: advanced.batch } };
     if (advanced.result) {
       const result = purifyAlchemyResult(advanced.result, privileges?.purifyWaste);
@@ -332,5 +436,5 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: spirit + seconds * spiritRate }, produced };
+  return { state: { ...next, spirit: spirit + spiritRecovery(spirit, spiritReference, spiritRate, seconds) }, produced };
 }
