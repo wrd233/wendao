@@ -1,3 +1,4 @@
+import { nextSecondQi } from './progressionEngine';
 import { HERB_MAP } from '../data/herbs';
 import { FIRE_MODES, PILL_MAP } from '../data/pills';
 import type { GameState, SystemId } from '../types/game';
@@ -31,7 +32,7 @@ export function specialtyInventory(state: GameState, stats: DerivedStats, cave: 
   const card = (name: string, count: number, source: string, usage: string, jump: SystemId, rate: number) =>
     ({ name, count, source, usage, jump: open(jump) ? jump : undefined, rate });
   return [
-    card('灵气', state.qi, '吐纳与洞府聚灵', '冲穴、破境与阵盘升阶', 'meridian', stats.qiPerSec * (state.timeWarpRemainingSec > 0 ? 5 : 1)),
+    card('灵气', state.qi, '吐纳与洞府聚灵', '冲穴、破境与阵盘升阶', 'meridian', nextSecondQi(state, stats.qiPerSec)),
     ...((open('combat') || state.spiritStones > 0 || state.realmIndex >= 1) ?
       [card('灵石', state.spiritStones, '锁妖塔与洞府产石', open('market') ? '兴建洞府或购入仙坊奇货' : open('cave') ? '兴建洞府' : '备作筑基所需', open('market') ? 'market' : open('cave') ? 'cave' : 'combat', tower.stones + cavePaid)] : []),
     ...(open('cave') ? [card('灵草', total(state.herbs), '灵田收成与塔中挂机', open('alchemy') ? '入炉炼丹' : '预备炼丹材料',

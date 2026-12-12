@@ -70,6 +70,7 @@ describe('九霄飞升与纪元', () => {
     expect(state.immortalSource).toBeGreaterThan(30);
     expect(state.pocketCores).toHaveLength(1);
     expect(state.pocketCores[0]).toMatchObject({ id: 2, generation: 1 });
+    expect(state.ascensionResult?.inheritance).toBe('第 1 代洞天核');
     expect(state.pocketCores[0].qiPerSec).toBeLessThan(850);
     expect(state.caveGrid.flat().every((cell) => !cell.buildingId)).toBe(true);
     expect(state.discoveredCodex).toContain(ASCENSION_CODEX_ID);

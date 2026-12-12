@@ -144,3 +144,16 @@ describe('一屏场景与聚光灯', () => {
     ]);
   });
 });
+
+it('宗道实证先派闲置分身，再按回信和求援状态引路', () => {
+  const state = { ...createInitialState(), realmIndex: 6 };
+  const target = () => daoProofRoute(state, 'sect_court', { action: 'letter', jumpSystem: 'clones', label: '实证' });
+  state.clones.slots[0].job = 'tower';
+  expect(sheetForGuide(target())).toBe('clones:job:1');
+  state.clones.slots[1].job = 'travel';
+  expect(target().anchor).toBe('journey-wait');
+  state.clones.notices.push({ serial: 1, eventId: 'robber_pass' });
+  expect(target().anchor).toBe('journey-letter');
+  state.rescueEvent = { source: 'clones', serial: 1 };
+  expect(target().anchor).toBe('clone-rescue');
+});

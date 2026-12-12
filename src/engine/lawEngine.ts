@@ -66,9 +66,13 @@ export function learnLaw(state: LawState, id: string): Partial<LawState> | null 
   return { daoEssence: state.daoEssence - LAW_MAP[id].cost, learnedLaws: [...state.learnedLaws, id], equippedLaws };
 }
 
-export function toggleLaw(state: LawState, id: string): Pick<LawState, 'equippedLaws'> | null {
+export function toggleLaw(state: LawState, id: string, replace?: string): Pick<LawState, 'equippedLaws'> | null {
   if (lawSlots(state) === 0 || !state.learnedLaws.includes(id) || !Object.hasOwn(LAW_MAP, id)) return null;
   const equipped = activeLaws(state).map((law) => law.id);
+  if (replace) {
+    if (equipped.includes(id) || !equipped.includes(replace)) return null;
+    return { equippedLaws: equipped.map(current => current === replace ? id : current) };
+  }
   if (equipped.includes(id)) return { equippedLaws: equipped.filter((entry) => entry !== id) };
   return equipped.length < lawSlots(state) ? { equippedLaws: [...equipped, id] } : null;
 }

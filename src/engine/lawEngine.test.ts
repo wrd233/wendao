@@ -129,3 +129,13 @@ it('五行倒悬织入后仍待印证，洞府相克共鸣却可证成破境真�
   const result = calculateOfflineProgress(state, 600, () => .5);
   expect([state.daoEvidence.verifiedLaws, result.nextState.daoEvidence?.verifiedLaws]).toEqual([undefined, ['inverted_elements']]);
 });
+
+it('满槽换法保持另一槽、不耗道韵，拒绝重复和无效替换', () => {
+  const state = { ...createInitialState(), realmIndex: CONCORD_REALM_INDEX, daoEssence: 99,
+    learnedLaws: ['reverse_venom', 'inverted_elements', 'double_pupil'],
+    equippedLaws: ['reverse_venom', 'inverted_elements'] };
+  expect(toggleLaw(state, 'double_pupil', 'reverse_venom')).toEqual({ equippedLaws: ['double_pupil', 'inverted_elements'] });
+  expect(toggleLaw(state, 'inverted_elements', 'reverse_venom')).toBeNull();
+  expect(toggleLaw(state, 'double_pupil', 'life_guard')).toBeNull();
+  expect(toggleLaw(state, 'life_guard', 'reverse_venom')).toBeNull();
+});

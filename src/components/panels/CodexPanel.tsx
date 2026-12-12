@@ -33,7 +33,7 @@ import type { CodexEntryConfig, GameState } from '../../types/game';
 import type { StatId } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
-import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { archetypeTones, herbGlyph, relicGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, RANK_NAMES, SheetItem } from '../visuals/ItemTile';
@@ -213,10 +213,10 @@ function TowerChronicles() {
 
 export function CodexPanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
-  const [mode, setMode] = useState<CodexMode>('encyclopedia');
-  const [volume, setVolume] = useState<CodexEntryConfig['category']>('herb');
-  const [showMissing, setShowMissing] = useState(true);
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
+  const [mode, setMode] = useViewSelection<CodexMode>('codex-mode', 'encyclopedia');
+  const [volume, setVolume] = useViewSelection<CodexEntryConfig['category']>('codex-volume', 'herb');
+  const [showMissing, setShowMissing] = useViewSelection('codex-missing', true);
 
   useEffect(() => {
     if (guide?.anchor === 'codex-curios' && curioRackUnlocked(state)) setMode('cabinet');
@@ -242,6 +242,11 @@ export function CodexPanel() {
   const resonanceIdSet = new Set(resonances.map((r) => r.id));
 
   const selectedEntry = sheet?.startsWith('codex:entry:') ? CODEX_MAP[sheet.slice('codex:entry:'.length)] : undefined;
+  const destination = selectedEntry && ({
+    herb: 'cave', recipe: 'alchemy', law: 'laws', relic: 'gear', technique: 'gear',
+    trial: 'prestige', upper: 'prestige', event: 'clones',
+  } as const)[selectedEntry.category];
+
   const selectedCurio = sheet?.startsWith('codex:curio:') ? CURIO_MAP[sheet.slice('codex:curio:'.length) as CurioId] : undefined;
   const selectedRecipe = sheet?.startsWith('codex:recipe:')
     ? SYNTHESIS_MAP[sheet.slice('codex:recipe:'.length) as SynthesisRecipeId]
@@ -266,7 +271,7 @@ export function CodexPanel() {
       tools={
         <>
           {mode === 'encyclopedia' && missingEntries.length > 0 && discoveredEntries.length > 0 && (
-            <button type="button" className="ink-action" aria-pressed={showMissing} onClick={() => setShowMissing((v) => !v)}>
+            <button type="button" className="ink-action" aria-pressed={showMissing} onClick={() => setShowMissing(!showMissing)}>
               <Eye size={14} aria-hidden="true" />{showMissing ? '收起未录' : `未录 (${missingEntries.length})`}
             </button>
           )}
@@ -437,6 +442,8 @@ export function CodexPanel() {
             <p>{discoveredSet.has(selectedEntry.id) ? selectedEntry.description : selectedEntry.acquisition ?? '有缘可遇。'}</p>
           </SheetItem>
           {discoveredSet.has(selectedEntry.id) && selectedEntry.acquisition && <p>出处 · {selectedEntry.acquisition}</p>}
+          {destination && state.unlockedSystems.includes(destination) && <button className="ink-action"
+            onClick={() => navigateTo(destination)}>前往{{ cave: '洞府', alchemy: '丹房', laws: '法则星盘', gear: '藏剑阁', prestige: '轮回飞升', clones: '分身' }[destination]}</button>}
         </InkSheet>
       )}
 

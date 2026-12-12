@@ -279,7 +279,8 @@ export function TalentsPanel() {
                   ? `${getRealmByIndex(node.minRealm).name}启`
                   : sealed
                     ? '已封缄'
-                    : getRealmByIndex(node.minRealm).name;
+                    : status === 'points' ? `缺 ${node.cost - state.talentPoints} 点`
+                    : node.requires ? `先点${TALENT_MAP[node.requires].name}` : '查看前置';
             return (
               <button
                 key={node.id}

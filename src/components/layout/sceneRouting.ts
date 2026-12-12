@@ -14,7 +14,7 @@ import { daoClueText } from '../../engine/daoLadderEngine';
 import { activeLaws, nextWeavableLaw } from '../../engine/lawEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { alchemyExperimentsUnlocked } from '../../engine/progressionUnlocks';
-import { mainQuestStepRoute, type QuestRoute } from '../../engine/questEngine';
+import { cloneRoute, mainQuestStepRoute, type QuestRoute } from '../../engine/questEngine';
 import { availableVein } from '../../engine/sectEngine';
 import type { DaoClue, GameState, SingularityId, SystemId } from '../../types/game';
 
@@ -252,9 +252,9 @@ export function daoProofRoute(state: GameState, dao: SingularityId, { action, la
     }
     case 'sect_court': {
       if (targetSystem === 'clones') {
-        return action === 'letter'
-          ? guide('clones', 'journey-letter', '打开游历信札裁定', '在「游历信札」点未读信札完成裁定')
-          : guide('clones', 'clone-job-0', '派遣分身扫塔或守炉', '点分身选【扫荡锁妖塔】或【照看丹炉】完成回报');
+        if (action === 'letter') return cloneRoute(state, true);
+        const slot = cloneRoute(state).anchor;
+        return guide('clones', slot, '派遣分身扫塔或守炉', '选【常驻锁妖塔】或【坐镇丹房】，等一次回报');
       }
       if (!state.sect.name) return guide('sect', 'sect-found', '开山立宗', '输入山门名号后点【开山立宗】');
       if (action === 'tournament') return guide('sect', 'sect-tournament', '报名九州宗门大比', '备齐首席与 3 名空闲弟子，在「九州宗门大比」点【报名八强】');
@@ -268,13 +268,13 @@ export function daoProofRoute(state: GameState, dao: SingularityId, { action, la
         const pick = state.sect.disciples.find(({ id }) => !state.sectTeaching[id]?.art || !state.sectTeaching[id]?.relicId) ?? state.sect.disciples[0];
         return guide('sect', `sect-disciple-${pick.id}`, '为弟子授业赐宝或任首席', '展开【授业】【赐宝】配齐功法法宝，或点【任命亲传护法】');
       }
-      if (action === 'disciple') {
-        return guide('sect', 'sect-recruit', '在弟子堂招徒分派岗位', '点【招纳弟子】招人，再点弟子卡片分配四职与【醍醐灌顶】');
+      if (action === 'disciple' || action === 'teach') {
+        return guide('sect', 'sect-recruit', '在弟子堂招徒分派岗位', '点【收为真传】招人，再点弟子卡片分配四职与【醍醐灌顶】');
       }
       const nextVein = SPIRIT_VEINS.find(({ id }) => availableVein(state, id));
       return nextVein
         ? guide('sect', `sect-node-${nextVein.id}`, `点选${VEIN_MAP[nextVein.id].name}夺脉`, `点击地图「${VEIN_MAP[nextVein.id].name}」，选【亲临夺脉】手打或【遣徒出征】`)
-        : guide('sect', 'sect-map', '在九州灵脉版图夺脉', '点击地图上待夺灵脉，点【亲临夺脉】手打 60 秒夺脉战');
+        : guide('sect', 'sect-map', '在九州灵脉版图夺脉', '点击地图上待夺灵脉，点【亲临夺脉】率军出战');
     }
   }
 }
@@ -289,7 +289,7 @@ export function storyGoalRoute(state: GameState, goalId: StoryGoal): QuestRoute 
       const first = state.sect.disciples[0];
       return first
         ? guide('sect', `sect-disciple-${first.id}`, '任命一位亲传大弟子', '在弟子详情点【任命亲传护法】')
-        : guide('sect', 'sect-recruit', '先招弟子再任亲传', '先点【招纳弟子】，再点开弟子点【任命亲传护法】');
+        : guide('sect', 'sect-recruit', '先招弟子再任亲传', '先点【收为真传】，再点开弟子点【任命亲传护法】');
     }
     case 'star_home':
       return guide('talents', 'nascent-first-star', '点亮八枚问道星印', '在「问道星盘」点亮可参悟星印，点【参悟点亮】');
@@ -333,7 +333,7 @@ export function sideQuestRoute(state: GameState, metric: SideMetric): QuestRoute
     case 'curios':
       return guide('codex', 'codex-curios', '在洞天博古架收集与陈列奇珍', '在「洞天博古架」点未藏奇珍查出处，已得奇珍点【移入博古架】');
     case 'disciples':
-      return guide('sect', 'sect-recruit', '在弟子堂招纳宗门弟子', '在「宗门弟子」点【招纳弟子】扩充门人');
+      return guide('sect', 'sect-recruit', '在弟子堂招纳宗门弟子', '在「宗门弟子」点【收为真传】扩充门人');
     case 'meridians':
       return guide('meridian', 'meridian-map', '在经脉周天图贯通穴位', '在「经脉周天图」点亮可冲穴位，筑基/金丹切【十二正经】【奇经八脉】');
     case 'veins':
@@ -351,19 +351,19 @@ export function sideQuestRoute(state: GameState, metric: SideMetric): QuestRoute
 }
 
 export function attentionShortcutRoute(item: AttentionItem): QuestRoute {
-  if (item.system === 'prestige' && item.label === '可飞升') {
+  if (item.system === 'prestige' && item.action === 'ascend') {
     return guide('prestige', 'ascend-start', '选纪元传承，叩仙门', '点【选择纪元传承】选定传承后，点【引九霄仙劫】飞升');
   }
-  if (item.system === 'prestige' && item.label === '待选先天命格') {
+  if (item.system === 'prestige' && item.action === 'destiny') {
     return guide('prestige', 'destiny-choice', '先选本世先天命格', '在「轮回台」三选一挑定【先天命格】与【本世道途】');
   }
-  if (item.system === 'sect' && item.label === '可法相降临') {
+  if (item.system === 'sect' && item.action === 'manifest') {
     return guide('sect', 'sect-manifest', '唤法相降临破强敌', '在「出征战况」点【法相降临】一举夺脉');
   }
-  if (item.system === 'alchemy' && item.label === '可神识压炉') {
+  if (item.system === 'alchemy' && item.action === 'suppress') {
     return guide('alchemy', 'furnace-suppress', '趁黄金窗口神识压炉', '立刻点【神识压炉】镇焰成上品丹');
   }
-  if (item.system === 'clones') {
+  if (item.action === 'letters') {
     return guide('clones', 'journey-letter', '处理待办游历与拍卖信札', '在「游历信札」点开未读信札完成裁定');
   }
   return { system: item.system, anchor: '', hint: item.label, stepHint: item.label };

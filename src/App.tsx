@@ -4,25 +4,18 @@ import type { Tracking } from './components/layout/SceneUi';
 import { useReturnPath } from './components/layout/useReturnPath';
 import { DAO_IDS } from './data/daoLadder';
 import { daoSheetId, DaoLadderSheet } from './components/layout/SingularityEntry';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
 import { GlossaryProvider } from './components/glossary/GlossaryContext';
 import { GlossaryPopover } from './components/glossary/GlossaryPopover';
 import { HubMountain } from './components/hub/HubMountain';
 import { BreakthroughGatesSheet } from './components/layout/GoalCompass';
-import { JadeDispatch } from './components/layout/JadeDispatch';
 import { SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
-import { CuratedPickModal } from './components/modals/CuratedPickModal';
-import { DaoBodySheet } from './components/modals/DaoBodySheet';
-import { LongevityChestSheet } from './components/modals/LongevityChestSheet';
 import { OfflineBriefingModal, isQuietReturn } from './components/modals/OfflineBriefingModal';
-import { QuestScrollSheet } from './components/modals/QuestScrollSheet';
 import { RefiningModal } from './components/modals/RefiningModal';
-import { SaveModal } from './components/modals/SaveModal';
-import { SceneIntroSheet } from './components/modals/SceneIntroSheet';
 import { TribulationModal } from './components/modals/TribulationModal';
 import { isSceneIntroId } from './data/lore';
 import { getRealmByIndex } from './data/realms';
@@ -39,28 +32,32 @@ import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useGameStore } from './store/useGameStore';
 import type { SceneIntroId, SystemId } from './types/game';
 
-function lazyScene<K extends string, Props>(load: () => Promise<Record<K, ComponentType<Props>>>, name: K) {
-  return lazy(() => load().then((module) => ({ default: module[name] })));
-}
 
-const MarketPanel = lazyScene(() => import('./components/panels/MarketPanel'), 'MarketPanel');
-const MeridianPanel = lazyScene(() => import('./components/panels/MeridianPanel'), 'MeridianPanel');
-const ArenaPanel = lazyScene(() => import('./components/panels/ArenaPanel'), 'ArenaPanel');
-const SchoolPanel = lazyScene(() => import('./components/panels/SchoolPanel'), 'SchoolPanel');
-const TalentsPanel = lazyScene(() => import('./components/panels/TalentsPanel'), 'TalentsPanel');
-const CultivationDuel = lazyScene(() => import('./components/panels/CultivationDuel'), 'CultivationDuel');
-const ClosedDaoDuel = lazyScene(() => import('./components/panels/CultivationDuel'), 'ClosedDaoDuel');
-const StoryDuel = lazyScene(() => import('./components/panels/CultivationDuel'), 'StoryDuel');
-const CombatPanel = lazyScene(() => import('./components/panels/CombatPanel'), 'CombatPanel');
-const CavePanel = lazyScene(() => import('./components/panels/CavePanel'), 'CavePanel');
-const LawsPanel = lazyScene(() => import('./components/panels/LawsPanel'), 'LawsPanel');
-const SectPanel = lazyScene(() => import('./components/panels/SectPanel'), 'SectPanel');
-const PrestigePanel = lazyScene(() => import('./components/panels/PrestigePanel'), 'PrestigePanel');
-const CodexPanel = lazyScene(() => import('./components/panels/CodexPanel'), 'CodexPanel');
-const AlchemyPanel = lazyScene(() => import('./components/panels/AlchemyPanel'), 'AlchemyPanel');
-const ClonePanel = lazyScene(() => import('./components/panels/ClonePanel'), 'ClonePanel');
-const GearPanel = lazyScene(() => import('./components/panels/GearPanel'), 'GearPanel');
-const RefiningPanel = lazyScene(() => import('./components/panels/RefiningPanel'), 'RefiningPanel');
+const DaoBodySheet = lazy(() => import('./components/modals/DaoBodySheet').then(m => ({ default: m.DaoBodySheet })));
+const LongevityChestSheet = lazy(() => import('./components/modals/LongevityChestSheet').then(m => ({ default: m.LongevityChestSheet })));
+const QuestScrollSheet = lazy(() => import('./components/modals/QuestScrollSheet').then(m => ({ default: m.QuestScrollSheet })));
+const CuratedPickModal = lazy(() => import('./components/modals/CuratedPickModal').then(m => ({ default: m.CuratedPickModal })));
+const SaveModal = lazy(() => import('./components/modals/SaveModal').then(m => ({ default: m.SaveModal })));
+const SceneIntroSheet = lazy(() => import('./components/modals/SceneIntroSheet').then(m => ({ default: m.SceneIntroSheet })));
+const JadeDispatch = lazy(() => import('./components/layout/JadeDispatch').then(m => ({ default: m.JadeDispatch })));
+const MarketPanel = lazy(() => import('./components/panels/MarketPanel').then(m => ({ default: m.MarketPanel })));
+const MeridianPanel = lazy(() => import('./components/panels/MeridianPanel').then(m => ({ default: m.MeridianPanel })));
+const ArenaPanel = lazy(() => import('./components/panels/ArenaPanel').then(m => ({ default: m.ArenaPanel })));
+const SchoolPanel = lazy(() => import('./components/panels/SchoolPanel').then(m => ({ default: m.SchoolPanel })));
+const TalentsPanel = lazy(() => import('./components/panels/TalentsPanel').then(m => ({ default: m.TalentsPanel })));
+const CultivationDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.CultivationDuel })));
+const ClosedDaoDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.ClosedDaoDuel })));
+const StoryDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.StoryDuel })));
+const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(m => ({ default: m.CombatPanel })));
+const CavePanel = lazy(() => import('./components/panels/CavePanel').then(m => ({ default: m.CavePanel })));
+const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(m => ({ default: m.LawsPanel })));
+const SectPanel = lazy(() => import('./components/panels/SectPanel').then(m => ({ default: m.SectPanel })));
+const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(m => ({ default: m.PrestigePanel })));
+const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(m => ({ default: m.CodexPanel })));
+const AlchemyPanel = lazy(() => import('./components/panels/AlchemyPanel').then(m => ({ default: m.AlchemyPanel })));
+const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(m => ({ default: m.ClonePanel })));
+const GearPanel = lazy(() => import('./components/panels/GearPanel').then(m => ({ default: m.GearPanel })));
+const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(m => ({ default: m.RefiningPanel })));
 
 function SceneOpening({ label, children }: { label: string; children: ReactNode }) {
   return <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">{label}</p>}>{children}</Suspense>;
@@ -127,7 +124,7 @@ function GameApp() {
   const blocking = ritual || (!!briefing && !showSave);
   const inScene = activeView !== 'hub';
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
-  const firstIntro = canArrive ? firstSceneIntro(state) : null;
+  const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
   const quietEntry = !!guideRequest || activeView === 'meridian' || activeView === 'combat';
   const duelKind = !blocking && (sheetRequest === 'shell:rank-duel' ? 'rank' : sheetRequest === 'shell:mirror-duel' ? 'mirror' : sheetRequest === 'shell:rescue-duel' ? 'rescue' : null);
   const closedDaoId = !blocking && sheetRequest?.startsWith('shell:closed-dao:')
@@ -399,6 +396,7 @@ function GameApp() {
           {activeView === 'hub' && back && !sheet && <button className="ink-action hub-origin" onClick={back.restore}>返回{back.label}</button>}
           <span className="sr-only" role="status">{guide?.stepHint ?? guide?.hint}</span>
 
+          <SceneOpening label="展开玉简中…">
           {sheet === 'shell:gates' && (
             <Gates onGuide={followGuide}
               onBreakthrough={attemptRite}
@@ -427,6 +425,7 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
+          </SceneOpening>
           {briefing && !showSave && !ritual && <OfflineBriefingModal summary={briefing}
             dismiss={() => { useGameStore.getState().dismissOfflineSummary(); closeSheet(); }} onNavigate={(system, anchor, wave) => {
             if (wave && !anchor) setTowerChallenge(wave);
@@ -459,8 +458,8 @@ function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const goal = cultivationGoal(state, stats.caveQiPerSec);
-  return <HubMountain {...props} cave={cave} stats={stats} goal={goal}
-    quest={mainQuestView(state, cave, goal.gates)} attention={gameAttention(state, stats, goal.ready)}
+  return <HubMountain {...props} state={state} cave={cave} stats={stats} goal={goal}
+    quest={mainQuestView(state, cave, goal.gates)} attention={gameAttention(state, stats, goal.ready, cave)}
     pendingChests={totalLongevityChests(state.longevityChests)}
     pendingPicks={state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0}
     canWarp={state.timeDew >= 1 && state.timeWarpRemainingSec <= MAX_WARP_SECONDS - DEW_SECONDS}
@@ -473,7 +472,7 @@ function Gates({ onGuide, onBreakthrough }: { onGuide: (target: QuestRoute) => v
   const stats = computeDerivedStats(state, cave);
   const goal = cultivationGoal(state, stats.caveQiPerSec);
   return <BreakthroughGatesSheet quest={mainQuestView(state, cave, goal.gates)} goal={goal}
-    shortcut={gameAttention(state, stats, goal.ready).shortcut} onGuide={onGuide}
+    shortcut={gameAttention(state, stats, goal.ready, cave).shortcut} onGuide={onGuide}
     onGate={gate => onGuide(gateRoute(state, gate))} onBreakthrough={onBreakthrough} />;
 }
 

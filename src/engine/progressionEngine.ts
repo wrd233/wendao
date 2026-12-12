@@ -56,10 +56,26 @@ export function myriadDeduce(state: GameState, fraction: InvestmentFraction) {
     deductionPointsEarned: state.deductionPointsEarned + earned };
 }
 
+function producedQi(state: GameState, qiRate: number, seconds: number) {
+  const growth = .000018 * activeSealRelease(state, 'meridian_innate');
+  return growth ? (state.qi + qiRate / growth) * Math.expm1(growth * seconds) : qiRate * seconds;
+}
+
+export const meditationSeconds = (rate: number) => Math.max(6 / rate, 1.4);
+export const meditationGain = (state: GameState, rate: number) => producedQi(state, rate, meditationSeconds(rate));
+
+export function dewBonus(state: GameState, rate: number, seconds: number) {
+  return Math.min(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi),
+    4 * Math.min(seconds, state.timeWarpRemainingSec) * rate);
+}
+
+export function nextSecondQi(state: GameState, rate: number) {
+  return producedQi(state, rate, 1) + dewBonus(state, rate, 1);
+}
+
 export function settleCultivation(state: GameState, qiRate: number, effectiveSec: number, conversion = 1) {
   const cap = getRealmByIndex(state.realmIndex).qiCap;
-  const growth = .000018 * activeSealRelease(state, 'meridian_innate');
-  const production = growth ? (state.qi + qiRate / growth) * Math.expm1(growth * effectiveSec) : qiRate * effectiveSec;
+  const production = producedQi(state, qiRate, effectiveSec);
   const excess = Math.max(0, production - Math.max(0, cap - state.qi));
   const dewCost = Math.max(800, cap * .55, qiRate * 1200);
   const dewYield = excess / dewCost *

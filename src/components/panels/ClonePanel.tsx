@@ -24,14 +24,18 @@ function authorityText(rule: AuthorityRequirement) {
 
 export function ClonePanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   const capacity = cloneCapacity(state);
+  const available = state.clones.slots.slice(0, capacity);
+  const idle = available.findIndex(unit => unit.job === 'idle');
   const [selectedSerial, setSelectedSerial] = useState<number | null>(null);
   const [bid, setBid] = useState('');
   const forgeReady = canForgeFragmentRelic(state);
   const urgent = state.clones.urgentNotice;
   const mail = urgent ? [urgent, ...state.clones.notices] : state.clones.notices;
-  const notice = mail.find((item) => item.serial === selectedSerial);
+  const rescue = state.rescueEvent?.source === 'clones' ? state.rescueEvent.serial : null;
+  const readable = mail.filter(item => item.serial !== rescue);
+  const notice = readable.find((item) => item.serial === selectedSerial);
   const event = notice ? JOURNEY_MAP[notice.eventId] : null;
   const duplicateRelic = event?.kind === 'auction' && event.reward.relicId && holdsTrueRelic(state, event.reward.relicId);
   const minimumBid = event?.kind === 'auction' && notice ? rivalBid(event, notice.serial) + event.increment : 0;
@@ -61,7 +65,8 @@ export function ClonePanel() {
       </button>
     </>}>
       <div className="clone-podium" aria-label="分身岗位">
-        {state.clones.slots.slice(0, capacity).map((unit, index) => (
+        <p className="clone-orders">{idle >= 0 ? '点分身派遣 · 护炉、扫塔或下山游历' : '分身已尽遣 · 点选可查看差事'}</p>
+        {available.map((unit, index) => (
           <ItemTile key={index} className="clone-tile" name={`分身 ${['一', '二', '三'][index]}`} short={CLONE_JOBS[unit.job].name}
             aria-label={`分身 ${['一', '二', '三'][index]} · ${CLONE_JOBS[unit.job].name}`}
             glyph={{ kind: 'figure', tone: JOB_TONES[unit.job] }} marked={unit.job === 'idle' ? undefined : 'active'}
@@ -83,7 +88,7 @@ export function ClonePanel() {
               CLONE_JOBS[id].seconds ? formatDuration(Math.ceil(CLONE_JOBS[id].seconds / cloneJobSpeed(state, id))) + ' 一趟' :
               id === 'furnace' ? '耗神识压炉' : '暂停差事'}</small></button>)}
         </div>
-        {slot.job === 'tower' && state.imprintedSweepWave === 0 ? <p>先在锁妖塔拓印战绩。</p> : job.seconds > 0 && <>
+        {slot.job === 'tower' && state.imprintedSweepWave === 0 ? <button className="ink-primary" onClick={() => navigateTo('combat')}>前往锁妖塔拓印战绩</button> : job.seconds > 0 && <>
           <div className="ink-meter" role="progressbar" aria-label="派遣进度" aria-valuenow={Math.floor(slot.progressSec / job.seconds * 100)}>
             <div style={{ width: `${slot.progressSec / job.seconds * 100}%` }} />
           </div>
@@ -94,7 +99,7 @@ export function ClonePanel() {
         </>}
       </InkSheet>}
       {sheet === 'clones:letters' && <InkSheet id="clones:letters" title="游历信札" eyebrow={`${state.clones.notices.length}/${MAX_JOURNEY_NOTICES} 封`}>
-        {state.rescueEvent?.source === 'clones' && <button className="ink-primary" data-guide="clone-rescue" onClick={() => openSheet('shell:rescue-duel')}>劫渡求援 · 老祖救场</button>}
+        {state.rescueEvent?.source === 'clones' && <button className="ink-primary" data-guide={guide?.anchor === 'journey-letter' && !readable.length ? 'journey-letter' : 'clone-rescue'} onClick={() => openSheet('shell:rescue-duel')}>劫渡求援 · 老祖救场</button>}
         <div className="sink-preview" data-guide="clone-notices" tabIndex={-1}>
           <strong>游历见闻 {state.clones.memoirs}</strong>
           <div className="sheet-actions">
@@ -107,9 +112,9 @@ export function ClonePanel() {
         <dl className="sheet-metrics">
           <div><dt>灵压</dt><dd>{spiritPressure(state)}</dd></div><div><dt>心魔</dt><dd>{formatNumber(state.heartDemon)}</dd></div>
         </dl>
-        {state.clones.notices.length === 0 && <p>游历归来会留下信札。</p>}
+        {!mail.length && <button className="ink-action" onClick={() => openSheet(`clones:job:${Math.max(0, idle)}`)}>派分身下山游历</button>}
         <div className="tile-grid">
-          {mail.map((item, index) => {
+          {readable.map((item, index) => {
             const letter = JOURNEY_MAP[item.eventId];
             return <ItemTile key={item.serial} name={item === urgent ? '万里急报 · ' + letter.name : letter.name} glyph={{ kind: 'scroll', tone: letter.kind === 'auction' ? 'gold' : 'jade' }}
               badge={letter.kind === 'auction' ? <Gavel size={13} aria-label="拍卖" /> : '新'}

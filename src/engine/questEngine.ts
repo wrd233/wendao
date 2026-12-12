@@ -1,3 +1,4 @@
+import { cloneCapacity } from './cloneEngine';
 import { alchemyExperimentsUnlocked, sectFoundingUnlocked } from './progressionUnlocks';
 import { STORY_CHAPTERS, STORY_GOAL_DETAILS, type StoryChapterId, type StoryGoal, type HeartChoice } from '../data/mainQuest';
 import { SIDE_QUESTS, type SideQuestId } from '../data/sideQuests';
@@ -167,8 +168,8 @@ export function fixedRewardReady(state: GameState) {
 }
 
 export function claimQuestReward(state: GameState, id: MainQuestId): Partial<GameState> | null {
-  const step = currentStep(state);
-  if (step?.id !== id || !accomplished(state, step)) return null;
+  const step = fixedRewardReady(state);
+  if (step?.id !== id) return null;
   return grantQuestReward(state, step);
 }
 
@@ -237,12 +238,15 @@ function plantRoute(state: GameState) {
     : route('cave', 'cave-remove', '先腾一格建灵田');
 }
 
-function cloneRoute(state: GameState, readLetter = false) {
-  if (readLetter && state.clones.notices.length) return route('clones', 'journey-letter', '打开一封信札');
+export function cloneRoute(state: GameState, readLetter = false) {
+  if (readLetter && state.rescueEvent?.source === 'clones' && state.clones.notices.length === 1 && !state.clones.urgentNotice) {
+    return route('clones', 'clone-rescue', '先解救被困分身', '点【老祖救场】解围，待下一封游历信札再裁定');
+  }
+  if (readLetter && (state.clones.notices.length || state.clones.urgentNotice)) return route('clones', 'journey-letter', '打开一封信札');
   if (readLetter && state.clones.slots.some((slot) => slot.job === 'travel')) {
     return route('clones', 'journey-wait', '分身游历中，等候回信');
   }
-  const slots = state.clones.slots.slice(0, 2);
+  const slots = state.clones.slots.slice(0, cloneCapacity(state));
   const travel = slots.findIndex(({ job }) => job === 'travel');
   const idle = slots.findIndex(({ job }) => job === 'idle');
   const index = idle >= 0 ? idle : travel === 0 ? 1 : 0;

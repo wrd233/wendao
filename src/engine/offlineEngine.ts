@@ -33,7 +33,7 @@ import { advanceSect, emptySectReport } from './sectEngine';
 import { sectElderSpeed } from './sectLegacyEngine';
 import { advanceRefining } from './refiningEngine';
 import { completePracticeTrial } from './trialEngine';
-import { overflowTemper, relicSpiritLevel, retreatQiAllowance, toxicityDecayPerSec, warmRelic } from './progressionEngine';
+import { overflowTemper, relicSpiritLevel, dewBonus, toxicityDecayPerSec, warmRelic } from './progressionEngine';
 import { rememberPillBrewed } from './questEngine';
 import { collectRelics } from './equipmentCollection';
 import { calamityTokenReward } from './karmaEngine';
@@ -162,7 +162,7 @@ export function calculateOfflineProgress(
   const sides = economySideRoutes(state, cave.totalStonesPerSec);
   const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
   const productionSec = effectiveSec * stats.tower.offlineRate;
-  const dewQi = Math.min(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi), warpSeconds * stats.qiPerSec);
+  const dewQi = dewBonus(state, stats.qiPerSec, effectiveSec);
   const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
     (current) => computeDerivedStats(current, cave).qiPerSec, breakthrough);
   summary.openedMeridians = opened.map((node) => node.name);

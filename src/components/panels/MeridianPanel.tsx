@@ -1,5 +1,3 @@
-import { isGreaterPass } from '../../data/heartDemon';
-import { GreaterGatePreview } from '../layout/RetreatActions';
 import type { QuestRoute } from '../../engine/questEngine';
 import { DaoGate } from '../layout/SingularityEntry';
 import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from '../../engine/progressionUnlocks';
@@ -24,8 +22,8 @@ import { evaluateGameCave } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
-import { temperBody as previewTemper } from '../../engine/progressionEngine';
-import { breakthroughGates, meetsBreakthroughRequirements } from '../../engine/tribulationEngine';
+import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
+import { cultivationGoal } from '../../engine/attentionEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
@@ -63,10 +61,11 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
   const { sheet, guide, openSheet } = useSceneUi();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
+  const income = nextSecondQi(state, stats.qiPerSec);
   const realm = getRealmByIndex(state.realmIndex);
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
-  const gates = breakthroughGates(state, stats.caveQiPerSec);
-  const canBreakthrough = meetsBreakthroughRequirements(state, gates);
+  const goal = cultivationGoal(state, stats.caveQiPerSec);
+  const canBreakthrough = goal.ready;
   const overflowQi = overflowQiAmount(state);
   const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
 
@@ -143,8 +142,9 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
     if (state.setGreaterMeridianRoute(next)) inkSynth.playChime(3);
   }
 
-  const preview = inspected && canUnlockMeridian(state, inspected)
-    ? computeDerivedStats({ ...state, qi: state.qi - inspected.qiCost, unlockedMeridians: [...state.unlockedMeridians, inspected.id] }, cave) : null;
+  const projected = inspected && canUnlockMeridian(state, inspected)
+    ? { ...state, qi: state.qi - inspected.qiCost, unlockedMeridians: [...state.unlockedMeridians, inspected.id] } : null;
+  const preview = projected && nextSecondQi(projected, computeDerivedStats(projected, cave).qiPerSec);
   const map = (
     <div className="meridian-map" data-guide={activeLayer === 'regular' ? 'meridian-regular' : activeLayer === 'extraordinary' ? 'meridian-extraordinary' : 'meridian-map'}>
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="w-full h-full" aria-hidden="true">
@@ -182,7 +182,7 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
               if (!ready) return;
               state.unlockMeridian(node.id);
               const after = computeDerivedStats(useGameStore.getState(), cave);
-              setLastOpening(`${node.name}已通 · 灵气 −${formatNumber(node.qiCost)} · 聚气 ${stats.qiPerSec.toFixed(1)} → ${after.qiPerSec.toFixed(1)}/秒`);
+              setLastOpening(`${node.name}已通 · 灵气 −${formatNumber(node.qiCost)} · 聚气 ${income.toFixed(1)} → ${nextSecondQi(useGameStore.getState(), after.qiPerSec).toFixed(1)}/秒`);
             }}
             onPointerEnter={() => setHovered(node.id)}
             onPointerLeave={() => setHovered(null)}
@@ -208,7 +208,7 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
       status={
         <>
           <span className="ink-tag num-tabular"><Droplets size={13} aria-hidden="true" />{formatNumber(state.qi)}</span>
-          <span className="ink-tag num-tabular">+{formatNumber(stats.qiPerSec)}/秒</span>
+          <span className="ink-tag num-tabular">+{formatNumber(income)}/秒</span>
         </>
       }
       tools={
@@ -264,12 +264,14 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
         <p className="realm-verse">{temperNote ?? (state.greaterMeridianRoute ? GREATER_MERIDIAN_ROUTES[state.greaterMeridianRoute].description : REALM_VERSES[state.realmIndex])}</p>
         <DantianVessel
           fill={state.qi / realm.qiCap}
-          gain={Math.max(6, stats.qiPerSec * 1.4)}
+          gain={meditationGain(state, stats.qiPerSec)}
           ready={canBreakthrough}
           buttonRef={meditate}
           onMeditate={state.manualMeditate}
         />
-        {nextRealm && isGreaterPass(state.realmIndex) && state.realmSubStage < 2 && <GreaterGatePreview onGuide={onGuide} />}
+        {goal.minor && <button type="button" className="ink-action" onClick={() => openSheet('shell:gates')}>
+          {goal.title} · 查看终关
+        </button>}
         <div className="meditation-seals" role="group" aria-label="修行法门">
           <button type="button" className="scene-seal" onClick={() => openSheet('shell:daobody')} aria-label="道体玉简">
             <span><Hexagon size={20} aria-hidden="true" /></span>道体
@@ -298,7 +300,7 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
               data-ready={canBreakthrough}
               aria-label={
                 canBreakthrough
-                  ? `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}`
+                  ? goal.minor ? goal.title : `${nextRealm.index === IMMORTAL_REALM_INDEX ? '飞升上界' : nextRealm.tribulation ? '引雷破境' : '凝气破境'} · 晋升 ${nextRealm.name}`
                   : '查看破境条件'
               }
               onClick={() => (canBreakthrough ? onBreakthrough() : openSheet('shell:gates'))}
@@ -369,9 +371,9 @@ export function MeridianPanel({ onBreakthrough, onGuide }: { onBreakthrough: () 
             {lastOpening && state.bestTowerWave < 2 && <button className="ink-primary" onClick={() => onGuide({
               system: 'combat', anchor: 'tower-enter', hint: '闯过第 2 层 · 首层通关即开启离塔挂机',
             })}>下一步 · 闯锁妖塔</button>}
-            {preview && preview.qiPerSec !== stats.qiPerSec && <span>聚气 {stats.qiPerSec.toFixed(1)} → {preview.qiPerSec.toFixed(1)}/秒</span>}
+            {preview !== null && preview.toFixed(1) !== income.toFixed(1) && <span>聚气 {income.toFixed(1)} → {preview.toFixed(1)}/秒</span>}
             {inspected && !unlocked.has(inspected.id) && inspected.qiCost > state.qi &&
-              <span>还差 {formatNumber(Math.ceil(inspected.qiCost - state.qi))} 灵气 · 每秒聚气 {formatNumber(stats.qiPerSec)}</span>}
+              <span>还差 {formatNumber(Math.ceil(inspected.qiCost - state.qi))} 灵气 · 每秒聚气 {formatNumber(income)}</span>}
             {inspected ? (
               <>
                 <strong>{inspected.name}</strong>

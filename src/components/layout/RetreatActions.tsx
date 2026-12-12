@@ -385,15 +385,7 @@ export function GreaterGatePreview({ onGuide }: { onGuide: (route: QuestRoute) =
             {gate.label} {gate.binary ? '待成' : `${formatNumber(gate.current)}/${formatNumber(gate.required)}`}{gate.unit}
           </button>
         ))}
-        {requiresMirror && (
-          <button
-            type="button"
-            className="ink-action"
-            onClick={() => onGuide({ system: 'meridian', anchor: 'breakthrough', hint: '终关需亲斩守境心魔' })}
-          >
-            守境心魔 · 终关亲证
-          </button>
-        )}
+        {requiresMirror && <span className="ink-tag">终关需亲斩守境心魔</span>}
       </div>
     </details>
   );

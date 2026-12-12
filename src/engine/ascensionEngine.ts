@@ -142,7 +142,7 @@ export function completeAscension(state: GameState, trial: AscensionTrial, base:
     ...next, ascensionCount: era, immortalSource: Math.min(Number.MAX_SAFE_INTEGER, next.immortalSource + source),
     reincarnationChronicle: inscribeLife(state, 'ascension'),
     discoveredCodex: [...new Set([...next.discoveredCodex, ASCENSION_CODEX_ID])],
-    ascensionResult: { success: true, era, source, inheritance: inheritanceLabel(state, inheritance) },
+    ascensionResult: { success: true, era, source, inheritance: inheritanceLabel(next, inheritance) },
   };
 }
 

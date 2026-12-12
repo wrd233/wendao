@@ -247,7 +247,8 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const entry = abyssGuided ? ABYSS_START : selectedCheckpoint ?? latest;
   const upcomingBossWave = Math.ceil(entry / 5) * 5;
   const availableEntries = towerCheckpoints(bestTowerWave, entry, worldLimit);
-  const segment = getTowerSegment(hud.running ? hud.wave : entry);
+  const displayedWave = hud.running ? hud.wave : report?.wave ?? entry;
+  const segment = getTowerSegment(displayedWave);
   const entryGuide = abyssGuided ? 'abyss-enter' : 'tower-enter';
 
   useEffect(() => {
@@ -286,7 +287,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
 
   return (
     <SceneFrame variant="combat" title={segment.abyss ? '无尽混沌深渊' : '锁妖塔'} status={<>
-      <span className="ink-tag ink-tag-gold" title={segment.title}>第 {hud.running ? hud.wave : entry} 层</span>
+      <span className="ink-tag ink-tag-gold" title={segment.title}>第 {displayedWave} 层</span>
       <span className="ink-tag ink-tag-jade">兵形 · {formName}</span>
       <span className="ink-tag ink-tag-jade" title={eventBoons.length ? `本趟奇遇增益：${eventBoons.join('、')}` : undefined}>
         {bestTowerWave < 1 ? '首层通关后开启后台' : !enabled ? '后台已关闭' : hud.running ? '后台暂停' :
@@ -316,8 +317,17 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
     </>}>
       <div className="combat-stage">
         {hud.running && <div className="battle-strip">
-          <span>斩妖 <b>{hud.kills}</b></span><span>{hud.boss ? `${hud.boss.name} · ${hud.boss.health}%` : hud.maxWaveReachedInRun ? `已过 ${hud.maxWaveReachedInRun} 层` : '首战试剑'}</span>
-          <span>{hud.playerHp} / {hud.playerMaxHp}</span>
+          <span>斩妖 <b>{hud.kills}</b></span>
+          {hud.boss ? <div className="arena-boss" data-enraged={hud.boss.enraged}>
+            <div className="arena-boss-name">{hud.boss.name} {hud.boss.health}%{hud.boss.enraged && <span>暴走</span>}</div>
+            <div className="arena-boss-meter" role="progressbar" aria-label={`${hud.boss.name}气血`} aria-valuenow={hud.boss.health}>
+              <div style={{ width: `${hud.boss.health}%` }} /><i aria-hidden="true" />
+            </div>
+          </div> : <span>{hud.maxWaveReachedInRun ? `已过 ${hud.maxWaveReachedInRun} 层` : '入阵试剑'}</span>}
+          <div className="arena-health">
+            <span><Shield size={13} aria-hidden="true" /> {hud.playerHp}/{hud.playerMaxHp}</span>
+            <div className="ink-meter" role="progressbar" aria-label="护体气血" aria-valuenow={health}><div style={{ width: `${health}%` }} /></div>
+          </div>
         </div>}
         <div className="arena-wrap" data-biome={segment.biome} data-guide={hud.running ? entryGuide : undefined}>
           <canvas ref={canvasRef} aria-label="拖动走位，点神通或按空格释放"
@@ -328,16 +338,6 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             <span className="ink-tag ink-tag-violet">{segment.abyss.threat.name}</span>
           </div>}
           {hud.running ? <>
-            <div className="arena-health" aria-label={`护体气血 ${hud.playerHp} / ${hud.playerMaxHp}`}>
-              <Shield size={15} aria-hidden="true" />
-              <div className="ink-meter" role="progressbar" aria-label="护体气血" aria-valuenow={health}><div style={{ width: `${health}%` }} /></div>
-            </div>
-            {hud.boss && <div className="arena-boss" data-enraged={hud.boss.enraged}>
-              <div className="arena-boss-name"><strong>{hud.boss.name}</strong>{hud.boss.enraged && <span>妖相暴走</span>}</div>
-              <div className="arena-boss-meter" role="progressbar" aria-label={`${hud.boss.name}气血`} aria-valuenow={hud.boss.health}>
-                <div style={{ width: `${hud.boss.health}%` }} /><i aria-hidden="true" />
-              </div>
-            </div>}
             {hud.boss?.entering && <div className="arena-boss-banner" role="status">
               <span className="ink-seal" aria-hidden="true">镇妖</span>
               <div><strong>{hud.boss.name}</strong><p>{hud.boss.verse}</p></div>
@@ -376,13 +376,13 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
             </p>}
           </> : report ? <div className="arena-opening">
             <div className="tower-report" data-local-scroll>
-              <small>锁妖塔 · 第 {report.wave} 层</small>
+              <small>{segment.title} · 第 {report.wave} 层</small>
               <h3>{report.reason === 'victory' ? '界域已破' : report.reason === 'retreat' ? '收剑归阵' : '气血耗尽'}</h3>
               {report.reason === 'defeat' && <p>最后受击 · {report.cause}</p>}
               {report.bosses.map((boss, i) => <p key={i}>{boss.name} · 余血 {boss.health}%</p>)}
               <p>{report.cleared ? `通至第 ${report.cleared} 层` : '本局未过层'} · 斩妖 {report.kills} · 神通 {report.casts} · 破防 {report.breaks}</p>
               <strong>拾取已入囊 · 灵石 +{report.stones} · 灵草 +{report.herbs}{report.essence > 0 && ` · 道韵 +${report.essence}`}</strong>
-              {report.relics.length > 0 && <p>新得 · {report.relics.join('、')}</p>}
+              {report.relics.length > 0 && <details><summary>新得法宝 {report.relics.length} 件 · 查看</summary>{report.relics.join('、')}</details>}
               {report.lastEvent && <p>{report.lastEvent}</p>}
               <p>{report.reason === 'defeat' ? report.cause === '近身碰撞' ? '拖动身法，别让群妖围住退路。' :
                 report.cause === '远程妖弹' ? '横移避开妖弹，再回身引剑。' : '留意朱砂预警，提前离开落点。'

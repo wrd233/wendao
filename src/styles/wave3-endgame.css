@@ -198,9 +198,9 @@
   border-color: rgba(246, 205, 134, 0.48);
 }
 
-/* 3) 未解锁/前置未达：整体压暗至 0.42 退入夜空（含未启基石/极境星印） */
+/* 3) 未解锁/前置未达：保留星名和前置条件的对比度（含未启基石/极境星印） */
 .talent-star-node[data-status="points"]:not([data-partial="true"]) {
-  opacity: .62;
+  opacity: .95;
 }
 
 .talent-star-node[data-status="realm"],
@@ -209,7 +209,7 @@
 .talent-star-node[data-status="fusion"],
 .talent-star-node[data-status="dao-apex"],
 .talent-star-node[data-status="dao-fusion"] {
-  opacity: .42;
+  opacity: .84;
   transition: transform .16s ease, opacity .16s ease;
 }
 

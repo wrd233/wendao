@@ -89,7 +89,7 @@ import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
-import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, retreatQiAllowance, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
+import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, dewBonus, meditationSeconds, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView, claimQuestReward, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { calculateOfflineProgress, redeemLongevityChests, settleSideIncome } from '../engine/offlineEngine';
@@ -294,7 +294,7 @@ export interface GameActions {
   installPocket: (id: number, row: number, col: number) => boolean;
   stowPocket: (row: number, col: number) => boolean;
   comprehendLaw: (id: string) => boolean;
-  changeLaw: (id: string) => boolean;
+  changeLaw: (id: string, replace?: string) => boolean;
 
   // 炼丹与丹毒
   setSpiritFire: (id: SpiritFireId | null) => boolean;
@@ -483,8 +483,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       const rules = stats.lawRules ?? {};
       const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, effDt,
         (current) => computeDerivedStats(current, caveEval).qiPerSec);
-      const dewQi = Math.min(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi),
-        4 * Math.min(dtSec, state.timeWarpRemainingSec) * stats.qiPerSec);
+      const dewQi = dewBonus(state, stats.qiPerSec, dtSec);
       const destiny = destinyBonuses(state);
       const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
 
@@ -1035,7 +1034,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   manualMeditate: () => {
     set((s) => {
       const stats = computeDerivedStats(s);
-      const seconds = Math.max(6 / stats.qiPerSec, 1.4);
+      const seconds = meditationSeconds(stats.qiPerSec);
       inkSynth.playChime(0);
       const growth = settleCultivation(s, stats.qiPerSec, seconds);
       const circulating = growth.qi > s.qi ? recordMeridianUse(s, 'gathering') : {};
@@ -1533,9 +1532,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
     return true;
   },
 
-  changeLaw: (id) => {
+  changeLaw: (id, replace) => {
     const state = get();
-    const updates = toggleLaw(state, id);
+    const updates = toggleLaw(state, id, replace);
     if (!updates) return false;
     set({ ...updates, mainQuest: updates.equippedLaws.includes(id) ? rememberQuest(state.mainQuest, 'weave_law') : state.mainQuest });
     inkSynth.playChime(4);
@@ -2148,7 +2147,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
       return {
         timeDew: s.timeDew - 1,
         timeWarpRemainingSec: s.timeWarpRemainingSec + DEW_SECONDS,
-        logs: [makeLog('info', '引动 1 滴【岁月凝露】，聚灵提升至 5×，持续 900 秒！'), ...s.logs].slice(0, 40),
+        logs: [makeLog('info', '引动 1 滴【岁月凝露】，加速 900 秒，额外聚灵受本境补灵额度限制。'), ...s.logs].slice(0, 40),
       };
     });
   },

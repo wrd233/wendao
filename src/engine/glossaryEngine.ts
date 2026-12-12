@@ -1,3 +1,4 @@
+import { nextSecondQi } from './progressionEngine';
 import { GLOSSARY, type GlossaryEntry, type GlossaryId } from '../data/glossary';
 import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
 import { getRealmByIndex } from '../data/realms';
@@ -15,7 +16,7 @@ export const SYSTEM_LABELS: Record<SystemId, string> = {
   cave: '五方洞府',
   alchemy: '控火丹房',
   market: '万宝仙坊',
-  gear: '藏剑道法',
+  gear: '藏剑阁',
   clones: '元婴分身',
   sect: '宗门灵脉',
   refining: '引雷台',
@@ -97,7 +98,7 @@ export function readGlossaryStatus(
       return `异煞 ${Math.round(attributes.karmaBane.value)} · ${attributes.karmaBane.summary}`;
     case 'qi': {
       const cap = getRealmByIndex(state.realmIndex).qiCap;
-      return `当前 ${formatNumber(state.qi)} / 参考线 ${formatNumber(cap)}（+${formatNumber(stats.qiPerSec)}/秒）`;
+      return `当前 ${formatNumber(state.qi)} / 参考线 ${formatNumber(cap)}（+${formatNumber(nextSecondQi(state, stats.qiPerSec))}/秒）`;
     }
     case 'spirit':
       return `神识储备 ${formatNumber(state.spirit)}（+${formatNumber(stats.spiritPerSec)}/秒）`;
@@ -114,7 +115,7 @@ export function readGlossaryStatus(
     case 'swordTrueFraction':
       return `当前飞剑破甲真伤比例 ${Math.round(stats.swordTrueFraction * 100)}%`;
     case 'timeDew':
-      return `当前 ${Math.floor(state.timeDew)} 滴${state.timeWarpRemainingSec > 0 ? ` · 五倍加速余 ${Math.ceil(state.timeWarpRemainingSec)} 秒` : ''}`;
+      return `当前 ${Math.floor(state.timeDew)} 滴${state.timeWarpRemainingSec > 0 ? ` · 凝露余 ${Math.ceil(state.timeWarpRemainingSec)} 秒` : ''}`;
     case 'longevityChests': {
       const count = totalLongevityChests(state.longevityChests);
       return `待开 ${count} 匣 · 下匣进度 ${formatDuration(state.longevityChestProgressSec)} / ${formatDuration(LONGEVITY_CHEST_INTERVAL_SEC)}`;

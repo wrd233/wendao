@@ -74,17 +74,20 @@ export function LawsPanel() {
         {isTrueLaw(chosen.id) && daoTier(state, 'talent_sovereign') < 3 && <DaoGate id="talent_sovereign" tier={3} />}
         {!learned && (state.daoEssence < chosen.cost
           ? <button className="ink-action" onClick={() => openSheet('laws:income')}>缺 {chosen.cost - state.daoEssence} 道韵 · 查看来处</button>
-          : <p>道韵 {state.daoEssence} → {state.daoEssence - chosen.cost} · {free ? '自动织入空槽' : '先记入图谱，空槽后可织入'}</p>)}
+          : <p>道韵 {state.daoEssence} → {state.daoEssence - chosen.cost} · {free ? '自动织入空槽' : '先记入图谱，再选择替换'}</p>)}
         <div className="sheet-actions">
-          <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
-            disabled={learned ? !chosenEquipped && !free : !canLearnLaw(state, chosen)}
+          {learned && !chosenEquipped && !free ? <>
+            <p>选一道换下，已悟法则仍留在图谱中。</p>
+            {equipped.map(law => <button key={law.id} className="ink-action"
+              onClick={() => state.changeLaw(chosen.id, law.id)}>替换{law.name}</button>)}
+          </> : <button data-guide={`law-weave-${chosen.id}`} className="ink-primary"
+            disabled={!learned && !canLearnLaw(state, chosen)}
             onClick={() => {
               const changed = learned ? state.changeLaw(chosen.id) : state.comprehendLaw(chosen.id);
               if (changed && guide?.anchor === `law-weave-${chosen.id}`) closeSheet();
             }}>
             {learned ? chosenEquipped ? '卸下法则' : '织入星盘' : `${free ? '领悟并织入' : '领悟'} · ${chosen.cost} 道韵`}
-          </button>
-          {learned && !chosenEquipped && !free && <span>先卸下一道已织法则。</span>}
+          </button>}
         </div>
       </InkSheet>}
       {sheet === 'laws:income' && <InkSheet id="laws:income" title="道韵来处" eyebrow={`已蓄 ${formatNumber(state.daoEssence)}`}>

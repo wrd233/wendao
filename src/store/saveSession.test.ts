@@ -33,3 +33,16 @@ it('坏档保留原码，显式恢复才替换，写入异常不更新基准', (
   expect(session.write(next, true)).toBe('ready');
   expect(localStorage.getItem(SAVE_KEY + ':damaged')).toBe(' broken ');
 });
+
+it('导入或重置前的进度跨自动保存与重载仍可恢复', () => {
+  createCombatTestEnvironment();
+  const session = createSaveSession();
+  const state = session.load().state;
+  const original = serializeSave({ ...state, bestTowerWave: 23, towerPeakWave: 23 });
+  expect(session.write(original)).toBe('ready');
+  expect(session.write(serializeSave(state), true)).toBe('ready');
+  expect(session.write(serializeSave({ ...state, qi: 42 }))).toBe('ready');
+  const next = createSaveSession();
+  expect(next.load().state.qi).toBe(42);
+  expect(next.beforeReplace()).toBe(original);
+});

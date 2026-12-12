@@ -3,6 +3,7 @@ import type { GameState } from '../types/game';
 
 export type SaveStatus = 'ready' | 'invalid' | 'unavailable' | 'stale';
 const backupKey = SAVE_KEY + ':previous';
+const restoreKey = SAVE_KEY + ':beforeReplace';
 const damagedKey = SAVE_KEY + ':damaged';
 
 export function resumeSnapshot(data: GameState) {
@@ -40,6 +41,7 @@ export function createSaveSession() {
       // Compare the complete original, including V20 and equal-timestamp imports.
       if (localStorage.getItem(SAVE_KEY) !== expected) return 'stale';
       if (expected !== null) localStorage.setItem(invalid ? damagedKey : backupKey, expected);
+      if (replace && expected !== null && !invalid) localStorage.setItem(restoreKey, expected);
       localStorage.setItem(SAVE_KEY, raw);
       expected = raw;
       invalid = false;
@@ -49,6 +51,6 @@ export function createSaveSession() {
     }
   }
 
-  return { load, write, previous: () => localStorage.getItem(backupKey), original: () => expected };
+  return { load, write, beforeReplace: () => localStorage.getItem(restoreKey), previous: () => localStorage.getItem(backupKey), original: () => expected };
 }
 export const saveSession = createSaveSession();

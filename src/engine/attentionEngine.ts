@@ -22,6 +22,7 @@ import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
 import { breakthroughGates, meetsBreakthroughRequirements, type BreakthroughGate } from './tribulationEngine';
 
 export interface AttentionItem {
+  action?: 'ascend' | 'destiny' | 'manifest' | 'suppress' | 'letters';
   system: SystemId;
   label: string;
   count: number;
@@ -71,40 +72,42 @@ export function cultivationGoal(state: GameState, caveQiPerSec?: number) {
   };
 }
 
-export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean) {
+export function gameAttention(state: GameState, stats: DerivedStats, breakthroughReady: boolean, evaluated?: ReturnType<typeof evaluateGameCave>) {
   const unlocked = new Set(state.unlockedSystems);
   const systems: Partial<Record<SystemId, AttentionItem[]>> = {};
   const focus: AttentionItem[] = [];
   const todo: AttentionItem[] = [];
-  const add = (level: AttentionItem['level'], system: SystemId, label: string, count: number) => {
-    if (unlocked.has(system) && count > 0) (level === 'focus' ? focus : todo).push({ system, label, count, level });
+  let shortcut: AttentionItem | undefined;
+  const add = (level: AttentionItem['level'], system: SystemId, label: string, count: number, action?: AttentionItem['action']) => {
+    if (!unlocked.has(system) || count <= 0) return;
+    const item = { system, label, count, level };
+    (level === 'focus' ? focus : todo).push(item);
+    if (action && !shortcut) shortcut = { ...item, action };
   };
 
   const ascensionReady = REALMS[state.realmIndex + 1]?.index === IMMORTAL_REALM_INDEX;
-  add('focus', ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '可破境', Number(breakthroughReady));
-  add('focus', 'sect', '可法相降临', Number(canManifestAtVein(state, stats)));
-  add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief)));
-  add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0));
+  add('focus', ascensionReady ? 'prestige' : 'meridian', ascensionReady ? '可飞升' : '可破境', Number(breakthroughReady), ascensionReady ? 'ascend' : undefined);
+  add('focus', 'sect', '可法相降临', Number(canManifestAtVein(state, stats)), 'manifest');
+  add('focus', 'alchemy', '可神识压炉', Number(canSuppress(state.alchemy.batch, state.spirit, stats.suppressionHeatRelief)), 'suppress');
+  add('focus', 'prestige', '待选先天命格', Number(state.pendingDestinyChoices.length > 0), 'destiny');
 
   add('todo', 'meridian', '可冲穴', affordableMeridians(state).length);
   add('todo', 'gear', '可参悟功法', TECHNIQUES.filter((technique) => canLearnTechnique(state, technique)).length);
   add('todo', 'clones', '空闲分身', state.clones.slots.slice(0, cloneCapacity(state)).filter((slot) => slot.job === 'idle').length);
-  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice));
+  add('todo', 'clones', '待办游历与拍卖信札', state.clones.notices.length + Number(!!state.clones.urgentNotice), 'letters');
   add('todo', 'clones', '可合成古宝', Number(canForgeFragmentRelic(state)));
   add('todo', 'combat', '有新纪录可拓印', Number(state.bestTowerWave > state.imprintedSweepWave));
   add('todo', 'cave', '可封装洞天', Number(unlocked.has('cave') && !inspectPocketSeal(state).reason));
   add('todo', 'talents', '可分配悟道点', state.talentPoints);
   add('todo', 'talents', '待定向择宝', Number(!!state.pendingCuratedPick));
   if (unlocked.has('school')) {
-    const cave = evaluateGameCave(state);
+    const cave = evaluated ?? evaluateGameCave(state);
     if (state.activeSchoolId) add('todo', 'school', '师门秘试可领赏', schoolTrialProgress(state, cave).filter((trial) => trial.claimable).length);
     else add('todo', 'school', '可拜入门派', SCHOOL_LIST.filter(([id]) => schoolAdmission(state, id, cave, stats.attributes).eligible).length);
   }
   add('todo', 'laws', '可织入法则', Number(!!nextWeavableLaw(state)));
 
   for (const item of [...focus, ...todo]) (systems[item.system] ??= []).push(item);
-  const shortcut = focus.find((item) => item.system !== 'meridian') ??
-    todo.find((item) => item.system === 'clones' && item.label === '待办游历与拍卖信札');
   const landmarks: Partial<Record<SystemId, AttentionItem>> = {};
   const mark = (system: SystemId, label: string) => {
     if (unlocked.has(system)) landmarks[system] = { system, label, count: 1, level: 'focus' };

@@ -140,7 +140,7 @@ const entries = {
     howToGain: '继续提高丹毒、香火、拓印或掉落倍率即可看到边际收益变化。', system: 'meridian',
   },
   timeDew: {
-    id: 'timeDew', term: '岁月凝露', summary: '用于开启短时五倍修炼加速的资源。',
+    id: 'timeDew', term: '岁月凝露', summary: '每滴加速 900 秒，额外聚灵最多为基础产出的四倍，与丹药共用本境补灵额度。',
     howToGain: '积累溢出灵气、领取镇妖碑首通奖励或开启长生岁华匣。', system: 'meridian', readingKey: 'timeDew',
   },
   longevityChests: {

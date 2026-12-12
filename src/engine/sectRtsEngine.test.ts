@@ -218,16 +218,14 @@ it('玄冰冻结功能并取消重铸，沸腾回能与连招保留，主动击�
   expect(castCommanderSkill(battle, 'major') && castCommanderSkill(battle, 'minor', 'enemy')).toBe(true);
   expect([battle.armies[0].troops, battle.sides.enemy.faith, battle.sides.player.faith]).toEqual([expect.closeTo(3.9), 40, 10]);
 });
-it('五种 AI 均能独立推进九州祖脉，兵力有效，香火保持容量约束', () => {
-  for (const ai of Object.keys(RTS_AI_ROOTS) as RtsAi[]) {
-    const battle = createSectRts('nine_horizons', 'water', ai);
-    Object.assign(battle.nodes.home, { level: 3, troops: 85 });
-    advance(battle, 90);
-    expect([battle.time === 90 || battle.result !== null, battle.sides.enemy.root]).toEqual([true, RTS_AI_ROOTS[ai]]);
-    expect(battle.nextArmy).toBeGreaterThan(5);
-    expect(Object.values(battle.nodes).every((node) => Number.isFinite(node.troops) && node.troops >= 0)).toBe(true);
-    expect(battle.sides.enemy.faith).toBeLessThanOrEqual(155);
-  }
+it.each(Object.keys(RTS_AI_ROOTS) as RtsAi[])('%s 独立推进九州祖脉，兵力有效，香火保持容量约束', (ai) => {
+  const battle = createSectRts('nine_horizons', 'water', ai);
+  Object.assign(battle.nodes.home, { level: 3, troops: 85 });
+  advance(battle, 90);
+  expect([battle.time === 90 || battle.result !== null, battle.sides.enemy.root]).toEqual([true, RTS_AI_ROOTS[ai]]);
+  expect(battle.nextArmy).toBeGreaterThan(5);
+  expect(Object.values(battle.nodes).every((node) => Number.isFinite(node.troops) && node.troops >= 0)).toBe(true);
+  expect(battle.sides.enemy.faith).toBeLessThanOrEqual(155);
 });
 it('断潮古渡三方独立交战 90 秒，按三方比分和玩家失守结算', () => {
   const battle = createSectRts('broken_tide', 'earth');

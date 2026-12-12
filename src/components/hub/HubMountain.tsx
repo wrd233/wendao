@@ -22,9 +22,9 @@ import { computeSixAttributes } from '../../engine/attributeEngine';
 import type { cultivationGoal, gameAttention } from '../../engine/attentionEngine';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
-import { temperBody as previewTemper } from '../../engine/progressionEngine';
+import { meditationGain, nextSecondQi, retreatQiAllowance, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
-import { useGameStore } from '../../store/useGameStore';
+import type { useGameStore } from '../../store/useGameStore';
 import type { GameState, SystemId } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
@@ -153,11 +153,13 @@ interface FloatingNote {
 }
 
 function formatAttrDelta(val: number): string {
-  if (val < 0.05) return '+0.1';
+  if (val === 0) return '不变';
+  if (val < 0.05) return '+<0.05';
   return `+${val < 10 ? val.toFixed(1) : formatNumber(val)}`;
 }
 
 interface HubMountainProps {
+  state: ReturnType<typeof useGameStore.getState>;
   cave: CaveEvalSummary;
   stats: DerivedStats;
   goal: ReturnType<typeof cultivationGoal>;
@@ -174,6 +176,7 @@ interface HubMountainProps {
 }
 
 export function HubMountain({
+  state,
   cave,
   stats,
   goal,
@@ -188,7 +191,6 @@ export function HubMountain({
   onGuide,
   onBreakthrough,
 }: HubMountainProps) {
-  const state = useGameStore();
   const meditateRef = useRef<HTMLButtonElement>(null);
   const floatSeq = useRef(0);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
@@ -202,7 +204,7 @@ export function HubMountain({
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
   const overflowQi = overflowQiAmount(state);
   const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
-  const meditateGain = Math.max(6, stats.qiPerSec * 1.4);
+  const meditateGain = meditationGain(state, stats.qiPerSec);
   const showStones = state.spiritStones > 0 || state.bestTowerWave > 0 || state.realmIndex >= 1;
   const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
   const startedCultivating = state.qi > 0 || state.realmIndex > 0 || state.unlockedMeridians.length > 1;
@@ -275,7 +277,7 @@ export function HubMountain({
     const act = route.anchor === 'dantian' ? handleMeditate : () => onGuide(route);
     if (step.id === 'first_meridian') {
       const first = MERIDIAN_NODES.find(n => n.id === 'qi_1')!;
-      return [`冲开${first.name} · ${Math.floor(state.qi)}/${first.qiCost}`, route.anchor === 'dantian'
+      return [`冲开${first.name} · ${Math.min(first.qiCost, Math.floor(state.qi))}/${first.qiCost}`, route.anchor === 'dantian'
         ? `吐纳 +${formatNumber(meditateGain)} · 冲穴后自动聚气更快` : '灵气已足 · 去冲穴', act];
     }
     const progress = required > 1 ? ` ${formatNumber(current)}/${formatNumber(required)}` : '';
@@ -332,7 +334,7 @@ export function HubMountain({
           <div className="hub-resources num-tabular" aria-label="核心灵资">
             <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`}>
               灵气 <strong>{formatNumber(state.qi)}</strong>
-              {stats.qiPerSec > 0 && <small>+{formatNumber(stats.qiPerSec)}/s</small>}
+              {stats.qiPerSec > 0 && <small>+{formatNumber(nextSecondQi(state, stats.qiPerSec))}/s</small>}
             </span>
             {showStones && (
               <span className="hub-res-item is-stones">
@@ -346,7 +348,7 @@ export function HubMountain({
                 className={`hub-dew-chip ${canWarp ? 'is-ready' : ''}`}
                 disabled={!canWarp}
                 onClick={state.useTimeDewWarp}
-                title="岁月凝露 · 聚灵 5× 持续 900 秒"
+                title={`每滴加速 900 秒 · 本境还可补灵 ${formatNumber(Math.max(0, retreatQiAllowance(state) - state.retreatBonusQi))}`}
                 aria-label={`岁月凝露 ${Math.floor(state.timeDew)} 滴`}
               >
                 <Hourglass size={12} aria-hidden="true" />

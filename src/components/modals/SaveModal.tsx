@@ -102,6 +102,11 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="save-import">从备份恢复</label>
             <div className="flex flex-wrap gap-2">
+              {status === 'ready' && <button className="ink-action" onClick={() => {
+                const raw = saveSession.beforeReplace();
+                if (raw) setIncoming(raw);
+                setMessage(raw ? '已填入最近一次导入或重置前的存档，确认导入后恢复。' : '还没有导入或重置记录。');
+              }}>找回替换前进度</button>}
               <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
               <button className="ink-action" onClick={() => fileInput.current?.click()}>读取备份文件</button>
             </div>

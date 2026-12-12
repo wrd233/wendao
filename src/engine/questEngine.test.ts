@@ -8,7 +8,9 @@ import { alchemyPlan } from './alchemyEngine';
 import { buildCaveCell } from './caveBlueprint';
 import { evaluateGameCave } from './caveGrid';
 import { calculateOfflineProgress } from './offlineEngine';
-import { claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { fixedRewardReady, claimQuestReward, mainQuestView, rememberBeforeRebirth, rememberCaveGeneration, rememberQuest } from './questEngine';
+import { TIME_DEW_CAP } from './progressionEngine';
+import { followImprint } from './towerAutoEngine';
 import { createInitialState } from './saveEngine';
 import { sheetForGuide } from '../components/layout/sceneRouting';
 
@@ -154,4 +156,27 @@ describe('仙途主线', () => {
       step: { id: 'seal_pocket', volume: '卷六 · 洞天法则' }, route: { system: 'cave', anchor: 'pocket-prepare' },
     });
   });
+});
+
+it('凝露满额暂存，腾出空间后自动补发一次，归档旧任务不重发', () => {
+  const state = atRealm(1);
+  state.mainQuest = { ...claimedBefore('small_cycle'), meditate: 'archived', small_cycle: 'complete' };
+  state.timeDew = TIME_DEW_CAP;
+  expect(fixedRewardReady(state)).toBeNull();
+  expect(claimQuestReward(state, 'small_cycle')).toBeNull();
+  state.timeDew--;
+  expect(fixedRewardReady(state)?.id).toBe('small_cycle');
+  Object.assign(state, claimQuestReward(state, 'small_cycle'));
+  expect(state.timeDew).toBe(TIME_DEW_CAP);
+  expect(state.mainQuest.meditate).toBe('archived');
+  state.timeDew--;
+  expect(fixedRewardReady(state)).toBeNull();
+  expect(claimQuestReward(state, 'small_cycle')).toBeNull();
+});
+
+it('只有首拓后且超越当世纪录才跟进拓印', () => {
+  const progress = { bestTowerWave: 23, imprintedSweepWave: 20 };
+  expect(followImprint({ ...progress, imprintedSweepWave: 0 }, 24)).toEqual({});
+  expect(followImprint(progress, 23)).toEqual({});
+  expect(followImprint(progress, 24)).toEqual({ imprintedSweepWave: 24 });
 });

@@ -13,6 +13,7 @@ interface Source {
   label: string;
   scroll: number;
   focus: number;
+  control?: string;
 }
 
 export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (view: ActiveView, sheet: SceneSheet | null) => void) {
@@ -21,22 +22,35 @@ export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (v
   const forget = useCallback(() => { setSource(null); memory.current.clear(); }, []);
   const remember = useCallback((target: SystemId) => {
     const label = sheet?.startsWith('shell:dao:') ? '阶碑' :
+      sheet?.startsWith('codex:entry:') ? '仙录' :
+      sheet?.startsWith('clones:job:') ? '分身' :
       sheet?.startsWith('market:slot:') ? '仙坊' : sheet && labels[sheet] ||
       (view === 'combat' && target !== 'combat' ? '挑战' : view === 'alchemy' && target === 'cave' ? '丹房' : null);
     if (!label) return;
     const dialog = document.querySelector('dialog[open]');
     const focus = dialog ? Array.from(dialog.querySelectorAll('button')).indexOf(document.activeElement as HTMLButtonElement) : -1;
-    setSource({ view, sheet, label, focus, scroll: dialog?.querySelector('.ink-dialog-scroll')?.scrollTop ?? 0 });
+    const trigger = dialog?.querySelectorAll('button')[focus];
+    setSource({ view, sheet, label, focus, control: trigger?.ariaLabel || trigger?.innerText, scroll: dialog?.querySelector('.ink-dialog-scroll')?.scrollTop ?? 0 });
   }, [view, sheet]);
   const back = source && { label: source.label, restore() {
     go(source.view, source.sheet);
     setSource(null);
-    requestAnimationFrame(() => {
-      const dialog = document.querySelector('dialog[open]');
+    const restore = () => {
+      const dialog = source.sheet ? document.querySelector(`dialog[open][data-sheet="${CSS.escape(source.sheet)}"]`) : null;
+      if (source.sheet && !dialog) return false;
       const scroll = dialog?.querySelector('.ink-dialog-scroll');
       if (scroll) scroll.scrollTop = source.scroll;
-      const focus = dialog?.querySelectorAll('button')[source.focus] ?? document.querySelector<HTMLElement>('.arena-wrap button, #active-system');
+      const buttons = Array.from(dialog?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
+      const focus = buttons.find(button => (button.ariaLabel || button.innerText) === source.control) ??
+        buttons[source.focus] ?? document.querySelector<HTMLElement>('.arena-wrap button, #active-system');
       focus?.focus({ preventScroll: true });
+      return true;
+    };
+    requestAnimationFrame(() => {
+      if (restore()) return;
+      const observer = new MutationObserver(() => { if (restore()) observer.disconnect(); });
+      observer.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['open'] });
+      window.setTimeout(() => observer.disconnect(), 3000);
     });
   } };
   return { remember, back, forget, memory };
