@@ -10,7 +10,8 @@ import { GlossaryProvider } from './components/glossary/GlossaryContext';
 import { GlossaryPopover } from './components/glossary/GlossaryPopover';
 import { HubMountain } from './components/hub/HubMountain';
 import { BreakthroughGatesSheet } from './components/layout/GoalCompass';
-import { SceneUiContext } from './components/layout/SceneUi';
+import { preload } from 'react-dom';
+import { SCENE_ART, SceneUiContext } from './components/layout/SceneUi';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
@@ -123,6 +124,8 @@ function GameApp() {
   const briefing = sheetRequest === 'shell:recap' ? lastReturn : quiet ? null : state.pendingOfflineSummary;
   const blocking = ritual || (!!briefing && !showSave);
   const inScene = activeView !== 'hub';
+  // Start the backdrop alongside the lazy panel, before SceneFrame mounts.
+  if (inScene) preload(SCENE_ART[activeView], { as: 'image', fetchPriority: 'low' });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
   const quietEntry = !!guideRequest || activeView === 'meridian' || activeView === 'combat';

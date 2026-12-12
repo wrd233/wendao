@@ -303,7 +303,11 @@ export const ROBE_INK: Record<RobeStyle, string> = {
 
 export function canvasTextPoint(ctx: CanvasRenderingContext2D, text: string, x: number, y: number,
   width: number, height: number, top = 0, bottom = 0, trim = 0) {
-  const metrics = ctx.measureText(text);
+  return clampCanvasText(ctx.measureText(text), x, y, width, height, top, bottom, trim);
+}
+
+export function clampCanvasText(metrics: TextMetrics, x: number, y: number,
+  width: number, height: number, top = 0, bottom = 0, trim = 0) {
   const half = metrics.width / 2 + 12 + trim;
   const minY = 12 + Math.max(top, metrics.actualBoundingBoxAscent);
   const maxY = height - 12 - Math.max(bottom, metrics.actualBoundingBoxDescent);

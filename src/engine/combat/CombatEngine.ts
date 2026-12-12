@@ -26,7 +26,7 @@ import {
   BOSS_PATTERN, BOSS_SKILLS, ENRAGED_PATTERN, chargeDistance, hazardActiveDuration, hazardClearance, hazardHits, LIGHTNING_LOCK,
 } from './bossHazards';
 import type { BossHazard } from './bossHazards';
-import { canvasTextPoint, drawArenaDrift, drawEnemy, drawEnemyShots, drawFormInk, drawOrbitArray, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
+import { clampCanvasText, drawArenaDrift, drawEnemy, drawEnemyShots, drawFormInk, drawOrbitArray, drawHazard, drawHazardLabel, drawInkParticles, drawSword, drawWanderer, paintArena } from './InkRenderer';
 import type { EnemyShot, FormInk, InkParticle } from './InkRenderer';
 import { AUTO_REROLL_BELOW, chooseEncounterForAuto, chooseTowerEventForAuto, scoreBoonForAuto, damageInSegment, encounterLock, hasRerollChoice, openingBoonCount, resolveEncounter, rollBoonChoices, rollEncounter } from './runRules';
 import type { DamageKind } from './runRules';
@@ -99,6 +99,7 @@ interface VisualEffect {
 }
 
 interface FloatingNum {
+  metrics?: TextMetrics;
   x: number;
   y: number;
   vy: number;
@@ -2253,6 +2254,7 @@ export class CombatEngine {
         recent.color = color;
         recent.critical = true;
       }
+      recent.metrics = undefined;
       recent.text = `${recent.critical ? '暴 ' : ''}${Math.floor(recent.damage)}`;
       return;
     }
@@ -2613,7 +2615,8 @@ export class CombatEngine {
       ctx.fillStyle = f.color;
       ctx.globalAlpha = Math.min(1, f.life * 2);
       const point = view.project(f);
-      const { x, y } = canvasTextPoint(ctx, f.text, point.x, point.y, view.width, view.height);
+      f.metrics ??= ctx.measureText(f.text);
+      const { x, y } = clampCanvasText(f.metrics, point.x, point.y, view.width, view.height);
       ctx.fillText(f.text, x, y);
     }
     ctx.restore();

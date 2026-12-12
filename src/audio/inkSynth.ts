@@ -1,5 +1,11 @@
 import type { DuelStyle } from '../engine/combat/DuelEngine';
 
+declare global {
+  interface AudioContext {
+    setSinkId?(id: string): Promise<void>;
+  }
+}
+
 const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 const MAX_VOICES = 12;
 
@@ -11,6 +17,9 @@ class InkAudioSynth {
   private noiseBuffer: AudioBuffer | null = null;
   private audible = true;
   private resuming = false;
+  private connecting = false;
+  private useDefaultOutput = false;
+  private pendingCue?: () => void;
   private voices = 0;
   private lastCue = new Map<string, number>();
   private lastBattle = -Infinity;
@@ -25,7 +34,24 @@ class InkAudioSynth {
     if (!this.ctx) {
       const AudioCtx = window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return null;
-      this.ctx = new AudioCtx();
+      // Opening the physical output synchronously can stall the first game action.
+      const connectAsync = !this.useDefaultOutput && typeof AudioCtx.prototype.setSinkId === 'function';
+      const options: AudioContextOptions & { sinkId?: { type: 'none' } } = connectAsync ? { sinkId: { type: 'none' } } : {};
+      const ctx = this.ctx = new AudioCtx(options);
+      if (connectAsync) {
+        this.connecting = true;
+        void ctx.setSinkId!('').catch(() => {
+          this.useDefaultOutput = true;
+          this.ctx = null;
+          this.master = null;
+          void ctx.close();
+        }).finally(() => {
+          this.connecting = false;
+          const play = this.pendingCue;
+          this.pendingCue = undefined;
+          play?.();
+        });
+      }
       this.master = this.ctx.createGain();
       this.master.gain.value = .8;
       const limiter = this.ctx.createDynamicsCompressor();
@@ -48,6 +74,11 @@ class InkAudioSynth {
   private cue(id: string, interval: number, patch: Patch, battle = false) {
     const ctx = this.ensureContext();
     if (!ctx) return;
+    if (this.connecting) {
+      // Keep only the latest sound so rapid taps don't play all at once.
+      this.pendingCue = () => this.cue(id, interval, patch, battle);
+      return;
+    }
     const at = ctx.currentTime;
     if (at - (this.lastCue.get(id) ?? -Infinity) < interval || (battle && at - this.lastBattle < .045)) return;
     this.lastCue.set(id, at);
