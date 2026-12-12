@@ -87,7 +87,8 @@ function GameApp() {
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
     dismissRealmCelebration: s.dismissRealmCelebration, attemptBreakthrough: s.attemptBreakthrough,
   })));
-  const [tracking, track] = useState<Tracking>('main');
+  const tracking = useGameStore(s => s.tracking);
+  const track = useCallback((tracking: Tracking) => { useGameStore.setState({tracking}); useGameStore.getState().saveNow(); }, []);
   const [activeView, setActiveView] = useState<ActiveView>(() =>
     state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
   );
@@ -169,7 +170,6 @@ function GameApp() {
     prevEpochRef.current = saveEpoch;
     forget();
     rememberReturn(useGameStore.getState().pendingOfflineSummary);
-    track('main');
     setTowerChallenge(false);
     setSheet(null);
     setGuide(null);

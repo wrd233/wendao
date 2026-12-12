@@ -222,7 +222,7 @@ export function TalentsPanel() {
     const nodes = branches[branch];
     const style = BRANCH_STYLE[branch];
     const isPalace = branch !== 'path' && branch !== 'hybrid' && branch !== 'outer';
-    const coords = Object.fromEntries(nodes.map((node) => [node.id, mapCoord(node.x, node.y)]));
+    const coords = Object.fromEntries(nodes.map((node,i) => [node.id, mapCoord(node.x, branch === 'path' ? 50 + Math.sin(i * 1.24) * 26 : node.y)]));
 
     return (
       <div

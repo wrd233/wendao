@@ -96,6 +96,10 @@ export function readGlossaryStatus(
       return `气运 ${Math.round(attributes.fortune.value)} · ${attributes.fortune.summary}`;
     case 'karmaBane':
       return `异煞 ${Math.round(attributes.karmaBane.value)} · ${attributes.karmaBane.summary}`;
+    case 'spiritStones': case 'relicEssence': case 'talentPoints':
+      return `现有 ${state[key].toLocaleString('zh-CN')}`;
+    case 'swordDamage': case 'swordAttackSpeed':
+      return `当前 ${entry.term} ${stats[key].toLocaleString('zh-CN', {maximumFractionDigits: 4})}`;
     case 'qi': {
       const cap = getRealmByIndex(state.realmIndex).qiCap;
       return `当前 ${formatNumber(state.qi)} / 参考线 ${formatNumber(cap)}（+${formatNumber(nextSecondQi(state, stats.qiPerSec))}/秒）`;

@@ -3,13 +3,13 @@ import { ArrowLeft, Compass, X } from 'lucide-react';
 import { isSceneIntroId } from '../../data/lore';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
-import type { SingularityId, SystemId } from '../../types/game';
+import type { SingularityId, SystemId, Tracking } from '../../types/game';
 import { CueText } from '../visuals/CueText';
 import type { SceneSheet } from './sceneRouting';
 import { SingularityEntry } from './SingularityEntry';
 import type { SpotlightRequest } from './useSpotlight';
 
-export type Tracking = 'main' | 'gates' | 'combat' | 'gear' | 'sect' | 'prestige' | 'dao' | 'off';
+export type { Tracking };
 
 interface SceneUi {
   back: { label: string; restore: () => void } | null;

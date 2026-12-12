@@ -141,6 +141,7 @@ export function calculateOfflineProgress(
   const longevityChestProgressSec = accumulated % LONGEVITY_CHEST_INTERVAL_SEC;
   const intent = canSetRetreatIntent(state, state.retreatIntent) ? state.retreatIntent : 'breakthrough';
   const summary: Omit<OfflineSummary, 'diagnosis'> = {
+    sweepBasisWave: Math.min(state.imprintedSweepWave, state.bestTowerWave),
     retreatIntentApplied: intent,
     spiritStonesBreakdown: { sweep: 0, towerAuto: 0, cave: 0, clones: 0, sect: 0 },
     relicEssenceGained: 0, bodyTemperGained: 0, towerAutoFromWave: state.bestTowerWave, towerAutoToWave: state.bestTowerWave,
@@ -239,7 +240,7 @@ export function calculateOfflineProgress(
   }
 
   const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
-  const wave = Math.min(state.imprintedSweepWave, state.bestTowerWave);
+  const wave = summary.sweepBasisWave;
   let { sweepProgressSec, sweepSerial, sweepRelicPity } = state;
   let remnants = 0;
   if (wave > 0) {

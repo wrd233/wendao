@@ -21,6 +21,8 @@ import type { AscensionResult, AscensionTrial, CloneReport, CloneState, EpochInh
   SectState, SectStele, SectTeaching, SectTournament } from './longLife';
 import type { StatModifier, TriggerRule } from './modifiers';
 
+export type Tracking = 'main' | 'gates' | 'combat' | 'gear' | 'sect' | 'prestige' | 'dao' | 'off';
+
 export type SystemId =
   | 'meridian'
   | 'combat'
@@ -319,6 +321,7 @@ export interface OfflineSummary {
   spiritStonesBreakdown: OfflineStoneBreakdown;
   relicEssenceGained: number;
   bodyTemperGained: number;
+  sweepBasisWave: number;
   towerAutoFromWave: number;
   towerAutoToWave: number;
   towerAutoBlockedWave: number | null;
@@ -502,6 +505,7 @@ export interface GameState {
   legacyV20Privileges: LegacyV20Privileges | null;
   daoClues: DaoClue[];
   daoPity: Partial<Record<SingularityId, number>>;
+  tracking: Tracking;
   trackedDaoId: SingularityId | null;
   carriedProofId: SingularityId | null;
   daoEvidence: DaoEvidence;

@@ -1,3 +1,5 @@
+import { GLOSSARY } from '../../data/glossary';
+import { TermText } from '../glossary/TermText';
 import { type CSSProperties } from 'react';
 import { ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
 import { DESTINY_MAP } from '../../data/destinies';
@@ -52,6 +54,10 @@ function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentB
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
   const { followGuide } = useSceneUi();
+  const [query, search] = useViewSelection('term-query', '');
+  const [bookOpen, setReading] = useViewSelection('term-open', false);
+  const matches = Object.values(GLOSSARY).filter(e => state.unlockedSystems.includes(e.system) &&
+    (e.term + e.summary + e.howToGain).includes(query.trim()));
   const [view, setView] = useViewSelection<'bag' | 'attributes' | 'ledger'>('bag-tab', 'bag');
   const [selected, setSelected] = useViewSelection<AttributeId>('bag-stat', 'qiPower');
 
@@ -118,10 +124,16 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
       </div>
 
       {view === 'bag' ? (
+        <>
+        <details className="practice-note term-book" open={bookOpen} onToggle={e=>setReading(e.currentTarget.open)}>
+          <summary>查词 · 来源与用法</summary>
+          <input type="search" aria-label="查词" placeholder="输入名称或用途" value={query} onChange={e=>search(e.target.value)}/>
+          <div data-local-scroll>{matches.map(e=><TermText key={e.id} text={e.term}/>)}{!matches.length && '已开卷中未找到相关词条'}</div>
+        </details>
         <div className="specialty-slip-grid">
           {specialtyInventory(state, stats, cave).map(({ name, count, source, usage, jump, rate }) => (
             <section key={name} className="specialty-slip">
-              <h3>{name}{name === '悟道点' && state.unlockedSystems.includes('sect') && ' / 香火'}</h3>
+              <h3><TermText text={name}/>{name === '悟道点' && state.unlockedSystems.includes('sect') && ' / 香火'}</h3>
               <strong className="num-tabular">{formatNumber(count)}</strong>
               <p>{source}<small> · {idleRateLabel(rate)}</small></p>
               <p>{usage}</p>
@@ -140,6 +152,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
             </section>
           ))}
         </div>
+        </>
       ) : view === 'ledger' ? (
         <CombatLedger stats={stats} />
       ) : (

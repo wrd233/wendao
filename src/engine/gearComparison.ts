@@ -20,3 +20,10 @@ export function changedEffects(before: Map<string, string>, after: Map<string, s
   const unique = (a: Map<string,string>, b: Map<string,string>) => [...a].filter(([key]) => !b.has(key));
   return { lost: unique(before, after), gained: unique(after, before) };
 }
+
+// Compare raw values first. A tiny decrease must never read as zero.
+export function relativeChange(a: number, b: number) {
+  if (a === b) return '';
+  const magnitude = Math.abs(b - a) * (a ? 100 / Math.abs(a) : 1);
+  return (b > a ? '↑' : '↓') + (magnitude < .1 ? '<0.1' : magnitude.toFixed(1)) + (a ? '%' : '');
+}

@@ -22,6 +22,7 @@ export function useReturnPath(view: ActiveView, sheet: SceneSheet | null, go: (v
   const forget = useCallback(() => { setSource(null); memory.current.clear(); }, []);
   const remember = useCallback((target: SystemId) => {
     const label = sheet?.startsWith('shell:dao:') ? '阶碑' :
+      sheet?.startsWith('gear:relic:') ? '鉴兵' :
       sheet?.startsWith('codex:entry:') ? '仙录' :
       sheet?.startsWith('clones:job:') ? '分身' :
       sheet?.startsWith('market:slot:') ? '仙坊' : sheet && labels[sheet] ||

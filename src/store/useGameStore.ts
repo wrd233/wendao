@@ -656,7 +656,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   trackDao: (id) => {
-    set({ trackedDaoId: id });
+    set({ trackedDaoId: id, tracking: id ? 'dao' : 'main' });
     get().saveNow();
   },
 

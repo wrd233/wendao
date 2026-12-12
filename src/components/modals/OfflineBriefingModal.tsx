@@ -1,3 +1,5 @@
+import { towerOutlook } from '../../engine/practice';
+import { TermText } from '../glossary/TermText';
 import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronDown, Gift } from 'lucide-react';
 import { RETREAT_INTENTS } from '../../data/balance';
@@ -27,6 +29,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   dismiss: () => void;
   onNavigate: (system: SystemId, anchor?: string, wave?: number) => void;
 }) {
+  const outlook = useGameStore(towerOutlook);
   const chests = useGameStore((state) => state.longevityChests);
   const openChests = useGameStore((state) => state.openLongevityChest);
   const [focus, setFocus] = useState<ChestFocus>('balanced');
@@ -53,7 +56,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   ].filter(Boolean).join(' · ');
 
   const ledger = ([
-    ['拓印扫荡', income.sweep, `${summary.sweepRuns} 轮`],
+    [`拓印 ${summary.sweepBasisWave} 层`, income.sweep, `${summary.sweepRuns} 轮`],
     ['后台锁妖塔', income.towerAuto, `探至 ${summary.towerAutoToWave} 层`],
     ['洞府丹房', income.cave, ''],
     ['分身宗门', income.clones + income.sect, cloneSectParts],
@@ -137,6 +140,11 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
         </section>}
         {!!opened && <p className="ink-caption" role="status">已开 {opened} 匣 · 所得已入行囊</p>}
 
+        <details className="practice-note">
+          <summary>离开后 · <span>{outlook.split(' · ')[0]}</span></summary>
+          <p>本次探塔 {summary.towerAutoFromWave} → {summary.towerAutoToWave} 层 · {summary.sweepBasisWave ? `按第 ${summary.sweepBasisWave} 层扫荡 ${summary.sweepRuns} 轮` : '离开时尚未拓印'}</p>
+          <p><TermText text={'下次 · ' + outlook + '。首次拓印后自动跟进新纪录。'}/></p>
+        </details>
         <section className={`return-ledger ${ledgerOpen ? 'is-open' : ''}`} aria-label="闭关明细">
           <button
             type="button"

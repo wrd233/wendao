@@ -1,7 +1,7 @@
 import type { AttributeId } from '../types/attributes';
 import type { SystemId } from '../types/game';
 
-export type GlossaryReadingKey = AttributeId | 'qi' | 'spirit' | 'swordIntentStacks' | 'pillToxicity' | 'heartDemon'
+export type GlossaryReadingKey = AttributeId | 'spiritStones' | 'relicEssence' | 'talentPoints' | 'swordDamage' | 'swordAttackSpeed' | 'qi' | 'spirit' | 'swordIntentStacks' | 'pillToxicity' | 'heartDemon'
   | 'hasFiveElementCycle' | 'swordTrueFraction' | 'timeDew' | 'longevityChests' | 'bodyTemperExp' | 'deductionPoints'
   | 'imprintedSweepWave' | 'towerPeakWave' | 'pocketCores' | 'activeLawIds' | 'daoEssence';
 
@@ -15,6 +15,29 @@ export interface GlossaryEntry {
 }
 
 const entries = {
+  spiritQi: { id: 'spiritQi', term: '灵气', summary: '吐纳与放置积累的修为，用于冲穴和破境。',
+    howToGain: '先冲开基础穴位，筑基后还可布阵聚灵。', system: 'meridian', readingKey: 'qi' },
+  stones: { id: 'stones', term: '灵石', summary: '营造、升阶与仙坊交易的花费。',
+    howToGain: '过塔、离塔挂机及洞府产石。', system: 'combat', readingKey: 'spiritStones' },
+  essence: { id: 'essence', term: '器魄', summary: '用于法宝养炼。',
+    howToGain: '锁妖塔挂机或炼化闲器。炼化会消耗器物。', system: 'combat', readingKey: 'relicEssence' },
+  herbs: { id: 'herbs', term: '灵草', summary: '丹方按品种消耗，合计数量不等于可炼炉数。',
+    howToGain: '灵田播种，成熟后自动入库。回丹房核对每味余量。', system: 'cave' },
+  pills: { id: 'pills', term: '丹药', summary: '服用前看丹毒和境界限制，战备丹进入实战才扣除。',
+    howToGain: '在丹房投药，或用文火温炉续炼。', system: 'alchemy' },
+  points: { id: 'points', term: '悟道点', summary: '留在手中不会自动分配，点亮星印时消耗。',
+    howToGain: '过塔与星盘静悟，静悟额度用尽后转积星辉。', system: 'talents', readingKey: 'talentPoints' },
+  bladeHit: { id: 'bladeHit', term: '剑伤', summary: '单次剑击的面板伤害，不代表每秒总输出。',
+    howToGain: '主兵、功法和剑道均会影响实战。试换时再看攻速和兵形。', system: 'gear', readingKey: 'swordDamage' },
+  bladeSpeed: { id: 'bladeSpeed', term: '攻速', summary: '攻击频率，比较时以换装前的实际值为基准。',
+    howToGain: '从装备与功法调整，在战力明细查看乘区。', system: 'gear', readingKey: 'swordAttackSpeed' },
+  form: { id: 'form', term: '兵形', summary: '决定攻击的形态与节奏。换装后即使剑伤提高，命中范围也可能改变。',
+    howToGain: '主兵与主修搭配后入塔试剑。', system: 'gear' },
+  warm: { id: 'warm', term: '文火温炉', summary: '药足时自动耗用所选丹方的材料续炉。接手手炼会重新计时并停止续炉。',
+    howToGain: '选普通丹方，调为文火，卸下异火。手动压炉另耗神识。', system: 'alchemy' },
+  natalBlade: { id: 'natalBlade', term: '本命道兵', summary: '祭炼认主的器物。与穿戴用的本命位分开判定。',
+    howToGain: '在藏剑阁鉴兵，穿戴后查看祭炼门槛与消耗。', system: 'gear' },
+
   talentBoard: {
     id: 'talentBoard', term: '问道天赋星盘', summary: '沿主干大道与五条旁系配置当世天赋，首洗免费。',
     howToGain: '炼气圆满开启。破境、镇妖塔首通、万念推演兑换与师门秘试可得悟道点。', system: 'talents',

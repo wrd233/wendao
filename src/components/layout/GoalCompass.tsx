@@ -58,7 +58,9 @@ export function BreakthroughGatesSheet({
                   </span>
                 ) : (
                   <button className="goal-gate" onClick={() => onGate(gate)}>
-                    <span><GateProgress gate={gate} /></span>
+                    <span><GateProgress gate={gate} />
+                      {!gate.binary && <small className="gate-gap">还差 {formatNumber(gate.required - gate.current)}{gate.unit}</small>}
+                    </span>
                     <ArrowUpRight size={15} aria-hidden="true" />
                   </button>
                 )}

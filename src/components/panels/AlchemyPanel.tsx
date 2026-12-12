@@ -130,6 +130,9 @@ export function AlchemyPanel() {
         <div className={`furnace-altar ${goldenWindow ? 'furnace-danger' : ''} ${windowFlash}`} data-heat={heatStage} data-guide="furnace" tabIndex={-1}>
           <div className="furnace-glade">
             <div className="furnace-vessel-stage">
+              {batch && <svg className="brew-orbit" viewBox="0 0 100 100" aria-hidden="true">
+                <circle cx="50" cy="50" r="47" pathLength="100" strokeDasharray={`${100*batch.elapsedSec/batch.durationSec} 100`}/>
+              </svg>}
               <BronzeFurnace
                 fire={preview.fireMode}
                 burning={!!batch}
@@ -170,7 +173,7 @@ export function AlchemyPanel() {
           <div className="furnace-altar-control">
             <div className="brew-result" role="status">
               {batch?.autoWarm ? '转手炼沿用炉中药，重新计时并停续炉' : recent && !suppressFx ? recent :
-                batch ? (goldenWindow ? '此刻压炉 · 有望双丹' : '看炉火入金，再压炉') : '投药 · ' + inputs}
+                state.alchemy.autoCraft && !autoWarmAvailable && !batch ? '续炉需普通丹方、文火且不装异火' : batch ? (goldenWindow ? '此刻压炉 · 有望双丹' : '看炉火入金，再压炉') : '投药 · ' + inputs}
             </div>
             <div className="furnace-label">
               <strong>{batch?.experiment ? '试药中' : batch ? PILL_MAP[batch.recipeId].name : recipe.name}</strong>
@@ -178,7 +181,7 @@ export function AlchemyPanel() {
             </div>
             <div className="furnace-reserve">
               {stock.missing.length ? <button className="ink-action" onClick={() => navigateTo('cave')}>
-                缺{stock.missing.map(([id]) => HERB_MAP[id].name).join('、')} · 去灵田</button>
+                缺{stock.missing.map(([id,need]) => HERB_MAP[id].name + ' ×' + (need-(state.herbs[id] ?? 0))).join('、')} · 去灵田</button>
                 : <span>{Number.isFinite(stock.batches) ? `余药够 ${stock.batches} 炉` : '主药可复用'} · {autoRunning
                   ? `在线续炉 ${Math.ceil(warmSeconds(stats.furnaceSpeed))} 秒` : `压炉耗 ${suppressionCost(preview)} 神识`}</span>}
             </div>
@@ -193,7 +196,7 @@ export function AlchemyPanel() {
                 onClick={state.toggleAutoCraft}
               >
                 {autoRunning ? <span className="furnace-auto-dot" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
-                文火温炉 {state.alchemy.autoCraft ? autoWarmAvailable ? '自动' : '暂停' : '关闭'}
+                {state.alchemy.autoCraft ? autoWarmAvailable ? stock.missing.length ? '续炉待药' : '自动续炉' : '续炉暂停' : '耗药续炉'}
               </button>
               <button className="ink-primary furnace-start-btn" disabled={!!batch && !batch.autoWarm} data-guide="furnace-start"
                 onClick={() => batch?.autoWarm || hasIngredients(recipe, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
@@ -201,7 +204,7 @@ export function AlchemyPanel() {
               </button>
               <button className={`ink-action furnace-suppress-btn ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
                 disabled={!pressureReady} onClick={handleSuppress}
-                title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />{batch?.mutationTrial ? '亲手镇焰' : goldenWindow && !pressureReady ? '神识不足' : '神识压炉'}</button>
+                title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />{batch?.mutationTrial ? '亲手镇焰' : goldenWindow && !pressureReady ? '神识不足' : `压炉 · ${suppressionCost(preview)} 神识`}</button>
             </div>
             {batch?.mutationTrial && <p className="progression-whisper is-centered">
               异变丹劫 · {goldenWindow ? '镇焰就在此刻' : '静候鎏金火候'}

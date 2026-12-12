@@ -37,6 +37,7 @@ describe('昨夜闭关', () => {
     const state = sleepingState();
     const { summary, nextState } = calculateOfflineProgress(state, seconds, () => .07);
     expect(summary.sweepRuns).toBe(runs);
+    expect(summary.sweepBasisWave).toBe(10);
     expect(summary.relicGrowth[0].exp).toBeCloseTo(Math.min(2500, seconds * .045 * towerPressure(10).offline));
     expect(summary.spiritStonesGained).toBeGreaterThan(0);
     expect(nextState.qi).toBeCloseTo(state.qi + summary.qiGained);

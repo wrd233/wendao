@@ -63,6 +63,8 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
             <h3>核心作用</h3>
             <p className="scene-guide-role"><CueText text={lore.role} /></p>
           </section>
+          {scene === 'gear' && <p>印文为凡、灵、玄、天四品。座上亮星为星级，月外光弧为器灵等阶。点兵器鉴兵，试换只预览，换上后生效。</p>}
+          {scene === 'cave' && <p>暖光标地眼。器下金菱每满三次升阶添一枚。观阵时顺箭头看受益方，实线相生、断线相克、金线共鸣。点建筑查看邻格贡献。</p>}
           <section className="scene-guide-section" aria-label="三步上手">
             <h3>三步上手</h3>
             {stepsList}

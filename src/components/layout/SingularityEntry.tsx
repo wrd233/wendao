@@ -1,3 +1,4 @@
+import { practiceStatus } from '../../engine/practice';
 import { useViewSelection } from './SceneUi';
 import { Sparkles } from 'lucide-react';
 import { DAO_LADDER, DAO_ORDINALS, type DaoTargetTier } from '../../data/daoLadder';
@@ -27,7 +28,7 @@ export function SingularityEntry({ id }: { id: SingularityId }) {
   return (
     <button
       type="button"
-      className={`singularity-stamp ${ready ? 'is-ready glow-gold-ready' : seat >= 0 ? 'is-active is-primary' : tier >= 4 ? 'is-awakened' : ''}`}
+      className={`singularity-stamp ${ready ? state.tracking === 'dao' && state.trackedDaoId === id ? 'is-ready glow-gold-ready' : 'is-ready' : seat >= 0 ? 'is-active is-primary' : tier >= 4 ? 'is-awakened' : ''}`}
       aria-label={`${DAO_LADDER[id].name}，${DAO_ORDINALS[tier]}${ready ? '，可破壁' : ''}`}
       onClick={() => openSheet(daoSheetId(id))}
     >
@@ -49,6 +50,7 @@ export function DaoGate({ id, tier }: { id: SingularityId; tier: number }) {
 
 export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const state = useGameStore();
+  const tracked = state.tracking === 'dao' && state.trackedDaoId === id;
   const definition = DAO_LADDER[id];
   const { followGuide, openSheet } = useSceneUi();
   const { tier, system, ready, familiar, canExam } = daoTierStatus(state, id);
@@ -66,6 +68,12 @@ export function DaoLadderSheet({ id }: { id: SingularityId }) {
   const pity = daoPity(state, id);
   return (
     <InkSheet id={daoSheetId(id)} title={`${definition.name} · 破境阶碑`} eyebrow={system === 'clones' ? '元婴分身' : SINGULARITIES[id].systemName}>
+      {systemMet && <div className="stele-practice">
+        <span>{practiceStatus(state,id)}</span>
+        <button className="ink-action" aria-pressed={tracked} onClick={()=>state.trackDao(tracked ? null : id)}>
+          {tracked ? '取消追踪' : '仙山追踪'}
+        </button>
+      </div>}
       <div className="dao-stele" role="group" aria-label="大道阶位">
         {definition.tiers.map((_, index) => (index + 1) as DaoTargetTier).map((level) => (
           <button key={level} type="button" className={`dao-stele-node ${level <= tier ? 'is-proven' : level === next ? 'is-current' : 'is-future'}`}

@@ -113,7 +113,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     farmMutationRecords: [],
     claimedCodexMilestones: [],
     discoveredCodex: ['codex_herb_green', 'codex_relic_bamboo', 'codex_tech_qingyun'],
-    daoTiers: {}, everDaoTiers: {}, daoClues: [], daoPity: {}, trackedDaoId: null, carriedProofId: null, daoEvidence: {},
+    daoTiers: {}, everDaoTiers: {}, daoClues: [], daoPity: {}, tracking: 'main', trackedDaoId: null, carriedProofId: null, daoEvidence: {},
     crossRealmRecords: [], swordGrimoire: [], equippedGrimoire: [],
     tamedSwordSpirits: [], boundSwordSpirits: {}, swordBreakerStance: false,
     swordTrials: { exams: {}, tombCleared: 0, tombBoons: [], thunderProof: false, nineThunderRelics: [] },

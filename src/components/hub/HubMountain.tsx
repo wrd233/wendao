@@ -1,3 +1,4 @@
+import { TermText } from '../glossary/TermText';
 import { RetreatSealCase } from '../layout/RetreatActions';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
@@ -43,6 +44,12 @@ interface LandmarkSpec {
   y: number;
   reveal: (state: GameState) => boolean;
 }
+
+const ROUTES: [string, SystemId[]][] = [
+  ['修身', ['meridian','talents','school','laws']],
+  ['经营', ['alchemy','market','clones','sect']],
+  ['历练', ['arena','refining','codex','prestige']],
+];
 
 const HUB_LANDMARKS: readonly LandmarkSpec[] = [
   {
@@ -219,8 +226,8 @@ export function HubMountain({
   const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
   const atWorldLimit = state.bestTowerWave >= worldLimit;
   const powerBlock = towerPowerBlock(state.towerAuto, state.bestTowerWave, worldLimit);
-  const questSignal = quest?.ready || goal.ready || attention.daoReady || sideQuestView(state).some(({ ready }) => ready) ||
-    storyChaptersView(state, cave).some(({ ready, choice, challengeReady }) => ready && !choice || challengeReady);
+  const questSignal = tracking === 'main' && (quest?.ready || goal.ready || attention.daoReady || sideQuestView(state).some(({ ready }) => ready) ||
+    storyChaptersView(state, cave).some(({ ready, choice, challengeReady }) => ready && !choice || challengeReady));
   const visibleLandmarks = HUB_LANDMARKS.filter(
     (item) => state.unlockedSystems.includes(item.id) && item.reveal(state),
   );
@@ -294,7 +301,7 @@ export function HubMountain({
 
   function landmark(item: LandmarkSpec, stamp: boolean) {
     const Icon = item.icon;
-    const signal = attention.landmarks[item.id] ?? attention.systems[item.id]?.[0];
+    const signal = tracking === 'main' && (attention.landmarks[item.id] ?? attention.systems[item.id]?.[0]);
     const needsRescue = state.rescueEvent?.source === item.id;
     const label = item.altLabel?.(state) ?? item.label;
     return (
@@ -312,7 +319,7 @@ export function HubMountain({
   }
 
   return (
-    <section className="hub-mountain" data-sky={state.realmIndex >= IMMORTAL_REALM_INDEX ? 'dawn' : state.realmIndex >= 4 ? 'gold' : 'mist'} aria-label="水墨仙山全景画卷">
+    <section className="hub-mountain" data-quiet={tracking === 'off'} data-sky={state.realmIndex >= IMMORTAL_REALM_INDEX ? 'dawn' : state.realmIndex >= 8 ? 'storm' : state.realmIndex >= 4 ? 'gold' : 'mist'} aria-label="水墨仙山全景画卷">
       <img
         src="/art/hub-mountain.jpg"
         alt=""
@@ -322,6 +329,11 @@ export function HubMountain({
       <div className="hub-mist-layer" aria-hidden="true" />
       <div className="hub-vignette" aria-hidden="true" />
 
+      {state.realmIndex >= 5 && <svg className="heaven-river" viewBox="0 0 1000 180" preserveAspectRatio="none" aria-hidden="true">
+        <defs><linearGradient id="river-light"><stop stopColor="#c5ede7" stopOpacity="0"/><stop offset=".55" stopColor="#f3d594"/><stop offset="1" stopColor="#a4deea" stopOpacity="0"/></linearGradient></defs>
+        {[0,1,2,3,4].map(i=><path key={i} transform={`translate(0 ${i*5})`} d={`M0 165 Q280 ${-18+i*7} 525 75 T1000 10`} fill="none" stroke="url(#river-light)" strokeWidth={i===2?1.5:.5}/>)}
+        {Array.from({length:state.realmIndex*4},(_,i)=><circle key={i} cx={i*137%1000} cy={20+(i*89)%121} r={i%4===0?2:1} fill="#fff5d1"/>)}
+      </svg>}
       <div className="cloud-sun" aria-hidden="true" />
       <svg className="wild-geese" viewBox="0 0 120 42" aria-hidden="true">
         <path d="M0 9Q10 7 16 14Q23 3 36 4L16 18ZM45 25Q54 26 57 31Q65 22 76 24L57 34ZM94 9L105 13Q111 5 119 6L105 16Z" />
@@ -345,14 +357,14 @@ export function HubMountain({
 
           <div className="hub-resources num-tabular" aria-label="核心灵资">
             <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`}>
-              灵气 <strong>{formatNumber(state.qi)}</strong>
+              <TermText text="灵气"/> <strong>{formatNumber(state.qi)}</strong>
               {stats.qiPerSec > 0 && <small>+{formatNumber(nextSecondQi(state, stats.qiPerSec))}/s</small>}
             </span>
             {showStones && (
-              <span className="hub-res-item is-stones">
+              <button className="hub-res-item is-stones" aria-label="灵石 · 查看来源与用途" onClick={() => onOpenSheet('shell:daobody')}>
                 <Gem size={12} aria-hidden="true" />
                 <strong>{formatNumber(state.spiritStones)}</strong>
-              </span>
+              </button>
             )}
             {showDew && (
               <button
@@ -489,7 +501,7 @@ export function HubMountain({
         </div>
       </div>
 
-      {gained > 0 && <small className="seat-growth num-tabular">归山以来 · 灵气净增 {formatNumber(gained)}</small>}
+      {tracking !== 'off' && gained > 0 && <small className="seat-growth num-tabular">归山以来 · 灵气净增 {formatNumber(gained)}</small>}
       <nav className="hub-landmarks" aria-label="仙山境地">
         {visibleLandmarks.filter(item => item.id === 'meridian').map(item => landmark(item, false))}
         {peaks.map(([id, label, x, y]) => state.unlockedSystems.includes(id) &&
@@ -498,9 +510,13 @@ export function HubMountain({
       </nav>
       {sheet === 'shell:mountain-gates' && (
         <InkSheet id="shell:mountain-gates" title="游历山门">
-          <nav className="hub-stamp-grid" aria-label="仙山境地">
-            {visibleLandmarks.map((item) => landmark(item, true))}
-          </nav>
+          {ROUTES.map(([title,ids]) => {
+            const places = visibleLandmarks.filter(item => ids.includes(item.id));
+            return places.length > 0 && <nav className="mountain-routes" key={title} aria-label={title}>
+              <h3>{title}</h3>
+              {places.map(item => landmark(item,true))}
+            </nav>;
+          })}
         </InkSheet>
       )}
 

@@ -275,7 +275,9 @@ export function GearPanel() {
   const nativeUnlocked = relic ? openSlots.includes(relic.slot) : false;
   const natalUnlocked = openSlots.includes('natal') && (state.realmIndex >= 6 || relic?.id === state.natalWeaponId);
 
-  const swap = relic && owned && !loanedTo && !equippedSlot ? equipRelicSlot(state, relic.slot, relic.id) : null;
+  const natalSwap = relic && owned && !loanedTo && !equippedSlot && natalUnlocked
+    ? equipRelicSlot(state, 'natal', relic.id) : null;
+  const swap = relic && owned && !loanedTo && equippedSlot !== relic.slot ? equipRelicSlot(state, relic.slot, relic.id) : null;
   const learned = technique && state.unlockedTechniques.includes(technique.id);
   const equippedTechnique = technique && state.equippedTechniques.includes(technique.id);
   const techTraining = technique ? equipmentTraining(state, 'technique', technique.id) : null;
@@ -420,7 +422,7 @@ export function GearPanel() {
                     {item ? (
                       <ItemTile
                         name={item.name}
-                        glyph={relicGlyph(item)}
+                        glyph={relicGlyph(item)} artwork={item.slot === 'weapon' ? <Armament item={item}/> : undefined}
                         rank={item.rarity}
                         marked="active"
                         phantom={state.phantomRelicIds.includes(item.id)}
@@ -542,7 +544,7 @@ export function GearPanel() {
                   <ItemTile
                     key={item.id}
                     name={item.name}
-                    glyph={relicGlyph(item)}
+                    glyph={relicGlyph(item)} artwork={item.slot === 'weapon' ? <Armament item={item}/> : undefined}
                     rank={item.rarity}
                     phantom={state.phantomRelicIds.includes(item.id)}
                     stars={has ? equipmentTraining(state, 'relic', item.id).stars : undefined}
@@ -679,7 +681,9 @@ export function GearPanel() {
             )}
           </SheetItem>
 
+          {equippedSlot === 'weapon' && <p>当前主兵 · 剑伤 {stats.swordDamage.toFixed(2)} · 攻速 {stats.swordAttackSpeed.toFixed(2)} · 飞剑 {stats.swordCount}</p>}
           {swap && <>
+            {equippedSlot === 'natal' && <p className="loss">移回原位将空出本命位</p>}
             <p>试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}
               {state.mainTechniqueId && <> · 主修{TECHNIQUE_MAP[state.mainTechniqueId].name}</>}</p>
             <BuildChanges state={state} patch={swap} />
@@ -704,14 +708,12 @@ export function GearPanel() {
                     >
                       {nativeUnlocked && !swap ? '试炼限制' : nativeUnlocked ? `装入${SLOT_LABEL[relic.slot]}位` : `${SLOT_LABEL[relic.slot]}位${SLOT_UNLOCK_HINT[relic.slot]}`}
                     </button>
-                    {natalUnlocked && (
-                      <button
-                        type="button"
-                        className="ink-action"
-                        onClick={() => state.equipRelicSlot('natal', relic.id)}
-                      >
-                        装入本命位
-                      </button>
+                    {natalSwap && (
+                      <details className="practice-note">
+                        <summary>试装本命位 · 替下{RELIC_MAP[state.equippedBySlot.natal ?? '']?.name ?? '空位'}</summary>
+                        <BuildChanges state={state} patch={natalSwap}/>
+                        <button className="ink-action" onClick={() => state.equipRelicSlot('natal', relic.id)}>装入本命位</button>
+                      </details>
                     )}
                   </>
                 )}

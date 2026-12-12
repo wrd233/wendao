@@ -27,6 +27,12 @@ export function CloudSeat({ rank, fill, gain, onMeditate, buttonRef }: {
         <circle cx="160" cy="120" r="78" strokeWidth="3" transform="rotate(90 160 120)" pathLength="100" strokeDasharray={`${Math.min(fill,1)*100} 100`}/>
         {gold && <circle cx="160" cy="111" r="39" strokeWidth="2" fill="#ffd58255"/>}
       </g>
+      {rank>=6 && <g fill="none" stroke="#fff2ca">
+        {[-1,1].map(k=><g key={k} transform={`translate(160 0) scale(${k} 1)`}>
+          <path d="M17 160Q74 189 126 126T195 99Q151 94 138 121Q118 169 64 172" opacity=".7"/>
+          <path d="M10 174Q100 208 151 130T226 96" strokeDasharray="2 6"/>
+        </g>)}
+      </g>}
       <path d="M-36 244 49 218 43 209 90 197 145 190 216 195 252 204 249 213 226 218 222 236 209 243 215 253 197 302H-80Z" fill="url(#slate)"/>
       <path d="M3 233 65 213 44 209 100 196 173 191 222 198 251 205 197 217 173 213 86 218Z" fill="#617677"/>
       <path d="M59 208 111 197 211 197 245 204 190 210 145 205 76 214 122 204Z" fill="#b6b798"/>
@@ -38,6 +44,7 @@ export function CloudSeat({ rank, fill, gain, onMeditate, buttonRef }: {
         <path d="M140 114 151 108 171 110 181 119 176 166 194 188 124 192 145 166Z" fill="url(#silk)"/>
         <path d="M139 162 180 161 179 168 140 169Z" fill="#b9844d"/>
         <path d="M122 149 113 179 95 190M127 155 121 177 135 172M189 138 199 180 219 191M150 175 137 187 160 181" fill="none" stroke="#ece3c5" opacity=".8"/>
+        {gold && <path d="M136 124Q118 152 116 176L93 192 133 182M187 124Q199 175 212 186L190 180M151 170 160 179 169 170M160 174V187" stroke="#fbd991" fill="none" strokeWidth="1.6"/>}
         <path d="M160 84c-21 0-15 22-12 28 7 18-14 38-28 41 19 0 31-8 36-18 0 18-11 24-22 27 27-1 31-18 32-36l9 20-4-34c8-20 1-28-11-28" fill="#101c29"/>
         <path d="M154 87q-7-16 5-15t6 15" fill="#17202d"/>
         <path d="M142 89l34-7m-23 4 13-1" stroke="#f4d496" strokeWidth="2"/>

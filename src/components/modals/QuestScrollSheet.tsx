@@ -1,3 +1,5 @@
+import { practiceStatus } from '../../engine/practice';
+import { TermText } from '../glossary/TermText';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked } from '../../engine/combat/runRules';
 import { SINGULARITIES } from '../../data/singularities';
@@ -70,12 +72,12 @@ interface QuestScrollSheetProps {
 
 export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
   const state = useGameStore();
-  const { openSheet, followGuide, tracking, track } = useSceneUi();
+  const { openSheet, navigateTo, followGuide, tracking, track } = useSceneUi();
   const chapters = storyChaptersView(state);
   const sideQuests = sideQuestView(state).filter((q) => state.unlockedSystems.includes(SIDE_SYSTEM[q.metric]) &&
     (q.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || q.current >= ABYSS_START));
   const hiddenSideCount = SIDE_QUESTS.length - sideQuests.length;
-  const visibleDaos = DAO_IDS.filter((id) => state.unlockedSystems.includes(SINGULARITIES[id].system) &&
+  const visibleDaos = DAO_IDS.filter((id) => (state.unlockedSystems.includes(SINGULARITIES[id].system) || (id === 'sect_court' && state.unlockedSystems.includes('clones'))) &&
     (id !== 'gear_soul' || state.realmIndex >= 2) && (id !== 'market_tycoon' || state.realmIndex >= 4));
   const clueDaos = visibleDaos.filter((id) => DAO_CLUE_TIERS[id].some((tier) => tier === daoTier(state, id) + 1));
   const clues = state.daoClues.filter(({ dao }) => visibleDaos.includes(dao));
@@ -102,7 +104,7 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
       eyebrow={`正传 ${chapters.filter((c) => c.won).length}/12 章 · 奇闻 ${sideQuests.filter((q) => q.claimed >= q.goals.length).length}/${sideQuests.length} 卷`}
     >
       <details className="track-options">
-        <summary>仙山追踪 · {TRACKS.find(([id]) => id === tracking)?.[1]}</summary>
+        <summary>仙山追踪 · {tracking === 'dao' && state.trackedDaoId ? DAO_LADDER[state.trackedDaoId].name : TRACKS.find(([id]) => id === tracking)?.[1]}</summary>
         <div className="sheet-actions">{TRACKS.filter(([id]) => id === 'main' || id === 'off' || id === 'gates' ||
           (id === 'dao' ? !!state.trackedDaoId : state.unlockedSystems.includes(id))).map(([id, label]) =>
           <button key={id} className="ink-action" aria-pressed={tracking === id} onClick={() => track(id)}>{label}</button>)}</div>
@@ -285,23 +287,29 @@ export function QuestScrollSheet({ onStartStoryDuel }: QuestScrollSheetProps) {
       ) : (
         <>
           <ul className="sheet-list">
-            {visibleDaos.sort((a, b) => Number(b === state.trackedDaoId) - Number(a === state.trackedDaoId)).map((id) => {
-              const { tier, next, ready } = daoTierStatus(state, id);
+            {visibleDaos.sort((a, b) => Number(tracking === 'dao' && b === state.trackedDaoId) - Number(tracking === 'dao' && a === state.trackedDaoId)).map((id) => {
+              const { tier, next, ready, system } = daoTierStatus(state, id);
               const current = tier > 0 ? DAO_LADDER[id].tiers[tier - 1][0] : DAO_ORDINALS[0];
-              const tracked = state.trackedDaoId === id;
+              const tracked = tracking === 'dao' && state.trackedDaoId === id;
               return (
-                <li key={id} className={`dao-scroll-row ${ready ? 'is-ready' : ''}`}>
+                <li key={id} className={`dao-scroll-row ${ready && tracked ? 'is-ready' : ''}`}>
                   <div>
                     <strong>{DAO_LADDER[id].name} · {current} <span aria-label={DAO_ORDINALS[tier]}>{daoDots(tier, DAO_LADDER[id].maxTier)}</span></strong>
-                    {next && <p><CueText text={next[2]} /></p>}
+                    <p>{practiceStatus(state,id)}</p>
+                    {next && <details className="practice-note" open={tracked || undefined}>
+                      <summary>下一阶 · {next[0]}</summary>
+                      <TermText text={next[2]}/>
+                      {next[3] && <p>得 · {next[3]}</p>}
+                    </details>}
                   </div>
                   <div className="dao-scroll-actions">
-                    <button type="button" className={ready ? 'ink-action glow-gold-ready' : 'ink-action'}
+                    {tracked && state.unlockedSystems.includes(system) && <button className="ink-action" onClick={() => navigateTo(system)}>前往</button>}
+                    <button type="button" className={ready && tracked ? 'ink-action glow-gold-ready' : 'ink-action'}
                       onClick={() => openSheet(daoSheetId(id))}>
                       {ready ? '可破壁' : '看阶碑'}
                     </button>
                     <button type="button" className="ink-action" aria-pressed={tracked}
-                      onClick={() => { state.trackDao(tracked ? null : id); track(tracked ? 'main' : 'dao'); }}>{tracked ? '已追踪' : '追踪'}</button>
+                      onClick={() => { state.trackDao(tracked ? null : id); }}>{tracked ? '已追踪' : '追踪'}</button>
                   </div>
                 </li>
               );
