@@ -138,6 +138,9 @@ V2.5 一屏版的基线在 1280×800 和 390×844 下检查了十个场景。两
 
 ## 设计文档
 
+- [《问鼎长生录》整体剖析与演进路线 · 系统现状、七道、数值与里程碑](./docs/specs/WENDAO_EVOLUTION.md)
+- [《剑与远征》养成与放置循环研究 · 机制转译、公式复核与实验](./docs/specs/AFK_ARENA_RESEARCH.md)
+
 - [拥有深度构筑的沉浸式修仙放置 · 产品方向与场景设计](./docs/specs/IMMERSIVE_CULTIVATION.md)
 - [第一阶段 · 仙山、洞府与藏剑阁 Codex Goal](./docs/specs/THREE_SCENES_GOAL.md)
 - [第二阶段 · 归于无形 · 第一阶段复盘与设计计划](./docs/specs/PHASE_TWO_DESIGN.md)
