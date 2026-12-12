@@ -42,11 +42,11 @@ export function useViewSelection<T>(key: string, initial: T) {
 
 export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   cave: '/art/scene-cave.jpg',
-  alchemy: '/art/scene-alchemy.jpg',
+  alchemy: '/art/spirit/hall.webp',
   refining: '/art/scene-alchemy.jpg',
   market: '/art/scene-market.jpg',
   gear: '/art/scene-market.jpg',
-  talents: '/art/scene-astral.jpg',
+  talents: '/art/spirit/sky.webp',
   laws: '/art/scene-astral.jpg',
   codex: '/art/scene-astral.jpg',
   prestige: '/art/scene-astral.jpg',
@@ -54,7 +54,7 @@ export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   school: '/art/scene-sanctuary.jpg',
   sect: '/art/scene-sanctuary.jpg',
   clones: '/art/scene-sanctuary.jpg',
-  meridian: '/art/hub-mountain.jpg',
+  meridian: '/art/spirit/soul.webp',
   combat: '/art/hub-mountain.jpg',
   arena: '/art/scene-sanctuary.jpg',
 };

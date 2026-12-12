@@ -4,13 +4,14 @@ import { inkSynth } from '../../audio/inkSynth';
 import { DaoGate } from '../layout/SingularityEntry';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, alchemyTrialUnlocked } from '../../engine/progressionUnlocks';
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, FlaskConical, Flame, Leaf, ShieldAlert, Skull, Sparkles } from 'lucide-react';
+import { BookOpen, FlaskConical, Flame, Leaf, Skull } from 'lucide-react';
 import { SPIRIT_FIRES, type SpiritFireId } from '../../data/alchemyDepth';
 import { CODEX_MAP } from '../../data/codex';
 import { destinyBonuses } from '../../data/destinies';
 import { HERBS, HERB_MAP } from '../../data/herbs';
 import { CRAFTABLE_PILLS, FIRE_MODES, HIDDEN_PILLS, PILLS, PILL_MAP } from '../../data/pills';
-import { furnaceStock, warmSeconds, alchemyMaterials, alchemyPlan, alchemyPrivileges, canAutoWarm, canExperiment, canSuppress, evaluatePillConsume, furnaceDanger, inFurnaceWindow, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
+import { carriesUnusedProof } from "../../engine/daoInheritanceEngine";
+import { mutationTrialBatch, stabilizeFirstFire, takeOverWarmBatch, furnaceStock, warmSeconds, alchemyMaterials, alchemyPlan, alchemyPrivileges, canAutoWarm, canExperiment, canSuppress, evaluatePillConsume, furnaceDanger, inFurnaceWindow, hasIngredients, isKnownRecipe, suppressionCost, SUPPRESSION_THRESHOLD } from '../../engine/alchemyEngine';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
@@ -22,7 +23,7 @@ import { formatNumber } from '../../utils/format';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { useMilestoneFlash } from '../layout/useMilestoneFlash';
 import { InkSheet } from '../modals/InkSheet';
-import { BronzeFurnace, furnaceHeatStage } from '../visuals/BronzeFurnace';
+import { BronzeFurnace } from '../visuals/BronzeFurnace';
 import { CueText } from '../visuals/CueText';
 import { herbGlyph, InkGlyph, type GlyphSpec } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
@@ -35,7 +36,7 @@ const bottle = (pill: PillConfig): GlyphSpec => ({
 
 export function AlchemyPanel() {
   const state = useGameStore();
-  const { sheet, openSheet, closeSheet, navigateTo } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, navigateTo } = useSceneUi();
   const trial = activePracticeTrial(state);
   const privileges = alchemyPrivileges(state);
   const medicineBonus = pillMultiplier(state);
@@ -53,6 +54,8 @@ export function AlchemyPanel() {
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
   const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
+  const fireUnlocked = alchemyFireUnlocked(state);
+  const fire = fireUnlocked ? state.spiritFire ?? undefined : undefined;
   const batch = state.alchemy.batch;
   const destiny = destinyBonuses(state);
   const danger = batch ? furnaceDanger(batch) : 0;
@@ -60,12 +63,25 @@ export function AlchemyPanel() {
   const goldenWindow = !!batch && inFurnaceWindow(batch, stats.suppressionHeatRelief);
   const pressureReady = canSuppress(batch, state.spirit, stats.suppressionHeatRelief);
   const windowFlash = useMilestoneFlash(goldenWindow);
-  const preview = batch ?? alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
+  const plan = alchemyPlan(recipe, state.alchemy.fireMode, stats.alchemyQualityBonus, cave, stats.furnaceSpeed,
+    fire);
+  const preview = batch?.autoWarm ? takeOverWarmBatch(batch, stats.alchemyQualityBonus, cave, stats.furnaceSpeed)! :
+    batch ?? stabilizeFirstFire(mutationTrialBatch(state, plan, Object.keys(recipe.ingredients)), carriesUnusedProof(state, 'alchemy_sage'));
+  const [query, setQuery] = useState('');
+  const [readyOnly, setReadyOnly] = useState(false);
+  useEffect(()=>{
+    if (guide?.anchor==='furnace-ingredients') { setQuery(''); setReadyOnly(false); }
+  },[guide]);
+  useEffect(()=>{ if(goldenWindow) inkSynth.playChime(3); },[goldenWindow]);
+  const manual = batch && !batch.autoWarm;
+  const progress = batch ? batch.elapsedSec / batch.durationSec * 100 : 0;
+  const trialWindow = preview.mutationTrial;
+  const level = trialWindow ? progress : danger;
+  const target = trialWindow ? trialWindow.opens * 100 : suppressionThreshold;
+  const end = trialWindow ? trialWindow.closes * 100 : 100;
   const selectedRecipe = sheet?.startsWith('alchemy:recipe:') ? PILL_MAP[sheet.slice('alchemy:recipe:'.length)] : undefined;
   const selectedPill = sheet?.startsWith('alchemy:pill:') ? PILL_MAP[sheet.slice('alchemy:pill:'.length)] : undefined;
   const qty = selectedPill ? state.pills[selectedPill.id] ?? 0 : 0;
-  const fireUnlocked = alchemyFireUnlocked(state);
-  const fire = fireUnlocked ? state.spiritFire ?? undefined : undefined;
   const autoWarmAvailable = canAutoWarm(state.alchemy, fire);
   const fireConfig = fire ? SPIRIT_FIRES[fire] : null;
   const furnaceFire = batch?.spiritFire ? SPIRIT_FIRES[batch.spiritFire] : batch ? null : fireConfig;
@@ -78,14 +94,16 @@ export function AlchemyPanel() {
   const battleFusion = selectedPill && BATTLE_PILL_CONDENSATION[selectedPill.id];
   const carriedRecipe = state.daoClues.find(({ dao, recipeId, verified }) => dao === 'alchemy_sage' && recipeId && !verified)?.recipeId;
   const clueRecipes = experiments ? HIDDEN_PILLS : HIDDEN_PILLS.filter(({ id }) => id === carriedRecipe);
-  const heatStage = furnaceHeatStage(!!batch, danger, suppressionThreshold, goldenWindow);
+
   const stock = furnaceStock(recipe, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials);
   const autoRunning = state.alchemy.autoCraft && autoWarmAvailable;
 
   const brew = state.logs.find(log => log.kind === 'alchemy');
   const recent = brew && Date.now() - brew.timestamp < 3800 ? brew.text : null;
+  const matches = known.filter(pill => (pill.name+pill.description+Object.keys(pill.ingredients).map(id=>HERB_MAP[id].name).join('')).includes(query.trim())
+    && (!readyOnly || hasIngredients(pill,state.herbs,privileges.saveHerb,fire,privileges.deepMaterials)));
   const inputs = alchemyMaterials(recipe, privileges.saveHerb, fire, privileges.deepMaterials)
-    .map(([id, qty]) => HERB_MAP[id].name + ' ×' + qty).join(' · ');
+    .map(([id, qty],i) => HERB_MAP[id].name + (i===0 && privileges.saveHerb && recipe.ingredients[id]===1 && fire!=='moon' ? ' ×1（留用）' : ' ×' + qty)).join(' · ');
 
   function handleSuppress() {
     if (!pressureReady || !batch) return;
@@ -127,33 +145,29 @@ export function AlchemyPanel() {
         <button className="ink-action" onClick={() => openSheet('alchemy:pills')}><FlaskConical size={15} aria-hidden="true" />玉瓶 {count}</button>
         <button className="ink-action" onClick={() => openSheet('alchemy:settings')} aria-label="火候与丹毒"><Flame size={15} aria-hidden="true" />炉务</button>
       </>}>
-        <div className={`furnace-altar ${goldenWindow ? 'furnace-danger' : ''} ${windowFlash}`} data-heat={heatStage} data-guide="furnace" tabIndex={-1}>
-          <div className="furnace-glade">
-            <div className="furnace-vessel-stage">
-              {batch && <svg className="brew-orbit" viewBox="0 0 100 100" aria-hidden="true">
-                <circle cx="50" cy="50" r="47" pathLength="100" strokeDasharray={`${100*batch.elapsedSec/batch.durationSec} 100`}/>
-              </svg>}
-              <BronzeFurnace
-                fire={preview.fireMode}
-                burning={!!batch}
-                windowOpen={goldenWindow}
-                flame={furnaceFire?.hue}
-                danger={danger}
-                threshold={suppressionThreshold}
-              />
-              {suppressFx && <span key={`ring-${suppressFx.seq}`} className="furnace-suppress-ring" aria-hidden="true" />}
-              {suppressFx && (
-                <div key={`echo-${suppressFx.seq}`} className="furnace-suppress-echo" role="status" aria-live="polite">
-                  {suppressFx.text}
-                </div>
-              )}
-            </div>
-            {fireUnlocked && <div className="furnace-v5-slots" aria-label="炉旁战备">
+      <div className={`kiln ${windowFlash}`} data-window={goldenWindow} data-tier={state.daoTiers.alchemy_sage} data-guide="furnace" tabIndex={-1}>
+        <div className="kiln-head">
+          <button onClick={() => openSheet('alchemy:recipes')}>{batch?.experiment ? '试药中' : batch ? PILL_MAP[batch.recipeId].name : recipe.name} 〈换方〉</button>
+          <span>{batch ? (batch.autoWarm?'温炉 · ':'')+FIRE_LABELS[batch.fireMode] + ' · ' + (batch.durationSec-batch.elapsedSec).toFixed(1)+' 秒' : inputs}</span>
+        </div>
+        <div className="kiln-space">
+          <div className="kiln-art">
+            <BronzeFurnace fire={preview.fireMode} burning={!!batch} windowOpen={goldenWindow}
+              flame={furnaceFire?.hue} danger={danger} progress={progress}/>
+            <button className="hearth" data-guide={manual ? 'furnace-suppress' : 'furnace-start'}
+              aria-label={manual ? `压炉 · ${suppressionCost(preview)} 神识` : batch ? '转手炼' : stock.missing.length ? '查看缺药' : '投药开炉'}
+              aria-disabled={!!manual && !pressureReady}
+              onClick={manual ? handleSuppress : () => batch || !stock.missing.length ? state.craftPillNow() : openSheet(`alchemy:recipe:${recipe.id}`)}>
+              {manual ? goldenWindow ? pressureReady ? '压炉' : '缺神' : '候火' : batch ? '手炼' : stock.missing.length ? '缺药' : '开炉'}
+            </button>
+            {suppressFx && <strong key={suppressFx.seq} className="elixir" role="status">{suppressFx.text}</strong>}
+          </div>
+            {fireUnlocked && <div className="votive-slots" aria-label="炉旁战备">
               <ItemTile
                 name={fireConfig?.name ?? '异火槽'}
                 short={fireConfig?.short ?? '异火'}
                 glyph={{ kind: 'hearth', tone: fire ? 'violet' : 'gold' }}
-                badge={fire ? '在炉' : '空'}
+                badge={batch && batch.spiritFire!==fire ? '下炉' : fire ? '在炉' : '空'}
                 className={fire ? 'is-slot-lit is-fire-slot' : 'is-slot-empty'}
                 onClick={() => openSheet('alchemy:fires')}
               />
@@ -169,53 +183,40 @@ export function AlchemyPanel() {
                 />
               ))}
             </div>}
-          </div>
-          <div className="furnace-altar-control">
-            <div className="brew-result" role="status">
-              {batch?.autoWarm ? '转手炼沿用炉中药，重新计时并停续炉' : recent && !suppressFx ? recent :
-                state.alchemy.autoCraft && !autoWarmAvailable && !batch ? '续炉需普通丹方、文火且不装异火' : batch ? (goldenWindow ? '此刻压炉 · 有望双丹' : '看炉火入金，再压炉') : '投药 · ' + inputs}
-            </div>
-            <div className="furnace-label">
-              <strong>{batch?.experiment ? '试药中' : batch ? PILL_MAP[batch.recipeId].name : recipe.name}</strong>
-              {batch && <span className={`ink-tag ${goldenWindow ? 'ink-tag-gold' : ''}`}>{goldenWindow ? '黄金窗口' : `${Math.ceil(batch.durationSec - batch.elapsedSec)} 秒`}</span>}
-            </div>
-            <div className="furnace-reserve">
-              {stock.missing.length ? <button className="ink-action" onClick={() => navigateTo('cave')}>
-                缺{stock.missing.map(([id,need]) => HERB_MAP[id].name + ' ×' + (need-(state.herbs[id] ?? 0))).join('、')} · 去灵田</button>
-                : <span>{Number.isFinite(stock.batches) ? `余药够 ${stock.batches} 炉` : '主药可复用'} · {autoRunning
-                  ? `在线续炉 ${Math.ceil(warmSeconds(stats.furnaceSpeed))} 秒` : `压炉耗 ${suppressionCost(preview)} 神识`}</span>}
-            </div>
-            <div className="furnace-gauge" role="progressbar" aria-label="丹炉波动" aria-valuenow={Math.round(danger)}>
-              <div style={{ width: `${danger}%` }} /><span style={{ left: `${suppressionThreshold}%` }} />
-            </div>
-            <div className="scene-tool-row furnace-actions">
-              <button
-                type="button"
-                className={`ink-action furnace-auto-btn ${autoRunning ? 'is-auto-running' : state.alchemy.autoCraft ? 'is-auto-paused' : ''}`}
-                aria-pressed={state.alchemy.autoCraft}
-                onClick={state.toggleAutoCraft}
-              >
-                {autoRunning ? <span className="furnace-auto-dot" aria-hidden="true" /> : <Sparkles size={15} aria-hidden="true" />}
-                {state.alchemy.autoCraft ? autoWarmAvailable ? stock.missing.length ? '续炉待药' : '自动续炉' : '续炉暂停' : '耗药续炉'}
-              </button>
-              <button className="ink-primary furnace-start-btn" disabled={!!batch && !batch.autoWarm} data-guide="furnace-start"
-                onClick={() => batch?.autoWarm || hasIngredients(recipe, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? state.craftPillNow() : openSheet('alchemy:recipes')}>
-                <Flame size={15} aria-hidden="true" />{batch?.autoWarm ? '转手炼' : '投药开炉'}
-              </button>
-              <button className={`ink-action furnace-suppress-btn ${pressureReady ? 'furnace-qte glow-gold-ready' : ''}`} data-guide="furnace-suppress"
-                disabled={!pressureReady} onClick={handleSuppress}
-                title={`消耗 ${suppressionCost(preview)} 神识`}><ShieldAlert size={15} aria-hidden="true" />{batch?.mutationTrial ? '亲手镇焰' : goldenWindow && !pressureReady ? '神识不足' : `压炉 · ${suppressionCost(preview)} 神识`}</button>
-            </div>
-            {batch?.mutationTrial && <p className="progression-whisper is-centered">
-              异变丹劫 · {goldenWindow ? '镇焰就在此刻' : '静候鎏金火候'}
-            </p>}
 
-          </div>
         </div>
+        <div className="kiln-foot">
+          {batch && !batch.experiment && recipe.id!==batch.recipeId && <span>下炉 · {recipe.name}</span>}
+          {manual ? <>
+            <strong role="status">{goldenWindow ? pressureReady ? '金窗已开 · 点炉心压炉' : '神识不足' : trialWindow && level > end ? '错过丹劫' : trialWindow ? '异变丹劫' : '候金光亮起'} · {suppressionCost(preview)} 神识</strong>
+            <div className="heat-scale"><i style={{left:target+'%',width:(end-target)+'%'}}/><b style={{left:level+'%'}}/></div>
+            <span>{trialWindow ? '进度' : '炉温'} {level.toFixed(1)} · {target.toFixed(1)}–{end.toFixed(1)} 可压</span>
+          </> : <>
+            <div className="fire-choice">
+              {batch ? <span>点炉心转手炼 · 留药重计时，停续炉</span> :
+                (Object.keys(FIRE_LABELS) as FireMode[]).map(mode => <button key={mode} aria-pressed={mode===preview.fireMode}
+                  onClick={()=>state.setFireMode(mode)}>{FIRE_LABELS[mode]}</button>)}
+            </div>
+            <span>手炼 {preview.durationSec.toFixed(1)} 秒 · {trialWindow ? '异变须亲压' : `基础失败 ${+(preview.failChance*100).toFixed(2)}%`} · 压炉 {suppressionCost(preview)} 神识</span>
+          </>}
+          <div className="fire-choice">
+            <button aria-pressed={state.alchemy.autoCraft} onClick={state.toggleAutoCraft}>
+              {state.alchemy.autoCraft ? !autoWarmAvailable ? '续炉暂停' : stock.missing.length ? '续炉待药' : '自动续炉' : '耗药续炉'}
+            </button>
+            {stock.missing.length ? <button onClick={()=>navigateTo('cave')}>缺{stock.missing.map(([id,n])=>HERB_MAP[id].name+' ×'+(n-(state.herbs[id]??0))).join('、')} · 灵田</button> :
+              <button onClick={()=>openSheet('alchemy:settings')}>{state.alchemy.autoCraft && !autoWarmAvailable ? '需文火普通方、卸异火' :
+                (Number.isFinite(stock.batches) ? `余药 ${stock.batches} 炉` : '主药可复用') + (autoRunning ? ` · ${Math.ceil(warmSeconds(stats.furnaceSpeed))} 秒/炉` : ' · 成丹 1–2 枚')}</button>}
+          </div>
+          {recent && !suppressFx && (!batch || batch.autoWarm) && <output>{recent}</output>}
+        </div>
+      </div>
       {sheet === 'alchemy:recipes' && <InkSheet id="alchemy:recipes" title="丹方簿">
+        <div className="sheet-actions"><input className="ink-input" aria-label="搜索丹方" placeholder="丹名、用途或灵草" value={query} onChange={e=>setQuery(e.target.value)}/>
+          <button className="ink-action" aria-pressed={readyOnly} onClick={()=>setReadyOnly(!readyOnly)}>{readyOnly?'显示全部':'只看药齐'}</button></div>
         {carriedRecipe && <button className="ink-action" onClick={() => openSheet('alchemy:clues')}>承证残方暗语</button>}
         <div className="tile-grid">
-          {known.map((pill) => (
+          {!matches.length && <p>没有相符丹方，试试清空搜索或显示全部。</p>}
+          {matches.map((pill) => (
             <ItemTile key={pill.id} glyph={bottle(pill)} name={pill.name}
               marked={pill.id === recipe.id ? 'active' : hasIngredients(pill, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? 'ready' : undefined}
               badge={hasIngredients(pill, state.herbs, privileges.saveHerb, fire, privileges.deepMaterials) ? '齐' : '缺'}
@@ -270,7 +271,7 @@ export function AlchemyPanel() {
               ))}
             </ul>
             <div className="sheet-actions">
-              <button className="ink-primary" onClick={() => { state.selectRecipe(selectedRecipe.id); closeSheet(); }}>选此丹方</button>
+              <button className="ink-primary" onClick={() => { state.selectRecipe(selectedRecipe.id); closeSheet(); }}>{batch?'下炉改用此方':'选此丹方'}</button>
               <button className="ink-action" onClick={() => openSheet('alchemy:recipes')}>丹方簿</button>
             </div>
           </InkSheet>
@@ -292,6 +293,7 @@ export function AlchemyPanel() {
         }
         return (
           <InkSheet id="alchemy:experiment" title="两味试药" eyebrow="轻点下方灵草依次入炉">
+            <p>{privileges.protectMainHerb ? '保留第一味，只耗第二味一株' : '每味一株，同种耗两株'}。配错会成废丹，遇异变须亲手压炉。</p>
             <div className="experiment-slots" role="group" aria-label="试药双槽">
               {slots.map((slot, index) => {
                 const idx = index as 0 | 1;
@@ -539,6 +541,8 @@ export function AlchemyPanel() {
         {state.battlePillSlots[slotIndex] && <button className="ink-action" onClick={() => { state.setBattlePill(slotIndex, null); closeSheet(); }}>卸下此丹</button>}
       </InkSheet>}
       {sheet === 'alchemy:settings' && <InkSheet id="alchemy:settings" title="火候与丹毒">
+        {batch && <p>炉中火候已定，切换仅影响下炉。{batch.autoWarm?'温炉不会炸炉，转手炼后重新判定。':''}</p>}
+        <p>下炉 · {recipe.name} · {inputs} · {plan.durationSec.toFixed(2)} 秒</p>
         <div className="scene-tool-row heat-control" role="group" aria-label="火候">
           {(Object.keys(FIRE_LABELS) as FireMode[]).map((fire) => (
             <button key={fire} type="button" className="ink-action" aria-pressed={state.alchemy.fireMode === fire}
@@ -548,12 +552,14 @@ export function AlchemyPanel() {
           ))}
         </div>
         <dl className="sheet-metrics">
-          <div><dt>炸炉</dt><dd>{Math.round(preview.failChance * 100)}%</dd></div>
+          <div><dt>{batch?.autoWarm?'转手炼':'手炼'}基础风险</dt><dd>{trialWindow?'错过必败':+(preview.failChance*100).toFixed(2)+'%'}</dd></div>
+          <div><dt>下炉基础双丹率</dt><dd>{+(FIRE_MODES[plan.fireMode].extraYield*100).toFixed(2)}%</dd></div>
           <div><dt>压炉</dt><dd>{suppressionCost(preview)} 神识</dd></div>
           <div><dt>毒伤</dt><dd>×{stats.poisonDamageMultiplier.toFixed(2)}</dd></div>
         </dl>
         <p>压炉成丹收 {2 + (destiny?.bonusPills ?? 0)} 枚 · 有效丹毒 {formatNumber(effectiveToxicity(state.pillToxicity, stats.lawRules?.toxinThreshold))}。</p>
-        {preview.corrupted && <p>本炉炸炉会留下 2 枚淬煞废丹。</p>}
+        <p>普通成丹 1 枚，双丹 2 枚。异火、阵法和分身会影响结果。常规手压炉温达到 {SUPPRESSION_THRESHOLD} 才计金火，提前可压不保证上品。</p>
+        {preview.corrupted && <p>魔火或水克火会使炸炉留下淬煞废丹。</p>}
         {hasFurnaceClone(state) && <p>分身代管时消耗本体神识压炉。</p>}
         {!experiments ? <DaoGate id="alchemy_sage" tier={1} />
           : !fireUnlocked ? <DaoGate id="alchemy_sage" tier={2} />

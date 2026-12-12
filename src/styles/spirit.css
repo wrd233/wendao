@@ -1,0 +1,200 @@
+/* Three paintings share the frame, but never share a coordinate system. */
+.v5-shell .game-scene:is([data-scene="alchemy"],[data-scene="talents"],[data-scene="meridian"]) {
+  background:#030c10;
+  color:#f6e7cb;
+  animation:enter-ink .35s ease-out;
+}
+@keyframes enter-ink {from{opacity:.55}}
+.v5-shell .game-scene:is([data-scene="alchemy"],[data-scene="talents"]) .scene-art-bg {
+  opacity:1;filter:none;transform:none;object-fit:cover;
+}
+.v5-shell .game-scene:is([data-scene="alchemy"],[data-scene="talents"]) .scene-art-scrim {
+  background:linear-gradient(#050913df, #09081355 22%, #08081029 59%, #070911e6 95%);
+}
+.v5-shell .game-scene[data-scene="meridian"] :is(.scene-art-bg,.scene-art-scrim) { display:none }
+.v5-shell .game-scene:is([data-scene="alchemy"],[data-scene="talents"],[data-scene="meridian"]) .scene-stage {
+  padding:0;grid-template-rows:minmax(0,1fr);
+}
+.kiln,.inner-sea {display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center;text-shadow:0 1px 5px #000,0 0 8px black;font-size:14px}
+.kiln-head,.kiln-foot,.pulse-read {display:grid;justify-items:center;align-content:center;gap:4px;position:relative;z-index:2}
+.kiln-head {padding-top:1cqh}
+.kiln-head button {font:600 19px serif;color:#ffe3a4;text-shadow:0 2px 6px black}
+.kiln-space,.pulse-space {container-type:size;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);display:grid;place-items:center;position:relative}
+.kiln-art,.body-art {position:relative;width:min(90cqw,98cqh);aspect-ratio:1}
+.crucible,.crucible img,.firelight,.incense,.body-art>svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.crucible {filter:drop-shadow(0 11px 7px #100600ad)}
+.crucible:before {content:'';position:absolute;inset:89% 2% -5%;background:radial-gradient(ellipse,#140700 14%,transparent 70%)}
+.crucible[data-burning=true]:before {background:radial-gradient(ellipse,var(--ember),#3b1208a6 45%,transparent 70%)}
+.firelight {background:radial-gradient(circle at 50% 52%,var(--ember) 2%,transparent 34%),radial-gradient(ellipse at 50% 88%,var(--ember),transparent 39%);mix-blend-mode:screen;opacity:calc(.32 + var(--heat)*.65)}
+.vent,.hearth {position:absolute;left:39.7%;top:41.5%;width:20.6%;height:20.6%;border-radius:50%}
+.vent {background:radial-gradient(ellipse at bottom,#fffacd,var(--ember) 35%,#3a1102 95%);overflow:hidden;box-shadow:0 0 32px var(--ember)}
+.vent path {fill:#fff5b0;opacity:.5;animation:lick 1.8s ease-in-out infinite alternate;transform-origin:bottom}
+.crucible:not([data-mode=gentle]) .vent path {animation-duration:.55s}
+.crucible:not([data-mode=gentle]) .vent {box-shadow:0 0 60px 16px var(--ember)}
+@keyframes lick {from{transform:skewX(8deg) scaleY(.55)}to{transform:skewX(-7deg) scaleY(1.25)}}
+.incense {fill:none;stroke:#fff4b9;stroke-width:.65}
+.incense path {stroke-width:2;stroke-dasharray:.25 .75;opacity:.42;filter:blur(.65px);animation:plume 6s linear infinite}
+.incense path+path {animation-delay:-2.6s}
+@keyframes plume {to{stroke-dashoffset:-1}}
+.hearth {font-size:clamp(14px,5cqmin,24px);font-weight:bold;color:#ffe7a3;text-shadow:0 1px 4px #000,0 0 5px black;background:#200b0552;box-shadow:inset 0 0 0 1px #f6be69}
+.kiln[data-window=true] .hearth {color:#531b00;background:#fff1a0;text-shadow:none;box-shadow:0 0 28px 14px gold,0 0 0 9px #fff4bb}
+.kiln[data-window=true] .incense path {stroke:gold;animation-duration:1s}
+.elixir,.kiln-foot output {position:absolute;bottom:5%;left:50%;transform:translateX(-50%);min-width:max-content;background:#1c0a02de;color:#ffe6ac;padding:8px;border-radius:12px}
+.elixir {animation:elixir-rise .7s ease-out both}
+@keyframes elixir-rise {from{bottom:41%;opacity:.1}to{bottom:21%}}
+.kiln-foot output {bottom:100%;min-width:0;width:min(98%,490px)}
+.votive-slots {position:absolute;right:2%;display:grid;gap:6px;width:60px}
+.kiln-foot {padding:0 5px 5px;font-variant-numeric:tabular-nums}
+.fire-choice,.pulse-choices {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.fire-choice button,.pulse-choices button,.atlas-nav button {padding:6px 10px;min-height:38px;color:#eedebf;background:#100f16ad;border-block:1px solid #c49c5e55}
+.fire-choice button[aria-pressed=true],.pulse-choices button[aria-pressed=true],.atlas-nav button[aria-pressed=true] {color:#ffe5a6;border-color:#ffdb8d;background:#653715ad}
+.heat-scale {width:min(330px,84%);height:6px;position:relative;background:#725449;margin:10px}
+.heat-scale i,.heat-scale b {position:absolute;inset-block:0;background:#ffd05f}
+.heat-scale b {inset-block:-6px;width:3px;background:white;box-shadow:0 0 6px white}
+@container (width<560px) {
+ .kiln-art:has(+.votive-slots){width:min(72cqw,96cqh);margin-right:16%}
+ .kiln-foot {font-size:13px}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .kiln {grid-template-columns:55% 45%;grid-template-rows:auto 1fr}
+ .kiln-space {grid-row:1/3}
+ .kiln-head,.kiln-foot {grid-column:2;font-size:12px}
+ .kiln-head {grid-row:1}
+ .fire-choice button {padding:3px 6px}
+}
+.inner-sea {background:radial-gradient(ellipse,#124044,transparent 69%)}
+.body-art {width:min(100cqw,100cqh);isolation:isolate}
+.body-art[data-rank=core] {--qi:#ffdf83}
+.body-art[data-rank=heaven] {--qi:#d4defe}
+.body-art[data-rank=heaven]:after,.body-art[data-closed=true]:after {content:'';position:absolute;inset:78% 12% 5%;border-radius:50%;border:1px solid var(--qi,#a9f7ec);box-shadow:0 0 20px #76eddd75;pointer-events:none}
+.body-art[data-closed=true]:after {outline:1px dashed #ffe6a36e;outline-offset:6px}
+.vessel-line path {stroke:#e4d2ad;stroke-width:.42;stroke-dasharray:1 1;opacity:.72}
+.vessel-line[data-lit=true] path,.return-qi,.inhale {stroke:#6bf2df;stroke-width:.6;stroke-dasharray:none;opacity:.92}
+.vessel-line[data-main=true][data-lit=true] path {stroke:var(--qi,#ffe699);stroke-width:.92}
+.vessel-line[data-lit=true] path+path,.inhale {stroke:white;stroke-dasharray:.17 .83;animation:plume 2.4s ease-in infinite}
+.inhale {animation:plume .7s ease-out forwards;stroke-dasharray:.12 .38}
+.return-qi {stroke:var(--qi,#b3fff5);stroke-dasharray:4 1 1 1;animation:circulate 12s linear infinite}
+@keyframes circulate {to{stroke-dashoffset:-98}}
+.acupoint,.sea-core {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:white}
+.acupoint i {width:14px;height:14px;background:linear-gradient(45deg,#151f22 45%,#c3b79f 46% 54%,#151f22 55%);border-radius:50%;border:1px solid #d2c6aa}
+.acupoint[data-ready=true] i {background:#0e3938;border:3px double #b7ffec;width:19px;height:19px;box-shadow:0 0 12px #57ffe3}
+.acupoint[data-open=true] i {background:white;border:2px solid #76ffe8;box-shadow:0 0 6px 3px teal,0 0 20px 7px #8fffee;}
+@keyframes unseal {from{outline:5px solid #fff7be;outline-offset:0}to{outline:1px solid transparent;outline-offset:38px}}
+.acupoint[aria-pressed=true] {outline:1px solid #ffea98;box-shadow:0 0 12px #ffc85880}
+.acupoint span {position:absolute;top:81%;white-space:nowrap;font-size:13px;background:#04161de0;padding:1px 4px}
+.acupoint[aria-pressed=true] span {color:#ffdf8a}
+.sea-core {left:50%;top:74%;width:clamp(48px,14cqmin,76px);height:auto;aspect-ratio:1;align-content:center;background:radial-gradient(#061c22 35%,#255953 60%,#97f9df);border:1px solid var(--qi,#b2fff3);box-shadow:0 0 23px var(--qi,#5fefd6)}
+.pulse-read {padding:4px 0 8px}
+@media(max-width:420px){.pulse-choices button{font-size:13px;padding:6px}.pulse-read{font-size:12px}}
+@media(max-height:500px) and (orientation:landscape){
+ .inner-sea {grid-template-columns:52% 48%;grid-template-rows:auto 1fr}
+ .pulse-space {grid-area:1/1/3/2}
+ .inner-sea .pulse-choices {flex-wrap:wrap}
+ .inner-sea .pulse-choices button {font-size:12px;padding:4px}
+ .acupoint {height:32px;width:32px}
+ .acupoint span {font-size:11px}
+}
+.v5-shell .game-scene button:is(.acupoint,.sea-core,.hearth,.sky-point,.sky-house) {position:absolute}
+.body-art:before {content:'';position:absolute;pointer-events:none;background:center/contain no-repeat url(/art/spirit/soul.webp);mask-image:radial-gradient(ellipse 56% 57%, black 64%,transparent 93%);inset:0;box-shadow:none}
+.sky-scroll {min-height:0;overflow:auto;overscroll-behavior:contain}
+.sky-chart {position:relative;height:100%;min-height:390px;min-width:680px;max-width:1250px;margin:auto;animation:enter-ink .3s ease-out}
+.sky-chart[data-tall=true] {min-width:310px;min-height:510px}
+.armillary,.sky-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--light)}
+.armillary {opacity:.29;stroke-width:.65}
+.sky-lines path {stroke:#e8e3ff;stroke-dasharray:3 4;stroke-width:1.2;opacity:.6}
+.sky-lines g[data-trace=true] path {opacity:1;stroke:var(--light)}
+.sky-lines g[data-live=true] path {stroke:var(--light);stroke-width:2;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 4px var(--light))}
+.sky-lines g[data-live=true] path+path {stroke:white;stroke-width:4;stroke-dasharray:.15 .85;animation:plume .95s ease-out forwards}
+.sky-point,.sky-house {transform:translate(-50%,-50%);display:grid;place-items:center;color:#eeeaff;font-size:14px;text-shadow:0 1px 4px black}
+.sky-point {width:46px;height:46px;border-radius:50%}
+.sky-point i {width:13px;height:13px;border:1px solid #d3dafa;border-radius:50%;background:#161932;box-shadow:0 0 0 4px #0b101c63}
+.sky-point[data-major=true] i {border-radius:0;transform:rotate(45deg);width:20px;height:20px;border:3px double var(--light)}
+.sky-point[data-status=sealed] i {background:linear-gradient(45deg,#321520 43%,#ec9180 44% 56%,#321520 57%)}
+.sky-point[data-status=available] i {width:23px;height:23px;border:1px solid #ffda84;background:radial-gradient(#fff 5%,#f7c87a 16%,#482805 39%,#151224);box-shadow:0 0 12px #ffd783;outline:1px dashed #ffda84;outline-offset:5px}
+.sky-point[data-live=true] i {background:white;box-shadow:0 0 7px 3px var(--light),0 0 22px 9px var(--light)}
+.sky-point[data-live=true] i:after,.sky-point[data-status=available] i:after {content:'';position:absolute;inset:0;background:linear-gradient(white,var(--light));clip-path:polygon(50% 0,55% 43%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 43%)}
+.sky-point[aria-pressed=true] {outline:1px solid var(--light)}
+.sky-point[data-new=true] {animation:unseal 1.25s ease-out}
+.sky-point[data-new=true][data-major=true] {box-shadow:0 0 75px 18px var(--light)}
+.sky-point span {position:absolute;top:87%;white-space:nowrap;background:#050b1dcc;border-radius:5px;padding:1px 4px;pointer-events:none}
+.sky-point[data-status=available] span {color:#ffdd85}
+.sky-house {width:90px;white-space:nowrap;color:var(--light)}
+.sky-house svg {width:100%;height:64px;overflow:visible;fill:currentColor;stroke:currentColor}
+.sky-house g[data-live=true] {fill:white;stroke-width:2;filter:drop-shadow(0 0 5px currentColor)}
+.sky-house span {background:#050b1d99;padding:2px 7px}
+.sky-note,.talent-stage .talent-palace-footer {position:static;justify-self:center;text-align:center;font-size:13px;color:#dedcf1;padding:5px;min-height:30px}
+.sky-chart[data-tall=true] .sky-house {width:72px;font-size:13px}
+.sky-chart[data-tall=true] .sky-house svg {height:48px}
+.sky-chart[data-tall=true] .sky-point {font-size:12px}
+.sky-chart[data-tall=true] .sky-point span {top:82%}
+@media(prefers-reduced-motion:reduce){
+ .game-scene:is([data-scene=alchemy],[data-scene=talents],[data-scene=meridian]),
+ :is(.kiln,.inner-sea,.sky-chart),:is(.kiln,.inner-sea,.sky-chart) * {animation:none!important;transition:none!important}
+ .inhale {display:none}
+}
+.kiln[data-window=false] .hearth[aria-disabled=true] {background:transparent;border:none;box-shadow:none;color:white;text-shadow:0 1px 4px #310b00,0 0 7px #210802}
+.kiln .firelight {transition:opacity .2s linear}
+.kiln[data-tier="3"] .crucible img,.kiln[data-tier="4"] .crucible img {filter:drop-shadow(0 0 6px #ffd18b99)}
+.kiln .elixir {pointer-events:none;z-index:2}
+.kiln .elixir:before {content:'';display:block;margin:-40px auto 10px;width:26px;height:26px;border:1px solid #ffeeb5;border-radius:50%;background:radial-gradient(circle at 30% 25%,white,#ffcf57 15%,#ac3a12 55%,#441d07 72%);box-shadow:0 0 20px gold}
+.kiln-art {align-self:end;margin-bottom:1cqh}
+.crucible .incense path {filter:blur(.6px);stroke-width:1.1}
+.body-art[data-flow=sword] .sea-core {border-color:#fff2da;box-shadow:0 0 17px #ffe7a4}
+.body-art[data-flow=spirit] .sea-core {border-color:#e2caff;box-shadow:0 0 17px #c386ff}
+.acupoint[data-fresh=true] i {animation:unseal .85s ease-out}
+.vessel-line[data-fresh=true] path:first-child {stroke:white;stroke-width:1}
+.inner-lotus {pointer-events:none;position:absolute;inset:58% 46% 26%}
+.inner-lotus i {position:absolute;inset:0;border-radius:100% 0 100% 0;border:1px solid var(--qi);background:linear-gradient(40deg,#ffe3a95e,transparent);transform-origin:50% 100%}
+.sky-chart[data-region=path] {min-height:315px}
+.sky-chart[data-tall=true][data-region=path] {min-height:320px}
+.sky-chart[data-tall=true]:not([data-region=path]) {min-height:565px}
+.sky-chart[data-tall=true] .sky-point[data-status=sealed] span {font-size:11px}
+.sky-point[data-status=sealed] i:after {display:none}
+.sky-point[data-major=true] i {position:relative}
+.sky-point[data-major=true][data-live=true] i {background:var(--light);border-color:white;box-shadow:0 0 14px var(--light)}
+.sky-scroll {scrollbar-width:thin}
+@media(max-width:500px){
+ .v5-shell .game-scene[data-scene=talents] .scene-tools {gap:4px;padding:5px}
+ .v5-shell .game-scene[data-scene=talents] .scene-tools button {font-size:12px;padding:5px 7px}
+ .v5-shell .game-scene[data-scene=talents] .scene-tools button svg {display:none}
+ .sky-house span {font-size:12px}
+ .sky-point[data-status=available] span {font-weight:600}
+ .pulse-read .pulse-choices {gap:3px}
+ .pulse-read .pulse-choices button {padding:5px}
+}
+@media(max-height:670px) and (orientation:portrait){
+ .sky-chart[data-tall=true] .sky-house svg {height:34px}
+ .sky-chart[data-tall=true] .sky-point {width:40px;height:40px}
+ .sky-chart[data-tall=true] .sky-point span {font-size:11px;top:78%}
+ .v5-shell .game-scene[data-scene=talents] .atlas-nav {height:45px}
+ .sky-note {min-height:22px;padding:2px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .sky-chart {min-height:360px}
+ .v5-shell .game-scene[data-scene=talents] .atlas-nav {height:42px}
+ .kiln-art {align-self:center}
+ .votive-slots {width:46px;gap:0}
+ .votive-slots button {min-height:0;height:54px}
+}
+.app-shell[data-view=meridian] .quest-receipt {bottom:calc(4.3rem + 70px)}
+.qi-wisp {position:absolute;top:60%;left:50%;transform:translateX(-50%);color:#e4fff5;pointer-events:none;animation:rise-qi .85s ease-out forwards}
+@keyframes rise-qi {to{top:49%;opacity:0}}
+.sky-point {scroll-margin:22px}
+.sky-scroll {position:relative}
+.sky-chart[data-tall=true] .sky-point[data-node$="_vault"] span {top:80%}
+.sky-chart[data-tall=true] .sky-point[data-node$="_apex"] span {top:78%}
+@media(max-height:500px) and (orientation:landscape){
+ .sky-chart[data-region=path] {min-height:235px}
+ .sky-chart .sky-house svg {height:30px}
+ .sky-chart .sky-house,.sky-chart .sky-point {font-size:12px}
+ .sky-note {min-height:19px;padding:0}
+}
+.kiln .hearth[aria-disabled=true] {cursor:default}
+.kiln[data-window=true] .hearth[aria-disabled=true] {background:#684622;color:#ffeca5}
+.kiln-foot {min-height:124px}
+@media(max-height:510px){.kiln-foot{min-height:0}}
+@media(orientation:portrait) and (min-height:700px){
+ .body-art {width:min(110cqw,100cqh)}
+ .pulse-space {overflow:clip}
+ .kiln-art {margin-bottom:4cqh}
+}

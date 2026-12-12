@@ -1,8 +1,9 @@
+import { StarChart, BRANCH_STYLE } from '../visuals/StarChart';
 import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
 import { starExtensionsUnlocked, starFusionUnlocked } from '../../engine/progressionUnlocks';
-import { useEffect, useState, type CSSProperties } from 'react';
-import { Bookmark, Check, Compass, Flame, Lock, Orbit, RotateCcw, Sparkles } from 'lucide-react';
+import { useEffect, useState, useRef, type CSSProperties } from 'react';
+import { Bookmark, Check, Compass, Flame, Orbit, RotateCcw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { SINK_CURVES } from '../../data/balance';
@@ -44,7 +45,7 @@ import {
 } from '../../engine/talentEngine';
 import { sinkLevelCost } from '../../engine/sinkEngine';
 import { BuildChanges } from './BuildChanges';
-import { unlockTalent } from '../../engine/talentEngine';
+import { unlockTalent, applyTalentPreset, respecTalents } from '../../engine/talentEngine';
 import { useGameStore } from '../../store/useGameStore';
 import type { ArchetypeTag } from '../../types/game';
 import { formatNumber } from '../../utils/format';
@@ -54,29 +55,9 @@ import { InkSheet } from '../modals/InkSheet';
 
 type StarViewTab = TalentBranch | 'constellations';
 
-const BRANCH_STYLE: Record<TalentBranch, { short: string; pigment: string; rune: string }> = {
-  path: { short: '主干', pigment: '#e5b95c', rune: '道' },
-  cave: { short: '洞天', pigment: '#4fd1c5', rune: '阵' },
-  sword: { short: '剑道', pigment: '#ebe4d5', rune: '剑' },
-  alchemy: { short: '丹毒', pigment: '#a855f7', rune: '丹' },
-  fortune: { short: '天机', pigment: '#e5b95c', rune: '机' },
-  spirit: { short: '神念', pigment: '#a855f7', rune: '念' },
-  body: { short: '体修', pigment: '#e5534b', rune: '体' },
-  thunder: { short: '雷火', pigment: '#e5b95c', rune: '雷' },
-  outer: { short: '辅星', pigment: '#b9c9ed', rune: '垣' },
-  hybrid: { short: '跨系融合', pigment: '#4fd1c5', rune: '合' },
-};
-
 const TAB_ORDER: readonly StarViewTab[] = [
   'path', 'cave', 'sword', 'alchemy', 'fortune', 'spirit', 'body', 'thunder', 'outer', 'hybrid', 'constellations',
 ];
-
-const branches = Object.fromEntries(
-  (Object.keys(TALENT_BRANCHES) as TalentBranch[]).map((branch) => [
-    branch,
-    TALENT_NODES.filter((node) => node.branch === branch),
-  ]),
-) as Record<TalentBranch, TalentNode[]>;
 
 const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }> = [
   { value: null, label: '随缘' },
@@ -89,39 +70,42 @@ const WISH_OPTIONS: ReadonlyArray<{ value: ArchetypeTag | null; label: string }>
 
 const PRESET_NUMERALS = ['一', '二', '三'] as const;
 
-function mapCoord(x: number, y: number) {
-  return { x: 6 + x * 0.87, y: 12 + y * 0.76 };
-}
-
 const CONSTELLATION_POINTS = CONSTELLATIONS.map((star, index) => {
   const angle = (index / CONSTELLATIONS.length) * 2 * Math.PI - Math.PI / 2;
   return { star, x: 50 + Math.cos(angle) * 39, y: 50 + Math.sin(angle) * 39 };
 });
 
-function nodeEdges(node: TalentNode, branchNodes: readonly TalentNode[]): string[] {
-  const ids = new Set(branchNodes.map((entry) => entry.id));
-  const sources: string[] = [];
-  if (node.requiresAny?.length) {
-    for (const id of node.requiresAny) if (ids.has(id)) sources.push(id);
-    if (node.apex && node.requires && ids.has(node.requires)) sources.push(node.requires);
-  } else if (node.requires && ids.has(node.requires)) {
-    sources.push(node.requires);
-  }
-  return sources;
-}
-
 export function TalentsPanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const [selectedView, setView] = useViewSelection<StarViewTab>('star-view', 'path');
+  const sky = useRef<HTMLDivElement>(null);
+  const [tall, setTall] = useState(false);
+  const [selected, select] = useViewSelection('sky-selection','');
+  const [compare, setCompare] = useState<number|null>(null);
+  const [overwrite, setOverwrite] = useState<number|null>(null);
+  useEffect(()=>{
+    const observer = new ResizeObserver(([entry])=>setTall(entry.contentRect.width < entry.contentRect.height*1.18));
+    observer.observe(sky.current!);
+    return ()=>observer.disconnect();
+  },[]);
   const extensions = starExtensionsUnlocked(state);
   const fusion = starFusionUnlocked(state);
   const view = selectedView === 'hybrid' && !fusion || (selectedView === 'constellations' || selectedView === 'outer') && !extensions ? 'path' : selectedView;
 
   useEffect(() => {
-    if (guide?.anchor === 'talents-constellations' && extensions) setView('constellations');
+    if (guide?.anchor === 'nascent-first-star') setView('path');
+    else if (guide?.anchor === 'talents-constellations' && extensions) setView('constellations');
     else if (guide?.anchor === 'talents-hybrid' && fusion) setView('hybrid');
   }, [guide, extensions, fusion]);
+  useEffect(()=>{
+    const tab=sky.current?.querySelector<HTMLElement>('.atlas-nav [aria-pressed=true]');
+    if(tab && tab.parentElement) tab.parentElement.scrollLeft=tab.offsetLeft-tab.parentElement.clientWidth/2+tab.offsetWidth/2;
+  },[view]);
+  useEffect(()=>{
+    const point=sky.current?.querySelector<HTMLElement>('.sky-point[aria-pressed=true]');
+    if (point && !sheet) point.scrollIntoView({block:'nearest',inline:'nearest'});
+  },[view,tall,selected,sheet]);
   const [litPulseId, setLitPulseId] = useState<string | null>(null);
   const [statusFlash, setStatusFlash] = useState<string | null>(null);
   const [activeSocketIndex, setActiveSocketIndex] = useState<number>(0);
@@ -131,7 +115,7 @@ export function TalentsPanel() {
 
   useEffect(() => {
     if (!litPulseId) return;
-    const timer = window.setTimeout(() => setLitPulseId(null), 460);
+    const timer = window.setTimeout(() => setLitPulseId(null), 1450);
     return () => window.clearTimeout(timer);
   }, [litPulseId]);
 
@@ -147,6 +131,13 @@ export function TalentsPanel() {
   const canConvertNow = state.realmIndex >= 1 && exchangesRemaining && state.deductionPoints >= conversionCost;
   const canEnlighten = canBurnSpirit || canConvertNow;
 
+  useEffect(() => {
+    if (sheet !== 'talents:presets') {
+      setCompare(null);
+      setOverwrite(null);
+    }
+  }, [sheet]);
+  const reset = sheet==='talents:respec' ? respecTalents(state) : null;
   const respecCost = talentRespecCost(state);
   const canRespec = state.unlockedTalents.length > 0 && state.spirit >= respecCost;
   const pendingPicks = state.pendingCuratedPick ? 1 + state.queuedCuratedPicks.length : 0;
@@ -205,6 +196,8 @@ export function TalentsPanel() {
 
   function handleUnlock(node: TalentNode) {
     if (!state.unlockTalent(node.id)) return;
+    setView(node.branch);
+    select(node.id);
     setLitPulseId(node.id);
     inkSynth.playChime(4);
     if (node.keystone || node.apex) inkSynth.playBreakthrough();
@@ -218,113 +211,10 @@ export function TalentsPanel() {
     closeSheet();
   }
 
-  function renderPalaceCanvas(branch: TalentBranch) {
-    const nodes = branches[branch];
-    const style = BRANCH_STYLE[branch];
-    const isPalace = branch !== 'path' && branch !== 'hybrid' && branch !== 'outer';
-    const coords = Object.fromEntries(nodes.map((node,i) => [node.id, mapCoord(node.x, branch === 'path' ? 50 + Math.sin(i * 1.24) * 26 : node.y)]));
-
-    return (
-      <div
-        className={`talent-canvas talent-v5-stars ${isPalace ? 'is-palace-web' : ''}`}
-        data-branch={branch}
-        data-local-scroll
-        style={{
-          '--branch-pigment': style.pigment,
-          '--branch-glow': `${style.pigment}55`,
-        } as CSSProperties}
-      >
-        <div className="talent-web-plane" data-guide={branch === 'hybrid' ? 'talents-hybrid' : undefined}>
-          <svg className="talent-lines-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {nodes.flatMap((node) =>
-              nodeEdges(node, nodes).map((parentId) => {
-                const from = coords[parentId];
-                const to = coords[node.id];
-                const rank = starRank(state, node.id);
-                const status = talentUnlockStatus(state, node);
-                const parentLit = hasTalent(state, parentId);
-                const edgeClass = rank > 0 && parentLit
-                  ? 'is-lit'
-                  : status === 'available' && parentLit
-                    ? 'is-ready'
-                    : 'is-locked';
-                return (
-                  <line
-                    key={`${parentId}-${node.id}`}
-                    x1={from.x}
-                    y1={from.y}
-                    x2={to.x}
-                    y2={to.y}
-                    className={`talent-edge ${edgeClass}`}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                );
-              }),
-            )}
-          </svg>
-
-          {nodes.map((node, nodeIdx) => {
-            const point = coords[node.id];
-            const status = talentUnlockStatus(state, node);
-            const rank = starRank(state, node.id);
-            const sealed = status === 'sealed';
-            const isMax = rank >= node.maxRank;
-            const isPartial = rank > 0 && !isMax;
-            const isFork = !!node.exclusiveGroup;
-            const mobileMeta = isMax
-              ? '已圆满'
-              : status === 'available'
-                ? `可点亮 · ${node.cost}点`
-                : status === 'realm'
-                  ? `${getRealmByIndex(node.minRealm).name}启`
-                  : sealed
-                    ? '已封缄'
-                    : status === 'points' ? `缺 ${node.cost - state.talentPoints} 点`
-                    : node.requires ? `先点${TALENT_MAP[node.requires].name}` : '查看前置';
-            return (
-              <button
-                key={node.id}
-                type="button"
-                data-guide={node.id === 'path_breath' ? 'nascent-first-star' : undefined}
-                data-status={status}
-                data-partial={isPartial ? 'true' : undefined}
-                data-parity={nodeIdx % 2 === 0 ? 'even' : 'odd'}
-                className={`ink-action talent-star-node ${node.keystone || node.apex ? 'is-keystone' : ''} ${node.apex ? 'is-apex' : ''} ${isFork ? 'is-fork' : ''} ${litPulseId === node.id ? 'is-just-lit' : ''}`}
-                style={{ left: `${point.x}%`, top: `${point.y}%` }}
-                onClick={() => openSheet(`talents:node:${node.id}`)}
-                aria-label={`${node.name}，${node.maxRank > 1 ? `第${rank}/${node.maxRank}重，` : ''}${sealed ? '已封缄' : isMax ? '已圆满' : '查看星印'}`}
-              >
-                <span className="talent-star-ring" aria-hidden="true">
-                  {litPulseId === node.id && <span className="talent-lit-ripple" />}
-                  {node.maxRank > 1 && (
-                    <span className="talent-rank-pips">
-                      {Array.from({ length: node.maxRank }, (_, i) => (
-                        <i key={i} className={i < rank ? 'is-filled' : ''} />
-                      ))}
-                    </span>
-                  )}
-                  <span className="talent-star-core">
-                    {isMax ? (
-                      <Check size={14} />
-                    ) : sealed || status === 'realm' || status === 'fusion' ? (
-                      <Lock size={12} />
-                    ) : (
-                      <span className="talent-star-rune">{node.apex ? '极' : style.rune}</span>
-                    )}
-                  </span>
-                </span>
-                <span className="talent-star-label">
-                  <strong>{node.name}</strong>
-                  {node.maxRank > 1 && <small className="num-tabular">{rank}/{node.maxRank}</small>}
-                  {sealed && <small className="is-sealed-tag">封缄</small>}
-                  {branch === 'path' && <em className="talent-path-meta">{mobileMeta}</em>}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-    );
+  function inspect(node:TalentNode) {
+    select(node.id);
+    setView(node.branch);
+    openSheet(`talents:node:${node.id}`);
   }
 
   function renderConstellationWheel() {
@@ -456,7 +346,7 @@ export function TalentsPanel() {
         title="将神识化作星光与悟道点，并提升神识与气运"
       >
         <Flame size={14} aria-hidden="true" />
-        <span>燃念悟道</span>
+        <span>燃念悟道{canBurnSpirit ? ` · ${DEDUCTION_SPIRIT_COST}神` : ''}</span>
         <small className="num-tabular">{enlightenSub}</small>
       </button>
 
@@ -497,8 +387,8 @@ export function TalentsPanel() {
   return (
     <SceneFrame variant="talents" title="问道星盘" status={statusBar} tools={toolsBar}>
       {sheet === 'talents:dust' && <LevelSinkSheet id="starDust" sheet={sheet} />}
-      <div className="talent-stage">
-        <div ref={horizontalWheelRef} className="talent-v5-tabs" data-guide="talents-palace" role="group" aria-label="切换星域" data-local-scroll>
+      <div ref={sky} className="talent-stage">
+        <div ref={horizontalWheelRef} className="talent-v5-tabs atlas-nav" data-guide="talents-palace" role="group" aria-label="切换星域" data-local-scroll>
           {TAB_ORDER.filter((id) => id === 'hybrid' ? fusion : id === 'constellations' || id === 'outer' ? extensions : true).map((id) => {
             const isConst = id === 'constellations';
             const pigment = isConst ? '#e5b95c' : BRANCH_STYLE[id].pigment;
@@ -525,11 +415,13 @@ export function TalentsPanel() {
           )}
         </div>
 
-        {view === 'constellations' ? renderConstellationWheel() : renderPalaceCanvas(view)}
+        {view === 'constellations' ? renderConstellationWheel() : <StarChart branch={view} tall={tall} selected={selected} litPulseId={litPulseId}
+          state={state} inspect={inspect} setView={setView}/>}
+        {!isActivePalace && view!=='constellations' && <div className="sky-note">{statusFlash ?? (idle.remaining>0 ? `静悟尚余 ${idle.remaining} 点 · 每 ${idle.interval/60} 分钟一点` : '静悟已满 · 积蓄星辉')}</div>}
 
         {isActivePalace && (
           <div className="talent-palace-footer num-tabular">
-            <span>{TALENT_BRANCHES[view].name} · 已入 <strong>{palaceInvestment(state, view)}</strong> 重</span>
+            <span><button onClick={()=>setView('path')}>↩ 全图</button>　{TALENT_BRANCHES[view].name} · 已入 <strong>{palaceInvestment(state, view)}</strong> 重</span>
             {activePalaceAmp > 1 && <span className="ink-tag ink-tag-jade">星核增幅 +25%</span>}
           </div>
         )}
@@ -569,7 +461,7 @@ export function TalentsPanel() {
           {preview && <><p>悟道点 {state.talentPoints} → {preview.talentPoints}</p>
             <BuildChanges state={state} patch={preview} /></>}
           {linked.length > 0 && <div className="star-links">后续星轨
-            {linked.map(n => <button key={n.id} className="ink-action" onClick={() => openSheet(`talents:node:${n.id}`)}>{n.name}</button>)}
+            {linked.map(n => <button key={n.id} className="ink-action" onClick={() => inspect(n)}>{n.name}</button>)}
           </div>}
           <ul className="talent-req-list num-tabular">
             <li className={state.realmIndex >= activeNode.minRealm ? 'is-met' : 'is-short'}>
@@ -579,13 +471,13 @@ export function TalentsPanel() {
             {activeNode.requires && (
               <li className={hasTalent(state, activeNode.requires) ? 'is-met' : 'is-short'}>
                 <span>前置</span>
-                <button className="ink-action" onClick={() => openSheet(`talents:node:${activeNode.requires}`)}>{TALENT_MAP[activeNode.requires].name}</button>
+                <button className="ink-action" onClick={() => inspect(TALENT_MAP[activeNode.requires!])}>{TALENT_MAP[activeNode.requires].name}</button>
               </li>
             )}
             {activeNode.requiresAny && (
               <li className={activeNode.requiresAny.some((id) => hasTalent(state, id)) ? 'is-met' : 'is-short'}>
                 <span>任一星轨</span>
-                <strong>{activeNode.requiresAny.map((id) => TALENT_MAP[id].name).join(' 或 ')}</strong>
+                <span>{activeNode.requiresAny.map(id=><button key={id} className="ink-action" onClick={()=>inspect(TALENT_MAP[id])}>{TALENT_MAP[id].name}{hasTalent(state,id)?' ✓':''}</button>)}</span>
               </li>
             )}
             {activeNode.requiresEarlierFork && (
@@ -861,9 +753,15 @@ export function TalentsPanel() {
           <div className="preset-sheet-list">
             {Array.from({ length: TALENT_PRESET_LIMIT }, (_, slot) => {
               const preset = state.talentPresets[slot];
+              const patch = compare===slot && preset ? applyTalentPreset(state,slot) : null;
               const count = preset ? Object.values(preset.talentRanks).reduce((a, b) => a + b, 0) : 0;
               return (
                 <div key={slot} className="preset-slot-card">
+                  {compare===slot && preset && (patch ? <>
+                    <p>悟道点 {state.talentPoints} → {patch.talentPoints} · 星宿 {patch.activeConstellations.map(id=>CONSTELLATION_MAP[id].name).join('、')||'无'} · 星核 {patch.starCoreSockets.map(id=>id?STAR_CORE_MAP[id].name:'空').join('、')}</p>
+                    {TALENT_NODES.filter(n=>starRank(state,n.id)!==(patch.talentRanks[n.id]??0)).map(n=><span key={n.id}>{n.name} {starRank(state,n.id)} → {patch.talentRanks[n.id]??0}　</span>)}
+                    <BuildChanges state={state} patch={patch}/>
+                  </>:<p>当前点数、星孔或前置条件无法还原此方案。</p>)}
                   <div className="preset-slot-row">
                     <input
                       type="text"
@@ -891,27 +789,44 @@ export function TalentsPanel() {
                       className="ink-action"
                       onClick={() => {
                         const label = presetNames[slot]?.trim() || `方案${PRESET_NUMERALS[slot]}`;
+                        if (preset && overwrite !== slot) {
+                          setCompare(null);
+                          setOverwrite(slot);
+                          return;
+                        }
                         if (state.saveTalentPreset(slot, label)) {
+                          setCompare(null);
+                          setOverwrite(null);
                           inkSynth.playChime(3);
                           setStatusFlash(`已存「${label}」`);
                         }
                       }}
                     >
-                      存入当前星盘
+                      {overwrite === slot ? '确认覆盖，旧方案将丢失' : preset ? '覆盖此方案' : '存入当前星盘'}
                     </button>
                     {preset && (
                       <button
                         type="button"
-                        className="ink-primary"
+                        className="ink-primary" disabled={compare===slot && !patch}
                         onClick={() => {
+                          if (overwrite === slot) {
+                            setOverwrite(null);
+                            return;
+                          }
+                          setOverwrite(null);
+                          if (compare !== slot) {
+                            setCompare(slot);
+                            return;
+                          }
                           if (state.applyTalentPreset(slot)) {
+                            setCompare(null);
                             inkSynth.playChime(4);
                             setStatusFlash(`已切至「${preset.name}」`);
                             closeSheet();
                           }
                         }}
                       >
-                        一键切换
+                        {overwrite === slot ? '取消' : compare === slot ? '确认切换' : '比较方案'}
                       </button>
                     )}
                   </div>
@@ -924,7 +839,8 @@ export function TalentsPanel() {
 
       {/* 归元洗点抽屉 */}
       {sheet === 'talents:respec' && (
-        <InkSheet id="talents:respec" title="归元洗点" eyebrow={`返还 ${state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST} 悟道点`}>
+        <InkSheet id="talents:respec" title="归元洗点" eyebrow={`洗点后持有 ${state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST} 悟道点`}>
+          {reset && <BuildChanges state={state} patch={reset}/>}
           <p>清空本世星印并返还对应悟道点（已点亮的星宿保留）。</p>
           <dl className="sheet-metrics num-tabular">
             <div><dt>已点亮星印</dt><dd>{state.unlockedTalents.length} 枚</dd></div>

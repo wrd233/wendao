@@ -13,9 +13,10 @@ import {
 
 describe('一屏场景与聚光灯', () => {
   it.each<[SystemId, string, SceneSheet | null]>([
-    ['meridian', 'meridian-qi_1', 'meridian:map'],
-    ['meridian', 'meridian-small_cycle', 'meridian:map'],
+    ['meridian', 'meridian-qi_1', null],
+    ['meridian', 'meridian-small_cycle', null],
     ['meridian', 'meridian-spirit', null],
+    ['meridian', 'meridian-routes', 'meridian:map'],
     ['meridian', 'dantian', null],
     ['meridian', 'breakthrough', null],
     ['cave', 'cave-cell-0-1', null],

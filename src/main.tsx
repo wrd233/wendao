@@ -41,3 +41,4 @@ window.addEventListener('storage', event => {
   }
 });
 import './styles/landscapes.css';
+import './styles/spirit.css';

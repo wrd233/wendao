@@ -26,9 +26,7 @@ export function sheetForGuide({ system, anchor }: QuestRoute): SceneSheet | null
   switch (system) {
     case 'meridian':
       if (anchor === 'meridian-overclock') return 'meridian:overclock';
-      if (anchor === 'meridian-spirit' || anchor === 'meridian-qi' || anchor === 'meridian-sword' ||
-        anchor === 'meridian-temper' || anchor === 'meridian-routes') return null;
-      return anchor.startsWith('meridian-') ? 'meridian:map' : null;
+      return anchor === 'meridian-routes' ? 'meridian:map' : null;
     case 'cave':
       if (anchor === 'pocket-seal' || anchor === 'pocket-prepare') return 'cave:pocket';
       if (anchor === 'cave-layout') return 'cave:layout';
