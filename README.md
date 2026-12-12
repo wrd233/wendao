@@ -138,6 +138,7 @@ V2.5 一屏版的基线在 1280×800 和 390×844 下检查了十个场景。两
 
 ## 设计文档
 
+- [《问鼎长生录》核心设计决议与长期成长目标 · 已确认原则、时间目标与待验证项](./docs/specs/WENDAO_CORE_DESIGN_DECISIONS.md)
 - [《问鼎长生录》整体剖析与演进路线 · 系统现状、七道、数值与里程碑](./docs/specs/WENDAO_EVOLUTION.md)
 - [《剑与远征》养成与放置循环研究 · 机制转译、公式复核与实验](./docs/specs/AFK_ARENA_RESEARCH.md)
 
