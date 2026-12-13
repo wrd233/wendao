@@ -90,4 +90,4 @@
 
 ---
 
-[卷二十一 · 故山风雨](21-stories.md) · [总目](README.md) · [核心决议](../WENDAO_CORE_DESIGN_DECISIONS.md)
+[卷二十一 · 故山风雨](21-stories.md) · [总目](README.md) · [卷二十三 · 窗前的药田](23-home.md) · [核心决议](../WENDAO_CORE_DESIGN_DECISIONS.md)
