@@ -63,4 +63,4 @@
 
 ---
 
-[卷三十八 · 千金散向何处](38-fortune.md) · [总目](README.md) · [核心决议](../WENDAO_CORE_DESIGN_DECISIONS.md)
+[卷三十八 · 千金散向何处](38-fortune.md) · [总目](README.md) · [卷四十 · 同船过江](40-paths.md) · [核心决议](../WENDAO_CORE_DESIGN_DECISIONS.md)
