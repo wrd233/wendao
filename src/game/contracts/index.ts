@@ -73,10 +73,27 @@ export function readWorld(raw: unknown): WorldRecord {
   return value
 }
 
+// v1's only JSON numbers are the small nonnegative schema/stage enums.
+// Check decimal scale before trusting binary64: a fraction can round to 1 or
+// underflow to 0. Skip entire quoted strings, including escaped keys/text.
+// An impossible enum keeps the existing structural reader's exact error path.
+function guardEnumToken(token: string): string {
+  if (token.startsWith('"') || !/[.eE]/.test(token)) return token
+  const [mantissa, exponent = '0'] = token.split(/[eE]/)
+  const [whole, fraction = ''] = mantissa.split('.')
+  const digits = whole + fraction
+  const last = digits.search(/[1-9]0*$/)
+  if (last < 0) return token
+  // Only compare the exponent to a string length; never expand huge powers.
+  return Number(exponent) >= last + 1 - whole.length ? token : '-1'
+}
+
 export function decodeWorld(json: string): WorldRecord {
   let raw: unknown
   try {
-    raw = JSON.parse(json)
+    raw = JSON.parse(json) // Validate syntax before processing any numeric token.
+    const checked = json.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, guardEnumToken)
+    if (checked !== json) raw = JSON.parse(checked)
   } catch {
     return fail('$', 'invalid JSON')
   }

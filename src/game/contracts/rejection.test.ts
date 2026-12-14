@@ -133,3 +133,32 @@ describe('malformed unknown input fails at the offending path', () => {
     fails(() => attempt({ after: version(4n) }), '$.result.after', 'cannot change')
   })
 })
+
+describe('numeric enum tokens at the JSON boundary', () => {
+  const wire = JSON.stringify(swords.catalogue)
+  const factPath = '$.receipts[0].result.facts[0].stage'
+
+  it('rejects schema fractions that round to 1', () => {
+    fails(() => decodeWorld(wire.replace('"schema":1', '"schema":1.00000000000000001')), '$.schema', 'expected')
+  })
+
+  it('rejects rounded facts and cursor stages, even under escaped keys', () => {
+    const bad = '"st\\u0061ge":29999999999999999999e-19'
+    fails(() => decodeWorld(wire.replace('"stage":3', bad)), factPath, 'expected')
+    const last = wire.lastIndexOf('"stage":3')
+    fails(() => decodeWorld(wire.slice(0, last) + wire.slice(last).replace('"stage":3', bad)),
+      '$.cursor.completed.stage', 'expected')
+  })
+
+  it('rejects underflow instead of interpreting a positive fraction as stage zero', () => {
+    fails(() => decodeWorld(wire.replaceAll('"stage":3', '"stage":1e-9999')), '$.cursor.completed.stage', 'expected')
+  })
+
+  it('preserves exact integer values and quoted lookalikes', () => {
+    const note = '引号 "stage":1e-9999 \\ "schema":1.00000000000000001'
+    const valid = wire.replace('"查阅图录"', JSON.stringify(note))
+    const exact = valid.replace('"schema":1', '"schema":10e-1').replaceAll('"stage":3', '"stage":3.000')
+    expect(decodeWorld(exact)).toEqual(decodeWorld(valid))
+    expect(decodeWorld(exact).receipts[0].result.facts[0].action).toBe(note)
+  })
+})
