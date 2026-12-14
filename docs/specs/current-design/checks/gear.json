@@ -1,0 +1,3438 @@
+{
+  "rs": [
+    {
+      "id": "relic_wooden_sword",
+      "name": "青竹本命剑",
+      "rarity": "rare",
+      "archetype": "sword",
+      "codexId": "codex_relic_bamboo",
+      "description": "初始本命飞剑，置于庚金剑池温养可不断成长，每级器灵增加剑伤。",
+      "modifiers": [
+        {
+          "id": "r_bm_dmg",
+          "source": "青竹本命剑",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 12
+        },
+        {
+          "id": "r_bm_crit",
+          "source": "青竹本命剑",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.08
+        }
+      ],
+      "slot": "weapon"
+    },
+    {
+      "id": "relic_venom_gourd",
+      "dropWave": 6,
+      "name": "幽冥万毒葫芦",
+      "rarity": "epic",
+      "archetype": "poison",
+      "codexId": "codex_relic_gourd",
+      "description": "【毒修古宝】丹毒伤害独立 ×1.8，且击杀敌人引爆丹毒波及周围妖兽。",
+      "modifiers": [
+        {
+          "id": "r_vg_m",
+          "source": "幽冥万毒葫芦",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.8
+        }
+      ],
+      "bridgeEffect": "toxicity_to_damage",
+      "triggers": [
+        {
+          "id": "trig_poison_spread",
+          "name": "毒爆瘟疫",
+          "event": "onKill",
+          "effectKey": "poison_explode_spread",
+          "description": "击杀目标时引爆当前丹毒造成范围真伤。"
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "jiuyou"
+    },
+    {
+      "id": "relic_star_cannon",
+      "dropWave": 12,
+      "name": "聚灵星轨阵盘",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "codexId": "codex_relic_star_cannon",
+      "description": "【阵法古宝】灵脉星轨光束伤害独立 ×2.2，洞府总灵气流速 +40%。",
+      "modifiers": [
+        {
+          "id": "r_sc_l",
+          "source": "聚灵星轨阵盘",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 2.2
+        },
+        {
+          "id": "r_sc_q",
+          "source": "聚灵星轨阵盘",
+          "stat": "qiPerSec",
+          "bucket": "additive",
+          "value": 0.4
+        }
+      ],
+      "bridgeEffect": "cave_qi_to_laser",
+      "slot": "artifact",
+      "gearSet": "zhoutian"
+    },
+    {
+      "id": "relic_iron_cleaver",
+      "name": "玄铁重刀",
+      "rarity": "rare",
+      "archetype": "sword",
+      "dropWave": 5,
+      "codexId": "codex_relic_iron_cleaver",
+      "description": "筑基重兵。装入武器位化作斩岳近战，横扫破定并汲取气血。",
+      "modifiers": [
+        {
+          "id": "iron_cleaver_0",
+          "source": "玄铁重刀",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 22
+        },
+        {
+          "id": "iron_cleaver_1",
+          "source": "玄铁重刀",
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.12
+        }
+      ],
+      "acquisition": "斩杀锁妖塔第 5 层妖王，或在仙坊问剑寻宝取得",
+      "slot": "weapon"
+    },
+    {
+      "id": "relic_silk_sword",
+      "name": "流莹丝剑",
+      "rarity": "rare",
+      "archetype": "sword",
+      "dropWave": 4,
+      "codexId": "codex_relic_silk_sword",
+      "description": "飞剑伤害和攻速提高。",
+      "modifiers": [
+        {
+          "id": "silk_sword_0",
+          "source": "流莹丝剑",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 16
+        },
+        {
+          "id": "silk_sword_1",
+          "source": "流莹丝剑",
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.18
+        }
+      ],
+      "slot": "weapon"
+    },
+    {
+      "id": "relic_earth_seal",
+      "name": "坤元玉印",
+      "rarity": "rare",
+      "archetype": "formation",
+      "dropWave": 7,
+      "codexId": "codex_relic_earth_seal",
+      "description": "温养神识，增益灵脉光束。",
+      "modifiers": [
+        {
+          "id": "earth_seal_0",
+          "source": "坤元玉印",
+          "stat": "spiritPerSec",
+          "bucket": "flat",
+          "value": 0.55
+        },
+        {
+          "id": "earth_seal_1",
+          "source": "坤元玉印",
+          "stat": "caveLaserDps",
+          "bucket": "additive",
+          "value": 0.28
+        }
+      ],
+      "slot": "artifact"
+    },
+    {
+      "id": "relic_wood_token",
+      "name": "春生木符",
+      "rarity": "rare",
+      "archetype": "formation",
+      "dropWave": 8,
+      "codexId": "codex_relic_wood_token",
+      "description": "灵田加快成熟，提升洞府吐纳。",
+      "modifiers": [
+        {
+          "id": "wood_token_0",
+          "source": "春生木符",
+          "stat": "herbGrowthSpeed",
+          "bucket": "additive",
+          "value": 0.22
+        },
+        {
+          "id": "wood_token_1",
+          "source": "春生木符",
+          "stat": "qiPerSec",
+          "bucket": "additive",
+          "value": 0.2
+        }
+      ],
+      "slot": "ornament"
+    },
+    {
+      "id": "relic_water_mirror",
+      "name": "玄水鉴",
+      "rarity": "epic",
+      "archetype": "formation",
+      "dropWave": 9,
+      "codexId": "codex_relic_water_mirror",
+      "description": "星轨光束伤害 ×1.35。",
+      "modifiers": [
+        {
+          "id": "water_mirror_0",
+          "source": "玄水鉴",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.35
+        }
+      ],
+      "slot": "armor"
+    },
+    {
+      "id": "relic_sun_furnace",
+      "name": "赤阳宝鼎",
+      "rarity": "epic",
+      "archetype": "thunder",
+      "dropWave": 10,
+      "codexId": "codex_relic_sun_furnace",
+      "description": "提高成丹率和暴伤，神通引劫。",
+      "modifiers": [
+        {
+          "id": "sun_furnace_0",
+          "source": "赤阳宝鼎",
+          "stat": "alchemyQualityBonus",
+          "bucket": "flat",
+          "value": 0.12
+        },
+        {
+          "id": "sun_furnace_1",
+          "source": "赤阳宝鼎",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.45
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "danhuo"
+    },
+    {
+      "id": "relic_cloud_sword",
+      "name": "折云霜锋",
+      "rarity": "epic",
+      "archetype": "sword",
+      "dropWave": 11,
+      "codexId": "codex_relic_cloud_sword",
+      "description": "飞剑 +1、攻速 +24%。",
+      "modifiers": [
+        {
+          "id": "cloud_sword_0",
+          "source": "折云霜锋",
+          "stat": "swordCount",
+          "bucket": "flat",
+          "value": 1
+        },
+        {
+          "id": "cloud_sword_1",
+          "source": "折云霜锋",
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.24
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "qingming"
+    },
+    {
+      "id": "relic_spider_ring",
+      "name": "千丝蝎环",
+      "rarity": "epic",
+      "archetype": "poison",
+      "dropWave": 14,
+      "codexId": "codex_relic_spider_ring",
+      "description": "毒伤 ×1.45，斩妖回复气血。",
+      "modifiers": [
+        {
+          "id": "spider_ring_0",
+          "source": "千丝蝎环",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.45
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "jiuyou"
+    },
+    {
+      "id": "relic_ink_lantern",
+      "name": "照夜玄灯",
+      "rarity": "epic",
+      "archetype": "universal",
+      "dropWave": 15,
+      "codexId": "codex_relic_ink_lantern",
+      "description": "战利品 ×1.25，神识回复 +25%。",
+      "modifiers": [
+        {
+          "id": "ink_lantern_0",
+          "source": "照夜玄灯",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.25
+        },
+        {
+          "id": "ink_lantern_1",
+          "source": "照夜玄灯",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.25
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "tianji"
+    },
+    {
+      "id": "relic_roaring_sword",
+      "name": "断岳金阙剑",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "dropWave": 18,
+      "codexId": "codex_relic_roaring_sword",
+      "description": "飞剑 +2、剑伤 ×1.28。",
+      "modifiers": [
+        {
+          "id": "roaring_sword_0",
+          "source": "断岳金阙剑",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.28
+        },
+        {
+          "id": "roaring_sword_1",
+          "source": "断岳金阙剑",
+          "stat": "swordCount",
+          "bucket": "flat",
+          "value": 2
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_void_sword",
+          "name": "虚空剑影",
+          "event": "onCrit",
+          "effectKey": "crit_void_sword",
+          "description": "每五次飞剑暴击坠落一道真伤剑影。"
+        }
+      ],
+      "slot": "weapon"
+    },
+    {
+      "id": "relic_thunder_box",
+      "name": "噬雷剑匣",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "dropWave": 24,
+      "codexId": "codex_relic_thunder_box",
+      "description": "大幅提高暴击伤害，老祖神通呼来雷暴。",
+      "modifiers": [
+        {
+          "id": "thunder_box_0",
+          "source": "噬雷剑匣",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.12
+        },
+        {
+          "id": "thunder_box_1",
+          "source": "噬雷剑匣",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.75
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "jiuxiao"
+    },
+    {
+      "id": "relic_moon_bell",
+      "name": "霜月铃",
+      "rarity": "epic",
+      "archetype": "universal",
+      "codexId": "codex_relic_moon_bell",
+      "description": "拓印扫荡独有。回补神识与斩妖气血。",
+      "modifiers": [
+        {
+          "id": "moon_bell_0",
+          "source": "霜月铃",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.24
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "sweepMinWave": 4,
+      "slot": "ornament",
+      "gearSet": "mingwang"
+    },
+    {
+      "id": "relic_star_sail",
+      "name": "太虚引星幡",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "codexId": "codex_relic_star_sail",
+      "description": "拓印扫荡独有。星轨光束更强，并能化为星陨。",
+      "modifiers": [
+        {
+          "id": "star_sail_0",
+          "source": "太虚引星幡",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.42
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_cave_overload",
+          "name": "灵脉过载",
+          "event": "onSwordHit",
+          "effectKey": "cave_overload",
+          "description": "每第三束星轨光束化为一次范围真伤星陨。"
+        }
+      ],
+      "sweepMinWave": 10,
+      "bridgeEffect": "cave_qi_to_laser",
+      "slot": "armor"
+    },
+    {
+      "id": "relic_wandering_seal",
+      "name": "巡天道印",
+      "rarity": "epic",
+      "archetype": "universal",
+      "codexId": "codex_relic_wandering_seal",
+      "description": "凝拓印碎片为巡天印，提升掉落收益与神识。",
+      "modifiers": [
+        {
+          "id": "wandering_seal_0",
+          "source": "巡天道印",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.18
+        },
+        {
+          "id": "wandering_seal_1",
+          "source": "巡天道印",
+          "stat": "spiritMax",
+          "bucket": "flat",
+          "value": 140
+        }
+      ],
+      "acquisition": "元婴出窍 · 十二枚古宝碎片合成",
+      "slot": "artifact",
+      "gearSet": "shennian"
+    },
+    {
+      "id": "relic_hidden_jade",
+      "name": "敛息玉佩",
+      "rarity": "mythic",
+      "archetype": "poison",
+      "codexId": "codex_relic_hidden_jade",
+      "description": "隐匿毒修气机，放大毒伤并缓慢回补气血。",
+      "modifiers": [
+        {
+          "id": "hidden_jade_0",
+          "source": "敛息玉佩",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.25
+        },
+        {
+          "id": "hidden_jade_1",
+          "source": "敛息玉佩",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.22
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "acquisition": "分身游历 · 黑市拍卖",
+      "slot": "ornament"
+    },
+    {
+      "id": "relic_taichu_edge",
+      "name": "开天太初剑",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "dropWave": 65,
+      "codexId": "codex_relic_taichu_edge",
+      "description": "飞剑 +2，剑伤 ×1.38。暴击可召来虚空剑影。",
+      "modifiers": [
+        {
+          "id": "taichu_edge_0",
+          "source": "开天太初剑",
+          "stat": "swordCount",
+          "bucket": "flat",
+          "value": 2
+        },
+        {
+          "id": "taichu_edge_1",
+          "source": "开天太初剑",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.38
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_void_sword",
+          "name": "虚空剑影",
+          "event": "onCrit",
+          "effectKey": "crit_void_sword",
+          "description": "每五次飞剑暴击坠落一道真伤剑影。"
+        }
+      ],
+      "upperRealm": true,
+      "slot": "weapon"
+    },
+    {
+      "id": "relic_star_palace",
+      "name": "周天星宿盘",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "dropWave": 75,
+      "codexId": "codex_relic_star_palace",
+      "description": "星轨伤害 ×1.65，地脉灵气能供养星轨。",
+      "modifiers": [
+        {
+          "id": "star_palace_0",
+          "source": "周天星宿盘",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.65
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_cave_overload",
+          "name": "灵脉过载",
+          "event": "onSwordHit",
+          "effectKey": "cave_overload",
+          "description": "每第三束星轨光束化为一次范围真伤星陨。"
+        }
+      ],
+      "upperRealm": true,
+      "bridgeEffect": "cave_qi_to_laser",
+      "slot": "artifact",
+      "gearSet": "taixu",
+      "legendaryEffect": "chain"
+    },
+    {
+      "id": "relic_heaven_drum",
+      "name": "开霄雷鼓",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "dropWave": 90,
+      "codexId": "codex_relic_heaven_drum",
+      "description": "暴伤倍率 +1.1，神通引动护体雷暴。",
+      "modifiers": [
+        {
+          "id": "heaven_drum_0",
+          "source": "开霄雷鼓",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.09
+        },
+        {
+          "id": "heaven_drum_1",
+          "source": "开霄雷鼓",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 1.1
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        },
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "upperRealm": true,
+      "slot": "artifact"
+    },
+    {
+      "id": "relic_lucent_vessel",
+      "name": "无垢净瓶",
+      "rarity": "epic",
+      "archetype": "universal",
+      "codexId": "codex_relic_lucent_vessel",
+      "description": "灵田生长加快，护体气血随斩妖回补。",
+      "modifiers": [
+        {
+          "id": "lucent_vessel_0",
+          "source": "无垢净瓶",
+          "stat": "herbGrowthSpeed",
+          "bucket": "additive",
+          "value": 0.5
+        },
+        {
+          "id": "lucent_vessel_1",
+          "source": "无垢净瓶",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.36
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "upperRealm": true,
+      "sweepMinWave": 105,
+      "slot": "artifact"
+    },
+    {
+      "id": "relic_primordial_gourd",
+      "name": "太虚万化壶",
+      "rarity": "mythic",
+      "archetype": "poison",
+      "codexId": "codex_relic_primordial_gourd",
+      "description": "毒伤 ×1.55，丹毒引动的飞剑伤害随之增强。",
+      "modifiers": [
+        {
+          "id": "primordial_gourd_0",
+          "source": "太虚万化壶",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.55
+        },
+        {
+          "id": "primordial_gourd_1",
+          "source": "太虚万化壶",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.64
+        }
+      ],
+      "upperRealm": true,
+      "sweepMinWave": 116,
+      "bridgeEffect": "toxicity_to_damage",
+      "slot": "artifact"
+    },
+    {
+      "id": "relic_dusk_brocade",
+      "name": "归墟霞绫",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "codexId": "codex_relic_dusk_brocade",
+      "description": "战利品 ×1.35，神识底蕴增加 1200。",
+      "modifiers": [
+        {
+          "id": "dusk_brocade_0",
+          "source": "归墟霞绫",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.35
+        },
+        {
+          "id": "dusk_brocade_1",
+          "source": "归墟霞绫",
+          "stat": "spiritMax",
+          "bucket": "flat",
+          "value": 1200
+        }
+      ],
+      "upperRealm": true,
+      "sweepMinWave": 131,
+      "slot": "armor",
+      "gearSet": "taixu"
+    },
+    {
+      "id": "relic_jade_thunder_chime",
+      "name": "青霄引雷磬",
+      "rarity": "epic",
+      "archetype": "thunder",
+      "codexId": "codex_relic_jade_thunder_chime",
+      "description": "提高落雷伤害，神通引起雷火劫。",
+      "modifiers": [
+        {
+          "id": "jade_thunder_chime_0",
+          "source": "青霄引雷磬",
+          "stat": "thunderDamageMultiplier",
+          "bucket": "more",
+          "value": 1.22
+        },
+        {
+          "id": "jade_thunder_chime_1",
+          "source": "青霄引雷磬",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.3
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ],
+      "acquisition": "问剑寻宝",
+      "slot": "ornament",
+      "gearSet": "jiuxiao"
+    },
+    {
+      "id": "relic_qingming_robe",
+      "name": "青冥剑衣",
+      "rarity": "epic",
+      "archetype": "sword",
+      "dropWave": 14,
+      "codexId": "codex_relic_qingming_robe",
+      "description": "首次剑击附带破甲追斩。",
+      "modifiers": [
+        {
+          "id": "qingming_robe_0",
+          "source": "青冥剑衣",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.1
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "qingming",
+      "legendaryEffect": "sword_echo"
+    },
+    {
+      "id": "relic_qingming_case",
+      "name": "青冥剑匣",
+      "rarity": "epic",
+      "archetype": "sword",
+      "dropWave": 16,
+      "codexId": "codex_relic_qingming_case",
+      "description": "额外斩杀低于一成气血的目标。",
+      "modifiers": [
+        {
+          "id": "qingming_case_0",
+          "source": "青冥剑匣",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.1
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "qingming",
+      "legendaryEffect": "execution"
+    },
+    {
+      "id": "relic_qingming_mark",
+      "name": "青冥剑佩",
+      "rarity": "epic",
+      "archetype": "sword",
+      "dropWave": 18,
+      "codexId": "codex_relic_qingming_mark",
+      "description": "闪避后下一剑红暴。",
+      "modifiers": [
+        {
+          "id": "qingming_mark_0",
+          "source": "青冥剑佩",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.1
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "qingming",
+      "legendaryEffect": "red_dash"
+    },
+    {
+      "id": "relic_jiuyou_blade",
+      "name": "万蛊刺",
+      "rarity": "epic",
+      "archetype": "poison",
+      "dropWave": 17,
+      "codexId": "codex_relic_jiuyou_blade",
+      "description": "飞剑附毒，毒伤随构筑增幅。",
+      "modifiers": [
+        {
+          "id": "jiuyou_blade_0",
+          "source": "万蛊刺",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.14
+        },
+        {
+          "id": "jiuyou_blade_1",
+          "source": "万蛊刺",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 18
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "jiuyou",
+      "legendaryEffect": "toxin"
+    },
+    {
+      "id": "relic_jiuyou_robe",
+      "name": "幽蝉蜕",
+      "rarity": "epic",
+      "archetype": "poison",
+      "dropWave": 19,
+      "codexId": "codex_relic_jiuyou_robe",
+      "description": "毒伤回补神通。",
+      "modifiers": [
+        {
+          "id": "jiuyou_robe_0",
+          "source": "幽蝉蜕",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.14
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "jiuyou",
+      "legendaryEffect": "toxin_focus"
+    },
+    {
+      "id": "relic_zhoutian_ruler",
+      "name": "太初量天尺",
+      "rarity": "epic",
+      "archetype": "formation",
+      "dropWave": 22,
+      "codexId": "codex_relic_zhoutian_ruler",
+      "description": "星轨折向附近敌人。",
+      "modifiers": [
+        {
+          "id": "zhoutian_ruler_0",
+          "source": "太初量天尺",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.16
+        },
+        {
+          "id": "zhoutian_ruler_1",
+          "source": "太初量天尺",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 18
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "zhoutian",
+      "legendaryEffect": "chain"
+    },
+    {
+      "id": "relic_zhoutian_robe",
+      "name": "四象星衣",
+      "rarity": "epic",
+      "archetype": "formation",
+      "dropWave": 24,
+      "codexId": "codex_relic_zhoutian_robe",
+      "description": "周期张开护体盾。",
+      "modifiers": [
+        {
+          "id": "zhoutian_robe_0",
+          "source": "四象星衣",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.16
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "zhoutian",
+      "legendaryEffect": "pulse"
+    },
+    {
+      "id": "relic_zhoutian_beads",
+      "name": "列宿珠",
+      "rarity": "epic",
+      "archetype": "formation",
+      "dropWave": 28,
+      "codexId": "codex_relic_zhoutian_beads",
+      "description": "加快神通积蓄。",
+      "modifiers": [
+        {
+          "id": "zhoutian_beads_0",
+          "source": "列宿珠",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.16
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "zhoutian",
+      "legendaryEffect": "rage"
+    },
+    {
+      "id": "relic_jiuxiao_spear",
+      "name": "镇雷枪",
+      "rarity": "epic",
+      "archetype": "thunder",
+      "dropWave": 27,
+      "codexId": "codex_relic_jiuxiao_spear",
+      "description": "周期引雷攻击敌人。",
+      "modifiers": [
+        {
+          "id": "jiuxiao_spear_0",
+          "source": "镇雷枪",
+          "stat": "thunderDamageMultiplier",
+          "bucket": "more",
+          "value": 1.18
+        },
+        {
+          "id": "jiuxiao_spear_1",
+          "source": "镇雷枪",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 26
+        },
+        {
+          "id": "jiuxiao_spear_2",
+          "source": "镇雷枪",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.06
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "jiuxiao",
+      "legendaryEffect": "thunder_echo"
+    },
+    {
+      "id": "relic_jiuxiao_armor",
+      "name": "紫霄雷甲",
+      "rarity": "epic",
+      "archetype": "thunder",
+      "dropWave": 29,
+      "codexId": "codex_relic_jiuxiao_armor",
+      "description": "挨击时反震近敌。",
+      "modifiers": [
+        {
+          "id": "jiuxiao_armor_0",
+          "source": "紫霄雷甲",
+          "stat": "thunderDamageMultiplier",
+          "bucket": "more",
+          "value": 1.18
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "jiuxiao",
+      "legendaryEffect": "retaliation"
+    },
+    {
+      "id": "relic_mingwang_staff",
+      "name": "伏魔禅杖",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 32,
+      "codexId": "codex_relic_mingwang_staff",
+      "description": "挨击时反震近敌。",
+      "modifiers": [
+        {
+          "id": "mingwang_staff_0",
+          "source": "伏魔禅杖",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.14
+        },
+        {
+          "id": "mingwang_staff_1",
+          "source": "伏魔禅杖",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 26
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "mingwang",
+      "legendaryEffect": "retaliation"
+    },
+    {
+      "id": "relic_mingwang_armor",
+      "name": "明王金身甲",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 34,
+      "codexId": "codex_relic_mingwang_armor",
+      "description": "斩敌积蓄护盾。",
+      "modifiers": [
+        {
+          "id": "mingwang_armor_0",
+          "source": "明王金身甲",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.14
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "mingwang",
+      "legendaryEffect": "kill_shield"
+    },
+    {
+      "id": "relic_mingwang_pagoda",
+      "name": "不动琉璃塔",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 36,
+      "codexId": "codex_relic_mingwang_pagoda",
+      "description": "周期张开护体盾。",
+      "modifiers": [
+        {
+          "id": "mingwang_pagoda_0",
+          "source": "不动琉璃塔",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.14
+        }
+      ],
+      "slot": "artifact",
+      "gearSet": "mingwang",
+      "legendaryEffect": "pulse"
+    },
+    {
+      "id": "relic_danhuo_fan",
+      "name": "焚天羽扇",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "dropWave": 37,
+      "codexId": "codex_relic_danhuo_fan",
+      "description": "飞剑附加异火伤害。",
+      "modifiers": [
+        {
+          "id": "danhuo_fan_0",
+          "source": "焚天羽扇",
+          "stat": "ultimateDamageMultiplier",
+          "bucket": "more",
+          "value": 1.16
+        },
+        {
+          "id": "danhuo_fan_1",
+          "source": "焚天羽扇",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 26
+        },
+        {
+          "id": "danhuo_fan_2",
+          "source": "焚天羽扇",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.06
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "danhuo",
+      "legendaryEffect": "ember"
+    },
+    {
+      "id": "relic_danhuo_robe",
+      "name": "火浣霞衣",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "dropWave": 39,
+      "codexId": "codex_relic_danhuo_robe",
+      "description": "释放神通冻结敌方弹幕。",
+      "modifiers": [
+        {
+          "id": "danhuo_robe_0",
+          "source": "火浣霞衣",
+          "stat": "ultimateDamageMultiplier",
+          "bucket": "more",
+          "value": 1.16
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "danhuo",
+      "legendaryEffect": "frost"
+    },
+    {
+      "id": "relic_danhuo_beads",
+      "name": "莲心火珠",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "dropWave": 43,
+      "codexId": "codex_relic_danhuo_beads",
+      "description": "毒伤回补神通。",
+      "modifiers": [
+        {
+          "id": "danhuo_beads_0",
+          "source": "莲心火珠",
+          "stat": "ultimateDamageMultiplier",
+          "bucket": "more",
+          "value": 1.16
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "danhuo",
+      "legendaryEffect": "toxin_focus"
+    },
+    {
+      "id": "relic_tianji_sword",
+      "name": "问钱宝剑",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 42,
+      "codexId": "codex_relic_tianji_sword",
+      "description": "斩妖额外获得灵石。",
+      "modifiers": [
+        {
+          "id": "tianji_sword_0",
+          "source": "问钱宝剑",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.08
+        },
+        {
+          "id": "tianji_sword_1",
+          "source": "问钱宝剑",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 36
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "tianji",
+      "legendaryEffect": "stone_rain"
+    },
+    {
+      "id": "relic_tianji_robe",
+      "name": "金缕法衣",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 44,
+      "codexId": "codex_relic_tianji_robe",
+      "description": "命中后汲取护体气血。",
+      "modifiers": [
+        {
+          "id": "tianji_robe_0",
+          "source": "金缕法衣",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.08
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "tianji",
+      "legendaryEffect": "siphon"
+    },
+    {
+      "id": "relic_tianji_coin",
+      "name": "通宝古钱",
+      "rarity": "mythic",
+      "archetype": "universal",
+      "dropWave": 48,
+      "codexId": "codex_relic_tianji_coin",
+      "description": "斩敌积蓄护盾。",
+      "modifiers": [
+        {
+          "id": "tianji_coin_0",
+          "source": "通宝古钱",
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.08
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "tianji",
+      "legendaryEffect": "kill_shield"
+    },
+    {
+      "id": "relic_shennian_sword",
+      "name": "御灵飞锋",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "dropWave": 48,
+      "codexId": "codex_relic_shennian_sword",
+      "description": "首次剑击附带破甲追斩。",
+      "modifiers": [
+        {
+          "id": "shennian_sword_0",
+          "source": "御灵飞锋",
+          "stat": "spiritPerSec",
+          "bucket": "more",
+          "value": 1.13
+        },
+        {
+          "id": "shennian_sword_1",
+          "source": "御灵飞锋",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 36
+        },
+        {
+          "id": "shennian_sword_2",
+          "source": "御灵飞锋",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.06
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "shennian",
+      "legendaryEffect": "sword_echo"
+    },
+    {
+      "id": "relic_shennian_armor",
+      "name": "百念法衣",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "dropWave": 50,
+      "codexId": "codex_relic_shennian_armor",
+      "description": "命中后汲取护体气血。",
+      "modifiers": [
+        {
+          "id": "shennian_armor_0",
+          "source": "百念法衣",
+          "stat": "spiritPerSec",
+          "bucket": "more",
+          "value": 1.13
+        }
+      ],
+      "slot": "armor",
+      "gearSet": "shennian",
+      "legendaryEffect": "siphon"
+    },
+    {
+      "id": "relic_shennian_mask",
+      "name": "神傀面",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "dropWave": 54,
+      "codexId": "codex_relic_shennian_mask",
+      "description": "剑傀定期出剑。",
+      "modifiers": [
+        {
+          "id": "shennian_mask_0",
+          "source": "神傀面",
+          "stat": "spiritPerSec",
+          "bucket": "more",
+          "value": 1.13
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "shennian",
+      "legendaryEffect": "puppet"
+    },
+    {
+      "id": "relic_taixu_blade",
+      "name": "太虚斩辰剑",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "dropWave": 66,
+      "codexId": "codex_relic_taixu_blade",
+      "description": "额外斩杀低于一成气血的目标。",
+      "modifiers": [
+        {
+          "id": "taixu_blade_0",
+          "source": "太虚斩辰剑",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.18
+        },
+        {
+          "id": "taixu_blade_1",
+          "source": "太虚斩辰剑",
+          "stat": "swordDamage",
+          "bucket": "flat",
+          "value": 54
+        }
+      ],
+      "slot": "weapon",
+      "gearSet": "taixu",
+      "legendaryEffect": "execution",
+      "upperRealm": true
+    },
+    {
+      "id": "relic_taixu_orbit",
+      "name": "天心环",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "dropWave": 72,
+      "codexId": "codex_relic_taixu_orbit",
+      "description": "释放神通冻结敌方弹幕。",
+      "modifiers": [
+        {
+          "id": "taixu_orbit_0",
+          "source": "天心环",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.18
+        }
+      ],
+      "slot": "ornament",
+      "gearSet": "taixu",
+      "legendaryEffect": "frost",
+      "upperRealm": true
+    }
+  ],
+  "ts": [
+    {
+      "id": "tech_qingyun_sword",
+      "name": "青云御剑诀",
+      "archetype": "sword",
+      "codexId": "codex_tech_qingyun",
+      "unlockCostStones": 0,
+      "description": "【万剑高频流】飞剑 +1，每次暴击引落一道青霄天雷造成 150% 飞剑伤害。",
+      "modifiers": [
+        {
+          "id": "t_qy_cnt",
+          "source": "青云御剑诀",
+          "stat": "swordCount",
+          "bucket": "flat",
+          "value": 1
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_crit_thunder",
+          "name": "剑鸣引雷",
+          "event": "onCrit",
+          "effectKey": "crit_spawn_thunder",
+          "description": "飞剑暴击时落下一道青霄天雷。",
+          "params": {
+            "damageScale": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "tech_poison_sutra",
+      "name": "化毒真经",
+      "archetype": "poison",
+      "codexId": "codex_tech_poison",
+      "unlockCostStones": 260,
+      "description": "【废丹毒爆流核心】将全身【丹毒】反转为恐怖增伤（每层丹毒呈幂次放大毒伤倍率）！配合废丹/万毒丹可令战力瞬间暴涨！",
+      "modifiers": [
+        {
+          "id": "t_ps_base",
+          "source": "化毒真经",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.4
+        }
+      ],
+      "bridgeEffect": "toxicity_to_damage"
+    },
+    {
+      "id": "tech_five_elements_cannon",
+      "name": "周天引脉诀",
+      "archetype": "formation",
+      "codexId": "codex_tech_formation",
+      "unlockCostStones": 380,
+      "description": "【五行灵脉炮台流核心】引流洞府每秒灵气产出的 85%，化作自动锁敌的星轨真伤光束。",
+      "modifiers": [
+        {
+          "id": "t_fe_qi",
+          "source": "周天引脉诀",
+          "stat": "qiPerSec",
+          "bucket": "additive",
+          "value": 0.25
+        }
+      ],
+      "bridgeEffect": "cave_qi_to_laser",
+      "triggers": [
+        {
+          "id": "trig_cave_beam",
+          "name": "灵脉星轨炮",
+          "event": "onSwordHit",
+          "effectKey": "cave_qi_orbital_beam",
+          "description": "持续抽取洞府灵气流速轰击敌人。"
+        }
+      ]
+    },
+    {
+      "id": "tech_sword_rain_intent",
+      "name": "万剑归宗篇",
+      "archetype": "sword",
+      "codexId": "codex_tech_sword_rain",
+      "unlockCostStones": 620,
+      "description": "【万剑连携终章】每次雷击叠加 1 层剑意；叠满 8 层自动释放全屏万剑归宗剑雨！",
+      "modifiers": [
+        {
+          "id": "t_sr_spd",
+          "source": "万剑归宗篇",
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.35
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_th_intent",
+          "name": "雷引剑意",
+          "event": "onThunderStrike",
+          "effectKey": "thunder_gain_sword_intent",
+          "description": "天雷命中叠加剑意。"
+        },
+        {
+          "id": "trig_intent_rain",
+          "name": "万剑归宗",
+          "event": "onSwordHit",
+          "effectKey": "intent_release_sword_rain",
+          "description": "剑意满 8 层触发全屏剑雨。",
+          "params": {
+            "threshold": 8,
+            "damageScale": 2.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "tech_cloud_step",
+      "name": "踏云经",
+      "archetype": "universal",
+      "description": "吐纳和神识恢复提高，斩妖回补气血。",
+      "codexId": "codex_tech_cloud_step",
+      "unlockWave": 5,
+      "unlockCostStones": 130,
+      "modifiers": [
+        {
+          "id": "cloud_step_0",
+          "source": "踏云经",
+          "stat": "qiPerSec",
+          "bucket": "additive",
+          "value": 0.16
+        },
+        {
+          "id": "cloud_step_1",
+          "source": "踏云经",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.22
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ],
+      "minRealmIndex": 2
+    },
+    {
+      "id": "tech_wind_edge",
+      "name": "听松剑诀",
+      "archetype": "sword",
+      "description": "剑速 +18%，暴击率 +4 个百分点。",
+      "codexId": "codex_tech_wind_edge",
+      "unlockWave": 4,
+      "unlockCostStones": 95,
+      "modifiers": [
+        {
+          "id": "wind_edge_0",
+          "source": "听松剑诀",
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.18
+        },
+        {
+          "id": "wind_edge_1",
+          "source": "听松剑诀",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.04
+        }
+      ],
+      "minRealmIndex": 2
+    },
+    {
+      "id": "tech_ember_script",
+      "name": "赤帝焚文",
+      "archetype": "thunder",
+      "description": "提升暴击倍率，老祖神通引动雷火。",
+      "codexId": "codex_tech_ember_script",
+      "unlockWave": 8,
+      "unlockCostStones": 310,
+      "modifiers": [
+        {
+          "id": "ember_script_0",
+          "source": "赤帝焚文",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.42
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ]
+    },
+    {
+      "id": "tech_jade_dragon",
+      "name": "照胆青龙篇",
+      "archetype": "sword",
+      "description": "剑伤 ×1.25，每五次暴击坠虚空剑影。",
+      "codexId": "codex_tech_jade_dragon",
+      "unlockWave": 10,
+      "unlockCostStones": 420,
+      "modifiers": [
+        {
+          "id": "jade_dragon_0",
+          "source": "照胆青龙篇",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.25
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_void_sword",
+          "name": "虚空剑影",
+          "event": "onCrit",
+          "effectKey": "crit_void_sword",
+          "description": "每五次飞剑暴击坠落一道真伤剑影。"
+        }
+      ]
+    },
+    {
+      "id": "tech_earth_manual",
+      "name": "坤元镇脉经",
+      "archetype": "formation",
+      "description": "地脉炮伤 ×1.32，每三束化星陨。",
+      "codexId": "codex_tech_earth_manual",
+      "unlockWave": 12,
+      "unlockCostStones": 510,
+      "modifiers": [
+        {
+          "id": "earth_manual_0",
+          "source": "坤元镇脉经",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.32
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_cave_overload",
+          "name": "灵脉过载",
+          "event": "onSwordHit",
+          "effectKey": "cave_overload",
+          "description": "每第三束星轨光束化为一次范围真伤星陨。"
+        }
+      ]
+    },
+    {
+      "id": "tech_toad_codex",
+      "name": "三足蟾衣卷",
+      "archetype": "poison",
+      "description": "丹毒伤害 ×1.35，斩妖汲取护体气血。",
+      "codexId": "codex_tech_toad_codex",
+      "unlockWave": 14,
+      "unlockCostStones": 520,
+      "modifiers": [
+        {
+          "id": "toad_codex_0",
+          "source": "三足蟾衣卷",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.35
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_leech",
+          "name": "血魄归元",
+          "event": "onKill",
+          "effectKey": "combat_leech",
+          "description": "击杀妖兽回补少量护体气血。"
+        }
+      ]
+    },
+    {
+      "id": "tech_quiet_light",
+      "name": "元灯内观法",
+      "archetype": "universal",
+      "description": "神识恢复 +38%，上限 +90。",
+      "codexId": "codex_tech_quiet_light",
+      "unlockWave": 16,
+      "unlockCostStones": 650,
+      "modifiers": [
+        {
+          "id": "quiet_light_0",
+          "source": "元灯内观法",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.38
+        },
+        {
+          "id": "quiet_light_1",
+          "source": "元灯内观法",
+          "stat": "spiritMax",
+          "bucket": "flat",
+          "value": 90
+        }
+      ]
+    },
+    {
+      "id": "tech_thunder_gate",
+      "name": "天门劫书",
+      "archetype": "thunder",
+      "description": "暴击率与倍率提高，神通引雷。",
+      "codexId": "codex_tech_thunder_gate",
+      "unlockWave": 21,
+      "unlockCostStones": 1100,
+      "modifiers": [
+        {
+          "id": "thunder_gate_0",
+          "source": "天门劫书",
+          "stat": "critChance",
+          "bucket": "flat",
+          "value": 0.11
+        },
+        {
+          "id": "thunder_gate_1",
+          "source": "天门劫书",
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.53
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ]
+    },
+    {
+      "id": "tech_taixu_heart",
+      "name": "太虚观心录",
+      "archetype": "universal",
+      "description": "凝练神识并增益神通。",
+      "codexId": "codex_tech_taixu_heart",
+      "unlockCostStones": 0,
+      "modifiers": [
+        {
+          "id": "taixu_heart_0",
+          "source": "太虚观心录",
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.3
+        },
+        {
+          "id": "taixu_heart_1",
+          "source": "太虚观心录",
+          "stat": "ultimateDamageMultiplier",
+          "bucket": "more",
+          "value": 1.24
+        }
+      ],
+      "treasureOnly": true
+    },
+    {
+      "id": "tech_moon_guard",
+      "name": "月阙护身篇",
+      "archetype": "universal",
+      "description": "身法圆转，飞剑额外附带真伤。",
+      "codexId": "codex_tech_moon_guard",
+      "unlockWave": 24,
+      "unlockCostStones": 1750,
+      "modifiers": [
+        {
+          "id": "moon_guard_0",
+          "source": "月阙护身篇",
+          "stat": "swordTrueFraction",
+          "bucket": "flat",
+          "value": 0.08
+        }
+      ]
+    },
+    {
+      "id": "tech_viper_heart",
+      "name": "碧磷毒心法",
+      "archetype": "poison",
+      "description": "以心为毒源，毒伤独立提高四成。",
+      "codexId": "codex_tech_viper_heart",
+      "unlockWave": 30,
+      "unlockCostStones": 2900,
+      "modifiers": [
+        {
+          "id": "viper_heart_0",
+          "source": "碧磷毒心法",
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.4
+        }
+      ]
+    },
+    {
+      "id": "tech_storm_return",
+      "name": "万雷回元诀",
+      "archetype": "thunder",
+      "description": "雷法追击蓄势。",
+      "codexId": "codex_tech_storm_return",
+      "unlockWave": 36,
+      "unlockCostStones": 4800,
+      "modifiers": [
+        {
+          "id": "storm_return_0",
+          "source": "万雷回元诀",
+          "stat": "thunderDamageMultiplier",
+          "bucket": "more",
+          "value": 1.36
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_ultimate_thunder",
+          "name": "雷火劫",
+          "event": "onUltimateCast",
+          "effectKey": "ultimate_thunderstorm",
+          "description": "释放神通时在妖兽群中唤落天雷。"
+        }
+      ]
+    },
+    {
+      "id": "tech_sacred_pivot",
+      "name": "太虚神枢典",
+      "archetype": "formation",
+      "description": "以神念引动星轨，兼增神识。",
+      "codexId": "codex_tech_sacred_pivot",
+      "unlockWave": 52,
+      "unlockCostStones": 8500,
+      "modifiers": [
+        {
+          "id": "sacred_pivot_0",
+          "source": "太虚神枢典",
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.48
+        },
+        {
+          "id": "sacred_pivot_1",
+          "source": "太虚神枢典",
+          "stat": "spiritPerSec",
+          "bucket": "more",
+          "value": 1.2
+        }
+      ]
+    },
+    {
+      "id": "tech_immortal_blade",
+      "name": "太初太乙剑录",
+      "archetype": "sword",
+      "description": "剑意贯破上界防护。",
+      "codexId": "codex_tech_immortal_blade",
+      "unlockWave": 67,
+      "unlockCostStones": 12500,
+      "modifiers": [
+        {
+          "id": "immortal_blade_0",
+          "source": "太初太乙剑录",
+          "stat": "swordDamage",
+          "bucket": "more",
+          "value": 1.3
+        },
+        {
+          "id": "immortal_blade_1",
+          "source": "太初太乙剑录",
+          "stat": "swordTrueFraction",
+          "bucket": "flat",
+          "value": 0.1
+        }
+      ],
+      "triggers": [
+        {
+          "id": "trig_void_sword",
+          "name": "虚空剑影",
+          "event": "onCrit",
+          "effectKey": "crit_void_sword",
+          "description": "每五次飞剑暴击坠落一道真伤剑影。"
+        }
+      ]
+    }
+  ],
+  "s": [
+    {
+      "id": "qingming",
+      "name": "青冥剑君",
+      "archetype": "sword",
+      "wave": 12,
+      "stat": "swordDamage",
+      "value": 1.1,
+      "bonuses": [
+        "暴击留下追击剑影。",
+        "释放神通后八息人剑合一，飞剑贯穿。"
+      ],
+      "pieces": [
+        [
+          "cloud_sword",
+          "折云霜锋",
+          null,
+          true
+        ],
+        [
+          "qingming_robe",
+          "青冥剑衣",
+          "sword_echo"
+        ],
+        [
+          "qingming_case",
+          "青冥剑匣",
+          "execution"
+        ],
+        [
+          "qingming_mark",
+          "青冥剑佩",
+          "red_dash"
+        ]
+      ]
+    },
+    {
+      "id": "jiuyou",
+      "name": "九幽万蛊",
+      "archetype": "poison",
+      "wave": 17,
+      "stat": "poisonDamageMultiplier",
+      "value": 1.14,
+      "bonuses": [
+        "毒击施加蚀甲。",
+        "毒伤可暴击，每三息生成百蛊巢。"
+      ],
+      "pieces": [
+        [
+          "jiuyou_blade",
+          "万蛊刺",
+          "toxin"
+        ],
+        [
+          "jiuyou_robe",
+          "幽蝉蜕",
+          "toxin_focus"
+        ],
+        [
+          "venom_gourd",
+          "幽冥万毒葫芦",
+          null,
+          true
+        ],
+        [
+          "spider_ring",
+          "千丝蝎环",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "zhoutian",
+      "name": "太初周天",
+      "archetype": "formation",
+      "wave": 22,
+      "stat": "caveLaserDps",
+      "value": 1.16,
+      "bonuses": [
+        "阵法每座独立提高一成二伤害。",
+        "星轨折射至其他敌人。"
+      ],
+      "pieces": [
+        [
+          "zhoutian_ruler",
+          "太初量天尺",
+          "chain"
+        ],
+        [
+          "zhoutian_robe",
+          "四象星衣",
+          "pulse"
+        ],
+        [
+          "star_cannon",
+          "聚灵星轨阵盘",
+          null,
+          true
+        ],
+        [
+          "zhoutian_beads",
+          "列宿珠",
+          "rage"
+        ]
+      ]
+    },
+    {
+      "id": "jiuxiao",
+      "name": "九霄镇雷",
+      "archetype": "thunder",
+      "wave": 27,
+      "stat": "thunderDamageMultiplier",
+      "value": 1.18,
+      "bonuses": [
+        "闪避后惊雷落在原地。",
+        "每六次雷击引发一次小型紫霄天劫。"
+      ],
+      "pieces": [
+        [
+          "jiuxiao_spear",
+          "镇雷枪",
+          "thunder_echo"
+        ],
+        [
+          "jiuxiao_armor",
+          "紫霄雷甲",
+          "retaliation"
+        ],
+        [
+          "thunder_box",
+          "噬雷剑匣",
+          null,
+          true
+        ],
+        [
+          "jade_thunder_chime",
+          "青霄引雷磬",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "mingwang",
+      "name": "不动明王",
+      "archetype": "universal",
+      "wave": 32,
+      "stat": "swordDamage",
+      "value": 1.14,
+      "bonuses": [
+        "每十二息结成二成半气血的盾。",
+        "护盾反伤增强，破盾时金刚伏魔震。"
+      ],
+      "pieces": [
+        [
+          "mingwang_staff",
+          "伏魔禅杖",
+          "retaliation"
+        ],
+        [
+          "mingwang_armor",
+          "明王金身甲",
+          "kill_shield"
+        ],
+        [
+          "mingwang_pagoda",
+          "不动琉璃塔",
+          "pulse"
+        ],
+        [
+          "moon_bell",
+          "霜月铃",
+          null,
+          true
+        ]
+      ]
+    },
+    {
+      "id": "danhuo",
+      "name": "丹火焚天",
+      "archetype": "thunder",
+      "wave": 37,
+      "stat": "ultimateDamageMultiplier",
+      "value": 1.16,
+      "bonuses": [
+        "异火为剑击注入灼烧、回神或毒伤。",
+        "战备丹可免耗，暴击引爆火莲。"
+      ],
+      "pieces": [
+        [
+          "danhuo_fan",
+          "焚天羽扇",
+          "ember"
+        ],
+        [
+          "danhuo_robe",
+          "火浣霞衣",
+          "frost"
+        ],
+        [
+          "sun_furnace",
+          "赤阳宝鼎",
+          null,
+          true
+        ],
+        [
+          "danhuo_beads",
+          "莲心火珠",
+          "toxin_focus"
+        ]
+      ]
+    },
+    {
+      "id": "tianji",
+      "name": "天机富甲",
+      "archetype": "universal",
+      "wave": 42,
+      "stat": "dropRateMultiplier",
+      "value": 1.08,
+      "bonuses": [
+        "灵石和图鉴转化为战力。",
+        "斩敌落灵石雨，黑市奇货概率提高。"
+      ],
+      "pieces": [
+        [
+          "tianji_sword",
+          "问钱宝剑",
+          "stone_rain"
+        ],
+        [
+          "tianji_robe",
+          "金缕法衣",
+          "siphon"
+        ],
+        [
+          "ink_lantern",
+          "照夜玄灯",
+          null,
+          true
+        ],
+        [
+          "tianji_coin",
+          "通宝古钱",
+          "kill_shield"
+        ]
+      ]
+    },
+    {
+      "id": "shennian",
+      "name": "神念御灵",
+      "archetype": "sword",
+      "wave": 48,
+      "stat": "spiritPerSec",
+      "value": 1.13,
+      "bonuses": [
+        "神识增强对高手的伤害与分身速率。",
+        "剑傀分身周期出剑。"
+      ],
+      "pieces": [
+        [
+          "shennian_sword",
+          "御灵飞锋",
+          "sword_echo"
+        ],
+        [
+          "shennian_armor",
+          "百念法衣",
+          "siphon"
+        ],
+        [
+          "wandering_seal",
+          "巡天道印",
+          null,
+          true
+        ],
+        [
+          "shennian_mask",
+          "神傀面",
+          "puppet"
+        ]
+      ]
+    },
+    {
+      "id": "taixu",
+      "name": "太虚星辰",
+      "archetype": "formation",
+      "wave": 66,
+      "stat": "caveLaserDps",
+      "value": 1.18,
+      "bonuses": [
+        "星宿威力提高三成半，神通积蓄加快。",
+        "神通冻弹两息并斩杀低血线目标。"
+      ],
+      "pieces": [
+        [
+          "taixu_blade",
+          "太虚斩辰剑",
+          "execution"
+        ],
+        [
+          "dusk_brocade",
+          "归墟霞绫",
+          null,
+          true
+        ],
+        [
+          "star_palace",
+          "周天星宿盘",
+          "chain",
+          true
+        ],
+        [
+          "taixu_orbit",
+          "天心环",
+          "frost"
+        ]
+      ]
+    }
+  ],
+  "l": {
+    "execution": "额外斩杀低于一成气血的目标。",
+    "frost": "释放神通冻结敌方弹幕。",
+    "retaliation": "挨击时反震近敌。",
+    "ember": "飞剑附加异火伤害。",
+    "toxin": "飞剑附毒，毒伤随构筑增幅。",
+    "puppet": "剑傀定期出剑。",
+    "chain": "星轨折向附近敌人。",
+    "red_dash": "闪避后下一剑红暴。",
+    "kill_shield": "斩敌积蓄护盾。",
+    "toxin_focus": "毒伤回补神通。",
+    "siphon": "命中后汲取护体气血。",
+    "thunder_echo": "周期引雷攻击敌人。",
+    "stone_rain": "斩妖额外获得灵石。",
+    "pulse": "周期张开护体盾。",
+    "sword_echo": "首次剑击附带破甲追斩。",
+    "rage": "加快神通积蓄。"
+  },
+  "a": {
+    "keen": {
+      "name": "剑芒",
+      "effect": "暴击率",
+      "stat": "critChance",
+      "value": 0.045
+    },
+    "fury": {
+      "name": "赤锋",
+      "effect": "暴击威力",
+      "stat": "critMultiplier",
+      "value": 0.19
+    },
+    "pierce": {
+      "name": "破甲",
+      "effect": "贯穿护甲",
+      "combat": "pierce",
+      "value": 0.16
+    },
+    "wind": {
+      "name": "御风",
+      "effect": "闪避与移速",
+      "combat": "wind",
+      "value": 0.08
+    },
+    "hunter": {
+      "name": "诛强",
+      "effect": "对妖王与高手伤害",
+      "combat": "hunter",
+      "value": 0.16
+    },
+    "qi": {
+      "name": "纳灵",
+      "effect": "灵力",
+      "attribute": "qiPower",
+      "value": 36
+    },
+    "luck": {
+      "name": "聚福",
+      "effect": "气运",
+      "attribute": "fortune",
+      "value": 38
+    },
+    "bane": {
+      "name": "藏煞",
+      "effect": "异煞",
+      "attribute": "karmaBane",
+      "value": 41
+    }
+  },
+  "g": [
+    {
+      "name": "灵",
+      "rank": "rare",
+      "scale": 1
+    },
+    {
+      "name": "玄",
+      "rank": "epic",
+      "scale": 1.55
+    },
+    {
+      "name": "天",
+      "rank": "mythic",
+      "scale": 2.2
+    }
+  ],
+  "m": [
+    {
+      "rank": 1,
+      "name": "入门",
+      "exp": 0,
+      "scale": 1
+    },
+    {
+      "rank": 2,
+      "name": "小成",
+      "exp": 120,
+      "scale": 1.2
+    },
+    {
+      "rank": 3,
+      "name": "大成",
+      "exp": 360,
+      "scale": 1.45
+    },
+    {
+      "rank": 4,
+      "name": "圆满",
+      "exp": 840,
+      "scale": 1.75
+    },
+    {
+      "rank": 5,
+      "name": "登峰造极",
+      "exp": 1680,
+      "scale": 2.15
+    }
+  ],
+  "b": {
+    "tech_qingyun_sword": {
+      "style": "sword",
+      "apexSkillName": "青霄天剑阵",
+      "apexDesc": "Q 战技化作 7 道青霄剑芒并附带 60% 额外破定与贯穿追击。",
+      "apexFlags": {
+        "extraProjectiles": 2,
+        "poiseBonus": 0.6,
+        "piercing": true
+      },
+      "branches": {
+        "a": {
+          "name": "青霄剑雨",
+          "desc": "清屏高频：飞剑 +1、攻速 +25%，暴击引雷威力增强。",
+          "modifiers": [
+            {
+              "id": "tb_qy_a1",
+              "source": "青霄剑雨",
+              "stat": "swordCount",
+              "bucket": "flat",
+              "value": 1
+            },
+            {
+              "id": "tb_qy_a2",
+              "source": "青霄剑雨",
+              "stat": "swordAttackSpeed",
+              "bucket": "additive",
+              "value": 0.25
+            }
+          ]
+        },
+        "b": {
+          "name": "一剑破天",
+          "desc": "巨剑破定：剑伤 ×1.30，擂台与妖王破定效率 +50%。主修至大成时化为斩岳近战。",
+          "modifiers": [
+            {
+              "id": "tb_qy_b1",
+              "source": "一剑破天",
+              "stat": "swordDamage",
+              "bucket": "more",
+              "value": 1.3
+            }
+          ],
+          "flags": {
+            "poiseMult": 1.5
+          }
+        }
+      }
+    },
+    "tech_sword_rain_intent": {
+      "style": "sword",
+      "apexSkillName": "万剑归宗·极",
+      "apexDesc": "Q 战技齐射 9 道归宗剑影并暴击破定，合击剑雨全面升维。",
+      "apexFlags": {
+        "extraProjectiles": 4,
+        "poiseBonus": 0.45,
+        "piercing": true
+      },
+      "branches": {
+        "a": {
+          "name": "千锋连绵",
+          "desc": "剑意门槛 −2，飞剑攻速 +28%。",
+          "modifiers": [
+            {
+              "id": "tb_sr_a1",
+              "source": "千锋连绵",
+              "stat": "swordAttackSpeed",
+              "bucket": "additive",
+              "value": 0.28
+            }
+          ],
+          "flags": {
+            "swordIntentDrop": 2
+          }
+        },
+        "b": {
+          "name": "剑极诛绝",
+          "desc": "暴击威力 +45%，剑伤 ×1.22。",
+          "modifiers": [
+            {
+              "id": "tb_sr_b1",
+              "source": "剑极诛绝",
+              "stat": "critMultiplier",
+              "bucket": "flat",
+              "value": 0.45
+            },
+            {
+              "id": "tb_sr_b2",
+              "source": "剑极诛绝",
+              "stat": "swordDamage",
+              "bucket": "more",
+              "value": 1.22
+            }
+          ]
+        }
+      }
+    },
+    "tech_jade_dragon": {
+      "style": "sword",
+      "apexSkillName": "照胆龙吟",
+      "apexDesc": "Q 战技化为贯穿青龙剑气，附带强力破定与真伤爆发。",
+      "apexFlags": {
+        "extraProjectiles": 2,
+        "poiseBonus": 0.55,
+        "piercing": true
+      },
+      "branches": {
+        "a": {
+          "name": "青龙贯日",
+          "desc": "飞剑真伤 +12%，剑伤 ×1.20。",
+          "modifiers": [
+            {
+              "id": "tb_jd_a1",
+              "source": "青龙贯日",
+              "stat": "swordTrueFraction",
+              "bucket": "flat",
+              "value": 0.12
+            },
+            {
+              "id": "tb_jd_a2",
+              "source": "青龙贯日",
+              "stat": "swordDamage",
+              "bucket": "more",
+              "value": 1.2
+            }
+          ]
+        },
+        "b": {
+          "name": "龙影分锋",
+          "desc": "暴击率 +10%，暴击威力 +40%。",
+          "modifiers": [
+            {
+              "id": "tb_jd_b1",
+              "source": "龙影分锋",
+              "stat": "critChance",
+              "bucket": "flat",
+              "value": 0.1
+            },
+            {
+              "id": "tb_jd_b2",
+              "source": "龙影分锋",
+              "stat": "critMultiplier",
+              "bucket": "flat",
+              "value": 0.4
+            }
+          ]
+        }
+      }
+    },
+    "tech_poison_sutra": {
+      "style": "poison",
+      "apexSkillName": "万毒蚀天域",
+      "apexDesc": "Q 战技引爆超大蚀骨毒域并瞬间再叠毒煞，破定与毒伤跃升。",
+      "apexFlags": {
+        "poisonRadius": 138,
+        "poiseBonus": 0.5
+      },
+      "branches": {
+        "a": {
+          "name": "蚀骨毒域",
+          "desc": "毒伤 ×1.38，飞剑附毒与毒域伤害显著放大。主修至大成时化为千蛊瘟域。",
+          "modifiers": [
+            {
+              "id": "tb_ps_a1",
+              "source": "蚀骨毒域",
+              "stat": "poisonDamageMultiplier",
+              "bucket": "more",
+              "value": 1.38
+            }
+          ]
+        },
+        "b": {
+          "name": "毒甲反刺",
+          "desc": "受击减伤 +10%，弹反/受击反溅剧毒并加速聚怒。",
+          "modifiers": [
+            {
+              "id": "tb_ps_b1",
+              "source": "毒甲反刺",
+              "stat": "poisonDamageMultiplier",
+              "bucket": "more",
+              "value": 1.18
+            }
+          ],
+          "flags": {
+            "damageReduction": 0.1,
+            "poisonCounter": true
+          }
+        }
+      }
+    },
+    "tech_toad_codex": {
+      "style": "poison",
+      "apexSkillName": "三足蟾噬",
+      "apexDesc": "Q 战技引爆剧毒同时吞噬生机回复 14% 气血并重创定力。",
+      "apexFlags": {
+        "poisonRadius": 120,
+        "healFraction": 0.14,
+        "poiseBonus": 0.45
+      },
+      "branches": {
+        "a": {
+          "name": "蟾毒吞天",
+          "desc": "毒伤 ×1.35，暴击率 +8%。",
+          "modifiers": [
+            {
+              "id": "tb_tc_a1",
+              "source": "蟾毒吞天",
+              "stat": "poisonDamageMultiplier",
+              "bucket": "more",
+              "value": 1.35
+            },
+            {
+              "id": "tb_tc_a2",
+              "source": "蟾毒吞天",
+              "stat": "critChance",
+              "bucket": "flat",
+              "value": 0.08
+            }
+          ]
+        },
+        "b": {
+          "name": "金蟾蜕壳",
+          "desc": "护体气血 +25%，Q 战技回血 10%。",
+          "modifiers": [
+            {
+              "id": "tb_tc_b1",
+              "source": "金蟾蜕壳",
+              "stat": "poisonDamageMultiplier",
+              "bucket": "more",
+              "value": 1.15
+            }
+          ],
+          "flags": {
+            "hpMult": 1.25,
+            "healOnSkill": 0.1
+          }
+        }
+      }
+    },
+    "tech_ember_script": {
+      "style": "thunder",
+      "apexSkillName": "赤帝天雷狱",
+      "apexDesc": "Q 战技连续唤落 5 道紫霄劫雷并延长破招压制。",
+      "apexFlags": {
+        "thunderStrikes": 5,
+        "poiseBonus": 0.55
+      },
+      "branches": {
+        "a": {
+          "name": "焚天劫火",
+          "desc": "暴击威力 +60%，神通威力 ×1.25。",
+          "modifiers": [
+            {
+              "id": "tb_es_a1",
+              "source": "焚天劫火",
+              "stat": "critMultiplier",
+              "bucket": "flat",
+              "value": 0.6
+            },
+            {
+              "id": "tb_es_a2",
+              "source": "焚天劫火",
+              "stat": "ultimateDamageMultiplier",
+              "bucket": "more",
+              "value": 1.25
+            }
+          ]
+        },
+        "b": {
+          "name": "连锁紫霄",
+          "desc": "落雷伤害 ×1.35，Q 战技额外追落 1 道天雷。",
+          "modifiers": [
+            {
+              "id": "tb_es_b1",
+              "source": "连锁紫霄",
+              "stat": "thunderDamageMultiplier",
+              "bucket": "more",
+              "value": 1.35
+            }
+          ],
+          "flags": {
+            "thunderExtra": 1
+          }
+        }
+      }
+    },
+    "tech_thunder_gate": {
+      "style": "thunder",
+      "apexSkillName": "九霄开天门",
+      "apexDesc": "Q 战技轰落 4 道破防天雷柱，破定效率翻倍。",
+      "apexFlags": {
+        "thunderStrikes": 4,
+        "poiseBonus": 0.85
+      },
+      "branches": {
+        "a": {
+          "name": "天门轰顶",
+          "desc": "落雷伤害 ×1.40，神通威力 ×1.30。",
+          "modifiers": [
+            {
+              "id": "tb_tg_a1",
+              "source": "天门轰顶",
+              "stat": "thunderDamageMultiplier",
+              "bucket": "more",
+              "value": 1.4
+            },
+            {
+              "id": "tb_tg_a2",
+              "source": "天门轰顶",
+              "stat": "ultimateDamageMultiplier",
+              "bucket": "more",
+              "value": 1.3
+            }
+          ]
+        },
+        "b": {
+          "name": "雷步御风",
+          "desc": "暴击率 +12%，闪避冷却缩减 25%。",
+          "modifiers": [
+            {
+              "id": "tb_tg_b1",
+              "source": "雷步御风",
+              "stat": "critChance",
+              "bucket": "flat",
+              "value": 0.12
+            }
+          ],
+          "flags": {
+            "dashCdMult": 0.75
+          }
+        }
+      }
+    },
+    "tech_five_elements_cannon": {
+      "style": "formation",
+      "apexSkillName": "周天星陨炮",
+      "apexDesc": "Q 战技星轨阵眼高频连射（威力 ×1.65）并强力削定。",
+      "apexFlags": {
+        "formationPulseScale": 1.65,
+        "poiseBonus": 0.6
+      },
+      "branches": {
+        "a": {
+          "name": "周天齐射",
+          "desc": "星轨威力 ×1.38，吐纳灵气 +30%。",
+          "modifiers": [
+            {
+              "id": "tb_fe_a1",
+              "source": "周天齐射",
+              "stat": "caveLaserDps",
+              "bucket": "more",
+              "value": 1.38
+            },
+            {
+              "id": "tb_fe_a2",
+              "source": "周天齐射",
+              "stat": "qiPerSec",
+              "bucket": "additive",
+              "value": 0.3
+            }
+          ]
+        },
+        "b": {
+          "name": "灵脉聚核",
+          "desc": "飞剑真伤 +10%，神识恢复 +35%。",
+          "modifiers": [
+            {
+              "id": "tb_fe_b1",
+              "source": "灵脉聚核",
+              "stat": "swordTrueFraction",
+              "bucket": "flat",
+              "value": 0.1
+            },
+            {
+              "id": "tb_fe_b2",
+              "source": "灵脉聚核",
+              "stat": "spiritPerSec",
+              "bucket": "additive",
+              "value": 0.35
+            }
+          ]
+        }
+      }
+    },
+    "tech_earth_manual": {
+      "style": "formation",
+      "apexSkillName": "坤元星陨阵",
+      "apexDesc": "Q 战技落阵瞬间赐予护体灵盾并高频镇压定力。",
+      "apexFlags": {
+        "formationPulseScale": 1.5,
+        "poiseBonus": 0.7
+      },
+      "branches": {
+        "a": {
+          "name": "坤元镇压",
+          "desc": "星轨威力 ×1.35，擂台破定效率 +35%。",
+          "modifiers": [
+            {
+              "id": "tb_em_a1",
+              "source": "坤元镇压",
+              "stat": "caveLaserDps",
+              "bucket": "more",
+              "value": 1.35
+            }
+          ],
+          "flags": {
+            "poiseMult": 1.35
+          }
+        },
+        "b": {
+          "name": "厚土载物",
+          "desc": "护体气血 +28%，Q 战技附带 15% 护体灵盾。",
+          "modifiers": [
+            {
+              "id": "tb_em_b1",
+              "source": "厚土载物",
+              "stat": "caveLaserDps",
+              "bucket": "more",
+              "value": 1.15
+            }
+          ],
+          "flags": {
+            "hpMult": 1.28,
+            "shieldOnSkill": true
+          }
+        }
+      }
+    },
+    "tech_moon_guard": {
+      "style": "body",
+      "apexSkillName": "月阙金刚震",
+      "apexDesc": "Q 战技金身延长并瞬间爆发镇岳震波，直接削减 30% 定力。",
+      "apexFlags": {
+        "bodyWardBonus": 0.8,
+        "bodyShockPoise": 0.3
+      },
+      "branches": {
+        "a": {
+          "name": "明月反震",
+          "desc": "弹反冷却 −25%，破定效率 +40%。",
+          "modifiers": [
+            {
+              "id": "tb_mg_a1",
+              "source": "明月反震",
+              "stat": "swordDamage",
+              "bucket": "more",
+              "value": 1.18
+            }
+          ],
+          "flags": {
+            "parryCdMult": 0.75,
+            "poiseMult": 1.4
+          }
+        },
+        "b": {
+          "name": "月华归真",
+          "desc": "飞剑真伤 +14%，受击减伤 +10%。",
+          "modifiers": [
+            {
+              "id": "tb_mg_b1",
+              "source": "月华归真",
+              "stat": "swordTrueFraction",
+              "bucket": "flat",
+              "value": 0.14
+            }
+          ],
+          "flags": {
+            "damageReduction": 0.1
+          }
+        }
+      }
+    }
+  },
+  "c": [
+    {
+      "id": "sky_swords",
+      "name": "青霄万剑劫",
+      "pair": [
+        "tech_qingyun_sword",
+        "tech_sword_rain_intent"
+      ],
+      "stat": "swordDamage",
+      "scale": 1.48,
+      "effect": "飞剑伤害增近五成。"
+    },
+    {
+      "id": "venom_field",
+      "name": "九幽蚀骨域",
+      "pair": [
+        "tech_poison_sutra",
+        "tech_toad_codex"
+      ],
+      "stat": "poisonDamageMultiplier",
+      "scale": 1.75,
+      "effect": "腐蚀剑锋，毒伤大涨。"
+    },
+    {
+      "id": "earth_stars",
+      "name": "星陨地脉阵",
+      "pair": [
+        "tech_five_elements_cannon",
+        "tech_earth_manual"
+      ],
+      "stat": "caveLaserDps",
+      "scale": 1.65,
+      "effect": "星轨威力提高六成半。"
+    },
+    {
+      "id": "thunder_fire",
+      "name": "九霄焚天雷",
+      "pair": [
+        "tech_ember_script",
+        "tech_thunder_gate"
+      ],
+      "stat": "ultimateDamageMultiplier",
+      "scale": 1.9,
+      "effect": "神通化天雷，威力几近翻倍。"
+    },
+    {
+      "id": "cloud_dragon",
+      "name": "游龙踏云式",
+      "pair": [
+        "tech_cloud_step",
+        "tech_jade_dragon"
+      ],
+      "stat": "swordAttackSpeed",
+      "scale": 1.4,
+      "effect": "出剑提速四成。"
+    },
+    {
+      "id": "still_mind",
+      "name": "太虚照神光",
+      "pair": [
+        "tech_taixu_heart",
+        "tech_quiet_light"
+      ],
+      "stat": "spiritPerSec",
+      "scale": 1.55,
+      "effect": "神识恢复大增，神通积蓄更快。"
+    },
+    {
+      "id": "guard_moon",
+      "name": "明月照金身",
+      "pair": [
+        "tech_moon_guard",
+        "tech_earth_manual"
+      ],
+      "stat": "swordTrueFraction",
+      "scale": 1.75,
+      "effect": "随星轨转劲，飞剑真伤提高七成半。"
+    },
+    {
+      "id": "viper_venom",
+      "name": "碧磷千劫",
+      "pair": [
+        "tech_viper_heart",
+        "tech_poison_sutra"
+      ],
+      "stat": "poisonDamageMultiplier",
+      "scale": 1.6,
+      "effect": "毒伤提高六成。"
+    },
+    {
+      "id": "storm_pivot",
+      "name": "雷枢荡尘",
+      "pair": [
+        "tech_storm_return",
+        "tech_sacred_pivot"
+      ],
+      "stat": "thunderDamageMultiplier",
+      "scale": 1.65,
+      "effect": "落雷提高六成半。"
+    },
+    {
+      "id": "immortal_sword",
+      "name": "太乙万剑天",
+      "pair": [
+        "tech_immortal_blade",
+        "tech_sword_rain_intent"
+      ],
+      "stat": "swordDamage",
+      "scale": 1.7,
+      "effect": "飞剑伤害提高七成。"
+    }
+  ],
+  "pool": [
+    {
+      "itemId": "relic_wooden_sword",
+      "kind": "relic",
+      "rarity": "rare",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_venom_gourd",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "relic_star_cannon",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_iron_cleaver",
+      "kind": "relic",
+      "rarity": "rare",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_silk_sword",
+      "kind": "relic",
+      "rarity": "rare",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_earth_seal",
+      "kind": "relic",
+      "rarity": "rare",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_wood_token",
+      "kind": "relic",
+      "rarity": "rare",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_water_mirror",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_sun_furnace",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_cloud_sword",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_spider_ring",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "relic_ink_lantern",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_roaring_sword",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_thunder_box",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_taichu_edge",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "sword",
+      "upperRealm": true
+    },
+    {
+      "itemId": "relic_star_palace",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "upperRealm": true
+    },
+    {
+      "itemId": "relic_heaven_drum",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "thunder",
+      "upperRealm": true
+    },
+    {
+      "itemId": "relic_jade_thunder_chime",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_qingming_robe",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_qingming_case",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_qingming_mark",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_jiuyou_blade",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "relic_jiuyou_robe",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "relic_zhoutian_ruler",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_zhoutian_robe",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_zhoutian_beads",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "relic_jiuxiao_spear",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_jiuxiao_armor",
+      "kind": "relic",
+      "rarity": "epic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_mingwang_staff",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_mingwang_armor",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_mingwang_pagoda",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_danhuo_fan",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_danhuo_robe",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_danhuo_beads",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "relic_tianji_sword",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_tianji_robe",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_tianji_coin",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "relic_shennian_sword",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_shennian_armor",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_shennian_mask",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "relic_taixu_blade",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "upperRealm": true
+    },
+    {
+      "itemId": "relic_taixu_orbit",
+      "kind": "relic",
+      "rarity": "mythic",
+      "archetype": "formation",
+      "upperRealm": true
+    },
+    {
+      "itemId": "tech_qingyun_sword",
+      "kind": "technique",
+      "rarity": "common",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "tech_wind_edge",
+      "kind": "technique",
+      "rarity": "common",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "tech_cloud_step",
+      "kind": "technique",
+      "rarity": "rare",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "tech_ember_script",
+      "kind": "technique",
+      "rarity": "rare",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "tech_jade_dragon",
+      "kind": "technique",
+      "rarity": "epic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "tech_earth_manual",
+      "kind": "technique",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "tech_toad_codex",
+      "kind": "technique",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "tech_quiet_light",
+      "kind": "technique",
+      "rarity": "rare",
+      "archetype": "universal"
+    },
+    {
+      "itemId": "tech_poison_sutra",
+      "kind": "technique",
+      "rarity": "epic",
+      "archetype": "poison"
+    },
+    {
+      "itemId": "tech_five_elements_cannon",
+      "kind": "technique",
+      "rarity": "epic",
+      "archetype": "formation"
+    },
+    {
+      "itemId": "tech_sword_rain_intent",
+      "kind": "technique",
+      "rarity": "mythic",
+      "archetype": "sword"
+    },
+    {
+      "itemId": "tech_thunder_gate",
+      "kind": "technique",
+      "rarity": "mythic",
+      "archetype": "thunder"
+    },
+    {
+      "itemId": "tech_taixu_heart",
+      "kind": "technique",
+      "rarity": "mythic",
+      "archetype": "universal"
+    }
+  ],
+  "rarities": {
+    "tech_qingyun_sword": "common",
+    "tech_wind_edge": "common",
+    "tech_cloud_step": "rare",
+    "tech_ember_script": "rare",
+    "tech_jade_dragon": "epic",
+    "tech_earth_manual": "epic",
+    "tech_toad_codex": "epic",
+    "tech_quiet_light": "rare",
+    "tech_poison_sutra": "epic",
+    "tech_five_elements_cannon": "epic",
+    "tech_sword_rain_intent": "mythic",
+    "tech_thunder_gate": "mythic",
+    "tech_taixu_heart": "mythic",
+    "tech_moon_guard": "epic",
+    "tech_viper_heart": "epic",
+    "tech_storm_return": "epic",
+    "tech_sacred_pivot": "mythic",
+    "tech_immortal_blade": "mythic"
+  },
+  "marks": [
+    {
+      "id": "storm_etch",
+      "name": "霆鸣",
+      "description": "飞剑暴击额外落雷，并放大雷击伤害。",
+      "effects": [
+        {
+          "stat": "thunderDamageMultiplier",
+          "bucket": "additive",
+          "value": 0.23
+        }
+      ],
+      "triggers": [
+        {
+          "id": "inscription_thunder",
+          "name": "霆鸣",
+          "effectKey": "inscribed_thunder",
+          "event": "onCrit",
+          "description": "飞剑暴击追加一道天劫雷鸣。"
+        }
+      ]
+    },
+    {
+      "id": "piercing_etch",
+      "name": "裂甲",
+      "description": "飞剑额外附带相当于剑伤 20% 的破甲真伤，随雷劫强度提高。",
+      "effects": [
+        {
+          "stat": "swordTrueFraction",
+          "bucket": "flat",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "reflux_etch",
+      "name": "回元",
+      "description": "灵气独立增产 22%，神识恢复 +32%，随雷劫强度提高。",
+      "effects": [
+        {
+          "stat": "qiPerSec",
+          "bucket": "more",
+          "value": 1.22
+        },
+        {
+          "stat": "spiritPerSec",
+          "bucket": "additive",
+          "value": 0.32
+        }
+      ]
+    },
+    {
+      "id": "venom_etch",
+      "name": "万蛊",
+      "description": "毒伤独立 ×1.30，并扩大毒爆传染，随雷劫强度提高。",
+      "effects": [
+        {
+          "stat": "poisonDamageMultiplier",
+          "bucket": "more",
+          "value": 1.3
+        }
+      ],
+      "triggers": [
+        {
+          "id": "inscription_venom",
+          "name": "万蛊",
+          "effectKey": "poison_chain_mastery",
+          "event": "onPoisonExplode",
+          "description": "毒爆扩散到更多妖兽。"
+        }
+      ]
+    },
+    {
+      "id": "set_wildcard",
+      "name": "万象铭文",
+      "description": "穿戴时，任意套装只需三件即可激活四件效果。",
+      "effects": []
+    },
+    {
+      "id": "moon_etch",
+      "name": "太阴",
+      "description": "加快飞剑出手。",
+      "effects": [
+        {
+          "stat": "swordAttackSpeed",
+          "bucket": "additive",
+          "value": 0.2
+        }
+      ]
+    },
+    {
+      "id": "sun_etch",
+      "name": "太阳",
+      "description": "提升神通伤害。",
+      "effects": [
+        {
+          "stat": "ultimateDamageMultiplier",
+          "bucket": "more",
+          "value": 1.25
+        }
+      ]
+    },
+    {
+      "id": "blood_etch",
+      "name": "赤魄",
+      "description": "提升暴击倍率。",
+      "effects": [
+        {
+          "stat": "critMultiplier",
+          "bucket": "flat",
+          "value": 0.4
+        }
+      ]
+    },
+    {
+      "id": "verdant_etch",
+      "name": "青帝",
+      "description": "催熟灵草。",
+      "effects": [
+        {
+          "stat": "herbGrowthSpeed",
+          "bucket": "more",
+          "value": 1.3
+        }
+      ]
+    },
+    {
+      "id": "cannon_etch",
+      "name": "垣枢",
+      "description": "强化星轨。",
+      "effects": [
+        {
+          "stat": "caveLaserDps",
+          "bucket": "more",
+          "value": 1.28
+        }
+      ]
+    },
+    {
+      "id": "blade_etch",
+      "name": "千锋",
+      "description": "多御飞剑。",
+      "effects": [
+        {
+          "stat": "swordCount",
+          "bucket": "flat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "gold_etch",
+      "name": "天钱",
+      "description": "提高寻珍掉率。",
+      "effects": [
+        {
+          "stat": "dropRateMultiplier",
+          "bucket": "more",
+          "value": 1.25
+        }
+      ]
+    }
+  ],
+  "grades": [
+    {
+      "id": "silver",
+      "name": "清霆",
+      "realmIndex": 6,
+      "minSpirit": 620,
+      "stones": 6800,
+      "karma": 75,
+      "guardCost": 28,
+      "strength": 1,
+      "lightning": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        10,
+        12,
+        14,
+        16
+      ]
+    },
+    {
+      "id": "violet",
+      "name": "紫霄",
+      "realmIndex": 6,
+      "minSpirit": 1100,
+      "stones": 13600,
+      "karma": 125,
+      "guardCost": 46,
+      "strength": 1.35,
+      "lightning": [
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        16,
+        18,
+        22
+      ]
+    },
+    {
+      "id": "karmic",
+      "name": "业火",
+      "realmIndex": 7,
+      "minSpirit": 1850,
+      "stones": 24000,
+      "karma": 175,
+      "guardCost": 64,
+      "strength": 1.65,
+      "lightning": [
+        11,
+        12,
+        14,
+        16,
+        18,
+        20,
+        22,
+        25,
+        30
+      ]
+    }
+  ]
+}

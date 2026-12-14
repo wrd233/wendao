@@ -1,0 +1,19 @@
+{
+  "deliverables": 14,
+  "markdown": 43,
+  "local": 2569,
+  "remote_unchecked": 1,
+  "missing": [],
+  "coverage": {
+    "采用": 174,
+    "合并": 37,
+    "排除": 7,
+    "替代": 10,
+    "延期": 5
+  },
+  "results": 91,
+  "changed": [],
+  "programs": 22,
+  "screens": 104,
+  "hits": 18
+}

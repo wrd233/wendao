@@ -1,0 +1,1961 @@
+[
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "标准",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      12
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "每日两访",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 5,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 5,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0
+    ],
+    "income": 100,
+    "insight": 0,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "A五分",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 15,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 15,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      12
+    ],
+    "income": 100,
+    "insight": 0,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "B十五分",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "C合格即转一次",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        0
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 60,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 12,
+    "first": 45,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      5,
+      10,
+      15
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "D活跃",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 120,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 12,
+    "first": 45,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      4,
+      8,
+      12,
+      16,
+      20
+    ],
+    "income": 100,
+    "insight": 2,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "E深研",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 30,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 2,
+    "learn": true,
+    "memory": true,
+    "name": "隔日",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "留世",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": []
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": true,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "留世博采",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": []
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "连转五次",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        0
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "满72再转",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 72,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        0
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "满168再转",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 168,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        0
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "上手慢",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.55,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": true,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "上手慢择简",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.55,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "短返三次",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [
+      1,
+      1,
+      1
+    ],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 3,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "每次一分钟",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "拒绝熟路",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": false,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": false,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "仅留物不带石",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "七天后归",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 7,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "三十天后归",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 30,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": false,
+    "name": "不购引灵",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": false,
+    "field": 0,
+    "fire": 0,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": false,
+    "name": "无外物",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 0,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "不聚气",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 0,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "不燃石",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "先商后修",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": true,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 0,
+    "interval": 1,
+    "learn": false,
+    "memory": true,
+    "name": "不对照",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 32,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": false,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "不转只抄旧案",
+    "past_only": true,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": []
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "通",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "大乘圆满才回",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        10,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "剑",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏剑",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "丹",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏丹",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "阵",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏阵",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "宗",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏宗",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "商",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏商",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "星",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏星",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  },
+  {
+    "adapt": true,
+    "booster": 1.0,
+    "broad": false,
+    "cap_pct": 100,
+    "compact": false,
+    "cultivate": 100,
+    "daily": 30,
+    "dao": "脉",
+    "direct_old": false,
+    "drop_study": false,
+    "expected": true,
+    "field": 8,
+    "fire": 8,
+    "first": 36,
+    "flow": 8,
+    "gate_pct": 100,
+    "hours": [
+      0,
+      8,
+      16
+    ],
+    "income": 100,
+    "insight": 1,
+    "interval": 1,
+    "learn": true,
+    "memory": true,
+    "name": "偏脉",
+    "past_only": false,
+    "plain_choices": false,
+    "pretrade": false,
+    "q_scale_first": 100,
+    "retrace": true,
+    "search_cap": 0,
+    "slow": 0,
+    "starts": [],
+    "stop_after": 0,
+    "time_cost": 1.0,
+    "turn": [
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        0
+      ],
+      [
+        8,
+        2
+      ],
+      [
+        9,
+        2
+      ]
+    ]
+  }
+]

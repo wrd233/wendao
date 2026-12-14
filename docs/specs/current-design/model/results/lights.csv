@@ -1,0 +1,13 @@
+﻿宿,名,两宫,亲和,原效,含点亮价,示例
+ziwei,紫微帝星,spirit+body,5,提高六维及随境界成长的神通威力。,11,path_breath spirit_deduce spirit_echo spirit_infusion spirit_faith spirit_unified
+pojun,破军杀星,sword+thunder,6,每八息落下破军巨剑。,14,path_breath sword_pair sword_warmth sword_break sword_streak sword_infinite sword_return
+qisha,七杀孤星,sword+body,6,飞剑减半，攻速与贯甲提升。,14,path_breath sword_pair sword_warmth sword_break sword_streak sword_infinite sword_return
+tanlang,贪狼星,fortune+sword,5,溢出暴击化为吸血，掉落加倍。,11,path_breath fortune_reroll fortune_lock fortune_pity fortune_luck fortune_embodied
+tianji,天机星,fortune+spirit,5,提高黑市奇货率，叠加仙坊折扣。,11,path_breath fortune_reroll fortune_lock fortune_pity fortune_luck fortune_embodied
+taiyin,太阴星,cave+spirit,5,周期冻结敌方弹幕，缩短闪避恢复。,11,path_breath cave_mason cave_eye cave_resonance cave_ray cave_body
+xuanwu,玄武星,body+cave,6,周期结盾，护盾受击时反伤。,12,path_breath body_root body_recover body_guard body_blood body_avatar body_indestructible
+qinglong,青龙星,cave+alchemy,5,催熟灵田，暴击可引连环青雷。,11,path_breath cave_mason cave_eye cave_resonance cave_ray cave_body
+zhuque,朱雀星,alchemy+thunder,5,强化异火，剑击附加灼烧。,11,path_breath alchemy_fire alchemy_herbs alchemy_stars alchemy_waste alchemy_bane
+baihu,白虎星,sword+fortune,6,首击斩首，暴击附加破甲真伤。,14,path_breath sword_pair sword_warmth sword_break sword_streak sword_infinite sword_return
+tianfu,天府星,cave+body,5,每座运转中的洞府阵法提高全系伤害。,11,path_breath cave_mason cave_eye cave_resonance cave_ray cave_body
+gouchen,勾陈星,spirit+fortune,5,提高分身、宗门与闭关收益。,11,path_breath spirit_deduce spirit_echo spirit_infusion spirit_faith spirit_unified

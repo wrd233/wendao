@@ -1,0 +1,19 @@
+﻿人,榜,r,轮转,全礼专物
+陆青松,ren,2,"'blink_slash', 'spiral_barrage', 'orbit_blades', 'sword_rain'",
+唐落衣,ren,2,"'hazard_zones', 'spiral_barrage', 'sword_rain', 'expanding_rings'",
+石无垒,ren,3,"'golden_reflect', 'quake_slam', 'expanding_rings', 'cross_grid'",", prize: { kind: 'relic', itemId: 'relic_cloud_sword', rarity: 'epic' }"
+顾银婆,ren,3,"'hazard_zones', 'toxic_tide', 'vortex_pull', 'spiral_barrage'",
+墨玄机,ren,4,"'turret_summon', 'cross_grid', 'mirror_clones', 'safe_eye'",", bonusBlueprint: 'sword_corridor', prize: { kind: 'blueprint', itemId: 'taiyin_pool' }"
+沈逐雨,di,4,"'blink_slash', 'orbit_blades', 'sword_rain', 'cross_grid'",
+雷照衡,di,5,"'cross_grid', 'thunder_pillars', 'star_beams', 'quake_slam'",", spiritFire: 'thunder', prize: { kind: 'technique', itemId: 'tech_thunder_gate', rarity: 'mythic' }"
+越红渠,di,5,"'toxic_tide', 'blink_slash', 'golden_reflect', 'hazard_zones'",
+谢曜金,di,6,"'quake_slam', 'expanding_rings', 'golden_reflect', 'safe_eye'",", prize: { kind: 'relic', itemId: 'relic_roaring_sword', rarity: 'mythic' }"
+宁寄真,di,6,"'safe_eye', 'turret_summon', 'cross_grid', 'star_beams'",", prize: { kind: 'blueprint', itemId: 'bagua_furnace' }"
+姬雪衡,tian,7,"'orbit_blades', 'sword_rain', 'blink_slash', 'mirror_clones'",", prize: { kind: 'blueprint', itemId: 'sword_tomb' }"
+容还真,tian,8,"'mirror_clones', 'vortex_pull', 'safe_eye', 'blink_slash'",", prize: { kind: 'technique', itemId: 'tech_taixu_heart', rarity: 'mythic' }"
+裴长夜,tian,8,"'toxic_tide', 'vortex_pull', 'mirror_clones', 'hazard_zones'",
+温逐星,tian,9,"'star_beams', 'thunder_pillars', 'cross_grid', 'safe_eye'",", prize: { kind: 'relic', itemId: 'relic_thunder_box', rarity: 'mythic' }"
+白问山,tian,10,"'golden_reflect', 'safe_eye', 'sword_rain', 'star_beams'",", bonusBlueprint: 'thunder_hall', prize: { kind: 'blueprint', itemId: 'celestial_observatory' }"
+谢无涯,xian,11,"'sword_rain', 'orbit_blades', 'mirror_clones', 'blink_slash'",
+闻天钧,xian,11,"'thunder_pillars', 'star_beams', 'cross_grid', 'safe_eye'",
+鸿蒙真君,xian,11,"'star_beams', 'vortex_pull', 'golden_reflect', 'safe_eye'",

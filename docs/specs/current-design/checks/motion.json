@@ -1,0 +1,81 @@
+{
+  "DUEL_STEP": 0.008333333333333333,
+  "a": {
+    "reduced": false,
+    "press": 218,
+    "caught": 233,
+    "rows": [
+      {
+        "step": 233,
+        "elapsed": 1.941667,
+        "parryCooldown": 1.2,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.60166666666646
+      },
+      {
+        "step": 238,
+        "elapsed": 1.941667,
+        "parryCooldown": 1.2,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.60166666666646
+      },
+      {
+        "step": 253,
+        "elapsed": 1.972917,
+        "parryCooldown": 1.075,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.70791666666636
+      },
+      {
+        "step": 353,
+        "elapsed": 2.765,
+        "parryCooldown": 0.241667,
+        "hp": 970.4,
+        "poise": 68.8,
+        "rage": 68.40099999999991
+      }
+    ]
+  },
+  "b": {
+    "reduced": true,
+    "press": 218,
+    "caught": 233,
+    "rows": [
+      {
+        "step": 233,
+        "elapsed": 1.941667,
+        "parryCooldown": 1.2,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.60166666666646
+      },
+      {
+        "step": 238,
+        "elapsed": 1.952083,
+        "parryCooldown": 1.158333,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.6370833333331
+      },
+      {
+        "step": 253,
+        "elapsed": 1.983333,
+        "parryCooldown": 1.033333,
+        "hp": 1000,
+        "poise": 98.8,
+        "rage": 65.743333333333
+      },
+      {
+        "step": 353,
+        "elapsed": 2.806667,
+        "parryCooldown": 0.2,
+        "hp": 970.4,
+        "poise": 68.8,
+        "rage": 68.54266666666659
+      }
+    ]
+  }
+}

@@ -1,0 +1,838 @@
+{
+  "chrome": "159.0.8154.59",
+  "errors": [],
+  "rows": [
+    {
+      "width": 1280,
+      "name": "home",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 1280,
+      "name": "cause",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 1280,
+      "name": "cave",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1280,
+      "name": "fight",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1280,
+      "name": "map",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 1280,
+      "name": "kit",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1280,
+      "name": "play",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1280,
+      "name": "win",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1280,
+      "name": "friend",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1280,
+      "name": "book",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1280,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1280,
+      "name": "preview",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 1280,
+      "name": "new",
+      "overflow": 0,
+      "height": 801,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 390,
+      "name": "home",
+      "overflow": 0,
+      "height": 845,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 390,
+      "name": "cause",
+      "overflow": 0,
+      "height": 865,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 390,
+      "name": "cave",
+      "overflow": 0,
+      "height": 892,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 390,
+      "name": "fight",
+      "overflow": 0,
+      "height": 846,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 390,
+      "name": "map",
+      "overflow": 0,
+      "height": 847,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 390,
+      "name": "kit",
+      "overflow": 0,
+      "height": 924,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 390,
+      "name": "play",
+      "overflow": 0,
+      "height": 845,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 390,
+      "name": "win",
+      "overflow": 0,
+      "height": 845,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 390,
+      "name": "friend",
+      "overflow": 0,
+      "height": 854,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 390,
+      "name": "book",
+      "overflow": 0,
+      "height": 872,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 390,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 892,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 390,
+      "name": "preview",
+      "overflow": 0,
+      "height": 892,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 390,
+      "name": "new",
+      "overflow": 0,
+      "height": 845,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 320,
+      "name": "home",
+      "overflow": 0,
+      "height": 730,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 320,
+      "name": "cause",
+      "overflow": 0,
+      "height": 813,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 320,
+      "name": "cave",
+      "overflow": 0,
+      "height": 813,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 320,
+      "name": "fight",
+      "overflow": 0,
+      "height": 767,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 320,
+      "name": "map",
+      "overflow": 0,
+      "height": 753,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 320,
+      "name": "kit",
+      "overflow": 0,
+      "height": 858,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 320,
+      "name": "play",
+      "overflow": 0,
+      "height": 762,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 320,
+      "name": "win",
+      "overflow": 0,
+      "height": 742,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 320,
+      "name": "friend",
+      "overflow": 0,
+      "height": 819,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 320,
+      "name": "book",
+      "overflow": 0,
+      "height": 822,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 320,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 813,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 320,
+      "name": "preview",
+      "overflow": 0,
+      "height": 813,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 320,
+      "name": "new",
+      "overflow": 0,
+      "height": 708,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 844,
+      "name": "home",
+      "overflow": 0,
+      "height": 534,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 844,
+      "name": "cause",
+      "overflow": 0,
+      "height": 585,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 844,
+      "name": "cave",
+      "overflow": 0,
+      "height": 612,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 844,
+      "name": "fight",
+      "overflow": 0,
+      "height": 558,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 844,
+      "name": "map",
+      "overflow": 0,
+      "height": 543,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 844,
+      "name": "kit",
+      "overflow": 0,
+      "height": 635,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 844,
+      "name": "play",
+      "overflow": 0,
+      "height": 544,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 844,
+      "name": "win",
+      "overflow": 0,
+      "height": 532,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 844,
+      "name": "friend",
+      "overflow": 0,
+      "height": 548,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 844,
+      "name": "book",
+      "overflow": 0,
+      "height": 569,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 844,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 612,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 844,
+      "name": "preview",
+      "overflow": 0,
+      "height": 612,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 844,
+      "name": "new",
+      "overflow": 0,
+      "height": 496,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 768,
+      "name": "home",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 768,
+      "name": "cause",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 768,
+      "name": "cave",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 768,
+      "name": "fight",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 768,
+      "name": "map",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 768,
+      "name": "kit",
+      "overflow": 0,
+      "height": 1050,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 768,
+      "name": "play",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 768,
+      "name": "win",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 768,
+      "name": "friend",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 768,
+      "name": "book",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 768,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 768,
+      "name": "preview",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 768,
+      "name": "new",
+      "overflow": 0,
+      "height": 1025,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1024,
+      "name": "home",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 1024,
+      "name": "cause",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 1024,
+      "name": "cave",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1024,
+      "name": "fight",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1024,
+      "name": "map",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 1024,
+      "name": "kit",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1024,
+      "name": "play",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1024,
+      "name": "win",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1024,
+      "name": "friend",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1024,
+      "name": "book",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1024,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1024,
+      "name": "preview",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 1024,
+      "name": "new",
+      "overflow": 0,
+      "height": 769,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 680,
+      "name": "home",
+      "overflow": 0,
+      "height": 534,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 680,
+      "name": "cause",
+      "overflow": 0,
+      "height": 611,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 680,
+      "name": "cave",
+      "overflow": 0,
+      "height": 645,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 680,
+      "name": "fight",
+      "overflow": 0,
+      "height": 558,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 680,
+      "name": "map",
+      "overflow": 0,
+      "height": 523,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 680,
+      "name": "kit",
+      "overflow": 0,
+      "height": 647,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 680,
+      "name": "play",
+      "overflow": 0,
+      "height": 544,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 680,
+      "name": "win",
+      "overflow": 0,
+      "height": 532,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 680,
+      "name": "friend",
+      "overflow": 0,
+      "height": 591,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 680,
+      "name": "book",
+      "overflow": 0,
+      "height": 602,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 680,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 645,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 680,
+      "name": "preview",
+      "overflow": 0,
+      "height": 645,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 680,
+      "name": "new",
+      "overflow": 0,
+      "height": 496,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1440,
+      "name": "home",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 13
+    },
+    {
+      "width": 1440,
+      "name": "cause",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 10
+    },
+    {
+      "width": 1440,
+      "name": "cave",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1440,
+      "name": "fight",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1440,
+      "name": "map",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 15
+    },
+    {
+      "width": 1440,
+      "name": "kit",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1440,
+      "name": "play",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1440,
+      "name": "win",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 11
+    },
+    {
+      "width": 1440,
+      "name": "friend",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1440,
+      "name": "book",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1440,
+      "name": "rebirth",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 12
+    },
+    {
+      "width": 1440,
+      "name": "preview",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 14
+    },
+    {
+      "width": 1440,
+      "name": "new",
+      "overflow": 0,
+      "height": 901,
+      "hidden": [],
+      "actions": 11
+    }
+  ]
+}

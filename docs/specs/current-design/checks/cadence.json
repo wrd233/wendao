@@ -1,0 +1,221 @@
+{
+  "capPerSec": 0.14186565525592845,
+  "outerGarden": {
+    "online": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "entire": {
+      "ginseng": 3,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "split": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "atCapture": {
+      "ginseng": 3,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    }
+  },
+  "outerMine": {
+    "online": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "entire": {
+      "ginseng": 0,
+      "gross": 302,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 216.880607,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "split": {
+      "ginseng": 0,
+      "gross": 300,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 214.880607,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "atCapture": {
+      "ginseng": 0,
+      "gross": 303,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 217.880607,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    }
+  },
+  "innerMine": {
+    "online": {
+      "ginseng": 0,
+      "gross": 576,
+      "paid": 0,
+      "carry": 0.028373,
+      "overflow": 275.971627,
+      "memoirs": 1,
+      "held": [],
+      "faith": 0
+    },
+    "entire": {
+      "ginseng": 0,
+      "gross": 576,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 190.880607,
+      "memoirs": 1,
+      "held": [],
+      "faith": 0
+    },
+    "split": {
+      "ginseng": 0,
+      "gross": 576,
+      "paid": 17,
+      "carry": 0.023879,
+      "overflow": 258.976121,
+      "memoirs": 1,
+      "held": [],
+      "faith": 0
+    },
+    "atCapture": {
+      "ginseng": 0,
+      "gross": 576,
+      "paid": 34,
+      "carry": 0.047757,
+      "overflow": 241.952243,
+      "memoirs": 1,
+      "held": [],
+      "faith": 0
+    }
+  },
+  "withExpedition": {
+    "online": {
+      "ginseng": 0,
+      "gross": 151.2,
+      "paid": 59,
+      "carry": 0.583575,
+      "overflow": 91.616425,
+      "memoirs": 0,
+      "held": [
+        "jade_spring"
+      ],
+      "faith": 50.331532
+    },
+    "entire": {
+      "ginseng": 0,
+      "gross": 504.2,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 119.080607,
+      "memoirs": 1,
+      "held": [
+        "jade_spring"
+      ],
+      "faith": 50.331532
+    },
+    "split": {
+      "ginseng": 0,
+      "gross": 491.2,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 106.080607,
+      "memoirs": 1,
+      "held": [
+        "jade_spring"
+      ],
+      "faith": 50.331532
+    },
+    "atCapture": {
+      "ginseng": 0,
+      "gross": 504.2,
+      "paid": 85,
+      "carry": 0.119393,
+      "overflow": 119.080607,
+      "memoirs": 1,
+      "held": [
+        "jade_spring"
+      ],
+      "faith": 50.331532
+    }
+  },
+  "none": {
+    "online": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "entire": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "split": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    },
+    "atCapture": {
+      "ginseng": 0,
+      "gross": 0,
+      "paid": 0,
+      "carry": 0,
+      "overflow": 0,
+      "memoirs": 0,
+      "held": [],
+      "faith": 0
+    }
+  }
+}

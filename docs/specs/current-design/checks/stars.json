@@ -1,0 +1,2666 @@
+{
+  "nodes": [
+    {
+      "id": "path_breath",
+      "name": "一炁开天",
+      "branch": "path",
+      "description": "吐纳 ×1.30，飞剑伤害 ×1.24。",
+      "minRealm": 1,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.3
+        ],
+        [
+          "swordDamage",
+          "more",
+          1.24
+        ]
+      ]
+    },
+    {
+      "id": "path_foundation",
+      "name": "百脉筑基",
+      "branch": "path",
+      "description": "神识产出 ×1.35，道体根骨 +35。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.35
+        ]
+      ]
+    },
+    {
+      "id": "path_core",
+      "name": "金丹照海",
+      "branch": "path",
+      "description": "吐纳 ×1.35，神通伤害 ×1.30。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_foundation",
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.35
+        ],
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "path_soul",
+      "name": "元神出窍",
+      "branch": "path",
+      "description": "神识产出 ×1.45，掉落 ×1.25。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_core",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.45
+        ],
+        [
+          "dropRateMultiplier",
+          "more",
+          1.25
+        ]
+      ]
+    },
+    {
+      "id": "path_deity",
+      "name": "万法朝元",
+      "branch": "path",
+      "description": "飞剑、星轨、落雷和毒伤 ×1.25。",
+      "minRealm": 6,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_soul",
+      "cost": 1,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.25
+        ],
+        [
+          "caveLaserDps",
+          "more",
+          1.25
+        ],
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.25
+        ],
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.25
+        ]
+      ]
+    },
+    {
+      "id": "path_void",
+      "name": "虚室生白",
+      "branch": "path",
+      "description": "吐纳 ×1.50，神识产出 ×1.40。",
+      "minRealm": 8,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_deity",
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.5
+        ],
+        [
+          "spiritPerSec",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "path_concord",
+      "name": "合道织星",
+      "branch": "path",
+      "description": "洞天星轨与落雷提高两成。",
+      "minRealm": 9,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_void",
+      "cost": 1,
+      "mods": [
+        [
+          "caveLaserDps",
+          "more",
+          1.2
+        ],
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.2
+        ]
+      ]
+    },
+    {
+      "id": "path_heaven",
+      "name": "天门问道",
+      "branch": "path",
+      "description": "飞剑与神通 ×1.35，六维各 +45。",
+      "minRealm": 10,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_void",
+      "cost": 1,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.35
+        ],
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.35
+        ]
+      ]
+    },
+    {
+      "id": "path_immortal",
+      "name": "太初星海",
+      "branch": "path",
+      "description": "神识产出与神通提高三成。",
+      "minRealm": 11,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_heaven",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.3
+        ],
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "cave_mason",
+      "name": "地脉营造",
+      "branch": "cave",
+      "description": "建筑升阶灵石与灵气费用各减 25%。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "cave_eye",
+      "name": "借眼通幽",
+      "branch": "cave",
+      "description": "地眼额外增益 ×1.75。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_mason",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "cave_resonance",
+      "name": "叠阵通玄",
+      "branch": "cave",
+      "description": "每多激活一种阵法，洞府产出再提高 12%。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_eye",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "cave_ray",
+      "name": "以阵御星",
+      "branch": "cave",
+      "description": "洞府聚灵越盛，星轨威力越强。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_resonance",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "cave_body",
+      "name": "洞天即身",
+      "branch": "cave",
+      "description": "每开一阵，六维各强一分，星轨更猛。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "cave_ray",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "cave_source",
+      "name": "五岳同息",
+      "branch": "cave",
+      "description": "吐纳提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "cave_body",
+      "cost": 3,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "cave_garden",
+      "name": "百草仙园",
+      "branch": "cave",
+      "description": "灵田生长翻倍，异变率额外提高 24%。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "cave_resonance",
+      "cost": 2,
+      "exclusiveGroup": "cave",
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          2
+        ]
+      ]
+    },
+    {
+      "id": "cave_battle",
+      "name": "太古战阵",
+      "branch": "cave",
+      "description": "洞府每息聚灵化为三倍星轨伤害。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "cave_resonance",
+      "cost": 2,
+      "exclusiveGroup": "cave",
+      "mods": []
+    },
+    {
+      "id": "cave_upper",
+      "name": "斗柄",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "cave_source",
+        "cave_garden",
+        "cave_battle"
+      ],
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "cave_lower",
+      "name": "坤维",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "cave_source",
+      "cost": 1,
+      "mods": [
+        [
+          "caveLaserDps",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "cave_focus",
+      "name": "地极",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_source",
+      "cost": 1,
+      "requiresAny": [
+        "cave_upper",
+        "cave_lower"
+      ],
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "cave_zenith",
+      "name": "斗柄凌霄",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_focus",
+      "cost": 2,
+      "exclusiveGroup": "cave_late",
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "cave_nadir",
+      "name": "坤维通幽",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "cave_focus",
+      "cost": 2,
+      "exclusiveGroup": "cave_late",
+      "mods": [
+        [
+          "caveLaserDps",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "cave_orbit",
+      "name": "地极巡天",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "cave_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "cave_vault",
+      "name": "地极照玄",
+      "branch": "cave",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "cave_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "caveLaserDps",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "cave_apex",
+      "name": "玄垣",
+      "branch": "cave",
+      "description": "阵气汇入星轨，星轨折向周遭敌人。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "cave_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "cave_zenith",
+        "cave_nadir"
+      ],
+      "requiresEarlierFork": "cave",
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "sword_pair",
+      "name": "分光化影",
+      "branch": "sword",
+      "description": "飞剑 +1。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": [
+        [
+          "swordCount",
+          "flat",
+          1
+        ]
+      ]
+    },
+    {
+      "id": "sword_warmth",
+      "name": "藏锋温剑",
+      "branch": "sword",
+      "description": "剑池等设施的温养速度 ×1.80。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_pair",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "sword_break",
+      "name": "赤锋裂甲",
+      "branch": "sword",
+      "description": "暴击有 22% 概率红暴，削去 30% 塔域防护。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_warmth",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "sword_streak",
+      "name": "百妖试剑",
+      "branch": "sword",
+      "description": "每次连斩增 4% 飞剑伤害，最多 12 层，每层共用 5 秒续斩窗口。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_break",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "sword_infinite",
+      "name": "剑意无垠",
+      "branch": "sword",
+      "description": "暴击引雷叠剑意，满 8 层释放剑雨并反哺灵气与神识。飞剑暴击有 30% 概率双剑齐鸣。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "sword_streak",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "sword_return",
+      "name": "剑返太虚",
+      "branch": "sword",
+      "description": "飞剑伤害提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "sword_infinite",
+      "cost": 3,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "sword_many",
+      "name": "万剑连绵",
+      "branch": "sword",
+      "description": "多御三剑，出剑加快四成。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "sword_break",
+      "cost": 2,
+      "exclusiveGroup": "sword",
+      "mods": [
+        [
+          "swordCount",
+          "flat",
+          3
+        ],
+        [
+          "swordAttackSpeed",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "sword_great",
+      "name": "独孤重剑",
+      "branch": "sword",
+      "description": "凝成一柄重剑，单剑威力 ×6.5 并贯甲。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "sword_break",
+      "cost": 2,
+      "exclusiveGroup": "sword",
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          6.5
+        ]
+      ]
+    },
+    {
+      "id": "sword_upper",
+      "name": "剑脊",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "sword_return",
+        "sword_many",
+        "sword_great"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "sword_lower",
+      "name": "寒芒",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "sword_return",
+      "cost": 1,
+      "mods": [
+        [
+          "swordAttackSpeed",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "sword_focus",
+      "name": "玉锋",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_return",
+      "cost": 1,
+      "requiresAny": [
+        "sword_upper",
+        "sword_lower"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "sword_zenith",
+      "name": "剑脊凌霄",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_focus",
+      "cost": 2,
+      "exclusiveGroup": "sword_late",
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "sword_nadir",
+      "name": "寒芒通幽",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "sword_focus",
+      "cost": 2,
+      "exclusiveGroup": "sword_late",
+      "mods": [
+        [
+          "swordAttackSpeed",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "sword_orbit",
+      "name": "玉锋巡天",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "sword_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "sword_vault",
+      "name": "玉锋照玄",
+      "branch": "sword",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "sword_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "swordAttackSpeed",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "sword_apex",
+      "name": "剑阙",
+      "branch": "sword",
+      "description": "剑意逢五成雨，论道每五剑追加剑影。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "sword_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "sword_zenith",
+        "sword_nadir"
+      ],
+      "requiresEarlierFork": "sword",
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_fire",
+      "name": "双焰同炉",
+      "branch": "alchemy",
+      "description": "成丹时双丹概率 +30 个百分点。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "alchemy_herbs",
+      "name": "采药还真",
+      "branch": "alchemy",
+      "description": "常规炼丹每炉节省一份主药，灵田变异率 +8 个百分点。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_fire",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "alchemy_stars",
+      "name": "星火炼器",
+      "branch": "alchemy",
+      "description": "装配法宝的升星增益 ×1.65。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_herbs",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "alchemy_waste",
+      "name": "废丹归元",
+      "branch": "alchemy",
+      "description": "出炉废丹提纯为精炼废丹，每炉额外产出一枚。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_stars",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "alchemy_bane",
+      "name": "以煞养道",
+      "branch": "alchemy",
+      "description": "丹毒与心魔同时转为异煞与剑道。心魔可引发毒爆，毒爆回血并在首爆引雷。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "alchemy_waste",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "alchemy_lotus",
+      "name": "炉生宝莲",
+      "branch": "alchemy",
+      "description": "出炉丹药更易成上品。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "alchemy_bane",
+      "cost": 3,
+      "mods": [
+        [
+          "alchemyQualityBonus",
+          "flat",
+          0.15
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_plague",
+      "name": "万毒瘟疫",
+      "branch": "alchemy",
+      "description": "飞剑腐蚀妖邪，毒爆传得更远。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "alchemy_stars",
+      "cost": 2,
+      "exclusiveGroup": "alchemy",
+      "mods": [
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.7
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_gold",
+      "name": "九转金丹",
+      "branch": "alchemy",
+      "description": "丹药和战备神丹药效 ×2.5，丹毒难再伤身。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "alchemy_stars",
+      "cost": 2,
+      "exclusiveGroup": "alchemy",
+      "mods": []
+    },
+    {
+      "id": "alchemy_upper",
+      "name": "文火",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "alchemy_lotus",
+        "alchemy_plague",
+        "alchemy_gold"
+      ],
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_lower",
+      "name": "玄毒",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "alchemy_lotus",
+      "cost": 1,
+      "mods": [
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_focus",
+      "name": "九转",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_lotus",
+      "cost": 1,
+      "requiresAny": [
+        "alchemy_upper",
+        "alchemy_lower"
+      ],
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_zenith",
+      "name": "文火凌霄",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_focus",
+      "cost": 2,
+      "exclusiveGroup": "alchemy_late",
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_nadir",
+      "name": "玄毒通幽",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "alchemy_focus",
+      "cost": 2,
+      "exclusiveGroup": "alchemy_late",
+      "mods": [
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_orbit",
+      "name": "九转巡天",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "alchemy_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_vault",
+      "name": "九转照玄",
+      "branch": "alchemy",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "alchemy_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "alchemy_apex",
+      "name": "丹霞",
+      "branch": "alchemy",
+      "description": "废丹自动提纯，剑击附加丹毒。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "alchemy_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "alchemy_zenith",
+        "alchemy_nadir"
+      ],
+      "requiresEarlierFork": "alchemy",
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "fortune_reroll",
+      "name": "掌中筹算",
+      "branch": "fortune",
+      "description": "仙坊刷新费用 ×0.70。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "fortune_lock",
+      "name": "金契留宝",
+      "branch": "fortune",
+      "description": "仙坊允许额外锁定一格。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_reroll",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "fortune_pity",
+      "name": "天机问宝",
+      "branch": "fortune",
+      "description": "寻宝玄品保底 8 抽，天品保底 40 抽。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_lock",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "fortune_luck",
+      "name": "福星入命",
+      "branch": "fortune",
+      "description": "道体气运 +65。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_pity",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "fortune_embodied",
+      "name": "气运加身",
+      "branch": "fortune",
+      "description": "气运转化为暴击、暴伤与高品跃升率。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "fortune_luck",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "fortune_bounty",
+      "name": "福照万山",
+      "branch": "fortune",
+      "description": "斩妖掉落提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "fortune_embodied",
+      "cost": 3,
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "fortune_broker",
+      "name": "黑市巨贾",
+      "branch": "fortune",
+      "description": "仙坊货价八折，多锁两格，奇货更易现身。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "fortune_pity",
+      "cost": 2,
+      "exclusiveGroup": "fortune",
+      "mods": []
+    },
+    {
+      "id": "fortune_weapon",
+      "name": "气运神兵",
+      "branch": "fortune",
+      "description": "气运加持暴击与上品寻宝。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "fortune_pity",
+      "cost": 2,
+      "exclusiveGroup": "fortune",
+      "mods": []
+    },
+    {
+      "id": "fortune_upper",
+      "name": "天钱",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "fortune_bounty",
+        "fortune_broker",
+        "fortune_weapon"
+      ],
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "fortune_lower",
+      "name": "金匮",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "fortune_bounty",
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "fortune_focus",
+      "name": "嘉兆",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_bounty",
+      "cost": 1,
+      "requiresAny": [
+        "fortune_upper",
+        "fortune_lower"
+      ],
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "fortune_zenith",
+      "name": "天钱凌霄",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_focus",
+      "cost": 2,
+      "exclusiveGroup": "fortune_late",
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "fortune_nadir",
+      "name": "金匮通幽",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "fortune_focus",
+      "cost": 2,
+      "exclusiveGroup": "fortune_late",
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "fortune_orbit",
+      "name": "嘉兆巡天",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "fortune_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "fortune_vault",
+      "name": "嘉兆照玄",
+      "branch": "fortune",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "fortune_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "qiPerSec",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "fortune_apex",
+      "name": "福垣",
+      "branch": "fortune",
+      "description": "黑市奇货更常出现，仙坊货价另打九折。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "fortune_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "fortune_zenith",
+        "fortune_nadir"
+      ],
+      "requiresEarlierFork": "fortune",
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "spirit_deduce",
+      "name": "一念千机",
+      "branch": "spirit",
+      "description": "万念推演产出 ×1.60。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "spirit_echo",
+      "name": "分念寻仙",
+      "branch": "spirit",
+      "description": "分身效率 ×2，扫塔或游历每完成 6 次额外带回一枚寻仙令。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_deduce",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "spirit_infusion",
+      "name": "指授玄功",
+      "branch": "spirit",
+      "description": "弟子灌顶灵气费用 ×0.60。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_echo",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "spirit_faith",
+      "name": "百念成香",
+      "branch": "spirit",
+      "description": "宗门香火收入 ×1.65，香火合击 ×1.35。",
+      "minRealm": 6,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_infusion",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "spirit_unified",
+      "name": "万念归一",
+      "branch": "spirit",
+      "description": "神识储备每跨一档，实战与分身、宗门产出各增加 12%，最多四档。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "spirit_faith",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "spirit_tide",
+      "name": "心海生潮",
+      "branch": "spirit",
+      "description": "神识产出提高六成。",
+      "minRealm": 7,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "spirit_unified",
+      "cost": 3,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.6
+        ]
+      ]
+    },
+    {
+      "id": "spirit_clones",
+      "name": "万念化身",
+      "branch": "spirit",
+      "description": "分身与宗门行事效率翻倍。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "spirit_infusion",
+      "cost": 2,
+      "exclusiveGroup": "spirit",
+      "mods": []
+    },
+    {
+      "id": "spirit_strike",
+      "name": "一念斩神",
+      "branch": "spirit",
+      "description": "神识越盛，对妖王与高手的第一击越强。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "spirit_infusion",
+      "cost": 2,
+      "exclusiveGroup": "spirit",
+      "mods": []
+    },
+    {
+      "id": "spirit_upper",
+      "name": "照念",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "spirit_tide",
+        "spirit_clones",
+        "spirit_strike"
+      ],
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "spirit_lower",
+      "name": "游魂",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "spirit_tide",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritMax",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "spirit_focus",
+      "name": "心台",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_tide",
+      "cost": 1,
+      "requiresAny": [
+        "spirit_upper",
+        "spirit_lower"
+      ],
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "spirit_zenith",
+      "name": "照念凌霄",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_focus",
+      "cost": 2,
+      "exclusiveGroup": "spirit_late",
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "spirit_nadir",
+      "name": "游魂通幽",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "spirit_focus",
+      "cost": 2,
+      "exclusiveGroup": "spirit_late",
+      "mods": [
+        [
+          "spiritMax",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "spirit_orbit",
+      "name": "心台巡天",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "spirit_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "spirit_vault",
+      "name": "心台照玄",
+      "branch": "spirit",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "spirit_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritMax",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "spirit_apex",
+      "name": "御神",
+      "branch": "spirit",
+      "description": "分身行事提速，亲传护法威力增强。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "spirit_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "spirit_zenith",
+        "spirit_nadir"
+      ],
+      "requiresEarlierFork": "spirit",
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "body_root",
+      "name": "铜皮铁骨",
+      "branch": "body",
+      "description": "气血上限提高一成。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "body_recover",
+      "name": "百炼回春",
+      "branch": "body",
+      "description": "斩敌可回复气血。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_root",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "body_guard",
+      "name": "镇岳不动",
+      "branch": "body",
+      "description": "抵消额外 8% 伤害。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_recover",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "body_blood",
+      "name": "气血如洪",
+      "branch": "body",
+      "description": "飞剑随根骨变强。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_guard",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "body_avatar",
+      "name": "法身镇海",
+      "branch": "body",
+      "description": "神通伤害提高三成。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_blood",
+      "cost": 1,
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "body_indestructible",
+      "name": "万劫不坏",
+      "branch": "body",
+      "description": "气血上限提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "body_avatar",
+      "cost": 3,
+      "mods": []
+    },
+    {
+      "id": "body_reflect",
+      "name": "金刚反震",
+      "branch": "body",
+      "description": "受击或闪避时，震伤敌人。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "body_guard",
+      "cost": 2,
+      "exclusiveGroup": "body",
+      "mods": []
+    },
+    {
+      "id": "body_rage",
+      "name": "燃血狂战",
+      "branch": "body",
+      "description": "气血上限乘七成，换取暴伤与吸血。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "body_guard",
+      "cost": 2,
+      "exclusiveGroup": "body",
+      "mods": [
+        [
+          "critMultiplier",
+          "flat",
+          1.35
+        ]
+      ]
+    },
+    {
+      "id": "body_upper",
+      "name": "铸骨",
+      "branch": "body",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "body_indestructible",
+        "body_reflect",
+        "body_rage"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "body_lower",
+      "name": "气海",
+      "branch": "body",
+      "description": "增加飞剑真伤。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "body_indestructible",
+      "cost": 1,
+      "mods": [
+        [
+          "swordTrueFraction",
+          "flat",
+          0.05
+        ]
+      ]
+    },
+    {
+      "id": "body_focus",
+      "name": "金刚",
+      "branch": "body",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_indestructible",
+      "cost": 1,
+      "requiresAny": [
+        "body_upper",
+        "body_lower"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "body_zenith",
+      "name": "铸骨凌霄",
+      "branch": "body",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_focus",
+      "cost": 2,
+      "exclusiveGroup": "body_late",
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "body_nadir",
+      "name": "气海通幽",
+      "branch": "body",
+      "description": "增加飞剑真伤。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "body_focus",
+      "cost": 2,
+      "exclusiveGroup": "body_late",
+      "mods": [
+        [
+          "swordTrueFraction",
+          "flat",
+          0.05
+        ]
+      ]
+    },
+    {
+      "id": "body_orbit",
+      "name": "金刚巡天",
+      "branch": "body",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "body_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "body_vault",
+      "name": "金刚照玄",
+      "branch": "body",
+      "description": "增加飞剑真伤。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "body_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "swordTrueFraction",
+          "flat",
+          0.05
+        ]
+      ]
+    },
+    {
+      "id": "body_apex",
+      "name": "龙象",
+      "branch": "body",
+      "description": "每场战斗首次将倒下时，护体气血回至三成。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "body_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "body_zenith",
+        "body_nadir"
+      ],
+      "requiresEarlierFork": "body",
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "thunder_seed",
+      "name": "引雷入脉",
+      "branch": "thunder",
+      "description": "落雷伤害提高三成。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_breath",
+      "cost": 1,
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "thunder_eye",
+      "name": "雷眼悬空",
+      "branch": "thunder",
+      "description": "暴击可引落雷。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_seed",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "thunder_flow",
+      "name": "劫火回流",
+      "branch": "thunder",
+      "description": "神通积蓄加快三成。",
+      "minRealm": 3,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_eye",
+      "cost": 1,
+      "mods": []
+    },
+    {
+      "id": "thunder_ward",
+      "name": "御劫法衣",
+      "branch": "thunder",
+      "description": "渡劫与引雷护法所需神识减少。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_flow",
+      "cost": 2,
+      "mods": []
+    },
+    {
+      "id": "thunder_burst",
+      "name": "雷池奔涌",
+      "branch": "thunder",
+      "description": "神通伤害提高四成。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_ward",
+      "cost": 1,
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "thunder_sky",
+      "name": "雷动九天",
+      "branch": "thunder",
+      "description": "落雷伤害提高七成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "thunder_burst",
+      "cost": 3,
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.7
+        ]
+      ]
+    },
+    {
+      "id": "thunder_chain",
+      "name": "连环紫霄",
+      "branch": "thunder",
+      "description": "暴击后连落两道紫雷。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "thunder_flow",
+      "cost": 2,
+      "exclusiveGroup": "thunder",
+      "mods": []
+    },
+    {
+      "id": "thunder_nova",
+      "name": "天劫一击",
+      "branch": "thunder",
+      "description": "老祖神通单发威力 ×2.8。",
+      "minRealm": 4,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "thunder_flow",
+      "cost": 2,
+      "exclusiveGroup": "thunder",
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          2.8
+        ]
+      ]
+    },
+    {
+      "id": "thunder_upper",
+      "name": "紫电",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": null,
+      "cost": 1,
+      "requiresAny": [
+        "thunder_sky",
+        "thunder_chain",
+        "thunder_nova"
+      ],
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "thunder_lower",
+      "name": "轰雷",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "thunder_sky",
+      "cost": 1,
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.08
+        ]
+      ]
+    },
+    {
+      "id": "thunder_focus",
+      "name": "雷鼓",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_sky",
+      "cost": 1,
+      "requiresAny": [
+        "thunder_upper",
+        "thunder_lower"
+      ],
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.15
+        ]
+      ]
+    },
+    {
+      "id": "thunder_zenith",
+      "name": "紫电凌霄",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_focus",
+      "cost": 2,
+      "exclusiveGroup": "thunder_late",
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "thunder_nadir",
+      "name": "轰雷通幽",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "thunder_focus",
+      "cost": 2,
+      "exclusiveGroup": "thunder_late",
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "thunder_orbit",
+      "name": "雷鼓巡天",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "thunder_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "thunder_vault",
+      "name": "雷鼓照玄",
+      "branch": "thunder",
+      "description": "每重提升对应星脉的收益。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 3,
+      "requires": "thunder_focus",
+      "cost": 1,
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "thunder_apex",
+      "name": "天威",
+      "branch": "thunder",
+      "description": "引动周期雷鸣，并以六击成就小天劫。",
+      "minRealm": 8,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": "thunder_vault",
+      "cost": 3,
+      "apex": true,
+      "requiresAny": [
+        "thunder_zenith",
+        "thunder_nadir"
+      ],
+      "requiresEarlierFork": "thunder",
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.45
+        ]
+      ]
+    },
+    {
+      "id": "fusion_venom",
+      "name": "淬毒剑心",
+      "branch": "hybrid",
+      "description": "飞剑与毒伤齐增四成。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "sword",
+        "alchemy"
+      ],
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.4
+        ],
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "fusion_cave",
+      "name": "聚宝洞天",
+      "branch": "hybrid",
+      "description": "灵草生长和寻宝掉落提高五成。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "cave",
+        "fortune"
+      ],
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.5
+        ],
+        [
+          "dropRateMultiplier",
+          "more",
+          1.5
+        ]
+      ]
+    },
+    {
+      "id": "fusion_body",
+      "name": "雷锻金身",
+      "branch": "hybrid",
+      "description": "气血上限提高两成，落雷提高五成。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "body",
+        "thunder"
+      ],
+      "mods": [
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.5
+        ]
+      ]
+    },
+    {
+      "id": "fusion_sword",
+      "name": "剑神分影",
+      "branch": "hybrid",
+      "description": "多御一剑，出剑加快三成。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "sword",
+        "spirit"
+      ],
+      "mods": [
+        [
+          "swordCount",
+          "flat",
+          1
+        ],
+        [
+          "swordAttackSpeed",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "fusion_alchemy",
+      "name": "毒骨霸体",
+      "branch": "hybrid",
+      "description": "毒伤提高五成，斩敌回复气血。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "alchemy",
+        "body"
+      ],
+      "mods": [
+        [
+          "poisonDamageMultiplier",
+          "more",
+          1.5
+        ]
+      ]
+    },
+    {
+      "id": "fusion_spirit",
+      "name": "天机衍道",
+      "branch": "hybrid",
+      "description": "神识产出提高八成，寻宝掉落提高三成。",
+      "minRealm": 5,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "fortune",
+        "spirit"
+      ],
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.8
+        ],
+        [
+          "dropRateMultiplier",
+          "more",
+          1.3
+        ]
+      ]
+    },
+    {
+      "id": "fusion_storm",
+      "name": "九宫雷阵",
+      "branch": "hybrid",
+      "description": "星轨及落雷各提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "cave",
+        "thunder"
+      ],
+      "mods": [
+        [
+          "caveLaserDps",
+          "more",
+          1.4
+        ],
+        [
+          "thunderDamageMultiplier",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "fusion_iron",
+      "name": "金身化剑",
+      "branch": "hybrid",
+      "description": "飞剑获得额外真伤。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "sword",
+        "body"
+      ],
+      "mods": [
+        [
+          "swordTrueFraction",
+          "flat",
+          0.15
+        ]
+      ]
+    },
+    {
+      "id": "fusion_elixir",
+      "name": "神炼化丹",
+      "branch": "hybrid",
+      "description": "神识上限和成丹品质提高。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "alchemy",
+        "spirit"
+      ],
+      "mods": [
+        [
+          "spiritMax",
+          "more",
+          1.3
+        ],
+        [
+          "alchemyQualityBonus",
+          "flat",
+          0.12
+        ]
+      ]
+    },
+    {
+      "id": "fusion_luck",
+      "name": "劫市寻珍",
+      "branch": "hybrid",
+      "description": "掉落与神通威力提高四成。",
+      "minRealm": 6,
+      "keystone": true,
+      "maxRank": 1,
+      "requires": null,
+      "cost": 3,
+      "hybridBranches": [
+        "fortune",
+        "thunder"
+      ],
+      "mods": [
+        [
+          "dropRateMultiplier",
+          "more",
+          1.4
+        ],
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.4
+        ]
+      ]
+    },
+    {
+      "id": "outer_east",
+      "name": "东垣照野",
+      "branch": "outer",
+      "description": "灵草生长加快一成。",
+      "minRealm": 2,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "path_foundation",
+      "cost": 1,
+      "mods": [
+        [
+          "herbGrowthSpeed",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "outer_south",
+      "name": "南垣映火",
+      "branch": "outer",
+      "description": "神通伤害增加一成。",
+      "minRealm": 4,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "outer_east",
+      "cost": 1,
+      "mods": [
+        [
+          "ultimateDamageMultiplier",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "outer_west",
+      "name": "西垣引剑",
+      "branch": "outer",
+      "description": "飞剑伤害增加一成。",
+      "minRealm": 5,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "outer_south",
+      "cost": 1,
+      "mods": [
+        [
+          "swordDamage",
+          "more",
+          1.1
+        ]
+      ]
+    },
+    {
+      "id": "outer_north",
+      "name": "北垣归元",
+      "branch": "outer",
+      "description": "神识产出增加一成。",
+      "minRealm": 6,
+      "keystone": false,
+      "maxRank": 1,
+      "requires": "outer_west",
+      "cost": 1,
+      "mods": [
+        [
+          "spiritPerSec",
+          "more",
+          1.1
+        ]
+      ]
+    }
+  ],
+  "cores": [
+    {
+      "id": "sword_core",
+      "name": "剑魄星核",
+      "palace": "sword",
+      "description": "剑宫星重收益提高 25%。"
+    },
+    {
+      "id": "alchemy_core",
+      "name": "丹火星核",
+      "palace": "alchemy",
+      "description": "丹宫星重收益提高 25%。"
+    },
+    {
+      "id": "cave_core",
+      "name": "阵枢星核",
+      "palace": "cave",
+      "description": "阵宫星重收益提高 25%。"
+    },
+    {
+      "id": "body_core",
+      "name": "体魄星核",
+      "palace": "body",
+      "description": "体宫星重收益提高 25%。"
+    },
+    {
+      "id": "thunder_core",
+      "name": "紫霄星核",
+      "palace": "thunder",
+      "description": "雷宫星重收益提高 25%。"
+    },
+    {
+      "id": "fortune_core",
+      "name": "天钱星核",
+      "palace": "fortune",
+      "description": "运宫星重收益提高 25%。"
+    },
+    {
+      "id": "spirit_core",
+      "name": "神照星核",
+      "palace": "spirit",
+      "description": "神宫星重收益提高 25%。"
+    },
+    {
+      "id": "boundary_core",
+      "name": "破界星核",
+      "description": "允许一枚非终极星印跳过连线前置。"
+    },
+    {
+      "id": "constellation_core",
+      "name": "星宿共鸣核",
+      "description": "星宿周期触发频率提高 45%。"
+    },
+    {
+      "id": "set_core",
+      "name": "套装映星核",
+      "description": "每激活一项套装效果，独立增伤 15%。"
+    },
+    {
+      "id": "curio_core",
+      "name": "博古映星核",
+      "description": "每组古董共鸣额外提高神通与六维。"
+    },
+    {
+      "id": "dual_core",
+      "name": "双轨星核",
+      "description": "神识上限化入剑击，灵气化入护体。"
+    },
+    {
+      "id": "eclipse_core",
+      "name": "日蚀星核",
+      "description": "神通余势贯入飞剑真伤。"
+    },
+    {
+      "id": "dawn_core",
+      "name": "曙光星核",
+      "description": "结算时以神识上限滋养灵田。"
+    }
+  ],
+  "sockets": [
+    2,
+    4,
+    5,
+    6,
+    8,
+    11
+  ],
+  "stars": [
+    {
+      "id": "ziwei",
+      "name": "紫微帝星",
+      "palaces": [
+        "spirit",
+        "body"
+      ],
+      "affinity": 5,
+      "description": "提高六维及随境界成长的神通威力。"
+    },
+    {
+      "id": "pojun",
+      "name": "破军杀星",
+      "palaces": [
+        "sword",
+        "thunder"
+      ],
+      "affinity": 6,
+      "description": "每八息落下破军巨剑。"
+    },
+    {
+      "id": "qisha",
+      "name": "七杀孤星",
+      "palaces": [
+        "sword",
+        "body"
+      ],
+      "affinity": 6,
+      "description": "飞剑减半，攻速与贯甲提升。"
+    },
+    {
+      "id": "tanlang",
+      "name": "贪狼星",
+      "palaces": [
+        "fortune",
+        "sword"
+      ],
+      "affinity": 5,
+      "description": "溢出暴击化为吸血，掉落加倍。"
+    },
+    {
+      "id": "tianji",
+      "name": "天机星",
+      "palaces": [
+        "fortune",
+        "spirit"
+      ],
+      "affinity": 5,
+      "description": "提高黑市奇货率，叠加仙坊折扣。"
+    },
+    {
+      "id": "taiyin",
+      "name": "太阴星",
+      "palaces": [
+        "cave",
+        "spirit"
+      ],
+      "affinity": 5,
+      "description": "周期冻结敌方弹幕，缩短闪避恢复。"
+    },
+    {
+      "id": "xuanwu",
+      "name": "玄武星",
+      "palaces": [
+        "body",
+        "cave"
+      ],
+      "affinity": 6,
+      "description": "周期结盾，护盾受击时反伤。"
+    },
+    {
+      "id": "qinglong",
+      "name": "青龙星",
+      "palaces": [
+        "cave",
+        "alchemy"
+      ],
+      "affinity": 5,
+      "description": "催熟灵田，暴击可引连环青雷。"
+    },
+    {
+      "id": "zhuque",
+      "name": "朱雀星",
+      "palaces": [
+        "alchemy",
+        "thunder"
+      ],
+      "affinity": 5,
+      "description": "强化异火，剑击附加灼烧。"
+    },
+    {
+      "id": "baihu",
+      "name": "白虎星",
+      "palaces": [
+        "sword",
+        "fortune"
+      ],
+      "affinity": 6,
+      "description": "首击斩首，暴击附加破甲真伤。"
+    },
+    {
+      "id": "tianfu",
+      "name": "天府星",
+      "palaces": [
+        "cave",
+        "body"
+      ],
+      "affinity": 5,
+      "description": "每座运转中的洞府阵法提高全系伤害。"
+    },
+    {
+      "id": "gouchen",
+      "name": "勾陈星",
+      "palaces": [
+        "spirit",
+        "fortune"
+      ],
+      "affinity": 5,
+      "description": "提高分身、宗门与闭关收益。"
+    }
+  ]
+}

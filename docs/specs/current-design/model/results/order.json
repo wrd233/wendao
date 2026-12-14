@@ -1,0 +1,512 @@
+{
+  "cancel": {
+    "arrival": 0,
+    "cancel": 0,
+    "capture": 0,
+    "cook_delay": 250000,
+    "cost": 10,
+    "crop_delay": 150000,
+    "done": 1,
+    "floor": 0,
+    "forge_at": 0,
+    "goals": false,
+    "harvest": 4,
+    "held": false,
+    "herb": 2,
+    "iron": 7200000,
+    "last": 0,
+    "limit": 0,
+    "log": [
+      [
+        150000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "投",
+        2
+      ],
+      [
+        450000,
+        "收",
+        1
+      ],
+      [
+        550000,
+        "成",
+        1
+      ],
+      [
+        600000,
+        "收",
+        1
+      ],
+      [
+        600000,
+        "撤",
+        1
+      ]
+    ],
+    "missing": "",
+    "pot": 0,
+    "production": 0,
+    "promoted": 0,
+    "rare": 1,
+    "received": 0,
+    "sales": false,
+    "seed": 42,
+    "ship": 0,
+    "sold": 0,
+    "started": 1,
+    "stock": 1,
+    "t": 600000,
+    "wallet": 10
+  },
+  "change_at_boundaries": {
+    "arrival": 0,
+    "cancel": 0,
+    "capture": 0,
+    "cook_delay": 250000,
+    "cost": 10,
+    "crop_delay": 150000,
+    "done": 1,
+    "floor": 0,
+    "forge_at": 740000,
+    "goals": true,
+    "harvest": 10,
+    "held": true,
+    "herb": 6,
+    "iron": 13920000,
+    "last": 0,
+    "limit": 0,
+    "log": [
+      [
+        150000,
+        "收",
+        1
+      ],
+      [
+        180000,
+        "占脉",
+        1
+      ],
+      [
+        240000,
+        "收",
+        1
+      ],
+      [
+        240000,
+        "投",
+        2
+      ],
+      [
+        300000,
+        "入筑基",
+        1
+      ],
+      [
+        307500,
+        "收",
+        1
+      ],
+      [
+        345000,
+        "收",
+        1
+      ],
+      [
+        382500,
+        "收",
+        1
+      ],
+      [
+        420000,
+        "收",
+        1
+      ],
+      [
+        457500,
+        "收",
+        1
+      ],
+      [
+        490000,
+        "成",
+        1
+      ],
+      [
+        490000,
+        "投",
+        2
+      ],
+      [
+        490000,
+        "发",
+        1
+      ],
+      [
+        495000,
+        "收",
+        1
+      ],
+      [
+        530000,
+        "收款",
+        12
+      ],
+      [
+        532500,
+        "收",
+        1
+      ],
+      [
+        570000,
+        "收",
+        1
+      ]
+    ],
+    "missing": "",
+    "pot": 2,
+    "production": 480000,
+    "promoted": 2,
+    "rare": 1,
+    "received": 12,
+    "sales": true,
+    "seed": 42,
+    "ship": 0,
+    "sold": 1,
+    "started": 2,
+    "stock": 0,
+    "t": 600000,
+    "wallet": 12
+  },
+  "dry": {
+    "arrival": 0,
+    "cancel": 0,
+    "capture": 0,
+    "cook_delay": 250000,
+    "cost": 10,
+    "crop_delay": 150000,
+    "done": 1,
+    "floor": 0,
+    "forge_at": 0,
+    "goals": true,
+    "harvest": 4,
+    "held": false,
+    "herb": 2,
+    "iron": 7200000,
+    "last": 0,
+    "limit": 0,
+    "log": [
+      [
+        150000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "投",
+        2
+      ],
+      [
+        450000,
+        "收",
+        1
+      ],
+      [
+        550000,
+        "成",
+        1
+      ],
+      [
+        600000,
+        "收",
+        1
+      ]
+    ],
+    "missing": "守底线",
+    "pot": 0,
+    "production": 0,
+    "promoted": 0,
+    "rare": 1,
+    "received": 0,
+    "sales": false,
+    "seed": 42,
+    "ship": 0,
+    "sold": 0,
+    "started": 1,
+    "stock": 1,
+    "t": 600000,
+    "wallet": 0
+  },
+  "fuzzSeeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "grass": [
+    70,
+    120,
+    120,
+    70,
+    120,
+    0,
+    150,
+    0
+  ],
+  "long": [
+    {
+      "done": 3,
+      "effective": 2.0,
+      "harvest": 7,
+      "herb": 1,
+      "hours": 2,
+      "ironRaw": 86400000,
+      "paid": 36,
+      "rare": 1
+    },
+    {
+      "done": 13,
+      "effective": 8.0,
+      "harvest": 28,
+      "herb": 0,
+      "hours": 8,
+      "ironRaw": 345600000,
+      "paid": 156,
+      "rare": 2
+    },
+    {
+      "done": 42,
+      "effective": 24.0,
+      "harvest": 86,
+      "herb": 0,
+      "hours": 24,
+      "ironRaw": 1036800000,
+      "paid": 504,
+      "rare": 3
+    },
+    {
+      "done": 85,
+      "effective": 48.0,
+      "harvest": 172,
+      "herb": 0,
+      "hours": 72,
+      "ironRaw": 2073600000,
+      "paid": 1020,
+      "rare": 10
+    },
+    {
+      "done": 129,
+      "effective": 72.0,
+      "harvest": 259,
+      "herb": 1,
+      "hours": 168,
+      "ironRaw": 3110400000,
+      "paid": 1548,
+      "rare": 22
+    },
+    {
+      "done": 129,
+      "effective": 72.0,
+      "harvest": 259,
+      "herb": 1,
+      "hours": 720,
+      "ironRaw": 3110400000,
+      "paid": 1548,
+      "rare": 22
+    }
+  ],
+  "mutations": {
+    "先领全段_在制": 0,
+    "先领全段_成丹": 2,
+    "占脉倒套_毛额": 4200,
+    "按段_毛额": 3480,
+    "每秒弃余_草": 0
+  },
+  "normal": {
+    "arrival": 0,
+    "cancel": 0,
+    "capture": 0,
+    "cook_delay": 250000,
+    "cost": 10,
+    "crop_delay": 150000,
+    "done": 1,
+    "floor": 0,
+    "forge_at": 850000,
+    "goals": true,
+    "harvest": 4,
+    "held": false,
+    "herb": 0,
+    "iron": 7200000,
+    "last": 0,
+    "limit": 0,
+    "log": [
+      [
+        150000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "投",
+        2
+      ],
+      [
+        450000,
+        "收",
+        1
+      ],
+      [
+        550000,
+        "成",
+        1
+      ],
+      [
+        600000,
+        "收",
+        1
+      ],
+      [
+        600000,
+        "投",
+        2
+      ]
+    ],
+    "missing": "",
+    "pot": 2,
+    "production": 0,
+    "promoted": 0,
+    "rare": 1,
+    "received": 0,
+    "sales": false,
+    "seed": 42,
+    "ship": 0,
+    "sold": 0,
+    "started": 2,
+    "stock": 1,
+    "t": 600000,
+    "wallet": 0
+  },
+  "priority": [
+    7000,
+    [
+      "丹"
+    ],
+    [
+      "器"
+    ]
+  ],
+  "shipped": {
+    "arrival": 0,
+    "cancel": 0,
+    "capture": 0,
+    "cook_delay": 250000,
+    "cost": 10,
+    "crop_delay": 150000,
+    "done": 1,
+    "floor": 0,
+    "forge_at": 850000,
+    "goals": true,
+    "harvest": 4,
+    "held": false,
+    "herb": 0,
+    "iron": 7200000,
+    "last": 0,
+    "limit": 0,
+    "log": [
+      [
+        150000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "收",
+        1
+      ],
+      [
+        300000,
+        "投",
+        2
+      ],
+      [
+        450000,
+        "收",
+        1
+      ],
+      [
+        550000,
+        "成",
+        1
+      ],
+      [
+        550000,
+        "发",
+        1
+      ],
+      [
+        590000,
+        "收款",
+        12
+      ],
+      [
+        600000,
+        "收",
+        1
+      ],
+      [
+        600000,
+        "投",
+        2
+      ]
+    ],
+    "missing": "",
+    "pot": 2,
+    "production": 0,
+    "promoted": 0,
+    "rare": 1,
+    "received": 12,
+    "sales": true,
+    "seed": 42,
+    "ship": 0,
+    "sold": 1,
+    "started": 2,
+    "stock": 0,
+    "t": 600000,
+    "wallet": 2
+  }
+}
