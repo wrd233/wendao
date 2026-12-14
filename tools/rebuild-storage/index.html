@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>山门账房 · G05 合成档</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <strong><span class="seal">问</span> 问鼎长生录</strong>
+      <span class="label">G05　/　仅合成档</span>
+    </header>
+    <section class="banner">
+      <svg aria-hidden="true" viewBox="0 0 420 164" preserveAspectRatio="xMaxYMax meet">
+        <circle fill="#d9ac66" cx="290" cy="68" r="38"/>
+        <path fill="#496660" d="M0 164 72 125 98 132 176 72 215 105 284 53 330 98 376 82 420 104V164Z"/>
+        <path fill="#36544f" d="M70 164 160 111 188 125 230 100 255 119 334 80 356 91 398 49 420 66V164Z"/>
+        <path fill="#203e39" d="M112 164 194 133 241 151 297 111 325 120 389 93 420 101V164Z"/>
+      </svg>
+      <div>
+        <span class="label">山门账房</span>
+        <h1>一笔，只认一次</h1>
+        <p>同号重试只取原回执，不重复扣用或发奖。</p>
+      </div>
+    </section>
+    <section class="bar">
+      <span id="mode">读取中</span>
+      <div class="controls">
+        <button id="refresh" disabled>重读</button>
+        <button id="readonly" disabled>转只读</button>
+        <button id="takeover" disabled>接管写权</button>
+      </div>
+    </section>
+    <div class="columns">
+      <section class="card">
+        <h2>当前账面</h2>
+        <div class="accounts">
+          <div>
+            <p>合成库存</p><strong id="stock">·</strong> 件
+            <button class="primary" id="spend" disabled>扣用一件</button>
+          </div>
+          <div>
+            <p>已领首奖</p><strong id="reward">·</strong> 件
+            <button class="primary" id="claim" disabled>领取首奖</button>
+          </div>
+        </div>
+        <p>同一世界只有一份首奖。换操作号再领，也不能重复入账。</p>
+      </section>
+      <section class="card">
+        <h2>回执核对</h2>
+        <dl>
+          <dt>世界版本</dt><dd id="version">·</dd>
+          <dt>回执总数</dt><dd id="receipts">·</dd>
+          <dt>操作号</dt><dd id="operation">·</dd>
+        </dl>
+        <p id="result" role="status" aria-live="polite">等待读取已校验记录</p>
+        <button id="retry" disabled>同号重试</button>
+      </section>
+    </div>
+    <details>
+      <summary>查看存档凭据</summary>
+      <dl>
+        <dt>世界</dt><dd id="world">·</dd>
+        <dt>分支</dt><dd id="branch">·</dd>
+        <dt>写权代次</dt><dd id="epoch">·</dd>
+        <dt>当前指针</dt><dd id="pointer">·</dd>
+        <dt>校验值</dt><dd id="checksum">·</dd>
+      </dl>
+      <button id="export" disabled>导出存储原件</button>
+    </details>
+    <footer>仅用本轮临时浏览器目录。另开同源页签或刷新后，先重读账面；原写页已关闭时，可显式接管。</footer>
+  </main>
+  <script type="module" src="./client.ts"></script>
+</body>
+</html>

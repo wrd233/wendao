@@ -1,0 +1,170 @@
+{
+  "base": "70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+  "branch": "codex/g05-transactions",
+  "commit": null,
+  "pushed": false,
+  "engineerStartUtc": "2026-12-14T14:51:45Z",
+  "cleanRun": {
+    "start": "2026-12-14T15:12:49.830829+00:00",
+    "end": "2026-12-14T15:14:04.327101+00:00",
+    "isolation": "fresh detached clone + only G05 additions, no shared dependencies",
+    "commands": [
+      {
+        "command": "npm ci",
+        "exitCode": 0,
+        "seconds": 4.288
+      },
+      {
+        "command": "npm run typecheck",
+        "exitCode": 0,
+        "seconds": 17.85
+      },
+      {
+        "command": "npm run test -- src/rebuild/runtime src/rebuild/storage",
+        "exitCode": 0,
+        "seconds": 1.409,
+        "passed": 18,
+        "skipped": 0,
+        "files": 2
+      },
+      {
+        "command": "node tools/rebuild-storage/verify.mjs",
+        "exitCode": 1,
+        "seconds": 3.038,
+        "negative": true,
+        "env": {
+          "G05_TAMPER": "1"
+        },
+        "expectedExitCode": 1,
+        "observed": "ui.claim.reward: expected \"2\", got \"1\"\n\n'1' !== '2'\n"
+      },
+      {
+        "command": "node tools/rebuild-storage/verify.mjs",
+        "exitCode": 0,
+        "seconds": 5.97,
+        "checkpoints": 81,
+        "cuts": 9,
+        "diagnostics": 6,
+        "browserErrors": 0
+      },
+      {
+        "command": "npm run test",
+        "exitCode": 0,
+        "seconds": 15.401,
+        "passed": 506,
+        "skipped": 0,
+        "files": 60,
+        "base": 488,
+        "added": 18
+      },
+      {
+        "command": "npm run build",
+        "exitCode": 0,
+        "seconds": 26.119
+      },
+      {
+        "command": "git status --short --untracked-files=all",
+        "exitCode": 0,
+        "seconds": 0.132
+      },
+      {
+        "command": "git diff --check 70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+        "exitCode": 0,
+        "seconds": 0.003
+      },
+      {
+        "command": "git read-tree HEAD",
+        "exitCode": 0,
+        "seconds": 0.004
+      },
+      {
+        "command": "git add -N -- src/rebuild/runtime/ src/rebuild/storage/ tools/rebuild-storage/ docs/development/G05/",
+        "exitCode": 0,
+        "seconds": 0.003
+      },
+      {
+        "command": "git diff --check 70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+        "exitCode": 0,
+        "seconds": 0.262
+      },
+      {
+        "command": "git diff --name-status 70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+        "exitCode": 0,
+        "seconds": 0.005
+      }
+    ],
+    "scope": "clean code + README; browser.json, consumer.png and checks.json are post-run evidence; index checks after read-tree use an external index"
+  },
+  "environment": {
+    "os": "Linux x86_64",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "git": "2.56.1",
+    "typescript": "5.9.3",
+    "vite": "6.4.6",
+    "vitest": "5.1.2",
+    "playwright": "1.62.1",
+    "chromium": "143.0.7499.0",
+    "@sparticuz/chromium": "143.0.4"
+  },
+  "packageLockSha256": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be",
+  "manualEntry": {
+    "command": "node tools/rebuild-storage/demo.mjs",
+    "loopback": true,
+    "htmlHttp": 200,
+    "servedAssets": [
+      "JS",
+      "CSS"
+    ],
+    "duplicatePortRefused": true,
+    "exitCode": 0,
+    "portReleased": true
+  },
+  "build": "通过。原有产物缩小后大于 500 kB 的提示保留；默认入口未引用 G05。",
+  "negativeControl": {
+    "tamper": "ui.claim.reward",
+    "expected": "2",
+    "actual": "1",
+    "exitCode": 1,
+    "restoredExitCode": 0,
+    "missingChromiumExitCode": 1
+  },
+  "faultTypes": {
+    "injected": "事务内八个切点、提交后通知前、配额、独立来源篡改、授权撤销、校验和/格式/索引/块损坏",
+    "actual": "同源两页、页面刷新、写页在计算途中真实关闭、同临时资料目录重新启动 Chromium"
+  },
+  "rework": {
+    "engineeringRounds": 3,
+    "waitsForUser": 0,
+    "rounds": [
+      "临时 Chromium 加载探针误读 CommonJS 默认导出，改用包导出的 executablePath()。",
+      "首次 TypeScript 发现异步返回对象 this 推断含 PromiseLike，改为显式 Repository this。",
+      "并发复核：增加只读对排队接管的代次栅栏、分支绑定、单次启动保护、来源版本下界与坏头只读回看测试。"
+    ],
+    "environment": [
+      "npm 默认缓存不可写 ENOENT；改用独立临时缓存，未改原锁。",
+      "云端断连后恢复临时浏览器依赖；隔离工作树只读时初次 tsc 写缓存遇到 TS5033，随后在可写隔离环境重跑。",
+      "首轮代码副本的额外临时索引检查包含当时未生成的文档目录，pathspec 退出 128；完成 README 后重新从干净副本全跑并检查四个目录。"
+    ]
+  },
+  "fileSha256ExceptThisFile": {
+    "docs/development/G05/README.md": "f5133f489aa64e257e6acdda94c7741e1037af19b043c7bdb78d52e8cd0aef65",
+    "docs/development/G05/browser.json": "cc79ec27074691e7d8c8f71ab3d80b05edc573124d25bfa4b68ddcd0002e75f7",
+    "docs/development/G05/consumer.png": "67bc53dd42ec4cf7c96c48eccb0b979589f2ebc01f4e1cdd80f735219a4be2f8",
+    "src/rebuild/runtime/commands.ts": "5c93e485de0df4551a2b8eb438ca35b6ab2c4fc413f36c0d30a7fe3a42573166",
+    "src/rebuild/runtime/index.ts": "fd7d8a1e367a798d6dfa7d649dda0afb9626b1ef89939adc837387dd3175a3c9",
+    "src/rebuild/runtime/sample.ts": "9e417a313edc261e6f672140564335c464544e10a93cd04c346b83e9dbc96e6d",
+    "src/rebuild/runtime/session.test.ts": "7e1d34b7e87210993474bde1020affa35e71e44c6653342261e1a0d9c394c5db",
+    "src/rebuild/runtime/session.ts": "0299c5d3a1764eae7de1b3e51da4397332b89e1b763e54cc4438c9c985ea9cec",
+    "src/rebuild/storage/format.test.ts": "c4dcc1282c8eecb2376af81b2a0532a4594210e0f827abcfe21b358585e9d169",
+    "src/rebuild/storage/format.ts": "7f57924c3ee1eb559f35258f9135311c32f416673e10bb02b77d556ed3a9dd7a",
+    "src/rebuild/storage/index.ts": "e2018ebc13ea1b25637e556811f319905592e2956f73a2bf3a910df159658943",
+    "tools/rebuild-storage/browser-driver.mjs": "ae086cdde1c1fb26c3d48b8a18b660e3d3fb877d68f35d579fbd88cdadf2ab06",
+    "tools/rebuild-storage/client.ts": "f6963c1e9260cbad1ff7a0493db4dc45bece62f82e1fed2e1a376ea662280347",
+    "tools/rebuild-storage/demo.mjs": "77944d853f63131275b749614502d6690676a62ce4a5708a6b52e21b7fed57bd",
+    "tools/rebuild-storage/expected.mjs": "891ba2b425005e25d4153641144287263193247591a81daf94da15012f62f29d",
+    "tools/rebuild-storage/index.html": "d17ac33c5d9b52e38b197d9c000373d27072804a2ed0293048161632bc5a69d4",
+    "tools/rebuild-storage/style.css": "6a5d54ad68075eed3307a7c1b7d019bd819bf60b874f4faf1d9a809b24648797",
+    "tools/rebuild-storage/verify.mjs": "804a8b084cdaeee7beabb611134f31709d733c70f626d13ef6ba577f9c56989f"
+  }
+}
