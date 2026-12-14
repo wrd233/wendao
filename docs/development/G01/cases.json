@@ -1,0 +1,752 @@
+{
+  "behavior": {
+    "clock": {
+      "nowMs": 1790000000000,
+      "initRandom": 0.5,
+      "tickSeed": 17,
+      "resumeSeed": "seededRandom(lastSavedAt)",
+      "soundEnabled": false,
+      "resumeTowerPaused": false
+    },
+    "qi": {
+      "input": {
+        "realmIndex": 0,
+        "unlockedSystems": [
+          "meridian",
+          "combat"
+        ],
+        "retreatIntent": "breakthrough",
+        "initialSaveSha256": "a05ecdce44d42b98410d8f8dd65f886fcb741e7a0cbebbcb1105ecdd3ec107e2",
+        "qi": 20,
+        "rate": 7.525167853872859,
+        "breakthroughFactor": 1.25
+      },
+      "tick100x100ms": 95.25167853872858,
+      "resume10s": {
+        "qi": 114.06459817341074,
+        "savedMs": 10000
+      },
+      "resume10x1s": {
+        "qi": 114.06459817341073,
+        "savedMs": 10000
+      },
+      "resume20x500ms": {
+        "qi": 20,
+        "savedMs": 10000
+      },
+      "control10s": {
+        "bestTowerWave": 1,
+        "breakthrough": {
+          "qi": 114.06459817341074,
+          "savedMs": 10000
+        },
+        "treasure": {
+          "qi": 95.2516785387286,
+          "savedMs": 10000
+        }
+      }
+    },
+    "field": {
+      "input": {
+        "realmIndex": 4,
+        "unlockedSystems": [
+          "meridian",
+          "combat",
+          "gear",
+          "cave",
+          "market",
+          "codex",
+          "alchemy",
+          "arena"
+        ],
+        "retreatIntent": "breakthrough",
+        "initialSaveSha256": "840b56b541152c2a327d2c4b777fd00fc966d456b952450f9f365019e95da2e4",
+        "cell": {
+          "row": 0,
+          "col": 0,
+          "buildingId": "herb_plot",
+          "farm": {
+            "herbId": "green_spirit_grass",
+            "plantedAt": 1790000000000,
+            "progressSec": 0
+          }
+        },
+        "caveLeylines": [],
+        "herbs": {
+          "green_spirit_grass": 1
+        },
+        "alchemy": {
+          "fireMode": "gentle",
+          "selectedRecipeId": "qi_gathering_pill",
+          "autoCraft": true,
+          "batch": null
+        },
+        "growthSec": 300,
+        "herbSpeed": 1,
+        "materials": {
+          "green_spirit_grass": 2
+        },
+        "warmSec": 105,
+        "gentleExtraYield": 0.08
+      },
+      "resume300s": [
+        {
+          "atSec": 300,
+          "grass": 0,
+          "fieldSec": 0,
+          "pills": 2,
+          "successfulBrews": 1,
+          "batch": null,
+          "random": {
+            "seed": 1790000000000,
+            "firstThree": [
+              0.7951116187032312,
+              0.4031899687834084,
+              0.018857175717130303
+            ],
+            "pillsAtConstantHalf": 1
+          }
+        }
+      ],
+      "resume150plus150s": [
+        {
+          "atSec": 150,
+          "grass": 1,
+          "fieldSec": 150,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": null
+        },
+        {
+          "atSec": 300,
+          "grass": 0,
+          "fieldSec": 0,
+          "pills": 1,
+          "successfulBrews": 1,
+          "batch": null,
+          "random": {
+            "seed": 1790000150000,
+            "firstThree": [
+              0.9279756878968328,
+              0.9679644485004246,
+              0.2597081421408802
+            ],
+            "pillsAtConstantHalf": 1
+          }
+        }
+      ],
+      "resume299plus1s": [
+        {
+          "atSec": 299,
+          "grass": 1,
+          "fieldSec": 299,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": null
+        },
+        {
+          "atSec": 300,
+          "grass": 0,
+          "fieldSec": 0,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": {
+            "recipe": "qi_gathering_pill",
+            "elapsedSec": 1,
+            "remainingSec": 104
+          }
+        }
+      ],
+      "tick300x1sPlusOne": [
+        {
+          "atMs": 300000,
+          "grass": 0,
+          "fieldSec": 0,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": {
+            "recipe": "qi_gathering_pill",
+            "elapsedSec": 1,
+            "remainingSec": 104
+          }
+        },
+        {
+          "atMs": 301000,
+          "grass": 0,
+          "fieldSec": 1,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": {
+            "recipe": "qi_gathering_pill",
+            "elapsedSec": 2,
+            "remainingSec": 103
+          }
+        }
+      ],
+      "tick3000x100msPlusOne": [
+        {
+          "atMs": 300000,
+          "grass": 1,
+          "fieldSec": 299.9999999999997,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": null
+        },
+        {
+          "atMs": 300100,
+          "grass": 0,
+          "fieldSec": 0.09999999999973852,
+          "pills": 0,
+          "successfulBrews": 0,
+          "batch": {
+            "recipe": "qi_gathering_pill",
+            "elapsedSec": 0.1,
+            "remainingSec": 104.9
+          }
+        }
+      ]
+    },
+    "sect": {
+      "input": {
+        "sect": "照影",
+        "highestWave": 60,
+        "towerAuto": false,
+        "imprintedWave": 0,
+        "tier": {
+          "sect_court": 2
+        },
+        "historical": {
+          "sect_court": 2
+        },
+        "cleared": [
+          "jade_spring"
+        ],
+        "capPerSec": 0.14186565525592845,
+        "stones": 75,
+        "preCapProbeRandom": 0.5
+      },
+      "innerMine": {
+        "input": {
+          "realmIndex": 6,
+          "unlockedSystems": [
+            "meridian",
+            "combat",
+            "gear",
+            "cave",
+            "market",
+            "codex",
+            "alchemy",
+            "arena",
+            "talents",
+            "school",
+            "clones",
+            "prestige",
+            "sect",
+            "refining"
+          ],
+          "retreatIntent": "breakthrough",
+          "initialSaveSha256": "7e9f3ead7f0c4c8b9e8d9047189a828dede1e6df4d5f74bf282170edccf1a554",
+          "disciples": [
+            {
+              "id": 1,
+              "name": "问1",
+              "root": "wood",
+              "trait": "steady_hand",
+              "job": "mine",
+              "tier": "inner",
+              "rank": 2,
+              "progressSec": 0
+            }
+          ]
+        },
+        "resume600s": {
+          "gross": 576,
+          "paid": 85,
+          "carry": 0.11939315355706981,
+          "overflow": 190.8806068464429,
+          "memoirs": 1,
+          "lots": [
+            {
+              "atMs": 600000,
+              "gross": 576
+            }
+          ]
+        },
+        "resume10x60s": {
+          "gross": 576,
+          "paid": 17,
+          "carry": 0.023878630711415383,
+          "overflow": 258.97612136928853,
+          "memoirs": 1,
+          "lots": [
+            {
+              "atMs": 300000,
+              "gross": 288
+            },
+            {
+              "atMs": 600000,
+              "gross": 288
+            }
+          ]
+        },
+        "resume3x180plus60s": {
+          "gross": 576,
+          "paid": 34,
+          "carry": 0.047757261422830766,
+          "overflow": 241.95224273857707,
+          "memoirs": 1,
+          "lots": [
+            {
+              "atMs": 360000,
+              "gross": 288
+            },
+            {
+              "atMs": 600000,
+              "gross": 288
+            }
+          ]
+        },
+        "tick6000x100ms": {
+          "gross": 576,
+          "paid": 0,
+          "carry": 0.02837313105118569,
+          "overflow": 275.97162686894876,
+          "memoirs": 1,
+          "lots": [
+            {
+              "atMs": 300000,
+              "gross": 288
+            },
+            {
+              "atMs": 600000,
+              "gross": 288
+            }
+          ]
+        }
+      },
+      "outerMine": {
+        "input": {
+          "realmIndex": 6,
+          "unlockedSystems": [
+            "meridian",
+            "combat",
+            "gear",
+            "cave",
+            "market",
+            "codex",
+            "alchemy",
+            "arena",
+            "talents",
+            "school",
+            "clones",
+            "prestige",
+            "sect",
+            "refining"
+          ],
+          "retreatIntent": "breakthrough",
+          "initialSaveSha256": "68140bf346f6a3e82e5a812b559d3cd9b31841b3859b890a6b65594d6f58adfe",
+          "disciples": [
+            {
+              "id": 1,
+              "name": "问1",
+              "root": "wood",
+              "trait": "steady_hand",
+              "job": "mine",
+              "tier": "outer",
+              "rank": 4,
+              "progressSec": 0
+            }
+          ]
+        },
+        "resume600s": {
+          "gross": 302,
+          "paid": 85,
+          "carry": 0.11939315355706981,
+          "overflow": 216.88060684644293,
+          "memoirs": 0
+        },
+        "resume10x60s": {
+          "gross": 300,
+          "paid": 85,
+          "carry": 0.11939315355707691,
+          "overflow": 214.88060684644293,
+          "memoirs": 0
+        },
+        "resume3x180plus60s": {
+          "gross": 303,
+          "paid": 85,
+          "carry": 0.11939315355707691,
+          "overflow": 217.88060684644293,
+          "memoirs": 0
+        }
+      },
+      "noWorker": {
+        "input": {
+          "realmIndex": 6,
+          "unlockedSystems": [
+            "meridian",
+            "combat",
+            "gear",
+            "cave",
+            "market",
+            "codex",
+            "alchemy",
+            "arena",
+            "talents",
+            "school",
+            "clones",
+            "prestige",
+            "sect",
+            "refining"
+          ],
+          "retreatIntent": "breakthrough",
+          "initialSaveSha256": "f7ea32da2f7bebee6a00e5a70ab1621e3f6a0485fe13418bf6dd64c08f12d96c",
+          "disciples": []
+        },
+        "resume600s": {
+          "gross": 0,
+          "paid": 0,
+          "carry": 0,
+          "overflow": 0,
+          "memoirs": 0
+        },
+        "resume10x60s": {
+          "gross": 0,
+          "paid": 0,
+          "carry": 0,
+          "overflow": 0,
+          "memoirs": 0
+        },
+        "resume3x180plus60s": {
+          "gross": 0,
+          "paid": 0,
+          "carry": 0,
+          "overflow": 0,
+          "memoirs": 0
+        }
+      }
+    }
+  },
+  "archive": {
+    "clock": 1790000000000,
+    "random": 0.5,
+    "schema": 21,
+    "brewing": {
+      "grassBefore": 4,
+      "grassAfter": 2,
+      "batch": {
+        "recipeId": "qi_gathering_pill",
+        "fireMode": "gentle",
+        "elapsedSec": 1,
+        "durationSec": 7.2,
+        "failChance": 0.15000000000000002,
+        "corrupted": false
+      }
+    },
+    "id": "relic_cloud_sword",
+    "states": {
+      "codexOnly": {
+        "codex": true,
+        "history": true,
+        "copies": 0,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": false,
+        "canPack": false,
+        "canAscend": false,
+        "canEntrust": false,
+        "trueRelic": false,
+        "stage": null,
+        "star": null,
+        "inscription": null,
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "bag": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": true,
+        "canPack": true,
+        "canAscend": true,
+        "canEntrust": true,
+        "trueRelic": false,
+        "stage": 4,
+        "star": 1,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "worn": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": true,
+        "holder": null,
+        "packed": true,
+        "chosen": true,
+        "canWear": true,
+        "canPack": true,
+        "canAscend": true,
+        "canEntrust": true,
+        "trueRelic": false,
+        "stage": 4,
+        "star": 1,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "entrusted": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": false,
+        "holder": "1",
+        "packed": false,
+        "chosen": false,
+        "canWear": false,
+        "canPack": false,
+        "canAscend": false,
+        "canEntrust": false,
+        "trueRelic": false,
+        "stage": 4,
+        "star": 1,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "recalled": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": true,
+        "canPack": true,
+        "canAscend": true,
+        "canEntrust": true,
+        "trueRelic": false,
+        "stage": 4,
+        "star": 1,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "duplicate": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": false,
+        "holder": "1",
+        "packed": false,
+        "chosen": false,
+        "canWear": false,
+        "canPack": false,
+        "canAscend": false,
+        "canEntrust": false,
+        "trueRelic": true,
+        "stage": 4,
+        "star": 2,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      },
+      "ascended": {
+        "codex": true,
+        "history": true,
+        "copies": 0,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": false,
+        "canPack": false,
+        "canAscend": false,
+        "canEntrust": false,
+        "trueRelic": false,
+        "stage": null,
+        "star": 2,
+        "inscription": null,
+        "stones": 30000,
+        "era": 1,
+        "life": 1
+      },
+      "returned": {
+        "codex": true,
+        "history": true,
+        "copies": 0,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": false,
+        "canPack": false,
+        "canAscend": false,
+        "canEntrust": false,
+        "trueRelic": false,
+        "stage": null,
+        "star": 2,
+        "inscription": null,
+        "stones": 75,
+        "era": 1,
+        "life": 2
+      },
+      "omittedTeaching": {
+        "codex": true,
+        "history": true,
+        "copies": 1,
+        "worn": false,
+        "holder": null,
+        "packed": false,
+        "chosen": false,
+        "canWear": true,
+        "canPack": true,
+        "canAscend": true,
+        "canEntrust": true,
+        "trueRelic": false,
+        "stage": 4,
+        "star": 1,
+        "inscription": "reflux_etch",
+        "stones": 97531,
+        "era": 0,
+        "life": 1
+      }
+    },
+    "migration": {
+      "synthetic": true,
+      "source": "v21DaoPhase1.test.ts + migrateV20ToV21",
+      "keys": 27,
+      "inputTiers": {
+        "gear_soul": 3,
+        "sect_court": 3
+      },
+      "outputTiers": {
+        "gear_soul": 4,
+        "sect_court": 4
+      },
+      "ever": {
+        "market_tycoon": 4,
+        "gear_soul": 4,
+        "sect_court": 4
+      },
+      "privileges": {
+        "natalSlot": true,
+        "fullSeals": [
+          "sect_court",
+          "gear_soul"
+        ],
+        "sectInfusion": true
+      },
+      "natal": "relic_wooden_sword",
+      "readAfterRewrite": true
+    },
+    "rollback": {
+      "hashBefore": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "savedCopy": "aa3a2d703e98727667a0199f78482b180f06d37b0f4c0d11b0e5d19e9c116408",
+      "savedAt": 1790000001000,
+      "corruptRejected": true,
+      "hashAfter": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "restored": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "restoredAt": 1790000000000,
+      "rightsMatch": true,
+      "exportRoundTrip": true
+    },
+    "inventory": {
+      "initial": 217,
+      "serialized": 217,
+      "union": 217,
+      "counts": {
+        "fresh": {
+          "默认补齐": 205,
+          "拒绝": 12
+        },
+        "probe": {
+          "默认补齐": 160,
+          "变为默认": 43,
+          "拒绝": 14
+        }
+      },
+      "testedNonDefault": 53,
+      "transient": [
+        "realmCelebration",
+        "tribulationResult",
+        "refiningResult",
+        "ascensionResult",
+        "pendingOfflineSummary"
+      ],
+      "logsAfter31": 25,
+      "futureTimestampClamped": true
+    },
+    "samples": {
+      "fresh-v21.json": {
+        "bytes": 8163,
+        "sha256": "e97adfe0379131f5d4da5e2a36b5167d4015d0c3ba188c728320b891bd60984f",
+        "accepted": true
+      },
+      "brewing-v21.json": {
+        "bytes": 8487,
+        "sha256": "6c156c20d1d096825d604e431e23c9620472ba1938e15b720040d7287a633e05",
+        "accepted": true
+      },
+      "equipped-v21.json": {
+        "bytes": 8686,
+        "sha256": "423140d09478b43a76d4b5388ca783b1a75529fa746b5eab312e96fa90bf9117",
+        "accepted": true
+      },
+      "entrusted-v21.json": {
+        "bytes": 8631,
+        "sha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+        "accepted": true
+      },
+      "truncated.txt": {
+        "bytes": 4283,
+        "sha256": "d3969239bb338db9d6a6c1bc718065a75dee477b4d57ecfb94c32073f5196c57",
+        "accepted": false
+      },
+      "ascended-v21.json": {
+        "bytes": 9152,
+        "sha256": "6389374a9e5cce305ca88dd8b458350528843f0739ff006ad7bb7299d07932bd",
+        "accepted": true
+      },
+      "returned-v21.json": {
+        "bytes": 9087,
+        "sha256": "8daf13a55b5ebf05e6f7ad48edbe2fcad2f68772c480105a0117900d8da86b03",
+        "accepted": true
+      },
+      "legacy-v20.json": {
+        "bytes": 1976,
+        "sha256": "0ee3bc1e3963d4dae53b513a3d4fb266187b59dcd0bf945da73813b7e95f3096",
+        "accepted": true
+      },
+      "rewritten-v21.json": {
+        "bytes": 8549,
+        "sha256": "a10a48de0ac83cbedaef0aff67e94ce4b5f4735f0603d20b50a15c96b8344274",
+        "accepted": true
+      },
+      "unsupported-v22.json": {
+        "bytes": 8163,
+        "sha256": "4f4d141dab38a77f365a34da028cd58e835e02f76ec235842f40cb4573bdb9a2",
+        "accepted": false
+      },
+      "conflicting-v21.json": {
+        "bytes": 8650,
+        "sha256": "163c1d603ea4a0be5f09904d268ffcfc6cf0f64b51612e03fabcba0435cf61a9",
+        "accepted": false
+      }
+    }
+  }
+}
