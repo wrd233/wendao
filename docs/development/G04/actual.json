@@ -1,0 +1,97 @@
+{
+  "entry": "src/game/assets/index.ts",
+  "base": "70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+  "sword": {
+    "stages": [
+      ["event:入库","person:我","person:我"],
+      ["event:借剑","person:我","person:清玄"],
+      ["event:归还","person:我","person:我"],
+      ["event:赠剑","person:清玄","person:清玄"]
+    ],
+    "borrower": {"exists":true,"owner":false,"holder":true,"use":true,"dispose":false},
+    "oldOwner": {"exists":true,"owner":false,"holder":false,"use":false,"dispose":false},
+    "rebuiltWorldEqual": true,
+    "G02ReadsOwnerEdit": true,
+    "retainedReceipts": true,
+    "G04": {
+      "ok": false,
+      "code": "conflict",
+      "subject": "item:青锋",
+      "event": "event:赠剑",
+      "operation": "op:赠剑",
+      "lastTransfer": "event:赠剑",
+      "field": "title.owner",
+      "expected": "person:清玄",
+      "actual": "person:我"
+    },
+    "noSidecar": {
+      "ok": false,
+      "code": "insufficient-evidence",
+      "field": "history",
+      "operation": "op:图录",
+      "subject": "item:青锋",
+      "event": "event:图录"
+    },
+    "returnedByNewGift": {"ok":true,"subjects":1}
+  },
+  "sale": {
+    "columns": ["case","stock","hard","inProcess","inTransit","sellable"],
+    "rows": [
+      ["甲","300","130","0","0","70"],
+      ["乙","300","80","0","0","120"],
+      ["丙","220","0","80","0","120"],
+      ["丁","170","0","80","50","70"],
+      ["戊归途","170","0","80","50","70"],
+      ["戊退回","220","0","80","0","120"],
+      ["己","70","0","80","0","0"],
+      ["庚","300","50","0","0","150"],
+      ["撤托卖","300","50","0","0","0"]
+    ],
+    "refusal": "not-in-stock",
+    "batchesForFive": {"mine2":"1","theirs2":"2"},
+    "window12x20": {"firstReserved":"240","firstFed":"220"}
+  },
+  "stones": {
+    "columns": ["opening","sent","received","consumed","closing"],
+    "payer": ["100","90","0","0","10"],
+    "recipient": ["0","0","90","30","60"],
+    "world": ["100","0","0","30","70"],
+    "self": ["100","0","0","30","70"]
+  },
+  "conversion": {
+    "consumedOrCreated": [["凝神草","80","0"],["凝神丹","0","3"]],
+    "events": [
+      "event:入库-batch:田收",
+      "event:备炉",
+      "event:备交草",
+      "event:改交丹",
+      "event:投料",
+      "event:batch:炉中",
+      "event:成丹",
+      "event:batch:成丹"
+    ],
+    "available": {"unit":"piece","value":"3"}
+  },
+  "tamper": [
+    {
+      "ok": false,
+      "code": "conflict",
+      "operation": "op:付费",
+      "subject": "batch:收款",
+      "event": "event:batch:收款",
+      "field": "legs.1.after.site",
+      "expected": "阵房",
+      "actual": "假仓"
+    },
+    {
+      "ok": false,
+      "code": "conflict",
+      "operation": "op:付费",
+      "subject": "batch:收款",
+      "event": "event:batch:收款",
+      "field": "legs.1.quantity.value",
+      "expected": "90",
+      "actual": "89"
+    }
+  ]
+}
