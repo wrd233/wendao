@@ -1,0 +1,306 @@
+{
+  "goal": "G03-r1",
+  "verifiedUTC": "2026-12-14",
+  "branch": "codex/g03-time",
+  "base": "70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+  "deliveryCommit": null,
+  "pushed": false,
+  "environment": {
+    "os": "Linux x86_64 6.18.64",
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "git": "2.56.1",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2",
+    "vite": "6.4.6",
+    "isolatedCleanClone": true,
+    "packageLockSha256BeforeAndAfter": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be"
+  },
+  "commands": [
+    {
+      "command": "npm ci",
+      "exit": 0,
+      "elapsedMs": 3420,
+      "addedPackages": 99
+    },
+    {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "elapsedMs": 16346
+    },
+    {
+      "command": "npm run test -- src/game/time",
+      "exit": 0,
+      "elapsedMs": 1897,
+      "passed": 34,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "command": "npm run test -- src/game/contracts",
+      "exit": 0,
+      "elapsedMs": 1036,
+      "passed": 39,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "command": "npm run test",
+      "exit": 0,
+      "elapsedMs": 18976,
+      "passed": 522,
+      "baseline": 488,
+      "added": 34,
+      "files": 61,
+      "skipped": 0,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "elapsedMs": 22903
+    },
+    {
+      "command": "git status --short --untracked-files=all",
+      "exit": 0
+    },
+    {
+      "command": "git diff --check 70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+      "exit": 0
+    }
+  ],
+  "warnings": [
+    "npm: http-proxy environment config; esbuild postinstall notice",
+    "Vite: minified chunk above 500 kB (index 1059.90 kB)"
+  ],
+  "field": {
+    "columns": [
+      "atMs",
+      "herbs",
+      "pills",
+      "inProcessHerbs",
+      "dueMs",
+      "blocked"
+    ],
+    "normal": [
+      [
+        "150000",
+        "1",
+        "0",
+        "0",
+        null,
+        null
+      ],
+      [
+        "300000",
+        "0",
+        "0",
+        "2",
+        "550000",
+        null
+      ],
+      [
+        "450000",
+        "1",
+        "0",
+        "2",
+        "550000",
+        null
+      ],
+      [
+        "550000",
+        "1",
+        "1",
+        "0",
+        null,
+        null
+      ],
+      [
+        "600000",
+        "0",
+        "1",
+        "2",
+        "850000",
+        null
+      ]
+    ],
+    "paid": [
+      "600000",
+      "2",
+      "1",
+      "0",
+      null,
+      "缺石"
+    ],
+    "onTime": [
+      "600000",
+      "2",
+      "1",
+      "0",
+      null,
+      "已撤令"
+    ],
+    "late": [
+      "600001",
+      "0",
+      "1",
+      "2",
+      "850000",
+      null
+    ],
+    "facts": [
+      [
+        "150000",
+        1,
+        "event:收草1",
+        "收一株",
+        null
+      ],
+      [
+        "300000",
+        1,
+        "event:收草2",
+        "收一株",
+        null
+      ],
+      [
+        "300000",
+        5,
+        "event:核炉2",
+        "开炉",
+        "event:收草2"
+      ],
+      [
+        "450000",
+        1,
+        "event:收草3",
+        "收一株",
+        null
+      ],
+      [
+        "550000",
+        1,
+        "event:出丹1",
+        "出一丹",
+        "event:核炉2"
+      ],
+      [
+        "600000",
+        1,
+        "event:收草4",
+        "收一株",
+        null
+      ],
+      [
+        "600000",
+        5,
+        "event:核炉4",
+        "开炉",
+        "event:收草4"
+      ]
+    ],
+    "normalDraws": "0",
+    "syntheticSeed17Samples": [
+      "16743318575594925970",
+      "3870485592791628940",
+      "4001328058007879138",
+      "17784505367707756042"
+    ],
+    "factColumns": [
+      "atMs",
+      "stage",
+      "event",
+      "effect",
+      "cause"
+    ],
+    "equivalent": [
+      "whole",
+      "1s",
+      "100ms",
+      "mixed",
+      "restore-at-boundaries",
+      "resume-budget-2"
+    ]
+  },
+  "attention": {
+    "realm": "炼气",
+    "pHours": 24,
+    "passive72hEffectiveHours": 48,
+    "passive168hEffectiveHours": 72,
+    "dailyActive72hEffectiveHours": 72
+  },
+  "sparse": {
+    "targetMs": "1000000000000000000",
+    "scheduled": [
+      "90000000",
+      "999999999999999999"
+    ],
+    "jumps": 6,
+    "budget": 2,
+    "pauses": 2,
+    "recoveredEqual": true,
+    "elapsedMs": 4.295134,
+    "measurement": "Vitest JSON reporter, complete sparse case including assertions, direct and resumed; no timing threshold"
+  },
+  "negative": [
+    {
+      "case": "temporary mutation: force accumulate remainder numerator to zero",
+      "command": "npm run test -- src/game/time/advance.test.ts -t '每 300 秒一件'",
+      "exitBefore": 1,
+      "field": "first.remainder.numerator",
+      "expected": "100000",
+      "received": "0",
+      "restored": true,
+      "exitFinalSuite": 0
+    },
+    {
+      "case": "sale 1500 -> update 1501 -> purchase",
+      "command": "npm run test -- src/game/time/advance.test.ts -t '阶段 5 引起'",
+      "exitBefore": 1,
+      "field": "before.draft.facts",
+      "unexpected": "再采购",
+      "purchaseAfterFixMs": "2000",
+      "unrelatedStartMs": "1501",
+      "exitFinalSuite": 0
+    },
+    {
+      "case": "drop field carry",
+      "error": "missing or retyped carry: batch:试验田"
+    },
+    {
+      "case": "reinsert settled endpoint",
+      "error": "duplicate event: event:核炉2"
+    },
+    {
+      "case": "premature replay of scheduled automatic action",
+      "error": "premature preplanned automatic dispatch"
+    }
+  ],
+  "g02": {
+    "quietWorldAtMs": "100000",
+    "nonzeroCarry": "100000/150000 piece",
+    "worldRoundTrip": true,
+    "proposalRoundTripAtMs": "600000",
+    "receiptsCreated": 0
+  },
+  "sourceSha256": {
+    "src/game/time/advance.test.ts": "dfb7bd71b86eeb56dddaf5585044cda45e92e5362a5ba9d7c8079ac91e51c669",
+    "src/game/time/advance.ts": "da1fd9b71db830d30067a47ebb2e3eafde865d339af193a82711906ffa7c0203",
+    "src/game/time/agenda.ts": "25970a46050988397d814032a6637075bff514873558fd6b9240d2e417bde2a2",
+    "src/game/time/attention.ts": "1703ec5da6222f28f6ee2e16c28315d73a3b06896f503e504c6450263645935e",
+    "src/game/time/clock.test.ts": "bc61675027e73a7e7259f98c3ae2d6d75a12e000c725b2c15563bcce4fdd119a",
+    "src/game/time/clock.ts": "f453abba43fe3cd87e1b90fac6f3581fc4e9e77b122de6715a07bf993cdba350",
+    "src/game/time/draft.ts": "4bccfe2d2a5f655459f78f3ee23dfb9579d1f17f8a9cd34caef215aa8ba10072",
+    "src/game/time/exact.ts": "41c2ae77cfe9d70ce3899fa6442384a80df21fe70c4dc3bce46251111a1a9b45",
+    "src/game/time/expected.ts": "dc033b01486f4e4e71f19be256ffb5c62ca3c7604eb97321f45b2799c5340903",
+    "src/game/time/field.test.ts": "c62d0325f12af59389e082a417f13dcfe8a752167b7e55836a843bcd264e5e69",
+    "src/game/time/field.ts": "d039cf37b25d0bced476c7b6135b816398934de7af165c7343c65d2c05b0845d",
+    "src/game/time/index.ts": "f3c71f073b1604e4342c12a62f1858abe273797a3487fce45bb94dd7f273a622",
+    "src/game/time/random.ts": "2cdfd83ec949e69bca5fefa638d795f1a15c50161db901df9cf9849bead30303"
+  },
+  "notVerified": [
+    "G05 persistence and authorization",
+    "external integration and remote commit acceptance",
+    "real player data"
+  ]
+}
