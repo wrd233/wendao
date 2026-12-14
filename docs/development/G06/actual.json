@@ -1,0 +1,594 @@
+{
+  "base": "70fbbf4fe1818a46bfda4edd3e7fbc11a6214a31",
+  "branch": "codex/g06-interface",
+  "browserRun": {
+    "started": "2026-12-14T15:09:47.519Z",
+    "finished": "2026-12-14T15:12:40.872Z",
+    "node": "v24.24.0",
+    "browser": "Chromium 158.0.8127.0",
+    "playwright": "1.62.1"
+  },
+  "isolation": {
+    "demoModules": 49,
+    "classicModules": 1850,
+    "sources": [
+      "src/rebuild/ui/Chapters.tsx",
+      "src/rebuild/ui/controls.tsx",
+      "src/rebuild/ui/demo.ts",
+      "src/rebuild/ui/evening.ts",
+      "src/rebuild/ui/ink.css",
+      "src/rebuild/ui/main.tsx",
+      "src/rebuild/ui/Scenery.tsx",
+      "src/rebuild/ui/Sheet.tsx",
+      "src/rebuild/ui/start.tsx"
+    ],
+    "art": [
+      "public/art/scene-alchemy.jpg?url",
+      "public/art/scene-sanctuary.jpg?url",
+      "public/art/spirit/ding.webp?url",
+      "public/art/spirit/soul.webp?url",
+      "public/art/summit/cloud.webp?url",
+      "public/art/summit/crane.webp?url",
+      "public/art/summit/linen.webp?url",
+      "public/art/summit/pine.webp?url",
+      "public/art/summit/snow.webp?url",
+      "public/art/summit/spring.webp?url",
+      "public/art/summit/stone.webp?url",
+      "public/art/summit/tide.webp?url",
+      "public/art/summit/void.webp?url"
+    ],
+    "classicDemoImports": [],
+    "forbidden": [],
+    "dedicatedKey": true
+  },
+  "endpoints": [
+    {
+      "path": "/rebuild/",
+      "status": 200
+    },
+    {
+      "path": "/rebuild/index.html",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 404
+    },
+    {
+      "path": "/index.html",
+      "status": 404
+    },
+    {
+      "path": "/src/main.tsx",
+      "status": 404
+    },
+    {
+      "path": "/rebuild/missing",
+      "status": 404
+    },
+    {
+      "path": "/graph.json",
+      "status": 404
+    }
+  ],
+  "caseCount": 11,
+  "cases": [
+    {
+      "case": "desktop",
+      "viewport": [
+        1280,
+        800
+      ],
+      "actions": 81,
+      "views": 25,
+      "controls": 229,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "1",
+        "reads": "0",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "75",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "1",
+        "receipt": "LJ-1-carry",
+        "focus": "close"
+      },
+      "screens": [
+        "desktop-home.jpg",
+        "desktop-cause.jpg",
+        "desktop-cave.jpg",
+        "desktop-three-furnaces.jpg",
+        "desktop-water-success.jpg",
+        "desktop-defeat.jpg",
+        "desktop-ice.jpg",
+        "desktop-kit.jpg",
+        "desktop-second-strike.jpg",
+        "desktop-win.jpg",
+        "desktop-friend.jpg",
+        "desktop-book.jpg",
+        "desktop-gift-mirror.jpg",
+        "desktop-gift-preview.jpg",
+        "desktop-gift-new.jpg",
+        "desktop-gift-book.jpg",
+        "desktop-gift-receipt.jpg",
+        "desktop-carry-mirror.jpg",
+        "desktop-carry-preview.jpg",
+        "desktop-carry-new.jpg",
+        "desktop-carry-book.jpg",
+        "desktop-carry-receipt.jpg"
+      ]
+    },
+    {
+      "case": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "actions": 81,
+      "views": 25,
+      "controls": 229,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "1",
+        "reads": "0",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "75",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "1",
+        "receipt": "LJ-1-carry",
+        "focus": "close"
+      },
+      "screens": [
+        "phone-home.jpg",
+        "phone-cause.jpg",
+        "phone-cave.jpg",
+        "phone-three-furnaces.jpg",
+        "phone-water-success.jpg",
+        "phone-defeat.jpg",
+        "phone-ice.jpg",
+        "phone-kit.jpg",
+        "phone-second-strike.jpg",
+        "phone-win.jpg",
+        "phone-friend.jpg",
+        "phone-book.jpg",
+        "phone-gift-mirror.jpg",
+        "phone-gift-preview.jpg",
+        "phone-gift-new.jpg",
+        "phone-gift-book.jpg",
+        "phone-gift-receipt.jpg",
+        "phone-carry-mirror.jpg",
+        "phone-carry-preview.jpg",
+        "phone-carry-new.jpg",
+        "phone-carry-book.jpg",
+        "phone-carry-receipt.jpg"
+      ]
+    },
+    {
+      "case": "narrow",
+      "viewport": [
+        320,
+        568
+      ],
+      "actions": 59,
+      "views": 25,
+      "controls": 229,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "1",
+        "reads": "0",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "75",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "1",
+        "receipt": "LJ-1-carry",
+        "focus": "close"
+      },
+      "screens": [
+        "narrow-home.jpg",
+        "narrow-three-furnaces.jpg",
+        "narrow-second-strike.jpg",
+        "narrow-win.jpg",
+        "narrow-gift-preview.jpg",
+        "narrow-gift-new.jpg",
+        "narrow-carry-preview.jpg",
+        "narrow-carry-new.jpg"
+      ]
+    },
+    {
+      "case": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "actions": 59,
+      "views": 25,
+      "controls": 229,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "1",
+        "reads": "0",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "75",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "1",
+        "receipt": "LJ-1-carry",
+        "focus": "close"
+      },
+      "screens": [
+        "landscape-home.jpg",
+        "landscape-three-furnaces.jpg",
+        "landscape-second-strike.jpg",
+        "landscape-win.jpg",
+        "landscape-gift-preview.jpg",
+        "landscape-gift-new.jpg",
+        "landscape-carry-preview.jpg",
+        "landscape-carry-new.jpg"
+      ]
+    },
+    {
+      "case": "reject",
+      "viewport": [
+        390,
+        844
+      ],
+      "actions": 6,
+      "views": 3,
+      "controls": 24,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "rejected",
+        "storage": "session",
+        "requests": "1",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "cancel"
+      },
+      "screens": [
+        "reject-rejected.jpg"
+      ]
+    },
+    {
+      "case": "stale",
+      "viewport": [
+        1280,
+        800
+      ],
+      "actions": 5,
+      "views": 1,
+      "controls": 4,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "stale",
+        "storage": "session",
+        "requests": "1",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "cancel"
+      },
+      "screens": [
+        "stale-stale.jpg"
+      ]
+    },
+    {
+      "case": "late",
+      "viewport": [
+        390,
+        844
+      ],
+      "actions": 6,
+      "views": 2,
+      "controls": 23,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "1",
+        "reads": "1",
+        "water": "furnace",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "1",
+        "receipt": "LJ-1-water",
+        "focus": "H1"
+      },
+      "screens": [
+        "late-late-away.jpg",
+        "late-late-reread.jpg"
+      ]
+    },
+    {
+      "case": "reset",
+      "viewport": [
+        1280,
+        800
+      ],
+      "actions": 10,
+      "views": 3,
+      "controls": 32,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "0",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "H1"
+      },
+      "screens": []
+    },
+    {
+      "case": "no-storage",
+      "viewport": [
+        390,
+        844
+      ],
+      "actions": 4,
+      "views": 1,
+      "controls": 11,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "memory",
+        "requests": "0",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "H1"
+      },
+      "screens": [
+        "no-storage-loading.jpg",
+        "no-storage-memory-reentry.jpg"
+      ]
+    },
+    {
+      "case": "keyboard",
+      "viewport": [
+        1280,
+        800
+      ],
+      "actions": 20,
+      "views": 3,
+      "controls": 22,
+      "minTargetCssPx": [
+        44,
+        44
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "ready",
+        "storage": "session",
+        "requests": "0",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "close"
+      },
+      "screens": [
+        "keyboard-focus-cancel.jpg",
+        "keyboard-focus-restored.jpg"
+      ]
+    },
+    {
+      "case": "enlarged",
+      "viewport": [
+        390,
+        844
+      ],
+      "actions": 9,
+      "views": 3,
+      "controls": 10,
+      "minTargetCssPx": [
+        72.40625,
+        61.5
+      ],
+      "maxOverflowCssPx": {
+        "x": 0,
+        "y": 0,
+        "localX": 0
+      },
+      "centerMisses": 0,
+      "consoleErrors": 0,
+      "pageErrors": 0,
+      "final": {
+        "phase": "preview",
+        "storage": "session",
+        "requests": "0",
+        "reads": "1",
+        "water": "standard",
+        "owner": "沈砚",
+        "stones": "900",
+        "won": "false",
+        "rewards": "0",
+        "receipts": "0",
+        "receipt": "",
+        "focus": "cancel"
+      },
+      "screens": [
+        "enlarged-water-200.jpg",
+        "enlarged-gift-200.jpg",
+        "enlarged-gift-200-bottom.jpg"
+      ]
+    }
+  ],
+  "totals": {
+    "actions": 340,
+    "views": 116,
+    "controls": 1042,
+    "centerMisses": 0,
+    "consoleErrors": 0,
+    "pageErrors": 0,
+    "screenshots": 71,
+    "storageAudits": 30
+  },
+  "fixtures": {
+    "priorFurnaceSeconds": 580,
+    "revisedFurnacesSeconds": [
+      520,
+      920,
+      1320
+    ],
+    "loseAtSeconds": 14.4,
+    "returnStrike": [
+      1.6,
+      823.68
+    ],
+    "winAtSeconds": 11.6,
+    "selfHpAtWin": 1200,
+    "giftOwner": "清玄",
+    "giftStones": 375,
+    "carryOwner": "沈砚",
+    "carryStones": 75
+  }
+}
