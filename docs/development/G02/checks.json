@@ -1,0 +1,169 @@
+{
+  "base": "68a6fbe884e830eef5a0c0007a8aace36b486c25",
+  "platform": "Linux x86_64",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "git": "git version 2.56.1",
+  "packageLockSHA256": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be",
+  "runs": [
+    {
+      "command": "npm ci",
+      "exit": 0,
+      "ms": 10895
+    },
+    {
+      "command": "npm run typecheck",
+      "exit": 0,
+      "ms": 16441
+    },
+    {
+      "command": "npm run test -- src/game/contracts",
+      "exit": 0,
+      "ms": 926,
+      "files": {
+        "passed": 3,
+        "total": 3
+      },
+      "tests": {
+        "passed": 35,
+        "total": 35
+      }
+    },
+    {
+      "command": "npm run test",
+      "exit": 0,
+      "ms": 17639,
+      "files": {
+        "passed": 58,
+        "total": 58
+      },
+      "tests": {
+        "passed": 484,
+        "total": 484
+      }
+    },
+    {
+      "command": "npm run build",
+      "exit": 0,
+      "ms": 30703,
+      "largeChunkWarning": true
+    },
+    {
+      "command": "git diff --check 68a6fbe884e830eef5a0c0007a8aace36b486c25",
+      "exit": 0,
+      "ms": 139
+    },
+    {
+      "command": "git status --short --untracked-files=all",
+      "exit": 0,
+      "ms": 144
+    },
+    {
+      "command": "node_modules/.bin/tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --lib ES2022 --typeRoots ../types src/game/contracts/index.ts",
+      "exit": 0,
+      "ms": 652
+    }
+  ],
+  "delivery": {
+    "target": "origin/codex/g02-core-contracts",
+    "commit": null,
+    "pushed": false,
+    "merged": false,
+    "deployed": false
+  },
+  "verification": {
+    "method": "Clean independent local clone, detached at exact base; copied scoped additions only. Fresh temporary npm cache. Timings are wall milliseconds. Empty ../types used only for supplemental ES2022 check.",
+    "vitest": {
+      "legacy": 449,
+      "new": 35,
+      "skipped": 0,
+      "failed": 0
+    },
+    "isolation": {
+      "publicEntry": "src/game/contracts/index.ts",
+      "publicModuleCount": 6,
+      "externalImports": [],
+      "legacySourceReferences": 0,
+      "tscWithoutDomOrNode": true
+    },
+    "finalScope": {
+      "untrackedAdditions": 13,
+      "existingFileChanges": 0,
+      "checkAfterEvidence": "git diff --check against base + independent temporary index with git add -N for all 13 files: exit 0, additions only"
+    },
+    "notes": [
+      "Development only: default npm cache was not writable; used a temporary cache. Removed an unused import reported by typecheck before clean validation.",
+      "npm warns about proxy configuration and esbuild install-script policy. Vite reports a >500 kB chunk. No package, lockfile or build settings changed."
+    ]
+  },
+  "probes": {
+    "inputs": "fieldRecords.normal for canonical SHA; structuredClone of vectors for mutations. Public API via temporary CommonJS emit only.",
+    "environmentsCompared": [
+      "TZ=UTC LANG=C",
+      "TZ=Asia/Shanghai LANG=zh_CN.UTF-8"
+    ],
+    "identical": true,
+    "canonical600SHA256": "c266c0b4239ec4dc184bae795a6de5650cb702a72e4afaa703d85201f2089bdb",
+    "negativeControls": [
+      {
+        "case": "600s repeat harvest ID on start",
+        "path": "$.receipts[5].result.facts[1].event",
+        "reason": "duplicate event"
+      },
+      {
+        "case": "ownership twice",
+        "path": "$.assets[1].subject",
+        "reason": "duplicate identity: item:青锋-7"
+      },
+      {
+        "case": "too many reservations",
+        "path": "$.assets[0].reservations[1].quantity.value",
+        "reason": "reserved above current stock"
+      },
+      {
+        "case": "zero denominator",
+        "path": "$.cursor.carries[0].remainder.denominator",
+        "reason": "must be positive"
+      },
+      {
+        "case": "missing stream state",
+        "path": "$.cursor.random.streams[0].triggered",
+        "reason": "missing field"
+      },
+      {
+        "case": "rejected with effect",
+        "path": "$.result.changes",
+        "reason": "expected empty array"
+      },
+      {
+        "case": "unknown schema",
+        "path": "$.schema",
+        "reason": "expected 1"
+      },
+      {
+        "case": "fractional whole piece",
+        "path": "$.assets[0].quantity.value",
+        "reason": "expected canonical unsigned decimal string"
+      },
+      {
+        "case": "proposal among receipts",
+        "path": "$.receipts[0].kind",
+        "reason": "expected receipt"
+      }
+    ]
+  },
+  "sha256ExcludingThisFile": {
+    "docs/development/G02/README.md": "9856f743e03e2bb1348d81ab1daddfb2e304e99d6c87b5c2182ceb30fe9b5eb7",
+    "src/game/contracts/commands.ts": "0ae58ee0834b5b7122fb72c113702261d2d50fc60384aebc3aa037f959c4b5ac",
+    "src/game/contracts/consumers.test.ts": "e31fb9fa008926edc466681509229d30123cfdc9a7ef192707cb6f87fe12c8be",
+    "src/game/contracts/events.ts": "a81c06ca0ba9e6309cf1d7b35e9e7e74e8791ca25fc7137e8597629c7b3ec4fe",
+    "src/game/contracts/expected.ts": "09e57fda9b3f357ed3310f55b80c08a497636686b5c0b65e07fd41b182562d06",
+    "src/game/contracts/index.ts": "cc6d8988a3da91ea35e11b642be80c18084cdd092fb93b88f41f2d3f9d6d0950",
+    "src/game/contracts/read.ts": "bd7e23b766102fb813f637293608c694713b93e87b192bb07248af828622e386",
+    "src/game/contracts/rejection.test.ts": "57a60fbd483ab0841ce8534c0f0ad84df0e5b9f751c1beeb38dce5dd47c5822f",
+    "src/game/contracts/rights.ts": "1475f82fa79ec0c9148351f3caecdd31760c8d987064326e8092d713fcbb5499",
+    "src/game/contracts/types.test.ts": "60a9f34098b7fd5344c4e5790a5e559bd6ce804b49fd344e5e9c515bfda867dc",
+    "src/game/contracts/values.ts": "49dfac0320b95e1a1317b4fba4a33e11371c05134dc1cd82ec2cacd5f20cf5d2",
+    "src/game/contracts/vectors.ts": "860792546d7dc1390806a362b08323c6c470c6d15690a15bcd9226b1401a8792"
+  }
+}
