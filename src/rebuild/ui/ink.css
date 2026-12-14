@@ -1,0 +1,327 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+body { background: #102729; color: #202f31; }
+.lujin {
+  --jade: #175753;
+  --cinnabar: #913821;
+  --quiet: #4e5a54;
+  --hairline: 1px solid #95784450;
+  --song: "Songti SC", STSong, "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  --kai: "Kaiti SC", STKaiti, KaiTi, var(--song);
+  --night: #fff9e6;
+  --gutter: clamp(26px, 3.45vw, 68px);
+  display: grid;
+  grid-template: "scene paper" minmax(0, 1fr) "paths paper" auto / minmax(0, 1fr) clamp(390px, 37vw, 620px);
+  isolation: isolate;
+  width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+  font: 1.0625rem/1.72 var(--song);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.lujin button, .lujin input {
+  min-width: 44px; min-height: 44px; max-width: 100%;
+  color: inherit; font: inherit; line-height: 1.4; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.lujin button {
+  padding: 7px 5px; background: transparent; border: 0; border-radius: 2px;
+  letter-spacing: .04em; overflow-wrap: anywhere;
+}
+.lujin button:active { background-color: #9c772b24; }
+.lujin :focus-visible { outline: 3px solid #ae401f; outline-offset: 2px; }
+.lujin h1:focus, .lujin .sheet-scroll:focus { outline: none; }
+.lujin h1, .lujin h2, .lujin blockquote, .lujin p { margin: 0; }
+.lujin strong { color: var(--jade); font-weight: 600; }
+@media (hover: hover) {
+  .lujin button:hover { text-decoration: underline; text-underline-offset: .27em; }
+  .lujin .lj-ink:hover { text-decoration: none; filter: brightness(1.15); }
+}
+
+/* The landscape and its landmarks occupy the same grid cell. The paper alone scrolls. */
+.lj-scene { grid-area: 1 / 1 / -1 / 2; position: relative; overflow: hidden; color: var(--night); }
+.lj-art {
+  position: absolute; inset: 0;
+  background-position: 48% 50%; background-size: cover;
+  pointer-events: none;
+}
+.lj-art::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg, #061b29ac, transparent 25%, transparent 62%, #061f2bbc 88%, #061821 100%),
+    linear-gradient(90deg, #06172342, transparent 43%);
+}
+.lj-art > * { position: absolute; display: block; }
+.lj-rock { width: 115%; height: 54%; left: -5%; bottom: -3%; }
+.lj-robe { width: min(35%, 39vh); bottom: 17%; left: 51%; transform: translateX(-50%); filter: drop-shadow(0 8px 6px #102a3952); }
+.lj-cloud { width: 105%; left: -34%; bottom: 7%; opacity: .58; animation: lj-mist 16s ease-in-out infinite alternate; }
+@keyframes lj-mist { to { transform: translateX(12%); } }
+.lj-frost, .lj-relic, .lj-reflection, .lj-ding {
+  width: 91%; height: 72%; left: 50%; top: 47%; object-fit: contain; transform: translate(-50%, -50%);
+}
+.lj-relic { width: 80%; height: 73%; filter: drop-shadow(0 8px 18px #091b2b75); }
+.lj-ding { width: 69%; height: 68%; filter: drop-shadow(0 16px 16px #050e18c7); }
+.lj-reflection { width: 68%; height: 65%; mix-blend-mode: screen; }
+.lj-sheath { width: 50%; height: 56%; left: 48%; top: 25%; filter: drop-shadow(0 12px 12px #081724aa); }
+.lj-glow { filter: blur(4px); }
+.lj-ripples {
+  width: 57%; height: 6%; left: 21.5%; bottom: 29%; border: 1px solid #e4ac64;
+  border-radius: 50%; box-shadow: 0 0 24px #e7a34547, inset 0 0 16px #c2812360;
+}
+.lj-ripples::after { content: ""; position: absolute; inset: -38% -8%; border: 2px dotted #e1b670aa; border-radius: 50%; }
+.lj-brand, .lj-caption { position: absolute; z-index: 1; text-shadow: 0 1px 4px #03151a, 0 2px 13px #091b23; }
+.lj-brand {
+  top: max(22px, env(safe-area-inset-top)); left: max(3.1vw, env(safe-area-inset-left)); right: 26px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.lj-brand > span {
+  display: flex; align-items: center; gap: 14px; font: 600 clamp(21px, 2.1vw, 35px)/1.28 var(--kai);
+  letter-spacing: .15em;
+}
+.lj-brand i {
+  writing-mode: vertical-rl; background: #9d3725; color: #fff6dc; border: 1px solid #f8dcac;
+  outline: 2px solid #9d3725; border-radius: 3px 5px 1px 3px; padding: 5px 4px;
+  font: 18px/1 var(--kai); letter-spacing: .05em; text-shadow: none; transform: rotate(-4deg);
+}
+.lj-brand button { font-size: .95rem; text-shadow: inherit; }
+.lj-caption { bottom: 14.5%; left: 4vw; font: 21px/1.75 var(--kai); letter-spacing: .1em; }
+.lj-caption small { display: block; font: 14px/1.8 var(--song); letter-spacing: .16em; color: #fff0c8; }
+.lj-ways {
+  grid-area: paths; position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 5px;
+  padding: 6px 3.3vw max(20px, env(safe-area-inset-bottom));
+  color: var(--night); container-type: inline-size;
+}
+.lj-ways button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; position: relative; font-size: 1rem; text-shadow: 0 2px 4px #081e27;
+}
+.lj-ways svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
+.lj-ways [aria-current] { color: #ffe0a0; }
+.lj-ways [aria-current]::after { content: ""; position: absolute; bottom: -2px; width: 5px; height: 5px; transform: rotate(45deg); background: currentColor; }
+.lj-ways :focus-visible, .lj-brand :focus-visible { outline-color: #ffdf93; }
+@container (width < 26rem) {
+  .lj-ways button { padding-inline: 1px; font-size: .8125rem; letter-spacing: 0; }
+}
+@container (width < 17rem) {
+  .lj-ways button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Fine gold rules on a warm, lightly mottled sheet. */
+.lj-paper, .lj-sheet {
+  background-color: #f7f1df;
+  background-image: repeating-linear-gradient(113deg, #86663602 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 60% 29%, #fffdf4, #f5f0e1 65%, #e6dcc3);
+}
+.lj-paper {
+  grid-area: paper; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; container-type: inline-size; position: relative; min-width: 0; min-height: 0;
+  box-shadow: -12px 0 38px #05172038;
+  padding-top: max(20px, 3.25vh, env(safe-area-inset-top));
+}
+.lj-paper::before {
+  content: ""; position: absolute; background: inherit; inset: 0 99.8% 0 -15px; pointer-events: none;
+  clip-path: polygon(57% 0, 100% 0, 100% 100%, 37% 100%, 21% 92%, 42% 85%, 24% 73%, 54% 66%, 38% 55%, 59% 45%, 23% 38%, 39% 26%, 15% 15%, 44% 9%);
+}
+.lj-paper::after { content: ""; position: absolute; inset: 0 auto 0 9px; border-left: var(--hairline); pointer-events: none; }
+.lj-rail {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  color: var(--quiet); font-size: .875rem; letter-spacing: .1em; min-height: 44px;
+}
+.lj-paper > .lj-rail { padding-inline: var(--gutter); }
+.lj-paper > div.lj-rail > span::before { content: "卷一 ／ "; color: #806840; }
+.lj-rail button { white-space: nowrap; margin-right: -5px; letter-spacing: .05em; }
+.paper-scroll, .sheet-scroll {
+  overflow: auto; overscroll-behavior: contain; min-height: 0; min-width: 0; scrollbar-width: thin;
+  scrollbar-color: #9a805380 transparent; scroll-padding: 10px;
+}
+.paper-scroll {
+  display: flex; flex-direction: column; padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 var(--gutter);
+}
+.paper-scroll > article {
+  flex: none; margin-block: auto; padding: 25px 0 28px; animation: lj-reveal .25s ease-out;
+}
+@keyframes lj-reveal { from { opacity: .7; transform: translateY(4px); } }
+.lj-paper > footer { margin-bottom: max(24px, 4vh, env(safe-area-inset-bottom)); font-size: .875rem; letter-spacing: .035em; }
+.lj-mark, .lj-sheet small {
+  display: flex; align-items: center; gap: 11px; color: var(--cinnabar); font: 1rem/1.55 var(--kai); letter-spacing: .16em;
+}
+.lj-mark::before, .lj-sheet small::before { content: ""; flex-shrink: 0; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg); }
+.lujin h1 { margin: 11px 0 20px; font: 600 clamp(2rem, 3.2vw, 3rem)/1.32 var(--kai); letter-spacing: .07em; text-wrap: balance; }
+.lujin p:not(.lj-mark) { margin-block: 12px; }
+.lj-lead { font-size: clamp(1.125rem, 1.45vw, 1.42rem); line-height: 1.82; letter-spacing: .035em; }
+.lujin blockquote { font: 1.3rem/1.95 var(--kai); padding-left: 17px; border-left: 2px solid #a8874c; margin-block: 21px; }
+.lj-quiet, .lj-edition, .lj-ack, .lj-cost, .lj-alert { font-size: .9375rem; color: var(--quiet); }
+.lj-cost, .lj-alert { color: var(--cinnabar); }
+.lj-ack { color: var(--jade); }
+.lj-alert { background-color: #a141220e; padding: 9px 12px; border-left: 3px solid var(--cinnabar); }
+.lj-register { border-top: var(--hairline); margin-top: 23px; }
+.lujin .lj-line, .lujin .lj-fold {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; text-align: start;
+  gap: 2px 10px; width: 100%; font-size: 1rem; line-height: 1.55; letter-spacing: .02em;
+  min-height: 52px; padding: 10px 0; border-bottom: var(--hairline);
+}
+.lj-line strong { margin-inline-start: auto; text-align: end; font-weight: 500; }
+.lj-line i { font-style: normal; margin-left: .3em; }
+.lj-fold { color: var(--jade); }
+.lj-acts, .lj-options, .lj-traces { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
+.lj-acts { margin-top: 24px; }
+.lj-acts > button { border-bottom: 1px solid #345451; padding-inline: 8px; }
+.lujin .lj-ink {
+  flex: 1 1 auto; background: #144f4a; color: var(--night); letter-spacing: .09em; padding: 11px 17px; min-height: 48px;
+  border: 1px solid #16453e; box-shadow: inset 0 0 0 3px #164e49, inset 0 0 0 4px #cfb4789c, 0 4px 9px #24382f22;
+}
+.lujin .lj-seal {
+  background: #913821; border-color: #692716;
+  box-shadow: inset 0 0 0 3px #913821, inset 0 0 0 4px #e3bc839c;
+}
+.lj-options { gap: 8px; margin-block: 14px 9px; }
+.lj-options button { flex: 1 1 7em; border: var(--hairline); font-size: .975rem; }
+.lj-options [aria-pressed=true], .lj-traces [aria-pressed=true] { color: #134743; background: #17575312; border-color: var(--jade); box-shadow: inset 0 -2px var(--jade); }
+.lj-traces { gap: 6px; margin: 8px 0 16px; }
+.lj-traces button { flex: 1 1 44px; font-size: .957rem; border-bottom: var(--hairline); padding-inline: 2px; letter-spacing: 0; }
+.lj-cadence { display: flex; gap: 4px; flex-wrap: wrap; margin-block: 16px; font-size: .875rem; letter-spacing: .035em; }
+.lj-cadence span { padding: 7px 12px; background: #dbe7e5; flex: 1 1 7em; border-left: 2px solid #476d73; }
+.lj-cadence span + span { background: #f0e6cb; border-color: #a48240; }
+.lj-cadence b { display: block; font-size: 1rem; }
+.lj-hit { font-size: 1.125rem; }
+.lj-gauge .lj-line { border: 0; min-height: 42px; padding-bottom: 2px; }
+.lj-gauge meter { width: 100%; height: 12px; display: block; margin-bottom: 9px; accent-color: var(--jade); }
+.lj-gauge meter::-webkit-meter-bar { background: #dcd6c4; border: 0; border-radius: 0; }
+.lj-gauge meter::-webkit-meter-optimum-value { background: var(--cinnabar); }
+.lj-gauge + .lj-gauge meter::-webkit-meter-optimum-value { background: var(--jade); }
+.lj-track { display: flex; align-items: center; gap: 14px; color: var(--quiet); font-size: .875rem; margin-top: 12px; }
+.lj-track input { flex: 1 1 0; margin: 0; accent-color: var(--jade); }
+
+/* Native top layer: no stacked sheets. Only the body scrolls, not the title or close control. */
+.lj-sheet {
+  --pad: clamp(20px, 4vw, 34px);
+  width: min(calc(100vw - 32px), 470px); max-width: none; max-height: calc(100dvh - 32px);
+  padding: 0; overflow: hidden; color: inherit; border: 1px solid #a28554;
+  box-shadow: 0 24px 100px #03162077, inset 0 0 0 6px #f6f1e4, inset 0 0 0 7px #ad8f5b;
+}
+.lj-sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.lj-sheet::backdrop { background: #041924ce; }
+.lj-sheet header { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 23px var(--pad) 10px; }
+.lj-sheet small { font-size: .8125rem; margin-bottom: 5px; }
+.lj-sheet h2 { text-wrap: balance; font: 600 1.75rem/1.35 var(--kai); letter-spacing: .055em; }
+.lj-sheet .lj-close { font: 1.875rem/1 var(--song); color: #53593f; margin-right: -9px; }
+.sheet-scroll { padding-inline: var(--pad); padding-bottom: 13px; }
+.sheet-scroll:last-child { padding-bottom: 24px; }
+.sheet-scroll p:first-child:not(.lj-mark) { margin-top: 3px; }
+.lj-sheet .lj-acts { padding: 10px var(--pad) 24px; margin: 0; }
+.lj-sheet .lj-acts button:first-child { min-width: 3.25em; }
+.lj-edition { font-size: .8125rem; letter-spacing: .065em; }
+.lj-forecast { font-size: .9375rem; }
+.lj-forecast .lj-line { min-height: 40px; padding-block: 6px; }
+
+@media (max-width: 800px) and (orientation: portrait), (max-width: 640px) {
+  .lujin {
+    --gutter: 6.4vw;
+    grid-template: "scene" clamp(158px, 34svh, 385px) "paper" minmax(0, 1fr) "paths" auto / minmax(0, 1fr);
+  }
+  .lj-scene { grid-area: scene; }
+  .lj-art::after { background: linear-gradient(#061e2aad, transparent 36%, transparent 60%, #061c28a8); }
+  .lj-brand { top: max(9px, env(safe-area-inset-top)); left: 19px; right: 13px; }
+  .lj-brand > span { font-size: 21px; gap: 10px; }
+  .lj-brand i { font-size: 14px; }
+  .lj-brand button { font-size: .875rem; }
+  .lj-caption { left: var(--gutter); bottom: 15px; font-size: 17px; }
+  .lj-caption small { font-size: 12px; }
+  .lj-robe { width: min(33%, 16svh); left: 54%; bottom: 14%; }
+  .lj-rock { width: 94%; height: 60%; bottom: -11%; left: 5%; }
+  .lj-cloud { bottom: 2%; }
+  .lj-relic, .lj-ding, .lj-reflection, .lj-frost { height: 81%; top: 54%; }
+  .lj-ripples { bottom: 20%; }
+  .lj-ways { padding: 4px 2vw max(8px, env(safe-area-inset-bottom)); background: #102f32; }
+  .lj-ways button { font-size: .8125rem; gap: 3px; padding: 5px 1px; letter-spacing: 0; }
+  .lj-ways svg { width: 24px; height: 24px; }
+  .lj-paper { padding-top: 4px; box-shadow: 0 -8px 20px #05172028; }
+  .lj-paper::before { inset: -7px 0 99%; clip-path: polygon(0 56%, 24% 29%, 40% 51%, 54% 9%, 76% 41%, 87% 23%, 100% 35%, 100% 100%, 0 100%); }
+  .lj-paper::after { display: none; }
+  .paper-scroll { padding-bottom: 6px; }
+  .paper-scroll > article { padding-block: 10px 8px; }
+  .lj-rail, .lj-paper > footer, .lj-rail button { font-size: .8125rem; }
+  .lj-mark { font-size: .9375rem; }
+  .lujin h1 { margin: 6px 0 12px; }
+  .lj-lead, .lujin { font-size: 1.0625rem; line-height: 1.68; }
+  .lujin p:not(.lj-mark) { margin-block: 9px; }
+  .lj-register { margin-top: 15px; }
+  .lujin .lj-line, .lujin .lj-fold { min-height: 45px; font-size: .9375rem; padding-block: 7px; }
+  .lj-acts { margin-top: 14px; gap: 10px; }
+  .lj-acts > button { padding-inline: 6px; }
+  .lj-cadence { margin-block: 12px; }
+  .lj-sheet h2 { font-size: 1.5rem; }
+}
+@media (max-width: 360px) {
+  .lujin { --gutter: 5.9vw; }
+  .lj-ways { gap: 4px; padding-inline: 1.8vw; }
+  .lujin .lj-ink { padding-inline: 10px; }
+  .lj-acts { gap: 8px; }
+  .lj-acts > button { font-size: 1rem; }
+  .lj-sheet header { padding-top: 19px; }
+}
+@media (max-height: 540px) and (min-width: 641px) {
+  .lujin { --gutter: 23px; grid-template-columns: minmax(0, 1fr) 47vw; }
+  .lj-brand { left: max(16px, env(safe-area-inset-left)); right: 14px; top: max(5px, env(safe-area-inset-top)); }
+  .lj-brand > span { font-size: 18px; gap: 8px; }
+  .lj-brand i { font-size: 12px; }
+  .lj-caption { bottom: 19%; font-size: 16px; }
+  .lj-caption small { font-size: 12px; }
+  .lj-ways { padding: 3px 1.8vw max(9px, env(safe-area-inset-bottom)); }
+  .lj-ways button { font-size: .8125rem; padding: 4px 1px; gap: 2px; letter-spacing: 0; }
+  .lj-ways svg { width: 22px; height: 22px; }
+  .lj-robe { bottom: 20%; width: min(31%, 38vh); }
+  .lj-paper { padding-top: 3px; }
+  .paper-scroll { padding-bottom: 7px; }
+  .paper-scroll > article { padding-block: 8px 15px; }
+  .lujin h1 { font-size: 1.875rem; margin-block: 5px 9px; }
+  .lj-lead { font-size: 1.0625rem; line-height: 1.65; }
+  .lj-acts { margin-top: 14px; }
+  .lujin .lj-line { min-height: 44px; padding-block: 6px; }
+  .lj-sheet header { padding-top: 12px; padding-bottom: 5px; align-items: center; }
+  .lj-sheet header > div { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .lj-sheet small { margin: 0; }
+  .lj-sheet h2 { font-size: 1.375rem; }
+  .lj-sheet .lj-acts { padding-block: 7px 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lujin *, .lujin *::before, .lujin *::after { animation: none !important; transition: none !important; }
+}
+.lj-still *, .lj-still *::before, .lj-still *::after { animation: none !important; transition: none !important; }
+
+.lujin button:disabled { opacity: .72; cursor: wait; }
+@media (max-width: 640px) and (max-height: 655px) {
+  .lujin { grid-template-rows: clamp(145px, 27svh, 176px) minmax(0, 1fr) auto; }
+  .lj-brand { top: max(4px, env(safe-area-inset-top)); }
+  .lj-caption { bottom: 8px; font-size: 15px; }
+  .lj-caption small { line-height: 1.35; }
+  .lj-paper { padding-top: 0; }
+  .paper-scroll > article { padding-block: 4px 11px; }
+  .lj-register { margin-top: 9px; }
+  .lujin h1 { margin-block: 3px 7px; font-size: 1.8rem; }
+  .lj-lead { line-height: 1.55; }
+  .lj-acts { margin-top: 10px; }
+  .lj-rail:not(:has(button)) { min-height: 35px; }
+}
+
+.lj-ways button:disabled { opacity: .56; cursor: not-allowed; text-decoration: none; }
+@media (max-width: 800px) and (orientation: portrait), (max-width: 640px), (max-height: 540px) {
+  .lj-paper { grid-template: "label reset" auto "chapter chapter" minmax(0, 1fr) / minmax(0, 1fr) auto; }
+  .lj-paper > div.lj-rail { grid-area: label; padding-right: 16px; }
+  .lj-paper > footer.lj-rail { grid-area: reset; padding-left: 0; margin-bottom: 0; }
+  .lj-paper > footer.lj-rail > span { display: none; }
+  .lj-paper > footer.lj-rail button span { display: none; }
+  .lujin[data-storage=memory] .lj-paper > div.lj-rail > span::before { content: "临时 ／ "; }
+  .paper-scroll { grid-area: chapter; }
+}
+@container (width < 16rem) {
+  .lj-paper > div.lj-rail > span::before { display: none; }
+  .lj-paper > .lj-rail { font-size: .75rem; letter-spacing: 0; }
+  .lj-rail button { font-size: .75rem; }
+}
+@media (max-height: 655px) {
+  .lujin[data-page=play] .lj-mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lujin[data-page=play] .lj-hit { margin-block: 4px; }
+  .lujin .lj-gauge .lj-line { padding: 2px 0; min-height: 30px; }
+  .lj-gauge meter { margin-bottom: 4px; }
+  .lj-track { margin-top: 5px; }
+  .lujin[data-page=play] .lj-acts { margin-top: 5px; }
+}
