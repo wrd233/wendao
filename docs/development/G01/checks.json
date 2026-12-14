@@ -1,0 +1,220 @@
+{
+  "status": "passed",
+  "ref": "feat/sect-rts-mvp",
+  "commit": "0594762c35dcd608847ddedffdb4f5aaa812ebb7",
+  "tree": "c84424f4e4c7720375adc70a0f6d66268acb7404",
+  "srcTree": "fc69345fd6ba6930e1c67c10663aebab592eb528",
+  "lockSHA256": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be",
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "git": "git version 2.56.1",
+  "commands": [
+    {
+      "command": "npm ci",
+      "code": 0,
+      "ms": 3177
+    },
+    {
+      "command": "npm run typecheck",
+      "code": 0,
+      "ms": 16615
+    },
+    {
+      "command": "npm run test",
+      "code": 0,
+      "ms": 14523,
+      "files": 55,
+      "tests": 449
+    },
+    {
+      "command": "npm run build",
+      "code": 0,
+      "ms": 27241,
+      "largeChunkWarning": true
+    }
+  ],
+  "typescript": "5.9.3",
+  "vite": "6.4.6",
+  "vitest": "5.1.2",
+  "react": "19.3.1",
+  "dist": {
+    "files": 79,
+    "bytes": 10387277,
+    "manifestSHA256": "bf23e42b98fad7804da62cba135dece07f07a545e2fa59c2909a8da40fc36730",
+    "indexSHA256": "ae0fb19ae8b75db9aa8f0ff3e2257c741a37950e8212bac905d82699fcb704c4"
+  },
+  "regression": {
+    "cases": "cases.json",
+    "inventory": "keys.csv",
+    "cleanRuns": 2,
+    "identical": true,
+    "observedSHA256": "effd2bd3d34d3566e1576b841ad99c92cdb144693c925f5ecd01cedf685e5798",
+    "keysSHA256": "a3bfd4d9571e3bd2f17ace483794c66035599ed37ee16a3aef9410e4993b93c3",
+    "comparison": {
+      "decimalToleranceAbs": 1e-8,
+      "integerExact": true
+    },
+    "negative": {
+      "field": "behavior.qi.tick100x100ms",
+      "delta": 1,
+      "exit": 1,
+      "mismatch": "Error: Mismatch behavior.qi.tick100x100ms: expected 96.25167853872858, observed 95.25167853872858",
+      "restoredExit": 0
+    },
+    "cold": {
+      "sha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "schema": 21,
+      "stones": 97531,
+      "id": "relic_cloud_sword",
+      "disciple": "问叶",
+      "readAfterRestart": true,
+      "byteIdentical": true
+    }
+  },
+  "playwright": "1.62.1",
+  "browserSource": "@sparticuz/chromium@143.0.4",
+  "browser": {
+    "chromium": "143.0.7499.0",
+    "visits": [
+      {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "emptyAtBoot": true,
+        "before": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000000,
+          "qi": 20,
+          "stones": 75,
+          "meditate": null,
+          "shake": true
+        },
+        "afterClick": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000000,
+          "qi": 30.535234995422,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": true
+        },
+        "persisted": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000350,
+          "qi": 32.79278535158386,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": false
+        },
+        "reloaded": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000350,
+          "qi": 32.79278535158386,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": false
+        },
+        "screenshot": {
+          "filename": "classic-390.png",
+          "sha256": "6c6d1818eadc161db1e43ab9b8c0905dd9d25d5f9da7157bb75a9769633fd1ea"
+        }
+      },
+      {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "emptyAtBoot": true,
+        "before": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000000,
+          "qi": 20,
+          "stones": 75,
+          "meditate": null,
+          "shake": true
+        },
+        "afterClick": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000000,
+          "qi": 30.535234995422,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": true
+        },
+        "persisted": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000350,
+          "qi": 32.79278535158386,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": false
+        },
+        "reloaded": {
+          "schema": 21,
+          "realm": 0,
+          "lastSavedAt": 1790000000350,
+          "qi": 32.79278535158386,
+          "stones": 83,
+          "meditate": "claimed",
+          "shake": false
+        },
+        "screenshot": {
+          "filename": "classic-1280.png",
+          "sha256": "45af26cac45cbdb4aa1393b44cd5b6228fef1ce97e672d62a4bdadb6dc04fffe"
+        }
+      }
+    ],
+    "recovery": {
+      "originalSha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "exportedSha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "damagedSha256": "b6bd40760756e4b023c9cfd8d7c852d87351e859ec03ab7546c3125766583bbd",
+      "invalidCopyPreserved": true,
+      "restoredSha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "restartInputSha256": "a55e3d10e72673b27320bf13d41a1ba3de662560e6a44f1bed2ffce21c54ac46",
+      "clipboard": "denied",
+      "expected": {
+        "schema": 21,
+        "realm": 10,
+        "stones": 97531,
+        "copies": 1,
+        "worn": false,
+        "inherited": false,
+        "selected": false,
+        "holder": "relic_cloud_sword",
+        "disciple": "问叶"
+      },
+      "afterRestart": {
+        "schema": 21,
+        "realm": 10,
+        "stones": 97531,
+        "copies": 1,
+        "worn": false,
+        "inherited": false,
+        "selected": false,
+        "holder": "relic_cloud_sword",
+        "disciple": "问叶"
+      },
+      "screenshot": {
+        "filename": "restored.png",
+        "sha256": "b4dbe846771f5ed95e7c713bbc46759ba42d54e2ceffd2c7eddd76dd3d0575e5"
+      }
+    },
+    "console": {
+      "warnings": {
+        "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details.": 7
+      },
+      "errors": [],
+      "otherMessages": 0
+    }
+  },
+  "elapsedMs": 89053
+}
