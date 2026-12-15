@@ -1,0 +1,296 @@
+[
+  {
+    "mapId": "jade_spring",
+    "tick": 3190,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 16
+  },
+  {
+    "mapId": "ember_valley",
+    "tick": 2065,
+    "result": "enemy",
+    "faith": 133.24999999999758,
+    "nodes": 17
+  },
+  {
+    "mapId": "bamboo_glen",
+    "tick": 2472,
+    "result": "enemy",
+    "faith": 153.59999999999712,
+    "nodes": 18
+  },
+  {
+    "mapId": "misty_ford",
+    "tick": 3500,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 17
+  },
+  {
+    "mapId": "dragon_crown",
+    "tick": 2501,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 20
+  },
+  {
+    "mapId": "eastern_tide",
+    "tick": 3128,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 21
+  },
+  {
+    "mapId": "western_gold",
+    "tick": 2345,
+    "result": "enemy",
+    "faith": 147.24999999999727,
+    "nodes": 20
+  },
+  {
+    "mapId": "vermilion_steppe",
+    "tick": 2010,
+    "result": "enemy",
+    "faith": 94.49999999999767,
+    "nodes": 19
+  },
+  {
+    "mapId": "cloud_seat",
+    "tick": 4287,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 23
+  },
+  {
+    "mapId": "thunder_ridge",
+    "tick": 2261,
+    "result": "enemy",
+    "faith": 143.04999999999737,
+    "nodes": 24
+  },
+  {
+    "mapId": "nine_horizons",
+    "tick": 3208,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 25
+  },
+  {
+    "mapId": "emerald_abyss",
+    "tick": 4379,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 24
+  },
+  {
+    "mapId": "broken_tide",
+    "tick": 3137,
+    "result": "rival",
+    "faith": 155,
+    "nodes": 26
+  },
+  {
+    "mapId": "sword_grave_rift",
+    "tick": 1877,
+    "result": "enemy",
+    "faith": 123.8499999999978,
+    "nodes": 26
+  },
+  {
+    "mapId": "nether_crossroads",
+    "tick": 5699,
+    "result": "rival",
+    "faith": 133.94999999999936,
+    "nodes": 27
+  },
+  {
+    "mapId": "taixuan_apex",
+    "tick": 2712,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 30
+  },
+  {
+    "mapId": "chixiao_1",
+    "tick": 1588,
+    "result": "enemy",
+    "faith": 109.39999999999814,
+    "nodes": 18
+  },
+  {
+    "mapId": "chixiao_2",
+    "tick": 1800,
+    "result": "enemy",
+    "faith": 101.9999999999979,
+    "nodes": 22
+  },
+  {
+    "mapId": "chixiao_3",
+    "tick": 2008,
+    "result": "enemy",
+    "faith": 112.39999999999765,
+    "nodes": 25
+  },
+  {
+    "mapId": "houtu_1",
+    "tick": 2615,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 19
+  },
+  {
+    "mapId": "houtu_2",
+    "tick": 2202,
+    "result": "enemy",
+    "faith": 140.09999999999744,
+    "nodes": 23
+  },
+  {
+    "mapId": "houtu_3",
+    "tick": 2095,
+    "result": "enemy",
+    "faith": 134.74999999999756,
+    "nodes": 26
+  },
+  {
+    "mapId": "qinglan_1",
+    "tick": 2497,
+    "result": "enemy",
+    "faith": 154.8499999999971,
+    "nodes": 20
+  },
+  {
+    "mapId": "qinglan_2",
+    "tick": 1383,
+    "result": "enemy",
+    "faith": 99.14999999999837,
+    "nodes": 23
+  },
+  {
+    "mapId": "qinglan_3",
+    "tick": 1594,
+    "result": "enemy",
+    "faith": 109.69999999999813,
+    "nodes": 27
+  },
+  {
+    "mapId": "guichao_1",
+    "tick": 2424,
+    "result": "enemy",
+    "faith": 151.19999999999717,
+    "nodes": 20
+  },
+  {
+    "mapId": "guichao_2",
+    "tick": 2507,
+    "result": "enemy",
+    "faith": 125.3499999999971,
+    "nodes": 24
+  },
+  {
+    "mapId": "guichao_3",
+    "tick": 3068,
+    "result": "enemy",
+    "faith": 153.39999999999645,
+    "nodes": 27
+  },
+  {
+    "mapId": "yaowang_1",
+    "tick": 3646,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 20
+  },
+  {
+    "mapId": "yaowang_2",
+    "tick": 4144,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 24
+  },
+  {
+    "mapId": "yaowang_3",
+    "tick": 3413,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 27
+  },
+  {
+    "mapId": "youming_1",
+    "tick": 3530,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 22
+  },
+  {
+    "mapId": "youming_2",
+    "tick": 2869,
+    "result": "enemy",
+    "faith": 143.4499999999967,
+    "nodes": 25
+  },
+  {
+    "mapId": "youming_3",
+    "tick": 3990,
+    "result": "enemy",
+    "faith": 135.99999999999915,
+    "nodes": 28
+  },
+  {
+    "mapId": "taixuan_1",
+    "tick": 2310,
+    "result": "enemy",
+    "faith": 145.49999999999733,
+    "nodes": 24
+  },
+  {
+    "mapId": "taixuan_2",
+    "tick": 1760,
+    "result": "enemy",
+    "faith": 117.99999999999795,
+    "nodes": 27
+  },
+  {
+    "mapId": "taixuan_3",
+    "tick": 8617,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 30
+  },
+  {
+    "mapId": "drill_flank",
+    "tick": 1750,
+    "result": "enemy",
+    "faith": 87.4999999999985,
+    "nodes": 11
+  },
+  {
+    "mapId": "drill_forge",
+    "tick": 2250,
+    "result": "enemy",
+    "faith": 112.49999999999793,
+    "nodes": 13
+  },
+  {
+    "mapId": "drill_recapture",
+    "tick": 1500,
+    "result": "enemy",
+    "faith": 119.99999999999754,
+    "nodes": 13
+  },
+  {
+    "mapId": "drill_lament",
+    "tick": 2000,
+    "result": "enemy",
+    "faith": 155,
+    "nodes": 13
+  },
+  {
+    "mapId": "drill_rush_punish",
+    "tick": 1750,
+    "result": "enemy",
+    "faith": 132.49999999999727,
+    "nodes": 12
+  }
+]
