@@ -39,6 +39,8 @@ import { formatNumber } from '../../utils/format';
 import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { InkSheet } from '../modals/InkSheet';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import { JourneyVignette } from '../world/JourneyVignette';
+import '../world/worldPanels.css';
 
 type ArenaMasterEntry = (typeof ARENA_MASTERS)[number];
 
@@ -97,7 +99,7 @@ interface ActiveGauntletState {
   finished: 'victory' | 'defeat' | null;
 }
 
-export function ArenaPanel() {
+export function ArenaPanel({ opponentId }: { opponentId?: MasterId }) {
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const realmIndex = useGameStore((s) => s.realmIndex);
   const ascensionCount = useGameStore((s) => s.ascensionCount);
@@ -126,10 +128,13 @@ export function ArenaPanel() {
     [defeatedSet, tierState],
   );
 
+  // Seed the invitation once. Returning to the board or changing tier must not
+  // be overridden by a route pick that has already been honoured.
+  const invitation = (opponentId && ARENA_MASTER_MAP[opponentId]) || nextUndefeated;
   const [mode, setMode] = useState<'ladder' | 'gauntlet'>('ladder');
-  const [tierTab, setTierTab] = useState<ArenaTierId>(() => nextUndefeated.tier);
+  const [tierTab, setTierTab] = useState<ArenaTierId>(() => invitation.tier);
   const [gauntletMode, setGauntletMode] = useState<GauntletMode>('five');
-  const [selectedId, setSelectedId] = useState<MasterId>(() => nextUndefeated.id);
+  const [selectedId, setSelectedId] = useState<MasterId>(() => invitation.id);
   const [selectedPacts, setSelectedPacts] = useState<ArenaPactId[]>([]);
   const [activeDuel, setActiveDuel] = useState<ActiveDuelState | null>(null);
   const [activeGauntlet, setActiveGauntlet] = useState<ActiveGauntletState | null>(null);
@@ -236,7 +241,7 @@ export function ArenaPanel() {
   const statusBar = (
     <>
       <span className={`ink-tag num-tabular ${standings.playerRank <= MORTAL_MASTERS.length ? 'ink-tag-gold' : ''}`}>
-        榜位 第 {standings.playerRank} 席
+        <span className="arena-rank-prefix">榜位</span> 第{standings.playerRank}席
       </span>
       <span className="ink-tag num-tabular">威望 +{standings.prestige}</span>
       {pendingPicks > 0 && !activeDuel && !activeGauntlet && (
@@ -298,7 +303,7 @@ export function ArenaPanel() {
               </div>
               {isEndless && (
                 <button type="button" className="ink-action" onClick={exitGauntlet}>
-                  见好就收 · 结算第 {view.stage} 轮悬赏
+                  收剑 · 领第 {view.stage} 轮悬赏
                 </button>
               )}
             </div>
@@ -322,7 +327,7 @@ export function ArenaPanel() {
               victoryHeadline={view.result === 'victory' ? '五战定鼎 · 群英伏首' : `第 ${stage + 1} 轮告捷`}
               victorySubline={view.result === 'victory' ? '连破五位当世天骄，独占擂首！' : '气血与神通怒气已承接。'}
               victoryBadges={clearBadges}
-              defeatTip={isEndless && view.stage > 0 ? `无尽攀榜止步第 ${view.stage + 1} 轮，已结算前 ${view.stage} 轮阶梯悬赏！` : '连斩考验续航与临场悟道签搭配，可先配护盾/回血签再冲高轮！'}
+              defeatTip={isEndless && view.stage > 0 ? `无尽攀榜止步第 ${view.stage + 1} 轮，前 ${view.stage} 轮悬赏已入囊。` : '连战不易，不妨先择护体、回春之签。'}
               primaryVictoryAction={
                 view.result === 'victory'
                   ? { label: '开启天机择宝', onClick: () => { exitGauntlet(); openSheet('shell:curated'); } }
@@ -423,7 +428,7 @@ export function ArenaPanel() {
       tools={
         <div className="arena-mode-tabs" role="group" aria-label="切换论道模式">
           <button type="button" className="ink-action" aria-pressed={mode === 'ladder'} onClick={() => setMode('ladder')}>
-            江湖三榜
+            论道群榜
           </button>
           <button type="button" className="ink-action" aria-pressed={mode === 'gauntlet'} onClick={() => setMode('gauntlet')}>
             <Swords size={13} aria-hidden="true" />论道连斩
@@ -453,7 +458,7 @@ export function ArenaPanel() {
       )}
       {mode === 'gauntlet' ? (
         <div className="arena-gauntlet-stage" data-local-scroll>
-          <article className="arena-focus-card arena-gauntlet-card">
+          <article className="arena-focus-card arena-gauntlet-card" data-local-scroll>
             <div className="arena-focus-head">
               <div className="arena-rank-seal" aria-hidden="true">
                 <span>{gauntletMode === 'five' ? '五' : '无'}</span>
@@ -475,10 +480,10 @@ export function ArenaPanel() {
 
             <div className="v9-tier-bar" role="group" aria-label="选择连斩模式">
               <button type="button" className="gear-filter-pill" aria-pressed={gauntletMode === 'five'} onClick={() => setGauntletMode('five')}>
-                五轮定鼎（首通重赏）
+                五轮定鼎 · 首通重赏
               </button>
               <button type="button" className="gear-filter-pill" aria-pressed={gauntletMode === 'endless'} onClick={() => setGauntletMode('endless')}>
-                无尽攀榜（按轮阶梯悬赏）
+                无尽攀榜 · 逐轮领赏
               </button>
             </div>
 
@@ -524,84 +529,90 @@ export function ArenaPanel() {
         </div>
       ) : (
         <div className="arena-hub-layout">
-          <article className={`arena-focus-card ${selectedDefeated ? 'is-defeated' : 'is-target'}`}>
-            <div className="arena-focus-head">
-              <div className="arena-rank-seal" aria-hidden="true">
-                <span>{selectedMaster.tier === 'xian' ? '仙' : '第'}</span>
-                <strong className="num-tabular">{selectedRank}</strong>
-                <span>{selectedMaster.tier === 'xian' ? '绝' : '席'}</span>
-              </div>
-              <div className="arena-focus-title">
-                <div className="arena-focus-badges">
-                  <span className="ink-tag ink-tag-gold">{selectedTierInfo.name} · {selectedRealm.name}</span>
-                  <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
-                  {selectedMaster.forceAwakening && <span className="ink-tag ink-tag-gold">二阶真身</span>}
-                  {crowned && <span className="ink-tag ink-tag-gold">问鼎称雄印</span>}
-                  {pactBest > 0 && <span className="ink-tag ink-tag-gold">血契金印 {pactBest}/4</span>}
+          <article className={`arena-focus-card arena-invitation ${selectedDefeated ? 'is-defeated' : 'is-target'}`}>
+            <div className="arena-invitation-scroll" data-local-scroll key={selectedMaster.id}>
+              <div className="arena-focus-head">
+                <JourneyVignette scene="duel"/>
+                <div className="arena-rank-seal" aria-hidden="true">
+                  <span>{selectedMaster.tier === 'xian' ? '仙' : '第'}</span>
+                  <strong className="num-tabular">{selectedRank}</strong>
+                  <span>{selectedMaster.tier === 'xian' ? '绝' : '席'}</span>
                 </div>
-                <h3>
-                  {selectedMaster.name}
-                  <small>{selectedMaster.title}</small>
-                </h3>
+                <div className="arena-focus-title">
+                  <div className="arena-focus-badges">
+                    <span className="ink-tag ink-tag-gold">{selectedTierInfo.name} · {selectedRealm.name}</span>
+                    <span className="ink-tag">{ARCHETYPE_LABEL[selectedMaster.style]}</span>
+                    {selectedDefeated && <span className="arena-defeated-stamp">{crownRequired && !crowned ? '切磋已胜' : '本世已胜'}</span>}
+                    {selectedMaster.forceAwakening && <span className="ink-tag ink-tag-gold">二阶真身</span>}
+                    {crowned && <span className="ink-tag ink-tag-gold">问鼎称雄印</span>}
+                    {pactBest > 0 && <span className="ink-tag ink-tag-gold">血契金印 {pactBest}/4</span>}
+                  </div>
+                  <h3>
+                    {selectedMaster.name}
+                    <small>{selectedMaster.title}</small>
+                  </h3>
+                </div>
               </div>
-              {selectedDefeated && <span className="arena-defeated-stamp">{crownRequired && !crowned ? '切磋已胜' : '本世已胜'}</span>}
-            </div>
 
-            {selectedPressure.tier > 0 && (
-              <div className="arena-pressure-banner">
-                <DaoPressureBadge pressure={selectedPressure} showHint />
-              </div>
-            )}
+              {selectedPressure.tier > 0 && (
+                <div className="arena-pressure-banner">
+                  <DaoPressureBadge pressure={selectedPressure} showHint />
+                </div>
+              )}
 
-            <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
+              <blockquote className="arena-taunt-quote">「{selectedPressure.taunt ?? selectedMaster.openingLine}」</blockquote>
 
-            <div className="arena-section-block">
-              <span className="arena-block-label"><ShieldAlert size={13} aria-hidden="true" />成名险招</span>
-              <div className="arena-pattern-tags">
-                {selectedMaster.patterns.map((pattern) => (
-                  <span key={pattern} className={`arena-pattern-chip ${patternTone(pattern)}`}>
-                    {DUEL_PATTERN_LABEL[pattern]}
+              {(selectedTerms.stones > 0 || selectedTerms.tokens > 0 || selectedTerms.reforgeStones > 0 || selectedPrizes.length > 0) ? (
+                <div className="arena-section-block arena-prize-block">
+                  <span className="arena-block-label">
+                    <Trophy size={13} aria-hidden="true" />
+                    {selectedTerms.newCrown ? '问鼎封赏' : selectedTerms.fullReward ? '本世首胜' : activePacts.length ? '破契加赏' : '切磋赏赐'}
                   </span>
-                ))}
-              </div>
-            </div>
+                  <div className="arena-prize-grid num-tabular">
+                    {selectedTerms.stones > 0 && <span className="arena-prize-pill is-life-ready">
+                      <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedTerms.stones)}
+                    </span>}
+                    {selectedTerms.tokens > 0 && <span className="arena-prize-pill is-life-ready">
+                      <Sparkles size={13} aria-hidden="true" />寻仙令 +{selectedTerms.tokens}
+                    </span>}
+                    {selectedTerms.reforgeStones > 0 && <span className="arena-prize-pill is-life-ready">
+                      <Sparkles size={13} aria-hidden="true" />洗练石 +{selectedTerms.reforgeStones}
+                    </span>}
+                    <span className={`arena-prize-pill ${selectedHistoricalVictory ? 'is-archived' : ''}`}>
+                      <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '历世威望已录' : `永久威望 +${PRESTIGE_PER_MASTER}`}
+                    </span>
+                    {selectedTerms.fullReward && <span className="arena-prize-pill is-featured">天机择宝</span>}
+                    {selectedPrizes.map((prize) => (
+                      <span key={prize} className="arena-prize-pill is-featured">
+                        <Sparkles size={13} aria-hidden="true" />{prize}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="arena-replay-note"><Award size={15} aria-hidden="true"/>本世胜赏已领 · 再战只论高下</p>
+              )}
 
-            {crownRequired && !crowned && <p className="progression-whisper">携至少一条论道血契取胜，可落问鼎称雄印并领厚赏。</p>}
-            {canUsePacts && selectedUnlocked && (
               <div className="arena-section-block">
-                <button type="button" className="ink-action" onClick={() => openSheet('arena:pacts')}>
-                  <Flame size={13} aria-hidden="true" />论道血契 · {activePacts.length} 条已选
-                </button>
+                <span className="arena-block-label"><ShieldAlert size={13} aria-hidden="true" />成名险招</span>
+                <div className="arena-pattern-tags">
+                  {selectedMaster.patterns.map((pattern) => (
+                    <span key={pattern} className={`arena-pattern-chip ${patternTone(pattern)}`}>
+                      {DUEL_PATTERN_LABEL[pattern]}
+                    </span>
+                  ))}
+                </div>
               </div>
-            )}
 
-            {(selectedTerms.stones > 0 || selectedTerms.tokens > 0 || selectedPrizes.length > 0) &&
-            <div className="arena-section-block arena-prize-block">
-              <span className="arena-block-label">
-                <Trophy size={13} aria-hidden="true" />
-                {selectedTerms.newCrown ? '问鼎封赏' : crownRequired && !activePacts.length ? '切磋赏赐' : '论道赏赐'}
-              </span>
-              <div className="arena-prize-grid num-tabular">
-                {selectedTerms.stones > 0 && <span className="arena-prize-pill is-life-ready">
-                  <Gem size={13} aria-hidden="true" />灵石 +{formatNumber(selectedTerms.stones)}
-                </span>}
-                {selectedTerms.tokens > 0 && <span className="arena-prize-pill is-life-ready">
-                  <Sparkles size={13} aria-hidden="true" />寻仙令 +{selectedTerms.tokens}
-                </span>}
-                {selectedTerms.reforgeStones > 0 && <span className="arena-prize-pill is-life-ready">
-                  <Sparkles size={13} aria-hidden="true" />洗练石 +{selectedTerms.reforgeStones}
-                </span>}
-                <span className={`arena-prize-pill ${selectedHistoricalVictory ? 'is-archived' : ''}`}>
-                  <Award size={13} aria-hidden="true" />{selectedHistoricalVictory ? '历世威望已录' : `永久威望 +${PRESTIGE_PER_MASTER}`}
-                </span>
-                {selectedPrizes.map((prize) => (
-                  <span key={prize} className="arena-prize-pill is-featured">
-                    <Sparkles size={13} aria-hidden="true" />{prize}
-                  </span>
-                ))}
-              </div>
-            </div>}
-
+              {crownRequired && !crowned && <p className="progression-whisper">携至少一条论道血契取胜，可落问鼎称雄印并领厚赏。</p>}
+              {canUsePacts && selectedUnlocked && (
+                <div className="arena-section-block">
+                  <button type="button" className="ink-action" onClick={() => openSheet('arena:pacts')}>
+                    <Flame size={13} aria-hidden="true" />论道血契 · {activePacts.length} 条已选
+                  </button>
+                </div>
+              )}
+            </div>
             <div className="arena-cta-bar">
               <button
                 type="button"
@@ -648,14 +659,14 @@ export function ArenaPanel() {
                   );
                 })}
               </div>
-              <span className="num-tabular">{tierMasters.filter(({ id }) => defeatedSet.has(id)).length}/{tierMasters.length}</span>
+              <span className="num-tabular">已胜 {tierMasters.filter(({ id }) => defeatedSet.has(id)).length}/{tierMasters.length}</span>
             </div>
             {!arenaTierUnlocked(tierState, tierTab) && (
-              <p className="v9-depth-note" style={{ padding: '0 .5rem' }}>
+              <p className="v9-depth-note arena-roster-note">
                 {ARENA_TIERS.find((t) => t.id === tierTab)?.unlockHint}
               </p>
             )}
-            <div className="arena-roster-list" data-local-scroll>
+            <div key={tierTab} className="arena-roster-list" data-local-scroll>
               {tierMasters.map((master) => {
                 const isDefeated = defeatedSet.has(master.id);
                 const isSelected = master.id === selectedMaster.id;
@@ -671,12 +682,13 @@ export function ArenaPanel() {
                 return (
                   <button
                     key={master.id}
+                    data-arena-id={master.id}
                     type="button"
                     className={`arena-roster-row ${isSelected ? 'is-selected' : ''} ${isDefeated ? 'is-defeated' : ''}`}
                     onClick={() => { setSelectedId(master.id); setSelectedPacts([]); }}
                     aria-current={isSelected ? 'true' : undefined}
                   >
-                    <span className="arena-roster-rank num-tabular">{master.tier === 'xian' ? `仙${rank}` : `#${rank}`}</span>
+                    <span className="arena-roster-rank num-tabular">{master.tier === 'xian' ? `仙${rank}` : `第${rank}`}</span>
                     <div className="arena-roster-copy">
                       <div className="arena-roster-name-line">
                         <strong>{master.name}</strong>

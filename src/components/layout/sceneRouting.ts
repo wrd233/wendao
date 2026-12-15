@@ -1,4 +1,6 @@
 import { ODDITY_SLOT_INDEX } from '../../data/bazaar';
+import type { MasterId } from '../../data/arena';
+import type { SchoolId } from '../../data/schools';
 import { HERB_MAP } from '../../data/herbs';
 import { MAIN_QUEST, type MainQuestId, type StoryGoal } from '../../data/mainQuest';
 import { PILL_MAP } from '../../data/pills';
@@ -20,6 +22,14 @@ import type { DaoClue, GameState, SingularityId, SystemId } from '../../types/ga
 
 export { sheetForGuide, sheetBelongsToScene, type SceneSheet } from './sheetRouting';
 export type SideMetric = (typeof SIDE_QUESTS)[number]['metric'];
+
+/** A visit remembers its origin only in the shell. Neither the map nor a
+ * landmark is a new saved SystemId; quest routing stays independent. */
+export type WorldRoute =
+  | { system: 'sect'; sheet?: `sect:${string}` }
+  | { system: 'clones'; sheet?: 'clones:letters' | `clones:job:${number}` }
+  | { system: 'school'; schoolId?: SchoolId }
+  | { system: 'arena'; opponentId?: MasterId };
 
 const guide = (system: SystemId, anchor: string, hint: string, stepHint: string): QuestRoute => ({
   system, anchor, hint, stepHint,

@@ -1,0 +1,2173 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "started": "2026-12-15T14:48:39.260Z",
+  "night": 1798471800000,
+  "playwright": "1.62.1",
+  "indexSHA256": "d8c02bd342927059585a8af9fc0fe7b2b4ebc73b5a2380dafc4cc395d3218b32",
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "input": "mouse",
+      "screens": [
+        {
+          "name": "desktop-hub.jpg",
+          "sha256": "2ebeaef6db049c1aab43ab01675c491b1699a2f80ed4c20560cf40cf77c19918",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hit": 1,
+          "min": [
+            88.4,
+            52.8
+          ]
+        },
+        {
+          "name": "desktop-opening.jpg",
+          "sha256": "8a8ff1e83b80d05d3e556a78602154a66155189aa94d2edcd8dc8af431dae13f"
+        },
+        {
+          "name": "desktop-map-all.jpg",
+          "sha256": "22a62c8e6764f67b2aa6e1fb4780ec25efee591d9990167b65bd736045647b16",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:baicao",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-map-sect.jpg",
+          "sha256": "f156f3da4c148e896eaaa64241446346d2b3e059f1ce9ee23dfc63d8d29b3d2d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "vein:jade_spring",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-map-school.jpg",
+          "sha256": "d3499245ee56093eb6f7e0df40d5895b70540f8913f62d9b1a5f5373f5d4bd7f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:baicao",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-map-clones.jpg",
+          "sha256": "2539301e241f7873cf4246773d09899f1f28662e63e2e23c9604a1e91c912f05",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "clone:0",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-briefing.jpg",
+          "sha256": "a18f26e4ddca47fad0ed5530402cd67ddd5445e9df133b48e1d9f1e021ae9678",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-rts-ready.jpg",
+          "sha256": "bc1a4ca6a024df2bc15939d30b6dfb3ac5dedd2d1f3438a93842a7eda4281aa5",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 30,
+          "hit": 30,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-rts-fight.jpg",
+          "sha256": "f8d03d3574ffc6395d88afa814c01175617c901552dd40ab82426ca5f79c6526",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 30,
+          "hit": 30,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-sect.jpg",
+          "sha256": "1000e89d2f9025fa0562f762a01a70ee13b7d9c45bb0af1c605dd5e6670c1572",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 29,
+          "hit": 29,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-school.jpg",
+          "sha256": "bf86605d4c87af848ed53841d732f8b07216b6b187ea455ad0e0882eb6242808",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-seal.jpg",
+          "sha256": "5e0e2de6978f12af0dc239a9f72e5c782d93b47e8e6421473ceb00e210644458",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-dispatch.jpg",
+          "sha256": "4ee353e762859b96d3f45002310a27aedd2435cf6dd37266953953cd9c8599ac",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-clones.jpg",
+          "sha256": "befb86bb5618cc36b98f3021d418e377487a25388abd40e44b0961484191f592",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hit": 8,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-map-journey.jpg",
+          "sha256": "2076cd4b80dfed4ef7f27938deaa33e81430bd4c0fe149f8ddf82541c502a271",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "covered": false,
+          "marks": 17,
+          "focus": {
+            "point": "clone:0",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-arena.jpg",
+          "sha256": "4981267eefc986d06ddda48d4f0db117d7b1ec0f693b39ab719a7a8a8f4b1f43",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hit": 16,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-duel.jpg",
+          "sha256": "fcec33251bedc25776a3eafe26c54af2c1d1820932700b8b9d60918a6888cc77",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hit": 8,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-victory.jpg",
+          "sha256": "2a4d749bc24bdeea73bea96248284f52a004c697ed09f67f940a883e689aefec",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hit": 2,
+          "min": [
+            104,
+            44
+          ]
+        },
+        {
+          "name": "desktop-gauntlet.jpg",
+          "sha256": "d4e464cd29892e629a5dd593c2b80b922ddc057c8abfb3b67b4fbef9b6ace88c",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 9,
+          "hit": 9,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-map-home.jpg",
+          "sha256": "ada6ca74305edaddf08d0a896ce9a2359da83c8eeac0f559e331672d1d43bfcf",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 28,
+          "hit": 28,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "home",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-roster.jpg",
+          "sha256": "5cdab8db230b5fcc2e73e86de43e97c5fa012d3c27f2b83132e8adde05271e96",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 12,
+          "hit": 12,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-disciple.jpg",
+          "sha256": "798d0e106ebee6272786f753f630bec84a51aeb09759bbe52d4f90f8d02a7b00",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 11,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-map-letters.jpg",
+          "sha256": "dd340f66f9a05cc0ef80d665d8f8279df0dda0493f154f6c77d4561b54146c1f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 27,
+          "hit": 27,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 18,
+          "focus": {
+            "point": "clone:letters",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-letters.jpg",
+          "sha256": "8cd97ac7b360040c83fa843938fc7d4cc10ceb36e31a6c40af431fafdda5521e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 5,
+          "hit": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-auction.jpg",
+          "sha256": "d7fc35d69c67aecdcc5edb8e3bd655c6eb46ae12a17e1757ac26901eab7a2321",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-map-beacon.jpg",
+          "sha256": "ce5ea33e0eb5b2e1abcd30d3cce0517ee8d8f68c17bf503f9a76ae5e4bf8802d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 26,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "vein:jade_spring",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-defense.jpg",
+          "sha256": "7373ee8810682ecfebde78d43c663929f29e23fe2f5faa4c0bcdcdd9986f76f2",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-map-locked.jpg",
+          "sha256": "5ec25f8b376079fc901b53e68cc5b11759e742f64423bf917a1a3ab3455492ca",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 25,
+          "hit": 25,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:xingqiong",
+            "x": 0,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "desktop-guide-clones.jpg",
+          "sha256": "ed6b2115f5b7953de783742f1ab0686f58baffe16da600924d6d9693ad58e5c4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 5,
+          "hit": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-guide-sect.jpg",
+          "sha256": "52e8b663659e79706826ab5f9d6c8892d5441ce1cc3d451392a670f556f1e304",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 29,
+          "hit": 29,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-school-directory.jpg",
+          "sha256": "b7ed9df78b7fec7935cb48afb5a479163056fb8d529ec2b5f3be712483f5f9fd",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 18,
+          "hit": 18,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-school-duel.jpg",
+          "sha256": "a370cf433ed11ec22c2c83d29f8bf0578ae1cb8173afba7d7121c369597fc44b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-school-victory.jpg",
+          "sha256": "0f4a5fea949bbed4d8e083cf1240a5a9ea7e9d0d29963ffadc4c2ff48e46f5fe",
+          "viewport": [
+            1280,
+            800
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hit": 1,
+          "min": [
+            116,
+            44
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "legacy.lamp+book"
+        },
+        {
+          "name": "opening.normal",
+          "duration": "1.5s",
+          "elapsed": 1605
+        },
+        {
+          "name": "lazy",
+          "beforeAssets": [
+            "ChronicleBook-BDLjWZx-.css",
+            "ChronicleBook-eHQkC0pR.js",
+            "StoryHub-DkBxWHDg.js"
+          ],
+          "afterAssets": [
+            "ChronicleBook-BDLjWZx-.css",
+            "ChronicleBook-eHQkC0pR.js",
+            "StoryHub-DkBxWHDg.js",
+            "WorldMapStage-DiGPmcEa.js",
+            "WorldMapStage-GiR3EBr8.css"
+          ]
+        },
+        {
+          "name": "filter.all",
+          "id": "school:baicao",
+          "filter": "all",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 17,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.sect",
+          "id": "vein:jade_spring",
+          "filter": "sect",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 5,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.clones",
+          "id": "clone:0",
+          "filter": "clones",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 3,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pan",
+          "before": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "cycle",
+          "first": "clone:0",
+          "next": "clone:1"
+        },
+        {
+          "name": "rumor",
+          "priority": "school:baicao"
+        },
+        {
+          "name": "filter.sect",
+          "id": "vein:jade_spring",
+          "filter": "sect",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 5,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "sect.rts",
+          "before": "3:30",
+          "after": "3:29"
+        },
+        {
+          "name": "return.vein:jade_spring",
+          "before": {
+            "id": "vein:jade_spring",
+            "filter": "sect",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "vein:jade_spring",
+            "filter": "sect",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "school.seal",
+          "trials": [
+            "baicao_plots",
+            "baicao_recipe",
+            "baicao_pills"
+          ],
+          "seals": [
+            "baicao"
+          ]
+        },
+        {
+          "name": "return.school:baicao",
+          "before": {
+            "id": "school:baicao",
+            "filter": "school",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "school:baicao",
+            "filter": "school",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.clones",
+          "id": "clone:0",
+          "filter": "clones",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 3,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "intro.to-clone-0"
+        },
+        {
+          "name": "clone.job",
+          "before": "idle",
+          "after": "travel"
+        },
+        {
+          "name": "return.clone:0",
+          "before": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 0,
+          "y": 0,
+          "maxX": 0,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "arena.duel",
+          "result": "论道大捷",
+          "won": [
+            "lu_qingsong"
+          ]
+        },
+        {
+          "name": "return.arena",
+          "before": {
+            "id": "arena",
+            "filter": "school",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "arena",
+            "filter": "school",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "reload",
+          "seals": [
+            "baicao"
+          ],
+          "job": "travel",
+          "won": [
+            "lu_qingsong"
+          ]
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "hall.income"
+        },
+        {
+          "name": "hall.disciples"
+        },
+        {
+          "name": "roster",
+          "cardHeight": 106.078125,
+          "glyphWidth": 44,
+          "rank": [
+            3,
+            4
+          ],
+          "disciples": [
+            6,
+            7
+          ]
+        },
+        {
+          "name": "return.home",
+          "before": {
+            "id": "home",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "home",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "mail",
+          "before": [
+            {
+              "serial": 1,
+              "eventId": "robber_pass"
+            },
+            {
+              "serial": 2,
+              "eventId": "moon_ferry"
+            },
+            {
+              "serial": 3,
+              "eventId": "lot_jade"
+            }
+          ],
+          "after": [
+            {
+              "serial": 2,
+              "eventId": "moon_ferry"
+            },
+            {
+              "serial": 3,
+              "eventId": "lot_jade"
+            }
+          ]
+        },
+        {
+          "name": "return.clone:letters",
+          "before": {
+            "id": "clone:letters",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:letters",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "return.vein:jade_spring",
+          "before": {
+            "id": "vein:jade_spring",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          },
+          "after": {
+            "id": "vein:jade_spring",
+            "filter": "all",
+            "x": 0,
+            "y": 0,
+            "maxX": 0,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.skip",
+          "elapsed": 76
+        },
+        {
+          "name": "locked",
+          "preview": "兖州\n星穹古阁\n元婴出窍\n\n一楼灯火，半在星河 · 元婴出窍可往\n\n望山"
+        },
+        {
+          "name": "guide",
+          "quest": "clones",
+          "title": "派两具分身游历与修行 0/2\n将分身派去游历 · 灵石 ×100",
+          "anchor": "clone-job-0"
+        },
+        {
+          "name": "guide",
+          "quest": "sect",
+          "title": "夺下首条灵脉 1/4\n点选玉壶浅脉出征 · 凝露 ×1",
+          "anchor": "sect-node-jade_spring"
+        },
+        {
+          "name": "school.promoted",
+          "school": "baicao",
+          "rank": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "legacy.school.direct"
+        }
+      ],
+      "taps": 84,
+      "reads": 14
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "screens": [
+        {
+          "name": "phone-hub.jpg",
+          "sha256": "9c870017420d81d15217c2734f58f7435d2db6d0030e29e9def4d032e5a2fb8e",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hit": 1,
+          "min": [
+            63,
+            56
+          ]
+        },
+        {
+          "name": "phone-opening.jpg",
+          "sha256": "92f64b6678ffc30008c18d92533d8b2717abfb576c276aed6002cdedf7c7dfdc"
+        },
+        {
+          "name": "phone-map-all.jpg",
+          "sha256": "050b941fe8e39fdc75082927b0c59099340e76d48b32d500796d731463832e28",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:baicao",
+            "x": 555,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-map-sect.jpg",
+          "sha256": "509e4aae0e0d9731e840645ae0a5c2e0d2523389864b2684ed66dcc648ecf651",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 14,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "vein:jade_spring",
+            "x": 586,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-map-school.jpg",
+          "sha256": "5fa0682e45e23c25782dc5f334e1c0d5a8e56ad0eb681d36c0e6273856c20abf",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:baicao",
+            "x": 555,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-map-clones.jpg",
+          "sha256": "4c83d3a048ead17a35f28028e8daad70e2350022f94e9297e2486650ab931692",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 14,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "clone:0",
+            "x": 730,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-briefing.jpg",
+          "sha256": "51adffc7c24ea69f0c9431729c67b3e289866f41845a8b287adc3a7c15fdac73",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-rts-ready.jpg",
+          "sha256": "e57a91c63e5df569f77b50c62e1a74969907191674692e25bc5f3004c35d226e",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 30,
+          "hit": 27,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-rts-fight.jpg",
+          "sha256": "977b05dbd35d09f95f79302458edc7aa12ecad3d53b37b0d0ded37c0d40f4cd2",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 30,
+          "hit": 27,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-sect.jpg",
+          "sha256": "17776900e0285e776299c85a853affd0500ce4e0f0998dee4d40214528bffe88",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 29,
+          "hit": 18,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-school.jpg",
+          "sha256": "343d85a28ed75ef9e904ed2f9c82c04e724b5aa14b2b1b53e076cc0282b47af8",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-seal.jpg",
+          "sha256": "ccaa34cd0a9b00b8da74a8ea19f2315372b0b5256e79628ed07893b73f5031d9",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-dispatch.jpg",
+          "sha256": "72825ab63fdd9fc986e32641054319a24500d83f14770ee05029be9e0a3c8336",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-clones.jpg",
+          "sha256": "299a7243ef5b15f7a0e64f2bea8a89a9a17eb4c1253c341006d89b1da4385d76",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hit": 8,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-map-journey.jpg",
+          "sha256": "22ab39b1ec7d489fdc556ca8c45b45a29970d797fcf28fce3ce4a1e443dd5b4f",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 14,
+          "min": [
+            44,
+            44
+          ],
+          "covered": false,
+          "marks": 17,
+          "focus": {
+            "point": "clone:0",
+            "x": 730,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-arena.jpg",
+          "sha256": "9fe031b9ac0fc44a39ae387364b30173f0b9b28a51c6715fdb4845aaac1cecdd",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hit": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-duel.jpg",
+          "sha256": "06e71763e54b03dd95e3de2b825397655b15f7829672146a07f48cc790ef481c",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hit": 8,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-victory.jpg",
+          "sha256": "c179c08993c685e83629b9f8952a7c4e2c4da9ba524da2f1d254617f84333e4e",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hit": 2,
+          "min": [
+            104,
+            44
+          ]
+        },
+        {
+          "name": "phone-gauntlet.jpg",
+          "sha256": "aeef2f434b289516d0a9f250a4369422b507d2527255fff98bdf7d5cc39bf9cc",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 9,
+          "hit": 9,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-map-home.jpg",
+          "sha256": "688ee847935b8ac73a1932f8ebe6cefbd938058a0e6e5cd19856519cbdc7e510",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 28,
+          "hit": 19,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "home",
+            "x": 365,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-roster.jpg",
+          "sha256": "2c083c48d29405d263f9614cc91e873369072feabb285fe1e9b25aebe1429087",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 12,
+          "hit": 11,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-disciple.jpg",
+          "sha256": "1ba0e055c282cfe88a76a7e085995af4d845d108e9be0d6f7a49772058fe4e9a",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 11,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-map-letters.jpg",
+          "sha256": "cae9b413eea91225695f801d76cdcede824e29bdbc7d4d136d6ff2d31e406647",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 27,
+          "hit": 15,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 18,
+          "focus": {
+            "point": "clone:letters",
+            "x": 694,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-letters.jpg",
+          "sha256": "b6495ddb9abe077ba4326edaf14e507253de9c2bc0005afb55ab745b4d57fd5b",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 5,
+          "hit": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-auction.jpg",
+          "sha256": "6e5100377eca1e8f19e650db44ecb72f1c1b1431babd0216a0824b60ee04d8a6",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-map-beacon.jpg",
+          "sha256": "e226e7025708136aa5f15943de850d1c560a7ba0c9c601edb70953b804c3d437",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 26,
+          "hit": 14,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "vein:jade_spring",
+            "x": 586,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-defense.jpg",
+          "sha256": "3c4d3e2db04e1dfeacf685c1816405262b40a16eacec26921873b3e87073cf73",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hit": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-map-locked.jpg",
+          "sha256": "4de7e7701f8a7bf6203d6d561c31d27b8b155f1fee3185723542af3bdc57882a",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 25,
+          "hit": 13,
+          "min": [
+            44,
+            44
+          ],
+          "marks": 17,
+          "focus": {
+            "point": "school:xingqiong",
+            "x": 727,
+            "y": 0,
+            "shown": true
+          }
+        },
+        {
+          "name": "phone-guide-clones.jpg",
+          "sha256": "d23650247682bf5e31f47cc0dbba429445eedd553879990352beb86da77240e3",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 5,
+          "hit": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-guide-sect.jpg",
+          "sha256": "9afdef2e3984c81f272ac378ead1ae3ce5e594373c012ea3d4e31cbfcd623783",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 29,
+          "hit": 18,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-school-directory.jpg",
+          "sha256": "c73ae48885fd170eac2c87994e93412b97844a4094ef48139d0afd16e66b226b",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 18,
+          "hit": 18,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-school-duel.jpg",
+          "sha256": "18a2f70d40bc2f9fa1c900b991cb0515a5ae030bbd8179e5c38954fa5ef7d542",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hit": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-school-victory.jpg",
+          "sha256": "d47027c815ef58eee61d271861aefb4dc792ea13bb7240b32897376d4cd4d365",
+          "viewport": [
+            390,
+            844
+          ],
+          "outer": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hit": 1,
+          "min": [
+            116,
+            44
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "name": "legacy.lamp+book"
+        },
+        {
+          "name": "opening.normal",
+          "duration": "1.5s",
+          "elapsed": 1613
+        },
+        {
+          "name": "lazy",
+          "beforeAssets": [
+            "ChronicleBook-BDLjWZx-.css",
+            "ChronicleBook-eHQkC0pR.js",
+            "StoryHub-DkBxWHDg.js"
+          ],
+          "afterAssets": [
+            "ChronicleBook-BDLjWZx-.css",
+            "ChronicleBook-eHQkC0pR.js",
+            "StoryHub-DkBxWHDg.js",
+            "WorldMapStage-DiGPmcEa.js",
+            "WorldMapStage-GiR3EBr8.css"
+          ]
+        },
+        {
+          "name": "filter.all",
+          "id": "school:baicao",
+          "filter": "all",
+          "x": 555,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 17,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.sect",
+          "id": "vein:jade_spring",
+          "filter": "sect",
+          "x": 586,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 5,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 555,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "filter.clones",
+          "id": "clone:0",
+          "filter": "clones",
+          "x": 730,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 3,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "pan",
+          "before": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 730,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 637,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "cycle",
+          "first": "clone:0",
+          "next": "clone:1"
+        },
+        {
+          "name": "rumor",
+          "priority": "school:baicao"
+        },
+        {
+          "name": "filter.sect",
+          "id": "vein:jade_spring",
+          "filter": "sect",
+          "x": 586,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 5,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "sect.rts",
+          "before": "3:30",
+          "after": "3:29"
+        },
+        {
+          "name": "return.vein:jade_spring",
+          "before": {
+            "id": "vein:jade_spring",
+            "filter": "sect",
+            "x": 586,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "vein:jade_spring",
+            "filter": "sect",
+            "x": 586,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 555,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "school.seal",
+          "trials": [
+            "baicao_plots",
+            "baicao_recipe",
+            "baicao_pills"
+          ],
+          "seals": [
+            "baicao"
+          ]
+        },
+        {
+          "name": "return.school:baicao",
+          "before": {
+            "id": "school:baicao",
+            "filter": "school",
+            "x": 555,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "school:baicao",
+            "filter": "school",
+            "x": 555,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.clones",
+          "id": "clone:0",
+          "filter": "clones",
+          "x": 730,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 3,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "intro.to-clone-0"
+        },
+        {
+          "name": "clone.job",
+          "before": "idle",
+          "after": "travel"
+        },
+        {
+          "name": "return.clone:0",
+          "before": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 730,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:0",
+            "filter": "clones",
+            "x": 730,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "filter.school",
+          "id": "school:baicao",
+          "filter": "school",
+          "x": 555,
+          "y": 0,
+          "maxX": 730,
+          "maxY": 0,
+          "lit": 9,
+          "centerErrorPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "arena.duel",
+          "result": "论道大捷",
+          "won": [
+            "lu_qingsong"
+          ]
+        },
+        {
+          "name": "return.arena",
+          "before": {
+            "id": "arena",
+            "filter": "school",
+            "x": 440,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "arena",
+            "filter": "school",
+            "x": 440,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "reload",
+          "seals": [
+            "baicao"
+          ],
+          "job": "travel",
+          "won": [
+            "lu_qingsong"
+          ]
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "hall.income"
+        },
+        {
+          "name": "hall.disciples"
+        },
+        {
+          "name": "roster",
+          "cardHeight": 82.65625,
+          "glyphWidth": 44,
+          "rank": [
+            3,
+            4
+          ],
+          "disciples": [
+            6,
+            7
+          ]
+        },
+        {
+          "name": "return.home",
+          "before": {
+            "id": "home",
+            "filter": "all",
+            "x": 365,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "home",
+            "filter": "all",
+            "x": 365,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "mail",
+          "before": [
+            {
+              "serial": 1,
+              "eventId": "robber_pass"
+            },
+            {
+              "serial": 2,
+              "eventId": "moon_ferry"
+            },
+            {
+              "serial": 3,
+              "eventId": "lot_jade"
+            }
+          ],
+          "after": [
+            {
+              "serial": 2,
+              "eventId": "moon_ferry"
+            },
+            {
+              "serial": 3,
+              "eventId": "lot_jade"
+            }
+          ]
+        },
+        {
+          "name": "return.clone:letters",
+          "before": {
+            "id": "clone:letters",
+            "filter": "all",
+            "x": 694,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "clone:letters",
+            "filter": "all",
+            "x": 694,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.reduced"
+        },
+        {
+          "name": "return.vein:jade_spring",
+          "before": {
+            "id": "vein:jade_spring",
+            "filter": "all",
+            "x": 586,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          },
+          "after": {
+            "id": "vein:jade_spring",
+            "filter": "all",
+            "x": 586,
+            "y": 0,
+            "maxX": 730,
+            "maxY": 0
+          }
+        },
+        {
+          "name": "opening.skip",
+          "elapsed": 237
+        },
+        {
+          "name": "locked",
+          "preview": "兖州\n星穹古阁\n元婴出窍\n\n一楼灯火，半在星河 · 元婴出窍可往\n\n望山"
+        },
+        {
+          "name": "guide",
+          "quest": "clones",
+          "title": "派两具分身游历与修行 0/2\n将分身派去游历 · 灵石 ×100",
+          "anchor": "clone-job-0"
+        },
+        {
+          "name": "guide",
+          "quest": "sect",
+          "title": "夺下首条灵脉 1/4\n点选玉壶浅脉出征 · 凝露 ×1",
+          "anchor": "sect-node-jade_spring"
+        },
+        {
+          "name": "school.promoted",
+          "school": "baicao",
+          "rank": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "legacy.school.direct"
+        }
+      ],
+      "taps": 84,
+      "reads": 14
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true,
+  "finished": "2026-12-15T14:49:40.645Z"
+}

@@ -3,14 +3,13 @@
   padding: 0;
 }
 .game-scene[data-scene="sect"] .scene-topbar { padding-block: max(4px, env(safe-area-inset-top)) 4px; }
-.game-scene[data-scene="sect"] .scene-topbar :is(.scene-back-btn, .scene-info-btn) { min-width: 36px; min-height: 36px; }
+.game-scene[data-scene="sect"] .scene-topbar :is(.scene-back-btn, .scene-info-btn) { min-width: 44px; min-height: 44px; }
 .sect-map-stage {
   min-height: 0;
   min-width: 0;
   display: grid;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-inline: contain;
+  overflow: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
 }
 .sect-map-stage::-webkit-scrollbar { display: none; }
@@ -19,7 +18,8 @@
   position: relative;
   isolation: isolate;
   width: 100%;
-  min-height: 100%;
+  min-height: max(100%, 530px);
+  min-width: 680px;
 }
 .vein-landscape, .vein-routes {
   position: absolute;
@@ -112,7 +112,7 @@
 }
 .sect-sandbox-link { min-height: 2.25rem; text-decoration: none; white-space: nowrap; }
 .sect-battle-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
-.sect-battle-tabs button { justify-content: center; min-height: 2.5rem; }
+.sect-battle-tabs button { justify-content: center; min-height: 44px; }
 .sect-battle-tabs button[aria-pressed="true"] {
   border-color: #d7af6e;
   color: #ffe3a8;
@@ -136,13 +136,26 @@
 /* Pre-battle Enemy Intel Card */
 .sect-intel-card {
   display: grid;
-  gap: .42rem;
-  padding: .62rem .72rem;
+  grid-template-columns: minmax(0, 1fr) clamp(96px, 25vw, 138px);
+  gap: .42rem .7rem;
+  padding: .7rem .8rem;
   border: 1px solid #cfa96a52;
-  border-radius: .5rem .25rem .5rem .25rem;
-  background: linear-gradient(155deg, #1b2727e6, #111a1ef2 78%);
+  border-radius: .55rem .2rem;
+  background: radial-gradient(ellipse at 92% 0, #37655a42, transparent 60%), #101e20ef;
   box-shadow: inset 0 0 18px #00000038;
 }
+.sect-brief-land {
+  grid-area: 1 / 2 / 3;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: .14rem;
+  font: 600 .76rem/1.4 var(--font-display);
+  color: #f5d597;
+}
+.sect-vein-sketch { display: block; width: 100%; background: #081a1d66; border-radius: 3px; }
+.sect-intel-card .sect-intel-advice { grid-column: 1 / -1; padding-top: .48rem; border-top: 1px solid #c3ae7c30; font-size: .86rem; }
+.sect-intel-card[data-mode="defense"] { border-left: 2px solid #f48e79; }
 .sect-intel-row-head {
   display: flex;
   justify-content: space-between;
@@ -196,6 +209,7 @@
 
 .sect-intel-tags {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: .3rem;
 }
@@ -633,8 +647,8 @@
 
 [data-scene="sect"] .scene-tools a,
 dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"], [data-sheet="shell:dao:sect_court"]) :is(button, summary) {
-  min-inline-size: 36px;
-  min-block-size: 36px;
+  min-inline-size: 44px;
+  min-block-size: 44px;
 }
 
 .sect-disciple-lesson {
@@ -736,6 +750,7 @@ dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-actio
 /* Disciples Hall: Inner / Outer / Recruit Board */
 .sect-hall-wrap, .sect-hall-section, .sect-disciple-detail {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .58rem;
   min-width: 0;
 }
@@ -760,13 +775,19 @@ dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-actio
   color: #c8bda6;
   line-height: 1.45;
 }
+/* Let the sheet own vertical scrolling. Capping the grid used to
+   squeeze six disciples into 44dvh and cut off their second line. */
 .sect-inner-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: .42rem;
-  max-height: 44dvh;
-  overflow-y: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  grid-auto-rows: max-content;
+  gap: .5rem;
 }
+.sect-hall-wrap :is(.sect-inner-title small, .sect-inner-traits, .sect-recruit-line) {
+  font-size: .79rem;
+  line-height: 1.5;
+}
+.sect-hall-wrap .sect-inner-card { border-inline-start: 2px solid var(--root-ink); }
 .sect-inner-card {
   --root-ink: #f2d48e;
   display: grid;
@@ -852,6 +873,7 @@ dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-actio
 }
 .sect-outer-list {
   display: grid;
+  grid-auto-rows: max-content;
   gap: .36rem;
   max-height: 38dvh;
   overflow-y: auto;
@@ -956,12 +978,15 @@ dialog:is([data-sheet^="sect:"], [data-sheet="prestige:sect-legacy"]) .ink-actio
   align-items: center;
   gap: .46rem;
 }
+.sect-track-card header > .ink-glyph { width: 44px; height: 44px; flex: 0 0 44px; }
+.sect-track-card header > div { min-width: 0; }
 .sect-track-card header strong { display: block; font-size: .84rem; color: #f6e7c6; }
 .sect-track-card header small { font-size: .71rem; color: #c4b89e; }
-.sect-track-card p { margin: 0; font-size: .74rem; line-height: 1.42; color: #e2d8c2; }
+.sect-track-card p { margin: 0; font-size: .8rem; line-height: 1.5; color: #e2d8c2; }
 .sect-track-card p.muted { color: #b3c5bc; }
 .sect-lesson-list {
   display: grid;
+  grid-auto-rows: max-content;
   gap: .32rem;
   max-height: 30dvh;
   overflow-y: auto;
@@ -1347,3 +1372,181 @@ dialog[data-sheet="sect:tournament"] .sheet-card {
   .sect-outer-row { flex-wrap: wrap; }
 }
 
+
+/* 山门舆图: the missive stays put while the sixteen veins pan underneath. */
+.v5-shell .game-scene[data-scene="sect"] :is(button, input, select, summary, .sect-sandbox-link) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.v5-shell .game-scene[data-scene="sect"] :is(.origin-link, .sheet-origin) {
+  font-variant-emoji: text;
+  font-family: "DejaVu Sans", "Noto Sans Symbols 2", "Segoe UI Symbol", var(--font-display);
+}
+.v5-shell .game-scene[data-scene="sect"] > .origin-link {
+  margin: 0 0 .28rem clamp(.5rem, 2vw, 1.5rem);
+  color: #c7e6d7;
+  border-color: #71b09f6b;
+  border-radius: 1.3rem .28rem;
+  background: linear-gradient(110deg, #193737ce, #1223259c);
+}
+.v5-shell .game-scene[data-scene="sect"] .scene-tools > :is(button, a) { font-size: .83rem; }
+.sect-atlas {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  margin-inline: clamp(.5rem, 2vw, 1.5rem);
+  border-block: 1px solid #d4b87033;
+  background:
+    radial-gradient(ellipse 46% 64% at 88% 65%, #b5965021, transparent),
+    radial-gradient(ellipse at 15% 68%, #46857538, transparent 55%),
+    linear-gradient(180deg, #0c191c90, #0c191c15 65%, #0a141796);
+}
+.sect-atlas-head {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr minmax(18rem, 28rem) 1fr;
+  gap: 1rem;
+  padding: .4rem 1rem;
+  background: linear-gradient(90deg, transparent, #101f20b8, transparent);
+  border-block-end: 1px solid #ac8a4c30;
+}
+.sect-atlas-head h3 {
+  margin: 0;
+  color: #ebd4a4;
+  font: 600 1.15rem/1.5 var(--font-display);
+  letter-spacing: .18em;
+}
+.sect-atlas-legend {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: .45rem;
+  color: #cfccb8;
+  font-size: .8rem;
+}
+.sect-atlas-legend i { width: 7px; height: 7px; transform: rotate(45deg); background: #dcb76d; }
+.sect-atlas-legend i:nth-child(2) { background: #8ed0b7; }
+.sect-atlas-legend i:last-child { background: #da8d75; }
+.sect-missive {
+  --seal: #91d8b8;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .32rem .7rem;
+  border-block: 1px solid #c9b07545;
+  background: linear-gradient(90deg, #213e39a1, #182a2db3 84%, #26373385);
+  color: #ece4cb;
+  font: 500 .94rem/1.45 var(--font-display);
+  text-align: left;
+  cursor: pointer;
+}
+.sect-missive[data-urgent="true"] { --seal: #ffad90; background: linear-gradient(90deg, #62322b88, #291d1c90); }
+.sect-missive > span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid currentColor;
+  border-radius: 4px 2px;
+  color: var(--seal);
+  transform: rotate(-5deg);
+}
+.sect-missive > b { margin-inline-start: auto; flex: none; color: #ebcb88; font: 600 .85rem/1.4 var(--font-ui); }
+.sect-missive:hover, .sect-missive:focus-visible { border-color: var(--seal); }
+.sect-atlas .vein-tier-headers { inset-block-start: 5%; }
+.sect-atlas .vein-tier-headers span {
+  font: 600 .98rem/1.6 var(--font-display);
+  color: #e5c88b;
+  padding-inline: 1.1rem;
+  border-image: linear-gradient(90deg, transparent, #cfac68, transparent) 1;
+  letter-spacing: .22em;
+}
+.sect-atlas .vein-node strong { font: 600 .88rem/1.35 var(--font-display); text-shadow: 0 2px 5px #000; }
+.sect-atlas .vein-node[data-state="closed"] { opacity: .65; }
+.sect-atlas .vein-node:focus-visible { outline: 2px solid #eed193; outline-offset: 2px; }
+.sect-atlas .vein-status { font-size: .76rem; }
+.sect-atlas .vein-map { --vein-crest: clamp(36px, 6.7cqh, 46px); }
+
+/* The primary order stays in reach. The optional roster fold contains no
+   quest anchors, and keeps the original command, teaching and supply actions. */
+dialog[data-sheet^="sect:"] .sheet-body {
+  grid-template-columns: minmax(0, 1fr);
+  gap: .64rem;
+}
+dialog[data-sheet^="sect:"] .sheet-origin {
+  border-color: transparent;
+  color: #a7dbcb;
+  background: transparent;
+  padding-inline: .25rem;
+}
+dialog[data-sheet^="sect:"] .sect-battle-orders {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: .5rem;
+  border-top: 1px solid #d7ae6c40;
+  background: #101b1dfc;
+  box-shadow: 0 -6px 14px #08131a80;
+}
+.sect-battle-orders .ink-primary { flex: 1 0 auto; justify-content: center; }
+.sect-muster { min-width: 0; border-block: 1px solid #c3ae7c35; }
+.sect-muster summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-inline: .3rem;
+  color: #c6cbbd;
+  font-size: .84rem;
+  cursor: pointer;
+  list-style: none;
+}
+.sect-muster summary span:last-child { flex: none; color: #e5c582; }
+.sect-muster summary span:last-child::after {
+  content: '';
+  display: inline-block;
+  width: .47rem;
+  height: .47rem;
+  margin: 0 .18rem .2rem .52rem;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+.sect-muster[open] summary span:last-child::after { transform: rotate(225deg); margin-bottom: -.06rem; }
+.sect-muster summary strong { color: #a3dfc4; }
+.sect-muster[open] > :not(summary) { margin-bottom: .5rem; }
+.sect-muster .sect-build-chip strong, .sect-muster .sect-rts-brief { font-size: .8rem; }
+.sect-commander-picker > span { color: #e4cb97; letter-spacing: .1em; }
+.sect-commander-picker .sect-commander-seal { flex-basis: auto; min-width: 108px; padding-inline: .52rem; }
+.sect-commander-picker .sect-commander-seal small { font-size: .75rem; }
+.sect-commander-picker .sect-commander-seal[aria-pressed="true"] { border-color: var(--root-ink); }
+@media (max-width: 760px) {
+  .sect-atlas-head { grid-template-columns: minmax(0, 1fr); padding: .28rem 0; }
+  .sect-atlas-head h3, .sect-atlas-legend { display: none; }
+  .sect-atlas .vein-map { --vein-crest: 38px; }
+  .sect-atlas .vein-node strong { font-size: .82rem; }
+  .sect-atlas .vein-tier-headers span { font-size: .89rem; }
+  .sect-atlas::after {
+    content: '左右轻划 · 看遍十六脉';
+    align-self: end;
+    justify-self: center;
+    color: #dbc99f;
+    padding-bottom: .3rem;
+    font: 500 .75rem/1.6 var(--font-display);
+    letter-spacing: .12em;
+    pointer-events: none;
+  }
+  .sect-missive { font-size: .88rem; gap: .5rem; }
+}
+@media (max-width: 480px) {
+  .sect-bias-row > span { flex-basis: 100%; }
+  .sect-bias-row .ink-action { flex: 1; padding-inline: .1rem; }
+  .sect-intel-card { gap: .45rem .5rem; padding-inline: .56rem; }
+  .sect-intel-card .sect-intel-gap-group { flex-wrap: wrap; }
+  .sect-intel-card .sect-intel-identity { flex-wrap: wrap; }
+  .sect-intel-card .sect-intel-chip { font-size: .74rem; }
+  .sect-intel-card .sect-intel-advice { font-size: .81rem; }
+  .sect-battle-orders .ink-action { padding-inline: .48rem; font-size: .82rem; }
+}

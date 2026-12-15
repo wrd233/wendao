@@ -1076,3 +1076,57 @@
   .rts-sandbox .rts-heart,
   .rts-sandbox .rts-skill button { animation: none; }
 }
+
+/* Formal combat: reserve an actual fingertip for every order. Match the
+   compact rail and radial clearance in radialPositions, not just its glyph. */
+.rts-formal .rts-sandbox :is(button, select, input) {
+  min-width: 44px;
+  min-height: 44px;
+}
+.rts-formal .rts-header { height: 48px; }
+.rts-formal .rts-sandbox:has(.rts-settings) :is(.rts-start-banner, .rts-tier-hint) { visibility: hidden; }
+.rts-formal .rts-settings label { min-height: 44px; }
+.rts-formal .rts-settings input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  cursor: pointer;
+}
+.rts-formal .rts-settings input[type="checkbox"]::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: #0d1718;
+  border: 1px solid var(--rts-line);
+  border-radius: 4px 2px;
+}
+.rts-formal .rts-settings input[type="checkbox"]:checked::before {
+  background: var(--rts-jade);
+  box-shadow: inset 0 0 0 4px #0d1718;
+}
+.rts-formal .rts-settings input:disabled { opacity: .55; cursor: default; }
+.rts-formal :is(.rts-start-banner, .rts-tier-hint) { font-size: clamp(12px, 3vw, 14px); }
+.rts-formal .rts-start-btn { padding-inline: 14px; font-size: 13px; }
+.rts-formal .rts-tier-hint { max-width: calc(100% - 24px); white-space: normal; width: max-content; }
+@media (max-width: 520px) {
+  .rts-formal .rts-ratios { width: 44px; }
+  .rts-formal .rts-nav { flex: none; }
+  .rts-formal .rts-header { grid-template-columns: minmax(44px, auto) minmax(56px, 20%) 1fr; }
+  .rts-formal .rts-side-end { gap: 1px; }
+  .rts-formal .rts-opponents { gap: 1px; }
+}
+@media (max-width: 380px) {
+  .rts-formal .rts-dock[data-has-sovereign="true"] .rts-faith {
+    position: absolute;
+    bottom: 100%;
+    left: 6px;
+    width: 120px;
+    padding: 4px 8px;
+    background: #121d1cf2;
+    border-radius: 8px 8px 0 0;
+  }
+  .rts-formal .rts-dock[data-has-sovereign="true"] { justify-content: space-between; }
+  .rts-formal .rts-header[data-ffa="true"] .rts-root-glyph { display: none; }
+}

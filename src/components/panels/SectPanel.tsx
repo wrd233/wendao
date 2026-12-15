@@ -46,6 +46,7 @@ import { DiscipleSeals, SectBattleTabs, SectTournamentSheet } from './SectTourna
 import { SectDiscipleDetailContent, SectDisciplesHallContent } from './SectDiscipleSheets';
 import { SectLegacySheet } from './SectLegacySheet';
 import { DrillsFiveTrialsContent, EnemyIntelCard, RivalsChronicleContent, ThreeLayerRoster } from './SectRtsBriefing';
+import { sectWatch } from '../sect/sectWatch';
 import sectPanelStyles from './sectPanel.css?inline';
 
 interface ActiveDefense {
@@ -75,6 +76,7 @@ export function SectPanel() {
   const stats = computeDerivedStats(state);
   const foundingCost = sectFoundingCost(state);
   const { sect } = state;
+  const watch = sect.name ? sectWatch(state) : null;
   const expedition = sect.expedition;
   const innerList = innerDisciples(state);
   const outerList = outerDisciples(state);
@@ -255,7 +257,7 @@ export function SectPanel() {
     >
       <style href="sect-panel" precedence="scene">{sectPanelStyles}</style>
       {sheet === 'sect:letters' && <Suspense fallback={null}><StoryHub /></Suspense>}
-      {!sect.name ? (
+      {!watch ? (
         <div className="sect-foundation">
           <InkGlyph kind="peak" tone="gold" />
           {!sectFoundingUnlocked(state) ? <div data-guide="sect-found"><DaoGate id="sect_court" tier={1} /></div>
@@ -270,20 +272,30 @@ export function SectPanel() {
           </form>}
         </div>
       ) : (
-        <div className="sect-map-stage" data-local-scroll>
-          <SpiritVeinMap
-            sect={sect}
-            selected={chosenVein?.id ?? expedition?.veinId ?? ''}
-            invadedVeinId={invasion?.veinId}
-            canContest={(id) => canPersonallyContestVein(state, id)}
-            onSelect={(id) =>
-              openSheet(
-                invasion?.veinId === id
-                  ? 'sect:defense'
-                  : `sect:vein:${id}`,
-              )
-            }
-          />
+        <div className="sect-atlas">
+          <div className="sect-atlas-head">
+            <h3>山门舆图</h3>
+            <button className="sect-missive" type="button" data-urgent={watch.urgent}
+              data-sect-watch={watch.sheet} onClick={() => openSheet(watch.sheet)}>
+              <span aria-hidden="true">{watch.seal}</span>
+              <strong>{watch.title}</strong>
+              <b>{watch.action} ›</b>
+            </button>
+            <span className="sect-atlas-legend"><i /> 已据 <i /> 可争 <i /> 告急</span>
+          </div>
+          <div className="sect-map-stage" data-local-scroll>
+            <SpiritVeinMap
+              sect={sect}
+              selected={chosenVein?.id ?? watch.veinId ?? ''}
+              invadedVeinId={invader ? invasion?.veinId : undefined}
+              canContest={(id) => canPersonallyContestVein(state, id)}
+              onSelect={(id) => {
+                if (invader && invasion?.veinId === id) openSheet('sect:defense');
+                else if (expedition?.veinId === id) openSheet('sect:expedition');
+                else openSheet(`sect:vein:${id}`);
+              }}
+            />
+          </div>
         </div>
       )}
       {sheet === 'sect:tournament' && <SectTournamentSheet id={sheet} />}
@@ -393,7 +405,7 @@ export function SectPanel() {
                 )}
               </p>
             )}
-            <div className="sheet-actions">
+            <div className="sheet-actions sect-battle-orders">
               <button type="button" className="ink-primary" disabled={!defense}
                 data-guide="sect-defense" onClick={() => { if (defense) beginRts(defense); }}>亲临守山</button>
             </div>
@@ -433,7 +445,7 @@ export function SectPanel() {
               mapId={chosenVein.id as RtsMapId}
               mode="conquest"
             />
-            <p className="sect-battle-note">{chosenHeld ? '此脉已入宗门，亲临取首夺实证。' : '首胜直占此脉，战败无损。'}</p>
+            <p className="sect-battle-note">{chosenHeld ? '此脉已归山门，亲征可补首胜。' : '胜则据脉，败亦无损。'}</p>
             {firstClear && <p className="sect-battle-reward">亲征首胜：香火 +{formatNumber(firstClear.faith)}
               {firstClear.stones && ` · 灵石 +${formatNumber(firstClear.stones)}`}
               {firstClear.points && ` · 悟道点 +${firstClear.points}`}
@@ -462,11 +474,11 @@ export function SectPanel() {
                 )}
               </p>
             )}
-            <div className="sheet-actions">
+            <div className="sheet-actions sect-battle-orders">
               <button type="button" className="ink-primary" data-guide={`sect-vein-${chosenVein.id}`} disabled={!conquest}
                 onClick={() => { if (conquest) beginRts(conquest); }}>{conquest?.duration === 60 ? '强攻 60 秒' : parley ? '亲临强攻' : '亲临夺脉'}</button>
               {parley && <button className="ink-action" disabled={!canStartSectTournament(state, 'challenge', chosenVein.id)}
-                onClick={() => { if (state.startSectMeet('challenge', chosenVein.id)) openSheet('sect:tournament'); }}>接受 1v1 约战</button>}
+                onClick={() => { if (state.startSectMeet('challenge', chosenVein.id)) openSheet('sect:tournament'); }}>单人约战</button>}
               <button type="button" className="ink-action" onClick={() => openSheet('sect:rts-drills')}>演武五试</button>
             </div>
           </>} alternate={<>
@@ -476,7 +488,7 @@ export function SectPanel() {
               <div><dt>灵石</dt><dd>+{Number((chosenVein.stonesRate * 60).toFixed(1))}/分</dd></div>
             </dl>
             {guards.length > 0 ? (
-              <DiscipleSeals label="托管弟子" disciples={guards} chosenId={guardId} onChoose={setSelectedGuard} showPower />
+              <DiscipleSeals label="领命弟子" disciples={guards} chosenId={guardId} onChoose={setSelectedGuard} showPower />
             ) : <p>遣徒自动出征需 1 名空闲「护宗战堂」弟子，可前往弟子堂指派，或切至「亲临夺脉」任选弟子挂帅。</p>}
             <div className="sheet-actions">
               <button type="button" className="ink-primary"
@@ -496,7 +508,7 @@ export function SectPanel() {
 
       {sheet === 'sect:expedition' && state.rescueEvent?.source === 'sect' && (
         <InkSheet id="sect:expedition" title="禁地遇险">
-          <p>弟子求援。劫修仍在灵脉关口。</p>
+          <p>弟子求援，劫修正守在{VEIN_MAP[state.rescueEvent.veinId].name}关口。</p>
           <button type="button" className="ink-primary" onClick={() => openSheet('shell:rescue-duel')}>老祖救场</button>
         </InkSheet>
       )}
@@ -525,13 +537,14 @@ export function SectPanel() {
                     法相降临
                   </button>
                 )}
+                <button type="button" className="ink-action" onClick={() => openSheet(`sect:vein:${enemy.id}`)}>另择主帅</button>
                 <button type="button" className="ink-action" onClick={() => { state.withdrawSectExpedition(); closeSheet(); }}>
                   召回弟子
                 </button>
               </div>
             </>
           ) : (
-            <p>出征已结算。</p>
+            <p>弟子已归山。</p>
           )}
         </InkSheet>
       )}
