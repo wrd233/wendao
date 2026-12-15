@@ -1,0 +1,1020 @@
+{
+  "schema": "G11/1",
+  "node": "v24.24.0",
+  "simulatedTime": true,
+  "seed": 17,
+  "referenceSHA256": {
+    "params.csv": "e76e286939c51fe1aeeb39b1c8906aa8e7e5b8a57687dccacf0eba5ee150a151",
+    "standard-gates.csv": "32bc1ba51149ac9d1e5ccf0ba1e3b905ac2696f0391aa2b176bea4ddf4a2abc7",
+    "turns.csv": "2045868d140c015c280a63f5fe904d246b98af87f70568d71256e6b3a5e8e2e0",
+    "restore.csv": "d7efc45f916d2dc64ce83c05f983c60aec53a8d64e23f28bf654446bc698871d"
+  },
+  "parameters": {
+    "rows": 12,
+    "fields": 13,
+    "differences": 0
+  },
+  "intro": {
+    "nodes": [
+      {
+        "name": "灵海",
+        "before": 90,
+        "after": 75
+      },
+      {
+        "name": "涌泉",
+        "before": 75,
+        "after": 60
+      },
+      {
+        "name": "剑骨",
+        "before": 60,
+        "after": 45
+      },
+      {
+        "name": "锋芒",
+        "before": 45,
+        "after": 30
+      },
+      {
+        "name": "印堂",
+        "before": 30,
+        "after": 15
+      },
+      {
+        "name": "泥丸",
+        "before": 15,
+        "after": 0
+      }
+    ],
+    "openedMs": 146667,
+    "sparring": {
+      "scene": "G09 旧碑试影，非 G12 首塔，不立证不领奖",
+      "sharedBreathMs": 14400,
+      "rewards": []
+    },
+    "decisionMs": 66000,
+    "actualMinutes": 16.87778333,
+    "selfGuard": "九击实过，留下守一依据",
+    "carriedQi": 148,
+    "carry": {
+      "unit": "micro",
+      "numerator": "2002000000",
+      "denominator": "4000000000"
+    },
+    "gate": {
+      "target": 2,
+      "name": "筑基初",
+      "qualifiedMs": 946667,
+      "crossedMs": 1012667,
+      "qualifiedHours": 0.26296306,
+      "crossedHours": 0.28129639,
+      "csvHours": [
+        0.26296,
+        0.2813
+      ],
+      "deltaMs": [
+        11,
+        -13
+      ]
+    }
+  },
+  "V1": {
+    "milestones": [
+      {
+        "target": 2,
+        "name": "筑基初",
+        "qualifiedMs": 946667,
+        "crossedMs": 1012667,
+        "qualifiedHours": 0.26296306,
+        "crossedHours": 0.28129639,
+        "csvHours": [
+          0.26296,
+          0.2813
+        ],
+        "deltaMs": [
+          11,
+          -13
+        ]
+      },
+      {
+        "target": 4,
+        "name": "金丹",
+        "qualifiedMs": 50219251,
+        "crossedMs": 86669000,
+        "qualifiedHours": 13.94979194,
+        "crossedHours": 24.07472222,
+        "csvHours": [
+          13.94979,
+          24.07472
+        ],
+        "deltaMs": [
+          7,
+          8
+        ]
+      },
+      {
+        "target": 5,
+        "name": "元婴",
+        "qualifiedMs": 141669000,
+        "crossedMs": 144127000,
+        "qualifiedHours": 39.3525,
+        "crossedHours": 40.03527778,
+        "csvHours": [
+          39.3525,
+          40.03528
+        ],
+        "deltaMs": [
+          0,
+          -8
+        ]
+      }
+    ],
+    "dew": 53,
+    "carriedQi": 29201,
+    "mind": 2362,
+    "fuel": {
+      "source": "G04 合成常业留款，不模拟市场和全部收入",
+      "subsidy": 600,
+      "paid": 599,
+      "fragments": 0.47916667,
+      "effectiveCost": 598.52083333,
+      "fuelMs": 57458000
+    }
+  },
+  "neutral": {
+    "gatesAt": [
+      {
+        "target": 4,
+        "elapsedMs": 60003167,
+        "hours": 16.66754639
+      },
+      {
+        "target": 5,
+        "elapsedMs": 139203167,
+        "hours": 38.66754639
+      },
+      {
+        "target": 6,
+        "elapsedMs": 312003167,
+        "hours": 86.66754639
+      },
+      {
+        "target": 8,
+        "elapsedMs": 585603167,
+        "hours": 162.66754639
+      },
+      {
+        "target": 9,
+        "elapsedMs": 852003167,
+        "hours": 236.66754639
+      },
+      {
+        "target": 10,
+        "elapsedMs": 1140003167,
+        "hours": 316.66754639
+      }
+    ],
+    "storms": [
+      {
+        "target": 2,
+        "power": 84,
+        "remaining": 16,
+        "cost": 0,
+        "hits": 9
+      },
+      {
+        "target": 4,
+        "power": 94,
+        "remaining": 6,
+        "cost": 0,
+        "hits": 9
+      },
+      {
+        "target": 5,
+        "power": 98,
+        "remaining": 24,
+        "cost": 38,
+        "hits": 9
+      },
+      {
+        "target": 6,
+        "power": 102,
+        "remaining": 30,
+        "cost": 66,
+        "hits": 9
+      },
+      {
+        "target": 8,
+        "power": 141,
+        "remaining": 23,
+        "cost": 140,
+        "hits": 9
+      },
+      {
+        "target": 9,
+        "power": 175,
+        "remaining": 18,
+        "cost": 186,
+        "hits": 9
+      },
+      {
+        "target": 10,
+        "power": 224,
+        "remaining": 9,
+        "cost": 238,
+        "hits": 9
+      }
+    ],
+    "roads": [
+      {
+        "peak": "5.0",
+        "k": 0,
+        "actualMs": 6017240,
+        "hours": 1.67145556,
+        "E2Hours": 1.67145503,
+        "deltaMs": 1.9047619,
+        "maxMs": 17,
+        "knownTechniqueHours": 1.66595,
+        "minusKnownTechniqueHours": 0.00550556,
+        "split": {
+          "cuts": 70,
+          "equal": true,
+          "sha256": "38697ae45225db3712fe70c99cd98c467087abb06101e70602aa3313661bd11b"
+        },
+        "technique": {
+          "practice": 8,
+          "hours": 1.66595056,
+          "deltaMs": 2,
+          "body": 4,
+          "mind": 4800,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 33944.79942
+          }
+        },
+        "first": {
+          "gain": 28,
+          "seats": [
+            {
+              "kind": "余韵",
+              "fate": "雷劫道体",
+              "reason": "无可用前证，等权取一"
+            },
+            {
+              "kind": "天生",
+              "fate": "万象老祖",
+              "reason": "从余下命格中等权取一"
+            },
+            {
+              "kind": "宿缘",
+              "fate": "岁华行者",
+              "reason": "暂无可达的未了之缘，等权取一"
+            }
+          ],
+          "steps": [
+            {
+              "from": {
+                "r": 0,
+                "s": 0
+              },
+              "to": {
+                "r": 1,
+                "s": 0
+              },
+              "kind": "小重",
+              "elapsedMs": 21667,
+              "qi": 150,
+              "mind": 16,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 1,
+                "s": 0
+              },
+              "to": {
+                "r": 1,
+                "s": 0
+              },
+              "kind": "六穴",
+              "elapsedMs": 36667,
+              "qi": 90,
+              "mind": 21,
+              "protectedMind": 13,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "2000000000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 1,
+                "s": 0
+              },
+              "to": {
+                "r": 1,
+                "s": 1
+              },
+              "kind": "小重",
+              "elapsedMs": 76667,
+              "qi": 360,
+              "mind": 33,
+              "protectedMind": 49,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "2000000000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 1,
+                "s": 1
+              },
+              "to": {
+                "r": 1,
+                "s": 2
+              },
+              "kind": "小重",
+              "elapsedMs": 136667,
+              "qi": 540,
+              "mind": 51,
+              "protectedMind": 68,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "3999600000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 1,
+                "s": 2
+              },
+              "to": {
+                "r": 2,
+                "s": 0
+              },
+              "kind": "过关",
+              "elapsedMs": 236667,
+              "qi": 900,
+              "mind": 81,
+              "protectedMind": 38,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "3999600000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 2,
+                "s": 0
+              },
+              "to": {
+                "r": 3,
+                "s": 0
+              },
+              "kind": "小重",
+              "elapsedMs": 812667,
+              "qi": 34560,
+              "mind": 265,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 3,
+                "s": 0
+              },
+              "to": {
+                "r": 3,
+                "s": 1
+              },
+              "kind": "小重",
+              "elapsedMs": 1287867,
+              "qi": 47520,
+              "mind": 474,
+              "protectedMind": 245,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "2367600000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 3,
+                "s": 1
+              },
+              "to": {
+                "r": 3,
+                "s": 2
+              },
+              "kind": "小重",
+              "elapsedMs": 2000667,
+              "qi": 71280,
+              "mind": 788,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 3,
+                "s": 2
+              },
+              "to": {
+                "r": 4,
+                "s": 0
+              },
+              "kind": "过关",
+              "elapsedMs": 3188667,
+              "qi": 118800,
+              "mind": 1100,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 4,
+                "s": 0
+              },
+              "to": {
+                "r": 4,
+                "s": 1
+              },
+              "kind": "小重",
+              "elapsedMs": 3754382,
+              "qi": 142560,
+              "mind": 1439,
+              "protectedMind": 410,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "2284000000",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 4,
+                "s": 1
+              },
+              "to": {
+                "r": 4,
+                "s": 2
+              },
+              "kind": "小重",
+              "elapsedMs": 4602954,
+              "qi": 213840,
+              "mind": 1948,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            },
+            {
+              "from": {
+                "r": 4,
+                "s": 2
+              },
+              "to": {
+                "r": 5,
+                "s": 0
+              },
+              "kind": "过关",
+              "elapsedMs": 6017240,
+              "qi": 356400,
+              "mind": 2400,
+              "protectedMind": 0,
+              "protectedCarry": {
+                "unit": "micro",
+                "numerator": "0",
+                "denominator": "4000000000"
+              }
+            }
+          ],
+          "mindBeforeRelease": 81,
+          "protectedAtGate": 38,
+          "mindAfterRelease": 81,
+          "protectedAfterRelease": 0
+        }
+      },
+      {
+        "peak": "5.1",
+        "k": 0,
+        "actualMs": 6977240,
+        "hours": 1.93812222,
+        "E2Hours": 1.93812169,
+        "deltaMs": 1.9047619,
+        "maxMs": 18,
+        "knownTechniqueHours": 1.93203,
+        "minusKnownTechniqueHours": 0.00609222,
+        "split": {
+          "cuts": 73,
+          "equal": true,
+          "sha256": "b101f586075e1959e41a15d15e322db4f8f6424a706e1aa4dfce8514133bed95"
+        },
+        "technique": {
+          "practice": 8,
+          "hours": 1.93202611,
+          "deltaMs": -14,
+          "body": 4,
+          "mind": 4800,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 33944.79942
+          }
+        }
+      },
+      {
+        "peak": "5.2",
+        "k": 0,
+        "actualMs": 8417240,
+        "hours": 2.33812222,
+        "E2Hours": 2.33812169,
+        "deltaMs": 1.9047619,
+        "maxMs": 19,
+        "knownTechniqueHours": 2.33114,
+        "minusKnownTechniqueHours": 0.00698222,
+        "split": {
+          "cuts": 76,
+          "equal": true,
+          "sha256": "ae18eea77c0c25d725f10f010aeeac16ba29f65491c727b7799820e902383fe7"
+        },
+        "technique": {
+          "practice": 8,
+          "hours": 2.33113944,
+          "deltaMs": -2,
+          "body": 4,
+          "mind": 4800,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 33944.79942
+          }
+        }
+      },
+      {
+        "peak": "6.0",
+        "k": 1,
+        "actualMs": 7460172,
+        "hours": 2.07227,
+        "E2Hours": 2.07226783,
+        "deltaMs": 7.79638752,
+        "maxMs": 20,
+        "knownTechniqueHours": 2.06623,
+        "minusKnownTechniqueHours": 0.00604,
+        "split": {
+          "cuts": 79,
+          "equal": true,
+          "sha256": "de1cf38b1a370729699e329dc30a68f8943689b54aca5f0c32b4fabda7a95802"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.06623417,
+          "deltaMs": 15,
+          "body": 2,
+          "mind": 8000,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "7.0",
+        "k": 1,
+        "actualMs": 8588699,
+        "hours": 2.38574972,
+        "E2Hours": 2.38574746,
+        "deltaMs": 8.1506195,
+        "maxMs": 21,
+        "knownTechniqueHours": 2.37913,
+        "minusKnownTechniqueHours": 0.00661972,
+        "split": {
+          "cuts": 82,
+          "equal": true,
+          "sha256": "b6e603b1ab0422860f49931d2a9c03ee16508b3ce25d53b5983d68b91ae334fb"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.37912556,
+          "deltaMs": -16,
+          "body": 2,
+          "mind": 9193.6797,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "7.1",
+        "k": 1,
+        "actualMs": 9123448,
+        "hours": 2.53429111,
+        "E2Hours": 2.53428857,
+        "deltaMs": 9.14000941,
+        "maxMs": 22,
+        "knownTechniqueHours": 2.52743,
+        "minusKnownTechniqueHours": 0.00686111,
+        "split": {
+          "cuts": 85,
+          "equal": true,
+          "sha256": "bd0b89ce0675c4a044f60d7fe08b0d96d4ef427371d4fe5101fc7e4d258f0ec9"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.52743083,
+          "deltaMs": 3,
+          "body": 2,
+          "mind": 9193.6797,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "7.2",
+        "k": 1,
+        "actualMs": 9925571,
+        "hours": 2.75710306,
+        "E2Hours": 2.75710024,
+        "deltaMs": 10.1240943,
+        "maxMs": 23,
+        "knownTechniqueHours": 2.74989,
+        "minusKnownTechniqueHours": 0.00721306,
+        "split": {
+          "cuts": 88,
+          "equal": true,
+          "sha256": "85f7130bab190706c93c6b738bedff1b71f130e60de60c5bea3438be3cdb9036"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.74988861,
+          "deltaMs": -5,
+          "body": 2,
+          "mind": 9193.6797,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "8.0",
+        "k": 2,
+        "actualMs": 8595021,
+        "hours": 2.38750583,
+        "E2Hours": 2.38750363,
+        "deltaMs": 7.94288168,
+        "maxMs": 24,
+        "knownTechniqueHours": 2.38296,
+        "minusKnownTechniqueHours": 0.00454583,
+        "split": {
+          "cuts": 91,
+          "equal": true,
+          "sha256": "f8beb4751a3a9b43152815ddfa3066029df32d4c194f8062f815adeb86a0a7a4"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.38295722,
+          "deltaMs": -10,
+          "body": 2,
+          "mind": 11929.25018,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "8.1",
+        "k": 2,
+        "actualMs": 9062390,
+        "hours": 2.51733056,
+        "E2Hours": 2.51732819,
+        "deltaMs": 8.52182905,
+        "maxMs": 25,
+        "knownTechniqueHours": 2.51265,
+        "minusKnownTechniqueHours": 0.00468056,
+        "split": {
+          "cuts": 94,
+          "equal": true,
+          "sha256": "67f6dcc2b9e861d8b8e3880387f42c2af950012cd3c16eccfbbeed9ade580309"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.51264528,
+          "deltaMs": -17,
+          "body": 2,
+          "mind": 11929.25018,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "8.2",
+        "k": 2,
+        "actualMs": 9763443,
+        "hours": 2.7120675,
+        "E2Hours": 2.71206503,
+        "deltaMs": 8.8902501,
+        "maxMs": 26,
+        "knownTechniqueHours": 2.70718,
+        "minusKnownTechniqueHours": 0.0048875,
+        "split": {
+          "cuts": 97,
+          "equal": true,
+          "sha256": "0e651880ffd1f071a4cfce131947f4c7f3e8a40846009156c64a2a1821e7628d"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.7071775,
+          "deltaMs": -9,
+          "body": 2,
+          "mind": 11929.25018,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "9.0",
+        "k": 3,
+        "actualMs": 8838530,
+        "hours": 2.45514722,
+        "E2Hours": 2.45514478,
+        "deltaMs": 8.80488306,
+        "maxMs": 27,
+        "knownTechniqueHours": 2.45173,
+        "minusKnownTechniqueHours": 0.00341722,
+        "split": {
+          "cuts": 100,
+          "equal": true,
+          "sha256": "ba91baca78de40357008a03c30b00d0c5c142b55fe1a7fdbbc0ed609036888bb"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.45172722,
+          "deltaMs": -10,
+          "body": 0,
+          "mind": 15358.90706,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "9.1",
+        "k": 3,
+        "actualMs": 9178956,
+        "hours": 2.54971,
+        "E2Hours": 2.54970742,
+        "deltaMs": 9.27296817,
+        "maxMs": 28,
+        "knownTechniqueHours": 2.54622,
+        "minusKnownTechniqueHours": 0.00349,
+        "split": {
+          "cuts": 103,
+          "equal": true,
+          "sha256": "1ae9ee7ff6ddcf527273ac6d565ba8954f9235760f4471bae546422d3bfba8fa"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.54622306,
+          "deltaMs": 11,
+          "body": 0,
+          "mind": 15358.90706,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "9.2",
+        "k": 3,
+        "actualMs": 9689595,
+        "hours": 2.69155417,
+        "E2Hours": 2.6915514,
+        "deltaMs": 9.97509583,
+        "maxMs": 29,
+        "knownTechniqueHours": 2.68797,
+        "minusKnownTechniqueHours": 0.00358417,
+        "split": {
+          "cuts": 106,
+          "equal": true,
+          "sha256": "4e41f9b35eb289296b62dbec675c53388906e126443146525b931270362b2c3e"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.68796667,
+          "deltaMs": -12,
+          "body": 0,
+          "mind": 15358.90706,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "10.0",
+        "k": 4,
+        "actualMs": 8846630,
+        "hours": 2.45739722,
+        "E2Hours": 2.45739333,
+        "deltaMs": 13.99695542,
+        "maxMs": 30,
+        "knownTechniqueHours": 2.45475,
+        "minusKnownTechniqueHours": 0.00264722,
+        "split": {
+          "cuts": 109,
+          "equal": true,
+          "sha256": "3e75daab22d18c0dfaeb5e76185d004c9f1e157cc99443ce145429fff2e373a0"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.45475111,
+          "deltaMs": 4,
+          "body": 0,
+          "mind": 20104.47766,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "10.1",
+        "k": 4,
+        "actualMs": 9073161,
+        "hours": 2.5203225,
+        "E2Hours": 2.5203185,
+        "deltaMs": 14.38471053,
+        "maxMs": 31,
+        "knownTechniqueHours": 2.51764,
+        "minusKnownTechniqueHours": 0.0026825,
+        "split": {
+          "cuts": 112,
+          "equal": true,
+          "sha256": "034f3b25ba3266d5a197d344f0bbdfebc2957413ecd87196f60b032b134448c8"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.51764444,
+          "deltaMs": 16,
+          "body": 0,
+          "mind": 20104.47766,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      },
+      {
+        "peak": "10.2",
+        "k": 4,
+        "actualMs": 9412957,
+        "hours": 2.61471028,
+        "E2Hours": 2.61470626,
+        "deltaMs": 14.46634318,
+        "maxMs": 32,
+        "knownTechniqueHours": 2.61198,
+        "minusKnownTechniqueHours": 0.00273028,
+        "split": {
+          "cuts": 115,
+          "equal": true,
+          "sha256": "6f2cc7e88e0882598a00e1be717eee707c74389c5848f5411d60d5a6a42494df"
+        },
+        "technique": {
+          "practice": 12,
+          "hours": 2.61198417,
+          "deltaMs": 15,
+          "body": 0,
+          "mind": 20104.47766,
+          "unboosted": {
+            "stage": "2.0",
+            "mind": 560,
+            "body": 4,
+            "earnedQi": 35127.19938
+          }
+        }
+      }
+    ],
+    "checks": {
+      "comparedPeaks": 16,
+      "splitIntervals": 1480,
+      "maxDeltaMs": 14.46634318,
+      "maxKnownDeltaMs": 17
+    }
+  },
+  "strategies": [
+    {
+      "strategy": "C合格即转一次",
+      "peak": "5.0",
+      "signedAtHours": 40.09139,
+      "actualStrategyHours": 1.64565,
+      "seenByPlayerHours": 7.90861,
+      "strategyGuidance": 3,
+      "strategyStones": 1781,
+      "E2RunHours": 1.67145556,
+      "deltaHours": 0.02580556
+    },
+    {
+      "strategy": "标准",
+      "peak": "5.1",
+      "signedAtHours": 48.03222,
+      "actualStrategyHours": 1.90657,
+      "seenByPlayerHours": 7.96778,
+      "strategyGuidance": 3,
+      "strategyStones": 2078,
+      "E2RunHours": 1.93812222,
+      "deltaHours": 0.03155222
+    },
+    {
+      "strategy": "A五分",
+      "peak": "5.2",
+      "signedAtHours": 192.01111,
+      "actualStrategyHours": 2.30196,
+      "seenByPlayerHours": 23.98889,
+      "strategyGuidance": 3,
+      "strategyStones": 3589,
+      "E2RunHours": 2.33812222,
+      "deltaHours": 0.03616222
+    },
+    {
+      "strategy": "大乘圆满才回",
+      "peak": "10.2",
+      "signedAtHours": 280.03222,
+      "actualStrategyHours": 2.60477,
+      "seenByPlayerHours": 7.96778,
+      "strategyGuidance": 5,
+      "strategyStones": 4408,
+      "E2RunHours": 2.61471028,
+      "deltaHours": 0.00994028
+    }
+  ],
+  "limits": [
+    "时间为模拟毫秒，不是玩家操作实测；首局静守实过，试碑不充当首塔。",
+    "V1 对照只复算首世三关，600 石为独立合成常业留款；不模拟订单或整世现款。",
+    "纯修样本取自身零增益。高阶以 D3 上游实事合成输入取得实证，预准空辟与旧法，不代渡飞升。",
+    "restore.csv 保留旧经法，另行实跑；turns.csv 还含引灵、外供与日程，仅列不同配置差值。"
+  ]
+}
