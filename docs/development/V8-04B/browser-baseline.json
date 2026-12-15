@@ -1,0 +1,89 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "started": "2026-12-15T13:50:08.557Z",
+  "night": 1798471800000,
+  "playwright": "1.62.1",
+  "indexSHA256": "1541094e3cab1c667ba7f9a034d89c2959f98ab9f8c0b1fbae404f3031b7812a",
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "input": "mouse",
+      "screens": [
+        {
+          "file": "desktop-common.jpg",
+          "sha256": "124e650736304f81576dc2793c10b9c0ea75f5a822e9eead1e5f07487ac1aa0e",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-seeking.jpg",
+          "sha256": "47e2a3184296a75d9806392f1407e1824c1c062ebfb0c14d40002d8551e10161",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "jargon": []
+        }
+      ],
+      "steps": [],
+      "taps": 3,
+      "reads": 2,
+      "homeMarketAssets": [],
+      "commonMarketAssets": [
+        "MarketPanel-D53HnIrI.js"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "screens": [
+        {
+          "file": "phone-common.jpg",
+          "sha256": "7d9819405106e59c105e35c37abd1682d204b01730b867f6e563c0d08852e102",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-seeking.jpg",
+          "sha256": "48070e455e213bcc6e81001a071da194bb50ca2428738d298c77cecdaf2a0000",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "jargon": []
+        }
+      ],
+      "steps": [],
+      "taps": 3,
+      "reads": 2,
+      "homeMarketAssets": [],
+      "commonMarketAssets": [
+        "MarketPanel-D53HnIrI.js"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true,
+  "finished": "2026-12-15T13:50:15.648Z"
+}

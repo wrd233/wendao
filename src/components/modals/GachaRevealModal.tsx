@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FastForward, RotateCw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
@@ -73,6 +73,7 @@ export function GachaRevealModal({
   const instant = isSingle || prefersReducedMotion();
   const [revealed, setRevealed] = useState(instant ? items.length : 0);
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
+  const pending = useRef<number[]>([]);
 
   const summary = useMemo(() => {
     let mythic = 0;
@@ -114,6 +115,7 @@ export function GachaRevealModal({
 
     setRevealed(0);
     const timers: number[] = [];
+    pending.current = timers;
     items.forEach((entry, index) => {
       const id = window.setTimeout(() => {
         setRevealed((count) => Math.max(count, index + 1));
@@ -129,6 +131,7 @@ export function GachaRevealModal({
   const inspectedMeta = inspected ? resolveTreasureMeta(inspected) : null;
 
   function skipReveal() {
+    pending.current.forEach(id => window.clearTimeout(id));
     setRevealed(items.length);
     if (items.some((entry) => entry.rarity === 'mythic')) inkSynth.playBreakthrough();
     else inkSynth.playChime(3);
@@ -142,7 +145,7 @@ export function GachaRevealModal({
       onClose={onClose}
     >
       <div className="ink-dialog-body gacha-reveal-body">
-        <div className={`gacha-scroll-grid ${isSingle ? 'is-single' : ''}`} role="list" aria-label="本次寻宝所得">
+        <div className={`gacha-scroll-grid ${isSingle ? 'is-single' : ''}`} role="group" aria-label="本次寻宝所得">
           {items.map((item, index) => {
             const isOpen = index < revealed;
             const meta = resolveTreasureMeta(item);
@@ -156,7 +159,7 @@ export function GachaRevealModal({
               <button
                 key={`${item.itemId}-${index}`}
                 type="button"
-                role="listitem"
+                aria-pressed={selected}
                 className={`gacha-card ${selected ? 'is-selected' : ''}`}
                 data-rank={item.rarity}
                 data-open={isOpen ? 'true' : 'false'}
@@ -237,7 +240,7 @@ export function GachaRevealModal({
           </div>
         )}
 
-        <footer className="gacha-reveal-footer">
+        <footer className="gacha-reveal-footer" data-playing={!allRevealed}>
           <div className="gacha-reveal-summary num-tabular">
             {allRevealed ? (
               <>
