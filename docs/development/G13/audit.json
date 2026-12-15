@@ -1,0 +1,505 @@
+{
+  "yard": {
+    "route": [
+      {
+        "warm": 0,
+        "stone": 2,
+        "stonePerHour": 12,
+        "furnaceSeconds": 180,
+        "firstPillSeconds": 580
+      },
+      {
+        "warm": 2,
+        "stone": 0,
+        "stonePerHour": 0,
+        "furnaceSeconds": 120,
+        "firstPillSeconds": 520
+      },
+      {
+        "warm": 0,
+        "stone": 2,
+        "stonePerHour": 12,
+        "furnaceSeconds": 180,
+        "firstPillSeconds": 580
+      }
+    ],
+    "batches": [
+      {
+        "warm": false,
+        "events": [
+          [
+            200000,
+            1,
+            "收草"
+          ],
+          [
+            400000,
+            1,
+            "收草"
+          ],
+          [
+            400000,
+            5,
+            "开炉"
+          ],
+          [
+            580000,
+            1,
+            "成丹"
+          ]
+        ],
+        "restarts": 7,
+        "repeatPills": 1,
+        "rerouteAtMs": 490000,
+        "reroutedDueMs": 550000
+      },
+      {
+        "warm": true,
+        "events": [
+          [
+            200000,
+            1,
+            "收草"
+          ],
+          [
+            400000,
+            1,
+            "收草"
+          ],
+          [
+            400000,
+            5,
+            "开炉"
+          ],
+          [
+            520000,
+            1,
+            "成丹"
+          ]
+        ],
+        "restarts": 7,
+        "repeatPills": 1,
+        "rerouteAtMs": 490000,
+        "reroutedDueMs": 535000
+      }
+    ],
+    "detachedSupply": 0,
+    "formations": [
+      {
+        "name": "水木生息",
+        "need": 1,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "两仪剑",
+        "need": 1,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "三昧真火",
+        "need": 1,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "四象聚灵",
+        "need": 1,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "逆行聚煞",
+        "need": 1,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "五行大周天",
+        "need": 2,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      },
+      {
+        "name": "天枢九宫",
+        "need": 2,
+        "active": true,
+        "dry": false,
+        "missingMember": false
+      }
+    ],
+    "demolition": {
+      "paid": {
+        "石": 150,
+        "枝": 7,
+        "矿": 0
+      },
+      "refund": {
+        "石": 60,
+        "枝": 2,
+        "矿": 0
+      },
+      "retry": {
+        "石": 0,
+        "枝": 0,
+        "矿": 0
+      },
+      "rebuildCost": 90
+    }
+  },
+  "frost": {
+    "full": "青背",
+    "interrupted": "霜铃",
+    "late": "霜铃",
+    "noShade": "霜铃"
+  },
+  "alignment": {
+    "file": "alignment.csv",
+    "sha256": "601d93d34cbfbf02c5fd96b80fde6b0067959fc8b71c15dc19fdc2337ddd959b",
+    "rows": 12,
+    "resultCells": 108,
+    "mismatches": 0,
+    "mutationCaught": "alignment.csv:2:出水",
+    "plans": [
+      "原图",
+      "移田",
+      "引渠",
+      "阵旗",
+      "借玄武",
+      "挪走古木再借星"
+    ],
+    "firstSeconds": {
+      "溪上药坡": [
+        600,
+        520,
+        556.364,
+        520,
+        462.858,
+        522.858
+      ],
+      "平地": [
+        720,
+        520,
+        653.334,
+        600,
+        520,
+        580
+      ]
+    }
+  },
+  "heats": [
+    {
+      "fire": "文",
+      "recipe": "常方",
+      "press": null,
+      "known": false,
+      "heat": 4,
+      "grade": "上",
+      "focus": 0,
+      "seconds": 180
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": null,
+      "known": false,
+      "heat": 6,
+      "grade": "普",
+      "focus": 0,
+      "seconds": 144
+    },
+    {
+      "fire": "魔",
+      "recipe": "常方",
+      "press": null,
+      "known": false,
+      "heat": 8,
+      "grade": "焦黑",
+      "focus": 0,
+      "seconds": 126
+    },
+    {
+      "fire": "魔",
+      "recipe": "古方",
+      "press": null,
+      "known": false,
+      "heat": 8,
+      "grade": "焦黑",
+      "focus": 0,
+      "seconds": 252
+    },
+    {
+      "fire": "魔",
+      "recipe": "战备",
+      "press": 80,
+      "known": true,
+      "heat": 6,
+      "grade": "仙",
+      "focus": 20,
+      "seconds": 252
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 59,
+      "known": true,
+      "heat": 5,
+      "grade": "普",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 60,
+      "known": true,
+      "heat": 5,
+      "grade": "普",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 74,
+      "known": true,
+      "heat": 5,
+      "grade": "普",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 75,
+      "known": true,
+      "heat": 4,
+      "grade": "仙",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 80,
+      "known": false,
+      "heat": 4,
+      "grade": "上",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 80,
+      "known": true,
+      "heat": 4,
+      "grade": "仙",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 85,
+      "known": true,
+      "heat": 4,
+      "grade": "仙",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 86,
+      "known": true,
+      "heat": 5,
+      "grade": "普",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 90,
+      "known": true,
+      "heat": 5,
+      "grade": "普",
+      "focus": 20,
+      "seconds": 144
+    },
+    {
+      "fire": "武",
+      "recipe": "常方",
+      "press": 91,
+      "known": true,
+      "heat": 6,
+      "grade": "普",
+      "focus": 0,
+      "seconds": 144
+    }
+  ],
+  "timing": {
+    "file": "timing.csv",
+    "sha256": "228f8945f5dad5279a5b9ae0a01ecc1b10aa080c952b23dda685d3ab97d6e4a4",
+    "rows": 21,
+    "resultCells": 126,
+    "mismatches": 0,
+    "mutationCaught": "timing.csv:2:护从",
+    "timely": [
+      [
+        "顺火",
+        "加引",
+        "自调",
+        "亲封"
+      ],
+      [
+        "加引",
+        "自调",
+        "亲封"
+      ],
+      []
+    ]
+  },
+  "market": {
+    "trades": [
+      {
+        "floor": 0,
+        "sold": 400,
+        "remaining": 100,
+        "gross": 7560,
+        "levels": [
+          [
+            30,
+            30
+          ],
+          [
+            100,
+            24
+          ],
+          [
+            150,
+            18
+          ],
+          [
+            120,
+            13
+          ]
+        ],
+        "splitLots": 500
+      },
+      {
+        "floor": 20,
+        "sold": 130,
+        "remaining": 370,
+        "gross": 3300,
+        "levels": [
+          [
+            30,
+            30
+          ],
+          [
+            100,
+            24
+          ]
+        ],
+        "splitLots": 500
+      }
+    ],
+    "resale": {
+      "purchase": 18,
+      "fee": 1,
+      "bid": 30,
+      "samePlace": true,
+      "externalChange": false,
+      "limit": 17,
+      "aliasTrades": [
+        {
+          "demand": 4,
+          "stock": 8,
+          "sold": 4,
+          "gross": 68
+        },
+        {
+          "demand": 8,
+          "stock": 4,
+          "sold": 4,
+          "gross": 68
+        }
+      ]
+    },
+    "budget": {
+      "net": -50,
+      "allowNew": false,
+      "keepPromises": true,
+      "keepOwnFurnace": true
+    }
+  },
+  "shock": {
+    "file": "shock.csv",
+    "sha256": "58a26ced96b3f5ebf3cfea68290042f4e8ab71f0e9f13cfd546da23155cb42ad",
+    "rows": 81,
+    "resultCells": 405,
+    "mismatches": 0,
+    "mutationCaught": "shock.csv:2:居民满足率",
+    "hoursPerRow": 12000,
+    "matrixHours": 972000,
+    "ordinaryRows": 75,
+    "ordinaryMin": 99.65,
+    "protectedRows": 27,
+    "protectedMin": 99.737,
+    "hourlyB": 60,
+    "maxQuote": 19,
+    "affordableBaskets": 3,
+    "westernRush": [
+      {
+        "policy": 0,
+        "percent": 0.008,
+        "served": 16,
+        "reserved": 0,
+        "held": 383200,
+        "total": 6510000
+      },
+      {
+        "policy": 8,
+        "percent": 50,
+        "served": 96000,
+        "reserved": 95984,
+        "held": 287216,
+        "total": 6510000
+      },
+      {
+        "policy": 16,
+        "percent": 99.992,
+        "served": 191984,
+        "reserved": 191968,
+        "held": 191232,
+        "total": 6510000
+      }
+    ],
+    "onset": [
+      {
+        "hours": 1,
+        "served": 16,
+        "reserved": 0
+      },
+      {
+        "hours": 2,
+        "served": 16,
+        "reserved": 0
+      },
+      {
+        "hours": 3,
+        "served": 32,
+        "reserved": 16
+      }
+    ]
+  }
+}
