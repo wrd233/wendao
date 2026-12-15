@@ -1,0 +1,396 @@
+{
+  "thunder": {
+    "counts": {
+      "file": "thunder.csv",
+      "sha256": "3f9efff76c8d1f963e049a7e9a0b9fd54413c57629080281361b5aaee0d17de9",
+      "rows": 24,
+      "fields": 264,
+      "differences": 0
+    },
+    "traces": {
+      "file": "thunder-trace.csv",
+      "sha256": "71e0a3e90afd8321c0e6187152a39f21f8ce2c6abc3f6ee28d354d6e9ca2839b",
+      "rows": 36,
+      "fields": 468,
+      "differences": 0
+    },
+    "minimum": [
+      [
+        5123,
+        0
+      ],
+      [
+        5123,
+        0
+      ],
+      [
+        5123,
+        8
+      ]
+    ],
+    "lowLimit": [
+      "承承承引引引引消引",
+      "引承承引消引引引引",
+      "引承承消引引引引引",
+      "引承引承引引引消引",
+      "引承引承引引消引引",
+      "引承引承引消引引引",
+      "引承消承引引引引引",
+      "消承承引引引引引引"
+    ],
+    "passed": {
+      "普通不足": [
+        0,
+        0,
+        0
+      ],
+      "知变但最低根基": [
+        0,
+        0,
+        8
+      ],
+      "只易身": [
+        0,
+        0,
+        0
+      ],
+      "身地二变": [
+        68,
+        90,
+        125
+      ],
+      "三变三助": [
+        257,
+        360,
+        400
+      ],
+      "临时外援铺满": [
+        94,
+        114,
+        114
+      ],
+      "一理极致": [
+        1838,
+        2464,
+        3259
+      ],
+      "两变合用": [
+        1203,
+        1418,
+        1521
+      ]
+    },
+    "hand": [
+      {
+        "name": "知变但最低根基",
+        "play": "引承承引消引引引引",
+        "hp": [
+          2,
+          8,
+          4
+        ],
+        "remaining": 0,
+        "spent": 32400,
+        "captured": 53,
+        "resumeChecks": 8
+      },
+      {
+        "name": "三变三助",
+        "play": "引承承引引引引消引",
+        "hp": [
+          22,
+          15,
+          15
+        ],
+        "remaining": 1,
+        "spent": 32400,
+        "captured": 49,
+        "resumeChecks": 8
+      },
+      {
+        "name": "一理极致",
+        "play": "消消消消消消消消消",
+        "hp": [
+          44,
+          44,
+          44
+        ],
+        "remaining": 0,
+        "spent": 32400,
+        "captured": 0,
+        "resumeChecks": 8
+      },
+      {
+        "name": "两变合用",
+        "play": "消引引引引消引消引",
+        "hp": [
+          31,
+          27,
+          29
+        ],
+        "remaining": 1,
+        "spent": 32400,
+        "captured": 47,
+        "resumeChecks": 8
+      }
+    ]
+  },
+  "upper": {
+    "gate": {
+      "carry": [
+        {
+          "choice": "空行",
+          "carried": [],
+          "gain": 92
+        },
+        {
+          "choice": "空核",
+          "carried": [
+            "item:二代空核"
+          ],
+          "gain": 92
+        },
+        {
+          "choice": "铭器",
+          "carried": [
+            "item:归云"
+          ],
+          "gain": 92
+        }
+      ],
+      "refused": [
+        "借出",
+        "已赠",
+        "未卸",
+        "未决洗",
+        "无铭"
+      ],
+      "rejectedTrial": [
+        "缺记录",
+        "第五击非本人",
+        "缺明证",
+        "神识差一"
+      ],
+      "sourceParts": {
+        "arrival": 60,
+        "domains": 20,
+        "generations": 6,
+        "laws": 6
+      },
+      "core": {
+        "id": "item:二代空核",
+        "originalUse": false,
+        "mapped": {
+          "originalGeneration": 2,
+          "generation": 1,
+          "qi": "62",
+          "spirit": "666.5",
+          "forge": "31"
+        }
+      },
+      "daoGain": 6,
+      "source": 92,
+      "epochDelta": 1,
+      "rebirthDelta": 0
+    },
+    "balances": [
+      92,
+      70,
+      52,
+      35,
+      5
+    ],
+    "awards": [
+      {
+        "end": 15,
+        "name": "磐石",
+        "rank": "地仙",
+        "domain": 11,
+        "guardian": 20
+      },
+      {
+        "end": 30,
+        "name": "御风",
+        "rank": "天仙",
+        "domain": 9,
+        "guardian": 40
+      },
+      {
+        "end": 45,
+        "name": "不灭",
+        "rank": "金仙",
+        "domain": 10,
+        "guardian": 60
+      },
+      {
+        "end": 60,
+        "name": "归墟",
+        "rank": "太乙真仙",
+        "domain": 11,
+        "guardian": 80
+      },
+      {
+        "end": 75,
+        "name": "紫微",
+        "rank": "大罗金仙",
+        "domain": 12,
+        "guardian": 100
+      }
+    ],
+    "abyssSource": 53,
+    "guardianSource": 300,
+    "ledger": {
+      "file": "abyss-ledger.csv",
+      "sha256": "c2348d3c4aca5f7d100db4b9a5064fda53d5ae2946b4d88dbf3e77b91e84c8e3",
+      "rows": 150,
+      "fields": 600,
+      "differences": 0
+    },
+    "trip": {
+      "lifeDelta": 1,
+      "epochDelta": 0,
+      "familiar": {
+        "r": 10,
+        "s": 2
+      },
+      "combatAttack": 0,
+      "realmFruit": 8,
+      "reentryGain": 0,
+      "secondTraversalGain": 0,
+      "carryLimit": 3870
+    },
+    "pressure": {
+      "selected": [
+        [
+          1,
+          23450,
+          187600
+        ],
+        [
+          15,
+          29750,
+          416500
+        ],
+        [
+          30,
+          36500,
+          511000
+        ],
+        [
+          45,
+          43250,
+          605500
+        ],
+        [
+          60,
+          50000,
+          700000
+        ],
+        [
+          75,
+          56750,
+          794500
+        ],
+        [
+          76,
+          57772,
+          462176
+        ],
+        [
+          90,
+          73025,
+          1022350
+        ],
+        [
+          240,
+          347150,
+          4860100
+        ],
+        [
+          255,
+          385700,
+          5399800
+        ],
+        [
+          1000,
+          4848250,
+          67875500
+        ]
+      ],
+      "beyond75": {
+        "floor": 119,
+        "gain": 28,
+        "last": {
+          "n": 120,
+          "won": false,
+          "hp": 0,
+          "enemyHp": 425077,
+          "tick": 1589,
+          "phase": "潭",
+          "affected": 7,
+          "glances": 19,
+          "breaks": 1,
+          "interrupts": 0
+        }
+      },
+      "decay": [
+        [
+          6,
+          14
+        ],
+        [
+          16,
+          14
+        ],
+        [
+          17,
+          13
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          100,
+          6
+        ],
+        [
+          100000,
+          1
+        ]
+      ]
+    },
+    "benchmark": {
+      "golden": {
+        "file": "abyss.csv",
+        "sha256": "39921d1b4fb1c1df21d2cfeaf47857be5c388180a54c6503f9c0a5fc7c98d59b",
+        "rows": 2250,
+        "fields": 24750,
+        "differences": 0
+      },
+      "wins": {
+        "0": [
+          59,
+          108,
+          129,
+          145,
+          150
+        ],
+        "12": [
+          102,
+          139,
+          149,
+          150,
+          150
+        ],
+        "25": [
+          139,
+          149,
+          150,
+          150,
+          150
+        ]
+      }
+    }
+  }
+}

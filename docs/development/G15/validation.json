@@ -1,0 +1,120 @@
+{
+  "base": "f13a65dc3f95d4845d521ee41505eb85447c16fe",
+  "ancestors": [
+    "314be514d6a6469e7ea4b66bf111c7a2032e5919",
+    "4b3a40b1b299c86d58f486b35c7063bac3aacab9",
+    "3c64f85a6f1b287d7b65806bb41ac37a626a381e"
+  ],
+  "lockSha256": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be",
+  "toolchain": {
+    "platform": "Linux x64",
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "git": "2.56.1",
+    "vitest": "5.1.2",
+    "vite": "6.4.6",
+    "playwright": "1.62.1",
+    "chromium": "143.0.7499.0"
+  },
+  "baseline": {
+    "files": 109,
+    "tests": 1042
+  },
+  "targeted": {
+    "files": 5,
+    "tests": 51
+  },
+  "full": {
+    "files": 114,
+    "tests": 1093
+  },
+  "checks": {
+    "npm-ci": "PASS",
+    "types": "PASS",
+    "targeted": "PASS",
+    "all": "PASS",
+    "classic": "PASS",
+    "compare-classic": "PASS",
+    "audit": "PASS",
+    "independent-build": "PASS",
+    "browser": "PASS"
+  },
+  "artifacts": {
+    "classicDistFilesByteIdentical": 79,
+    "classicModuleCount": 1850,
+    "independentModuleCount": 1709,
+    "crossImports": 0,
+    "screens": 11
+  },
+  "browserRuns": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "aided": false,
+      "writeCount": 30,
+      "rawReads": 60,
+      "actions": 70,
+      "takeovers": 6,
+      "versions": [
+        "6",
+        "36"
+      ],
+      "errors": 0,
+      "storageViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "aided": false,
+      "writeCount": 35,
+      "rawReads": 65,
+      "actions": 76,
+      "takeovers": 6,
+      "versions": [
+        "6",
+        "41"
+      ],
+      "errors": 0,
+      "storageViolations": 0
+    },
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "aided": true,
+      "writeCount": 12,
+      "rawReads": 22,
+      "actions": 27,
+      "takeovers": 3,
+      "versions": [
+        "10",
+        "22"
+      ],
+      "errors": 0,
+      "storageViolations": 0
+    }
+  ],
+  "negative": {
+    "audit": {
+      "exit": 1,
+      "field": "thunder.csv:7:可过"
+    },
+    "adapter": "虚假的第九击就绪、挂起期间出手、未读先回凡均不发布；篡改已存余识命中 g15:domain；原号改内容为 conflict。"
+  },
+  "extraRootCheck": {
+    "developmentHome": "/tools/rebuild-heaven/",
+    "width": 390,
+    "classicRoutes": 404,
+    "browserErrors": 0,
+    "replay": "原接受回执重放；未增加资产或仙源。"
+  },
+  "environmentNotes": [
+    "默认缓存路径不可写时把 npm_config_cache 指向树外，原锁和依赖权限不改。",
+    "浏览器用一次性 Chromium 资料；脚本在树外生成证据，不改固定 CSV。"
+  ]
+}
