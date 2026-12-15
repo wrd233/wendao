@@ -1,3 +1,8 @@
+import peak from '../../../public/art/summit/heaven.webp?url'
+import storm from '../../../public/art/summit/storm.webp?url'
+import hall from '../../../public/art/spirit/hall.webp?url'
+import { Mountain } from '../features/cultivation/Mountain'
+import { Scene } from '../features/world/Scene'
 import pine from '../../../public/art/summit/pine.webp?url'
 import spring from '../../../public/art/summit/spring.webp?url'
 import tide from '../../../public/art/summit/tide.webp?url'
@@ -97,21 +102,63 @@ function Frost({ frame, current }: { frame: Frame; current?: FrostEvent }) {
   </svg>
 }
 
-type SceneProps = { frame: Frame; current?: FrostEvent; secondLife: boolean; inSheath: boolean }
+type SceneProps = {
+  frame: Frame; current?: FrostEvent; secondLife: boolean; inSheath: boolean
+  opening?: boolean; identity?: string; life?: string; rank?: number; holes?: number
+  tower?: number; destination?: string; legacy?: boolean; upper?: boolean
+}
 
-function illustration({ frame, current, secondLife, inSheath }: SceneProps) {
+function Pagoda({ cleared }: { cleared: number }) {
+  return <svg viewBox="0 0 360 430" className="lj-frost" aria-hidden="true">
+    <defs>
+      <radialGradient id="bells"><stop stopColor="#ffe8a5"/><stop offset="1" stopColor="#dfa956" stopOpacity="0"/></radialGradient>
+    </defs>
+    <g transform="translate(180 182) scale(.78)"><Compass /></g>
+    <g fill="#12282a" stroke="#dac089" strokeWidth="1.3" strokeLinejoin="round">
+      <path d="M179 99V18l-5 20 6 9 6-9-6-16M166 78h28l-14-24z"/>
+      {Array.from({length: 10}, (_, i) => {
+        const step = 9 - i
+        const w = 45 + step * 5
+        const lit = cleared >= 5 * (i + 1)
+        return <g key={i} transform={'translate(180 ' + (350 - i * 29) + ')'}>
+          <rect x={-w * .68} y="-24" width={w * 1.36} height="36"/>
+          <path d={'M-' + w + ' -16Q-' + w + ' -10 0 -32Q' + w + ' -9 ' + w + ' -16Q' + (w - 5) + ' -3 0 -6Q-' + (w - 5) + ' -3 -' + w + ' -16Z'}/>
+          <path d={'M-' + w + ' -13v13m' + (2*w) + ' 0v-13'}/>
+          {[-1,0,1].map(n => <rect key={n} width="8" height="11" x={-4 + n * w * .4} y="-2" fill={lit ? '#ffe3a1' : '#435654'} stroke="none"/>)}
+          {lit && <ellipse rx={w * .68} ry="20" fill="url(#bells)" opacity=".56" stroke="none"/>}
+        </g>
+      })}
+      <path d="M111 363h138v8H111zM94 371h172v10H94zM80 381h200v12H80z"/>
+    </g>
+  </svg>
+}
+
+function illustration({ frame, current, secondLife, inSheath, identity, life, rank = 0, holes = 0,
+  tower = 0, destination, legacy, opening, upper }: SceneProps) {
   const page = frame.page
+  if (page === 'cultivation') return { backdrop: pine, caption: identity, location: '修行 · 周天六穴',
+    art: <Mountain rank={rank} holes={holes} thunder={rank === 1} returner={secondLife} /> }
+  if (page === 'tower') return { backdrop: storm, caption: tower ? '已破 ' + tower + ' 层' : '初闯塔门',
+    location: '锁妖塔 · 每五层一盏灯', art: <Pagoda cleared={tower} /> }
+  if (page === 'world' || page === 'chronicle') return {
+    backdrop: tide, caption: page === 'world' ? destination : '长生录',
+    location: page === 'world' ? '九州 · 驿路' : '历世 · 人间事', art: <Scene stele={page === 'chronicle'} /> }
+  if (page === 'sect') return { backdrop: tide, caption: '山门', location: '七道 · 宗门',
+    art: <img className="lj-ding" src={hall} alt="" /> }
+  if (page === 'heaven') return { backdrop: upper ? sky : peak, caption: upper ? '混沌深渊' : '九霄仙劫',
+    location: upper ? '上界 · 五仙阶' : '天门 · 身地时',
+    art: <svg className="lj-relic" viewBox="-225 -225 450 450"><Compass /></svg> }
   if (page === 'book') {
-    return { backdrop: retreat, caption: '候潮', location: '长生录 · 青竹剑', art: <Relic /> }
+    return { backdrop: retreat, caption: legacy ? '物证' : '候潮', location: legacy ? '旧卷 · 未见此剑' : '长生录 · 青竹剑', art: <Relic empty={legacy} /> }
   }
   if (group(page) === 'fight') {
     return { backdrop: sky, caption: '玄冥妖尊', location: page === 'win' ? '寒潭 · 冰解' : '寒潭 · 筑基旧战', art: <Frost frame={frame} current={current} /> }
   }
-  if (group(page) === 'cave') {
+  if (page === 'cave' || page === 'field') {
     return { backdrop: pharmacy, caption: '赤炎丹台', location: '药庐 · 聚气丹',
       art: <><div className="lj-ripples" /><img className="lj-ding" src={vessel} alt="" /></> }
   }
-  if (page === 'mirror') {
+  if (page === 'mirror' || page === 'rebirth') {
     return { backdrop: sky, caption: '因果镜', location: '镜中 · 两岸',
       art: <><img className="lj-reflection" src={reflection} alt="" />
         <svg className="lj-relic" viewBox="-225 -225 450 450"><Compass /></svg></> }
@@ -119,12 +166,12 @@ function illustration({ frame, current, secondLife, inSheath }: SceneProps) {
   const friend = page === 'friend'
   const born = secondLife
   return {
-    backdrop: friend ? tide : born ? spring : pine,
-    caption: friend ? '清玄' : born ? '沈砚 · 新身' : '沈砚 · 元婴中期',
-    location: friend ? '渡口故人 · 芦津' : born ? '第二世 · 重返芦津' : '第一世 · 芦津渡',
+    backdrop: friend ? tide : upper ? peak : born ? spring : pine,
+    caption: friend ? '清玄' : opening ? '一卷起，万象生' : identity,
+    location: friend ? '渡口故人 · 芦津' : opening ? '景和元年 · 仙山' : life,
     art: <>
       <img className="lj-rock" src={stone} alt="" />
-      <img className="lj-robe" src={friend ? snow : born ? linen : crane} alt="" />
+      <img className="lj-robe" src={friend ? snow : born || rank < 2 ? linen : crane} alt="" />
       <img className="lj-cloud" src={cloud} alt="" />
       {friend && <Relic empty={!inSheath} />}
     </>,
@@ -136,8 +183,13 @@ export function Scenery(props: SceneProps) {
   return <aside className="lj-scene" aria-label="眼前景色">
     <div className="lj-art" aria-hidden="true" style={{ backgroundImage: 'url(' + scene.backdrop + ')' }}>{scene.art}</div>
     <header className="lj-brand">
-      <span><i>芦津</i>问鼎长生录</span>
-      <Action name="settings" aria-label="卷印 · 存档与设置">卷印</Action>
+      {props.opening ? <span><i>仙山</i>问鼎长生录</span> : <>
+        <Action name="summit" className="r10-brand" aria-label="问鼎长生录 · 归山"><i>仙山</i>问鼎长生录</Action>
+        <div className="r10-top-actions">
+          <Action name="directory" aria-label="行至 · 所有去处">行至</Action>
+          <Action name="settings" aria-label="卷印 · 存档与设置">卷印</Action>
+        </div>
+      </>}
     </header>
     <div className="lj-caption"><small>{scene.location}</small>{scene.caption}</div>
   </aside>

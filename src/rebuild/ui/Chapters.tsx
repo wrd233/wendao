@@ -34,7 +34,7 @@ function Dispatch({ reading }: { reading: Reading }) {
   const recent = latestDelivery(reading.view.snapshot.world.receipts)
   return <Action name="receipt" className="lj-recent">
     <span>{recent ? seconds(recent.at) + ' 秒 · ' + recent.action : '自山居到芦津'}<b>长生录账本 ›</b></span>
-    {recent && <small>{recent.effect} · {recent.source}</small>}
+    {recent && <small>{recent.effect}</small>}
   </Action>
 }
 
@@ -87,13 +87,13 @@ function Field({ reading }: { reading: Reading }) {
         <Action name="home">归山</Action>
       </Acts>
     </>}
-    <p className="lj-quiet">只按所选时刻往前走，刷新不另算时间。</p>
+    <p className="lj-quiet">此处按播种后秒数推进。离山归来另按墙钟核算，不重复发丹。</p>
     <Dispatch reading={reading} />
   </>
 }
 
 function HistoryNote({ reading }: { reading: Reading }) {
-  return <p className="lj-quiet">{swordLine(reading.game.gift)}旧战试影，不发真赏。</p>
+  return <p className="lj-quiet">{reading.absentSword ? '旧卷没有候潮实物。' : swordLine(reading.game.gift)}旧战试影，不发真赏。</p>
 }
 
 function Frost({ frame, reading }: Pick<ChapterProps, 'frame' | 'reading'>) {
@@ -115,7 +115,7 @@ function Frost({ frame, reading }: Pick<ChapterProps, 'frame' | 'reading'>) {
     </> : <>
       <Action name="late" primary>换用迟归</Action>
       {resumable && <Action name="continue">续看第 {mark.step} 击</Action>}
-      <Action name="original">看原战报</Action>
+      <Action name="original-report">看原战报</Action>
     </>}</Acts>
     {frame.late && <div className="lj-cadence" aria-label="只改回剑时机">
       <span>照水 · 撞冰<b>{early.seconds} 秒 · {early.amount}</b></span>
@@ -184,11 +184,14 @@ function Book({ reading }: { reading: Reading }) {
     <p className="lj-lead">{swordLine(gift)}</p>
     <Line label="真剑 · 实持者" value={nameOf(gift.holder)} />
     <Line label={settled ? '新身盘缠' : '沈砚私财'} value={gift.stones + ' 石'} />
-    {settled && <p className="lj-quiet">携入 {settled.carried} 石，初资 {settled.allowance} 石，留药庐 {settled.medicineHouse} 石。{settled.operation}</p>}
+    {reading.purse && <p className="lj-quiet">{reading.purse}</p>}
+    {settled && <p className="lj-quiet">携入 {settled.carried} 石，初资 {settled.allowance} 石，留药庐 {settled.medicineHouse} 石。</p>}
     <Acts>
       {gift.canReturn ? <Action name="return" disabled={locked} primary>清玄依约还剑</Action> :
         gift.canLend ? <Action name="loan" disabled={locked}>借给清玄</Action> : null}
-      {gift.canChoose && <Action name="mirror" primary>照因果镜</Action>}
+      {gift.canChoose && (reading.personalGift
+        ? <Action name="gift-now" primary disabled={locked}>预览赠剑</Action>
+        : <Action name="mirror" primary>照因果镜</Action>)}
       <Action name="source">查来历</Action>
       {settled && <Action name="home" primary>归山</Action>}
     </Acts>
@@ -207,6 +210,7 @@ function Mirror({ frame, reading }: Pick<ChapterProps, 'frame' | 'reading'>) {
     <Heading mark="因果镜 · 一格行囊" title={gift.canChoose ? '谁带走候潮' : '镜中所见'} />
     <p className="lj-lead">{swordLine(gift)}{gift.canChoose ? '来世只能携一物。' : ''}</p>
     <Line label={gift.settlement ? '新身盘缠' : '沈砚私财'} value={gift.stones + ' 石'} />
+    {reading.purse && <p className="lj-quiet">{reading.purse}</p>}
     {gift.canChoose ? <>
       <div className="lj-options">
         {(['gift', 'carry'] as const).map(choice =>
@@ -229,18 +233,28 @@ export function Chapter(props: ChapterProps) {
   const { gift, combat: { reports } } = reading.game
   switch (frame.page) {
     case 'home': return <Home reading={reading} />
-    case 'cave': return <Field reading={reading} />
+    case 'field': case 'cave': return <Field reading={reading} />
     case 'fight': return <Frost frame={frame} reading={reading} />
     case 'play': return <Trial {...props} />
     case 'win': return reports.late && <Win report={reports.late} reading={reading} />
-    case 'book': return <Book reading={reading} />
+    case 'book':
+      if (reading.absentSword) return <>
+        <Heading mark="长生录 · 物篇" title="旧卷物证" />
+        <p className="lj-lead">未随旧卷迁入候潮，不以图录补发真剑。</p>
+        <Acts><Action name="archive" primary>查历世长生录</Action></Acts>
+      </>
+      return <Book reading={reading} />
     case 'mirror': return <Mirror frame={frame} reading={reading} />
-    case 'friend': return <>
+    case 'friend': return reading.absentSword ? <>
+      <Heading mark="故人 · 芦津渡" title="清玄" />
+      <p>故人尚有自己的选择。旧卷未载候潮，不能凭记忆借赠真剑。</p>
+      <Acts><Action name="hall" primary>赴宗门见故人</Action></Acts>
+    </> : <>
       <Heading mark="故人 · 芦津渡" title={gift.holder === qing ? '剑与鞘' : '一只空鞘'} />
       <blockquote>“这回不学出剑。<br />我想知道，您在等什么。”</blockquote>
       <p className="lj-lead">清玄抚过自己做的旧鞘，鞘口比候潮宽一线。</p>
       <p className="lj-quiet">{swordLine(gift)}图录记形，剑鞘不是第二柄剑。</p>
-      <Acts><Action name="book" primary>查候潮实物</Action></Acts>
+      <Acts><Action name="book" primary>查候潮实物</Action><Action name="hall">赴宗门</Action></Acts>
     </>
   }
 }
