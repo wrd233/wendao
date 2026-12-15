@@ -1,0 +1,40 @@
+/* A short, non-blocking ink wash: the first frame is already readable.
+   Never restart a mounted battle or animate a hit target's coordinates. */
+.v5-stage > .scene-opening {
+  background: radial-gradient(ellipse at 50% 51%, #1d3337, #0b151d 72%);
+}
+.v5-stage > .scene-opening::before {
+  content: '';
+  position: absolute;
+  inset: 20% 0;
+  background:
+    radial-gradient(ellipse 62% 19% at 31% 58%, #8db6a920, transparent),
+    radial-gradient(ellipse 49% 13% at 76% 48%, #b2c9be17, transparent);
+  pointer-events: none;
+}
+.v5-shell .scene-unavailable {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+}
+.scene-unavailable > div:last-child {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  text-align: center;
+  font-family: var(--font-display);
+}
+.scene-unavailable button { min-height: 44px; margin: .7rem .35rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .v5-shell .v5-stage > :is(.hub-mountain,.game-scene,.wm-stage,.scene-opening) {
+    animation: scene-unveil 150ms cubic-bezier(.2,.73,.3,1);
+  }
+  .v5-shell .scene-art-bg.ink-painted { animation: scene-ink 150ms ease-out; }
+  .v5-shell .scene-opening::before { animation: scene-haze 150ms ease-out; }
+  .v5-shell .panel-loading:not(.ink-panel) { animation: scene-ink 150ms ease-out 90ms backwards; }
+}
+@keyframes scene-unveil { from { opacity: .7; } }
+@keyframes scene-ink { from { opacity: 0; } }
+@keyframes scene-haze { from { opacity: .25; transform: translateX(-1%); } }

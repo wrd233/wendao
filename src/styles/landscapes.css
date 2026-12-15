@@ -1,3 +1,5 @@
+/* 山水、云席与共用纹饰。 */
+
 /* The seated figure and its hit area share a single coordinate system. */
 .hub-mountain .hub-dantian-anchor { position:absolute; top:var(--seat-y); left:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column-reverse; align-items:center; gap:0; height:calc(var(--seat)*.875); }
 .hub-mountain .hub-dantian-anchor > button { position:absolute; top:107%; width:max-content; background:#0a1724df; border-radius:4px; }
@@ -33,112 +35,15 @@
 @media(max-width:44rem) {
   .hub-mountain .hub-dantian-anchor { grid-area:auto; }
 }
-
-/* 玉盘 */
-[data-scene=cave] .scene-art-bg { filter:brightness(1.27) hue-rotate(-28deg); }
-[data-scene=cave] .scene-art-scrim { background:linear-gradient(#071214c9,transparent 32%,#172d2344 60%,#081311ef); }
-.cave-stage .cave-mode-banner { background:#0b1d1be6; border-radius:4px; white-space:normal; max-width:min(96cqw,42rem); padding:6px 12px; }
-.cave-stage { grid-template-columns:minmax(0,1fr); }
-.garden-edge { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; z-index:3; }
-.garden-view .cave-board { isolation:isolate; width:min(89cqw,calc(100cqh - 104px),38rem); aspect-ratio:1; }
-.garden-view .cave-grid { gap:0; padding:0; border:1px solid #ad916588; border-radius:2px; box-shadow:0 12px 48px #021115ca,inset 0 0 28px #05141b; background:
-  radial-gradient(ellipse at 32% 24%,#56817d55,transparent 55%),
-  linear-gradient(135deg,#0a2429da,#0b2228f5),url(/art/scene-cave.webp) center/cover; }
-.garden-view .cave-mode-banner { margin-bottom:16px; }
-.garden-edge { z-index:1; }
-.garden-plan .garden-edge { opacity:0; }
-.garden-view .cave-links .cave-vein { opacity:.54; }
-.garden-view .cave-links .cave-vein-flow,.garden-view .cave-cycle-flow { display:none; }
-.cave-stage .cave-links .cave-vein-base.resonate { stroke:#f1ce82; stroke-width:3; }
-.cave-stage .cave-links .cave-vein-base.counter { stroke:#efa791; }
-.cave-stage .cave-links .cave-vein-base { filter:none; stroke-width:1.5; }
-.cave-stage .cave-links .cave-vein-node { r:.022px; }
-.garden-view .cave-grid .cave-tile.has-leyline { background:radial-gradient(closest-side,#bec58932,transparent); }
-.garden-view .cave-grid .cave-tile.cave-wonder-tile { background:radial-gradient(ellipse,#b597643b,transparent 72%); border:1px solid #b99b6a5c; border-radius:50%; }
-.garden-view .cave-tile-action { background:none; }
-.garden-plan .cave-tile-action .garden-plot { width:70%; height:70%; }
-.garden-view .cave-grid .cave-tile { border:none; outline:none; border-radius:18%; background:none; box-shadow:none; overflow:visible; animation:none; }
-.garden-view .cave-grid .cave-tile:is(:hover,:focus-within) { background:#f9e79b24; outline:1px solid #f8df9e88; }
-.garden-view :is(.cave-element,.cave-level-badge,.cave-leyline-mark,.cave-leyline-dot),.garden-view .cave-grid .cave-tile::before,.garden-view .cave-grid .cave-tile::after { display:none; }
-.garden-plot { position:absolute; width:100%; height:100%; filter:drop-shadow(1px 4px 2px #0a161780); pointer-events:none; }
-.garden-view :is(.is-empty,.is-leyline-empty) .garden-plot { width:78%; opacity:.76; filter:none; }
-.garden-view .has-building .garden-plot { width:77%; height:77%; }
-.plot-name { position:absolute; bottom:3%; background:#101d18ca; color:#ffe7af; font-size:12px; padding-inline:4px; }
-.garden-fall { animation:garden-water 1.6s linear infinite; }
-@keyframes garden-water { to {stroke-dashoffset:-28} }
-.garden-plan .cave-board { width:min(98cqw,calc(100cqh - 115px),31rem); }
-.plot-decision,.plot-details { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; }
-.plot-details { max-height:3.2em; overflow:auto; color:#aae7d1; }
-.garden-plan .cave-grid .plot-span { background-color:#37615c!important; outline:1px solid #8ae6cc; }
-.garden-plan .cave-grid .plot-pinned { outline:2px solid #ffd891; z-index:2; }
-.plot-decision button { min-height:38px; }
-
-/* Moon gate, polished basalt and the collection rail */
-[data-scene=gear]:has(.weapon-hall) .scene-art-bg { filter:saturate(.44) brightness(.85); }
-[data-scene=gear]:has(.weapon-hall) .scene-art-scrim { background:linear-gradient(#080e19d9,#07152255 42%,#081422f5); }
-.weapon-hall { width:min(100%,1050px); height:100cqh; justify-self:center; display:grid; grid-template-columns:52% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; gap:15px; padding:12px 22px; }
-.moon-window { grid-row:1/3; position:relative; display:grid; place-items:center; isolation:isolate; background:none; border:0; cursor:pointer; container-type:size; padding:0; }
-.moon-lattice { position:absolute; width:min(85cqw,78cqh); aspect-ratio:1; border-radius:50%; border:6px double #a0825b; background:linear-gradient(#cbe8f766,#12394e88),url(/art/hub-mountain.webp) center / cover; box-shadow:0 0 0 9px #0b1720,0 0 0 11px #947852, inset 0 0 50px #020c18,0 0 90px #70d5f338; }
-.moon-lattice::before { content:''; position:absolute; inset:3%; border-radius:50%; border:1px solid #f8df9b8c; background:repeating-linear-gradient(90deg,transparent 0 22px,#152431 22px 28px); mask:linear-gradient(90deg,black 13%,transparent 23% 77%,black 87%); }
 .armament { display:block; height:100%; width:100%; filter:drop-shadow(3px 6px 4px #0008); }
-.moon-window .armament { height:91%; position:absolute; top:1%; filter:drop-shadow(2px 7px 5px #071220) drop-shadow(0 0 14px #bbecff9c); animation:blade-rise 7s infinite alternate ease-in-out; }
 @keyframes blade-rise { to {transform: translateY(-1.8%)} }
-.sword-dais { position:absolute; bottom:6%; width:65%; height:9%; border-radius:50%; background:radial-gradient(ellipse,#fff,#91dcef 4%,#3c646b 20%,#142933 47%,#d4c795 49%,#13212a 50% 66%,#af8955 68%,#0b111b 70%); box-shadow:0 7px #14252f,0 9px #927344,0 17px #08121c,0 20px 25px #030b13; }
-.weapon-reading { align-self:center; max-height:100%; overflow:auto; padding:16px; background:radial-gradient(ellipse,#081521b3,transparent); font-size:15px; color:#d6e4e3; }
-.weapon-reading small { letter-spacing:.18em; color:#a9ebd7; }
-.weapon-reading h3 { font:500 clamp(26px,4cqw,46px) var(--font-display); letter-spacing:.14em; color:#ffe1a2; margin:12px 0; }
-.weapon-reading p { margin:.55em 0; line-height:1.65; }
-.weapon-reading .build-diff { border-top:1px solid #b3cace47; padding:12px 0 0; display:grid; gap:7px; color:#d6e4e3; font-size:14px; }
-.weapon-reading .gain { color:#9eefd6; }
-.weapon-reading .loss { color:#ffa58c; }
-.hall-actions,.weapon-rack { display:flex; gap:10px; align-items:center; }
-.hall-actions { padding:0 16px 5cqh; }
-.hall-actions button { min-height:42px; }
-.weapon-rack { grid-column:1/-1; overflow:auto; justify-content:safe center; padding:5px; }
-.weapon-rack button { flex:none; color:#c7dce1; display:flex; align-items:center; height:64px; background:linear-gradient(115deg,#51717b45,transparent); border:0; border-bottom:1px solid #87a7af73; padding:0 12px 0 0; cursor:pointer; }
-.weapon-rack button[aria-pressed=true] { border-color:#f4c87e; color:#ffe5ac; background:#aa844f42; }
-.weapon-rack .armament { width:46px; transform:rotate(28deg); }
-.sheet-blade { height:142px; background:radial-gradient(ellipse,#385b6e,transparent 65%); }
-@container (max-width:700px) {
-  .weapon-hall { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto auto; padding:4px 8px; gap:6px; }
-  .moon-window { grid-row:1; }
-  .weapon-reading { max-height:39cqh; padding:4px 12px; font-size:14px; text-align:center; }
-  .weapon-reading h3 { margin:3px 0; font-size:24px; }
-  .weapon-reading p { margin:3px 0; }
-  .weapon-reading .build-diff { padding-top:5px; gap:4px; line-height:1.45; }
-  .hall-actions { justify-content:center; padding:3px; }
-  .weapon-rack button { height:50px; font-size:13px; }
-  .weapon-rack .armament { width:34px; }
-}
 @media(prefers-reduced-motion: reduce) {
-  .hub-mountain *, .garden-plot *, .weapon-hall * { animation:none!important; transition:none!important; }
+  .hub-mountain * { animation:none!important; transition:none!important; }
 }
-.garden-view .cave-wonder-tile .cave-tile-action { background:none; padding:0; }
-.proposed-plot { position:relative; z-index:3; pointer-events:none; opacity:.82; margin:0 10% 14%; }
-.garden-plan .plot-span .placement-rate { z-index:5; color:#fff; text-shadow:0 1px 4px #000; }
 .cloud-seat:focus-visible { outline:none; }
 .cloud-seat:focus-visible span { outline:2px solid #a0edd9; outline-offset:3px; }
-
-/* 鉴兵 */
-.grade-seal,.hall-scroll { font:500 17px var(--font-display); color:#ebd3a0; border:3px double #bf996a; border-radius:3px 6px 3px 5px; background:#42231dd9; padding:3px; letter-spacing:0; }
-.grade-seal { display:inline-block; vertical-align:middle; margin-right:.65em; transform:rotate(-4deg); }
-.hall-scroll { position:absolute; top:13%; right:11%; writing-mode:vertical-rl; letter-spacing:.2em; font-size:14px; padding:9px 4px; border-width:1px; background:#0a1922ea; }
-.weapon-reading h3 { color:#f7ecd4; }
-.weapon-reading small { display:block; color:#d6c8af; letter-spacing:.08em; }
 .swap-brief { line-height:1.6; margin-top:.45em; }
 .swap-brief span { white-space:nowrap; margin-inline:.4em; }
-.weapon-reading .loss { color:#f6b49a; }
-.moon-window[data-phase="1"] .armament,.moon-window[data-phase="2"] .armament { mask:linear-gradient(#000 26%,#0004 65%,#0009 74%,transparent); }
-.moon-window[data-natal=true] .moon-lattice::after { content:''; position:absolute; inset:10%; border:1px dashed #ffe0a3; rotate:45deg; box-shadow:0 0 20px #ffd38055; }
-.sword-dais { display:flex; align-items:end; justify-content:center; gap:6%; }
-.sword-dais i { width:clamp(6px,2.6%,10px); aspect-ratio:1; transform:translateY(100%) rotate(45deg); background:#192631; border:1px solid #ad9164; }
-.sword-dais i[data-lit=true] { background:#fff5c6; box-shadow:0 0 7px #ffcb70; }
-.weapon-rack button { background:none; }
-.hall-actions { gap:6px; }
-@container (max-width:700px) {
-  .hall-actions button { padding-inline:9px; }
-  .grade-seal { font-size:14px; }
-}
 .hub-mountain[data-quiet=true] .hub-landmark span { background:none; }
 .hub-mountain[data-quiet=true] .hub-dantian-anchor > button { background:linear-gradient(90deg,transparent,#061622be,transparent); border-color:transparent; box-shadow:none; }
 .practice-note summary { cursor:pointer; color:#e5ce9f; padding-block:7px; }
@@ -146,56 +51,21 @@
 .item-tile > .armament { height:var(--tile-glyph,2.75rem); transform:rotate(27deg); }
 .item-tile.is-phantom > .armament { opacity:.68; }
 .sheet-body .glossary-term { border-bottom:1px dotted #a5d9ca9e; color:inherit; }
-.term-book { margin:4px 0 14px; }
-.term-book input { background:#07141e; border:1px solid #99c6bb55; padding:8px 12px; width:100%; color:inherit; }
-.term-book > div { display:flex; gap:6px 14px; flex-wrap:wrap; max-height:27dvh; overflow:auto; padding:8px; }
-.term-book .glossary-term { min-height:36px; }
 .dao-scroll-row { flex-wrap:wrap; }
-.dao-scroll-actions { flex-wrap:wrap; }
 .dao-scroll-row > div:first-child { flex:1 1 15rem; }
-.brew-orbit { position:absolute; width:95%; height:95%; top:2.5%; left:2.5%; transform:rotate(-90deg); pointer-events:none; fill:none; stroke:#edbb71; stroke-width:.65; filter:drop-shadow(0 0 4px #ff9b41); }
-.furnace-danger .brew-orbit { stroke:#fff9ce; stroke-width:1.2; }
 .mountain-routes { display:grid; gap:5px; grid-template-columns:2em repeat(2,minmax(0,1fr)); border-bottom:1px solid #d8c29933; padding-block:10px; }
 .mountain-routes h3 { grid-row:span 2; writing-mode:vertical-rl; align-self:center; letter-spacing:.35em; color:#ecd09c; font:500 16px var(--font-display); }
 .mountain-routes .hub-mountain-stamp { display:flex; gap:8px; min-height:48px; border:0; background:linear-gradient(90deg,#72b5aa10,transparent); padding-inline:8px; }
 .mountain-routes .hub-mountain-stamp:hover { background:#72b5aa30; }
 .mountain-routes .hub-landmark-icon { color:#86bdb6; }
 .hub-resources button.is-stones { border:0; background:none; padding:0; cursor:pointer; color:inherit; }
-.blade-spirit { position:absolute; width:min(96cqw,87cqh); transform:rotate(-90deg); fill:none; stroke:#eef4ce; stroke-width:.4; filter:drop-shadow(0 0 3px #f9cd86); }
-.garden-view .cave-grid .cave-tile.in-formation:not(.in-cycle) { box-shadow:none; }
-.cave-tools-strip .item-tile > .garden-plot { position:static; width:var(--tile-glyph,2.4rem); height:var(--tile-glyph,2.4rem); }
-.cave-links[data-focused=true] .cave-vein:not(.is-focused) { opacity:.16; }
 .sheet-body .dao-scroll-row { border:0; border-bottom:1px solid #e6cb9133; background:none; padding:10px 3px; border-radius:0; }
 .dao-scroll-row .dao-scroll-actions button:not([aria-pressed=true]) { background:none; box-shadow:none; border-color:#bfa97852; }
 @media(max-width:600px) {
   .sheet-body .dao-scroll-row { display:grid; grid-template-columns:minmax(0,1fr) auto; }
   .dao-scroll-row .dao-scroll-actions { flex-direction:column; align-items:stretch; }
-  .dao-scroll-actions .ink-action { min-height:38px; }
 }
-.cave-toolset { position:relative; }
-.cave-toolset > .cave-recycle-zone { position:absolute; inset:0; z-index:9; background:#172326; min-height:0; height:100%; }
-.cave-toolset > .cave-recycle-zone.is-armed { background:#512a21; }
-.garden-view .cave-board.is-dragging .cave-tile.is-drop-target { outline:2px solid #b5e5d8; }
-.garden-view .cave-board.is-dragging .cave-tile.is-drop-invalid { outline:2px dashed #da8d78; }
 .gate-gap { display:block; color:#e1cb9d; margin-top:3px; }
-@media(max-width:560px) {
-  .talent-canvas[data-branch="path"] .talent-web-plane { gap:0; padding:6px 12px; justify-content:space-evenly; }
-  .talent-canvas[data-branch="path"] .talent-web-plane::before { left:50%; width:1px; opacity:.55; }
-  .talent-canvas[data-branch="path"] .talent-star-node[data-parity] { border:none; border-radius:0; background:none; box-shadow:none; min-height:52px; width:100%; padding:4px 0; transform:none; justify-content:center; }
-  .talent-canvas[data-branch="path"] .talent-star-node .talent-star-ring { background:#10212c; }
-  .talent-canvas[data-branch="path"] .talent-star-node .talent-star-label { position:absolute; width:40%; flex-direction:column; gap:2px; inset:auto 0 auto auto; }
-  .talent-canvas[data-branch="path"] .talent-star-node[data-parity=even] .talent-star-label { left:0; right:auto; }
-}
-@container (min-width:701px) {
-  .weapon-reading { align-self:end; margin-bottom:2cqh; }
-  .hall-actions { padding-bottom:16cqh; }
-}
-@media(prefers-reduced-motion:reduce) {
-  .cave-stage .cave-links * { animation:none; }
-}
-.stele-practice { display:flex; justify-content:space-between; align-items:center; gap:8px; color:#c5dcd4; font-size:.88rem; }
-.stele-practice button { flex:none; }
-.garden-plan .cave-tile .cave-placement-hint { inset:2px 3px auto auto; }
 
 /* 仙途有相 · the rock surface and the folded hem share the same baseline. */
 .hub-mountain {

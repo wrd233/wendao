@@ -1,0 +1,184 @@
+/* 仙录 · 图鉴与博古 */
+
+.codex-stage {
+  position: relative; width: min(100%, 53rem); justify-self: center;
+  min-height: 0; min-width: 0; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: .42rem;
+}
+.codex-stage:has(> .codex-volumes) { grid-template-rows: auto auto minmax(0, 1fr); }
+.codex-volumes {
+  display: flex; align-items: center; justify-content: center; gap: .22rem;
+  overflow-x: auto; padding-block: .06rem;
+}
+.codex-volume-pill {
+  flex: none; min-height: 1.85rem; padding: .16rem .62rem;
+  border: 1px solid transparent; border-radius: 999px;
+  background: transparent; color: #b8b09e; font-size: .78rem; white-space: nowrap; cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.codex-volume-pill:hover { color: #ebe4d5; background: rgba(235, 228, 213, .06); }
+.codex-volume-pill[aria-pressed="true"] {
+  border-color: rgba(229, 185, 92, .48); background: rgba(229, 185, 92, .14); color: #fae09a;
+}
+.codex-stage .scene-library { --tile-width: 5.6rem; }
+
+@media (max-width: 44rem) {
+  .codex-stage .scene-library { --tile-width: 4.75rem; }
+  .codex-volumes .ink-action { font-size: .75rem; }
+}
+
+/* Hide native white scrollbars on all horizontal capsule bars */
+.codex-volumes, .resonance-strip {
+  scrollbar-width: none;
+}
+.codex-volumes::-webkit-scrollbar, .resonance-strip::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3. CodexPanel: Clean Single Topbar, Cabinet & Resonance Sheet */
+.codex-topbar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: .48rem;
+  min-width: 0;
+}
+.codex-mode-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: .18rem;
+  padding: .16rem;
+  border: 1px solid rgba(229, 185, 92, .24);
+  border-radius: 999px;
+  background: rgba(13, 17, 24, .74);
+  min-width: 0;
+}
+.codex-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .26rem;
+  min-height: 1.92rem;
+  padding: .16rem .68rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #cbbba0;
+  font-size: .8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+.codex-mode-pill:hover {
+  color: #ebe4d5;
+}
+.codex-mode-pill small {
+  font-size: .7rem;
+  opacity: .84;
+}
+.codex-mode-pill[aria-selected="true"] {
+  background: #e5b95c;
+  border-color: #f3d284;
+  color: #17140d;
+}
+.codex-resonance-trigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 2.05rem;
+  padding: .18rem .64rem;
+  border: 1px solid rgba(229, 185, 92, .3);
+  border-radius: 999px;
+  background: rgba(13, 17, 24, .76);
+  color: #cbbba0;
+  font-size: .76rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.codex-resonance-trigger:hover {
+  border-color: #e5b95c;
+  color: #ebe4d5;
+}
+.codex-resonance-trigger strong {
+  color: #fae09a;
+}
+.codex-resonance-trigger.has-lit {
+  border-color: rgba(79, 209, 197, .65);
+  color: #b8f7ee;
+}
+.codex-resonance-trigger.has-lit strong {
+  color: #4fd1c5;
+}
+
+.cabinet-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .52rem;
+  min-height: 0;
+  min-width: 0;
+}
+.cabinet-rack {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .45rem;
+}
+.resonance-sheet-list li.is-lit {
+  border-color: rgba(79, 209, 197, .55);
+  background: rgba(15, 42, 42, .45);
+}
+.resonance-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.resonance-sheet-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  color: #ebe4d5;
+}
+.resonance-sheet-effect {
+  margin: .18rem 0 0;
+  font-size: .76rem;
+  color: #9bf1e7;
+}
+.resonance-member-chip {
+  cursor: pointer;
+}
+.milestone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+}
+.milestone-row p { margin: .12rem 0 0; font-size: .76rem; color: #a79f8e; }
+
+@media (max-width: 640px) {
+  .cabinet-rack { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.codex-mode-bar button[aria-pressed="true"] {
+  background: #262015e8;
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+@media (max-width: 640px) {
+  .codex-topbar {
+    justify-content: space-between;
+    gap: .28rem;
+  }
+  .codex-mode-pill {
+    padding: .14rem .44rem;
+    font-size: .74rem;
+  }
+  .codex-resonance-trigger {
+    padding: .14rem .46rem;
+    font-size: .72rem;
+  }
+  .codex-resonance-trigger span {
+    display: none;
+  }
+}

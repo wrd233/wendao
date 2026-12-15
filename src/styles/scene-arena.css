@@ -1,0 +1,478 @@
+/* 论道 · 天骄与擂台 */
+
+/* --- 天骄论道台：战前选敌卷轴 --- */
+.arena-hub-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(16.5rem, .95fr);
+  gap: .82rem;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  align-items: stretch;
+}
+
+.arena-focus-card {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: .68rem;
+  min-height: 0;
+  padding: clamp(.85rem, 1.8vw, 1.2rem);
+  border: 1px solid rgba(218, 188, 128, .36);
+  border-radius: .74rem;
+  background:
+    radial-gradient(ellipse at 18% 12%, rgba(218, 162, 82, .16), transparent 56%),
+    linear-gradient(165deg, rgba(20, 27, 36, .88), rgba(11, 16, 23, .92) 72%);
+  box-shadow: 0 .65rem 1.8rem rgba(4, 8, 14, .56), inset 0 1px rgba(250, 224, 168, .12);
+  overflow: auto;
+}
+
+.arena-focus-card.is-defeated {
+  border-color: rgba(132, 188, 166, .34);
+}
+
+.arena-focus-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .75rem;
+}
+
+.arena-rank-seal {
+  display: grid;
+  place-items: center;
+  min-width: 3.35rem;
+  padding: .34rem .42rem;
+  border: 1.5px solid rgba(234, 188, 102, .68);
+  border-radius: .48rem;
+  background: linear-gradient(160deg, rgba(66, 36, 26, .88), rgba(32, 18, 16, .92));
+  color: #f7dca2;
+  font-family: var(--font-display);
+  line-height: 1.05;
+}
+
+.arena-rank-seal span {
+  font-size: .64rem;
+  color: rgba(242, 206, 140, .82);
+}
+
+.arena-rank-seal strong {
+  font-size: 1.38rem;
+  font-weight: 700;
+  color: #ffe8b2;
+}
+
+.arena-focus-title {
+  display: grid;
+  gap: .26rem;
+  min-width: 0;
+}
+
+.arena-focus-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+}
+
+.arena-next-pill {
+  padding: .1rem .44rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 200, 108, .72);
+  background: rgba(82, 56, 20, .78);
+  color: #ffeab4;
+  font-size: .7rem;
+  font-weight: 650;
+}
+
+.arena-focus-title h3 {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.4vw, 1.72rem);
+  letter-spacing: .06em;
+  color: #fce7b4;
+}
+
+.arena-focus-title h3 small {
+  font-size: .88rem;
+  font-weight: 500;
+  color: #b7d6c8;
+  letter-spacing: .04em;
+}
+
+.arena-defeated-stamp {
+  padding: .22rem .54rem;
+  border: 1.8px solid rgba(232, 106, 90, .82);
+  border-radius: .28rem;
+  background: rgba(74, 22, 22, .82);
+  color: #ffd0c4;
+  font-family: var(--font-display);
+  font-size: .84rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  transform: rotate(-7deg);
+}
+
+.arena-section-block {
+  display: grid;
+  gap: .36rem;
+  align-content: start;
+}
+
+.arena-block-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .74rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  color: #c8b68e;
+}
+
+.arena-pattern-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .36rem;
+}
+
+.arena-pattern-chip {
+  padding: .2rem .56rem;
+  border-radius: .34rem;
+  border: 1px solid rgba(154, 190, 178, .35);
+  background: rgba(19, 32, 38, .85);
+  color: #d6ede4;
+  font-size: .77rem;
+}
+
+.arena-pattern-chip.is-gold {
+  border-color: rgba(242, 198, 96, .58);
+  background: rgba(58, 44, 18, .8);
+  color: #ffe39c;
+}
+
+.arena-pattern-chip.is-crimson {
+  border-color: rgba(236, 108, 94, .52);
+  background: rgba(58, 22, 24, .82);
+  color: #ffcabf;
+}
+
+.arena-pattern-chip.is-violet {
+  border-color: rgba(186, 128, 236, .48);
+  background: rgba(40, 24, 56, .82);
+  color: #e4c8ff;
+}
+
+.arena-prize-block {
+  padding: .62rem .75rem;
+  border: 1px solid rgba(226, 186, 108, .28);
+  border-radius: .56rem;
+  background: rgba(14, 21, 28, .72);
+}
+
+.arena-prize-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .36rem;
+}
+
+.arena-prize-grid.is-claimed {
+  opacity: .62;
+}
+
+.arena-prize-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .24rem .56rem;
+  border-radius: .36rem;
+  border: 1px solid rgba(206, 180, 124, .32);
+  background: rgba(24, 32, 40, .86);
+  color: #ebdcb8;
+  font-size: .79rem;
+}
+
+.arena-prize-pill.is-featured {
+  border-color: rgba(245, 200, 102, .72);
+  background: linear-gradient(120deg, rgba(84, 56, 22, .85), rgba(44, 28, 18, .92));
+  color: #ffebb6;
+  font-weight: 650;
+}
+
+.arena-cta-bar {
+  display: grid;
+  gap: .4rem;
+  padding-top: .2rem;
+}
+
+.arena-challenge-btn {
+  width: 100%;
+  min-height: 2.9rem;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  letter-spacing: .12em;
+}
+
+.arena-cta-hint {
+  margin: 0;
+  text-align: center;
+  font-size: .75rem;
+  color: #b7ac96;
+}
+
+.arena-roster-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid rgba(208, 182, 128, .26);
+  border-radius: .74rem;
+  background: var(--ink-deep-wash);
+  box-shadow: inset 0 1px 0 #f3dea318;
+  overflow: hidden;
+}
+
+.arena-roster-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .58rem .78rem;
+  border-bottom: 1px solid rgba(212, 184, 124, .18);
+  background: rgba(16, 24, 32, .82);
+}
+
+.arena-roster-head h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: .92rem;
+  letter-spacing: .06em;
+  color: #f3d79c;
+}
+
+.arena-roster-head span {
+  font-size: .76rem;
+  color: #b9d9ca;
+}
+
+.arena-roster-list {
+  display: grid;
+  align-content: start;
+  gap: .32rem;
+  padding: .46rem;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.arena-roster-row {
+  display: grid;
+  grid-template-columns: 2.35rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .5rem;
+  padding: .48rem .58rem;
+  text-align: left;
+  border: 1px solid rgba(190, 168, 124, .18);
+  border-radius: .48rem;
+  background: rgba(18, 26, 34, .78);
+  color: #e8dcc2;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease;
+}
+
+.arena-roster-row:hover {
+  border-color: rgba(235, 198, 118, .48);
+  background: rgba(26, 36, 46, .9);
+}
+
+.arena-roster-row.is-selected {
+  border-color: rgba(244, 202, 110, .82);
+  background: linear-gradient(125deg, rgba(64, 48, 22, .68), rgba(24, 33, 42, .92));
+  box-shadow: inset 0 0 12px rgba(244, 202, 110, .14);
+}
+
+.arena-roster-row.is-next:not(.is-selected) {
+  border-color: rgba(132, 214, 184, .5);
+}
+
+.arena-roster-row.is-defeated {
+  opacity: .78;
+}
+
+.arena-roster-rank {
+  font-family: var(--font-display);
+  font-size: .82rem;
+  font-weight: 700;
+  color: #e4c482;
+}
+
+.arena-roster-copy {
+  display: grid;
+  gap: .1rem;
+  min-width: 0;
+}
+
+.arena-roster-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: .36rem;
+  min-width: 0;
+}
+
+.arena-roster-name-line strong {
+  font-size: .88rem;
+  color: #f8e6bd;
+  white-space: nowrap;
+}
+
+.arena-roster-name-line small {
+  font-size: .73rem;
+  color: #a9b8b4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arena-roster-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .36rem;
+  font-size: .7rem;
+  color: #9ba6aa;
+}
+
+.arena-roster-prize {
+  font-style: normal;
+  color: #f1cb7d;
+}
+
+.arena-row-stamp {
+  padding: .08rem .34rem;
+  border: 1px solid rgba(226, 102, 88, .72);
+  border-radius: .22rem;
+  background: rgba(68, 22, 22, .75);
+  color: #ffc8bc;
+  font-family: var(--font-display);
+  font-size: .68rem;
+}
+
+.arena-row-next {
+  padding: .08rem .36rem;
+  border: 1px solid rgba(124, 216, 182, .62);
+  border-radius: 999px;
+  background: rgba(20, 56, 48, .78);
+  color: #b8f2da;
+  font-size: .68rem;
+}
+
+/* 响应式：手机端与窄屏适配 */
+@media (max-width: 52rem) {
+  .arena-hub-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: .55rem;
+  }
+
+  .arena-focus-card {
+    padding: .72rem .78rem;
+    gap: .48rem;
+  }
+}
+
+.arena-mode-tabs {
+  display: inline-flex;
+  gap: .28rem;
+}
+.arena-mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  font-size: .8rem;
+}
+.arena-gauntlet-stage {
+  display: grid;
+  align-content: start;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding-bottom: .5rem;
+}
+.arena-gauntlet-card {
+  max-width: 52rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.gauntlet-lineup {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .55rem;
+}
+.gauntlet-step-card {
+  display: grid;
+  gap: .26rem;
+  align-content: start;
+  padding: .58rem .66rem;
+  border: 1px solid #c5a46736;
+  border-radius: .5rem;
+  background: #0d1118b8;
+}
+.gauntlet-step-card strong { font-size: .9rem; color: #ebe4d5; }
+.gauntlet-step-card small { font-size: .74rem; color: #a79f8e; }
+
+@media (max-width: 640px) {
+  .gauntlet-lineup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.arena-mode-tabs button[aria-pressed="true"] {
+  background: #262015e8;
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+.arena-pressure-banner {
+  margin-block: .1rem;
+}
+.arena-history-tag {
+  border-color: #c5a46745;
+  color: #b7ad9b;
+}
+.arena-prize-pill.is-life-ready {
+  border-color: #4fd1c575;
+  background: #112b2ad4;
+  color: #c4f7ee;
+}
+.arena-prize-pill.is-archived {
+  opacity: .58;
+}
+.arena-row-history {
+  color: #9e9688;
+}
+.arena-row-rechallenge {
+  flex-shrink: 0;
+  padding: .12rem .42rem;
+  border: 1px solid #4fd1c575;
+  border-radius: 999px;
+  background: #112d2cd9;
+  color: #9ef2e7;
+  font-size: .7rem;
+  font-weight: 600;
+}
+.v9-tier-bar { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; }
+.v9-pact-box { display: grid; gap: .38rem; }
+.v9-pact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .32rem; }
+.v9-pact-pill { text-align: left; display: grid; gap: .08rem; padding: .36rem .48rem; border-radius: .4rem; border: 1px solid #9e8a6244; background: #101920; color: #e2d4b5; cursor: pointer; }
+.v9-pact-pill strong { font-size: .78rem; color: #f4d694; }
+.v9-pact-pill small { font-size: .7rem; color: var(--ink-soft); line-height: 1.3; }
+.v9-pact-pill.is-on { border-color: #f07b64cc; background: linear-gradient(135deg, #4b1d1d99, #24151a99); color: #ffe0d6; }
+.v9-boon-overlay { display: grid; place-items: center; padding: 1rem; height: 100%; }
+.v9-boon-card { width: min(100%, 42rem); display: grid; gap: .65rem; padding: 1rem; border-radius: .65rem; border: 1px solid #e6be6c80; background: linear-gradient(155deg, #1b242cee, #0e161cf2); text-align: center; justify-items: center; }
+.v9-boon-grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.v9-boon-option { display: grid; gap: .28rem; align-content: start; text-align: left; padding: .62rem; border-radius: .5rem; border: 1px solid #d5b26f55; background: #121e26; color: #f0e4c8; cursor: pointer; }
+.v9-boon-option:hover { border-color: #f4cf7a; background: #1e2d35; }
+.v9-boon-option small { font-size: .75rem; color: var(--ink-soft); line-height: 1.4; }
+.v9-active-boons { display: flex; flex-wrap: wrap; gap: .25rem; padding: .2rem .5rem 0; justify-content: center; }
+@media (max-width: 640px) { .v9-boon-grid, .v9-pact-grid { grid-template-columns: 1fr; } }

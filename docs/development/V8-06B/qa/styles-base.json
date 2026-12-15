@@ -1,0 +1,58 @@
+{
+  "phase": "base",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "views": {
+    "desk-cold": {
+      "count": 21,
+      "withBlur": 19,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "seed": [
+        63.703125,
+        36
+      ],
+      "schoolY": 136.109375
+    },
+    "mobile-cold": {
+      "count": 21,
+      "withBlur": 19,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "seed": [
+        61.375,
+        36
+      ],
+      "schoolY": 170.21875
+    }
+  },
+  "overlays": {
+    "desk-settings": "blur(16px)",
+    "desk-intel": "blur(4px)",
+    "mobile-settings": "blur(16px)",
+    "mobile-intel": "blur(4px)"
+  },
+  "shots": {},
+  "errors": [],
+  "css": {
+    "mount": {
+      "files": 1,
+      "bytes": 328415,
+      "gzip": 76697
+    },
+    "scenes": {
+      "files": 0,
+      "bytes": 0,
+      "gzip": 0
+    },
+    "cssSha256": "deffda36ee8c766aab2811ac076764b78d03b293c4d401ec158dfa3332f4b1cf",
+    "blur": 25,
+    "blurAtLeast8": 18
+  },
+  "chromium": "159.0.8154.59",
+  "passed": true
+}

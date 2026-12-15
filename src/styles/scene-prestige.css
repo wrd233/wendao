@@ -1,0 +1,962 @@
+/* 轮回台 · 因果、天命与飞升 */
+
+.game-scene[data-scene="prestige"] { --scene-pigment: #66517862; }
+.destiny-podium {
+  width: min(100%, 46rem); align-self: center; justify-self: center;
+  display: flex; justify-content: center; align-items: stretch; gap: clamp(.35rem, 2.4cqw, 1rem); padding: 1rem .22rem;
+}
+.destiny-podium .item-tile {
+  width: min(29cqw, 11.5rem); min-height: clamp(5rem, 36cqh, 14.7rem); padding-inline: .15rem;
+  --tile-glyph: min(23cqw, 9rem, 26cqh);
+  background: radial-gradient(ellipse at center, #768b653c, transparent 68%), linear-gradient(155deg, #2f3e3a, #192529 61%);
+}
+.destiny-podium .item-name { font-size: clamp(.75rem, 2.2cqw, .96rem); }
+.destiny-podium .item-tile { background: radial-gradient(ellipse at center, #9676ab41, transparent 70%), linear-gradient(160deg, #373748, #1d242f 66%); }
+.altar-info { min-height: 2rem; padding: .24rem .5rem; }
+.trial-choices { display: grid; gap: .35rem; }
+.trial-choices legend { color: #e8ca92; margin-bottom: .3rem; }
+.trial-choice {
+  display: flex; align-items: start; gap: .55rem; padding: .5rem .62rem; border: 1px solid #9f896d65;
+  border-radius: .4rem; color: #e6d8c3; background: #171f26; cursor: pointer;
+}
+.trial-choice input { margin-top: .27rem; }
+.calamity-picker { flex-wrap: wrap; align-items: center; }
+.calamity-picker select { min-height: 2rem; padding-inline: .45rem; }
+.trial-choice > span { display: grid; gap: .11rem; }
+.trial-choice strong { color: #eed6a2; }
+.ascension-altar .altar-relic > .ink-glyph { width: min(58cqw, 52cqh, 15rem); }
+
+@media (max-width: 44rem) {
+  .destiny-podium .item-tile { min-height: min(38cqh, 9rem); }
+}
+.market-pill-dot {
+  width: .42rem;
+  height: .42rem;
+  border-radius: 50%;
+  background: #6ad7b7;
+  box-shadow: 0 0 8px #6ad7b7;
+}
+.market-pill-dot.is-gold {
+  background: #f5ca6d;
+  box-shadow: 0 0 8px #f5ca6d;
+}
+
+/* 1. 轮回台主舞台双分页 & 择先天命格台 */
+.prestige-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .65rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+.prestige-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: min(100%, 56rem);
+  margin-inline: auto;
+}
+.prestige-stage-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  padding: .2rem;
+  border: 1px solid #c5a46745;
+  border-radius: 999px;
+  background: #0d1118d4;
+}
+.prestige-tab-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .34rem;
+  padding: .34rem .82rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #cbbba0;
+  font-size: .82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.prestige-tab-pill:hover {
+  color: #ebe4d5;
+  background: #232833a8;
+}
+.prestige-tab-pill small {
+  font-size: .72rem;
+  opacity: .84;
+}
+.karma-power-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  padding: .26rem .68rem;
+  border: 1px solid #a855f759;
+  border-radius: 999px;
+  background: #1a1526cc;
+  color: #d8c8ec;
+  font-size: .78rem;
+}
+.karma-power-chip strong {
+  color: #f3d284;
+}
+
+.destiny-stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.destiny-fate-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  padding: .5rem .78rem;
+  border: 1px solid #c5a46740;
+  border-radius: .65rem;
+  background: #0d1118cc;
+}
+.destiny-fate-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  font-size: .82rem;
+}
+.destiny-fate-bar .is-designate:not(:disabled) {
+  border-color: #a855f785;
+  color: #e9d5ff;
+  background: #271a38d4;
+}
+.destiny-fate-bar .is-designate:not(:disabled):hover {
+  border-color: #c88cff;
+  background: #35234ce0;
+}
+.destiny-fate-balance {
+  padding-inline: .35rem;
+  color: #cbbba0;
+  font-size: .78rem;
+}
+
+.destiny-designate-list {
+  display: grid;
+  gap: .48rem;
+}
+.destiny-designate-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem;
+  padding: .58rem .72rem;
+  border: 1px solid #c5a46738;
+  border-radius: .5rem;
+  background: #0d1118b8;
+}
+.destiny-designate-copy {
+  display: grid;
+  gap: .2rem;
+  min-width: 0;
+}
+.destiny-designate-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .35rem;
+}
+.destiny-designate-copy p {
+  margin: 0;
+  color: #c7bfb0;
+  font-size: .78rem;
+  line-height: 1.4;
+}
+.destiny-designate-row button {
+  flex-shrink: 0;
+}
+
+/* 五大因果秘境殿 · 极简暗墨匾额 */
+.karma-hall {
+  width: min(100%, 52rem);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+  overflow-y: auto;
+  display: grid;
+  align-content: center;
+  padding: .25rem .15rem .75rem;
+}
+.karma-realm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14.5rem, 1fr));
+  gap: .68rem;
+}
+.karma-plaque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem;
+  width: 100%;
+  min-height: 4.85rem;
+  padding: .88rem 1.02rem;
+  border: 1px solid rgba(229, 185, 92, .26);
+  border-radius: .6rem;
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(168, 85, 247, .12), transparent 56%),
+    linear-gradient(165deg, rgba(22, 24, 34, .88), rgba(13, 17, 24, .92) 78%);
+  box-shadow: inset 0 1px 0 rgba(229, 185, 92, .16);
+  color: #ebe4d5;
+  text-align: left;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.karma-plaque:hover {
+  transform: translateY(-2px);
+  border-color: rgba(229, 185, 92, .62);
+  box-shadow: 0 .35rem 1.2rem rgba(0, 0, 0, .42), inset 0 1px 0 rgba(229, 185, 92, .28);
+}
+.karma-plaque.is-ready {
+  border-color: rgba(79, 209, 197, .54);
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(79, 209, 197, .14), transparent 56%),
+    linear-gradient(165deg, rgba(18, 32, 38, .88), rgba(13, 17, 24, .92) 78%);
+}
+.karma-plaque.is-cleared {
+  border-color: rgba(229, 185, 92, .56);
+  background:
+    radial-gradient(ellipse at 92% 10%, rgba(229, 185, 92, .14), transparent 56%),
+    linear-gradient(165deg, rgba(31, 26, 20, .88), rgba(13, 17, 24, .92) 78%);
+}
+.karma-plaque.is-veiled {
+  border-color: rgba(138, 148, 166, .24);
+  opacity: .84;
+}
+.karma-plaque-copy {
+  display: grid;
+  gap: .22rem;
+  min-width: 0;
+}
+.karma-plaque-copy h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.04rem;
+  color: #f3dfb3;
+  letter-spacing: .06em;
+}
+.karma-plaque-elder {
+  display: block;
+  color: #a8a092;
+  font-size: .75rem;
+}
+.karma-seal-cleared {
+  font-size: .72rem;
+  color: #4fd1c5;
+  border-color: #4fd1c580;
+  background: #13302dc4;
+}
+.karma-tag-mist {
+  color: #9ba3b0;
+  border-color: #7c859640;
+  background: #1a202ba6;
+}
+.karma-plaque-cond {
+  display: flex;
+  align-items: flex-start;
+  gap: .36rem;
+  margin: 0;
+  padding: .36rem .5rem;
+  border-radius: .38rem;
+  font-size: .76rem;
+  line-height: 1.42;
+}
+.karma-plaque-cond svg {
+  flex-shrink: 0;
+  margin-top: .12rem;
+}
+.karma-plaque-cond.is-met {
+  background: #122c2aa8;
+  border: 1px solid #4fd1c545;
+  color: #b7f2e8;
+}
+.karma-plaque-cond.is-unmet {
+  background: #151a24b3;
+  border: 1px dashed #828c9c3d;
+  color: #9aa2af;
+}
+.karma-plaque-pressure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .32rem;
+}
+.karma-plaque-reward {
+  display: grid;
+  gap: .16rem;
+  align-content: start;
+  padding: .46rem .56rem;
+  border-left: 2px solid #e5b95c8c;
+  border-radius: 0 .35rem .35rem 0;
+  background: #161412b8;
+}
+.karma-plaque-reward small {
+  color: #e5b95c;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+.karma-plaque-reward p {
+  margin: 0;
+  color: #ebe4d5;
+  font-size: .78rem;
+  line-height: 1.44;
+}
+.karma-plaque-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: .1rem;
+}
+.karma-plaque-foot button {
+  width: 100%;
+  justify-content: center;
+}
+
+/* 轮回行囊四分区 & 历世劫数水墨档位条 */
+.bag-quota-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .35rem;
+}
+.bag-quota-bar span {
+  padding: .28rem .4rem;
+  border: 1px solid #c5a46733;
+  border-radius: .38rem;
+  background: #0d1118b8;
+  color: #a89f8f;
+  font-size: .76rem;
+  text-align: center;
+}
+.bag-quota-bar span.is-filled {
+  border-color: #e5b95c80;
+  background: #2b2214cc;
+  color: #f6dc9c;
+  font-weight: 600;
+}
+.bag-section {
+  display: grid;
+  gap: .38rem;
+  padding: .62rem .72rem;
+  border: 1px solid #c5a46733;
+  border-radius: .52rem;
+  background: #0d1118a8;
+}
+.bag-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.bag-section-head h3 {
+  margin: 0;
+  font-size: .9rem;
+  color: #f0d7a2;
+}
+.bag-section-note {
+  margin: 0;
+  color: #a79f8e;
+  font-size: .76rem;
+  line-height: 1.4;
+}
+
+.calamity-dial {
+  display: grid;
+  gap: .48rem;
+  padding: .62rem .72rem;
+  border: 1px solid #e5b95c48;
+  border-radius: .52rem;
+  background: linear-gradient(155deg, #211a14c4, #0d1118d4 75%);
+}
+.calamity-dial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.calamity-dial-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  color: #f2d598;
+  font-size: .86rem;
+}
+.calamity-dial-head span {
+  color: #a99f8e;
+  font-size: .74rem;
+}
+.calamity-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .3rem;
+}
+.calamity-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .18rem;
+  padding: .32rem .22rem;
+  border: 1px solid #c5a46740;
+  border-radius: .36rem;
+  background: #141922cc;
+  color: #d8d0c0;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.calamity-step:hover:not(:disabled) {
+  border-color: #e5b95c9e;
+  color: #ebe4d5;
+  background: #272219d9;
+}
+.calamity-step.is-active {
+  background: #e5b95c;
+  border-color: #fae09a;
+  color: #17140d;
+  box-shadow: 0 0 10px #e5b95c45;
+}
+.calamity-step.is-locked {
+  opacity: .42;
+  cursor: not-allowed;
+}
+.calamity-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .38rem .75rem;
+  padding-top: .14rem;
+  border-top: 1px solid #c5a46726;
+  color: #bdb4a4;
+  font-size: .76rem;
+}
+.calamity-metrics strong {
+  color: #ebe4d5;
+}
+.calamity-metrics .is-gold strong {
+  color: #e5b95c;
+}
+.calamity-metrics .is-jade strong {
+  color: #4fd1c5;
+}
+
+@media (max-width: 640px) {
+  .karma-hall {
+    align-content: start;
+  }
+  .bag-quota-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .destiny-designate-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* 轮回台：本世道途与先天命格并列排布 */
+.destiny-pair-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(17.5rem, .85fr);
+  align-items: center;
+  gap: 1.25rem;
+  width: min(100%, 64rem);
+  padding-inline: .6rem;
+}
+
+.destiny-column {
+  display: grid;
+  justify-items: center;
+  gap: .7rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.destiny-pair-layout .destiny-podium {
+  width: 100%;
+  max-width: 34rem;
+  padding: .35rem 0;
+  gap: .65rem;
+}
+
+.destiny-pair-layout .destiny-podium .item-tile {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 10.6rem;
+  min-height: clamp(8.4rem, 29cqh, 12.2rem);
+  --tile-glyph: min(11vw, 6.2rem, 19cqh);
+}
+
+.destiny-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 34rem);
+  color: #f0dcaf;
+  font-size: .86rem;
+}
+
+.destiny-column-head span {
+  color: #c2b6a0;
+  font-size: .78rem;
+}
+
+.destiny-doctrine-column {
+  min-width: 0;
+}
+
+.altar-pair-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .3rem;
+}
+
+.doctrine-picker {
+  display: grid;
+  gap: .46rem;
+  padding: .62rem .72rem;
+  border: 1px solid rgba(197, 164, 103, .36);
+  border-radius: .54rem;
+  background: linear-gradient(155deg, rgba(19, 24, 34, .9), rgba(12, 15, 22, .92));
+}
+
+.doctrine-picker-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+
+.doctrine-picker-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  color: #f2d598;
+  font-size: .85rem;
+}
+
+.doctrine-picker-head span {
+  color: #a99f8e;
+  font-size: .73rem;
+}
+
+.doctrine-pills {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .3rem;
+}
+
+.doctrine-pill {
+  padding: .34rem .36rem;
+  border: 1px solid rgba(197, 164, 103, .32);
+  border-radius: .38rem;
+  background: rgba(20, 25, 34, .82);
+  color: #d4cbb9;
+  font-size: .76rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+
+.doctrine-pill:hover:not(:disabled) {
+  border-color: rgba(229, 185, 92, .7);
+  color: #f3e4c3;
+}
+
+.doctrine-pill.is-active {
+  border-color: #f6dc99;
+  background: #e5b95c;
+  color: #17140d;
+  box-shadow: 0 0 10px rgba(229, 185, 92, .32);
+}
+
+.doctrine-pill.is-polymath.is-active {
+  border-color: #84e8d9;
+  background: #47c5b4;
+  color: #0b1817;
+  box-shadow: 0 0 10px rgba(79, 209, 197, .32);
+}
+
+.doctrine-summary {
+  margin: 0;
+  padding-top: .22rem;
+  border-top: 1px solid rgba(197, 164, 103, .18);
+  color: #c5bcab;
+  font-size: .76rem;
+  line-height: 1.45;
+}
+
+.doctrine-note-strip {
+  display: grid;
+  gap: .18rem;
+  padding: .5rem .64rem;
+  border: 1px solid rgba(197, 164, 103, .26);
+  border-radius: .46rem;
+  background: rgba(15, 19, 27, .76);
+}
+
+.doctrine-note-strip strong {
+  color: #f0d394;
+  font-size: .8rem;
+}
+
+.doctrine-note-strip p {
+  margin: 0;
+  color: #bfb6a5;
+  font-size: .75rem;
+  line-height: 1.45;
+}
+
+@media (max-width: 780px) {
+  .destiny-pair-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    max-height: 100%;
+    overflow-y: auto;
+    padding-block: .25rem;
+  }
+}
+.chronicle-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .24rem .72rem;
+  padding: .5rem .65rem;
+  border-block: 1px solid #d9b46a52;
+  color: #e9d8b7;
+  font-size: .8rem;
+}
+.chronicle-summary strong { color: #ffe0a4; }
+
+/* 5.1 选中页签/筛选器统一为「暗底鎏金描边」，实心鎏金专属唯一动作主钮 */
+.prestige-tab-pill[aria-selected="true"] {
+  background: rgba(229, 185, 92, 0.14);
+  border: 1.5px solid #e5b95c;
+  color: #f6cd86;
+  box-shadow: inset 0 0 12px rgba(229, 185, 92, 0.14);
+}
+
+.prestige-tab-pill[aria-selected="true"] small {
+  color: #e4cc95;
+}
+
+/* 轮回推演镜印签收编至中央轮回玉佩正下方 */
+.altar-relic-stack {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.prestige-mirror-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(229, 185, 92, 0.45);
+  border-radius: 999px;
+  background: linear-gradient(145deg, rgba(36, 30, 22, 0.86), rgba(15, 20, 26, 0.92));
+  color: #f2d595;
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4), inset 0 0 10px rgba(229, 185, 92, 0.12);
+  cursor: pointer;
+  transition: border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+}
+
+.prestige-mirror-seal:hover {
+  border-color: #f6cd86;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(229, 185, 92, 0.22);
+}
+
+.prestige-tab-pill {
+  min-height: 36px;
+  padding-inline: 12px;
+}
+
+.rebirth-mirror {
+  display: grid;
+  gap: 12px;
+}
+
+.rebirth-mirror-hero {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid rgba(196, 155, 255, 0.3);
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at 14% 28%, rgba(196, 155, 255, 0.16), transparent 58%),
+    radial-gradient(ellipse at 86% 24%, rgba(229, 185, 92, 0.12), transparent 56%),
+    linear-gradient(155deg, rgba(22, 24, 34, 0.92), rgba(12, 18, 24, 0.96));
+  box-shadow: inset 0 1px 0 rgba(246, 205, 134, 0.12);
+}
+
+.rebirth-mirror-hero-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rebirth-mirror-emblem {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  background: radial-gradient(circle, rgba(44, 34, 62, 0.65), rgba(12, 18, 24, 0.92) 76%);
+  box-shadow: 0 0 18px rgba(196, 155, 255, 0.18);
+}
+
+.rebirth-mirror-numbers {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rebirth-mirror-gain {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  color: #cfc6b4;
+  font-size: .82rem;
+}
+
+.rebirth-mirror-gain strong {
+  color: #f6cd86;
+  font: 700 clamp(1.5rem, 4.2vw, 1.95rem)/1.05 var(--font-display);
+  letter-spacing: .02em;
+  text-shadow: 0 0 14px rgba(246, 205, 134, 0.28);
+}
+
+.rebirth-mirror-gain em {
+  font-style: normal;
+  color: #e6cfa0;
+  font-size: .86rem;
+  font-weight: 600;
+}
+
+.rebirth-mirror-total {
+  color: #b8b0a0;
+  font-size: .78rem;
+}
+
+.rebirth-mirror-total b {
+  color: #e6d8ff;
+  font-weight: 650;
+}
+
+.rebirth-speed-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 196, 168, 0.36);
+  background: rgba(110, 196, 168, 0.12);
+  color: #91e5c4;
+  font-size: .75rem;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.rebirth-speed-chip svg {
+  flex-shrink: 0;
+}
+
+/* 双实体自动化玉牌 */
+.rebirth-auto-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.rebirth-auto-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 9px 5px 9px 5px;
+  border: 1px solid rgba(168, 150, 116, 0.24);
+  background: linear-gradient(155deg, rgba(20, 29, 34, 0.9), rgba(12, 18, 23, 0.95));
+}
+
+.rebirth-auto-card.is-owned {
+  border-color: rgba(110, 196, 168, 0.46);
+  background: linear-gradient(155deg, rgba(20, 40, 36, 0.86), rgba(12, 19, 24, 0.95));
+}
+
+.rebirth-auto-card.is-ready {
+  border-color: rgba(229, 185, 92, 0.46);
+  background: linear-gradient(155deg, rgba(38, 32, 22, 0.84), rgba(12, 19, 24, 0.95));
+}
+
+.rebirth-auto-card.is-short {
+  opacity: .76;
+}
+
+.rebirth-auto-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rebirth-auto-head strong {
+  color: #f3e4c3;
+  font: 700 .9rem/1.2 var(--font-display);
+  letter-spacing: .03em;
+}
+
+.rebirth-auto-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.rebirth-auto-badge.is-owned {
+  border: 1px solid rgba(110, 196, 168, 0.5);
+  background: rgba(110, 196, 168, 0.14);
+  color: #91e5c4;
+}
+
+.rebirth-auto-badge.is-ready {
+  border: 1px solid rgba(229, 185, 92, 0.55);
+  background: rgba(229, 185, 92, 0.15);
+  color: #f6cd86;
+}
+
+.rebirth-auto-badge.is-short {
+  border: 1px solid rgba(168, 150, 116, 0.3);
+  background: rgba(168, 150, 116, 0.1);
+  color: #a89674;
+}
+
+.rebirth-auto-desc {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  font-size: .75rem;
+  line-height: 1.35;
+  color: #c2bab0;
+}
+
+.rebirth-auto-desc em {
+  font-style: normal;
+  color: #e6cfa0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 2 行「永留 / 归尘折果」对照微栏 */
+.rebirth-ledger-strip {
+  display: grid;
+  gap: 6px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(168, 150, 116, 0.2);
+  background: rgba(11, 17, 22, 0.72);
+}
+
+.rebirth-ledger-row {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 8px;
+}
+
+.rebirth-ledger-tag {
+  display: inline-flex;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: .68rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.rebirth-ledger-row.is-keep .rebirth-ledger-tag {
+  border: 1px solid rgba(110, 196, 168, 0.42);
+  background: rgba(110, 196, 168, 0.12);
+  color: #91e5c4;
+}
+
+.rebirth-ledger-row.is-reset .rebirth-ledger-tag {
+  border: 1px solid rgba(168, 150, 116, 0.32);
+  background: rgba(168, 150, 116, 0.1);
+  color: #b7a685;
+}
+
+.rebirth-ledger-row p {
+  margin: 0;
+  font-size: .76rem;
+  line-height: 1.42;
+  color: #d2ccc0;
+}
+
+.rebirth-ledger-row.is-reset p {
+  color: #aca495;
+}
+
+/* 底部双路体面抉择 */
+.rebirth-mirror-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 9px;
+  padding-top: 2px;
+}
+
+.rebirth-mirror-actions button {
+  min-height: 42px;
+  justify-content: center;
+  text-align: center;
+  font-size: .82rem;
+}
+
+.rebirth-stay-btn {
+  background: rgba(110, 196, 168, 0.1);
+  border: 1.5px solid rgba(110, 196, 168, 0.56);
+  color: #b8f1d8;
+}
+
+.rebirth-stay-btn:hover {
+  background: rgba(110, 196, 168, 0.18);
+  border-color: #91e5c4;
+  color: #dffbf0;
+}
+
+@media (max-width: 560px) {
+  .rebirth-auto-grid,
+  .rebirth-mirror-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.epoch-record { border-inline-start:2px solid #d6b374; padding-inline-start:1em; line-height:1.6 }
+.epoch-record strong { color:#efd299 }
+.epoch-record p { margin:.32em 0; font-size:14px }

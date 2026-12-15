@@ -1,0 +1,2164 @@
+{
+  "phase": "round1",
+  "started": "2026-12-15T16:45:44.486Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 167,
+  "manifest": "0570d4476d99c88a6cfb479802d7a5231f40af22e88e19cc57245603b09d392c",
+  "runs": [
+    {
+      "name": "phone-compact",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": false,
+      "seed": "a32492b0bedda8629b1cd356e944c573dcb136b0d21195a0a5521e68bf39bf9f",
+      "actions": [
+        [
+          "仙山入阁",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 100,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "试换重刀 390",
+          "tap",
+          {
+            "center": true,
+            "w": 99,
+            "h": 50,
+            "x": 70,
+            "y": 748,
+            "focus": false
+          }
+        ],
+        [
+          "重回佩剑 390",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 195,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "看全身 390",
+          "tap",
+          {
+            "center": true,
+            "w": 102.6,
+            "h": 44,
+            "x": 150,
+            "y": 815,
+            "focus": false
+          }
+        ],
+        [
+          "点首项 390",
+          "tap",
+          {
+            "center": true,
+            "w": 86.5,
+            "h": 84,
+            "x": 54,
+            "y": 424,
+            "focus": false
+          }
+        ],
+        [
+          "合起 390",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": true
+          }
+        ],
+        [
+          "回月窗 390",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 64,
+            "y": 766,
+            "focus": false
+          }
+        ],
+        [
+          "试换重刀 320",
+          "tap",
+          {
+            "center": true,
+            "w": 99,
+            "h": 50,
+            "x": 70,
+            "y": 472,
+            "focus": false
+          }
+        ],
+        [
+          "重回佩剑 320",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 160,
+            "y": 411,
+            "focus": false
+          }
+        ],
+        [
+          "看全身 320",
+          "tap",
+          {
+            "center": true,
+            "w": 102.6,
+            "h": 44,
+            "x": 115,
+            "y": 539,
+            "focus": false
+          }
+        ],
+        [
+          "点首项 320",
+          "tap",
+          {
+            "center": true,
+            "w": 94.4,
+            "h": 84,
+            "x": 58,
+            "y": 415,
+            "focus": false
+          }
+        ],
+        [
+          "合起 320",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 285,
+            "y": 102,
+            "focus": true
+          }
+        ],
+        [
+          "回月窗 320",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 81,
+            "y": 490,
+            "focus": false
+          }
+        ],
+        [
+          "试换重刀 844",
+          "tap",
+          {
+            "center": true,
+            "w": 115.1,
+            "h": 64,
+            "x": 101,
+            "y": 277,
+            "focus": false
+          }
+        ],
+        [
+          "重回佩剑 844",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 604,
+            "y": 163,
+            "focus": false
+          }
+        ],
+        [
+          "看全身 844",
+          "tap",
+          {
+            "center": true,
+            "w": 117.6,
+            "h": 44,
+            "x": 369,
+            "y": 359,
+            "focus": false
+          }
+        ],
+        [
+          "回月窗 844",
+          "tap",
+          {
+            "center": true,
+            "w": 48.3,
+            "h": 44,
+            "x": 177,
+            "y": 359,
+            "focus": true
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "hall390 布局",
+          {
+            "size": [
+              390,
+              844
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                375.6,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                15,
+                114,
+                359.6,
+                456.9,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                105,
+                665,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                198,
+                665,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                98,
+                793,
+                102.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              15,
+              577,
+              359.6,
+              78.6,
+              0,
+              0,
+              true
+            ],
+            "cut": false,
+            "moon": [
+              "moon-window",
+              15,
+              114,
+              359.6,
+              456.9,
+              0,
+              0,
+              true
+            ],
+            "selected": [
+              "佩 · 折云霜锋",
+              456,
+              723,
+              128.3,
+              50,
+              0,
+              5,
+              false
+            ],
+            "positioned": false,
+            "library": null
+          }
+        ],
+        [
+          "hall390 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              375.6,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              15,
+              114,
+              359.6,
+              456.9,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              105,
+              665,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              198,
+              665,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              98,
+              793,
+              102.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "hall390 主兵栏无纵向裁字",
+          [
+            "weapon-reading",
+            15,
+            577,
+            359.6,
+            78.6,
+            0,
+            0,
+            true
+          ]
+        ],
+        [
+          "横滑至重刀可按",
+          true
+        ],
+        [
+          "try390 布局",
+          {
+            "size": [
+              390,
+              844
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                375.6,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                15,
+                114,
+                359.6,
+                425.1,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                59,
+                665,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                152,
+                665,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                245,
+                665,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                98,
+                793,
+                102.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              15,
+              546,
+              359.6,
+              110.3,
+              0,
+              0,
+              true
+            ],
+            "cut": false,
+            "moon": [
+              "moon-window",
+              15,
+              114,
+              359.6,
+              425.1,
+              0,
+              0,
+              true
+            ],
+            "selected": [
+              "玄铁重刀",
+              20,
+              723,
+              99,
+              50,
+              0,
+              5,
+              true
+            ],
+            "positioned": true,
+            "library": null
+          }
+        ],
+        [
+          "try390 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              375.6,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              15,
+              114,
+              359.6,
+              425.1,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              59,
+              665,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              152,
+              665,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              245,
+              665,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              98,
+              793,
+              102.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "try390 所选器物完整可见",
+          [
+            "玄铁重刀",
+            20,
+            723,
+            99,
+            50,
+            0,
+            5,
+            true
+          ]
+        ],
+        [
+          "try390 主兵栏无纵向裁字",
+          [
+            "weapon-reading",
+            15,
+            546,
+            359.6,
+            110.3,
+            0,
+            0,
+            true
+          ]
+        ],
+        [
+          "预览装束未变",
+          true
+        ],
+        [
+          "body390 布局",
+          {
+            "size": [
+              390,
+              844
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                290.5,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                42,
+                744,
+                44,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": null,
+            "cut": null,
+            "moon": null,
+            "library": [
+              "tile-grid",
+              7,
+              378,
+              375.6,
+              354.6,
+              0,
+              193,
+              true
+            ],
+            "first": [
+              "item-tile",
+              11,
+              382,
+              86.5,
+              84,
+              0,
+              0,
+              true
+            ]
+          }
+        ],
+        [
+          "body390 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              290.5,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              42,
+              744,
+              44,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "body390 首件藏兵可见可按",
+          [
+            "tile-grid",
+            7,
+            378,
+            375.6,
+            354.6,
+            0,
+            193,
+            true
+          ]
+        ],
+        [
+          "hall320 布局",
+          {
+            "size": [
+              320,
+              568
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                305.6,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                15,
+                114,
+                289.6,
+                187.1,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                70,
+                389,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                163,
+                389,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                63,
+                517,
+                102.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              15,
+              308,
+              289.6,
+              72.3,
+              0,
+              0,
+              true
+            ],
+            "cut": false,
+            "moon": [
+              "moon-window",
+              15,
+              114,
+              289.6,
+              187.1,
+              0,
+              0,
+              true
+            ],
+            "selected": [
+              "佩 · 折云霜锋",
+              456,
+              447,
+              128.3,
+              50,
+              0,
+              5,
+              false
+            ],
+            "positioned": false,
+            "library": null
+          }
+        ],
+        [
+          "hall320 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              305.6,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              15,
+              114,
+              289.6,
+              187.1,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              70,
+              389,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              163,
+              389,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              63,
+              517,
+              102.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "hall320 主兵栏无纵向裁字",
+          [
+            "weapon-reading",
+            15,
+            308,
+            289.6,
+            72.3,
+            0,
+            0,
+            true
+          ]
+        ],
+        [
+          "横滑至重刀可按",
+          true
+        ],
+        [
+          "try320 布局",
+          {
+            "size": [
+              320,
+              568
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                305.6,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                15,
+                114,
+                289.6,
+                155.4,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                24,
+                389,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                117,
+                389,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                210,
+                389,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                63,
+                517,
+                102.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              15,
+              276,
+              289.6,
+              104.1,
+              0,
+              0,
+              true
+            ],
+            "cut": false,
+            "moon": [
+              "moon-window",
+              15,
+              114,
+              289.6,
+              155.4,
+              0,
+              0,
+              true
+            ],
+            "selected": [
+              "玄铁重刀",
+              20,
+              447,
+              99,
+              50,
+              0,
+              5,
+              true
+            ],
+            "positioned": true,
+            "library": null
+          }
+        ],
+        [
+          "try320 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              305.6,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              15,
+              114,
+              289.6,
+              155.4,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              24,
+              389,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              117,
+              389,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              210,
+              389,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              63,
+              517,
+              102.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "try320 所选器物完整可见",
+          [
+            "玄铁重刀",
+            20,
+            447,
+            99,
+            50,
+            0,
+            5,
+            true
+          ]
+        ],
+        [
+          "try320 主兵栏无纵向裁字",
+          [
+            "weapon-reading",
+            15,
+            276,
+            289.6,
+            104.1,
+            0,
+            0,
+            true
+          ]
+        ],
+        [
+          "预览装束未变",
+          true
+        ],
+        [
+          "body320 布局",
+          {
+            "size": [
+              320,
+              568
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                7,
+                58,
+                220.5,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                59,
+                468,
+                44,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": null,
+            "cut": null,
+            "moon": null,
+            "library": [
+              "tile-grid",
+              7,
+              378,
+              305.6,
+              78.6,
+              0,
+              647,
+              true
+            ],
+            "first": [
+              "item-tile",
+              11,
+              382,
+              94.4,
+              84,
+              0,
+              0,
+              true
+            ]
+          }
+        ],
+        [
+          "body320 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              7,
+              58,
+              220.5,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              59,
+              468,
+              44,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "body320 首件藏兵可见可按",
+          [
+            "tile-grid",
+            7,
+            378,
+            305.6,
+            78.6,
+            0,
+            647,
+            true
+          ]
+        ],
+        [
+          "hall844 布局",
+          {
+            "size": [
+              844,
+              390
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                30,
+                62,
+                784,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                39,
+                126,
+                398.4,
+                100.8,
+                0,
+                2,
+                true
+              ],
+              [
+                "ink-action",
+                468,
+                141,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                561,
+                141,
+                87.5,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                310,
+                337,
+                117.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              452,
+              115,
+              352.8,
+              5.8,
+              0,
+              70,
+              true
+            ],
+            "cut": true,
+            "moon": [
+              "moon-window",
+              39,
+              126,
+              398.4,
+              100.8,
+              0,
+              2,
+              true
+            ],
+            "selected": [
+              "佩 · 折云霜锋",
+              544,
+              245,
+              146.6,
+              64,
+              0,
+              7,
+              true
+            ],
+            "positioned": true,
+            "library": null
+          }
+        ],
+        [
+          "hall844 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              30,
+              62,
+              784,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              39,
+              126,
+              398.4,
+              100.8,
+              0,
+              2,
+              true
+            ],
+            [
+              "ink-action",
+              468,
+              141,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              561,
+              141,
+              87.5,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              310,
+              337,
+              117.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "hall844 所选器物完整可见",
+          [
+            "佩 · 折云霜锋",
+            544,
+            245,
+            146.6,
+            64,
+            0,
+            7,
+            true
+          ]
+        ],
+        [
+          "横滑至重刀可按",
+          true
+        ],
+        [
+          "try844 布局",
+          {
+            "size": [
+              844,
+              390
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                30,
+                62,
+                784,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "moon-window",
+                39,
+                126,
+                398.4,
+                100.8,
+                0,
+                2,
+                true
+              ],
+              [
+                "ink-action",
+                468,
+                141,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                561,
+                141,
+                86.4,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-primary",
+                653,
+                141,
+                87.5,
+                44,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                310,
+                337,
+                117.6,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": [
+              "weapon-reading",
+              452,
+              115,
+              352.8,
+              5.8,
+              0,
+              102,
+              true
+            ],
+            "cut": true,
+            "moon": [
+              "moon-window",
+              39,
+              126,
+              398.4,
+              100.8,
+              0,
+              2,
+              true
+            ],
+            "selected": [
+              "玄铁重刀",
+              44,
+              245,
+              115.1,
+              64,
+              0,
+              7,
+              true
+            ],
+            "positioned": true,
+            "library": null
+          }
+        ],
+        [
+          "try844 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              30,
+              62,
+              784,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "moon-window",
+              39,
+              126,
+              398.4,
+              100.8,
+              0,
+              2,
+              true
+            ],
+            [
+              "ink-action",
+              468,
+              141,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              561,
+              141,
+              86.4,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-primary",
+              653,
+              141,
+              87.5,
+              44,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              310,
+              337,
+              117.6,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ],
+        [
+          "try844 所选器物完整可见",
+          [
+            "玄铁重刀",
+            44,
+            245,
+            115.1,
+            64,
+            0,
+            7,
+            true
+          ]
+        ],
+        [
+          "试换月台不抖 844",
+          0
+        ],
+        [
+          "预览装束未变",
+          true
+        ],
+        [
+          "撤选重见佩剑 844",
+          true
+        ],
+        [
+          "body844 布局",
+          {
+            "size": [
+              844,
+              390
+            ],
+            "buttons": [
+              [
+                "gf-attire",
+                30,
+                62,
+                698.9,
+                46,
+                0,
+                0,
+                true
+              ],
+              [
+                "ink-action",
+                152,
+                337,
+                48.3,
+                44,
+                0,
+                0,
+                true
+              ]
+            ],
+            "reading": null,
+            "cut": null,
+            "moon": null,
+            "library": [
+              "tile-grid",
+              30,
+              366,
+              784,
+              8,
+              0,
+              262,
+              false
+            ],
+            "first": [
+              "item-tile",
+              34,
+              370,
+              90.7,
+              84,
+              0,
+              0,
+              false
+            ]
+          }
+        ],
+        [
+          "body844 主控命中且≥44",
+          [
+            [
+              "gf-attire",
+              30,
+              62,
+              698.9,
+              46,
+              0,
+              0,
+              true
+            ],
+            [
+              "ink-action",
+              152,
+              337,
+              48.3,
+              44,
+              0,
+              0,
+              true
+            ]
+          ]
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-compact-hall390.jpg",
+          "sha256": "aba46553b47fcf03d9d69387cfa05b13500076d5a2e9c482f770c9c191dbecb4",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "MAIN",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              577,
+              360,
+              79,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              662,
+              360,
+              50,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              718,
+              360,
+              60,
+              27,
+              337,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-try390.jpg",
+          "sha256": "66a60b1b74ef5b4d816bafbba7abb981db85b61acb77d21b39576eee1c89f64c",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              546,
+              360,
+              110,
+              26,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              662,
+              360,
+              50,
+              8,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              718,
+              360,
+              60,
+              27,
+              337,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-body390.jpg",
+          "sha256": "e59a36d40b7bdea9fc7915857707a9fa4ac2378212da3b8ce0946de98ed3048c",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              21,
+              0,
+              0
+            ],
+            [
+              "gear-loadout-zone",
+              7,
+              110,
+              376,
+              170,
+              50,
+              0,
+              0
+            ],
+            [
+              "gear-library-bar",
+              7,
+              285,
+              376,
+              90,
+              16,
+              0,
+              0
+            ],
+            [
+              "tile-grid",
+              7,
+              378,
+              376,
+              355,
+              166,
+              0,
+              193
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-hall320.jpg",
+          "sha256": "fb7ee46a2311da698ab1fade88a2ac79651cb922a1bc59c997bb4fbf5416ee40",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              306,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              308,
+              290,
+              72,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              386,
+              290,
+              50,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              442,
+              290,
+              60,
+              27,
+              407,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-try320.jpg",
+          "sha256": "b7ee52019249b55022781d6112b10fc5eb53663fb25d77767dc6572fa720555f",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              306,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              276,
+              290,
+              104,
+              26,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              386,
+              290,
+              50,
+              8,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              442,
+              290,
+              60,
+              27,
+              407,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-body320.jpg",
+          "sha256": "30d32496443c1a900500ace8e6147cb6c6cb54b0aa39fa2947525373ddfdb99e",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              306,
+              46,
+              19,
+              0,
+              0
+            ],
+            [
+              "gear-loadout-zone",
+              7,
+              110,
+              306,
+              170,
+              50,
+              0,
+              0
+            ],
+            [
+              "gear-library-bar",
+              7,
+              285,
+              306,
+              90,
+              16,
+              0,
+              0
+            ],
+            [
+              "tile-grid",
+              7,
+              378,
+              306,
+              79,
+              166,
+              0,
+              647
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-hall844.jpg",
+          "sha256": "bfc0c079b488b98d91bfae914db51e86d854078d11d0da4ac0041f0330be6efc",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              30,
+              62,
+              784,
+              46,
+              23,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              452,
+              115,
+              353,
+              6,
+              18,
+              0,
+              70
+            ],
+            [
+              "hall-actions",
+              452,
+              141,
+              353,
+              86,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              39,
+              242,
+              766,
+              69,
+              27,
+              30,
+              4
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-try844.jpg",
+          "sha256": "3e08797f08724f107c356171c4c9326cebc45024e39160aa039f03191837c72d",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              30,
+              62,
+              784,
+              46,
+              23,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              452,
+              115,
+              353,
+              6,
+              26,
+              0,
+              102
+            ],
+            [
+              "hall-actions",
+              452,
+              141,
+              353,
+              86,
+              8,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              39,
+              242,
+              766,
+              69,
+              27,
+              30,
+              4
+            ]
+          ]
+        },
+        {
+          "file": "phone-compact-body844.jpg",
+          "sha256": "cb3cfd1de647a561dbb7ffdd9c0d843296bd8a447694246596bc195591bc4f84",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              30,
+              62,
+              784,
+              46,
+              27,
+              0,
+              0
+            ],
+            [
+              "gear-loadout-zone",
+              30,
+              114,
+              784,
+              187,
+              50,
+              0,
+              0
+            ],
+            [
+              "gear-library-bar",
+              30,
+              310,
+              784,
+              48,
+              16,
+              0,
+              0
+            ],
+            [
+              "tile-grid",
+              30,
+              366,
+              784,
+              8,
+              166,
+              0,
+              262
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "issues": [
+    [
+      "phone-compact",
+      "hall390 所选器物完整可见",
+      [
+        "佩 · 折云霜锋",
+        456,
+        723,
+        128.3,
+        50,
+        0,
+        5,
+        false
+      ]
+    ],
+    [
+      "phone-compact",
+      "试换月台不抖 390",
+      31.799999999999955
+    ],
+    [
+      "phone-compact",
+      "撤选重见佩剑 390",
+      false
+    ],
+    [
+      "phone-compact",
+      "hall320 所选器物完整可见",
+      [
+        "佩 · 折云霜锋",
+        456,
+        447,
+        128.3,
+        50,
+        0,
+        5,
+        false
+      ]
+    ],
+    [
+      "phone-compact",
+      "试换月台不抖 320",
+      31.69999999999999
+    ],
+    [
+      "phone-compact",
+      "撤选重见佩剑 320",
+      false
+    ],
+    [
+      "phone-compact",
+      "hall844 主兵栏无纵向裁字",
+      [
+        "weapon-reading",
+        452,
+        115,
+        352.8,
+        5.8,
+        0,
+        70,
+        true
+      ]
+    ],
+    [
+      "phone-compact",
+      "try844 主兵栏无纵向裁字",
+      [
+        "weapon-reading",
+        452,
+        115,
+        352.8,
+        5.8,
+        0,
+        102,
+        true
+      ]
+    ],
+    [
+      "phone-compact",
+      "body844 首件藏兵可见可按",
+      [
+        "tile-grid",
+        30,
+        366,
+        784,
+        8,
+        0,
+        262,
+        false
+      ]
+    ]
+  ],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-15T16:45:52.771Z"
+}

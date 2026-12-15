@@ -1,0 +1,253 @@
+{
+  "manifest": "c1c85617e5fc9081ff47c6419bc27b62ddd4ced0986480061618aa1b9c7c4de6",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "cases": {
+    "new-save": {
+      "orderedMsFromHub": [
+        [
+          "CombatPanel",
+          1328,
+          1334
+        ],
+        [
+          "WorldMapStage",
+          1478,
+          1481
+        ],
+        [
+          "MeridianPanel",
+          1611,
+          1616
+        ],
+        [
+          "ChronicleBook",
+          1759,
+          1765
+        ]
+      ],
+      "activeCSS": true,
+      "priority": {
+        "initialRequests": {
+          "css": {
+            "VeryLow": 8
+          },
+          "js": {
+            "Low": 22
+          },
+          "webp": {
+            "Low": 2
+          }
+        },
+        "rechecks": [
+          [
+            "/assets/StoryRite-BHh0gauU.css",
+            "VeryHigh",
+            180
+          ],
+          [
+            "/assets/TiandaoTheatre-BcgN8K5C.css",
+            "VeryHigh",
+            180
+          ],
+          [
+            "/assets/ChronicleBook-ChQpp_67.css",
+            "VeryHigh",
+            180
+          ]
+        ]
+      }
+    },
+    "after-unlocks": {
+      "orderedMsFromHub": [
+        [
+          "GearPanel",
+          1312,
+          1318
+        ],
+        [
+          "CombatPanel",
+          1463,
+          1467
+        ],
+        [
+          "CavePanel",
+          1597,
+          1603
+        ],
+        [
+          "WorldMapStage",
+          1730,
+          1734
+        ],
+        [
+          "AlchemyPanel",
+          1862,
+          1879
+        ],
+        [
+          "ChronicleBook",
+          2029,
+          2037
+        ]
+      ],
+      "activeCSS": true,
+      "priority": {
+        "initialRequests": {
+          "css": {
+            "VeryLow": 12
+          },
+          "js": {
+            "Low": 22
+          },
+          "webp": {
+            "Low": 5
+          }
+        },
+        "rechecks": [
+          [
+            "/assets/StoryRite-BHh0gauU.css",
+            "VeryHigh",
+            180
+          ],
+          [
+            "/assets/TiandaoTheatre-BcgN8K5C.css",
+            "VeryHigh",
+            180
+          ],
+          [
+            "/assets/ChronicleBook-ChQpp_67.css",
+            "VeryHigh",
+            180
+          ]
+        ]
+      }
+    },
+    "saveData": {
+      "speculativeRequests": 0,
+      "foregroundWorks": true
+    },
+    "slow": {
+      "speculativeRequests": 0,
+      "foregroundWorks": true
+    },
+    "hidden-and-no-idle-api": {
+      "hiddenRequests": 0,
+      "visibleFallback": true
+    },
+    "held-mountain": {
+      "heldMs": 1960,
+      "backgroundTraffic": 0,
+      "foregroundWorks": true
+    },
+    "hover": {
+      "beforeClick": "JS+CSS+two images",
+      "fallbacks": 0,
+      "restored": true,
+      "priority": {
+        "initialRequests": {
+          "css": {
+            "VeryHigh": 2
+          },
+          "js": {
+            "High": 11
+          },
+          "webp": {
+            "High": 1,
+            "Low": 1
+          }
+        },
+        "rechecks": []
+      }
+    },
+    "touch": {
+      "beforeRelease": "JS+CSS+image",
+      "afterRelease": "cave",
+      "priority": {
+        "initialRequests": {
+          "css": {
+            "VeryHigh": 2
+          },
+          "js": {
+            "High": 6
+          },
+          "webp": {
+            "High": 1
+          }
+        },
+        "rechecks": []
+      }
+    },
+    "late-return": {
+      "jsWhileCssPending": true,
+      "backBeforeFinish": true,
+      "lateScene": false
+    },
+    "failed-hover": {
+      "injected503": 1,
+      "requests": 2,
+      "recovered": true
+    },
+    "failed-navigation": {
+      "injected503": 1,
+      "requests": 2,
+      "recovered": true
+    },
+    "idle-then-navigate": {
+      "fallbacks": 0,
+      "duplicateJS": 0,
+      "visited": [
+        "gear",
+        "combat",
+        "cave",
+        "book"
+      ]
+    },
+    "desktop": {
+      "scenes": [
+        "meridian",
+        "gear",
+        "combat",
+        "cave",
+        "talents",
+        "laws",
+        "prestige",
+        "market",
+        "alchemy",
+        "refining",
+        "codex",
+        "sect",
+        "clones",
+        "school",
+        "arena"
+      ],
+      "worldFilter": true,
+      "chronicle": true,
+      "sharedDuelSheetRequests": 1
+    },
+    "phone-reduced": {
+      "scenes": [
+        "meridian",
+        "gear",
+        "combat",
+        "cave",
+        "talents",
+        "laws",
+        "prestige",
+        "market",
+        "alchemy",
+        "refining",
+        "codex",
+        "sect",
+        "clones",
+        "school",
+        "arena"
+      ],
+      "worldFilter": true,
+      "chronicle": true,
+      "sharedDuelSheetRequests": 1
+    }
+  },
+  "chromium": "159.0.8154.59",
+  "errors": []
+}

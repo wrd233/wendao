@@ -1,0 +1,64 @@
+{
+  "phase": "round1",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "views": {
+    "desk-warm": {
+      "count": 23,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 121.78125,
+      "seed": [
+        63.703125,
+        36
+      ]
+    },
+    "mobile-warm": {
+      "count": 23,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 146.828125,
+      "seed": [
+        61.375,
+        36
+      ]
+    }
+  },
+  "overlays": {
+    "desk-garden": "none",
+    "desk-settings": "none",
+    "desk-intel": "none",
+    "mobile-garden": "none",
+    "mobile-settings": "none",
+    "mobile-intel": "none"
+  },
+  "shots": {
+    "round1-desk-school.jpg": "93c8ac19a5bb37a0051cfd5987002e31404e7bee78e65fe1b986e72a7c83a668",
+    "round1-mobile-school.jpg": "c29465cf8c3aed04d108fca2478fd015d32e514a33c8856cd8deb9b617437b25",
+    "round1-mobile-cave.jpg": "e6a9a43da15dc6240138cf37f6221fcb2d76239597e6c7c6c3ecb640be7736da"
+  },
+  "errors": [],
+  "css": {
+    "mount": {
+      "files": 1,
+      "bytes": 109701,
+      "gzip": 31009
+    },
+    "scenes": {
+      "files": 17,
+      "bytes": 226206,
+      "gzip": 59751
+    },
+    "cssSha256": "fe60d00a71e19276ce904e0856aed6e7db439623ab9c2225cf9489c08f40023f",
+    "blur": 4,
+    "blurAtLeast8": 1
+  },
+  "chromium": "159.0.8154.59",
+  "passed": true
+}

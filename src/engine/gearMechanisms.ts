@@ -100,11 +100,12 @@ export function relicMechanism(state: GameState, id: string): string {
   return rank ? seals[key][rank] : '三星或器灵三阶，出手便能分剑';
 }
 
-export function relicTrainingLine(state: GameState, id: string): string {
-  if (!Object.hasOwn(RELIC_MAP, id) || !state.ownedRelics.includes(id)) return '';
-  if (isSectRelicGifted(state, id)) return '已赠弟子，不参与共修';
-  if (state.phantomRelicIds.includes(id) || state.starterReplicaIds.includes(id)) return '寻回原器，再同位共修';
-  const outfit = preview(state, id);
+/** A preview belongs in the tower's comparison, not on the item. Inspecting
+ * a spare must never make a projected gain look like a current benefit. */
+export function relicTrainingLine(state: GameState, id: string, scope: 'preview' | 'worn' = 'preview'): string {
+  if (!Object.hasOwn(RELIC_MAP, id) || !state.ownedRelics.includes(id) || isSectRelicGifted(state, id) ||
+      state.phantomRelicIds.includes(id) || state.starterReplicaIds.includes(id)) return '';
+  const outfit = scope === 'worn' ? state : preview(state, id);
   if (!outfit) return '';
   const loan = towerTrainingState(outfit);
   const stars = loan.relicStars[id] ?? 1;
@@ -115,7 +116,7 @@ export function relicTrainingLine(state: GameState, id: string): string {
     edge > (state.relicRefineLevels[id] ?? 0) && '淬锋+' + edge,
     spirit > relicSpiritLevel(state.relicSpiritExp[id] ?? 0) && '器灵' + spirit + '阶',
   ].filter(Boolean);
-  return gains.length ? '登塔共修 · 借' + gains.join('、') : '同位真器共修，换上不必重养';
+  return gains.length ? '登塔共修 · 借' + gains.join('、') : '';
 }
 
 export function inscriptionMechanism(id: string, state?: GameState, relicId?: string): string {

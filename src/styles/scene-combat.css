@@ -1,0 +1,308 @@
+/* 锁妖塔 · 备战、试炼、镇妖碑 */
+
+.run-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+.run-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+  min-height: 7.2rem;
+  padding: .8rem;
+  border: 1px solid #ad947b69;
+  border-top: 2px solid #c2ab86;
+  border-radius: .45rem;
+  background: radial-gradient(ellipse at top, #262430, #151a22 85%);
+  text-align: left;
+  cursor: pointer;
+}
+.run-choice:not(:disabled):not(.is-disabled):hover { background: #2c292b; border-color: #f3cd80; }
+.run-choice:disabled, .run-choice.is-disabled { opacity: .63; cursor: not-allowed; }
+.run-choice:focus-visible { outline: 2px solid var(--ink-jade); outline-offset: 2px; }
+.run-choice strong { font-size: .9rem; color: #f5d992; }
+.run-choice span { color: #dfd6c4; font-size: .79rem; }
+.run-choice small { color: #bcb0d2; font-size: .7rem; }
+.run-choice.rarity-rare { border-top-color: #75d9bd; }
+.run-choice.rarity-epic { border-top-color: #bf97ee; }
+.run-choice.rarity-mythic { border-top-color: #efb76c; }
+
+@media (max-width: 520px) {
+  .run-choices { grid-template-columns: 1fr; }
+  .run-choice { min-height: auto; }
+}
+
+.run-choice-heading { display: flex; align-self: stretch; justify-content: space-between; align-items: baseline; gap: .35rem; }
+.run-choice .auto-boon-seal { color: var(--ink-jade); font-size: .68rem; white-space: nowrap; }
+
+.game-scene[data-scene="combat"] { --scene-pigment: #302d4580; }
+
+.combat-stage {
+  display: grid; grid-template-columns: minmax(0, 1fr); place-items: center;
+  width: 100%; height: 100%; min-width: 0; min-height: 0; overflow: hidden;
+}
+.arena-wrap {
+  position: relative; width: min(100cqw, calc(100cqh * (5 / 3)), 66rem); max-width: 100%; max-height: 100%;
+  min-width: 0; min-height: 0; aspect-ratio: 5 / 3; isolation: isolate;
+  border-radius: .42rem; box-shadow: 0 0 0 1px #b7a7776d, 0 .4rem 1.8rem #000a;
+}
+.tower-canvas { width: 100%; height: 100%; min-width: 0; min-height: 0; max-width: 100%; max-height: 100%; display: block; border-radius: inherit; background: #0b111b; touch-action: none; cursor: crosshair; }
+.arena-opening {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: inherit;
+  background: radial-gradient(ellipse, #181a29a3, #0e171858 56%, #08111977); pointer-events: none;
+}
+.arena-entry-actions { display: grid; justify-items: center; gap: .38rem; padding: .55rem; }
+.arena-opening button { pointer-events: auto; box-shadow: 0 .28rem 1rem #080f1aa8; min-height: 2.65rem; }
+.arena-entry-boons { font-size: .78rem; color: #e1cfaa; text-shadow: 0 1px 4px #000; }
+.arena-boss { width: min(48%, 25rem); color: #ffe3bc; }
+.arena-boss-name { text-align: center; font-family: var(--font-display); font-size: .8rem; }
+.arena-boss-name span { color: #ffc387; font-size: .72rem; }
+.arena-boss-meter { position: relative; background: #0f1119; height: .39rem; margin-top: .21rem; border-radius: .1rem; }
+.arena-boss-meter div { height: 100%; background: linear-gradient(90deg, #a54145, #ee9a6a); }
+.arena-boss[data-enraged="true"] .arena-boss-meter div { background: linear-gradient(90deg, #d44c43, #ffc27b); }
+.arena-boss-meter i { position: absolute; top: -1px; bottom: -1px; left: 50%; width: 2px; background: #ffe8ba; }
+.arena-boss-banner {
+  position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); width: min(88%, 24rem);
+  display: flex; align-items: center; justify-content: center; gap: .76rem; padding: .6rem .4rem;
+  background: linear-gradient(90deg, #17101868, #21151eee 20% 80%, #17101868);
+  border-block: 1px solid #c8856344; color: #ffe6be; pointer-events: none;
+  animation: boss-seal-in .22s ease-out both;
+}
+.arena-boss-banner > div { min-width: 0; overflow-wrap: anywhere; }
+.arena-boss-banner strong { font-family: var(--font-display); font-size: clamp(1.06rem, 3.5cqw, 1.55rem); letter-spacing: .12em; }
+.arena-boss-banner p { font-size: .76rem; margin-top: .14rem; color: #e7c7af; }
+.arena-boss-banner .ink-seal { flex: none; color: #ffdbac; font-size: .7rem; background: #8e423a; padding: .32rem .23rem; }
+@media (prefers-reduced-motion: reduce) { .arena-boss-banner { animation: none; } }
+.arena-health { color: #a4e2bd; text-align: center; font-size: .76rem; }
+.arena-health svg { display: inline; vertical-align: middle; }
+.arena-health .ink-meter { width: 100%; margin-top: .2rem; height: .4rem; }
+.arena-affixes { position: absolute; top: .48rem; right: .48rem; z-index: 1; display: flex; gap: .22rem; pointer-events: none; }
+.arena-ultimate { position: absolute; bottom: .5rem; right: .52rem; padding: .28rem .52rem; }
+/* The encounter leaves the combat canvas and its controls active. */
+.tower-event {
+  position: absolute; inset: auto auto 2.4rem .52rem; z-index: 1;
+  width: min(21rem, calc(100% - 1.04rem)); max-height: calc(100% - 3rem); overflow-y: auto;
+  display: grid; justify-items: start; pointer-events: none;
+}
+.tower-event-toggle, .tower-event-card { pointer-events: auto; }
+.tower-event-toggle { min-height: 2rem; background: #182620f5; }
+.tower-event-card {
+  display: grid; gap: .32rem; justify-items: start; padding: .55rem;
+  background: #151f28f5; border: 1px solid #aa8f62a6; border-radius: .36rem;
+}
+.tower-event-card p { margin: 0; color: #e2d3bb; font-size: .79rem; }
+.tower-event-choice { width: 100%; display: grid; justify-content: stretch; justify-items: start; gap: .08rem; text-align: left; padding: .28rem .46rem; }
+.tower-event-choice span { color: #d6caaf; font-size: .74rem; line-height: 1.25; }
+@media (max-width: 620px) and (orientation: portrait) {
+  .tower-event { inset: auto auto 4rem .52rem; max-height: min(38dvh, 17rem); }
+}
+.arena-treasure { position: absolute; bottom: .5rem; left: .52rem; pointer-events: none; }
+.tower-treasure-state { font-size: .78rem; color: var(--ink-muted); }
+.tower-next-treasure {
+  display: grid; align-items: start; grid-template-columns: auto minmax(0, 1fr); gap: .45rem .65rem;
+  padding: .62rem .72rem; color: #efce96; border: 1px solid #dcad6270; border-radius: .43rem;
+  background: linear-gradient(120deg, #45332664, #1b2229 68%);
+}
+.tower-next-treasure > svg { margin-top: .15rem; color: #ecbc73; }
+.tower-next-treasure h3 span { font: 400 .77rem var(--font-ui); margin-left: .55rem; color: #d8b18e; }
+.tower-next-treasure p { font-size: .8rem; }
+.tower-next-treasure .tower-boon-label { color: #aee0c3; margin-block: .18rem; }
+.tower-next-treasure .ink-meter { grid-column: 1 / -1; }
+.tower-milestone-strip { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .4rem; }
+.tower-milestone-strip li {
+  display: grid; justify-items: center; gap: .18rem; padding: .45rem .28rem; border-radius: .36rem;
+  border: 1px solid #a388543b; color: #d7cbaa; background: #162128; font-size: .76rem;
+}
+.tower-milestone-strip li[data-next="true"] { border-color: #e6b870a6; color: #f9d599; }
+.tower-treasure-list li { display: grid; grid-template-columns: auto 1fr auto; gap: .43rem; align-items: start; }
+.arena-entry-pressure {
+  display: grid;
+  justify-items: center;
+  gap: .22rem;
+  margin-top: .2rem;
+}
+.arena-entry-pressure small {
+  color: #f0b5ac;
+  font-size: .74rem;
+}
+.tower-event-card .tower-event-note { color: #adcfbd; font-size: .73rem; }
+
+/* 3.2 锁妖塔入塔准备 */
+.combat-prep-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.tower-entry-section {
+  display: grid;
+  gap: 6px;
+}
+
+.tower-entry-label {
+  font-size: 0.76rem;
+  color: #cbbba0;
+}
+
+.tower-entry-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.tower-entry-seal {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(168, 150, 116, 0.34);
+  border-radius: 8px 4px 8px 4px;
+  background: linear-gradient(155deg, rgba(22, 31, 34, 0.88), rgba(12, 19, 24, 0.94));
+  color: #d6cbb5;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease, transform 110ms ease;
+}
+
+.tower-entry-seal[aria-pressed="true"] {
+  border: 1.5px solid #e5b95c;
+  background: rgba(229, 185, 92, 0.14);
+  color: #f6cd86;
+  box-shadow: inset 0 0 12px rgba(229, 185, 92, 0.14);
+}
+
+.tower-entry-seal.is-auto[aria-pressed="true"] {
+  border-color: #91e5c4;
+  background: rgba(145, 229, 196, 0.14);
+  color: #b7f3d5;
+  box-shadow: inset 0 0 12px rgba(145, 229, 196, 0.14);
+}
+
+.tower-custom-floor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tower-custom-floor input {
+  flex: 1 1 0;
+  min-height: 36px;
+}
+
+.tower-custom-floor button {
+  min-height: 36px;
+}
+
+.tower-rule-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(145, 229, 196, 0.32);
+  border-radius: 7px;
+  background: rgba(20, 38, 36, 0.62);
+  font-size: 0.77rem;
+  line-height: 1.35;
+}
+
+.tower-rule-chip strong {
+  flex-shrink: 0;
+  color: #91e5c4;
+}
+
+.tower-rule-chip span {
+  color: #d8ddd4;
+}
+
+.tower-rule-chip[data-tone="crimson"] {
+  border-color: rgba(244, 142, 121, 0.4);
+  background: rgba(58, 26, 24, 0.45);
+}
+
+.tower-rule-chip[data-tone="crimson"] strong {
+  color: #f48e79;
+}
+
+.tower-rule-chip[data-tone="gold"] {
+  border-color: rgba(246, 205, 134, 0.38);
+  background: rgba(54, 42, 22, 0.45);
+}
+
+.tower-rule-chip[data-tone="gold"] strong {
+  color: #f6cd86;
+}
+
+.tower-rule-chip[data-tone="violet"] {
+  border-color: rgba(196, 155, 255, 0.4);
+  background: rgba(42, 26, 56, 0.48);
+}
+
+.tower-rule-chip[data-tone="violet"] strong {
+  color: #c49bff;
+}
+
+.tower-imprint-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 2px;
+  font-size: 0.8rem;
+  color: #cec5b3;
+}
+
+.tower-imprint-row strong {
+  color: #f6cd86;
+}
+
+.tower-imprint-row .ink-action {
+  min-height: 36px;
+}
+
+.tower-relic-section {
+  display: grid;
+  gap: 8px;
+}
+
+.tower-relic-section h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #ead3a6;
+}
+
+.tower-prep-notes {
+  border-top: 1px solid rgba(168, 150, 116, 0.22);
+  padding-top: 6px;
+  font-size: 0.77rem;
+  color: #bfb8a8;
+}
+
+.tower-prep-notes summary {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: #cbbba0;
+}
+
+.tower-prep-notes-body {
+  display: grid;
+  gap: 6px;
+  padding-top: 4px;
+  line-height: 1.5;
+}
+
+.tower-prep-notes-body p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .game-scene[data-scene="combat"] .scene-status > .ink-tag:last-child { display:none; }
+  .game-scene[data-scene="combat"] .scene-status > .ink-tag { max-width:none; flex-shrink:0; }
+}
