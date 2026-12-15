@@ -1,10 +1,11 @@
 import type { Book } from '../assets'
-import type { BatchId, EventId, ItemId, OperationId } from '../contracts'
-import type { BattleForm, BattlePill, BattleStyle } from '../tower/battle-model'
+import type { EventId, ItemId, OperationId } from '../contracts'
+import { catalog } from '../tower/supplies'
+import type { BattleForm, BattleStyle } from '../tower/battle-model'
 
+export { PILL_BATCHES, type PillBatch, type PillGrade, type PillName } from '../tower/supplies'
 export type GearForm = BattleForm
 export type GearStyle = BattleStyle
-export type PillName = BattlePill
 export const SLOTS = Object.freeze(['兵器', '护甲', '法器', '佩饰', '本命'] as const)
 export type GearSlot = typeof SLOTS[number]
 export type Grade = Readonly<{ stars: number; temper: number }>
@@ -28,12 +29,6 @@ export type Relic = Grade & Readonly<{
   investedSoul: number
 }>
 type Representative = Relic & Readonly<{ form: GearForm; label: string }>
-
-// Catalog entries are leaves. Do not let a consumer mutate the reference returned by original()
-// and thereby alter all future scenarios or the values used to validate past custody events.
-function catalog<T extends object>(rows: T[]): readonly Readonly<T>[] {
-  return Object.freeze(rows.map(r => Object.freeze(r)))
-}
 
 function weapon(id: string, type: string, name: string, form: GearForm, label: string, origin: string,
   trained = false): Representative {
@@ -67,20 +62,6 @@ export const RELICS = catalog<Relic>([...REPRESENTATIVES,
   accessory('mirror', 'relic_water_mirror', '玄水鉴', '护甲', '泽边水层'),
   accessory('seal', 'relic_earth_seal', '坤元玉印', '法器', '地眼制印'),
   accessory('bell', 'relic_moon_bell', '霜月铃', '佩饰', '拓印钟声'),
-])
-
-export type PillGrade = '普' | '上' | '仙'
-export type PillBatch = Readonly<{
-  id: string; name: PillName; subject: BatchId; grade: PillGrade; count: number; expires: number; price: number
-}>
-
-function batch(id: string, name: PillName, count: number, grade: PillGrade = '普', expires = 30, price = 1): PillBatch {
-  return { id, name, subject: `batch:G12-${id}`, grade, count, expires, price }
-}
-
-export const PILL_BATCHES = catalog<PillBatch>([
-  batch('blood', '燃血', 2), batch('dew', '玉露', 1), batch('wind', '御风', 2),
-  batch('quake', '震岳', 2), batch('sky', '天元', 2), batch('rich', '燃血', 1, '上', 40, 2),
 ])
 
 export const SOUL = 'batch:G12-器魄'

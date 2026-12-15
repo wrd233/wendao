@@ -97,3 +97,22 @@ describe('G14 · independent sect publication', () => {
     expect(send).toHaveBeenCalledWith(post.command, view.snapshot.sources, 'main')
   })
 })
+
+it('G14 checks the format-specific shape, including optional hearings and nested grant rows', async () => {
+  const { fresh } = await publish(seedSect(), '议款:founder')
+  const cases: [string, (s: ReturnType<typeof readSect>) => boolean][] = [
+    ['selected[0]', s => Reflect.set(s.selected, 0, '伪道')],
+    ['lineage.branches[0].lost', s => Reflect.deleteProperty(s.lineage.branches[0], 'lost')],
+    ['friend.speaker', s => Reflect.set(s.friend, 'speaker', false)],
+    ['fund.orders[0].amount', s => Reflect.set(s.fund.orders[0], 'amount', '800')],
+    ['requests.founder.balance', s => Reflect.set(s.requests.founder!, 'balance', -1)],
+    ['fund.book.history', s => Reflect.set(s.fund.book, 'history', {})],
+  ]
+  for (const [path, corrupt] of cases) {
+    const copy = structuredClone(fresh)
+    expect(corrupt(readSect(copy))).toBe(true)
+    const damaged = await decodeSave(await encodeSave(copy))
+    expect(() => readSect(damaged)).toThrow('g14:domain.' + path)
+    expect(() => sectDomain.validate(damaged)).toThrow('g14:domain.' + path)
+  }
+})

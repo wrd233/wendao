@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { readWorld, rightsOf } from '../../../game/contracts'
 import { growthView } from '../../../game/cultivation'
 import { create, type Options, type Session } from '../../runtime'
-import { connect, decodeSave, equal, type Frame, type Repository, type Slot } from '../../storage'
+import { connect, decodeSave, encodeSave, equal, type Frame, type Repository, type Slot } from '../../storage'
 import {
   cultivationDomain, initialCultivation, intent, journeyOf, openCultivation, recoverCultivation, submitCultivation,
 } from './adapter'
@@ -185,9 +185,8 @@ describe('G11 · independent journey on G05', () => {
     expect((await submitCultivation(session, retry)).kind).toBe('replay')
     expect(self(session).fate!.seats[2]).toEqual(original.seats[2])
     expect(self(session).fruit).toBe(23)
-    const altered = session.query()!.snapshot
-    const entry = journeyOf(altered)
-    altered.domain = JSON.parse(JSON.stringify({ format: 'G11/1', journey: { ...entry, self: { ...entry.self, fruit: 28 } } }))
+    const altered = structuredClone(session.query()!.snapshot)
+    Object.assign(journeyOf(altered).self, { fruit: 28 })
     expect(() => recoverCultivation(altered)).toThrow('g11:journey')
     const cursor = session.query()!.snapshot
     cursor.world = readWorld({ ...cursor.world, cursor: { ...cursor.world.cursor, random: original.cursor.random } })
@@ -197,4 +196,25 @@ describe('G11 · independent journey on G05', () => {
     expect(self(session).fruit).toBe(23)
     session.close()
   }, 30_000)
+})
+
+it('G11 rejects structurally damaged but correctly sealed sidecars before exposing the journey', async () => {
+  const original = initialCultivation()
+  const cases: [string, (s: ReturnType<typeof journeyOf>) => boolean][] = [
+    ['growth.qi', s => Reflect.set(s.self.growth, 'qi', '20')],
+    ['growth.attention.cap.realm', s => Reflect.set(s.self.growth.attention.cap, 'realm', 'unknown')],
+    ['growth.mindCarry.denominator', s => Reflect.set(s.self.growth.mindCarry, 'denominator', '0')],
+    ['gates.passed', s => Reflect.deleteProperty(s.self.gates, 'passed')],
+    ['growth.book.history[0].request.action.kind', s =>
+      Reflect.set(s.self.growth.book.history[0].request.action, 'kind', 'forged')],
+    ['road', s => Reflect.set(s.self, 'road', [])],
+  ]
+  for (const [path, corrupt] of cases) {
+    const copy = structuredClone(original)
+    expect(corrupt(journeyOf(copy))).toBe(true)
+    const damaged = await decodeSave(await encodeSave(copy))
+    expect(() => journeyOf(damaged)).toThrow('g11:domain.journey.self.' + path)
+    expect(() => cultivationDomain.validate(damaged)).toThrow('g11:domain.journey.self.' + path)
+  }
+  expect(recoverCultivation(original)).toEqual(journeyOf(original))
 })

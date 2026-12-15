@@ -4,12 +4,13 @@ import {
 import { auditHistory, rebuild, reconcile } from '../../../game/assets'
 import {
   allowedIntent, beginGift, commandForGift, deposit, describeGift, grant, house, planGift, purse,
-  qing, shen, sword, type Intent, type Ledger, type Plan,
+  qing, shen, sword, type Intent, type Ledger, type Plan, type Settlement,
 } from '../../../game/relationships'
 import {
   create, open, type Decision, type Domain, type Json, type Session, type Snapshot, type View,
 } from '../../runtime'
 import { encodeSave, ensure, equal } from '../../storage'
+import { event, fields, history, natural, nullable, oneOf, operation, record } from '../../runtime/domain-shape'
 
 export const giftWorld = 'world:g08-houchao-v2'
 const lifeClaim = 'g08:芦津:首世:落笔'
@@ -22,17 +23,34 @@ type Evidence = {
   settlement: Ledger['settlement']
 }
 
+// G04 handles proof replay below. Check the wire shape first, including the
+// nullable (but never absent) settlement used by the authorization path.
+const checkEvidence = fields<Evidence>({
+  format: oneOf('G08/2'), history,
+  settlement: nullable(fields<Settlement>({
+    choice: oneOf('gift', 'carry'), operation, event, subject: oneOf(sword), life: oneOf(2),
+    before: natural, limit: natural, carried: natural, medicineHouse: natural, allowance: natural, stones: natural,
+  })),
+})
+
+function assertEvidence(value: unknown): asserts value is Evidence & Json {
+  record(value, 'g08:domain')
+  ensure(value.format === 'G08/2', 'g08:unknown-format:domain.format')
+  checkEvidence(value, 'g08:domain')
+}
+
 // One published inventory. G04's structured movement proofs and the derived
 // allocation belong to the same immutable G05 frame as the parent receipt.
 function evidence({ book, settlement }: Ledger): Json {
   const data: Evidence = { format: 'G08/2', history: book.history, settlement }
-  return JSON.parse(JSON.stringify(data))
+  const copy: unknown = structuredClone(data)
+  assertEvidence(copy)
+  return copy
 }
 
-function sidecar(s: Snapshot) {
-  const data = s.domain as unknown as Evidence
-  ensure(data?.format === 'G08/2' && Array.isArray(data.history), 'g08:unknown-format')
-  return data
+function sidecar(s: Snapshot): Evidence {
+  assertEvidence(s.domain)
+  return s.domain
 }
 
 function initialSources() {
@@ -65,6 +83,7 @@ function decision({ proposal, next }: Plan): Decision {
 // Expand from verified root commands rather than manufacturing sub-receipts
 // from display text. No G04 preview becomes public before G05 publishes.
 function replay(s: Snapshot) {
+  const data = sidecar(s)
   const world = readWorld(s.world)
   const seed = beginGift(world.world)
   const start = seed.book.world.receipts.length
@@ -81,13 +100,12 @@ function replay(s: Snapshot) {
     if (claim) claims[claim] = receipt.command.operation
     current = plan.next
   }
-  return { current, sources, claims }
+  return { current, sources, claims, data }
 }
 
 // Expose only a reconstructed, checked G04 book for independent inspection.
 export function recoverGift(s: Snapshot) {
-  const data = sidecar(s)
-  const { current, sources, claims } = replay(s)
+  const { current, sources, claims, data } = replay(s)
   const { world } = s
   // Keep the stored root assets for comparison. A forged title must identify
   // the exact asset/field even if the G02 structural reader accepts it.

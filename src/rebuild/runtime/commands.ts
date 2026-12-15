@@ -2,7 +2,8 @@ import {
   classify, readProposal, readReceipt, type Change, type Command, type Cursor,
   type Proposal, type Receipt, type WorldRecord,
 } from '../../game/contracts'
-import { checked, ensure, equal, type Json, type Snapshot } from '../storage'
+import { checkedAppend, forDomain } from '../storage/format'
+import { ensure, equal, type Json, type Snapshot } from '../storage'
 
 export interface Decision {
   proposal: Proposal
@@ -34,7 +35,7 @@ export const refused = (reason: string): Result => ({ kind: 'rejected', reason, 
 function admission(s: Snapshot, c: Command, domain: Domain, expected: Record<string, string>) {
   const preliminary = classify(s.world, c, true)
   if (preliminary.kind !== 'ready') return preliminary
-  const permit = domain.authorize(structuredClone(s), structuredClone(c))
+  const permit = domain.authorize(forDomain(s), structuredClone(c))
   const authorized = classify(s.world, c, permit)
   if (authorized.kind !== 'ready') return authorized
   if ((Object.hasOwn(s.sources, c.input.subject) && !Object.hasOwn(expected, c.input.subject))
@@ -80,7 +81,7 @@ function apply(s: Snapshot, c: Command, receipt: Receipt, decision: Decision | u
   const world = { ...s.world, receipts: [...s.world.receipts, receipt], version: receipt.result.after }
   // Rejection consumes only an operation id. No sidecar from a refused plan
   // (not even a notification bit, cursor or reservation) may escape.
-  if (receipt.result.status === 'rejected') return checked({ ...s, world })
+  if (receipt.result.status === 'rejected') return checkedAppend(s, { ...s, world })
   ensure(decision, 'missing-decision')
   const { assets, cursor, domain, claim, touched } = decision
   const sources = { ...s.sources }
@@ -89,7 +90,7 @@ function apply(s: Snapshot, c: Command, receipt: Receipt, decision: Decision | u
     sources[key] = (BigInt(known ? sources[key] : '0') + 1n).toString()
   }
   const claims = claim === undefined ? s.claims : { ...s.claims, [claim]: c.operation }
-  return checked({ world: { ...world, assets, cursor }, sources, claims, domain })
+  return checkedAppend(s, { world: { ...world, assets, cursor }, sources, claims, domain })
 }
 
 // All slow computation, G02 encoding, and domain validation happen before the
@@ -105,7 +106,7 @@ export async function prepare(
     if (first.reason === 'wrong-world' || first.reason === 'conflict') return refused(first.reason)
     proposal = reject(s, command, first.reason)
   } else {
-    decision = structuredClone(await domain.plan(structuredClone(s), structuredClone(command)))
+    decision = structuredClone(await domain.plan(forDomain(s), structuredClone(command)))
     proposal = readProposal(decision.proposal)
     ensure(equal(proposal.command, command), 'proposal-command')
     ensure(proposal.result.before.value === s.world.version.value, 'proposal-version')
@@ -122,7 +123,7 @@ export async function prepare(
   // completion and verified readback. G02 checks the entire appended history.
   const receipt = readReceipt({ ...proposal, kind: 'receipt' })
   const snapshot = apply(s, command, receipt, decision)
-  domain.validate(structuredClone(snapshot))
+  domain.validate(forDomain(snapshot))
   return {
     snapshot, receipt, irreversible: receipt.result.status === 'accepted' && decision?.irreversible === true,
     review(actual) {

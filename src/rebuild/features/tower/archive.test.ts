@@ -126,3 +126,27 @@ it('五十层两停、抵路、双域、两次水变和一季一支；由 G05 �
   expect(() => recoverTower({ ...snapshot, world: readWorld({ ...forged.world, receipts }) })).toThrow('g12:receipt-evidence')
   session.close()
 }, 60000)
+
+it('G12 rejects damaged tower evidence with a path; no caller field overrides the replayed tower', async () => {
+  const original = initialTower()
+  for (const [path, value] of [
+    ['state.frontier.cleared', '0'], ['state.gear.box', null], ['state.suppression.split', 0],
+    ['state.tab', 'unseen'], ['state.exploration.shore', undefined], ['history', {}],
+  ] as const) {
+    const copy = structuredClone(original)
+    const keys = path.split('.')
+    const leaf = keys.pop()!
+    let node: unknown = copy.domain
+    for (const key of keys) {
+      if (!node || typeof node !== 'object') throw Error('bad fixture: ' + key)
+      node = Reflect.get(node, key)
+    }
+    if (!node || typeof node !== 'object' || !Object.hasOwn(node, leaf)) throw Error('bad fixture: ' + path)
+    if (value === undefined) Reflect.deleteProperty(node, leaf)
+    else Reflect.set(node, leaf, value)
+    const damaged = await decodeSave(await encodeSave(copy))
+    expect(() => recoverTower(damaged)).toThrow('g12:domain-evidence.' + path)
+    expect(() => towerDomain.validate(damaged)).toThrow('g12:domain-evidence.' + path)
+  }
+  expect(initialTower()).toEqual(original)
+})

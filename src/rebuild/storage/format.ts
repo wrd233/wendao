@@ -1,6 +1,10 @@
 import {
-  decodeWorld, encodeWorld, readWorld, version, type OperationId, type WorldId, type WorldRecord,
+  decodeWorld, encodeWorld, readWorld, version, type OperationId, type Receipt, type WorldId, type WorldRecord,
 } from '../../game/contracts'
+import { attach, checkpoint, planArchive, threshold, type Frontier, type Prefix } from './archive'
+import { ensure, hash } from './integrity'
+
+export { ensure, hash } from './integrity'
 
 export type Json = null | string | boolean | number | Json[] | { [key: string]: Json }
 export interface Snapshot {
@@ -34,10 +38,6 @@ export interface Frame extends Links {
   pointer: string
   snapshot: Snapshot
   checksum: string
-}
-
-export function ensure(test: unknown, reason: string): asserts test {
-  if (!test) throw new Error(reason)
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -87,15 +87,94 @@ export function checked(input: unknown): Snapshot {
 }
 
 const encoder = new TextEncoder()
-export async function hash(bytes: Uint8Array): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new Uint8Array(bytes))
-  return Array.from(new Uint8Array(digest), n => n.toString(16).padStart(2, '0')).join('')
+// The storage commitment authenticates a short tail and the digest of its
+// exact prefix. Never change the G02 document used by callers or save files.
+function physical(snapshot: Snapshot, archive?: Frontier) {
+  if (!archive) return snapshot
+  const world = snapshot.world
+  return { ...snapshot, world: { ...world, receipts: world.receipts.slice(archive.count) } }
+}
+
+function freeze(value: unknown) {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    for (const item of Object.values(value)) freeze(item)
+    Object.freeze(value)
+  }
+}
+
+const archived = new WeakSet<Snapshot>()
+const settled = new WeakSet<readonly Receipt[]>()
+
+// Domain inputs have their own mutable shell and metadata. Once sealed,
+// Receipt and its children are already deeply readonly per G02. Share only
+// those immutable values internally. Session.query()/notifications still clone.
+export function forDomain(snapshot: Snapshot): Snapshot {
+  const receipts = snapshot.world.receipts
+  if (!settled.has(receipts)) return structuredClone(snapshot)
+  const copy = structuredClone({ ...snapshot, world: { ...snapshot.world, receipts: [] } })
+  return { ...copy, world: { ...copy.world, receipts: receipts.slice() } }
+}
+
+// Admission has checked this precise prefix before. Retain identical,
+// immutable entries after a full readWorld proof instead of freezing N rows.
+export function checkedAppend(base: Snapshot, raw: Snapshot): Snapshot {
+  const snapshot = checked(raw)
+  if (!archived.has(base)) return snapshot
+  const before = base.world.receipts
+  ensure(raw.world.receipts.length === before.length + 1
+    && before.every((receipt, i) => receipt === raw.world.receipts[i]), 'invalid-prefix')
+  const receipts = [...before, snapshot.world.receipts[before.length]]
+  freeze(receipts)
+  settled.add(receipts)
+  return { ...snapshot, world: { ...snapshot.world, receipts } }
+}
+
+async function build(snapshot: Snapshot, links: Links, pointer: string, archive?: Frontier): Promise<Frame> {
+  const body = { ...links, pointer, snapshot: physical(snapshot, archive), ...(archive ? { archive } : {}) }
+  const checksum = await hash(encoder.encode(canonical(body)))
+  const frame = { ...links, pointer, snapshot, checksum }
+  if (archive) {
+    freeze(frame)
+    archived.add(snapshot)
+    settled.add(snapshot.world.receipts)
+    attach(frame, archive)
+  }
+  return frame
+}
+
+// Only used for Session's private, checked prepare() result. Reuse a sealed
+// prefix iff the appended elements are the exact same immutable receipts.
+export async function sealAppend(snapshot: Snapshot, links: Links, base: Frame): Promise<Frame> {
+  const rows = snapshot.world.receipts
+  if (checkpoint(base)) {
+    ensure(archived.has(base.snapshot) && rows.length === base.snapshot.world.receipts.length + 1
+      && base.snapshot.world.receipts.every((r, i) => rows[i] === r), 'invalid-prefix')
+  }
+  const plan = await planArchive(rows, base)
+  const frame = await build(snapshot, links, crypto.randomUUID(), plan?.frontier)
+  if (plan) attach(frame, plan.frontier, plan.additions)
+  return frame
 }
 
 export async function seal(snapshot: Snapshot, links: Links, pointer: string = crypto.randomUUID()): Promise<Frame> {
-  const body = { ...links, pointer, snapshot: checked(snapshot) }
-  const checksum = await hash(encoder.encode(canonical(body)))
-  return { ...body, checksum }
+  const value = checked(snapshot)
+  const plan = await planArchive(value.world.receipts)
+  const frame = await build(value, links, pointer, plan?.frontier)
+  if (plan) attach(frame, plan.frontier, plan.additions)
+  return frame
+}
+
+// Structured cloning a public Frame strips its private materialization plan.
+// Re-derive and authenticate the exact projection before opening a transaction.
+// A legacy long frame can have a perfectly valid *uncompacted* G05/1 checksum.
+export async function normalizeFrame(frame: Frame) {
+  if (checkpoint(frame) || frame.snapshot.world.receipts.length <= threshold) return frame
+  const { snapshot, pointer, checksum, ...links } = frame
+  const compact = await seal(snapshot, links, pointer)
+  if (compact.checksum === checksum) return compact
+  const legacy = await build(compact.snapshot, links, pointer)
+  ensure(legacy.checksum === checksum, 'checksum')
+  return legacy
 }
 
 // Keep the G02 document as text through the outer parser. Parsing stage/schema
@@ -116,19 +195,23 @@ export async function decodeSave(bytes: Uint8Array): Promise<Snapshot> {
   return checked({ ...body, world: decodeWorld(body.world) })
 }
 
+export function derived(receipts: readonly Receipt[]) {
+  return {
+    facts: receipts.flatMap(r => r.result.facts.map(({ event, source }) => ({ event, source }))),
+    operations: receipts.map(r => r.command.operation),
+    changes: receipts.flatMap(r => r.result.changes),
+  }
+}
+
 export function partition(frame: Frame) {
   const { snapshot, ...links } = frame
-  const { world, ...metadata } = snapshot
+  const archive = checkpoint(frame)
+  const { world, ...metadata } = physical(snapshot, archive)
   const { assets, ...records } = world
+  const { facts, operations, changes } = derived(records.receipts)
   return {
-    records,
-    facts: records.receipts.flatMap(r => r.result.facts.map(({ event, source }) => ({ event, source }))),
-    debits: { ...metadata, assets },
-    indexes: {
-      ...links,
-      operations: records.receipts.map(r => r.command.operation),
-      changes: records.receipts.flatMap(r => r.result.changes),
-    },
+    records, facts, debits: { ...metadata, assets },
+    indexes: { ...links, operations, changes, ...(archive ? { archive } : {}) },
   }
 }
 export type Blocks = ReturnType<typeof partition>
@@ -141,18 +224,30 @@ export function checkHead(head: Head, id: WorldId) {
   version(head.epoch)
 }
 
-export async function join(blocks: Blocks, id: WorldId, at: string, current?: Head): Promise<Frame> {
+export async function join(
+  blocks: Blocks, id: WorldId, at: string, current?: Head, prefix?: Prefix, cached?: Frame,
+): Promise<Frame> {
   const { indexes, records, debits } = blocks
   const { branch, previous, irreversible, forkedFrom, originalPointer, originalHash } = indexes
   const { assets, domain, sources, claims } = debits
   ensure(typeof branch === 'string' && branch && [previous, irreversible, forkedFrom, originalPointer, originalHash]
     .every(link => link === null || (typeof link === 'string' && link)), 'invalid-links')
   ensure((originalPointer === null) === (originalHash === null), 'invalid-import-link')
-  const frame = await seal({ world: { ...records, assets }, domain, sources, claims },
-    { branch, previous, irreversible, forkedFrom, originalPointer, originalHash }, at)
+  const archive = indexes.archive
+  ensure(archive ? prefix && equal(archive, prefix.frontier) && prefix.rows.length === archive.count
+    : !prefix && !Object.hasOwn(indexes, 'archive'), 'invalid-archive-prefix')
+  // Reuse only our own deeply frozen, verified frame. A matching version or
+  // digest alone is not enough: compare every hot block and its archive root.
+  const warm = archive && cached && checkpoint(cached) && cached.pointer === at
+    && cached.checksum === indexes.checksum && equal(partition(cached), blocks)
+  const receipts = prefix ? [...prefix.rows, ...records.receipts] : records.receipts
+  const frame = warm ? cached : await build(
+    checked({ world: { ...records, receipts, assets }, domain, sources, claims }),
+    { branch, previous, irreversible, forkedFrom, originalPointer, originalHash }, at, archive,
+  )
   ensure(frame.snapshot.world.world === id, 'wrong-world')
   ensure(frame.checksum === indexes.checksum
     && (!current || (current.checksum === frame.checksum && current.branch === branch && current.pointer === at)), 'checksum')
-  ensure(equal(partition(frame), blocks), 'index-mismatch')
+  if (!warm) ensure(equal(partition(frame), blocks), 'index-mismatch')
   return frame
 }

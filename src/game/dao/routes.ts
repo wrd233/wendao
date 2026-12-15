@@ -1,12 +1,12 @@
 import { REALMS, isOrdinaryTarget, ordinaryThunder } from '../cultivation'
+import { THUNDER_HITS, thunderImpact } from '../heaven/thunder-rules'
 import { PATHS, bodyLimits, type Path } from './capacity'
 import { possibleProofs } from './trials'
 
-// F3/D3 reachability only. Local witness for the three-change zero-aid trial
-// from model/thunder.py; it neither advances the clock nor grants an ascension.
-const POWER = [17, 19, 21, 24, 26, 29, 33, 38, 46]
-const TARGET = [0, 1, 2, 2, 0, 1, 1, 2, 0]
-const TURN = [1, -1, 1, -1, 1, -1, -1, 1, -1]
+// F3/D3 queries the R1 rules with a per-hit knowledge mask and no aid or mastery.
+// Only the budget search and tie-breaker belong here; the trial grants no ascent.
+const ALL_KNOWN = (1 << THUNDER_HITS.length) - 1
+const RESPONSES = ['承', '引', '消'] as const
 type Sequence = { least: number; remaining: number; total: number; sequence: string; resistance: readonly number[] }
 
 function better(a: Sequence, b: Sequence | null) {
@@ -17,11 +17,17 @@ function better(a: Sequence, b: Sequence | null) {
   return a.sequence > b.sequence
 }
 
-export function findNine(knownMask = 511) {
-  if (!Number.isInteger(knownMask) || knownMask < 0 || knownMask > 511) throw Error('九劫知变范围无效')
+export function findNine(knownMask = ALL_KNOWN) {
+  if (!Number.isInteger(knownMask) || knownMask < 0 || knownMask > ALL_KNOWN) throw Error('九劫知变范围无效')
   const result: { legal: number; passed: number; best: Sequence | null } = { legal: 0, passed: 0, best: null }
+  // Quote each choice once, not once per path through the search tree.
+  const strikes = THUNDER_HITS.map((_, i) => RESPONSES.map(action => ({
+    action, ...thunderImpact(i, action, {
+      solved: (knownMask & (1 << i)) !== 0, mastered: false, assisted: false,
+    }),
+  })))
   function visit(i: number, left: number, health: readonly number[], sequence: string) {
-    if (i === POWER.length) {
+    if (i === strikes.length) {
       ++result.legal
       const least = Math.min(...health)
       if (least <= 0) return
@@ -30,14 +36,10 @@ export function findNine(knownMask = 511) {
       if (better(next, result.best)) result.best = next
       return
     }
-    const known = (knownMask & (1 << i)) !== 0
-    for (const op of ['承', '引', '消']) {
-      const cost = op === '承' ? 0 : op === '引' ? 1 : known ? 3 : 4
+    for (const { action, cost, damage } of strikes[i]) {
       if (cost > left) continue
-      const h = health.slice()
-      if (op === '承') h[TARGET[i]] -= POWER[i]
-      if (op === '引') h[(TARGET[i] + TURN[i] + 3) % 3] -= Math.ceil(POWER[i] * (known ? 40 : 68) / 100)
-      visit(i + 1, left - cost, h, sequence + op)
+      const h = health.map((value, axis) => value - damage[axis])
+      visit(i + 1, left - cost, h, sequence + action)
     }
   }
   visit(0, 9, [44, 44, 44], '')

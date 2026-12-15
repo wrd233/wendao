@@ -4,11 +4,14 @@ import { auditHistory, reconcile } from '../../../game/assets'
 import { DAOS, tryLoadout, type Dao } from '../../../game/dao'
 import {
   beginFund, beginLineage, canReturn, changeMaster, decade, decideRecognition, demoAccounts, makeOrder,
-  planGrant, qingxuanChoice, transferSeal, treasuryView, type GrantPolicy, type Lineage, type Match,
+  planGrant, qingxuanChoice, transferSeal, treasuryView, type GrantOrder, type GrantPolicy, type Lineage, type Match,
   type QingxuanScene, type SectFund,
 } from '../../../game/sect'
 import { create, open, type Decision, type Domain, type Json, type Session, type Snapshot, type View } from '../../runtime'
 import { ensure, equal } from '../../storage'
+import {
+  book, decimal, fields, flag, list, match, natural, nonempty, nullable, oneOf, operation, optional, person, record,
+} from '../../runtime/domain-shape'
 
 export const sectWorld = 'world:g14-lujin-study-v1'
 const main = 'batch:g14-芦津别卷'
@@ -46,6 +49,38 @@ export interface RecordBook {
   note: string
 }
 
+const grantPolicy = oneOf('founder', 'autonomy', 'council')
+const scene = oneOf('guard', 'rescue', 'handover', 'help')
+const hearing = optional(fields({ text: nonempty, balance: natural, places: natural, approved: flag }))
+const check = fields<RecordBook>({
+  format: oneOf('G14/1'), selected: list(oneOf(...DAOS)), encounters: list(oneOf('sword', 'stroke', 'groove')),
+  decision: nullable(fields({ choice: scene, reason: nonempty, withoutOrder: scene, breaches: flag })),
+  friend: fields({ recognized: flag, reason: nonempty, speaker: nullable(nonempty) }),
+  lineage: fields<Lineage>({
+    branch: nonempty, founder: nonempty, master: nonempty, council: list(nonempty),
+    released: flag, ancient: flag, year: natural, failedPeriods: natural,
+    status: oneOf('standing', 'pending', 'remnant', 'ruins'), history: list(nonempty),
+    branches: list(fields({ id: nonempty, cared: flag, lost: flag })),
+  }),
+  fund: fields<SectFund>({
+    book, owner: person, purse: match(/^batch:\S+$/u), policy: grantPolicy, actor: person, delegated: flag,
+    elders: list(person), yes: list(person), peak: nonempty, share: natural, promised: natural,
+    beds: natural, spent: natural,
+    orders: list(fields<GrantOrder>({
+      operation, seen: decimal, actor: person, recipient: person, amount: natural, purpose: nonempty,
+      until: natural, peak: nonempty,
+    })),
+  }),
+  requests: fields({ council: hearing, autonomy: hearing, founder: hearing }),
+  lastPolicy: nullable(grantPolicy), note: nonempty,
+})
+
+function assertSectRecord(v: unknown): asserts v is RecordBook {
+  record(v, 'g14:domain')
+  if (v.format !== 'G14/1') throw Error('无法辨认这份别卷：g14:domain.format')
+  check(v, 'g14:domain')
+}
+
 export function returnProof(state: Lineage, publicNotice: boolean) {
   return {
     branch: state.branch, founder: state.founder, wants: true, alreadyLeads: null, sealHolder: state.master,
@@ -66,8 +101,8 @@ export function seedSect(id: WorldId = sectWorld): Snapshot {
 }
 
 export function readSect(s: Snapshot): RecordBook {
-  const data = s.domain as unknown as RecordBook
-  ensure(data?.format === 'G14/1' && data.fund?.book, '无法辨认这份别卷')
+  const data: unknown = s.domain
+  assertSectRecord(data)
   return data
 }
 
@@ -174,6 +209,7 @@ function plan(s: Snapshot, command: Command): Decision {
 }
 
 export function recoverSect(s: Snapshot): RecordBook {
+  assertSectRecord(s.domain)
   const world = readWorld(s.world)
   let expected = seedSect(world.world)
   const opening = expected.world.receipts

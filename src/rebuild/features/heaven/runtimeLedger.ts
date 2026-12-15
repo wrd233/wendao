@@ -6,6 +6,7 @@ import {
 import { validateAscension, validateThunder } from '../../../game/heaven'
 import type { Decision, Domain, Snapshot } from '../../runtime'
 import { checked, ensure, equal } from '../../storage'
+import { assertHeavenRecord } from './runtimeShape'
 import { applyAction, newRecord, parseAction, proof, type HeavenAction, type HeavenRecord } from './runtimeState'
 
 const root = 'item:g15-天门'
@@ -53,12 +54,11 @@ export function initialHeaven(worldId: WorldId): Snapshot {
   })
 }
 
-// Only use on a G05 verified frame or our own deterministic replay, never to
-// deserialize an arbitrary JSON payload. Recovery compares every domain field.
-export function recordOf(snapshot: Snapshot) {
-  const state = snapshot.domain as unknown as HeavenRecord
-  ensure(state?.format === 'G15/1', 'g15:format')
-  return state
+// Check structure even at direct adapter entry points. Recovery additionally
+// compares every field against the deterministic replay of the original commands.
+export function recordOf(snapshot: Snapshot): HeavenRecord {
+  assertHeavenRecord(snapshot.domain)
+  return snapshot.domain
 }
 
 export function heavenCommand(snapshot: Snapshot, action: string, operation: OperationId) {
@@ -148,6 +148,7 @@ function plan(snapshot: Snapshot, command: Command): Decision {
 // Replay starts with a fixed, inspectable scenario. Never trust the candidate
 // sidecar as evidence of a pass, title, victory, prize or predecessor life.
 function replay(input: Snapshot, prefix: Snapshot): Snapshot {
+  assertHeavenRecord(input.domain)
   const world = readWorld(input.world)
   const n = prefix.world.receipts.length
   ensure(equal(prefix.world.receipts, world.receipts.slice(0, n)), 'g15:genesis')

@@ -1,6 +1,8 @@
 import type { WorldId } from '../../game/contracts'
+import { Archive } from './archive'
+import { collect, readBlocks, request } from './retention'
 import {
-  checkHead, ensure, equal, format, hash, join, partition,
+  checkHead, ensure, equal, format, hash, join, normalizeFrame, partition,
   type Blocks, type Frame, type Head, type Snapshot,
 } from './format'
 
@@ -38,13 +40,6 @@ export function dbName(id: WorldId) {
 }
 
 const tables = ['meta', 'records', 'facts', 'debits', 'indexes', 'originals']
-function request<T>(r: IDBRequest<T>) {
-  return new Promise<T>((resolve, reject) => {
-    r.onsuccess = () => resolve(r.result)
-    r.onerror = () => reject(r.error)
-  })
-}
-
 // Only await requests scheduled in this transaction. No hash, plan, network
 // or cross-tab round trip is allowed to make the IDB transaction inactive.
 async function atomic<T>(
@@ -69,18 +64,6 @@ async function atomic<T>(
 const header = async (tx: IDBTransaction): Promise<Head | undefined> =>
   request(tx.objectStore('meta').get('head'))
 
-async function readBlocks(tx: IDBTransaction, ptr: string): Promise<Blocks> {
-  const get = async (name: keyof Blocks) => {
-    const value = await request(tx.objectStore(name).get(ptr))
-    ensure(value !== undefined, 'missing-block:' + name)
-    return value
-  }
-  const [records, facts, debits, indexes] = await Promise.all([
-    get('records'), get('facts'), get('debits'), get('indexes'),
-  ])
-  return { records, facts, debits, indexes }
-}
-
 async function empty(tx: IDBTransaction) {
   const sizes = await Promise.all(tables.map(table => request(tx.objectStore(table).count())))
   return sizes.every(n => n === 0)
@@ -93,7 +76,10 @@ function recheck(current: Head | undefined, base: Slot, owner: string, blocks: B
   ensure(equal(current, head), 'head-moved')
   // Re-read the *actual* ledger and entity versions, not the page's preview.
   const { assets, sources, claims, domain } = blocks.debits
-  const world = { ...blocks.records, assets }
+  // The digest in indexes binds the archived prefix. Domain review sees
+  // the complete ledger, never only the materialized tail of this frame.
+  const receipts = blocks.indexes.archive ? frame.snapshot.world.receipts : blocks.records.receipts
+  const world = { ...blocks.records, assets, receipts }
   ensure(world.world === head.world && world.version.value === frame.snapshot.world.version.value, 'stale')
   ensure(equal(sources, frame.snapshot.sources), 'source-changed')
   change.review?.({ world, sources, claims, domain })
@@ -102,7 +88,10 @@ function recheck(current: Head | undefined, base: Slot, owner: string, blocks: B
   ensure(equal(partition(frame), blocks), 'index-mismatch')
 }
 
-export async function connect(id: WorldId): Promise<Repository> {
+export async function connect(id: WorldId, keepRecent = 8): Promise<Repository> {
+  ensure(Number.isSafeInteger(keepRecent) && keepRecent > 0, 'invalid-keep-recent')
+  const history = new Archive()
+  let cached: Frame | undefined
   const opening = indexedDB.open(dbName(id))
   opening.onupgradeneeded = () => {
     for (const table of tables) opening.result.createObjectStore(table)
@@ -115,18 +104,24 @@ export async function connect(id: WorldId): Promise<Repository> {
   return {
     async load() {
       layout()
-      const { head, blocks } = await atomic(db, 'readonly', async tx => {
+      const { head, blocks, pages } = await atomic(db, 'readonly', async tx => {
         const head = await header(tx)
         if (!head) throw new Error(await empty(tx) ? 'not-found' : 'missing-pointer')
         checkHead(head, id)
-        return { head, blocks: await readBlocks(tx, head.pointer) }
+        const blocks = await readBlocks(tx, head.pointer)
+        return { head, blocks, pages: await history.read(tx, blocks.indexes.archive) }
       })
-      return { head, frame: await join(blocks, id, head.pointer, head) }
+      const frame = await join(blocks, id, head.pointer, head, await history.verify(pages), cached)
+      cached = frame
+      return { head, frame }
     },
     async at(pointer) {
       layout()
-      const blocks = await atomic(db, 'readonly', tx => readBlocks(tx, pointer))
-      return join(blocks, id, pointer)
+      const { blocks, pages } = await atomic(db, 'readonly', async tx => {
+        const blocks = await readBlocks(tx, pointer, true)
+        return { blocks, pages: await history.read(tx, blocks.indexes.archive) }
+      })
+      return join(blocks, id, pointer, undefined, await history.verify(pages), cached)
     },
     async transfer(base, owner) {
       layout()
@@ -141,7 +136,9 @@ export async function connect(id: WorldId): Promise<Repository> {
     },
     async write(change) {
       layout()
-      const { next, base, owner, original, active, fault } = change
+      const { owner, original, active, fault } = change
+      const next = await normalizeFrame(change.next)
+      const base = change.base && { ...change.base, frame: await normalizeFrame(change.base.frame) }
       const { pointer, branch, checksum } = next
       ensure(next.snapshot.world.world === id, 'wrong-world')
       const blocks = partition(next)
@@ -164,13 +161,18 @@ export async function connect(id: WorldId): Promise<Repository> {
         checkpoint('after-debit')
         if (original) await request(tx.objectStore('originals').add(original, pointer))
         checkpoint('before-index')
+        await history.write(tx, next)
         await add('indexes')
         checkpoint('after-index')
         checkpoint('before-pointer')
         await request(tx.objectStore('meta').put(head, 'head'))
+        // A failure even *after* GC must put the old head and every block
+        // back together. Never perform deferred cleanup in a second transaction.
+        await collect(tx, base?.frame, next, keepRecent)
         checkpoint('after-pointer')
         ensure(active(), 'lost-writer')
       })
+      cached = next
     },
     async original(this: Repository, pointer) {
       const frame = await this.at(pointer)

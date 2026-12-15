@@ -7,6 +7,7 @@ import { create, open, type Decision, type Domain, type Session, type Snapshot, 
 import { checked, ensure, equal } from '../../storage'
 import { act, begin, orderText, type CaveRecord, type Order } from './actions'
 import { master, rules } from './ledger'
+import { assertCaveRecord } from './domainShape'
 
 export const caveWorld = 'world:山中岁月-g13'
 const root = 'item:g13-山居'
@@ -22,8 +23,8 @@ export function initialCaveSave(): Snapshot {
 // For views already verified by G05. Validation below never infers any
 // authority or quantity from an imported sidecar: derive and compare it.
 export function caveOf(snapshot: Snapshot) {
-  const data = snapshot.domain as unknown as CaveRecord
-  ensure(data?.format === 'G13/1', 'g13:unknown-format')
+  const data: unknown = snapshot.domain
+  assertCaveRecord(data)
   return data
 }
 
@@ -91,6 +92,7 @@ function plan(s: Snapshot, command: Command): Decision {
 }
 
 export function recoverCave(snapshot: Snapshot) {
+  assertCaveRecord(snapshot.domain)
   const actual = readWorld(snapshot.world)
   ensure(actual.world === caveWorld && !Object.keys(snapshot.claims).length, 'g13:wrong-save')
   let expected = initialCaveSave()

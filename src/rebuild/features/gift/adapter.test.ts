@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { readCommand, readWorld, type OperationId } from '../../../game/contracts'
 import { deposit, grant, purse, qing, shen, sword, type Intent } from '../../../game/relationships'
 import { create, type Options, type Session } from '../../runtime'
-import { connect, decodeSave, equal, type Frame, type Repository, type Slot } from '../../storage'
+import { connect, decodeSave, encodeSave, equal, type Frame, type Repository, type Slot } from '../../storage'
 import {
   giftCommand, giftDomain, initialGift, inspectBeforeGift, inspectGift, openGift, previewGift, previewReset,
   recoverGift, submitGift,
@@ -197,17 +197,44 @@ describe('G08 · 因果镜由 G05 落笔', () => {
     expect(session.query()!.snapshot.domain).toEqual(original.snapshot.domain)
   })
 
+  it('缺结算、错类型、伪造的物证结构在授权和恢复前定位拒绝', async () => {
+    const { session } = await fixture()
+    await post(session, 'gift', 'op:signed')
+    const snapshot = session.query()!.snapshot
+    const command = snapshot.world.receipts.at(-1)!.command
+    const domain = Object(snapshot.domain)
+    const cases = [
+      [{ format: domain.format, history: domain.history }, 'settlement'],
+      [{ ...domain, history: [null] }, 'history[0]'],
+      [{ ...domain, history: [{ ...domain.history[0], verdict: { permitted: 'true' } }] }, 'verdict.permitted'],
+      [{ ...domain, settlement: { ...domain.settlement, choice: 'lend' } }, 'settlement.choice'],
+      [{ ...domain, settlement: { ...domain.settlement, event: 'not-an-event' } }, 'settlement.event'],
+      [{ ...domain, settlement: { ...domain.settlement, stones: '375' } }, 'settlement.stones'],
+    ] as const
+    for (const [data, field] of cases) {
+      const broken = { ...snapshot, domain: data }
+      expect(() => giftDomain.validate(broken)).toThrow(field)
+      expect(() => giftDomain.authorize(broken, command)).toThrow(field)
+      expect(() => giftDomain.plan(broken, command)).toThrow(field)
+      // A valid G05 checksum cannot make an invalid G08 sidecar importable.
+      await expect(session.previewImport(await encodeSave(broken))).rejects.toThrow(field)
+    }
+    expect(session.query()?.snapshot).toEqual(snapshot)
+    expect(recoverGift(snapshot).settlement?.stones).toBe(375)
+    session.close()
+  })
+
   it('结构合法但伪造的剑主、余钱、原始来源、版本与领取凭证都不能载入', async () => {
     const { session } = await fixture()
     await post(session, 'gift', 'op:sign')
     const s = session.query()!.snapshot
     const world = readWorld({ ...s.world, assets: s.world.assets.map(a => a.subject !== sword ? a : ({ ...a, title: { kind: 'sole', owner: shen } })) })
     expect(() => giftDomain.validate({ ...s, world })).toThrow('title.owner')
-    const invalid = JSON.parse(JSON.stringify(s))
-    invalid.domain.settlement.stones = 675
+    const invalid = structuredClone(s)
+    Object(invalid.domain).settlement.stones = 675
     expect(() => giftDomain.validate(invalid)).toThrow('invalid-evidence')
-    const phantom = JSON.parse(JSON.stringify(s))
-    phantom.domain.history[1].verdict.source.id = '空鞘'
+    const phantom = structuredClone(s)
+    Object(phantom.domain).history[1].verdict.source.id = '空鞘'
     expect(() => giftDomain.validate(phantom)).toThrow()
     expect(() => giftDomain.validate({ ...s, claims: {} })).toThrow('invalid-revisions')
     expect(() => giftDomain.validate({ ...s, sources: { ...s.sources, [sword]: '99' } })).toThrow('invalid-revisions')
@@ -292,11 +319,11 @@ describe('G08 · 原子交割与不可逆锚点', () => {
         ? { ...a, quantity: { unit: 'micro', value: '1' } } : a) })
       expect(() => giftDomain.validate({ ...snapshot, world })).toThrow('quantity.value')
     }
-    const edited = JSON.parse(JSON.stringify(snapshot))
-    edited.domain.history.at(-1).verdict.source.id = '伪造初资'
+    const edited = structuredClone(snapshot)
+    Object(edited.domain).history.at(-1).verdict.source.id = '伪造初资'
     expect(() => giftDomain.validate(edited)).toThrow()
-    const dropped = JSON.parse(JSON.stringify(snapshot))
-    dropped.world.receipts.at(-1).result.changes.pop()
+    const dropped = structuredClone(snapshot)
+    expect(Array.prototype.pop.call(dropped.world.receipts.at(-1)!.result.changes)).toBeDefined()
     expect(() => giftDomain.validate(dropped)).toThrow('invalid-operation')
   })
 })

@@ -1,6 +1,6 @@
 import { inspect, type Book } from '../assets'
 import type { ItemId, Position, Subject } from '../contracts'
-import { consumeLot, receiveLot, TREASURE_OWNER } from '../treasures'
+import { consumeLot, receiveLot, TREASURE_OWNER } from './lots'
 
 // J3 is a separate visit, not a tower victory. There is deliberately no Frontier
 // or prize parameter on this API. A note knows a route, never a right to farm.

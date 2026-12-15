@@ -1,0 +1,513 @@
+{
+  "schema": 1,
+  "status": "withheld: strict full-file architecture gate did not pass",
+  "base": "1e1e4fcdb9554bd7d76a9189deaaca1357ae5036",
+  "branch": "codex/g19-storage-gc-and-arch-hardening",
+  "publish": {
+    "committed": false,
+    "pushed": false,
+    "reason": "pre-existing cycles in protected locations; no publish on failed acceptance"
+  },
+  "environment": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "vitest": "5.1.2",
+    "fakeIndexedDB": "6.2.4",
+    "platform": "shared isolated Linux cloud current and detached Git worktree; original npm lock"
+  },
+  "baseline": {
+    "testsPassed": 1452,
+    "testFiles": 146,
+    "productionCrossDomainCycleCount": 1
+  },
+  "workspace": {
+    "testFiles": 150,
+    "testsPassed": 1470,
+    "checks": {
+      "typecheck": {
+        "exit": 0,
+        "wallSeconds": 31
+      },
+      "classic-build": {
+        "exit": 0,
+        "wallSeconds": 33
+      },
+      "g14-sect": {
+        "exit": 0,
+        "wallSeconds": 1
+      },
+      "g15-heaven": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "g16-world": {
+        "exit": 0,
+        "wallSeconds": 3
+      },
+      "g18-arena": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "rebuild-build": {
+        "exit": 0,
+        "wallSeconds": 10
+      },
+      "api": {
+        "exit": 0,
+        "wallSeconds": 3
+      },
+      "scope-and-classic": {
+        "exit": 0
+      },
+      "graph-domains": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "graph-all": {
+        "exit": 1,
+        "wallSeconds": 3
+      },
+      "whitespace": {
+        "exit": 0
+      },
+      "vitest": {
+        "exit": 0,
+        "wallSeconds": 26
+      }
+    }
+  },
+  "cleanWorktree": {
+    "testFiles": 150,
+    "testsPassed": 1470,
+    "checks": {
+      "typecheck": {
+        "exit": 0,
+        "wallSeconds": 29
+      },
+      "classic-build": {
+        "exit": 0,
+        "wallSeconds": 32
+      },
+      "g14-sect": {
+        "exit": 0,
+        "wallSeconds": 1
+      },
+      "g15-heaven": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "g16-world": {
+        "exit": 0,
+        "wallSeconds": 3
+      },
+      "g18-arena": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "rebuild-build": {
+        "exit": 0,
+        "wallSeconds": 10
+      },
+      "api": {
+        "exit": 0,
+        "wallSeconds": 3
+      },
+      "scope-and-classic": {
+        "exit": 0
+      },
+      "graph-domains": {
+        "exit": 0,
+        "wallSeconds": 2
+      },
+      "graph-all": {
+        "exit": 1,
+        "wallSeconds": 2
+      },
+      "whitespace": {
+        "exit": 0
+      },
+      "npm-ci": {
+        "exit": 0
+      },
+      "retention-faults": {
+        "exit": 0
+      },
+      "g05-browser": {
+        "exit": 0
+      },
+      "clean-2000": {
+        "exit": 0
+      },
+      "vitest": {
+        "exit": 0,
+        "wallSeconds": 23
+      }
+    }
+  },
+  "sourceChecks": {
+    "completeStageWhitespace": 0,
+    "untrackedChecked": true,
+    "whitelist": true,
+    "identicalSourcePatchSha256": "c755a2fc8c9339ae48102474984b63a7e1f0ccd6143b489283f769e895dd342a",
+    "classicBuild": {
+      "before": 79,
+      "after": 79,
+      "difference": []
+    },
+    "publicAPI": {
+      "sameExistingSignatures": true,
+      "modules": {
+        "src/rebuild/storage/index.ts": {
+          "originalExports": 18,
+          "optionalExtensions": [
+            "connect(keepRecent?)"
+          ],
+          "addedExports": []
+        },
+        "src/rebuild/runtime/index.ts": {
+          "originalExports": 13,
+          "optionalExtensions": [
+            "Options.keepRecent?"
+          ],
+          "addedExports": []
+        },
+        "src/game/tower/index.ts": {
+          "originalExports": 70,
+          "optionalExtensions": [],
+          "addedExports": []
+        },
+        "src/game/treasures/index.ts": {
+          "originalExports": 42,
+          "optionalExtensions": [],
+          "addedExports": []
+        }
+      }
+    }
+  },
+  "architecture": {
+    "productionCrossDomainCycleCount": 0,
+    "fullStaticSCC": 6,
+    "fullRuntimeSCC": 1,
+    "unchangedPreexistingCyclicEdges": true,
+    "classicBoundaryEdgesExactlyUnchanged": true,
+    "classicBoundaryEdges": 62,
+    "classicEntryReverseEdges": 0
+  },
+  "cleanStress": {
+    "node": "v24.24.0",
+    "fakeIndexedDB": "6.2.4",
+    "base": "1e1e4fcdb9554bd7d76a9189deaaca1357ae5036",
+    "baseline": false,
+    "samples": [
+      {
+        "n": 50,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 11,
+          "facts": 11,
+          "indexes": 11,
+          "meta": 2,
+          "originals": 1,
+          "records": 11
+        },
+        "archivePages": 0,
+        "coldAnchors": 0,
+        "bytes": {
+          "debits": 11221,
+          "facts": 24265,
+          "indexes": 77441,
+          "meta": 798,
+          "originals": 17929,
+          "records": 448443
+        },
+        "totalBytes": 580133,
+        "frameBytes": 66232,
+        "frameReceipts": 51,
+        "archived": 0,
+        "version": "51",
+        "produced": 50,
+        "submitMs": {
+          "n": 50,
+          "p50": 25.574,
+          "p95": 61.992
+        },
+        "openMs": 12.768,
+        "digestMs": {
+          "n": 150,
+          "p50": 0.246,
+          "p95": 5.593
+        },
+        "maxDigestBytes": 54756
+      },
+      {
+        "n": 200,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 12,
+          "facts": 12,
+          "indexes": 12,
+          "meta": 3,
+          "originals": 1,
+          "records": 12
+        },
+        "archivePages": 0,
+        "coldAnchors": 1,
+        "bytes": {
+          "debits": 12273,
+          "facts": 106048,
+          "indexes": 327197,
+          "meta": 134845,
+          "originals": 17929,
+          "records": 1973534
+        },
+        "totalBytes": 2571862,
+        "frameBytes": 254505,
+        "frameReceipts": 201,
+        "archived": 0,
+        "version": "201",
+        "produced": 200,
+        "submitMs": {
+          "n": 150,
+          "p50": 70.501,
+          "p95": 142.193
+        },
+        "openMs": 38.703,
+        "digestMs": {
+          "n": 450,
+          "p50": 0.288,
+          "p95": 5.946
+        },
+        "maxDigestBytes": 209424
+      },
+      {
+        "n": 500,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 12,
+          "facts": 12,
+          "indexes": 12,
+          "meta": 24,
+          "originals": 1,
+          "records": 12
+        },
+        "archivePages": 15,
+        "coldAnchors": 7,
+        "bytes": {
+          "debits": 12305,
+          "facts": 12264,
+          "indexes": 43080,
+          "meta": 1209277,
+          "originals": 17929,
+          "records": 222274
+        },
+        "totalBytes": 1517165,
+        "frameBytes": 27282,
+        "frameReceipts": 20,
+        "archived": 480,
+        "version": "500",
+        "produced": 499,
+        "submitMs": {
+          "n": 300,
+          "p50": 20.414,
+          "p95": 160.805
+        },
+        "openMs": 73.718,
+        "digestMs": {
+          "n": 441,
+          "p50": 0.2,
+          "p95": 4.98
+        },
+        "maxDigestBytes": 266349
+      },
+      {
+        "n": 1000,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 12,
+          "facts": 12,
+          "indexes": 12,
+          "meta": 48,
+          "originals": 1,
+          "records": 12
+        },
+        "archivePages": 31,
+        "coldAnchors": 15,
+        "bytes": {
+          "debits": 12306,
+          "facts": 8010,
+          "indexes": 30162,
+          "meta": 2126145,
+          "originals": 17929,
+          "records": 143625
+        },
+        "totalBytes": 2338213,
+        "frameBytes": 12166,
+        "frameReceipts": 8,
+        "archived": 992,
+        "version": "1000",
+        "produced": 999,
+        "submitMs": {
+          "n": 500,
+          "p50": 75.68,
+          "p95": 155.488
+        },
+        "openMs": 45.676,
+        "digestMs": {
+          "n": 532,
+          "p50": 0.347,
+          "p95": 14.845
+        },
+        "maxDigestBytes": 39848
+      },
+      {
+        "n": 2000,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 12,
+          "facts": 12,
+          "indexes": 12,
+          "meta": 95,
+          "originals": 1,
+          "records": 12
+        },
+        "archivePages": 62,
+        "coldAnchors": 31,
+        "bytes": {
+          "debits": 12335,
+          "facts": 10528,
+          "indexes": 37530,
+          "meta": 3937340,
+          "originals": 17929,
+          "records": 186724
+        },
+        "totalBytes": 4202422,
+        "frameBytes": 22533,
+        "frameReceipts": 16,
+        "archived": 1984,
+        "version": "2000",
+        "produced": 1999,
+        "submitMs": {
+          "n": 1000,
+          "p50": 53.449,
+          "p95": 110.649
+        },
+        "openMs": 104.854,
+        "digestMs": {
+          "n": 1062,
+          "p50": 0.238,
+          "p95": 5.265
+        },
+        "maxDigestBytes": 40232
+      }
+    ],
+    "checks": {
+      "submitted": 2000,
+      "forkAfter": 350,
+      "verifiedMilestones": 16,
+      "lastMarker": 1921,
+      "lostOnRollback": 80,
+      "replay": "replay",
+      "changedPayload": "conflict",
+      "discarded": "branch-changed",
+      "exportedBytes": 3332407,
+      "sha256": "4913a450aae663a7b88461d007cc0139f981d5b5adb6348683aef4a2809db630",
+      "restored": 1999,
+      "firstClaim": "op:produce:1"
+    },
+    "elapsedMs": 177166.092,
+    "bounds": {
+      "bytes2000Over500": 2.7699,
+      "maxGrowth": 5,
+      "maxPointers": 16
+    },
+    "retention": {
+      "injectedCuts": [
+        "before-facts",
+        "after-facts",
+        "before-debit",
+        "after-debit",
+        "before-index",
+        "after-index",
+        "before-pointer",
+        "after-pointer",
+        "after-commit"
+      ],
+      "exactRollbacks": 8,
+      "afterCommitReplay": true,
+      "nestedRollback": 2,
+      "repromotedPrevious": true,
+      "retainedImports": 2,
+      "corruptOriginalRejected": true,
+      "keepRecent": 2,
+      "bootstrap": {
+        "before": 20,
+        "after": 5
+      }
+    },
+    "archive": {
+      "boundary": 256,
+      "rollbackAtFirstSeal": true,
+      "acceptedAndRejectedReplay": true,
+      "archivedClaim": true,
+      "warmTamperDetected": true,
+      "sharedPages": 8,
+      "copiedFrames": true,
+      "corruption": [
+        "archive-checksum",
+        "missing-archive-page"
+      ],
+      "repaired": true
+    }
+  },
+  "rerun": {
+    "cause": "Running two full test suites and stress concurrently triggered 5 s test timeouts. Rerun original npm command sequentially, with no altered limit or assertions.",
+    "initialParallelTimeouts": {
+      "workspace": 1,
+      "cleanWorktree": 4
+    }
+  },
+  "rebuildGraphSummary": "R10 319，默认 1850",
+  "realBrowserG05": {
+    "ok": true,
+    "steps": 81,
+    "cuts": 9,
+    "chromium": "143.0.7499.0",
+    "isolatedSyntheticProfile": true
+  },
+  "realBrowserSealThresholdSupplement": {
+    "version": "143.0.7499.0",
+    "before": {
+      "mode": "writer",
+      "result": "committed",
+      "rows": 257,
+      "claimed": "op:probe",
+      "pages": 8
+    },
+    "takeOver": {
+      "was": "observer",
+      "now": "writer",
+      "old": "replay",
+      "rejection": "forbidden",
+      "accepted": "replay",
+      "unchanged": true
+    },
+    "stale": "lost-writer",
+    "reboot": {
+      "lost": [
+        "op:probe"
+      ],
+      "rolledBack": 256,
+      "returned": 257,
+      "replay": "replay",
+      "pointer": true,
+      "original": true
+    }
+  },
+  "knownAdditionalFailure": {
+    "command": "node tools/rebuild-sect/run.mjs build",
+    "exit": 1,
+    "error": "[g14-only] 越界依赖：src/game/heaven/thunder-rules.ts",
+    "baseline": "passes; legacy standalone Vite allowlist is outside G19",
+    "requiredHeadlessAudit": "passes"
+  }
+}

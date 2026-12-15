@@ -5,7 +5,7 @@ import {
   connect, decodeSave, encodeSave, equal, type Frame, type Repository, type Slot,
 } from '../../storage'
 import { openHeaven, type HeavenSession } from './runtime'
-import { recoverHeaven } from './runtimeLedger'
+import { heavenDomain, initialHeaven, recordOf, recoverHeaven } from './runtimeLedger'
 import { parseAction } from './runtimeState'
 
 // Only substitute the transport in Node. The browser tour also inspects the
@@ -55,6 +55,44 @@ async function pass(session: HeavenSession, plan: readonly ThunderAction[] = rou
 }
 
 describe('G15 · 逐击落档与天门交割', () => {
+  it('验签前逐项拒绝缺失、错类型与结构错误的天门档', () => {
+    const seed = initialHeaven('world:G15-结构')
+    const domain = heavenDomain(seed.world.world)
+    const saved = Object(seed.domain)
+    const { ascension, setup } = saved
+    const cases = [
+      [{ format: saved.format, ascension, setup, restMs: 0 }, 'trial'],
+      [{ ...saved, restMs: -1 }, 'restMs'],
+      [{ ...saved, setup: { ...setup, solved: ['未知'] } }, 'setup.solved[0]'],
+      [{ ...saved, ascension: { ...ascension, read: 'false' } }, 'ascension.read'],
+      [{ ...saved, ascension: { ...ascension, actor: 'item:剑' } }, 'ascension.actor'],
+      [{ ...saved, ascension: { ...ascension, core: { ...ascension.core, qi: 1 } } }, 'ascension.core.qi'],
+      [{ ...saved, ascension: { ...ascension, watch: null } }, 'ascension.watch'],
+      [{ ...saved, ascension: { ...ascension, book: { ...ascension.book, history: {} } } }, 'ascension.book.history'],
+      [{ ...saved, ascension: { ...ascension, archive: [{}] } }, 'ascension.archive[0].kind'],
+    ] as const
+    for (const [data, field] of cases) {
+      const broken = { ...seed, domain: data }
+      expect(() => recordOf(broken)).toThrow('g15:domain.' + field)
+      expect(() => domain.validate(broken)).toThrow('g15:domain.' + field)
+    }
+    domain.validate(seed)
+  })
+
+  it('损坏的九劫逐击记录不得绕过读取或回放检查', async () => {
+    const frame = transport()
+    const game = await openHeaven()
+    await game.submit({ type: 'start' })
+    await strike(game, '引')
+    const broken = frame().snapshot
+    Object(broken.domain).trial.steps[0].hp = [44, 37]
+    expect(() => recordOf(broken)).toThrow('g15:domain.trial.steps[0].hp')
+    const reopened = await decodeSave(await encodeSave(broken))
+    expect(() => recoverHeaven(reopened)).toThrow('g15:domain.trial.steps[0].hp')
+    expect(game.read().trial?.hp).toEqual([44, 37, 44])
+    game.close()
+  })
+
   it('试演、换传承、关闭预览不改指针；自报明证或胜负、伪造王档无效', async () => {
     const frame = transport()
     const game = await openHeaven()
