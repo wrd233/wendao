@@ -1,0 +1,2557 @@
+{
+  "schema": "G12-audit/1",
+  "ok": true,
+  "battle": {
+    "hz": 120,
+    "fixtureBuild": {
+      "attack": 480,
+      "magicPower": 480,
+      "body": 480,
+      "q": false,
+      "magic": "attack"
+    },
+    "fixtures": {
+      "群敌": {
+        "enemies": [
+          {
+            "name": "傀0",
+            "id": "傀0",
+            "x": 1.3,
+            "y": 1.4,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "傀1",
+            "id": "傀1",
+            "x": 0.9,
+            "y": 1,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "傀2",
+            "id": "傀2",
+            "x": 1.2,
+            "y": 2,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "傀3",
+            "id": "傀3",
+            "x": 2,
+            "y": 2.3,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "傀4",
+            "id": "傀4",
+            "x": 2.4,
+            "y": 0.4,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "傀5",
+            "id": "傀5",
+            "x": 2.8,
+            "y": 0.8,
+            "hp": 960,
+            "incoming": 120,
+            "poise": 8,
+            "armor": 0
+          }
+        ]
+      },
+      "双敌": {
+        "enemies": [
+          {
+            "name": "左",
+            "id": "左",
+            "x": 2,
+            "y": 0.6,
+            "hp": 2880,
+            "incoming": 360,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "右",
+            "id": "右",
+            "x": 2,
+            "y": -0.6,
+            "hp": 2880,
+            "incoming": 360,
+            "poise": 8,
+            "armor": 0
+          }
+        ]
+      },
+      "单盾": {
+        "enemies": [
+          {
+            "name": "盾卫",
+            "id": "盾卫",
+            "x": 2.5,
+            "y": 0,
+            "hp": 4800,
+            "incoming": 720,
+            "poise": 9,
+            "armor": 30
+          }
+        ]
+      },
+      "高定王": {
+        "enemies": [
+          {
+            "name": "重山王",
+            "id": "重山王",
+            "x": 2.5,
+            "y": 0,
+            "hp": 7200,
+            "incoming": 720,
+            "poise": 20,
+            "armor": 0
+          }
+        ]
+      },
+      "远近混编": {
+        "enemies": [
+          {
+            "name": "近卫",
+            "id": "近卫",
+            "x": 2,
+            "y": 0,
+            "hp": 1440,
+            "incoming": 180,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "后卫",
+            "id": "后卫",
+            "x": 5,
+            "y": 0.5,
+            "hp": 1440,
+            "incoming": 180,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "侧翼",
+            "id": "侧翼",
+            "x": -2.5,
+            "y": 0,
+            "hp": 1440,
+            "incoming": 180,
+            "poise": 8,
+            "armor": 0
+          },
+          {
+            "name": "远哨",
+            "id": "远哨",
+            "x": 6,
+            "y": 1.5,
+            "hp": 1440,
+            "incoming": 180,
+            "poise": 8,
+            "armor": 0
+          }
+        ]
+      },
+      "冰窗王": {
+        "phase": "潭",
+        "enemies": [
+          {
+            "id": "王",
+            "name": "玄冥妖尊",
+            "role": "王",
+            "x": 4,
+            "y": 0,
+            "radius": 0.58,
+            "hp": 6576,
+            "poise": 20,
+            "incoming": 720
+          }
+        ]
+      }
+    },
+    "profiles": [
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 6.3,
+        "tick": 756,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4320,
+          "derived": 0,
+          "q": 0,
+          "magic": 1440
+        },
+        "hp": 4320,
+        "enemyHp": 0,
+        "firstKill": 2.3,
+        "misses": 1,
+        "breaks": 0,
+        "events": 19,
+        "sha256": "6cd20aa9076405f29f5505641041d103ce31f9cd7f1d72cf4feaca2a20248537"
+      },
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 8.3,
+        "tick": 996,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4320,
+          "derived": 0,
+          "q": 0,
+          "magic": 1440
+        },
+        "hp": 3360,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 15,
+        "sha256": "2e8fdd0dc1fec3e65911483fa4aa9f24b8f19f37db87efcfb7e44b548bb1a3a1"
+      },
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 10.3,
+        "tick": 1236,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 2280,
+        "enemyHp": 0,
+        "firstKill": 10.3,
+        "misses": 0,
+        "breaks": 1,
+        "events": 16,
+        "sha256": "f11a9fd458644e06fcba42cbbe0f3954764599cd89be08e461029d9d1b1be42a"
+      },
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.3,
+        "tick": 1476,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 12.3,
+        "misses": 0,
+        "breaks": 0,
+        "events": 19,
+        "sha256": "5cc11865087710c675850373cc788e5c0e47a60df5970a4f10902b4617b1c4cc"
+      },
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 8.3,
+        "tick": 996,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4560,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 3900,
+        "enemyHp": 0,
+        "firstKill": 2.3,
+        "misses": 1,
+        "breaks": 0,
+        "events": 18,
+        "sha256": "e1fe718208bddefcdb343aaa0dc3c3e899952602a0ce1f9f23111058bc5ae2be"
+      },
+      {
+        "form": "御剑",
+        "style": "甲",
+        "move": "照水",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 14.4,
+        "tick": 1728,
+        "damage": 6412.8,
+        "bySource": {
+          "ordinary": 5836.8,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 163.2,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 24,
+        "sha256": "010da83d2d41a7de47fe02ce56d1aaf2254927d4055411a90eadb800a01ccd83"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 6.3,
+        "tick": 756,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4320,
+          "derived": 0,
+          "q": 0,
+          "magic": 1440
+        },
+        "hp": 4200,
+        "enemyHp": 0,
+        "firstKill": 2.3,
+        "misses": 0,
+        "breaks": 0,
+        "events": 20,
+        "sha256": "3eda85c16c28d8b017421f4c399cca809d66ad28eaadebf767263c41e83882d1"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 9.6,
+        "tick": 1152,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3000,
+        "enemyHp": 0,
+        "firstKill": 3.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 17,
+        "sha256": "b0000a3bbec1295b67a9f0bfe9b10071994c212e952d15a92d66949f25117aa9"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1560,
+        "enemyHp": 0,
+        "firstKill": 11.6,
+        "misses": 0,
+        "breaks": 1,
+        "events": 18,
+        "sha256": "5a7d14ac3b714f1e23d27d470611a5a43a4fb022586d8e1f49805439fef00b80"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.3,
+        "tick": 1476,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 12.3,
+        "misses": 0,
+        "breaks": 0,
+        "events": 19,
+        "sha256": "97a32d87f9eaabb13ed47ac8924534b1051118cbea65081cfcbd5f3dafb9c8ce"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5522.4,
+          "derived": 0,
+          "q": 0,
+          "magic": 237.6
+        },
+        "hp": 3000,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 26,
+        "sha256": "554e1573b9e245dd82f6ac6f5dd399277a0e72b73edc7a9c1210216e2b226402"
+      },
+      {
+        "form": "御剑",
+        "style": "乙",
+        "move": "迟归",
+        "trial": "冰窗王",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 6576,
+        "bySource": {
+          "ordinary": 6288,
+          "derived": 0,
+          "q": 0,
+          "magic": 288
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 11.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 18,
+        "sha256": "0eb366624da7888ce67b66ab5fce89d0414d1998e9833ad7a0af8e755c19973b"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 5.2,
+        "tick": 624,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5193.6,
+          "derived": 0,
+          "q": 0,
+          "magic": 566.4
+        },
+        "hp": 4329.6,
+        "enemyHp": 0,
+        "firstKill": 2.4,
+        "misses": 0,
+        "breaks": 0,
+        "events": 22,
+        "sha256": "16908c12e97a860ee464152ba47f0f0234b71dacf426f91c68d2e2e0be02b082"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.2,
+        "tick": 624,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3748.8,
+        "enemyHp": 0,
+        "firstKill": 3.2,
+        "misses": 0,
+        "breaks": 1,
+        "events": 15,
+        "sha256": "539e6b693ccd456dd177e104a9b2ff388790ed6050ca280eb560e3640c444590"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.2,
+        "tick": 1344,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3708,
+          "derived": 252,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1423.2,
+        "enemyHp": 0,
+        "firstKill": 11.2,
+        "misses": 0,
+        "breaks": 1,
+        "events": 19,
+        "sha256": "4c0adfcbad007b066ed8fedc9e8d89100d3e4a1a411cc4031f889256add76ef6"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.9,
+        "tick": 1548,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5808,
+          "derived": 0,
+          "q": 0,
+          "magic": 1392
+        },
+        "hp": 595.2,
+        "enemyHp": 0,
+        "firstKill": 12.9,
+        "misses": 0,
+        "breaks": 1,
+        "events": 21,
+        "sha256": "113a0ab71b3164617e05e8dd0f1a2c15d24a11072dd289d3ec29de666c8e5274"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 13.2,
+        "tick": 1584,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4368,
+          "derived": 0,
+          "q": 0,
+          "magic": 1392
+        },
+        "hp": 2337.6,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 1,
+        "events": 30,
+        "sha256": "e2739d7deaff6899370b01be152c1eed830fa0ca837efb01936167958a0b9666"
+      },
+      {
+        "form": "斩岳",
+        "style": "甲",
+        "move": "分潮",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 16.4,
+        "tick": 1968,
+        "damage": 3566.6784,
+        "bySource": {
+          "ordinary": 2990.6784,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 3009.3216,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 1,
+        "events": 27,
+        "sha256": "2d8acd256604f321e5ec91743fc996d97b3702c8a03fac1cdf7cc8bdc884fd03"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 5.5,
+        "tick": 660,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5362.752,
+          "derived": 0,
+          "q": 0,
+          "magic": 397.248
+        },
+        "hp": 3840,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 20,
+        "sha256": "8889c294e02ff8a65c306cab746812e301e1e87c29e1b8499719c36f384d75d9"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.5,
+        "tick": 660,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 3.5,
+        "misses": 0,
+        "breaks": 2,
+        "events": 10,
+        "sha256": "3a84488acde48c508130d99458542c4b6de1d8281f67fa44c62156d0b864b591"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.5,
+        "tick": 1380,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3708,
+          "derived": 252,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1560,
+        "enemyHp": 0,
+        "firstKill": 11.5,
+        "misses": 0,
+        "breaks": 1,
+        "events": 13,
+        "sha256": "5c740e98e80f7a5d11fe9b860fd00c12864e15c8f488447642e6451a18613793"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.9,
+        "tick": 1548,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5558.4,
+          "derived": 252,
+          "q": 0,
+          "magic": 1389.6
+        },
+        "hp": 660,
+        "enemyHp": 0,
+        "firstKill": 12.9,
+        "misses": 0,
+        "breaks": 1,
+        "events": 15,
+        "sha256": "363cd71746c8e21520c1344abb0337c6610bf5fab451d81b36753d2cecb9af6b"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 13.5,
+        "tick": 1620,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4046.4,
+          "derived": 0,
+          "q": 0,
+          "magic": 1713.6
+        },
+        "hp": 2280,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 1,
+        "events": 23,
+        "sha256": "e39f129b282a471cbd18ba6760d3fe16206123a06f636aa6c6e40c8297910671"
+      },
+      {
+        "form": "斩岳",
+        "style": "乙",
+        "move": "听山",
+        "trial": "冰窗王",
+        "won": true,
+        "seconds": 15.5,
+        "tick": 1860,
+        "damage": 6576,
+        "bySource": {
+          "ordinary": 5928,
+          "derived": 0,
+          "q": 0,
+          "magic": 648
+        },
+        "hp": 120,
+        "enemyHp": 0,
+        "firstKill": 15.5,
+        "misses": 0,
+        "breaks": 1,
+        "events": 17,
+        "sha256": "5bd6640d22f9d26ed1a6ac42b881b7ac9d65bc32928887cfe51baf342badec61"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 4.7,
+        "tick": 564,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4320,
+          "derived": 0,
+          "q": 0,
+          "magic": 1440
+        },
+        "hp": 4200,
+        "enemyHp": 0,
+        "firstKill": 2.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 22,
+        "sha256": "10084e09a3f0cef5c69cdbc8178eef9f1ff143fb45698b18114630866d10b6a1"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 4.7,
+        "tick": 564,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4208.64,
+          "derived": 0,
+          "q": 0,
+          "magic": 1551.36
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 15,
+        "sha256": "afb6c11a7cb5da0d825b36a42cda1cb32d7039769d485c7f5011864ef8bbe18a"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 10.2,
+        "tick": 1224,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 2100,
+        "enemyHp": 0,
+        "firstKill": 10.2,
+        "misses": 0,
+        "breaks": 1,
+        "events": 16,
+        "sha256": "b560386a23f0f52a5752c59980d6f180a8bb562f8d10f7e14bb045ff0d43fe0a"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.2,
+        "tick": 1464,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 12.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 19,
+        "sha256": "a34ef7a10d0c65c250ebc6ee2c50249975fec2b00c2ee110a1b22537f6a69550"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 6.7,
+        "tick": 804,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4670.4,
+          "derived": 0,
+          "q": 0,
+          "magic": 1089.6
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 2.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 18,
+        "sha256": "a3c1c7f8c7a5dc355fab06e279c3895c285a50b19a02925a8e522fd05f77a1f8"
+      },
+      {
+        "form": "引雷",
+        "style": "甲",
+        "move": "响雷",
+        "trial": "冰窗王",
+        "won": true,
+        "seconds": 14.2,
+        "tick": 1704,
+        "damage": 6576,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 480,
+        "enemyHp": 0,
+        "firstKill": 14.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 23,
+        "sha256": "e4803c5af8ddd63bb3f27b9d7768e73c2d446c6bc92ca2d921c5e8b8c146b727"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 5.6,
+        "tick": 672,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5207.04,
+          "derived": 0,
+          "q": 0,
+          "magic": 552.96
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 2.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 35,
+        "sha256": "d89bb46391fc9729ba53a285197a9c240fdcd20b2df98f7eaef1031a380b51be"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.6,
+        "tick": 672,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 3.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 20,
+        "sha256": "801d55b51a3d07ae3cf99813e8d5b48519655db05dd9c0d3bbf7ff2053d6c78e"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 10.6,
+        "tick": 1272,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1380,
+        "enemyHp": 0,
+        "firstKill": 10.6,
+        "misses": 0,
+        "breaks": 1,
+        "events": 22,
+        "sha256": "2fb58f144c7074c794f10729b0011f982374f8ee8143ea307c1ca47336a707ea"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 11.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 24,
+        "sha256": "fbf4a7277ee9c8ba6ee52f93d8ae0538bb08cad986609b765c3de823bc17b439"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 9.6,
+        "tick": 1152,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5745.6,
+          "derived": 0,
+          "q": 0,
+          "magic": 14.4
+        },
+        "hp": 2820,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 32,
+        "sha256": "d3b18c5685c9d9c08b956bdc60c47d204208c00f84c9f9e0cec2806c3f2ba72f"
+      },
+      {
+        "form": "引雷",
+        "style": "乙",
+        "move": "留云",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 14.4,
+        "tick": 1728,
+        "damage": 5548.8,
+        "bySource": {
+          "ordinary": 4972.8,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 1027.2,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 30,
+        "sha256": "94977a1bdd8dfd8837e8020838d4c886db92e3f70c717052fd28a26a4e4cd047"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 4.7,
+        "tick": 564,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5265.36,
+          "derived": 0,
+          "q": 0,
+          "magic": 494.64
+        },
+        "hp": 4080,
+        "enemyHp": 0,
+        "firstKill": 1.7,
+        "misses": 0,
+        "breaks": 0,
+        "events": 41,
+        "sha256": "33f6a5cffb4b70a324be154fe119388aad85bea4cd6726bb34326287d717d861"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.7,
+        "tick": 684,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 3.7,
+        "misses": 0,
+        "breaks": 0,
+        "events": 25,
+        "sha256": "e08d1da6ec95cf1156958e15dd210917ad572a41aa461729aa20c9fc488b703a"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.2,
+        "tick": 1344,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1560,
+        "enemyHp": 0,
+        "firstKill": 11.2,
+        "misses": 0,
+        "breaks": 1,
+        "events": 29,
+        "sha256": "ec49b84e056d683571014287c403984ff7e8d6d13781fe2a6891e84dad21aceb"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.2,
+        "tick": 1464,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 12.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 31,
+        "sha256": "2d2a528ddacf8e7861e0e2924a39df87f1185c38062259e9f6e5673f079f6a16"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 12.9,
+        "tick": 1548,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4967.472,
+          "derived": 0,
+          "q": 0,
+          "magic": 792.528
+        },
+        "hp": 2640,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 46,
+        "sha256": "929cabf588eb1d655a0735285f4aed0ff9e921117ba658323422a1c2b462ee2c"
+      },
+      {
+        "form": "千蛊",
+        "style": "甲",
+        "move": "行雾",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 14.4,
+        "tick": 1728,
+        "damage": 4276.713,
+        "bySource": {
+          "ordinary": 3700.713,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 2299.287,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 38,
+        "sha256": "957d670c3839219fac10837c2a3a1ec2c86f8c900b67f2d82a099f0dce065c9a"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 4.4,
+        "tick": 528,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5206.08,
+          "derived": 0,
+          "q": 0,
+          "magic": 553.92
+        },
+        "hp": 4320,
+        "enemyHp": 0,
+        "firstKill": 1.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 28,
+        "sha256": "e0d1eddea86ea7c31e309935d85d8bfdb993ace68834b3df2266ca9410d48651"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.6,
+        "tick": 672,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 3.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 20,
+        "sha256": "fdcd6d3df4fd99fc04f7ede7bfecd2fc829a12a6bc9f2c7e763d304c9b46a161"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11,
+        "tick": 1320,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1380,
+        "enemyHp": 0,
+        "firstKill": 11,
+        "misses": 0,
+        "breaks": 1,
+        "events": 23,
+        "sha256": "716eb06836eac8d4fa97aaf3627a49d01eb761b5ab02b140d8480455cf32ea7e"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.4,
+        "tick": 1488,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 1200,
+        "enemyHp": 0,
+        "firstKill": 12.4,
+        "misses": 0,
+        "breaks": 0,
+        "events": 25,
+        "sha256": "e9d5c87cf77a42e20d83d7404520919cb3206eeaa86205d4d25da9c8999165b7"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 12.9,
+        "tick": 1548,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4839.36,
+          "derived": 0,
+          "q": 0,
+          "magic": 920.64
+        },
+        "hp": 2640,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 37,
+        "sha256": "99070f0a8602af42786988d245c927807ed223b0eb5b0e162530998a5adf8e16"
+      },
+      {
+        "form": "千蛊",
+        "style": "乙",
+        "move": "抱丹",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 14.4,
+        "tick": 1728,
+        "damage": 4616.524,
+        "bySource": {
+          "ordinary": 4040.524,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 1959.476,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 31,
+        "sha256": "11a511e50c78e5cf4ade2c3e5670a5c2af2773dbe15fd37c9b8215574a755748"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 4.1,
+        "tick": 492,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4560.192,
+          "derived": 0,
+          "q": 0,
+          "magic": 1199.808
+        },
+        "hp": 4128,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 39,
+        "sha256": "d096eebd84aba860649543f2511e62b9f8ad0216a8ca5878baf184e4d2b0587d"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 5.6,
+        "tick": 672,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3792,
+        "enemyHp": 0,
+        "firstKill": 3.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 25,
+        "sha256": "d99e3595febf007c8b2976aaa254ac6e012ec96cdd3248e97ba9e2c24735b3c8"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1704,
+        "enemyHp": 0,
+        "firstKill": 11.6,
+        "misses": 0,
+        "breaks": 1,
+        "events": 30,
+        "sha256": "a2c8f0e31cfc59668fd9f5b32cc7f9bc6638baa24dc99d16a47775432cb800f2"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.6,
+        "tick": 1512,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 768,
+        "enemyHp": 0,
+        "firstKill": 12.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 33,
+        "sha256": "9c81fe2e95b1881a0c3cd23b0e547a61add69fb280ed9d327d302ff5e11330e7"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5568,
+          "derived": 0,
+          "q": 0,
+          "magic": 192
+        },
+        "hp": 3108,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 43,
+        "sha256": "6a79fc2d8df2f56f684323b629f7435e3d0a8e4b1227a2fd493a941a4e24818e"
+      },
+      {
+        "form": "星轨",
+        "style": "甲",
+        "move": "绕身",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 16.4,
+        "tick": 1968,
+        "damage": 5361.9678,
+        "bySource": {
+          "ordinary": 4785.9678,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 1214.0322,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 43,
+        "sha256": "777e9f82e61ba43344b6bc020de64a359214a40dca5302b2359c2ea73de9678f"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "群敌",
+        "won": true,
+        "seconds": 5.9,
+        "tick": 708,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4647.456,
+          "derived": 0,
+          "q": 0,
+          "magic": 1112.544
+        },
+        "hp": 3720,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 50,
+        "sha256": "7050ee2d8f43577e5e4f749029332c4c142ba660067c90fab8ddc57db7618555"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "双敌",
+        "won": true,
+        "seconds": 6.9,
+        "tick": 828,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 4080,
+          "derived": 0,
+          "q": 0,
+          "magic": 1680
+        },
+        "hp": 3360,
+        "enemyHp": 0,
+        "firstKill": 3.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 28,
+        "sha256": "481da15fb1784c8ec0cf880f23ba096dd7080e3d32c5e9bbae9edad3a127ed99"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "单盾",
+        "won": true,
+        "seconds": 11.9,
+        "tick": 1428,
+        "damage": 4800,
+        "bySource": {
+          "ordinary": 3960,
+          "derived": 0,
+          "q": 0,
+          "magic": 840
+        },
+        "hp": 1560,
+        "enemyHp": 0,
+        "firstKill": 11.9,
+        "misses": 0,
+        "breaks": 1,
+        "events": 30,
+        "sha256": "abd76acd675085bdd85d509d457ef8479cc657b78d52823e6fd680de5345bcfa"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "高定王",
+        "won": true,
+        "seconds": 12.9,
+        "tick": 1548,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 6000,
+          "derived": 0,
+          "q": 0,
+          "magic": 1200
+        },
+        "hp": 480,
+        "enemyHp": 0,
+        "firstKill": 12.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 33,
+        "sha256": "2a56661db7f3fb8eb6f8234b1c266a704576718268afb963c79c01da8c20c4d8"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "远近混编",
+        "won": true,
+        "seconds": 9.9,
+        "tick": 1188,
+        "damage": 5760,
+        "bySource": {
+          "ordinary": 5462.4,
+          "derived": 0,
+          "q": 0,
+          "magic": 297.6
+        },
+        "hp": 3180,
+        "enemyHp": 0,
+        "firstKill": 2.9,
+        "misses": 0,
+        "breaks": 0,
+        "events": 39,
+        "sha256": "2ba99d40a7e6afc605c17472b288c09aec9eb650fa7225cc0852984e542088cb"
+      },
+      {
+        "form": "星轨",
+        "style": "乙",
+        "move": "合曜",
+        "trial": "冰窗王",
+        "won": false,
+        "seconds": 14.4,
+        "tick": 1728,
+        "damage": 6472.2425,
+        "bySource": {
+          "ordinary": 5896.2425,
+          "derived": 0,
+          "q": 0,
+          "magic": 576
+        },
+        "hp": 0,
+        "enemyHp": 103.7575,
+        "firstKill": null,
+        "misses": 0,
+        "breaks": 0,
+        "events": 38,
+        "sha256": "e6aa6a34a33a11594debd2c03dd0dbe21d5853b42d5f6c2ccab0e0000e5bcf7c"
+      }
+    ],
+    "wins": 53,
+    "specials": [
+      {
+        "form": "御剑",
+        "firstQ": 1,
+        "hits": 12,
+        "won": true,
+        "seconds": 10.3,
+        "tick": 1236,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5040,
+          "derived": 0,
+          "q": 2160,
+          "magic": 0
+        },
+        "hp": 2880,
+        "enemyHp": 0,
+        "firstKill": 10.3,
+        "misses": 0,
+        "breaks": 0,
+        "events": 28,
+        "sha256": "41642accb35c24dc66129c82a4057b2aa178d59f62a9778ea1c5d36dbe323def"
+      },
+      {
+        "form": "斩岳",
+        "firstQ": 43,
+        "hits": 2,
+        "won": true,
+        "seconds": 11.2,
+        "tick": 1344,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5472,
+          "derived": 144,
+          "q": 1584,
+          "magic": 0
+        },
+        "hp": 2217.6,
+        "enemyHp": 0,
+        "firstKill": 11.2,
+        "misses": 0,
+        "breaks": 1,
+        "events": 21,
+        "sha256": "203f4b801f79a751274828590ad934ba0de9275a8310aa287c02d8a01e94212a"
+      },
+      {
+        "form": "引雷",
+        "firstQ": 1,
+        "hits": 3,
+        "won": true,
+        "seconds": 10.2,
+        "tick": 1224,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5490.96,
+          "derived": 341.04,
+          "q": 1368,
+          "magic": 0
+        },
+        "hp": 2880,
+        "enemyHp": 0,
+        "firstKill": 10.2,
+        "misses": 0,
+        "breaks": 0,
+        "events": 21,
+        "sha256": "76bb4f23a3e02e1e5b84105317f252192fda61c2097aa2c5660060486eeaed58"
+      },
+      {
+        "form": "千蛊",
+        "firstQ": 61,
+        "hits": 11,
+        "won": true,
+        "seconds": 11.508333333333333,
+        "tick": 1381,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5438.4,
+          "derived": 0,
+          "q": 1761.6,
+          "magic": 0
+        },
+        "hp": 2160,
+        "enemyHp": 0,
+        "firstKill": 11.508333333333333,
+        "misses": 0,
+        "breaks": 0,
+        "events": 40,
+        "sha256": "680305f955ddde67d16995939f162d0bb0f35b12e2272ce6ba93ec8448097088"
+      },
+      {
+        "form": "星轨",
+        "firstQ": 1,
+        "hits": 4,
+        "won": true,
+        "seconds": 11.6,
+        "tick": 1392,
+        "damage": 7200,
+        "bySource": {
+          "ordinary": 5568,
+          "derived": 0,
+          "q": 1632,
+          "magic": 0
+        },
+        "hp": 2304,
+        "enemyHp": 0,
+        "firstKill": 11.6,
+        "misses": 0,
+        "breaks": 0,
+        "events": 34,
+        "sha256": "e7036df9e487aaf02342cc0a9f8b949cf1eeb66c53698f5189b88f4f2a854d5a"
+      }
+    ],
+    "frost": {
+      "照水": {
+        "events": 24,
+        "outcome": "败",
+        "seconds": 14.4
+      },
+      "迟归": {
+        "events": 18,
+        "outcome": "胜",
+        "seconds": 11.6
+      }
+    },
+    "stepEqualsFast": 65,
+    "calibration": {
+      "reference": "crowd.csv",
+      "variant": 2,
+      "checked": 180,
+      "differences": 0
+    }
+  },
+  "treasury": {
+    "relics": [
+      "青竹剑",
+      "玄铁重刀",
+      "引雷珠",
+      "翠雾葫",
+      "缺月规"
+    ],
+    "levels": [
+      {
+        "level": 1,
+        "soul": 8,
+        "stone": 12
+      },
+      {
+        "level": 2,
+        "soul": 16,
+        "stone": 24
+      },
+      {
+        "level": 3,
+        "soul": 24,
+        "stone": 36
+      },
+      {
+        "level": 4,
+        "soul": 32,
+        "stone": 48
+      },
+      {
+        "level": 5,
+        "soul": 40,
+        "stone": 60
+      },
+      {
+        "level": 6,
+        "soul": 48,
+        "stone": 72
+      },
+      {
+        "level": 7,
+        "soul": 56,
+        "stone": 84
+      },
+      {
+        "level": 8,
+        "soul": 64,
+        "stone": 96
+      },
+      {
+        "level": 9,
+        "soul": 72,
+        "stone": 108
+      },
+      {
+        "level": 10,
+        "soul": 80,
+        "stone": 120
+      }
+    ],
+    "paid": {
+      "soul": 440,
+      "stone": 660
+    },
+    "real": [
+      1,
+      0
+    ],
+    "borrowed": [
+      4,
+      6
+    ],
+    "contribution": {
+      "attack": 4.6,
+      "damage": 5.8,
+      "hp": 5.8
+    },
+    "gifted": [
+      1,
+      0
+    ],
+    "refined": [
+      1,
+      0,
+      25
+    ],
+    "pills": {
+      "locks": [
+        "dew",
+        "rich"
+      ],
+      "triggers": [
+        {
+          "name": "燃血",
+          "tick": 1
+        }
+      ],
+      "unusedReturned": [
+        "玉露"
+      ],
+      "trialSpent": 0
+    }
+  },
+  "frontier": {
+    "build": {
+      "form": "御剑",
+      "style": "乙",
+      "attack": 1200,
+      "body": 1200
+    },
+    "pressureAndEncounterRows": 50,
+    "sourceGates": [
+      50
+    ],
+    "gates": [
+      {
+        "floor": 5,
+        "seconds": 600,
+        "before": 0,
+        "after": 1800,
+        "sign": "玄鳞盘身后会直线吐息，半血后当心扫尾。"
+      },
+      {
+        "floor": 50,
+        "seconds": 120,
+        "before": 240,
+        "after": 720,
+        "sign": "寒潭每六息结两次冰，冰开时让剑回来。"
+      }
+    ],
+    "noWaitRoad": 1680,
+    "travelled": 120,
+    "saved": 1560,
+    "remaining": 720,
+    "ticks": 20364,
+    "ticksWithoutWait": 20364,
+    "estimate": {
+      "ratio": 1,
+      "advice": "尚无把握"
+    },
+    "retry": {
+      "lossTicks": 1728,
+      "winTicks": 1392,
+      "retained": 720
+    },
+    "rushed": 50,
+    "newPrizes": 0,
+    "trace": [
+      {
+        "floor": 1,
+        "region": "青林",
+        "pressure": 106,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 30,
+        "saved": 0,
+        "prizes": []
+      },
+      {
+        "floor": 2,
+        "region": "青林",
+        "pressure": 116,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 30,
+        "saved": 0,
+        "prizes": []
+      },
+      {
+        "floor": 3,
+        "region": "青林",
+        "pressure": 126,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 30,
+        "saved": 0,
+        "prizes": []
+      },
+      {
+        "floor": 4,
+        "region": "青林",
+        "pressure": 136,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 30,
+        "saved": 0,
+        "prizes": []
+      },
+      {
+        "floor": 5,
+        "region": "青林",
+        "pressure": 146,
+        "via": "enter",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 0,
+        "prizes": [
+          [
+            "旧鳞",
+            1
+          ],
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 6,
+        "region": "青林",
+        "pressure": 152,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 7,
+        "region": "青林",
+        "pressure": 159,
+        "via": "push",
+        "ticks": 756,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 8,
+        "region": "青林",
+        "pressure": 165,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 9,
+        "region": "青林",
+        "pressure": 172,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 10,
+        "region": "青林",
+        "pressure": 179,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 11,
+        "region": "青林",
+        "pressure": 185,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 12,
+        "region": "青林",
+        "pressure": 192,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 13,
+        "region": "青林",
+        "pressure": 198,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 14,
+        "region": "青林",
+        "pressure": 205,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 15,
+        "region": "青林",
+        "pressure": 212,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 16,
+        "region": "青林",
+        "pressure": 218,
+        "via": "push",
+        "ticks": 756,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 17,
+        "region": "青林",
+        "pressure": 225,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 18,
+        "region": "青林",
+        "pressure": 231,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 19,
+        "region": "青林",
+        "pressure": 238,
+        "via": "push",
+        "ticks": 756,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 20,
+        "region": "青林",
+        "pressure": 245,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ],
+          [
+            "青骨",
+            3
+          ],
+          [
+            "青林见闻图",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 21,
+        "region": "火狱",
+        "pressure": 188,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 22,
+        "region": "火狱",
+        "pressure": 193,
+        "via": "push",
+        "ticks": 756,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 23,
+        "region": "火狱",
+        "pressure": 198,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 24,
+        "region": "火狱",
+        "pressure": 235,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 25,
+        "region": "火狱",
+        "pressure": 240,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 26,
+        "region": "火狱",
+        "pressure": 284,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 27,
+        "region": "火狱",
+        "pressure": 290,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 28,
+        "region": "火狱",
+        "pressure": 297,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 29,
+        "region": "火狱",
+        "pressure": 303,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 30,
+        "region": "火狱",
+        "pressure": 310,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 31,
+        "region": "火狱",
+        "pressure": 316,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 32,
+        "region": "火狱",
+        "pressure": 323,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 33,
+        "region": "火狱",
+        "pressure": 329,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 34,
+        "region": "火狱",
+        "pressure": 336,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 35,
+        "region": "火狱",
+        "pressure": 343,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ],
+          [
+            "火晶",
+            3
+          ],
+          [
+            "火狱见闻图",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 36,
+        "region": "寒潭",
+        "pressure": 264,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 37,
+        "region": "寒潭",
+        "pressure": 270,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 38,
+        "region": "寒潭",
+        "pressure": 277,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 39,
+        "region": "寒潭",
+        "pressure": 329,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 40,
+        "region": "寒潭",
+        "pressure": 337,
+        "via": "push",
+        "ticks": 348,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 41,
+        "region": "寒潭",
+        "pressure": 397,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 42,
+        "region": "寒潭",
+        "pressure": 406,
+        "via": "push",
+        "ticks": 996,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 43,
+        "region": "寒潭",
+        "pressure": 416,
+        "via": "push",
+        "ticks": 192,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 44,
+        "region": "寒潭",
+        "pressure": 425,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 45,
+        "region": "寒潭",
+        "pressure": 434,
+        "via": "push",
+        "ticks": 432,
+        "travelled": 0,
+        "saved": 60,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ]
+        ]
+      },
+      {
+        "floor": 46,
+        "region": "寒潭",
+        "pressure": 443,
+        "via": "push",
+        "ticks": 276,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 47,
+        "region": "寒潭",
+        "pressure": 452,
+        "via": "push",
+        "ticks": 672,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 48,
+        "region": "寒潭",
+        "pressure": 461,
+        "via": "push",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 49,
+        "region": "寒潭",
+        "pressure": 470,
+        "via": "push",
+        "ticks": 756,
+        "travelled": 0,
+        "saved": 30,
+        "prizes": []
+      },
+      {
+        "floor": 50,
+        "region": "寒潭",
+        "pressure": 480,
+        "via": "enter",
+        "ticks": 516,
+        "travelled": 0,
+        "saved": 0,
+        "prizes": [
+          [
+            "寻宝令",
+            1
+          ],
+          [
+            "寒髓",
+            3
+          ],
+          [
+            "寒潭见闻图",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "suppression": {
+    "receipt": [
+      {
+        "seconds": 299,
+        "elapsed": 299,
+        "green": 0,
+        "cold": 0,
+        "greenStock": 0,
+        "coldStock": 0
+      },
+      {
+        "seconds": 1,
+        "elapsed": 300,
+        "green": 1,
+        "cold": 0,
+        "greenStock": 0,
+        "coldStock": 1
+      },
+      {
+        "seconds": 600,
+        "elapsed": 900,
+        "green": 1,
+        "cold": 2,
+        "greenStock": 2,
+        "coldStock": 1
+      },
+      {
+        "seconds": 3600,
+        "elapsed": 4500,
+        "green": 7,
+        "cold": 8,
+        "greenStock": 8,
+        "coldStock": 7
+      },
+      {
+        "seconds": 10800,
+        "elapsed": 15300,
+        "green": 7,
+        "cold": 8,
+        "greenStock": 24,
+        "coldStock": 24
+      }
+    ],
+    "splitPerHour": [
+      6,
+      6
+    ],
+    "cap": 24,
+    "depleted": {
+      "attempted": 1,
+      "delivered": 0,
+      "afterOneMoreRound": 1
+    },
+    "halfRate600": {
+      "delivered": 1,
+      "stock": 1
+    }
+  },
+  "exploration": {
+    "stele": [
+      {
+        "action": "copy",
+        "inflow": 4,
+        "outflow": 4,
+        "retained": 0,
+        "observations": 0,
+        "learned": false,
+        "mossSpent": 1
+      },
+      {
+        "action": "groove",
+        "inflow": 4,
+        "outflow": 2,
+        "retained": 2,
+        "observations": 0,
+        "learned": false,
+        "mossSpent": 1
+      },
+      {
+        "action": "water",
+        "inflow": 3,
+        "outflow": 1,
+        "retained": 2,
+        "observations": 1,
+        "learned": false,
+        "mossSpent": 1
+      },
+      {
+        "action": "water",
+        "inflow": 5,
+        "outflow": 3,
+        "retained": 2,
+        "observations": 2,
+        "learned": true,
+        "mossSpent": 1
+      }
+    ],
+    "shore": {
+      "previous": 486,
+      "current": 32,
+      "phase": "stems",
+      "firstPrizeClaimed": true,
+      "lotus": "item:G12-寒潭浅岸-景和元年春-寒莲"
+    },
+    "repeatGain": 0
+  },
+  "ledger": {
+    "G04": true,
+    "firstPrizes": {
+      "旧鳞": 1,
+      "寒髓": 3,
+      "寻宝令": 10
+    },
+    "route": {
+      "旧鳞": 7,
+      "寒髓": 8
+    },
+    "stock": {
+      "旧鳞": 8,
+      "寒髓": 11,
+      "寒莲": 1
+    }
+  }
+}
