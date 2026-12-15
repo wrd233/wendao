@@ -1,0 +1,225 @@
+/* The hall shares SceneFrame's original painting; its three rooms only load on entry. */
+.game-scene[data-scene="market"] > .scene-art-bg { filter: brightness(.92) saturate(.94); }
+.game-scene[data-scene="market"] > .scene-art-scrim {
+  background: linear-gradient(180deg, #0509092b, #0c141d54 48%, #070f19b8 100%);
+}
+.hall-stones, .hall-tokens, .hall-picks.ink-action {
+  display: inline-flex; align-items: center; gap: .3rem; white-space: nowrap;
+  margin-inline-end: .45rem; font-size: .84rem; color: #f5d598;
+}
+.hall-stones { color: #c4e9db; }
+.hall-picks.ink-action { min-height: 44px; padding-inline: .6rem; }
+
+.market-hall, .hall-body, .hall-common {
+  display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  min-width: 0; min-height: 0;
+}
+.market-hall { grid-template-rows: auto minmax(0, 1fr); gap: .42rem; }
+.hall-stops {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 43rem); margin-inline: auto;
+  background: linear-gradient(90deg, transparent, #091617ab 16% 84%, transparent);
+  border-block: 1px solid; border-image: linear-gradient(90deg, transparent, #e9c07869 20% 80%, transparent) 1;
+}
+.hall-stops button {
+  display: flex; position: relative; align-items: center; justify-content: center; gap: .45rem;
+  color: #cbc5b5; cursor: pointer; border: 0; min-height: 44px;
+  font: 550 clamp(.85rem, 1.35vw, 1rem)/1.3 var(--font-display); letter-spacing: .08em;
+  background: transparent; transition: color .2s ease-out;
+}
+.hall-stops button:not(:last-child)::before {
+  content: ''; position: absolute; right: 0; width: 1px; height: 36%; background: #dac6984d;
+}
+.hall-stops button[aria-selected="true"] {
+  color: #ffe4a4; text-shadow: 0 0 12px #dab06666;
+  background: radial-gradient(ellipse at 50% 105%, #c7812d38, transparent 75%);
+}
+.hall-stops button[aria-selected="true"]::after {
+  content: ''; position: absolute; bottom: -1px; width: 70%; height: 2px;
+  background: linear-gradient(90deg, transparent, #ffd794, transparent);
+}
+.hall-stops i {
+  position: absolute; right: 12%; top: 25%; width: 5px; height: 5px; transform: rotate(45deg);
+  background: #99d8c3; box-shadow: 0 0 .5rem #9cd9c277;
+}
+.hall-stops [data-market-tab="seeking"] i { background: #f1c885; }
+.hall-stops button:hover { color: #ffe7b3; }
+.market-hall button:focus-visible { outline: 2px solid #f8d495; outline-offset: -3px; }
+
+.hall-wood, .hall-seek {
+  min-width: 0; min-height: 0; display: grid;
+  grid-template-columns: minmax(0, 1fr); justify-items: center; align-items: safe center;
+  overflow-y: auto; overscroll-behavior: contain; padding: .8rem .45rem max(1rem, env(safe-area-inset-bottom));
+}
+.hall-offers {
+  display: grid; gap: clamp(.7rem, 3cqh, 1.4rem); width: min(100%, 67rem);
+  grid-template-columns: minmax(0, 1fr);
+}
+.hall-stall {
+  display: flex; align-items: center; justify-content: space-between; gap: .3rem;
+  padding-inline: .15rem; text-shadow: 0 1px 5px #000d;
+}
+.hall-stall h3 { color: #f8dfae; font: 600 clamp(1.18rem, 2.2vw, 1.55rem)/1.4 var(--font-display); letter-spacing: .13em; }
+.hall-stall p { margin-top: .18rem; color: #d7cfbd; font-size: .82rem; }
+.hall-wish, .hall-exchange {
+  display: inline-flex; align-items: center; justify-content: center; gap: .38rem; min-height: 44px;
+  border: 1px solid #e4c5854a; background: #0f191fbc; border-radius: .33rem; padding: .3rem .82rem;
+  font-size: .83rem; color: #ebd2a0; white-space: nowrap; cursor: pointer;
+}
+.hall-wish:hover, .hall-exchange:hover { border-color: #f0d398; }
+.hall-shelf {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(.4rem, .85vw, .8rem); position: relative;
+}
+.hall-shelf::after {
+  content: ''; position: absolute; inset: calc(100% + 3px) 0 auto; height: 5px;
+  background: linear-gradient(90deg, transparent 0, #97744787 7%, #e2c08b96 50%, #97744787 93%, transparent 100%);
+  clip-path: polygon(0 45%, 7% 0, 100% 25%, 94% 100%, 2% 82%);
+}
+.hall-lot {
+  --rank-ink: #d4c5a8; --accent: #a6906740;
+  display: grid; position: relative; grid-template-columns: minmax(0, 1fr);
+  border: 1px solid color-mix(in srgb, var(--rank-ink) 40%, transparent); border-radius: .45rem .45rem .2rem .2rem;
+  background: radial-gradient(ellipse at 50% 34%, var(--accent), transparent 60%), linear-gradient(155deg, #192528eb, #101722ea);
+  box-shadow: inset 0 0 1.4rem #04090942, 0 .32rem 1.3rem #050c1440;
+  transition: border-color .2s;
+}
+.hall-lot[data-rank="rare"] { --rank-ink: #a1dec6; --accent: #459c852f; }
+.hall-lot[data-rank="epic"] { --rank-ink: #dcc0ef; --accent: #8c63b82f; }
+.hall-lot[data-rank="mythic"] { --rank-ink: #ffd887; --accent: #dda43b30; }
+.hall-lot[data-oddity="true"] { background-color: #44295b; border-style: double; border-width: 3px; }
+.hall-lot[data-sold="true"] { --accent: transparent; }
+.hall-lot[data-sold="true"] .hall-figure { filter: grayscale(1); opacity: .52; }
+.hall-lot[data-locked="true"] { border-color: #e7c373; box-shadow: inset 0 0 1rem #c585352b; }
+.hall-lot:hover { border-color: var(--rank-ink); }
+.hall-lock {
+  position: absolute; top: .1rem; right: .1rem; width: 44px; height: 44px; border-radius: .28rem; cursor: pointer;
+  display: grid; place-items: center; color: #d3cbb8; border: 0; background: transparent;
+}
+.hall-lock:hover:enabled { background: #f3cc8230; color: #ffdf97; }
+.hall-lock:disabled { opacity: .38; cursor: default; }
+.hall-lock[aria-pressed="true"] { color: #ffdc95; background: radial-gradient(circle, #c995274a, transparent 74%); }
+.hall-item {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .7rem;
+  min-width: 0; min-height: clamp(15.25rem, 40cqh, 19rem); padding: 2.8rem .42rem .72rem;
+  border: 0; color: inherit; cursor: pointer; background: none; text-align: center;
+}
+.hall-figure {
+  display: grid; place-items: center; width: clamp(4rem, 7vw, 5.6rem); aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--rank-ink) 28%, transparent);
+  background: radial-gradient(ellipse, var(--accent), transparent);
+  outline: 1px solid #e4d59f19; outline-offset: 4px;
+}
+.hall-figure svg { width: 89%; max-height: 100%; }
+.hall-label { display: grid; min-width: 0; gap: .25rem; align-self: start; }
+.hall-label strong { color: #f6ead2; font: 600 clamp(.88rem, 1.25vw, 1.06rem)/1.4 var(--font-display); }
+.hall-label small { color: #beb8aa; font-size: .75rem; }
+.hall-tags { display: flex; gap: .36rem; align-items: center; flex-wrap: wrap; justify-content: center; font-size: .75rem; color: var(--rank-ink); }
+.hall-tags em { color: #ffb59e; font-style: normal; }
+.hall-tags b { color: #afe6cc; font-weight: 500; }
+.hall-stamp, .hall-price {
+  display: inline-flex; align-items: center; justify-content: center; gap: .27rem; min-height: 2rem; padding-inline: .4rem;
+  font: 600 1rem var(--font-display); color: #f5d398;
+}
+.hall-price { border-top: 1px solid #e7c27b2b; width: 92%; }
+.hall-price[data-short="true"] { color: #f0ab94; }
+.hall-stamp {
+  transform: rotate(-6deg); color: #ffb6a5; background: #8e33273d; border: 1px solid #b36553;
+  border-radius: .21rem; font-size: .88rem; letter-spacing: .09em;
+}
+.hall-dock { display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem; padding-top: .52rem; }
+.hall-dock :is(.ink-primary, .ink-action), .market-hall .sheet-actions button, .market-hall .wish-pill {
+  min-height: 44px; gap: .38rem; font-size: .86rem;
+}
+
+.hall-seek .gacha-altar {
+  position: relative; min-width: 0; padding: clamp(.8rem, 3vw, 2rem); gap: clamp(.9rem, 3cqh, 1.4rem);
+  grid-template-columns: minmax(0, 1fr); border: 1px solid #dbb6785c;
+  background: linear-gradient(140deg, #16262bf2, #121a23ed 60%, #211c26ef);
+  box-shadow: 0 1.2rem 3rem #0005, inset 0 0 0 5px #12191b, inset 0 0 0 6px #aa95553d;
+}
+.hall-seek .gacha-up-slot { padding: .84rem; min-height: 6.4rem; min-width: 0; }
+.hall-seek .gacha-up-icon { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: #ddbc7120; color: #f0cf86; }
+.hall-seek .gacha-up-name { font-size: 1rem; letter-spacing: .05em; }
+.hall-seek :is(.gacha-up-kind, .gacha-up-empty, .gacha-up-rank, .gacha-up-progress small, .gacha-currency-pill small) {
+  color: #d4c7b0; font-size: .8rem;
+}
+.hall-seek .gacha-currency-switch { justify-self: center; max-width: 100%; }
+.hall-seek .gacha-currency-pill { min-height: 44px; padding-inline: .8rem; font-size: .85rem; }
+.hall-seek .gacha-draw-actions { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); }
+.hall-seek .gacha-draw-btn { min-height: 3.65rem; gap: .52rem; }
+.hall-exchange { justify-self: center; background: none; border: 0; color: #d0c9b8; }
+.hall-exchange[data-ready="true"] { color: #9ee3cd; }
+.hall-exchange:hover { color: #ffe1a5; }
+.hall-seek .gacha-reveal-actions button { min-height: 44px; }
+.hall-seek .gacha-reveal-footer[data-playing="true"] {
+  position: sticky; bottom: 0; z-index: 1; padding: .32rem;
+  background: linear-gradient(100deg, #121c25, #1b2229);
+}
+
+@media (max-width: 60rem) {
+  .hall-shelf { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hall-item {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto;
+    min-height: 4.6rem; gap: .75rem; padding: .5rem 3rem .5rem .85rem; text-align: left;
+  }
+  .hall-item .hall-figure { width: 2.7rem; }
+  .hall-lock { top: 50%; transform: translateY(-50%); }
+  .hall-label { justify-self: stretch; align-self: center; gap: .12rem; }
+  .hall-label small { display: none; }
+  .hall-label strong { font-size: .93rem; }
+  .hall-tags { justify-content: start; }
+  .hall-price { border: 0; font-size: .95rem; width: auto; white-space: nowrap; padding-inline: 0; }
+  .hall-stamp { white-space: nowrap; }
+  .hall-stops i { right: 7%; }
+  .hall-dock :is(.ink-primary, .ink-action) { padding-inline: .65rem; font-size: .8rem; }
+}
+
+@media (max-width: 47rem) {
+  .hall-shelf { grid-template-columns: minmax(0, 1fr); }
+  .hall-wood, .hall-seek { padding: .45rem .1rem max(.7rem, env(safe-area-inset-bottom)); }
+  .game-scene[data-scene="market"]:has(.market-hall:is([data-stop="common"], [data-stop="seeking"])) > .scene-art-bg {
+    object-position: right center;
+  }
+  .hall-offers { gap: 1.18rem; width: min(100%, 31rem); }
+  .hall-offers:has([data-count="7"]) { gap: .83rem; }
+  .hall-dock { padding-top: .76rem; }
+  .hall-wish { background: #0f191feb; }
+  .hall-tokens { display: none; }
+  .hall-seek .gacha-up-altar { grid-template-columns: minmax(0, 1fr); }
+  .hall-seek .gacha-altar { gap: .75rem; padding: 1rem .78rem .5rem; }
+  .hall-seek .gacha-up-slot { padding: .65rem .74rem; min-height: 5.2rem; }
+  .hall-seek .gacha-btn-text strong { font-size: .9rem; }
+  .hall-seek .gacha-draw-btn { padding-inline: .3rem; gap: .28rem; }
+  .hall-seek .gacha-btn-text { justify-items: center; }
+  .hall-seek .gacha-currency-pill { font-size: .81rem; padding-inline: .56rem; }
+  .hall-seek .gacha-draw-btn > svg { display: none; }
+}
+@media (max-width: 35rem) {
+  .hall-stops button { font-size: .85rem; letter-spacing: .04em; }
+  .hall-stops button svg { display: none; }
+  .hall-stops i { right: 5%; top: 21%; width: 4px; height: 4px; }
+  .hall-stones { font-size: .73rem; margin-inline-end: .16rem; }
+  .hall-stones svg { display: none; }
+  .hall-picks.ink-action { margin-inline-end: 0; padding-inline: .35rem; font-size: .74rem; }
+  .hall-picks.ink-action svg { display: none; }
+  .game-scene[data-scene="market"] .scene-topbar:has(.hall-picks) .scene-topbar-title { display: none; }
+  .hall-item { min-height: clamp(4.1rem, 10.15cqh, 5.6rem); }
+  .hall-shelf[data-count="7"] .hall-item { min-height: clamp(4rem, 9cqh, 5.2rem); }
+  .hall-lot[data-oddity="true"] .hall-label small { display: block; }
+  .hall-dock { column-gap: .28rem; }
+}
+@media (max-width: 23rem) {
+  .game-scene[data-scene="market"] .scene-topbar-title { display: none; }
+  .hall-item { padding-inline-start: .56rem; gap: .5rem; }
+  .hall-item .hall-figure { width: 2.2rem; }
+  .hall-stall p { font-size: .73rem; }
+  .hall-wish { padding-inline: .44rem; font-size: .76rem; }
+  .hall-seek .gacha-currency-pill { padding-inline: .33rem; }
+  .hall-seek .gacha-currency-pill svg { display: none; }
+  .hall-stops button { font-size: .78rem; }
+  .hall-tokens { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .market-hall *, .market-hall *::after, .market-hall *::before { transition: none; animation: none; }
+}

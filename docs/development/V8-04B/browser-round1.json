@@ -1,0 +1,869 @@
+{
+  "phase": "round1",
+  "node": "v24.24.0",
+  "started": "2026-12-15T13:50:50.969Z",
+  "night": 1798471800000,
+  "playwright": "1.62.1",
+  "indexSHA256": "125a48794cc33838d07d6e27e5d2bde3abbfe6013ed0f6934019e70bdb8a0ed6",
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "input": "mouse",
+      "screens": [
+        {
+          "file": "desktop-common.jpg",
+          "sha256": "00e16741fea55ff51d7f3138625514bcffb8d53f246132c2993f5231b09aa34e",
+          "controls": 17,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-opening.jpg",
+          "sha256": "f1314e2337f5977ca7be920590f687c5691d984f7cc917bfe4a068fc2376edb5",
+          "controls": 5,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-lantern.jpg",
+          "sha256": "3a5db00a8440685496ac40f374437720e3a96c849f4caec7e32c633b9113c809",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-clues.jpg",
+          "sha256": "9566c8b76a4f45f637906ba47350e2a65b43bc0789ba54ae0a52bbe78f144e25",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-haggle.jpg",
+          "sha256": "59a8322e186c12843ce8de417faba002b3f292df100f0e01c741c2c9838d57c3",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-reveal.jpg",
+          "sha256": "f47c0624d154a78cf3cc828f778115062fae5a8d7ec3205c1872145d90d970a6",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-direct.jpg",
+          "sha256": "f0f4939f0716a6d82ceb091323761c4ac378313bfdffc6b3a3d41f476152e6b9",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-rivals.jpg",
+          "sha256": "e71e2c2264e94b0e2a9ad0e57626dbeee07c242db502f841edde5c8bc1a57b16",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-pressure.jpg",
+          "sha256": "5a7819196f263c630211582afc45923a77b38c27fbf8fc1cd5b2d3ee40e24be7",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-grudge.jpg",
+          "sha256": "0856e8e95f4267d2d755017084662041058de3d6598b4ce0184db7ad11b8d054",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-offer-green.jpg",
+          "sha256": "0ff3ca3fe5e0485f73270411f0322ab6e0696867771edb01718483f082c3854b",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-trade-green.jpg",
+          "sha256": "924582aeb8adc9acdb32b32f853d3fbfedc52eb797ed42d483b0e76551ed2f39",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-offer-qi.jpg",
+          "sha256": "93d81e4820c4680e3bb7b8bb72edc79e8073da9e700cf89331f7d80540c6e315",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-trade-qi.jpg",
+          "sha256": "767ae4fa3f45cd31e1bcc1274e6709fc519e576dc7c261ab25e9760b155e8adf",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-seeking.jpg",
+          "sha256": "388e3041bf0aef3b6eaab5a2ddd522ada4348b920e07c6e1511a49cf5c39c7e1",
+          "controls": 8,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-gacha.jpg",
+          "sha256": "3d2a61f7148008a4140385071d51dbf1797a4d74b3ceee335640c37f2c8fefbd",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-memory.jpg",
+          "sha256": "0c35a4ebb37fb7b6dd79361ff2f8325463efaef63133a41ae31f54a072c4cf35",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-private.jpg",
+          "sha256": "80e075c7c4a0c7f6dfbe60f01e2305143af01c96609ee45fd1f374d94600f726",
+          "controls": 13,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-signed.jpg",
+          "sha256": "9acebb5881d9c6f65490c62722f47a27558712815d1b7aeca3f3b05177aa3e4b",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-auction.jpg",
+          "sha256": "0620cce3d7dcd14e1593707dd9e30daf98a18e5f60da36c384af562361e682d1",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-auction-win.jpg",
+          "sha256": "5c8f08464ea08d966a4d895e697c57023fded9c428849925949d99a6cab1d7a7",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-kept.jpg",
+          "sha256": "34c210c5677e27730dbb271eac2381ea3cf8b3307c2debe197bea0041ea4e7df",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "desktop-school.jpg",
+          "sha256": "cef8b3c1af7ea6f442734af27e2842ff3155069b11146e1cf6a1e2925a5d05e5",
+          "controls": 19,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "常市 · 双锁，免费换货，关页闭关两小时后购入灵种、过期奇货",
+          "paid": 89165,
+          "elapsed": 7200,
+          "seed": 1,
+          "reforgeStones": 42
+        },
+        {
+          "name": "首场启市可跳过；鉴照、首轮议价后刷新，未换货或重开",
+          "seed": 393082541,
+          "session": 249788,
+          "clues": [
+            "疑\n器形灯过剑脊，细线长三寸。",
+            "真\n剑道细线拒光，剑意反照。",
+            "真\n历世仙录鞘里藏鞘，内刻温剑古法。"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 藏玉剑髓",
+          "index": 0,
+          "method": "buy",
+          "quality": "legend",
+          "paid": 1767,
+          "reward": "灵韵温玉池图纸 ×1",
+          "changed": [
+            "blueprints"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 酒家欠帖",
+          "index": 1,
+          "method": "buy",
+          "quality": "fake",
+          "paid": 3481,
+          "reward": "摊主赔礼 · 赤血参种子 ×1",
+          "changed": [
+            "seeds"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 莲衣藏珠",
+          "index": 3,
+          "method": "pressure",
+          "quality": "true",
+          "paid": 101150,
+          "reward": "天钱星核 ×1",
+          "changed": [
+            "cores"
+          ]
+        },
+        {
+          "name": "截拍 · 落锤前不扣费，落锤后添心魔、存结怨",
+          "heartDemon": 12,
+          "grudge": "今日让道，下回可别走独木桥。"
+        },
+        {
+          "name": "雅集 · 青灵草换听风剑阁图纸，聚气丹换赤血参种子，独门丹未动",
+          "grass": [
+            200,
+            176
+          ],
+          "pill": [
+            50,
+            38
+          ],
+          "blueprint": 1,
+          "seeds": 5,
+          "favor": {
+            "herbalist": 1,
+            "taoist": 1
+          },
+          "exchanged": {
+            "herbalist": "青灵草 24 株 → 听风剑阁图纸 ×1",
+            "taoist": "聚气丹 12 枚 → 赤血参种子 ×3"
+          }
+        },
+        {
+          "name": "问剑 · 指定前世法宝，消耗一令开卷入囊",
+          "id": "relic_wooden_sword",
+          "draws": 1
+        },
+        {
+          "name": "整页刷新 · 逐项比对原件及回顾后权益，已成交席不再出售",
+          "sha256": "2136dbedd31b0461f08be3b697d6e4e281aa8834830c80235a5cac2902ec1083"
+        },
+        {
+          "name": "赠急、换场 · 留怨不留旧货；青眼赴约换星核，题名药换火片、镇守特产换残卷，刷新重读",
+          "naturalOpeningMs": 1958,
+          "nextSession": 249789,
+          "previousSeed": 393082541,
+          "nextSeed": 3047518302,
+          "favor": {
+            "herbalist": 4,
+            "taoist": 2,
+            "swordsman": 1
+          },
+          "exchanges": {
+            "herbalist:private": "碧玉凝露兰 8 株 → 丹火星核",
+            "taoist": "暖玉·松窗照雪 8 枚 → 幽冥毒火残片 ×1",
+            "swordsman": "幽蝎草 4 株 → 天门劫书残卷 ×1"
+          }
+        },
+        {
+          "name": "拭尘显真 · 莲衣藏珠",
+          "index": 3,
+          "method": "bid",
+          "quality": "true",
+          "paid": 254898,
+          "reward": "天钱星核 ×1",
+          "changed": [
+            "cores"
+          ]
+        },
+        {
+          "name": "独立同场 · 减少动态效果，按最高一档正常竞价，未结怨",
+          "seed": 393082541,
+          "running": []
+        },
+        {
+          "name": "独立同场 · 千年青灵草签前不采，签后留根、只扣本株，凝露兰另留两株"
+        },
+        {
+          "name": "另档 · 青云特供七席同屏，八折双份灵丹实收两枚"
+        }
+      ],
+      "taps": 92,
+      "reads": 43,
+      "homeMarketAssets": [],
+      "commonMarketAssets": [
+        "MarketPanel-BUdfBmV5.js",
+        "MarketPanel-DkagbNYd.css"
+      ],
+      "loadedMarketAssets": [
+        "Gathering-D80-06Z0.js",
+        "MarketPanel-BUdfBmV5.js",
+        "MarketPanel-DkagbNYd.css",
+        "NightMarket-Dzn56h7G.js",
+        "NightRiver-dzza2boE.svg",
+        "SeekingMarket-DnMjvmar.js",
+        "marketStage-CwqVtwBT.js",
+        "marketStage-DsBUTxOZ.css"
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "screens": [
+        {
+          "file": "phone-common.jpg",
+          "sha256": "9e77364cdfc0b6e824547964d9f5bf5370af4c9bb1e36516aa9271f676c7b99a",
+          "controls": 17,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 2,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-opening.jpg",
+          "sha256": "70f74b4676b218ea786535a6a92d826368ebef7b5e22e5c7f44c252c15270e36",
+          "controls": 5,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-lantern.jpg",
+          "sha256": "ed6e8cc0bdb7236c0ce04051f39e6e2aa60b3c839429390588dd7f7c305bf8fb",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-clues.jpg",
+          "sha256": "7f1782cbbf21c89fd51addbebc49a8ceefaab2128b89aee80be58bd82d8b4fdc",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-haggle.jpg",
+          "sha256": "6fef5a63dacd1db0b1e1734e27751e9c3b79929571a4755dc994d969e338f436",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-reveal.jpg",
+          "sha256": "51e4a1058f7b78081350b55d172c201607f66a11f84989850cc324be5156756f",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-direct.jpg",
+          "sha256": "e69ef41d3c271d8c1dc768327142adf5d5993c2e483e4b9ec8f3820c30e40cc4",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-rivals.jpg",
+          "sha256": "d7325c5b7ca3e5debc695d599dff92ade1f1fe16a8956d25415d076539ae6ec4",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-pressure.jpg",
+          "sha256": "0617c15371744a5fe1da0e9ffed9b28437579ba59db6304b9f5a33781698cc0c",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-grudge.jpg",
+          "sha256": "53809f6f2aed1730b2cdc6ec3bc754470bd82d011175eee07f9c01060ccffdc0",
+          "controls": 11,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-offer-green.jpg",
+          "sha256": "5178ad871d5a0c08eae3cfe038f56c299a4dbdfe44782ef312a2930f584dc170",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-trade-green.jpg",
+          "sha256": "069c26e6acd2b4cbe531d39ff2d74c1ff6fbae6f2456318c3fa77b4146f434b8",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-offer-qi.jpg",
+          "sha256": "d4f098604c8638634ce118dfb5163af8435132a86d74528e7cf9995501fe0c43",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-trade-qi.jpg",
+          "sha256": "d7196a45bf47134498f7ad502a6dc939729801886841e224ba6a1092ceef8590",
+          "controls": 10,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-seeking.jpg",
+          "sha256": "65c65c1b4dede9279d7c152ee78df9a431aef5805c9a82fde8d8fc13fbcc48d3",
+          "controls": 8,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-gacha.jpg",
+          "sha256": "7cdfc92b1016c54459127620b8151e587644090ee38a72c8d25fbbabaa20e486",
+          "controls": 0,
+          "minEdge": null,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-memory.jpg",
+          "sha256": "5fd97d2992331d0ad7d6adaa3b7316f0c22957a010089c5af87f8cabd0bb944e",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-private.jpg",
+          "sha256": "1ac8d267539f68e066ea66e78ff370c6220473f2bdd51147835b4b0fa20aadbb",
+          "controls": 13,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 26,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-signed.jpg",
+          "sha256": "5bfd9e8a4db4a31536b0277b05bfbc86d99608db19b92c7b8e8e441fe8e948aa",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-auction.jpg",
+          "sha256": "64f7deb2b2fafbf8d9dd124a25fa040f63076a6ab9dc31649de7d21f5e5856d3",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-auction-win.jpg",
+          "sha256": "382b66ca26f6c2ec8e9e43c70d0380f5d62b9fc2dc62e0bf207e270fec8d444a",
+          "controls": 9,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-kept.jpg",
+          "sha256": "e6c1933d99d1afbb0f60f7173d2df2cc63fabd67e795590236f050fd6925ea2a",
+          "controls": 12,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 0,
+          "localY": 0,
+          "jargon": []
+        },
+        {
+          "file": "phone-school.jpg",
+          "sha256": "76319aa4adf957ac700626b68639098c99002cc8b3d50edc7f30d9a37720369a",
+          "controls": 19,
+          "minEdge": 44,
+          "obscured": [],
+          "pageX": 0,
+          "pageY": 0,
+          "localX": 2,
+          "localY": 20,
+          "jargon": []
+        }
+      ],
+      "steps": [
+        {
+          "name": "常市 · 双锁，免费换货，关页闭关两小时后购入灵种、过期奇货",
+          "paid": 89165,
+          "elapsed": 7200,
+          "seed": 1,
+          "reforgeStones": 42
+        },
+        {
+          "name": "首场启市可跳过；鉴照、首轮议价后刷新，未换货或重开",
+          "seed": 393082541,
+          "session": 249788,
+          "clues": [
+            "疑\n器形灯过剑脊，细线长三寸。",
+            "真\n剑道细线拒光，剑意反照。",
+            "真\n历世仙录鞘里藏鞘，内刻温剑古法。"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 藏玉剑髓",
+          "index": 0,
+          "method": "buy",
+          "quality": "legend",
+          "paid": 1767,
+          "reward": "灵韵温玉池图纸 ×1",
+          "changed": [
+            "blueprints"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 酒家欠帖",
+          "index": 1,
+          "method": "buy",
+          "quality": "fake",
+          "paid": 3481,
+          "reward": "摊主赔礼 · 赤血参种子 ×1",
+          "changed": [
+            "seeds"
+          ]
+        },
+        {
+          "name": "拭尘显真 · 莲衣藏珠",
+          "index": 3,
+          "method": "pressure",
+          "quality": "true",
+          "paid": 101150,
+          "reward": "天钱星核 ×1",
+          "changed": [
+            "cores"
+          ]
+        },
+        {
+          "name": "截拍 · 落锤前不扣费，落锤后添心魔、存结怨",
+          "heartDemon": 12,
+          "grudge": "今日让道，下回可别走独木桥。"
+        },
+        {
+          "name": "雅集 · 青灵草换听风剑阁图纸，聚气丹换赤血参种子，独门丹未动",
+          "grass": [
+            200,
+            176
+          ],
+          "pill": [
+            50,
+            38
+          ],
+          "blueprint": 1,
+          "seeds": 5,
+          "favor": {
+            "herbalist": 1,
+            "taoist": 1
+          },
+          "exchanged": {
+            "herbalist": "青灵草 24 株 → 听风剑阁图纸 ×1",
+            "taoist": "聚气丹 12 枚 → 赤血参种子 ×3"
+          }
+        },
+        {
+          "name": "问剑 · 指定前世法宝，消耗一令开卷入囊",
+          "id": "relic_wooden_sword",
+          "draws": 1
+        },
+        {
+          "name": "整页刷新 · 逐项比对原件及回顾后权益，已成交席不再出售",
+          "sha256": "dbbb65396029f581bfe88a55a7575d27e05580729212b9e63d93fcb8d4fab6b1"
+        },
+        {
+          "name": "赠急、换场 · 留怨不留旧货；青眼赴约换星核，题名药换火片、镇守特产换残卷，刷新重读",
+          "naturalOpeningMs": 1954,
+          "nextSession": 249789,
+          "previousSeed": 393082541,
+          "nextSeed": 3047518302,
+          "favor": {
+            "herbalist": 4,
+            "taoist": 2,
+            "swordsman": 1
+          },
+          "exchanges": {
+            "herbalist:private": "碧玉凝露兰 8 株 → 丹火星核",
+            "taoist": "暖玉·松窗照雪 8 枚 → 幽冥毒火残片 ×1",
+            "swordsman": "幽蝎草 4 株 → 天门劫书残卷 ×1"
+          }
+        },
+        {
+          "name": "拭尘显真 · 莲衣藏珠",
+          "index": 3,
+          "method": "bid",
+          "quality": "true",
+          "paid": 254898,
+          "reward": "天钱星核 ×1",
+          "changed": [
+            "cores"
+          ]
+        },
+        {
+          "name": "独立同场 · 减少动态效果，按最高一档正常竞价，未结怨",
+          "seed": 393082541,
+          "running": []
+        },
+        {
+          "name": "独立同场 · 千年青灵草签前不采，签后留根、只扣本株，凝露兰另留两株"
+        },
+        {
+          "name": "另档 · 青云特供七席同屏，八折双份灵丹实收两枚"
+        }
+      ],
+      "taps": 92,
+      "reads": 43,
+      "homeMarketAssets": [],
+      "commonMarketAssets": [
+        "MarketPanel-BUdfBmV5.js",
+        "MarketPanel-DkagbNYd.css"
+      ],
+      "loadedMarketAssets": [
+        "Gathering-D80-06Z0.js",
+        "MarketPanel-BUdfBmV5.js",
+        "MarketPanel-DkagbNYd.css",
+        "NightMarket-Dzn56h7G.js",
+        "NightRiver-dzza2boE.svg",
+        "SeekingMarket-DnMjvmar.js",
+        "marketStage-CwqVtwBT.js",
+        "marketStage-DsBUTxOZ.css"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true,
+  "finished": "2026-12-15T13:51:59.575Z"
+}

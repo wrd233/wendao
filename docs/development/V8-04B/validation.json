@@ -1,0 +1,241 @@
+{
+  "base": "047e654f05911621931632e35ee0e7a976d7fdd1",
+  "branch": "codex/v8-04b-ghost-market-and-gathering",
+  "versions": {
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "playwright": "1.62.1",
+    "chromium": "143.0.7499.0"
+  },
+  "baseline": {
+    "files": 80,
+    "tests": 689
+  },
+  "candidate": {
+    "files": 83,
+    "tests": 718
+  },
+  "commands": {
+    "npm ci": 0,
+    "npm run typecheck": 0,
+    "npm run test": 0,
+    "npm run build": 0,
+    "browser.mjs final": 0,
+    "build-audit.mjs": 0,
+    "git diff --check": 0
+  },
+  "build": {
+    "current": {
+      "chunkCount": 77,
+      "largest": {
+        "name": "world-rules-D3WlMQfw.js",
+        "bytes": 374587
+      },
+      "initial": [
+        {
+          "name": "world-rules-D3WlMQfw.js",
+          "bytes": 374587
+        },
+        {
+          "name": "world-data-Cb4zex6t.js",
+          "bytes": 255361
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "bytes": 224711
+        },
+        {
+          "name": "mount-DR0M1mPY.js",
+          "bytes": 137914
+        },
+        {
+          "name": "index-BXmtUQHZ.js",
+          "bytes": 3231
+        }
+      ],
+      "initialBytes": 995804,
+      "market": [
+        {
+          "name": "MarketPanel-UtZrBhSx.js",
+          "bytes": 17460
+        },
+        {
+          "name": "Gathering-DC_4XYlL.js",
+          "bytes": 11011
+        },
+        {
+          "name": "NightMarket-DCxdQR7w.js",
+          "bytes": 9936
+        }
+      ]
+    },
+    "baseline": {
+      "chunkCount": 75,
+      "largest": {
+        "name": "world-rules-ByDQjPXj.js",
+        "bytes": 374578
+      },
+      "initial": [
+        {
+          "name": "world-rules-ByDQjPXj.js",
+          "bytes": 374578
+        },
+        {
+          "name": "world-data-B3q6506l.js",
+          "bytes": 255361
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "bytes": 224711
+        },
+        {
+          "name": "mount-Dq35NI6d.js",
+          "bytes": 137937
+        },
+        {
+          "name": "index-1gSQSXS6.js",
+          "bytes": 3231
+        }
+      ],
+      "initialBytes": 995818,
+      "market": [
+        {
+          "name": "MarketPanel-D53HnIrI.js",
+          "bytes": 33968
+        }
+      ]
+    },
+    "initialByteDelta": -14
+  },
+  "browser": {
+    "indexSHA256": "1d159c867a83046437f206e448d77c05b6c88a2f99027f0cedbb42ee6a3ad4e1",
+    "runs": [
+      {
+        "viewport": [
+          1280,
+          800
+        ],
+        "input": "mouse",
+        "taps": 92,
+        "reads": 43,
+        "verifiedSteps": 14,
+        "images": 23,
+        "controlHits": 242
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "input": "touch",
+        "taps": 92,
+        "reads": 43,
+        "verifiedSteps": 14,
+        "images": 23,
+        "controlHits": 242
+      }
+    ],
+    "consoleErrors": 0,
+    "warningAlsoInBaseline": 1,
+    "evidence": "browser-final.json"
+  },
+  "guideHooks": [
+    "market-bazaar",
+    "market-gacha",
+    "market-oddity",
+    "market-reserve"
+  ],
+  "changedPaths": [
+    "docs/development/V8-04B/DESIGN.md",
+    "docs/development/V8-04B/POLISH_LOG.md",
+    "docs/development/V8-04B/VALIDATION.md",
+    "docs/development/V8-04B/browser-baseline.json",
+    "docs/development/V8-04B/browser-final.json",
+    "docs/development/V8-04B/browser-round1.json",
+    "docs/development/V8-04B/browser.mjs",
+    "docs/development/V8-04B/build-audit.mjs",
+    "docs/development/V8-04B/screens/baseline/desktop-common.jpg",
+    "docs/development/V8-04B/screens/baseline/desktop-seeking.jpg",
+    "docs/development/V8-04B/screens/baseline/phone-common.jpg",
+    "docs/development/V8-04B/screens/baseline/phone-seeking.jpg",
+    "docs/development/V8-04B/screens/final/desktop-auction-win.jpg",
+    "docs/development/V8-04B/screens/final/desktop-auction.jpg",
+    "docs/development/V8-04B/screens/final/desktop-clues.jpg",
+    "docs/development/V8-04B/screens/final/desktop-common.jpg",
+    "docs/development/V8-04B/screens/final/desktop-direct.jpg",
+    "docs/development/V8-04B/screens/final/desktop-gacha.jpg",
+    "docs/development/V8-04B/screens/final/desktop-grudge.jpg",
+    "docs/development/V8-04B/screens/final/desktop-haggle.jpg",
+    "docs/development/V8-04B/screens/final/desktop-kept.jpg",
+    "docs/development/V8-04B/screens/final/desktop-lantern.jpg",
+    "docs/development/V8-04B/screens/final/desktop-memory.jpg",
+    "docs/development/V8-04B/screens/final/desktop-offer-green.jpg",
+    "docs/development/V8-04B/screens/final/desktop-offer-qi.jpg",
+    "docs/development/V8-04B/screens/final/desktop-opening.jpg",
+    "docs/development/V8-04B/screens/final/desktop-pressure.jpg",
+    "docs/development/V8-04B/screens/final/desktop-private.jpg",
+    "docs/development/V8-04B/screens/final/desktop-reveal.jpg",
+    "docs/development/V8-04B/screens/final/desktop-rivals.jpg",
+    "docs/development/V8-04B/screens/final/desktop-school.jpg",
+    "docs/development/V8-04B/screens/final/desktop-seeking.jpg",
+    "docs/development/V8-04B/screens/final/desktop-signed.jpg",
+    "docs/development/V8-04B/screens/final/desktop-trade-green.jpg",
+    "docs/development/V8-04B/screens/final/desktop-trade-qi.jpg",
+    "docs/development/V8-04B/screens/final/phone-auction-win.jpg",
+    "docs/development/V8-04B/screens/final/phone-auction.jpg",
+    "docs/development/V8-04B/screens/final/phone-clues.jpg",
+    "docs/development/V8-04B/screens/final/phone-common.jpg",
+    "docs/development/V8-04B/screens/final/phone-direct.jpg",
+    "docs/development/V8-04B/screens/final/phone-gacha.jpg",
+    "docs/development/V8-04B/screens/final/phone-grudge.jpg",
+    "docs/development/V8-04B/screens/final/phone-haggle.jpg",
+    "docs/development/V8-04B/screens/final/phone-kept.jpg",
+    "docs/development/V8-04B/screens/final/phone-lantern.jpg",
+    "docs/development/V8-04B/screens/final/phone-memory.jpg",
+    "docs/development/V8-04B/screens/final/phone-offer-green.jpg",
+    "docs/development/V8-04B/screens/final/phone-offer-qi.jpg",
+    "docs/development/V8-04B/screens/final/phone-opening.jpg",
+    "docs/development/V8-04B/screens/final/phone-pressure.jpg",
+    "docs/development/V8-04B/screens/final/phone-private.jpg",
+    "docs/development/V8-04B/screens/final/phone-reveal.jpg",
+    "docs/development/V8-04B/screens/final/phone-rivals.jpg",
+    "docs/development/V8-04B/screens/final/phone-school.jpg",
+    "docs/development/V8-04B/screens/final/phone-seeking.jpg",
+    "docs/development/V8-04B/screens/final/phone-signed.jpg",
+    "docs/development/V8-04B/screens/final/phone-trade-green.jpg",
+    "docs/development/V8-04B/screens/final/phone-trade-qi.jpg",
+    "docs/development/V8-04B/screens/round1/desktop-common.jpg",
+    "docs/development/V8-04B/screens/round1/desktop-haggle.jpg",
+    "docs/development/V8-04B/screens/round1/desktop-offer-green.jpg",
+    "docs/development/V8-04B/screens/round1/phone-common.jpg",
+    "docs/development/V8-04B/screens/round1/phone-lantern.jpg",
+    "docs/development/V8-04B/screens/round1/phone-private.jpg",
+    "docs/development/V8-04B/screens/round1/phone-reveal.jpg",
+    "docs/development/V8-04B/screens/round1/phone-school.jpg",
+    "docs/development/V8-04B/screens/round1/phone-seeking.jpg",
+    "docs/development/V8-04B/validation.json",
+    "src/components/modals/GachaRevealModal.tsx",
+    "src/components/panels/MarketPanel.tsx",
+    "src/components/panels/market/CommonMarket.tsx",
+    "src/components/panels/market/Gathering.tsx",
+    "src/components/panels/market/GatheringPortrait.tsx",
+    "src/components/panels/market/NightArt.tsx",
+    "src/components/panels/market/NightMarket.tsx",
+    "src/components/panels/market/NightRiver.svg",
+    "src/components/panels/market/SeekingMarket.tsx",
+    "src/components/panels/market/ShardExchange.tsx",
+    "src/components/panels/market/TargetPicker.tsx",
+    "src/components/panels/market/WishSeal.tsx",
+    "src/components/panels/market/marketHall.css",
+    "src/components/panels/market/marketProduct.ts",
+    "src/components/panels/market/marketStage.css",
+    "src/data/ghostMarket.ts",
+    "src/engine/gathering.test.ts",
+    "src/engine/gatheringEngine.ts",
+    "src/engine/ghostMarket.test.ts",
+    "src/engine/ghostMarketEngine.ts",
+    "src/engine/marketActions.test.ts",
+    "src/store/marketActions.ts",
+    "src/types/market.ts"
+  ]
+}
