@@ -175,3 +175,41 @@ it('独立 126 组敏感性样本：冰透、兵速、敌血、所受、首招',
     ], [axis, value, name].join('/')).toEqual([result, +t, +selfHp, +foeHp, +returns, +ice, +open, +cast, +broken])
   }
 })
+
+describe('同一战种的输入与冻结断点', () => {
+  it('同一构筑逐拍、混合步进、停在同刻两击之间再续、快进均逐字节一致', () => {
+    for (const opts of Object.values(scenarios)) {
+      const input = { ...opts, seed: '100000000000000000001' }
+      const fast = simulateFrost(input)
+      const bytes = JSON.stringify(fast)
+      expect(fast.options.seed).toBe(input.seed)
+      const beat = new FrostBattle(input)
+      while (beat.view().outcome === '进行中') beat.advanceTicks(FROST_HZ / 10)
+      expect(JSON.stringify(beat.view())).toBe(bytes)
+      const mixed = new FrostBattle(input)
+      mixed.advanceTicks(7)
+      const frozen = mixed.stepHit(5)
+      expect(mixed.advanceTicks(0)).toEqual(frozen)
+      expect(mixed.stepHit(0)).toEqual(frozen)
+      mixed.advanceTicks(11)
+      mixed.stepHit()
+      expect(JSON.stringify(mixed.finish())).toBe(bytes)
+      // This encounter uses no rolls: a different seed changes identity, not damage.
+      expect(simulateFrost({ ...opts, seed: '2' }).events).toEqual(fast.events)
+    }
+    for (const seed of ['1.5', '-5', '', '01', ' 1']) {
+      expect(() => simulateFrost({ seed })).toThrow('seed')
+    }
+  })
+
+  it('照水只留一招：3.3 秒与 3.4 秒由同一前缀分歧，足以逆转胜负', () => {
+    const early = simulateFrost({ holdBeat: 33 })
+    const waited = simulateFrost({ holdBeat: 34 })
+    expect({ ...early.options, holdBeat: 34 }).toEqual(waited.options)
+    expect(early.events.slice(0, 5)).toEqual(waited.events.slice(0, 5))
+    expect(early.events[5]).toMatchObject({ tick: 396, move: '神', contact: '冰', amount: 288 })
+    expect(waited.events[5]).toMatchObject({ tick: 408, move: '神', contact: '露', amount: 1584 })
+    expect(early).toMatchObject({ outcome: '败', tick: 1728, selfHp: 0, foeHp: 163.2 })
+    expect(waited).toMatchObject({ outcome: '胜', tick: 1476, selfHp: 1200, foeHp: 0 })
+  })
+})

@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { buildPage, preview, temporary } from './server.mjs'
 import { exercise } from './checks.mjs'
+import { combatDb, giftDb } from './ledger-checks.mjs'
 
 const out = await temporary('evidence')
 console.log('双卷实测证据：' + out)
@@ -27,20 +28,48 @@ try {
       locale: 'zh-CN', viewport, isMobile: phone, hasTouch: phone,
       reducedMotion: phone ? 'reduce' : 'no-preference', deviceScaleFactor: 1,
     })
-    const log = { viewport, actions: [], screens: [], errors: [], gift: [], hits: [], saved: [] }
+    const log = {
+      viewport, actions: [], screens: [], errors: [], gift: [], hits: [], saved: [],
+      layers: [], focus: [], storageViolations: [],
+    }
     audit.runs.push(log)
+    context.on('console', event => { if (event.type() === 'error') log.errors.push(event.text()) })
+    context.on('weberror', error => log.errors.push(error.error().message))
+    context.on('requestfailed', request => log.errors.push(request.url() + ': ' + request.failure()?.errorText))
+    context.on('response', response => { if (response.status() >= 400) log.errors.push(response.url()) })
+    // Refuse all outside requests, including from any second tab.
+    await context.route('**/*', route => new URL(route.request().url()).origin === new URL(service.url).origin
+      ? route.continue() : route.abort('blockedbyclient'))
+    // A fresh context has no real saves. Observe access, not just the final
+    // absence of old keys: even a read followed by no writes must fail here.
+    await context.exposeBinding('reportStorageViolation', (_, key) => log.storageViolations.push(key))
+    await context.addInitScript(allowed => {
+      for (const key of ['localStorage', 'sessionStorage']) {
+        const descriptor = Object.getOwnPropertyDescriptor(window, key)
+        Object.defineProperty(window, key, {
+          ...descriptor, get() {
+            void window.reportStorageViolation(key)
+            return descriptor.get.call(this)
+          },
+        })
+      }
+      const open = IDBFactory.prototype.open
+      IDBFactory.prototype.open = function (name, ...args) {
+        if (!allowed.includes(name)) void window.reportStorageViolation('indexedDB:' + name)
+        return open.call(this, name, ...args)
+      }
+    }, [giftDb, combatDb])
     const page = await context.newPage()
-    page.setDefaultTimeout(8000)
-    page.on('console', event => { if (event.type() === 'error') log.errors.push(event.text()) })
-    page.on('pageerror', error => log.errors.push(error.message))
-    page.on('requestfailed', request => log.errors.push(request.url() + ': ' + request.failure()?.errorText))
-    page.on('response', response => { if (response.status() >= 400) log.errors.push(response.url()) })
+    page.setDefaultTimeout(12000)
     try {
       await page.goto(service.url)
+      log.reducedMotion = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+      assert.equal(log.reducedMotion, phone)
       await exercise(page, out, log)
+      assert.deepEqual(log.storageViolations, [], '不得访问经典版、G06 或其他档域')
       assert.deepEqual(log.errors, [])
       assert.deepEqual((await context.storageState()).origins, [], '不应使用 localStorage')
-      console.log(width + '×' + height + '：逐击 24+18、快进、双路落笔、接管与重读通过，' +
+      console.log(width + '×' + height + '：逐击与交手录 24+18、快进、留招、双路落笔、当世赠与、重赠拒绝与重读通过，' +
         log.actions.length + ' 次点击/触控，' + log.screens.length + ' 张截图')
     } catch (error) {
       console.error('最后操作：', log.actions.at(-1), '页面错误：', log.errors)

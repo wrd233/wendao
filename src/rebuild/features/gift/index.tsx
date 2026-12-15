@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { qing, source, type Intent } from '../../../game/relationships'
 import type { Preview, Session, View } from '../../runtime'
-import { inspectGift, openGift, previewGift, previewReset, submitGift, type GiftPreview } from './adapter'
+import { inspectBeforeGift, inspectGift, openGift, previewGift, previewReset, submitGift, type GiftPreview } from './adapter'
 import { MoonGate } from './MoonGate'
 import './gift.css'
 
 type Sheet = { kind: 'history' } | { kind: 'reset'; offer: Preview } | { kind: 'sign'; offer: GiftPreview }
+  | { kind: 'anchor'; proof: Awaited<ReturnType<typeof inspectBeforeGift>> }
 type Detail = ReturnType<typeof inspectGift>
 const name = (person: Detail['owner']) => person === qing ? '清玄' : '沈砚'
 
@@ -22,15 +23,11 @@ function PaperDialog({ title, close, busy, children, footer }: {
   const ref = useRef<HTMLDialogElement>(null)
   useLayoutEffect(() => {
     const el = ref.current!
-    const previous = document.activeElement
     el.showModal()
     const target = el.querySelector<HTMLButtonElement>('[data-gift="cancel"]')
       ?? el.querySelector<HTMLButtonElement>('[data-gift="close"]')
     target?.focus()
-    return () => {
-      el.close()
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus({ preventScroll: true })
-    }
+    return () => el.close()
   }, [])
   return <dialog ref={ref} aria-labelledby="hc-dialog-title" className="hc-dialog"
     onClick={event => { if (event.target === event.currentTarget && !busy) close() }}
@@ -53,18 +50,26 @@ function History({ info, view }: { info: Detail; view: View }) {
   const labels: Record<string, string> = {
     receive: '领青竹剑，题名「候潮」', loan: '借清玄试剑', return: '清玄依约归还', gift: '赠与清玄',
   }
+  const battle = history.knowledge.find(f => f.event === 'event:g08:fifth')
+  const signed = view.snapshot.world.receipts.find(r => r.command.operation === settlement?.operation)
   return <>
     <p className="hc-kicker">实物一柄 · {info.subject}</p>
     <p>剑归{name(info.owner)}，现存{info.site}。空鞘和图录都不是真剑。</p>
     <ol className="hc-chain">
-      {history.knowledge.map(f => <li key={f.event} data-event={f.event}>入图录 · 仅知其形，不增实物</li>)}
+      {history.knowledge.filter(f => f.event === 'event:g08:register').map(f =>
+        <li key={f.event} data-event={f.event}>入图录 · 仅知其形，不增实物</li>)}
       {history.chain.map(({ fact, leg, movement }) => <li key={fact.event} data-event={fact.event}>
         <b>{labels[movement.request.action.kind]}</b>
-        <span>{leg.before?.site ?? source} → {leg.after?.site}</span>
+        <span>卷内时刻 +{fact.at.value} 毫秒 · {leg.before?.site ?? source} → {leg.after?.site}</span>
+        {leg.before?.asset.title.kind === 'sole' && leg.after?.asset.title.kind === 'sole' &&
+          leg.before.asset.title.owner !== leg.after.asset.title.owner &&
+          <span>物主：{name(leg.before.asset.title.owner)} → {name(leg.after.asset.title.owner)}</span>}
+        {movement.request.action.kind === 'receive' && battle &&
+          <span data-event={battle.event}>历战 +{battle.at.value} 毫秒 · {battle.condition}</span>}
       </li>)}
       {settlement && <li>
         <b>落笔回执 · 第二世 · {settlement.choice === 'gift' ? '随身携石' : '随身携剑'}</b>
-        <span>旧财 {settlement.before} 石，携入 {settlement.carried} 石，{settlement.medicineHouse} 石归药庐。</span>
+        <span>卷内时刻 +{signed?.command.input.at.value} 毫秒 · 旧财 {settlement.before} 石，携入 {settlement.carried} 石，{settlement.medicineHouse} 石归药庐。</span>
         <span>初资 {settlement.allowance} 石，合计 {settlement.stones} 石。</span>
       </li>}
     </ol>
@@ -80,6 +85,12 @@ function History({ info, view }: { info: Detail; view: View }) {
 
 function Terms({ offer }: { offer: GiftPreview }) {
   const next = offer.after!
+  if (offer.intent === 'give') return <div data-gift-preview="give">
+    <p className="hc-kicker">当面交割 · 不是借用</p>
+    <p>候潮将由沈砚赠与清玄。他会成为剑主，往后你不能再佩、炼魄、另赠或强收。</p>
+    <p>不入因果镜，仍是第一世。私财 {next.stones} 石不变。</p>
+    <p className="hc-cost">现在可取消，交割后只可向新主另询。</p>
+  </div>
   const account = next.settlement!
   return <div data-gift-preview={account.choice} data-next-stones={next.stones} data-next-owner={name(next.owner)}>
     <p className="hc-kicker">此身到此为止 · 未落笔</p>
@@ -91,7 +102,7 @@ function Terms({ offer }: { offer: GiftPreview }) {
       <div><dt>新身初资</dt><dd>{account.allowance} 石</dd></div>
       <div><dt>新身合计</dt><dd>{account.stones} 石</dd></div>
     </dl>
-    <p className="hc-cost">气与当世塔层重来。旧法、来路仍在。现在可取消，落笔后此卷不能改选。</p>
+    <p className="hc-cost">私财至多可携 {account.limit} 石。{account.choice === 'carry' && '随身原剑暂受封护，可用不可再赠。'}气与当世塔层重来。旧法、来路仍在。现在可取消，落笔后此卷不能改选。</p>
   </div>
 }
 
@@ -103,8 +114,26 @@ export function GiftFeature() {
   const [sheet, setSheet] = useState<Sheet | null>(null)
   const [message, setMessage] = useState('')
   const [problem, setProblem] = useState(false)
+  const [refusal, setRefusal] = useState('')
   const [retry, setRetry] = useState<GiftPreview | null>(null)
   const info = useMemo(() => view && inspectGift(view.snapshot), [view])
+  const page = useRef<HTMLElement>(null)
+  const opener = useRef<HTMLButtonElement | null>(null)
+  const previous = useRef<Sheet | null>(null)
+
+  // Capture the opener *before* a G05 preview disables the controls, including
+  // on touch where clicking a button need not give it focus. A successful
+  // signing can remove that very button; then focus the new history entry.
+  useLayoutEffect(() => {
+    if (previous.current && !sheet) {
+      const button = opener.current
+      const target = button?.isConnected && !button.disabled
+        ? button : page.current?.querySelector<HTMLButtonElement>('[data-gift="history"]')
+      target?.focus({ preventScroll: true })
+      opener.current = null
+    }
+    previous.current = sheet
+  }, [sheet])
 
   useEffect(() => {
     let stopped = false
@@ -123,7 +152,7 @@ export function GiftFeature() {
     ? '剑录无法核验，未覆盖原卷。请检查浏览器存储权限后刷新。' : '正在重读候潮剑历…'}</p>
 
   const settled = info.settlement
-  const given = settled?.choice === 'gift'
+  const given = info.givenNow || settled?.choice === 'gift'
   const observer = session.mode !== 'writer'
   const disabled = observer || busy || problem
   const { snapshot, branch, pointer } = view
@@ -139,6 +168,7 @@ export function GiftFeature() {
     lock.current = true
     setBusy(true)
     setMessage('')
+    setRefusal('')
     setRetry(null)
     try { await task(session) }
     catch {
@@ -162,7 +192,11 @@ export function GiftFeature() {
   function sign(offer: GiftPreview) {
     void perform(async active => {
       const result = await submitGift(active, offer)
-      if (result.kind === 'rejected') setMessage('原卷或物权已变，未按旧约落笔。请按现况重新选择。')
+      if (result.kind === 'rejected') {
+        setRefusal(result.reason ?? 'rejected')
+        setMessage(result.reason === 'forbidden' ? '拒绝重赠：清玄是剑主，旧主无权再赠。' :
+          '原卷或物权已变，未按旧约落笔。请按现况重新选择。')
+      }
       else if (result.kind === 'replay') setMessage('这笔已有回执，未重复执行。')
       setSheet(null)
     }, offer)
@@ -182,8 +216,13 @@ export function GiftFeature() {
 
   const status = info.borrowed ? '借予清玄 · 可用不可赠' : given ? '清玄所有 · 旧主已失权'
     : settled ? '原剑随身 · 此卷已定' : '沈砚所有 · 可用可赠'
-  return <section className="hc-page" data-gift-page="" data-owner={name(info.owner)} data-holder={name(info.holder)}
-    data-stones={info.stones} data-branch={branch} data-pointer={pointer} data-mode={session.mode}
+  return <section ref={page} className="hc-page" onClickCapture={event => {
+    if (event.target instanceof Element && !event.target.closest('dialog')) {
+      const button = event.target.closest('button')
+      if (button) opener.current = button
+    }
+  }} data-gift-page="" data-owner={name(info.owner)} data-holder={name(info.holder)}
+    data-given-now={String(info.givenNow)} data-refusal={refusal} data-stones={info.stones} data-branch={branch} data-pointer={pointer} data-mode={session.mode}
     data-version={snapshot.world.version.value} data-receipts={snapshot.world.receipts.length}
     data-choice={settled?.choice ?? 'none'} data-status={busy ? 'busy' : sheet?.kind ?? 'ready'}>
     <div className="hc-land">
@@ -209,13 +248,19 @@ export function GiftFeature() {
         </dl>
         <div className="hc-links"><Button id="history" run={() => setSheet({ kind: 'history' })} disabled={busy}>
           查剑历{settled ? '与回执' : ''}</Button>
-          {!settled && (info.borrowed
+          {given && <Button id="again" run={() => sign(previewGift(view, 'give'))}
+            disabled={disabled}>尝试重赠</Button>}
+          {!settled && !given && (info.borrowed
             ? <Button id="return" run={() => choose('return')} main disabled={disabled || !info.canReturn}>清玄归还</Button>
             : <Button id="loan" run={() => choose('loan')} disabled={disabled || !info.canLend}>借给清玄</Button>)}
         </div>
-        {settled ? <section className="hc-outcome" aria-live="polite">
+        {settled || given ? <section className="hc-outcome" aria-live="polite">
           <b>{given ? '赠剑清玄' : '携剑转世'} · 已落笔</b>
-          <p>初资 {settled.allowance} 石 ＋ 携入 {settled.carried} 石。余 {settled.medicineHouse} 石归药庐。</p>
+          {settled ? <p>初资 {settled.allowance} 石 ＋ 携入 {settled.carried} 石。余 {settled.medicineHouse} 石归药庐。</p> :
+            <p>此世当面赠剑，未入因果镜。私财仍归沈砚。</p>}
+          <Button id="rollback" disabled={disabled} run={() => void perform(async active => {
+            setSheet({ kind: 'anchor', proof: await inspectBeforeGift(active) })
+          })}>对照落笔前</Button>
         </section> : <section className="hc-mirror">
           <h2>因果镜 <small>行囊一格 · 先预览，再落笔</small></h2>
           <div className="hc-actions">
@@ -233,12 +278,22 @@ export function GiftFeature() {
         </div>
       </article>
     </div>
-    {sheet?.kind === 'history' && <PaperDialog title="候潮剑历" close={cancel} busy={busy}>
+    {sheet?.kind === 'history' && <PaperDialog title="候潮剑历" close={cancel} busy={busy}
+      footer={info.canChoose && !observer && <Button id="give" main disabled={disabled}
+        run={() => choose('give')}>当面赠剑</Button>}>
       <History info={info} view={view} />
     </PaperDialog>}
-    {sheet?.kind === 'sign' && <PaperDialog title="因果镜 · 预览" close={cancel} busy={busy}
+    {sheet?.kind === 'anchor' && <PaperDialog title="落笔前 · 只读对照" close={cancel} busy={busy}
+      footer={<span className="hc-anchor-note">不会改写原卷</span>}>
+      <div data-gift-rollback={sheet.proof.pointer}>
+        <p>当时剑主：{name(sheet.proof.before.owner)}，持有人：{name(sheet.proof.before.holder)}。</p>
+        <p>当时私财 {sheet.proof.before.stones} 石，现在 {info.stones} 石。</p>
+        <p>之后共 {sheet.proof.lost.length} 笔回执。此处只查旧卷，不收回已赠的剑。</p>
+      </div>
+    </PaperDialog>}
+    {sheet?.kind === 'sign' && <PaperDialog title={sheet.offer.intent === 'give' ? '当面赠剑 · 预览' : '因果镜 · 预览'} close={cancel} busy={busy}
       footer={<Button id="confirm" run={() => sign(sheet.offer)} main disabled={disabled}>
-        {busy ? '落笔中…' : sheet.offer.intent === 'gift' ? '确认赠剑' : '确认携剑'}
+        {busy ? '落笔中…' : sheet.offer.intent === 'carry' ? '确认携剑' : '确认赠剑'}
       </Button>}>
       <Terms offer={sheet.offer} />
     </PaperDialog>}

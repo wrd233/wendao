@@ -8,14 +8,15 @@ export interface CombatBookmark {
 
 export const starting = new FrostBattle().view()
 export const original = simulateFrost()
-const limits = { 照水: original.events.length, 迟归: simulateFrost({ style: '迟归' }).events.length }
+export const rematch = simulateFrost({ style: '迟归' })
+const limits = { 照水: original.events.length, 迟归: rematch.events.length }
 
 export function validBookmark(value: unknown): value is CombatBookmark {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return false
   if (Object.keys(value).length !== 2 || !Object.hasOwn(value, 'style') || !Object.hasOwn(value, 'step')) return false
   const { style, step } = value as Partial<CombatBookmark>
   return (style === '照水' || style === '迟归')
-    && typeof step === 'number' && Number.isSafeInteger(step) && step >= 0 && step <= limits[style]
+    && typeof step === 'number' && Number.isSafeInteger(step) && !Object.is(step, -0) && step >= 0 && step <= limits[style]
 }
 
 export const iceTraces = original.events.flatMap((event, index) =>
@@ -30,7 +31,7 @@ export function recover(mark?: CombatBookmark | null): FrostReport {
 
 export function advance(report: FrostReport, mode: 'next' | 'fast'): FrostReport {
   // Reconstruct the precise pending suffix from inputs, including a pause on a shared tick.
-  const battle = new FrostBattle({ style: report.options.style })
+  const battle = new FrostBattle(report.options)
   battle.stepHit(report.events.length)
   return mode === 'next' ? battle.stepHit() : battle.finish()
 }

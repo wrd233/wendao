@@ -12,6 +12,8 @@ type Outgoing = '去' | '回' | '神'
 type Contact = '常' | '冰' | '露'
 
 export interface FrostOptions {
+  /** Replay identity; the fixed encounter has no random rolls or signed draws. */
+  readonly seed?: string
   readonly style?: SwordStyle
   readonly attack?: number
   readonly body?: number
@@ -77,13 +79,14 @@ function integer(value: number, min: number, max: number, field: string) {
 }
 
 function settings({
-  style = '照水', attack = PRESSURE, body = PRESSURE, wardPercent = 0, holdBeat = 0,
+  seed = '0', style = '照水', attack = PRESSURE, body = PRESSURE, wardPercent = 0, holdBeat = 0,
   speed = 100, icePercent = 24, foeHpPercent = 100, incomingPercent = 100,
 }: FrostOptions): Required<FrostOptions> {
+  if (typeof seed !== 'string' || !/^(0|[1-9][0-9]*)$/.test(seed)) throw new RangeError('seed')
   if (style !== '照水' && style !== '迟归') throw new RangeError('style')
   // Limits of this trial, not a character stat cap. All intermediate products fit safe integers.
   return Object.freeze({
-    style,
+    seed, style,
     attack: integer(attack, 1, 1_000_000, 'attack'),
     body: integer(body, 1, 1_000_000, 'body'),
     wardPercent: integer(wardPercent, 0, 60, 'wardPercent'),

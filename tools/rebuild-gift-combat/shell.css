@@ -1,14 +1,14 @@
-:root {
+html[data-wendao-duo] {
   font-family: "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", serif;
   background: #102729;
   color: #f7f1df;
 }
-*, *::before, *::after { box-sizing: border-box; }
-html, body { margin: 0; overflow: hidden; }
-button { min-width: 44px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-button:enabled:active { filter: brightness(.85); }
-button:disabled { cursor: default; }
-button:focus-visible { outline: 3px solid #eabe71; outline-offset: -3px; }
+:where(#scrolls, #scrolls *), :where(#scrolls *)::before, :where(#scrolls *)::after { box-sizing: border-box; }
+html[data-wendao-duo], html[data-wendao-duo] body { margin: 0; overflow: hidden; }
+:where(#scrolls) button { min-width: 44px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(#scrolls) button:enabled:active { filter: brightness(.85); }
+:where(#scrolls) button:disabled { cursor: default; }
+:where(#scrolls) button:focus-visible { outline: 3px solid #eabe71; outline-offset: -3px; }
 #scrolls {
   height: 100vh;
   height: 100dvh;
@@ -98,4 +98,12 @@ button:focus-visible { outline: 3px solid #eabe71; outline-offset: -3px; }
 @media (max-height: 480px) {
   .duo-bar { min-height: 45px; }
   .duo-status { min-height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(#scrolls, #scrolls *), :where(#scrolls *)::before, :where(#scrolls *)::after {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
 }

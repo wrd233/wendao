@@ -184,3 +184,8 @@
   .hc-calligraphy span { font-size: .64rem; }
   .hc-verse span { display: none; }
 }
+.hc-outcome button[data-gift="rollback"] { color: var(--jade); padding-left: 0; border: 0; background: transparent; }
+.hc-anchor-note { align-self: center; text-align: center; font-size: .9rem; }
+@media (prefers-reduced-motion: reduce) {
+  .hc-page *, .hc-page *::before, .hc-page *::after { animation: none; transition: none; scroll-behavior: auto; }
+}

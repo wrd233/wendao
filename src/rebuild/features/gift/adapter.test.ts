@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { readCommand, readWorld, type OperationId } from '../../../game/contracts'
-import { qing, shen, sword, type Intent } from '../../../game/relationships'
+import { deposit, grant, purse, qing, shen, sword, type Intent } from '../../../game/relationships'
 import { create, type Options, type Session } from '../../runtime'
-import { connect, decodeSave, equal, type Repository, type Slot } from '../../storage'
-import { giftCommand, giftDomain, initialGift, inspectGift, openGift, previewGift, previewReset, submitGift } from './adapter'
+import { connect, decodeSave, equal, type Frame, type Repository, type Slot } from '../../storage'
+import {
+  giftCommand, giftDomain, initialGift, inspectBeforeGift, inspectGift, openGift, previewGift, previewReset,
+  recoverGift, submitGift,
+} from './adapter'
 
 // Only replace IndexedDB in Node. The production browser check uses a fresh
 // origin, the real IDB repository and actual buttons (including reload).
@@ -13,6 +16,7 @@ vi.mock('../../storage', async original => ({
 
 async function fixture(options?: Options) {
   let slot: Slot
+  const frames = new Map<string, Frame>()
   const unavailable = () => { throw new Error('not a Node store') }
   const repository: Repository = {
     async load() { return structuredClone(slot) },
@@ -20,6 +24,7 @@ async function fixture(options?: Options) {
       if (!active() || (base && !equal(base, slot))) throw new Error('lost-writer')
       if (base) review?.(structuredClone(slot.frame.snapshot))
       fault?.('before-pointer')
+      frames.set(next.pointer, structuredClone(next))
       slot = structuredClone({ frame: next, head: {
         world: next.snapshot.world.world, format: 'G05/1', pointer: next.pointer, branch: next.branch,
         checksum: next.checksum, owner, epoch: base?.head.epoch ?? '1',
@@ -30,7 +35,12 @@ async function fixture(options?: Options) {
       slot.head = { ...head, owner, epoch: (BigInt(head.epoch) + 1n).toString() }
       return true
     },
-    at: unavailable, raw: unavailable, original: unavailable, close() {},
+    async at(pointer) {
+      const frame = frames.get(pointer)
+      if (!frame) throw new Error('not-found')
+      return structuredClone(frame)
+    },
+    raw: unavailable, original: unavailable, close() {},
   }
   vi.mocked(connect).mockResolvedValue(repository)
   const seed = initialGift('world:g08-test')
@@ -69,8 +79,15 @@ describe('G08 · 因果镜由 G05 落笔', () => {
       expect(second).toMatchObject({ kind: 'replay', receipt: first.receipt, changes: [] })
       const result = session.query()!
       expect(result.irreversible).toBe(before.pointer)
-      expect(result.snapshot.world.receipts).toHaveLength(5)
-      expect(result.snapshot.world.assets).toHaveLength(1)
+      expect(result.snapshot.world.receipts).toHaveLength(7) // 四笔原始来源 + 借、还、落笔
+      expect(result.snapshot.world.receipts.length).toBe(before.snapshot.world.receipts.length + 1)
+      expect(result.snapshot.world.assets.filter(a => a.subject.startsWith('item:'))).toHaveLength(1)
+      expect(result.snapshot.world.assets.map(a => a.subject)).toEqual(action === 'gift'
+        ? [sword, purse, deposit, grant] : [sword, purse, grant])
+      expect(result.snapshot.world.receipts.at(-1)?.result.facts.every(f => f.source === 'op:sign')).toBe(true)
+      expect(result.snapshot.world.receipts.at(-1)?.result.facts.map(f => f.subject)).toEqual(action === 'gift'
+        ? [sword, purse, deposit, grant] : [sword, purse, grant])
+      expect(recoverGift(result.snapshot).book.world.assets).toEqual(result.snapshot.world.assets)
       expect(Object.values(result.snapshot.claims)).toEqual(['op:sign'])
       expect(inspectGift(result.snapshot)).toMatchObject({ owner, holder: owner, stones })
       expect(inspectGift(result.snapshot)).toEqual(choice.after)
@@ -83,6 +100,10 @@ describe('G08 · 因果镜由 G05 落笔', () => {
       expect(next.mode).toBe('observer')
       await next.takeOver()
       expect(next.mode).toBe('writer')
+      if (action === 'gift') {
+        expect((await post(next, 'equip', 'op:wear')).reason).toBe('forbidden')
+        expect((await post(next, 'refine', 'op:burn')).reason).toBe('forbidden')
+      }
       expect((await post(next, 'reclaim', 'op:force')).reason).toBe('forbidden')
       expect((await post(next, 'gift', 'op:again')).reason).toBe('forbidden')
       expect((await post(next, 'return', 'op:pretend-loan')).reason).toBe('forbidden')
@@ -100,6 +121,8 @@ describe('G08 · 因果镜由 G05 落笔', () => {
     const command = giftCommand(snapshot, 'gift', 'op:resell', qing)
     expect((await session.submit(command, snapshot.sources, branch)).reason).toBe('forbidden')
     expect((await post(session, 'gift', 'op:loan-gift')).reason).toBe('forbidden')
+    expect((await post(session, 'equip', 'op:loan-wear')).reason).toBe('forbidden')
+    expect((await post(session, 'give', 'op:loan-now')).reason).toBe('forbidden')
     expect((await post(session, 'carry', 'op:pack')).reason).toBe('forbidden')
     expect((await post(session, 'reclaim', 'op:reclaim')).reason).toBe('forbidden')
     expect(session.query()!.snapshot.domain).toEqual(snapshot.domain)
@@ -178,7 +201,7 @@ describe('G08 · 因果镜由 G05 落笔', () => {
     const { session } = await fixture()
     await post(session, 'gift', 'op:sign')
     const s = session.query()!.snapshot
-    const world = readWorld({ ...s.world, assets: s.world.assets.map(a => ({ ...a, title: { kind: 'sole', owner: shen } })) })
+    const world = readWorld({ ...s.world, assets: s.world.assets.map(a => a.subject !== sword ? a : ({ ...a, title: { kind: 'sole', owner: shen } })) })
     expect(() => giftDomain.validate({ ...s, world })).toThrow('title.owner')
     const invalid = JSON.parse(JSON.stringify(s))
     invalid.domain.settlement.stones = 675
@@ -188,5 +211,92 @@ describe('G08 · 因果镜由 G05 落笔', () => {
     expect(() => giftDomain.validate(phantom)).toThrow()
     expect(() => giftDomain.validate({ ...s, claims: {} })).toThrow('invalid-revisions')
     expect(() => giftDomain.validate({ ...s, sources: { ...s.sources, [sword]: '99' } })).toThrow('invalid-revisions')
+  })
+})
+
+describe('G08 · 原子交割与不可逆锚点', () => {
+  it.each(['give', 'gift', 'carry'] as const)('%s：真实回退预览只读，不向 UI 发放撤销凭证', async intent => {
+    const { session } = await fixture()
+    const original = session.query()!
+    const signed = await post(session, intent, 'op:written')
+    expect(signed.kind).toBe('committed')
+    const after = session.query()!
+    expect(after.irreversible).toBe(original.pointer)
+    const inspect = vi.spyOn(session, 'previewRollback')
+    const cancel = vi.spyOn(session, 'cancel')
+    const proof = await inspectBeforeGift(session)
+    expect(inspect).toHaveBeenCalledWith('irreversible')
+    expect(cancel).toHaveBeenCalledTimes(1)
+    expect(proof.pointer).toBe(original.pointer)
+    expect(proof.before).toMatchObject({ owner: shen, holder: shen, stones: 900 })
+    expect(proof.lost).toEqual(['op:written'])
+    expect(await session.refresh()).toEqual(after)
+    if (intent === 'give') {
+      expect(inspectGift(after.snapshot)).toMatchObject({ owner: qing, holder: qing, stones: 900, givenNow: true })
+      expect(after.snapshot.claims).toEqual({})
+      const again = previewGift(after, 'give', 'op:again')
+      expect(await submitGift(session, again)).toMatchObject({ kind: 'rejected', reason: 'forbidden', changes: [] })
+      expect((await submitGift(session, again)).kind).toBe('replay')
+      const afterRefusal = session.query()!
+      expect(afterRefusal.snapshot.world.version).toEqual(after.snapshot.world.version)
+      expect(afterRefusal.snapshot.world.assets).toEqual(after.snapshot.world.assets)
+      expect((await inspectBeforeGift(session)).lost).toEqual(['op:written', 'op:again'])
+    }
+  })
+
+  it('旁观、主动只读及被另一页接管后，不能调用 G05 回退或导入预览', async () => {
+    const { session, reopen } = await fixture()
+    await post(session, 'gift', 'op:written')
+    const other = await reopen()
+    const blocked = async (s: Session) => {
+      const rollback = vi.spyOn(s, 'previewRollback')
+      const importing = vi.spyOn(s, 'previewImport')
+      await expect(inspectBeforeGift(s)).rejects.toThrow('not-writer')
+      await expect(previewReset(s)).rejects.toThrow('not-writer')
+      expect(rollback).not.toHaveBeenCalled()
+      expect(importing).not.toHaveBeenCalled()
+    }
+    await blocked(other)
+    await other.takeOver()
+    expect(session.mode).toBe('writer') // stale until refresh
+    await blocked(session)
+    expect(session.mode).toBe('observer')
+    await other.readOnly()
+    await blocked(other)
+  })
+
+  it('取消不推进编号，旧私财版本和缺少私财观察都不能交割', async () => {
+    const { session } = await fixture()
+    const before = session.query()!
+    const discarded = previewGift(before, 'gift')
+    expect(previewGift(before, 'gift')).toEqual(discarded)
+    expect(await session.refresh()).toEqual(before)
+    const missing = { ...discarded.expectedSources }
+    delete missing[purse]
+    expect(() => submitGift(session, { ...discarded, expectedSources: missing })).toThrow('incomplete-sources')
+    const wrong = { ...discarded.expectedSources, [purse]: '0' }
+    expect((await submitGift(session, { ...discarded, expectedSources: wrong })).reason).toBe('source-changed')
+    expect(session.query()!.snapshot.world.assets).toEqual(before.snapshot.world.assets)
+    expect(session.query()!.snapshot.claims).toEqual({})
+    const active = previewGift(session.query()!, 'gift')
+    expect(active.command.operation).not.toBe(discarded.command.operation)
+    expect((await submitGift(session, active)).kind).toBe('committed')
+  })
+
+  it('伪造钱袋、药庐拆批和起行凭据均不能载入', async () => {
+    const { session } = await fixture()
+    await post(session, 'gift', 'op:written')
+    const snapshot = session.query()!.snapshot
+    for (const subject of [purse, grant, deposit]) {
+      const world = readWorld({ ...snapshot.world, assets: snapshot.world.assets.map(a => a.subject === subject
+        ? { ...a, quantity: { unit: 'micro', value: '1' } } : a) })
+      expect(() => giftDomain.validate({ ...snapshot, world })).toThrow('quantity.value')
+    }
+    const edited = JSON.parse(JSON.stringify(snapshot))
+    edited.domain.history.at(-1).verdict.source.id = '伪造初资'
+    expect(() => giftDomain.validate(edited)).toThrow()
+    const dropped = JSON.parse(JSON.stringify(snapshot))
+    dropped.world.receipts.at(-1).result.changes.pop()
+    expect(() => giftDomain.validate(dropped)).toThrow('invalid-operation')
   })
 })

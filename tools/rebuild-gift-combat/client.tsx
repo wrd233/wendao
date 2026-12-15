@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { Session } from '../../src/rebuild/runtime'
-import { CombatFeature, validBookmark, type CombatBookmark } from '../../src/rebuild/features/combat'
+import { CombatFeature, type CombatBookmark } from '../../src/rebuild/features/combat'
 import { GiftFeature } from '../../src/rebuild/features/gift'
-import { openBookmarks, saveBookmark } from './bookmark'
+import { openBookmarks, readCombatArchive, saveBookmark } from './bookmark'
 import './shell.css'
 
 function readArchive(session: Session) {
@@ -11,7 +11,7 @@ function readArchive(session: Session) {
   const { snapshot, pointer, branch } = view
   return {
     pointer, branch, mode: session.mode, version: snapshot.world.version.value,
-    mark: validBookmark(snapshot.domain) ? snapshot.domain : null,
+    ...readCombatArchive(snapshot),
   }
 }
 
@@ -79,7 +79,8 @@ function CombatScroll({ active }: { active: boolean }) {
   return <div className="duo-combat" data-archive="" data-pointer={archive.pointer} data-branch={archive.branch}
     data-mode={archive.mode} data-version={archive.version}>
     <div className="duo-stage">
-      <CombatFeature active={active} bookmark={recovered} onBookmark={save} readOnly={observer || problem} />
+      <CombatFeature active={active} bookmark={recovered} reports={archive.reports}
+        onBookmark={save} readOnly={observer || problem} />
     </div>
     <div className="duo-status">
       <span role="status">
@@ -93,7 +94,7 @@ function CombatScroll({ active }: { active: boolean }) {
   </div>
 }
 
-const titles = { gift: '候潮与清玄', combat: '同敌再战' }
+const titles = { gift: '候潮与清玄', combat: '寒潭再战' }
 type Tab = keyof typeof titles
 const tabs: Tab[] = ['gift', 'combat']
 
