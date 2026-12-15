@@ -2,9 +2,9 @@ import type { Command, OperationId } from '../../game/contracts'
 import { cancelMigration, previewMigration, type MigrationPreview } from '../../game/migration'
 import { create, open, type Preview, type Session, type Snapshot, type View } from '../runtime'
 import { encodeSave, ensure, equal } from '../storage'
-import { grandDomain, grandOrder, grandWorld, initialGrand, inspectGrand, previewGift, unopened } from './grandCore'
+import { arenaChallenge, grandDomain, grandOrder, grandWorld, initialGrand, inspectGrand, previewGift, unopened } from './grandCore'
 import { checkedOriginal, confirmed, sealed } from './grandMigration'
-import type { GiftPreview, GrandAction, GrandState } from './grand'
+import type { ArenaChallenge, ArenaPurpose, GiftPreview, GrandAction, GrandState } from './grand'
 
 type Witness = Pick<View, 'branch' | 'pointer' | 'epoch'>
 type Attempt = { branch: string; command: Command; expectedSources: Record<string, string> }
@@ -30,6 +30,7 @@ export class GrandDesk {
   private listeners = new Set<() => void>()
   private gifts = new WeakMap<GiftPreview, GiftPreview>()
   private imports = new WeakMap<MigrationPreview, Witness | null>()
+  private battle: { challenge: ArenaChallenge; seen: Witness; sources: Record<string, string> } | null = null
   private rollback: Preview | null = null
   private unresolved: Attempt | null = null
   private dirty = false
@@ -53,6 +54,7 @@ export class GrandDesk {
   }
   close() {
     this.closed = true
+    this.battle = null
     this.listeners.clear()
     this.channel?.close()
     this.port.close()
@@ -67,6 +69,21 @@ export class GrandDesk {
   private publish(state: GrandState) {
     this.state = state
     for (const fn of this.listeners) fn()
+  }
+
+  // An unsubmitted scene never advances the head. A branch change, another
+  // command or takeover invalidates the opening, even with identical stats.
+  challenge(purpose: ArenaPurpose): ArenaChallenge {
+    const { pending, uncertain } = this.state
+    const view = this.port.query()
+    ensure(!this.closed && view && !pending && !uncertain && this.port.mode === 'writer', notWriter)
+    ensure(equal(witness(view), witness(this.state.view)), stale)
+    const challenge = arenaChallenge(view.snapshot, purpose, op(), Date.now())
+    this.battle = { challenge, seen: witness(view)!, sources: { ...view.snapshot.sources } }
+    return challenge
+  }
+  cancelArena(challenge: ArenaChallenge) {
+    if (this.battle?.challenge === challenge) this.battle = null
   }
 
   preview(action: 'gift' | 'carry' | 'give'): GiftPreview {
@@ -132,6 +149,7 @@ export class GrandDesk {
     const fork = await this.port.restore(offer)
     ensure(fork.branch !== view.branch && fork.forkedFrom === view.pointer &&
       equal(fork.snapshot, offer.target.snapshot), '分支回读不符')
+    this.battle = null
     this.gifts = new WeakMap()
     this.imports = new WeakMap()
     this.cancelRollback()
@@ -185,6 +203,13 @@ export class GrandDesk {
       ensure(this.unresolved, '没有待查回执')
       return this.unresolved
     }
+    if (a.kind === 'arena') {
+      const held = this.battle
+      ensure(held && held.challenge === a.challenge && equal(held.seen, witness(view)), stale)
+      this.cancelArena(a.challenge)
+      const command = grandOrder(view.snapshot, a, a.challenge.id, Math.max(a.challenge.openedWall, Date.now()))
+      return { command, branch: held.seen.branch, expectedSources: held.sources }
+    }
     if (a.kind === 'confirm') {
       const saved = this.gifts.get(a.preview)
       this.cancel(a.preview)
@@ -201,7 +226,7 @@ export class GrandDesk {
     if (a.kind === 'gift' && ['gift', 'carry', 'give'].includes(a.action)) throw Error('此笔不可逆，请先预览。')
     switch (a.kind) {
       case 'activities': case 'advance': case 'combat': case 'exercise': case 'field': case 'gift':
-      case 'personal': case 'production': case 'resume': case 'theme': case 'voyage':
+      case 'forge': case 'personal': case 'production': case 'resume': case 'theme': case 'voyage':
         return { command: grandOrder(view.snapshot, a, op(), Date.now()), branch: view.branch, expectedSources: view.snapshot.sources }
       default: throw Error('未知落笔')
     }

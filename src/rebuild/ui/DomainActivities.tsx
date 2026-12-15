@@ -141,10 +141,26 @@ function Market({ game, canWrite, run }: SceneProps) {
   </>
 }
 
+// The book's market and the cave's market share one component, one stock
+// and the very same restriction on trading before opening the cave.
+function unlocked(game: SceneProps['game']) {
+  return game.personal.self.growth.r >= 2 && !personalPaused(game)
+}
+
+export function DomainMarket(props: SceneProps) {
+  const open = unlocked(props.game)
+  return <>
+    <Heading mark="物篇 · 三地价目" title="市坊" />
+    {!open && <Acts><Action primary name="market-cultivation" onClick={() => props.go('cultivation')}>先安定破境 · 筑基开府</Action></Acts>}
+    <Market {...props} canWrite={props.canWrite && open} />
+    <p className="lj-quiet">{props.game.activities.note}</p>
+  </>
+}
+
 export function DomainCave(props: SceneProps) {
   const { game, canWrite, go } = props
   const [room, visit] = useState<typeof rooms[number]>('炉田')
-  const open = game.personal.self.growth.r >= 2 && !personalPaused(game)
+  const open = unlocked(game)
   const Section = { 炉田: Spring, 阵盘: Board, 百艺: Furnace, 市坊: Market }[room]
   return <>
     <Heading mark="六股灵泉 · 水只走一处" title="洞府" />

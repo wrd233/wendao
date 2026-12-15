@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { copyFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { availableParallelism } from 'node:os';
 import { buildR10, startPreview, temporary } from './server.mjs';
 import { runCase } from './probe.mjs';
 import { evidence } from './evidence.mjs';
 import { journey } from './journeys.mjs';
+import { loadDomains } from '../rebuild-arena/server.mjs';
 
 const require = createRequire(import.meta.url);
 const dir = await temporary('evidence');
@@ -37,6 +37,9 @@ async function boundaries(build, url) {
 let preview;
 try {
   const build = await buildR10({ auditDefault: true });
+  // Never import game internals in the browser. A separate, no-DOM Node
+  // process context verifies each untrusted packet the UI lets us download.
+  const domains = await loadDomains();
   await copyFile(build.graphPath, join(dir, 'graph.json'));
   preview = await startPreview(build);
   console.log('独立生产预览：' + preview.url + '（结束自动关闭）');
@@ -52,13 +55,12 @@ try {
     { name: 'narrow', width: 320, height: 568, touch: true, reduced: true },
     { name: 'landscape', width: 844, height: 390, touch: true, reduced: true },
   ];
-  // Use disjoint profiles. Wait for the whole batch to close before
-  // shutting down the loopback preview, even after a failure.
-  const parallel = availableParallelism() >= 8 ? 4 : 2;
-  for (let i = 0; i < cases.length; i += parallel) {
-    const batch = cases.slice(i, i + parallel);
+  // A second live Canvas, unrelated profiles starting up and the driver's
+  // concurrent screenshots all affect rAF. Keep each benchmark independent;
+  // the two reduced-motion layout probes can share the remaining time.
+  for (const batch of [[cases[0]], [cases[1]], cases.slice(2)]) {
     const results = await Promise.allSettled(batch.map(options =>
-      runCase(chromium, preview.url, dir, report, options, journey)));
+      runCase(chromium, preview.url, dir, report, options, probe => journey(probe, domains))));
     const failed = results.find(result => result.status === 'rejected');
     if (failed) throw failed.reason;
   }
@@ -66,7 +68,12 @@ try {
   assert(report.cases.every(c => c.passed && c.takeover?.unchanged && c.forks.length === 5 &&
     c.offline?.noExtraPost && c.rollback?.originalRetained && c.migrations.length === 3 &&
     c.heaven?.noDuplicateSpend && c.heaven.crossing?.steps === 9 &&
-    c.commerce?.balanceSeparated && c.returnedTo >= 4));
+    c.commerce?.balanceSeparated && c.returnedTo >= 4 && c.navigation?.labels.length === 7 &&
+    c.rollback.v20CancelledWithoutWriting && !c.storageViolations.length));
+  for (const c of report.cases.filter(c => ['desktop', 'phone'].includes(c.name))) {
+    assert(c.arena?.tower.restored && c.arena.frost.restored && c.arena.trial.writes === 0);
+    assert(c.workshop?.wash.persisted && c.workshop.mark.persisted);
+  }
   report.summary = report.cases.map(c => {
     const controls = c.views.flatMap(v => v.controls);
     return {

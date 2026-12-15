@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactNode } from 'react'
+import type { ComponentPropsWithoutRef, KeyboardEvent, ReactNode } from 'react'
 import type { Path } from '../../game/relationships'
 
 export const destinations = [
@@ -11,7 +11,7 @@ export const destinations = [
 ] as const
 export type Destination = typeof destinations[number][0]
 export type Page = Destination | 'play' | 'win' | 'cultivation' | 'tower' | 'sect' | 'world' |
-  'heaven' | 'rebirth' | 'field' | 'chronicle'
+  'heaven' | 'rebirth' | 'field' | 'chronicle' | 'gear' | 'market'
 export type Frame = Readonly<{ page: Page; trace: number; late: boolean; inheritance: Path }>
 
 export function first(page: Page): Frame {
@@ -35,8 +35,8 @@ export function Action({ name, primary, className = '', ...props }: ActionProps)
     className={(primary ? 'lj-ink ' : '') + className} {...props} />
 }
 
-// Keep the R2 destinations auditable; the main trail also has a complete,
-// text-first directory on the seal for readers who cannot swipe the rail.
+// The full directory stays available under 行至. The seven primary routes
+// are stable across lives, including when a subchapter is bookmarked.
 const [home, fight, cave, friend, book, mirror] = destinations
 const trail = [
   home,
@@ -58,22 +58,81 @@ export function places(lujin: boolean) {
   return trail.filter(([id]) => lujin || id !== 'field')
 }
 
-export function Waypoints({ page, lujin = false }: { page: Page; lujin?: boolean }) {
-  const rail = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const nav = rail.current
-    const target = nav?.querySelector<HTMLElement>('[aria-current]')
-    if (nav && target) nav.scrollLeft = target.offsetLeft + (target.offsetWidth - nav.clientWidth) / 2
-  }, [page])
+export const mainRoads = ['home', 'cultivation', 'cave', 'tower', 'book', 'sect', 'chronicle'] as const
+type Road = typeof mainRoads[number]
 
-  return <nav className="lj-ways" aria-label="行至" ref={rail} data-local-scroll="">
-    {places(lujin).map(([id, label, path]) =>
-      <Action name={'nav-' + id} key={id} aria-label={label} aria-current={group(page) === id ? 'page' : undefined}>
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d={path} /></svg>
-        <span>{label}</span>
-      </Action>
-    )}
-  </nav>
+export function mainRoad(page: Page): Road {
+  switch (page) {
+    case 'mirror': case 'rebirth': case 'heaven': return 'cultivation'
+    case 'field': return 'cave'
+    case 'fight': case 'play': case 'win': return 'tower'
+    case 'gear': case 'market': return 'book'
+    case 'friend': case 'world': return 'sect'
+    default: return page
+  }
+}
+
+type Turn = readonly [Page, string]
+
+function turns(page: Page, lujin: boolean): Turn[] {
+  switch (mainRoad(page)) {
+    case 'cultivation': return lujin
+      ? [['cultivation', '修炼'], ['mirror', '因果镜'], ['rebirth', '轮回'], ['heaven', '天门']]
+      : [['cultivation', '修炼'], [page === 'mirror' ? 'mirror' : 'rebirth', '因果镜 · 轮回'], ['heaven', '天门']]
+    case 'cave': return lujin ? [['cave', '洞府'], ['field', '芦津炉田']] : []
+    // The tower itself has a single row for all five rooms and the old battle.
+    case 'tower': return page === 'tower' ? [] : [['tower', '塔阁'], ['fight', '寒潭旧战']]
+    case 'sect': return [['sect', '宗门'], ['friend', '故人'], ['world', '九州']]
+    case 'book': return [['book', '候潮'], ['gear', '千器图鉴'], ['market', '市坊']]
+    default: return []
+  }
+}
+
+export function roadAction(id: Page) {
+  return id === 'gear' || id === 'market' ? 'book-' + id :
+    mainRoad(id) === id ? 'within-' + id : 'nav-' + id
+}
+
+function along(event: KeyboardEvent<HTMLElement>) {
+  const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End']
+  if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return
+  const list = Array.from(event.currentTarget.querySelectorAll('button'))
+  const at = list.findIndex(b => b === event.target)
+  if (at < 0) return
+  event.preventDefault()
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? list.length - 1 :
+    (at + (event.key === 'ArrowLeft' ? -1 : 1) + list.length) % list.length
+  list[next].focus()
+}
+
+// The two anchors share one mapping. On the mountain the trail lives under
+// the painting; the current chapter's short list belongs to the reading pane.
+export function Waypoints({ page, lujin = false, area = 'both' }: {
+  page: Page; lujin?: boolean; area?: 'main' | 'chapter' | 'both'
+}) {
+  const road = mainRoad(page)
+  const chosen = group(page)
+  const nearby = turns(page, lujin)
+  return <>
+    {area !== 'main' && nearby.length > 0 && <nav className="g20-roads" aria-label="本章去处" onKeyDown={along}>
+      {nearby.map(([id, label]) => <Action name={roadAction(id)} key={id}
+        aria-current={id === chosen && chosen !== road ? 'page' : undefined} aria-pressed={id === chosen}>
+        {label}
+      </Action>)}
+    </nav>}
+    {area !== 'chapter' && <nav className="lj-ways" aria-label="行至" onKeyDown={along}>
+      {mainRoads.map((id, i) => {
+        const entry = trail.find(([key]) => key === id)!
+        const label = id === 'sect' ? '人间' : entry[1]
+        return <Action name={'nav-' + id} key={id} aria-label={label} aria-keyshortcuts={'Alt+' + (i + 1)}
+          title={label + ' · Alt+' + (i + 1)}
+          aria-current={road === id ? chosen === id ? 'page' : 'location' : undefined}>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d={entry[2]} /></svg>
+          <span>{label}</span>
+        </Action>
+      })}
+    </nav>}
+  </>
 }
 
 export function Line({ label, value, action }: { label: string; value: ReactNode; action?: string }) {

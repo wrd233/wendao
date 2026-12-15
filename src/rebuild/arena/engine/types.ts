@@ -12,7 +12,10 @@ export type ArenaConfig = {
   floor: number; form: ArenaForm; stance: '甲' | '乙'
   mode?: ArenaMode; art?: ArenaArt
   attack?: number; body?: number; magicPower?: number; frequency?: number
+  /** G2: Q is unavailable before 筑基. Absence preserves the G18 trial format. */
+  tactics?: boolean
 }
+export type ArenaLoadout = Required<Omit<ArenaConfig, 'tactics'>> & Pick<ArenaConfig, 'tactics'>
 export type ArenaInput =
   | ({ type: 'move' | 'point' | 'aim' } & Point)
   | { type: 'dash' | 'guard' | 'q' | 'art' }
@@ -61,7 +64,7 @@ export type PendingQ = {
   pulse: number; touched: number[]
 }
 export type ArenaState = {
-  config: Required<ArenaConfig>
+  config: ArenaLoadout
   floor: ReturnType<typeof towerFloor>; forecast: ReturnType<typeof towerForecast>
   tick: number; mode: ArenaMode; art: ArenaArt; hold: HoldUntil
   status: 'running' | 'win' | 'lose' | 'timeout'

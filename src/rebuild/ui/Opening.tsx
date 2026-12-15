@@ -55,10 +55,10 @@ const samples = [
   ['summit', 'V21 · 大乘圆满', '另配二代空核、铭器归云，只供演练，非旧档补发'],
 ] as const
 
-type Props = { desk: Desk; state: SeenWorld; back?: () => void }
+type Props = { desk: Desk; state: SeenWorld; back?: () => void; importing?: boolean }
 
-export function Opening({ desk, state, back }: Props) {
-  const [transfer, setTransfer] = useState(false)
+export function Opening({ desk, state, back, importing = false }: Props) {
+  const [transfer, setTransfer] = useState(importing)
   const [offer, setOffer] = useState<MigrationPreview | null>(null)
   const [summit, setSummit] = useState(false)
   const [message, setMessage] = useState('')
@@ -97,6 +97,7 @@ export function Opening({ desk, state, back }: Props) {
   function leave() {
     if (working || state.pending) return
     if (transfer) {
+      if (importing && back) return back()
       setOffer(null)
       setTransfer(false)
       setMessage('已取消试迁，原卷与存档均未变化。')

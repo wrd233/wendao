@@ -1,0 +1,35 @@
+.g20-atlas { container-type: inline-size; margin: .85rem 0; }
+.g20-atlas .g20-atlas-head, .g20-beats div {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: .32rem; color: var(--quiet); font-size: .9rem; margin-bottom: .45rem;
+}
+.g20-atlas-head b, .g20-beats b { color: var(--gold); font: 600 1.06rem/1.5 var(--kai); }
+.g20-zones { display: grid; gap: 4px; grid-template-columns: repeat(7,minmax(0,1fr)); }
+.lujin .g20-atlas .g20-zones button { padding: 4px 0; font-size: .87rem; letter-spacing: 0; }
+.g20-zones small, .g20-trial small { display: block; line-height: 1.3; font: .78rem/1.3 var(--song); }
+.g20-zones button[aria-pressed="true"] small { color: var(--gold); }
+.g20-landmark {
+  isolation: isolate; position: relative; margin: .7rem 0; padding: .55rem 6px;
+  background: linear-gradient(100deg,var(--wash),transparent); border-block: var(--hairline);
+}
+.g20-landmark svg { position: absolute; z-index: -1; inset: auto 0 0 auto; width: 63%; pointer-events: none; }
+.g20-landmark small, .g20-landmark span { color: var(--quiet); font-size: .88rem; }
+.lujin .g20-landmark h2 { margin: .13rem 0; font: 600 1.29rem/1.5 var(--kai); }
+.g20-pick, .g20-trial { display: flex; gap: 6px; flex-wrap: wrap; align-items: stretch; }
+.g20-pick { margin-bottom: .45rem; }
+.g20-pick label { color: var(--quiet); display: flex; align-items: center; gap: .5rem; }
+.g20-pick input { width: 5.4rem; text-align: center; }
+.g20-pick button, .g20-beats button { flex: 1; }
+.g20-trial select, .g20-trial button { flex: 1 1 auto; padding-inline: 5px; }
+.g20-trial button { line-height: 1.15; }
+.g20-beats { margin-top: .8rem; }
+.g20-beats ol { list-style: none; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); padding: 0; gap: 3px; margin: .4rem 0; }
+.g20-beats li { border-top: 2px solid var(--ornament); background: var(--wash); padding: 4px 0; text-align: center; }
+.g20-beats li[data-change="true"] { color: var(--gold); border-color: currentColor; }
+.g20-beats small { color: var(--quiet); font-size: .72rem; }
+.g20-leaders { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap: 6px; }
+@container (width < 335px) or (width < 20rem) {
+  .g20-zones { grid-template-columns: repeat(auto-fit,minmax(max(44px,3rem),1fr)); }
+  .g20-pick input { width: min(5rem,100%); }
+  .g20-beats small { display: block; }
+}

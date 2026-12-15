@@ -73,10 +73,10 @@ export function actActivities(game: Grand, order: ActivitiesAction, operation: O
   return { ...game, personal: body(game.personal, growth), activities, latest: activities.note }
 }
 
-export function advanceActivities(game: Grand, elapsedMs: number, workMs = elapsedMs): Grand {
+export function advanceActivities(game: Grand, elapsedMs: number, workMs = elapsedMs, fighting = false): Grand {
   ensure(Number.isSafeInteger(elapsedMs) && elapsedMs >= 0 && Number.isSafeInteger(workMs) &&
     workMs >= 0 && workMs <= elapsedMs, '天地工时不符')
   const { a, growth } = settleCommerce(game.activities, game.personal.self.growth, game.time, elapsedMs)
-  const result = patrol(a.tower, growth, elapsedMs, workMs)
+  const result = patrol(a.tower, growth, elapsedMs, workMs, fighting)
   return { ...game, activities: { ...a, tower: result.tower }, personal: body(game.personal, result.growth) }
 }

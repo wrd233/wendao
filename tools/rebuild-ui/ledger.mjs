@@ -94,6 +94,7 @@ function crossCheck(domain, assets) {
     else lots.delete(leg.subject);
   }
   assert.equal(lots.size, assets.length);
+  const stocks = new Map();
   let stones = 0n, herbs = 0n, pills = 0n, fruit = 0n, source = 0n;
   for (const a of assets) {
     const current = lots.get(a.subject);
@@ -110,6 +111,7 @@ function crossCheck(domain, assets) {
       stones += free / 1000000n;
     }
     if (m.unit !== 'piece') continue;
+    if (owner === domain.actor) stocks.set(m.name, (stocks.get(m.name) ?? 0n) + free);
     if (site === '随身' && m.name === '灵石' && m.nature === '通货') stones += free;
     if (site === '山居药库' && m.name === '青灵草' && m.nature === '普通') herbs += free;
     if (site === '山居药库' && m.name === '聚气丹') pills += free;
@@ -129,13 +131,17 @@ function crossCheck(domain, assets) {
   assert.equal(Number(wall.elapsed.value) + controlledMs, domain.time);
   assert.equal(Number(attention.settledAt.value), domain.time);
   assert.equal(JSON.parse(domain.voyage).body.nowMs, domain.time);
-  const { sale, sect } = JSON.parse(domain.activities);
-  return { realmIndex: self.growth.r, sale, grant: sect.requests.founder ?? null,
+  const { sale, sect, tower } = JSON.parse(domain.activities);
+  const { cleared, peak, status } = tower.frontier;
+  const arena = domain.arena && JSON.parse(domain.arena);
+  const frontier = { cleared, peak, status, merit: arena?.merit ?? 0, last: arena?.last?.id ?? null };
+  const stock = Object.fromEntries([...stocks].map(([name, n]) => [name, String(n)]));
+  return { realmIndex: self.growth.r, frontier, stock, sale, grant: sect.requests.founder ?? null,
     floor: sky.floor, rank: sky.rank, trial: trial && { status: trial.status, steps: trial.steps.length,
     spent: trial.spent, hp: trial.hp, remaining: trial.remaining } };
 }
 
-export async function inspect(page, pointer) {
+export async function inspect(page, pointer, review) {
   const raw = await page.evaluate(readBlocks, { database, pointer });
   if (!raw) return null;
   const { head, records, debits, indexes, facts, sizes, wire } = JSON.parse(raw);
@@ -193,6 +199,9 @@ export async function inspect(page, pointer) {
   }
   assert(domain.start !== 'lujin' || sword, '芦津剑未进入共享账本');
   const original = archive(wire, links, domain);
+  // Review the exact same immutable, checksummed publication. The callback
+  // runs in Node on the deserialized copy and cannot touch the live session.
+  if (review) review({ domain, assets, receipts, facts, checksum, claims });
   return {
     ...links, ...crossCheck(domain, assets), checksum, frames: sizes[0], archives: sizes.at(-1),
     epoch: head.epoch, writer: head.owner, version: String(version), receipts: receipts.length,

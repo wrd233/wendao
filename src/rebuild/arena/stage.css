@@ -100,12 +100,18 @@
   background: #7932278c;
   letter-spacing: .08em;
 }
+.ar-stage[data-battle=real] .ar-brand span {
+  color: #ffde98;
+  background: #72552a70;
+  border-color: #e3b65bba;
+}
 .ar-status, .ar-section span, .ar-notes span, .ar-intro span {
   color: var(--ar-wash);
   font-size: 13px;
 }
 .ar-tools { margin-left: auto; gap: 7px; }
 .ar-tools button { color: var(--ar-wash); padding: 0 8px; }
+.ar-tools [data-action=exit] { color: var(--ar-brass); }
 .ar-tools svg { width: 20px; height: 20px; }
 .ar-scene {
   grid-area: scene;
@@ -119,12 +125,12 @@
 }
 .ar-health {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   padding: 0 18px;
   gap: 21px;
 }
-.ar-health > div:not(.ar-time) { display: grid; gap: 5px; }
+.ar-health > div:not(.ar-time) { display: grid; gap: 5px; grid-template-columns: minmax(0, 1fr); }
 .ar-health > div > div {
   display: flex;
   align-items: baseline;
@@ -133,8 +139,13 @@
   font-size: 14px;
   line-height: 1.4;
 }
-.ar-health strong { font: 600 16px/1.3 var(--ar-serif); }
-.ar-health span { color: var(--ar-wash); }
+.ar-health strong {
+  font: 600 16px/1.3 var(--ar-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ar-health span { color: var(--ar-wash); white-space: nowrap; }
 .ar-health meter {
   --ar-tonic: var(--ar-jade);
   display: block;
@@ -222,6 +233,28 @@
   border-radius: 4px;
 }
 .ar-gear { grid-area: gear; }
+.ar-kit > strong {
+  display: block;
+  color: var(--ar-paper);
+  font: 600 19px/1.5 var(--ar-serif);
+  margin: 14px 0 10px;
+}
+.ar-kit dl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  border-block: 1px solid var(--ar-rule);
+  padding: 10px 0;
+}
+.ar-kit dt { color: var(--ar-wash); font-size: 13px; }
+.ar-kit dd { color: var(--ar-jade); font: 600 15px/1.5 var(--ar-serif); margin: 0; }
+.ar-kit [data-value=arena-receipt] {
+  font: 600 15px/1.6 var(--ar-serif);
+  color: #f6d892;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
 .ar-choices { grid-area: choices; }
 .ar-section { justify-content: space-between; gap: 6px; }
 .ar-section h2, .ar-leaf h2 { font-size: 18px; font-weight: 600; color: var(--ar-brass); }
@@ -352,9 +385,9 @@
   color: var(--ar-wash);
   padding: 0 8px;
 }
-.ar-run button:first-child { min-width: 46px; }
-.ar-run button:first-child span { display: none; }
-.ar-run button:nth-child(2) { flex: 1; min-width: 107px; color: var(--ar-jade); background: #26544c71; }
+.ar-run [data-action=restart] { min-width: 46px; }
+.ar-run [data-action=restart] span { display: none; }
+.ar-run [data-action=mode] { flex: 1; min-width: 107px; color: var(--ar-jade); background: #26544c71; }
 .ar-run button.ar-play {
   flex: 1.24;
   color: #282116;
@@ -394,12 +427,32 @@
   .ar-gear .ar-grid { grid-template-columns: 1.1fr 1fr 1fr 1.2fr; }
   .ar-grid, .ar-choices .ar-grid { gap: 7px; margin: 0; }
   .ar-gear .ar-section, .ar-choices .ar-section, .ar-notes { display: none; }
+  .ar-kit {
+    display: grid;
+    align-content: center;
+    align-items: baseline;
+    gap: 3px 12px;
+    grid-template-columns: 1fr auto;
+    min-height: 54px;
+  }
+  .ar-kit .ar-section { display: flex; justify-content: flex-start; gap: 11px; }
+  .ar-kit .ar-section h2, .ar-kit > strong { margin: 0; font-size: 15px; }
+  .ar-kit dl, .ar-kit [data-value=arena-receipt] {
+    padding: 0;
+    grid-column: 1 / -1;
+    margin: 0;
+    border: 0;
+    font-size: 14px;
+  }
+  .ar-kit dl > div { display: flex; gap: 4px; align-items: center; }
+  .ar-kit dd { font-size: 14px; }
+  .ar-kit:has([data-value=arena-receipt]) dl { display: none; }
   .ar-grid .ar-choice :is(select, input) { height: 53px; padding-top: 16px; font-size: 15px; }
   .ar-choice > span { top: 1px; }
   .ar-skills button:not(.ar-stick) { height: 72px; }
   .ar-skills .ar-stick { width: 68px; height: 68px; }
   .ar-run button { min-height: 48px; }
-  .ar-run button:first-child span { display: initial; }
+  .ar-run [data-action=restart] span { display: initial; }
   .ar-book { padding-bottom: 6px; }
   .ar-book .ar-section { margin-bottom: 1px; gap: 12px; }
   .ar-intro { padding: 0; }
@@ -408,12 +461,19 @@
 }
 @container arena-stage (max-width: 590px) {
   .ar-shell { width: calc(100% - 24px); padding-bottom: max(9px, env(safe-area-inset-bottom)); gap: 8px; }
-  .ar-head { gap: 8px; }
+  .ar-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    gap: 0 3px;
+    padding-block: 3px;
+  }
   .ar-brand { gap: 7px; }
-  .ar-brand h1 { font-size: 21px; }
-  .ar-brand svg { width: 30px; }
-  .ar-status, .ar-skills kbd { display: none; }
-  .ar-tools { gap: 0; }
+  .ar-brand h1 { font-size: 19px; }
+  .ar-brand span { padding-block: 0; font-size: 13px; }
+  .ar-brand svg, .ar-skills kbd { display: none; }
+  .ar-status { font-size: 12px; }
+  .ar-tools { gap: 0; grid-area: 1 / 2 / -1 / 3; }
   .ar-scene { grid-template-rows: 43px auto 34px; }
   .ar-health { gap: 7px; padding: 0 9px; }
   .ar-time { min-width: 49px; font-size: 15px; }
@@ -434,11 +494,88 @@
   .ar-records li { padding: 5px 0; }
 }
 @container arena-stage (max-width: 360px) {
-  .ar-brand svg, .ar-run button:first-child span { display: none; }
+  .ar-run [data-action=restart] span { display: none; }
+  .ar-kit .ar-section h2, .ar-kit > strong, .ar-kit dd { font-size: 13px; }
+  .ar-kit .ar-section span, .ar-kit dt { font-size: 12px; }
   .ar-gear .ar-grid { grid-template-columns: 1fr 1fr 1fr 1.36fr; }
   .ar-gear .ar-choice :is(select, input) { padding-left: 4px; padding-right: 13px; font-size: 13px; }
   .ar-health > div > div { font-size: 12px; }
   .ar-cue { font-size: 11px; }
+}
+
+/* On a short phone, the log is still one tap away. Keep play, steering
+   and both defensive skills beside the whole field, not below a scroll. */
+@media (max-height: 690px) {
+  @container arena-stage (max-width: 689px) {
+    .ar-shell {
+      grid-template-rows: 48px auto auto 62px 44px auto 44px;
+      gap: 4px;
+      padding-bottom: 4px;
+    }
+    .ar-head { padding: 0; }
+    .ar-scene { grid-template-rows: 33px auto 28px; }
+    .ar-health > div:not(.ar-time) { gap: 2px; }
+    .ar-kit { min-height: 44px; gap: 0 5px; }
+    .ar-stage[data-battle=real][data-state=ended] .ar-shell { grid-template-rows: 48px auto auto 0 44px auto 44px; }
+    .ar-stage[data-battle=real][data-state=ended] .ar-skills { display: none; }
+    .ar-grid .ar-choice :is(select, input) { height: 44px; }
+    .ar-skills .ar-stick { width: 56px; height: 56px; }
+    .ar-skills button:not(.ar-stick) { height: 61px; gap: 3px; }
+    .ar-sigil { height: 37px; width: 37px; }
+    .ar-run button { min-height: 44px; }
+    .ar-book { padding: 0; border: 0; background: none; }
+    .ar-book .ar-section { border: 0; margin: 0; }
+    .ar-book .ar-lines, .ar-book .ar-intro { display: none; }
+  }
+}
+@media (min-height: 511px) and (max-height: 980px) {
+  @container arena-stage (min-width: 690px) and (max-width: 1070px) {
+    .ar-shell {
+      width: 97%;
+      grid-template-columns: minmax(0, 1fr) clamp(316px, 36cqw, 366px);
+      grid-template-rows: 54px auto auto minmax(0, 1fr) 74px;
+      grid-template-areas: "head head" "scene gear" "scene choices" "scene book" "skills run";
+      gap: 9px 12px;
+    }
+    .ar-scene { grid-template-rows: 45px minmax(0, 1fr) 34px; }
+    .ar-water { width: min(100%, max(368px, 166.667dvh - 435px)); }
+    .ar-gear .ar-grid { grid-template-columns: 1fr 1fr; }
+    .ar-gear .ar-section { display: flex; margin-bottom: 6px; }
+    .ar-kit { display: block; padding: 8px; border: 1px solid var(--ar-rule); }
+    .ar-kit .ar-section { justify-content: space-between; }
+    .ar-kit > strong { margin-bottom: 6px; }
+    .ar-health { gap: 8px; padding: 0 10px; }
+    .ar-health > div > div, .ar-health strong { font-size: 13px; }
+    .ar-cue { font-size: 12px; padding: 0 7px; }
+    .ar-skills { gap: 4px; }
+    .ar-book { overflow: clip; }
+  }
+}
+@media (max-height: 510px) {
+  @container arena-stage (min-width: 690px) {
+    .ar-shell {
+      width: 98%;
+      min-height: 370px;
+      grid-template-columns: minmax(0, 1fr) clamp(328px, 43.2cqw, 410px);
+      grid-template-rows: 46px auto 69px 46px auto minmax(46px, 1fr);
+      grid-template-areas: "head head" "scene gear" "scene skills" "scene run" "scene choices" "scene book";
+      gap: 5px 10px;
+      padding-bottom: 4px;
+    }
+    .ar-scene { grid-template-rows: 39px minmax(0,1fr) 32px; }
+    .ar-health { gap: 7px; padding: 0 10px; }
+    .ar-health > div > div, .ar-health strong { font-size: 13px; }
+    .ar-water { width: min(100%, max(340px, 166.667dvh - 223px)); }
+    .ar-cue { padding: 0 7px; font-size: 12px; }
+    .ar-grid .ar-choice :is(select, input) { height: 48px; padding: 14px 17px 0 7px; font-size: 14px; }
+    .ar-choice > :is(i, svg) { right: 3px; }
+    .ar-run button { min-height: 44px; }
+    .ar-book { padding: 0 8px; overflow: clip; }
+    .ar-book .ar-section { margin: 0; }
+    .ar-book .ar-intro { display: none; }
+    .ar-stage[data-battle=real][data-state=ended] .ar-shell { grid-template-rows: 46px auto 0 46px auto minmax(46px, 1fr); }
+    .ar-stage[data-battle=real][data-state=ended] .ar-skills { display: none; }
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ar-stage *, .ar-stage *::before, .ar-stage *::after { animation: none; transition: none; }

@@ -1,15 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ms } from '../../game/contracts'
 import { qing } from '../../game/relationships'
-import { openGrand, type Grand, type GrandAction } from '../app/grand'
+import { arenaStatus, openGrand, type Grand, type GrandAction } from '../app/grand'
 import { nextBoundary } from '../app/clock'
 import { fieldView } from '../app/clockField'
 import { personalView } from '../app/personal'
 import { hash } from '../storage'
 import type { View } from '../runtime'
 import { PageGate, canWrite, phase, purseNote, type Approval, type Reading } from './demo'
-import { Action, Acts, Heading, Waypoints, first, places, type Frame, type Page } from './controls'
+import { Action, Acts, Heading, Waypoints, first, mainRoads, places, type Frame, type Page } from './controls'
 import { fieldStops, iceMarks, nameOf, nextDelay, rematch, seconds } from './evening'
 import { Chapter } from './Chapters'
 import { Scenery } from './Scenery'
@@ -17,12 +17,17 @@ import { Sheet, type Paper } from './Sheet'
 import { Opening, downloadBytes } from './Opening'
 import { Summit, destination, inscription, plainNews } from './Summit'
 import { DomainPersonal } from './DomainPersonal'
-import { DomainCave, DomainSect, DomainTower } from './DomainActivities'
+import { DomainCave, DomainMarket, DomainSect, DomainTower } from './DomainActivities'
 import { DomainWorld } from './DomainWorld'
 import type { Desk, SceneProps, SeenWorld } from './sceneTypes'
+import { BattleCurtain, FrostGate, practice, type ArenaRoutes, type Engagement } from './BattleCurtain'
+import { Unfold } from './Unfold'
 import '../theme/tokens.css'
 import './ink.css'
 import './grand.css'
+import './crossroads.css'
+
+const G20Gear = lazy(() => import('./G20Gear').then(m => ({ default: m.G20Gear })))
 
 type Trail = { frame: Frame; focus: string; top: number }
 const message = (e: unknown) => e instanceof Error ? e.message : String(e)
@@ -30,11 +35,13 @@ const download = async (desk: Desk) => downloadBytes(await desk.exportRaw(), '�
 
 function priorScene(branch: string, game: Grand): Page {
   const at = window.history.state
+  if (at?.branch === branch && (at.scene === 'gear' || at.scene === 'market')) return at.scene
   const entry = at?.branch === branch && places(game.start === 'lujin').find(([id]) => id === at.scene)
   return entry ? entry[0] : 'home'
 }
 
-function ChapterView({ scene, reading, frame, playing, seek }: {
+function ChapterView({ scene, reading, frame, playing, seek, arena }: {
+  arena: ArenaRoutes
   scene: SceneProps; reading: Reading; frame: Frame; playing: boolean; seek: (step: number) => void
 }) {
   const { game, go } = scene
@@ -42,7 +49,12 @@ function ChapterView({ scene, reading, frame, playing, seek }: {
   const native = () => {
     switch (page) {
       case 'cultivation': case 'heaven': case 'rebirth': return <DomainPersonal scene={page} {...scene} />
-      case 'tower': return <DomainTower {...scene} />
+      case 'tower': return <DomainTower {...scene} {...arena} />
+      case 'gear': return <>
+        <Heading mark="五十四器 · 九套名契 · 十八功法" title="物篇 · 器法" />
+        <Unfold title="千器图鉴" back={() => go('book')}><G20Gear {...scene} /></Unfold>
+      </>
+      case 'market': return <DomainMarket {...scene} />
       case 'sect': return <DomainSect {...scene} />
       case 'cave': return <DomainCave {...scene} />
       case 'world': case 'chronicle': return <DomainWorld page={page} {...scene} />
@@ -53,7 +65,13 @@ function ChapterView({ scene, reading, frame, playing, seek }: {
   }
   if (page === 'home') return <Summit game={game} go={go} />
   const panel = native()
-  if (panel) return <div data-native-scene="">{panel}</div>
+  if (panel) return <>
+    <div data-native-scene="">{panel}</div>
+    {page === 'chronicle' && <Acts>
+      <Action name="receipt">查本卷账本</Action>
+      <Action name="import-old" disabled={!scene.canWrite}>试迁 V20 / V21 旧卷</Action>
+    </Acts>}
+  </>
   if (page === 'mirror' && game.personal.self.growth.r < 5 && !game.evening.gift.settlement) {
     return <>
       <Heading mark="镜中 · 旧约" title="重返元婴" />
@@ -61,15 +79,23 @@ function ChapterView({ scene, reading, frame, playing, seek }: {
       <Acts><Action name="book" primary>查物篇</Action></Acts>
     </>
   }
+  // Until the player reaches the pass, keep the old fight and its
+  // immediate actions ahead of the locked challenge on a small screen.
+  const frost = page === 'fight' && <FrostGate game={game} canWrite={scene.canWrite} enter={arena.enter} />
+  const inReach = frost && arenaStatus(game).cleared >= 49
   return <>
+    {inReach && frost}
     <Chapter frame={frame} reading={reading} playing={playing} seek={seek} />
+    {!inReach && frost}
+    {page === 'win' && game.start === 'lujin' && <Action name="nav-field" className="lj-fold">回芦津炉田 ›</Action>}
+    {page === 'book' && game.start === 'lujin' && <Action name="nav-fight" className="lj-fold">重看寒潭旧战 ›</Action>}
     {page === 'mirror' && <Action name="rebirth" className="lj-fold">查看天命与熟路 ›</Action>}
     {page === 'book' && <Action name="archive" className="lj-fold">查看历世长生录 ›</Action>}
   </>
 }
 
 function MountainView({ desk, state, game, view, restart }: {
-  desk: Desk; state: SeenWorld; game: Grand; view: View; restart: () => void
+  desk: Desk; state: SeenWorld; game: Grand; view: View; restart: (importing?: boolean) => void
 }) {
   const { mode, pending, uncertain, diagnostic } = state
   const { production, combat: { mark, reports }, gift, targets } = game.evening
@@ -83,6 +109,9 @@ function MountainView({ desk, state, game, view, restart }: {
   const world = view.snapshot.world
   const [frame, setFrame] = useState(() => first(priorScene(view.branch, game)))
   const [paper, setPaper] = useState<Paper | null>(null)
+  const [battle, setBattle] = useState<Engagement | null>(null)
+  const battleOrigin = useRef('')
+  const progress = arenaStatus(game)
   const [playing, setPlaying] = useState(false)
   const [still, setStill] = useState(false)
   const [error, setError] = useState('')
@@ -104,7 +133,7 @@ function MountainView({ desk, state, game, view, restart }: {
 
   useLayoutEffect(() => {
     const scroller = local.current
-    if (!scroller || paper) return
+    if (!scroller || paper || battle) return
     const heading = scroller.querySelector('h1')
     if (!heading) return
     document.title = heading.textContent + ' · 问鼎长生录'
@@ -195,6 +224,29 @@ function MountainView({ desk, state, game, view, restart }: {
     return false
   }
 
+  const arena: ArenaRoutes = {
+    enter(purpose) {
+      if (battle || paper || !writable) return
+      setError('')
+      try {
+        const challenge = desk.challenge(purpose)
+        setBattle({ mode: 'real', challenge, seen: { pointer: view.pointer, epoch: view.epoch, branch: view.branch } })
+      } catch (reason) {
+        setError(message(reason))
+        local.current?.scrollTo({ top: 0 })
+      }
+    },
+    onTrial(floor, form, stance) {
+      if (!battle && !paper) setBattle(practice(floor, form, stance))
+    },
+  }
+
+  function leaveArena(sent: boolean) {
+    if (battle?.mode === 'real' && !sent) desk.cancelArena(battle.challenge)
+    landing.current = { focus: battleOrigin.current, top: local.current?.scrollTop ?? 0 }
+    setBattle(null)
+  }
+
   function seek(step: number, autoplay = false, start = '') {
     if (!autoplay) setPlaying(false)
     const style = start ? '迟归' : mark.style
@@ -215,6 +267,10 @@ function MountainView({ desk, state, game, view, restart }: {
   }, [playing, page, mark.step, mark.style, paper, pending, mode, view.pointer])
 
   useEffect(() => {
+    // A foreground switch must neither stale the battle witness nor sign
+    // a single command during a trial. The next real action settles elapsed
+    // wall time at the same authority as every other scene.
+    if (battle) return
     const update = () => {
       if (document.hidden) { setPlaying(false); return }
       const at = Date.now()
@@ -225,7 +281,7 @@ function MountainView({ desk, state, game, view, restart }: {
     }
     document.addEventListener('visibilitychange', update)
     return () => document.removeEventListener('visibilitychange', update)
-  }, [desk])
+  }, [desk, battle])
 
   async function original(rollback: boolean) {
     if (working || pending) return
@@ -250,7 +306,8 @@ function MountainView({ desk, state, game, view, restart }: {
   }
 
   function act(id: string) {
-    if (id.startsWith('nav-') || id.startsWith('jump-')) {
+    if (id === 'book-gear' || id === 'book-market') return go(id === 'book-gear' ? 'gear' : 'market', id)
+    if (id.startsWith('nav-') || id.startsWith('jump-') || id.startsWith('within-')) {
       const target = places(lujin).find(([key]) => id.endsWith('-' + key))
       if (target) go(target[0], id.startsWith('jump-') ? 'directory' : id)
       return
@@ -277,6 +334,7 @@ function MountainView({ desk, state, game, view, restart }: {
       case 'still': return setStill(!still)
       case 'theme': return void submit({ kind: 'theme', theme: game.theme === 'ink' ? 'paper' : 'ink' })
       case 'reset': case 'confirm-reset': return restart()
+      case 'import-old': if (writable) restart(true); return
       case 'original': case 'rollback': return void original(id === 'rollback')
       case 'confirm-rollback':
         if (paper?.kind === 'rollback') void submit({ kind: 'rollback' }, paper.seen)
@@ -320,7 +378,14 @@ function MountainView({ desk, state, game, view, restart }: {
     }
   }
 
-  return <div className={'lujin' + (still ? ' lj-still' : '')}
+  return <>
+    <div className={'lujin' + (still ? ' lj-still' : '')} inert={!!battle}
+    data-cleared={progress.cleared} data-merit={progress.merit} data-arena-id={progress.last?.id ?? ''}
+    data-arena-status={progress.last?.status ?? ''}
+    onClickCapture={event => {
+      const source = (event.target as Element).closest<HTMLButtonElement>('button[data-action]')
+      if (source) battleOrigin.current = source.dataset.action ?? ''
+    }}
     data-page={page} data-scene={page} data-start={game.start} data-theme={game.theme} data-busy={pending || working}
     data-phase={phase(reading, error)} data-mode={mode} data-pointer={view.pointer} data-branch={view.branch} data-epoch={view.epoch}
     data-version={world.version.value} data-world={world.world} data-receipts={world.receipts.length}
@@ -335,6 +400,11 @@ function MountainView({ desk, state, game, view, restart }: {
       act(button.dataset.action)
     }}
     onKeyDown={event => {
+      if (event.altKey && !event.ctrlKey && !event.metaKey && !paper && !event.repeat &&
+        !(event.target as Element).closest('input,select,textarea,[contenteditable=true]')) {
+        const road = mainRoads[Number(event.code.replace(/^Digit/, '')) - 1]
+        if (road) { event.preventDefault(); return go(road, 'nav-' + road) }
+      }
       if (event.key === 'Escape' && !paper && !event.defaultPrevented) { event.preventDefault(); back() }
       if ((event.key === 'Enter' || event.key === ' ') && event.repeat) event.preventDefault()
       const id = (event.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action
@@ -348,7 +418,7 @@ function MountainView({ desk, state, game, view, restart }: {
     }}>
     <Scenery frame={frame} secondLife={person.life > 1} inSheath={gift.holder === qing}
       identity={'沈砚 · ' + person.realm} life={inscription(game)} rank={g.r} holes={g.opened.length}
-      tower={game.activities.tower.frontier.cleared} destination={destination(game)}
+      tower={progress.cleared} destination={destination(game)}
       legacy={!!game.migration} upper={g.r === 11} current={page === 'play' ? report.events[mark.step - 1] : undefined} />
     <section className="lj-paper" aria-label="问鼎长生录">
       <div className="lj-rail">
@@ -363,7 +433,8 @@ function MountainView({ desk, state, game, view, restart }: {
           <p className="r10-return" data-value="homecoming" role="status">
             {plainNews(game.summary)}
           </p>}
-          <ChapterView scene={{ game, run: submit, canWrite: writable, go }} reading={reading} frame={frame} playing={playing} seek={seek} />
+          <Waypoints page={page} lujin={lujin} area="chapter" />
+          <ChapterView arena={arena} scene={{ game, run: submit, canWrite: writable, go }} reading={reading} frame={frame} playing={playing} seek={seek} />
           <span className="lj-reader" role="status">{pending ? '落笔中' : state.message && plainNews(state.message)}</span>
         </article>
       </main>
@@ -373,16 +444,19 @@ function MountainView({ desk, state, game, view, restart }: {
         <Action name="seal" className="r10-stamp" onClick={() => show('seal', { kind: 'settings' })}>存档</Action>
       </footer>
     </section>
-    <Waypoints page={page} lujin={lujin} />
+    <Waypoints page={page} lujin={lujin} area="main" />
     {paper && <Sheet paper={paper} reading={reading} grand={game} still={still} error={alert}
       dismiss={dismiss} notice={notice} working={working} />}
-  </div>
+    </div>
+    {battle && <BattleCurtain game={game} battle={battle} still={still} error={alert} leave={leaveArena}
+      settle={(challenge, packet, seen) => submit({ kind: 'arena', challenge, packet }, seen)} />}
+  </>
 }
 
 function Reader({ desk }: { desk: Desk }) {
   const state = useSyncExternalStore(desk.subscribe, desk.current)
   const [failure, setFailure] = useState('')
-  const [renew, setRenew] = useState('')
+  const [renew, setRenew] = useState<{ branch: string; importing: boolean } | null>(null)
   const { view, game } = state
   if (state.diagnostic && state.diagnostic !== 'not-found' && (!view || !game)) {
     return <main className="lj-failure">
@@ -392,10 +466,10 @@ function Reader({ desk }: { desk: Desk }) {
       <button onClick={() => void download(desk).catch(e => setFailure('导出失败：' + message(e)))}>导出诊断包</button>
     </main>
   }
-  if (!view || !game || (renew && renew === view.branch)) return <Opening key={view?.branch} desk={desk} state={state}
-    back={view && game ? () => setRenew('') : undefined} />
+  if (!view || !game || renew?.branch === view.branch) return <Opening key={view?.branch} desk={desk} state={state}
+    importing={renew?.importing} back={view && game ? () => setRenew(null) : undefined} />
   return <MountainView key={view.branch} desk={desk} state={state} game={game} view={view}
-    restart={() => setRenew(view.branch)} />
+    restart={(importing = false) => setRenew({ branch: view.branch, importing })} />
 }
 
 const root = createRoot(document.getElementById('root')!)

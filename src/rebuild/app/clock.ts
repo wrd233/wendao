@@ -10,6 +10,7 @@ import { advanceActivities } from './activities'
 import { manualLeft } from './activitiesCommerce'
 import { advancePersonal, attendPersonal, personalBoundary, personalCap } from './personal'
 import { advanceVoyage } from './voyage'
+import { advanceForge } from './g20-forge'
 import { advanceField, fieldView, nextStone, prepareCave } from './clockField'
 
 // Wall elapsed and explicitly requested time are separate coordinates. Simulating
@@ -104,7 +105,9 @@ function roadCuts(game: Grand, durationMs: number) {
   return [...new Set(cuts)]
 }
 
-export function advanceGrand(game: Grand, wall: number, extraMs = 0, terminal?: 'stop' | 'resume'): Grand {
+export function advanceGrand(
+  game: Grand, wall: number, extraMs = 0, terminal?: 'stop' | 'resume', fighting = false,
+): Grand {
   const before = participate(game.clock, personalCap(game), false)
   ensure(game.time === Number(before.attention.settledAt.value) && game.wall === Number(before.wall.wallHighWater.value),
     '归山时点与已落档游标不符')
@@ -125,10 +128,11 @@ export function advanceGrand(game: Grand, wall: number, extraMs = 0, terminal?: 
     const step = cuts.length ? settleClock(next.clock, point, controlled) : full
     next = advancePersonal(prepareCave(next), step.elapsedMs)
     next = advanceField(next, step, final ? terminal : undefined)
-    next = advanceActivities(next, step.elapsedMs, step.effectiveMs)
+    next = advanceActivities(next, step.elapsedMs, step.effectiveMs, fighting)
     next = advanceVoyage(next, step.elapsedMs)
     next = { ...next, time: step.toMs, wall: Number(step.clock.wall.wallHighWater.value),
       clock: participate(step.clock, personalCap(next), false) }
+    if (next.forge) next = advanceForge(next, step.effectiveMs)
   }
   const work = Number(BigInt(next.clock.attention.effective.value) - BigInt(before.attention.effective.value))
   const byHand = game.activities.manual && !next.activities.manual ? next.activities.brew?.output ?? 0 : 0

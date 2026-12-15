@@ -1,44 +1,57 @@
-import { useState } from 'react'
-import { BATTLE_FORMS, BATTLE_MOVES, BATTLE_STYLES, canWaitFrontier, towerFloor } from '../../game/tower'
-import { gearView } from '../../game/treasures'
-import { towerGear } from '../app/activitiesTower'
+import { lazy, useState } from 'react'
+import { BATTLE_FORMS, BATTLE_MOVES, BATTLE_STYLES, canWaitFrontier } from '../../game/tower'
+import { forgeCatalog } from '../app/g20-forge-catalog'
+import { arenaStatus } from '../app/grand'
 import { personalPaused, personalView } from '../app/personal'
 import { Action, Acts, Heading, Line } from './controls'
+import { BattleReceipt, battleBlock, type ArenaRoutes } from './BattleCurtain'
 import type { SceneProps } from './sceneTypes'
+import { Unfold } from './Unfold'
 
-const rooms = ['兵匣', '登塔', '镇妖', '探幽'] as const
+const G20Atlas = lazy(() => import('./G20Atlas').then(m => ({ default: m.G20Atlas })))
+
+const rooms = ['兵匣', '登塔', '镇妖', '探幽', '千层图谱'] as const
 const sites = [
   ['青林', 5], ['火狱', 35], ['寒潭', 50],
 ] as const
 const status = { ready: '可登塔', gate: '初见停门', defeat: '败后待决', paused: '已驻足', complete: '寒潭已过' }
 
-export function DomainTower({ game, run, canWrite, go }: SceneProps) {
+export function DomainTower({ game, run, canWrite, go, enter, onTrial }: SceneProps & ArenaRoutes) {
   const [room, visit] = useState<typeof rooms[number]>('兵匣')
   const t = game.activities.tower
   const { frontier: f, suppression, exploration: { stele, shore } } = t
-  const g = game.personal.self.growth
-  const gear = gearView(towerGear(t, g))
+  const { rack: gear, activeWeapon } = forgeCatalog(game)
   const { availableStones: cash, sealedStones } = personalView(game)
   const nextBox = gear.box + 1
   const blocked = personalPaused(game) || !canWrite
   const send = (action: string) => void run({ kind: 'activities', action: 'tower:' + action })
   const pause = canWaitFrontier(f)
-  const pending = f.cleared < 50 ? towerFloor(f.cleared + 1) : null
+  const { cleared, peak, last } = arenaStatus(game)
+  const locked = battleBlock(game)
   const { form, style } = gear
   const special = form === '斩岳' && style === '乙'
   const pick = { unknown: ['note', '读旧札 · 辨水痕'], shelter: ['hook', '带枝钩'],
     hooked: ['dodge', '避落冰'], safe: ['pick', '摘寒莲'], stems: ['', '已留余茎'] }[shore.phase]
   return <>
-    <Heading mark={`此身 ${f.cleared} / 50 层 · ${status[f.status]}`} title="锁妖塔" />
-    <Acts>{rooms.map(key => <Action key={key} name={'tower-' + key} aria-pressed={room === key}
-      onClick={() => visit(key)}>{key}</Action>)}</Acts>
-    <p data-qa="tower-gear" className="lj-lead">{form} · {style} · {gear.equipped[0].name} · {BATTLE_MOVES[form][style].name}</p>
+    <Heading mark={`此身已过 ${cleared} 层 · ${cleared >= 1000 ? '登临塔顶' : cleared >= 50 ? '十四域' : status[f.status]}`} title="锁妖塔" />
+    <div className="g20-tower-rooms" role="group" aria-label="塔中去处">
+      {rooms.map(key => <Action key={key} name={'tower-' + key} aria-pressed={room === key}
+        aria-label={key} onClick={() => visit(key)}>{key === '千层图谱' ? '图谱' : key}</Action>)}
+      <Action name="nav-fight" aria-label="寒潭旧战与实战" onClick={() => go('fight')}>寒潭</Action>
+    </div>
+    {room !== '千层图谱' && <p data-qa="tower-gear" className="lj-lead">
+      {form} · {style} · {activeWeapon?.name ?? gear.equipped[0].name} · {BATTLE_MOVES[form][style].name}
+    </p>}
+    {room === '千层图谱' && <Unfold back={() => visit('兵匣')} title="千层图谱">
+      <G20Atlas game={game} run={run} canWrite={canWrite} go={go} onTrial={onTrial} />
+    </Unfold>}
+    <BattleReceipt game={game} />
     {room === '兵匣' && <>
       <Acts><Action primary name="tower-change" disabled={blocked}
         onClick={() => send(special ? 'equip:御剑:甲' : 'equip:斩岳:乙')}>
         {special ? '换回御剑 · 甲' : '试换斩岳 · 乙'}</Action>
         <Action name="tower-gate" onClick={() => visit('登塔')}>赴塔门</Action></Acts>
-      <p className="lj-quiet">塔阁五器供此身入塔实用，不入私囊。换兵形或招式后须以新式重新验胜。</p>
+      <p className="lj-quiet">{activeWeapon ? '此形实战用本人所佩之器。' : '塔阁五器供此身入塔实用，不入私囊。'}换兵形或招式后须以新式重新验胜。</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 5 }}>
         {BATTLE_FORMS.flatMap(w => BATTLE_STYLES.map(s => {
           const active = w === form && s === style
@@ -46,6 +59,7 @@ export function DomainTower({ game, run, canWrite, go }: SceneProps) {
             onClick={() => send('equip:' + w + ':' + s)}>{w} {s} · {BATTLE_MOVES[w][s].name}</Action>
         }))}
       </div>
+      <Action name="rack-gear" className="lj-fold" onClick={() => go('gear')}>查千器图鉴 · 洗练与铭雷 ›</Action>
       <Line label={'兵匣 ' + gear.box + ' 级'} value={`塔阁 ${gear.soul} 魄 · 可支 ${cash} 石`} />
       {sealedStones > 0 && <p className="lj-quiet">芦津旧约另有 {sealedStones} 石，不作共修款。可往洞府凝石或售丹。</p>}
       {!gear.trained && <p className="lj-quiet">亲用一器登塔后，方可共修。</p>}
@@ -53,20 +67,32 @@ export function DomainTower({ game, run, canWrite, go }: SceneProps) {
         onClick={() => send('box')}>共修一级 · 付 {8 * nextBox} 魄、{12 * nextBox} 石</Action></Acts>}
     </>}
     {room === '登塔' && <>
-      <Line label={'历世至 ' + f.peak + ' 层'} value={pending ? '下一层 · ' + (f.cleared + 1) : '已抵塔顶'} />
-      <Line label={`等候 ${f.waitSeconds} 秒`} value={`乘势 ${f.creditSeconds} / 1800 秒`} />
-      <p className="lj-quiet">连登不借战药，遇新关主即停。门外每候一秒积四秒乘势，只抵熟路，不跳战。</p>
-      {pending && <Acts>
-        <Action name="tower-push" primary={!pause} disabled={blocked || f.status === 'gate' || f.status === 'defeat'}
-          onClick={() => send('push')}>连登至停门</Action>
-        <Action name="tower-enter" primary={pause} disabled={blocked} onClick={() => send('enter')}>亲赴第 {f.cleared + 1} 层</Action>
-        {pause && <Action name="tower-wait" disabled={blocked || f.creditSeconds >= 1800}
-          onClick={() => void run({ kind: 'advance', ms: 120_000 })}>受控等候 120 秒</Action>}
-        <Action name="tower-pause" disabled={blocked || !f.target} onClick={() => send('pause')}>收回登塔令</Action>
-      </Acts>}
+      <Line label={'历世至 ' + peak + ' 层'} value={cleared < 1000 ? '下一层 · ' + (cleared + 1) : '千层已过'} />
+      {cleared < 1000 && <>
+        <Acts><Action name="tower-enter" primary disabled={!canWrite || !!locked} onClick={() => enter('tower')}>
+          亲赴第 {cleared + 1} 层 · 水墨实战
+        </Action></Acts>
+        <p className="lj-quiet">{locked || '此身出战，可随时接手。核验录像后记入长生录，首赏不重发。'}</p>
+      </>}
+      <Acts>
+        <Action name="tower-atlas" onClick={() => visit('千层图谱')}>阅图谱 · 仿影试锋</Action>
+        <Action name="tower-fight" onClick={() => go('fight')}>寒潭照水 · 看逐击</Action>
+      </Acts>
+      {f.cleared < 50 && <>
+        <h2>旧阵托管 · 前五十层</h2>
+        <Line label={`等候 ${f.waitSeconds} 秒`} value={`乘势 ${f.creditSeconds} / 1800 秒`} />
+        <p className="lj-quiet">沿原阵实算，按原约记通关与首赏，不冒充亲战录像。连登不借战药，初见关主即停；每候一秒积四秒乘势，只抵熟路。</p>
+        <Acts>
+          <Action name="tower-push" disabled={blocked || f.status === 'gate' || f.status === 'defeat'}
+            onClick={() => send('push')}>连登至停门</Action>
+          <Action name="tower-managed" disabled={blocked} onClick={() => send('enter')}>托管单层 · 第 {f.cleared + 1} 层</Action>
+          {pause && <Action name="tower-wait" disabled={blocked || f.creditSeconds >= 1800}
+            onClick={() => void run({ kind: 'advance', ms: 120_000 })}>受控等候 120 秒</Action>}
+          <Action name="tower-pause" disabled={blocked || !f.target} onClick={() => send('pause')}>收回登塔令</Action>
+        </Acts>
+      </>}
       {f.last && <Line label={`第 ${f.last.floor} 层 · ${f.last.ticks} 拍`}
         value={f.last.outcome === 'win' ? '实胜' : f.last.outcome === 'fast' ? '循旧胜' : '未过'} />}
-      <Acts><Action name="tower-fight" onClick={() => go('fight')}>寒潭照水 · 看逐击</Action></Acts>
     </>}
     {room === '镇妖' && <>
       <p className="lj-quiet">一队十二份工时。实胜后再发令，换器失证便停。每三百秒核一轮。</p>
@@ -100,6 +126,7 @@ export function DomainTower({ game, run, canWrite, go }: SceneProps) {
       <Acts><Action name={'shore-' + pick[0]} primary disabled={blocked || !pick[0]}
         onClick={() => send('explore:' + pick[0])}>{pick[1]}</Action></Acts>
     </>}
-    <p className="lj-quiet">{game.activities.note}</p>
+    {room !== '千层图谱' && game.activities.note !== last?.note && <p className="lj-quiet">{game.activities.note}</p>}
+    <Action name="nav-world" className="lj-fold" onClick={() => go('world')}>查九州行程 ›</Action>
   </>
 }

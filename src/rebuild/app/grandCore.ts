@@ -15,6 +15,9 @@ import { firstTrial, frostOrder, play, reports, type Trial } from './frost'
 import type { Grand, Move, Start } from './grand'
 import { inheritBook, reportOf, sealed, summitProfile, type Seal } from './grandMigration'
 import { checkCredits, postCredits } from './grandBalances'
+import { readGrandEvidence } from './grandEvidence'
+import { arenaWire, openArena, settleArena, syncArena, type ArenaPurpose } from './g20-arena'
+import { applyForge, forgeBusy } from './g20-forge'
 import { appendAt, enter } from './ledger'
 import { actPersonal, newPersonal, observePersonal, personalCap, personalView, settlePersonal } from './personal'
 import { actVoyage, inscription, newVoyage } from './voyage'
@@ -88,8 +91,11 @@ function evidence(game: Grand, trial: Trial, startedAt: number, seal: Seal | nul
   const { start, wall, time, theme, summary, latest, activities, clock, voyage } = game
   const write = (value: unknown) => JSON.stringify(value, (_, v) => typeof v === 'bigint' ? v.toString() : v)
   const present = book.world.assets.some(a => a.subject === sword)
+  const extensions: Record<string, Json> = {}
+  if (game.arena) extensions.arena = write(game.arena)
+  if (game.forge) extensions.forge = write(game.forge)
   return {
-    format, start, startedAt, actor: growth.actor, wall, time, theme, summary, latest,
+    ...extensions, format, start, startedAt, actor: growth.actor, wall, time, theme, summary, latest,
     sha256: seal?.sha256 ?? null, fingerprint: seal?.fingerprint ?? null,
     original: seal?.original ?? null, migration: seal?.migration ?? null,
     reading: { life, epoch, realm, qi: String(qi), mind: String(mind), stones: String(stones),
@@ -142,6 +148,7 @@ export function initialGrand(start: Start, wall: number, seal: Seal | null = nul
 function transfer(game: Grand, intent: Intent, operation: OperationId): Grand {
   const g = game.personal.self.growth
   const ledger = { book: g.book, settlement: game.evening.gift.settlement }
+  ensure(!forgeBusy(game, sword), '候潮仍在公砧，暂不可转交')
   ensure(game.start !== 'legacy' && g.actor === shen && !ledger.settlement, '此身没有候潮处分权')
   if (intent === 'gift' || intent === 'carry') {
     ensure(game.start === 'lujin' && g.r >= 5 && g.r < 11, '镜中交割须有芦津首世原契')
@@ -159,6 +166,8 @@ function transfer(game: Grand, intent: Intent, operation: OperationId): Grand {
 
 function caption(action: Move, before: Grand, game: Grand) {
   switch (action.kind) {
+    case 'arena': return [action.challenge.purpose === 'frost' ? '寒潭实战' : '锁妖塔实战', game.latest]
+    case 'forge': return ['物篇 · ' + action.intent.craft, game.latest]
     case 'personal': return ['修行与天门', game.personal.note]
     case 'activities': return ['山中万事', game.activities.note]
     case 'theme': return ['卷印', action.theme === 'paper' ? '已换昼间宣纸。' : '已换暗黑墨玉。']
@@ -187,8 +196,17 @@ function transition(model: Model, move: StampedMove, op: OperationId) {
   // belongs to the previous authorisations; neither a new crop nor a new
   // journey may be credited with it. A rejected intent publishes neither.
   const sampled = move.sampledWall
-  const elapsed = sampled !== undefined && move.kind !== 'resume' && sampled !== before.wall
-    ? advanceGrand(before, sampled, 0) : before
+  // Entering a battle is an ephemeral preview. The *same* final publication
+  // settles the pre-battle interval (including gate wait), then real battle time
+  // (I2: no gate credit). Powers are frozen at the opening, never at the win.
+  let opening = before
+  if (move.kind === 'arena') {
+    const at = move.challenge.openedWall
+    ensure(Number.isSafeInteger(at) && at >= before.wall && at <= (sampled ?? before.wall), '开战时刻不符')
+    if (at > before.wall) opening = advanceGrand(before, at)
+  }
+  const elapsed = sampled !== undefined && move.kind !== 'resume' && sampled !== opening.wall
+    ? advanceGrand(opening, sampled, 0, undefined, move.kind === 'arena') : opening
   const old = move.kind === 'gift' && elapsed !== before
     ? project(elapsed, model.trial, before.evening.gift.settlement) : elapsed
   let trial = model.trial
@@ -209,6 +227,8 @@ function transition(model: Model, move: StampedMove, op: OperationId) {
       next = { ...old, theme: move.theme }
       active = false
       break
+    case 'arena': next = settleArena(opening, old, move, model.root.world.version.value, op); break
+    case 'forge': next = applyForge(old, move, op); break
     case 'personal': next = actPersonal(old, move.action, op); break
     case 'activities': next = actActivities(old, move, op); break
     case 'voyage': case 'exercise': next = actVoyage(old, move, op); break
@@ -239,7 +259,11 @@ function transition(model: Model, move: StampedMove, op: OperationId) {
     default: throw Error('未识别安排')
   }
   const changed = old.personal.self.growth.actor !== next.personal.self.growth.actor
-  const irreversible = changed || (move.kind === 'personal' && next.personal.irreversible)
+  if (changed || (old.personal.self.growth.r !== 11 && next.personal.self.growth.r === 11)) {
+    ensure(!forgeBusy(old), '请先结清公砧工单及待选器物')
+  }
+  const irreversible = changed || move.kind === 'arena' || move.kind === 'forge' ||
+    (!!before.forge?.job && !next.forge?.job) || (move.kind === 'personal' && next.personal.irreversible)
     || (move.kind === 'gift' && ['give', 'carry', 'gift'].includes(move.action))
     || (!!next.field.pending && !before.field.pending)
     || (move.kind === 'activities' && next.personal.self.growth.book !== old.personal.self.growth.book)
@@ -249,6 +273,7 @@ function transition(model: Model, move: StampedMove, op: OperationId) {
       ...next.voyage, body: { nowMs: next.time, at: '仙山' },
     } })
   }
+  next = syncArena(next, changed)
   next = postCredits(before, next, op)
   next = observePersonal(before, next, op)
   if (active) next = attendGrand(next)
@@ -264,13 +289,11 @@ function transition(model: Model, move: StampedMove, op: OperationId) {
 }
 
 function commandFor(s: Snapshot, move: StampedMove, operation: OperationId): Command {
-  const d = s.domain
-  ensure(d && typeof d === 'object' && !Array.isArray(d) && d.format === format &&
-    typeof d.time === 'number' && typeof d.actor === 'string', '非本卷')
+  const d = readGrandEvidence(s)
   const actor = move.kind === 'gift' && move.action === 'return' ? qing : d.actor
   ensure(move.sampledWall === undefined || (move.kind !== 'resume' &&
     Number.isSafeInteger(move.sampledWall) && move.sampledWall >= 0), '墙钟采样不符')
-  const action = canonical(move)
+  const action = move.kind === 'arena' ? canonical({ ...move, packet: arenaWire(move.packet) }) : canonical(move)
   const subject = move.kind === 'gift' ? sword : desk
   return readCommand({ world: grandWorld, operation, seen: s.world.version, actor,
     authority: { kind: move.kind === 'resume' ? 'natural' : 'direct',
@@ -284,7 +307,14 @@ export function grandOrder(s: Snapshot, move: Move, operation: OperationId, samp
 
 function decode(s: Snapshot, c: Command): StampedMove {
   const move: StampedMove = JSON.parse(c.input.action)
-  ensure(move && typeof move === 'object' && equal(commandFor(s, move, c.operation), c), '所见与当前不符')
+  ensure(move && typeof move === 'object' && !Array.isArray(move), '指令格式无效')
+  if (move.kind === 'arena') {
+    const wire: unknown = move.packet
+    ensure(typeof wire === 'string' && wire.length <= 16_000_000 &&
+      Object.keys(move).every(k => ['kind', 'challenge', 'packet', 'sampledWall'].includes(k)), '录像封包无效')
+    move.packet = JSON.parse(wire)
+  }
+  ensure(equal(commandFor(s, move, c.operation), c), '所见与当前不符')
   return move
 }
 
@@ -327,8 +357,10 @@ function fold(model: Model, command: Command) {
     status: 'accepted', source: operation, before: world.version, after: version(BigInt(world.version.value) + 1n),
     facts, changes, stop: null,
   } })
+  const claim = move.kind === 'arena' && game.arena?.last.first ? 'G20:first:' + game.arena.last.floor : undefined
+  ensure(!claim || !Object.hasOwn(root.claims, claim), '首功已领')
   const decision: Decision = {
-    proposal, assets: book.world.assets, irreversible, touched: [...touched],
+    ...(claim ? { claim } : {}), proposal, assets: book.world.assets, irreversible, touched: [...touched],
     cursor: { ...book.world.cursor, completed, rules, carries: [
       { batch: 'batch:R10-药田', remainder: game.field.carry },
       { batch: 'batch:R10-凝石', remainder: game.field.stoneCarry },
@@ -338,7 +370,8 @@ function fold(model: Model, command: Command) {
   const receipt = readReceipt({ ...proposal, kind: 'receipt' })
   const sources = { ...root.sources }
   for (const id of touched) sources[id] = String(BigInt(sources[id] ?? 0) + 1n)
-  const next = { ...root, sources, domain: decision.domain, world: { ...world, assets: decision.assets,
+  const claims = claim ? { ...root.claims, [claim]: operation } : root.claims
+  const next = { ...root, sources, claims, domain: decision.domain, world: { ...world, assets: decision.assets,
     version: receipt.result.after, receipts: [...world.receipts, receipt], cursor: decision.cursor } }
   return { decision, next: { ...model, root: next, game, trial } }
 }
@@ -353,9 +386,7 @@ function prefix(a: readonly Receipt[], b: readonly Receipt[]) {
 }
 
 function recover(s: Snapshot, cold = false): Model {
-  const d = s.domain
-  ensure(d && typeof d === 'object' && !Array.isArray(d) && d.format === format && typeof d.startedAt === 'number' &&
-    (d.start === 'fresh' || d.start === 'lujin' || d.start === 'legacy'), '无有效开卷记录')
+  const d = readGrandEvidence(s)
   const seal = sealed(s)
   const journal = s.world.receipts
   let model = (!cold && cache.find(m => m.startedAt === d.startedAt && m.game.start === d.start &&
@@ -381,6 +412,12 @@ export function inspectGrand(s: Snapshot) {
   return structuredClone(recover(s).game)
 }
 export function readGrandBook(s: Snapshot) { return structuredClone(recover(s, true).game.personal.self.growth.book) }
+
+export function arenaChallenge(s: Snapshot, purpose: ArenaPurpose, id: OperationId, wall?: number) {
+  const { game } = recover(s)
+  const opening = wall !== undefined && wall > game.wall ? advanceGrand(game, wall) : game
+  return openArena(opening, s.world.version.value, purpose, id)
+}
 
 export function previewGift(s: Snapshot, action: 'gift' | 'carry' | 'give', op: OperationId, wall?: number) {
   const model = recover(s)

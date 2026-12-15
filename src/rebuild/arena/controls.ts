@@ -85,15 +85,17 @@ export function bindStage(s: ArenaSession, host: StageHost, canvas: HTMLCanvasEl
   let stickId: number | undefined, followId: number | undefined
   let request = 0, lastHud = -Infinity
   let dpr = window.devicePixelRatio
+  let still = false
 
   host.telemetry = () => ({ ...s.telemetry(), dpr })
-  const paint = () => painter.draw(s.board, calm.matches)
+  const quiet = () => still || calm.matches
+  const paint = () => painter.draw(s.board, quiet())
   function hud() { update(s.snapshot()) }
 
   function resize() {
     dpr = window.devicePixelRatio
     painter.resize()
-    host.dataset.reduced = String(calm.matches)
+    host.dataset.reduced = String(quiet())
     if (!s.playing) paint()
   }
 
@@ -242,6 +244,11 @@ export function bindStage(s: ArenaSession, host: StageHost, canvas: HTMLCanvasEl
 
   return {
     toggle, pause, release, sync, sound: () => sounds.toggle(),
+    setStill(value: boolean) {
+      if (value === still) return
+      still = value
+      resize()
+    },
     dispose() {
       cancelAnimationFrame(request)
       binder.abort()

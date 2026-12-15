@@ -18,6 +18,18 @@ function observe(database) {
       return descriptor.get.call(this);
     } });
   }
+  // Count actual write requests, including writes that restore the same
+  // value. Comparing snapshots alone cannot prove an uncommitted preview
+  // or a finished trial left the database alone.
+  let writes = 0;
+  Object.defineProperty(window, 'r10WriteCount', { get: () => writes });
+  for (const method of ['add', 'put', 'clear', 'delete']) {
+    const original = IDBObjectStore.prototype[method];
+    IDBObjectStore.prototype[method] = function (...args) {
+      writes++;
+      return original.apply(this, args);
+    };
+  }
   const open = IDBFactory.prototype.open;
   IDBFactory.prototype.open = function (name, ...args) {
     if (name !== database) void window.reportStorage('indexedDB:' + name);
@@ -67,7 +79,10 @@ function screen() {
 function measure() {
   const root = document.querySelector('.lujin');
   const sheets = document.querySelectorAll('dialog[open]');
-  const scope = sheets[0] || root;
+  // The mounted arena is a sibling above the inert reader. Check its
+  // controls, not the hidden buttons in the paper behind it.
+  const stage = document.querySelector('[data-arena]');
+  const scope = sheets[0] || stage || root;
   const scrolls = [...document.querySelectorAll('*')].filter(el =>
     el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
   const positions = scrolls.map(el => [el, el.scrollLeft, el.scrollTop]);
@@ -82,6 +97,18 @@ function measure() {
     x: Math.max(body.scrollWidth - innerWidth, root.scrollWidth - root.clientWidth, Math.abs(scrollX)),
     y: Math.max(body.scrollHeight - innerHeight, root.scrollHeight - root.clientHeight, Math.abs(scrollY)),
   };
+  const nav = !stage && !sheets.length && root.querySelector('.lj-ways');
+  let navigation = null;
+  if (nav) {
+    const buttons = [...nav.querySelectorAll(':scope > button')];
+    const labels = buttons.map(b => b.getAttribute('aria-label') || b.innerText.trim());
+    navigation = { labels, width: nav.clientWidth, content: nav.scrollWidth };
+    if (buttons.length < 7 || buttons.length > 8 ||
+        new Set(labels).size !== buttons.length || buttons.some(outside) ||
+        nav.scrollWidth > nav.clientWidth + 1 || nav.scrollHeight > nav.clientHeight + 1) {
+      errors.push('底栏分组或可见范围不合：' + JSON.stringify(navigation));
+    }
+  }
   if (sheets.length > 1) errors.push('stacked dialogs');
   if (Object.values(overflow).some(n => n > 1)) errors.push('overflow: ' + JSON.stringify(overflow));
   const header = sheets[0]?.querySelector('h1,h2,[role=heading]');
@@ -90,6 +117,10 @@ function measure() {
   if (!headerOK()) errors.push('missing or clipped sheet header');
   for (const el of scope.querySelectorAll('button,input,select,a[href],summary,[role=button]')) {
     if (!el.getClientRects().length || getComputedStyle(el).visibility !== 'visible') continue;
+    // Chromium can return retained layout boxes for the contents of a
+    // closed <details>. Probe these controls when opened, not through its lid.
+    const folded = el.closest('details:not([open])');
+    if (folded && !folded.querySelector(':scope > summary')?.contains(el)) continue;
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     const { left, top, width, height } = el.getBoundingClientRect();
     const x = left + width / 2, y = top + height / 2;
@@ -105,7 +136,7 @@ function measure() {
   }
   for (const [el, left, top] of positions) el.scrollTo({ left, top, behavior: 'instant' });
   if (!controls.length) errors.push('no reachable control');
-  return { overflow, controls, errors, sheets: sheets.length };
+  return { overflow, controls, errors, sheets: sheets.length, navigation };
 }
 
 class Probe {
@@ -130,8 +161,9 @@ class Probe {
     return state;
   }
 
-  async hit(id) {
-    const button = this.button(id);
+  writes() { return this.page.evaluate(() => window.r10WriteCount); }
+
+  async hit(id, button = this.button(id)) {
     await button.waitFor();
     await button.scrollIntoViewIfNeeded();
     const target = await button.evaluate(el => {
@@ -164,15 +196,23 @@ class Probe {
     // Center the observed line in its own scroll pane on compact displays;
     // photographs should show the actual result, not just the scene heading.
     const subject = {
+      atlas: this.page.locator(this.log.width >= 1000 ? '.g20-tower-rooms' : '[data-qa=tower-atlas]'),
+      sets: this.page.locator('[data-qa=gear-members]'),
+      'tower-posted': this.page.locator('[data-qa=arena-receipt] > summary'),
+      'tower-restored': this.page.locator('[data-qa=arena-receipt] > summary'),
+      'frost-restored': this.page.locator('[data-qa=arena-receipt] > summary'),
+      'mark-preview': this.page.locator('[data-qa=forge-preview]'),
+      'wash-preview': this.page.locator('[data-qa=forge-preview]'),
       defenses: this.page.getByText('护器余量', { exact: true }),
       'first-pill': this.page.locator('[data-qa=cave-stock]'),
-      '580-home': this.button('field'),
+      '580-home': this.button('nav-field'),
       'v21-preview': this.page.locator('[data-value=fruit]'),
       'paused-restored': this.page.getByText('已耗神识', { exact: true }),
       'gift-reload': this.page.getByText('新身盘缠', { exact: true }),
       return: this.page.locator('[data-value=homecoming]'),
     }[label];
-    if (subject) await subject.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (subject) await subject.evaluate((el, block) => el.scrollIntoView({ block, behavior: 'instant' }),
+      label === 'atlas' ? 'start' : 'center');
     await this.page.screenshot({ path: join(this.dir, file), type: 'jpeg', quality: 91, animations: 'disabled' });
     this.log.screens.push(file);
   }
@@ -272,7 +312,7 @@ export async function runCase(chromium, url, dir, report, options, test) {
     await context?.close();
     context = await chromium.launchPersistentContext(profile, {
       headless: true, executablePath: process.env.CHROME || undefined,
-      viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'zh-CN',
+      viewport: { width, height }, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch, locale: 'zh-CN',
       reducedMotion: reduced ? 'reduce' : 'no-preference', serviceWorkers: 'block', acceptDownloads: true,
     });
     log.launches++;
@@ -306,9 +346,16 @@ export async function runCase(chromium, url, dir, report, options, test) {
     probe = new Probe(await launch(), log, dir, launch);
     await probe.expect({ scene: 'opening', busy: false, pointer: '' });
     assert.equal(await inspect(probe.page), null, '新资料不应继承其他卷');
+    const deferred = report.isolation.bundle.deferred;
+    const fetched = () => deferred.filter(({ file }) =>
+      log.requests.some(r => r.status === 200 && r.path === '/' + file)).map(d => d.component);
+    log.lazy = { opening: fetched() };
+    assert.deepEqual(log.lazy.opening, [], '开卷提前加载了战场或图鉴');
     const viewport = await probe.page.evaluate(() => [innerWidth, innerHeight]);
     assert.deepEqual(viewport, [width, height]);
     await test(probe);
+    log.lazy.visited = fetched();
+    assert.deepEqual(log.lazy.visited, deferred.map(d => d.component), '未实际取用所有按需分包');
     await probe.storage();
     assert(log.launches >= 2, '未执行浏览器进程重启');
     await context.close();

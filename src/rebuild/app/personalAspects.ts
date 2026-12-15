@@ -71,7 +71,23 @@ export function observePersonal(old: Grand, next: Grand, operation: OperationId)
       prior = BATTLE_MOVES.御剑[beforeKit.style].parts[1][0] * 100
     }
   }
-  if (wins.length) {
+  // The verified replay, not the G12 fallback (a different encounter), is
+  // the only source for a live victory. Never re-observe a prior receipt.
+  const latest = next.arena?.last
+  if (latest?.id === operation && latest.status === 'win' && latest.actor === g.actor) {
+    const { replay, result } = latest.packet
+    const contacts = result.log.filter(e => !e.source && !e.q && e.target && e.actual > 0)
+    if (replay.config.form === '御剑' && prior) {
+      const afterMs = BATTLE_MOVES.御剑[replay.config.stance].parts[1][0] * 100
+      const secondHits = contacts.filter(e => e.kind === '回').length
+      if (prior !== afterMs && secondHits) found({ ...witness, kind: '回锋', beforeMs: prior, afterMs, secondHits })
+    } else if (replay.config.form === '引雷') {
+      const hits = contacts.filter(e => e.kind === '霆' || e.kind === '余')
+      const i = hits.findIndex((e, n) => n > 0 && hits[n - 1].tick === e.tick && hits[n - 1].target !== e.target)
+      if (i > 0) found({ ...witness, kind: '传导', from: String(hits[i - 1].target),
+        to: String(hits[i].target), power: Math.round(hits[i].actual * 10_000) })
+    }
+  } else if (wins.length) {
     const kit = towerBuild(towerGear(tower, g))
     const kind = kit.form === '御剑' && prior ? '回锋' : kit.form === '引雷' ? '传导' : null
     if (kind && !gates.evidence.some(e => e.kind === kind)) for (const win of wins) {

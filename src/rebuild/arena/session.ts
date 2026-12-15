@@ -1,12 +1,13 @@
 import {
   arenaResult, createArena, createReplay, exportReplay, nextMove, queueInput, stepArena,
-  type ArenaConfig, type ArenaForm, type ArenaInput, type ArenaState,
+  type ArenaConfig, type ArenaForm, type ArenaInput, type ArenaPacket, type ArenaState,
 } from './engine'
 import { ArenaClock, FrameTrace } from './clock'
 
 export const FORMS: ArenaForm[] = ['御剑', '斩岳', '引雷', '千蛊', '周天']
 export const START: ArenaConfig = { floor: 1, form: '御剑', stance: '甲' }
 export type StageState = 'paused' | 'playing' | 'replay' | 'ended'
+export type StageBattle = 'trial' | 'real'
 
 /** UI-only projections for the next tick. A paused choice shows its intent
  * immediately without mutating an already-resolved combat tick. */
@@ -30,10 +31,14 @@ export class ArenaSession {
   private clock = new ArenaClock()
   private target?: number
   private setup: ArenaConfig
+  private delivered = false
 
-  constructor(options: ArenaConfig = START) {
-    this.setup = { ...options }
-    this.board = createArena(options)
+  constructor(options: ArenaConfig = START, readonly battle: StageBattle = 'trial') {
+    if (battle === 'real' && (options.attack == null || options.body == null || options.magicPower == null)) {
+      throw new TypeError('实战需要此身的器法数值，不能用层压代替')
+    }
+    this.setup = Object.freeze({ ...options })
+    this.board = createArena(this.setup)
   }
 
   get state(): StageState {
@@ -43,6 +48,8 @@ export class ArenaSession {
   get reviewing() { return this.target !== undefined }
 
   reset(patch: Partial<ArenaConfig> = {}) {
+    // Only the parent may authorize another real encounter, through a fresh mount.
+    if (this.battle === 'real') return
     this.setup = { ...this.setup, ...patch }
     this.board = createArena(this.setup)
     this.trace = new FrameTrace()
@@ -52,6 +59,7 @@ export class ArenaSession {
   }
 
   input(command: ArenaInput) {
+    if (command.type === 'q' && this.board.config.tactics === false) return
     if (!this.reviewing) queueInput(this.board, command)
   }
 
@@ -64,13 +72,16 @@ export class ArenaSession {
   toggle() {
     if (this.playing) this.pause()
     else {
-      if (this.board.status !== 'running') this.reset()
+      if (this.board.status !== 'running') {
+        if (this.battle === 'real') return
+        this.reset()
+      }
       this.playing = true
     }
   }
 
   replay() {
-    if (this.reviewing || !this.board.tick) return
+    if (this.reviewing || !this.board.tick || (this.battle === 'real' && !this.delivered)) return
     const tape = exportReplay(this.board)
     this.board = createReplay(tape)
     this.target = tape.tick
@@ -92,7 +103,15 @@ export class ArenaSession {
     return draw
   }
 
-  packet() { return { replay: exportReplay(this.board), result: arenaResult(this.board) } }
+  packet(): ArenaPacket { return { replay: exportReplay(this.board), result: arenaResult(this.board) } }
+
+  /** One handoff per real mount. Replays, effect re-runs and exported files never
+   * offer a second settlement; the app still verifies the tape and world state. */
+  takeFinish(): ArenaPacket | undefined {
+    if (this.battle !== 'real' || this.delivered || this.state !== 'ended' || this.reviewing) return
+    this.delivered = true
+    return this.packet()
+  }
 
   telemetry() {
     const t = this.trace

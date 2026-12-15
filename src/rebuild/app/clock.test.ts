@@ -16,7 +16,14 @@ import { actVoyage } from './voyage'
 
 const h = 3_600_000
 const origin = 1_797_000_000_000
-const reload = <T>(v: T): T => JSON.parse(JSON.stringify(v))
+function reload<T>(value: T): T {
+  const detached = structuredClone(value)
+  // These clock projections must also remain JSON round-trip compatible.
+  const wire = new TextEncoder().encode(JSON.stringify(detached))
+  const recovered: T = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(wire))
+  expect(recovered).toEqual(detached)
+  return recovered
+}
 const initial = (mode: 'fresh' | 'lujin' = 'lujin') => inspectGrand(initialGrand(mode, origin))!
 const wait = (g: Grand, ms: number) => advanceGrand(g, g.wall, ms)
 const seed = (g = initial()) => attendGrand(actField(g, { kind: 'field', mode: 'plant' }, 'op:种'))

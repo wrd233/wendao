@@ -11,6 +11,7 @@ import { towerGear } from './activitiesTower'
 import { advanceGrand } from './clock'
 import { actField, fieldView } from './clockField'
 import { prepare } from '../runtime/commands'
+import { decodeSave, encodeSave } from '../storage'
 import type { Grand, Move } from './grand'
 import { grandDomain, grandOrder, initialGrand, inspectGrand, readGrandBook } from './grandCore'
 
@@ -173,7 +174,7 @@ describe('同卷 · 塔阁、炉田与门中', () => {
       result.review(state)
       state = result.snapshot
     }
-    const cold = JSON.parse(JSON.stringify(state))
+    const cold = await decodeSave(await encodeSave(state))
     const book = readGrandBook(cold)
     const game = inspectGrand(cold)!
     expect(book.world.assets).toEqual(cold.world.assets)
