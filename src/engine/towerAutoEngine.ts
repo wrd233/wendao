@@ -1,3 +1,7 @@
+import { LAST_RANK_SEAL, passage, passed, RETRY_BUDGET, waitAtDoor } from './towerPassage';
+import { autoSetup } from './towerFusion';
+import { ARENA_HZ, ARENA_LIMIT } from './towerInk';
+import { advanceSuppression } from './towerSuppression';
 import { makeLog } from '../utils/gameLog';
 import { ABYSS_START } from '../data/abyss';
 import { collectSpiritFire } from './alchemyEngine';
@@ -72,9 +76,19 @@ export function followManualTowerClear(auto: TowerAutoState, wave: number, world
 export function towerProbe(state: GameState, stats: DerivedStats, wave: number) {
   const segment = getTowerSegment(wave);
   const boss = isBoss(wave);
+  if (state.towerInk.started && wave > LAST_RANK_SEAL) {
+    // No extra 1.15 damage, no fictional pill or proc. Compare steady strikes
+    // with the real time limit and this particular floor's resistance and HP.
+    const { player, enemy } = autoSetup(state, state.towerInk, wave, stats);
+    const power = player.attack * player.speed * (1 + player.crit * (player.critDamage - 1));
+    const required = enemy.hp * 1.15 / (ARENA_LIMIT / ARENA_HZ);
+    return { required, ratio: power / required,
+      worldOpen: wave <= towerWorldLimit(state.ascensionCount > 0, state.immortalRank),
+      kind: wave % 10 === 0 ? 'major_boss' : boss ? 'minor_boss' : 'normal' } as const;
+  }
   const trials = boss ? (wave <= 15 ? 8 : wave <= 50 ? 9.5 : 11) * towerBossWeight(wave) : 2.9;
   const required = towerWaveVitality(wave, segment, specialTowerFloor(wave)) *
-    trials * calamityModifiers(state.calamityLevel).enemyHp / 28;
+    trials * calamityModifiers(state.calamityLevel).enemyHp / 28 * (state.towerInk.started ? 1.15 : 1);
   const attack = stats.swordDamage * stats.swordAttackSpeed;
   const count = stats.swordCount;
   const crit = 1 + stats.critChance * (stats.critMultiplier - 1);
@@ -89,9 +103,12 @@ export function towerProbe(state: GameState, stats: DerivedStats, wave: number) 
     kind: wave % 10 === 0 ? 'major_boss' : boss ? 'minor_boss' : 'normal' } as const;
 }
 
-export function advanceTowerAuto(state: GameState, seconds: number, stats: DerivedStats, sides = 0, treasure = false): Partial<GameState> {
+export function advanceTowerAuto(state: GameState, seconds: number, stats: DerivedStats, sides = 0, treasure = false,
+  holdFrontier = false): Partial<GameState> {
   const auto = state.towerAuto;
-  if (!auto.enabled || state.bestTowerWave < 1 || !state.unlockedSystems.includes('combat')) return {};
+  let towerInk = state.towerInk;
+  if (!auto.enabled || (state.bestTowerWave < 1 && towerInk.trusted !== 1) ||
+      !state.unlockedSystems.includes('combat') || !Number.isFinite(seconds) || seconds < 0) return {};
 
   const worldLimit = towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
   let best = state.bestTowerWave;
@@ -102,18 +119,32 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
   let block: Pick<TowerAutoState, keyof typeof clearBlock> = clearBlock;
   let remaining = seconds;
   const bank = { ...auto.bankedLoot };
+  let budget = RETRY_BUDGET;
   const accrue = (wave: number, duration: number) => {
     const rates = materialRates(Math.min(best, wave), sides, treasure);
     bank.spiritStones += rates.stones * duration;
     bank.relicEssence += rates.essence * duration;
     bank.herbs += rates.herbs * duration;
   };
-  while (mode === 'push') {
+  // The character cannot combat the next enemy twice. Ordinary income from
+  // the cleared side of the door still accrues even during a long hidden duel.
+  if (holdFrontier) accrue(best, remaining);
+  while (!holdFrontier && mode === 'push') {
     const probe = towerProbe(state, stats, currentWave);
-    if (!probe.worldOpen || probe.ratio < 1) {
+    const path = probe.worldOpen && passage(state, towerInk, stats, currentWave, probe.ratio, pushSeconds(currentWave), budget);
+    if (path && path.deferred) {
+      // Never block the page on a whole season of battles. Keep the next
+      // challenge, credit only the already conquered floor, and resume next tick.
+      accrue(best, remaining);
+      break;
+    }
+    if (path && path.simulatedTicks) budget -= Math.max(ARENA_HZ, path.simulatedTicks);
+    if (!path || !path.allowed) {
       if (probe.worldOpen) {
         block = { ...clearBlock, blockedBossWave: currentWave, blockedKind: probe.kind,
-          blockedRequiredPower: probe.required, blockedPowerRatio: probe.ratio };
+          blockedRequiredPower: probe.required, blockedPowerRatio: probe.ratio,
+          bossReadyToChallenge: !!path && path.waiting };
+        if (path && path.waiting) towerInk = waitAtDoor(towerInk, currentWave, remaining);
       }
       mode = 'farm';
       currentWave--;
@@ -121,12 +152,18 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
       accrue(currentWave, remaining);
       break;
     }
-    const duration = pushSeconds(currentWave) - progressSec;
+    // A changed stance can change the duration of a retry. Never refund elapsed
+    // time or use waiting credit to pretend an entrusted duel already happened.
+    const needed = Math.max(0, path.duration - progressSec);
+    const saved = path.entrusted ? 0 : Math.min(needed, towerInk.momentum);
+    if (saved) towerInk = { ...towerInk, momentum: towerInk.momentum - saved };
+    const duration = needed - saved;
     const spent = Math.min(remaining, duration);
     accrue(currentWave - 1, spent);
     remaining -= spent;
-    progressSec += spent;
+    progressSec += spent + saved;
     if (spent < duration) break;
+    towerInk = passed(towerInk, currentWave, path);
     best = currentWave++;
     if (state.ascensionCount > 0 && best >= ABYSS_START && best > abyss.abyssBestWave) {
       abyss = recordAbyssProgress({ ...state, ...abyss }, best);
@@ -137,7 +174,8 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
   const essence = Math.floor(bank.relicEssence + 1e-9);
   const herbs = Math.floor(bank.herbs + 1e-9);
   const update: Partial<GameState> = {
-    towerAuto: { ...auto, ...block, mode, currentWave, progressSec,
+    ...(towerInk !== state.towerInk ? { towerInk } : {}),
+    towerAuto: { ...auto, ...(holdFrontier ? {} : { ...block, mode, currentWave, progressSec }),
       bankedLoot: { spiritStones: bank.spiritStones - stones, relicEssence: bank.relicEssence - essence, herbs: bank.herbs - herbs } },
     ...(best > state.bestTowerWave ? {
       ...abyss,
@@ -155,6 +193,15 @@ export function advanceTowerAuto(state: GameState, seconds: number, stats: Deriv
   };
   const reward = best > state.bestTowerWave ? towerRewardUpdate({ ...state, ...update }, best) : null;
   return { ...update, ...reward };
+}
+
+// A live battle pauses the frontier only. The chosen patrol keeps its own clock,
+// also when active tower climbing is disabled or the page went to sleep.
+export function advanceLivingTower(state: GameState, seconds: number, stats: DerivedStats,
+  sides = 0, treasure = false, paused = false): Partial<GameState> {
+  const climb = advanceTowerAuto(state, seconds, stats, sides, treasure, paused);
+  if (state.towerInk.suppression === null) return climb;
+  return { ...climb, ...advanceSuppression({ ...state, ...climb }, seconds) };
 }
 
 export function towerRewardUpdate(state: GameState, wave: number): Partial<GameState> | null {

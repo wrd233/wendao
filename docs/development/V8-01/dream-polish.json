@@ -1,0 +1,134 @@
+{
+  "title": "幻境局部精修对照：签文、交还操控与 Esc",
+  "scope": "同一首轮冻结树构建两份生产预览。第二份只叠加 src/components/towerDream/ 精修，并非全分支最终验收。两轮均以独立新档通过实际入口操作，随机抽签，未固定签文。",
+  "round1Tree": "8d888d73ad49b736ff25da2d3cb7ba69c61db7b7",
+  "browser": "Chromium 158.0.8127.0，Playwright 1.62.1。1280×800 为键鼠，其余均为触屏模拟、DPR 2，Esc 由模拟键盘按下，非实体手机。减少动态开启。",
+  "steps": "仙山 → 锁妖塔 → 幻境 → 摇签入梦 → 换签 → 交给神识 → 倒数时接手 → 择第二签 → 交给神识 → 方向键或触屏接手 → 梦签 → Esc。停留于原战场才继续收招。",
+  "method": "每尺寸量首抽和换签后两组三张。minInsetPx 取签文各层元素外框至所属按钮四边的最小内距，负数即越界。按钮逐屏测中心命中和最短边。Esc 后记录场景和焦点，live/CANVAS 为通过。",
+  "round1": {
+    "startUTC": "2026-12-15T09:49:51.051Z",
+    "endUTC": "2026-12-15T09:50:16.379Z",
+    "indexSHA256": "d8f3db835db81f65208034571b826ae32d8b702cca08f7d1ae00c9aed895bec9"
+  },
+  "focused": {
+    "startUTC": "2026-12-15T09:53:13.958Z",
+    "endUTC": "2026-12-15T09:53:45.945Z",
+    "indexSHA256": "27eed9733577b6a794d132fa248f5efa73d3ec416d666cd55a1de65065ab0d2c"
+  },
+  "views": [
+    {
+      "size": [
+        1280,
+        800
+      ],
+      "round1": {
+        "esc": "仙山/BODY",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 16.2,
+        "controlChecks": 18,
+        "centerMisses": 0,
+        "minSidePx": 44
+      },
+      "focused": {
+        "esc": "live/CANVAS",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 16.2,
+        "controlChecks": 23,
+        "centerMisses": 0,
+        "minSidePx": 44
+      }
+    },
+    {
+      "size": [
+        390,
+        844
+      ],
+      "round1": {
+        "esc": "仙山/BODY",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 11.3,
+        "controlChecks": 18,
+        "centerMisses": 0,
+        "minSidePx": 44
+      },
+      "focused": {
+        "esc": "live/CANVAS",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 21.6,
+        "controlChecks": 23,
+        "centerMisses": 0,
+        "minSidePx": 44
+      }
+    },
+    {
+      "size": [
+        320,
+        568
+      ],
+      "round1": {
+        "esc": "仙山/BODY",
+        "cards": 6,
+        "bleeds": 6,
+        "minInsetPx": -11.9,
+        "controlChecks": 18,
+        "centerMisses": 0,
+        "minSidePx": 44
+      },
+      "focused": {
+        "esc": "live/CANVAS",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 8.5,
+        "controlChecks": 23,
+        "centerMisses": 0,
+        "minSidePx": 44
+      }
+    },
+    {
+      "size": [
+        844,
+        390
+      ],
+      "round1": {
+        "esc": "仙山/BODY",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 9,
+        "controlChecks": 18,
+        "centerMisses": 0,
+        "minSidePx": 44
+      },
+      "focused": {
+        "esc": "live/CANVAS",
+        "cards": 6,
+        "bleeds": 0,
+        "minInsetPx": 9,
+        "controlChecks": 23,
+        "centerMisses": 0,
+        "minSidePx": 44
+      }
+    }
+  ],
+  "images": [
+    {
+      "file": "screens/dream-round1-narrow-draft.jpg",
+      "sha256": "904c35d0d7db4b3b8d1bae2cfcb856b2c208b6d4b70c057b0420d6b32472eac1"
+    },
+    {
+      "file": "screens/dream-focused-narrow-draft.jpg",
+      "sha256": "049f8bf8029c994fb212b44d8fbcfebe3efd9f5dd7c77c7f1b3cf11708c3a982"
+    },
+    {
+      "file": "screens/dream-round1-phone-esc.jpg",
+      "sha256": "f202de50ed03319332a5f93d62adb9c5af9447896a2e0a7d3d648a362f4b1b37"
+    },
+    {
+      "file": "screens/dream-focused-phone-esc.jpg",
+      "sha256": "4e1c3ae4931c921c3306b6205887749fc879001bad1f75e4d573e458b36f975c"
+    }
+  ]
+}

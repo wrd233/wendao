@@ -17,8 +17,9 @@ export function equipBattlePill(state: GameState, slot: 0 | 1, pillId: string | 
 export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const effects: BattleMedicine = { ...NO_MEDICINE };
   const spent: string[] = [];
+  const used: string[] = [];
   const pills = { ...state.pills };
-  if (!alchemyFireUnlocked(state) || activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent };
+  if (!alchemyFireUnlocked(state) || activePracticeTrial(state)?.rules.forbidPills) return { effects, pills, spent, used };
   const aura = singularityActive(state, 'alchemy_sage');
   effects.aura = aura;
   const venomMastery = hasKarmaClear(state, 'venom_chasm');
@@ -26,6 +27,7 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
   const preserve = hasSetBonus(state, 'danhuo', 4);
   for (const id of state.battlePillSlots) {
     if (!id || (!aura && !pills[id]) || !PILL_MAP[id]?.battleOnly) continue;
+    used.push(id);
     const pill = PILL_MAP[id];
     const scale = potency * (pill.potency ?? 1);
     switch (pill.basePillId ?? id) {
@@ -43,5 +45,5 @@ export function prepareBattleMedicine(state: GameState, random = Math.random) {
       spent.push(id);
     }
   }
-  return { effects, pills, spent };
+  return { effects, pills, spent, used };
 }

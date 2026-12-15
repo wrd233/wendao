@@ -128,7 +128,7 @@ const entries = {
   },
   swordIntent: {
     id: 'swordIntent', term: '剑意', summary: '部分剑雷效果叠加的局内层数，搭配剑雨效果时八层引发全场攻击。',
-    howToGain: '装配剑雷功法或选取锁妖塔中使落雷累积剑意的机缘签。', system: 'combat', readingKey: 'swordIntentStacks',
+    howToGain: '装配剑雷功法或在锁妖塔幻境中选取使落雷累积剑意的机缘签。', system: 'combat', readingKey: 'swordIntentStacks',
   },
   pillToxicity: {
     id: 'pillToxicity', term: '丹毒', summary: '服丹积下的毒素。它可能加重雷劫，也能被化毒功法转为毒爆伤害。',

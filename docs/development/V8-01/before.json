@@ -1,0 +1,106 @@
+{
+  "base": "0594762c35dcd608847ddedffdb4f5aaa812ebb7",
+  "browser": "158.0.8127.0",
+  "html": "ae0fb19ae8b75db9aa8f0ff3e2257c741a37950e8212bac905d82699fcb704c4",
+  "screens": [
+    {
+      "file": "before-desktop-mountain.jpg",
+      "sha256": "7afb4c46372c0b0c11ea184112ed1a09a547225ad5c67b5d1f814a426441cff0",
+      "w": 1280,
+      "h": 800,
+      "width": 1280,
+      "height": 800,
+      "txt": "道 炼气初期 灵气 26 +7.5/s 75 3 破境 0/2 · 灵气还差123 吐纳引气 12% 归山以来 · 灵气净增 6.8 经脉气海 锁妖塔 吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8 游历山门 行囊 锁妖塔 仙途录"
+    },
+    {
+      "file": "before-desktop-gate.jpg",
+      "sha256": "2e545f31f25c098af4e63544bc87e2a04e82ef8b6f94e0cf41fbf91c481ea2b3",
+      "w": 1280,
+      "h": 800,
+      "width": 1280,
+      "height": 800,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 首层通关后开启后台 ? 青冥外域 拖动走位 · 蓄满后点神通 过首层开启离塔挂机 · 未拓印 进入锁妖塔 本局手动 选层与备战 镇妖碑"
+    },
+    {
+      "file": "before-desktop-battle.jpg",
+      "sha256": "5fe548baf8ad46f90cef7cbb8980f9b2f47cf8a3b1fa35b4af166e75ae2ebe82",
+      "w": 1280,
+      "h": 800,
+      "width": 1280,
+      "height": 800,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 首层通关后开启后台 ? 斩妖 2 入阵试剑 150/150 神通 62% 本局手动 战况 撤退"
+    },
+    {
+      "file": "before-phone-mountain.jpg",
+      "sha256": "009bf7804a56f7270fcb9d452f7350378f19365cc410126a8248d533d837ea94",
+      "w": 390,
+      "h": 844,
+      "width": 390,
+      "height": 844,
+      "txt": "道 炼气初期 灵气 25 +7.5/s 75 3 破境 0/2 · 灵气还差124 吐纳引气 11% 归山以来 · 灵气净增 5.3 经脉气海 锁妖塔 吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8 游历山门 行囊 锁妖塔 仙途录"
+    },
+    {
+      "file": "before-phone-gate.jpg",
+      "sha256": "dd95f45ff0ffe38bb19c55fa71f70c93dfced3f0612832f9b75dcaa53addc23a",
+      "w": 390,
+      "h": 844,
+      "width": 390,
+      "height": 844,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 ? 青冥外域 拖动走位 · 蓄满后点神通 过首层开启离塔挂机 · 未拓印 进入锁妖塔 本局手动 选层与备战 镇妖碑"
+    },
+    {
+      "file": "before-phone-battle.jpg",
+      "sha256": "9cbb0168b33319b3efc563393fac0acf1e06c355dd1c2ca86138db80bd622277",
+      "w": 390,
+      "h": 844,
+      "width": 390,
+      "height": 844,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 ? 斩妖 1 入阵试剑 150/150 神通 56% 本局手动 战况 撤退"
+    },
+    {
+      "file": "before-desktop-guide.jpg",
+      "sha256": "90edfbd259de007ccfec3e5f4b5f87e893fcde29160eaa6f9dfb6dc3230b11eb",
+      "w": 1280,
+      "h": 800,
+      "width": 1280,
+      "height": 800,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 首层通关后开启后台 ? 闯过第 2 层 青冥外域 拖动走位 · 蓄满后点神通 过首层开启离塔挂机 · 未拓印 进入锁妖塔 本局手动 选层与备战 镇妖碑 冲开第一处穴位 · 已得灵石 ×10 闯过第 2 层"
+    },
+    {
+      "file": "before-desktop-boss.jpg",
+      "sha256": "0eb660088ace7ca66677bf09a4ddfa971075eddc03755a1e4a8a0d9aeab8e938",
+      "w": 1280,
+      "h": 800,
+      "width": 1280,
+      "height": 800,
+      "txt": "归山 锁妖塔 第 5 层 兵形 · 游龙御剑 后台暂停 ? 斩妖 45 玄鳞妖蟒 100% 150/150 神通 65% 古剑冢残剑 · 器魄 +22 本局托管 战况 撤退"
+    },
+    {
+      "file": "before-phone-guide.jpg",
+      "sha256": "3147a47698f71d5f243c9c5a2507dc4c4dbefd836a8e63e6fac8fbf89e3125b5",
+      "w": 390,
+      "h": 844,
+      "width": 390,
+      "height": 844,
+      "txt": "归山 锁妖塔 第 1 层 兵形 · 游龙御剑 ? 闯过第 2 层 青冥外域 拖动走位 · 蓄满后点神通 过首层开启离塔挂机 · 未拓印 进入锁妖塔 本局手动 选层与备战 镇妖碑 冲开第一处穴位 · 已得灵石 ×10 闯过第 2 层"
+    },
+    {
+      "file": "before-phone-boss.jpg",
+      "sha256": "0c0c4229e186dda7e2282b805f79054b164c99ca5d3e080860ad2db5951d5b54",
+      "w": 390,
+      "h": 844,
+      "width": 390,
+      "height": 844,
+      "txt": "归山 锁妖塔 第 5 层 兵形 · 游龙御剑 ? 斩妖 51 玄鳞妖蟒 57% 150/150 神通 27% 残破星碑 · 推演点 +8 本局托管 战况 撤退"
+    }
+  ],
+  "began": "2026-12-15T09:28:28.647Z",
+  "failures": [],
+  "end": "2026-12-15T09:28:38.157Z",
+  "guideAndBoss": {
+    "began": "2026-12-15T09:29:40.760Z",
+    "failures": [],
+    "end": "2026-12-15T09:30:54.554Z"
+  },
+  "procedure": "First capture from an isolated build of base (peak-combat → 进入锁妖塔); additional guide/boss capture on the same unmodified dist (quest → 灵海穴 → 闯塔 → 本局托管). Both use fresh profiles."
+}

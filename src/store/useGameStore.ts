@@ -1,3 +1,5 @@
+import { readGameBackup } from '../engine/historicalSave';
+import { towerActions, type TowerActions } from './towerActions';
 import { closedDaoTrial, settleClosedDaoTrial, swordTombBoonChoices, type ClosedDaoTrial } from '../engine/daoExamEngine';
 import { bindSwordSpirit, swordCombat, toggleGrimoire } from '../engine/swordDaoEngine';
 import { SWORD_GRIMOIRE, SWORD_SPIRITS, type SwordGrimoireId, type SwordSpiritId } from '../data/swordDao';
@@ -34,7 +36,7 @@ import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
 import { COMBAT_FORMS, type CombatFormId } from '../engine/combat/combatForm';
-import { followImprint, advanceTowerAuto, economySideRoutes, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
+import { followImprint, advanceLivingTower, economySideRoutes, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
 import { isBattleActive } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
@@ -86,7 +88,7 @@ import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolv
 import type { CloneJob, DiscipleJob, DiscipleTier, EpochInheritance, JourneyDecision, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
 import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
-import { createInitialState, decodeSave, encodeSave, makeLog, parseSave, resumeCultivation, serializeSave } from '../engine/saveEngine';
+import { createInitialState, encodeSave, makeLog, resumeCultivation, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
 import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, dewBonus, meditationSeconds, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
@@ -215,7 +217,105 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
   return heartDemonChallenger(state.realmIndex, duelPrimaryStyle(state));
 }
 
-export interface GameActions {
+function combatProgress(state: GameState, waveReached: number, loot: CombatLoot, manual: boolean): Partial<GameState> {
+  const herbs = { ...state.herbs };
+  const discovered = new Set(state.discoveredCodex);
+  for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
+  for (const [id, count] of Object.entries(loot.herbs)) {
+    const herb = HERB_MAP[id];
+    if (!herb || (herb.upperRealm && !state.ascensionCount)) continue;
+    herbs[id] = (herbs[id] ?? 0) + count;
+    discovered.add(herb.codexId);
+  }
+  const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
+  const relicDrops: string[] = [];
+  const logs = [...state.logs];
+  for (const relic of RELICS) {
+    if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
+      (relic.upperRealm && !state.ascensionCount)) continue;
+    owned.add(relic.id);
+    relicDrops.push(relic.id);
+    logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
+  }
+  for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
+  if (state.ascensionCount && waveReached >= ABYSS_START) {
+    const reed = HERB_MAP.heaven_reed;
+    if (state.abyssBestWave < ABYSS_START && !discovered.has(reed.codexId)) {
+      herbs[reed.id] = (herbs[reed.id] ?? 0) + 1;
+      discovered.add(reed.codexId);
+    }
+    for (const milestone of ABYSS_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
+    if (waveReached % 5 === 0 && (loot.daoEssence ?? 0) > 0) {
+      const relic = rollUpperRelic(state, waveReached, owned, .15);
+      if (relic) {
+        owned.add(relic.id);
+        relicDrops.push(relic.id);
+        logs.unshift(makeLog('loot', `混沌深渊第 ${waveReached} 层首领掉落【${relic.name}】。`));
+      }
+    }
+  }
+  const equipment = collectRelics({ ...state, discoveredCodex: [...discovered] }, relicDrops);
+  const floor = loot.specialFloor;
+  const special = floor && floor === specialTowerFloor(waveReached) && !state.clearedSpecialFloors.includes(waveReached);
+  const firstClear = special ? {
+    clearedSpecialFloors: [...state.clearedSpecialFloors, waveReached],
+    ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
+      : grantCurio({ ...state, ...equipment }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
+  } : {};
+  const progress = {
+    ...recordAbyssProgress(state, waveReached),
+    bestTowerWave: Math.max(state.bestTowerWave, waveReached),
+    ...followImprint(state, waveReached),
+    towerAuto: followManualTowerClear(state.towerAuto, waveReached, towerWorldLimit(state.ascensionCount > 0, state.immortalRank)),
+    ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
+    towerPeakWave: Math.max(state.towerPeakWave, waveReached),
+    lifeManualTowerWave: manual ? Math.max(state.lifeManualTowerWave, waveReached) : state.lifeManualTowerWave,
+    spiritStones: state.spiritStones + loot.spiritStones,
+    immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
+    daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
+    herbs,
+    ...equipment,
+    ...firstClear,
+    logs: logs.slice(0, 40),
+  };
+  return withPracticeTrial(state, { ...progress, ...reconcileCurios({ ...state, ...progress }, [], waveReached) });
+}
+
+function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak: boolean): Partial<GameState> | undefined {
+  if (wave <= 0 || wave % TOWER_BOSS_INTERVAL !== 0 || wave > state.bestTowerWave + 1) return;
+  const isNew = !state.towerManualFirstClears.includes(wave);
+  const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
+  if (isNew && !manual) return patch ?? undefined;
+  const firstBossDefeat = wave > state.towerTokenWave;
+  const core = TOWER_STAR_CORES[wave];
+  const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
+  const cleaver = wave === 5 && (!state.ownedRelics.includes('relic_iron_cleaver') ||
+    state.phantomRelicIds.includes('relic_iron_cleaver'))
+    ? collectRelics(state, ['relic_iron_cleaver']) : null;
+  const verified = verifyWeaponClue(state, 'combat');
+  const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
+  const newSets = getTowerSegment(wave + 1).minWave === wave + 1
+    ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
+  if (!isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
+  return {
+    ...patch, ...verified, ...market,
+    ...(isNew ? {
+      towerManualFirstClears: [...state.towerManualFirstClears, wave],
+      lifeManualTowerWave: Math.max(state.lifeManualTowerWave, wave),
+      towerPeakWave: Math.max(state.towerPeakWave, wave),
+      spiritStones: (patch?.spiritStones ?? state.spiritStones) + (11 + 3 * wave) * (wave >= 40 ? 2 : 1),
+      goldenCoreCombatProof: state.goldenCoreCombatProof || wave === 25 && doubleBreak,
+    } : {}),
+    ...(newSets.length ? { daoEvidence: { ...state.daoEvidence, bossSets: [...new Set([...(state.daoEvidence.bossSets ?? []), ...newSets])] } } : {}),
+    ...cleaver,
+    ...(cleaver ? { logs: [makeLog('loot', '锁妖塔第 5 层 · 斩获【玄铁重刀】！'), ...(patch?.logs ?? state.logs)].slice(0, 40) } : {}),
+    ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
+    ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
+    ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) } : {}),
+  };
+}
+
+export interface GameActions extends TowerActions {
   advanceDaoTier: (id: SingularityId) => boolean;
   createClosedDaoDuel: (trial: ClosedDaoTrial, options?: DuelOptions) => DuelEngine | null;
   beginSwordThunderExam: () => boolean;
@@ -419,6 +519,7 @@ const loaded = saveSession.load();
 
 export const useGameStore = create<GameState & GameActions & GameSession>((set, get) => ({
   ...loaded.state,
+  ...towerActions(get, set, combatProgress, bossDefeat),
   nextLifeDoctrine: 'free',
   nextProofId: null,
   saveStatus: loaded.saveStatus,
@@ -585,7 +686,8 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
         ...(harvestCount ? { lastHarvest: Object.entries(picked).map(([name, count]) => name + ' ×' + count).join('、') } : {}),
         ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips),
         ...reconcileCurios({ ...state, ...updated }, mutations) };
-      return isBattleActive() ? settled : { ...settled, ...advanceTowerAuto({ ...state, ...settled }, dtSec, stats, economySideRoutes(state, caveEval.totalStonesPerSec)) };
+      return { ...settled, ...advanceLivingTower({ ...state, ...settled }, dtSec, stats,
+        economySideRoutes(state, caveEval.totalStonesPerSec), false, isBattleActive()) };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1961,69 +2063,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   recordCombatProgress: (waveReached, loot, manual = false) => {
-    set((state) => {
-      const herbs = { ...state.herbs };
-      const discovered = new Set(state.discoveredCodex);
-      for (const id of loot.newCodexIds) if (CODEX_MAP[id]) discovered.add(id);
-      for (const [id, count] of Object.entries(loot.herbs)) {
-        const herb = HERB_MAP[id];
-        if (!herb || (herb.upperRealm && !state.ascensionCount)) continue;
-        herbs[id] = (herbs[id] ?? 0) + count;
-        discovered.add(herb.codexId);
-      }
-      const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
-      const relicDrops: string[] = [];
-      const logs = [...state.logs];
-      for (const relic of RELICS) {
-        if (relic.dropWave === undefined || waveReached < relic.dropWave || owned.has(relic.id) ||
-          (relic.upperRealm && !state.ascensionCount)) continue;
-        owned.add(relic.id);
-        relicDrops.push(relic.id);
-        logs.unshift(makeLog('loot', `锁妖塔第 ${relic.dropWave} 层 · 斩获【${relic.name}】！`));
-      }
-      for (const milestone of TOWER_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
-      if (state.ascensionCount && waveReached >= ABYSS_START) {
-        const reed = HERB_MAP.heaven_reed;
-        if (state.abyssBestWave < ABYSS_START && !discovered.has(reed.codexId)) {
-          herbs[reed.id] = (herbs[reed.id] ?? 0) + 1;
-          discovered.add(reed.codexId);
-        }
-        for (const milestone of ABYSS_CODEX_MILESTONES) if (waveReached >= milestone.wave) discovered.add(milestone.id);
-        if (waveReached % 5 === 0 && (loot.daoEssence ?? 0) > 0) {
-          const relic = rollUpperRelic(state, waveReached, owned, .15);
-          if (relic) {
-            owned.add(relic.id);
-            relicDrops.push(relic.id);
-            logs.unshift(makeLog('loot', `混沌深渊第 ${waveReached} 层首领掉落【${relic.name}】。`));
-          }
-        }
-      }
-      const equipment = collectRelics({ ...state, discoveredCodex: [...discovered] }, relicDrops);
-      const floor = loot.specialFloor;
-      const special = floor && floor === specialTowerFloor(waveReached) && !state.clearedSpecialFloors.includes(waveReached);
-      const firstClear = special ? {
-        clearedSpecialFloors: [...state.clearedSpecialFloors, waveReached],
-        ...(floor === 'altar' ? { ownedStarCores: grantStarCore(state, 'boundary_core'), starCoreShards: state.starCoreShards + 2 }
-          : grantCurio({ ...state, ...equipment }, floor === 'treasure' ? 'old_vault_key' : 'altar_censer')),
-      } : {};
-      const progress = {
-        ...recordAbyssProgress(state, waveReached),
-        bestTowerWave: Math.max(state.bestTowerWave, waveReached),
-        ...followImprint(state, waveReached),
-        towerAuto: followManualTowerClear(state.towerAuto, waveReached, towerWorldLimit(state.ascensionCount > 0, state.immortalRank)),
-        ...talentPointGrant(state, Math.max(0, towerTalentMilestones(waveReached) - towerTalentMilestones(state.bestTowerWave))),
-        towerPeakWave: Math.max(state.towerPeakWave, waveReached),
-        lifeManualTowerWave: manual ? Math.max(state.lifeManualTowerWave, waveReached) : state.lifeManualTowerWave,
-        spiritStones: state.spiritStones + loot.spiritStones,
-        immortalSeekTokens: state.immortalSeekTokens + (special && floor === 'twin_kings' ? calamityTokenReward(2 * marketTokenMultiplier(state), state.calamityLevel) : 0),
-        daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
-        herbs,
-        ...equipment,
-        ...firstClear,
-        logs: logs.slice(0, 40),
-      };
-      return withPracticeTrial(state, { ...progress, ...reconcileCurios({ ...state, ...progress }, [], waveReached) });
-    });
+    set(combatProgress(get(), waveReached, loot, manual));
     get().saveNow();
   },
 
@@ -2052,44 +2092,9 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   },
 
   recordTowerBossDefeat: (wave, manual = false, doubleBreak = false) => {
-    const state = get();
-    if (wave <= 0 || wave % TOWER_BOSS_INTERVAL !== 0 || wave > state.bestTowerWave + 1) return;
-    const isNew = !state.towerManualFirstClears.includes(wave);
-    const patch = towerMilestoneAt(wave) ? towerRewardUpdate(state, wave) : null;
-    if (isNew && !manual) {
-      if (patch) {
-        set(patch);
-        get().saveNow();
-      }
-      return;
-    }
-    const firstBossDefeat = wave > state.towerTokenWave;
-    const core = TOWER_STAR_CORES[wave];
-    const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
-    const cleaver = wave === 5 && (!state.ownedRelics.includes('relic_iron_cleaver') ||
-      state.phantomRelicIds.includes('relic_iron_cleaver'))
-      ? collectRelics(state, ['relic_iron_cleaver']) : null;
-    const verified = verifyWeaponClue(state, 'combat');
-    const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
-    const newSets = getTowerSegment(wave + 1).minWave === wave + 1
-      ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
-    if (!isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
-    set({
-      ...patch, ...verified, ...market,
-      ...(isNew ? {
-        towerManualFirstClears: [...state.towerManualFirstClears, wave],
-        lifeManualTowerWave: Math.max(state.lifeManualTowerWave, wave),
-        towerPeakWave: Math.max(state.towerPeakWave, wave),
-        spiritStones: (patch?.spiritStones ?? state.spiritStones) + (11 + 3 * wave) * (wave >= 40 ? 2 : 1),
-        goldenCoreCombatProof: state.goldenCoreCombatProof || wave === 25 && doubleBreak,
-      } : {}),
-      ...(newSets.length ? { daoEvidence: { ...state.daoEvidence, bossSets: [...new Set([...(state.daoEvidence.bossSets ?? []), ...newSets])] } } : {}),
-      ...cleaver,
-      ...(cleaver ? { logs: [makeLog('loot', '锁妖塔第 5 层 · 斩获【玄铁重刀】！'), ...(patch?.logs ?? state.logs)].slice(0, 40) } : {}),
-      ...(rekindleLotus ? collectSpiritFire(state, 'lotus') : {}),
-      ...(core ? { ownedStarCores: grantStarCore(state, core) } : {}),
-      ...(firstBossDefeat ? { towerTokenWave: wave, immortalSeekTokens: state.immortalSeekTokens + calamityTokenReward(marketTokenMultiplier(state), state.calamityLevel) } : {}),
-    });
+    const patch = bossDefeat(get(), wave, manual, doubleBreak);
+    if (!patch) return;
+    set(patch);
     get().saveNow();
   },
 
@@ -2659,7 +2664,7 @@ export const useGameStore = create<GameState & GameActions & GameSession>((set, 
   exportSaveBase64: () => encodeSave(serializeSave(get())),
 
   importSaveBase64: (code) => {
-    const validated = code.trimStart().startsWith('{') ? parseSave(code) : decodeSave(code);
+    const validated = readGameBackup(code)?.state;
     if (!validated) return false;
     const next = resumeSnapshot(validated);
     if (!next) return false;

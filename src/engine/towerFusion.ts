@@ -1,0 +1,242 @@
+import { ABYSS_START, abyssAffixes } from '../data/abyss';
+import { TOWER_BOSS_INTERVAL } from '../data/gacha';
+import { PILL_MAP } from '../data/pills';
+import { getTowerSegment, specialTowerFloor } from '../data/roguelike';
+import { towerKingAt } from '../data/towerBestiary';
+import type { DaoCombatMoment } from './daoLadderEngine';
+import type { GameState } from '../types/game';
+import type { DerivedStats } from '../types/modifiers';
+import { seededRandom } from '../utils/random';
+import { immortalProtection } from './ascensionEngine';
+import { prepareBattleMedicine } from './battleMedicine';
+import { damageInSegment, towerWorldLimit } from './combat/runRules';
+import { calamityModifiers } from './karmaEngine';
+import { computeDerivedStats } from './modifierEngine';
+import { bossInsightBonuses } from './sinkEngine';
+import { runInkDuel } from './towerInk';
+import type { RecordedInput } from './towerInk/types';
+import { isFloor, isTowerPlan, type TowerPlan } from './towerInkState';
+import { towerWaveVitality, towerBossWeight, towerPressure } from './towerProgress';
+
+export { readTower, type TowerPlan, type TowerInk } from './towerInkState';
+export { availableTargets, suppressionYield } from './towerSuppression';
+
+export interface InkSetup extends TowerPlan {
+  floor: number
+  /** 攻击为单击，攻速为击/秒，护盾为气血，回复为气血/秒，暴伤为倍率，其余为比例。 */
+  player: {
+    hp: number
+    attack: number
+    defense: number
+    crit: number
+    critDamage: number
+    speed: number
+    dodge: number
+    lifesteal: number
+    shield: number
+    regen: number
+    cdr: number
+  }
+  enemy: {
+    name: string
+    hp: number
+    attack: number
+    defense: number
+    boss: boolean
+    domain: string
+    phase: string
+    domainId: number
+    creatures?: readonly [string, string, string]
+    speed: number
+  }
+  pills: readonly string[]
+  sect: number
+  momentum: number
+  revive: number
+  focus: boolean
+  ultimate: number
+  warning?: number
+  voidSword?: boolean
+  toxicity?: number
+  natalSpirit?: DerivedStats['natalSpirit']
+  swordDao?: DerivedStats['swordDao']
+  chief?: DerivedStats['chief']
+  steleShield?: number
+  gear?: DerivedStats['gear']
+  stars?: DerivedStats['stars']
+  formTraits?: DerivedStats['combatForm']
+  lawRules?: DerivedStats['lawRules']
+  tech?: DerivedStats['techCombat']
+  wallPierced?: boolean
+  openingStrike?: number
+  breakBonus?: number
+  intentStacks?: number
+  wind?: number
+  focusReserve?: number
+  fingerprint: string
+}
+
+export interface InkResult {
+  won: boolean
+  ticks: number
+  hp: number
+  enemyHp: number
+  dodges: number
+  counters: number
+  interrupts: number
+  casts: number
+  enraged: boolean
+  manual: boolean
+  reason: 'won' | 'slain' | 'timeout'
+  lastMove: string
+  lastHit?: string
+  breaks?: number
+  doubleBreak?: boolean
+  lawWitnesses?: string[]
+  combatMoments?: DaoCombatMoment[]
+  poisonBurst?: boolean
+  combo?: boolean
+  tape?: readonly RecordedInput[]
+}
+
+// The fourteen terrain clocks from G18 overlay the world's existing resistances,
+// milestone sequence and upper-realm gates. They don't rewrite the player's map.
+const atlas = [
+  [20, '青林', '青岚狼母', '林叶向内合成半圈', ['山狼', '木盾卒', '飞鼠']],
+  [35, '火狱', '烬衣侯', '地裂先冒烟', ['焰雀', '炉卫', '吐炭童']],
+  [50, '寒潭', '玄冥妖尊', '白棱向心', ['冰獭', '蚌卫', '雪翎']],
+  [105, '毒沼', '宿螟', '背点分裂', ['蛭群', '沼甲', '纱蛾']],
+  [160, '剑冢', '问碑人', '碑影先抬手', ['断锋', '背匣人', '悬刃']],
+  [220, '雷谷', '行雷使', '地眼间起白丝', ['奔电', '引雷柱', '云鸦']],
+  [280, '鬼市', '引灯客', '灯下倒光', ['夜游魂', '纸甲', '冥灯']],
+  [345, '隙间', '两间君', '两道门影互换', ['隙兽', '界碑', '游针']],
+  [430, '沧海', '负海鳌', '泡线先向后退', ['逐浪鲛', '负舟螺', '射潮蚌']],
+  [520, '溺城', '溺城主', '舷灯按顺序灭', ['溺影', '锚卒', '投索人']],
+  [615, '烈原', '逐日夸父', '旗蔽半轮', ['食日犬', '执旌者', '落羽']],
+  [720, '星河', '观台遗影', '星轨离合', ['星驹', '残台', '候箭']],
+  [850, '倒年树', '倒年树', '树皮先舒卷', ['春蚕', '秋蜕', '逆种']],
+  [1000, '山外峰', '山外人', '山门三笔各有方向', ['追影客', '守门石', '问路人']],
+] as const;
+export const INK_DOMAINS = atlas.map(([end, name, king, phase, creatures], index) => ({
+  id: index + 1, start: index ? atlas[index - 1][0] + 1 : 1, end, name, king, phase, creatures,
+}));
+
+const summitHints: Readonly<Record<number, string>> = {
+  875: '慢', 900: '散', 925: '收', 950: '慢散', 975: '散收', 990: '三笔',
+};
+
+export function towerRegion(floor: number) {
+  const domain = INK_DOMAINS.find(({ end }) => end >= floor) ?? INK_DOMAINS[INK_DOMAINS.length - 1];
+  const boss = floor % TOWER_BOSS_INTERVAL === 0;
+  const gate = floor === 5 || floor === 10 || floor === domain.end;
+  const segment = getTowerSegment(floor);
+  const hint = summitHints[floor];
+  const enemy = domain.end === floor ? domain.king : hint ? '峰影 · ' + hint :
+    boss ? towerKingAt(floor).name : domain.name + '群妖';
+  const echo = floor >= 61 && floor < ABYSS_START ? abyssAffixes(ABYSS_START + floor - 61) : undefined;
+  const aura = echo ?? segment.abyss;
+  const affix = aura ? (echo ? '渊影 · ' : '') + aura.ward.name + ' · ' + aura.threat.name : segment.title;
+  return { domainId: domain.id, domain: domain.name, creatures: domain.creatures, phase: domain.phase, affix, enemy, boss, gate };
+}
+
+/** Only a preview. A second call on actual entry pays for the identical prepared dose. */
+export const inkMedicine = (state: GameState, floor: number) =>
+  prepareBattleMedicine(state, seededRandom(Math.imul(state.towerInk.bouts + 1, 0x6d2b79f5) ^ floor));
+
+export const openInkFloor = (state: GameState, floor: number) => isFloor(floor) &&
+  state.unlockedSystems.includes('combat') && floor <= state.bestTowerWave + 1 &&
+  floor <= towerWorldLimit(state.ascensionCount > 0, state.immortalRank);
+
+export const steleProtection = (achieved: number) =>
+  Math.min(.15, Math.max(0, towerPressure(achieved).spirit - 1));
+
+export const inkForms = {
+  sword: 'flying_sword', blade: 'heavy_melee', gu: 'venom_aura', thunder: 'thunder_cast', star: 'orbit_array',
+} as const;
+
+function fingerprint(value: object) {
+  const text = JSON.stringify(value);
+  let code = 2166136261;
+  for (let i = 0; i < text.length; i++) code = Math.imul(code ^ text.charCodeAt(i), 16777619);
+  return (code >>> 0).toString(36);
+}
+
+/** A duel snapshots the equipped body. Qi accruing in a second tab is never a mid-fight buff.
+ * No reroll, no duplicate realm multiplier, no estimator's DPS passed in as damage. */
+export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
+  stats: DerivedStats = computeDerivedStats(state)): InkSetup {
+  const region = towerRegion(floor);
+  const { effects, used } = inkMedicine(state, floor);
+  const { form, stance, auto } = plan;
+  const segment = getTowerSegment(floor);
+  const affixes = segment.abyss?.threat;
+  const calamity = calamityModifiers(state.calamityLevel);
+  const insight = bossInsightBonuses(state.bossInsightLevels['tower:' + floor] ?? 0,
+    state.towerAuto.blockedBossWave === floor ? state.bossBreakStacks : 0);
+  const trials = region.boss ? (floor <= 15 ? 8 : floor <= 50 ? 9.5 : 11) * towerBossWeight(floor) : 2.9;
+  // Six enemies share a wave's health. Let the opening warnings breathe without
+  // making late-game groups into sponges or capping a powerful returner's damage.
+  const opening = region.boss ? (floor === 5 ? 2.15 : floor === 10 ? 1.30 : 1) :
+    1 + 3.2 * Math.max(0, Math.min(1, (20 - floor) / 16));
+  const enemyHp = Math.round(towerWaveVitality(floor, segment, specialTowerFloor(floor)) *
+    opening * trials * calamity.enemyHp * (affixes?.vitality ?? 1));
+  const speed = stats.swordAttackSpeed;
+  const match = stats.combatForm.id === inkForms[form];
+  const kind = form === 'gu' ? 'poison' : form === 'sword' || form === 'blade' ? 'sword' : 'true';
+  const count = stats.swordCount;
+  const base = stats.swordDamage * count ** (kind === 'sword' ? .87 : form === 'thunder' ? .72 : .65);
+  const output = form === 'gu' ? base * stats.poisonDamageMultiplier :
+    form === 'thunder' ? base * stats.thunderDamageMultiplier :
+    form === 'star' ? Math.max(base * .86, stats.caveLaserDps * .38) : base;
+  const hunter = region.boss ? 1 + (stats.style?.affixHunter ?? 0) + (stats.gear?.spiritHunter ?? 0) : 1;
+  const raw = hunter * output * (match ? 1.08 : 1);
+  const ward = (1 - (stats.style?.affixPierce ?? 0)) * (1 - effects.pierce) *
+    (region.boss ? insight.resistance : 1) *
+    (kind === 'sword' ? (form === 'blade' && stats.style?.heavySword ? 0 : stats.talentCombat.redCrit ? .7 : 1) : 1);
+  const truePart = kind === 'sword' ? stats.swordTrueFraction : 0;
+  const hit = (breakRate: number) => damageInSegment(segment, raw, enemyHp, kind, 1 - ward * (1 - breakRate));
+  const pierced = hit(stats.lawRules?.towerWardBreak ?? 0);
+  const attack = truePart * raw + (1 - truePart) * pierced +
+    (form === 'star' ? 0 : stats.caveLaserDps * .3 / speed);
+  const hp = Math.round((150 + state.realmIndex * 33) * immortalProtection(state) * stats.playerHealthMultiplier);
+  // A lit inscription protects its bearer, not just the growth timers. A
+  // temporary frontier does not count; use the achieved hereditary milestone.
+  const steleShield = Math.round(hp * steleProtection(stats.tower.achieved));
+  const rage = (stats.style?.rageRate ?? 1) * (stats.gear?.rageRate ?? 1);
+  const setup = {
+    form, stance, auto, floor,
+    player: {
+      hp, attack, defense: stats.playerDamageReduction, crit: stats.critChance,
+      critDamage: stats.critMultiplier * (1 + effects.fury), speed, dodge: effects.wind * .4,
+      lifesteal: Math.min(.5, (stats.gear?.siphon ?? 0) + (stats.stars?.leech ?? 0) + (stats.style?.leech ? .013 : 0)),
+      shield: steleShield + hp * (stats.singularities?.toxinShield ?? 0), regen: 0, cdr: Math.min(.6, 1 - 1 / rage),
+    },
+    enemy: {
+      name: region.enemy, hp: enemyHp, defense: 0, boss: region.boss,
+      attack: (region.boss ? 35 * (floor <= 10 ? 1.28 : 1) : 13) * (1 + Math.log1p(floor - 1) * .26) * calamity.enemyAttack * (affixes?.danger ?? 1),
+      speed: affixes?.speed ?? 1, domain: region.domain, domainId: region.domainId, creatures: region.creatures, phase: region.phase,
+    },
+    pills: used.map((id) => PILL_MAP[id].name),
+    sect: Math.min(1, stats.sectFormationDps / attack), momentum: 0, revive: effects.revive,
+    focus: effects.focus, focusReserve: effects.focusReserve ?? 0, ultimate: stats.ultimateDamageMultiplier,
+    wind: (stats.style?.affixWind ?? 0) + effects.wind * .45, openingStrike: stats.style?.openingStrike ?? 1,
+    breakBonus: region.boss ? insight.insightBreakBonus : 0, intentStacks: region.boss ? insight.intentStacks : 0,
+    gear: stats.gear, stars: stats.stars, formTraits: stats.combatForm, lawRules: stats.lawRules, tech: stats.techCombat,
+    steleShield, warning: region.boss ? insight.warning : 0, toxicity: state.pillToxicity,
+    voidSword: stats.activeTriggers.some(({ effectKey }) => effectKey === 'crit_void_sword'),
+    natalSpirit: stats.natalSpirit, swordDao: stats.swordDao, chief: stats.chief,
+    wallPierced: pierced > hit(0),
+  };
+  return { ...setup, fingerprint: fingerprint({ setup, equipment: state.equippedBySlot, arts: state.equippedTechniques }) };
+}
+
+export function autoSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {
+  return makeInkSetup({ ...state, battlePillSlots: [null, null], bossBreakStacks: 0 }, { ...plan, auto: true }, floor, stats);
+}
+
+export function canSprint(state: GameState, plan: TowerPlan, floor: number): boolean {
+  if (!isTowerPlan(plan) || !openInkFloor(state, floor) || !state.towerInk.conquered.includes(floor)) return false;
+  const current = autoSetup(state, plan, floor);
+  // Stored records are not authority: even an unchanged loadout must defeat the current enemy again.
+  return runInkDuel(current).won;
+}

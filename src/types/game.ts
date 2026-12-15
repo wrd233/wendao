@@ -322,6 +322,7 @@ export interface OfflineSummary {
   relicEssenceGained: number;
   bodyTemperGained: number;
   sweepBasisWave: number;
+  suppression?: { wave: number; herb: string; count: number; rounds: number };
   towerAutoFromWave: number;
   towerAutoToWave: number;
   towerAutoBlockedWave: number | null;
@@ -679,6 +680,7 @@ export interface GameState {
 
   // 肉鸽秘境与锁妖塔拓印
   bestTowerWave: number;
+  towerInk: import('../engine/towerInkState').TowerInk;
   towerAuto: TowerAutoState;
   towerStartWave: number | null;
   towerPeakWave: number;

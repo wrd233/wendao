@@ -8,6 +8,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   const status = useGameStore((state) => state.saveStatus);
   const soundEnabled = useGameStore((state) => state.soundEnabled);
   const shakeEnabled = useGameStore((state) => state.screenShakeEnabled);
+  const [originalJourney] = useState(saveSession.originalJourney);
   const [backup, setBackup] = useState('');
   const [incoming, setIncoming] = useState('');
   const [message, setMessage] = useState('');
@@ -107,6 +108,10 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
                 if (raw) setIncoming(raw);
                 setMessage(raw ? '已填入最近一次导入或重置前的存档，确认导入后恢复。' : '还没有导入或重置记录。');
               }}>找回替换前进度</button>}
+              {originalJourney && <button className="ink-action" onClick={() => {
+                setIncoming(originalJourney);
+                setMessage('已填入归山前的旧存档，确认导入后恢复。');
+              }}>找回旧存档</button>}
               <button className="ink-action" onClick={pasteBackup}><Clipboard size={15} /> 粘贴存档码</button>
               <button className="ink-action" onClick={() => fileInput.current?.click()}>读取备份文件</button>
             </div>

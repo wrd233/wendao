@@ -1,3 +1,4 @@
+import { HERB_MAP } from '../data/herbs';
 import { greaterBreakthroughGates } from './tribulationEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { RETREAT_INTENTS } from '../data/balance';
@@ -130,7 +131,11 @@ export function diagnoseOfflineReturn(
   }
 
   const highlights: OfflineReturnDiagnosis['highlights'] = [];
-  if (summary.towerAutoToWave > summary.towerAutoFromWave) highlights.push({ label: '后台探塔', value: `${summary.towerAutoFromWave} → ${summary.towerAutoToWave} 层` });
+  if (summary.suppression) highlights.push({ label: '镇守第 ' + summary.suppression.wave + ' 层',
+    value: HERB_MAP[summary.suppression.herb].name + ' ×' + summary.suppression.count });
+  if (wave !== null && tower.bossReadyToChallenge) highlights.push({ label: '第 ' + wave + ' 层',
+    value: after.towerInk.trusted === wave ? '神识未能破关' : after.towerInk.seen.includes(wave) ? '等你再战' : '初见待赴' });
+  if (summary.towerAutoToWave > summary.towerAutoFromWave) highlights.push({ label: '神识探塔', value: `${summary.towerAutoFromWave} → ${summary.towerAutoToWave} 层` });
   if (summary.relicDrops.length) highlights.push({ label: '新获古宝', value: RELIC_MAP[summary.relicDrops[0]].name });
   if (summary.bossBreakStacksGained > 0) highlights.push({ label: '破阵剑意', value: `+${summary.bossBreakStacksGained} 层` });
   if (summary.urgentDispatchSpawned) highlights.push({ label: '游历传讯', value: '万里急报' });

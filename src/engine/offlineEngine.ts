@@ -1,6 +1,7 @@
+import { suppressionYield } from './towerSuppression';
 import { diagnoseOfflineReturn } from './offlineReturnEngine';
 import { canSetRetreatIntent, swordVaultBonuses } from './sinkEngine';
-import { advanceTowerAuto, economySideRoutes } from './towerAutoEngine';
+import { advanceLivingTower, economySideRoutes } from './towerAutoEngine';
 import { advanceStarIdle } from './talentEngine';
 import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
@@ -358,7 +359,7 @@ export function calculateOfflineProgress(
   const reconciled = { ...settled, ...completion?.nextState };
   const updated = { ...reconciled, ...reconcileCurios({ ...state, ...reconciled }, Object.keys(summary.mutatedHerbs)) };
   const beforeTower = { ...state, ...updated };
-  const tower = towerPaused ? {} : advanceTowerAuto(beforeTower, effectiveSec, computeDerivedStats(beforeTower), sides, treasure);
+  const tower = advanceLivingTower(beforeTower, effectiveSec, computeDerivedStats(beforeTower), sides, treasure, towerPaused);
   const nextState = { ...updated, ...tower };
   const after = { ...state, ...nextState };
   summary.spiritStonesBreakdown.towerAuto = after.spiritStones - beforeTower.spiritStones;
@@ -375,8 +376,16 @@ export function calculateOfflineProgress(
   summary.travelMemoirsGained = after.clones.memoirs - state.clones.memoirs;
   summary.urgentDispatchSpawned = after.clones.urgentNotice !== state.clones.urgentNotice && !!after.clones.urgentNotice;
   if (tower.herbs) {
-    const id = 'green_spirit_grass';
-    summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + tower.herbs[id] - (beforeTower.herbs[id] ?? 0);
+    for (const [id, count] of Object.entries(tower.herbs)) {
+      const gained = count - (beforeTower.herbs[id] ?? 0);
+      if (gained > 0) summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + gained;
+    }
+    const wave = beforeTower.towerInk.suppression;
+    if (wave !== null) {
+      const { material: herb, count } = suppressionYield(wave);
+      const gained = tower.herbs[herb] - (beforeTower.herbs[herb] ?? 0);
+      if (gained > 0) summary.suppression = { wave, herb, count: gained, rounds: gained / count };
+    }
   }
   summary.qiGained = after.qi - state.qi;
   summary.spiritGained = furnace.state.spirit - state.spirit;
