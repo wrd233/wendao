@@ -126,7 +126,7 @@ body { background: #102729; color: #202f31; }
   color: var(--quiet); font-size: .875rem; letter-spacing: .1em; min-height: 44px;
 }
 .lj-paper > .lj-rail { padding-inline: var(--gutter); }
-.lj-paper > div.lj-rail > span::before { content: "卷一 ／ "; color: #806840; }
+
 .lj-rail button { white-space: nowrap; margin-right: -5px; letter-spacing: .05em; }
 .paper-scroll, .sheet-scroll {
   overflow: auto; overscroll-behavior: contain; min-height: 0; min-width: 0; scrollbar-width: thin;
@@ -308,8 +308,7 @@ body { background: #102729; color: #202f31; }
   .lj-paper > div.lj-rail { grid-area: label; padding-right: 16px; }
   .lj-paper > footer.lj-rail { grid-area: reset; padding-left: 0; margin-bottom: 0; }
   .lj-paper > footer.lj-rail > span { display: none; }
-  .lj-paper > footer.lj-rail button span { display: none; }
-  .lujin[data-storage=memory] .lj-paper > div.lj-rail > span::before { content: "临时 ／ "; }
+  .lj-paper > footer.lj-rail button span:first-child { display: none; }
   .paper-scroll { grid-area: chapter; }
 }
 @container (width < 16rem) {
@@ -318,10 +317,61 @@ body { background: #102729; color: #202f31; }
   .lj-rail button { font-size: .75rem; }
 }
 @media (max-height: 655px) {
-  .lujin[data-page=play] .lj-mark { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .lujin[data-page=play] .lj-mark { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lujin[data-page=play] .lj-hit { margin-block: 4px; }
   .lujin .lj-gauge .lj-line { padding: 2px 0; min-height: 30px; }
   .lj-gauge meter { margin-bottom: 4px; }
   .lj-track { margin-top: 5px; }
   .lujin[data-page=play] .lj-acts { margin-top: 5px; }
+}
+
+/* R2 · one journal, with the scene visible even while a long record scrolls. */
+.lj-failure { max-width: 38rem; margin: 15vh auto; padding: 20px; color: #fff9e6; overflow-wrap: anywhere; }
+.lj-failure button { min-height: 44px; min-width: 44px; font: inherit; margin-right: 16px; padding-inline: 14px; }
+.lj-reader { position: absolute; top: 0; left: 0; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.lj-paper .lj-rail { letter-spacing: .045em; }
+.lj-rail > span > span { color: #755a2f; }
+.lj-rail [data-action=takeover] { color: var(--jade); font-weight: 700; margin-right: 0; }
+.lj-rail [data-action=reset] { color: var(--cinnabar); }
+.lujin .lj-main-way { padding: 11px 14px; }
+.lj-main-way strong { color: #fff9e6; }
+.lj-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 7px; }
+.lj-stops button, .lj-stops .lj-ink { border: var(--hairline); font-size: .94rem; padding: 7px 3px; letter-spacing: .025em; }
+.lj-stops button:not(.lj-ink) { color: var(--jade); }
+.lj-stops + .lj-acts { margin-top: 8px; }
+.lj-acts + .lj-line { margin-top: 14px; }
+.lujin .lj-recent {
+  display: block; width: 100%; text-align: start; border-top: var(--hairline); color: var(--quiet);
+  padding: 10px 0; margin-top: 12px; font-size: .94rem; line-height: 1.6;
+}
+.lj-recent span { display: flex; flex-wrap: wrap; gap: 2px 9px; align-items: center; justify-content: space-between; }
+.lj-recent b { color: var(--jade); font-weight: 600; }
+.lj-recent small, .lj-journal small { display: block; font-size: .8125rem; letter-spacing: .015em; }
+.lj-hit span { font-size: .875rem; color: var(--quiet); margin-left: .75em; }
+.lj-journal { list-style: none; padding: 0; font-size: .95rem; }
+.lj-journal li { margin-bottom: 15px; padding-bottom: 12px; border-bottom: var(--hairline); }
+.lj-journal li b { color: var(--jade); }
+.lj-journal li span { display: block; }
+.lj-journal small { color: var(--quiet); margin-block: 4px; }
+.lj-paper article { min-width: 0; }
+.lujin button:disabled { cursor: not-allowed; }
+.lujin[data-phase=submitting] button:disabled { cursor: wait; }
+@media (max-width: 800px) and (orientation: portrait), (max-width: 640px), (max-height: 540px) {
+  .lj-paper > div.lj-rail { padding-right: 6px; }
+  .lj-paper .lj-rail, .lj-rail button { letter-spacing: 0; }
+  .lj-paper > footer.lj-rail { gap: 4px; }
+  .lj-rail [data-action=takeover] { padding-inline: 2px; }
+  .lujin .lj-main-way { padding: 8px 11px; min-height: 46px; }
+  .lj-recent span { font-size: .875rem; }
+  .lj-stops { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .lj-stops button, .lujin .lj-stops .lj-ink { font-size: .9rem; padding-inline: 4px; }
+}
+@container (width < 26rem) {
+  .lj-rail > span > span { display: none; }
+  .lj-rail > span > span::before { content: none; }
+  .lj-paper > div.lj-rail > span::after { content: " · R2"; color: #755a2f; }
+}
+@container (width < 23rem) {
+  .lujin[data-mode=observer] .lj-paper > div.lj-rail > span { font-size: 0; }
+  .lujin[data-mode=observer] .lj-paper > div.lj-rail > span::after { content: "芦津一夜 R2"; font-size: .8125rem; }
 }

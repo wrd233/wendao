@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { copyFile, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { buildDemo, startPreview, temporary } from './server.mjs';
+import { buildR2, startPreview, temporary } from './server.mjs';
 import { runCase } from './probe.mjs';
-import { journeys, keyboard, largeText, late, lateReset, noStorage, rejection, stale } from './journeys.mjs';
+import { journey } from './journeys.mjs';
 
 const require = createRequire(import.meta.url);
 const dir = await temporary('evidence');
@@ -15,22 +15,12 @@ const report = {
 };
 
 async function boundaries(build, url) {
-  const { demo, classic } = build.graph;
-  const sources = demo.map(m => m.id).filter(id => id.startsWith('src/'));
-  const code = (await Promise.all(build.files.filter(f => f.endsWith('.js')).map(
-    f => readFile(join(build.outDir, f), 'utf8')))).join('\n');
+  const { r2, classic, audit, groups, rendered } = build.graph;
   report.isolation = {
-    demoModules: demo.length, classicModules: classic.length, sources,
-    art: demo.map(m => m.id).filter(id => id.startsWith('public/art/')),
+    r2Modules: r2.length, classicModules: classic.length, rendered, groups, ...audit,
+    art: r2.map(m => m.id).filter(id => id.startsWith('public/art/')),
     emitted: build.files,
-    classicDemoImports: classic.filter(m => /^(src\/)?rebuild\//.test(m.id)).map(m => m.id),
-    forbidden: code.match(/wendao_changsheng_save_v1|localStorage|indexedDB|saveEngine|useGameStore/g) || [],
-    dedicatedKey: code.includes('wendao.lujin.demo.g06.v1'),
   };
-  assert.deepEqual(report.isolation.forbidden, []);
-  assert.deepEqual(report.isolation.classicDemoImports, []);
-  assert(report.isolation.dedicatedKey);
-  assert(sources.length && sources.every(path => path.startsWith('src/rebuild/ui/')));
   for (const [path, status] of [
     ['/rebuild/', 200], ['/rebuild/index.html', 200], ['/', 404], ['/index.html', 404],
     ['/src/main.tsx', 404], ['/rebuild/missing', 404], ['/graph.json', 404],
@@ -38,14 +28,13 @@ async function boundaries(build, url) {
     const r = await fetch(new URL(path, url), { redirect: 'manual' });
     report.endpoints.push({ path, status: r.status });
     assert.equal(r.status, status, path);
-    if (status === 200) assert.match(await r.text(), /芦津演示/);
+    if (status === 200) assert.match(await r.text(), /芦津一夜/);
   }
 }
 
-let browser;
 let preview;
 try {
-  const build = await buildDemo({ auditDefault: true });
+  const build = await buildR2({ auditDefault: true });
   await copyFile(build.graphPath, join(dir, 'graph.json'));
   preview = await startPreview(build);
   console.log('独立生产预览：' + preview.url + '（结束自动关闭）');
@@ -54,41 +43,46 @@ try {
   const pkg = process.env.PLAYWRIGHT_PATH ? resolve(process.env.PLAYWRIGHT_PATH) : 'playwright';
   const { chromium } = require(pkg);
   report.playwright = require(join(dirname(require.resolve(pkg)), 'package.json')).version;
-  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME || undefined });
-  report.browser = 'Chromium ' + browser.version();
   report.executable = process.env.CHROME ? 'CHROME' : 'Playwright bundled';
-  const desktop = { width: 1280, height: 800 };
-  const phone = { width: 390, height: 844, touch: true };
   const cases = [
-    [{ ...desktop, name: 'desktop', full: true }, journeys],
-    [{ ...phone, name: 'phone', full: true, direct: true }, journeys],
-    [{ width: 320, height: 568, touch: true, name: 'narrow' }, journeys],
-    [{ width: 844, height: 390, touch: true, name: 'landscape' }, journeys],
-    [{ ...phone, name: 'reject', scenario: 'reject' }, rejection],
-    [{ ...desktop, name: 'stale', scenario: 'stale' }, stale],
-    [{ ...phone, name: 'late', scenario: 'late' }, late],
-    [{ ...desktop, name: 'reset', scenario: 'late' }, lateReset],
-    [{ ...phone, name: 'no-storage', blocked: true, scenario: 'loading' }, noStorage],
-    [{ ...desktop, name: 'keyboard', reduced: true }, keyboard],
-    [{ ...phone, name: 'enlarged', reduced: true }, largeText],
+    { name: 'desktop', width: 1280, height: 800, touch: false, reduced: false },
+    { name: 'phone', width: 390, height: 844, touch: true, reduced: false },
+    { name: 'narrow', width: 320, height: 568, touch: true, reduced: true },
+    { name: 'landscape', width: 844, height: 390, touch: true, reduced: true },
   ];
-  for (const [options, test] of cases) {
-    await runCase(browser, preview.url, dir, report, options, test);
+  // At most two disjoint profiles at once. Wait for both to close before
+  // shutting down their shared loopback preview, even after a failure.
+  for (let i = 0; i < cases.length; i += 2) {
+    const pair = cases.slice(i, i + 2);
+    const results = await Promise.allSettled(pair.map(options =>
+      runCase(chromium, preview.url, dir, report, options, journey)));
+    const failed = results.find(result => result.status === 'rejected');
+    if (failed) throw failed.reason;
   }
   assert.equal(report.cases.length, cases.length);
-  assert(report.cases.every(c => c.passed));
+  assert(report.cases.every(c => c.passed && c.takeover && c.forks.length === 2));
+  report.summary = report.cases.map(c => {
+    const controls = c.views.flatMap(v => v.controls);
+    return {
+      name: c.name, viewport: [c.width, c.height], launches: c.launches,
+      actions: c.actions.length, frameChecks: c.frames.length, focusChecks: c.focus.length,
+      focusReturns: c.returnedTo,
+      storageChecks: c.storageChecks, diagnostic: c.diagnostic,
+      layoutChecks: c.views.length, controls: controls.length, centerHits: controls.filter(b => b.hit).length,
+      minWidth: Math.min(...controls.map(b => b.width)), minHeight: Math.min(...controls.map(b => b.height)),
+      overflow: Math.max(...c.views.flatMap(v => Object.values(v.overflow))),
+      takeover: c.takeover, forks: c.forks, errors: c.errors, screens: c.screens,
+    };
+  });
   report.passed = true;
 } catch (error) {
   report.failure = String(error.stack || error);
   process.exitCode = 1;
   console.error(report.failure);
 } finally {
-  try {
-    await browser?.close();
-  } finally {
-    await preview?.close();
-    report.finished = new Date().toISOString();
-    await writeFile(join(dir, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-    console.log((report.passed ? '通过' : '失败') + '，完整记录：' + join(dir, 'report.json'));
-  }
+  await preview?.close();
+  report.finished = new Date().toISOString();
+  const path = join(dir, 'report.json');
+  await writeFile(path, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+  console.log((report.passed ? '通过' : '失败') + '，完整记录：' + path);
 }

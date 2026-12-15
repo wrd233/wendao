@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
-import { extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { extname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { build, createServer as createVite, normalizePath } from 'vite';
@@ -13,6 +13,12 @@ const host = '127.0.0.1';
 const html = 'rebuild/index.html';
 const ui = 'src/rebuild/ui/';
 const home = '/rebuild/';
+const required = [
+  'game/production', 'game/relationships', 'game/combat', 'game/time', 'game/assets', 'game/contracts',
+  'rebuild/runtime', 'rebuild/storage', 'rebuild/app', 'rebuild/ui',
+].map(name => 'src/' + name + '/');
+const sources = [...required, 'src/rebuild/features/combat/', 'src/rebuild/features/gift/', 'src/rebuild/features/production/'];
+const forbidden = /wendao_changsheng_save|wendao\.lujin\.demo|saveEngine|useGameStore|LJ-\d+-|EveningAdapter|__WENDAO_G06_ISOLATED__/;
 const entry = join(root, html);
 
 export async function temporary(label) {
@@ -20,15 +26,15 @@ export async function temporary(label) {
   const path = relative(root, parent);
   assert(isAbsolute(path) || path === '..' || path.startsWith('../') || path.startsWith('..\\'),
     '临时目录必须在仓库外，请更换 TMPDIR。');
-  return mkdtemp(join(parent, 'wendao-g06-' + label + '-'));
+  return mkdtemp(join(parent, 'wendao-g10-' + label + '-'));
 }
 
 // Only the HTML input below is a Rollup entry. No classic public tree, config,
-// .env, index fallback or default dependency scan is inherited by the demo.
+// .env, index fallback or default dependency scan is inherited by the r2.
 const config = {
   root,
   configFile: false,
-  define: { __WENDAO_G06_ISOLATED__: 'true' },
+  define: { __WENDAO_G10_ISOLATED__: 'true' },
   envFile: false,
   base: '/',
   publicDir: false,
@@ -43,24 +49,24 @@ function name(id) {
 
 // Capture the actual resolved imports, including dynamic and tree-shaken modules,
 // not a grep of the minified bundle. The second build uses the original config.
-function graphPlugin(graph, demo) {
+function graphPlugin(graph, r2) {
   return {
-    name: 'g06-boundary',
+    name: 'g10-boundary',
     generateBundle() {
       for (const id of this.getModuleIds()) {
         const info = this.getModuleInfo(id);
         const file = name(id);
-        if (demo) {
+        if (r2) {
           const source = file.split('?')[0];
           assert(!info.isExternal, '未打包依赖：' + file);
           assert(
-            source === html || source.startsWith(ui) || source.startsWith('node_modules/') ||
+            source === html || sources.some(prefix => source.startsWith(prefix)) || source.startsWith('node_modules/') ||
             /^public\/art\/[\w./-]+\.(webp|png|jpe?g|svg)$/.test(source) ||
             (id.startsWith('\0') && !isAbsolute(source) && !source.startsWith('src/')),
-            '演示越界导入：' + file,
+            'R2越界导入：' + file,
           );
         } else {
-          assert(!file.startsWith(ui) && !file.startsWith('rebuild/'), '默认入口引入演示：' + file);
+          assert(!/^(src\/)?rebuild\//.test(file), '默认入口引入 R2：' + file);
         }
         graph.push({
           id: file,
@@ -69,19 +75,19 @@ function graphPlugin(graph, demo) {
       }
       graph.sort((a, b) => a.id.localeCompare(b.id));
       const ids = new Set(graph.map(m => m.id));
-      assert(ids.has(demo ? html : 'index.html') && ids.has(demo ? ui + 'main.tsx' : 'src/main.tsx'),
+      assert(ids.has(r2 ? html : 'index.html') && ids.has(r2 ? ui + 'main.tsx' : 'src/main.tsx'),
         '实际入口与预期不符。');
     },
   };
 }
 
-export async function buildDemo({ auditDefault = false } = {}) {
+export async function buildR2({ auditDefault = false } = {}) {
   const work = await temporary('build');
   const outDir = join(work, 'site');
-  const demo = [];
+  const r2 = [];
   const result = await build({
     ...config,
-    plugins: [react(), graphPlugin(demo, true)],
+    plugins: [react(), graphPlugin(r2, true)],
     build: {
       outDir,
       emptyOutDir: false,
@@ -97,7 +103,17 @@ export async function buildDemo({ auditDefault = false } = {}) {
   assert(urls.some(s => s.endsWith('.js')) && urls.every(s => files.includes(s.slice(1)) && s.startsWith('/rebuild/assets/')),
     'HTML 资源根路径与隔离产物不一致。');
 
-  const graph = { demo };
+  // A resolved import can be type-only or tree-shaken. The retained modules
+  // must also contribute actual code, not an empty barrel or placeholder.
+  const rendered = result.output.filter(item => item.type === 'chunk')
+    .flatMap(chunk => Object.entries(chunk.modules).filter(([, info]) => info.renderedLength > 0)
+      .map(([id]) => name(id))).filter(id => id.startsWith('src/')).sort();
+  const groups = Object.fromEntries(required.map(prefix => [prefix, rendered.filter(id => id.startsWith(prefix))]));
+  for (const [prefix, ids] of Object.entries(groups)) assert(ids.length > 0, '未打包真实模块：' + prefix);
+  const chunks = result.output.filter(item => item.type === 'chunk').map(item => item.code);
+  const classicTokens = [page, ...chunks].flatMap(text => Array.from(text.match(forbidden) ?? []));
+  assert.deepEqual(classicTokens, [], '存在经典版或 G06 旧入口与存档引用：' + classicTokens.join(', '));
+  const graph = { r2, groups, rendered, audit: { classicTokens, classicRebuildModules: null } };
   if (auditDefault) {
     graph.classic = [];
     await build({
@@ -107,11 +123,13 @@ export async function buildDemo({ auditDefault = false } = {}) {
       plugins: [graphPlugin(graph.classic, false)],
       build: { write: false },
     });
+    graph.audit.classicRebuildModules = graph.classic.filter(node => /^(src\/)?rebuild\//.test(node.id)).length;
+    assert.equal(graph.audit.classicRebuildModules, 0);
   }
   const graphPath = join(work, 'graph.json');
   await writeFile(graphPath, JSON.stringify(graph, null, 2) + '\n', { flag: 'wx' });
-  console.log('演示构建：' + join(outDir, html));
-  console.log('模块依赖图：' + graphPath + '（演示 ' + demo.length +
+  console.log('R2 独立构建：' + join(outDir, html));
+  console.log('模块依赖图：' + graphPath + '（R2 ' + r2.length +
     (auditDefault ? '，默认 ' + graph.classic.length : '') + '）');
   return { outDir, files, graphPath, graph };
 }
@@ -170,11 +188,11 @@ export async function startDev(port) {
   const cacheDir = await temporary('dev');
   const fsPrefix = file => '/@fs/' + normalizePath(file).replace(/^\//, '') + '/';
   const allowed = [
-    '/' + ui, '/public/art/', '/node_modules/',
+    ...sources.map(path => '/' + path), '/public/art/', '/node_modules/',
     fsPrefix(cacheDir), fsPrefix(join(root, 'node_modules')),
   ];
   const guard = {
-    name: 'g06-dev-only',
+    name: 'g10-dev-only',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         let path;
@@ -200,11 +218,15 @@ export async function startDev(port) {
       fs: { strict: true, allow: [root, cacheDir] },
     },
   });
+  const close = async () => {
+    await server.close();
+    await rm(cacheDir, { recursive: true, force: true });
+  };
   try {
     await server.listen();
-    return { url: 'http://' + host + ':' + port + home, close: () => server.close() };
+    return { url: 'http://' + host + ':' + port + home, close };
   } catch (error) {
-    await server.close();
+    await close();
     throw error;
   }
 }

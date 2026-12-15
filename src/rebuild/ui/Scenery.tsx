@@ -12,7 +12,7 @@ import reflection from '../../../public/art/spirit/soul.webp?url'
 import retreat from '../../../public/art/scene-sanctuary.jpg?url'
 import pharmacy from '../../../public/art/scene-alchemy.jpg?url'
 import { Action, group, type Frame } from './controls'
-import { trial } from './evening'
+import type { FrostEvent } from '../../game/combat'
 
 function Compass() {
   return <g fill="none" stroke="#f3cf8c">
@@ -57,9 +57,8 @@ function Relic({ empty = false }: { empty?: boolean }) {
 }
 
 // Two layers of ink and one return trail illustrate the selected record. No hit detection.
-function Frost({ frame }: { frame: Frame }) {
-  const current = frame.page === 'play' ? trial[frame.hit] : null
-  const open = frame.page === 'win' || current?.contact === '穿隙'
+function Frost({ frame, current }: { frame: Frame; current?: FrostEvent }) {
+  const open = frame.page === 'win' || current?.contact === '露'
   const arc = open ? 'M127 277Q235 33 493 146Q430 300 146 287' : 'M127 277Q235 33 493 146Q393 261 288 244'
   return <svg className="lj-frost" viewBox="0 0 660 425" aria-hidden="true">
     <defs>
@@ -93,18 +92,20 @@ function Frost({ frame }: { frame: Frame }) {
     <path d="M116 253q-34-15-57 0t-33 4" stroke="#172a35" fill="none" strokeWidth="5" />
     <path d={arc} stroke="#ffd378" strokeWidth="9" fill="none" opacity=".5" className="lj-glow" />
     <path d={arc} stroke="#fff5bf" strokeWidth="2.7" fill="none" />
-    {current && <path transform={current.move === '寒气' ? 'translate(136 275)' : current.move === '回剑' ? 'translate(293 245)' : 'translate(432 130)'}
+    {current && <path transform={current.move === '来' ? 'translate(136 275)' : current.move === '回' ? 'translate(293 245)' : 'translate(432 130)'}
       d="M0-30 5-4 23 0 4 5 0 30-5 4-23 0-4-5Z" fill="#fffcdc" stroke="#cb933e" strokeWidth="2" />}
   </svg>
 }
 
-function illustration(frame: Frame) {
+type SceneProps = { frame: Frame; current?: FrostEvent; secondLife: boolean; inSheath: boolean }
+
+function illustration({ frame, current, secondLife, inSheath }: SceneProps) {
   const page = frame.page
-  if (page === 'kit' || page === 'book') {
-    return { backdrop: retreat, caption: '候潮', location: '第一世 · 青竹剑', art: <Relic /> }
+  if (page === 'book') {
+    return { backdrop: retreat, caption: '候潮', location: '长生录 · 青竹剑', art: <Relic /> }
   }
   if (group(page) === 'fight') {
-    return { backdrop: sky, caption: '玄冥妖尊', location: page === 'win' ? '寒潭 · 冰解' : '寒潭 · 筑基旧战', art: <Frost frame={frame} /> }
+    return { backdrop: sky, caption: '玄冥妖尊', location: page === 'win' ? '寒潭 · 冰解' : '寒潭 · 筑基旧战', art: <Frost frame={frame} current={current} /> }
   }
   if (group(page) === 'cave') {
     return { backdrop: pharmacy, caption: '赤炎丹台', location: '药庐 · 聚气丹',
@@ -116,27 +117,27 @@ function illustration(frame: Frame) {
         <svg className="lj-relic" viewBox="-225 -225 450 450"><Compass /></svg></> }
   }
   const friend = page === 'friend'
-  const born = page === 'new'
+  const born = secondLife
   return {
     backdrop: friend ? tide : born ? spring : pine,
-    caption: friend ? '清玄' : born ? '沈砚 · 炼气初期' : '沈砚 · 元婴中期',
-    location: friend ? '渡口故人 · 未拜师' : born ? '第二世 · 重返芦津' : '第一世 · 芦津渡',
+    caption: friend ? '清玄' : born ? '沈砚 · 新身' : '沈砚 · 元婴中期',
+    location: friend ? '渡口故人 · 芦津' : born ? '第二世 · 重返芦津' : '第一世 · 芦津渡',
     art: <>
       <img className="lj-rock" src={stone} alt="" />
       <img className="lj-robe" src={friend ? snow : born ? linen : crane} alt="" />
       <img className="lj-cloud" src={cloud} alt="" />
-      {friend && <Relic empty />}
+      {friend && <Relic empty={!inSheath} />}
     </>,
   }
 }
 
-export function Scenery({ frame }: { frame: Frame }) {
-  const scene = illustration(frame)
+export function Scenery(props: SceneProps) {
+  const scene = illustration(props)
   return <aside className="lj-scene" aria-label="眼前景色">
     <div className="lj-art" aria-hidden="true" style={{ backgroundImage: 'url(' + scene.backdrop + ')' }}>{scene.art}</div>
     <header className="lj-brand">
       <span><i>芦津</i>问鼎长生录</span>
-      <Action name="settings" aria-label="演示设置">卷印</Action>
+      <Action name="settings" aria-label="卷印 · 存档与设置">卷印</Action>
     </header>
     <div className="lj-caption"><small>{scene.location}</small>{scene.caption}</div>
   </aside>
