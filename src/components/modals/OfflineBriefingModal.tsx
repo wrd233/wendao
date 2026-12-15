@@ -57,7 +57,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
 
   const ledger = ([
     [`拓印 ${summary.sweepBasisWave} 层`, income.sweep, `${summary.sweepRuns} 轮`],
-    ['后台锁妖塔', income.towerAuto, `探至 ${summary.towerAutoToWave} 层`],
+    ['塔中历练', income.towerAuto, `探至 ${summary.towerAutoToWave} 层`],
     ['洞府丹房', income.cave, ''],
     ['分身宗门', income.clones + income.sect, cloneSectParts],
   ] as const).filter(([, stones]) => stones > 0);
@@ -74,7 +74,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   const markPosition = Math.max(12, Math.min(100, (100 / deltaScale) * 100));
 
   return (
-    <InkSheet id="shell:offline" title="出关简报 · 收益已到账" eyebrow={`${formatDuration(summary.effectiveSec)} 满效 · ${RETREAT_INTENTS[summary.retreatIntentApplied].name}`} onClose={dismiss}>
+    <InkSheet id="shell:offline" title="出关简报 · 修行所得" eyebrow={`${formatDuration(summary.effectiveSec)} 满效 · ${RETREAT_INTENTS[summary.retreatIntentApplied].name}`} onClose={dismiss}>
       <div className="return-briefing">
         {!!summary.overflowSec && <p>超出满效 {formatDuration(summary.overflowSec)} · 岁华匣 +{summary.longevityChestsGained}，余时留至下次</p>}
         <section className="return-verdict" aria-label="出关定论">
@@ -155,7 +155,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
           >
             <strong>闭关明细</strong>
             <span>
-              {ledgerOpen ? '收起账本' : '展开账本'}
+              {ledgerOpen ? '收起所得' : '展开所得'}
               <ChevronDown size={15} aria-hidden="true" className="return-ledger-chevron" />
             </span>
           </button>

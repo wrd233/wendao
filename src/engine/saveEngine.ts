@@ -1,3 +1,4 @@
+import { initialTowerInk, readSavedTower } from './towerInkState';
 import { makeLog } from '../utils/gameLog';
 import { singularitySeats } from './singularityEngine';
 import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
@@ -94,6 +95,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     techniqueStars: { tech_qingyun_sword: 1 },
     relicRefineLevels: {}, techniqueRefineLevels: {},
     relicSpiritExp: { relic_wooden_sword: 0 },
+    towerInk: initialTowerInk(),
     towerAuto: {
       enabled: true, mode: 'push', currentWave: 1, blockedBossWave: null, blockedKind: null, blockedRequiredPower: null, blockedPowerRatio: null, bossReadyToChallenge: false, progressSec: 0,
       bankedLoot: { spiritStones: 0, relicEssence: 0, herbs: 0 },
@@ -247,8 +249,9 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         (data.alchemy.batch && (!Object.hasOwn(PILL_MAP, data.alchemy.batch.recipeId) ||
           !Number.isFinite(data.alchemy.batch.durationSec) || data.alchemy.batch.durationSec <= 0))) return null;
     const sectRts = readSectRtsProgress(data.sectRts);
-    if (!sectRts) return null;
-    const loaded = { ...createInitialState(now), ...data, ...transientState, sectRts, lastSavedAt: Math.min(now, data.lastSavedAt) };
+    const towerInk = readSavedTower(data.towerInk, data.bestTowerWave);
+    if (!sectRts || !towerInk) return null;
+    const loaded = { ...createInitialState(now), ...data, ...transientState, sectRts, towerInk, lastSavedAt: Math.min(now, data.lastSavedAt) };
     if (data.schemaVersion === 20) return migrateV20ToV21(loaded);
     if (!validSectPhase2(loaded) || !Array.isArray(loaded.activeSingularities) || loaded.activeSingularities.length > singularitySeats(loaded) ||
       !Array.isArray(loaded.crossRealmRecords) || !Array.isArray(loaded.equippedGrimoire) || loaded.equippedGrimoire.length > 3 ||
@@ -281,7 +284,7 @@ export function serializeSave(state: GameState, now = Date.now()): string {
 export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary, towerPaused = false): GameState {
   const elapsed = Math.max(0, Math.floor((now - state.lastSavedAt) / 1000));
   const opened = { ...state, ...unlockCarriedProof(state) };
-  const { nextState, summary } = calculateOfflineProgress(opened, elapsed, undefined, elapsed < 30 && towerPaused);
+  const { nextState, summary } = calculateOfflineProgress(opened, elapsed, undefined, towerPaused);
   return { ...opened, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
 }
 

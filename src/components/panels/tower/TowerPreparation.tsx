@@ -1,0 +1,274 @@
+import { useState } from 'react';
+import { useShallow } from 'zustand/react/shallow';
+import { Compass, Mountain, Sparkles } from 'lucide-react';
+import { PILL_MAP } from '../../../data/pills';
+import { RELIC_MAP, TECHNIQUE_MAP } from '../../../data/relicsAndTechniques';
+import { getTowerSegment } from '../../../data/roguelike';
+import { equipRelicSlot, gearSlots } from '../../../engine/gearSetEngine';
+import { phantomStage } from '../../../engine/phantomEngine';
+import { alchemyFireUnlocked } from '../../../engine/progressionUnlocks';
+import { techniqueSlots } from '../../../engine/trialEngine';
+import { INK_DOMAINS, inkMedicine, makeInkSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
+import { COMBAT_FORMS, relicCombatForm } from '../../../engine/combat/combatForm';
+import { useGameStore } from '../../../store/useGameStore';
+import { formatNumber } from '../../../utils/format';
+import { useSceneUi, useViewSelection } from '../../layout/SceneUi';
+import { BossInsight } from '../../layout/RetreatActions';
+import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
+import { ItemTile } from '../../visuals/ItemTile';
+import { InkSheet } from '../../modals/InkSheet';
+import { ARTS, artName, favoredForm, gearDelta, nextFloor } from './approach';
+
+interface PreparationProps {
+  atlas: boolean;
+  floor: number;
+  plan: TowerPlan;
+  limit: number;
+  choose: (floor: number | null) => void;
+  ready: () => void;
+}
+
+const DOMAIN_HINTS = [
+  '叶遮时，飞剑去势受阻；等林隙露出再下重手。',
+  '熔焰涌起时避其锋，地火熄后才是出手时。',
+  '冰合则守，冰裂则攻。回锋不妨晚半步。',
+  '群聚宜扫、束、劈、霆；濯水会冲淡蛊毒。',
+  '碑应时收势，露时回剑、重劈与星束得利。',
+  '渡雷宜借回势，雷落时莫急着引霆与引爆。',
+  '影中实招多空落，雾、蛊与环星不畏虚影。',
+  '门影正换，回锋易失。门开的一瞬才可追身。',
+  '潮来借劈、束、环、扫，潮去留一手。',
+  '水截时环星与余震得势，舟起时避开正劈。',
+  '旗影吞细刃，蓄重一击可破旗。',
+  '星离收手，交会时尽出重招。',
+  '树幼宜轻，树成宜重；观树皮开合换势。',
+  '云起先守，门隙透轻招，待山势回返再斩。',
+];
+
+function Atlas({ floor, limit, choose }: PreparationProps) {
+  const best = useGameStore(s => s.bestTowerWave);
+  const edge = nextFloor(best, limit);
+  const [domain, setDomain] = useState(towerRegion(floor).domainId);
+  const area = INK_DOMAINS[domain - 1];
+  const start = area.start;
+  const through = Math.min(edge, domain === INK_DOMAINS.length ? Math.max(edge, area.end) : area.end);
+  // The last realm continues beyond its thousandth step. Only mount its most recent stretch.
+  const shownStart = Math.max(start, through - 150);
+  const posts = Array.from({ length: Math.max(0, through - shownStart + 1) }, (_, i) => shownStart + i)
+    .filter(n => n === through || n % 5 === 1 || n % 5 === 0);
+  const [entry, setEntry] = useState(String(floor));
+  const entered = Number(entry);
+  const valid = /^\d+$/.test(entry) && nextFloor(best, limit, entered) === entered;
+  return <InkSheet id="combat:atlas" title="千层塔图" eyebrow={'今生已破 ' + best + ' 层'} wide>
+    <div className="vt-scroll">
+      <div className="vt-map" aria-label="十四域">
+        {INK_DOMAINS.map(({ name, id, start: first }) => <button type="button"
+          key={id} data-tower-domain={id} aria-pressed={domain === id} data-mist={first > edge}
+          onClick={() => setDomain(id)}>
+          <Mountain size={19} aria-hidden="true"/>{name}
+        </button>)}
+      </div>
+      <div className="vt-hint">
+        <strong>{area.name} · {start} 至 {area.end} 层</strong>
+        <span>{area.king}守关 · {area.phase}</span>
+        <p>{DOMAIN_HINTS[domain - 1]}</p>
+        <span>追身 · {area.creatures[0]}　拦路 · {area.creatures[1]}　远袭 · {area.creatures[2]}</span>
+        {start <= 100 && area.end >= 61 && <p>六十一层起先见渊影。踏破百层、飞升后，方入混沌深渊。</p>}
+        {floor >= start && floor <= area.end && <p>第 {floor} 层 · {towerRegion(floor).affix}</p>}
+      </div>
+      {posts.length > 0 ? <div className="vt-posts" aria-label="段首与妖王">
+        {posts.map(n => <button type="button" key={n} data-post={n} aria-pressed={n === floor}
+          aria-label={'第 ' + n + ' 层 ' + towerRegion(n).enemy} onClick={() => choose(n)}>
+          {n}{n % 5 === 0 && <i>王</i>}
+        </button>)}
+      </div> : <p>尚隔数重山，须先走到第 {start} 层。</p>}
+      <div className="sheet-actions">
+        <button type="button" className="ink-primary" data-tower="latest" onClick={() => choose(null)}>续登第 {edge} 层</button>
+        <button type="button" className="ink-action" onClick={() => choose(1)}>重回首层</button>
+      </div>
+      {edge > 1 && <details>
+        <summary>寻一位旧敌</summary>
+        <form className="sheet-actions" onSubmit={e => { e.preventDefault(); if (valid) choose(entered); }}>
+          <input className="ink-input" aria-label="重回层数" inputMode="numeric" value={entry} maxLength={16}
+            onChange={e => setEntry(e.target.value)} />
+          <button className="ink-action" type="submit" disabled={!valid}>{valid ? '赴约 · ' + towerRegion(entered).enemy : '可至第 ' + edge + ' 层'}</button>
+        </form>
+      </details>}
+    </div>
+  </InkSheet>;
+}
+
+function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
+  const [focus, setFocus] = useState('');
+  const inventory = useGameStore(useShallow(s => ({
+    owned: s.ownedRelics, worn: s.equippedRelics, bySlot: s.equippedBySlot, phantoms: s.phantomRelicIds,
+  })));
+  const state = useGameStore.getState();
+  const item = RELIC_MAP[focus];
+  const worn = gearSlots(state, state.trials.completed).find(slot => inventory.bySlot[slot] === focus);
+  const slot = worn ?? item?.slot;
+  const replacing = item && slot && equipRelicSlot(state, slot, worn ? null : focus);
+  const current = makeInkSetup(state, plan, floor);
+  const future = replacing ? {...state, ...replacing} : null;
+  const changed = future && makeInkSetup(future, plan, floor);
+  const changes = changed ? gearDelta(current, changed) : [];
+  const suited = changed && favoredForm(changed);
+  const alternate = future && suited && suited !== plan.form
+    ? makeInkSetup(future, { ...plan, form: suited }, floor) : null;
+  return <>
+    <h3>随身法宝 · {inventory.worn.length} 件</h3>
+    {!inventory.owned.length && <p>此行轻装，未得法宝。</p>}
+    <div className="tile-grid">
+      {inventory.owned.map(id => {
+        const relic = RELIC_MAP[id];
+        const phantom = inventory.phantoms.includes(id);
+        const equipped = inventory.worn.includes(id);
+        return <ItemTile key={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
+          phantom={phantom} badge={equipped ? '已佩' : phantom ? '虚影 ' + phantomStage(state, id) + '/4' : undefined}
+          marked={focus === id ? 'ready' : equipped ? 'active' : undefined}
+          aria-pressed={focus === id} onClick={() => setFocus(id)} />;
+      })}
+    </div>
+    {item && <div className="vt-hint" role="status">
+      <strong>{item.name}</strong>
+      {!relicCombatForm(item.id) && <p>{item.description}</p>}
+      {changed ? <>
+        <p>{worn ? '卸下' : '换上'}后仍以{ARTS[plan.form].name} · {artName(plan)}出手。</p>
+        {changes.length > 0
+          ? <div className="vt-changes">{changes.map(({label, before, after, down}) =>
+            <span key={label} data-down={down}>{label} {before} → {after}</span>)}</div>
+          : <p>气血与出招力道无明显变化。</p>}
+        {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
+        <button type="button" className="ink-action"
+          onClick={() => { if (state.equipRelicSlot(slot, worn ? null : focus)) setFocus(''); }}>
+          {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
+        </button>
+      </> : <p>此身暂不可佩，可至藏剑处查缘由。</p>}
+    </div>}
+  </>;
+}
+
+function Techniques() {
+  const { arts, active, main, limit } = useGameStore(useShallow(s => ({
+    arts: s.unlockedTechniques, active: s.equippedTechniques, main: s.mainTechniqueId, limit: techniqueSlots(s),
+  })));
+  const [chosen, setChosen] = useState('');
+  const technique = TECHNIQUE_MAP[chosen];
+  const running = active.includes(chosen);
+  const store = useGameStore.getState();
+  return <>
+    <h3>运转功法 · {active.length} / {limit}</h3>
+    {!arts.length && <p>尚无功法，得卷后可在此换用。</p>}
+    <div className="tile-grid">
+      {arts.map(id => {
+        const art = TECHNIQUE_MAP[id];
+        return <ItemTile name={art.name} key={id} glyph={{kind:'book', tone: archetypeTones[art.archetype]}}
+          badge={main === id ? '主修' : active.includes(id) ? '运转' : undefined}
+          marked={chosen === id ? 'ready' : active.includes(id) ? 'active' : undefined}
+          aria-pressed={chosen === id} onClick={() => setChosen(id)} />;
+      })}
+    </div>
+    {technique && <div className="vt-hint" role="status">
+      <strong>{technique.name}</strong>
+      <p>{technique.description}</p>
+      <div className="sheet-actions">
+        <button type="button" className="ink-action" disabled={!running && active.length >= limit}
+          onClick={() => { store.toggleEquipTechnique(chosen); store.saveNow(); }}>
+          {running ? '停转此法' : active.length >= limit ? '请先停转一部' : '运转此法'}
+        </button>
+        <button type="button" className="ink-action" disabled={main === chosen}
+          onClick={() => store.setMainTechnique(chosen)}>{main === chosen ? '正在主修' : '改作主修'}</button>
+      </div>
+    </div>}
+  </>;
+}
+
+function Medicines({floor}: { floor: number }) {
+  const { pills, slots, ready } = useGameStore(useShallow(s => ({
+    pills: s.pills, slots: s.battlePillSlots, ready: alchemyFireUnlocked(s),
+  })));
+  const [selected, select] = useState<0 | 1>(0);
+  if (!ready) return <p>丹火未成，待通晓丹道再备神丹。</p>;
+  const stock = Object.keys(pills).filter(id => pills[id] > 0 && PILL_MAP[id]?.battleOnly);
+  const store = useGameStore.getState();
+  const {spent, used} = inkMedicine(store, floor);
+  const names = (ids: string[]) => ids.map(id => PILL_MAP[id].name).join('、');
+  return <>
+    <div className="vt-dose">
+      {([0, 1] as const).map(index => <button type="button" key={index} data-dose={index}
+        aria-pressed={selected === index} onClick={() => select(index)}>
+        丹位 {index + 1} · {slots[index] ? PILL_MAP[slots[index]].name : '未备'}
+      </button>)}
+    </div>
+    <p>{used.length ? '起手生效：' + names(used) : '此战尚无药力'}。{spent.length ? '交锋耗去' + names(spent) + '。' : '此战不耗丹。'}同效取强。</p>
+    {stock.length ? <div className="tile-grid">
+      {stock.map(id => <ItemTile key={id} name={PILL_MAP[id].name} glyph={{kind:'bottle', tone:'gold'}} badge={pills[id]}
+        marked={slots[selected] === id ? 'active' : undefined} title={PILL_MAP[id].description}
+        onClick={() => store.setBattlePill(selected, id)} />)}
+    </div> : <p>丹匣空空，去丹房炼一炉吧。</p>}
+    {slots[selected] && <div className="vt-hint">
+      <p>{PILL_MAP[slots[selected]].description}</p>
+      <button type="button" className="ink-action" onClick={() => store.setBattlePill(selected, null)}>取下此丹</button>
+    </div>}
+  </>;
+}
+
+function Kit({ floor, plan, ready }: PreparationProps) {
+  const [tab, select] = useViewSelection('tower-kit-tab', 0);
+  const { openSheet, navigateTo } = useSceneUi();
+  const state = useGameStore();
+  const available = state.unlockedSystems;
+  const setup = makeInkSetup(state, plan, floor);
+  const { player, enemy } = setup;
+  const art = ARTS[plan.form];
+  const favored = favoredForm(setup);
+  const match = favored && favored !== plan.form ? makeInkSetup(state, {...plan, form: favored}, floor) : null;
+  const rule = getTowerSegment(floor);
+  const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
+  return <InkSheet id="combat:prepare" title="入塔备战" eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
+    <div className="vt-scroll">
+      <div className="vt-power">
+        <strong>{art.name} · {artName(plan)}</strong>
+        <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
+        <span>敌血 {formatNumber(enemy.hp)}</span>
+        {!!setup.steleShield && <span className="vt-shield">镇妖碑护体 +{formatNumber(setup.steleShield)}</span>}
+      </div>
+      {match && <div className="vt-match">
+        <span>此身擅长{ARTS[match.form].name}，一击 {formatNumber(match.player.attack)}。</span>
+        <button type="button" className="ink-action" data-tower="match"
+          onClick={() => state.setPlan({ ...plan, form: match.form })}>
+          改用{ARTS[match.form].name}
+        </button>
+      </div>}
+      <p>战技「{art.skill}」。{DOMAIN_HINTS[enemy.domainId - 1]}</p>
+      <div className="vt-tabs" role="group" aria-label="战备">
+        {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
+          onClick={() => select(n)}>{name}</button>)}
+      </div>
+      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
+      <div className="sheet-actions">
+        <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>整装 · 回第 {floor} 层</button>
+        {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
+          {tab === 2 ? '去丹房' : '去藏剑阁'}
+        </button>}
+      </div>
+      <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
+      <details>
+        <summary>细看所长与敌势</summary>
+        <p>{setup.formTraits && '随身器法擅长' + COMBAT_FORMS[setup.formTraits.id].name + '。'}每息 {player.speed.toFixed(2)} 击，
+          会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
+        <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
+          {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
+        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}入场起手用丹，退场不还。</p>
+      </details>
+      <div className="sheet-actions">
+        <button type="button" className="ink-action" onClick={() => openSheet('combat:atlas')}><Compass size={15} aria-hidden="true"/>换层</button>
+        <button type="button" className="ink-action" onClick={() => openSheet('combat:milestones')}><Sparkles size={15} aria-hidden="true"/>镇妖碑</button>
+      </div>
+    </div>
+  </InkSheet>;
+}
+
+export default function TowerPreparation(props: PreparationProps) {
+  return props.atlas ? <Atlas {...props} /> : <Kit {...props} />;
+}

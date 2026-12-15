@@ -416,7 +416,7 @@ export class CombatEngine {
     this.render(0);
   }
 
-  public startRun(startWave = 1): void {
+  public startRun(startWave = 1, mode: 'classic' | 'dream' = 'classic'): void {
     if (this.running || !Number.isSafeInteger(startWave) || startWave < 1 ||
       startWave > (this.callbacks.getProfile().maxWave ?? Infinity)) return;
     this.reachedWorldLimit = false;
@@ -506,7 +506,8 @@ export class CombatEngine {
     this.runLoot = emptyLoot();
 
     this.setupWave(this.wave);
-    this.openingPicksLeft = openingBoonCount(startWave);
+    // 幻境第一层就能试签；原有段首补签不叠加，仍至多三次。
+    this.openingPicksLeft = Math.max(openingBoonCount(startWave), mode === 'dream' ? 1 : 0);
     if (this.openingPicksLeft > 0) this.openBoonChoices();
     inkSynth.playChime(0);
     this.lastTime = performance.now();
@@ -584,6 +585,13 @@ export class CombatEngine {
   public setCursorTarget(pos: Vec2 | null): void {
     if (pos && this.controlMode === 'manual_kite') this.lastManualSteer = this.formTime;
     this.cursorTarget = pos;
+  }
+
+  public steerFromView(horizontal: number, vertical: number): void {
+    const [dx, dy] = this.view.portrait ? [vertical, -horizontal] : [horizontal, vertical];
+    const length = Math.hypot(dx, dy);
+    this.setCursorTarget(length && Number.isFinite(length)
+      ? { x: this.player.x + 1000 * dx / length, y: this.player.y + 1000 * dy / length } : null);
   }
 
   public pickBoon(boonId: string): void {

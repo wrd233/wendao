@@ -1,3 +1,4 @@
+import { initialTowerInk } from './towerInkState';
 import { crossRealmDaoFruits } from './daoLadderEngine';
 import { hyperbolic } from './mathCurves';
 import { activeRelicInscription } from './phantomEngine';
@@ -95,6 +96,7 @@ export function rebirthLegacy(state: GameState, base: GameState) {
     daoFruits: state.daoFruits, daoUpgrades: state.daoUpgrades,
     ascensionCount: state.ascensionCount, immortalSource: state.immortalSource, immortalTalents: state.immortalTalents,
     immortalRank: state.immortalRank, abyssBestWave: state.abyssBestWave,
+    towerInk: initialTowerInk(state.towerInk),
     towerPeakWave: state.towerPeakWave, towerRewardWave: state.towerRewardWave, towerTokenWave: state.towerTokenWave,
     clearedSpecialFloors: state.clearedSpecialFloors, starCoreShards: state.starCoreShards, reforgeStones: state.reforgeStones,
     immortalReforge: state.immortalReforge,

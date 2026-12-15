@@ -1,7 +1,7 @@
 import { Crown, Gem, LockKeyhole, ScrollText, Stamp } from 'lucide-react';
 import { ABYSS_BAND_SIZE, ABYSS_START } from '../../data/abyss';
 import { TOWER_MILESTONES } from '../../data/towerMilestones';
-import { towerKingAt } from '../../data/towerBestiary';
+import { steleProtection, towerRegion } from '../../engine/towerFusion';
 import { lastTowerMilestone, nextTowerMilestone, towerBenefits, towerMilestoneAt } from '../../engine/towerProgress';
 import { useGameStore } from '../../store/useGameStore';
 import { TowerPressure } from '../layout/TowerPressure';
@@ -18,6 +18,7 @@ export function TowerMilestoneSheet() {
   const ascended = useGameStore((s) => s.ascensionCount > 0);
   const claim = useGameStore((s) => s.claimLegacyTowerTreasures);
   const tower = towerBenefits({ bestTowerWave: best, abyssBestWave: abyss, towerPeakWave: recorded, towerRewardWave: paid });
+  const shelter = steleProtection(tower.achieved);
   const treasurePeak = Math.max(paid, recorded);
   const achieved = lastTowerMilestone(treasurePeak);
   const next = nextTowerMilestone(achieved);
@@ -37,7 +38,7 @@ export function TowerMilestoneSheet() {
         <Crown size={23} aria-hidden="true" />
         <div>
           <p>下一座首通秘宝 · 第 {next.wave} 层</p>
-          <h3>{next.title}<span>{towerKingAt(next.wave).name}</span></h3>
+          <h3>{next.title}<span> · {towerRegion(next.wave).enemy}守关</span></h3>
           <p className="tower-boon-label">{next.boon}</p>
           {gifts.length > 0 && <p>{gifts.join(' · ')}</p>}
         </div>
@@ -56,13 +57,16 @@ export function TowerMilestoneSheet() {
         })}
       </ol>
       {achieved > paid && <button className="ink-primary" onClick={claim}>补领旧绩秘宝</button>}
+      <p className="vt-stele">{shelter > 0
+        ? '初入战阵，碑纹凝成相当于气血 ' + (shelter * 100).toFixed(2) + '% 的护体真气。'
+        : '踏破第十层，碑纹便会为你凝气护身。'}</p>
       <TowerPressure tower={tower} />
       <h3>镇碑铭录</h3>
       <ul className="sheet-list tower-treasure-list">{TOWER_MILESTONES.map((item) => (
         <li key={item.wave}>
           <span className="ink-tag">{item.wave} 层</span>
           <div><strong>{item.title}</strong><p>{item.boon}</p></div>
-          <span className="tower-treasure-state">{item.wave <= paid ? '已入库' : item.wave <= achieved ? '可补领' : '待首通'}</span>
+          <span className="tower-treasure-state">{item.wave <= paid ? '已得' : item.wave <= achieved ? '可补领' : '待首通'}</span>
         </li>
       ))}</ul>
       <p>第 {ABYSS_START + ABYSS_BAND_SIZE - 1} 层起每 {ABYSS_BAND_SIZE} 层立一枚深渊道印。第 50 层起的秘宝妖王收录于万象仙录。</p>

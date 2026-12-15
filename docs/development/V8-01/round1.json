@@ -1,0 +1,768 @@
+{
+  "phase": "round1",
+  "tree": "8d888d73ad49b736ff25da2d3cb7ba69c61db7b7",
+  "started": "2026-12-15T09:49:23.467Z",
+  "ended": "2026-12-15T09:54:16.980Z",
+  "chromium": "158.0.8127.0",
+  "playwright": "1.62.1",
+  "node": "v24.24.0",
+  "indexSha256": "d8f3db835db81f65208034571b826ae32d8b702cca08f7d1ae00c9aed895bec9",
+  "rawLogSha256": "3a396477ea388cf89b2148c376d09343a37959f046d1764b223eb55ebb6a2443",
+  "errors": [],
+  "warnings": [],
+  "note": "生产预览；手机为 Chromium 触控模拟。只将以下图纳入 screens/，其余操作节点由 scripts/v8-01/play.mjs 复跑。动作数为交互与观察记录总数；具名检查另有严格断言。截图取自可见视口，读取 DOM 稍晚于截图，不以截图推断刻数。",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "events": 183,
+      "namedChecks": 93,
+      "captures": 38,
+      "saveInspections": 31,
+      "overflow": 0,
+      "majorControls": {
+        "observed": 252,
+        "blocked": 0,
+        "minimumWidth": 44,
+        "minimumHeight": 44,
+        "prepareClose": [
+          37,
+          37
+        ]
+      },
+      "guideFocus": "tower-enter",
+      "columns": "层 / 敌 / 兵形 / 定式 / 起手 / 己方上限 / 敌方上限 / 胜负 / 终刻 / 己方余血 / 敌余血（真打；另有第5层速行）",
+      "fights": [
+        [
+          1,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          341,
+          "win",
+          348,
+          150,
+          0
+        ],
+        [
+          2,
+          "青林群妖",
+          "blade",
+          "B",
+          "auto",
+          150,
+          379,
+          "win",
+          348,
+          150,
+          0
+        ],
+        [
+          3,
+          "青林群妖",
+          "thunder",
+          "A",
+          "auto",
+          150,
+          420,
+          "win",
+          492,
+          150,
+          0
+        ],
+        [
+          4,
+          "青林群妖",
+          "gu",
+          "B",
+          "auto",
+          150,
+          466,
+          "win",
+          504,
+          150,
+          0
+        ],
+        [
+          5,
+          "玄鳞妖蟒",
+          "star",
+          "B",
+          "auto",
+          150,
+          731,
+          "win",
+          1441,
+          11.4682,
+          0
+        ],
+        [
+          5,
+          "玄鳞妖蟒",
+          "sword",
+          "A",
+          "manual",
+          150,
+          731,
+          "win",
+          1098,
+          75.0149,
+          0
+        ],
+        [
+          6,
+          "青林群妖",
+          "star",
+          "B",
+          "auto",
+          150,
+          520,
+          "win",
+          954,
+          150,
+          0
+        ],
+        [
+          7,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          547,
+          "win",
+          738,
+          150,
+          0
+        ],
+        [
+          8,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          573,
+          "win",
+          618,
+          150,
+          0
+        ],
+        [
+          9,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          599,
+          "win",
+          816,
+          150,
+          0
+        ],
+        [
+          10,
+          "赤煞虎王",
+          "blade",
+          "A",
+          "auto",
+          150,
+          909,
+          "loss",
+          1057,
+          0,
+          252.4775
+        ],
+        [
+          10,
+          "赤煞虎王",
+          "blade",
+          "B",
+          "auto",
+          150,
+          909,
+          "win",
+          1363,
+          40.1341,
+          0
+        ]
+      ],
+      "modeChanges": [
+        [
+          "auto",
+          "manual",
+          115
+        ],
+        [
+          "manual",
+          "auto",
+          137
+        ],
+        [
+          "manual",
+          "auto",
+          527
+        ]
+      ],
+      "manual": {
+        "tick": 481,
+        "counters": 1,
+        "dashes": 1,
+        "q": 1,
+        "casts": 1,
+        "interrupts": 1
+      },
+      "activePatrolSecondsAtVictory": 53.09920000000029,
+      "restored": {
+        "current": 10,
+        "paid": 10,
+        "manual": [
+          5
+        ],
+        "form": "blade",
+        "stance": "B",
+        "guard": 5,
+        "finds": [
+          "pool",
+          "plum",
+          "stele",
+          "echo",
+          "return"
+        ],
+        "quests": {
+          "meditate": "claimed",
+          "first_meridian": "claimed",
+          "tower_two": "claimed"
+        }
+      },
+      "fixedDew": {
+        "ms": 106049,
+        "name": "凝露",
+        "seconds": 53.084,
+        "delta": 5.044249333333344,
+        "award": 5,
+        "passiveLimit": 0.04590333333333334
+      },
+      "overnight": {
+        "ms": 126849,
+        "name": "闭关十分钟（仅模拟离开期间的墙钟）",
+        "seconds": 600,
+        "stones": 14,
+        "vine": 2,
+        "carry": [
+          72.00359999999993,
+          72.00359999999989
+        ]
+      },
+      "naturalDew": {
+        "ms": 126849,
+        "name": "闭关凝露",
+        "natural": 0.6610842105263158,
+        "passive": 0.6610842105263153
+      },
+      "legacy": {
+        "v19BackupSHA256": [
+          "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978",
+          "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978"
+        ],
+        "originalSHA256": "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978",
+        "imported": [
+          [
+            "import v19",
+            10,
+            35,
+            10
+          ],
+          [
+            "import v20",
+            5,
+            5,
+            0
+          ],
+          [
+            "import v21",
+            49,
+            49,
+            40
+          ]
+        ],
+        "medicine": [
+          [
+            "before first frame",
+            2,
+            2,
+            49,
+            40
+          ],
+          [
+            "after first frame",
+            1,
+            1,
+            49,
+            40
+          ],
+          [
+            "refresh during battle",
+            1,
+            1,
+            49,
+            40
+          ]
+        ]
+      },
+      "cadence": [
+        {
+          "floor": 5,
+          "callbacks": 151,
+          "duration": 2500,
+          "hz": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "firstTick": 231,
+          "lastTick": 533
+        },
+        {
+          "floor": 10,
+          "callbacks": 134,
+          "duration": 2483.2,
+          "hz": 53.6,
+          "median": 16.7,
+          "p95": 16.8,
+          "firstTick": 243,
+          "lastTick": 543
+        }
+      ],
+      "screens": {
+        "round1-phone-gate.jpg": "e8a2747e5222524843c02159f99e9268c55d5ddb30dd50dafabc362210bc824f",
+        "round1-phone-guide.jpg": "9a1d542c3c813965aac06e5e9b622613580258b104c14c678a5d90c9417a0fe0",
+        "round1-phone-battle.jpg": "3ea8a9eef9090f90828007459458083145ab5f21277f2bb4de7f2d2fb82ddaa1",
+        "round1-phone-boss.jpg": "426f40bb5ec89d529e8baa882b5723f16fd100688383486084fd0f1e1399784f",
+        "round1-phone-guard.jpg": "147698f192cf94bb7d400976ea03d2739c1329967ee0409995d48f9951b9b724",
+        "round1-phone-dash.jpg": "79152b6fc21750fc6cc4d4fcbc12bb8ecd1036b1a608c8f4132eb638fa26db81",
+        "round1-phone-defeat.jpg": "472d2e14700eb584c5e52ded2523b4b6c71c4d994c155d5b1d0c82174586f21a",
+        "round1-phone-reward.jpg": "6ca8dc2321d1c903910831ec272651a54e3fd2da33258e636f29a0b91704c08d",
+        "round1-phone-suppress.jpg": "704e53117f3a4d07f3c35f1f9c2cbd55f60af9121f862cf31a3180c9089d5b04",
+        "round1-phone-explore.jpg": "905bd765df187077a7f149524c21d97b3248b54df4db4ee4816db598bb32c237",
+        "round1-phone-echo.jpg": "4c9ea2539aae9146aaad86ef5a93f6b06d76dd826612dff1c64573696e022721",
+        "round1-phone-dream.jpg": "c6627dbe1856ba611065af7b874788812ae38a29ab67d2c2489e34b164bdaa42",
+        "round1-phone-signs.jpg": "6fb85c1866c8a1ec5fd095dbf712716b04482879eafb9b5f5c7a3accbe35a880",
+        "round1-phone-restored.jpg": "2edf3418c56b911044322ff018d2b325919246e6209d326c072953805be2640f",
+        "round1-phone-offline.jpg": "2c34053fd76040337f82e0e2018838f30a4ce3af2266ec63f7be7dfa8f220068",
+        "round1-phone-prepare.jpg": "d4c31d31d60c06b83a1db55895fb92c71de280fea435bfeecf07c26d63cf3ffd"
+      }
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "events": 178,
+      "namedChecks": 93,
+      "captures": 38,
+      "saveInspections": 31,
+      "overflow": 0,
+      "majorControls": {
+        "observed": 252,
+        "blocked": 0,
+        "minimumWidth": 44,
+        "minimumHeight": 44,
+        "prepareClose": [
+          37,
+          37
+        ]
+      },
+      "guideFocus": "tower-enter",
+      "columns": "层 / 敌 / 兵形 / 定式 / 起手 / 己方上限 / 敌方上限 / 胜负 / 终刻 / 己方余血 / 敌余血（真打；另有第5层速行）",
+      "fights": [
+        [
+          1,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          341,
+          "win",
+          348,
+          150,
+          0
+        ],
+        [
+          2,
+          "青林群妖",
+          "blade",
+          "B",
+          "auto",
+          150,
+          379,
+          "win",
+          348,
+          150,
+          0
+        ],
+        [
+          3,
+          "青林群妖",
+          "thunder",
+          "A",
+          "auto",
+          150,
+          420,
+          "win",
+          492,
+          150,
+          0
+        ],
+        [
+          4,
+          "青林群妖",
+          "gu",
+          "B",
+          "auto",
+          150,
+          466,
+          "win",
+          504,
+          150,
+          0
+        ],
+        [
+          5,
+          "玄鳞妖蟒",
+          "star",
+          "B",
+          "auto",
+          150,
+          731,
+          "win",
+          1441,
+          11.4682,
+          0
+        ],
+        [
+          5,
+          "玄鳞妖蟒",
+          "sword",
+          "A",
+          "manual",
+          150,
+          731,
+          "win",
+          1098,
+          75.0149,
+          0
+        ],
+        [
+          6,
+          "青林群妖",
+          "star",
+          "B",
+          "auto",
+          150,
+          520,
+          "win",
+          954,
+          150,
+          0
+        ],
+        [
+          7,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          547,
+          "win",
+          738,
+          150,
+          0
+        ],
+        [
+          8,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          573,
+          "win",
+          618,
+          150,
+          0
+        ],
+        [
+          9,
+          "青林群妖",
+          "sword",
+          "B",
+          "auto",
+          150,
+          599,
+          "win",
+          816,
+          150,
+          0
+        ],
+        [
+          10,
+          "赤煞虎王",
+          "blade",
+          "A",
+          "auto",
+          150,
+          909,
+          "loss",
+          1057,
+          0,
+          252.4775
+        ],
+        [
+          10,
+          "赤煞虎王",
+          "blade",
+          "B",
+          "auto",
+          150,
+          909,
+          "win",
+          1363,
+          40.1341,
+          0
+        ]
+      ],
+      "modeChanges": [
+        [
+          "auto",
+          "manual",
+          129
+        ],
+        [
+          "manual",
+          "auto",
+          149
+        ],
+        [
+          "manual",
+          "auto",
+          591
+        ]
+      ],
+      "manual": {
+        "tick": 541,
+        "counters": 1,
+        "dashes": 1,
+        "q": 1,
+        "casts": 1,
+        "interrupts": 1
+      },
+      "activePatrolSecondsAtVictory": 56.50100000000001,
+      "restored": {
+        "current": 10,
+        "paid": 10,
+        "manual": [
+          5
+        ],
+        "form": "blade",
+        "stance": "B",
+        "guard": 5,
+        "finds": [
+          "pool",
+          "plum",
+          "stele",
+          "echo",
+          "return"
+        ],
+        "quests": {
+          "meditate": "claimed",
+          "first_meridian": "claimed",
+          "tower_two": "claimed"
+        }
+      },
+      "fixedDew": {
+        "ms": 250668,
+        "name": "凝露",
+        "seconds": 56.467,
+        "delta": 5.047084166666668,
+        "award": 5,
+        "passiveLimit": 0.0487225
+      },
+      "overnight": {
+        "ms": 273495,
+        "name": "闭关十分钟（仅模拟离开期间的墙钟）",
+        "seconds": 600,
+        "stones": 14,
+        "vine": 2,
+        "carry": [
+          76.43669999999986,
+          76.43669999999986
+        ]
+      },
+      "naturalDew": {
+        "ms": 273495,
+        "name": "闭关凝露",
+        "natural": 0.6610842105263158,
+        "passive": 0.6610842105263153
+      },
+      "legacy": {
+        "v19BackupSHA256": [
+          "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978",
+          "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978"
+        ],
+        "originalSHA256": "d85c44f2faa61475d92c4dec4cdcb7567ddf6e7ac1421ad21d0a89933729d978",
+        "imported": [
+          [
+            "import v19",
+            10,
+            35,
+            10
+          ],
+          [
+            "import v20",
+            5,
+            5,
+            0
+          ],
+          [
+            "import v21",
+            49,
+            49,
+            40
+          ]
+        ],
+        "medicine": [
+          [
+            "before first frame",
+            2,
+            2,
+            49,
+            40
+          ],
+          [
+            "after first frame",
+            1,
+            1,
+            49,
+            40
+          ],
+          [
+            "refresh during battle",
+            1,
+            1,
+            49,
+            40
+          ]
+        ]
+      },
+      "cadence": [
+        {
+          "floor": 5,
+          "callbacks": 133,
+          "duration": 2433.2,
+          "hz": 54.2,
+          "median": 16.7,
+          "p95": 16.8,
+          "firstTick": 241,
+          "lastTick": 535
+        },
+        {
+          "floor": 10,
+          "callbacks": 139,
+          "duration": 2516.5,
+          "hz": 54.8,
+          "median": 16.7,
+          "p95": 16.8,
+          "firstTick": 281,
+          "lastTick": 585
+        }
+      ],
+      "screens": {
+        "round1-desktop-gate.jpg": "a4fdcab603572792a77ced6515aa1354217a4048e8981e63699ba47c9c6ad788",
+        "round1-desktop-guide.jpg": "bfa3ea70ba24ccc953fab66f1e66a337659a1d5c1f53f6ee717844eb5cefe5fc",
+        "round1-desktop-battle.jpg": "b6c613b8219dea4d725617ad94f1ac044a48792bf71a8abf99d8762bfc608f78",
+        "round1-desktop-boss.jpg": "56a19a1b214810fc8549b5b8e5e136cda3788224066bb3f81adb264883b3fdf2",
+        "round1-desktop-guard.jpg": "a09afd29a458c5ba710ff9e33ab96d41173eb431f28ad5ba40bf74b7747a2653",
+        "round1-desktop-dash.jpg": "d1bf0df982236f7cf540ee3be7316dc04565d0f4490f17c281f44d96c324887d",
+        "round1-desktop-defeat.jpg": "aef79f1e33fdfb1949d8e1af68055fda628036326a84e5c9b13ba2c128fe5472",
+        "round1-desktop-reward.jpg": "1052a6e733045a565b3239a1474d1db1dbc022ab1814f8c3d992da73179d566a",
+        "round1-desktop-suppress.jpg": "534c292689b237241427ce625576271b1add54bf1a9c1e1238b289340abbf3c7",
+        "round1-desktop-explore.jpg": "ac59c8b961b4056ca953bb1099eefebb68bd1eb5a74ccd9a4d98574adf070961",
+        "round1-desktop-echo.jpg": "acde50451937f593e3f4ab2438adbc17eed52c7bd227a98e009edcf68d034057",
+        "round1-desktop-dream.jpg": "a9da95fb366983ac2191f33e8567ee27fe53db6ba198f7226f786c68b27ca268",
+        "round1-desktop-signs.jpg": "2be6a85010adcc26bfa32075fed68038dbc6526068294e7f8b669a4031101164",
+        "round1-desktop-restored.jpg": "39aff98df9dbec1abdd98e8211ba2c12b93df118c5803b438637a9bcb453a971",
+        "round1-desktop-offline.jpg": "da459eae62528dbbd97cbd5a45f67b53a22923ed9c496138c11e81f1ea3609d4",
+        "round1-desktop-prepare.jpg": "04c3c0c2fca237bffb35aad1e1911c7e79b25ae12babcabb3cb545fcd46dde6e"
+      }
+    }
+  ],
+  "earlyObservation": {
+    "note": "同一首轮生产包的桌面先探，白尖与极闪后的短暂提示。此轮后续在离线凝露断言中误用在线速率而停止；不计入上述完整通过的两端主跑。",
+    "started": "2026-12-15T09:46:35.964Z",
+    "screens": {
+      "round1-desktop-guard-first.jpg": "1522aa649db4562e2a328d414142723ae05539b5d5392fde942c0b929042a60a",
+      "round1-desktop-dash-first.jpg": "233978501ae5a639ccb5648710699d0ab5a5db547f92178bacbc4c70e7ac3f73"
+    }
+  },
+  "geometryProbe": {
+    "note": "首轮同一快照的补测：引导出现后等待 180ms，比较浮字与按钮实际矩形；不依靠指针命中来判断遮挡。",
+    "started": "2026-12-15T09:57:51.407Z",
+    "ended": "2026-12-15T09:58:08.546Z",
+    "sha256": "2329e1f41ac08810057515d4aab126f60d5fdc202fc2075b698088aae3ad1e3b",
+    "observed": [
+      {
+        "label": "phone",
+        "guide": {
+          "anchor": {
+            "left": 122.0625,
+            "top": 734.953125,
+            "right": 267.921875,
+            "bottom": 784.953125
+          },
+          "toast": {
+            "left": 79.328125,
+            "top": 738.375,
+            "right": 310.671875,
+            "bottom": 775.203125
+          },
+          "overlap": 5371.727294921875
+        },
+        "prepareClose": {
+          "left": 339.40625,
+          "top": 317.515625,
+          "right": 377,
+          "bottom": 355.109375
+        }
+      },
+      {
+        "label": "desktop",
+        "guide": {
+          "anchor": {
+            "left": 522.90625,
+            "top": 689.03125,
+            "right": 757.078125,
+            "bottom": 739.03125
+          },
+          "toast": {
+            "left": 524.328125,
+            "top": 694.375,
+            "right": 755.671875,
+            "bottom": 731.203125
+          },
+          "overlap": 8519.95654296875
+        },
+        "prepareClose": {
+          "left": 989.40625,
+          "top": 142.6875,
+          "right": 1027,
+          "bottom": 180.28125
+        }
+      }
+    ]
+  }
+}
