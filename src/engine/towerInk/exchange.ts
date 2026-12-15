@@ -1,5 +1,6 @@
 import { active, distance, EPS, nearest, point, primary, touches } from './geometry'
 import { resonance } from './resonance'
+import { fallen } from './tide'
 import { domainPhase, NEUTRAL } from './phases'
 import type { ArenaEnemy, ArenaHazard, ArenaHit, ArenaState, Point } from './types'
 
@@ -39,6 +40,7 @@ function rhythm(s: ArenaState, lane: keyof ArenaState['fractions'], chance: numb
 type Strike = {
   kind: string; percent: number; poise: number; weight?: number; q?: boolean
   absolute?: number; settled?: boolean; divine?: boolean; at?: Point; derived?: boolean
+  shardCritical?: boolean; infectionDepth?: number
 }
 
 /** Base damage already incorporates the first edition's equipment multipliers.
@@ -51,9 +53,9 @@ export function strike(s: ArenaState, e: ArenaEnemy, hit: Strike): ArenaHit | un
   const phase = e.role !== '王' || s.setup.floor === 5 || kind === '追'
     ? NEUTRAL : domainPhase(s.floor.domain, s.tick, kind, percent)
   const base = hit.divine ? s.config.magicPower : s.config.attack
-  const critical = !hit.derived && (s.redDash || rhythm(s, 'crit', player.crit))
+  const critical = hit.derived ? !!hit.shardCritical : s.redDash || rhythm(s, 'crit', player.crit)
   const opening = !s.tally.lastHit
-  if (critical) s.redDash = false
+  if (critical && !hit.derived) s.redDash = false
   const raw = hit.absolute ?? base * percent / 100
   const ward = hit.divine ? 1 : 1 - enemy.defense
   const erosion = (e.erosionUntil ?? 0) > s.tick ? 1.35 : 1
@@ -85,6 +87,18 @@ export function strike(s: ArenaState, e: ArenaEnemy, hit: Strike): ArenaHit | un
     if (!e.hp) { s.moments.add('kill'); s.moments.add('loot') }
     if (s.setup.wallPierced) s.witnesses.add('wall_word')
     s.player.hp = Math.min(s.player.maxHp, s.player.hp + actual * player.lifesteal)
+  }
+  const seals = s.setup.mechanisms
+  if (seals && actual > 0) {
+    if (seals.venom && !hit.derived) e.mireUntil = s.tick + 144
+    if (!e.hp) {
+      fallen(s, e)
+      const depth = hit.infectionDepth ?? 0
+      if (seals.venom && (e.mireUntil ?? 0) > s.tick && depth < 5) {
+        s.flow.bursts.push({ origin: e, depth })
+      }
+    }
+    if (seals.reflux) returnBlood(s, actual, seals.reflux)
   }
   if (e.hp === 0 && gear?.killShield) s.player.shield = Math.max(s.player.shield,
     Math.min(s.player.maxHp * .32, s.player.shield + s.player.maxHp * .025))
@@ -119,7 +133,8 @@ export function strike(s: ArenaState, e: ArenaEnemy, hit: Strike): ArenaHit | un
   }
   // Derived hits cannot re-enter any chain. Law witnesses record only effective triggers.
   if (hit.derived || !actual) return result
-  if (!e.hp && e.venomUntil > s.tick && s.config.form === '千蛊') {
+  if (seals) s.flow.roots.push(result)
+  if (!seals?.venom && !e.hp && e.venomUntil > s.tick && s.config.form === '千蛊') {
     // A dead body can burst once, but cannot start an unlimited infection loop.
     s.poisonBurst = true
     const venom = s.setup.formTraits?.venom
@@ -179,6 +194,7 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number) {
   const damage = rounded(power * ward * (1 - intercept))
   const absorbed = Math.min(p.shield, damage)
   p.shield = remainder(p.shield, absorbed)
+  s.flow.shield = remainder(s.flow.shield, absorbed)
   const actual = Math.min(p.hp, remainder(damage, absorbed))
   p.hp = remainder(p.hp, actual)
   s.tally.lastMove = name
@@ -218,6 +234,7 @@ function volley(s: ArenaState, e: ArenaEnemy, h: ArenaHazard) {
 }
 
 export function receive(s: ArenaState, previous: Point) {
+  if (!s.hazards.length && !s.shots.length) return
   const p = s.player
   const due = s.hazards.filter(h => h.end === s.tick)
   s.hazards = s.hazards.filter(h => h.end > s.tick)
@@ -235,6 +252,15 @@ export function receive(s: ArenaState, previous: Point) {
       s.tally.counters++
       s.moments.add('guard')
       s.effects = s.effects.filter(f => f.kind !== '护弧')
+      const rank = s.setup.mechanisms?.bell
+      if (rank) {
+        const radius = 2.65 + .7 * rank
+        s.flow.bellAt = s.tick
+        s.flow.bladeUntil = s.tick + 396
+        s.flow.bellPower = s.flow.shield > 0 ? 1.4 : 1
+        s.shots = s.shots.filter(shot => distance(shot, p) > radius)
+        cue(s, '金钟', p, p, radius, 52)
+      }
       const amount = Math.min(power * .5, s.config.attack * .7)
       cue(s, '化解', p, e, .55)
       strike(s, e, { kind: '化解', absolute: amount, percent: 100 * amount / s.config.attack, poise: 2.5 })
@@ -252,6 +278,7 @@ export function receive(s: ArenaState, previous: Point) {
     }
     takeHit(s, e, h.name, power)
   }
+  if (!s.shots.length) return
   s.shots = s.shots.filter(shot => {
     const enemy = s.enemies.find(e => e.id === shot.source)
     if (!enemy?.hp || shot.until <= s.tick) return false
@@ -284,9 +311,11 @@ export function advanceSupport(s: ArenaState) {
     cue(s, '护', p, p, 1.1)
     record(s, '弟子护阵', chief.name + ' · 护阵')
   }
-  const target = primary(s)
-  if (!target) return
+  // With thirty moving bodies, a sort every step for a two-second pulse
+  // is the dominant avoidable cost. A pulse group still shares one victim.
+  let target: ArenaEnemy | undefined
   function pulse(kind: string, effect: string, percent: number, poise = .4) {
+    target ??= primary(s)
     if (!target?.hp) return
     cue(s, effect, p, target, .8, 39)
     strike(s, target, { kind, percent, poise, derived: true })
@@ -304,7 +333,7 @@ export function advanceSupport(s: ArenaState) {
     const ink = { 御剑: '去', 斩岳: '劈', 引雷: '霆', 千蛊: '蛊', 周天: '束' }[s.config.form]
     pulse(natalSpirit.name + '器灵', ink, natalSpirit.damageScale * 100, natalSpirit.poise)
   }
-  if (sect > 0 && target.hp && every(1.8)) {
+  if (sect > 0 && every(1.8) && (target ??= primary(s))?.hp) {
     const mandate = laws?.incenseCrit
     const enhanced = mandate && rhythm(s, 'incense', mandate.chance)
     pulse('护宗合击', '神', 180 * sect * (enhanced ? mandate.damage : 1))
@@ -313,5 +342,25 @@ export function advanceSupport(s: ArenaState) {
       pulse('香火天威', '霆', 100 * sect * mandate.thunder)
       pulse('星轨余波', '束', 100 * sect * mandate.laser)
     }
+  }
+}
+
+/** Convert only excess healing. Track the temporary part of the combined
+ * shield separately so that expiry cannot erase the mural or a ward pill. */
+function returnBlood(s: ArenaState, loss: number, rank: number) {
+  const p = s.player, f = s.flow
+  const recovered = loss * (rank === 1 ? .055 : .085)
+  const restored = Math.min(p.maxHp - p.hp, recovered)
+  const shield = Math.min(p.maxHp * (rank === 1 ? .15 : .22) - f.shield, recovered - restored)
+  if (restored <= 0 && shield <= 0) return
+  if (restored > 0) p.hp = Math.min(p.maxHp, rounded(p.hp + restored))
+  if (shield > 0) {
+    f.shield = rounded(f.shield + shield)
+    p.shield = rounded(p.shield + shield)
+    f.shieldUntil = s.tick + 300
+  }
+  if (s.tick >= f.leechAt) {
+    cue(s, '回元', p, p, .95, 43)
+    f.leechAt = s.tick + 54
   }
 }

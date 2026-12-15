@@ -9,6 +9,30 @@ const emphases: Record<string, string> = {
   护弧: '凝神架势', 闪: '踏影疾行', 神: '老祖神通', 殉爆: '蛊毒殉爆',
 }
 
+// One quiet line, only while the corresponding marks are really on paper.
+// A dangerous footprint or a broken guard always outranks a build flourish.
+function signature(s: ArenaState) {
+  if (!s.setup.mechanisms) return ''
+  if (s.flow.bladeUntil > s.tick) return '金钟震响 · 重刃待发'
+  let split = false, storm = false, venom = false, blast = false, stars = false, jade = false
+  for (const fx of s.effects) {
+    if (fx.start > s.tick || fx.end <= s.tick) continue
+    if (fx.kind === '分剑' || fx.kind === '虚空剑') split = true
+    else if (fx.kind === '链雷') storm = true
+    else if (fx.kind === '毒雾') venom = true
+    else if (fx.kind === '毒爆') blast = true
+    else if (fx.kind === '星阵') stars = true
+    else if (fx.kind === '回元') jade = true
+  }
+  if (storm && blast) return '雷落 · 毒爆'
+  if (storm && split) return '分锋 · 链雷'
+  if (venom && blast) return '落瘴 · 毒爆'
+  if (stars && storm) return '星落 · 链雷'
+  if (jade && venom) return '踏瘴 · 回元'
+  if (s.setup.enemy.boss && s.flow.opening && s.tick < 114) return '挟势破王'
+  return ''
+}
+
 export function callout(s: ArenaState) {
   const h = urgent(s)
   if (h) {
@@ -25,6 +49,8 @@ export function callout(s: ArenaState) {
   if (s.shots.length) return { message: '散开环刃 · 神通可清', level: 'red' }
   if (s.forecast.next) return { message: s.setup.enemy.phase + ' · 将' + s.forecast.next, level: 'gold' }
   if (s.forecast.now !== '常') return { message: s.setup.enemy.domain + ' · ' + s.forecast.now, level: 'gold' }
+  const echo = signature(s)
+  if (echo) return { message: echo, level: 'gold' }
   return { message: s.mode === 'auto' ? '' : '白尖临身可化解', level: 'still' }
 }
 
@@ -53,20 +79,27 @@ export function readout(s: ArenaState) {
     hp: player.hp, shield: player.shield, enemyHp: enemyHp(s), auto: s.mode === 'auto', hold: s.hold,
     angry: s.tally.enraged, charge: Math.floor(player.charge), ready, beat: callout(s),
     style: ARTS[setup.form].skill,
+    momentum: s.flow.momentum, streak: s.flow.streak, wave: s.flow.wave, waves: s.flow.waves,
   }
 }
 
 /** Instrument only the live projection. No writable shortcut back to the simulation. */
 export function reflect(host: HTMLElement, s: ArenaState) {
   const h = urgent(s)
+  const { flow } = s
+  let enemies = 0
+  for (const e of s.enemies) if (e.hp > 0 && e.spawnTick <= s.tick) enemies++
   const flags = {
+    momentum: flow.momentum, streak: flow.streak, bestStreak: flow.bestStreak, kills: flow.kills,
+    picked: flow.picked, beads: flow.beads.length, wave: flow.wave, waves: flow.waves, enemies,
     tick: s.tick, control: s.mode, status: s.status, warning: h ? h.white ? 'white' : 'red' : '',
     tell: h?.barrage ? 'barrage' : h?.shape ?? '', until: h ? h.end - s.tick : 0,
     enraged: s.tally.enraged, casts: s.tally.casts, guards: s.tally.guards, counters: s.tally.counters,
     dashes: s.tally.dashes, interrupts: s.tally.interrupts, q: s.tally.q, shots: s.shots.length,
     hp: s.player.hp, enemyHp: enemyHp(s), charge: Math.floor(s.player.charge), hold: s.hold,
   }
-  for (const [key, value] of Object.entries(flags)) {
-    if (host.dataset[key] !== String(value)) host.dataset[key] = String(value)
+  for (const key in flags) {
+    const value = String(flags[key as keyof typeof flags])
+    if (host.dataset[key] !== value) host.dataset[key] = value
   }
 }

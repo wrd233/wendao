@@ -43,6 +43,7 @@ export type Pose = { dx: number; dy: number; lean: number; turn: number; lift: n
 /** A sketch describes the moving ink *above* the feet. Collision seals always
  * stay on the current tick. Coordinates are kept in world space across resizes. */
 class Sketch {
+  visible = true
   readonly hp = new HealthWake()
   private x: number
   private y: number
@@ -89,7 +90,7 @@ class Sketch {
     }
   }
 
-  sample(view: View, alpha: number, time: number, id: number): Pose {
+  sample(view: View, alpha: number, time: number, id: number, target?: Pose): Pose {
     const key = brushTime(time, this.heldAt)
     const age = Math.max(0, key - this.hit)
     const strength = age >= 21 ? 0 : this.kick * Math.cos(age * .28) * (1 - age / 21) ** 2
@@ -104,19 +105,25 @@ class Sketch {
     const axis = view.portrait ? this.vy : this.vx
     const turn = this.angle - (view.portrait ? Math.PI / 2 : 0)
     const sway = Math.sin(key * .039 + id * 1.7)
-    return {
-      dx: view.portrait ? v : u, dy: view.portrait ? -u : v,
-      lean: limited(axis * 4.3, .21) + sway * .015,
-      lift: sway * 1.2 - run * (1.4 + 1.35 * Math.sin(key * .19 + id)),
-      // Squeeze on turns without flattening into a line.
-      turn: Math.cos(turn), flash: age < 7,
-    }
+    const pose = target ?? { dx: 0, dy: 0, lean: 0, lift: 0, turn: 0, flash: false }
+    pose.dx = view.portrait ? v : u
+    pose.dy = view.portrait ? 0 - u : v
+    pose.lean = limited(axis * 4.3, .21) + sway * .015
+    pose.lift = sway * 1.2 - run * (1.4 + 1.35 * Math.sin(key * .19 + id))
+    pose.turn = Math.cos(turn)
+    pose.flash = age < 7
+    return pose
   }
 }
 
 export type Echo = Point & { tick: number; angle: number }
 
+type Glint = Point & { dx: number; dy: number; birth: number }
+
 export class InkMotion {
+  // Bounded by the number of real drops. Positions follow logic, not the
+  // paint rate: a portrait rotation never invents a sideways trail.
+  private readonly pearls: Glint[] = []
   readonly actors: Sketch[]
   readonly crowd = new HealthWake()
   readonly echoes: Echo[] = []
@@ -126,7 +133,10 @@ export class InkMotion {
   constructor(s: ArenaState) {
     const p = s.player
     this.actors = [new Sketch(p, Math.atan2(p.facing.y, p.facing.x))]
-    for (const e of s.enemies) this.actors[e.id] = new Sketch(e, Math.atan2(p.y - e.y, p.x - e.x))
+    for (const e of s.enemies) {
+      this.actors[e.id] = new Sketch(e, Math.atan2(p.y - e.y, p.x - e.x))
+      this.actors[e.id].visible = !!e.hp && e.spawnTick <= s.tick
+    }
   }
 
   /** Observe each completed step, even on 30 Hz screens. Retain two positions,
@@ -138,10 +148,20 @@ export class InkMotion {
     player.hp.follow(tick, p.hp / p.maxHp)
     let total = 0
     for (const e of s.enemies) {
-      const foe = this.actors[e.id]
+      const foe = this.actors[e.id] ??= new Sketch(e, Math.atan2(p.y - e.y, p.x - e.x))
+      total += e.hp
+      foe.visible = !!e.hp && e.spawnTick <= tick
+      if (!foe.visible) continue
       foe.track(e, Math.atan2(p.y - e.y, p.x - e.x))
       foe.hp.follow(tick, e.hp / e.maxHp)
-      total += e.hp
+    }
+    for (const b of s.flow.beads) {
+      const last = this.pearls[b.id] ??= { x: b.x, y: b.y, dx: 0, dy: 0, birth: b.start }
+      last.dx = b.start === last.birth ? b.x - last.x : 0
+      last.dy = b.start === last.birth ? b.y - last.y : 0
+      last.birth = b.start
+      last.x = b.x
+      last.y = b.y
     }
     this.crowd.follow(tick, total / s.setup.enemy.hp)
     while (this.seen < s.log.length) {
@@ -159,11 +179,19 @@ export class InkMotion {
     }
   }
 
-  frame(view: View, tick: number, alpha: number, quiet: boolean) {
+  frame(view: View, tick: number, alpha: number, quiet: boolean, buffer?: Pose[]) {
     const time = Math.max(0, tick - 1 + alpha)
+    // The live painter lends a per-canvas pose buffer. Snapshot readers
+    // still receive independent values; dead or waiting actors cost no trig.
+    const actors = quiet ? [] : buffer ?? []
+    if (!quiet) for (let i = 0; i < this.actors.length; i++) {
+      const actor = this.actors[i]
+      if (actor?.visible) actors[i] = actor.sample(view, alpha, time, i, actors[i])
+    }
     return {
       time: quiet ? tick : brushTime(time, this.accent),
-      actors: quiet ? [] : this.actors.map((actor, id) => actor.sample(view, alpha, time, id)),
+      actors,
+      pearls: quiet ? [] : this.pearls,
       echoes: quiet ? [] : this.echoes,
       health: this.actors,
     }

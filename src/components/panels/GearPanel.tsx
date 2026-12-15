@@ -1,4 +1,6 @@
 import { WeaponHall } from './WeaponHall';
+import { comboMechanism, mechanismSummary, setMechanism } from '../../engine/gearMechanisms';
+import { BuildRibbon, firstTry, MechanismChange, MechanismDetails, RelicSignature, TechniqueSignature } from './tower/BuildRibbon';
 import { Armament } from '../visuals/Armament';
 import { SwordArtsSheet } from './SwordArtsSheet';
 import { daoTier } from '../../engine/daoLadderEngine';
@@ -173,7 +175,11 @@ function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rar
 
 export function GearPanel() {
   const state = useGameStore();
-  const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const { sheet, guide, openSheet, closeSheet, back, navigateTo } = useSceneUi();
+  const seals = mechanismSummary(state);
+  const suggestion = seals.stamps.length ? undefined : firstTry(state);
+  const canClimb = state.unlockedSystems.includes('combat');
+  const climb = () => back?.label === '挑战' ? back.restore() : navigateTo('combat');
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
   const [libraryOpen, setLibraryOpen] = useState(!!state.trackedGearSetId);
   const hasWeapon = state.ownedRelics.some(id => RELIC_MAP[id].slot === 'weapon');
@@ -306,7 +312,7 @@ export function GearPanel() {
       }
       tools={
         <>
-          {hasWeapon && <button className="ink-action" onClick={() => setLibraryOpen(hall)}>{hall ? '全身构筑与功法' : '赏兵'}</button>}
+          {hasWeapon && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '全身构筑与功法' : '赏兵'}</button>}
           {!hall && <>
           {state.realmIndex >= 3 && (
             <button
@@ -355,29 +361,14 @@ export function GearPanel() {
         </>
       }
     >
-      {hall ? <WeaponHall inspect={inspect}/> : <div className={setAndRefineUnlocked ? 'gear-stage has-focus' : 'gear-stage'}>
-        {setAndRefineUnlocked && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
-          <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
-            {GEAR_FOCUS_PATHS.map((path) => (
-              <button
-                key={path.id}
-                type="button"
-                className="gear-filter-pill"
-                aria-pressed={state.gearFocusPath === path.id}
-                title={path.tip}
-                onClick={() => state.setGearFocusPath(path.id)}
-              >
-                {path.short}
-              </button>
-            ))}
-          </div>
-          <p className={`gear-focus-whisper ${focusSummary.ready ? 'is-ready' : ''}`}>
-            <Compass size={13} aria-hidden="true" />
-            <span>{focusSummary.label}</span>
-          </p>
-        </div>}
+      <div className="gf-scene">
+        <div className="gf-row">
+          <BuildRibbon summary={seals} hint={suggestion?.line} onRead={() => openSheet('gear:seals')}/>
+          {!hall && canClimb && <button type="button" className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>}
+        </div>
+      {hall ? <WeaponHall inspect={inspect} climb={climb}/> : <div className="gear-stage">
         <div className="gear-loadout-zone">
-          <div ref={horizontalWheelRef} className="gear-aura-strip" role="group" aria-label="兵形与套装共鸣" data-local-scroll>
+          <div className="gear-aura-strip" role="group" aria-label="兵形与套装共鸣" data-local-scroll>
             <span className="ink-tag ink-tag-jade gear-form-seal">兵形 · {formName}</span>
             {sets.map((set) => (
               <button
@@ -543,6 +534,7 @@ export function GearPanel() {
                 return (
                   <ItemTile
                     key={item.id}
+                    data-relic={item.id}
                     name={item.name}
                     glyph={relicGlyph(item)} artwork={item.slot === 'weapon' ? <Armament item={item}/> : undefined}
                     rank={item.rarity}
@@ -571,6 +563,7 @@ export function GearPanel() {
                 return (
                   <ItemTile
                     key={item.id}
+                    data-technique={item.id}
                     name={item.name}
                     glyph={{ kind: 'book', tone: archetypeTones[item.archetype] }}
                     rank={TECHNIQUE_TREASURE_RARITIES[item.id]}
@@ -583,6 +576,39 @@ export function GearPanel() {
               })}
         </div>
       </div>}
+      </div>
+
+      {sheet === 'gear:seals' && (
+        <InkSheet id="gear:seals" title="此身战印" eyebrow="锁妖塔 · 随身器法">
+          <MechanismDetails summary={seals}/>
+          {suggestion && <button type="button" className="ink-action" onClick={() => inspect(suggestion.id)}>
+            试换{RELIC_MAP[suggestion.id].name}
+          </button>}
+          {setAndRefineUnlocked && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
+            <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
+              {GEAR_FOCUS_PATHS.map((path) => (
+                <button
+                  key={path.id}
+                  type="button"
+                  className="gear-filter-pill"
+                  aria-pressed={state.gearFocusPath === path.id}
+                  title={path.tip}
+                  onClick={() => state.setGearFocusPath(path.id)}
+                >
+                  {path.short}
+                </button>
+              ))}
+            </div>
+            <p className={`gear-focus-whisper ${focusSummary.ready ? 'is-ready' : ''}`}>
+              <Compass size={13} aria-hidden="true" />
+              <span>{focusSummary.label}</span>
+            </p>
+          </div>}
+          {canClimb && <div className="sheet-actions">
+            <button type="button" className="ink-primary" data-gear="from-seals" onClick={climb}>入塔试剑</button>
+          </div>}
+        </InkSheet>
+      )}
 
       {sheet === 'gear:dissolve-idle' && setAndRefineUnlocked && (
         <InkSheet id="gear:dissolve-idle" title="炼魄闲置凡/灵器">
@@ -606,11 +632,13 @@ export function GearPanel() {
             <ul className="sheet-list gear-set-bonuses">
               <li className={active?.two ? 'is-active' : ''}>
                 <strong>二件套 {active?.two ? '· 已启' : ''}</strong>
-                <p>{selectedSet.bonuses[0]}</p>
+                <p className="gf-ink">{setMechanism(selectedSet.id, 2, state)}</p>
+                <small>{selectedSet.bonuses[0]}</small>
               </li>
               <li className={active?.four ? 'is-active' : ''}>
                 <strong>{hasWildcard ? '四件套（万象三件即成）' : '四件套'} {active?.four ? '· 已启' : ''}</strong>
-                <p>{selectedSet.bonuses[1]}</p>
+                <p className="gf-ink">{setMechanism(selectedSet.id, 4, state)}</p>
+                <small>{selectedSet.bonuses[1]}</small>
                 {!gearFourPiecesUnlocked(state) && <DaoGate id="gear_soul" tier={2} />}
               </li>
             </ul>
@@ -654,6 +682,7 @@ export function GearPanel() {
 
       {sheet && selectedCombo && (
         <InkSheet id={sheet} title={selectedCombo.name} eyebrow="功法合击">
+          <p className="gf-ink">{comboMechanism(selectedCombo.id)}</p>
           <p>{selectedCombo.effect}</p>
           <p>{selectedCombo.pair.map((id) => TECHNIQUE_MAP[id].name).join(' · ')}</p>
         </InkSheet>
@@ -666,30 +695,14 @@ export function GearPanel() {
           title={relic.name}
           eyebrow={`${RANK_NAMES[relic.rarity]} · ${SLOT_LABEL[relic.slot]} · ${ARCHETYPE_LABEL[relic.archetype]}`}
         >
-          {relic.slot === 'weapon' && <div className="sheet-blade"><Armament item={relic}/></div>}
-          <SheetItem glyph={relicGlyph(relic)}>
-            {relicForm && <p className="gear-form-detail">
-              <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
-              {relic.slot !== 'weapon' && <small>需配同流派主修功法与通用主兵</small>}
-              {state.equippedRelics.includes(relic.id) && <small>{relicForm === stats.combatForm.id ? '当前生效' : `当前 · ${formName}`}</small>}
-            </p>}
-            <p data-guide={`loot-relic-${relic.id}`} tabIndex={-1}>{relic.description}</p>
-            {relic.legendaryEffect && (
-              <p className="gear-legendary-line">
-                <Sparkles size={13} aria-hidden="true" /> <strong>器韵：</strong>{LEGENDARY_EFFECTS[relic.legendaryEffect]}
-              </p>
-            )}
-          </SheetItem>
-
-          {equippedSlot === 'weapon' && <p>当前主兵 · 剑伤 {stats.swordDamage.toFixed(2)} · 攻速 {stats.swordAttackSpeed.toFixed(2)} · 飞剑 {stats.swordCount}</p>}
+          <RelicSignature state={state} id={relic.id}/>
           {swap && <>
-            {equippedSlot === 'natal' && <p className="loss">移回原位将空出本命位</p>}
-            <p>试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}
-              {state.mainTechniqueId && <> · 主修{TECHNIQUE_MAP[state.mainTechniqueId].name}</>}</p>
-            <BuildChanges state={state} patch={swap} />
+            <small className="gf-before">试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}</small>
+            <MechanismChange state={state} patch={swap}/>
           </>}
           {owned && !loanedTo && (
               <div className="sheet-actions">
+                {equippedSlot && canClimb && <button type="button" className="ink-primary" data-gear="from-relic" onClick={climb}>入塔试剑</button>}
                 {equippedSlot ? (
                   <button
                     type="button"
@@ -703,6 +716,7 @@ export function GearPanel() {
                     <button
                       type="button"
                       className="ink-primary"
+                      data-gear="equip"
                       disabled={!swap}
                       onClick={() => state.equipRelicSlot(relic.slot, relic.id)}
                     >
@@ -711,6 +725,7 @@ export function GearPanel() {
                     {natalSwap && (
                       <details className="practice-note">
                         <summary>试装本命位 · 替下{RELIC_MAP[state.equippedBySlot.natal ?? '']?.name ?? '空位'}</summary>
+                        <MechanismChange state={state} patch={natalSwap}/>
                         <BuildChanges state={state} patch={natalSwap}/>
                         <button className="ink-action" onClick={() => state.equipRelicSlot('natal', relic.id)}>装入本命位</button>
                       </details>
@@ -727,17 +742,40 @@ export function GearPanel() {
                 <span className={`ink-tag ${relicSetActive?.four ? 'ink-tag-gold' : relicSetActive?.two ? 'ink-tag-jade' : ''} num-tabular`}>
                   {relicSetActive?.count ?? 0}/{fourThreshold} 件
                 </span>
-                <button type="button" className="ink-action" onClick={() => openSheet(`gear:set:${relicSet.id}`)}>
+                <button type="button" className="ink-action" data-gear="set" onClick={() => openSheet(`gear:set:${relicSet.id}`)}>
                   全套
                 </button>
               </div>
-              <p className={relicSetActive?.two ? 'is-lit' : ''}>(2) {relicSet.bonuses[0]}</p>
-              <p className={relicSetActive?.four ? 'is-lit' : ''}>({fourThreshold}) {relicSet.bonuses[1]}</p>
+              <p className={relicSetActive?.two ? 'is-lit' : ''}>{relicSetActive?.two ? '已启' : '两件'} · {setMechanism(relicSet.id, 2, state)}</p>
+              <p className={relicSetActive?.four ? 'is-lit' : ''}>{relicSetActive?.four ? '已启' : fourThreshold + '件'} · {setMechanism(relicSet.id, 4, state)}</p>
             </div>
           ) : (
             <p className="progression-whisper is-inline">属「{relicSet.name}」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。</p>
           ))}
 
+          {relic.slot === 'weapon' && <div className="sheet-blade"><Armament item={relic}/></div>}
+          <SheetItem glyph={relicGlyph(relic)}>
+            {relicForm && <p className="gear-form-detail">
+              <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
+              {relic.slot !== 'weapon' && <small>需配同流派主修功法与通用主兵</small>}
+              {state.equippedRelics.includes(relic.id) && <small>{relicForm === stats.combatForm.id ? '当前生效' : `当前 · ${formName}`}</small>}
+            </p>}
+            <p data-guide={`loot-relic-${relic.id}`} tabIndex={-1}>{relic.description}</p>
+            {relic.legendaryEffect && LEGENDARY_EFFECTS[relic.legendaryEffect] !== relic.description && (
+              <p className="gear-legendary-line">
+                <Sparkles size={13} aria-hidden="true" /> <strong>器韵：</strong>{LEGENDARY_EFFECTS[relic.legendaryEffect]}
+              </p>
+            )}
+          </SheetItem>
+
+          {equippedSlot === 'weapon' && <p>原器 · 当前主兵 · 剑伤 {stats.swordDamage.toFixed(2)} · 攻速 {stats.swordAttackSpeed.toFixed(2)} · 飞剑 {stats.swordCount}</p>}
+          {swap && <>
+            {equippedSlot === 'natal' && <p className="loss">移回原位将空出本命位</p>}
+            <details className="gf-fold">
+              <summary>细看原器得失</summary>
+              <BuildChanges state={state} patch={swap}/>
+            </details>
+          </>}
           {loanedTo ? <p className="ink-tag ink-tag-jade">赐予{loanedTo.name} · 可在弟子堂收回</p> : owned ? (
             <>
               {phantom && (
@@ -920,6 +958,25 @@ export function GearPanel() {
           title={technique.name}
           eyebrow={`${techRank ? `${RANK_NAMES[techRank]} · ` : ''}${ARCHETYPE_LABEL[technique.archetype]}`}
         >
+          <TechniqueSignature state={state} id={technique.id} compare/>
+          <div className="sheet-actions">
+            <button
+              type="button"
+              data-guide={`gear-technique-${technique.id}`}
+              className={equippedTechnique ? 'ink-action' : 'ink-primary'}
+              disabled={learned ? !canRun : !canLearn}
+              onClick={() => {
+                if (learned) { state.toggleEquipTechnique(technique.id); state.saveNow(); }
+                else state.unlockTechnique(technique.id);
+                if (guide?.anchor === `gear-technique-${technique.id}` && useGameStore.getState().equippedTechniques.includes(technique.id)) {
+                  closeSheet();
+                }
+              }}
+            >
+              {learned ? (equippedTechnique ? '卸下' : '运转') : technique.treasureOnly ? '问剑寻宝获取' : `参悟 · ${technique.unlockCostStones} 灵石`}
+            </button>
+            {learned && !canRun && <span>功法槽已满</span>}
+          </div>
           <SheetItem glyph={{ kind: 'book', tone: archetypeTones[technique.archetype] }}>
             <p>{technique.description}</p>
           </SheetItem>
@@ -945,7 +1002,7 @@ export function GearPanel() {
                       <span style={{ width: `${Math.round(info.progress * 100)}%` }} />
                     </div>
                     <p className="v9-depth-note num-tabular">
-                      {info.isMax ? '已登峰造极，跨世拓本永久留存！' : `悟道进度 ${info.exp} / ${info.nextExp} · 实战触发机制可「以战养功」`}
+                      {info.isMax ? '已登峰造极，跨世拓本永久留存！' : `悟道进度 ${info.exp} / ${info.nextExp} · 战中施展可「以战养功」`}
                     </p>
                     <div className="sheet-actions">
                       {!isMain && (
@@ -1008,24 +1065,6 @@ export function GearPanel() {
               {technique.unlockWave && <div><dt>塔层</dt><dd>{technique.unlockWave} 层</dd></div>}
             </dl>
           )}
-          <div className="sheet-actions">
-            <button
-              type="button"
-              data-guide={`gear-technique-${technique.id}`}
-              className={equippedTechnique ? 'ink-action' : 'ink-primary'}
-              disabled={learned ? !canRun : !canLearn}
-              onClick={() => {
-                if (learned) state.toggleEquipTechnique(technique.id);
-                else state.unlockTechnique(technique.id);
-                if (guide?.anchor === `gear-technique-${technique.id}` && useGameStore.getState().equippedTechniques.includes(technique.id)) {
-                  closeSheet();
-                }
-              }}
-            >
-              {learned ? (equippedTechnique ? '卸下' : '运转') : technique.treasureOnly ? '问剑寻宝获取' : `参悟 · ${technique.unlockCostStones} 灵石`}
-            </button>
-            {learned && !canRun && <span>功法槽已满</span>}
-          </div>
         </InkSheet>
       )}
 

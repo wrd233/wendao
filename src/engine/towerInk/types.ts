@@ -29,6 +29,8 @@ export type ArenaEnemy = Point & {
   id: number; name: string; role: '王' | '追' | '挡' | '射'; radius: number
   hp: number; maxHp: number; poise: number; maxPoise: number; openUntil: number
   spawnTick: number; venomUntil: number; venomPoint?: Point
+  /** Only a gear-borne ink cloud can spread to another body. */
+  mireUntil?: number; wave?: number
   markUntil: number; nextCast: number; sequence: number; erosionUntil?: number
 }
 export type ArenaHazard = {
@@ -54,7 +56,22 @@ export type PendingQ = {
   at: number; origin: Point; aim: Point; center: Point; targetId: number
   pulse: number; touched: number[]
 }
+export type JadeBead = Point & {
+  id: number; start: number; end: number; gold: boolean
+  origin: Point; arcX: number; arcY: number
+}
+export type InkFlow = {
+  momentum: number; streak: number; bestStreak: number; kills: number; picked: number
+  wave: number; waves: number; beads: JadeBead[]
+  opening: number; lastKill: number; earned: number; pickTone: number
+  roots: ArenaHit[]; bursts: { origin: ArenaEnemy; depth: number }[]
+  clouds: ArenaEffect[]; echoAt: number; splitAt: number; stormAt: number
+  contactMistAt: number; triggerAt: number; fragmentCrit: number; burstAt: number
+  bellAt: number; bladeUntil: number; bellPower: number
+  shield: number; shieldUntil: number; leechAt: number
+}
 export type ArenaState = {
+  flow: InkFlow
   config: ArenaLoadout
   setup: InkSetup; floor: { domain: number }; forecast: TowerForecast
   tick: number; mode: ArenaMode; hold: boolean; shots: Shot[]

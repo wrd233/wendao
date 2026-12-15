@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Compass, Mountain, Sparkles } from 'lucide-react';
 import { PILL_MAP } from '../../../data/pills';
@@ -8,7 +8,7 @@ import { equipRelicSlot, gearSlots } from '../../../engine/gearSetEngine';
 import { phantomStage } from '../../../engine/phantomEngine';
 import { alchemyFireUnlocked } from '../../../engine/progressionUnlocks';
 import { techniqueSlots } from '../../../engine/trialEngine';
-import { INK_DOMAINS, inkMedicine, makeInkSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
+import { INK_DOMAINS, inkMedicine, makeHordeSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { COMBAT_FORMS, relicCombatForm } from '../../../engine/combat/combatForm';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
@@ -18,6 +18,8 @@ import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
 import { ItemTile } from '../../visuals/ItemTile';
 import { InkSheet } from '../../modals/InkSheet';
 import { Discipline } from './TowerThreshold';
+import { mechanismSummary } from '../../../engine/gearMechanisms';
+import { BuildRibbon, firstTry, MechanismChange, RelicSignature, TechniqueSignature } from './BuildRibbon';
 import { ARTS, artName, favoredForm, gearDelta, nextFloor } from './approach';
 
 interface PreparationProps {
@@ -110,8 +112,18 @@ function Atlas({ floor, limit, choose }: PreparationProps) {
   </InkSheet>;
 }
 
+// Keep both the decision and the item it affects in the same sheet.
+function useSelectionNote(id: string) {
+  const note = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (id) note.current?.scrollIntoView({ block: 'nearest' });
+  }, [id]);
+  return note;
+}
+
 function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const [focus, setFocus] = useState('');
+  const note = useSelectionNote(focus);
   const inventory = useGameStore(useShallow(s => ({
     owned: s.ownedRelics, worn: s.equippedRelics, bySlot: s.equippedBySlot, phantoms: s.phantomRelicIds,
   })));
@@ -120,43 +132,48 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const worn = gearSlots(state, state.trials.completed).find(slot => inventory.bySlot[slot] === focus);
   const slot = worn ?? item?.slot;
   const replacing = item && slot && equipRelicSlot(state, slot, worn ? null : focus);
-  const current = makeInkSetup(state, plan, floor);
+  const current = makeHordeSetup(state, plan, floor);
   const future = replacing ? {...state, ...replacing} : null;
-  const changed = future && makeInkSetup(future, plan, floor);
+  const changed = future && makeHordeSetup(future, plan, floor);
   const changes = changed ? gearDelta(current, changed) : [];
   const suited = changed && favoredForm(changed);
   const alternate = future && suited && suited !== plan.form
-    ? makeInkSetup(future, { ...plan, form: suited }, floor) : null;
+    ? makeHordeSetup(future, { ...plan, form: suited }, floor) : null;
   return <>
     <h3>随身法宝 · {inventory.worn.length} 件</h3>
+    {item && <div ref={note} className="vt-hint gf-pick" role="status">
+      <strong>{item.name}</strong>
+      <RelicSignature state={state} id={item.id}/>
+      {replacing && <MechanismChange state={state} patch={replacing}/>}
+      {!relicCombatForm(item.id) && <p>{item.description}</p>}
+      {changed ? <>
+        <details className="gf-fold">
+          <summary>看气血与招式变化</summary>
+          <p>{worn ? '卸下' : '换上'}后仍以{ARTS[plan.form].name} · {artName(plan)}出手。</p>
+          {changes.length > 0
+            ? <div className="vt-changes">{changes.map(({label, before, after, down}) =>
+              <span key={label} data-down={down}>{label} {before} → {after}</span>)}</div>
+            : <p>气血与出招力道无明显变化。</p>}
+          {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
+        </details>
+        <button type="button" className="ink-action" data-kit="change"
+          onClick={() => { if (state.equipRelicSlot(slot, worn ? null : focus)) setFocus(''); }}>
+          {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
+        </button>
+      </> : <p>此身暂不可佩，可至藏剑处查缘由。</p>}
+    </div>}
     {!inventory.owned.length && <p>此行轻装，未得法宝。</p>}
     <div className="tile-grid">
       {inventory.owned.map(id => {
         const relic = RELIC_MAP[id];
         const phantom = inventory.phantoms.includes(id);
         const equipped = inventory.worn.includes(id);
-        return <ItemTile key={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
+        return <ItemTile key={id} data-kit-relic={id} name={relic.name} glyph={relicGlyph(relic)} rank={relic.rarity}
           phantom={phantom} badge={equipped ? '已佩' : phantom ? '虚影 ' + phantomStage(state, id) + '/4' : undefined}
           marked={focus === id ? 'ready' : equipped ? 'active' : undefined}
           aria-pressed={focus === id} onClick={() => setFocus(id)} />;
       })}
     </div>
-    {item && <div className="vt-hint" role="status">
-      <strong>{item.name}</strong>
-      {!relicCombatForm(item.id) && <p>{item.description}</p>}
-      {changed ? <>
-        <p>{worn ? '卸下' : '换上'}后仍以{ARTS[plan.form].name} · {artName(plan)}出手。</p>
-        {changes.length > 0
-          ? <div className="vt-changes">{changes.map(({label, before, after, down}) =>
-            <span key={label} data-down={down}>{label} {before} → {after}</span>)}</div>
-          : <p>气血与出招力道无明显变化。</p>}
-        {alternate && <p className="vt-favor">届时若改用{ARTS[alternate.form].name}，一击 {formatNumber(alternate.player.attack)}。</p>}
-        <button type="button" className="ink-action"
-          onClick={() => { if (state.equipRelicSlot(slot, worn ? null : focus)) setFocus(''); }}>
-          {worn ? '卸下' : inventory.bySlot[slot] ? '替下' + RELIC_MAP[inventory.bySlot[slot] ?? ''].name : '佩上'}{!inventory.bySlot[slot] || worn ? item.name : ''}
-        </button>
-      </> : <p>此身暂不可佩，可至藏剑处查缘由。</p>}
-    </div>}
   </>;
 }
 
@@ -165,23 +182,15 @@ function Techniques() {
     arts: s.unlockedTechniques, active: s.equippedTechniques, main: s.mainTechniqueId, limit: techniqueSlots(s),
   })));
   const [chosen, setChosen] = useState('');
+  const note = useSelectionNote(chosen);
   const technique = TECHNIQUE_MAP[chosen];
   const running = active.includes(chosen);
   const store = useGameStore.getState();
   return <>
     <h3>运转功法 · {active.length} / {limit}</h3>
-    {!arts.length && <p>尚无功法，得卷后可在此换用。</p>}
-    <div className="tile-grid">
-      {arts.map(id => {
-        const art = TECHNIQUE_MAP[id];
-        return <ItemTile name={art.name} key={id} glyph={{kind:'book', tone: archetypeTones[art.archetype]}}
-          badge={main === id ? '主修' : active.includes(id) ? '运转' : undefined}
-          marked={chosen === id ? 'ready' : active.includes(id) ? 'active' : undefined}
-          aria-pressed={chosen === id} onClick={() => setChosen(id)} />;
-      })}
-    </div>
-    {technique && <div className="vt-hint" role="status">
+    {technique && <div ref={note} className="vt-hint gf-pick" role="status">
       <strong>{technique.name}</strong>
+      <TechniqueSignature state={store} id={chosen} compare/>
       <p>{technique.description}</p>
       <div className="sheet-actions">
         <button type="button" className="ink-action" disabled={!running && active.length >= limit}
@@ -192,6 +201,16 @@ function Techniques() {
           onClick={() => store.setMainTechnique(chosen)}>{main === chosen ? '正在主修' : '改作主修'}</button>
       </div>
     </div>}
+    {!arts.length && <p>尚无功法，得卷后可在此换用。</p>}
+    <div className="tile-grid">
+      {arts.map(id => {
+        const art = TECHNIQUE_MAP[id];
+        return <ItemTile data-kit-art={id} name={art.name} key={id} glyph={{kind:'book', tone: archetypeTones[art.archetype]}}
+          badge={main === id ? '主修' : active.includes(id) ? '运转' : undefined}
+          marked={chosen === id ? 'ready' : active.includes(id) ? 'active' : undefined}
+          aria-pressed={chosen === id} onClick={() => setChosen(id)} />;
+      })}
+    </div>
   </>;
 }
 
@@ -230,16 +249,18 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const { openSheet, navigateTo } = useSceneUi();
   const state = useGameStore();
   const available = state.unlockedSystems;
-  const setup = makeInkSetup(state, plan, floor);
+  const setup = makeHordeSetup(state, plan, floor);
   const { player, enemy } = setup;
+  const seals = mechanismSummary(state);
   const art = ARTS[plan.form];
   const favored = favoredForm(setup);
-  const match = favored && favored !== plan.form ? makeInkSetup(state, {...plan, form: favored}, floor) : null;
+  const match = favored && favored !== plan.form ? makeHordeSetup(state, {...plan, form: favored}, floor) : null;
   const rule = getTowerSegment(floor);
   const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
   const dose = inkMedicine(state, floor).spent.length;
   return <InkSheet id="combat:prepare" title={rematch ? '原地整装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
-    <div className="vt-scroll">
+    <div className="vt-scroll gf-kit">
+      <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
       {rematch && <div className="tf-outfit">
         <Discipline plan={plan}/>
         <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
@@ -258,13 +279,13 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
           改用{ARTS[match.form].name}
         </button>
       </div>}
+      {!enemy.boss && <div className="gf-tide">灵珠自来，连破攒下的剑势可带进第 {Math.ceil(floor / 5) * 5} 层。</div>}
       <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
         {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
       <div className="vt-tabs" role="group" aria-label="战备">
         {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
-      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
       <div className="sheet-actions">
         <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>
           {rematch ? '整装再战 · 第 ' + floor + ' 层' + (dose ? ' · 用丹 ' + dose + ' 枚' : '') : '整装 · 回第 ' + floor + ' 层'}
@@ -273,6 +294,7 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
           {tab === 2 ? '去丹房' : '去藏剑阁'}
         </button>}
       </div>
+      {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
       <BossInsight target="tower" index={Math.ceil(floor / 5) * 5} />
       <details>
         <summary>细看所长与敌势</summary>

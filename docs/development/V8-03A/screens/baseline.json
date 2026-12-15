@@ -1,0 +1,5717 @@
+{
+  "label": "baseline",
+  "started": "2026-12-15T12:27:24.200Z",
+  "source": "ffb420690315ddf92703d814316b91c78752f046",
+  "index": "d6371cf3a02c802496d23c2185ae44952ba2b74194fa8a3213a3e7c319688136",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "errors": [],
+  "warnings": [],
+  "runs": [
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "scenario": "storm",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 421,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 1282,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1553,
+          "operation": "藏剑阁",
+          "w": 94.6,
+          "h": 56
+        },
+        {
+          "ms": 1904,
+          "operation": "折云霜锋",
+          "w": 99,
+          "h": 50
+        },
+        {
+          "ms": 2334,
+          "operation": "换上主兵",
+          "w": 73.5,
+          "h": 42
+        },
+        {
+          "ms": 2387,
+          "operation": "全身构筑与功法",
+          "w": 102.6,
+          "h": 36
+        },
+        {
+          "ms": 2440,
+          "operation": "噬雷剑匣 · 1星",
+          "w": 86.5,
+          "h": 86.9
+        },
+        {
+          "ms": 2852,
+          "operation": "装入秘宝位",
+          "w": 101.4,
+          "h": 38.7
+        },
+        {
+          "ms": 2902,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 3317,
+          "operation": "赏兵",
+          "w": 42.2,
+          "h": 36
+        },
+        {
+          "ms": 3367,
+          "operation": "入塔试剑",
+          "w": 73.5,
+          "h": 42
+        },
+        {
+          "ms": 3665,
+          "operation": "御剑",
+          "w": 66.7,
+          "h": 75.5
+        },
+        {
+          "ms": 3715,
+          "operation": "甲 照水 去重回轻，穿阵先伤",
+          "w": 169.5,
+          "h": 61.8
+        },
+        {
+          "ms": 3767,
+          "operation": "备战",
+          "w": 101.3,
+          "h": 44
+        },
+        {
+          "ms": 4401,
+          "operation": "整装 · 回第 1 层",
+          "w": 133.8,
+          "h": 44
+        },
+        {
+          "ms": 4451,
+          "operation": "进入锁妖塔",
+          "w": 145.9,
+          "h": 50
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "hall · 外层尺寸",
+        "item · 外层尺寸",
+        "gear · 外层尺寸",
+        "kit · 外层尺寸",
+        "early · 外层尺寸",
+        "crossing · 外层尺寸",
+        "boss · 外层尺寸",
+        "won · 外层尺寸",
+        "同画布连战",
+        "每次小关过场 800–1200ms",
+        "逐层首次获胜并在捷报前落档",
+        "通关王关，无多开",
+        "守关王白尖可见"
+      ],
+      "screens": [
+        {
+          "file": "baseline-phone-storm-hall.jpg",
+          "hash": "4ab9a35470cd2b916dbaca259ac2f3024f76433cff02cfa68d71537b108bc887",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道·初 ? 试换 玄折云霜锋 未生效 · 将替下青竹本命剑 飞剑 ↑100.0%剑伤 ↓36.3%攻速 ↓22.9%暴击 ↓48.3%暴伤 ↓0.1% 鉴兵 · 对比 撤选 换上主兵 玄铁重刀 折云霜锋 佩 · 青竹本命剑 全身构筑与功法 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "换上主兵",
+              234.2,
+              674.9,
+              73.5,
+              42,
+              true,
+              false
+            ]
+          ],
+          "focus": "BUTTON",
+          "panels": [
+            [
+              "weapon-reading",
+              360,
+              360,
+              118,
+              118
+            ],
+            [
+              "weapon-rack",
+              360,
+              370,
+              60,
+              60
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-storm-item.jpg",
+          "hash": "01196a14e4b86d59c86b83f0158d415ebc1b3da5dd209710411e10f1e1abe6d8",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "天品 · 秘宝 · 焰雷 噬雷剑匣 × 兵形 · 引雷天劫 需配同流派主修功法与通用主兵 大幅提高暴击伤害，老祖神通呼来雷暴。 试换秘宝 · 空位 → 噬雷剑匣 · 主修青云御剑诀 获得 · 雷火劫 释放神通时在妖兽群中唤落天雷。 兵形 · 游龙御剑 暴击 8.7% → 20.9% 暴伤 1.77 → 2.26 装入秘宝位 属「九霄镇雷」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 筑基可立本命 炼魄归元 +140 器魄（留图鉴） 0阶 灵性 0 / 25",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              113.3,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入秘宝位",
+              13.8,
+              399.5,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              669,
+              669
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-storm-gear.jpg",
+          "hash": "9d54be194199852cda2a599def6f1db9555cfd9acab04fdea47de22c38740122",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道·初 ? 兵形 · 游龙御剑 金丹启法衣 主兵 折云霜锋 ★ 秘宝 噬雷剑匣 ★ 青云御剑诀 ★ 主·1重 法宝 功法 全部 主兵 法衣 秘宝 佩饰 青竹本命剑 ★ 主兵 幽冥万毒葫 ★ 秘宝 玄铁重刀 ★ 主兵 折云霜锋 ★ 主兵 噬雷剑匣 ★ 秘宝 赏兵 查未得 (44) 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "噬雷剑匣 · 1星",
+          "panels": [
+            [
+              "gear-aura-strip",
+              376,
+              376,
+              28,
+              28
+            ],
+            [
+              "gear-filter-scroll",
+              376,
+              376,
+              36,
+              36
+            ],
+            [
+              "tile-grid scene-library",
+              376,
+              376,
+              382,
+              382
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-storm-kit.jpg",
+          "hash": "24f856a441f06a22ef72b5c51de90aa18ced08477d38c837ac20f56cadde84a3",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "第 1 层 · 青林群妖 入塔备战 × 御剑 · 照水 一击 28 气血 183 敌血 341 战技「借剑」四剑同出，敌众则分，敌孤则聚。 法宝 功法 战备丹 随身法宝 · 2 件 青竹本命剑 折云霜锋 已佩 噬雷剑匣 已佩 玄铁重刀 幽冥万毒葫 整装 · 回第 1 层 去藏剑阁 细看所长与敌势 换层 镇妖碑",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              270.2,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "整装 · 回第 1 层",
+              13.8,
+              678.5,
+              133.8,
+              44,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              518,
+              518
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-storm-early.jpg",
+          "hash": "cc313f9061fbe50caa457b74b127076e2a60ffa1b719598f5c4763b81f110b2b",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 183 青林群妖 141 移 神识托管 轻推接手 留住神通 极闪 化解 4.3 借剑 78% 神通",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              173,
+              62.1,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              7.2,
+              695.5,
+              140.7,
+              144,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              152.9,
+              720,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              152.9,
+              771,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              305.5,
+              767.5,
+              61.7,
+              61.7,
+              true,
+              false
+            ],
+            [
+              "化解",
+              235.2,
+              777.8,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "战技 · 借剑",
+              254.7,
+              719.9,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              318.2,
+              704.3,
+              54.1,
+              54.1,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "91",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "140.6653",
+            "charge": "78",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "93",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "140.6653",
+            "charge": "78",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-storm-crossing.jpg",
+          "hash": "42554cd1a1124408e5c44e310d44b7173963d9f8fe90e32a16e5f06079a6fb86",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 183 青林群妖 0 移 神识托管 轻推接手 留住神通 极闪 化解 2.2 借剑 0% 神通 第 1 层已破 灵石 +36 青灵草 +3 乘风而上 · 第 2 层 收招",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              7.2,
+              695.5,
+              140.7,
+              144,
+              false,
+              false
+            ],
+            [
+              "神识托管",
+              152.9,
+              720,
+              66.9,
+              44,
+              false,
+              false
+            ],
+            [
+              "留住神通",
+              152.9,
+              771,
+              66.9,
+              44,
+              false,
+              false
+            ],
+            [
+              "极闪",
+              305.5,
+              767.5,
+              61.7,
+              61.7,
+              false,
+              false
+            ],
+            [
+              "化解",
+              235.2,
+              777.8,
+              54.1,
+              54.1,
+              false,
+              false
+            ],
+            [
+              "战技 · 借剑",
+              254.7,
+              719.9,
+              54.1,
+              54.1,
+              false,
+              false
+            ],
+            [
+              "老祖神通",
+              318.2,
+              704.3,
+              54.1,
+              54.1,
+              false,
+              false
+            ],
+            [
+              "收招",
+              298.9,
+              112.1,
+              68.9,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "348",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "1",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "0",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "348",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "1",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "0",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-storm-boss.jpg",
+          "hash": "d9976d29d8a55bebb118cd8ac8975f17539f86f014ec8f601453923faa7cd487",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 5 层 ? 自身 183 玄鳞妖蟒 532 破阵冲锋 · 白尖将至 移 神识托管 轻推接手 留住神通 极闪 化解 3.2 借剑 89% 神通",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              173,
+              62.1,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              7.2,
+              695.5,
+              140.7,
+              144,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              152.9,
+              720,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              152.9,
+              771,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              305.5,
+              767.5,
+              61.7,
+              61.7,
+              true,
+              false
+            ],
+            [
+              "化解",
+              235.2,
+              777.8,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "战技 · 借剑",
+              254.7,
+              719.9,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              318.2,
+              704.3,
+              54.1,
+              54.1,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "231",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "75",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "531.2007",
+            "charge": "90",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "236",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "70",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "531.2007",
+            "charge": "90",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-storm-won.jpg",
+          "hash": "1eed91de9a124e1b6eb9fe468d51587c4e4854d032317267c1eeedca8dbb3858",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 5 层 ? 自身 109 怒 · 玄鳞妖蟒 0 移 神识托管 轻推接手 留住神通 极闪 化解 2.1 借剑 50% 神通 青林 · 第 1 至 5 层 玄鳞妖蟒已伏 御剑 · 照水 5 战共 24.5 息 灵石 +296 青灵草 +5 蚀骨毒藤 +1 悟道点 +1 流莹丝剑 返照潭已开 · 去探幽 乘势直入下一段 第 6 层 · 神识托管 拓印 5 层 原敌试招 归塔整备",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "返照潭已开 · 去探幽",
+              93.1,
+              446.3,
+              203.7,
+              44,
+              true,
+              true
+            ],
+            [
+              "乘势直入下一段 第 6 层 · 神识托管",
+              40.5,
+              507.4,
+              308.9,
+              65.7,
+              true,
+              false
+            ],
+            [
+              "原敌试招",
+              159.5,
+              581.5,
+              75.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "归塔整备",
+              258.5,
+              581.5,
+              75.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "此段已破",
+          "panels": [
+            [
+              "tf-stanza",
+              325,
+              325,
+              206,
+              206
+            ]
+          ],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "959",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "108.0149",
+            "enemyHp": "0",
+            "charge": "50",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "959",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "108.0149",
+            "enemyHp": "0",
+            "charge": "50",
+            "hold": "false",
+            "strokes": ""
+          }
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "装配后",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_cloud_sword",
+            "relic_thunder_box"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "第五层",
+          "realm": 1,
+          "stones": 371,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_cloud_sword",
+            "relic_thunder_box"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 5,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "trace": {
+        "events": [
+          {
+            "ms": 0,
+            "floor": 1,
+            "flow": "running",
+            "tick": 57,
+            "charge": 75,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 199.75310000000002,
+            "best": 0,
+            "peak": 0,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 75,
+            "road": 0
+          },
+          {
+            "ms": 2438,
+            "floor": 1,
+            "flow": "passing",
+            "tick": 348,
+            "charge": 0,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 3369,
+            "floor": 2,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 379,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 6583,
+            "floor": 2,
+            "flow": "passing",
+            "tick": 382,
+            "charge": 2,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 7525,
+            "floor": 3,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 420,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 12938,
+            "floor": 3,
+            "flow": "passing",
+            "tick": 647,
+            "charge": 24,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 13874,
+            "floor": 4,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 466.00000000000006,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 18899,
+            "floor": 4,
+            "flow": "passing",
+            "tick": 601,
+            "charge": 21,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 19834,
+            "floor": 5,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 731,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 27856,
+            "floor": 5,
+            "flow": "boss",
+            "tick": 959,
+            "charge": 50,
+            "momentum": 0,
+            "hp": 108.0149,
+            "enemyHp": 0,
+            "best": 5,
+            "peak": 5,
+            "reward": 0,
+            "bouts": 5,
+            "stones": 371,
+            "road": 0
+          }
+        ],
+        "issues": [],
+        "durations": [
+          931,
+          942,
+          936,
+          935
+        ],
+        "combat": {
+          "1": {
+            "firstTick": 59,
+            "firstCharge": 75,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 23,
+              "white": 33
+            },
+            "strokes": {},
+            "motion": {
+              "n": 144,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 145,
+            "lastTick": 347
+          },
+          "2": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 102
+            },
+            "strokes": {},
+            "motion": {
+              "n": 192,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 193,
+            "lastTick": 381
+          },
+          "3": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 113
+            },
+            "strokes": {},
+            "motion": {
+              "n": 324,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 325,
+            "lastTick": 645
+          },
+          "4": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 109,
+              "white": 45
+            },
+            "strokes": {},
+            "motion": {
+              "n": 301,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.8,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 302,
+            "lastTick": 599
+          },
+          "5": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 1,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 85,
+              "red": 78
+            },
+            "strokes": {},
+            "motion": {
+              "n": 480,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 481,
+            "lastTick": 957
+          }
+        },
+        "growth": {
+          "n": 817,
+          "hz": 60,
+          "p50": 16.7,
+          "p95": 16.8,
+          "maximum": 16.8,
+          "over50": 0
+        },
+        "cueEvents": [],
+        "rendered": 1686,
+        "same": true
+      },
+      "ms": 33516
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "scenario": "venom",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 416,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 1273,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1550,
+          "operation": "藏剑阁",
+          "w": 94.6,
+          "h": 56
+        },
+        {
+          "ms": 1896,
+          "operation": "玄铁重刀",
+          "w": 99,
+          "h": 50
+        },
+        {
+          "ms": 2342,
+          "operation": "换上主兵",
+          "w": 73.5,
+          "h": 42
+        },
+        {
+          "ms": 2395,
+          "operation": "全身构筑与功法",
+          "w": 102.6,
+          "h": 36
+        },
+        {
+          "ms": 2449,
+          "operation": "幽冥万毒葫芦 · 1星",
+          "w": 86.5,
+          "h": 86.9
+        },
+        {
+          "ms": 2897,
+          "operation": "装入秘宝位",
+          "w": 101.4,
+          "h": 38.7
+        },
+        {
+          "ms": 2943,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 3378,
+          "operation": "赏兵",
+          "w": 42.2,
+          "h": 36
+        },
+        {
+          "ms": 3425,
+          "operation": "入塔试剑",
+          "w": 73.5,
+          "h": 42
+        },
+        {
+          "ms": 3780,
+          "operation": "斩岳",
+          "w": 66.7,
+          "h": 75.5
+        },
+        {
+          "ms": 3825,
+          "operation": "甲 分潮 横扫开路，重劈收势",
+          "w": 169.5,
+          "h": 61.8
+        },
+        {
+          "ms": 3875,
+          "operation": "备战",
+          "w": 101.3,
+          "h": 44
+        },
+        {
+          "ms": 4510,
+          "operation": "整装 · 回第 1 层",
+          "w": 133.8,
+          "h": 44
+        },
+        {
+          "ms": 4559,
+          "operation": "进入锁妖塔",
+          "w": 145.9,
+          "h": 50
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "hall · 外层尺寸",
+        "item · 外层尺寸",
+        "gear · 外层尺寸",
+        "kit · 外层尺寸",
+        "early · 外层尺寸",
+        "crossing · 外层尺寸",
+        "boss · 外层尺寸",
+        "won · 外层尺寸",
+        "同画布连战",
+        "每次小关过场 800–1200ms",
+        "逐层首次获胜并在捷报前落档",
+        "通关王关，无多开",
+        "守关王白尖可见"
+      ],
+      "screens": [
+        {
+          "file": "baseline-phone-venom-hall.jpg",
+          "hash": "e0d575b8cc9e460c146be7a153d8081ea679d18f88bc2d91846bab1114e10504",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道·初 ? 试换 灵玄铁重刀 未生效 · 将替下青竹本命剑 游龙御剑 → 斩岳近战 剑伤 ↑16.2%攻速 ↑10.6%暴击 ↓48.3%暴伤 ↓0.1% 鉴兵 · 对比 撤选 换上主兵 玄铁重刀 折云霜锋 佩 · 青竹本命剑 全身构筑与功法 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "换上主兵",
+              234.2,
+              674.9,
+              73.5,
+              42,
+              true,
+              false
+            ]
+          ],
+          "focus": "BUTTON",
+          "panels": [
+            [
+              "weapon-reading",
+              360,
+              360,
+              141,
+              141
+            ],
+            [
+              "weapon-rack",
+              360,
+              370,
+              60,
+              60
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-venom-item.jpg",
+          "hash": "d48b794d4e27658248170d45b2d3cb9e0113ed05db3b7410a9803632d9db8867",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "玄品 · 秘宝 · 丹毒 幽冥万毒葫芦 × 兵形 · 千蛊瘟域 需配同流派主修功法与通用主兵 【毒修古宝】丹毒伤害独立 ×1.8，且击杀敌人引爆丹毒波及周围妖兽。 试换秘宝 · 空位 → 幽冥万毒葫芦 · 主修青云御剑诀 获得 · 毒爆瘟疫 击杀目标时引爆当前丹毒造成范围真伤。 兵形 · 斩岳近战 神通倍率 1 → 1.01 雷伤倍率 1 → 1.01 毒伤倍率 1 → 1.51 装入秘宝位 属「九幽万蛊」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 筑基可立本命 炼魄归元 +60 器魄（留图鉴） 0阶 灵性 0 / 25",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              110.2,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入秘宝位",
+              13.8,
+              468.5,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              674,
+              742
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-venom-gear.jpg",
+          "hash": "33194ece62c9df998a0ea96ba77a071344d692689f79331ccce15b0551ecbc2c",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道·初 ? 兵形 · 斩岳近战 金丹启法衣 主兵 玄铁重刀 ★ 秘宝 幽冥万毒葫 ★ 青云御剑诀 ★ 主·1重 法宝 功法 全部 主兵 法衣 秘宝 佩饰 青竹本命剑 ★ 主兵 幽冥万毒葫 ★ 秘宝 玄铁重刀 ★ 主兵 折云霜锋 ★ 主兵 噬雷剑匣 ★ 秘宝 赏兵 查未得 (44) 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "幽冥万毒葫芦 · 1星",
+          "panels": [
+            [
+              "gear-aura-strip",
+              376,
+              376,
+              28,
+              28
+            ],
+            [
+              "gear-filter-scroll",
+              376,
+              376,
+              36,
+              36
+            ],
+            [
+              "tile-grid scene-library",
+              376,
+              376,
+              382,
+              382
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-venom-kit.jpg",
+          "hash": "2662a1169d9767b7f260ae3b4d2d44e15db70eddbbb5dc1973b3510dc777a18a",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "第 1 层 · 青林群妖 入塔备战 × 斩岳 · 分潮 一击 28 气血 183 敌血 341 战技「收山」先聚群妖，再向前重劈，三步内最痛。 法宝 功法 战备丹 随身法宝 · 2 件 青竹本命剑 折云霜锋 噬雷剑匣 玄铁重刀 已佩 幽冥万毒葫 已佩 整装 · 回第 1 层 去藏剑阁 细看所长与敌势 换层 镇妖碑",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              270.2,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "整装 · 回第 1 层",
+              13.8,
+              678.5,
+              133.8,
+              44,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              518,
+              518
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-venom-early.jpg",
+          "hash": "3bfd38d013e0078a48714dd566047e735a9212863a7bd5c08897ce368e727b26",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 183 青林群妖 120 移 神识托管 轻推接手 留住神通 极闪 化解 4.8 收山 78% 神通",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              173,
+              62.1,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              7.2,
+              695.5,
+              140.7,
+              144,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              152.9,
+              720,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              152.9,
+              771,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              305.5,
+              767.5,
+              61.7,
+              61.7,
+              true,
+              false
+            ],
+            [
+              "化解",
+              235.2,
+              777.8,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "战技 · 收山",
+              254.7,
+              719.9,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              318.2,
+              704.3,
+              54.1,
+              54.1,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "91",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "119.06030000000001",
+            "charge": "78",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "93",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "119.06030000000001",
+            "charge": "78",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-venom-crossing.jpg",
+          "hash": "3d71866235e66327cba882e0813a96bdc3dd7ecbc8eccec50dc7ccb6518b3994",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 183 青林群妖 0 移 神识托管 轻推接手 留住神通 极闪 化解 3.0 收山 97% 神通 第 1 层已破 灵石 +36 青灵草 +3 乘风而上 · 第 2 层 收招",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "收招",
+              298.9,
+              112.1,
+              68.9,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "312",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "97",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "312",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "97",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-venom-boss.jpg",
+          "hash": "75d2ab1ef35aaa40f116e77d65f0e6916cccbf1e1ecfe7af85bf25dd80e9ea89",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 5 层 ? 自身 183 玄鳞妖蟒 608 破阵冲锋 · 白尖将至 移 神识托管 轻推接手 留住神通 极闪 化解 3.6 收山 90% 神通",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              173,
+              62.1,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              7.2,
+              695.5,
+              140.7,
+              144,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              152.9,
+              720,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              152.9,
+              771,
+              66.9,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              305.5,
+              767.5,
+              61.7,
+              61.7,
+              true,
+              false
+            ],
+            [
+              "化解",
+              235.2,
+              777.8,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "战技 · 收山",
+              254.7,
+              719.9,
+              54.1,
+              54.1,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              318.2,
+              704.3,
+              54.1,
+              54.1,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "235",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "71",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "607.7478",
+            "charge": "90",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "237",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "69",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "607.7478",
+            "charge": "90",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-phone-venom-won.jpg",
+          "hash": "6be1d772e14d7c8f40647a460220c5beb65db526bcdd06d17b0185954b19ffa2",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 锁妖塔 第 5 层 ? 自身 67 怒 · 玄鳞妖蟒 0 移 神识托管 轻推接手 留住神通 0.5 极闪 化解 3.5 收山 47% 神通 青林 · 第 1 至 5 层 玄鳞妖蟒已伏 斩岳 · 分潮 5 战共 19.5 息 灵石 +296 青灵草 +5 蚀骨毒藤 +1 悟道点 +1 流莹丝剑 返照潭已开 · 去探幽 乘势直入下一段 第 6 层 · 神识托管 拓印 5 层 原敌试招 归塔整备",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "返照潭已开 · 去探幽",
+              93.1,
+              446.3,
+              203.7,
+              44,
+              true,
+              true
+            ],
+            [
+              "乘势直入下一段 第 6 层 · 神识托管",
+              40.5,
+              507.4,
+              308.9,
+              65.7,
+              true,
+              false
+            ],
+            [
+              "原敌试招",
+              159.5,
+              581.5,
+              75.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "归塔整备",
+              258.5,
+              581.5,
+              75.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "此段已破",
+          "panels": [
+            [
+              "tf-stanza",
+              325,
+              325,
+              206,
+              206
+            ]
+          ],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "912",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "66.7731",
+            "enemyHp": "0",
+            "charge": "47",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "912",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "66.7731",
+            "enemyHp": "0",
+            "charge": "47",
+            "hold": "false",
+            "strokes": ""
+          }
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "装配后",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_iron_cleaver",
+            "relic_venom_gourd"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "blade",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "第五层",
+          "realm": 1,
+          "stones": 371,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_iron_cleaver",
+            "relic_venom_gourd"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 5,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "form": "blade",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "trace": {
+        "events": [
+          {
+            "ms": 0,
+            "floor": 1,
+            "flow": "running",
+            "tick": 55,
+            "charge": 75,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 124.45400000000001,
+            "best": 0,
+            "peak": 0,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 75,
+            "road": 0
+          },
+          {
+            "ms": 2147,
+            "floor": 1,
+            "flow": "passing",
+            "tick": 312,
+            "charge": 97,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 3080,
+            "floor": 2,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 379,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 5297,
+            "floor": 2,
+            "flow": "passing",
+            "tick": 264,
+            "charge": 93,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 6231,
+            "floor": 3,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 420,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 10461,
+            "floor": 3,
+            "flow": "passing",
+            "tick": 504,
+            "charge": 13,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 11397,
+            "floor": 4,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 466.00000000000006,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 14311,
+            "floor": 4,
+            "flow": "passing",
+            "tick": 348,
+            "charge": 0,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 15249,
+            "floor": 5,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 731,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 22886,
+            "floor": 5,
+            "flow": "boss",
+            "tick": 912,
+            "charge": 47,
+            "momentum": 0,
+            "hp": 66.7731,
+            "enemyHp": 0,
+            "best": 5,
+            "peak": 5,
+            "reward": 0,
+            "bouts": 5,
+            "stones": 371,
+            "road": 0
+          }
+        ],
+        "issues": [],
+        "durations": [
+          933,
+          934,
+          936,
+          938
+        ],
+        "combat": {
+          "1": {
+            "firstTick": 57,
+            "firstCharge": 75,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 30
+            },
+            "strokes": {},
+            "motion": {
+              "n": 127,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 128,
+            "lastTick": 311
+          },
+          "2": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 31
+            },
+            "strokes": {},
+            "motion": {
+              "n": 132,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 133,
+            "lastTick": 261
+          },
+          "3": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 45
+            },
+            "strokes": {},
+            "motion": {
+              "n": 253,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.8,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 254,
+            "lastTick": 503
+          },
+          "4": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 27
+            },
+            "strokes": {},
+            "motion": {
+              "n": 174,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 175,
+            "lastTick": 345
+          },
+          "5": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 1,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 84,
+              "red": 78
+            },
+            "strokes": {},
+            "motion": {
+              "n": 457,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.8,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 458,
+            "lastTick": 911
+          }
+        },
+        "growth": {
+          "n": 559,
+          "hz": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "maximum": 16.8,
+          "over50": 0
+        },
+        "cueEvents": [],
+        "rendered": 1398,
+        "same": true
+      },
+      "ms": 28651
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "scenario": "late",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 398,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 1269,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1578,
+          "operation": "游历山门",
+          "w": 100.5,
+          "h": 38
+        },
+        {
+          "ms": 1846,
+          "operation": "引雷台",
+          "w": 162.2,
+          "h": 48
+        },
+        {
+          "ms": 2196,
+          "operation": "选择承雷法宝，当前 青竹本命剑",
+          "w": 207,
+          "h": 286.1
+        },
+        {
+          "ms": 2458,
+          "operation": "折云霜锋",
+          "w": 85.2,
+          "h": 74.4
+        },
+        {
+          "ms": 2897,
+          "operation": "十二铭文",
+          "w": 98.2,
+          "h": 38.4
+        },
+        {
+          "ms": 3344,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 3396,
+          "operation": "返回仙山全景画卷",
+          "w": 64.4,
+          "h": 44
+        },
+        {
+          "ms": 3661,
+          "operation": "藏剑阁",
+          "w": 75.7,
+          "h": 56
+        },
+        {
+          "ms": 3967,
+          "operation": "全身构筑与功法",
+          "w": 102.6,
+          "h": 36
+        },
+        {
+          "ms": 4041,
+          "operation": "折云霜锋 · 1星",
+          "w": 86.5,
+          "h": 86.9
+        },
+        {
+          "ms": 4483,
+          "operation": "全套",
+          "w": 40.9,
+          "h": 38.4
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "altar · 外层尺寸",
+        "etchings · 外层尺寸",
+        "blade · 外层尺寸",
+        "set · 外层尺寸"
+      ],
+      "screens": [
+        {
+          "file": "baseline-phone-late-altar.jpg",
+          "hash": "4fe94a22e32f24e11915e4493efb8cd33c5c58ed2b5fdd6b18c32ab36f950c58",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "归山 引雷台 已淬 2 ? 折云霜锋 清霆 · 铭文 ×1 · 缺 608 神识 霆鸣 清霆 十二铭文 引雷淬宝",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              7.7,
+              6.7,
+              64.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "引雷淬宝",
+              238.4,
+              798.4,
+              96.2,
+              38.4,
+              true,
+              false
+            ]
+          ],
+          "focus": "选择承雷法宝，当前 折云霜锋",
+          "panels": [],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-late-etchings.jpg",
+          "hash": "14d31a788db3a6242819e96114896acaba3fffb692d4e1846cc5937ace5917b7",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "共 12 种 十二天劫铭文 × 霆鸣 飞剑暴击额外落雷，并放大雷击伤害。 裂甲 飞剑额外附带相当于剑伤 20% 的破甲真伤，随雷劫强度提高。 回元 灵气独立增产 22%，神识恢复 +32%，随雷劫强度提高。 万蛊 毒伤独立 ×1.30，并扩大毒爆传染，随雷劫强度提高。 万象铭文 四件套仅需三件 穿戴时，任意套装只需三件即可激活四件效果。 太阴 加快飞剑出手。 太阳 提升神通伤害。 赤魄 提升暴击倍率。 青帝 催熟灵草。 垣枢 强化星轨。 千锋 多御飞剑。 天钱 提高寻珍掉率。 穿戴后铭文生效。选作护道法宝时，器灵与铭文一同传承。",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              110.2,
+              44,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              674,
+              942
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-late-blade.jpg",
+          "hash": "59d28ea8ff1001f6c4b00d3765b692969f66b73316fe92de48c4c384c28f0907",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "玄品 · 主兵 · 万剑 折云霜锋 × 兵形 · 游龙御剑 飞剑 +1、攻速 +24%。 试换主兵 · 青竹本命剑 → 折云霜锋 · 主修青云御剑诀 获得 · 霆鸣 飞剑暴击追加一道天劫雷鸣。 兵形 · 游龙御剑 剑伤 5,537.28 → 3,525.89 攻速 2.04 → 1.58 暴击 20.2% → 12.2% 暴伤 1.89 → 1.88 飞剑 1 → 2 神通倍率 1 → 1 ↑0.2% 雷伤倍率 1 → 1.2 毒伤倍率 1 → 1 ↑0.3% 装入主兵位 青冥剑君套 0/4 件 全套 (2) 暴击留下追击剑影。 (4) 释放神通后八息人剑合一，飞剑贯穿。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 穿戴后可立本命 炼魄归元 +60 器魄（留图鉴） 0阶 灵性 0 / 25 副词条 尚无副词条 洗练 · 7975 灵石 / 925 神识 霆鸣 · 清霆 飞剑暴击额外落雷，并放大雷击伤害。",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              110.2,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入主兵位",
+              13.8,
+              635.5,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              674,
+              1217
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-phone-late-set.jpg",
+          "hash": "8f8526b3a8ede276219dc9fccdf4f410287ec2cbd17486b62cc31370edae4416",
+          "dim": [
+            390,
+            844,
+            390,
+            844
+          ],
+          "text": "上古套装 · 已穿 0/4 青冥剑君套 × 二件套 暴击留下追击剑影。 四件套 释放神通后八息人剑合一，飞剑贯穿。 追踪此套缺件 主兵 折云霜锋 在匣中 法衣 青冥剑衣 在匣中 秘宝 青冥剑匣 缺 · 锁妖塔 16 层 佩饰 青冥剑佩 缺 · 锁妖塔 18 层",
+          "targets": [
+            [
+              "关闭弹窗",
+              333,
+              231.7,
+              44,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              388,
+              388,
+              551,
+              551
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 6,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "ms": 4864
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "scenario": "storm",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 379,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 982,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1286,
+          "operation": "藏剑阁",
+          "w": 132.6,
+          "h": 52.8
+        },
+        {
+          "ms": 1731,
+          "operation": "折云霜锋",
+          "w": 115.1,
+          "h": 64
+        },
+        {
+          "ms": 2153,
+          "operation": "换上主兵",
+          "w": 87.5,
+          "h": 42
+        },
+        {
+          "ms": 2191,
+          "operation": "全身构筑与功法",
+          "w": 117.6,
+          "h": 38.4
+        },
+        {
+          "ms": 2226,
+          "operation": "噬雷剑匣 · 1星",
+          "w": 90.7,
+          "h": 80.2
+        },
+        {
+          "ms": 2641,
+          "operation": "装入秘宝位",
+          "w": 101.4,
+          "h": 38.7
+        },
+        {
+          "ms": 2672,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 3089,
+          "operation": "赏兵",
+          "w": 48.3,
+          "h": 38.4
+        },
+        {
+          "ms": 3122,
+          "operation": "入塔试剑",
+          "w": 87.5,
+          "h": 42
+        },
+        {
+          "ms": 3455,
+          "operation": "御剑",
+          "w": 99.2,
+          "h": 76.6
+        },
+        {
+          "ms": 3487,
+          "operation": "甲 照水 去重回轻，穿阵先伤",
+          "w": 314.8,
+          "h": 44
+        },
+        {
+          "ms": 3522,
+          "operation": "备战",
+          "w": 162.6,
+          "h": 44
+        },
+        {
+          "ms": 4160,
+          "operation": "整装 · 回第 1 层",
+          "w": 133.8,
+          "h": 44
+        },
+        {
+          "ms": 4208,
+          "operation": "进入锁妖塔",
+          "w": 234.2,
+          "h": 50
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "hall · 外层尺寸",
+        "item · 外层尺寸",
+        "gear · 外层尺寸",
+        "kit · 外层尺寸",
+        "early · 外层尺寸",
+        "crossing · 外层尺寸",
+        "boss · 外层尺寸",
+        "won · 外层尺寸",
+        "同画布连战",
+        "每次小关过场 800–1200ms",
+        "逐层首次获胜并在捷报前落档",
+        "通关王关，无多开",
+        "守关王白尖可见"
+      ],
+      "screens": [
+        {
+          "file": "baseline-desktop-storm-hall.jpg",
+          "hash": "dfb2d5d874a379a1831fc35056cc916c3d7e9fb301e702a606fe50850b72ecc3",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道 · 未入道 ◇◇◇◇◇◇◇ ? 试换 玄折云霜锋 未生效 · 将替下青竹本命剑 飞剑 ↑100.0%剑伤 ↓36.3%攻速 ↓22.9%暴击 ↓48.3%暴伤 ↓0.1% 鉴兵 · 对比 撤选 换上主兵 玄铁重刀 折云霜锋 佩 · 青竹本命剑 全身构筑与功法 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "换上主兵",
+              871,
+              487.4,
+              87.5,
+              42,
+              true,
+              false
+            ]
+          ],
+          "focus": "BUTTON",
+          "panels": [
+            [
+              "weapon-reading",
+              468,
+              468,
+              194,
+              194
+            ],
+            [
+              "weapon-rack",
+              1006,
+              1006,
+              74,
+              75
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-storm-item.jpg",
+          "hash": "9d2233ebe536f8aadae11ff35e5baa76cfe23ad6b6a74e4c18f2abf2679688dd",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "天品 · 秘宝 · 焰雷 噬雷剑匣 × 兵形 · 引雷天劫 需配同流派主修功法与通用主兵 大幅提高暴击伤害，老祖神通呼来雷暴。 试换秘宝 · 空位 → 噬雷剑匣 · 主修青云御剑诀 获得 · 雷火劫 释放神通时在妖兽群中唤落天雷。 兵形 · 游龙御剑 暴击 8.7% → 20.9% 暴伤 1.77 → 2.26 装入秘宝位 属「九霄镇雷」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 筑基可立本命 炼魄归元 +140 器魄（留图鉴） 0阶 灵性 0 / 25",
+          "targets": [
+            [
+              "关闭弹窗",
+              887,
+              67,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入秘宝位",
+              361,
+              385.9,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              606,
+              606,
+              623,
+              662
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-storm-gear.jpg",
+          "hash": "7b388f7c1d3955d907e286604efa708b51bb6c57bc289400dd3cebd33bb0ab15",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道 · 未入道 ◇◇◇◇◇◇◇ ? 兵形 · 游龙御剑 金丹启法衣 主兵 折云霜锋 ★ 秘宝 噬雷剑匣 ★ 青云御剑诀 ★ 主·1重 法宝 功法 全部 主兵 法衣 秘宝 佩饰 青竹本命剑 ★ 主兵 幽冥万毒葫 ★ 秘宝 玄铁重刀 ★ 主兵 折云霜锋 ★ 主兵 噬雷剑匣 ★ 秘宝 赏兵 查未得 (44) 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "噬雷剑匣 · 1星",
+          "panels": [
+            [
+              "gear-aura-strip",
+              784,
+              784,
+              28,
+              28
+            ],
+            [
+              "gear-filter-scroll",
+              627,
+              627,
+              36,
+              36
+            ],
+            [
+              "tile-grid scene-library",
+              784,
+              784,
+              397,
+              397
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-storm-kit.jpg",
+          "hash": "b31e7f48a7f475bd968131bee77ebcfad362ca98a872659b4355d34c8d393b1a",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "第 1 层 · 青林群妖 入塔备战 × 御剑 · 照水 一击 28 气血 183 敌血 341 战技「借剑」四剑同出，敌众则分，敌孤则聚。 法宝 功法 战备丹 随身法宝 · 2 件 青竹本命剑 折云霜锋 已佩 噬雷剑匣 已佩 玄铁重刀 幽冥万毒葫 整装 · 回第 1 层 去藏剑阁 细看所长与敌势 换层 镇妖碑",
+          "targets": [
+            [
+              "关闭弹窗",
+              983,
+              154.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "整装 · 回第 1 层",
+              265,
+              489.7,
+              133.8,
+              44,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              798,
+              798,
+              451,
+              451
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-storm-early.jpg",
+          "hash": "d51fcf6313bd66cbe28ca64b6074097445e802ea69803d41d0ddd3b32ed67e6f",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 1 层 御剑 · 甲 ? 自身 183 / 183 青林群妖 141 / 341 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 4.3 借剑 Q 78% 神通 R",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              618,
+              65.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              54.4,
+              681.6,
+              210,
+              112,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              532,
+              715.1,
+              104,
+              45,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              644,
+              715.6,
+              104,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              869.7,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "化解",
+              953.4,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "战技 · 借剑",
+              1037.1,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              1120.8,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "91",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "140.6653",
+            "charge": "78",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "99",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "140.6653",
+            "charge": "79",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-storm-crossing.jpg",
+          "hash": "85ab55fa75a33f6fd5268e959cd331adc8295b1ec1d57b6c20dd8643d1a55adb",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 1 层 御剑 · 甲 ? 自身 183 / 183 青林群妖 0 / 341 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 2.2 借剑 Q 0% 神通 R 第 1 层已破 灵石 +36 青灵草 +3 乘风而上 · 第 2 层 收招",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "收招",
+              1109.8,
+              115.9,
+              68.9,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "348",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "1",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "0",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "sword",
+            "stance": "A",
+            "tick": "348",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "1",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "0",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-storm-boss.jpg",
+          "hash": "46b5ba6c2d0f141b9bb05c16ad701e81268536ea9196690bad572124a617485e",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 5 层 御剑 · 甲 ? 自身 183 / 183 玄鳞妖蟒 532 / 731 破阵冲锋 · 白尖将至 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 3.1 借剑 Q 90% 神通 R",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              618,
+              65.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              54.4,
+              681.6,
+              210,
+              112,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              532,
+              715.1,
+              104,
+              45,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              644,
+              715.6,
+              104,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              869.7,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "化解",
+              953.4,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "战技 · 借剑",
+              1037.1,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              1120.8,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "235",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "71",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "531.2007",
+            "charge": "90",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "239",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "67",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "531.2007",
+            "charge": "90",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-storm-won.jpg",
+          "hash": "63951cd2197d30dfafbdb8a97504e10c3fb0f52c5a6c988385ee59d61cb42ba6",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 5 层 御剑 · 甲 ? 自身 109 / 183 怒 · 玄鳞妖蟒 0 / 731 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 2.1 借剑 Q 50% 神通 R 青林 · 第 1 至 5 层 玄鳞妖蟒已伏 御剑 · 照水 5 战共 24.5 息 灵石 +296 青灵草 +5 蚀骨毒藤 +1 悟道点 +1 流莹丝剑 返照潭已开 · 去探幽 乘势直入下一段 第 6 层 · 神识托管 拓印 5 层 原敌试招 归塔整备",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "返照潭已开 · 去探幽",
+              538.1,
+              420,
+              203.7,
+              44,
+              true,
+              true
+            ],
+            [
+              "乘势直入下一段 第 6 层 · 神识托管",
+              480,
+              480.1,
+              320,
+              65.7,
+              true,
+              false
+            ],
+            [
+              "原敌试招",
+              604.5,
+              554.1,
+              75.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "归塔整备",
+              737,
+              554.1,
+              75.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "此段已破",
+          "panels": [
+            [
+              "tf-stanza",
+              459,
+              459,
+              196,
+              196
+            ]
+          ],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "959",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "108.0149",
+            "enemyHp": "0",
+            "charge": "50",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "sword",
+            "stance": "A",
+            "tick": "959",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "108.0149",
+            "enemyHp": "0",
+            "charge": "50",
+            "hold": "false",
+            "strokes": ""
+          }
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "装配后",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_cloud_sword",
+            "relic_thunder_box"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "第五层",
+          "realm": 1,
+          "stones": 371,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_cloud_sword",
+            "relic_thunder_box"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 5,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "trace": {
+        "events": [
+          {
+            "ms": 0,
+            "floor": 1,
+            "flow": "running",
+            "tick": 55,
+            "charge": 75,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 199.75310000000002,
+            "best": 0,
+            "peak": 0,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 75,
+            "road": 0
+          },
+          {
+            "ms": 2448,
+            "floor": 1,
+            "flow": "passing",
+            "tick": 348,
+            "charge": 0,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 3380,
+            "floor": 2,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 379,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 6591,
+            "floor": 2,
+            "flow": "passing",
+            "tick": 382,
+            "charge": 2,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 7527,
+            "floor": 3,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 420,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 12944,
+            "floor": 3,
+            "flow": "passing",
+            "tick": 647,
+            "charge": 24,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 13880,
+            "floor": 4,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 466.00000000000006,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 18911,
+            "floor": 4,
+            "flow": "passing",
+            "tick": 601,
+            "charge": 21,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 19845,
+            "floor": 5,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 731,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 27864,
+            "floor": 5,
+            "flow": "boss",
+            "tick": 959,
+            "charge": 50,
+            "momentum": 0,
+            "hp": 108.0149,
+            "enemyHp": 0,
+            "best": 5,
+            "peak": 5,
+            "reward": 0,
+            "bouts": 5,
+            "stones": 371,
+            "road": 0
+          }
+        ],
+        "issues": [],
+        "durations": [
+          932,
+          936,
+          936,
+          934
+        ],
+        "combat": {
+          "1": {
+            "firstTick": 57,
+            "firstCharge": 75,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 23,
+              "white": 33
+            },
+            "strokes": {},
+            "motion": {
+              "n": 145,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 146,
+            "lastTick": 347
+          },
+          "2": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 102
+            },
+            "strokes": {},
+            "motion": {
+              "n": 192,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 193,
+            "lastTick": 381
+          },
+          "3": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 113
+            },
+            "strokes": {},
+            "motion": {
+              "n": 324,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 325,
+            "lastTick": 645
+          },
+          "4": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 109,
+              "white": 45
+            },
+            "strokes": {},
+            "motion": {
+              "n": 301,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.8,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 302,
+            "lastTick": 599
+          },
+          "5": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 1,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 84,
+              "red": 78
+            },
+            "strokes": {},
+            "motion": {
+              "n": 480,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 481,
+            "lastTick": 957
+          }
+        },
+        "growth": {
+          "n": 817,
+          "hz": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "maximum": 16.8,
+          "over50": 0
+        },
+        "cueEvents": [],
+        "rendered": 1697,
+        "same": true
+      },
+      "ms": 33277
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "scenario": "venom",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 378,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 984,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1266,
+          "operation": "藏剑阁",
+          "w": 132.6,
+          "h": 52.8
+        },
+        {
+          "ms": 1593,
+          "operation": "玄铁重刀",
+          "w": 115.1,
+          "h": 64
+        },
+        {
+          "ms": 2024,
+          "operation": "换上主兵",
+          "w": 87.5,
+          "h": 42
+        },
+        {
+          "ms": 2061,
+          "operation": "全身构筑与功法",
+          "w": 117.6,
+          "h": 38.4
+        },
+        {
+          "ms": 2097,
+          "operation": "幽冥万毒葫芦 · 1星",
+          "w": 90.7,
+          "h": 80.2
+        },
+        {
+          "ms": 2508,
+          "operation": "装入秘宝位",
+          "w": 101.4,
+          "h": 38.7
+        },
+        {
+          "ms": 2541,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 2960,
+          "operation": "赏兵",
+          "w": 48.3,
+          "h": 38.4
+        },
+        {
+          "ms": 2992,
+          "operation": "入塔试剑",
+          "w": 87.5,
+          "h": 42
+        },
+        {
+          "ms": 3441,
+          "operation": "斩岳",
+          "w": 99.2,
+          "h": 76.6
+        },
+        {
+          "ms": 3478,
+          "operation": "甲 分潮 横扫开路，重劈收势",
+          "w": 314.8,
+          "h": 44
+        },
+        {
+          "ms": 3523,
+          "operation": "备战",
+          "w": 162.6,
+          "h": 44
+        },
+        {
+          "ms": 4157,
+          "operation": "整装 · 回第 1 层",
+          "w": 133.8,
+          "h": 44
+        },
+        {
+          "ms": 4191,
+          "operation": "进入锁妖塔",
+          "w": 234.2,
+          "h": 50
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "hall · 外层尺寸",
+        "item · 外层尺寸",
+        "gear · 外层尺寸",
+        "kit · 外层尺寸",
+        "early · 外层尺寸",
+        "crossing · 外层尺寸",
+        "boss · 外层尺寸",
+        "won · 外层尺寸",
+        "同画布连战",
+        "每次小关过场 800–1200ms",
+        "逐层首次获胜并在捷报前落档",
+        "通关王关，无多开",
+        "守关王白尖可见"
+      ],
+      "screens": [
+        {
+          "file": "baseline-desktop-venom-hall.jpg",
+          "hash": "81af6388dd07e3fd7bc54542134368f56b8baf972934fa735ec4ad32964102d6",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道 · 未入道 ◇◇◇◇◇◇◇ ? 试换 灵玄铁重刀 未生效 · 将替下青竹本命剑 游龙御剑 → 斩岳近战 剑伤 ↑16.2%攻速 ↑10.6%暴击 ↓48.3%暴伤 ↓0.1% 鉴兵 · 对比 撤选 换上主兵 玄铁重刀 折云霜锋 佩 · 青竹本命剑 全身构筑与功法 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "换上主兵",
+              871,
+              487.4,
+              87.5,
+              42,
+              true,
+              false
+            ]
+          ],
+          "focus": "BUTTON",
+          "panels": [
+            [
+              "weapon-reading",
+              468,
+              468,
+              194,
+              194
+            ],
+            [
+              "weapon-rack",
+              1006,
+              1006,
+              74,
+              75
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-venom-item.jpg",
+          "hash": "0abe2f284ff5be1c4267c7412bfaf7904382504c9d6d4e06a49e79b9e7e9a556",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "玄品 · 秘宝 · 丹毒 幽冥万毒葫芦 × 兵形 · 千蛊瘟域 需配同流派主修功法与通用主兵 【毒修古宝】丹毒伤害独立 ×1.8，且击杀敌人引爆丹毒波及周围妖兽。 试换秘宝 · 空位 → 幽冥万毒葫芦 · 主修青云御剑诀 获得 · 毒爆瘟疫 击杀目标时引爆当前丹毒造成范围真伤。 兵形 · 斩岳近战 神通倍率 1 → 1.01 雷伤倍率 1 → 1.01 毒伤倍率 1 → 1.51 装入秘宝位 属「九幽万蛊」古宝一脉，金丹大道显化套装共鸣与剑炉洗练。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 筑基可立本命 炼魄归元 +60 器魄（留图鉴） 0阶 灵性 0 / 25",
+          "targets": [
+            [
+              "关闭弹窗",
+              887,
+              67,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入秘宝位",
+              361,
+              386.9,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              606,
+              606,
+              623,
+              663
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-venom-gear.jpg",
+          "hash": "792d5d5220c331fa62d8769f8ea077eac9cd2a25af6483e1845f2b58571450c8",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 藏剑阁 75 器魄 0 剑池 0 剑道 · 未入道 ◇◇◇◇◇◇◇ ? 兵形 · 斩岳近战 金丹启法衣 主兵 玄铁重刀 ★ 秘宝 幽冥万毒葫 ★ 青云御剑诀 ★ 主·1重 法宝 功法 全部 主兵 法衣 秘宝 佩饰 青竹本命剑 ★ 主兵 幽冥万毒葫 ★ 秘宝 玄铁重刀 ★ 主兵 折云霜锋 ★ 主兵 噬雷剑匣 ★ 秘宝 赏兵 查未得 (44) 战力明细",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "幽冥万毒葫芦 · 1星",
+          "panels": [
+            [
+              "gear-aura-strip",
+              784,
+              784,
+              28,
+              28
+            ],
+            [
+              "gear-filter-scroll",
+              627,
+              627,
+              36,
+              36
+            ],
+            [
+              "tile-grid scene-library",
+              784,
+              784,
+              397,
+              397
+            ]
+          ],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-venom-kit.jpg",
+          "hash": "70de02c9b0fe180b6deb2ee6cfeb1f69b14e57ffd345f0db63cf5ea5849801a7",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "第 1 层 · 青林群妖 入塔备战 × 斩岳 · 分潮 一击 28 气血 183 敌血 341 战技「收山」先聚群妖，再向前重劈，三步内最痛。 法宝 功法 战备丹 随身法宝 · 2 件 青竹本命剑 折云霜锋 噬雷剑匣 玄铁重刀 已佩 幽冥万毒葫 已佩 整装 · 回第 1 层 去藏剑阁 细看所长与敌势 换层 镇妖碑",
+          "targets": [
+            [
+              "关闭弹窗",
+              983,
+              154.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "整装 · 回第 1 层",
+              265,
+              489.7,
+              133.8,
+              44,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              798,
+              798,
+              451,
+              451
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-venom-early.jpg",
+          "hash": "3b01348ba778c70b8c917b026851a31728164c76caa5b6f0758da221bdde7ff4",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 1 层 斩岳 · 甲 ? 自身 183 / 183 青林群妖 120 / 341 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 4.8 收山 Q 78% 神通 R",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              618,
+              65.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              54.4,
+              681.6,
+              210,
+              112,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              532,
+              715.1,
+              104,
+              45,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              644,
+              715.6,
+              104,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              869.7,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "化解",
+              953.4,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "战技 · 收山",
+              1037.1,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              1120.8,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "91",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "119.06030000000001",
+            "charge": "78",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "93",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "119.06030000000001",
+            "charge": "78",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-venom-crossing.jpg",
+          "hash": "ca061a80656697ce89020cdcbab593071c78956b3180a5a955d296174e17fed9",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 1 层 斩岳 · 甲 ? 自身 183 / 183 青林群妖 0 / 341 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 3.0 收山 Q 97% 神通 R 第 1 层已破 灵石 +36 青灵草 +3 乘风而上 · 第 2 层 收招",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "收招",
+              1109.8,
+              115.9,
+              68.9,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "312",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "97",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "1",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "312",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "0",
+            "charge": "97",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-venom-boss.jpg",
+          "hash": "03ac2e2da2f32f7b1b3058a2cdd8107b7858ce0d9bab01f2c171d6928b565747",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 5 层 斩岳 · 甲 ? 自身 183 / 183 玄鳞妖蟒 608 / 731 破阵冲锋 · 白尖将至 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 极闪 Shift 化解 E 3.6 收山 Q 90% 神通 R",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "暂停斗法",
+              618,
+              65.9,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "移步，轻推摇杆或用方向键",
+              54.4,
+              681.6,
+              210,
+              112,
+              true,
+              false
+            ],
+            [
+              "神识托管",
+              532,
+              715.1,
+              104,
+              45,
+              true,
+              false
+            ],
+            [
+              "留住神通",
+              644,
+              715.6,
+              104,
+              44,
+              true,
+              false
+            ],
+            [
+              "极闪",
+              869.7,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "化解",
+              953.4,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "战技 · 收山",
+              1037.1,
+              694.6,
+              72,
+              72,
+              true,
+              false
+            ],
+            [
+              "老祖神通",
+              1120.8,
+              705.6,
+              72,
+              72,
+              true,
+              false
+            ]
+          ],
+          "focus": "BODY",
+          "panels": [],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "233",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "73",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "607.7478",
+            "charge": "90",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "false",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "240",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "66",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "183",
+            "enemyHp": "607.7478",
+            "charge": "91",
+            "hold": "false",
+            "strokes": ""
+          }
+        },
+        {
+          "file": "baseline-desktop-venom-won.jpg",
+          "hash": "b03632b55f387ee1730cf49b892110351f8148b3311ab1ea95678581972eacc0",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 锁妖塔 第 5 层 斩岳 · 甲 ? 自身 67 / 183 怒 · 玄鳞妖蟒 0 / 731 移 WASD / 方向键 点地移步 · 右键择敌 神识托管 轻推接手 留住神通 0.5 极闪 Shift 化解 E 3.5 收山 Q 47% 神通 R 青林 · 第 1 至 5 层 玄鳞妖蟒已伏 斩岳 · 分潮 5 战共 19.5 息 灵石 +296 青灵草 +5 蚀骨毒藤 +1 悟道点 +1 流莹丝剑 返照潭已开 · 去探幽 乘势直入下一段 第 6 层 · 神识托管 拓印 5 层 原敌试招 归塔整备",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "返照潭已开 · 去探幽",
+              538.1,
+              420,
+              203.7,
+              44,
+              true,
+              true
+            ],
+            [
+              "乘势直入下一段 第 6 层 · 神识托管",
+              480,
+              480.1,
+              320,
+              65.7,
+              true,
+              false
+            ],
+            [
+              "原敌试招",
+              604.5,
+              554.1,
+              75.4,
+              44,
+              true,
+              false
+            ],
+            [
+              "归塔整备",
+              737,
+              554.1,
+              75.4,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "此段已破",
+          "panels": [
+            [
+              "tf-stanza",
+              459,
+              459,
+              196,
+              196
+            ]
+          ],
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "912",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "66.7731",
+            "enemyHp": "0",
+            "charge": "47",
+            "hold": "false"
+          },
+          "afterFrame": {
+            "inkDuel": "",
+            "paused": "false",
+            "stopped": "true",
+            "floor": "5",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "912",
+            "control": "auto",
+            "status": "win",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "true",
+            "casts": "1",
+            "guards": "1",
+            "counters": "1",
+            "dashes": "1",
+            "interrupts": "0",
+            "q": "2",
+            "shots": "0",
+            "hp": "66.7731",
+            "enemyHp": "0",
+            "charge": "47",
+            "hold": "false",
+            "strokes": ""
+          }
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "装配后",
+          "realm": 1,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_iron_cleaver",
+            "relic_venom_gourd"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "blade",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "第五层",
+          "realm": 1,
+          "stones": 371,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_iron_cleaver",
+            "relic_venom_gourd"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 5,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "form": "blade",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "trace": {
+        "events": [
+          {
+            "ms": 0,
+            "floor": 1,
+            "flow": "running",
+            "tick": 57,
+            "charge": 75,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 124.45400000000001,
+            "best": 0,
+            "peak": 0,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 75,
+            "road": 0
+          },
+          {
+            "ms": 2138,
+            "floor": 1,
+            "flow": "passing",
+            "tick": 312,
+            "charge": 97,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 3071,
+            "floor": 2,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 379,
+            "best": 1,
+            "peak": 1,
+            "reward": 0,
+            "bouts": 1,
+            "stones": 111,
+            "road": 0
+          },
+          {
+            "ms": 5302,
+            "floor": 2,
+            "flow": "passing",
+            "tick": 264,
+            "charge": 93,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 6239,
+            "floor": 3,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 420,
+            "best": 2,
+            "peak": 2,
+            "reward": 0,
+            "bouts": 2,
+            "stones": 159,
+            "road": 0
+          },
+          {
+            "ms": 10468,
+            "floor": 3,
+            "flow": "passing",
+            "tick": 504,
+            "charge": 13,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 11399,
+            "floor": 4,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 466.00000000000006,
+            "best": 3,
+            "peak": 3,
+            "reward": 0,
+            "bouts": 3,
+            "stones": 219,
+            "road": 0
+          },
+          {
+            "ms": 14334,
+            "floor": 4,
+            "flow": "passing",
+            "tick": 348,
+            "charge": 0,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 0,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 15270,
+            "floor": 5,
+            "flow": "running",
+            "tick": 0,
+            "charge": 71,
+            "momentum": 0,
+            "hp": 183,
+            "enemyHp": 731,
+            "best": 4,
+            "peak": 4,
+            "reward": 0,
+            "bouts": 4,
+            "stones": 291,
+            "road": 0
+          },
+          {
+            "ms": 22909,
+            "floor": 5,
+            "flow": "boss",
+            "tick": 912,
+            "charge": 47,
+            "momentum": 0,
+            "hp": 66.7731,
+            "enemyHp": 0,
+            "best": 5,
+            "peak": 5,
+            "reward": 0,
+            "bouts": 5,
+            "stones": 371,
+            "road": 0
+          }
+        ],
+        "issues": [],
+        "durations": [
+          933,
+          937,
+          931,
+          936
+        ],
+        "combat": {
+          "1": {
+            "firstTick": 59,
+            "firstCharge": 75,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 30
+            },
+            "strokes": {},
+            "motion": {
+              "n": 126,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.8,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 127,
+            "lastTick": 311
+          },
+          "2": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 33
+            },
+            "strokes": {},
+            "motion": {
+              "n": 133,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 134,
+            "lastTick": 263
+          },
+          "3": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 45
+            },
+            "strokes": {},
+            "motion": {
+              "n": 253,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 254,
+            "lastTick": 503
+          },
+          "4": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 0,
+            "maxCasts": 0,
+            "maxVisible": 0,
+            "warnings": {
+              "red": 27
+            },
+            "strokes": {},
+            "motion": {
+              "n": 175,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 176,
+            "lastTick": 347
+          },
+          "5": {
+            "firstTick": 0,
+            "firstCharge": 71,
+            "firstMomentum": 0,
+            "maxBeads": 0,
+            "maxKills": 0,
+            "maxPicked": 0,
+            "maxStreak": 0,
+            "maxMomentum": 0,
+            "maxWave": 0,
+            "maxEnemies": 0,
+            "maxCounters": 1,
+            "maxCasts": 1,
+            "maxVisible": 0,
+            "warnings": {
+              "white": 84,
+              "red": 78
+            },
+            "strokes": {},
+            "motion": {
+              "n": 457,
+              "hz": 60,
+              "p50": 16.7,
+              "p95": 16.7,
+              "maximum": 16.8,
+              "over50": 0
+            },
+            "frames": 458,
+            "lastTick": 911
+          }
+        },
+        "growth": {
+          "n": 561,
+          "hz": 60,
+          "p50": 16.7,
+          "p95": 16.7,
+          "maximum": 16.8,
+          "over50": 0
+        },
+        "cueEvents": [],
+        "rendered": 1400,
+        "same": true
+      },
+      "ms": 28309
+    },
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "scenario": "late",
+      "reduced": false,
+      "actions": [
+        {
+          "ms": 377,
+          "operation": "存档与设置",
+          "w": 36,
+          "h": 36
+        },
+        {
+          "ms": 1247,
+          "operation": "导入并替换当前进度",
+          "w": 156.9,
+          "h": 38.7
+        },
+        {
+          "ms": 1512,
+          "operation": "游历山门",
+          "w": 110.7,
+          "h": 40.7
+        },
+        {
+          "ms": 1781,
+          "operation": "引雷台",
+          "w": 260,
+          "h": 48
+        },
+        {
+          "ms": 2061,
+          "operation": "选择承雷法宝，当前 青竹本命剑",
+          "w": 227.2,
+          "h": 318.7
+        },
+        {
+          "ms": 2326,
+          "operation": "折云霜锋",
+          "w": 87,
+          "h": 74.4
+        },
+        {
+          "ms": 2743,
+          "operation": "十二铭文",
+          "w": 98.2,
+          "h": 38.4
+        },
+        {
+          "ms": 3154,
+          "operation": "关闭弹窗",
+          "w": 44,
+          "h": 44
+        },
+        {
+          "ms": 3193,
+          "operation": "返回仙山全景画卷",
+          "w": 72.2,
+          "h": 44
+        },
+        {
+          "ms": 3442,
+          "operation": "藏剑阁",
+          "w": 106,
+          "h": 52.8
+        },
+        {
+          "ms": 3786,
+          "operation": "全身构筑与功法",
+          "w": 117.6,
+          "h": 38.4
+        },
+        {
+          "ms": 3838,
+          "operation": "折云霜锋 · 1星",
+          "w": 90.7,
+          "h": 80.2
+        },
+        {
+          "ms": 4262,
+          "operation": "全套",
+          "w": 40.9,
+          "h": 38.4
+        }
+      ],
+      "checks": [
+        "空白独立角色",
+        "未进行过战斗",
+        "altar · 外层尺寸",
+        "etchings · 外层尺寸",
+        "blade · 外层尺寸",
+        "set · 外层尺寸"
+      ],
+      "screens": [
+        {
+          "file": "baseline-desktop-late-altar.jpg",
+          "hash": "d55abba990a59c2c2bfc1387ae207649145a1fca5c18ba34c54d7800ff7d825b",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "归山 引雷台 已淬 2 ? 折云霜锋 清霆 · 铭文 ×1 · 缺 608 神识 霆鸣 清霆 十二铭文 引雷淬宝",
+          "targets": [
+            [
+              "返回仙山全景画卷",
+              24,
+              8,
+              72.2,
+              44,
+              true,
+              false
+            ],
+            [
+              "引雷淬宝",
+              683.4,
+              752.8,
+              96.2,
+              38.4,
+              true,
+              false
+            ]
+          ],
+          "focus": "选择承雷法宝，当前 折云霜锋",
+          "panels": [],
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-late-etchings.jpg",
+          "hash": "f1d3cc97a47f169d0a6ddadf78b7b22f9ea1c195d7758a567eeda18cef084548",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "共 12 种 十二天劫铭文 × 霆鸣 飞剑暴击额外落雷，并放大雷击伤害。 裂甲 飞剑额外附带相当于剑伤 20% 的破甲真伤，随雷劫强度提高。 回元 灵气独立增产 22%，神识恢复 +32%，随雷劫强度提高。 万蛊 毒伤独立 ×1.30，并扩大毒爆传染，随雷劫强度提高。 万象铭文 四件套仅需三件 穿戴时，任意套装只需三件即可激活四件效果。 太阴 加快飞剑出手。 太阳 提升神通伤害。 赤魄 提升暴击倍率。 青帝 催熟灵草。 垣枢 强化星轨。 千锋 多御飞剑。 天钱 提高寻珍掉率。 穿戴后铭文生效。选作护道法宝时，器灵与铭文一同传承。",
+          "targets": [
+            [
+              "关闭弹窗",
+              887,
+              67,
+              44,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              606,
+              606,
+              623,
+              870
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-late-blade.jpg",
+          "hash": "af80716c922029230008e19f381fef590375edf37f0e2e407819b28de9b6d704",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "玄品 · 主兵 · 万剑 折云霜锋 × 兵形 · 游龙御剑 飞剑 +1、攻速 +24%。 试换主兵 · 青竹本命剑 → 折云霜锋 · 主修青云御剑诀 获得 · 霆鸣 飞剑暴击追加一道天劫雷鸣。 兵形 · 游龙御剑 剑伤 5,537.28 → 3,525.89 攻速 2.04 → 1.58 暴击 20.2% → 12.2% 暴伤 1.89 → 1.88 飞剑 1 → 2 神通倍率 1 → 1 ↑0.2% 雷伤倍率 1 → 1.2 毒伤倍率 1 → 1 ↑0.3% 装入主兵位 青冥剑君套 0/4 件 全套 (2) 暴击留下追击剑影。 (4) 释放神通后八息人剑合一，飞剑贯穿。 ★ ☆☆☆☆ 一星初成 问剑寻宝重复获取可升星。 本命道兵 · 凡器 凡器 灵宝 古宝 通天至宝 初立本命道兵，剑池温养效率提升。 穿戴后可立本命 炼魄归元 +60 器魄（留图鉴） 0阶 灵性 0 / 25 副词条 尚无副词条 洗练 · 7975 灵石 / 925 神识 霆鸣 · 清霆 飞剑暴击额外落雷，并放大雷击伤害。",
+          "targets": [
+            [
+              "关闭弹窗",
+              887,
+              67,
+              44,
+              44,
+              true,
+              false
+            ],
+            [
+              "装入主兵位",
+              361,
+              597.3,
+              101.4,
+              38.7,
+              true,
+              true
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              606,
+              606,
+              623,
+              1181
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        },
+        {
+          "file": "baseline-desktop-late-set.jpg",
+          "hash": "52b5b37c4c334c7d816337f307a735592aa482d7032be1279d5f547f4ce60e7a",
+          "dim": [
+            1280,
+            800,
+            1280,
+            800
+          ],
+          "text": "上古套装 · 已穿 0/4 青冥剑君套 × 二件套 暴击留下追击剑影。 四件套 释放神通后八息人剑合一，飞剑贯穿。 追踪此套缺件 主兵 折云霜锋 在匣中 法衣 青冥剑衣 在匣中 秘宝 青冥剑匣 缺 · 锁妖塔 16 层 佩饰 青冥剑佩 缺 · 锁妖塔 18 层",
+          "targets": [
+            [
+              "关闭弹窗",
+              887,
+              177,
+              44,
+              44,
+              true,
+              false
+            ]
+          ],
+          "focus": "关闭弹窗",
+          "panels": [
+            [
+              "ink-dialog-scroll",
+              606,
+              606,
+              401,
+              401
+            ]
+          ],
+          "scrolled": 0,
+          "duel": null,
+          "afterFrame": null
+        }
+      ],
+      "saves": [
+        {
+          "note": "原生新档",
+          "realm": 0,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        },
+        {
+          "note": "合成角色导入",
+          "realm": 6,
+          "stones": 75,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "sound": true,
+          "gear": [
+            "relic_wooden_sword"
+          ],
+          "arts": [
+            "tech_qingyun_sword"
+          ],
+          "bouts": 0,
+          "conquered": [],
+          "seen": [],
+          "form": "sword",
+          "stance": "A",
+          "auto": true
+        }
+      ],
+      "ms": 4652
+    }
+  ],
+  "chrome": "159.0.8154.59",
+  "ended": "2026-12-15T12:29:38.459Z"
+}

@@ -6,7 +6,7 @@ import { cue, record } from './exchange'
 import type { ArenaEnemy, ArenaInput, ArenaMode, ArenaState, Point } from './types'
 
 // 3.6 steps/second at 120 Hz, expressed as the exact 3/100 ratio before conversion to binary.
-const stride = (s: ArenaState) => .03 * (1 + (s.setup.wind ?? 0))
+const stride = (s: ArenaState) => .03 * (1 + (s.setup.wind ?? 0)) * (1 + s.flow.momentum * .0008)
 const preferences = { 御剑: 3, 斩岳: 1.8, 引雷: 4, 千蛊: 2.3, 周天: 2.5 }
 const d = Math.SQRT1_2
 const directions = [[0, 0], [0, -1], [d, -d], [1, 0], [d, d], [0, 1], [-d, d], [-1, 0], [-d, -d]]
@@ -161,7 +161,7 @@ function telegraph(s: ArenaState, e: ArenaEnemy) {
   const charge = Math.max(54, Math.round((furious ? 78 : 90) / speed)) + studied
   const base = {
     source: e.id, start: s.tick, end: s.tick + charge, sequence, from: point(e), to: lock,
-    white: false, damage: s.setup.enemy.attack * .23,
+    white: false, damage: s.setup.enemy.attack * (s.flow.waves > 1 ? .15 : .23),
   }
   e.nextCast = s.tick + Math.max(charge + 42, Math.round((furious ? 178 : 239) / speed))
   switch (e.role) {
@@ -192,13 +192,16 @@ export function moveEnemies(s: ArenaState) {
   const live = active(s)
   const speed = s.setup.enemy.speed
   for (const e of live) {
+    if (e.wave && e.wave > s.flow.wave) s.flow.wave = e.wave
     if (e.openUntil && e.openUntil <= s.tick) {
       e.poise = e.maxPoise
       e.openUntil = 0
     }
     if (s.tick < s.frozenUntil) { e.nextCast++; continue }
     const age = s.tick - e.spawnTick
-    if (age && e.role !== '王') {
+    if (age && e.role !== '王' && s.flow.waves > 1) {
+      tideStep(s, e, live, age, speed)
+    } else if (age && e.role !== '王') {
       const [range, gait] = { 追: [1, 2.4], 挡: [2, 1.2], 射: [4, 1.6] }[e.role]
       const stride = gait * speed / 120
       const reverse = age >= 768 && (age - 768) % 720 < 120
@@ -214,10 +217,48 @@ export function moveEnemies(s: ArenaState) {
       Object.assign(e, bounded(offset(e, toward(e, s.player), speed * .022)))
     }
     if (s.tick < e.nextCast || (e.role !== '王' && e.openUntil > s.tick)) continue
+    // Make a white edge readable even with three squads on the paper.
+    if (s.flow.waves > 1 && s.hazards.length >= 4) {
+      e.nextCast = s.tick + 24 + (e.id % 6) * 3
+      continue
+    }
     if (e.role !== '王' && e.id === 1 + Math.floor(s.tick / 240) % 6) {
       Object.assign(e, bounded(offset(e, clockwise(toward(s.player, e)), .5)))
       e.markUntil = s.tick + 72
     }
     telegraph(s, e)
   }
+}
+
+// Front runners streak in; the sentry stands between them and the caster.
+// Keep feet apart with a small tangential slide, never a .6-step teleport.
+// Use scalars here: in a dense tide this path runs 36 × 120 times a second.
+function tideStep(s: ArenaState, e: ArenaEnemy, live: ArenaEnemy[], age: number, speed: number) {
+  const { x, y } = e
+  const dx = s.player.x - x, dy = s.player.y - y
+  const d = Math.sqrt(dx * dx + dy * dy) || 1
+  const gait = e.role === '追' ? (age < 96 ? 5.6 : 3.9) : e.role === '挡' ? 2.75 : 3.3
+  const pace = gait * speed / 120
+  const reach = e.role === '追' ? .9 + .08 * (e.id % 5) : e.role === '挡' ? 1.87 : 3.05
+  const drive = clamp(d - reach, pace) / d
+  let u = dx * drive, v = dy * drive
+  for (const peer of live) {
+    if (peer.id === e.id) continue
+    const ax = x - peer.x, ay = y - peer.y
+    const r = e.radius + peer.radius + .23
+    const span = ax * ax + ay * ay
+    if (span >= r * r) continue
+    const n = Math.sqrt(span) || .0001
+    const pressure = .065 * (r - n) / n
+    u += ax * pressure
+    v += ay * pressure
+    if (peer.id < e.id) {
+      const turn = (e.id % 2 ? 1 : -1) * .36 * pace / d
+      u -= dy * turn
+      v += dx * turn
+    }
+  }
+  const k = Math.min(1, pace * 1.2 / (Math.sqrt(u * u + v * v) || 1))
+  e.x = clamp(x + u * k, 9.15)
+  e.y = clamp(y + v * k, 5.2)
 }

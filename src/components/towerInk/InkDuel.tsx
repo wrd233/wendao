@@ -14,6 +14,7 @@ import { bindHands } from './hands'
 import { InkMotion, type HealthWake } from './motion'
 import { createPainter } from './paint'
 import { callout, readout, reflect, sound } from './readout'
+import { BattleScore } from './score'
 import './duel.css'
 
 interface InkDuelProps {
@@ -27,9 +28,9 @@ interface InkDuelProps {
   children?: ReactNode
 }
 
-function Vitality({ name, hp, max, shield, enemy, meter }: {
+function Vitality({ name, hp, max, shield, enemy, meter, children }: {
   name: string; hp: number; max: number; shield?: number; enemy?: boolean
-  meter: RefObject<HTMLDivElement | null>
+  meter: RefObject<HTMLDivElement | null>; children?: ReactNode
 }) {
   return <div className="ti-vital" data-enemy={!!enemy}>
     <div><strong>{name}</strong><span>{formatNumber(Math.ceil(hp))}<small> / {formatNumber(max)}</small>
@@ -39,7 +40,19 @@ function Vitality({ name, hp, max, shield, enemy, meter }: {
       <b aria-hidden="true" />
       <i aria-hidden="true" style={{ transform: 'scaleX(' + Math.max(0, Math.min(1, hp / max)) + ')' }} />
     </div>
+    {children}
   </div>
+}
+
+function SwordBreath({ momentum, streak }: Pick<ReturnType<typeof readout>, 'momentum' | 'streak'>) {
+  const title = momentum === 100 ? '势满' : '剑势'
+  return <span className="ti-verse" data-full={momentum === 100}>
+    <span>{streak > 1 ? streak + ' 连斩' : title}</span>
+    <span className="ti-inkmark" role="meter" aria-label="剑势" aria-valuenow={momentum}
+      aria-valuemin={0} aria-valuemax={100}>
+      <i style={{ transform: 'scaleX(' + momentum / 100 + ')' }} />
+    </span>
+  </span>
 }
 
 // Only the pale edge animates at the paint rate. The true edge, numerals
@@ -75,6 +88,7 @@ export function InkDuel(props: InkDuelProps) {
     if (callbacks.current.initialHold) queueInput(battle, { type: 'hold', hold: true })
     const ink = new InkMotion(battle)
     const timer = new ArenaClock()
+    const score = new BattleScore()
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
     let frame = 0, lastHud = -1, heard = 0, lastCue = '', alpha = 0
@@ -139,6 +153,7 @@ export function InkDuel(props: InkDuelProps) {
       for (let i = 0; i < sample.ticks && battle.status === 'running'; i++) {
         stepArena(battle)
         ink.observe(battle)
+        score.listen(battle)
       }
       notify ||= heard < battle.log.length || before !== battle.mode || held !== battle.hold
       while (heard < battle.log.length) sound(battle.log[heard++], setup.form)
@@ -197,7 +212,10 @@ export function InkDuel(props: InkDuelProps) {
       <canvas ref={canvas} data-ink="canvas" tabIndex={0}
         aria-label={'锁妖塔第' + setup.floor + '层，' + setup.enemy.name + '。左下摇杆移步，鼠标点地、右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
       <div className="ti-health">
-        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield} />
+        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield}>
+          {!stopped && (hud.waves > 1 || hud.momentum > 0) &&
+            <SwordBreath momentum={hud.momentum} streak={hud.streak} />}
+        </Vitality>
         <button ref={pauseButton} type="button" data-ink="pause" aria-label="暂停斗法" {...press(() => {
           pauseButton.current?.focus({ preventScroll: true })
           pause.current()
@@ -205,7 +223,9 @@ export function InkDuel(props: InkDuelProps) {
           <Pause size={18} fill="currentColor" strokeWidth={1.5} />
         </button>
         <Vitality meter={enemy} enemy name={(hud.angry ? '怒 · ' : '') + setup.enemy.name}
-          hp={hud.enemyHp} max={setup.enemy.hp} />
+          hp={hud.enemyHp} max={setup.enemy.hp}>
+          {!stopped && hud.waves > 1 && <span className="ti-tide">妖潮 {hud.wave} / {hud.waves}</span>}
+        </Vitality>
       </div>
       {!stopped && hud.beat.message && <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>}
       <DuelControls hud={hud} stick={stick} stopped={stopped || paused || props.suspended}

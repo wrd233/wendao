@@ -8,6 +8,7 @@ declare global {
 
 const PENTATONIC_HZ = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
 const MAX_VOICES = 12;
+export type InkNote = readonly [tone: 'sine' | 'triangle' | 'brush', from: number, to: number, seconds: number, peak: number, delay?: number];
 
 type Patch = (ctx: AudioContext, at: number) => void;
 
@@ -26,6 +27,7 @@ class InkAudioSynth {
 
   set enabled(value: boolean) {
     this.audible = value;
+    if (!value) this.pendingCue = undefined;
     if (this.master && this.ctx) this.master.gain.setTargetAtTime(value ? .8 : 0, this.ctx.currentTime, .008);
   }
 
@@ -133,6 +135,17 @@ class InkAudioSynth {
     filter.frequency.exponentialRampToValueAtTime(to, at + duration);
     noise.connect(filter);
     this.voice(ctx, noise, filter, at, duration, peak);
+  }
+
+  // Tower scores live in its lazy chunk. They use the same output, mute
+  // switch, limiter, 12-voice cap and cached brush as the other scenes.
+  playInk(name: string, interval: number, notes: readonly InkNote[]) {
+    this.cue(name, interval, (ctx, at) => {
+      for (const [tone, from, to, duration, peak, delay = 0] of notes) {
+        if (tone === 'brush') this.brush(ctx, at + delay, from, to, duration, peak);
+        else this.note(ctx, at + delay, tone, from, to, duration, peak);
+      }
+    });
   }
 
   playChime(step = 0) {

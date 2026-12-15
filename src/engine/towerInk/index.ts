@@ -1,5 +1,7 @@
 import type { InkResult, InkSetup } from '../towerFusion'
 import { muster } from './encounters'
+import { deployTide, gather, newFlow, waveCleared } from './tide'
+import { stepSeals } from './seals'
 import { advanceSupport, receive } from './exchange'
 import { playForm } from './forms'
 import { intent, moveEnemies, movePlayer, think } from './motion'
@@ -29,7 +31,9 @@ export function createArena(setup: InkSetup): ArenaState {
   // instead of scheduling several indivisible move beats onto the same frame.
   const frequency = Math.max(60, Math.min(200, Math.round(100 * player.speed)))
   const attack = player.attack * player.speed * 100 / frequency
-  const charge = setup.focus ? 100 : 71
+  const flow = newFlow(setup)
+  const carry = setup.mechanisms && floor % 5 !== 1 ? setup.carryCharge : undefined
+  const charge = setup.focus ? 100 : (carry ?? 71)
   const mode = setup.auto ? 'auto' : 'manual'
   return {
     setup, config: {
@@ -44,7 +48,7 @@ export function createArena(setup: InkSetup): ArenaState {
       perfectSpent: false, lastMove: 0, blows: 0, facing: { x: 1, y: 0 }, move: { x: 0, y: 0 },
       ready: { dash: 0, guard: 0, q: 0, art: 0 },
     },
-    enemies: muster(setup), hazards: [], effects: [], shots: [], log: [], inputs: [], cursor: 0,
+    flow, enemies: deployTide(setup, muster(setup)), hazards: [], effects: [], shots: [], log: [], inputs: [], cursor: 0,
     decisions: [], nextDecision: 1, rings: 0, relay: false, pendingQ: [], nextPart: 0,
     artHits: 0, manualBreaks: 0, bloodHealed: false, echo: 0, dragonUntil: 0, voidCrits: 0, thunderCount: 0,
     witnesses: new Set(), moments: new Set(), poisonBurst: false, guardUsed: false, revived: false, frozenUntil: 0, redDash: false,
@@ -85,7 +89,15 @@ function advance(s: ArenaState) {
   s.tick++
   if (s.setup.enemy.boss && s.setup.floor !== 5) s.forecast = domainForecast(s.floor.domain, s.tick)
   if (s.orbit && s.orbit.until <= s.tick) s.orbit = undefined
-  if (s.effects.length) s.effects = s.effects.filter(f => f.end > s.tick)
+  if (s.effects.length) {
+    let keep = 0
+    for (const f of s.effects) if (f.end > s.tick) s.effects[keep++] = f
+    s.effects.length = keep
+  }
+  if (s.flow.shield && s.tick >= s.flow.shieldUntil) {
+    p.shield = Math.max(0, p.shield - s.flow.shield)
+    s.flow.shield = 0
+  }
   p.charge12 = Math.min(1200, p.charge12 + 1 + s.setup.player.cdr)
   p.charge = p.charge12 / 12
   p.hp = Math.min(p.maxHp, p.hp + s.setup.player.regen / ARENA_HZ)
@@ -104,9 +116,13 @@ function advance(s: ArenaState) {
   executeQ(s)
   castArt(s, art)
   advanceSupport(s)
+  if (s.setup.mechanisms) stepSeals(s, previous)
   receive(s, previous)
+  if (p.hp > 0 && s.flow.roots.length) stepSeals(s, previous, true)
   // The player resolves before the locked strike; an owner who fell cannot deal a final ghost blow.
-  if (s.enemies.every(e => e.hp === 0)) s.status = 'win'
+  const clear = waveCleared(s)
+  if (s.flow.waves > 1) gather(s, clear)
+  if (clear) s.status = 'win'
   else if (p.hp <= 0) s.status = 'lose'
   else if (s.tick >= ARENA_LIMIT) s.status = 'timeout'
 }
@@ -119,6 +135,7 @@ export function stepArena(s: ArenaState, ticks = 1) {
 
 export function inkResult(s: ArenaState): InkResult {
   if (s.status === 'running' || s.cursor !== s.inputs.length) throw new Error('胜负未分或出招已过终局')
+  const carry = s.status === 'win' && s.flow.waves > 1
   const { dodges, counters, interrupts, casts, breaks, enraged, manual, lastMove, lastHit } = s.tally
   return {
     won: s.status === 'win', ticks: s.tick, hp: s.player.hp, enemyHp: s.enemies.reduce((n, e) => n + e.hp, 0),
@@ -126,6 +143,9 @@ export function inkResult(s: ArenaState): InkResult {
     reason: s.status === 'win' ? 'won' : s.status === 'lose' ? 'slain' : 'timeout',
     lawWitnesses: [...s.witnesses], combatMoments: [...s.moments], poisonBurst: s.poisonBurst, combo: s.artHits > 0,
     doubleBreak: s.manualBreaks === 3,
+    ...(s.setup.mechanisms ? {
+      carryMomentum: carry ? s.flow.momentum : 0, carryCharge: carry ? s.player.charge : 0,
+    } : {}),
     tape: s.inputs.map(({tick, input}) => ({ tick, input: { ...input } })),
   }
 }
