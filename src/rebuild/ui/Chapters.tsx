@@ -1,6 +1,17 @@
+import { FROST_HZ, frostSignal, type FrostReport } from '../../game/combat'
+import { qing } from '../../game/relationships'
 import { Action, Acts, Heading, Line, quantity, type Frame } from './controls'
-import { decisions, defeat, ice, trial, victory, waterPlan, type Strike } from './evening'
-import type { Projection } from './demo'
+import {
+  fieldStops, firstReturn, hitLabel, iceMarks, latestDelivery, nameOf, opening, paths, rematch, seconds, swordLine,
+} from './evening'
+import { canWrite, type Reading } from './demo'
+
+type ChapterProps = {
+  frame: Frame
+  reading: Reading
+  playing: boolean
+  seek: (step: number) => void
+}
 
 function Gauge({ name, hp, max }: { name: string; hp: number; max: number }) {
   return <div className="lj-gauge">
@@ -9,168 +20,227 @@ function Gauge({ name, hp, max }: { name: string; hp: number; max: number }) {
   </div>
 }
 
-function StrikeView({ hit }: { hit: Strike }) {
+function Stock({ reading }: { reading: Reading }) {
+  const { herbs, pills, inProcess, remaining, state } = reading.game.production
+  const busy = remaining ? '在制 ' + inProcess + ' 株 · 余 ' + seconds(remaining) + ' 秒' :
+    !state.growing ? '未播种' : state.automatic ? '待料' : '已撤令'
   return <>
-    <p className="lj-hit">{hit.second.toFixed(1)} 秒 · {hit.move}{hit.contact === '常' ? '' : hit.contact}
-      <strong> {quantity(hit.amount)}</strong></p>
-    <Gauge name="玄冥妖尊" hp={hit.enemy} max={6576} />
-    <Gauge name="沈砚" hp={hit.self} max={4800} />
+    <Line label="山居药库" value={'青灵草 ' + herbs + ' · 聚气丹 ' + pills} />
+    <Line label="炉中" value={busy} />
   </>
 }
 
-function Rhythm() {
-  return <div className="lj-cadence" aria-label="首式两次回剑时机对照">
-    <span>照水 · 冰合<b>0.9 秒</b></span><span>迟归 · 冰隙<b>1.6 秒</b></span>
-  </div>
+function Dispatch({ reading }: { reading: Reading }) {
+  const recent = latestDelivery(reading.view.snapshot.world.receipts)
+  return <Action name="receipt" className="lj-recent">
+    <span>{recent ? seconds(recent.at) + ' 秒 · ' + recent.action : '自山居到芦津'}<b>长生录账本 ›</b></span>
+    {recent && <small>{recent.effect} · {recent.source}</small>}
+  </Action>
 }
 
-type ChapterProps = {
-  frame: Frame
-  model: Projection
-  playing: boolean
-  seek: (index: number) => void
+function Home({ reading }: { reading: Reading }) {
+  const { production: p, gift, combat: { reports } } = reading.game
+  const win = reports.late
+  return <>
+    <Heading mark="芦津仙山 · 初春" title={gift.settlement ? '再过芦津' : '一夜归山'} />
+    <p className="lj-lead">{!p.state.growing ? '山下潮声渐近。药坡的两股泉水，正等你落种。' :
+      p.remaining ? '炉里添了两株青灵草，离出丹还余 ' + seconds(p.remaining) + ' 秒。' :
+        p.pills !== '0' ? '瓷瓶已封，药香还在。聚气丹 ' + p.pills + ' 枚，已收入山居药库。' :
+          p.state.automatic ? '灵田已种下，两株青灵草够开一炉。' : '续炉之约已撤，新草留在库里。'}</p>
+    <div className="lj-register">
+      <Action name="cave" primary className="lj-line lj-main-way">
+        <span>洞府炉田</span><strong>青灵草 {p.herbs} · 聚气丹 {p.pills} ›</strong>
+      </Action>
+      <Line action="fight" label="寒潭旧战" value={win ? '迟归试胜 · ' + win.seconds + ' 秒' : '照水败 · ' + reports.original.seconds + ' 秒'} />
+      <Line action="book" label="物篇与因果镜" value={'剑归' + nameOf(gift.owner) + ' · ' + gift.stones + ' 石'} />
+    </div>
+    <p className="lj-quiet">{swordLine(gift)}{gift.settlement ? '新身' : '私财'} {gift.stones} 石。</p>
+    <Dispatch reading={reading} />
+  </>
 }
 
-export function Chapter({ frame, model, playing, seek }: ChapterProps) {
-  const { page, trace, late, hit, inheritance } = frame
-  const { arranged, won, owner, fate, stones, receipts } = model
-  const last = receipts.at(-1)
-  const proposal = decisions[inheritance]
-  switch (page) {
-    case 'home': return <>
-      <Heading mark="景和五年 · 初春" title="一夜归山" />
-      <p className="lj-lead">{arranged ? '炉下又听见水声。三炉已约好，只等两株新草。' : '药炉熄了。循着泉声望去，水还在往田里流。'}</p>
-      <div className="lj-register">
-        <Line label="离山八小时" value={arranged ? '已约三炉 · 首丹 520 秒' : '收四株 · 成一丹'} />
-        <Line label="寒潭旧战" value={won ? '试胜 · 11.6 秒' : '五次回锋撞冰'} action="fight" />
-      </div>
-      <Acts><Action name="grass" primary>查四株青灵草</Action><Action name="friend">赴清玄之约</Action></Acts>
-    </>
-    case 'cause': return <>
-      <Heading mark="离山八小时 · 药庐" title="四株去了哪里" />
-      <p className="lj-lead">收来的四株青灵草，两株已入炉，两株已交船。旧约并没少一株。</p>
-      <Line label="炉中二株" value="成一枚聚气丹" />
-      <Line label="船上二株" value="北岸 · 已交" />
-      <Line label="余草" value="0 株" />
-      <p className="lj-quiet">{arranged ? '两股水已改送炉边。三炉已约，首丹 520 秒。' : '原约收四株即停。母株另留，不拿去入炉。'}</p>
-      <Acts><Action name="cave" primary>{arranged ? '去洞府看安排' : '去洞府分水'}</Action></Acts>
-    </>
-    case 'cave': return <>
-      <Heading mark="洞府 · 六股泉" title={arranged ? '水已回炉' : '分两股水温炉'} />
-      <p className="lj-lead">{arranged ? '已约三炉。首丹在第 520 秒，眼下还没有新丹。'
-        : '若把凝石的两股水送回炉边，首丹能早 60 秒。'}</p>
-      <Line label="首丹" value={arranged ? '520 秒 · 已安排' : '580 → 520 秒'} />
-      <Line label="两株新草" value="从头长 400 秒" />
-      <Line label="温炉" value={arranged ? '120 秒' : '180 → 120 秒'} />
-      <p className="lj-quiet">代价：{waterPlan.cost}。三炉后恢复凝石。</p>
-      {last && <p className="lj-ack" role="status">回执 {last.id} · {decisions[last.choice].imprint}</p>}
-      <Acts>
-        {arranged ? <><Action name="receipt" primary>查三炉回执</Action><Action name="restore">撤下安排</Action></> :
-          <><Action name="water" primary>预览改水</Action><Action name="grass">查旧账</Action></>}
-      </Acts>
-    </>
-    case 'fight': return <>
-      <Heading mark="锁妖塔 · 第五十层" title="冰上折锋" />
-      <p className="lj-lead">照水七回，五次撞冰。沈砚在第 {defeat.second} 秒倒下，妖尊还余 {defeat.enemy} 气血。</p>
-      <Line label="筑基旧战" value="候潮 · 照水" />
-      <Line label="原局 · 败" value="沈砚 0 / 4,800" />
-      {won && <Line label="仿影 · 试胜" value="11.6 秒 · 余血 1,200" action="result" />}
-      <p className="lj-quiet">今身已是元婴。只借旧影试招，不改塔绩，不发奖励。</p>
-      <Acts><Action name="traces" primary>查五处冰痕</Action><Action name="book">看当年的剑</Action></Acts>
-    </>
-    case 'traces': return <>
-      <Heading mark="原局 · 照水" title="归剑早了" />
-      <div className="lj-traces" aria-label="五处回剑冰痕">
-        {ice.map(({ second }, i) => <Action name={'ice-' + i} key={second}
-          aria-label={'第' + (i + 1) + '次撞冰，' + second + '秒'} aria-pressed={trace === i}>{second}</Action>)}
-      </div>
-      <div aria-live="polite">
-        <p className="lj-lead">第 {ice[trace].second} 秒，回剑撞冰，只入 <strong>{ice[trace].amount}</strong>。</p>
-        <Line label="这一击后 · 敌余" value={quantity(ice[trace].enemy)} />
-      </div>
-      <Rhythm />
-      <p className="lj-quiet">若迟收七拍，剑锋就能从冰隙间穿过。</p>
-      <Acts><Action name="kit" primary>翻剑谱</Action></Acts>
-    </>
-    case 'kit': return <>
-      <Heading mark="剑谱 · 只换一式" title="照水与迟归" />
-      <p className="lj-lead">{late ? '已换迟归。去剑让出 240，留给回来的一剑。' : '迟归让去剑少用 240，把力气留在回程。'}</p>
-      <Line label="照水 · 原量" value="去 576 · 回 384" />
-      <Line label="迟归 · 原量" value="去 336 · 回 624" />
-      <Rhythm />
-      <p className="lj-quiet">同一玄冥妖尊、同一时令，攻体各 480，神通仍在 2.9 秒出手。只改收势。</p>
-      <Acts>{late
-        ? <><Action name="battle" primary>同敌再战</Action><Action name="early">换回照水</Action></>
-        : <><Action name="late" primary>换用迟归</Action><Action name="defeat">看原局</Action></>}
-      </Acts>
-    </>
-    case 'play': return <>
-      <Heading mark="同敌试影 · 迟归" title="一剑过潭" />
-      <StrikeView hit={trial[hit]} />
-      <div className="lj-track">
-        <input type="range" min={0} max={trial.length - 1} step={1} value={hit}
-          aria-label="逐击回放" aria-valuetext={'第 ' + (hit + 1) + ' 击，' + trial[hit].second + ' 秒'}
-          onChange={e => seek(e.currentTarget.valueAsNumber)} />
-        <span>{hit + 1} / {trial.length}</span>
+function Field({ reading }: { reading: Reading }) {
+  const { production: p, targets } = reading.game
+  const locked = !canWrite(reading)
+  const stops = fieldStops(p.at, targets.next)
+  return <>
+    <Heading mark={'洞府炉田 · 第 ' + seconds(p.at) + ' 秒'} title={!p.state.growing ? '在药坡落种' :
+      p.remaining ? '丹火未歇' : p.pills !== '0' ? '开炉闻香' : '泉水入田'} />
+    <Stock reading={reading} />
+    {!p.state.growing ? <>
+      <p className="lj-lead">种下青灵草，收满两株就开炉。成丹归你，不必另领。</p>
+      <Acts><Action name="seed" disabled={locked} primary>确认播种续炉</Action></Acts>
+    </> : <>
+      <p className="lj-quiet">
+        {targets.next && <>下一变动在 {seconds(targets.next)} 秒。</>}
+        {targets.firstPill && <>首丹预计在 {seconds(targets.firstPill)} 秒。</>}
+        {!p.state.automatic && <>只收草，不再开新炉。</>}
+      </p>
+      <div className="lj-stops" role="group" aria-label="从播种起，推进至指定秒数">
+        {stops.map((target, i) => <Action name={'advance-' + seconds(target)} key={target.value}
+          disabled={locked} primary={i === 0}>至 {seconds(target)} 秒</Action>)}
       </div>
       <Acts>
-        <Action name="toggle" primary>{playing ? '暂停' : '播放'}</Action>
-        <Action name="next">下一击</Action><Action name="finish">直达结局</Action>
+        {p.state.automatic && BigInt(p.at.value) < 400000n &&
+          <Action name="cancel-400" disabled={locked}>到 400 秒撤令留草</Action>}
+        {!p.state.automatic && <Action name="resume" disabled={locked}>下一毫秒恢复续炉</Action>}
+        <Action name="home">归山</Action>
       </Acts>
-      <p className="lj-quiet">仅读预置战报，重放不发奖励。</p>
-    </>
-    case 'win': return <>
-      <Heading mark="芦津演示 · 仿影试胜" title="剑还，冰已解" />
-      <p className="lj-lead">第 {trial[1].second} 秒，回剑穿隙，入 {trial[1].amount}。第 {victory.second} 秒，潭水重归平静。</p>
-      <Line label="照水 · 败" value="14.4 秒 · 敌余 163.2" />
-      <Line label="迟归 · 胜" value={'11.6 秒 · 余血 ' + quantity(victory.self)} />
-      <p className="lj-quiet">同敌、同条件。末剑入 {victory.amount}，敌余 0。只记试胜，不改塔绩，不发奖励。</p>
-      <Acts><Action name="defeat" primary>回败局</Action><Action name="replay">重放</Action><Action name="friend">赴约</Action></Acts>
-    </>
-    case 'friend': return <>
-      <Heading mark="故人 · 芦津渡" title="一只空鞘" />
-      <blockquote>“这回不学出剑。<br />我想知道，您在等什么。”</blockquote>
-      <p className="lj-lead">清玄递过自制的旧剑鞘。鞘口比候潮宽一线，里面并没有剑。</p>
-      <Line label="空鞘" value="清玄所制 · 非真剑" />
-      <Acts><Action name="book" primary>查候潮实物</Action></Acts>
-    </>
-    case 'book': return <>
-      <Heading mark="长生录 · 物篇" title="候潮" />
-      <p className="lj-lead">{fate ? decisions[fate].imprint + '。' : '真剑还在沈砚手里。清玄带来的，只是一只空鞘。'}</p>
-      <Line label="青竹剑 · 实物" value={'归 ' + owner + ' 持有'} />
-      {fate && <Line label="新身盘缠" value={stones + ' 石'} />}
-      <p className="lj-quiet">来历：沈砚取竹为剑，题名候潮。自锁妖塔第五层归来，刃间留鳞。</p>
-      {won && <p className="lj-quiet">旧影旁注：迟归试胜，非真战绩。</p>}
-      {fate && last && <p className="lj-ack">芦津演示 · 回执 {last.id}</p>}
-      <Acts>{fate
-        ? <><Action name="receipt" primary>复查回执</Action><Action name="home">归山</Action></>
-        : <><Action name="mirror" primary>照因果镜</Action><Action name="friend">访清玄</Action></>}
-      </Acts>
-    </>
-    case 'mirror': return <>
-      <Heading mark="因果镜 · 尚未落定" title="谁带走候潮" />
-      <p className="lj-lead">一柄真剑，一袋灵石，只能带一样。已悟的剑法不占行囊。</p>
+    </>}
+    <p className="lj-quiet">只按所选时刻往前走，刷新不另算时间。</p>
+    <Dispatch reading={reading} />
+  </>
+}
+
+function HistoryNote({ reading }: { reading: Reading }) {
+  return <p className="lj-quiet">{swordLine(reading.game.gift)}旧战试影，不发真赏。</p>
+}
+
+function Frost({ frame, reading }: Pick<ChapterProps, 'frame' | 'reading'>) {
+  const { reports: { original, late }, mark } = reading.game.combat
+  const traces = iceMarks(original)
+  const selected = traces[frame.trace]
+  const early = firstReturn(original)
+  const delay = firstReturn(rematch)
+  const locked = !canWrite(reading)
+  const resumable = mark.style === '迟归' && mark.step > 0 && mark.step < rematch.events.length
+  return <>
+    <Heading mark={'寒潭旧战 · 照水 · ' + original.seconds + ' 秒败'} title="冰上折锋" />
+    <p className="lj-lead">回剑撞冰 {traces.length} 次，沈砚先倒下。玄冥妖尊还余 {original.foeHp} 气血。</p>
+    <HistoryNote reading={reading} />
+    {late && <Line label="迟归 · 试胜" action="result" value={late.seconds + ' 秒 · 余血 ' + late.selfHp} />}
+    <Acts>{frame.late ? <>
+      <Action name="battle" disabled={locked} primary>迟归再战</Action>
+      <Action name="early">换回照水</Action>
+    </> : <>
+      <Action name="late" primary>换用迟归</Action>
+      {resumable && <Action name="continue">续看第 {mark.step} 击</Action>}
+      <Action name="original">看原战报</Action>
+    </>}</Acts>
+    {frame.late && <div className="lj-cadence" aria-label="只改回剑时机">
+      <span>照水 · 撞冰<b>{early.seconds} 秒 · {early.amount}</b></span>
+      <span>迟归 · 穿隙<b>{delay.seconds} 秒 · {delay.amount}</b></span>
+    </div>}
+    <p className="lj-quiet">点一处冰痕，查那一剑。</p>
+    <div className="lj-traces" aria-label="照水回剑撞冰">
+      {traces.map(({ seconds }, i) => <Action name={'ice-' + i} key={seconds}
+        aria-label={'第' + (i + 1) + '次撞冰，' + seconds + '秒'} aria-pressed={frame.trace === i}>{seconds}</Action>)}
+    </div>
+    <p aria-live="polite">{selected.seconds} 秒，{hitLabel(selected)}，只入 {selected.amount}。敌余 {selected.foeHp}。</p>
+    <Acts><Action name="hold">留招对照</Action><Action name="book">查真剑</Action></Acts>
+  </>
+}
+
+function Trial({ reading, playing, seek }: Omit<ChapterProps, 'frame'>) {
+  const { mark, reports } = reading.game.combat
+  const report = mark.style === '迟归' ? rematch : reports.original
+  const hit = report.events[mark.step - 1]
+  const end = mark.step >= report.events.length
+  const locked = !canWrite(reading)
+  return <>
+    <Heading mark={'寒潭 · ' + mark.style + ' · ' + FROST_HZ + ' Hz'} title="一剑过潭" />
+    {hit && <p className="lj-hit" aria-live={playing ? 'off' : 'polite'}>
+      {hit.seconds.toFixed(1)} 秒 · {hitLabel(hit)} <strong>{hit.amount}</strong>
+      <span>{frostSignal(hit.tick)}</span>
+    </p>}
+    <Gauge name="玄冥妖尊" hp={hit?.foeHp ?? opening.foeHp} max={opening.foeHp} />
+    <Gauge name="沈砚" hp={hit?.selfHp ?? opening.selfHp} max={opening.selfHp} />
+    <div className="lj-track">
+      <input type="range" min={1} max={report.events.length} step={1} value={mark.step}
+        aria-label="逐击回放" aria-valuetext={'第 ' + mark.step + ' 击'} disabled={locked}
+        onChange={e => seek(e.currentTarget.valueAsNumber)} />
+      <span>{mark.step} / {report.events.length}</span>
+    </div>
+    <Acts>
+      <Action name="toggle" primary disabled={end || (!playing && locked)}>{playing ? '暂停' : '播放'}</Action>
+      <Action name="next" disabled={locked || end}>下一击</Action>
+      <Action name="finish" disabled={locked || end}>直达结局</Action>
+    </Acts>
+    <HistoryNote reading={reading} />
+    <Acts><Action name="hold">留招对照</Action><Action name="fight">回寒潭</Action></Acts>
+  </>
+}
+
+function Win({ report, reading }: { report: FrostReport; reading: Reading }) {
+  const openingHit = firstReturn(report)
+  const original = reading.game.combat.reports.original
+  return <>
+    <Heading mark="寒潭 · 迟归试胜" title="剑还，冰已解" />
+    <p className="lj-lead">第 {openingHit.seconds} 秒，{hitLabel(openingHit)}，入 {openingHit.amount}。第 {report.seconds} 秒，潭水重归平静。</p>
+    <Line label="照水 · 败" value={original.seconds + ' 秒 · 敌余 ' + original.foeHp} />
+    <Line label="迟归 · 胜" value={report.seconds + ' 秒 · 余血 ' + report.selfHp} />
+    <HistoryNote reading={reading} />
+    <Acts><Action name="report" primary>逐击战报</Action><Action name="replay" disabled={!canWrite(reading)}>重放</Action>
+      <Action name="home">归山</Action></Acts>
+  </>
+}
+
+function Book({ reading }: { reading: Reading }) {
+  const { gift } = reading.game
+  const locked = !canWrite(reading)
+  const settled = gift.settlement
+  return <>
+    <Heading mark="长生录 · 物篇" title="候潮" />
+    <p className="lj-lead">{swordLine(gift)}</p>
+    <Line label="真剑 · 实持者" value={nameOf(gift.holder)} />
+    <Line label={settled ? '新身盘缠' : '沈砚私财'} value={gift.stones + ' 石'} />
+    {settled && <p className="lj-quiet">携入 {settled.carried} 石，初资 {settled.allowance} 石，留药庐 {settled.medicineHouse} 石。{settled.operation}</p>}
+    <Acts>
+      {gift.canReturn ? <Action name="return" disabled={locked} primary>清玄依约还剑</Action> :
+        gift.canLend ? <Action name="loan" disabled={locked}>借给清玄</Action> : null}
+      {gift.canChoose && <Action name="mirror" primary>照因果镜</Action>}
+      <Action name="source">查来历</Action>
+      {settled && <Action name="home" primary>归山</Action>}
+    </Acts>
+    {settled && <>
+      <p className="lj-quiet">旧身已无处分权。可试一笔，看物账如何拒绝，不能强收。</p>
+      <Acts><Action name="loan" disabled={locked}>再试借剑</Action><Action name="give" disabled={locked}>再试赠剑</Action></Acts>
+    </>}
+    <Stock reading={reading} />
+    <Dispatch reading={reading} />
+  </>
+}
+
+function Mirror({ frame, reading }: Pick<ChapterProps, 'frame' | 'reading'>) {
+  const { gift } = reading.game
+  return <>
+    <Heading mark="因果镜 · 一格行囊" title={gift.canChoose ? '谁带走候潮' : '镜中所见'} />
+    <p className="lj-lead">{swordLine(gift)}{gift.canChoose ? '来世只能携一物。' : ''}</p>
+    <Line label={gift.settlement ? '新身盘缠' : '沈砚私财'} value={gift.stones + ' 石'} />
+    {gift.canChoose ? <>
       <div className="lj-options">
         {(['gift', 'carry'] as const).map(choice =>
-          <Action name={choice} key={choice} aria-pressed={inheritance === choice}>
-            {inheritance === choice ? '◆ ' : '◇ '}{decisions[choice].title}
+          <Action name={choice} key={choice} aria-pressed={frame.inheritance === choice}>
+            {frame.inheritance === choice ? '◆ ' : '◇ '}{paths[choice]}
           </Action>)}
       </div>
-      <div aria-live="polite">
-        <Line label="若落印 · 剑归" value={proposal.owner} />
-        <Line label="新身将得" value={proposal.stones + ' 石'} />
-        <p className="lj-quiet">现归沈砚，私财 900 石。{inheritance === 'gift' ? '拟携 300，留 600。' : '拟把 900 全留药庐。'}尚未交割。</p>
-      </div>
-      <Acts><Action name="preview" primary>预览交割</Action><Action name="home">今日留下</Action></Acts>
-    </>
-    case 'new': return fate && <>
-      <Heading mark="芦津演示 · 第二世" title="一身又轻" />
-      <p className="lj-lead">{fate === 'gift' ? '舟过芦津。清玄扶了扶腰间的候潮，向你让开半步。' : '渡口依旧。你解下候潮，放在船头。清玄只带走了空鞘。'}</p>
-      <Line label="候潮 · 新主" value={owner + ' 持有'} />
-      <Line label="新身盘缠" value={stones + ' 石'} />
-      <p className="lj-quiet">{decisions[fate].balance}。旧炉已交药庐，旧页只读。</p>
-      <p className="lj-ack" role="status">回执 {last?.id} · {decisions[fate].imprint}</p>
-      <Acts><Action name="book" primary>回书查剑</Action><Action name="receipt">查回执</Action></Acts>
+      <p className="lj-quiet" aria-live="polite">{frame.inheritance === 'gift'
+        ? '剑交清玄，携一袋石。' : '真剑随身，旧财全留药庐。'}预览不交割，确认后不能撤销。</p>
+      <Acts><Action name="preview" primary disabled={!canWrite(reading)}>预览交割</Action><Action name="book">回书查剑</Action></Acts>
+    </> : <>
+      <p className="lj-quiet">{gift.borrowed ? '候潮尚在清玄手里，须等他依约归还。' : '这一世已经落笔，不得再次交割。'}</p>
+      <Acts><Action name="book" primary>回书查剑</Action></Acts>
+    </>}
+  </>
+}
+
+export function Chapter(props: ChapterProps) {
+  const { frame, reading } = props
+  const { gift, combat: { reports } } = reading.game
+  switch (frame.page) {
+    case 'home': return <Home reading={reading} />
+    case 'cave': return <Field reading={reading} />
+    case 'fight': return <Frost frame={frame} reading={reading} />
+    case 'play': return <Trial {...props} />
+    case 'win': return reports.late && <Win report={reports.late} reading={reading} />
+    case 'book': return <Book reading={reading} />
+    case 'mirror': return <Mirror frame={frame} reading={reading} />
+    case 'friend': return <>
+      <Heading mark="故人 · 芦津渡" title={gift.holder === qing ? '剑与鞘' : '一只空鞘'} />
+      <blockquote>“这回不学出剑。<br />我想知道，您在等什么。”</blockquote>
+      <p className="lj-lead">清玄抚过自己做的旧鞘，鞘口比候潮宽一线。</p>
+      <p className="lj-quiet">{swordLine(gift)}图录记形，剑鞘不是第二柄剑。</p>
+      <Acts><Action name="book" primary>查候潮实物</Action></Acts>
     </>
   }
 }

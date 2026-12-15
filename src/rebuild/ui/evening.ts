@@ -1,100 +1,83 @@
-// Frozen examples, not game rules. Numbers are observations, never simulated by the view.
-export const waterPlan = {
-  prior: 580,
-  next: 520,
-  cost: '每小时少凝 12 石',
-  batches: [520, 920, 1320],
-  source: '凝石的两股水改送炉边，护修和药坡各留两股。',
-  note: '两株新草从头长要 400 秒。温炉从 180 秒减到 120 秒，三炉后水归凝石。',
-} as const
+// UI projections only. The G10 host publishes the verified inventories and
+// reports. Even a hypothetical matchup is computed by the combat domain.
+import { FROST_HZ, FrostBattle, simulateFrost, type FrostEvent, type FrostReport } from '../../game/combat'
+import { ms, type Millis, type PersonId, type Receipt } from '../../game/contracts'
+import { qing, type Path } from '../../game/relationships'
+import type { Game } from '../app'
 
-export const decisions = {
-  water: {
-    title: '改水三炉', action: '确认安排', imprint: '两股水已改送炉边',
-    note: '只改安排，未产新草或丹。三炉后恢复凝石。',
-  },
-  restore: {
-    title: '水归浅槽', action: '确认撤下', imprint: '两股水已归凝石',
-    note: '三炉之约已撤下。按原水路，首丹仍需 580 秒。',
-  },
-  gift: {
-    title: '赠剑清玄', action: '确认赠剑', imprint: '清玄已收候潮',
-    note: '候潮归清玄，日后要用须向他借。随身带走 300 石，另留 600 石给药庐。',
-    owner: '清玄', stones: 375, balance: '初资 75 石 ＋ 携入 300 石',
-  },
-  carry: {
-    title: '携剑转世', action: '确认携剑', imprint: '候潮已随身',
-    note: '候潮随沈砚转世，清玄只带空鞘回去。私财 900 石全留药庐。',
-    owner: '沈砚', stones: 75, balance: '只得初资 75 石，未携灵石',
-  },
-} as const
+export const paths: Record<Path, string> = { gift: '赠剑清玄', carry: '携剑转世' }
+export const nameOf = (id: PersonId | null) => id?.slice('person:'.length) ?? '无人持有'
 
-export type Decision = keyof typeof decisions
-export type Inheritance = Extract<Decision, 'gift' | 'carry'>
-
-export type Strike = Readonly<{
-  second: number
-  move: '去剑' | '回剑' | '寒气' | '神通'
-  contact: '常' | '撞冰' | '穿隙' | '中'
-  amount: number
-  enemy: number
-  self: number
-}>
-
-// docs/specs/current-design/model/results/frost-events.csv
-// Columns 秒、动、所遇、量、王余、身余. Preserve row order, including tied timestamps.
-function row(...values: [number, Strike['move'], Strike['contact'], number, number, number]): Strike {
-  const [second, move, contact, amount, enemy, self] = values
-  return Object.freeze({ second, move, contact, amount, enemy, self })
+export function swordLine(gift: Game['gift']) {
+  const title = '候潮现主为' + nameOf(gift.owner)
+  if (gift.owner === qing) return title + '，已赠出，原身不再持有。'
+  if (gift.borrowed) return title + '，' + nameOf(gift.holder) + '借持，可用不可转赠。'
+  return title + (gift.settlement ? '，随新身封护。' : '，真剑在手。')
 }
 
-export const original: readonly Strike[] = Object.freeze([
-  row(0.3, '去剑', '常', 576, 6000, 4800),
-  row(0.9, '回剑', '撞冰', 92.16, 5907.84, 4800),
-  row(2.3, '去剑', '常', 576, 5331.84, 4800),
-  row(2.4, '寒气', '中', 720, 5331.84, 4080),
-  row(2.9, '回剑', '撞冰', 92.16, 5239.68, 4080),
-  row(2.9, '神通', '撞冰', 288, 4951.68, 4080),
-  row(4.3, '去剑', '常', 576, 4375.68, 4080),
-  row(4.4, '寒气', '中', 720, 4375.68, 3360),
-  row(4.9, '回剑', '常', 384, 3991.68, 3360),
-  row(6.3, '去剑', '常', 576, 3415.68, 3360),
-  row(6.4, '寒气', '中', 720, 3415.68, 2640),
-  row(6.9, '回剑', '撞冰', 92.16, 3323.52, 2640),
-  row(8.3, '去剑', '常', 576, 2747.52, 2640),
-  row(8.4, '寒气', '中', 720, 2747.52, 1920),
-  row(8.9, '回剑', '撞冰', 92.16, 2655.36, 1920),
-  row(10.3, '去剑', '常', 576, 2079.36, 1920),
-  row(10.4, '寒气', '中', 720, 2079.36, 1200),
-  row(10.9, '回剑', '常', 384, 1695.36, 1200),
-  row(12.3, '去剑', '常', 576, 1119.36, 1200),
-  row(12.4, '寒气', '中', 720, 1119.36, 480),
-  row(12.9, '回剑', '撞冰', 92.16, 1027.2, 480),
-  row(12.9, '神通', '撞冰', 288, 739.2, 480),
-  row(14.3, '去剑', '常', 576, 163.2, 480),
-  row(14.4, '寒气', '中', 720, 163.2, 0),
-])
+// String arithmetic is intentional: a millisecond must survive a long save.
+export function seconds(at: Millis) {
+  const value = at.value.padStart(4, '0')
+  const fraction = value.slice(-3).replace(/0+$/, '')
+  return value.slice(0, -3) + (fraction ? '.' + fraction : '')
+}
 
-export const ice = original.filter(hit => hit.move === '回剑' && hit.contact === '撞冰')
-export const trial: readonly Strike[] = Object.freeze([
-  row(0.3, '去剑', '常', 336, 6240, 4800),
-  row(1.6, '回剑', '穿隙', 823.68, 5416.32, 4800),
-  row(2.3, '去剑', '常', 336, 5080.32, 4800),
-  row(2.4, '寒气', '中', 720, 5080.32, 4080),
-  row(2.9, '神通', '撞冰', 288, 4792.32, 4080),
-  row(3.6, '回剑', '穿隙', 823.68, 3968.64, 4080),
-  row(4.3, '去剑', '常', 336, 3632.64, 4080),
-  row(4.4, '寒气', '中', 720, 3632.64, 3360),
-  row(5.6, '回剑', '常', 624, 3008.64, 3360),
-  row(6.3, '去剑', '常', 336, 2672.64, 3360),
-  row(6.4, '寒气', '中', 720, 2672.64, 2640),
-  row(7.6, '回剑', '穿隙', 823.68, 1848.96, 2640),
-  row(8.3, '去剑', '常', 336, 1512.96, 2640),
-  row(8.4, '寒气', '中', 720, 1512.96, 1920),
-  row(9.6, '回剑', '穿隙', 823.68, 689.28, 1920),
-  row(10.3, '去剑', '常', 336, 353.28, 1920),
-  row(10.4, '寒气', '中', 720, 353.28, 1200),
-  row(11.6, '回剑', '常', 624, 0, 1200),
-])
-export const defeat = original[original.length - 1]
-export const victory = trial[trial.length - 1]
+// Bookmarks to visit, never a table of production outcomes.
+const visits = [200, 400, 490, 580, 600, 800, 980].map(t => ms(BigInt(t) * 1000n))
+export function fieldStops(at: Millis, next: Millis | null) {
+  const stops = visits.filter(t => BigInt(t.value) > BigInt(at.value))
+  if (next && BigInt(next.value) > BigInt(at.value) && !stops.some(t => t.value === next.value)) {
+    stops.push(next)
+    stops.sort((a, b) => BigInt(a.value) < BigInt(b.value) ? -1 : 1)
+  }
+  return stops
+}
+
+export function latestDelivery(receipts: readonly Receipt[]) {
+  for (let i = receipts.length - 1; i >= 0; i--) {
+    const { result } = receipts[i]
+    if (result.status !== 'accepted') continue
+    for (let j = result.facts.length - 1; j >= 0; j--) {
+      const fact = result.facts[j]
+      if (fact.kind === 'control' && ['聚气丹入库', '按方开炉', '采青灵草', '撤续炉', '许续炉', '确认播种续炉'].includes(fact.action)) {
+        return fact
+      }
+    }
+  }
+  return null
+}
+
+export function receiptLabel({ command, result }: Receipt) {
+  const label = command.input.action
+  switch (label) {
+    case 'G08/2:loan': return '借剑清玄'
+    case 'G08/2:return': return '清玄还剑'
+    case 'G08/2:gift': return paths.gift
+    case 'G08/2:carry': return paths.carry
+    case 'G08/2:give': return '赠剑'
+    case 'G08/2:reclaim': return '收回候潮'
+    case '照水': case '迟归': return label + ' · 试影第 ' + command.input.quantity?.value + ' 击'
+    case '推进': case '确认播种续炉': case '撤续炉': case '许续炉':
+      return label + ' · ' + seconds(command.input.at) + ' 秒'
+    default: return result.facts[0]?.condition ?? label
+  }
+}
+
+export const moves = { 去: '去剑', 回: '回剑', 来: '寒气', 神: '神通' }
+export const contacts = { 常: '常势', 冰: '撞冰', 露: '穿隙', 中: '击中', 护: '护持' }
+export const hitLabel = (e: FrostEvent) => moves[e.move] + (e.contact === '常' ? '' : contacts[e.contact])
+export const iceMarks = (report: FrostReport) => report.events.filter(e => e.move === '回' && e.contact === '冰')
+export const firstReturn = (report: FrostReport) => report.events.find(e => e.move === '回')!
+export const opening = new FrostBattle().view()
+export const rematch = simulateFrost({ style: '迟归' })
+export function heldSpell(holdBeat: 33 | 34) {
+  const report = simulateFrost({ style: '照水', holdBeat })
+  return { report, cast: report.events.find(e => e.move === '神')! }
+}
+
+export function nextDelay(report: FrostReport, step: number) {
+  const event = report.events[step]
+  if (!event) return null
+  const previous = report.events[step - 1]?.tick ?? 0
+  return Math.round((event.tick - previous) * 1000 / FROST_HZ)
+}

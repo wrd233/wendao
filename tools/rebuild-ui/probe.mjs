@@ -1,86 +1,85 @@
 import assert from 'node:assert/strict';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { temporary } from './server.mjs';
+import { compareUI, database, inspect, sameFrame } from './ledger.mjs';
 
-const key = 'wendao.lujin.demo.g06.v1';
-const oldKey = 'wendao_changsheng_save_v1';
-const selector = id => '[data-action="' + id + '"]';
+const selector = id => 'button[data-action="' + id + '"]';
 const format = s => s.replace(/[\s,，]/g, '');
 
-// Installed only in a fresh test context. Seed both stores *before* the app,
-// keep private references for auditing and cover named/indexed access and scans.
-function instrument({ oldKey, blocked }) {
-  const local = window.localStorage;
-  const tab = window.sessionStorage;
-  const marker = 'G06-synthetic-only';
-  if (performance.getEntriesByType('navigation')[0]?.type !== 'reload') {
-    local.setItem(oldKey, marker);
-    tab.setItem(oldKey, marker);
-  }
-  const calls = [];
-  const pointer = [];
-  const changes = [];
-  new MutationObserver(() => {
-    const entry = document.querySelector('.lujin');
-    if (entry) changes.push({
-      ms: performance.now(), ...entry.dataset,
-      pending: document.querySelector('dialog[open] [data-action=pending]:disabled')?.innerText,
-    });
-  }).observe(document, {
-    childList: true, attributes: true, subtree: true,
-    attributeFilter: ['data-page', 'data-phase', 'data-version', 'data-requests', 'data-receipts', 'data-won'],
-  });
-  window.addEventListener('pointerdown', event => {
-    const action = event.target.closest('[data-action]')?.dataset.action;
-    pointer.push({ action, type: event.pointerType, x: event.clientX, y: event.clientY });
-  }, true);
-  const logged = new Proxy(tab, {
-    get(target, field) {
-      if (['getItem', 'setItem', 'removeItem'].includes(field)) {
-        return (...args) => {
-          calls.push([field, args[0]]);
+// This init script runs only in a new, synthetic Chromium profile. It records
+// access, never injects game state. The G05 database is created by the app.
+function observe(database) {
+  if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return; // about:blank has no storage
+  const errors = [];
+  const names = [];
+  const legacy = ['wendao_changsheng_save_v1', 'wendao.lujin.demo.g06.v1'];
+  const stores = [localStorage, sessionStorage];
+  for (const [i, key] of ['localStorage', 'sessionStorage'].entries()) {
+    const store = stores[i];
+    for (const id of legacy) if (store.getItem(id) === null) store.setItem(id, 'G10 synthetic only');
+    const check = id => {
+      if (legacy.includes(id)) errors.push('访问了旧键：' + id);
+    };
+    const proxy = new Proxy(store, {
+      get(target, field) {
+        check(field);
+        if (['getItem', 'setItem', 'removeItem'].includes(field)) return (...args) => {
+          check(args[0]);
           return target[field](...args);
         };
-      }
-      calls.push(['property', String(field)]);
-      return Reflect.get(target, field, target);
-    },
-    set(target, field) { calls.push(['write', String(field)]); return false; },
-    deleteProperty(target, field) { calls.push(['delete', String(field)]); return false; },
-    has(target, field) { calls.push(['has', String(field)]); return Reflect.has(target, field); },
-    ownKeys(target) { calls.push(['scan']); return Reflect.ownKeys(target); },
-  });
-  Object.defineProperties(window, {
-    localStorage: { get() { calls.push(['localStorage']); return local; } },
-    sessionStorage: { get() {
-      if (blocked) {
-        calls.push(['disabled']);
-        throw new DOMException('G06 storage disabled', 'SecurityError');
-      }
-      return logged;
-    } },
-    g06Audit: { value: () => ({
-      calls, pointer, changes,
-      localUntouched: local.getItem(oldKey) === marker,
-      tabUntouched: tab.getItem(oldKey) === marker,
-    }) },
+        if (['clear', 'key', 'length'].includes(field)) errors.push('访问了共享存储：' + field);
+        return Reflect.get(target, field, target);
+      },
+      set(target, field, value) { check(field); return Reflect.set(target, field, value, target); },
+      deleteProperty(target, field) { check(field); return Reflect.deleteProperty(target, field); },
+      has(target, field) { check(field); return Reflect.has(target, field); },
+      ownKeys(target) { errors.push('扫描旧档存储'); return Reflect.ownKeys(target); },
+    });
+    Object.defineProperty(window, key, { get: () => proxy });
+  }
+  const open = indexedDB.open.bind(indexedDB);
+  indexedDB.open = (name, ...args) => {
+    names.push(name);
+    if (name !== database) errors.push('额外数据库：' + name);
+    return open(name, ...args);
+  };
+  window.r2Audit = () => ({
+    names, errors,
+    untouched: stores.every(s => legacy.every(id => s.getItem(id) === 'G10 synthetic only')),
   });
 }
 
-function readScreen() {
-  const root = document.querySelector('.lujin');
-  const active = document.activeElement;
-  const sheet = document.querySelector('dialog[open]');
-  const paper = document.querySelector('.paper-scroll');
-  return {
-    ...root?.dataset,
-    observedAt: performance.now(),
-    focus: active?.dataset.action || active?.tagName,
-    top: paper?.scrollTop,
-    sheet: sheet?.querySelector('h2')?.innerText || null,
-    text: (sheet || paper || document.body).innerText,
+// During a race, hold the *real* candidate's WebCrypto response outside
+// IndexedDB. Do not replace the digest, the proposed result or any receipt.
+function holdCandidate(pointer) {
+  const digest = crypto.subtle.digest.bind(crypto.subtle);
+  let release;
+  const barrier = new Promise(resolve => { release = resolve; });
+  window.r2Gate = { release, held: false };
+  crypto.subtle.digest = async (algorithm, bytes) => {
+    const value = await digest(algorithm, bytes);
+    const body = JSON.parse(new TextDecoder().decode(bytes));
+    if (body.previous === pointer && body.snapshot?.world) {
+      crypto.subtle.digest = digest;
+      window.r2Gate.held = true;
+      window.r2Gate.candidate = body.pointer;
+      await barrier;
+    }
+    return value;
   };
 }
 
+function screen() {
+  const root = document.querySelector('.lujin');
+  const sheet = document.querySelector('dialog[open]');
+  return {
+    ...root?.dataset, focus: document.activeElement?.dataset.action ?? null,
+    top: document.querySelector('.paper-scroll')?.scrollTop,
+    sheet: sheet?.querySelector('h2')?.innerText ?? null,
+    text: (sheet || document.body).innerText,
+  };
+}
 // Exercise each reachable control at its actual scroll position, not just the
 // viewport's initially visible subset. Restore all local scroll offsets.
 function measure() {
@@ -130,41 +129,20 @@ function measure() {
   return { overflow, controls, errors, sheets: sheets.length };
 }
 
-export class Probe {
-  constructor(page, log, dir, options) {
-    Object.assign(this, { page, log, dir, options });
+class Probe {
+  constructor(page, log, dir, relaunch) {
+    Object.assign(this, { page, log, dir, relaunch });
   }
 
-  async state() { return this.page.evaluate(readScreen); }
+  state() { return this.page.evaluate(screen); }
   button(id) { return this.page.locator(selector(id)); }
 
-  async wait(expected, timeout = 5000) {
-    const attrs = Object.entries(expected).map(([k, v]) => '[data-' + k + '="' + v + '"]').join('');
-    await this.page.locator('.lujin' + attrs).waitFor({ state: 'attached', timeout });
-    return this.state();
-  }
-
-  // Keep the DOM observation at dispatch, not a second snapshot after a
-  // protocol round trip: a 320 ms response may already have arrived by then.
-  async submitting(requests) {
-    const action = this.log.actions.at(-1);
-    const frames = await this.page.evaluate(since =>
-      window.g06Audit().changes.filter(c => c.ms >= since && c.phase === 'submitting'),
-    action.before.observedAt);
-    assert(frames.length, '未观察到本次提交中的画面');
-    for (const frame of frames) {
-      assert.equal(frame.requests, String(requests));
-      assert.equal(frame.pending, '提交中');
-      for (const k of ['version', 'owner', 'stones', 'arranged', 'won', 'receipts', 'receipt', 'rewards']) {
-        assert.equal(frame[k], action.before[k], '应答前发生变化：' + k);
-      }
-    }
-    action.submitting = frames[0];
-    return frames[0];
-  }
-
   async expect(expected, ...parts) {
-    const state = await this.wait(expected);
+    await this.page.waitForFunction(expected => {
+      const root = document.querySelector('.lujin');
+      return root && Object.entries(expected).every(([k, v]) => root.dataset[k] === String(v));
+    }, expected);
+    const state = await this.state();
     for (const part of parts) {
       const text = format(state.text);
       if (part instanceof RegExp) assert.match(text, part);
@@ -173,52 +151,46 @@ export class Probe {
     return state;
   }
 
-  async act(action, perform) {
-    const before = await this.state();
-    const record = { action, before };
-    this.log.actions.push(record);
-    await perform();
-    record.after = await this.state();
-    return record.after;
-  }
-
-  async hit(id, method = this.options.touch ? 'tap' : 'click') {
-    const target = this.button(id);
-    return this.act(method + ':' + id, async () => {
-      await target.scrollIntoViewIfNeeded();
-      const info = await target.evaluate(el => {
-        const r = el.getBoundingClientRect();
-        const x = r.left + r.width / 2, y = r.top + r.height / 2;
-        return {
-          x, y, width: r.width, height: r.height, hit: el.contains(document.elementFromPoint(x, y)),
-          paperTop: document.querySelector('.paper-scroll')?.scrollTop,
-        };
-      });
-      this.log.actions.at(-1).target = info;
-      assert(info.hit && info.width >= 44 && info.height >= 44, id + ': ' + JSON.stringify(info));
-      if (method === 'doubleTap') {
-        await this.page.touchscreen.tap(info.x, info.y);
-        await this.page.touchscreen.tap(info.x, info.y);
-      } else {
-        await target[method]();
-      }
+  async hit(id) {
+    const button = this.button(id);
+    await button.scrollIntoViewIfNeeded();
+    const target = await button.evaluate(el => {
+      const { left, top, width, height } = el.getBoundingClientRect();
+      const x = left + width / 2, y = top + height / 2;
+      return { x, y, width, height, hit: el.contains(document.elementFromPoint(x, y)) };
     });
-  }
-
-  async press(key) { return this.act('key:' + key, () => this.page.keyboard.press(key)); }
-
-  async tabTo(id) {
-    for (let i = 0; i < 24; i++) {
-      if ((await this.state()).focus === id) return;
-      await this.press('Tab');
+    assert(target.hit && target.width >= 44 && target.height >= 44, id + ': ' + JSON.stringify(target));
+    // The next time stop can replace its predecessor at exactly the same
+    // coordinates. Separate deliberate choices from Chromium's double-tap
+    // window; the explicit in-flight double activation bypasses this delay.
+    const prior = this.lastTap;
+    if (this.log.touch && prior && Math.hypot(prior.x - target.x, prior.y - target.y) < 36) {
+      const wait = 550 - (performance.now() - prior.time);
+      if (wait > 0) await this.page.waitForTimeout(wait);
     }
-    assert.fail('Tab 无法到达 ' + id);
+    this.log.actions.push({ id, ...target });
+    await button[this.log.touch ? 'tap' : 'click']();
+    this.lastTap = { ...target, time: performance.now() };
+    return target;
   }
 
-  async shot(name) {
-    const file = this.log.name + '-' + name + '.jpg';
-    await this.page.screenshot({ path: join(this.dir, file), type: 'jpeg', quality: 88, animations: 'disabled' });
+  async focus(id) {
+    await this.page.waitForFunction(id => document.activeElement?.dataset.action === id, id);
+    this.log.focus.push(id);
+  }
+
+  async shot(label) {
+    const file = this.log.name + '-' + label + '.jpg';
+    await this.page.screenshot({ path: join(this.dir, file), type: 'jpeg', quality: 91, animations: 'disabled' });
     this.log.screens.push(file);
+  }
+
+  async frame(label) {
+    const state = await this.state();
+    const frame = await inspect(this.page);
+    compareUI(frame, state);
+    this.log.frames.push({ label, ...frame });
+    return frame;
   }
 
   async check(label, picture = false) {
@@ -231,86 +203,118 @@ export class Probe {
     const state = await this.state();
     const metrics = await this.page.evaluate(measure);
     this.log.views.push({ label, state, ...metrics });
-    assert.equal(state.rewards, '0');
-    assert.match(await this.page.locator('body').innerText(), /芦津演示/);
     assert.deepEqual(metrics.errors, [], this.log.name + '/' + label + ': ' + metrics.errors.join(', '));
     if (picture) await this.shot(label);
-    return state;
+    return this.frame(label);
   }
 
   async storage() {
-    const audit = await this.page.evaluate(() => window.g06Audit());
-    this.log.storage.push(audit);
-    assert(audit.localUntouched && audit.tabUntouched, '合成旧档哨兵变化');
-    assert(audit.calls.length > 0, '没有观察到页签存储探针');
-    for (const [op, access] of audit.calls) {
-      if (this.options.blocked) assert.equal(op, 'disabled');
-      else {
-        assert(['getItem', 'setItem', 'removeItem'].includes(op), '越界存储访问：' + op);
-        assert.equal(access, key);
-      }
-    }
+    const audit = await this.page.evaluate(() => window.r2Audit());
+    assert(audit.untouched && audit.names.length > 0 && audit.names.every(name => name === database));
+    assert.deepEqual(audit.errors, []);
+    this.log.storageChecks++;
   }
 
-  async reload() {
+  async recover(frame, label, restart = false) {
     await this.storage();
-    await this.act('reload', async () => {
-      await this.page.reload();
-      await this.wait({ phase: 'ready' });
-    });
+    if (restart) this.page = await this.relaunch();
+    else await this.page.reload();
+    await this.expect({ page: 'home', phase: 'ready', mode: 'observer' });
+    sameFrame(frame, await this.check(label, true));
+    await this.takeOver();
+  }
+
+  async takeOver() {
+    const before = await this.frame('before-takeover');
+    await this.hit('takeover');
+    await this.expect({ mode: 'writer', phase: 'ready' });
+    const after = await this.frame('after-takeover');
+    sameFrame(before, after);
+    assert.notEqual(after.writer, before.writer);
+    assert.equal(BigInt(after.epoch), BigInt(before.epoch) + 1n);
+    return after;
+  }
+
+  async hold(before, id) {
+    await this.page.evaluate(holdCandidate, before.pointer);
+    const target = await this.hit(id);
+    await this.page.waitForFunction(() => window.r2Gate.held);
+    await this.expect({ phase: 'submitting', pointer: before.pointer });
+    sameFrame(before, await this.frame('pending-' + id));
+    return target;
+  }
+
+  async release() {
+    await this.page.evaluate(() => window.r2Gate.release());
+  }
+
+  async sibling() {
+    const page = await this.page.context().newPage();
+    await page.goto(this.page.url());
+    const second = new Probe(page, this.log, this.dir, this.relaunch);
+    await second.expect({ mode: 'observer', page: 'home', phase: 'ready' });
+    return second;
   }
 }
 
-export async function runCase(browser, url, dir, report, options, test) {
-  const { name, width, height, touch = false, reduced = false, scenario } = options;
-  const context = await browser.newContext({
-    viewport: { width, height }, hasTouch: touch, isMobile: touch,
-    locale: 'zh-CN', reducedMotion: reduced ? 'reduce' : 'no-preference', serviceWorkers: 'block',
-  });
+export async function runCase(chromium, url, dir, report, options, test) {
+  const { name, width, height, touch, reduced } = options;
   const log = {
-    ...options, name, actions: [], views: [], screens: [], storage: [],
-    console: [], errors: [], requests: [],
+    ...options, actions: [], views: [], screens: [], frames: [], focus: [], returnedTo: 0, storageChecks: 0,
+    console: [], errors: [], requests: [], launches: 0,
   };
   report.cases.push(log);
-  const page = await context.newPage();
-  const probe = new Probe(page, log, dir, options);
-  page.setDefaultTimeout(6000);
-  page.on('pageerror', error => log.errors.push('page: ' + error.message));
-  page.on('console', msg => {
-    log.console.push({ type: msg.type(), text: msg.text() });
-    if (msg.type() === 'error') log.errors.push('console: ' + msg.text());
-  });
-  page.on('requestfailed', r => log.errors.push(r.url() + ': ' + r.failure()?.errorText));
-  page.on('response', r => {
-    log.requests.push({ path: new URL(r.url()).pathname, status: r.status() });
-    if (r.status() >= 400) log.errors.push(r.url() + ': ' + r.status());
-  });
-  await context.route('**/*', route => {
-    if (route.request().url().startsWith(url)) return route.continue();
-    log.errors.push('站外请求：' + route.request().url());
-    return route.abort();
-  });
-  await context.addInitScript(instrument, { oldKey, blocked: !!options.blocked });
+  const profile = await temporary('profile');
+  let context;
+  let probe;
+  async function launch() {
+    await context?.close();
+    context = await chromium.launchPersistentContext(profile, {
+      headless: true, executablePath: process.env.CHROME || undefined,
+      viewport: { width, height }, hasTouch: touch, isMobile: touch, locale: 'zh-CN',
+      reducedMotion: reduced ? 'reduce' : 'no-preference', serviceWorkers: 'block', acceptDownloads: true,
+    });
+    log.launches++;
+    report.browser = 'Chromium ' + context.browser().version();
+    context.setDefaultTimeout(10000);
+    context.on('weberror', err => log.errors.push('page: ' + err.error().message));
+    context.on('console', msg => {
+      log.console.push({ type: msg.type(), text: msg.text() });
+      if (msg.type() === 'error') log.errors.push('console: ' + msg.text());
+    });
+    context.on('requestfailed', r => log.errors.push(r.url() + ': ' + r.failure()?.errorText));
+    context.on('response', r => {
+      log.requests.push({ path: new URL(r.url()).pathname, status: r.status() });
+      if (r.status() >= 400) log.errors.push(r.url() + ': ' + r.status());
+    });
+    await context.route('**/*', route => {
+      if (route.request().url().startsWith(url)) return route.continue();
+      log.errors.push('站外请求：' + route.request().url());
+      return route.abort();
+    });
+    await context.addInitScript(observe, database);
+    const page = await context.newPage();
+    await page.goto(url);
+    return page;
+  }
   try {
-    log.url = url + (options.direct ? 'index.html' : '') + (scenario ? '?scenario=' + scenario : '');
-    await page.goto(log.url);
-    if (scenario === 'loading') {
-      await probe.wait({ phase: 'loading' });
-      await probe.shot('loading');
-    }
-    await probe.wait({ page: 'home', phase: 'ready', storage: options.blocked ? 'memory' : 'session' });
+    probe = new Probe(await launch(), log, dir, launch);
+    await probe.expect({ page: 'home', phase: 'ready', mode: 'writer' });
+    const viewport = await probe.page.evaluate(() => [innerWidth, innerHeight]);
+    assert.deepEqual(viewport, [width, height]);
     await test(probe);
     await probe.storage();
+    assert.equal(log.launches, 2, '未执行浏览器进程重启');
     assert.deepEqual(log.errors, []);
     log.passed = true;
-    console.log('通过：' + name + '，' + log.actions.length + ' 次操作，' + log.views.length + ' 处查验');
+    console.log('通过：' + name + '，' + log.actions.length + ' 次操作，' + log.frames.length + ' 次读库核验');
   } catch (error) {
     log.failure = String(error.stack || error);
-    log.last = await probe.state().catch(() => null);
-    log.lastAudit = await page.evaluate(() => window.g06Audit()).catch(() => null);
-    await probe.shot('failure').catch(() => {});
+    log.last = await probe?.state().catch(() => null);
+    await probe?.shot('failure').catch(() => {});
     throw error;
   } finally {
-    await context.close();
+    await context?.close();
+    await rm(profile, { recursive: true, force: true });
   }
 }
