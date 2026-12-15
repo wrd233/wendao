@@ -5,7 +5,7 @@ import {
 import { auditHistory, reconcile, type Book } from '../assets'
 import { advance, begin, initialAttention } from '../time'
 import type { Decision, Domain, Json, Snapshot } from '../../rebuild/runtime'
-import { garden, emptyCarry, eventsFor, type RecordState } from './garden'
+import { garden, emptyCarry, eventsFor, type Garden, type RecordState } from './garden'
 import { kiln, owner, plot } from './materials'
 
 export const productionWorld: WorldId = 'world:山居第一炉-g07'
@@ -171,6 +171,36 @@ export function readProduction(snapshot: Snapshot) {
   const firing = state.journal.firings.at(-1)
   const remaining = firing && !firing.finished ? ms(BigInt(firing.due.value) - BigInt(at.value)) : null
   return { state, at, herbs, inProcess, pills, remaining, balance }
+}
+
+// 只读预演：不插入记时、交给 G05 或公开预演账。时间来自同一套 G03
+// 边界与已开炉承诺，不能把示例中的首丹时刻当成玩家撤令后的时刻。
+export function productionTargets(snapshot: Snapshot): { next: Millis | null; firstPill: Millis | null } {
+  const { state, at } = readProduction(snapshot)
+  if (!state.growing) return { next: null, firstPill: null }
+  const used = new Set(snapshot.world.receipts.map(r => r.command.operation))
+  let serial = used.size
+  while (used.has(`op:G07-preview-${serial}`)) serial++
+  const command = order(snapshot, '推进', at, `op:G07-preview-${serial}`)
+  const domain = garden(command)
+  let draft = begin<Garden>({
+    anchor: snapshot.world, command, state, attention: state.attention, events: state.pending,
+  })
+  const { next } = advance(draft, at, domain)
+  const first = state.journal.firings[0]
+  if (first || !state.automatic) return { next, firstPill: first && !first.finished ? first.due : null }
+
+  // 单田首炉最多等两次收获，其间 G03 最多跨过三条参与工时分界。
+  let target = next
+  for (let i = 0; target && i < 5; i++) {
+    const step = advance(draft, target, domain, 1)
+    if (step.kind !== 'ready') throw Error('G07:unexpected-boundary')
+    draft = step.draft
+    const opening = draft.state.journal.firings[0]
+    if (opening) return { next, firstPill: opening.due }
+    target = step.next
+  }
+  return { next, firstPill: null }
 }
 
 export const production: Domain = {

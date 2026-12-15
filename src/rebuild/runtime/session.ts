@@ -271,7 +271,17 @@ export class Session {
   exportRaw() { return this.repo.raw() }
   original(pointer: string) { return this.repo.original(pointer) }
 
+  // Read-only inspection is safe. Bind confirmation to the generation at
+  // request time, never to a write lease acquired while the read was pending.
+  private async previewBase() {
+    const generation = this.generation
+    const base = await this.reload()
+    ensure(base, this.problem ?? 'no-save')
+    return { base, generation }
+  }
+
   private offer(choice: Choice): Preview {
+    this.requireOpen()
     const { base, target, original } = choice
     const a = base.frame.snapshot.world.receipts
     const b = target.snapshot.world.receipts
@@ -289,23 +299,22 @@ export class Session {
   }
 
   async previewRollback(which: 'previous' | 'irreversible') {
-    const base = await this.reload()
-    ensure(base && (which === 'previous' || which === 'irreversible'), 'no-rollback')
+    const { base, generation } = await this.previewBase()
+    ensure(which === 'previous' || which === 'irreversible', 'no-rollback')
     const pointer = base.frame[which]
     ensure(pointer, 'no-rollback')
     const target = await this.repo.at(pointer)
     this.assertValid(target.snapshot)
-    return this.offer({ base, target, generation: this.generation })
+    return this.offer({ base, target, generation })
   }
 
   async previewImport(bytes: Uint8Array) {
     const original = new Uint8Array(bytes)
-    const base = await this.reload()
-    ensure(base, this.problem ?? 'no-save')
+    const { base, generation } = await this.previewBase()
     const snapshot = await decodeSave(original)
     this.assertValid(snapshot)
     const target = await seal(snapshot, initialLinks('preview'))
-    return this.offer({ base, target, original, generation: this.generation })
+    return this.offer({ base, target, original, generation })
   }
 
   cancel(preview: Preview) { this.choices.delete(preview) }

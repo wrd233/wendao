@@ -1,0 +1,1045 @@
+{
+  "base": "23a0005953fe2f4cb871f38b14c86b48f9492ddf",
+  "previous": "d2289cbfe895af901bb4b5d488ee7b02c7de762f",
+  "lineage": "G02–G06: git merge-base --is-ancestor passed on fixed base",
+  "node": "v24.24.0",
+  "clean": {
+    "ci": 0,
+    "typecheck": 0,
+    "focused": 0,
+    "full": 0,
+    "build": 0,
+    "isolated-build": 0,
+    "browser-g07": 0,
+    "browser-g05": 0
+  },
+  "vitest": {
+    "focused": 89,
+    "full": 656,
+    "files": 70,
+    "g03": 46,
+    "g05": 26,
+    "g07Domain": 11,
+    "g07UI": 6
+  },
+  "red": {
+    "g03": {
+      "basePassed": 4,
+      "baseFailed": 2,
+      "afterPassed": 6,
+      "repro": "trial()/field, 5000ms passive ID, 150000ms crop: slice and JSON resume missed duplicate"
+    },
+    "g05": {
+      "basePassed": 18,
+      "baseFailed": 8,
+      "previousPassed": 23,
+      "previousFailed": 3,
+      "afterPassed": 26,
+      "repro": [
+        "rollback preview race",
+        "import preview race",
+        "missing-block:debits vs no-rollback"
+      ]
+    }
+  },
+  "g05": {
+    "checkpoints": 81,
+    "faults": 9,
+    "errors": []
+  },
+  "g07": {
+    "chromium": "143.0.7499.0",
+    "viewportEvidence": [
+      {
+        "width": 390,
+        "height": 844,
+        "checks": [
+          {
+            "label": "新档",
+            "db": {
+              "pointer": "0719e946-5517-406c-bb1b-e36fd3ded86b",
+              "checksum": "f6d894d06ea0e39a8be10af48926401c821d9621d057ac87295d2fb0cc31b7e9",
+              "branch": "main",
+              "version": "0",
+              "receipts": "0",
+              "timeMs": "0",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": null,
+              "operation": null,
+              "harvested": "0",
+              "facts": 0,
+              "actions": [],
+              "materials": "d8bc164a8af19aef110fc1fb3ae6469089be07b40cb94f434ff16122eec75b22"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "open"
+          },
+          {
+            "label": "确认生产安排",
+            "db": {
+              "pointer": "84e56d64-c154-4572-85af-ae4dcd80986b",
+              "checksum": "735d5326d0adb9ea400f744ec381af302a03f7a51c889891cb9f55b996082ee7",
+              "branch": "main",
+              "version": "1",
+              "receipts": "1",
+              "timeMs": "0",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": "0719e946-5517-406c-bb1b-e36fd3ded86b",
+              "operation": "op:G07-0-确认播种续炉-0",
+              "harvested": "0",
+              "facts": 1,
+              "actions": [
+                "确认播种续炉"
+              ],
+              "materials": "d8bc164a8af19aef110fc1fb3ae6469089be07b40cb94f434ff16122eec75b22"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 200",
+            "db": {
+              "pointer": "970a5f21-9765-4191-8baa-f7041901a5f4",
+              "checksum": "4a0fa95454fc4f0cbb2d0cfd3144c7c33b14240eb9bc6c5969420dd019a2af5d",
+              "branch": "main",
+              "version": "2",
+              "receipts": "2",
+              "timeMs": "200000",
+              "remainingMs": "",
+              "herbs": "1",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": "84e56d64-c154-4572-85af-ae4dcd80986b",
+              "operation": "op:G07-1-推进-200000",
+              "harvested": "1",
+              "facts": 4,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "记时"
+              ],
+              "materials": "778dc47ba55b6983cf99a5c069fb188c7050d0e60760addd44629a4e745e210e"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 400",
+            "db": {
+              "pointer": "0f2fadcc-a180-4a18-a582-a03faadd6e1d",
+              "checksum": "8ef1d2133cd0df86b973803d26299341ecc1b22b3b2dfa8d988fed86fe6414c1",
+              "branch": "main",
+              "version": "3",
+              "receipts": "3",
+              "timeMs": "400000",
+              "remainingMs": "180000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "970a5f21-9765-4191-8baa-f7041901a5f4",
+              "operation": "op:G07-2-推进-400000",
+              "harvested": "2",
+              "facts": 12,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "按方开炉",
+                "consume",
+                "consume",
+                "receive",
+                "feed",
+                "记时"
+              ],
+              "materials": "9de63446cf6f65cdf2878c037d762f16d4792222d67cf415abe936177ddfdc69"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 490",
+            "db": {
+              "pointer": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "checksum": "d950884899c33939a75e54bee210d08eec166c2785351c9d22e429585e8280d9",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "0f2fadcc-a180-4a18-a582-a03faadd6e1d",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "刷新 490",
+            "db": {
+              "pointer": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "checksum": "d950884899c33939a75e54bee210d08eec166c2785351c9d22e429585e8280d9",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "0f2fadcc-a180-4a18-a582-a03faadd6e1d",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "关页重开 490",
+            "db": {
+              "pointer": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "checksum": "d950884899c33939a75e54bee210d08eec166c2785351c9d22e429585e8280d9",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "0f2fadcc-a180-4a18-a582-a03faadd6e1d",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "推进 580",
+            "db": {
+              "pointer": "ba913532-926f-4bbc-a5d7-ea863b852b60",
+              "checksum": "f2d438df216ddee7238fe6e6af3398e4fb21f44963f090817b69c78ce1af0f75",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "刷新 580",
+            "db": {
+              "pointer": "ba913532-926f-4bbc-a5d7-ea863b852b60",
+              "checksum": "f2d438df216ddee7238fe6e6af3398e4fb21f44963f090817b69c78ce1af0f75",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "关页重开 580",
+            "db": {
+              "pointer": "ba913532-926f-4bbc-a5d7-ea863b852b60",
+              "checksum": "f2d438df216ddee7238fe6e6af3398e4fb21f44963f090817b69c78ce1af0f75",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "回执重放 580",
+            "db": {
+              "pointer": "ba913532-926f-4bbc-a5d7-ea863b852b60",
+              "checksum": "f2d438df216ddee7238fe6e6af3398e4fb21f44963f090817b69c78ce1af0f75",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "89bb16ca-733e-49d4-8e75-ff1c0c7c5d64",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "replay"
+          },
+          {
+            "label": "推进 600",
+            "db": {
+              "pointer": "c8c728e1-8afa-4c9f-b0f9-0676fb5c6ac0",
+              "checksum": "697c6bae0fa6fa84e402de2076a2c0e5e0be994a696ef30112e8f63d6300c392",
+              "branch": "main",
+              "version": "6",
+              "receipts": "6",
+              "timeMs": "600000",
+              "remainingMs": "",
+              "herbs": "1",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "ba913532-926f-4bbc-a5d7-ea863b852b60",
+              "operation": "op:G07-5-推进-600000",
+              "harvested": "3",
+              "facts": 20,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "记时"
+              ],
+              "materials": "7ba770ace04121d85c74165758a5fc50a217d4b1619842467f22ab5bde3f4b9f"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 800",
+            "db": {
+              "pointer": "7ff9c30f-1be6-4811-ad05-b855dde19442",
+              "checksum": "bd7cc7d0c0b72f3d95a1b3d08e3c703b96825986df97be4b17036936d75c073a",
+              "branch": "main",
+              "version": "7",
+              "receipts": "7",
+              "timeMs": "800000",
+              "remainingMs": "180000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "1",
+              "previous": "c8c728e1-8afa-4c9f-b0f9-0676fb5c6ac0",
+              "operation": "op:G07-6-推进-800000",
+              "harvested": "4",
+              "facts": 28,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "按方开炉",
+                "consume",
+                "consume",
+                "receive",
+                "feed",
+                "记时"
+              ],
+              "materials": "9a3c8c9855be5e734e52127f99bfa88be7a26e3f2ad7d91d31f9f135240a3463"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 980",
+            "db": {
+              "pointer": "bfe8af70-fe8e-4f0b-bfb2-7361ab2bfba6",
+              "checksum": "2138ef74d99f701884127f54af8914e711d3cb6f78dede5849055a3371053b11",
+              "branch": "main",
+              "version": "8",
+              "receipts": "8",
+              "timeMs": "980000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "2",
+              "previous": "7ff9c30f-1be6-4811-ad05-b855dde19442",
+              "operation": "op:G07-7-推进-980000",
+              "harvested": "4",
+              "facts": 32,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "6b173bdeaea44ad29fa2e7ec5c1a3bdb3203880863b2f18d4a36fe5bb33248b1"
+            },
+            "geometry": {
+              "width": 390,
+              "height": 844,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          }
+        ],
+        "screenshots": [
+          "screens/attachment/390-400.png",
+          "screens/attachment/390-490-reload.png",
+          "screens/attachment/390-490-reopen.png",
+          "screens/attachment/390-580-reload.png",
+          "screens/attachment/390-580-reopen.png",
+          "screens/attachment/390-980.png"
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "checks": [
+          {
+            "label": "新档",
+            "db": {
+              "pointer": "a0e7f591-2553-4c6c-b04e-5dd4c521d7f0",
+              "checksum": "021803fd9550b7bc215208ee5e323e1a359aa0f2b09c5545a8c33a8571522355",
+              "branch": "main",
+              "version": "0",
+              "receipts": "0",
+              "timeMs": "0",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": null,
+              "operation": null,
+              "harvested": "0",
+              "facts": 0,
+              "actions": [],
+              "materials": "d8bc164a8af19aef110fc1fb3ae6469089be07b40cb94f434ff16122eec75b22"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "open"
+          },
+          {
+            "label": "确认生产安排",
+            "db": {
+              "pointer": "99634867-707b-4498-8538-1eb2834024c2",
+              "checksum": "f89902770641cd2a0d885cd6167ea92a1f5f3f8d1490f7e9a8f449f4be3c4494",
+              "branch": "main",
+              "version": "1",
+              "receipts": "1",
+              "timeMs": "0",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": "a0e7f591-2553-4c6c-b04e-5dd4c521d7f0",
+              "operation": "op:G07-0-确认播种续炉-0",
+              "harvested": "0",
+              "facts": 1,
+              "actions": [
+                "确认播种续炉"
+              ],
+              "materials": "d8bc164a8af19aef110fc1fb3ae6469089be07b40cb94f434ff16122eec75b22"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 200",
+            "db": {
+              "pointer": "2f3c4e5a-ab26-4dea-98d6-f82afd6c79b5",
+              "checksum": "5c3e54bb5c39de84d27bfcf8b214e1c38ced90b39149cccacc0153ae700aad62",
+              "branch": "main",
+              "version": "2",
+              "receipts": "2",
+              "timeMs": "200000",
+              "remainingMs": "",
+              "herbs": "1",
+              "inProcess": "0",
+              "pills": "0",
+              "previous": "99634867-707b-4498-8538-1eb2834024c2",
+              "operation": "op:G07-1-推进-200000",
+              "harvested": "1",
+              "facts": 4,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "记时"
+              ],
+              "materials": "778dc47ba55b6983cf99a5c069fb188c7050d0e60760addd44629a4e745e210e"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 400",
+            "db": {
+              "pointer": "3968c620-aefb-4d16-869b-a17cd5bc12b6",
+              "checksum": "751ea9e209e5103217084a66bb14090b0172f9a184c73fc64c2ccc867e6aaf6a",
+              "branch": "main",
+              "version": "3",
+              "receipts": "3",
+              "timeMs": "400000",
+              "remainingMs": "180000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "2f3c4e5a-ab26-4dea-98d6-f82afd6c79b5",
+              "operation": "op:G07-2-推进-400000",
+              "harvested": "2",
+              "facts": 12,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "按方开炉",
+                "consume",
+                "consume",
+                "receive",
+                "feed",
+                "记时"
+              ],
+              "materials": "9de63446cf6f65cdf2878c037d762f16d4792222d67cf415abe936177ddfdc69"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 490",
+            "db": {
+              "pointer": "692f1168-518b-40ea-b609-531601f422bb",
+              "checksum": "40b2bae382d146659583e2d3bdb9ab2f4966464fbcb2d698f12a1c8e42ee2097",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "3968c620-aefb-4d16-869b-a17cd5bc12b6",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "刷新 490",
+            "db": {
+              "pointer": "692f1168-518b-40ea-b609-531601f422bb",
+              "checksum": "40b2bae382d146659583e2d3bdb9ab2f4966464fbcb2d698f12a1c8e42ee2097",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "3968c620-aefb-4d16-869b-a17cd5bc12b6",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "关页重开 490",
+            "db": {
+              "pointer": "692f1168-518b-40ea-b609-531601f422bb",
+              "checksum": "40b2bae382d146659583e2d3bdb9ab2f4966464fbcb2d698f12a1c8e42ee2097",
+              "branch": "main",
+              "version": "4",
+              "receipts": "4",
+              "timeMs": "490000",
+              "remainingMs": "90000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "0",
+              "previous": "3968c620-aefb-4d16-869b-a17cd5bc12b6",
+              "operation": "op:G07-3-推进-490000",
+              "harvested": "2",
+              "facts": 13,
+              "actions": [
+                "记时"
+              ],
+              "materials": "6479d71d10f308d65d27190ec6e20c2c47f27eff2d07ea1888f6f5aae4628da5"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "推进 580",
+            "db": {
+              "pointer": "6ec54d25-0388-4c44-a657-8c1538f54474",
+              "checksum": "5b17561972c5c8944c3c09f48da1a02cef4db68071f7006a456249cfcf21bd00",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "692f1168-518b-40ea-b609-531601f422bb",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "刷新 580",
+            "db": {
+              "pointer": "6ec54d25-0388-4c44-a657-8c1538f54474",
+              "checksum": "5b17561972c5c8944c3c09f48da1a02cef4db68071f7006a456249cfcf21bd00",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "692f1168-518b-40ea-b609-531601f422bb",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "关页重开 580",
+            "db": {
+              "pointer": "6ec54d25-0388-4c44-a657-8c1538f54474",
+              "checksum": "5b17561972c5c8944c3c09f48da1a02cef4db68071f7006a456249cfcf21bd00",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "692f1168-518b-40ea-b609-531601f422bb",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "observer",
+            "status": "open"
+          },
+          {
+            "label": "回执重放 580",
+            "db": {
+              "pointer": "6ec54d25-0388-4c44-a657-8c1538f54474",
+              "checksum": "5b17561972c5c8944c3c09f48da1a02cef4db68071f7006a456249cfcf21bd00",
+              "branch": "main",
+              "version": "5",
+              "receipts": "5",
+              "timeMs": "580000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "692f1168-518b-40ea-b609-531601f422bb",
+              "operation": "op:G07-4-推进-580000",
+              "harvested": "2",
+              "facts": 17,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "replay"
+          },
+          {
+            "label": "推进 600",
+            "db": {
+              "pointer": "17b55412-15f0-4019-834b-1df19d892442",
+              "checksum": "ac270708fe7fbcb77ae44d2990e1890df19fc6f2b732e9ac4a8d84bbd1de8b54",
+              "branch": "main",
+              "version": "6",
+              "receipts": "6",
+              "timeMs": "600000",
+              "remainingMs": "",
+              "herbs": "1",
+              "inProcess": "0",
+              "pills": "1",
+              "previous": "6ec54d25-0388-4c44-a657-8c1538f54474",
+              "operation": "op:G07-5-推进-600000",
+              "harvested": "3",
+              "facts": 20,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "记时"
+              ],
+              "materials": "7ba770ace04121d85c74165758a5fc50a217d4b1619842467f22ab5bde3f4b9f"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 800",
+            "db": {
+              "pointer": "2ee4564c-c3e6-426b-ab9d-17298766730e",
+              "checksum": "109dde1bac897ac19986ee97aaa71284c2b2710b829d5491a18e1f2a41b36c45",
+              "branch": "main",
+              "version": "7",
+              "receipts": "7",
+              "timeMs": "800000",
+              "remainingMs": "180000",
+              "herbs": "0",
+              "inProcess": "2",
+              "pills": "1",
+              "previous": "17b55412-15f0-4019-834b-1df19d892442",
+              "operation": "op:G07-6-推进-800000",
+              "harvested": "4",
+              "facts": 28,
+              "actions": [
+                "采青灵草",
+                "receive",
+                "按方开炉",
+                "consume",
+                "consume",
+                "receive",
+                "feed",
+                "记时"
+              ],
+              "materials": "9a3c8c9855be5e734e52127f99bfa88be7a26e3f2ad7d91d31f9f135240a3463"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          },
+          {
+            "label": "推进 980",
+            "db": {
+              "pointer": "a49c7220-4c72-4248-8e29-72f9c6e9a415",
+              "checksum": "e71ff9f7a7b770c24eba368b7ff14f54fe25cda99b33b8b3c84e245c2a8c367a",
+              "branch": "main",
+              "version": "8",
+              "receipts": "8",
+              "timeMs": "980000",
+              "remainingMs": "",
+              "herbs": "0",
+              "inProcess": "0",
+              "pills": "2",
+              "previous": "2ee4564c-c3e6-426b-ab9d-17298766730e",
+              "operation": "op:G07-7-推进-980000",
+              "harvested": "4",
+              "facts": 32,
+              "actions": [
+                "聚气丹入库",
+                "finish",
+                "finish",
+                "记时"
+              ],
+              "materials": "6b173bdeaea44ad29fa2e7ec5c1a3bdb3203880863b2f18d4a36fe5bb33248b1"
+            },
+            "geometry": {
+              "width": 1280,
+              "height": 800,
+              "clipped": []
+            },
+            "mode": "writer",
+            "status": "committed"
+          }
+        ],
+        "screenshots": [
+          "screens/attachment/1280-400.png",
+          "screens/attachment/1280-490-reload.png",
+          "screens/attachment/1280-490-reopen.png",
+          "screens/attachment/1280-580-reload.png",
+          "screens/attachment/1280-580-reopen.png",
+          "screens/attachment/1280-980.png"
+        ]
+      }
+    ],
+    "interrupted": {
+      "injected": "abort-at-index",
+      "pendingOperation": "op:G07-1-推进-580000",
+      "preserved": "1593a3f8-bd03-46ee-9d09-fef63da632e0",
+      "retried": {
+        "pointer": "cfebd4b0-4c7d-4c72-a7de-ecc444d94682",
+        "checksum": "6f89d426fca5dfba94c99ef7523344348384335b1166cb8590dd012947988d3e",
+        "branch": "main",
+        "version": "2",
+        "receipts": "2",
+        "timeMs": "580000",
+        "remainingMs": "",
+        "herbs": "0",
+        "inProcess": "0",
+        "pills": "1",
+        "previous": "1593a3f8-bd03-46ee-9d09-fef63da632e0",
+        "operation": "op:G07-1-推进-580000",
+        "harvested": "2",
+        "facts": 14,
+        "actions": [
+          "采青灵草",
+          "receive",
+          "采青灵草",
+          "receive",
+          "按方开炉",
+          "consume",
+          "consume",
+          "receive",
+          "feed",
+          "聚气丹入库",
+          "finish",
+          "finish",
+          "记时"
+        ],
+        "materials": "a8cfc62b1880e2c92bc98f1ec1b094fea29eabc6ede36f8d423fab585bec818f"
+      },
+      "corruptHeadPreserved": "cfebd4b0-4c7d-4c72-a7de-ecc444d94682",
+      "diagnostic": "档案暂不可读\n\nchecksum。未覆盖原档，请保留原始资料。\n\n重读本地档"
+    },
+    "errorCount": 0,
+    "entryModuleCount": 33
+  },
+  "classicBuild": {
+    "byteIdentical": true,
+    "files": 79,
+    "manifestSha256": "b7f2856667428b4d03faefc5f5832f0ae8f7a7060e59caeaec9a03eef1d7ab8c"
+  },
+  "screenshots": {
+    "screens/attachment/1280-400.png": "121920a4281d511f32576a0993a9838aa27cd6a50f044add81726012262f2c2d",
+    "screens/attachment/1280-490-reload.png": "fbe647175746563b17df8735589177432140b618399cdf1350716cadea3834df",
+    "screens/attachment/1280-490-reopen.png": "fbe647175746563b17df8735589177432140b618399cdf1350716cadea3834df",
+    "screens/attachment/1280-580-reload.png": "b7b2a106e2ed34098ec75c8ecff38681a5c65093e8199ff8a0a0e607726d0b01",
+    "screens/attachment/1280-580-reopen.png": "b7b2a106e2ed34098ec75c8ecff38681a5c65093e8199ff8a0a0e607726d0b01",
+    "screens/attachment/1280-980.png": "644a8660648575f607e53d4a1baac816895de16739a8ead50ad90211ffee12ac",
+    "screens/attachment/390-400.png": "e5fb457cfd16260518c3b454ee91e6110a7d3ecf7d7769aa20522f72694feeb2",
+    "screens/attachment/390-490-reload.png": "c59ba1fc9d60860e4f9b72a9f8da72c691939f9feba817ea533332f5516edc20",
+    "screens/attachment/390-490-reopen.png": "c59ba1fc9d60860e4f9b72a9f8da72c691939f9feba817ea533332f5516edc20",
+    "screens/attachment/390-580-reload.png": "62fac6c023268da2b1f7eae459b08ac94577478c8344b0aba7e190ec611415f2",
+    "screens/attachment/390-580-reopen.png": "62fac6c023268da2b1f7eae459b08ac94577478c8344b0aba7e190ec611415f2",
+    "screens/attachment/390-980.png": "9058460f79164773e7c3c879890fd5053dbb8023f951432e86a6c75d4f3a60b7"
+  }
+}

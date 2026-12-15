@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeWorld, draw, encodeWorld, ms, pieces, readProposal } from '../contracts'
+import { decodeWorld, draw, encodeWorld, ms, pieces, readProposal, sequence, type EventId } from '../contracts'
 import { accrue, advance, begin, field, quietWorld, resume, trial, type Domain } from './index'
 import { milestones, normalFacts, samples } from './expected'
 
@@ -11,6 +11,42 @@ function run(input: Trial, to = 600_000n, domain = field) {
   if (result.kind !== 'ready') throw Error('short trial unexpectedly paused')
   return result
 }
+
+describe.each(['整段', '预算暂停后 JSON 恢复', '切段后 JSON 继续'])('试验田被动号：%s', path => {
+  function harvest(event: EventId) {
+    const at = ms(5_000n), target = ms(150_000n)
+    const input: Trial = { ...trial(), pending: [{
+      event, at, stage: 3, sequence: sequence(0n), action: '加载',
+      participation: { kind: 'passive', reason: 'load' },
+    }] }
+    if (path === '整段') return advance(input, target, field, 100)
+    if (path === '预算暂停后 JSON 恢复') {
+      const first = advance(input, target, field, 1)
+      if (first.kind !== 'paused') throw Error('expected pause after passive load')
+      expect(first.checkpoint.draft.through).toEqual(at)
+      return resume(reload(first.checkpoint), field, 1)
+    }
+    const first = advance(input, at, field, 100)
+    if (first.kind !== 'ready') throw Error('expected a settled slice')
+    expect(first.proposal).toBeNull()
+    return advance(reload(first.draft), target, field, 100)
+  }
+
+  it('5 秒加载占用 event:收草1，150 秒收草必须拒绝重号', () => {
+    expect(() => harvest('event:收草1')).toThrow(/^duplicate event: event:收草1$/)
+  })
+
+  it('event:旁观 不入事实、不抽样、不重置参与，150 秒只收一株', () => {
+    const result = harvest('event:旁观')
+    if (result.kind !== 'ready') throw Error('expected the first harvest')
+    const { state, facts, cursor, attention } = result.draft
+    expect(state).toMatchObject({ harvested: pieces(1n), herbs: pieces(1n) })
+    expect(facts).toHaveLength(1)
+    expect(facts[0]).toMatchObject({ event: 'event:收草1', at: ms(150_000n), stage: 1 })
+    expect(cursor.random).toEqual(trial().cursor.random)
+    expect(attention.lastActive).toEqual(ms(0n))
+  })
+})
 
 describe('C1 专用田：同一段，只有一种结果', () => {
   it('五个临界点逐次恢复，交付能追到同刻核炉，原约到时才出丹', () => {
