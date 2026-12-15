@@ -1,0 +1,144 @@
+import { holdTowerFrontier, setBattleActive } from '../../../engine/combat/battleActivity';
+import { towerWorldLimit } from '../../../engine/combat/runRules';
+import { inkMedicine, type InkResult, type InkSetup, type TowerPlan } from '../../../engine/towerFusion';
+import type { useWorldStore as useGameStore } from '../../../store/worldStore';
+import { haul, opposite, spoils, type Haul } from './approach';
+
+type Session = ReturnType<typeof useGameStore.getState>;
+type Leg = { first: number; bouts: number; ticks: number; doses: number; loot?: Haul };
+type Control = { auto: boolean; hold: boolean };
+type Scene = Control & { setup: InkSetup; leg: Leg };
+type Running = Scene & { phase: 'running' };
+export type Stopped = Scene & {
+  phase: 'passing' | 'boss' | 'defeat';
+  result: InkResult;
+  reward: ReturnType<typeof spoils>;
+};
+type Blocked = Scene & { phase: 'blocked'; detail: string };
+export type TowerStep = Running | Stopped | Blocked;
+export type Decision = 'pass' | 'next' | 'retry' | 'adapt' | 'prepared';
+const firstLeg = (floor: number): Leg => ({ first: floor, bouts: 0, ticks: 0, doses: 0 });
+
+/** No section-wide transaction: each step owns one real duel. Object identity
+ * fences delayed animation frames, duplicate taps and retired React closures.
+ * Only the current controls and a recap survive the walk to the next wave. */
+export class TowerRun {
+  private step: TowerStep | null = null;
+  private readonly epoch: number;
+
+  constructor(private readonly read: () => Session) {
+    this.epoch = read().saveEpoch;
+  }
+
+  private issue(plan: TowerPlan, floor: number, leg: Leg, hold: boolean, flowing: boolean) {
+    const s = this.read();
+    if (s.saveEpoch !== this.epoch || s.saveStatus !== 'ready') return null;
+    const setup = s.beginInk(plan, floor, flowing ? 'flow' : this.step ? 'carry' : 'chosen');
+    if (!setup) return null;
+    const doses = flowing ? 0 : inkMedicine(s, floor).spent.length;
+    holdTowerFrontier(this, true);
+    setBattleActive(this, true);
+    const step: Running = {
+      phase: 'running', setup, auto: plan.auto, hold, leg: { ...leg, doses: leg.doses + doses },
+    };
+    this.step = step;
+    return step;
+  }
+
+  enter(plan: TowerPlan, floor: number) {
+    return this.step ? null : this.issue(plan, floor, firstLeg(floor), false, false);
+  }
+
+  launch(step: Running) {
+    return this.step === step && this.read().saveEpoch === this.epoch && this.read().launchInk(step.setup);
+  }
+
+  private block(step: TowerStep, detail: string): Blocked {
+    this.read().leaveInk(step.setup);
+    setBattleActive(this, false);
+    return this.step = { ...step, phase: 'blocked', detail };
+  }
+
+  settle(step: Running, result: InkResult, mode: Control): Stopped | Blocked | null {
+    if (step !== this.step) return null;
+    const before = this.read();
+    const { setup, leg } = step;
+    if (before.saveEpoch !== this.epoch || !before.settleInk(setup, result)) {
+      return this.block(step, '此战已散，未改战绩。');
+    }
+    const after = this.read();
+    if (after.saveStatus !== 'ready' || after.saveEpoch !== this.epoch) {
+      return this.block(step, '战果尚未存妥，先别离开。请到存档处查看。');
+    }
+    setBattleActive(this, false);
+    const limit = towerWorldLimit(after.ascensionCount > 0, after.immortalRank);
+    const end = setup.enemy.boss || setup.floor >= limit;
+    return this.step = {
+      setup, auto: mode.auto, hold: mode.hold, phase: !result.won ? 'defeat' : end ? 'boss' : 'passing',
+      result, reward: spoils(before, after),
+      leg: { ...leg, bouts: leg.bouts + 1, ticks: leg.ticks + result.ticks, loot: haul(before, after, leg.loot) },
+    };
+  }
+
+  advance(step: Stopped, choice: Decision): Running | Blocked | null {
+    if (step !== this.step || step.phase === 'passing' && choice !== 'pass' ||
+        step.phase === 'boss' && choice !== 'next' ||
+        step.phase === 'defeat' && (choice === 'pass' || choice === 'next')) return null;
+    const { setup, auto, hold } = step;
+    const current: TowerPlan = { form: setup.form, stance: setup.stance, auto };
+    const plan = choice === 'prepared' ? this.read().towerInk :
+      choice === 'adapt' ? opposite(current) : current;
+    const floor = step.phase === 'defeat' ? setup.floor : setup.floor + 1;
+    const leg = choice === 'next' ? firstLeg(floor) : step.leg;
+    return this.issue(plan, floor, leg, hold, choice === 'pass') ??
+      this.block(step, '前路有变，先回塔前整备。');
+  }
+
+  leave(step: TowerStep | null = this.step) {
+    if (!step || step !== this.step) return false;
+    this.step = null;
+    this.read().leaveInk(step.setup);
+    setBattleActive(this, false);
+    holdTowerFrontier(this, false);
+    return true;
+  }
+}
+
+export const PASS_MS = 920;
+
+/** A suspended tab contributes zero time. A slow foreground paint, however,
+ * is still time the player spent looking at the same page. Only this crossing
+ * can end; excess time never enters the next duel's simulation. */
+export class PassageClock {
+  private last: number | null = null;
+  private owner: number | 'space' | null = null;
+  elapsed = 0;
+
+  // The thumb that ran the previous fight can still be down. Accept the
+  // first contact *on the stop button*, not necessarily the primary pointer.
+  get held() { return this.owner !== null; }
+
+  press(id: number | 'space') {
+    if (this.held) return false;
+    this.owner = id;
+    this.freeze();
+    return true;
+  }
+
+  release(id?: number | 'space') {
+    if (!this.held || (id !== undefined && id !== this.owner)) return false;
+    this.owner = null;
+    return true;
+  }
+
+  freeze() { this.last = null; }
+
+  frame(now: number) {
+    if (this.held) return false;
+    if (this.last !== null) {
+      this.elapsed = Math.min(PASS_MS, this.elapsed + Math.max(0, now - this.last));
+    }
+    this.last = now;
+    return this.elapsed >= PASS_MS;
+  }
+}

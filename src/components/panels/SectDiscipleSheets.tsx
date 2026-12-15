@@ -46,7 +46,7 @@ import {
   sectTeachingUnlocked,
   teachableSectArts,
 } from '../../engine/sectTeachingEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { Disciple, DiscipleJob, SectRoot } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { DaoGate } from '../layout/SingularityEntry';

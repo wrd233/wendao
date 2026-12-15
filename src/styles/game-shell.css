@@ -85,10 +85,10 @@ body { min-height: 0; }
   border-color: #d3ad6778;
   background: linear-gradient(150deg, #222825, #171e25 48%, #141c23);
   box-shadow: 0 1.15rem 3rem #000b;
-  animation: sheet-appear .2s ease-out;
 }
 .ink-sheet::backdrop { background: #070c12ac; backdrop-filter: blur(3px); }
-.ink-sheet .ink-close { top: .55rem; right: .75rem; width: 2.35rem; height: 2.35rem; }
+.ink-dialog .ink-dialog-heading { min-height: 60px; padding-right: 4.2rem; }
+.ink-dialog .ink-close { top: 50%; right: .75rem; width: 44px; height: 44px; transform: translateY(-50%); font-size: 1.14rem; }
 .sheet-body { display: grid; gap: .8rem; }
 .sheet-body > p { color: var(--ink-soft); }
 .scene-intro-art {
@@ -138,6 +138,16 @@ body { min-height: 0; }
 }
 .scene-intro-step-copy span {
   font-size: .84rem; line-height: 1.48; color: #e6dac2;
+}
+.ink-sheet[data-sheet="combat:intro"] :is(.scene-intro-step-copy > span, .scene-guide-tips li) {
+  text-wrap: balance;
+}
+.ink-sheet[data-sheet="combat:intro"] .cue-action {
+  display: inline-block;
+  max-width: 100%;
+}
+@media (hover: none) and (pointer: coarse) {
+  .scene-guide-tips .scene-guide-keys { display: none; }
 }
 .scene-intro-step-num {
   font-style: normal; font-family: var(--font-display); font-size: .78rem;
@@ -213,14 +223,11 @@ body { min-height: 0; }
     border-radius: 1rem 1rem 0 0;
     border-bottom: 0;
   }
-  .ink-sheet .ink-dialog-heading { padding: 1rem 3.35rem .55rem 1rem; }
+  .ink-sheet .ink-dialog-heading { padding: 1rem 4.2rem .55rem 1rem; }
   .ink-sheet .ink-dialog-heading::before { content: ''; position: absolute; top: .3rem; left: calc(50% - 1rem); width: 2rem; height: 3px; border-radius: .2rem; background: #ae987d75; }
   .ink-sheet .ink-dialog-body { padding: .8rem .8rem calc(.85rem + env(safe-area-inset-bottom)); }
   .ink-sheet .ink-dialog-heading h2 { font-size: 1.18rem; }
   .tile-grid { --tile-width: 4.75rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .ink-sheet { animation: none; }
 }
 
 .scene-tool-row { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .35rem; }
@@ -3688,6 +3695,75 @@ body { min-height: 0; }
   overflow: clip;
 }
 
+/* The opening and the finished scene use the same painting. A cold chunk
+   should not turn the stage into a second row or hide the way back. */
+.scene-opening {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 55% 60%, #244044, #0b121c 80%);
+}
+.v5-shell .scene-topbar :is(.scene-back-btn, .scene-info-btn) { min-height: 44px; min-width: 44px; }
+.panel-loading:not(.ink-panel) {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+  padding: .7rem 2.5rem;
+  font: 500 1rem/1.6 var(--font-display);
+  letter-spacing: .15em;
+  text-shadow: 0 1px 5px #000;
+  background: linear-gradient(90deg, transparent, #0b141cf0 24% 76%, transparent);
+  pointer-events: none;
+}
+
+/* Animate only fresh surfaces. Never key the live stage to the floor or
+   wait for animationend to navigate, close a dialog, or accept input. */
+@media (prefers-reduced-motion: no-preference) {
+  .v5-shell { --ink-ease: cubic-bezier(.19,.74,.26,1); }
+  .v5-stage > :is(.hub-mountain,.game-scene,.scene-opening), .ink-enter {
+    animation: ink-arrive 200ms var(--ink-ease);
+  }
+  .scene-art-bg.ink-painted { animation: ink-wash 200ms var(--ink-ease); }
+  .panel-loading:not(.ink-panel) { animation: ink-wash 160ms ease-out 100ms backwards; }
+  .ink-dialog[open] {
+    --ink-rise: 7px;
+    animation: ink-arrive 190ms var(--ink-ease);
+  }
+  @media (max-width: 44rem) {
+    .ink-sheet[open] { --ink-rise: 12px; }
+  }
+
+  /* A persistent wash outlives the native dialog on dismissal and reverses
+     if a second sheet opens. No stale controls or captured canvas underneath. */
+  @supports selector(:has(*)) {
+    .v5-shell .ink-dialog::backdrop { background: transparent; backdrop-filter: none; }
+    .v5-shell::after {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      z-index: 1000;
+      inset: -6px;
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(5px);
+      background: radial-gradient(ellipse at 50% 42%, #06121791, #060b13c2);
+      backdrop-filter: blur(3px);
+      transition: opacity 180ms var(--ink-ease), transform 180ms var(--ink-ease), visibility 0s 180ms;
+    }
+    .v5-shell:has(.ink-dialog[open])::after {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition-delay: 0s;
+    }
+  }
+}
+@keyframes ink-arrive { from { opacity: .48; translate: 0 var(--ink-rise, 4px); } }
+@keyframes ink-wash { from { opacity: 0; } }
+
 /* --- 1. 水墨仙山全景主页（Hub） --- */
 .hub-mountain {
   position: relative;
@@ -4045,7 +4121,6 @@ body { min-height: 0; }
   box-shadow: 0 .35rem 1.25rem rgba(0, 0, 0, .52);
   white-space: nowrap;
   cursor: pointer;
-  animation: hub-cloud-reveal .45s ease-out both;
   transition: transform .18s ease, border-color .18s ease, background-color .18s ease, box-shadow .18s ease;
 }
 
@@ -4100,10 +4175,6 @@ body { min-height: 0; }
   box-shadow: 0 0 .55rem #f5cd74;
 }
 
-@keyframes hub-cloud-reveal {
-  from { opacity: 0; filter: blur(4px); }
-  to { opacity: 1; filter: blur(0); }
-}
 
 /* 底部居中：极轻巧单句主线玉签 */
 .hub-quest-dock {

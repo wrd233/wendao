@@ -1,0 +1,162 @@
+/* The same ink paper stays under the result. Never create a second field or
+   animate layout: the paint clock is independent of the inter-wave wash. */
+.tf-rhythm {
+  position:absolute; bottom:.1rem; right:50%; transform:translateX(50%); width:5.6rem; height:.55rem;
+  color:#8bb1a7; pointer-events:none; opacity:.58;
+}
+.vt-stances button[aria-pressed=true] .tf-rhythm { color:#dac388; opacity:1; }
+.vt-stances button[aria-pressed=true] .tf-rhythm circle {
+  transform-box:fill-box; transform-origin:center;
+  animation:tf-beat 340ms ease-out backwards;
+}
+@keyframes tf-beat { from { transform:scale(.4); opacity:.4; } 55% { transform:scale(1.35); } }
+.tf-outfit { display:grid; justify-items:center; gap:.65rem; }
+.tf-outfit .vt-discipline { width:100%; max-width:34rem; }
+.tf-outfit .vt-discipline button {
+  display:flex; align-items:center; justify-content:center; min-width:44px; cursor:pointer;
+}
+.tf-outfit .vt-stances button { flex-direction:column; padding-bottom:.82rem; }
+.vt-gate .vt-stances button { padding-bottom:.78rem; }
+@container vt-gate (max-height:535px) {
+  .vt-gate .vt-stances button { padding-bottom:.21rem; }
+  .vt-gate .tf-rhythm { display:none; }
+}
+
+.tf-crossing, .tf-still {
+  position:absolute; inset:0; z-index:5; isolation:isolate; display:grid; place-items:center;
+  text-align:center; -webkit-tap-highlight-color:transparent; overflow:hidden; color:#f5ebd2;
+}
+.tf-crossing { background:linear-gradient(180deg,transparent,#07161930 50%,#08222738); touch-action:none; }
+.tf-crossing::before, .tf-crossing::after, .tf-tidings {
+  animation-duration:var(--ink-duration); animation-fill-mode:both; animation-timing-function:linear;
+}
+.tf-crossing[data-rest]::before, .tf-crossing[data-rest]::after,
+.tf-crossing[data-rest] .tf-tidings { animation-play-state:paused; }
+.tf-crossing::before, .tf-crossing::after {
+  content:""; pointer-events:none; position:absolute; inset:-12% -20%; z-index:-1;
+  background:
+    radial-gradient(ellipse 30% 8% at 53% 40%,#a0ded052,transparent),
+    radial-gradient(ellipse 48% 15% at 46% 48%,#b7ddd14d,transparent),
+    radial-gradient(ellipse 34% 11% at 62% 58%,#689f9d66,transparent),
+    radial-gradient(ellipse 64% 9% at 35% 63%,#80bcb632,transparent);
+  animation-name:tf-mist;
+}
+.tf-crossing::after { animation-name:tf-wash; }
+@keyframes tf-mist {
+  0% { transform:translate3d(-50%,24%,0) rotate(-5deg); opacity:0; }
+  34% { opacity:.85; }
+  88% { opacity:.8; }
+  100% { transform:translate3d(50%,-16%,0) rotate(-5deg); opacity:0; }
+}
+@keyframes tf-wash {
+  0% { transform:translate3d(40%,32%,0); opacity:0; }
+  60% { opacity:.5; }
+  86% { opacity:1; }
+  100% { transform:translate3d(-30%,-28%,0); opacity:0; }
+}
+.tf-tidings {
+  width:min(100%,40rem); padding:1.5rem 1rem; display:grid; justify-items:center; gap:.35rem;
+  background:radial-gradient(ellipse,#041515ed 18%,#092324a6 47%,transparent 72%);
+  text-shadow:0 1px 4px #001214,0 3px 14px #001112;
+  animation-name:tf-tidings;
+}
+@keyframes tf-tidings {
+  0% { opacity:.1; transform:translateY(.5rem) scale(.98); }
+  16%,80% { opacity:1; transform:translateY(0) scale(1); }
+  100% { opacity:0; transform:translateY(-.45rem) scale(1.025); }
+}
+.tf-tidings h3, .tf-stanza h3 {
+  font:700 clamp(1.7rem,4.1cqw,2.5rem)/1.4 var(--font-display);
+  color:#ffe5a2; text-indent:.12em; letter-spacing:.12em;
+}
+.tf-tidings p { font-size:clamp(.92rem,2.1cqw,1.08rem); color:#ffedc5; line-height:1.5; }
+.tf-tidings span { font-size:.95rem; color:#abe9d0; letter-spacing:.06em; }
+.tf-thread { display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.3rem 0; }
+.tf-thread::before, .tf-thread::after {
+  content:""; height:1px; width:clamp(32px,13cqw,102px); background:linear-gradient(90deg,transparent,#e9c781b5);
+}
+.tf-thread::after { transform:rotate(180deg); }
+.tf-thread i {
+  width:.45rem; height:.45rem; border:1px solid #f7ce8299; transform:rotate(45deg); background:#07181a;
+}
+.tf-thread i:last-child { width:.63rem; height:.63rem; box-shadow:0 0 0 2px #e5c6853d; }
+.tf-thread i[data-lit=true] { background:#ffdf93; box-shadow:0 0 7px #edc96f99; }
+.tf-stop, .tf-still button {
+  display:inline-flex; justify-content:center; align-items:center; gap:.34rem;
+  min-height:44px; min-width:44px; cursor:pointer; touch-action:manipulation; line-height:1.35;
+}
+.tf-stop {
+  position:absolute; right:4%; top:54px; padding:.35rem 1.2rem;
+  user-select:none; -webkit-touch-callout:none;
+  background:#0b1c1fd4; color:#d0dfcf; border:1px solid #cbdfca5c; border-radius:2rem;
+}
+.vt-stage[data-tower-flow]:not([data-tower-flow=running]) .ti-health button { visibility:hidden; }
+.tf-still {
+  background:radial-gradient(ellipse,#03131677,#030e10a3 74%,#02171955);
+  animation:tf-quiet 220ms ease-out;
+}
+@keyframes tf-quiet { from { opacity:0; } }
+.tf-stop:active { color:#ffe6b2; border-color:#ead094; background:#1c3633; }
+.tf-still .tf-result, .tf-message {
+  width:min(calc(100% - 1.4rem),32rem); height:auto; max-height:calc(100% - 1.4rem);
+  min-height:0; align-self:center; gap:clamp(.32rem,2.2cqh,1.2rem);
+  display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center;
+  padding:clamp(.6rem,4cqh,2rem) clamp(.4rem,3.5cqw,1.6rem) clamp(.4rem,2.5cqh,1.25rem);
+  color:#e1e1cf; border:1px solid #c9ac665e; border-radius:.44rem;
+  background:
+    linear-gradient(90deg,transparent,#caab6652,transparent) top 8px center / 90% 1px no-repeat,
+    linear-gradient(90deg,transparent,#caab6652,transparent) bottom 8px center / 90% 1px no-repeat,
+    radial-gradient(ellipse at 50% 0,#253632a6,transparent 68%),
+    linear-gradient(150deg,#0b2223f5,#101c1eeb 60%,#0b171be8);
+  box-shadow:0 18px 86px #001215bd,inset 0 0 0 4px #020e1066;
+}
+.tf-stanza {
+  width:100%; overflow:auto; overscroll-behavior:contain; line-height:1.55;
+  display:flex; flex-direction:column; align-items:center; gap:clamp(.2rem,1.2cqh,.7rem);
+}
+.tf-stanza > * { flex:none; }
+.tf-kicker { color:#b6cdbf; font-size:.93rem; letter-spacing:.15em; }
+.tf-stanza h3 { font-size:clamp(1.52rem,3.4cqw,2.2rem); }
+.tf-still [data-outcome=loss] h3 { color:#ffdab5; }
+.tf-feat { font-size:.91rem; color:#b5e5d1; }
+.tf-gains { display:flex; justify-content:center; flex-wrap:wrap; gap:.12rem .88rem; color:#f9e3b2; }
+.tf-gains span { white-space:nowrap; }
+.tf-discovery { border-block:1px solid #c3a36538; color:#f9d796; padding:0 .92rem; }
+.tf-advice { text-wrap:balance; max-width:22rem; color:#eee5ce; }
+.tf-actions { display:grid; gap:.52rem; justify-items:center; width:100%; }
+.tf-actions p { font-size:.84rem; color:#dac79e; }
+.tf-primary {
+  flex-direction:column; width:min(calc(100% - 1rem),20rem);
+  border:1px solid #ffdf9a; outline:1px solid #bc9b5b65; outline-offset:2px;
+  border-radius:.4rem; padding:.56rem .7rem; text-indent:.08em; letter-spacing:.08em;
+  color:#221909; background:linear-gradient(105deg,#d6a75a,#f9e1aa 48%,#d7a751);
+  font:700 1.08rem/1.25 var(--font-display);
+}
+.tf-primary small { font:500 .82rem/1.3 var(--font-ui); color:#473318; letter-spacing:.05em; }
+.tf-choices { display:flex; flex-wrap:wrap; justify-content:space-evenly; width:100%; }
+.tf-choices button { color:#c6d9cd; padding:0 .44rem; font-size:.94rem; }
+.tf-choices [data-guide] { color:#9fe3ce; }
+@media (hover:hover) {
+  .tf-choices button:hover,.tf-discovery:hover,.tf-stop:hover { color:#fff0bb; }
+  .tf-primary:hover { filter:brightness(1.08); }
+}
+@container ink-stage (max-width:355px) {
+  .tf-choices button { padding:0 .21rem; font-size:.84rem; }
+  .tf-choices svg { display:none; }
+  .tf-stanza h3 { font-size:1.34rem; }
+}
+@container ink-stage (max-height:410px) {
+  .tf-still .tf-result {
+    width:min(96%,49rem); grid-template-rows:minmax(0,1fr); grid-template-columns:1.1fr 1fr; align-items:center;
+    padding:.84rem .66rem; gap:.5rem;
+  }
+  .tf-stanza { max-height:100%; gap:.22rem; font-size:.88rem; }
+  .tf-stanza h3 { font-size:1.28rem; }
+  .tf-actions { gap:.22rem; }
+  .tf-choices button { font-size:.84rem; padding-inline:.27rem; }
+  .tf-choices svg { display:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .tf-crossing::before, .tf-crossing::after { display:none; }
+  .tf-still, .tf-tidings, .vt-stances button[aria-pressed=true] .tf-rhythm circle { animation:none; }
+}

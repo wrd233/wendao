@@ -16,8 +16,11 @@ export type View = ReturnType<typeof projection>
 
 export function layout(width: number, height: number) {
   const view = projection(height > width)
-  const meters = Math.min(44, height * .1)
-  const controls = Math.min(width < 620 && height > 370 ? 100 : 80, height * .2)
+  // The two thumbs own the bottom apron, not the playable rectangle.
+  const meters = Math.min(height <= 370 ? 52 : 72, height * .21)
+  const apron = height <= 370 && width >= 550 ? 76
+    : height <= 460 && width < 550 ? 118 : width < 620 ? 144 : 112
+  const controls = Math.min(apron, height * .37)
   const field = height - meters - controls
   const scale = Math.min(width / view.width, field / view.height)
   const left = (width - view.width * scale) / 2

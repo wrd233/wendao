@@ -7,7 +7,7 @@ import { ABYSS_START } from '../../data/abyss';
 import { CORE_RETENTION, keepsAscendedSect, UPPER_START_STONES, ascensionReward, canStartAscension, immortalTalentCost, inheritanceLabel,
   validEpochInheritance } from '../../engine/ascensionEngine';
 import { breakthroughGates } from '../../engine/tribulationEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { EpochInheritance } from '../../types/longLife';
 import { formatNumber } from '../../utils/format';
 import { GateProgress } from '../layout/GoalCompass';

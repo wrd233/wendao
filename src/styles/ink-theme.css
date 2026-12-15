@@ -880,5 +880,4 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
 .run-choice-heading { display: flex; align-self: stretch; justify-content: space-between; align-items: baseline; gap: .35rem; }
 .run-choice .auto-boon-seal { color: var(--ink-jade); font-size: .68rem; white-space: nowrap; }
 
-.save-busy { display:grid; min-height:100dvh; place-content:center; justify-items:center; gap:1rem; color:#efd8a0; background:radial-gradient(#213132,#090d16); }
 .save-warning { position:fixed; top:calc(env(safe-area-inset-top) + 3.5rem); left:50%; transform:translateX(-50%); z-index:80; background:#542724; color:#fff; padding:.5rem; white-space:nowrap; }

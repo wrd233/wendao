@@ -75,6 +75,7 @@ export function SceneIntroSheet({ scene, firstVisit = false, onClose }: {
               {lore.tips.map((tip) => (
                 <li key={tip}><CueText text={tip} /></li>
               ))}
+              {lore.keyboard && <li className="scene-guide-keys">{lore.keyboard}</li>}
             </ul>
           </section>
           <button type="button" className="ink-primary scene-intro-enter" onClick={onClose}>收卷</button>

@@ -10,6 +10,7 @@ export interface SceneLore {
   role: string;
   steps: readonly [LoreStep, LoreStep, LoreStep];
   tips: readonly string[];
+  keyboard?: string;
 }
 
 export const SCENE_LORE: Record<SceneIntroId, SceneLore> = {
@@ -30,17 +31,18 @@ export const SCENE_LORE: Record<SceneIntroId, SceneLore> = {
   combat: {
     name: '锁妖塔',
     verse: '一盏孤灯照千层，故敌还在水中央。',
-    role: '选兵形、定一式，过五层遇一位妖王。新关亲历，破关后另派镇妖，不误登塔。',
+    role: '五层一段，斩王再歇。每破一层便记下。',
     steps: [
-      ['sword', '登塔：在「甲」「乙」之间择一，点【进入锁妖塔】。可托神识，也可随时接手。'],
-      ['spark', '迎敌：拖动御风，红弧将合时极闪，白尖临身时化解。留住神通，等妖王蓄势再断法。'],
-      ['shield', '破关：点【拓印】让闭关沿途扫荡。第十层起得首破秘宝，可回【镇妖碑】细看。'],
+      ['sword', '登塔：选兵形、定甲乙，点【进入锁妖塔】。'],
+      ['spark', '迎敌：红弧将合时极闪，白尖临身时化解。'],
+      ['shield', '破关：五层开镇妖、探幽，十层得换命签。'],
     ],
     tips: [
-      '失手不必重走。换一式或去【备战】换器备丹，再见同一位旧敌。',
-      '破第五层，去【镇妖】驻守，入【探幽】寻潭中异象。入【幻境】可抽机缘签，梦中所得不带出塔。',
-      '键盘以方向键或 WASD 御风，Shift 极闪，E 化解，Q 战技，R 神通。',
+      '轻推左下摇杆接手，点【交给神识】可托管。',
+      '败了可换式再战。战备丹只护当层，连战不续丹。',
+      '【幻境】可抽机缘签，梦中所得不带出塔。',
     ],
+    keyboard: '方向键或 WASD 移步，Shift 极闪，E 化解，Q 战技，R 神通。',
   },
   cave: {
     name: '五方洞府',
@@ -226,9 +228,7 @@ export const SCENE_LORE: Record<SceneIntroId, SceneLore> = {
   },
 };
 
-export function isSceneIntroId(id: unknown): id is SceneIntroId {
-  return typeof id === 'string' && Object.hasOwn(SCENE_LORE, id);
-}
+export { isSceneIntroId } from './systems';
 
 export const REALM_VERSES = [
   '寒山有灯，气从一息始。', '归息如川，百脉将明。', '问道先立身，身立如松。', '台成寸许，天气自来。',

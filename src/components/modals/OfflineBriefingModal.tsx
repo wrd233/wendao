@@ -7,7 +7,7 @@ import { HERB_MAP } from '../../data/herbs';
 import { CHEST_FOCUS } from '../../data/longevity';
 import { PILL_MAP } from '../../data/pills';
 import { totalLongevityChests } from '../../engine/glossaryEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { ChestFocus, OfflineSummary, SystemId } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkSheet } from './InkSheet';
@@ -17,11 +17,6 @@ function highlightTone(label: string): 'gold' | 'jade' | 'violet' | 'teal' {
   if (label.includes('剑意')) return 'jade';
   if (label.includes('星辉') || label.includes('传讯')) return 'violet';
   return 'teal';
-}
-
-export function isQuietReturn(summary: OfflineSummary | null) {
-  return summary?.diagnosis.primaryAction.kind === 'steady_claim' && !summary.longevityChestsGained &&
-    !summary.diagnosis.highlights.length && !summary.refining;
 }
 
 export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {

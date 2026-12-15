@@ -3,11 +3,52 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1014" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>问鼎长生录 · 暗黑水墨修仙放置</title>
+    <style>
+      html, body { margin: 0; background-color: #0e1014; color-scheme: dark; }
+      .save-busy {
+        display: grid; min-height: 100vh; min-height: 100dvh; place-content: center; justify-items: center;
+        padding: 0 1.25rem; color: #efd8a0; text-align: center; background: radial-gradient(#213132,#090d16);
+      }
+      .save-busy h1 { margin: 0; font-size: 1.5rem; }
+      .save-busy p { margin: 1rem 0 1.5rem; line-height: 1.75; color: #cedbd4; }
+      .save-busy button {
+        min-height: 48px; padding: 0 1.4rem; background: #efd8a0; color: #182426;
+        border: 0; border-radius: .4rem; cursor: pointer; font: inherit;
+      }
+      #ink-boot {
+        position: fixed; inset: 0; z-index: 10000; pointer-events: none;
+        display: grid; justify-items: center; align-content: center; gap: 1.3rem;
+        background: radial-gradient(ellipse at 50% 41%, #193238, transparent 54%), #0e1014;
+        color: #ead4a3; font: 500 clamp(1.35rem, 4vw, 2rem)/1.6 'Noto Serif SC', 'Songti SC', serif;
+        letter-spacing: .34em; text-indent: .34em;
+      }
+      #ink-boot svg { width: min(62vw, 18rem); height: auto; }
+      #ink-boot circle { animation: moon-breath 2.4s ease-in-out infinite alternate; }
+      @keyframes moon-breath { to { opacity: .56; } }
+      #root:not(:empty) + #ink-boot {
+        opacity: 0; visibility: hidden;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #ink-boot circle { animation: none; }
+      }
+    </style>
   </head>
   <body class="bg-[#0e1014] text-[#eae3d2] antialiased selection:bg-[#e5b95c]/30 selection:text-[#f8e7b8]">
     <div id="root"></div>
+    <div id="ink-boot" role="status" aria-label="仙山开卷">
+      <svg viewBox="0 0 300 92" aria-hidden="true">
+        <circle cx="165" cy="31" r="22" fill="#f2d293" />
+        <path fill="#53706a" d="M6 77 51 58 82 65 114 41 138 47 159 32 193 56 207 54 271 79Z" />
+        <path fill="#26474a" d="M0 77 48 70 98 44 147 67 185 55 206 39 250 61 300 76Z" />
+        <path fill="#12252b" d="M6 79 48 72 79 55 128 77 184 68 219 54 270 73 297 80Z" />
+        <path fill="none" stroke="#93bcae" stroke-linecap="round" d="M51 80h166m-92 5h126m-155 5h57" />
+      </svg>
+      问鼎长生录
+      <noscript>请开启 JavaScript 后再入仙山。</noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -1,19 +1,18 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { Sparkles } from 'lucide-react';
+import { ControlDeck, Skill } from '../towerControls/ControlDeck';
+import { bindSteering } from '../towerControls/stick';
 import { arenaView } from '../../engine/combat/arenaView';
 import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm';
 import { encounterLock, openingBoonCount } from '../../engine/combat/runRules';
+import type { Vec2 } from '../../types/combat';
 import type { TowerReport } from '../../engine/combat/CombatEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { DreamFan, BoonFace } from './DreamArts';
 import { dreamFinds, dreamRun, type DreamVision } from './dreamRun';
 import './dream.css';
 
 interface Props { suspended: boolean; onLeave: () => void }
-
-const directions: Record<string, string> = {
-  KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
-  KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right',
-};
 
 export default function TowerDream(props: Props) {
   const epoch = useGameStore(s => s.saveEpoch);
@@ -23,7 +22,7 @@ export default function TowerDream(props: Props) {
 function DreamStage({ suspended, onLeave }: Props) {
   const [snapshot] = useState(() => useGameStore.getState());
   const [form] = useState(() => COMBAT_FORMS[resolveCombatForm(snapshot).id].name);
-  const [vision, setVision] = useState<DreamVision>();
+  const [vision, setVision] = useState<DreamVision & { body?: Vec2 }>();
   const [report, setReport] = useState<TowerReport>();
   const [latest, setLatest] = useState(1);
   const [popup, setPopup] = useState<'book' | 'visit' | null>(null);
@@ -31,7 +30,9 @@ function DreamStage({ suspended, onLeave }: Props) {
   const host = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const run = useRef<ReturnType<typeof dreamRun> | null>(null);
-  const pressed = useRef(new Set<string>());
+  const stick = useRef<HTMLButtonElement>(null);
+  const steering = useRef<ReturnType<typeof bindSteering> | null>(null);
+  const mouse = useRef<number | null>(null);
   const shaking = useGameStore(s => s.screenShakeEnabled);
   const hud = vision?.hud;
   const playing = hud?.running && !hud.pausedForBoon && !popup;
@@ -41,10 +42,13 @@ function DreamStage({ suspended, onLeave }: Props) {
 
   useLayoutEffect(() => {
     if (!canvas.current) return;
-    const game = dreamRun(canvas.current, snapshot, setVision, setReport);
+    const game = dreamRun(canvas.current, snapshot, next => {
+      // Sample at the HUD cadence, not on every frame or during a later render.
+      setVision({ ...next, body: run.current?.engine.playerInView });
+    }, setReport);
     run.current = game;
     setLatest(game.latest);
-    const blur = () => { pressed.current.clear(); game.engine.setSuspended(true); setAway(true); };
+    const blur = () => { game.engine.setSuspended(true); setAway(true); };
     const focus = () => setAway(document.hidden);
     const visibility = () => document.hidden ? blur() : focus();
     window.addEventListener('blur', blur);
@@ -60,12 +64,37 @@ function DreamStage({ suspended, onLeave }: Props) {
   }, [snapshot]);
   useLayoutEffect(() => { run.current?.engine.setScreenShakeEnabled(shaking); }, [shaking]);
   useLayoutEffect(() => { run.current?.engine.setSuspended(paused); }, [paused]);
+
+  // Use the engine's own portrait transform. Handing over must not reset the
+  // held contact on React's next HUD update or it would take two drags to move.
+  const autoPilot = useRef(false);
+  useLayoutEffect(() => { autoPilot.current = auto; }, [auto]);
+  useLayoutEffect(() => {
+    const engine = run.current?.engine, button = stick.current;
+    if (!engine || !button || paused || !playing) return;
+    const hands = bindSteering(button, {
+      blocked: () => !engine.isFighting() || document.hidden || !!document.querySelector('dialog[open]'),
+      move(x, y, source) {
+        if (x || y) {
+          releaseMouse();
+          takeControl();
+        }
+        if (source === 'stick') engine.steerStick(x, y);
+        else engine.steerFromView(x, y);
+      },
+    });
+    steering.current = hands;
+    return () => {
+      hands.destroy();
+      releaseMouse();
+      steering.current = null;
+    };
+  }, [playing, paused]);
   const surface = playing ? 'live' : popup ?? (hud?.pausedForBoon
     ? hud.encounter?.id ?? hud.pendingBoonChoices.map(({ id }) => id).join(':')
     : report ? 'end' : 'gate');
   useLayoutEffect(() => {
     if (suspended || away) return;
-    pressed.current.clear();
     run.current?.engine.setCursorTarget(null);
     const next = host.current?.querySelector<HTMLElement>('[data-dream-focus]:not(:disabled)');
     next?.focus({ preventScroll: true });
@@ -76,9 +105,18 @@ function DreamStage({ suspended, onLeave }: Props) {
     setReport(undefined);
     run.current.start(wave);
   }
+  function takeControl() {
+    if (autoPilot.current) {
+      autoPilot.current = false;
+      run.current?.engine.setControlMode('manual_kite');
+    }
+  }
   function toggleMode() {
-    pressed.current.clear();
-    run.current?.engine.setControlMode(auto ? 'manual_kite' : 'auto_pilot');
+    if (paused) return;
+    steering.current?.release();
+    releaseMouse();
+    autoPilot.current = !autoPilot.current;
+    run.current?.engine.setControlMode(autoPilot.current ? 'auto_pilot' : 'manual_kite');
     if (playing) canvas.current?.focus({ preventScroll: true });
   }
   function pickEvent(wave: number, n: 0 | 1 | null) {
@@ -87,31 +125,29 @@ function DreamStage({ suspended, onLeave }: Props) {
     run.current?.engine.pickTowerEvent(wave, n);
     setPopup(null);
   }
-  function stopSteering() {
-    pressed.current.clear();
+  function releaseMouse(event?: PointerEvent<HTMLCanvasElement>) {
+    const id = mouse.current;
+    if (id === null || (event && event.pointerId !== id)) return;
+    mouse.current = null;
+    if (canvas.current?.hasPointerCapture(id)) canvas.current.releasePointerCapture(id);
     run.current?.engine.setCursorTarget(null);
   }
   function point(event: PointerEvent<HTMLCanvasElement>) {
-    if (!playing || paused || !event.isPrimary || (!event.buttons && event.type === 'pointermove')) return;
+    if (!playing || paused || !event.isPrimary || event.pointerType === 'touch') return;
     const field = event.currentTarget;
     if (event.type === 'pointerdown') {
-      if (auto) toggleMode();
+      if (event.button !== 0) return;
+      steering.current?.release();
+      takeControl();
       field.focus({ preventScroll: true });
+      mouse.current = event.pointerId;
       field.setPointerCapture(event.pointerId);
     }
+    if (mouse.current !== event.pointerId || !(event.buttons & 1)) return;
     const rect = field.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const view = arenaView(rect.height > rect.width);
     run.current?.engine.setCursorTarget(view.unproject((event.clientX - rect.left) / rect.width, (event.clientY - rect.top) / rect.height));
-  }
-  function steer(event: KeyboardEvent<HTMLCanvasElement>) {
-    if (!playing || paused || !directions[event.code] || event.ctrlKey || event.altKey || event.metaKey) return;
-    event.preventDefault();
-    if (event.type === 'keydown') {
-      if (auto) toggleMode();
-      pressed.current.add(event.code);
-    } else pressed.current.delete(event.code);
-    const keys = new Set([...pressed.current].map(code => directions[code]));
-    run.current?.engine.steerFromView(Number(keys.has('right')) - Number(keys.has('left')), Number(keys.has('down')) - Number(keys.has('up')));
   }
   function shortcut(event: KeyboardEvent<HTMLElement>) {
     if (suspended || away || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
@@ -138,30 +174,31 @@ function DreamStage({ suspended, onLeave }: Props) {
   const hold = <button type="button" onClick={toggleMode}>{auto ? takeOver : '交给神识'}</button>;
   const stop = <button type="button" onClick={() => run.current?.engine.stopRun()}>收招</button>;
 
-  return <section data-tower-dream data-dream-view={surface} ref={host} aria-label="幻境试炼" onKeyDown={shortcut}>
+  const body = playing ? vision?.body : undefined;
+  return <section className="ink-enter" data-tower-dream data-dream-view={surface} ref={host}
+    data-control={playing ? auto ? 'auto' : 'manual' : undefined}
+    data-player-x={body?.x.toFixed(4)} data-player-y={body?.y.toFixed(4)}
+    aria-label="幻境试炼" onKeyDown={shortcut}>
     {playing && hud && <div className="dream-head">
       <span>第 {hud.wave} 层</span>
       <strong>{hud.boss ? `${hud.boss.name} ${hud.boss.health}%${hud.boss.enraged ? ' · 暴走' : ''}` :
         `斩妖 ${hud.kills} · ${hud.activeBoons.at(-1)?.name ?? form}`}</strong>
       <span>气血 {hud.playerHp}/{hud.playerMaxHp}</span>
+      {stop}
     </div>}
     <div className="dream-field">
-      <canvas ref={canvas} aria-label="幻境斗法，拖动或用方向键走位，按 R 放神通" data-dream-focus={playing || undefined}
+      <canvas ref={canvas} aria-label="幻境斗法，轻推左下摇杆、方向键或按住鼠标走位，按 R 放神通" data-dream-focus={playing || undefined}
         tabIndex={playing ? 0 : -1} aria-hidden={!playing} onPointerDown={point} onPointerMove={point}
-        onLostPointerCapture={stopSteering} onPointerCancel={stopSteering} onBlur={stopSteering} onKeyDown={steer} onKeyUp={steer} />
+        onPointerUp={releaseMouse} onLostPointerCapture={releaseMouse} onPointerCancel={releaseMouse}
+        onContextMenu={e => e.preventDefault()} onBlur={() => releaseMouse()} />
       {playing && offer && <button className="dream-event" onClick={() => setPopup('visit')}>奇遇 · {offer.event.name}</button>}
     </div>
-    {playing && hud && <div className="dream-controls">
-      <span className="dream-cue">
-        <span>{auto ? '神识代战 · 拖动接手' : '拖动走位 · 蓄满后点神通'}</span>
-        <span>{auto ? '神识代战 · 按方向键接手' : '拖动或方向键走位 · R 放神通'}</span>
-      </span>
-      {stop}
-      <button onClick={() => setPopup('book')}>梦签 {hud.activeBoons.length}</button>
-      {hold}
-      <button className="dream-gold" onClick={() => run.current?.engine.castUltimate()}
-        disabled={hud.ultimateCharge < 100} aria-keyshortcuts="R Space">神通 {hud.ultimateCharge}%</button>
-    </div>}
+    {playing && hud && <ControlDeck dream stick={stick} auto={auto} toggle={toggleMode} stopped={paused}>
+      <Skill kind="book" count={hud.activeBoons.length} label="梦签" name={'梦签 ' + hud.activeBoons.length}
+        action={() => setPopup('book')} />
+      <Skill kind="art" label="神通" name={'老祖神通 ' + hud.ultimateCharge + '%'} hotkey="R Space" icon={Sparkles}
+        charge={hud.ultimateCharge} disabled={hud.ultimateCharge < 100} action={() => run.current?.engine.castUltimate()} />
+    </ControlDeck>}
     {!playing && <div className="dream-veil" data-local-scroll>
       {!hud?.running && !report && <div className="dream-intro">
         <DreamFan />

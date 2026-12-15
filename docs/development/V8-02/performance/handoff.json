@@ -1,0 +1,360 @@
+{
+  "note": "Isolated production HTML probe; before is the staged candidate with overlapping boot fade. After removes ONLY 2 CSS transition declarations, retaining the 200 ms scene arrival. Same perf.mjs; 2 paired passes with reversed order. See samples.json for the official benchmark.",
+  "started": "2026-12-15T11:16:12.060Z",
+  "environment": {
+    "playwright": "1.62.1",
+    "chromium": "158.0.8127.0"
+  },
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "mbps": 10,
+      "latency": 40,
+      "cpu": 1
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "mbps": 4,
+      "latency": 100,
+      "cpu": 2
+    }
+  ],
+  "fullBalance": {
+    "before/desktop": {
+      "transfer": 975337,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 100,
+      "lcp": 1322,
+      "ready": 1109,
+      "artwork": 1234.5
+    },
+    "before/phone": {
+      "transfer": 789167,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 240,
+      "lcp": 2584,
+      "ready": 2035,
+      "artwork": 2634.5
+    },
+    "after/desktop": {
+      "transfer": 975306,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 88,
+      "lcp": 1380,
+      "ready": 720.5,
+      "artwork": 1292
+    },
+    "after/phone": {
+      "transfer": 789136,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 302,
+      "lcp": 2474,
+      "ready": 1757.5,
+      "artwork": 2528.5
+    }
+  },
+  "snapshots": {
+    "before": "2f0fac1f7ec4d238ead0c8af38552554cc13808d1d30de01090cf69b7ccb13bb",
+    "after": "975e3083cb6b7fe2b3601b786c9026e4ca5ce021f78168b3891dfaa80648ca47"
+  },
+  "runs": [
+    {
+      "profile": "desktop",
+      "round": 1,
+      "version": "before",
+      "transfer": 975337,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 96,
+      "lcp": 1312,
+      "ready": 1129,
+      "artwork": 1217,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "desktop",
+      "round": 1,
+      "version": "after",
+      "transfer": 975306,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 80,
+      "lcp": 1376,
+      "ready": 625,
+      "artwork": 1279,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "phone",
+      "round": 1,
+      "version": "before",
+      "transfer": 789167,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 212,
+      "lcp": 2248,
+      "ready": 1837,
+      "artwork": 2351,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "phone",
+      "round": 1,
+      "version": "after",
+      "transfer": 789136,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 168,
+      "lcp": 2208,
+      "ready": 1600,
+      "artwork": 2268,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "desktop",
+      "round": 2,
+      "version": "after",
+      "transfer": 975306,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 96,
+      "lcp": 1384,
+      "ready": 816,
+      "artwork": 1305,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "desktop",
+      "round": 2,
+      "version": "before",
+      "transfer": 975337,
+      "js": 344071,
+      "images": 549322,
+      "fcp": 104,
+      "lcp": 1332,
+      "ready": 1089,
+      "artwork": 1252,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "phone",
+      "round": 2,
+      "version": "after",
+      "transfer": 789136,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 436,
+      "lcp": 2740,
+      "ready": 1915,
+      "artwork": 2789,
+      "lcpElement": "summit-sky"
+    },
+    {
+      "profile": "phone",
+      "round": 2,
+      "version": "before",
+      "transfer": 789167,
+      "js": 344071,
+      "images": 363154,
+      "fcp": 268,
+      "lcp": 2920,
+      "ready": 2233,
+      "artwork": 2918,
+      "lcpElement": "summit-sky"
+    }
+  ],
+  "continuity": {
+    "desktop": {
+      "gaps": 0,
+      "n": 30,
+      "initial": {
+        "ms": 403,
+        "boot": 0,
+        "hub": 0.48,
+        "anim": "ink-arrive",
+        "duration": "0.2s",
+        "bg": "rgb(14, 16, 20)",
+        "opaqueWash": true
+      },
+      "frameTuple": "elapsed ms, shell opacity, game opacity, wash present",
+      "transition": [
+        [
+          273,
+          1,
+          0,
+          false
+        ],
+        [
+          344,
+          1,
+          0,
+          false
+        ],
+        [
+          403,
+          0,
+          0.48,
+          true
+        ],
+        [
+          510,
+          0,
+          0.48,
+          true
+        ],
+        [
+          559,
+          0,
+          0.48,
+          true
+        ],
+        [
+          576,
+          0,
+          0.642653,
+          true
+        ],
+        [
+          602,
+          0,
+          0.853857,
+          true
+        ],
+        [
+          637,
+          0,
+          0.939528,
+          true
+        ],
+        [
+          663,
+          0,
+          0.976751,
+          true
+        ],
+        [
+          718,
+          0,
+          0.986727,
+          true
+        ],
+        [
+          737,
+          0,
+          0.997275,
+          true
+        ],
+        [
+          858,
+          0,
+          1,
+          true
+        ]
+      ]
+    },
+    "phone": {
+      "gaps": 0,
+      "n": 29,
+      "initial": {
+        "ms": 275,
+        "boot": 0,
+        "hub": 0.48,
+        "anim": "ink-arrive",
+        "duration": "0.2s",
+        "bg": "rgb(14, 16, 20)",
+        "opaqueWash": true
+      },
+      "frameTuple": "elapsed ms, shell opacity, game opacity, wash present",
+      "transition": [
+        [
+          193,
+          1,
+          0,
+          false
+        ],
+        [
+          238,
+          1,
+          0,
+          false
+        ],
+        [
+          275,
+          0,
+          0.48,
+          true
+        ],
+        [
+          354,
+          0,
+          0.48,
+          true
+        ],
+        [
+          443,
+          0,
+          0.48,
+          true
+        ],
+        [
+          455,
+          0,
+          0.642256,
+          true
+        ],
+        [
+          489,
+          0,
+          0.854076,
+          true
+        ],
+        [
+          508,
+          0,
+          0.906263,
+          true
+        ],
+        [
+          537,
+          0,
+          0.939618,
+          true
+        ],
+        [
+          553,
+          0,
+          0.961852,
+          true
+        ],
+        [
+          571,
+          0,
+          0.976792,
+          true
+        ],
+        [
+          676,
+          0,
+          0.997285,
+          true
+        ],
+        [
+          846,
+          0,
+          1,
+          true
+        ]
+      ]
+    }
+  }
+}

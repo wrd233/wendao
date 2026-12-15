@@ -5,7 +5,7 @@ import { HERB_MAP } from '../../data/herbs';
 import { CHEST_FOCUS, LONGEVITY_CHEST_INTERVAL_SEC, longevityChestContents } from '../../data/longevity';
 import { REALMS } from '../../data/realms';
 import { totalLongevityChests } from '../../engine/glossaryEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { ChestFocus, LongevityChestRewards } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { InkSheet } from './InkSheet';

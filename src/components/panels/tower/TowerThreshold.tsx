@@ -3,11 +3,11 @@ import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkl
 import { ABYSS_START } from '../../../data/abyss';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
-import { useGameStore } from '../../../store/useGameStore';
-import { formatNumber } from '../../../utils/format';
+import { useWorldStore as useGameStore } from '../../../store/worldStore';
+import { BATTLE_MOVES } from '../../../engine/towerInk/moves';
 import { useSceneUi } from '../../layout/SceneUi';
 import { washLandscape } from '../../towerInk/landscape';
-import { ARTS, FORMS, STANCES, artName, encounterNote, opposite, type Passage } from './approach';
+import { ARTS, FORMS, STANCES, artName, type Passage } from './approach';
 
 const ROUTES = [
   { id: 'climb', name: '登塔', Icon: Mountain },
@@ -66,7 +66,17 @@ function ArtMark({ form }: {form: TowerPlan['form']}) {
   </svg>;
 }
 
-function Discipline({ plan }: {plan: TowerPlan}) {
+function Rhythm({ plan }: {plan: TowerPlan}) {
+  const beats = BATTLE_MOVES[ARTS[plan.form].name][STANCES[plan.stance]].parts;
+  return <svg viewBox="0 0 128 12" className="tf-rhythm" aria-hidden="true">
+    <path d="M0 6H128" stroke="currentColor" strokeWidth=".8" opacity=".5"/>
+    {beats.map(([beat, kind, strength]) =>
+      <circle key={kind + beat} cx={beat * 6 + 4} cy="6" r={1.5 + strength / 50} fill="currentColor"
+        style={{ animationDelay: beat * 40 + 'ms' }}/>)}
+  </svg>;
+}
+
+export function Discipline({ plan }: {plan: TowerPlan}) {
   const change = useGameStore(s => s.setPlan);
   const art = ARTS[plan.form];
   return <div className="vt-discipline">
@@ -81,6 +91,7 @@ function Discipline({ plan }: {plan: TowerPlan}) {
         aria-pressed={plan.stance === stance} onClick={() => change({...plan, stance})}>
         <strong><i>{STANCES[stance]}</i>{artName({...plan, stance})}</strong>
         <span>{art[stance]}</span>
+        <Rhythm key={plan.form + plan.stance} plan={{ ...plan, stance }} />
       </button>)}
     </div>
   </div>;
@@ -97,61 +108,44 @@ interface ThresholdProps {
   limit: number;
   report: Passage | null;
   start: (floor: number) => void;
-  adapt: (plan: TowerPlan) => void;
   lobby: (floor: number | null) => void;
   sprint: () => void;
   openKit: () => void;
   onRoute: (route: TowerRoute) => void;
 }
 
-function Report({ report, start, adapt, lobby, limit, onRoute }: Omit<ThresholdProps, 'report'> & {report: Passage}) {
-  const { setup, result, spoils: { gains, milestone, newlyCleared } } = report;
+function Report({ report, start, lobby, limit, onRoute }: Omit<ThresholdProps, 'report'> & {report: Passage}) {
+  const { setup, spoils: { gains, milestone } } = report;
   const floor = setup.floor;
-  const won = result?.won ?? true;
   const atLimit = floor >= limit;
   const best = useGameStore(s => s.bestTowerWave);
   const { openSheet, navigateTo } = useSceneUi();
   const canAscend = useGameStore(s => s.unlockedSystems.includes('prestige'));
-  const change: TowerPlan = opposite({ form: setup.form, stance: setup.stance, auto: setup.auto });
-  const next = floor + 1;
-  const art = ARTS[setup.form];
-  const again = !won || atLimit;
-  return <section className="vt-report" data-outcome={!result ? 'sprint' : won ? 'win' : 'loss'} aria-label="此战所见"
-    data-remaining-hp={result?.hp} data-remaining-enemy-hp={result?.enemyHp} data-ticks={result?.ticks}>
+  return <section className="vt-report ink-enter" data-outcome="sprint" aria-label="此行所见">
     <div className="vt-story" aria-live="polite" data-local-scroll>
       <p className="vt-kicker">第 {floor} 层 · {setup.enemy.name}</p>
-      <h3>{!result ? '循迹而过' : won ? newlyCleared ? '长风破关' : '故地重游' : '暂退半步'}</h3>
-      {result && <>
-        <div className="vt-echo">
-          <span>{art.name} · {artName(setup)}</span>
-          <span>{(result.ticks / 120).toFixed(1)} 息</span>
-          <span>{won ? '余血 ' + formatNumber(Math.ceil(result.hp)) : '敌余 ' + Math.ceil(100 * result.enemyHp / setup.enemy.hp) + '%'}</span>
-        </div>
-        <p>{encounterNote(result, setup.enemy.hp, setup)}</p>
-      </>}
-      {!result && <p>依旧日招式穿过此地，未动战备丹。</p>}
+      <h3>循迹而过</h3>
+      <p>依旧日招式穿过此地，未动战备丹。</p>
       {gains.length > 0 && <p className="vt-gains">{gains.join('　')}</p>}
       {milestone && <button type="button" className="vt-prize" onClick={() => openSheet('combat:milestones')}>
         <Gem aria-hidden="true" size={17} />首破秘宝 · {milestone.title} <ChevronRight aria-hidden="true" size={15}/>
       </button>}
-      {won && floor === 5 && <button type="button" className="vt-prize" onClick={() => onRoute('explore')}>
+      {floor === 5 && <button type="button" className="vt-prize" onClick={() => onRoute('explore')}>
         <Feather aria-hidden="true" size={17}/> 潭心有异光 · 去探幽 <ChevronRight size={15} aria-hidden="true" />
       </button>}
-      {won && atLimit && <p>{towerWorldLimitHint(limit)}</p>}
+      {atLimit && <p>{towerWorldLimitHint(limit)}</p>}
     </div>
     <div className="vt-actions">
-      <button type="button" className="vt-side" data-tower="lobby" onClick={() => lobby(won ? null : floor)}>回塔前</button>
-      {won && atLimit && canAscend
+      <button type="button" className="vt-side" data-tower="lobby" onClick={() => lobby(null)}>回塔前</button>
+      {atLimit && canAscend
         ? <button type="button" className="vt-enter" data-tower="ascend" onClick={() => navigateTo('prestige')}>前往飞升</button>
-        : <button type="button" className="vt-enter" data-tower={again ? 'retry' : 'next'} onClick={() => start(again ? floor : next)}>
-          <span>{again ? '再战此关' : '续战 · 第 ' + next + ' 层'}<Dose floor={again ? floor : next} /></span>
+        : <button type="button" className="vt-enter" data-tower={atLimit ? 'retry' : 'next'} onClick={() => start(atLimit ? floor : floor + 1)}>
+          <span>{atLimit ? '再战此关' : '续战 · 第 ' + (floor + 1) + ' 层'}<Dose floor={atLimit ? floor : floor + 1} /></span>
           <ChevronRight size={17} aria-hidden="true" />
         </button>}
-      {!won ? <button type="button" className="vt-side" data-tower="adapt" onClick={() => adapt(change)}>
-        换{STANCES[change.stance]}·{artName(change)}
-      </button> : <button type="button" className="vt-side" data-tower="rematch" onClick={() => lobby(floor)}>
+      <button type="button" className="vt-side" data-tower="rematch" onClick={() => lobby(floor)}>
         {floor < best ? '再临旧地' : '原敌试招'}
-      </button>}
+      </button>
     </div>
   </section>;
 }
@@ -188,6 +182,7 @@ function Footer({ floor, report, openKit, lobby }: ThresholdProps) {
 export function TowerThreshold(props: ThresholdProps) {
   const { floor, plan, report, start, sprint, openKit, limit } = props;
   const region = towerRegion(floor);
+  const last = Math.min(limit, Math.ceil(floor / 5) * 5);
   const { guide, openSheet } = useSceneUi();
   const best = useGameStore(s => s.bestTowerWave);
   const momentum = useGameStore(s => Math.floor(s.towerInk.momentum));
@@ -195,7 +190,7 @@ export function TowerThreshold(props: ThresholdProps) {
   const change = useGameStore(s => s.setPlan);
   const familiar = useGameStore(s => !report && s.towerInk.conquered.includes(floor));
   const heading = floor >= ABYSS_START ? '深渊' : region.gate && !encountered ? '初见' : floor <= best ? '旧地' : region.boss ? '王关' : '前路';
-  return <div className="vt-gate" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
+  return <div className="vt-gate ink-enter" data-tower-floor={floor} data-king={region.boss} data-return={!!report}>
     <TowerSky domain={region.domainId} />
     {report ? <Report {...props} report={report} /> : <>
       <div className="vt-scape">
@@ -207,7 +202,8 @@ export function TowerThreshold(props: ThresholdProps) {
         </button>
         <div className="vt-foe">
           <strong>{region.enemy}</strong>
-          <span>{region.phase}{region.affix && ' · ' + region.affix}</span>
+          <span>{region.boss ? (floor === 5 ? '白尖临身时化解，红弧合拢前极闪' : region.phase) :
+            '一气登至第 ' + last + ' 层 · ' + towerRegion(last).enemy}</span>
         </div>
         {momentum > 0 && <span className="vt-credit">乘势 {momentum} 息</span>}
         {familiar && <button type="button" className="vt-shortcut" data-tower="sprint" onClick={sprint}>

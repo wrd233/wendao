@@ -7,7 +7,7 @@ import { daoTier } from '../../engine/daoLadderEngine';
 import { effectiveRelics } from '../../engine/gearSetEngine';
 import { phantomStage } from '../../engine/phantomEngine';
 import { canEnterSwordTomb, grimoireSeats, swordCombat, swordSpiritCanTame } from '../../engine/swordDaoEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { DaoGate, daoExamSheetId } from '../layout/SingularityEntry';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';

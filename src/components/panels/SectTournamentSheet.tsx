@@ -27,7 +27,7 @@ import {
   sectStakeChoices,
   sectTeamAura,
 } from '../../engine/sectTournamentEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { Disciple, SectExchangeBreakdown, SectRoot, SectTactic, SectTournament } from '../../types/longLife';
 import { InkSheet } from '../modals/InkSheet';
 

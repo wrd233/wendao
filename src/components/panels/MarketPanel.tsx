@@ -45,7 +45,7 @@ import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
 import { bazaarClue, bazaarLockLimit, bazaarRerollCost, lockedBazaarSlots, marketSlot } from '../../engine/bazaarEngine';
 import { marketFortune, treasureDrawUnitCost, treasurePityLimits, treasureUpStatus } from '../../engine/gachaEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { ArchetypeTag, GameState } from '../../types/game';
 import type { BazaarPayment, BazaarSlot, DrawResultItem, TreasureCurrency, TreasureKind } from '../../types/market';
 import { formatDuration, formatNumber } from '../../utils/format';

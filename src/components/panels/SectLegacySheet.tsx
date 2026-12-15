@@ -2,7 +2,7 @@ import { DISCIPLE_TRAITS, SECT_STELE_LIMIT, SPIRIT_ROOTS, VEIN_MAP } from '../..
 import { TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { hereditaryVeinRates, sectElderSpeed, sectLegacyElderChoices, sectLegacyReward } from '../../engine/sectLegacyEngine';
 import { singularitySeats } from '../../engine/singularityEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { InkSheet } from '../modals/InkSheet';
 import { SheetItem } from '../visuals/ItemTile';

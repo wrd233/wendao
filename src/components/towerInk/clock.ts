@@ -32,7 +32,7 @@ export class ArenaClock {
     if (draw) {
       this.paintAt += (Math.floor((now + .4 - this.paintAt) / beat) + 1) * beat
     }
-    return { ticks, draw }
+    return { ticks, draw, alpha: Math.max(0, Math.min(1, this.credit / 1000)) }
   }
 }
 

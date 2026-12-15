@@ -11,7 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ChevronUp, Flame, Maximize2, Minimize2, Pause, RotateCcw, Settings2, X } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { CURIO_MAP } from '../../data/curios';
 import { RTS_DRILLS, type RtsDrillId } from '../../data/sectRtsDrills';
 import { RIVALS, RIVAL_BY_ID } from '../../data/sectRivals';

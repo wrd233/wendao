@@ -3,7 +3,7 @@ import { daoTier } from '../../engine/daoLadderEngine';
 import { Gem, Orbit } from 'lucide-react';
 import { LAWS, LAW_MAP, LAW_SCHOOLS, LAW_WITNESSES, type LawConfig } from '../../data/laws';
 import { activeLaws, canLearnLaw, lawSlots, nextWeavableLaw } from '../../engine/lawEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';

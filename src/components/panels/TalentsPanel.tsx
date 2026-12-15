@@ -46,7 +46,7 @@ import {
 import { sinkLevelCost } from '../../engine/sinkEngine';
 import { BuildChanges } from './BuildChanges';
 import { unlockTalent, applyTalentPreset, respecTalents } from '../../engine/talentEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { ArchetypeTag } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';

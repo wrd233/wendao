@@ -1,6 +1,6 @@
 import { useState, createContext, useContext, type ReactNode } from 'react';
 import { ArrowLeft, Compass, X } from 'lucide-react';
-import { isSceneIntroId } from '../../data/lore';
+import { isSceneIntroId } from '../../data/systems';
 import { SINGULARITIES } from '../../data/singularities';
 import type { QuestRoute } from '../../engine/questEngine';
 import type { SingularityId, SystemId, Tracking } from '../../types/game';
@@ -41,23 +41,51 @@ export function useViewSelection<T>(key: string, initial: T) {
 }
 
 export const SCENE_ART: Record<SystemId | 'ascension', string> = {
-  cave: '/art/scene-cave.jpg',
+  cave: '/art/scene-cave.webp',
   alchemy: '/art/spirit/hall.webp',
-  refining: '/art/scene-alchemy.jpg',
-  market: '/art/scene-market.jpg',
-  gear: '/art/scene-market.jpg',
+  refining: '/art/scene-alchemy.webp',
+  market: '/art/scene-market.webp',
+  gear: '/art/scene-market.webp',
   talents: '/art/spirit/sky.webp',
-  laws: '/art/scene-astral.jpg',
-  codex: '/art/scene-astral.jpg',
-  prestige: '/art/scene-astral.jpg',
-  ascension: '/art/scene-astral.jpg',
-  school: '/art/scene-sanctuary.jpg',
-  sect: '/art/scene-sanctuary.jpg',
-  clones: '/art/scene-sanctuary.jpg',
+  laws: '/art/scene-astral.webp',
+  codex: '/art/scene-astral.webp',
+  prestige: '/art/scene-astral.webp',
+  ascension: '/art/scene-astral.webp',
+  school: '/art/scene-sanctuary.webp',
+  sect: '/art/scene-sanctuary.webp',
+  clones: '/art/scene-sanctuary.webp',
   meridian: '/art/spirit/soul.webp',
-  combat: '/art/hub-mountain.jpg',
-  arena: '/art/scene-sanctuary.jpg',
+  combat: '/art/hub-mountain.webp',
+  arena: '/art/scene-sanctuary.webp',
 };
+
+function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
+  return <>
+    <img key={variant} src={SCENE_ART[variant]} alt="" aria-hidden="true" className="scene-art-bg"
+      onLoad={event => event.currentTarget.classList.add('ink-painted')} />
+    <div className="scene-art-scrim" aria-hidden="true" />
+  </>;
+}
+
+function ReturnHome({ onBack }: { onBack: () => void }) {
+  return (
+    <button type="button" className="scene-back-btn" onClick={onBack} aria-label="返回仙山全景画卷">
+      <ArrowLeft size={15} aria-hidden="true" />
+      <span>归山</span>
+    </button>
+  );
+}
+
+/** A slow scene still has a way out. No hidden second panel or gameplay instance. */
+export function SceneArrival({ variant, onBack }: { variant: SystemId; onBack: () => void }) {
+  return (
+    <div className="scene-opening">
+      <SceneBackdrop variant={variant} />
+      <div className="scene-topbar"><ReturnHome onBack={onBack} /></div>
+      <p className="panel-loading" role="status">云开见山…</p>
+    </div>
+  );
+}
 
 export function SceneFrame({ variant, title, status, children, tools, onBack, onInfo, daoId }: {
   variant: SystemId | 'ascension';
@@ -78,25 +106,11 @@ export function SceneFrame({ variant, title, status, children, tools, onBack, on
 
   return (
     <section className="game-scene" data-scene={variant} data-guided={activeGuide ? 'true' : undefined} aria-label={title}>
-      <img
-        src={SCENE_ART[variant]}
-        alt=""
-        aria-hidden="true"
-        className="scene-art-bg"
-      />
-      <div className="scene-art-scrim" aria-hidden="true" />
+      <SceneBackdrop variant={variant} />
 
       <header className="scene-topbar">
         <div className="scene-topbar-left">
-          <button
-            type="button"
-            className="scene-back-btn"
-            onClick={onBack ?? returnToHub}
-            aria-label="返回仙山全景画卷"
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-            <span>归山</span>
-          </button>
+          <ReturnHome onBack={onBack ?? returnToHub} />
           <h2 className="scene-topbar-title">{title}</h2>
         </div>
 

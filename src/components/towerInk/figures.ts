@@ -1,6 +1,7 @@
 import type { View } from './view'
 import type { ArenaEnemy, ArenaState, Point } from '../../engine/towerInk/types'
 import type { PaintBudget } from './clock'
+import type { InkFrame, Pose } from './motion'
 import { glow } from './landscape'
 
 export type Pen = CanvasRenderingContext2D
@@ -59,8 +60,36 @@ export function legend(c: Pen, text: string, x: number, y: number, color: string
   c.fillText(text, x, y)
 }
 
+const robe = 'M-10-32L-35-36L-22-30L-42-20L-12-23L-17-9L-29-4L-10 2L10 1L10-13L19-10L23-25L5-32L0-45Z'
+
+// These are actual samples of the dash, never a forecast through a wall.
+export function echoes(view: View, c: Pen, frame: InkFrame, budget: PaintBudget) {
+  for (const trace of frame.echoes) {
+    if (!budget.take('effects')) break
+    const angle = trace.angle - (view.portrait ? Math.PI / 2 : 0)
+    c.save()
+    c.translate(view.px(trace), Math.max(50, view.py(trace)))
+    c.scale(Math.cos(angle) < 0 ? -1 : 1, 1)
+    c.rotate(.18)
+    c.globalAlpha = .42 * Math.max(0, 1 - (frame.time - trace.tick) / 27)
+    silhouette(c, robe, '#4db59e', mint, 1.5)
+    line(c, -9, -28, -47, -23, '#d2ffeb', 1.5)
+    c.restore()
+  }
+}
+
+function silhouettePose(c: Pen, pose: Pose | undefined, direction: number, reverse = false) {
+  if (pose) {
+    c.translate(pose.dx, pose.dy + pose.lift)
+    c.rotate(pose.lean)
+    direction = pose.turn
+  }
+  const breadth = pose ? .69 + .31 * Math.min(1, Math.abs(direction) * 2.8) : 1
+  c.scale((direction < -.04 ? -1 : 1) * (reverse ? -1 : 1) * breadth, 1)
+}
+
 // Robe, hairpin, scabbard and the player's actual collision seal are separate.
-export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, quiet: boolean) {
+export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pose?: Pose) {
   const { px, py } = view
   const p = s.player
   c.save()
@@ -84,14 +113,12 @@ export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, qui
     line(c, 0, 0, 0, 50 - py(p), mint, 1)
     c.translate(0, 50 - py(p))
   }
-  c.scale(Math.cos(facing) < 0 ? -1 : 1, 1)
-  if (!quiet && s.tick - p.lastMove < 2 && s.tick > 0) c.rotate(.1)
-  const hem = '#ddf6e4'
-  silhouette(c, 'M-10-32L-35-36L-22-30L-42-20L-12-23L-17-9L-29-4L-10 2L10 1L10-13L19-10L23-25L5-32L0-45Z',
-    '#082028', '#082028', 4)
+  silhouettePose(c, pose, Math.cos(facing))
+  const hem = pose?.flash ? '#fffef6' : '#ddf6e4'
+  silhouette(c, robe, pose?.flash ? pale : '#082028', pose?.flash ? '#ffb693' : '#082028', 4)
   silhouette(c, 'M-8-32 Q-21-25-43-30 Q-36-22-11-24 L-26-14 -7-20Z', '#a5e4cf')
   silhouette(c, 'M-9-33 Q-19-27-34-36 Q-31-30-19-28 Q-26-23-40-18 Q-12-21-5-29Z', '#102e32', '#8ccbbf')
-  silhouette(c, 'M-5-34 Q-10-29-14-21 L-9-23 Q-16-6-28-5 Q-16 2-5-3 L-9 3 9-3 5-18 15-14 16-24 4-30Z', '#358b80', hem)
+  silhouette(c, 'M-5-34 Q-10-29-14-21 L-9-23 Q-16-6-28-5 Q-16 2-5-3 L-9 3 9-3 5-18 15-14 16-24 4-30Z', pose?.flash ? '#ffd2b4' : '#358b80', hem)
   silhouette(c, 'M-4-33 L4-31 Q9-19 22-24 L17-12 5-17 11-2 3-3-3-20 Q-10-7-20-6 Q-9-15-9-27Z', hem)
   silhouette(c, 'M-7-33 L2-26 6-31 1-23Z M-9-22 L6-24 6-21-10-19Z', '#236260')
   silhouette(c, 'M-6-34 Q-9-44-1-46 Q10-46 6-36 L4-33Z', '#09222b', mint)
@@ -126,8 +153,8 @@ export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, qui
   c.restore()
 }
 
-function serpent(c: Pen, angry: boolean) {
-  const scale = angry ? '#612a2e' : '#1c423b'
+function serpent(c: Pen, angry: boolean, flash: boolean) {
+  const scale = flash ? pale : angry ? '#612a2e' : '#1c423b'
   const edge = angry ? '#ff9c6a' : '#d9b974'
   silhouette(c, 'M-34-15 C-52 3 22 9 36-7 Q52-16 27-29 Q18-36 26-49 Q11-47 13-33 Q15-24 28-18 Q7-27-13-23Z',
     '#131820', edge, 2)
@@ -146,8 +173,8 @@ function serpent(c: Pen, angry: boolean) {
   line(c, -49, -43, -52, -40, red, 1.2)
 }
 
-function tiger(c: Pen, angry: boolean) {
-  const coat = angry ? '#8f3727' : '#71442e'
+function tiger(c: Pen, angry: boolean, flash: boolean) {
+  const coat = flash ? pale : angry ? '#8f3727' : '#71442e'
   const stripes = '#1f1720'
   silhouette(c, 'M20-29Q48-26 45-50Q43-63 35-56Q41-69 49-58Q64-30 32-16Z', coat, '#facb84')
   silhouette(c, 'M-30-46Q-10-60 20-46L37-37L28-21L34-4H20L12-22L-6-17L-15-3L-27-3L-22-21L-34-5H-46L-37-19 L-43-39Z',
@@ -157,8 +184,8 @@ function tiger(c: Pen, angry: boolean) {
   silhouette(c, 'M-44-43L-36-39L-41-39Z M-27-40L-17-45L-21-40Z M-43-36L-34-31L-32-20Z M-33-32L-19-35L-27-19Z', pale)
 }
 
-function monster(c: Pen, role: ArenaEnemy['role'], name: string, angry: boolean) {
-  const dark = '#151e26', ember = '#f7ad80'
+function monster(c: Pen, role: ArenaEnemy['role'], name: string, angry: boolean, flash: boolean) {
+  const dark = flash ? pale : '#151e26', ember = '#f7ad80'
   switch (role) {
     case '追':
       silhouette(c, 'M-22-9 L-16-15-16-25-8-20 0-25-3-19 Q12-21 18-12 Q28-13 29-24 Q34-4 15-6 L13-1 6-1 10-8-5-10-14 0-20-1-10-11Z', dark, ember)
@@ -176,8 +203,8 @@ function monster(c: Pen, role: ArenaEnemy['role'], name: string, angry: boolean)
       silhouette(c, 'M-10-23 L-6-16-10-8-14-16Z', ochre)
       break
     case '王':
-      if (name.includes('蟒')) { serpent(c, angry); break }
-      if (name.includes('虎')) { tiger(c, angry); break }
+      if (name.includes('蟒')) { serpent(c, angry, flash); break }
+      if (name.includes('虎')) { tiger(c, angry, flash); break }
       silhouette(c, 'M-38-9 Q-18-15-19-38 L-31-57-17-50-21-64-1-52 Q19-62 25-75 L22-53 37-60 18-39 Q53-33 40-11 L32-17 Q29-8 42-4 L19-2 10-7-18-1-13-10Z', dark, '#edb676', 2)
       silhouette(c, 'M-23-49 L-9-40 17-45 0-35 18-32-2-24-16-26Z', '#693d36', ember)
       silhouette(c, 'M-16-36 L-4-34-11-31Z M-6-29 L-14-22-4-23Z', pale)
@@ -187,7 +214,21 @@ function monster(c: Pen, role: ArenaEnemy['role'], name: string, angry: boolean)
   }
 }
 
-export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point) {
+// At a crossing the two heads can be closer than the diameter of one
+// seal. Fan their shoulders apart, leaving both feet at their true marks.
+export function parting(view: View, e: ArenaEnemy, crowd: readonly ArenaEnemy[]) {
+  let lean = 0
+  for (const other of crowd) {
+    if (other === e) continue
+    const dx = view.px(e) - view.px(other), dy = view.py(e) - view.py(other)
+    if (Math.abs(dx) >= 36 || Math.abs(dy) >= 36) continue
+    const gap = Math.hypot(dx, dy)
+    lean += dx / Math.max(gap, 9) * Math.max(0, 36 - gap) * .022
+  }
+  return Math.max(-.25, Math.min(.25, lean))
+}
+
+export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Point, pose?: Pose, lean = 0) {
   const { px, py } = view
   const boss = e.role === '王'
   const broken = e.openUntil > tick
@@ -222,8 +263,9 @@ export function foe(view: View, c: Pen, e: ArenaEnemy, tick: number, player: Poi
       c.restore()
     }
   }
-  if (px(e) < px(player) - 18) c.scale(-1, 1)
-  monster(c, e.role, e.name, angry)
+  if (lean) c.transform(1, 0, -lean, 1, 0, 0)
+  silhouettePose(c, pose, px(player) - px(e), true)
+  monster(c, e.role, e.name, angry, !!pose?.flash)
   c.restore()
   c.restore()
 }

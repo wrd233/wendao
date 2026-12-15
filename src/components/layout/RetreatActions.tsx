@@ -19,7 +19,7 @@ import {
   type LevelSink,
 } from '../../engine/sinkEngine';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { RetreatIntentId, SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { InkSheet } from '../modals/InkSheet';
@@ -65,8 +65,6 @@ export function RetreatSealCase({
       window.removeEventListener('keydown', onKeyDown);
     };
   }, [open]);
-
-  if (state.realmIndex === 0 && state.bestTowerWave < 1) return null;
 
   const activeIntent: RetreatIntentId = canSetRetreatIntent(state, state.retreatIntent)
     ? state.retreatIntent

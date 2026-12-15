@@ -3,22 +3,19 @@ import { questRewardLabel } from './data/mainQuest';
 import type { Tracking } from './components/layout/SceneUi';
 import { useReturnPath } from './components/layout/useReturnPath';
 import { DAO_IDS } from './data/daoLadder';
-import { daoSheetId, DaoLadderSheet } from './components/layout/SingularityEntry';
+import { daoSheetId } from './components/layout/SingularityEntry';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
-import { GlossaryProvider } from './components/glossary/GlossaryContext';
-import { GlossaryPopover } from './components/glossary/GlossaryPopover';
+import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
 import { HubMountain } from './components/hub/HubMountain';
-import { BreakthroughGatesSheet } from './components/layout/GoalCompass';
 import { preload } from 'react-dom';
-import { SCENE_ART, SceneUiContext } from './components/layout/SceneUi';
-import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sceneRouting';
+import { SCENE_ART, SceneArrival, SceneUiContext } from './components/layout/SceneUi';
+import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sheetRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
-import { OfflineBriefingModal, isQuietReturn } from './components/modals/OfflineBriefingModal';
 import { RefiningModal } from './components/modals/RefiningModal';
 import { TribulationModal } from './components/modals/TribulationModal';
-import { isSceneIntroId } from './data/lore';
+import { isSceneIntroId } from './data/systems';
 import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
 import { InkSheet } from './components/modals/InkSheet';
@@ -30,10 +27,14 @@ import { computeDerivedStats } from './engine/modifierEngine';
 import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';
 import { firstSceneIntro } from './engine/sceneIntroProgress';
-import { useGameStore } from './store/useGameStore';
-import type { SceneIntroId, SystemId } from './types/game';
+import { useWorldStore as useGameStore } from './store/worldStore';
+import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
 
 
+const OfflineBriefingModal = lazy(() => import('./components/modals/OfflineBriefingModal').then(m => ({ default: m.OfflineBriefingModal })));
+const GlossaryPopover = lazy(() => import('./components/glossary/GlossaryPopover').then(m => ({ default: m.GlossaryPopover })));
+const BreakthroughGatesSheet = lazy(() => import('./components/layout/GoalCompass').then(m => ({ default: m.BreakthroughGatesSheet })));
+const DaoLadderSheet = lazy(() => import('./components/layout/DaoLadderSheet').then(m => ({ default: m.DaoLadderSheet })));
 const DaoBodySheet = lazy(() => import('./components/modals/DaoBodySheet').then(m => ({ default: m.DaoBodySheet })));
 const LongevityChestSheet = lazy(() => import('./components/modals/LongevityChestSheet').then(m => ({ default: m.LongevityChestSheet })));
 const QuestScrollSheet = lazy(() => import('./components/modals/QuestScrollSheet').then(m => ({ default: m.QuestScrollSheet })));
@@ -60,11 +61,20 @@ const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(m =>
 const GearPanel = lazy(() => import('./components/panels/GearPanel').then(m => ({ default: m.GearPanel })));
 const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(m => ({ default: m.RefiningPanel })));
 
-function SceneOpening({ label, children }: { label: string; children: ReactNode }) {
-  return <Suspense fallback={<p className="ink-panel rounded-xl p-4 panel-loading" role="status">{label}</p>}>{children}</Suspense>;
+function SceneOpening({ label, fallback, children }: { label: string; fallback?: ReactNode; children: ReactNode }) {
+  return <Suspense fallback={fallback ?? <p className="panel-loading" role="status">{label}</p>}>{children}</Suspense>;
 }
 
 const SectRtsStage = lazy(() => import('./components/sect/SectRtsStage'));
+
+function isQuietReturn(summary: OfflineSummary | null) {
+  return summary?.diagnosis.primaryAction.kind === 'steady_claim' && !summary.longevityChestsGained &&
+    !summary.diagnosis.highlights.length && !summary.refining;
+}
+
+function OpenGlossary() {
+  return useGlossary()?.active ? <GlossaryPopover /> : null;
+}
 
 export type ActiveView = 'hub' | SystemId;
 
@@ -98,6 +108,7 @@ function GameApp() {
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
+  const hubEntry = useRef<string | undefined>(undefined);
 
   const ritual = !!(state.realmCelebration || state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
     state.ascensionTrial || state.ascensionResult);
@@ -165,6 +176,30 @@ function GameApp() {
   });
   // Return cleanly to panoramic mountain whenever save epoch resets/imports
   const prevEpochRef = useRef(saveEpoch);
+  // A landmark and its dock shortcut lead to the same scene. Return to the
+  // actual control, never an old DOM node or a stale delayed focus callback.
+  useLayoutEffect(() => {
+    if (prevEpochRef.current !== saveEpoch) {
+      hubEntry.current = undefined;
+      return;
+    }
+    if (document.querySelector('dialog[open]')) return;
+    if (inScene) {
+      // Suspense hides the departing mountain before removing it. The
+      // browser may still report its button here, then blur it next frame.
+      const active = document.activeElement;
+      if (active === document.body || active?.closest('.hub-mountain')) {
+        main.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    const entry = hubEntry.current;
+    hubEntry.current = undefined;
+    if (!entry) return;
+    const trigger = main.current?.querySelector<HTMLElement>(`[data-hub-entry="${CSS.escape(entry)}"]`);
+    (trigger ?? main.current)?.focus({ preventScroll: true });
+  }, [activeView, inScene, introScene, saveEpoch]);
+
   useEffect(() => {
     if (prevEpochRef.current === saveEpoch) return;
     prevEpochRef.current = saveEpoch;
@@ -275,7 +310,7 @@ function GameApp() {
   useEffect(() => {
     if (!inScene) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
+      if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
       if (sheet || showSave || blocking || document.querySelector('dialog[open]')) return;
       if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLSelectElement) return;
       returnToHub();
@@ -360,9 +395,18 @@ function GameApp() {
             id="active-system"
             className="app-stage v5-stage"
             data-system={activeView}
+            onClickCapture={event => {
+              // Record activation, not mere focus: a tap need not focus a
+              // button and the artwork inside it may be the actual target.
+              if (inScene || !(event.target instanceof Element) || event.target.closest('dialog')) return;
+              hubEntry.current = event.target.closest<HTMLElement>('[data-hub-entry]')?.dataset.hubEntry;
+            }}
             key={`stage-${state.saveEpoch}`}
           >
-            <SceneOpening label="开卷中…">
+            <SceneOpening label="开卷中…" fallback={
+              inScene && !closedDaoId && !duelKind && !storyDuelId && !state.pendingDestinyChoices.length
+                ? <SceneArrival variant={activeView} onBack={returnToHub} /> : undefined
+            }>
             {closedDaoId === 'tomb' ? <ClosedDaoDuel key="tomb" trial={{ kind: 'tomb' }} onExit={returnFromDaoTrial} />
               : closedDao ? <ClosedDaoDuel key={closedDao} trial={{ kind: 'exam', dao: closedDao }} onExit={returnFromDaoTrial} />
               : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} /> : activeView === 'hub' ? (
@@ -428,13 +472,14 @@ function GameApp() {
           )}
           {unsafe && !showSave && <button className="save-warning" onClick={() => openSheet('shell:save')}>暂停存档 · 导出或恢复</button>}
           {showSave && !ritual && <SaveModal onClose={closeSheet} />}
-          </SceneOpening>
           {briefing && !showSave && !ritual && <OfflineBriefingModal summary={briefing}
             dismiss={() => { useGameStore.getState().dismissOfflineSummary(); closeSheet(); }} onNavigate={(system, anchor, wave) => {
             if (wave && !anchor) setTowerChallenge(wave);
             if (anchor) followGuide({ system, anchor, hint: '' });
             else navigateToGoal(system);
           }} />}
+          <OpenGlossary />
+          </SceneOpening>
           {state.realmCelebration && !state.ascensionResult && (
             <InkSheet id="shell:realm-celebration" title="破云成境" eyebrow="修行有成" onClose={state.dismissRealmCelebration}>
               <div className="realm-celebration">
@@ -448,7 +493,6 @@ function GameApp() {
           <TribulationModal />
           <RefiningModal />
           <AscensionModal />
-          <GlossaryPopover />
         </div>
       </SceneUiContext.Provider>
     </GlossaryProvider>

@@ -10,23 +10,35 @@ import { alchemyFireUnlocked } from '../../../engine/progressionUnlocks';
 import { techniqueSlots } from '../../../engine/trialEngine';
 import { INK_DOMAINS, inkMedicine, makeInkSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { COMBAT_FORMS, relicCombatForm } from '../../../engine/combat/combatForm';
-import { useGameStore } from '../../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
 import { useSceneUi, useViewSelection } from '../../layout/SceneUi';
 import { BossInsight } from '../../layout/RetreatActions';
 import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
 import { ItemTile } from '../../visuals/ItemTile';
 import { InkSheet } from '../../modals/InkSheet';
+import { Discipline } from './TowerThreshold';
 import { ARTS, artName, favoredForm, gearDelta, nextFloor } from './approach';
 
 interface PreparationProps {
   atlas: boolean;
+  rematch: boolean;
   floor: number;
   plan: TowerPlan;
   limit: number;
   choose: (floor: number | null) => void;
   ready: () => void;
 }
+
+// A promise the player can act on now: Q's actual reach and shape, not
+// a terrain phase that doesn't run on groups or the opening fifth floor.
+const SKILL_HINTS = {
+  sword: '四剑同出，敌众则分，敌孤则聚。',
+  blade: '先聚群妖，再向前重劈，三步内最痛。',
+  thunder: '有邻敌就接雷，独敌则留电待下一击。',
+  gu: '把蛊雾移到敌前，雾中连侵四回。',
+  star: '身前两步织十字，交处可连中两击。',
+} satisfies Record<TowerPlan['form'], string>;
 
 const DOMAIN_HINTS = [
   '叶遮时，飞剑去势受阻；等林隙露出再下重手。',
@@ -200,7 +212,7 @@ function Medicines({floor}: { floor: number }) {
         丹位 {index + 1} · {slots[index] ? PILL_MAP[slots[index]].name : '未备'}
       </button>)}
     </div>
-    <p>{used.length ? '起手生效：' + names(used) : '此战尚无药力'}。{spent.length ? '交锋耗去' + names(spent) + '。' : '此战不耗丹。'}同效取强。</p>
+    <p>{used.length ? '起手生效：' + names(used) : '此战尚无药力'}。{spent.length ? '交锋耗去' + names(spent) + '。' : '此战不耗丹。'}同效取强。连战不续丹，丹力只随本场。</p>
     {stock.length ? <div className="tile-grid">
       {stock.map(id => <ItemTile key={id} name={PILL_MAP[id].name} glyph={{kind:'bottle', tone:'gold'}} badge={pills[id]}
         marked={slots[selected] === id ? 'active' : undefined} title={PILL_MAP[id].description}
@@ -213,7 +225,7 @@ function Medicines({floor}: { floor: number }) {
   </>;
 }
 
-function Kit({ floor, plan, ready }: PreparationProps) {
+function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const [tab, select] = useViewSelection('tower-kit-tab', 0);
   const { openSheet, navigateTo } = useSceneUi();
   const state = useGameStore();
@@ -225,8 +237,14 @@ function Kit({ floor, plan, ready }: PreparationProps) {
   const match = favored && favored !== plan.form ? makeInkSetup(state, {...plan, form: favored}, floor) : null;
   const rule = getTowerSegment(floor);
   const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
-  return <InkSheet id="combat:prepare" title="入塔备战" eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
+  const dose = inkMedicine(state, floor).spent.length;
+  return <InkSheet id="combat:prepare" title={rematch ? '原地整装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll">
+      {rematch && <div className="tf-outfit">
+        <Discipline plan={plan}/>
+        <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
+          onClick={() => state.setPlan({ ...plan, auto: !plan.auto })}>{plan.auto ? '神识托管' : '本人亲控'}</button>
+      </div>}
       <div className="vt-power">
         <strong>{art.name} · {artName(plan)}</strong>
         <span>一击 {formatNumber(player.attack)}</span><span>气血 {formatNumber(player.hp)}</span>
@@ -240,14 +258,17 @@ function Kit({ floor, plan, ready }: PreparationProps) {
           改用{ARTS[match.form].name}
         </button>
       </div>}
-      <p>战技「{art.skill}」。{DOMAIN_HINTS[enemy.domainId - 1]}</p>
+      <p>战技「{art.skill}」{SKILL_HINTS[plan.form]}
+        {enemy.boss && (floor === 5 ? '白尖临身时化解，红弧合拢前极闪。' : DOMAIN_HINTS[enemy.domainId - 1])}</p>
       <div className="vt-tabs" role="group" aria-label="战备">
         {['法宝', '功法', '战备丹'].map((name, n) => <button key={name} type="button" aria-pressed={tab === n}
           onClick={() => select(n)}>{name}</button>)}
       </div>
       {tab === 0 ? <Relics floor={floor} plan={plan} /> : tab === 1 ? <Techniques /> : <Medicines floor={floor}/>}
       <div className="sheet-actions">
-        <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>整装 · 回第 {floor} 层</button>
+        <button type="button" className="ink-primary" data-tower="ready" onClick={ready}>
+          {rematch ? '整装再战 · 第 ' + floor + ' 层' + (dose ? ' · 用丹 ' + dose + ' 枚' : '') : '整装 · 回第 ' + floor + ' 层'}
+        </button>
         {canGo && <button type="button" className="ink-action" onClick={() => navigateTo(tab === 2 ? 'alchemy' : 'gear')}>
           {tab === 2 ? '去丹房' : '去藏剑阁'}
         </button>}
@@ -259,7 +280,7 @@ function Kit({ floor, plan, ready }: PreparationProps) {
           会心 {Math.round(player.crit * 100)}%，护体减伤 {Math.round(player.defense * 100)}%。</p>
         <p>{rule.title}：剑伤抵御 {Math.round(rule.armorReduction * 100)}%，毒伤抵御 {Math.round(rule.poisonResist * 100)}%。
           {setup.wallPierced && '法则已破敌障。'}{setup.sect > 0 && '可借宗门合击。'}</p>
-        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}入场起手用丹，退场不还。</p>
+        <p>{setup.pills.length ? '战备：' + setup.pills.join('、') + '。' : '未借丹力。'}起手用丹，退场不还；连战不续丹。</p>
       </details>
       <div className="sheet-actions">
         <button type="button" className="ink-action" onClick={() => openSheet('combat:atlas')}><Compass size={15} aria-hidden="true"/>换层</button>

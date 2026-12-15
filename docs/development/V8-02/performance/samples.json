@@ -1,0 +1,1976 @@
+{
+  "node": "v24.24.0",
+  "chromium": "158.0.8127.0",
+  "playwright": "1.62.1",
+  "profiles": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "mbps": 10,
+      "latency": 40,
+      "cpu": 1
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "mbps": 4,
+      "latency": 100,
+      "cpu": 2
+    }
+  ],
+  "notes": "Times in ms from navigation start. transfer = CDP encodedDataLength with HTTP overhead; js and images = response bodies on network. Inline WebP bytes travel in CSS. firstWaterfall tuples: path, start, end, encoded body B, decoded body B.",
+  "launch": {
+    "tag": "eec2acdbcd8c36a5e38bb29343e0febb7053e666",
+    "date": "2026-12-15T10:39:04.902Z",
+    "runs": 3,
+    "build": {
+      "hash": "e739265621d09255277a204928089a5f6c8ef8107029145436bd3892daa7092f",
+      "total": 11445350,
+      "externalImages": 9130472,
+      "chunks": 53,
+      "allJsRaw": 1925060,
+      "allJsGzip": 695814,
+      "max": {
+        "name": "index-BVTuweuK.js",
+        "size": 1119857,
+        "gzip": 399741
+      },
+      "activeJs": [
+        {
+          "name": "index-BVTuweuK.js",
+          "size": 1119857,
+          "gzip": 399741
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 836,
+        "lcp": 1276,
+        "ready": 759,
+        "artwork": 1351
+      },
+      "phone": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1596,
+        "lcp": 2808,
+        "ready": 1575,
+        "artwork": 3165
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 836,
+        "lcp": 1276,
+        "ready": 759,
+        "artwork": 1351,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1596,
+        "lcp": 2808,
+        "ready": 1575,
+        "artwork": 3165,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 684,
+        "lcp": 1208,
+        "ready": 627,
+        "artwork": 1300,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1672,
+        "lcp": 2876,
+        "ready": 1640,
+        "artwork": 3169,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 852,
+        "lcp": 1300,
+        "ready": 798,
+        "artwork": 1356,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1556,
+        "lcp": 2776,
+        "ready": 1533,
+        "artwork": 3125,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          46,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          55,
+          505,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          55,
+          207,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          664,
+          1329,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          664,
+          897,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/stone.webp",
+          665,
+          1179,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/linen.webp",
+          665,
+          1005,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/meridian.webp",
+          665,
+          832,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/combat.webp",
+          665,
+          857,
+          30966,
+          30966
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          105,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          210,
+          1257,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          211,
+          594,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          1470,
+          3135,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1471,
+          2040,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/stone.webp",
+          1471,
+          2745,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/linen.webp",
+          1472,
+          2310,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1472,
+          1878,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/combat.webp",
+          1472,
+          1941,
+          30966,
+          30966
+        ]
+      ]
+    }
+  },
+  "round1": {
+    "tag": "a2fcb48ee907e36117755a79258ffeed0839cb7d",
+    "date": "2026-12-15T11:00:23.978Z",
+    "runs": 3,
+    "build": {
+      "hash": "d32db513bd496fea4fb2ec2b37440a8d2bffb108e8949b513b9ad1f3d38b93d6",
+      "total": 6051543,
+      "externalImages": 3685118,
+      "chunks": 70,
+      "allJsRaw": 1962699,
+      "allJsGzip": 712732,
+      "max": {
+        "name": "world-rules-D4F2RN56.js",
+        "size": 344558,
+        "gzip": 130668
+      },
+      "activeJs": [
+        {
+          "name": "world-rules-D4F2RN56.js",
+          "size": 344558,
+          "gzip": 130668
+        },
+        {
+          "name": "world-data-DjPz7a3x.js",
+          "size": 257526,
+          "gzip": 96853
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "size": 224711,
+          "gzip": 69903
+        },
+        {
+          "name": "index-CGg1IrFi.js",
+          "size": 150797,
+          "gzip": 51725
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 460,
+        "lcp": 1440,
+        "ready": 986,
+        "artwork": 1292
+      },
+      "phone": {
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 1024,
+        "lcp": 2756,
+        "ready": 1880,
+        "artwork": 2676
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 464,
+        "lcp": 1464,
+        "ready": 986,
+        "artwork": 1338,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 1024,
+        "lcp": 2756,
+        "ready": 1880,
+        "artwork": 2676,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 460,
+        "lcp": 1348,
+        "ready": 1006,
+        "artwork": 1292,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 980,
+        "lcp": 2628,
+        "ready": 1578,
+        "artwork": 2571,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 432,
+        "lcp": 1440,
+        "ready": 789,
+        "artwork": 1276,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 973387,
+        "js": 349149,
+        "images": 549322,
+        "fcp": 1036,
+        "lcp": 2912,
+        "ready": 1933,
+        "artwork": 2874,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 0
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          50,
+          1375,
+          2625
+        ],
+        [
+          "/assets/index-CGg1IrFi.js",
+          60,
+          309,
+          51725,
+          150797
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          61,
+          372,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-DjPz7a3x.js",
+          61,
+          418,
+          96853,
+          257526
+        ],
+        [
+          "/assets/world-rules-D4F2RN56.js",
+          61,
+          447,
+          130668,
+          344558
+        ],
+        [
+          "/assets/index-IKIwIfTZ.css",
+          61,
+          365,
+          69512,
+          319765
+        ],
+        [
+          "/art/summit/pine.webp",
+          590,
+          1089,
+          274168,
+          274168
+        ],
+        [
+          "/art/summit/cloud.webp",
+          591,
+          776,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          591,
+          985,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          592,
+          835,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          592,
+          716,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          592,
+          730,
+          18828,
+          18828
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          109,
+          1375,
+          2625
+        ],
+        [
+          "/assets/index-CGg1IrFi.js",
+          152,
+          772,
+          51725,
+          150797
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          153,
+          927,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-DjPz7a3x.js",
+          153,
+          1038,
+          96853,
+          257526
+        ],
+        [
+          "/assets/world-rules-D4F2RN56.js",
+          154,
+          1105,
+          130668,
+          344558
+        ],
+        [
+          "/assets/index-IKIwIfTZ.css",
+          154,
+          918,
+          69512,
+          319765
+        ],
+        [
+          "/art/summit/pine.webp",
+          1428,
+          2643,
+          274168,
+          274168
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1428,
+          1913,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          1429,
+          2399,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          1429,
+          2005,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1429,
+          1725,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          1430,
+          1765,
+          18828,
+          18828
+        ]
+      ]
+    }
+  },
+  "before": {
+    "tag": "eec2acdbcd8c36a5e38bb29343e0febb7053e666",
+    "date": "2026-12-15T11:20:34.208Z",
+    "runs": 3,
+    "build": {
+      "hash": "e739265621d09255277a204928089a5f6c8ef8107029145436bd3892daa7092f",
+      "total": 11445350,
+      "externalImages": 9130472,
+      "chunks": 53,
+      "allJsRaw": 1925060,
+      "allJsGzip": 695814,
+      "max": {
+        "name": "index-BVTuweuK.js",
+        "size": 1119857,
+        "gzip": 399741
+      },
+      "activeJs": [
+        {
+          "name": "index-BVTuweuK.js",
+          "size": 1119857,
+          "gzip": 399741
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 748,
+        "lcp": 1260,
+        "ready": 697,
+        "artwork": 1346
+      },
+      "phone": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1640,
+        "lcp": 2848,
+        "ready": 1614,
+        "artwork": 3194
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 748,
+        "lcp": 1416,
+        "ready": 706,
+        "artwork": 1404,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1580,
+        "lcp": 2812,
+        "ready": 1555,
+        "artwork": 3159,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 648,
+        "lcp": 1188,
+        "ready": 602,
+        "artwork": 1260,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1692,
+        "lcp": 2928,
+        "ready": 1663,
+        "artwork": 3258,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 752,
+        "lcp": 1260,
+        "ready": 697,
+        "artwork": 1346,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1640,
+        "lcp": 2848,
+        "ready": 1614,
+        "artwork": 3194,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          51,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          57,
+          489,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          58,
+          209,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          614,
+          1374,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          614,
+          844,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/stone.webp",
+          614,
+          1274,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/meridian.webp",
+          614,
+          777,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/linen.webp",
+          614,
+          951,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/combat.webp",
+          614,
+          804,
+          30966,
+          30966
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          107,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          128,
+          1242,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          129,
+          511,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          1474,
+          3133,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1474,
+          2044,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/stone.webp",
+          1475,
+          2750,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/linen.webp",
+          1475,
+          2312,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1476,
+          1879,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/combat.webp",
+          1476,
+          1942,
+          30966,
+          30966
+        ]
+      ]
+    }
+  },
+  "after": {
+    "tag": "308d64d41241b6adc3fc550a13c0e7485bd42ec2",
+    "date": "2026-12-15T11:20:34.208Z",
+    "runs": 3,
+    "build": {
+      "hash": "975e3083cb6b7fe2b3601b786c9026e4ca5ce021f78168b3891dfaa80648ca47",
+      "total": 6154240,
+      "externalImages": 3773118,
+      "chunks": 73,
+      "allJsRaw": 1969160,
+      "allJsGzip": 717541,
+      "max": {
+        "name": "world-rules-CcWCx2zC.js",
+        "size": 340589,
+        "gzip": 128615
+      },
+      "activeJs": [
+        {
+          "name": "world-rules-CcWCx2zC.js",
+          "size": 340589,
+          "gzip": 128615
+        },
+        {
+          "name": "world-data-BiewI7fw.js",
+          "size": 254603,
+          "gzip": 95563
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "size": 224711,
+          "gzip": 69903
+        },
+        {
+          "name": "mount-BROarX08.js",
+          "size": 139891,
+          "gzip": 48277
+        },
+        {
+          "name": "index-D0Zao2SY.js",
+          "size": 3231,
+          "gzip": 1713
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 975306,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 80,
+        "lcp": 1172,
+        "ready": 628,
+        "artwork": 1103
+      },
+      "phone": {
+        "transfer": 789136,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 160,
+        "lcp": 2144,
+        "ready": 1472,
+        "artwork": 2262
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 975306,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 72,
+        "lcp": 1144,
+        "ready": 586,
+        "artwork": 1074,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 789136,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 160,
+        "lcp": 2144,
+        "ready": 1472,
+        "artwork": 2262,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 975306,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 80,
+        "lcp": 1172,
+        "ready": 628,
+        "artwork": 1103,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 789136,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 208,
+        "lcp": 2664,
+        "ready": 1998,
+        "artwork": 2754,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 975306,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 268,
+        "lcp": 1360,
+        "ready": 852,
+        "artwork": 1296,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 789136,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 156,
+        "lcp": 2124,
+        "ready": 1427,
+        "artwork": 2236,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          46,
+          1433,
+          2749
+        ],
+        [
+          "/assets/index-D0Zao2SY.js",
+          50,
+          95,
+          1713,
+          3231
+        ],
+        [
+          "/assets/mount-BROarX08.js",
+          100,
+          330,
+          48277,
+          139891
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          100,
+          378,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-BiewI7fw.js",
+          100,
+          451,
+          95563,
+          254603
+        ],
+        [
+          "/assets/world-rules-CcWCx2zC.js",
+          100,
+          482,
+          128615,
+          340589
+        ],
+        [
+          "/assets/mount-tbZkXFYg.css",
+          100,
+          420,
+          76079,
+          327343
+        ],
+        [
+          "/art/summit/pine.webp",
+          551,
+          1055,
+          274168,
+          274168
+        ],
+        [
+          "/art/summit/cloud.webp",
+          551,
+          745,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          552,
+          954,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          552,
+          783,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          552,
+          672,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          552,
+          685,
+          18828,
+          18828
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          108,
+          1433,
+          2749
+        ],
+        [
+          "/assets/index-D0Zao2SY.js",
+          131,
+          238,
+          1713,
+          3231
+        ],
+        [
+          "/assets/mount-BROarX08.js",
+          247,
+          867,
+          48277,
+          139891
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          247,
+          992,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-BiewI7fw.js",
+          247,
+          1135,
+          95563,
+          254603
+        ],
+        [
+          "/assets/world-rules-CcWCx2zC.js",
+          248,
+          1204,
+          128615,
+          340589
+        ],
+        [
+          "/assets/mount-tbZkXFYg.css",
+          248,
+          1057,
+          76079,
+          327343
+        ],
+        [
+          "/art/summit/pine-portrait.webp",
+          1399,
+          2110,
+          88000,
+          88000
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1399,
+          1879,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          1399,
+          2238,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          1400,
+          1976,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1400,
+          1693,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          1400,
+          1729,
+          18828,
+          18828
+        ]
+      ]
+    }
+  },
+  "startup": {
+    "profiles": [
+      {
+        "profile": "desktop",
+        "shell": {
+          "background": "rgb(14, 16, 20)",
+          "opacity": "1",
+          "motion": "moon-breath"
+        },
+        "sky": "/art/summit/pine.webp",
+        "blocked": {
+          "reads": 0,
+          "writes": 0,
+          "firstMeditation": null
+        },
+        "resumed": {
+          "reads": 2,
+          "writes": 1,
+          "firstMeditation": true
+        },
+        "sandbox": true,
+        "reload": true,
+        "errors": []
+      },
+      {
+        "profile": "phone",
+        "shell": {
+          "background": "rgb(14, 16, 20)",
+          "opacity": "1",
+          "motion": "none"
+        },
+        "sky": "/art/summit/pine-portrait.webp",
+        "blocked": {
+          "reads": 0,
+          "writes": 0,
+          "firstMeditation": null
+        },
+        "resumed": {
+          "reads": 2,
+          "writes": 1,
+          "firstMeditation": true
+        },
+        "sandbox": true,
+        "reload": true,
+        "errors": []
+      }
+    ],
+    "chromium": "158.0.8127.0",
+    "decoded": 29,
+    "interrupted": {
+      "injectedStatus": 503,
+      "failed": 2,
+      "recovered": true
+    }
+  },
+  "earlierBaseline": {
+    "tag": "eec2acdbcd8c36a5e38bb29343e0febb7053e666",
+    "date": "2026-12-15T11:10:31.210Z",
+    "runs": 3,
+    "build": {
+      "hash": "e739265621d09255277a204928089a5f6c8ef8107029145436bd3892daa7092f",
+      "total": 11445350,
+      "externalImages": 9130472,
+      "chunks": 53,
+      "allJsRaw": 1925060,
+      "allJsGzip": 695814,
+      "max": {
+        "name": "index-BVTuweuK.js",
+        "size": 1119857,
+        "gzip": 399741
+      },
+      "activeJs": [
+        {
+          "name": "index-BVTuweuK.js",
+          "size": 1119857,
+          "gzip": 399741
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 744,
+        "lcp": 1276,
+        "ready": 694,
+        "artwork": 1348
+      },
+      "phone": {
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1868,
+        "lcp": 3080,
+        "ready": 1837,
+        "artwork": 3409
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 744,
+        "lcp": 1236,
+        "ready": 694,
+        "artwork": 1292,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1916,
+        "lcp": 3080,
+        "ready": 1869,
+        "artwork": 3434,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 672,
+        "lcp": 1308,
+        "ready": 636,
+        "artwork": 1365,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1584,
+        "lcp": 2808,
+        "ready": 1551,
+        "artwork": 3120,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 764,
+        "lcp": 1276,
+        "ready": 716,
+        "artwork": 1348,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 1240042,
+        "js": 399741,
+        "images": 767720,
+        "fcp": 1868,
+        "lcp": 3080,
+        "ready": 1837,
+        "artwork": 3409,
+        "lcpElement": "summit-stone",
+        "inlineWebP": 0
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          45,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          55,
+          502,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          56,
+          212,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          597,
+          1262,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          597,
+          826,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/linen.webp",
+          597,
+          932,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/stone.webp",
+          597,
+          1108,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/meridian.webp",
+          597,
+          760,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/combat.webp",
+          598,
+          785,
+          30966,
+          30966
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          107,
+          615,
+          615
+        ],
+        [
+          "/assets/index-BVTuweuK.js",
+          161,
+          1208,
+          399741,
+          1119857
+        ],
+        [
+          "/assets/index-nQChHSGP.css",
+          163,
+          545,
+          69010,
+          318084
+        ],
+        [
+          "/art/summit/pine.webp",
+          1756,
+          3404,
+          383474,
+          383474
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1757,
+          2326,
+          44126,
+          44126
+        ],
+        [
+          "/art/summit/stone.webp",
+          1758,
+          3032,
+          197012,
+          197012
+        ],
+        [
+          "/art/summit/linen.webp",
+          1758,
+          2596,
+          86948,
+          86948
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1758,
+          2165,
+          25194,
+          25194
+        ],
+        [
+          "/art/summit/combat.webp",
+          1758,
+          2234,
+          30966,
+          30966
+        ]
+      ]
+    }
+  },
+  "earlierCandidate": {
+    "tag": "0a536bdb7f91b841b1e168e0d2c441d847175db5",
+    "date": "2026-12-15T11:10:31.210Z",
+    "runs": 3,
+    "build": {
+      "hash": "2f0fac1f7ec4d238ead0c8af38552554cc13808d1d30de01090cf69b7ccb13bb",
+      "total": 6154365,
+      "externalImages": 3773118,
+      "chunks": 73,
+      "allJsRaw": 1969160,
+      "allJsGzip": 717541,
+      "max": {
+        "name": "world-rules-CcWCx2zC.js",
+        "size": 340589,
+        "gzip": 128615
+      },
+      "activeJs": [
+        {
+          "name": "world-rules-CcWCx2zC.js",
+          "size": 340589,
+          "gzip": 128615
+        },
+        {
+          "name": "world-data-BiewI7fw.js",
+          "size": 254603,
+          "gzip": 95563
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "size": 224711,
+          "gzip": 69903
+        },
+        {
+          "name": "mount-BROarX08.js",
+          "size": 139891,
+          "gzip": 48277
+        },
+        {
+          "name": "index-D0Zao2SY.js",
+          "size": 3231,
+          "gzip": 1713
+        }
+      ]
+    },
+    "medians": {
+      "desktop": {
+        "transfer": 975337,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 84,
+        "lcp": 1228,
+        "ready": 1012,
+        "artwork": 1138
+      },
+      "phone": {
+        "transfer": 789167,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 172,
+        "lcp": 2244,
+        "ready": 1732,
+        "artwork": 2340
+      }
+    },
+    "samples": [
+      {
+        "profile": "desktop",
+        "round": 1,
+        "transfer": 975337,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 84,
+        "lcp": 1228,
+        "ready": 1012,
+        "artwork": 1173,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 1,
+        "transfer": 789167,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 172,
+        "lcp": 2244,
+        "ready": 1662,
+        "artwork": 2340,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "desktop",
+        "round": 2,
+        "transfer": 975337,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 84,
+        "lcp": 1200,
+        "ready": 983,
+        "artwork": 1138,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 2,
+        "transfer": 789167,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 192,
+        "lcp": 2220,
+        "ready": 1732,
+        "artwork": 2335,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "desktop",
+        "round": 3,
+        "transfer": 975337,
+        "js": 344071,
+        "images": 549322,
+        "fcp": 80,
+        "lcp": 1244,
+        "ready": 1018,
+        "artwork": 1134,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      },
+      {
+        "profile": "phone",
+        "round": 3,
+        "transfer": 789167,
+        "js": 344071,
+        "images": 363154,
+        "fcp": 156,
+        "lcp": 2348,
+        "ready": 1865,
+        "artwork": 2420,
+        "lcpElement": "summit-sky",
+        "inlineWebP": 3
+      }
+    ],
+    "firstWaterfall": {
+      "desktop": [
+        [
+          "/",
+          0,
+          46,
+          1464,
+          2874
+        ],
+        [
+          "/assets/index-D0Zao2SY.js",
+          51,
+          96,
+          1713,
+          3231
+        ],
+        [
+          "/assets/mount-BROarX08.js",
+          101,
+          331,
+          48277,
+          139891
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          101,
+          407,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-BiewI7fw.js",
+          101,
+          453,
+          95563,
+          254603
+        ],
+        [
+          "/assets/world-rules-CcWCx2zC.js",
+          101,
+          485,
+          128615,
+          340589
+        ],
+        [
+          "/assets/mount-tbZkXFYg.css",
+          102,
+          419,
+          76079,
+          327343
+        ],
+        [
+          "/art/summit/pine.webp",
+          589,
+          1084,
+          274168,
+          274168
+        ],
+        [
+          "/art/summit/cloud.webp",
+          589,
+          784,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          589,
+          979,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          589,
+          823,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          589,
+          711,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          590,
+          730,
+          18828,
+          18828
+        ]
+      ],
+      "phone": [
+        [
+          "/",
+          0,
+          115,
+          1464,
+          2874
+        ],
+        [
+          "/assets/index-D0Zao2SY.js",
+          140,
+          246,
+          1713,
+          3231
+        ],
+        [
+          "/assets/mount-BROarX08.js",
+          255,
+          844,
+          48277,
+          139891
+        ],
+        [
+          "/assets/react-vendor-AOAJSjhS.js",
+          256,
+          1021,
+          69903,
+          224711
+        ],
+        [
+          "/assets/world-data-BiewI7fw.js",
+          256,
+          1135,
+          95563,
+          254603
+        ],
+        [
+          "/assets/world-rules-CcWCx2zC.js",
+          256,
+          1204,
+          128615,
+          340589
+        ],
+        [
+          "/assets/mount-tbZkXFYg.css",
+          257,
+          1054,
+          76079,
+          327343
+        ],
+        [
+          "/art/summit/pine-portrait.webp",
+          1453,
+          2194,
+          88000,
+          88000
+        ],
+        [
+          "/art/summit/cloud.webp",
+          1456,
+          1944,
+          37850,
+          37850
+        ],
+        [
+          "/art/summit/stone.webp",
+          1456,
+          2317,
+          150070,
+          150070
+        ],
+        [
+          "/art/summit/linen.webp",
+          1456,
+          2014,
+          53534,
+          53534
+        ],
+        [
+          "/art/summit/meridian.webp",
+          1457,
+          1753,
+          14872,
+          14872
+        ],
+        [
+          "/art/summit/combat.webp",
+          1457,
+          1786,
+          18828,
+          18828
+        ]
+      ]
+    }
+  },
+  "battle": {
+    "before": [
+      {
+        "profile": "phone",
+        "width": 390,
+        "height": 844,
+        "ms": 2533.3,
+        "name": "五层 · 帧距",
+        "first": 247,
+        "last": 551,
+        "logicHz": 120,
+        "raf": {
+          "count": 145,
+          "hz": 57.2,
+          "median": 16.7,
+          "p95": 16.7
+        },
+        "ticks": {
+          "count": 145,
+          "hz": 57.2,
+          "median": 16.7,
+          "p95": 16.7
+        }
+      },
+      {
+        "profile": "desktop",
+        "width": 1280,
+        "height": 800,
+        "ms": 2500,
+        "name": "五层 · 帧距",
+        "first": 253,
+        "last": 553,
+        "logicHz": 120,
+        "raf": {
+          "count": 138,
+          "hz": 55.2,
+          "median": 16.7,
+          "p95": 33.3
+        },
+        "ticks": {
+          "count": 138,
+          "hz": 55.2,
+          "median": 16.7,
+          "p95": 33.3
+        }
+      }
+    ],
+    "round1": [
+      {
+        "profile": "phone",
+        "width": 390,
+        "height": 844,
+        "atMs": 35468,
+        "name": "五层 · 帧距",
+        "first": 327,
+        "last": 627,
+        "ms": 2499.9,
+        "logicHz": 120,
+        "raf": {
+          "count": 146,
+          "hz": 58.4,
+          "median": 16.7,
+          "p95": 16.7
+        },
+        "ticks": {
+          "count": 146,
+          "hz": 58.4,
+          "median": 16.7,
+          "p95": 16.7
+        }
+      },
+      {
+        "profile": "desktop",
+        "width": 1280,
+        "height": 800,
+        "atMs": 169981,
+        "name": "五层 · 帧距",
+        "first": 277,
+        "last": 577,
+        "ms": 2499.9,
+        "logicHz": 120,
+        "raf": {
+          "count": 145,
+          "hz": 58,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "ticks": {
+          "count": 145,
+          "hz": 58,
+          "median": 16.7,
+          "p95": 16.8
+        }
+      }
+    ],
+    "after": [
+      {
+        "profile": "phone",
+        "width": 390,
+        "height": 844,
+        "atMs": 34005,
+        "name": "五层 · 帧距",
+        "first": 337,
+        "last": 637,
+        "ms": 2499.9,
+        "logicHz": 120,
+        "raf": {
+          "count": 141,
+          "hz": 56.4,
+          "median": 16.7,
+          "p95": 16.8
+        },
+        "ticks": {
+          "count": 141,
+          "hz": 56.4,
+          "median": 16.7,
+          "p95": 16.8
+        }
+      },
+      {
+        "profile": "desktop",
+        "width": 1280,
+        "height": 800,
+        "atMs": 173752,
+        "name": "五层 · 帧距",
+        "first": 281,
+        "last": 581,
+        "ms": 2499.9,
+        "logicHz": 120,
+        "raf": {
+          "count": 145,
+          "hz": 58,
+          "median": 16.7,
+          "p95": 16.7
+        },
+        "ticks": {
+          "count": 145,
+          "hz": 58,
+          "median": 16.7,
+          "p95": 16.7
+        }
+      }
+    ]
+  }
+}

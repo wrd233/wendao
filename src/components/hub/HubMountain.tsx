@@ -1,12 +1,11 @@
 import { TermText } from '../glossary/TermText';
-import { RetreatSealCase } from '../layout/RetreatActions';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { daoTierStatus } from '../../engine/daoLadderEngine';
 import { DAO_LADDER } from '../../data/daoLadder';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { prestigeBreakdown } from '../../engine/prestigeEngine';
-import { useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass, Landmark,
   Orbit, RotateCcw, ScrollText, Settings2, ShoppingBag, Sparkles, Sword, Swords,
@@ -25,7 +24,7 @@ import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { meditationGain, nextSecondQi, retreatQiAllowance, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
-import type { useGameStore } from '../../store/useGameStore';
+import type { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { GameState, SystemId } from '../../types/game';
 import type { DerivedStats } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
@@ -34,6 +33,8 @@ import { InkSheet } from '../modals/InkSheet';
 import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
+
+const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
 
 interface LandmarkSpec {
   id: SystemId;
@@ -313,7 +314,7 @@ export function HubMountain({
     const needsRescue = state.rescueEvent?.source === item.id;
     const label = item.altLabel?.(state) ?? item.label;
     return (
-      <button key={item.id} type="button"
+      <button key={item.id} type="button" data-hub-entry={stamp ? undefined : item.id}
         className={`${stamp ? 'hub-mountain-stamp' : 'hub-landmark'} ${signal ? 'is-focus' : ''} ${needsRescue ? 'is-rescue' : ''}`}
         style={stamp ? undefined : { '--lx': `${item.x}%`, '--ly': `${item.y}%` } as CSSProperties}
         onClick={() => needsRescue ? onOpenSheet('shell:rescue-duel') : onEnterScene(item.id)}
@@ -327,7 +328,14 @@ export function HubMountain({
   }
 
   return (
-    <section className="hub-mountain" data-watching={watching && tracking === 'off'} data-quiet={tracking === 'off'} data-sky={landscapes[state.realmIndex]}
+    <section className="hub-mountain" onLoadCapture={event => {
+      const layer = event.target;
+      if (!(layer instanceof HTMLImageElement)) return;
+      if (layer.matches('.summit-stone, .summit-robe')) layer.dataset.arrived = '';
+      else if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        layer.animate?.([{ opacity: 0.08 }, {}], { duration: 150, easing: 'ease-out' });
+      }
+    }} data-watching={watching && tracking === 'off'} data-quiet={tracking === 'off'} data-sky={landscapes[state.realmIndex]}
       data-realm={state.realmIndex} data-ready={goal.ready}
       style={{ '--altitude': state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage } as CSSProperties}
       aria-label="水墨仙山全景画卷">
@@ -500,7 +508,7 @@ export function HubMountain({
       <nav className="hub-landmarks" aria-label="仙山境地">
         {visibleLandmarks.filter(item => item.id === 'meridian').map(item => landmark(item, false))}
         {peaks.map(([id, label, x, y]) => state.unlockedSystems.includes(id) &&
-          <button key={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
+          <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
             onClick={() => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
       </nav>
       {sheet === 'shell:mountain-gates' && (
@@ -516,7 +524,7 @@ export function HubMountain({
       )}
 
       <div className="hub-quest-dock">
-        {pursuit && <button type="button" className="hub-quest-slip" onClick={pursuit[2]}>
+        {pursuit && <button type="button" data-hub-entry="quest" className="hub-quest-slip" onClick={pursuit[2]}>
           <ScrollText size={16} aria-hidden="true" />
           <span><b>{pursuit[0]}</b><small><CueText text={pursuit[1]} /></small></span>
           <ArrowRight size={14} aria-hidden="true" />
@@ -529,9 +537,13 @@ export function HubMountain({
           onKeyDown={event => { if (event.key === 'Escape') setWatching(false); }}>
           <Eye size={17} aria-hidden="true"/>
         </button>}
-        <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
+        {(state.realmIndex > 0 || state.bestTowerWave >= 1) && (
+          <Suspense fallback={<span className="retreat-case" aria-hidden="true"/>}>
+            <RetreatSealCase onEnterScene={onEnterScene} onGuide={onGuide} />
+          </Suspense>
+        )}
         {visibleLandmarks.length > 0 && (
-          <button type="button" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
+          <button type="button" data-hub-entry="gates" className="ink-action hub-travel-trigger" onClick={() => onOpenSheet('shell:mountain-gates')}>
             <Grid2X2 size={14} aria-hidden="true" />游历山门
           </button>
         )}
@@ -539,10 +551,10 @@ export function HubMountain({
       <nav className="hub-fixed-dock" aria-label="灵犀坞">
         <button type="button" onClick={() => onOpenSheet('shell:daobody')}><Backpack size={17} aria-hidden="true" />行囊</button>
         {state.unlockedSystems.includes('gear') && (
-          <button type="button" onClick={() => onEnterScene('gear')}><Sword size={17} aria-hidden="true" />藏剑阁</button>
+          <button type="button" data-hub-entry="dock-gear" onClick={() => onEnterScene('gear')}><Sword size={17} aria-hidden="true" />藏剑阁</button>
         )}
         {state.unlockedSystems.includes('combat') && (
-          <button type="button" onClick={() => onEnterScene('combat')}
+          <button type="button" data-hub-entry="dock-combat" onClick={() => onEnterScene('combat')}
             aria-label={powerBlock ? `锁妖塔 · ${towerChallengeLabel(powerBlock.wave, powerBlock.ratio)}` : undefined}>
             <Swords size={17} aria-hidden="true" />锁妖塔
             {atWorldLimit ? <small title={towerWorldLimitHint(worldLimit)}>界域封顶</small>
@@ -551,7 +563,7 @@ export function HubMountain({
           </button>
         )}
         {state.unlockedSystems.includes('cave') && (
-          <button type="button" onClick={() => onEnterScene('cave')}><Grid2X2 size={17} aria-hidden="true" />洞府</button>
+          <button type="button" data-hub-entry="dock-cave" onClick={() => onEnterScene('cave')}><Grid2X2 size={17} aria-hidden="true" />洞府</button>
         )}
         <button type="button" onClick={() => onOpenSheet('shell:story')}>
           <BookMarked size={17} aria-hidden="true" />仙途录{questSignal && <i className="hub-landmark-dot is-focus" title="有待办" />}

@@ -1,6 +1,6 @@
 import { ASCENSION_RITE } from '../../data/ascension';
 import { ascensionSpiritCost } from '../../engine/ascensionEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { InkSheet } from './InkSheet';
 import { InkDialog } from './InkDialog';

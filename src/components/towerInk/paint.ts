@@ -1,11 +1,11 @@
-import { badges, drawBadges, type Box } from './badges'
+import { badges, drawBadges, wounds } from './badges'
 import { layout, type View } from './view'
-import { formatNumber } from '../../utils/format'
 import { PaintBudget } from './clock'
 import type { ArenaState, Point } from '../../engine/towerInk/types'
-import { arc, foe, hero, legend, line, mint, ochre, pale, red, silhouette, tau, type Pen } from './figures'
+import { arc, echoes, foe, hero, legend, line, mint, ochre, pale, parting, red, silhouette, tau, type Pen } from './figures'
 import { washLandscape } from './landscape'
 import { technique, warning } from './techniques'
+import { emphatic, type InkFrame, type InkMotion } from './motion'
 
 // White rime moves inward while freezing and splits outward on exposure.
 // Other terrain signatures are not enemy damage footprints (no teeth or '!').
@@ -57,48 +57,42 @@ function destination(view: View, c: Pen, target: Point, isAim: boolean) {
   }
 }
 
-function wounds(view: View, c: Pen, s: ArenaState, budget: PaintBudget, occupied: Box[], small: boolean, quiet: boolean) {
-  const { px, py } = view
-  const rows = new Map<number, number>()
+// One ink bloom per struck body, sampled from confirmed hits only. One path
+// per colour keeps the cost bounded when a volley lands on the whole crowd.
+function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: number) {
+  let struck = 0
   for (let i = s.log.length - 1; i >= 0; i--) {
     const hit = s.log[i]
-    const age = s.tick - hit.tick
-    if (age >= 67) break
-    if (hit.actual <= 0) continue
-    const row = rows.get(hit.target) ?? 0
-    if (small && row >= 2) continue
-    if (!budget.take('labels')) break
-    rows.set(hit.target, row + 1)
-    const tint = hit.target === 0 ? red : hit.q || hit.broken ? ochre : pale
-    const amount = formatNumber(hit.actual)
-    const text = (hit.target === 0 ? '−' : hit.critical ? '✦ ' : '') + amount
-    const size = (small ? 23 : 16) + (hit.critical ? 4 : 0)
-    const w = 7 + text.length * size * .32, h = size * .5 + 2
-    const boss = s.setup.enemy.boss && hit.target !== 0
-    const offset = boss ? (row % 2 ? -1 : 1) * (72 + w) : 0
-    const x = Math.max(w, Math.min(view.width - w, px(hit) + offset))
-    const origin = py(hit) - 58 - (quiet ? 0 : age * .44)
-    const fits = (y: number) => y > h && y < view.height - h &&
-      !occupied.some(b => Math.abs(x - b.x) < w + b.w && Math.abs(y - b.y) < h + b.h)
-    // A volley through several shoulders must not print three numbers on
-    // one baseline. Stack away from the target, wrapping below at the edge.
-    let y = origin
-    for (let n = 1; n <= 16 && !fits(y); n++) {
-      y = origin - n * (size + 6)
-      if (y < h) y = py(hit) + 36 + (n - Math.max(1, Math.floor(origin / (size + 6)))) * (size + 6)
+    if (s.tick - hit.tick > 28) break
+    const mask = 1 << hit.target
+    if (!hit.actual || (struck & mask)) continue
+    if (!budget.take('effects')) break
+    struck |= mask
+    const phase = Math.max(0, (time - hit.tick) / 30)
+    const force = emphatic(hit) ? 1.4 : 1
+    const distance = 9 + 43 * (1 - (1 - phase) ** 2)
+    c.save()
+    c.translate(view.px(hit), view.py(hit) - 17)
+    c.globalAlpha = .98 * (1 - phase)
+    for (const bright of [false, true]) {
+      c.beginPath()
+      for (let n = 0; n < 5 && budget.take('particles'); n++) {
+        const a = n * 2.4 + hit.tick * .27 + (bright ? .17 : 0)
+        const r = distance * force * (1 - n % 3 * .16)
+        const x = Math.cos(a) * r, y = Math.sin(a) * r + phase * phase * 24
+        c.moveTo(x, y)
+        c.ellipse(x, y, (bright ? 3 : 7) * force * (1 - phase * .65), bright ? 1.2 : 2.8, a, 0, tau)
+      }
+      c.fillStyle = bright ? !hit.target ? red : force > 1 ? ochre : pale : '#04131a'
+      c.fill()
     }
-    y = Math.max(h, Math.min(view.height - h, y))
-    if (!fits(y)) continue
-    occupied.push({ x, y, w, h })
-    c.globalAlpha = quiet ? 1 : Math.min(1, (67 - age) / 19)
-    legend(c, text, x, y, tint, size)
+    c.restore()
   }
-  c.globalAlpha = 1
 }
 
 /** Shared by the real stage and offscreen overload test. No timer or simulation writes. */
-export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean) {
-
+export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean, frame?: InkFrame) {
+  const time = frame?.time ?? s.tick
   const budget = new PaintBudget(small, quiet)
   const warnings = s.hazards.filter(h => h.start <= s.tick && s.tick < h.end && budget.take('effects'))
   const bolts = s.shots.filter(() => budget.take('effects'))
@@ -113,18 +107,32 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   }
   if (s.player.destination && s.mode === 'manual' && budget.take('effects')) destination(view, c, s.player.destination, false)
   if (s.player.aim && budget.take('effects')) destination(view, c, s.player.aim, true)
+  if (!quiet) {
+    if (frame) echoes(view, c, frame, budget)
+    blooms(view, c, s, budget, time)
+  }
   for (let i = s.effects.length - 1; i >= 0; i--) {
     const effect = s.effects[i]
-    if (effect.start <= s.tick && effect.end > s.tick) technique(view, c, effect, s, budget, quiet)
+    if (effect.start <= s.tick && effect.end > s.tick) technique(view, c, effect, s, budget, quiet, time)
   }
   // Lock the footprints above friendly trails. Robes, scales and true
   // ground seals stay readable instead of being tinted by the red wash.
   const plan = badges(view, s, present, small)
-  for (const h of warnings) warning(view, c, h, s, small, plan.reserved)
-  for (const e of present) foe(view, c, e, s.tick, s.player)
-  hero(view, c, s, budget, quiet)
-  drawBadges(c, plan)
-  wounds(view, c, s, budget, plan.reserved, small, quiet)
+  for (const h of warnings) warning(view, c, h, s, small, plan.reserved, budget)
+  // Draw the near bank last. Sort only this projection, never the combat array.
+  present.sort((a, b) => view.py(a) - view.py(b))
+  for (const e of present) {
+    const lean = quiet || e.role === '王' ? 0 : parting(view, e, present)
+    foe(view, c, e, s.tick, s.player, frame?.actors[e.id], lean)
+  }
+  hero(view, c, s, budget, frame?.actors[0])
+  drawBadges(c, plan, budget, frame)
+  for (const mark of wounds(view, s, plan.reserved, small, quiet, time)) {
+    if (!budget.take('labels')) break
+    c.globalAlpha = mark.alpha
+    legend(c, mark.text, mark.x, mark.y, mark.color, mark.size)
+  }
+  c.globalAlpha = 1
   for (const bolt of bolts) {
     const x = view.px(bolt), y = view.py(bolt)
     const tip = { x: bolt.x + bolt.vx, y: bolt.y + bolt.vy }
@@ -157,7 +165,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
       canvas.height = paper.height = Math.round(height * ratio)
       domain = 0
     },
-    draw(s: ArenaState, quiet: boolean) {
+    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number) {
       if (domain !== s.floor.domain) {
         washLandscape(paper, s.floor.domain)
         domain = s.floor.domain
@@ -166,7 +174,11 @@ export function createPainter(canvas: HTMLCanvasElement) {
       c.drawImage(paper, 0, 0)
       const { view, scale, left, top } = frame
       c.setTransform(scale * ratio, 0, 0, scale * ratio, left * ratio, top * ratio)
-      return paintArena(view, c, s, scale < .86, quiet)
+      const px = (left + view.px(s.player) * scale).toFixed(2)
+      const py = (top + view.py(s.player) * scale).toFixed(2)
+      if (canvas.dataset.px !== px) canvas.dataset.px = px
+      if (canvas.dataset.py !== py) canvas.dataset.py = py
+      return paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet))
     },
   }
 }

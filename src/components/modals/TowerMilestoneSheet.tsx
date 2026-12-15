@@ -3,7 +3,7 @@ import { ABYSS_BAND_SIZE, ABYSS_START } from '../../data/abyss';
 import { TOWER_MILESTONES } from '../../data/towerMilestones';
 import { steleProtection, towerRegion } from '../../engine/towerFusion';
 import { lastTowerMilestone, nextTowerMilestone, towerBenefits, towerMilestoneAt } from '../../engine/towerProgress';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { TowerPressure } from '../layout/TowerPressure';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from './InkSheet';

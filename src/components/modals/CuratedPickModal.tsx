@@ -9,7 +9,7 @@ import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { itemStarMultiplier } from '../../engine/attributeEngine';
 import { CURATED_OPTION_MAP } from '../../engine/curatedPickEngine';
 import { primaryTalentWish } from '../../engine/talentEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { GameState } from '../../types/game';
 import { formatDuration } from '../../utils/format';
 import { TermText } from '../glossary/TermText';

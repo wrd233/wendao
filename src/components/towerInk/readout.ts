@@ -25,10 +25,12 @@ export function callout(s: ArenaState) {
   if (s.shots.length) return { message: '散开环刃 · 神通可清', level: 'red' }
   if (s.forecast.next) return { message: s.setup.enemy.phase + ' · 将' + s.forecast.next, level: 'gold' }
   if (s.forecast.now !== '常') return { message: s.setup.enemy.domain + ' · ' + s.forecast.now, level: 'gold' }
-  return { message: s.mode === 'auto' ? '神识御战 · 移步便亲控' : '亲控 · 见白尖可化解', level: 'still' }
+  return { message: s.mode === 'auto' ? '' : '白尖临身可化解', level: 'still' }
 }
 
-export function sound(hit: ArenaHit) {
+const voices = { sword: 'sword', blade: 'body', thunder: 'thunder', gu: 'poison', star: 'formation' } as const
+export function sound(hit: ArenaHit, form: ArenaState['setup']['form']) {
+  if (hit.kind === '起势') return inkSynth.playStyleSkill(voices[form])
   if (hit.kind === '化解') inkSynth.playParry()
   else if (hit.kind === '极闪' || hit.kind === '闪避') inkSynth.playPerfectDodge()
   else if (hit.broken || hit.kind === '暴走') inkSynth.playPoiseBreak()

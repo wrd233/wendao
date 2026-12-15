@@ -3,7 +3,7 @@ import { PILL_MAP } from '../../data/pills';
 import { SINGULARITIES } from '../../data/singularities';
 import { STAR_CORE_MAP } from '../../data/starCores';
 import { daoClueText, daoPity } from '../../engine/daoLadderEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { DaoClue } from '../../types/game';
 import { cluePlainText, daoClueRoute } from '../layout/sceneRouting';
 import { useSceneUi } from '../layout/SceneUi';

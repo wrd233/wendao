@@ -1,14 +1,16 @@
-import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked, towerWorldLimit } from '../../engine/combat/runRules';
-import { autoSetup, inkMedicine, type InkSetup, type InkResult, type TowerPlan } from '../../engine/towerFusion';
-import { useGameStore } from '../../store/useGameStore';
+import { autoSetup, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { TowerMilestoneSheet } from '../modals/TowerMilestoneSheet';
 import { TowerThreshold, TowerWays, type TowerRoute } from './tower/TowerThreshold';
 import { ARTS, nextFloor, spoils, type Passage } from './tower/approach';
+import { TowerRun, type Decision, type TowerStep } from './tower/towerRun';
 import './towerStage.css';
+import { TowerOverlay } from './tower/TowerOverlay';
 
 const InkDuel = lazy(() => import('../towerInk/InkDuel').then(m => ({ default: m.InkDuel })));
 const TowerDream = lazy(() => import('../towerDream/TowerDream'));
@@ -32,10 +34,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   const [route, setRoute] = useState<TowerRoute>('climb');
   const [selected, setSelected] = useViewSelection<number | null>('tower-foe', null);
   const [passage, setPassage] = useState<Passage | null>(null);
-  const [duel, setDuel] = useState<InkSetup | null>(null);
+  const [run] = useState(() => new TowerRun(useGameStore.getState));
+  const [step, setStep] = useState<TowerStep | null>(null);
+  const duel = step?.setup;
   const [notice, setNotice] = useState('');
-  const active = useRef<InkSetup | null>(null);
-  const epoch = useRef(useGameStore.getState().saveEpoch);
   const guided = guide?.anchor === 'abyss-enter' && checkpointUnlocked(ABYSS_START, best, limit);
   const preferred = guided ? ABYSS_START : selected ?? requested ?? checkpoint;
   const floor = duel?.floor ?? passage?.setup.floor ?? nextFloor(best, limit, preferred);
@@ -47,6 +49,10 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   }
 
   function lobby(target: number | null) {
+    if (step) {
+      if (!run.leave(step)) return;
+      setStep(null);
+    }
     const store = useGameStore.getState();
     if (target === null || checkpointUnlocked(target, store.bestTowerWave, limit)) store.chooseTowerStart(target);
     else if (store.towerStartWave !== null) store.chooseTowerStart(null);
@@ -56,43 +62,26 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
   }
 
   function start(target: number) {
-    if (active.current || suspended || useGameStore.getState().saveEpoch !== epoch.current) return;
-    const store = useGameStore.getState();
-    const setup = store.beginInk(plan, target);
-    if (!setup) {
+    if (step || suspended || document.hidden) return;
+    const entry = run.enter(plan, target);
+    if (!entry) {
       setNotice('这一关尚不可入，请回塔前重看。');
       return;
     }
-    active.current = setup;
     dismissGuide();
     setPassage(null);
     setSelected(target);
     chooseRoute('climb');
-    setDuel(setup);
+    setStep(entry);
   }
 
-  function leave(setup: InkSetup) {
-    if (active.current !== setup) return;
-    active.current = null;
-    useGameStore.getState().leaveInk(setup);
-    setDuel(null);
-    setSelected(setup.floor);
-  }
-
-  function finish(setup: InkSetup, result: InkResult) {
-    if (active.current !== setup) return;
-    active.current = null;
-    setDuel(null);
-    const before = useGameStore.getState();
-    if (before.saveEpoch !== epoch.current || !before.settleInk(setup, result)) {
-      before.leaveInk(setup);
-      setNotice('此战已散，未改战绩。');
-      return;
-    }
-    const after = useGameStore.getState();
-    setPassage({ setup, result, spoils: spoils(before, after) });
-    setSelected(result.won ? null : setup.floor);
-    if (result.won && after.towerStartWave !== null) after.chooseTowerStart(null);
+  function advance(choice: Decision) {
+    if (!step || step.phase === 'running' || step.phase === 'blocked' || document.hidden) return;
+    if (suspended && !(choice === 'prepared' && sheet === 'combat:prepare')) return;
+    const next = run.advance(step, choice);
+    if (!next) return;
+    setSelected(next.setup.floor);
+    setStep(next);
   }
 
   function sprint() {
@@ -103,19 +92,15 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       return;
     }
     setNotice('');
-    setPassage({ setup, result: null, spoils: spoils(before, useGameStore.getState()) });
+    setPassage({ setup, spoils: spoils(before, useGameStore.getState()) });
   }
 
-  useEffect(() => () => {
-    const setup = active.current;
-    active.current = null;
-    if (setup) useGameStore.getState().leaveInk(setup);
-  }, []);
+  useLayoutEffect(() => () => { run.leave(); }, [run]);
 
   // Direct challenges from the mountain and the retreat summary keep their original opponent.
   // If a sheet opens before visibility or React re-mounts, no fight started and no pills spent.
   useEffect(() => {
-    if (!challenge || suspended) return;
+    if (!challenge || suspended || step) return;
     const frame = requestAnimationFrame(() => {
       onChallengeStart();
       const state = useGameStore.getState();
@@ -126,7 +111,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       else start(target);
     });
     return () => cancelAnimationFrame(frame);
-  }, [challenge, suspended, limit, onChallengeStart]);
+  }, [challenge, suspended, limit, onChallengeStart, step]);
 
   const shown = duel ?? passage?.setup ?? plan;
   const isDream = !duel && route === 'dream';
@@ -140,27 +125,42 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
       <span className="ink-tag ink-tag-jade">{route === 'climb' ? ARTS[shown.form].name + ' · ' + (shown.stance === 'A' ? '甲' : '乙') :
         route === 'suppress' ? '镇妖' : '探幽'}</span>
     </>}>
-    <div className="vt-stage" data-live={!!duel || isDream}>
+    <div className="vt-stage" data-live={!!duel || isDream} data-tower-flow={step?.phase} data-tower-floor={duel?.floor}>
       {!duel && !isDream && <TowerWays current={route} onChoose={chooseRoute} />}
       <Suspense fallback={loading}>
-        {duel && <InkDuel setup={duel} suspended={suspended}
-          onStart={() => active.current === duel && useGameStore.getState().launchInk(duel)}
-          onLeave={() => leave(duel)} onFinish={(result: InkResult) => finish(duel, result)} />}
+        {step && <InkDuel setup={step.setup} suspended={suspended} stopped={step.phase !== 'running'}
+          initialHold={step.hold}
+          onStart={() => step.phase === 'running' && run.launch(step)}
+          onLeave={() => lobby(step.setup.floor)}
+          onFinish={(result, mode) => {
+            if (step.phase !== 'running') return;
+            const end = run.settle(step, result, mode);
+            if (!end) return;
+            setSelected(end.phase === 'defeat' ? end.setup.floor : null);
+            setStep(end);
+          }}>
+          {step.phase !== 'running' && <TowerOverlay step={step} suspended={suspended} limit={limit}
+            onAdvance={advance} onLobby={lobby} onExplore={() => { lobby(null); chooseRoute('explore'); }} />}
+        </InkDuel>}
         {isDream && <TowerDream suspended={suspended} onLeave={() => chooseRoute('climb')} />}
         {!duel && route === 'explore' && <TowerExplore onClimb={() => lobby(null)} />}
         {!duel && route === 'suppress' && <TowerSuppress onClimb={() => lobby(null)} />}
         {isClimb && <TowerThreshold floor={floor} limit={limit} plan={plan} report={passage}
           onRoute={chooseRoute} start={start} lobby={lobby} sprint={sprint}
-          openKit={() => openSheet('combat:prepare')}
-          adapt={next => { useGameStore.getState().setPlan(next); lobby(floor); }} />}
+          openKit={() => openSheet('combat:prepare')} />}
       </Suspense>
       {notice && <button type="button" className="vt-notice" onClick={() => setNotice('')}><span role="status">{notice}</span> ×</button>}
     </div>
-    {(sheet === 'combat:prepare' || sheet === 'combat:atlas') && !duel && !isDream &&
+    {(sheet === 'combat:prepare' || sheet === 'combat:atlas') && (!step || step.phase === 'defeat') && !isDream &&
       <Suspense fallback={null}>
         <TowerPreparation floor={floor} plan={plan} limit={limit} atlas={sheet === 'combat:atlas'}
+          rematch={step?.phase === 'defeat'}
           choose={target => { lobby(target); closeSheet(); }}
-          ready={() => { lobby(floor); closeSheet(); }} />
+          ready={() => {
+            if (step?.phase === 'defeat') advance('prepared');
+            else lobby(floor);
+            closeSheet();
+          }} />
       </Suspense>}
     {sheet === 'combat:milestones' && <TowerMilestoneSheet />}
   </SceneFrame>;

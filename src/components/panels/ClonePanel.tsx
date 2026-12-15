@@ -7,7 +7,7 @@ import { REALMS } from '../../data/realms';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { canForgeFragmentRelic, cloneCapacity, cloneJobSpeed, memoirExchangeCost, meetsAuthority, rivalBid, spiritPressure } from '../../engine/cloneEngine';
 import { holdsTrueRelic } from '../../engine/equipmentCollection';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { CloneJob, JourneyDecision } from '../../types/longLife';
 import { formatDuration, formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';

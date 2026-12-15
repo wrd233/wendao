@@ -2,7 +2,7 @@ import { DaoGate } from '../layout/SingularityEntry';
 import { POCKET_CORE_LIMIT, POCKET_MIN_QI_PER_SEC } from '../../data/balance';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { inspectPocketSeal, installedPocketIds } from '../../engine/pocketCosmosEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { PocketCore } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';

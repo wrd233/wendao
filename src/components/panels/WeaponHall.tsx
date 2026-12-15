@@ -3,7 +3,7 @@ import { phantomStage, PHANTOM_STAGES } from '../../engine/phantomEngine';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { equipRelicSlot } from '../../engine/gearSetEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
 import { Armament } from '../visuals/Armament';
