@@ -6,6 +6,7 @@ import { answerTiandao, pendingTiandao, type TiandaoLetter } from '../../engine/
 import { useWorldStore } from '../../store/worldStore';
 import { useSceneUi } from '../layout/SceneUi';
 import { InkDialog } from '../modals/InkDialog';
+import { TiandaoTheatre } from './TiandaoTheatre';
 import { StoryFigure } from './StoryFigure';
 import { KeepsakeLine, label, offeringName, RelicPicture, StoryGifts, type Offering } from './StoryGifts';
 import { Scroll, Stamp, stillPaper, StoryPage, StoryRite, storySound, Wing, type Scene } from './StoryRite';
@@ -14,8 +15,7 @@ type Page =
   | { at: 'hall' }
   | { at: 'person' | 'reply' | 'old'; id: string }
   | { at: 'offer'; id: string; kind: Offering }
-  | { at: 'paper'; paper: TiandaoLetter }
-  | { at: 'sent'; reply: string; to: string };
+  | { at: 'paper'; paper: TiandaoLetter };
 
 const hall: Page = { at: 'hall' };
 const person = (id: string): Page => ({ at: 'person', id });
@@ -37,7 +37,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
   const arrived = page.at === 'person' && pupil ? pendingTiandao(state, pupil.id) : null;
   const items = { gift: gifts, recipe: recipes, teach: techniques };
   const heading = page.at === 'offer' ? label[page.kind] :
-    page.at === 'paper' ? page.paper.title : page.at === 'sent' ? '信已寄出' :
+    page.at === 'paper' ? page.paper.studentId ? page.paper.title : '飞鸿来书' :
     page.at === 'reply' ? (pupil?.name ?? '故人') + '的回书' :
     friend ? friend.place : (pupil ?? guest)?.name ?? '飞鸿与故人';
 
@@ -82,7 +82,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
       return result.patch;
     });
     if (!saved) return setWarning(reason || '信还在案头，稍后再寄。');
-    go(paper.studentId ? person(paper.studentId) : { at: 'sent', to: paper.from, reply: choice.label },
+    go(paper.studentId ? person(paper.studentId) : hall,
       { kind: 'seal', title: choice.label, line: '一纸回书，托雁带去。' });
   }
 
@@ -202,6 +202,8 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
   function content() {
     if (page.at === 'paper') {
       const { paper } = page;
+      if (paper.volumeId) return <TiandaoTheatre key={paper.token} paper={paper} book={book}
+        onBack={() => go(hall)} onNext={next => go({ at: 'paper', paper: next })} />;
       return <>
         {back(paper.studentId)}
         <Scroll name={paper.from} text={paper.body} />
@@ -212,12 +214,6 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
         </button>)}
       </>;
     }
-    if (page.at === 'sent') return <>
-      {back()}<Scroll text={page.reply} name={'寄给 ' + page.to} seal="已寄" />
-      {pending && <button className="ink-action" data-story="mail" type="button" onClick={() => read(pending)}>
-        再拆一封 · {pending.from}</button>}
-      {book}
-    </>;
     if (page.at === 'person' && guest) return <>
       {back()}{portrait(guest)}
       <p className="st-scene">{guest.opening}</p>
@@ -240,7 +236,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
     return hallPage;
   }
 
-  return <InkDialog title={scene ? scene.kind === 'visit' ? '故地重游' : '山中一刻' : heading}
+  return <InkDialog wide={page.at === 'paper' && !!page.paper.volumeId} title={scene ? scene.kind === 'visit' ? '故地重游' : '山中一刻' : heading}
     eyebrow={lifeLabel(life) + ' · 天地' + yearLabel(year)} sheetId={sheet ?? undefined} onClose={closeSheet}>
     {scene ? <StoryPage mark={scene.kind}><StoryRite scene={scene} dismiss={() => setScene(undefined)} /></StoryPage> :
       page.at === 'offer' && pupil ?

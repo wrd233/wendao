@@ -1,0 +1,2450 @@
+{
+  "phase": "round1",
+  "started": "2026-12-15T14:50:03.046Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 138,
+  "manifest": "9a2ef31eac7b3d775ce858813a782fbf06143d19a84bb06c19bbfae143e14027",
+  "runs": [
+    {
+      "name": "desktop-folio",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reduced": false,
+      "actions": [
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 一键复制天道创作包",
+        "click · 导出底稿",
+        "click · 选入 rejected",
+        "click · 选入 bad-bytes",
+        "click · 撤回拖入",
+        "click · 选入 砚池听雨",
+        "click · 取消文件选入",
+        "click · 粘贴来稿",
+        "click · 在空白处粘贴",
+        "click · 看卷封",
+        "click · 确认收入 · guest-inkstone",
+        "click · 读 · guest-inkstone",
+        "click · 跳过演出",
+        "click · 答 · turn",
+        "click · 回天机阁",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 读 · guest-inkstone",
+        "click · 答 · keep",
+        "click · 回天机阁",
+        "click · 选入 duplicate",
+        "click · 馆藏 · 夜渡旧债",
+        "click · 确认收入 · night-ferry",
+        "click · 读 · night-ferry",
+        "click · 答 · ask",
+        "click · 续读 · night-ferry",
+        "click · 答 · row",
+        "click · 续读 · night-ferry",
+        "click · 答 · tea",
+        "click · 回天机阁",
+        "click · 回长生录",
+        "click · 翻山河纪",
+        "click · 重翻长生录",
+        "click · 重读山河纪",
+        "click · 重进天机阁",
+        "click · 导出底稿",
+        "click · 追溯旧卷"
+      ],
+      "screens": [
+        {
+          "file": "desktop-folio-cabinet.jpg",
+          "sha256": "ecabe40fd63e1653d117f1209a67d9753fe61f0086898d3abf3ba9b51cbec68b",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "DIV",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-copy.jpg",
+          "sha256": "eaa41ffe4b8ec630b3a82e779b68656efcc944644e512c8e239c57cfe139f771",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "director",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-rejected.jpg",
+          "sha256": "c8f021623d8f38557d2226c94e26085b12c8dd540a04e6025b2e7070a3876ddc",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "BODY",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-paste.jpg",
+          "sha256": "fd811455ea4ed0824885874b152ab031e84a3b4e59e9e879c1d3b08b972da948",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "paste-text",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-cover.jpg",
+          "sha256": "3787a6547de11cc2fdc3dd23e307f3577c18bd2c5048bb89c8015b90392ff2ea",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "drop",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-rain.jpg",
+          "sha256": "f7fc3b2296b35f5911e2fa6ccf55cbea32e1d57622f797f835df13f3169f2ca5",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-thread.jpg",
+          "sha256": "d670324bc78fac8e951b5e9d11da32c0af5c590564f1363e66e6fa339e234faa",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-incense.jpg",
+          "sha256": "125c5a3c0338a4c074cdb207a7014ad7ed139d3ebe70d4a981a381535c5cbb37",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-lantern.jpg",
+          "sha256": "cb1f36689a68f6fd284f4b0d3eeed995cf94b6f55be7c70879068492ae4fa211",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-lands.jpg",
+          "sha256": "eca0382adc9f45d1c21cd0060536eca6fdad525ecc0f2d1732779825b0b22ca2",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "lands",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-folio-archive.jpg",
+          "sha256": "c003bb09970ba482daaa8f8f74bb7dcc66497a86b5b4c7cebe047aac8f9c3431",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "previous",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "新档无剧情前置",
+          true
+        ],
+        [
+          "三部内置长篇可选",
+          true
+        ],
+        [
+          "创作包实入剪贴板，包含引导语与底稿",
+          true
+        ],
+        [
+          "底稿下载及脱敏 · draft",
+          {
+            "bytes": 1279,
+            "sha256": "674a08fe0ddcb51105c6804898aeb0451fe02d13f846daae51907daa9daaf8bf"
+          }
+        ],
+        [
+          "复制原文经 CLI 验真",
+          {
+            "paths": 3,
+            "maximum": {
+              "supplies": 2,
+              "stones": 0,
+              "spirit": 0
+            }
+          }
+        ],
+        [
+          "下载原文经 CLI 验真",
+          {
+            "paths": 3,
+            "maximum": {
+              "supplies": 2,
+              "stones": 0,
+              "spirit": 0
+            }
+          }
+        ],
+        [
+          "损坏字节经 CLI 非零拒收",
+          true
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · rejected",
+          "此卷有越分之处，未曾收入。"
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · bad-bytes",
+          "字迹难辨，未曾收入。"
+        ],
+        [
+          "拖入与选入同卷同封",
+          true
+        ],
+        [
+          "两次取消均无写入",
+          true
+        ],
+        [
+          "粘贴框自动取得焦点",
+          true
+        ],
+        [
+          "剪贴板真实 paste 事件及输入全文",
+          2245
+        ],
+        [
+          "粘入同封，卷名、幕数、风格、引子齐备",
+          true
+        ],
+        [
+          "卷封不先入匣 · guest-inkstone",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-inkstone",
+          true
+        ],
+        [
+          "实读 · 两处漏雨",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "略过后墨景静止",
+          true
+        ],
+        [
+          "跳演出不代选",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "turn"
+          ]
+        ],
+        [
+          "可见上幕所选及下一幕",
+          "砚池听雨\n客卷 · 已读一幕\n\n上回「翻过来瞧」\n\n第二幕 · 磨去半扇门\n续读 ›\n回看前事"
+        ],
+        [
+          "中途刷新续在第二幕",
+          true
+        ],
+        [
+          "实读 · 磨去半扇门",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "turn",
+            "keep"
+          ]
+        ],
+        [
+          "只在第二幕领两株",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · duplicate",
+          "这卷已在案头，不必再收。"
+        ],
+        [
+          "馆藏卷封 · 夜渡旧债",
+          true
+        ],
+        [
+          "卷封不先入匣 · night-ferry",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · night-ferry",
+          true
+        ],
+        [
+          "实读 · 十张船票",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "新档不能冒认鬼市旧客",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask"
+          ]
+        ],
+        [
+          "实读 · 票背",
+          true
+        ],
+        [
+          "展卷与意象 · lantern",
+          [
+            "td-hang",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · lantern",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask",
+            "row"
+          ]
+        ],
+        [
+          "实读 · 头一回坐船",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask",
+            "row",
+            "tea"
+          ]
+        ],
+        [
+          "内置所选和客卷所选即时落入山河纪",
+          true
+        ],
+        [
+          "刷新后因果与实物相同",
+          true
+        ],
+        [
+          "重读只见一处 · 柳听潮头一回坐自己的船",
+          true
+        ],
+        [
+          "重读只见一处 · 再未添过一刀",
+          true
+        ],
+        [
+          "底稿下载及脱敏 · finished",
+          {
+            "bytes": 2440,
+            "sha256": "b9bc35726b09f17b72a274820bae4c3192ae628ff4ae44dadc4213722034b738"
+          }
+        ],
+        [
+          "两卷均归旧卷架",
+          true
+        ],
+        [
+          "回顾只读，不再领奖",
+          true
+        ],
+        [
+          "Esc 回到原入口",
+          true
+        ]
+      ],
+      "centers": {
+        "total": 36,
+        "hit": 36,
+        "minWidth": 70.66,
+        "minHeight": 44
+      },
+      "totalFrames": 20,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "desktop-oath",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reduced": false,
+      "seed": "44fa60980b849a68cac0584e98ba05a6c6045b7883bdce62a09043119494e0fd",
+      "actions": [
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 选入 旧伞未还",
+        "click · 确认收入 · guest-pine",
+        "click · 回到长生录",
+        "click · 合卷",
+        "click · 游历山门",
+        "click · 万宝仙坊",
+        "click · 夜渡鬼市",
+        "click · 竞宝",
+        "click · 辨看",
+        "click · 威压截拍",
+        "click · 确认截拍",
+        "click · 收起宝物",
+        "click · 先回山",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 回到长生录",
+        "click · 合卷",
+        "click · 再下山",
+        "click · 回到万宝仙坊",
+        "click · 雅集",
+        "click · 北岸采药翁",
+        "click · 易青灵草",
+        "click · 换取图纸",
+        "click · 归山",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 导出底稿",
+        "click · 读 · guest-pine",
+        "click · 答 · seek",
+        "click · 回天机阁",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 回到长生录",
+        "click · 合卷",
+        "click · 游历山门",
+        "click · 论道台",
+        "click · 登台论道",
+        "click · 暂缓择取",
+        "click · 返回论道榜",
+        "click · 归山",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 读 · guest-pine",
+        "click · 答 · offer",
+        "click · 回天机阁",
+        "click · 馆藏 · 夜渡旧债",
+        "click · 确认收入 · night-ferry",
+        "click · 读 · night-ferry",
+        "click · 答 · recognise",
+        "click · 续读 · night-ferry",
+        "click · 答 · listen",
+        "click · 续读 · night-ferry",
+        "click · 答 · challenge",
+        "click · 回天机阁"
+      ],
+      "screens": [
+        {
+          "file": "desktop-oath-waiting.jpg",
+          "sha256": "bcc4096a648653b4042090f08bf218322055f4b48750be58c6222694c94e28ac",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "desktop-oath-prior-victory.jpg",
+          "sha256": "d216f01e19195d1f5be0628dc9ed96f22d5059016a8cf2cbe4f7af195915ca9b",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "卷封不先入匣 · guest-pine",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-pine",
+          true
+        ],
+        [
+          "无鬼市旧怨与雅集之缘时不得拆信",
+          true
+        ],
+        [
+          "未结鬼市之怨，也无青眼",
+          true
+        ],
+        [
+          "鬼市辨宝并真实结怨",
+          [
+            1,
+            "pressure"
+          ]
+        ],
+        [
+          "已结怨，尚缺采药翁青眼，仍不得拆信",
+          true
+        ],
+        [
+          "实付青灵草得采药翁青眼",
+          [
+            24,
+            1
+          ]
+        ],
+        [
+          "底稿下载及脱敏 · market",
+          {
+            "bytes": 2853,
+            "sha256": "ffef851f4db266d9b8594d504c7e3fd9cce2df69103c2ca9a65da7afbdd44dec"
+          }
+        ],
+        [
+          "真实辨宝、结怨与青眼，前置题名方与珍株入稿，尚无陆青松胜迹",
+          true
+        ],
+        [
+          "实读 · 伞柄上的松针",
+          true
+        ],
+        [
+          "展卷与意象 · snow",
+          [
+            "td-glow",
+            "td-crystal",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · snow",
+          true
+        ],
+        [
+          "guest-pine · 选择已记",
+          [
+            "seek"
+          ]
+        ],
+        [
+          "只立约，不代判",
+          true
+        ],
+        [
+          "重开仍须亲胜陆青松",
+          true
+        ],
+        [
+          "本世从未胜陆青松",
+          true
+        ],
+        [
+          "本次应战者陆青松",
+          true
+        ],
+        [
+          "原生论道战胜陆青松，胜绩已写入",
+          [
+            "lu_qingsong"
+          ]
+        ],
+        [
+          "实读 · 竹篓下的剑",
+          true
+        ],
+        [
+          "展卷与意象 · blade",
+          [
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · blade",
+          true
+        ],
+        [
+          "guest-pine · 选择已记",
+          [
+            "seek",
+            "offer"
+          ]
+        ],
+        [
+          "亲胜之后才收卷中的六石",
+          [
+            4946970,
+            4946976
+          ]
+        ],
+        [
+          "馆藏卷封 · 夜渡旧债",
+          true
+        ],
+        [
+          "卷封不先入匣 · night-ferry",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · night-ferry",
+          true
+        ],
+        [
+          "实读 · 十张船票",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "真实辨宝和结怨点亮两条新路",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise"
+          ]
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise",
+            "listen"
+          ]
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise",
+            "listen",
+            "challenge"
+          ]
+        ],
+        [
+          "旧胜不足新约，提示再战",
+          "夜渡旧债\n山藏 · 已读三幕\n\n上回「接试剑帖」\n\n去论道台，立下至少一重约，再胜陆青松。\n回看前事"
+        ]
+      ],
+      "centers": {
+        "total": 26,
+        "hit": 26,
+        "minWidth": 70.66,
+        "minHeight": 44
+      },
+      "totalFrames": 15,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "desktop-legacy",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reduced": true,
+      "seed": "5357e57060759fd0468ff3896baef59bd28eaf1d6769d6422bc00a483f314182",
+      "actions": [
+        "click · 合上离线简报",
+        "Enter · 长生录",
+        "Enter · 天机阁",
+        "click · 拒绝自动写入剪贴板",
+        "click · 返回，不手抄",
+        "Enter · 读 · reed-ferry",
+        "click · 答 · tea",
+        "click · 回天机阁",
+        "click · 选入 repeat-v1",
+        "click · 选入 砚池听雨",
+        "click · 确认收入 · guest-inkstone",
+        "click · 读 · guest-inkstone",
+        "click · 答 · leave",
+        "click · 回天机阁",
+        "click · 长生录",
+        "click · 天机阁"
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "固定基点原档的未读第二幕仍在",
+          true
+        ],
+        [
+          "复制被拒可改用全选手抄",
+          true
+        ],
+        [
+          "实读 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "减动静态 · mist",
+          []
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "reed-ferry · 选择已记",
+          [
+            "keep",
+            "tea"
+          ]
+        ],
+        [
+          "基点 v1 旧卷续完实得两株",
+          true
+        ],
+        [
+          "减动静态落印",
+          true
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · repeat-v1",
+          "这卷已在案头，不必再收。"
+        ],
+        [
+          "卷封不先入匣 · guest-inkstone",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-inkstone",
+          true
+        ],
+        [
+          "实读 · 两处漏雨",
+          true
+        ],
+        [
+          "减动静态 · rain",
+          []
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "leave"
+          ]
+        ],
+        [
+          "v2 另一路无草；v1 同号重收与两卷重开无重发",
+          true
+        ],
+        [
+          "键盘回焦天机阁",
+          true
+        ],
+        [
+          "合卷还焦长生录",
+          true
+        ]
+      ],
+      "centers": {
+        "total": 13,
+        "hit": 13,
+        "minWidth": 70.66,
+        "minHeight": 44
+      },
+      "totalFrames": 5,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "desktop-later",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reduced": false,
+      "seed": "e98335267180692764fd660f6936a39f682e99eb79cac509773c7bde9fa55f76",
+      "actions": [
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 馆藏 · 松炉假方",
+        "click · 确认收入 · pine-furnace",
+        "click · 读 · pine-furnace",
+        "click · 答 · paper",
+        "click · 续读 · pine-furnace",
+        "click · 答 · signed",
+        "click · 续读 · pine-furnace",
+        "click · 答 · open",
+        "click · 续读 · pine-furnace",
+        "click · 答 · public",
+        "click · 续读 · pine-furnace",
+        "click · 答 · two",
+        "click · 回天机阁",
+        "click · 馆藏 · 隔世一灯",
+        "click · 确认收入 · second-lamp",
+        "click · 读 · second-lamp",
+        "click · 答 · finger",
+        "click · 续读 · second-lamp",
+        "click · 答 · moon",
+        "click · 续读 · second-lamp",
+        "click · 答 · word",
+        "click · 回天机阁",
+        "click · 回到长生录",
+        "click · 合卷",
+        "click · 游历山门",
+        "click · 轮回台",
+        "click · 临行托付",
+        "click · 珍株留世",
+        "click · 辞山",
+        "click · 确认兵解",
+        "click · 择命",
+        "click · 应命",
+        "click · 归山",
+        "click · 长生录",
+        "click · 天机阁",
+        "click · 读 · second-lamp",
+        "click · 答 · climb",
+        "click · 回天机阁"
+      ],
+      "screens": [
+        {
+          "file": "desktop-later-leaf.jpg",
+          "sha256": "2976f280d44042e43fbb11024b02b655bb1c6a6ab545d339814f0f36c058c652",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "馆藏卷封 · 松炉假方",
+          true
+        ],
+        [
+          "卷封不先入匣 · pine-furnace",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · pine-furnace",
+          true
+        ],
+        [
+          "实读 · 少了一横",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper"
+          ]
+        ],
+        [
+          "实读 · 炉火不曾改",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed"
+          ]
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open"
+          ]
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open",
+            "public"
+          ]
+        ],
+        [
+          "所修非丹道，题名方不独开两道门",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open",
+            "public",
+            "two"
+          ]
+        ],
+        [
+          "馆藏卷封 · 隔世一灯",
+          true
+        ],
+        [
+          "卷封不先入匣 · second-lamp",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · second-lamp",
+          true
+        ],
+        [
+          "实读 · 吞灯",
+          true
+        ],
+        [
+          "展卷与意象 · snow",
+          [
+            "td-glow",
+            "td-crystal",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · snow",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger"
+          ]
+        ],
+        [
+          "实读 · 世上最细的笔",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon"
+          ]
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon",
+            "word"
+          ]
+        ],
+        [
+          "实走兵解六十一年，两卷路径保留",
+          [
+            1,
+            62
+          ]
+        ],
+        [
+          "实读 · 门闩",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon",
+            "word",
+            "climb"
+          ]
+        ],
+        [
+          "历世登过高层，不代判新约第五层",
+          25
+        ]
+      ],
+      "centers": {
+        "total": 28,
+        "hit": 28,
+        "minWidth": 70.66,
+        "minHeight": 44
+      },
+      "totalFrames": 8,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "phone-folio",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reduced": false,
+      "actions": [
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 一键复制天道创作包",
+        "tap · 导出底稿",
+        "tap · 选入 rejected",
+        "tap · 选入 bad-bytes",
+        "tap · 撤回拖入",
+        "tap · 选入 砚池听雨",
+        "tap · 取消文件选入",
+        "tap · 粘贴来稿",
+        "tap · 在空白处粘贴",
+        "tap · 看卷封",
+        "tap · 确认收入 · guest-inkstone",
+        "tap · 读 · guest-inkstone",
+        "tap · 跳过演出",
+        "tap · 答 · turn",
+        "tap · 回天机阁",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 读 · guest-inkstone",
+        "tap · 答 · keep",
+        "tap · 回天机阁",
+        "tap · 选入 duplicate",
+        "tap · 馆藏 · 夜渡旧债",
+        "tap · 确认收入 · night-ferry",
+        "tap · 读 · night-ferry",
+        "tap · 答 · ask",
+        "tap · 续读 · night-ferry",
+        "tap · 答 · row",
+        "tap · 续读 · night-ferry",
+        "tap · 答 · tea",
+        "tap · 回天机阁",
+        "tap · 回长生录",
+        "tap · 翻山河纪",
+        "tap · 重翻长生录",
+        "tap · 重读山河纪",
+        "tap · 重进天机阁",
+        "tap · 导出底稿",
+        "tap · 追溯旧卷",
+        "tap · 缩短可视区后重进",
+        "tap · 粘贴来稿",
+        "tap · 在空白处粘贴",
+        "tap · 看卷封",
+        "tap · 确认收入 · guest-pine"
+      ],
+      "screens": [
+        {
+          "file": "phone-folio-cabinet.jpg",
+          "sha256": "3aab2630b69761d7291098e027d30ed918d2b875758787b4502f5d8545f2d878",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "DIV",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-copy.jpg",
+          "sha256": "89edf8e99f148d2e0df3a49eb6bb56a2d9174e032b71656a70df1f941b59f85d",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "director",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-rejected.jpg",
+          "sha256": "008f6353109fa01c33ee6f1980fc1f246a0610ebe9d09a7f39cb8abd0e38bc85",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "BODY",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-paste.jpg",
+          "sha256": "11bb374958c5c61ef7f07a30dd9ae5f77fdbf46d68960d5014e95f06c60fce9a",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "paste-text",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-cover.jpg",
+          "sha256": "6b5a7a6f9594296c1fbe973489bc7f45069836c7a76245d6183c5549f3290a04",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "drop",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-rain.jpg",
+          "sha256": "f3b11607bbd7f73e3ec5bbd4dab795745b026cbf76585c7c4902d7d3eb78683d",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-thread.jpg",
+          "sha256": "2d797bd7a9f5ab42802b4d4277e81dd2aa53af3dbf3cc11a41c736c8bb009027",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-incense.jpg",
+          "sha256": "721b1574c72c37819862a4f277e9b212ea92d9f665810a6be7d05981d62fd19f",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-lantern.jpg",
+          "sha256": "8e229a4f29a908dedb030b390d33607c50428d2b2dfcdf18433afe3f46671cb1",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-lands.jpg",
+          "sha256": "c7e15878047dbb770cfb33e99455aea616748b4ab4e8eef89281f1b61c6320f3",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "lands",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-archive.jpg",
+          "sha256": "2a7ede22c11f86147438dc1120592474670827c957cb602a483e8e0f3eefecd2",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "previous",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-compact-paste.jpg",
+          "sha256": "652301d8c2da2e2177a7f025cd7ccf7f1605da84cb6b508c336aa6fac0adc99d",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "paste-text",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-folio-compact-cover.jpg",
+          "sha256": "f24a1c717a15cc10985017363bb6c842a811c6a677508953aeb364770ca8aebd",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "drop",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "新档无剧情前置",
+          true
+        ],
+        [
+          "三部内置长篇可选",
+          true
+        ],
+        [
+          "创作包实入剪贴板，包含引导语与底稿",
+          true
+        ],
+        [
+          "底稿下载及脱敏 · draft",
+          {
+            "bytes": 1279,
+            "sha256": "674a08fe0ddcb51105c6804898aeb0451fe02d13f846daae51907daa9daaf8bf"
+          }
+        ],
+        [
+          "复制原文经 CLI 验真",
+          {
+            "paths": 3,
+            "maximum": {
+              "supplies": 2,
+              "stones": 0,
+              "spirit": 0
+            }
+          }
+        ],
+        [
+          "下载原文经 CLI 验真",
+          {
+            "paths": 3,
+            "maximum": {
+              "supplies": 2,
+              "stones": 0,
+              "spirit": 0
+            }
+          }
+        ],
+        [
+          "损坏字节经 CLI 非零拒收",
+          true
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · rejected",
+          "此卷有越分之处，未曾收入。"
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · bad-bytes",
+          "字迹难辨，未曾收入。"
+        ],
+        [
+          "拖入与选入同卷同封",
+          true
+        ],
+        [
+          "两次取消均无写入",
+          true
+        ],
+        [
+          "粘贴框自动取得焦点",
+          true
+        ],
+        [
+          "剪贴板真实 paste 事件及输入全文",
+          2245
+        ],
+        [
+          "粘入同封，卷名、幕数、风格、引子齐备",
+          true
+        ],
+        [
+          "卷封不先入匣 · guest-inkstone",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-inkstone",
+          true
+        ],
+        [
+          "实读 · 两处漏雨",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "略过后墨景静止",
+          true
+        ],
+        [
+          "跳演出不代选",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "turn"
+          ]
+        ],
+        [
+          "可见上幕所选及下一幕",
+          "砚池听雨\n客卷 · 已读一幕\n\n上回「翻过来瞧」\n\n第二幕 · 磨去半扇门\n续读 ›\n回看前事"
+        ],
+        [
+          "中途刷新续在第二幕",
+          true
+        ],
+        [
+          "实读 · 磨去半扇门",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "turn",
+            "keep"
+          ]
+        ],
+        [
+          "只在第二幕领两株",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · duplicate",
+          "这卷已在案头，不必再收。"
+        ],
+        [
+          "馆藏卷封 · 夜渡旧债",
+          true
+        ],
+        [
+          "卷封不先入匣 · night-ferry",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · night-ferry",
+          true
+        ],
+        [
+          "实读 · 十张船票",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "新档不能冒认鬼市旧客",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask"
+          ]
+        ],
+        [
+          "实读 · 票背",
+          true
+        ],
+        [
+          "展卷与意象 · lantern",
+          [
+            "td-hang",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · lantern",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask",
+            "row"
+          ]
+        ],
+        [
+          "实读 · 头一回坐船",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "ask",
+            "row",
+            "tea"
+          ]
+        ],
+        [
+          "内置所选和客卷所选即时落入山河纪",
+          true
+        ],
+        [
+          "刷新后因果与实物相同",
+          true
+        ],
+        [
+          "重读只见一处 · 柳听潮头一回坐自己的船",
+          true
+        ],
+        [
+          "重读只见一处 · 再未添过一刀",
+          true
+        ],
+        [
+          "底稿下载及脱敏 · finished",
+          {
+            "bytes": 2440,
+            "sha256": "b9bc35726b09f17b72a274820bae4c3192ae628ff4ae44dadc4213722034b738"
+          }
+        ],
+        [
+          "两卷均归旧卷架",
+          true
+        ],
+        [
+          "回顾只读，不再领奖",
+          true
+        ],
+        [
+          "Esc 回到原入口",
+          true
+        ],
+        [
+          "粘贴框自动取得焦点",
+          true
+        ],
+        [
+          "剪贴板真实 paste 事件及输入全文",
+          1911
+        ],
+        [
+          "卷封不先入匣 · guest-pine",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-pine",
+          true
+        ],
+        [
+          "390×540 短窗粘贴、预览、确认",
+          true
+        ]
+      ],
+      "centers": {
+        "total": 41,
+        "hit": 41,
+        "minWidth": 59.36,
+        "minHeight": 44
+      },
+      "totalFrames": 22,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "phone-oath",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reduced": false,
+      "seed": "a9abed4ff85181e47113a59ec631f888f5594fef0ab277f90f0bc74edc285f95",
+      "actions": [
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 选入 旧伞未还",
+        "tap · 确认收入 · guest-pine",
+        "tap · 回到长生录",
+        "tap · 合卷",
+        "tap · 游历山门",
+        "tap · 万宝仙坊",
+        "tap · 夜渡鬼市",
+        "tap · 竞宝",
+        "tap · 辨看",
+        "tap · 威压截拍",
+        "tap · 确认截拍",
+        "tap · 收起宝物",
+        "tap · 先回山",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 回到长生录",
+        "tap · 合卷",
+        "tap · 再下山",
+        "tap · 回到万宝仙坊",
+        "tap · 雅集",
+        "tap · 北岸采药翁",
+        "tap · 易青灵草",
+        "tap · 换取图纸",
+        "tap · 归山",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 导出底稿",
+        "tap · 读 · guest-pine",
+        "tap · 答 · seek",
+        "tap · 回天机阁",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 回到长生录",
+        "tap · 合卷",
+        "tap · 游历山门",
+        "tap · 论道台",
+        "tap · 登台论道",
+        "tap · 暂缓择取",
+        "tap · 返回论道榜",
+        "tap · 归山",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 读 · guest-pine",
+        "tap · 答 · offer",
+        "tap · 回天机阁",
+        "tap · 馆藏 · 夜渡旧债",
+        "tap · 确认收入 · night-ferry",
+        "tap · 读 · night-ferry",
+        "tap · 答 · recognise",
+        "tap · 续读 · night-ferry",
+        "tap · 答 · listen",
+        "tap · 续读 · night-ferry",
+        "tap · 答 · challenge",
+        "tap · 回天机阁"
+      ],
+      "screens": [
+        {
+          "file": "phone-oath-waiting.jpg",
+          "sha256": "7650f6eff8b28ef2a6d385b9798d5477b21a8aa7941f9118418aa3903edff368",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "file": "phone-oath-prior-victory.jpg",
+          "sha256": "1dd96162a1c71b405bb0fb1db44a8379b74c60a86da2fc093e1ac7f389e40b05",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "volume",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "卷封不先入匣 · guest-pine",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-pine",
+          true
+        ],
+        [
+          "无鬼市旧怨与雅集之缘时不得拆信",
+          true
+        ],
+        [
+          "未结鬼市之怨，也无青眼",
+          true
+        ],
+        [
+          "鬼市辨宝并真实结怨",
+          [
+            1,
+            "pressure"
+          ]
+        ],
+        [
+          "已结怨，尚缺采药翁青眼，仍不得拆信",
+          true
+        ],
+        [
+          "实付青灵草得采药翁青眼",
+          [
+            24,
+            1
+          ]
+        ],
+        [
+          "底稿下载及脱敏 · market",
+          {
+            "bytes": 2853,
+            "sha256": "ffef851f4db266d9b8594d504c7e3fd9cce2df69103c2ca9a65da7afbdd44dec"
+          }
+        ],
+        [
+          "真实辨宝、结怨与青眼，前置题名方与珍株入稿，尚无陆青松胜迹",
+          true
+        ],
+        [
+          "实读 · 伞柄上的松针",
+          true
+        ],
+        [
+          "展卷与意象 · snow",
+          [
+            "td-glow",
+            "td-crystal",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · snow",
+          true
+        ],
+        [
+          "guest-pine · 选择已记",
+          [
+            "seek"
+          ]
+        ],
+        [
+          "只立约，不代判",
+          true
+        ],
+        [
+          "重开仍须亲胜陆青松",
+          true
+        ],
+        [
+          "本世从未胜陆青松",
+          true
+        ],
+        [
+          "本次应战者陆青松",
+          true
+        ],
+        [
+          "原生论道战胜陆青松，胜绩已写入",
+          [
+            "lu_qingsong"
+          ]
+        ],
+        [
+          "实读 · 竹篓下的剑",
+          true
+        ],
+        [
+          "展卷与意象 · blade",
+          [
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · blade",
+          true
+        ],
+        [
+          "guest-pine · 选择已记",
+          [
+            "seek",
+            "offer"
+          ]
+        ],
+        [
+          "亲胜之后才收卷中的六石",
+          [
+            4946970,
+            4946976
+          ]
+        ],
+        [
+          "馆藏卷封 · 夜渡旧债",
+          true
+        ],
+        [
+          "卷封不先入匣 · night-ferry",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · night-ferry",
+          true
+        ],
+        [
+          "实读 · 十张船票",
+          true
+        ],
+        [
+          "展卷与意象 · rain",
+          [
+            "td-glow",
+            "td-shower",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "真实辨宝和结怨点亮两条新路",
+          true
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise"
+          ]
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise",
+            "listen"
+          ]
+        ],
+        [
+          "night-ferry · 选择已记",
+          [
+            "recognise",
+            "listen",
+            "challenge"
+          ]
+        ],
+        [
+          "旧胜不足新约，提示再战",
+          "夜渡旧债\n山藏 · 已读三幕\n\n上回「接试剑帖」\n\n去论道台，立下至少一重约，再胜陆青松。\n回看前事"
+        ]
+      ],
+      "centers": {
+        "total": 26,
+        "hit": 26,
+        "minWidth": 59.36,
+        "minHeight": 44
+      },
+      "totalFrames": 15,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "phone-legacy",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reduced": true,
+      "seed": "c8b28f2b4f81ee0aa50a488733173f837e4a4cf77f3deafaeb6bb5bb673b8653",
+      "actions": [
+        "tap · 合上离线简报",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 拒绝自动写入剪贴板",
+        "tap · 返回，不手抄",
+        "tap · 读 · reed-ferry",
+        "tap · 答 · tea",
+        "tap · 回天机阁",
+        "tap · 选入 repeat-v1",
+        "tap · 选入 砚池听雨",
+        "tap · 确认收入 · guest-inkstone",
+        "tap · 读 · guest-inkstone",
+        "tap · 答 · leave",
+        "tap · 回天机阁",
+        "tap · 长生录",
+        "tap · 天机阁"
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "固定基点原档的未读第二幕仍在",
+          true
+        ],
+        [
+          "复制被拒可改用全选手抄",
+          true
+        ],
+        [
+          "实读 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "减动静态 · mist",
+          []
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "reed-ferry · 选择已记",
+          [
+            "keep",
+            "tea"
+          ]
+        ],
+        [
+          "基点 v1 旧卷续完实得两株",
+          true
+        ],
+        [
+          "减动静态落印",
+          true
+        ],
+        [
+          "拒收无夹带、无先发、无内部错误 · repeat-v1",
+          "这卷已在案头，不必再收。"
+        ],
+        [
+          "卷封不先入匣 · guest-inkstone",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · guest-inkstone",
+          true
+        ],
+        [
+          "实读 · 两处漏雨",
+          true
+        ],
+        [
+          "减动静态 · rain",
+          []
+        ],
+        [
+          "展卷焦点 · rain",
+          true
+        ],
+        [
+          "guest-inkstone · 选择已记",
+          [
+            "leave"
+          ]
+        ],
+        [
+          "v2 另一路无草；v1 同号重收与两卷重开无重发",
+          true
+        ],
+        [
+          "键盘回焦天机阁",
+          true
+        ],
+        [
+          "合卷还焦长生录",
+          true
+        ]
+      ],
+      "centers": {
+        "total": 13,
+        "hit": 13,
+        "minWidth": 59.36,
+        "minHeight": 44
+      },
+      "totalFrames": 5,
+      "maxOverflowPx": 0
+    },
+    {
+      "name": "phone-later",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reduced": false,
+      "seed": "0aad089229f5ef0256ecfa919d5a61bbeb108d89979bcf0b0ffbf0fa18cb0915",
+      "actions": [
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 馆藏 · 松炉假方",
+        "tap · 确认收入 · pine-furnace",
+        "tap · 读 · pine-furnace",
+        "tap · 答 · paper",
+        "tap · 续读 · pine-furnace",
+        "tap · 答 · signed",
+        "tap · 续读 · pine-furnace",
+        "tap · 答 · open",
+        "tap · 续读 · pine-furnace",
+        "tap · 答 · public",
+        "tap · 续读 · pine-furnace",
+        "tap · 答 · two",
+        "tap · 回天机阁",
+        "tap · 馆藏 · 隔世一灯",
+        "tap · 确认收入 · second-lamp",
+        "tap · 读 · second-lamp",
+        "tap · 答 · finger",
+        "tap · 续读 · second-lamp",
+        "tap · 答 · moon",
+        "tap · 续读 · second-lamp",
+        "tap · 答 · word",
+        "tap · 回天机阁",
+        "tap · 回到长生录",
+        "tap · 合卷",
+        "tap · 游历山门",
+        "tap · 轮回台",
+        "tap · 临行托付",
+        "tap · 珍株留世",
+        "tap · 辞山",
+        "tap · 确认兵解",
+        "tap · 择命",
+        "tap · 应命",
+        "tap · 归山",
+        "tap · 长生录",
+        "tap · 天机阁",
+        "tap · 读 · second-lamp",
+        "tap · 答 · climb",
+        "tap · 回天机阁"
+      ],
+      "screens": [
+        {
+          "file": "phone-later-leaf.jpg",
+          "sha256": "4677056ff754ce3b5b7c310e024a90ee2d4690907ae432cecac04778f2e66d74",
+          "dialogs": 1,
+          "reading": true,
+          "focus": "stage",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "checks": [
+        [
+          "馆藏卷封 · 松炉假方",
+          true
+        ],
+        [
+          "卷封不先入匣 · pine-furnace",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · pine-furnace",
+          true
+        ],
+        [
+          "实读 · 少了一横",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper"
+          ]
+        ],
+        [
+          "实读 · 炉火不曾改",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed"
+          ]
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open"
+          ]
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open",
+            "public"
+          ]
+        ],
+        [
+          "所修非丹道，题名方不独开两道门",
+          true
+        ],
+        [
+          "pine-furnace · 选择已记",
+          [
+            "paper",
+            "signed",
+            "open",
+            "public",
+            "two"
+          ]
+        ],
+        [
+          "馆藏卷封 · 隔世一灯",
+          true
+        ],
+        [
+          "卷封不先入匣 · second-lamp",
+          true
+        ],
+        [
+          "入匣不先走剧情或领奖 · second-lamp",
+          true
+        ],
+        [
+          "实读 · 吞灯",
+          true
+        ],
+        [
+          "展卷与意象 · snow",
+          [
+            "td-glow",
+            "td-crystal",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · snow",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger"
+          ]
+        ],
+        [
+          "实读 · 世上最细的笔",
+          true
+        ],
+        [
+          "展卷与意象 · incense",
+          [
+            "td-rise",
+            "td-glow",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · incense",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon"
+          ]
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon",
+            "word"
+          ]
+        ],
+        [
+          "实走兵解六十一年，两卷路径保留",
+          [
+            1,
+            62
+          ]
+        ],
+        [
+          "实读 · 门闩",
+          true
+        ],
+        [
+          "展卷与意象 · mist",
+          [
+            "td-glow",
+            "td-drift",
+            "td-open"
+          ]
+        ],
+        [
+          "展卷焦点 · mist",
+          true
+        ],
+        [
+          "second-lamp · 选择已记",
+          [
+            "finger",
+            "moon",
+            "word",
+            "climb"
+          ]
+        ],
+        [
+          "历世登过高层，不代判新约第五层",
+          25
+        ]
+      ],
+      "centers": {
+        "total": 28,
+        "hit": 28,
+        "minWidth": 59.36,
+        "minHeight": 44
+      },
+      "totalFrames": 8,
+      "maxOverflowPx": 0
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "issues": [],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-15T14:52:32.192Z",
+  "shelfProbe": {
+    "started": "2026-12-15T14:53:51.259Z",
+    "finished": "2026-12-15T14:54:32.853Z",
+    "runs": [
+      {
+        "name": "desktop-folio",
+        "firstCardShiftPx": 48.484375,
+        "visibleSteps": 2,
+        "foldedAndFocused": false
+      },
+      {
+        "name": "phone-folio",
+        "firstCardShiftPx": 74.59375,
+        "visibleSteps": 0,
+        "foldedAndFocused": false
+      }
+    ]
+  },
+  "keyboard": {
+    "started": "2026-12-15T14:59:11.374Z",
+    "finished": "2026-12-15T14:59:34.524Z",
+    "passed": false,
+    "runs": [
+      {
+        "name": "desktop-inks",
+        "checks": 14,
+        "actions": 13,
+        "failure": "AssertionError [ERR_ASSERTION]: 连续 Esc 没有误关长生录: {\"opened\":0,\"inBook\":false,\"hidden\":true}",
+        "screen": {
+          "file": "desktop-inks-key-2-book.jpg",
+          "sha256": "17b8feec08b8bf840d207231502b479112977aa5cb8a72c819a7a23377bf9583",
+          "dialogs": 0,
+          "reading": true,
+          "focus": "book",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        "maxOverflowPx": 0
+      },
+      {
+        "name": "desktop-quiet-inks",
+        "checks": 14,
+        "actions": 11,
+        "failure": "AssertionError [ERR_ASSERTION]: 连续 Esc 没有误关长生录: {\"opened\":0,\"inBook\":false,\"hidden\":true}",
+        "screen": {
+          "file": "desktop-quiet-inks-key-2-book.jpg",
+          "sha256": "67983a83b1b5e17271275b6c24ff17341ec21a0562d0f2b7212f6e515d148bc6",
+          "dialogs": 0,
+          "reading": true,
+          "focus": "book",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        "maxOverflowPx": 0
+      },
+      {
+        "name": "desktop-native",
+        "checks": 3,
+        "actions": 9,
+        "maxOverflowPx": 0
+      },
+      {
+        "name": "phone-inks",
+        "checks": 14,
+        "actions": 13,
+        "failure": "AssertionError [ERR_ASSERTION]: 连续 Esc 没有误关长生录: {\"opened\":0,\"inBook\":false,\"hidden\":true}",
+        "screen": {
+          "file": "phone-inks-key-2-book.jpg",
+          "sha256": "d35e1562d6f274fc4d8c419b55fd3852951f75547a24fc1801d78ca013893d1a",
+          "dialogs": 0,
+          "reading": true,
+          "focus": "book",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        "maxOverflowPx": 0
+      },
+      {
+        "name": "phone-quiet-inks",
+        "checks": 14,
+        "actions": 11,
+        "failure": "AssertionError [ERR_ASSERTION]: 连续 Esc 没有误关长生录: {\"opened\":0,\"inBook\":false,\"hidden\":true}",
+        "screen": {
+          "file": "phone-quiet-inks-key-2-book.jpg",
+          "sha256": "3915172248cb8a48f963298f4597873c506db97f11d9d483eea44beed73418e6",
+          "dialogs": 0,
+          "reading": true,
+          "focus": "book",
+          "focusVisible": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        "maxOverflowPx": 0
+      },
+      {
+        "name": "phone-native",
+        "checks": 3,
+        "actions": 9,
+        "maxOverflowPx": 0
+      }
+    ]
+  }
+}

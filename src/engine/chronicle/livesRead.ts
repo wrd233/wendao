@@ -4,12 +4,15 @@ import { REFORGE_AFFIXES } from '../../data/gearDepth';
 import { SWORD_SPIRITS } from '../../data/swordDao';
 import { PILL_MAP } from '../../data/pills';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
+import { LIFE_DOCTRINES } from '../../data/singularities';
 import type { GameState } from '../../types/game';
 import { INTERVAL_YEARS, lastYear, naturalEnd, worldYear } from './livesClock';
 import type { Keepsake, Pupil, SignatureGift } from './livesTypes';
 
 const nat = (n: number, lo = 0, hi = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(n) && n >= lo && n <= hi;
 const row = (v: unknown) => v !== null && typeof v === 'object' && !Array.isArray(v);
+const king = (n?: number) => n === undefined || (nat(n, 5) && n % 5 === 0);
+const natural = (n: number) => Number.isFinite(n) && n >= 0;
 const validName = (n: string) => typeof n === 'string' && n.length > 0 && n.length <= 64;
 const signed = (r: SignatureGift) => row(r) && Object.hasOwn(PILL_MAP, r.id) && !PILL_MAP[r.id].battleOnly &&
   validName(r.name) && /^[\p{L}\p{N}·]{1,6}$/u.test(r.name) && ['clear', 'warm'].includes(r.note) &&
@@ -19,7 +22,7 @@ function validGift(g: Keepsake, p: Pupil, to: number, closed: boolean) {
   return row(g) && g.uid === p.id + ':' + g.id && Object.hasOwn(RELIC_MAP, g.id) &&
     (g.origin === undefined || validName(g.origin)) && g.name === RELIC_MAP[g.id].name && nat(g.year, p.admitted, to) &&
     (g.onDeparture === undefined || (closed && g.onDeparture === true && g.year === to)) &&
-    nat(g.stars, 1, 5) && nat(g.refinement, 0, 10) && nat(g.forge, 0, 3) && Number.isFinite(g.spirit) && g.spirit >= 0 &&
+    nat(g.stars, 1, 5) && nat(g.refinement, 0, 10) && nat(g.forge, 0, 3) && natural(g.spirit) &&
     (g.swordSpirit === undefined || Object.hasOwn(SWORD_SPIRITS, g.swordSpirit)) &&
     (g.inscription === undefined || (Object.hasOwn(INSCRIPTION_MAP, g.inscription.id) && Object.hasOwn(REFINING_TIER_MAP, g.inscription.tierId))) &&
     (g.affixes === undefined || (Array.isArray(g.affixes) && g.affixes.length === 2 &&
@@ -30,9 +33,9 @@ function validGift(g: Keepsake, p: Pupil, to: number, closed: boolean) {
  * rather than guessing a gift, partner or second claim from an invalid record. */
 export function checkLives(s: GameState) {
   const book = s.lives!;
-  if (!row(book) || !nat(book.start, 1) || !Number.isFinite(book.elapsed) || book.elapsed < 0 ||
+  if (!row(book) || !nat(book.start, 1) || !natural(book.elapsed) ||
       !Array.isArray(book.history) || !row(book.visits) || !row(book.plan) ||
-      (book.kingFloor !== undefined && (!nat(book.kingFloor, 5) || book.kingFloor % 5)) ||
+      !king(book.kingFloor) ||
       (book.inscribed !== undefined && (!Array.isArray(book.inscribed) || !book.inscribed.every(signed)))) return false;
   const year = worldYear(s);
   if (book.finds !== undefined && (!row(book.finds) || Object.entries(book.finds).some(([id, source]) =>
@@ -62,15 +65,15 @@ export function checkLives(s: GameState) {
     const estate = leaf.estate;
     const cave = estate?.cave;
     if (leaf.life !== n || leaf.start !== start || !nat(leaf.end, start) || !nat(leaf.realm, 0, 11) ||
-        !['free', 'polymath', 'sword', 'alchemy', 'formation', 'body', 'star', 'sect', 'merchant'].includes(leaf.doctrine) ||
-        (leaf.kingFloor !== undefined && (!nat(leaf.kingFloor, 5) || leaf.kingFloor % 5)) ||
+        !Object.keys(LIFE_DOCTRINES).includes(leaf.doctrine) ||
+        !king(leaf.kingFloor) ||
         !nat(leaf.tower) || !['return', 'rebirth'].includes(leaf.ending) ||
         !seats(leaf.students, n++, start, leaf.end) || !Array.isArray(leaf.recipes) || !leaf.recipes.every(r => signed(r) && (r.year === undefined || nat(r.year, start, leaf.end))) ||
         (leaf.sect !== undefined && !validName(leaf.sect)) ||
         (estate !== undefined && (!row(estate) || (estate.sect !== undefined && estate.sect !== leaf.sect) ||
           (estate.recipe !== undefined && !signed(estate.recipe)))) ||
         (cave !== undefined && (!Array.isArray(cave.herbs) || cave.herbs.length > 2 ||
-          cave.herbs.some(h => !Object.hasOwn(HERB_MAP, h.id) || !Number.isFinite(h.keptSec) || h.keptSec < 0) ||
+          cave.herbs.some(h => !Object.hasOwn(HERB_MAP, h.id) || !natural(h.keptSec)) ||
           !Array.isArray(cave.decor) || cave.decor.length > 2 || cave.decor.some(d => !['pine','tea','sword'].includes(d))))) return false;
     start = leaf.end + INTERVAL_YEARS;
   }
