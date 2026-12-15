@@ -19,7 +19,7 @@ import { questRewardLabel } from '../../data/mainQuest';
 import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
 import { computeSixAttributes } from '../../engine/attributeEngine';
-import type { cultivationGoal, gameAttention } from '../../engine/attentionEngine';
+import { pathRealm, type cultivationGoal, type gameAttention } from '../../engine/attentionEngine';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
 import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { meditationGain, nextSecondQi, retreatQiAllowance, temperBody as previewTemper } from '../../engine/progressionEngine';
@@ -34,6 +34,7 @@ import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
+const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
 const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
 
 interface LandmarkSpec {
@@ -219,6 +220,8 @@ export function HubMountain({
   const showStones = state.spiritStones > 0 || state.bestTowerWave > 0 || state.realmIndex >= 1;
   const showDew = state.timeDew >= 1 || state.timeWarpRemainingSec > 0;
   const startedCultivating = state.qi > 0 || state.realmIndex > 0 || state.unlockedMeridians.length > 1;
+  const opensPaths = pathRealm(state.realmIndex);
+  const overview = () => onOpenSheet(opensPaths ? 'shell:dao-paths' : 'shell:gates');
   const reachedGates = goal.gates.filter((gate) => gate.current >= gate.required).length;
   const hasGreaterHint = goal.minor && (
     state.realmIndex >= 3 ||
@@ -271,7 +274,7 @@ export function HubMountain({
   function trackedGoal(): [string, string, () => void] | null {
     switch (tracking) {
       case 'off': return null;
-      case 'gates': return [goal.title, goal.ready ? '已就绪 · 查看条件' : `已成 ${reachedGates}/${goal.gates.length} · 查看缺项`, () => onOpenSheet('shell:gates')];
+      case 'gates': return [goal.title, goal.ready ? '已就绪 · 查看条件' : `已成 ${reachedGates}/${goal.gates.length} · 查看缺项`, overview];
       case 'combat': return [`锁妖塔 · 已过 ${state.bestTowerWave} 层`, powerBlock ? towerChallengeLabel(powerBlock.wave, powerBlock.ratio) : '入塔试剑 · 取灵石与器魄', () => powerBlock ? onTowerChallenge() : onEnterScene('combat')];
       case 'gear': return ['锤炼法宝 · 器魄 ' + formatNumber(state.relicEssence), '对照兵形与主修', () => onGuide({ system:'gear', anchor:'gear-inspect', hint:'检视法宝' })];
       case 'sect': return [state.sect.name || '开山立宗', `弟子 ${state.sect.disciples.length} · 已占 ${state.sect.controlledVeins.length} 脉`, () => onEnterScene('sect')];
@@ -301,7 +304,7 @@ export function HubMountain({
   }
   const pursuit = trackedGoal();
   const missing = goal.gates.find(g => g.current < g.required);
-  const gap = missing ? `${missing.label}还差${formatNumber(missing.required - missing.current)}${missing.unit ?? ''}` : '';
+  const gap = missing?.id === 'dao-proof' ? '三印择一' : missing ? `${missing.label}还差${formatNumber(missing.required - missing.current)}${missing.unit ?? ''}` : '';
   const [arrival] = useState(state.qi);
   const gained = state.qi - arrival;
   const peaks = [
@@ -440,7 +443,7 @@ export function HubMountain({
             type="button"
             data-guide="breakthrough"
             className={`hub-breakthrough-seal ${!quest?.ready ? 'glow-gold-ready' : ''}`}
-            onClick={onBreakthrough}
+            onClick={opensPaths && !goal.minor ? overview : onBreakthrough}
             aria-label={goal.minor ? goal.title : `${riteLabel}，晋升 ${nextRealm.name}`}
           >
             <Zap size={14} aria-hidden="true" />
@@ -451,7 +454,7 @@ export function HubMountain({
             type="button"
             data-guide="breakthrough"
             className={`hub-gate-chip num-tabular ${hasGreaterHint ? 'has-greater-hint' : ''}`}
-            onClick={() => onOpenSheet('shell:gates')}
+            onClick={overview}
             title={hasGreaterHint ? '查看境内与大境终关条件' : '查看破境条件'}
             aria-label={`破境条件 ${reachedGates}/${goal.gates.length} ${gap}`}
           >
@@ -511,6 +514,11 @@ export function HubMountain({
           <button key={id} data-hub-entry={id} className={`hub-landmark peak-${id}`} style={{'--lx': x+'%', '--ly': y+'%'} as CSSProperties}
             onClick={() => onEnterScene(id)}><Peak kind={id}/><span>{label}</span></button>)}
       </nav>
+      {sheet === 'shell:dao-paths' && (
+        <Suspense fallback={<span role="status">展开破境总览…</span>}>
+          <DaoPathSheet goal={goal} onGuide={onGuide} onBreakthrough={onBreakthrough} />
+        </Suspense>
+      )}
       {sheet === 'shell:mountain-gates' && (
         <InkSheet id="shell:mountain-gates" title="游历山门">
           {ROUTES.map(([title,ids]) => {

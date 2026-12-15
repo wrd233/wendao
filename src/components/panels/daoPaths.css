@@ -1,0 +1,156 @@
+/* 章印只在破境笺与道体内使用，保留全局水墨主题和小屏底部玉简。 */
+.ink-dialog[data-sheet="shell:dao-paths"] {
+  width: min(94vw, 31rem);
+  background: radial-gradient(ellipse at 18% 0, #233836, transparent 45%), #111b21;
+}
+.dao-path-panel {
+  display: grid;
+  gap: .7rem;
+  font-size: .83rem;
+  color: var(--ink-soft);
+  line-height: 1.55;
+}
+.dao-roots-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 .22rem;
+  color: #b6cfc7;
+  font-size: .77rem;
+}
+.dao-roots-heading b { color: #ffe0a1; font: 600 .96rem var(--font-display); letter-spacing: .12em; }
+.dao-roots { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: .38rem; }
+.dao-roots button,
+.dao-roots button:disabled {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .22rem;
+  min-height: 3.85rem;
+  padding: .45rem .18rem;
+  border: 1px solid #bd995064;
+  border-radius: .54rem;
+  background: #76522724;
+  color: #f0e8da;
+  font-size: clamp(.72rem, 3.05vw, .82rem);
+}
+.dao-roots button:disabled { background: #51756b20; border-color: #8abda533; cursor: default; }
+.dao-roots b { display: flex; align-items: center; gap: .24rem; color: #edc887; font-size: .85rem; }
+.dao-roots small { font-size: .72rem; color: #edc887; }
+.dao-roots [data-met="true"] b,
+.dao-legacy button:disabled svg { color: #a5dec9; }
+.dao-legacy button,
+.dao-legacy button:disabled {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 44px;
+  padding: .15rem .4rem;
+  gap: .8rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  border-bottom: 1px solid #a9c8bb26;
+  color: #f0e8da;
+  background: transparent;
+}
+.dao-legacy button:disabled { cursor: default; }
+.daobody-overview > .dao-three { grid-column: 1 / -1; }
+.dao-three {
+  padding: .75rem .8rem;
+  color: #e9e1ce;
+  border-radius: .7rem;
+  border: 1px solid #c9ad6e45;
+  background: radial-gradient(ellipse at 50% 48%, #27413d, #0b171cd9 74%);
+  font-size: .8rem;
+  line-height: 1.55;
+}
+.dao-three header,
+.dao-three-line { display: flex; align-items: center; justify-content: space-between; gap: .3rem; flex-wrap: wrap; }
+.dao-three header b { color: #ffe0a1; font: 600 1rem var(--font-display); letter-spacing: .12em; }
+.dao-three header span { font-size: .77rem; color: #b6cfc7; }
+.dao-three-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: .55rem -.35rem 0;
+  border-bottom: 1px solid #e7cb9029;
+}
+.dao-three-ridge { position: absolute; width: 100%; height: 100%; z-index: -1; opacity: .45; pointer-events: none; }
+.dao-three-stage button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: .18rem;
+  border-bottom: 2px solid transparent;
+  padding: .3rem .15rem .5rem;
+  color: #a9cfc4;
+}
+.dao-three-stage button[aria-pressed="true"] {
+  border-color: currentColor;
+  background: linear-gradient(transparent, #9ebdb218);
+}
+.dao-three-stage [data-lit="true"] { color: #f7ce7c; }
+.dao-three-stage b { font: 600 1rem var(--font-display); letter-spacing: .1em; }
+.dao-three-stage small { font-size: .77rem; font-variant-numeric: tabular-nums; }
+.dao-three-stamp {
+  width: clamp(3.6rem, 17vw, 4.8rem);
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, #213536, #0f1e22 56%, transparent 58%);
+}
+.dao-three-stamp > svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; stroke: currentColor; fill: none; }
+.dao-three-stage [data-lit="true"] .dao-three-stamp {
+  background: radial-gradient(circle, #9e6c2a8c, #3d301af0 54%, transparent 57%);
+  filter: drop-shadow(0 0 .37rem #e3b56454);
+}
+.dao-three-tick {
+  position: absolute;
+  bottom: 9%;
+  right: 9%;
+  color: #34240c;
+  background: #ffdc95;
+  border-radius: 50%;
+  padding: 2px;
+  stroke-width: 3;
+}
+.dao-three-line { min-height: 44px; }
+.dao-three-line b { color: #f6e2bd; font-size: .85rem; }
+.dao-three-line button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: end;
+  gap: .1rem;
+  color: #a7dfce;
+}
+.dao-three p { min-height: 2.9em; color: #c3cec7; }
+.dao-path-panel .dao-rite {
+  min-height: 46px;
+  display: flex;
+  gap: .4rem;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(105deg, #d2a34d, #ffe1a0 53%, #d7a653);
+  color: #2c1f0a;
+  box-shadow: 0 0 1rem #deb25329;
+  font: 650 1.02rem var(--font-display);
+  letter-spacing: .08em;
+}
+.dao-thunder-note { text-align: center; color: var(--ink-muted); font-size: .77rem; }
+.dao-legacy { border-top: 1px solid #ddc99730; }
+.dao-legacy summary { padding-block: .7rem; cursor: pointer; color: #dec496; }
+.dao-legacy p { color: var(--ink-muted); margin-bottom: .35rem; }
+.dao-legacy button { width: 100%; }
+.dao-legacy button span:nth-child(2) { text-align: right; }
+@media (max-width: 26rem) {
+  .ink-dialog[data-sheet="shell:dao-paths"] { width: 100%; }
+  .dao-path-panel { gap: .5rem; }
+  .dao-three { padding: .68rem; }
+  .dao-three header b { font-size: .94rem; }
+  .dao-roots { gap: .3rem; }
+}

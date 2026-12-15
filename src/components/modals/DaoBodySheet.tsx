@@ -1,7 +1,10 @@
+import { daoPaths, type cultivationGoal } from '../../engine/attentionEngine';
+import { gateRoute, type QuestRoute } from '../../engine/questEngine';
+import '../panels/daoPaths.css';
 import { GLOSSARY } from '../../data/glossary';
 import { TermText } from '../glossary/TermText';
-import { type CSSProperties } from 'react';
-import { ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
+import { useState, type CSSProperties } from 'react';
+import { Check, Flame, Orbit, Sword, Zap, ArrowUpRight, Award, Backpack, Compass, ScrollText, Sparkles } from 'lucide-react';
 import { DESTINY_MAP } from '../../data/destinies';
 import { getRealmByIndex } from '../../data/realms';
 import { SCHOOL_LIST, SCHOOLS, type SchoolId } from '../../data/schools';
@@ -51,6 +54,125 @@ function primarySideBranch(unlockedTalents: string[]): { branch: Exclude<TalentB
   return best ? { branch: best[0], count: best[1].count } : null;
 }
 
+type Paths = NonNullable<ReturnType<typeof daoPaths>>;
+
+function PathSeals({ paths, onVisit }: { paths: Paths; onVisit: (system: SystemId) => void }) {
+  const [picked, pick] = useState<string>();
+  const current = paths.seals.find(s => s.id === picked) ?? paths.closest;
+  return (
+    <section className="dao-three" aria-label="诸道通天">
+      <header>
+        <b>三印择一</b>
+        <span>{paths.proof ? `${paths.proof}已证` : `${paths.closest.name}最近`} · 点印细看</span>
+      </header>
+      <div className="dao-three-stage" role="group" aria-label="查看各道实证">
+        <svg className="dao-three-ridge" viewBox="0 0 480 120" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#47605a" d="M0 58L41 45 64 51 125 26 145 30 198 61 224 53 248 57 303 37 320 41 373 14 390 18 460 60 480 55V120H0Z"/>
+          <path fill="#253d3b" d="M0 43L34 62 67 69 151 54 179 56 235 83 268 78 307 61 341 63 419 43 434 48 480 24V120H0Z"/>
+          <path fill="none" stroke="#d4ba83" d="M0 79q91-28 173 0t167-4 140 5"/>
+          <path fill="#162a2c" d="M0 86L21 76 43 80 89 91 179 76 258 90 323 78 352 80 421 57 480 82V120H0Z"/>
+        </svg>
+        {paths.seals.map(seal => {
+          const full = seal.progress === 1;
+          const percent = Math.floor(100 * seal.progress);
+          const Icon = seal.id === 'sword' ? Sword : seal.id === 'alchemy' ? Flame : Orbit;
+          return (
+            <button key={seal.id} type="button" data-dao-seal={seal.id} aria-pressed={current.id === seal.id}
+              data-lit={full} onClick={() => pick(seal.id)} aria-label={`${seal.name} · ${full ? '已证' : percent + '%'}`}>
+              <span className="dao-three-stamp">
+                <svg viewBox="0 0 76 76" aria-hidden="true">
+                  <circle cx="38" cy="38" r="34" strokeOpacity=".28" strokeDasharray="1 3"/>
+                  <circle cx="38" cy="38" r="29" strokeOpacity=".26"/>
+                  <circle cx="38" cy="38" r="29" strokeWidth="2.4" pathLength="100" strokeDasharray={`${percent} 100`} transform="rotate(-90 38 38)"/>
+                </svg>
+                <Icon size={24} strokeWidth={1.45} aria-hidden="true"/>
+                {full && <Check size={15} className="dao-three-tick" aria-hidden="true"/>}
+              </span>
+              <b>{seal.name}</b>
+              <small>{full ? '已证' : percent + '%'}</small>
+            </button>
+          );
+        })}
+      </div>
+      <div className="dao-three-line">
+        <b>{current.clue}</b>
+        {current.progress < 1 && (
+          <button type="button" onClick={() => onVisit(current.system)}>
+            前往{current.system === 'sect' ? '宗门' : current.system === 'cave' ? '洞府' : current.system === 'combat' ? '登塔' : '丹房'}
+            <ArrowUpRight size={14} aria-hidden="true"/>
+          </button>
+        )}
+      </div>
+      <p>{current.detail}</p>
+    </section>
+  );
+}
+
+/** 山门、经脉共用同一张总览。查看其他印不改已得的实证，也不修改主修。 */
+export function DaoPathSheet({ goal, onGuide, onBreakthrough }: {
+  goal: ReturnType<typeof cultivationGoal>;
+  onGuide: (route: QuestRoute) => void;
+  onBreakthrough: () => void;
+}) {
+  const state = useGameStore();
+  const paths = goal.paths ?? daoPaths(state);
+  if (!paths) return null;
+  const visit = (system: SystemId) => onGuide({ system, anchor: '', hint: SYSTEM_LABELS[system] });
+  const missing = paths.legacy.filter(g => g.current < g.required).length;
+  const common = goal.minor ? goal.gates : paths.common;
+  const name = getRealmByIndex(state.realmIndex + 1).name;
+  return (
+    <InkSheet id="shell:dao-paths" title={goal.title} eyebrow="破境总览 · 诸道通天">
+      <div className="dao-path-panel">
+        {goal.detail && <p>{goal.detail}</p>}
+        {goal.trialGate && <button type="button" className="ink-action" onClick={() => goal.trialGate && onGuide(gateRoute(state, goal.trialGate))}>
+          {goal.trialGate.label} · {goal.trialGate.current}/{goal.trialGate.required}{goal.trialGate.unit}
+        </button>}
+        <div className="dao-roots-heading">
+          <b>{goal.minor ? '境内根基' : '共同根基'}</b>
+          <span>{goal.minor ? '本阶只需灵气' : '破境成功才扣灵石'}</span>
+        </div>
+        <div className="dao-roots" aria-label="共同根基">
+          {common.map(gate => {
+            const met = gate.current >= gate.required;
+            const gap = Math.ceil(gate.required - gate.current);
+            return (
+              <button key={gate.id} type="button" disabled={met} data-met={met}
+                onClick={() => onGuide(gateRoute(state, gate))}
+                title={`${Math.floor(gate.current)} / ${gate.required}`}>
+                <b>{met ? <Check size={14} aria-label="已足"/> : <ArrowUpRight size={14} aria-hidden="true"/>}{gate.label}</b>
+                <span className="num-tabular">{formatNumber(gate.current)} / {formatNumber(gate.required)}</span>
+                {!met && <small>差 {formatNumber(gap)}</small>}
+              </button>
+            );
+          })}
+        </div>
+        {goal.minor && <p>下方三印，入{name}时再择一。</p>}
+        <PathSeals paths={paths} onVisit={visit} />
+        {goal.ready && (
+          <button className="ink-primary dao-rite" type="button" data-dao-rite onClick={onBreakthrough}>
+            <Zap size={16} aria-hidden="true" />
+            {goal.minor ? '境内冲关' : goal.requiresLightning ? '问心引雷' : '凝气破境'}
+            {!goal.minor && ` · ${name}`}
+          </button>
+        )}
+        {!goal.minor && goal.requiresLightning && <p className="dao-thunder-note">根基足，一印成，仍须亲过心魔与九雷。</p>}
+        <details className="dao-legacy">
+          <summary>通才兼修 · {missing ? '也可沿旧路' : '旧路已圆满'}</summary>
+          <p>下列各项齐备也能破境。已有一印，无需再补。</p>
+          {paths.legacy.map(gate => (
+            <button type="button" key={gate.id} disabled={gate.current >= gate.required} onClick={() => onGuide(gateRoute(state, gate))}>
+              <span>{gate.label}</span>
+              <span>{formatNumber(gate.current)} / {formatNumber(gate.required)} {gate.unit}</span>
+              {gate.current >= gate.required ? <Check size={15} aria-label="已足"/> : <ArrowUpRight size={14} aria-hidden="true"/>}
+            </button>
+          ))}
+        </details>
+      </div>
+    </InkSheet>
+  );
+}
+
 export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) => void }) {
   const state = useGameStore();
   const { followGuide } = useSceneUi();
@@ -63,6 +185,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
 
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
+  const paths = view === 'attributes' ? daoPaths(state, cave) : null;
   const realm = getRealmByIndex(state.realmIndex);
   const destiny = state.activeDestinyId ? DESTINY_MAP[state.activeDestinyId] : null;
   const trial = activePracticeTrial(state);
@@ -158,6 +281,7 @@ export function DaoBodySheet({ onNavigate }: { onNavigate: (system: SystemId) =>
       ) : (
         <div className="daobody-layout">
           <div className="daobody-overview">
+            {paths && <PathSeals paths={paths} onVisit={jumpTo} />}
             <SixAttrRadar attributes={stats.attributes} selected={selected} onSelect={setSelected} />
             <div className="daobody-summary">
               <div className="daobody-rating">

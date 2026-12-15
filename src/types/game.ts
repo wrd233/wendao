@@ -125,6 +125,13 @@ export interface FarmPlotState {
   herbId: string | null;
   plantedAt: number; // ms timestamp
   progressSec: number; // 累计生长秒数（支持离线+灵力灌注）
+  keptSec?: number; // 留养标记与真实经过秒数，0 也表示留养
+}
+
+export interface CaveCare {
+  autoGather: boolean;
+  decor: ('pine' | 'sword' | 'tea')[];
+  gentleSealUsed: boolean;
 }
 
 export interface CaveCellState {
@@ -316,7 +323,22 @@ export interface TowerAutoState {
   bankedLoot: { spiritStones: number; relicEssence: number; herbs: number };
 }
 
+export interface IdleClock {
+  seed: number;
+  farms: number;
+  furnace: number;
+  bountySec: number;
+  sweepRuns: number;
+  sweepCarry?: number;
+  dropSec: number;
+  drops: number;
+  temperQi?: number;
+  temperRealm?: number;
+  breath?: { realm: number; seconds: number; peak: number; reward: number; codex: number };
+}
+
 export interface OfflineSummary {
+  garden?: { picked: number; used: number; stored: number; stopped?: string; remainingSec?: number };
   retreatIntentApplied: RetreatIntentId;
   spiritStonesBreakdown: OfflineStoneBreakdown;
   relicEssenceGained: number;
@@ -359,6 +381,11 @@ export interface OfflineSummary {
   refining: RefiningResult | null;
 }
 
+export interface RecipeSignature {
+  name: string;
+  note: 'clear' | 'warm';
+}
+
 export interface AlchemyBatch {
   recipeId: string;
   fireMode: FireMode;
@@ -368,6 +395,8 @@ export interface AlchemyBatch {
   corrupted: boolean;
   experiment?: true;
   autoWarm?: true;
+  entrusted?: true;
+  signature?: RecipeSignature;
   mutationTrial?: { opens: number; closes: number };
   spiritFire?: SpiritFireId;
 }
@@ -632,6 +661,8 @@ export interface GameState {
 
   // 5x5 洞府与灵田
   caveGrid: CaveCellState[][];
+  caveCare?: CaveCare;
+  idleClock?: IdleClock;
   caveLeylines: CaveLeyline[];
   caveBlueprint: CaveBlueprint | null;
   pocketCores: PocketCore[];
@@ -656,6 +687,10 @@ export interface GameState {
     selectedRecipeId: string;
     autoCraft: boolean;
     batch: AlchemyBatch | null;
+    mastered?: Partial<Record<string, FireMode>>;
+    entrusted?: boolean;
+    reserve?: number;
+    signatures?: Partial<Record<string, RecipeSignature>>;
   };
 
   // 功法、法宝与温养

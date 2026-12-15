@@ -23,7 +23,8 @@ import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
-import { cultivationGoal } from '../../engine/attentionEngine';
+import { DaoPathSheet } from '../modals/DaoBodySheet';
+import { cultivationGoal, pathRealm } from '../../engine/attentionEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
@@ -71,7 +72,8 @@ export function MeridianPanel({
   const income = nextSecondQi(state, stats.qiPerSec);
   const realm = getRealmByIndex(state.realmIndex);
   const nextRealm = state.realmIndex < REALMS.length - 1 ? getRealmByIndex(state.realmIndex + 1) : null;
-  const goal = cultivationGoal(state, stats.caveQiPerSec);
+  const goal = cultivationGoal(state, stats.caveQiPerSec, cave);
+  const overview = () => openSheet(pathRealm(state.realmIndex) ? 'shell:dao-paths' : 'shell:gates');
   const canBreakthrough = goal.ready;
   const overflowQi = overflowQiAmount(state);
   const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
@@ -377,7 +379,7 @@ export function MeridianPanel({
               data-guide="breakthrough"
               title={goal.title}
               aria-pressed={canBreakthrough}
-              onClick={() => (canBreakthrough ? onBreakthrough() : openSheet('shell:gates'))}
+              onClick={canBreakthrough && !goal.paths ? onBreakthrough : overview}
             >
               {canBreakthrough && goal.minor ? '冲关' : '破境'}
             </button>
@@ -418,6 +420,7 @@ export function MeridianPanel({
           </div>
         </div>
       </div>
+      {sheet === 'shell:dao-paths' && <DaoPathSheet goal={goal} onGuide={onGuide} onBreakthrough={onBreakthrough} />}
       {sheet === 'meridian:map' && (
         <InkSheet
           id="meridian:map"
@@ -493,7 +496,7 @@ export function MeridianPanel({
             <button className="ink-action" onClick={() => openSheet('meridian:ledger')}>
               战力明细
             </button>
-            <button className="ink-action" onClick={() => openSheet('shell:gates')}>
+            <button className="ink-action" onClick={overview}>
               破境条件
             </button>
           </div>

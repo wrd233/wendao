@@ -4,19 +4,20 @@ import { closedDaoTrial, settleClosedDaoTrial, swordTombBoonChoices, type Closed
 import { bindSwordSpirit, swordCombat, toggleGrimoire } from '../engine/swordDaoEngine';
 import { SWORD_GRIMOIRE, SWORD_SPIRITS, type SwordGrimoireId, type SwordSpiritId } from '../data/swordDao';
 import type { GauntletBoonId } from '../data/arena';
-import { swordVaultBonuses, bossInsightBonuses, buyBossInsight, buySinkLevels, canSetRetreatIntent, combinePills, refinePills, tributePills, type LevelSink } from '../engine/sinkEngine';
+import { bossInsightBonuses, buyBossInsight, buySinkLevels, canSetRetreatIntent, combinePills, refinePills, tributePills, type LevelSink } from '../engine/sinkEngine';
+import { meetsPathRequirements } from '../engine/attentionEngine';
 import { diagnoseOfflineReturn } from '../engine/offlineReturnEngine';
 import { exchangeTravelMemoirs } from '../engine/cloneEngine';
-import { realmSpiritReference } from '../data/realms';
+
 import { type ChestFocus, type RetreatIntentId } from '../types/game';
 import { availableDaoProofs, carriesUnusedProof, unlockCarriedProof } from '../engine/daoInheritanceEngine';
-import { advanceDaoTier, daoTier, recordDaoActivity, mainTechniqueCombos, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, journeyDaoClues, FUSION_PROOFS, type DaoCombatMoment } from '../engine/daoLadderEngine';
+import { advanceDaoTier, daoTier, recordDaoActivity, mainTechniqueCombos, verifyDaoClue, verifyWeaponClue, witnessedDaoClue, fallingStarClue, FUSION_PROOFS, type DaoCombatMoment } from '../engine/daoLadderEngine';
 import { DAO_LADDER } from '../data/daoLadder';
 import type { GearSetId } from '../data/gearSets';
 import type { TowerEventReward } from '../data/towerEvents';
 import { toggleActiveSingularity } from '../engine/singularityEngine';
 import { marketTokenMultiplier, singularityActive } from '../data/singularities';
-import { takeOverWarmBatch, alchemyTravelClues, manualAlchemyProof, mutationTrialBatch, recordAlchemyProof, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
+import { canInscribe, finishKiln, takeOverWarmBatch, manualAlchemyProof, mutationTrialBatch, stabilizeFirstFire, successfulBrews } from '../engine/alchemyEngine';
 import { alchemyExperimentsUnlocked, alchemyFireUnlocked, caveWondersUnlocked, gearCombosUnlocked, gearReforgeUnlocked, starFusionUnlocked } from '../engine/progressionUnlocks';
 import { KARMA_REALM_MAP, type KarmaRealmId } from '../data/karmaRealms';
 import { ARENA_GAUNTLET, ARENA_MASTER_MAP, ARENA_UNLOCK_REALM, arenaGauntletOpponents, type ArenaPactId, type MasterId } from '../data/arena';
@@ -32,12 +33,12 @@ import type { GreaterMeridianRoute } from '../data/meridians';
 import type { CurioId, SynthesisRecipeId } from '../data/curios';
 import { claimCodexMilestone, displayCurio, grantCurio, reconcileCurios, synthesizeRecipe } from '../engine/curioEngine';
 import type { EquipmentSlot } from '../data/gearSets';
-import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots, effectiveRelics } from '../engine/gearSetEngine';
+import { activeGearSets, equipRelicSlot, equipmentPatch, gearSlots } from '../engine/gearSetEngine';
 import type { ConstellationId } from '../data/constellations';
 import { TOWER_STAR_CORES, type StarCoreId } from '../data/starCores';
 import { grantStarCore, lightConstellation, setConstellationActive, socketStarCore } from '../engine/constellationEngine';
 import { COMBAT_FORMS, type CombatFormId } from '../engine/combat/combatForm';
-import { followImprint, advanceLivingTower, economySideRoutes, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
+import { followImprint, followManualTowerClear, retryTowerPush, towerPowerBlock, towerRewardUpdate } from '../engine/towerAutoEngine';
 import { isBattleActive, isTowerPaused } from '../engine/combat/battleActivity';
 import { rescueChallenger, rescueSite, settleRescue } from '../engine/rescueEngine';
 import { type BattleMedicine, type SpiritFireId } from '../data/alchemyDepth';
@@ -52,7 +53,7 @@ import type { DuelEngine, DuelOptions } from '../engine/combat/DuelEngine';
 import { TALENT_MAP, TALENT_BRANCHES, WISH_CHANGE_SPIRIT } from '../data/talents';
 import { SCHOOLS, type SchoolId } from '../data/schools';
 import { claimSchoolTrial, joinSchool, nextSchoolDuel, promoteSchoolRank } from '../engine/schoolEngine';
-import { advanceStarIdle, applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
+import { applyTalentPreset, renameTalentPreset, saveTalentPreset, validTalentConnections, goldenPill, convertDeductionToTalentPoint, realmTalentMilestones, respecTalents, talentPointGrant, towerTalentMilestones, unlockTalent } from '../engine/talentEngine';
 import { queueCuratedPick, resolveCuratedPick } from '../engine/curatedPickEngine';
 import { create } from 'zustand';
 import { inkSynth } from '../audio/inkSynth';
@@ -66,46 +67,46 @@ import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
 import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
-import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, settleMeridianCultivation, recordMeridianUse } from '../engine/meridianEngine';
+import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, recordMeridianUse } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
 import { getRealmByIndex, GOLDEN_CORE_REALM_INDEX, IMMORTAL_REALM_INDEX, MAHAYANA_REALM_INDEX } from '../data/realms';
 import { INSCRIPTION_MAP } from '../data/refining';
 import { SECT_STRATAGEMS, SECT_TACTICS, VEIN_MAP, type SectStratagem } from '../data/sect';
 import { RELICS, RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
-import { advanceFurnace, evaluatePillConsume, furnaceDanger, SUPPRESSION_THRESHOLD, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
+import { evaluatePillConsume, furnaceDanger, SUPPRESSION_THRESHOLD, fireSpiritRefund, alchemyPrivileges, canSuppress, collectSpiritFire, creditAlchemyResult, isKnownRecipe, startAlchemyBatch, startExperiment,
   purifyAlchemyResult, suppressedAlchemyResult, suppressionCost } from '../engine/alchemyEngine';
 import { buildCaveCell, captureCaveBlueprint, restoreCaveBlueprint } from '../engine/caveBlueprint';
-import { advanceAscension, buyImmortalTalent, completeAscension, divinedEssence, guardAscension, recordAbyssProgress, returnToMortalRealm,
+import { advanceAscension, buyImmortalTalent, completeAscension, guardAscension, recordAbyssProgress, returnToMortalRealm,
   rollUpperRelic, startAscension, validEpochInheritance } from '../engine/ascensionEngine';
 import { addSchoolBazaarSlot, buyBazaarSlot, createBazaarState, rerollBazaar, syncTycoonOddity, toggleLockBazaarSlot } from '../engine/bazaarEngine';
 import { drawTreasurePool, exchangeHeavenShards, setTreasureUp } from '../engine/gachaEngine';
-import { infusionCost, canPlantHerb, herbSeedPrice, rollFarmMutations } from '../engine/farmEngine';
+import { tendCave, type CaveCareAction, infusionCost, canPlantHerb, herbSeedPrice } from '../engine/farmEngine';
 import { planCaveTemplate, type CaveTemplateId } from '../engine/caveAdvisor';
 import { caveOccupants, cavePositionKey, expandCave, moveCaveFootprint, withPlacement } from '../engine/caveFootprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost, createStarterCaveGrid, evaluateGameCave, recordCaveClue, recordCaveProof } from '../engine/caveGrid';
 import { creditDaoEssence, learnLaw, pocketEssence, toggleLaw, recordLawProof } from '../engine/lawEngine';
-import { advanceClones, assignClone, forgeFragmentRelic, hasFurnaceClone, resolveJourney } from '../engine/cloneEngine';
+import { assignClone, forgeFragmentRelic, resolveJourney } from '../engine/cloneEngine';
 import type { CloneJob, DiscipleJob, DiscipleTier, EpochInheritance, JourneyDecision, SectRoot, SectSupply, SectTactic, SectTournament } from '../types/longLife';
 import { calamityTokenReward, canSelectCalamity, clearedCalamityLevel, karmaBattleProfile, karmaRealmStatus, recordKarmaVictory } from '../engine/karmaEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { createInitialState, encodeSave, makeLog, resumeCultivation, serializeSave } from '../engine/saveEngine';
 import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
-import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, dewBonus, meditationSeconds, myriadDeduce, settleCultivation, temperBody, toxicityDecayPerSec, warmRelic, type InvestmentFraction } from '../engine/progressionEngine';
+import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, meditationSeconds, myriadDeduce, settleCultivation, temperBody, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
 import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView, claimQuestReward, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
-import { calculateOfflineProgress, redeemLongevityChests, settleSideIncome } from '../engine/offlineEngine';
+import { advanceIdleProduction, calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
 import {
   appointChiefDisciple, applyDiscipleTraitReroll, autoAssignOuterDisciples, dismissDisciple,
-  generateRecruitPool, sectInvasionOpponent, recordSectDefense, advanceSect, assignDisciple,
+  generateRecruitPool, sectInvasionOpponent, recordSectDefense, assignDisciple,
   foundSect, infuseDisciple, manifestAtVein, recruitDisciple, recruitFromPool, refreshRecruitPool,
   setDiscipleTier, startExpedition,
 } from '../engine/sectEngine';
 import { rtsMapName } from '../data/sectRts';
 import { settleSectRts, type SectRtsLaunchConfig, type SectRtsRewards } from '../engine/sectRtsBridge';
 import type { SectRtsOutcome } from '../engine/sectRtsEngine';
-import { claimSectLegacy, isSectRelicGifted, sectElderSpeed, sectLegacyElderChoices } from '../engine/sectLegacyEngine';
+import { claimSectLegacy, isSectRelicGifted, sectLegacyElderChoices } from '../engine/sectLegacyEngine';
 import { canInscribeSectStele, inscribeSectStele, sectGiftCandidates, sectSupplyChoices, sectSupplyUses, sectTeachingUnlocked,
   spendSectSupplies, teachableSectArts } from '../engine/sectTeachingEngine';
 import { canStartSectTournament, createSectTournament, finishMeet, prepareSectBout, sectEntrants, settleSectExchange } from '../engine/sectTournamentEngine';
@@ -117,14 +118,13 @@ import { canInheritRelic, canReincarnate, canReturnToMortalRealm, designateDesti
 import {
   advanceTribulation,
   gradeGoldenCore,
-  meetsBreakthroughRequirements,
   spiritGuardCost,
   startTribulation,
   lightningGuard,
 } from '../engine/tribulationEngine';
 import type { CombatLoot } from '../types/combat';
 import type { BazaarPayment, DrawResultItem, TreasureCurrency, TreasureKind } from '../types/market';
-import type { ArchetypeTag, FireMode, GameState, GearFocusPath, LifeDoctrine, LongevityChestRewards, SceneIntroId, SingularityId, SystemId, TechniqueBranchChoice } from '../types/game';
+import type { ArchetypeTag, FireMode, GameState, GearFocusPath, LifeDoctrine, LongevityChestRewards, RecipeSignature, SceneIntroId, SingularityId, SystemId, TechniqueBranchChoice } from '../types/game';
 import { formatDuration, formatNumber } from '../utils/format';
 
 type SectLessonChoice =
@@ -214,7 +214,7 @@ export function cultivationOpponent(state: GameState, kind: CultivationDuelKind)
       ? immortalRankChallenger(rank) : null;
   }
   if (state.realmSubStage !== 2 || !isGreaterPass(state.realmIndex) || state.realmIndex + 1 < GOLDEN_CORE_REALM_INDEX ||
-    state.ascensionMirrorCleared || !meetsBreakthroughRequirements(state)) return null;
+    state.ascensionMirrorCleared || !meetsPathRequirements(state)) return null;
   return heartDemonChallenger(state.realmIndex, duelPrimaryStyle(state));
 }
 
@@ -392,7 +392,8 @@ export interface GameActions extends TowerActions {
   infuseQiIntoFarm: (row: number, col: number) => void;
   saveCaveBlueprint: () => void;
   rebuildCaveBlueprint: () => void;
-  sealPocket: (slot?: number) => boolean;
+  tendCave: (action: CaveCareAction) => boolean;
+  sealPocket: (slot?: number, gentle?: boolean) => boolean;
   installPocket: (id: number, row: number, col: number) => boolean;
   stowPocket: (row: number, col: number) => boolean;
   comprehendLaw: (id: string) => boolean;
@@ -407,7 +408,7 @@ export interface GameActions extends TowerActions {
   setFireMode: (mode: FireMode) => void;
   selectRecipe: (pillId: string) => void;
   toggleAutoCraft: () => void;
-  craftPillNow: () => void;
+  craftPillNow: (signature?: RecipeSignature) => void;
   experimentPill: (first: string, second: string) => void;
   suppressFurnaceWithSpirit: () => void;
   consumePill: (pillId: string, count?: number) => void;
@@ -589,121 +590,13 @@ const store = create<Session>((set, get) => ({
   },
 
   tick: (dtSec) => {
-    if (dtSec <= 0) return;
+    if (!Number.isFinite(dtSec) || dtSec <= 0) return;
     const currentRescue = get().rescueEvent;
     const previousTrial = get().tribulation;
     set((before) => {
       const inheritance = unlockCarriedProof(before);
-      const state = { ...before, ...inheritance };
-      const effDt = dtSec;
-      const caveEval = evaluateGameCave(state);
-      const stats = computeDerivedStats(state, caveEval);
-      const rules = stats.lawRules ?? {};
-      const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, effDt,
-        (current) => computeDerivedStats(current, caveEval).qiPerSec);
-      const dewQi = dewBonus(state, stats.qiPerSec, dtSec);
-      const destiny = destinyBonuses(state);
-      const nextTox = Math.max(0, state.pillToxicity - toxicityDecayPerSec(state) * effDt);
-
-      // 灵田成熟后自动收获，下一个生长周期承接剩余进度。
-      const herbs = { ...state.herbs };
-      const discovered = new Set(state.discoveredCodex);
-      const mutations: string[] = [];
-      const picked: Record<string, number> = {};
-      let harvestCount = 0;
-      let gridChanged = false;
-      const nextGrid = state.caveGrid.map((row, r) =>
-        row.map((cell, c) => {
-          if (cell.buildingId !== 'herb_plot' || !cell.farm?.herbId) return cell;
-          const herb = HERB_MAP[cell.farm.herbId];
-          if (!herb) return cell;
-          const mult = stats.herbGrowthSpeed * (caveEval.cells[r]?.[c]?.efficiencyMult ?? 1) * sectElderSpeed(state);
-          const nextProg = cell.farm.progressSec + effDt * mult;
-          gridChanged = true;
-          const harvests = Math.floor(nextProg / herb.growthSec);
-          if (harvests > 0) {
-            harvestCount += harvests;
-            picked[herb.name] = (picked[herb.name] ?? 0) + harvests * (rules.cropCopies ?? 1);
-            herbs[herb.id] = (herbs[herb.id] ?? 0) + harvests * (rules.cropCopies ?? 1);
-            discovered.add(herb.codexId);
-            for (const { id, count } of rollFarmMutations(state, herb, harvests, caveEval.cells[r][c].generatesBonusCount, stats.farmMutationBonus)) {
-              herbs[id] = (herbs[id] ?? 0) + count;
-              discovered.add(HERB_MAP[id].codexId);
-              mutations.push(id);
-            }
-            return { ...cell, farm: { ...cell.farm, progressSec: nextProg % herb.growthSec } };
-          }
-          return { ...cell, farm: { ...cell.farm, progressSec: nextProg } };
-        }),
-      );
-
-      // 剑池法宝灵性温养
-      const relicSpiritExp = { ...state.relicSpiritExp };
-      if (caveEval.relicExpPerSec > 0) {
-        for (const rid of effectiveRelics(state)) {
-          relicSpiritExp[rid] = warmRelic(relicSpiritExp[rid] ?? 0, caveEval.relicExpPerSec * stats.tower.relicRate * swordVaultBonuses(state.swordVaultLevel).warmth, effDt);
-        }
-      }
-
-      const furnace = advanceFurnace({
-        alchemy: state.alchemy, herbs, pills: state.pills, learnedRecipes: state.learnedRecipes,
-        discoveredCodex: [...discovered], spirit: state.spirit,
-      }, {
-        enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
-        seconds: effDt, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(state.realmIndex), heatRelief: stats.suppressionHeatRelief,
-        quality: stats.alchemyQualityBonus, cave: caveEval, speed: stats.furnaceSpeed, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
-      });
-      const logs = furnace.produced.map((result) => {
-        const message = result.missedTrial ? '镇焰失利，炉底留下火候遗痕' : result.discovery ? '参透古丹方' : result.suppression ? '分身压炉' : '丹炉开盖';
-        return makeLog('alchemy', `${message}【${PILL_MAP[result.pillId].name}】×${result.count}。`);
-      });
-      if (opened.length) logs.push(makeLog('info', `前世道忆贯通 ${opened.map((node) => node.name).join('、')}。`));
-      const production = {
-        ...cultivation, ...advanceStarIdle(state, dtSec), ...furnace.state, ...recordAlchemyProof(state, furnace.produced),
-        qi: cultivation.qi + dewQi, retreatBonusQi: state.retreatBonusQi + dewQi,
-
-        alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
-        mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
-        pillToxicity: nextTox, timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - dtSec),
-        caveGrid: gridChanged ? nextGrid : state.caveGrid, relicSpiritExp,
-        logs: logs.length ? [...logs.reverse(), ...state.logs].slice(0, 40) : state.logs,
-      };
-      const clones = advanceClones({ ...state, ...production }, dtSec, stats.dropRateMultiplier);
-      let witnessed = { ...state, ...production, ...clones.nextState };
-      if (harvestCount || caveEval.relations.some(({ kind }) => kind === 'resonate')) {
-        witnessed = { ...witnessed, ...recordLawProof(witnessed, [
-          ...(harvestCount ? ['emerald_rebirth'] : []),
-          ...(caveEval.relations.some(({ kind }) => kind === 'resonate') ? ['inverted_elements'] : []),
-        ]) };
-      }
-      if (cultivation.qi > state.qi) {
-        witnessed = { ...witnessed, ...recordMeridianUse(witnessed, 'gathering') };
-      }
-      const serviced = clones.report.towerRuns > 0 || furnace.produced.some(({ suppression }) => suppression);
-      if (serviced && !witnessed.daoEvidence.cloneService) witnessed = { ...witnessed, daoEvidence: { ...witnessed.daoEvidence, cloneService: true } };
-      if (clones.report.trips) witnessed = { ...witnessed, ...journeyDaoClues(witnessed, clones.report.trips) };
-      const dispatched = { ...production, ...clones.nextState, daoEvidence: witnessed.daoEvidence, daoClues: witnessed.daoClues,
-        daoPity: witnessed.daoPity, ownedStarCores: witnessed.ownedStarCores };
-      const sect = advanceSect({ ...state, ...dispatched }, dtSec);
-      const side = settleSideIncome(state, dtSec, caveEval.totalStonesPerSec * dtSec, clones.report.stones, sect.report.stones);
-      const clan = sect.nextState.clones ?? witnessed.clones;
-      const updated = { ...dispatched, ...sect.nextState, ...side.progress,
-        spiritStones: state.spiritStones + side.caveStones + side.cloneStones + side.sectStones,
-        relicEssence: state.relicEssence + side.essence,
-        clones: side.memoirs ? { ...clan, memoirs: clan.memoirs + side.memoirs } : clan };
-      if (state.ascensionCount) updated.daoEssence = divinedEssence({ ...state, ...updated }, dtSec);
-      if (sect.report.securedVeinId) {
-        updated.logs = [makeLog('loot', `弟子攻占【${VEIN_MAP[sect.report.securedVeinId].name}】。`), ...updated.logs].slice(0, 40);
-      }
-      if (sect.report.contestedVeinId) {
-        updated.logs = [makeLog('info', `【${VEIN_MAP[sect.report.contestedVeinId].name}】遇强敌，等候法相降临。`), ...updated.logs].slice(0, 40);
-      }
-      const settled = { ...inheritance, ...updated,
-        ...(harvestCount ? { lastHarvest: Object.entries(picked).map(([name, count]) => name + ' ×' + count).join('、') } : {}),
-        ...alchemyTravelClues({ ...state, ...updated }, mutations.length ? 4 : harvestCount, clones.report.trips),
-        ...reconcileCurios({ ...state, ...updated }, mutations) };
-      return { ...settled, ...advanceLivingTower({ ...state, ...settled }, dtSec, stats,
-        economySideRoutes(state, caveEval.totalStonesPerSec), false, isTowerPaused()) };
+      const next = { ...before, ...inheritance };
+      return { ...inheritance, ...advanceIdleProduction(next, dtSec, isTowerPaused()) };
     });
     const state = get();
     if (state.rescueEvent && !currentRescue) state.saveNow();
@@ -1375,7 +1268,7 @@ const store = create<Session>((set, get) => ({
 
   attemptBreakthrough: () => {
     const state = get();
-    if (!meetsBreakthroughRequirements(state) || state.realmCelebration) return;
+    if (!meetsPathRequirements(state) || state.realmCelebration) return;
     if (isGreaterPass(state.realmIndex) && state.realmSubStage < 2) {
       set({ realmSubStage: state.realmSubStage === 0 ? 1 : 2, qi: state.qi - subStageCost(state) });
       inkSynth.playChime(4);
@@ -1474,7 +1367,7 @@ const store = create<Session>((set, get) => ({
       // 若格子已是灵田，点击则种下当前选中种子
       if (cell.buildingId === 'herb_plot') {
         const herb = HERB_MAP[s.selectedSeedId];
-        if (!canPlantHerb(herb, s) || cell.farm?.herbId === herb.id) return s;
+        if (cell.farm?.keptSec !== undefined || !canPlantHerb(herb, s) || cell.farm?.herbId === herb.id) return s;
         const boundSeed = herb.id === 'green_spirit_grass' && s.sectLegacySupplies.grass > 0;
         const seedPrice = herbSeedPrice(herb, s);
         if (s.spiritStones < seedPrice) return s;
@@ -1560,13 +1453,14 @@ const store = create<Session>((set, get) => ({
       caveGrid[clue.anchor.row][clue.anchor.col].buildingId === moved.buildingId &&
       state.caveGrid[clue.anchor.row][clue.anchor.col] !== caveGrid[clue.anchor.row][clue.anchor.col] ? clue.anchor : undefined;
     set({ caveGrid, ...recordCaveProof(state, caveGrid, movedWonder), mainQuest: rememberCaveGeneration(state, caveGrid) });
+    get().saveNow();
     return true;
   },
 
   demolishCaveCell: (row, col) => {
     const state = get();
     const cell = caveOccupants(state.caveGrid).get(cavePositionKey({ row, col }));
-    if (!state.unlockedSystems.includes('cave') || !cell?.buildingId) return false;
+    if (!state.unlockedSystems.includes('cave') || !cell?.buildingId || cell.farm?.keptSec !== undefined) return false;
     ({ row, col } = cell);
     if (cell.buildingId === POCKET_CORE_BUILDING) return state.stowPocket(row, col);
     const caveGrid = state.caveGrid.map((line) => [...line]);
@@ -1606,9 +1500,19 @@ const store = create<Session>((set, get) => ({
     get().saveNow();
   },
 
-  sealPocket: (slot) => {
+  tendCave: (action) => {
     const state = get();
-    const sealed = sealPocketCosmos(state, slot);
+    const patch = tendCave(state, action, action.type === 'gather' ? computeDerivedStats(state).farmMutationBonus : undefined);
+    if (!patch) return false;
+    set(patch);
+    get().saveNow();
+    return true;
+  },
+
+  sealPocket: (slot, gentle) => {
+    const state = get();
+    if (!gentle && state.caveGrid.some(row => row.some(cell => cell.farm?.keptSec !== undefined))) return false;
+    const sealed = sealPocketCosmos(state, slot, gentle);
     if (!sealed) return false;
     const { core, ...updates } = sealed;
     const progress = rememberQuest(state.mainQuest, 'seal_pocket');
@@ -1668,7 +1572,7 @@ const store = create<Session>((set, get) => ({
   infuseQiIntoFarm: (row, col) => {
     set((s) => {
       const cell = s.caveGrid[row]?.[col];
-      if (!cell || cell.buildingId !== 'herb_plot' || !cell.farm?.herbId) return s;
+      if (!cell || cell.buildingId !== 'herb_plot' || !cell.farm?.herbId || cell.farm.keptSec !== undefined) return s;
       const costQi = infusionCost(s.qi);
       if (s.qi < costQi) return s;
       const herb = HERB_MAP[cell.farm.herbId];
@@ -1737,36 +1641,45 @@ const store = create<Session>((set, get) => ({
 
   setFireMode: (mode) => set((s) => ({ alchemy: { ...s.alchemy, fireMode: mode } })),
   selectRecipe: (pillId) => {
-    if (Object.hasOwn(PILL_MAP, pillId) && isKnownRecipe(PILL_MAP[pillId], get().learnedRecipes)) set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId } }));
+    if (!Object.hasOwn(PILL_MAP, pillId) || !isKnownRecipe(PILL_MAP[pillId], get().learnedRecipes)) return;
+    set((s) => ({ alchemy: { ...s.alchemy, selectedRecipeId: pillId,
+      ...(s.alchemy.entrusted && s.alchemy.selectedRecipeId !== pillId ? { entrusted: false, autoCraft: false } : {}),
+    } }));
+    get().saveNow();
   },
   toggleAutoCraft: () => {
-    set((s) => ({ alchemy: { ...s.alchemy, autoCraft: !s.alchemy.autoCraft } }));
+    set((s) => ({ alchemy: { ...s.alchemy, autoCraft: !s.alchemy.autoCraft, entrusted: false } }));
     get().saveNow();
   },
 
-  craftPillNow: () => {
+  craftPillNow: (signature) => {
     const state = get();
     const recipe = PILL_MAP[state.alchemy.selectedRecipeId];
+    if (signature && !canInscribe(state.alchemy, signature)) return;
+    const fireMode = signature ? (signature.note === 'clear' ? 'gentle' : 'fierce') : state.alchemy.fireMode;
     if (state.alchemy.batch?.autoWarm) {
+      if (signature && state.alchemy.batch.recipeId !== recipe.id) return;
       const cave = evaluateGameCave(state);
       const stats = computeDerivedStats(state, cave);
-      const batch = takeOverWarmBatch(state.alchemy.batch, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
-      set({ alchemy: { ...state.alchemy, batch, autoCraft: false } });
+      const warm = signature ? { ...state.alchemy.batch, fireMode, signature } : state.alchemy.batch;
+      const batch = takeOverWarmBatch(warm, stats.alchemyQualityBonus, cave, stats.furnaceSpeed);
+      set({ alchemy: { ...state.alchemy, batch, autoCraft: false, entrusted: false } });
       get().saveNow();
       return;
     }
     if (!state.unlockedSystems.includes('alchemy') || state.alchemy.batch || !isKnownRecipe(recipe, state.learnedRecipes)) return;
     const cave = evaluateGameCave(state);
     const stats = computeDerivedStats(state, cave);
-    const started = startAlchemyBatch(recipe, state.alchemy.fireMode, state.herbs, stats.alchemyQualityBonus, cave,
+    const started = startAlchemyBatch(recipe, fireMode, state.herbs, stats.alchemyQualityBonus, cave,
       stats.furnaceSpeed, alchemyPrivileges(state).saveHerb, alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, alchemyPrivileges(state).deepMaterials);
     if (!started) return;
     const trial = mutationTrialBatch(state, started.batch, Object.keys(recipe.ingredients));
-    const batch = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
+    const stable = stabilizeFirstFire(trial, carriesUnusedProof(state, 'alchemy_sage'));
+    const batch = signature ? { ...stable, signature } : stable;
     set({
-      ...(batch !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
+      ...(stable !== trial ? { daoEvidence: { ...state.daoEvidence, carriedProofSpent: true } } : {}),
       herbs: started.herbs,
-      alchemy: { ...state.alchemy, batch },
+      alchemy: { ...state.alchemy, batch, ...(signature ? { autoCraft: false, entrusted: false } : {}) },
       logs: [makeLog('alchemy', `投药入炉，开始炼制【${recipe.name}】。`), ...state.logs].slice(0, 40),
     });
     inkSynth.playChime(2);
@@ -1815,7 +1728,7 @@ const store = create<Session>((set, get) => ({
       alchemyBrewCount: state.alchemyBrewCount + successfulBrews([result]),
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
-      alchemy: { ...state.alchemy, batch: null },
+      alchemy: finishKiln(state.alchemy, batch, result),
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();

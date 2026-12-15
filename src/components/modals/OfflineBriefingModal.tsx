@@ -1,5 +1,4 @@
-import { towerOutlook } from '../../engine/practice';
-import { TermText } from '../glossary/TermText';
+import './offlineBriefing.css';
 import { useState, type CSSProperties } from 'react';
 import { ArrowUpRight, ChevronDown, Gift } from 'lucide-react';
 import { RETREAT_INTENTS } from '../../data/balance';
@@ -24,7 +23,6 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   dismiss: () => void;
   onNavigate: (system: SystemId, anchor?: string, wave?: number) => void;
 }) {
-  const outlook = useGameStore(towerOutlook);
   const chests = useGameStore((state) => state.longevityChests);
   const openChests = useGameStore((state) => state.openLongevityChest);
   const [focus, setFocus] = useState<ChestFocus>('balanced');
@@ -32,7 +30,12 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   const [ledgerOpen, setLedgerOpen] = useState(false);
 
 
-  const { diagnosis } = summary;
+  const { diagnosis, garden } = summary;
+  const pills = Object.entries(summary.pillsCrafted)
+    .reduce((sum, [id, n]) => sum + (PILL_MAP[id]?.isWaste ? 0 : n), 0);
+  const hours = summary.elapsedSec / 3600;
+  const duration = Number.isInteger(hours) ? hours + ' 小时' : formatDuration(summary.elapsedSec);
+  const poem = hours >= 24 ? '云过千峰，山中岁长' : hours >= 6 ? '一夜山雨，满庭新绿' : '松风入户，炉火犹温';
   const count = totalLongevityChests(chests);
   const choices = CHEST_FOCUS.filter(([id]) => id !== 'dao' || Object.entries(chests).some(([realm, amount]) => Number(realm) >= 8 && !!amount));
   const action = (entry: typeof diagnosis.secondaryActions[number]) => {
@@ -51,10 +54,10 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   ].filter(Boolean).join(' · ');
 
   const ledger = ([
-    [`拓印 ${summary.sweepBasisWave} 层`, income.sweep, `${summary.sweepRuns} 轮`],
+    ['循迹寻宝', income.sweep, `${summary.sweepRuns} 轮`],
     ['塔中历练', income.towerAuto, `探至 ${summary.towerAutoToWave} 层`],
     ['洞府丹房', income.cave, ''],
-    ['分身宗门', income.clones + income.sect, cloneSectParts],
+    ['分身与宗门', income.clones + income.sect, cloneSectParts],
   ] as const).filter(([, stones]) => stones > 0);
 
   const delta = diagnosis.goalDelta && diagnosis.goalDelta.beforePct !== diagnosis.goalDelta.afterPct
@@ -69,11 +72,36 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
   const markPosition = Math.max(12, Math.min(100, (100 / deltaScale) * 100));
 
   return (
-    <InkSheet id="shell:offline" title="出关简报 · 修行所得" eyebrow={`${formatDuration(summary.effectiveSec)} 满效 · ${RETREAT_INTENTS[summary.retreatIntentApplied].name}`} onClose={dismiss}>
-      <div className="return-briefing">
-        {!!summary.overflowSec && <p>超出满效 {formatDuration(summary.overflowSec)} · 岁华匣 +{summary.longevityChestsGained}，余时留至下次</p>}
-        <section className="return-verdict" aria-label="出关定论">
-          <header><span>出关定论</span><h3>{diagnosis.headline}</h3><p>{diagnosis.subline}</p></header>
+    <InkSheet id="shell:offline" title="出关简报" eyebrow={`${RETREAT_INTENTS[summary.retreatIntentApplied].name} · 闭关 ${duration}`} onClose={dismiss}>
+      <div className="return-briefing mountain-letter">
+        <section className="letter-landscape" aria-label="闭关所得">
+          <svg viewBox="0 0 340 100" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <circle cx="281" cy="35" r="21" fill="#f4cc80" />
+            <path d="M158 81 216 42 236 53 269 29 315 58 340 44V100H140Z" fill="#447266" />
+            <path d="M99 94 193 63 230 76Q244 71 286 43L308 58 340 23V100H99Z" fill="#28534b" />
+            <path d="M198 93 268 63 296 76 340 52V100H143Z" fill="#172f2e" />
+            <path d="M212 47q33-9 76-6m-57 15q42-8 77-4m-136 23q42-11 99-8" stroke="#d4e5c5" opacity=".34" fill="none" />
+          </svg>
+          <h3>{poem}</h3>
+          <dl className="letter-gains num-tabular">
+            {figures.filter(([, value]) => Math.abs(value) >= .05).map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value > 0 && '+'}{formatNumber(value)}</dd></div>
+            ))}
+          </dl>
+        </section>
+        {garden && <section className="letter-garden" aria-label="田与炉">
+          <dl className="num-tabular">
+            <div><dt>灵田收草</dt><dd>{garden.picked}<small>株</small></dd></div>
+            <div><dt>投药入炉</dt><dd>{garden.used}<small>株</small></dd></div>
+            <div><dt>成丹入囊</dt><dd>{pills}<small>枚</small></dd></div>
+          </dl>
+          <p>{garden.remainingSec !== undefined
+            ? '炉中尚有一剂，再候 ' + formatDuration(Math.ceil(garden.remainingSec))
+            : garden.stopped ?? '草木得时，随取随用'}<span>诸草共 {garden.stored} 株</span></p>
+        </section>}
+        {!!summary.overflowSec && <p>另有 {formatDuration(summary.overflowSec)} 凝作岁华{summary.longevityChestsGained > 0 && '，得 ' + summary.longevityChestsGained + ' 匣'}，余时留至下次。</p>}
+        <section className="return-verdict" aria-label="此刻可往">
+          <header><h3>{diagnosis.headline}</h3>{diagnosis.subline !== diagnosis.primaryAction.label && <p>{diagnosis.subline}</p>}</header>
           {delta && (
             <div className="return-delta-block">
               <div className="return-delta num-tabular">
@@ -97,9 +125,16 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
               </div>
             </div>
           )}
-          <button type="button" className="ink-primary return-main" onClick={() => action(diagnosis.primaryAction)}>
-            {diagnosis.primaryAction.label}{diagnosis.primaryAction.targetSystem && <ArrowUpRight size={16} aria-hidden="true" />}
-          </button>
+          <div className="letter-actions">
+            <button type="button" className="ink-primary return-main" onClick={() => action(diagnosis.primaryAction)}>
+              {diagnosis.primaryAction.label}{diagnosis.primaryAction.targetSystem && <ArrowUpRight size={16} aria-hidden="true" />}
+            </button>
+            {diagnosis.secondaryActions.slice(0, 1).map(entry => (
+              <button type="button" className="ink-action" key={entry.label} onClick={() => action(entry)}>
+                {entry.label}
+              </button>
+            ))}
+          </div>
         </section>
 
         {diagnosis.highlights.length > 0 && <ul className="return-highlights" aria-label="闭关亮点" data-local-scroll>
@@ -135,12 +170,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
         </section>}
         {!!opened && <p className="ink-caption" role="status">已开 {opened} 匣 · 所得已入行囊</p>}
 
-        <details className="practice-note">
-          <summary>离开后 · <span>{outlook.split(' · ')[0]}</span></summary>
-          <p>本次探塔 {summary.towerAutoFromWave} → {summary.towerAutoToWave} 层 · {summary.sweepBasisWave ? `按第 ${summary.sweepBasisWave} 层扫荡 ${summary.sweepRuns} 轮` : '离开时尚未拓印'}</p>
-          <p><TermText text={'下次 · ' + outlook + '。首次拓印后自动跟进新纪录。'}/></p>
-        </details>
-        <section className={`return-ledger ${ledgerOpen ? 'is-open' : ''}`} aria-label="闭关明细">
+        <section className={`return-ledger ${ledgerOpen ? 'is-open' : ''}`} aria-label="山中拾遗">
           <button
             type="button"
             className="return-ledger-toggle"
@@ -148,7 +178,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
             aria-controls="return-ledger-rows"
             onClick={() => setLedgerOpen((prev) => !prev)}
           >
-            <strong>闭关明细</strong>
+            <strong>山中拾遗</strong>
             <span>
               {ledgerOpen ? '收起所得' : '展开所得'}
               <ChevronDown size={15} aria-hidden="true" className="return-ledger-chevron" />
@@ -156,6 +186,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
           </button>
           {ledgerOpen && (
             <div id="return-ledger-rows" className="return-ledger-rows">
+              {!!summary.sweepRuns && <div><span>循迹寻宝</span><strong>从第 {summary.sweepBasisWave} 层起 · {summary.sweepRuns} 轮</strong></div>}
               {ledger.map(([label, stones, trace]) => (
                 <div key={label}>
                   <span>{label}{trace && <small>{trace}</small>}</span>
@@ -169,7 +200,7 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
               {!!summary.starPointsGained && <div><span>观星</span><strong className="num-tabular">悟道点 +{summary.starPointsGained}</strong></div>}
               {!!summary.starDustGained && <div><span>星辉余悟</span><strong className="num-tabular">星辉 +{summary.starDustGained}</strong></div>}
               {!!summary.travelMemoirsGained && <div><span>游历见闻</span><strong className="num-tabular">见闻 +{summary.travelMemoirsGained}</strong></div>}
-              {!!summary.sweepRelicRemnants && <div><span>古宝保底折残魂</span><strong className="num-tabular">{summary.sweepRelicRemnants} 份</strong></div>}
+              {!!summary.sweepRelicRemnants && <div><span>寻宝拾得残魂</span><strong className="num-tabular">{summary.sweepRelicRemnants} 份</strong></div>}
               {Object.entries(summary.herbsHarvested).filter(([, amount]) => amount > 0).map(([id, amount]) => (
                 <div key={id}><span>{HERB_MAP[id].name}</span><strong className="num-tabular">+{amount}</strong></div>
               ))}
@@ -180,17 +211,6 @@ export function OfflineBriefingModal({ onNavigate, summary, dismiss }: {
           )}
         </section>
 
-        <div className="return-figures num-tabular">
-          {figures.map(([label, value]) => <span key={label}>{label} <strong>{value >= 0 ? '+' : ''}{formatNumber(value)}</strong></span>)}
-        </div>
-
-        {diagnosis.secondaryActions.length > 0 && <div className="sheet-actions return-secondary">
-          {diagnosis.secondaryActions.map((entry) => (
-            <button type="button" className="ink-action" key={entry.label} onClick={() => action(entry)}>
-              {entry.label}
-            </button>
-          ))}
-        </div>}
       </div>
     </InkSheet>
   );

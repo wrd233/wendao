@@ -6,7 +6,7 @@ import { getTowerSegment } from '../data/roguelike';
 import { RELIC_MAP } from '../data/relicsAndTechniques';
 import type { GameState, OfflineSummary, SystemId } from '../types/game';
 import type { DerivedStats } from '../types/modifiers';
-import { cultivationGoal } from './attentionEngine';
+import { cultivationGoal, daoPaths } from './attentionEngine';
 import { caveBuildCost } from './caveGrid';
 import { cloneCapacity } from './cloneEngine';
 import { buyBossInsight, canSetRetreatIntent, sinkLevelCost } from './sinkEngine';
@@ -35,8 +35,8 @@ export interface OfflineReturnDiagnosis {
 
 export function checkExitReadiness(state: GameState): ReturnAction & { tone: string } {
   const { bestTowerWave: best, imprintedSweepWave: imprint } = state;
-  if (best < 1) return { label: '尚缺试剑 · 通关塔 1 开启后台供料', targetSystem: 'combat', guideTarget: 'tower-enter', tone: 'urgent' };
-  if (!imprint) return { label: '尚缺拓印 · 刻下塔绩开启离线扫荡', targetSystem: 'combat', guideTarget: 'tower-imprint', tone: 'gold' };
+  if (best < 1) return { label: '试剑过了第一层，塔里就能送来灵材', targetSystem: 'combat', guideTarget: 'tower-enter', tone: 'urgent' };
+  if (!imprint) return { label: '刻下塔绩，便可照着旧路寻宝', targetSystem: 'combat', guideTarget: 'tower-imprint', tone: 'gold' };
   if (best - imprint >= 3) {
     const gain = Math.round(100 * (1.15 * towerIncome(best) / towerIncome(imprint) - 1));
     return { label: `更新拓印 ${imprint} → ${best} 层 · 扫荡灵石 +${gain}%`, targetSystem: 'combat', guideTarget: 'tower-imprint', tone: 'jade' };
@@ -56,7 +56,7 @@ export function diagnoseOfflineReturn(
 ): OfflineReturnDiagnosis {
   const beforeGoal = cultivationGoal(before);
   const goal = cultivationGoal(after, stats.caveQiPerSec);
-  const terminal = goal.minor ? greaterBreakthroughGates(after, stats.caveQiPerSec) : goal.gates;
+  const terminal = goal.minor ? daoPaths(after)?.gates ?? greaterBreakthroughGates(after, stats.caveQiPerSec) : goal.gates;
   const missing = terminal.filter((gate) => gate.id !== 'qi' && gate.id !== 'spirit' && gate.current < gate.required);
   const caveGate = missing.find((gate) => gate.id === 'cave');
   const tower = after.towerAuto;
@@ -89,7 +89,7 @@ export function diagnoseOfflineReturn(
   if (goal.ready) {
     headline = '气机圆满 · 破境已备';
     subline = goal.title;
-    primaryAction = { kind: 'breakthrough_ready', label: goal.requiresAscension ? '查看飞升传承' : '定位冲关', targetSystem: goal.requiresAscension ? 'prestige' : 'meridian',
+    primaryAction = { kind: 'breakthrough_ready', label: goal.requiresAscension ? '查看飞升传承' : '去破境', targetSystem: goal.requiresAscension ? 'prestige' : 'meridian',
       guideTarget: goal.requiresAscension ? 'ascend-start' : 'breakthrough' };
   } else if (after.bestTowerWave >= worldLimit) {
     headline = '锁妖塔 · 界域封顶';
@@ -123,10 +123,10 @@ export function diagnoseOfflineReturn(
   } else if (!after.bestTowerWave || !after.imprintedSweepWave) {
     headline = after.bestTowerWave ? '塔绩待拓' : '初夜待试剑';
     subline = readiness.label;
-    primaryAction = { ...readiness, kind: 'missing_setup', label: after.bestTowerWave ? '前往拓印' : '前往锁妖塔破首层' };
+    primaryAction = { ...readiness, kind: 'missing_setup', label: after.bestTowerWave ? '前往拓印' : '去锁妖塔试剑' };
   } else {
     headline = '诸脉运转 · 底蕴渐长';
-    subline = '本次闭关所得已入行囊';
+    subline = '此行所得，尽收入囊';
     primaryAction = { kind: 'steady_claim', label: '回到仙山', targetSystem: null };
   }
 
@@ -143,14 +143,16 @@ export function diagnoseOfflineReturn(
   const spirit = summary.relicGrowth.find(({ fromLevel, toLevel }) => toLevel > fromLevel);
   if (spirit) highlights.push({ label: '器灵成长', value: `${spirit.fromLevel} → ${spirit.toLevel} 阶` });
 
-  const secondaryActions = [...discovery, ...(canWarm ? [warm] : []), ...(canForge ? [forge] : [])]
+  const kitchen: ReturnAction[] = summary.garden && after.unlockedSystems.includes('alchemy')
+    ? [{ label: '去丹房看火', targetSystem: 'alchemy' }] : [];
+  const secondaryActions = [...kitchen, ...discovery, ...(canWarm ? [warm] : []), ...(canForge ? [forge] : [])]
     .filter((action, index, list) => action.targetSystem !== primaryAction.targetSystem &&
       list.findIndex((entry) => entry.targetSystem === action.targetSystem) === index).slice(0, 2);
   const readyPct = (gates: typeof goal.gates) => Math.round(100 * gates.reduce((sum, gate) =>
     sum + Math.min(1, gate.current / gate.required), 0) / gates.length);
   const bossFocus = primaryAction.kind === 'tower_blocked_sink';
   const goalDelta = bossFocus && wave !== null ? {
-    label: `第 ${wave} 层战力比`, beforePct: Math.round(towerProbe(before, computeDerivedStats(before), wave).ratio * 100), afterPct: percent,
+    label: `第 ${wave} 层胜算`, beforePct: Math.round(towerProbe(before, computeDerivedStats(before), wave).ratio * 100), afterPct: percent,
   } : goal.gates.length && beforeGoal.gates.length ? {
     label: goal.title, beforePct: readyPct(beforeGoal.gates), afterPct: readyPct(goal.gates),
   } : undefined;

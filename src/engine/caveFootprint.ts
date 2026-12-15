@@ -71,3 +71,32 @@ export function expandCave(state: GameState) {
     state.caveGrid[row]?.[col] ?? { row, col, buildingId: null }));
   return { caveGrid, qi: state.qi - qi, spiritStones: state.spiritStones - stones };
 }
+
+/** 不保存旧格子，撤回时对最新状态做逆向交换。收成、年轮与闭关进度都不回档。 */
+export interface CaveMove {
+  from: GridPosition;
+  to: GridPosition;
+  layout: string;
+}
+
+export function caveLayoutKey(grid: CaveCellState[][]) {
+  return JSON.stringify(grid.map(line => line.map(c => c.buildingId &&
+    [c.buildingId, c.level, c.pocketCoreId, c.farm?.herbId, c.farm?.plantedAt])));
+}
+
+/** 触及奇观的任一格时按主格记录落点；移动到自身占地内则按手指所指之格平移。 */
+export function planCaveMove(grid: CaveCellState[][], origin: GridPosition, target: GridPosition): CaveMove | null {
+  const moved = moveCaveFootprint(grid, origin, target);
+  if (!moved) return null;
+  const owners = caveOccupants(grid);
+  const source = owners.get(cavePositionKey(origin))!;
+  const destination = owners.get(cavePositionKey(target));
+  const landed = destination && destination !== source ? destination : target;
+  const from = { row: source.row, col: source.col };
+  const to = { row: landed.row, col: landed.col };
+  return { from, to, layout: caveLayoutKey(moved) };
+}
+
+export function reverseCaveMove(grid: CaveCellState[][], move: CaveMove) {
+  return move.layout === caveLayoutKey(grid) ? { from: move.to, to: move.from } : null;
+}
