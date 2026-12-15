@@ -10,6 +10,8 @@ import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryCon
 import { HubMountain } from './components/hub/HubMountain';
 import { preload } from 'react-dom';
 import { SCENE_ART, SceneArrival, SceneUiContext } from './components/layout/SceneUi';
+import type { WorldRoute } from './components/layout/sceneRouting';
+import { sheetForWorldVisit } from './components/world/worldVisit';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sheetRouting';
 import { useSpotlight, type SpotlightRequest } from './components/layout/useSpotlight';
 import { AscensionModal } from './components/modals/AscensionModal';
@@ -42,6 +44,7 @@ const CuratedPickModal = lazy(() => import('./components/modals/CuratedPickModal
 const SaveModal = lazy(() => import('./components/modals/SaveModal').then(m => ({ default: m.SaveModal })));
 const SceneIntroSheet = lazy(() => import('./components/modals/SceneIntroSheet').then(m => ({ default: m.SceneIntroSheet })));
 const JadeDispatch = lazy(() => import('./components/layout/JadeDispatch').then(m => ({ default: m.JadeDispatch })));
+const WorldMapStage = lazy(() => import('./components/world/WorldMapStage'));
 const MarketPanel = lazy(() => import('./components/panels/MarketPanel').then(m => ({ default: m.MarketPanel })));
 const MeridianPanel = lazy(() => import('./components/panels/MeridianPanel').then(m => ({ default: m.MeridianPanel })));
 const ArenaPanel = lazy(() => import('./components/panels/ArenaPanel').then(m => ({ default: m.ArenaPanel })));
@@ -76,7 +79,9 @@ function OpenGlossary() {
   return useGlossary()?.active ? <GlossaryPopover /> : null;
 }
 
-export type ActiveView = 'hub' | SystemId;
+// UI-only location. A quest uses a plain system id, a visit keeps its map
+// origin even across a round-trip via another scene's return link.
+export type ActiveView = 'hub' | 'world' | SystemId | WorldRoute;
 
 export default function App() {
   if (new URLSearchParams(window.location.search).get('sandbox') === 'sect-rts') {
@@ -99,9 +104,11 @@ function GameApp() {
   })));
   const tracking = useGameStore(s => s.tracking);
   const track = useCallback((tracking: Tracking) => { useGameStore.setState({tracking}); useGameStore.getState().saveNow(); }, []);
-  const [activeView, setActiveView] = useState<ActiveView>(() =>
+  const [location, setActiveView] = useState<ActiveView>(() =>
     state.pendingDestinyChoices.length > 0 ? 'prestige' : 'hub',
   );
+  const visit = typeof location === 'object' ? location : null;
+  const activeView = typeof location === 'string' ? location : location.system;
   const [towerChallenge, setTowerChallenge] = useState<boolean | number>(false);
   const [sheetRequest, setSheet] = useState<SceneSheet | null>(() => state.saveStatus === 'ready' ? null : 'shell:save');
   const [guideRequest, setGuide] = useState<SpotlightRequest | null>(null);
@@ -135,7 +142,7 @@ function GameApp() {
   }, [state.pendingOfflineSummary, quiet]);
   const briefing = sheetRequest === 'shell:recap' ? lastReturn : quiet ? null : state.pendingOfflineSummary;
   const blocking = ritual || (!!briefing && !showSave);
-  const inScene = activeView !== 'hub';
+  const inScene = activeView !== 'hub' && activeView !== 'world';
   // Start the backdrop alongside the lazy panel, before SceneFrame mounts.
   if (inScene) preload(SCENE_ART[activeView], { as: 'image', fetchPriority: 'low' });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
@@ -167,11 +174,11 @@ function GameApp() {
 
   const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
 
-  const { remember, back, forget, memory } = useReturnPath(activeView, sheet, (view, sheet) => {
+  const { remember, back, forget, memory } = useReturnPath(location, sheet, (view, sheet) => {
     setGuide(null);
     setTowerChallenge(false);
     setActiveView(view);
-    if (view !== 'hub') setActiveTab(view);
+    if (view !== 'hub' && view !== 'world') setActiveTab(typeof view === 'string' ? view : view.system);
     setSheet(sheet);
   });
   // Return cleanly to panoramic mountain whenever save epoch resets/imports
@@ -184,7 +191,7 @@ function GameApp() {
       return;
     }
     if (document.querySelector('dialog[open]')) return;
-    if (inScene) {
+    if (activeView !== 'hub') {
       // Suspense hides the departing mountain before removing it. The
       // browser may still report its button here, then blur it next frame.
       const active = document.activeElement;
@@ -239,12 +246,22 @@ function GameApp() {
     setTowerChallenge(false);
   }, []);
 
-  const navigate = useCallback((system: SystemId) => {
-    remember(system);
+  const openWorld = useCallback(() => {
+    // A first-visit intro can itself contain the return link. Do not
+    // resurrect the same intro when another seal opens this panel.
+    setArriving(null);
     setSheet(null);
     setGuide(null);
+    setActiveView('world');
+  }, []);
+
+  const navigate = useCallback((target: SystemId | WorldRoute) => {
+    const system = typeof target === 'string' ? target : target.system;
+    remember(system);
+    setSheet(typeof target === 'string' ? null : sheetForWorldVisit(target, useGameStore.getState().activeSchoolId));
+    setGuide(null);
     setActiveTab(system);
-    setActiveView(system);
+    setActiveView(target);
   }, [setActiveTab, remember]);
 
   const startTowerChallenge = () => {
@@ -287,8 +304,9 @@ function GameApp() {
   }, [remember, setActiveTab, state.saveEpoch]);
 
   const sceneUi = useMemo(
-    () => ({ back, memory, tracking, track, sheet, guide, openSheet, closeSheet, returnToHub, navigateTo: navigate, followGuide, dismissGuide }),
-    [back, memory, tracking, sheet, guide, openSheet, closeSheet, returnToHub, navigate, followGuide, dismissGuide],
+    () => ({ back: visit ? { label: '山河图', restore: openWorld } : back,
+      memory, tracking, track, sheet, guide, openSheet, closeSheet, returnToHub, navigateTo: navigate, followGuide, dismissGuide }),
+    [visit, openWorld, back, memory, tracking, sheet, guide, openSheet, closeSheet, returnToHub, navigate, followGuide, dismissGuide],
   );
 
   const prevCuratedRef = useRef(state.pendingCuratedPick);
@@ -306,18 +324,19 @@ function GameApp() {
     rememberSceneIntro(firstIntro);
   }, [firstIntro, rememberSceneIntro, saveEpoch, quietEntry]);
 
-  // Esc in an uncluttered sub-scene returns smoothly to the mountain Hub
+  // Esc steps out one level: landmark → map → mountain.
   useEffect(() => {
-    if (!inScene) return;
+    if (activeView === 'hub') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented || event.repeat) return;
       if (sheet || showSave || blocking || document.querySelector('dialog[open]')) return;
       if (document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement || document.activeElement instanceof HTMLSelectElement) return;
-      returnToHub();
+      if (visit) openWorld();
+      else returnToHub();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [inScene, sheet, showSave, blocking, returnToHub]);
+  }, [activeView, visit, openWorld, sheet, showSave, blocking, returnToHub]);
 
   const attemptRite = () => {
     const rite = state.attemptBreakthrough();
@@ -398,7 +417,7 @@ function GameApp() {
             onClickCapture={event => {
               // Record activation, not mere focus: a tap need not focus a
               // button and the artwork inside it may be the actual target.
-              if (inScene || !(event.target instanceof Element) || event.target.closest('dialog')) return;
+              if (activeView !== 'hub' || !(event.target instanceof Element) || event.target.closest('dialog')) return;
               hubEntry.current = event.target.closest<HTMLElement>('[data-hub-entry]')?.dataset.hubEntry;
             }}
             key={`stage-${state.saveEpoch}`}
@@ -409,10 +428,12 @@ function GameApp() {
             }>
             {closedDaoId === 'tomb' ? <ClosedDaoDuel key="tomb" trial={{ kind: 'tomb' }} onExit={returnFromDaoTrial} />
               : closedDao ? <ClosedDaoDuel key={closedDao} trial={{ kind: 'exam', dao: closedDao }} onExit={returnFromDaoTrial} />
-              : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} /> : activeView === 'hub' ? (
+              : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} />
+              : activeView === 'world' ? <WorldMapStage onBack={returnToHub} onVisit={navigate} /> : activeView === 'hub' ? (
               <Mountain
                 onTowerChallenge={startTowerChallenge}
                 onEnterScene={navigate}
+                onOpenWorld={openWorld}
                 onOpenSheet={openSheet}
                 onGuide={followGuide}
                 onBreakthrough={attemptRite}
@@ -421,7 +442,7 @@ function GameApp() {
               <>
                 {activeView === 'talents' && <TalentsPanel />}
                 {activeView === 'school' && <SchoolPanel />}
-                {activeView === 'arena' && <ArenaPanel />}
+                {activeView === 'arena' && <ArenaPanel opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
                 {activeView === 'market' && <MarketPanel />}
                 {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} onGuide={followGuide} />}
                 {activeView === 'combat' && <CombatPanel suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />}
@@ -500,7 +521,7 @@ function GameApp() {
 }
 
 function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,
-  'onTowerChallenge' | 'onEnterScene' | 'onOpenSheet' | 'onGuide' | 'onBreakthrough'>) {
+  'onTowerChallenge' | 'onEnterScene' | 'onOpenWorld' | 'onOpenSheet' | 'onGuide' | 'onBreakthrough'>) {
   const state = useGameStore();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);

@@ -1,0 +1,270 @@
+{
+  "base": "05f7c7cfc89ec0c0bad62118d30414868ed09881",
+  "branch": "codex/v8-05b-nine-provinces-world-map",
+  "versions": {
+    "node": "v24.24.0",
+    "npm": "11.21.3",
+    "playwright": "1.62.1",
+    "chromium": "143.0.7499.0"
+  },
+  "baseline": {
+    "files": 87,
+    "tests": 756
+  },
+  "candidate": {
+    "files": 91,
+    "tests": 782
+  },
+  "commands": {
+    "npm ci": 0,
+    "npm run typecheck": 0,
+    "npm run test": 0,
+    "npm run build": 0,
+    "browser.mjs final": 0,
+    "build-audit.mjs": 0,
+    "route-audit.mjs": 0,
+    "git diff --check": 0
+  },
+  "build": {
+    "current": {
+      "chunkCount": 93,
+      "largest": {
+        "name": "world-rules-AuiTKyvs.js",
+        "bytes": 385269
+      },
+      "initial": [
+        {
+          "name": "world-rules-AuiTKyvs.js",
+          "bytes": 385269
+        },
+        {
+          "name": "world-data-CFTwwFBd.js",
+          "bytes": 243102
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "bytes": 224711
+        },
+        {
+          "name": "mount-GEFT4gxx.js",
+          "bytes": 137924
+        },
+        {
+          "name": "index-B3iW_LsF.js",
+          "bytes": 3231
+        }
+      ],
+      "initialBytes": 994237,
+      "world": [
+        {
+          "name": "WorldMapStage-DiGPmcEa.js",
+          "bytes": 33433
+        }
+      ]
+    },
+    "baseline": {
+      "chunkCount": 84,
+      "largest": {
+        "name": "world-rules-BtH_B71M.js",
+        "bytes": 385269
+      },
+      "initial": [
+        {
+          "name": "world-rules-BtH_B71M.js",
+          "bytes": 385269
+        },
+        {
+          "name": "world-data-DkkHT6sN.js",
+          "bytes": 243102
+        },
+        {
+          "name": "react-vendor-AOAJSjhS.js",
+          "bytes": 224711
+        },
+        {
+          "name": "mount-CPhWvz1k.js",
+          "bytes": 139626
+        },
+        {
+          "name": "index-D4k2tc_q.js",
+          "bytes": 3231
+        }
+      ],
+      "initialBytes": 995939,
+      "world": []
+    },
+    "initialByteDelta": -1702
+  },
+  "routes": {
+    "base": "05f7c7cfc89ec0c0bad62118d30414868ed09881",
+    "preservedStories": 7,
+    "routeFunctions": 5,
+    "guideStrings": [
+      "arena-gauntlet",
+      "arena-ladder",
+      "breakthrough",
+      "clone-notices",
+      "journey-wait",
+      "sect-defense",
+      "sect-found",
+      "sect-legacy",
+      "sect-rivals-entry",
+      "sect-rts-drills-entry",
+      "sect-tournament"
+    ],
+    "immutableFiles": 10
+  },
+  "browser": {
+    "indexSHA256": "d8c02bd342927059585a8af9fc0fe7b2b4ebc73b5a2380dafc4cc395d3218b32",
+    "runs": [
+      {
+        "viewport": [
+          1280,
+          800
+        ],
+        "input": "mouse",
+        "taps": 84,
+        "reads": 14,
+        "verifiedSteps": 40,
+        "images": 33,
+        "controlHits": 508,
+        "minSide": 44
+      },
+      {
+        "viewport": [
+          390,
+          844
+        ],
+        "input": "touch",
+        "taps": 84,
+        "reads": 14,
+        "verifiedSteps": 40,
+        "images": 33,
+        "controlHits": 374,
+        "minSide": 44
+      }
+    ],
+    "consoleErrors": 0,
+    "warnings": 1,
+    "evidence": "browser-final.json"
+  },
+  "changedPaths": [
+    "docs/development/V8-05B/DESIGN.md",
+    "docs/development/V8-05B/POLISH_LOG.md",
+    "docs/development/V8-05B/VALIDATION.md",
+    "docs/development/V8-05B/browser-final.json",
+    "docs/development/V8-05B/browser-round1.json",
+    "docs/development/V8-05B/browser.mjs",
+    "docs/development/V8-05B/build-audit.mjs",
+    "docs/development/V8-05B/route-audit.mjs",
+    "docs/development/V8-05B/screens/final/desktop-arena.jpg",
+    "docs/development/V8-05B/screens/final/desktop-auction.jpg",
+    "docs/development/V8-05B/screens/final/desktop-briefing.jpg",
+    "docs/development/V8-05B/screens/final/desktop-clones.jpg",
+    "docs/development/V8-05B/screens/final/desktop-defense.jpg",
+    "docs/development/V8-05B/screens/final/desktop-disciple.jpg",
+    "docs/development/V8-05B/screens/final/desktop-dispatch.jpg",
+    "docs/development/V8-05B/screens/final/desktop-duel.jpg",
+    "docs/development/V8-05B/screens/final/desktop-gauntlet.jpg",
+    "docs/development/V8-05B/screens/final/desktop-guide-clones.jpg",
+    "docs/development/V8-05B/screens/final/desktop-guide-sect.jpg",
+    "docs/development/V8-05B/screens/final/desktop-hub.jpg",
+    "docs/development/V8-05B/screens/final/desktop-letters.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-all.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-beacon.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-clones.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-home.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-journey.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-letters.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-locked.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-school.jpg",
+    "docs/development/V8-05B/screens/final/desktop-map-sect.jpg",
+    "docs/development/V8-05B/screens/final/desktop-opening.jpg",
+    "docs/development/V8-05B/screens/final/desktop-roster.jpg",
+    "docs/development/V8-05B/screens/final/desktop-rts-fight.jpg",
+    "docs/development/V8-05B/screens/final/desktop-rts-ready.jpg",
+    "docs/development/V8-05B/screens/final/desktop-school-directory.jpg",
+    "docs/development/V8-05B/screens/final/desktop-school-duel.jpg",
+    "docs/development/V8-05B/screens/final/desktop-school-victory.jpg",
+    "docs/development/V8-05B/screens/final/desktop-school.jpg",
+    "docs/development/V8-05B/screens/final/desktop-seal.jpg",
+    "docs/development/V8-05B/screens/final/desktop-sect.jpg",
+    "docs/development/V8-05B/screens/final/desktop-victory.jpg",
+    "docs/development/V8-05B/screens/final/phone-arena.jpg",
+    "docs/development/V8-05B/screens/final/phone-auction.jpg",
+    "docs/development/V8-05B/screens/final/phone-briefing.jpg",
+    "docs/development/V8-05B/screens/final/phone-clones.jpg",
+    "docs/development/V8-05B/screens/final/phone-defense.jpg",
+    "docs/development/V8-05B/screens/final/phone-disciple.jpg",
+    "docs/development/V8-05B/screens/final/phone-dispatch.jpg",
+    "docs/development/V8-05B/screens/final/phone-duel.jpg",
+    "docs/development/V8-05B/screens/final/phone-gauntlet.jpg",
+    "docs/development/V8-05B/screens/final/phone-guide-clones.jpg",
+    "docs/development/V8-05B/screens/final/phone-guide-sect.jpg",
+    "docs/development/V8-05B/screens/final/phone-hub.jpg",
+    "docs/development/V8-05B/screens/final/phone-letters.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-all.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-beacon.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-clones.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-home.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-journey.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-letters.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-locked.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-school.jpg",
+    "docs/development/V8-05B/screens/final/phone-map-sect.jpg",
+    "docs/development/V8-05B/screens/final/phone-opening.jpg",
+    "docs/development/V8-05B/screens/final/phone-roster.jpg",
+    "docs/development/V8-05B/screens/final/phone-rts-fight.jpg",
+    "docs/development/V8-05B/screens/final/phone-rts-ready.jpg",
+    "docs/development/V8-05B/screens/final/phone-school-directory.jpg",
+    "docs/development/V8-05B/screens/final/phone-school-duel.jpg",
+    "docs/development/V8-05B/screens/final/phone-school-victory.jpg",
+    "docs/development/V8-05B/screens/final/phone-school.jpg",
+    "docs/development/V8-05B/screens/final/phone-seal.jpg",
+    "docs/development/V8-05B/screens/final/phone-sect.jpg",
+    "docs/development/V8-05B/screens/final/phone-victory.jpg",
+    "docs/development/V8-05B/screens/round1/desktop-map-all.jpg",
+    "docs/development/V8-05B/screens/round1/phone-arena.jpg",
+    "docs/development/V8-05B/screens/round1/phone-briefing.jpg",
+    "docs/development/V8-05B/screens/round1/phone-disciple.jpg",
+    "docs/development/V8-05B/screens/round1/phone-gauntlet.jpg",
+    "docs/development/V8-05B/screens/round1/phone-map-all.jpg",
+    "docs/development/V8-05B/screens/round1/phone-map-journey.jpg",
+    "docs/development/V8-05B/screens/round1/phone-roster.jpg",
+    "docs/development/V8-05B/screens/round1/phone-rts-fight.jpg",
+    "docs/development/V8-05B/screens/round1/phone-school.jpg",
+    "docs/development/V8-05B/screens/round1/phone-seal.jpg",
+    "docs/development/V8-05B/screens/round1/phone-victory.jpg",
+    "docs/development/V8-05B/validation.json",
+    "src/App.tsx",
+    "src/components/hub/HubMountain.tsx",
+    "src/components/layout/sceneRouting.ts",
+    "src/components/panels/ArenaPanel.tsx",
+    "src/components/panels/ClonePanel.tsx",
+    "src/components/panels/SchoolPanel.tsx",
+    "src/components/panels/SectDiscipleSheets.tsx",
+    "src/components/panels/SectPanel.tsx",
+    "src/components/panels/SectRtsBriefing.tsx",
+    "src/components/panels/sectPanel.css",
+    "src/components/sect/SectRtsStage.tsx",
+    "src/components/sect/VeinBattleSketch.tsx",
+    "src/components/sect/sectRtsCanvas.ts",
+    "src/components/sect/sectRtsSandbox.css",
+    "src/components/sect/sectWatch.test.ts",
+    "src/components/sect/sectWatch.ts",
+    "src/components/world/JourneyVignette.tsx",
+    "src/components/world/MountainRoutes.tsx",
+    "src/components/world/WorldInk.tsx",
+    "src/components/world/WorldMapStage.tsx",
+    "src/components/world/WorldPainting.tsx",
+    "src/components/world/journeyLeg.ts",
+    "src/components/world/worldMap.css",
+    "src/components/world/worldPanels.css",
+    "src/components/world/worldProjection.test.ts",
+    "src/components/world/worldProjection.ts",
+    "src/components/world/worldRouting.test.ts",
+    "src/components/world/worldViewport.test.ts",
+    "src/components/world/worldViewport.ts",
+    "src/components/world/worldVisit.ts"
+  ]
+}

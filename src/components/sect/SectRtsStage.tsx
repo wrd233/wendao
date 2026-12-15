@@ -407,12 +407,12 @@ export function radialPositions(board: BoardSize, node: RtsNode, nodes: RtsNode[
   const center = boardPoint(board, node);
   const vScale = nodeVisualScale(board);
   const compact = board.width <= 520;
-  const buttonRadius = compact ? 20 : 23;
-  const radius = compact ? 54 : Math.max(62, 66 * vScale);
+  const buttonRadius = compact ? 22 : 23;
+  const radius = compact ? 61 : Math.max(62, 66 * vScale);
   const gap = count >= 4 ? (compact ? 0.78 : 0.84) : (compact ? 0.86 : 0.94);
-  const railWidth = compact ? 36 : Math.min(55, Math.max(44, board.width * 0.05)) + 2;
+  const railWidth = compact ? 44 : Math.min(55, Math.max(44, board.width * 0.05)) + 2;
   const railRight = 5 + railWidth + (compact ? 6 : 8);
-  const railHalfH = (compact ? 104 : 116) + buttonRadius;
+  const railHalfH = 116 + buttonRadius;
   const obstacles = nodes.map((other) => ({
     ...boardPoint(board, other),
     halfName: other.name.length * 5.2 * vScale + 5,
@@ -1522,7 +1522,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
               )}
               {formal ? result === 'player' ? (
                 <>
-                  {settled === null ? <p>正在结算…</p> : settled === false ? <p>山门已结案。</p> : (
+                  {settled === null ? <p>战报在途…</p> : settled === false ? <p>战报已送抵山门。</p> : (
                     <>
                       <div className="rts-result-rewards">
                         {settled.upset && <span className="ink-tag ink-tag-gold">以弱胜强 · 越阶破宗</span>}
@@ -1665,13 +1665,13 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
           <div className="rts-start-row">
             <span>{battle.defenseFront
               ? `拖兵即开战 · 沿己方通路驰援前塔提速 ${Math.round((RTS_DEFENSE.reliefSpeed - 1) * 100)}%`
-              : firstDrag.current ? '出兵即开战 · 键盘依次选两处' : '拖兵即开战 · 点印鉴查军情'}</span>
+              : firstDrag.current && !compactHud ? '出兵即开战 · 键盘依次选两处' : '拖兵即开战 · 点印鉴查军情'}</span>
             <button type="button" className="rts-start-btn" onClick={() => { startBattle(); refresh(); }}>{firstDrag.current ? '跳过教学' : '开战'}</button>
           </div>
         </div>
       )}
 
-      {!result && !sealBark && !drillMeta && !controls.awaitingStart && openingBarkVisible && openingQuote && (
+      {!result && !sealBark && !drillMeta && !controls.awaitingStart && !sent && !showTierHint && openingBarkVisible && openingQuote && (
         <div className="rts-seal-bark rts-opening-fade" role="status" style={{ '--bark-color': openingQuote.color } as CSSProperties}>
           <span className="rts-bark-dot" aria-hidden="true" />
           <strong>{openingQuote.commander}</strong>
@@ -1710,7 +1710,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
                 </select>
               </label>
               <label title={playerFaith.trait ? RTS_TRAITS[playerFaith.trait].tip : undefined}>
-                词条
+                天赋
                 <select
                   value={playerFaith.trait ?? ''}
                   onChange={(event) => restart(

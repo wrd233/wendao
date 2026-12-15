@@ -32,6 +32,7 @@ import {
   describeRelicEffect,
   describeSupplyEffect,
 } from '../sect/sectRtsPresentation';
+import { VeinBattleSketch } from '../sect/VeinBattleSketch';
 import { DiscipleSeals } from './SectTournamentSheet';
 
 export const COMMANDER_BRIEF: Record<RtsRoot, readonly [string, string]> = {
@@ -78,7 +79,11 @@ export function EnemyIntelCard({
     ?? '多路合围破防，视地利争抢剑炉与神坛。';
 
   return (
-    <section className="sect-intel-card" aria-label="敌宗军情简报">
+    <section className="sect-intel-card" aria-label="敌宗军情简报" data-mode={mode}>
+      <div className="sect-brief-land">
+        <VeinBattleSketch mapId={mapId} />
+        <span>{mode === 'defense' ? '守山' : mode === 'rival' ? '破阵' : '夺脉'} · {launch?.duration ?? rtsMap(mapId).duration} 秒</span>
+      </div>
       <div className="sect-intel-row-head">
         <div className="sect-intel-identity">
           <span
@@ -109,11 +114,11 @@ export function EnemyIntelCard({
             {RTS_DOCTRINES[enemyDoctrine].name}
           </span>
         ) : (
-          <span className="sect-intel-chip" data-tone="muted">宗二解锁敌宗流派情报</span>
+          <span className="sect-intel-chip" data-tone="muted">宗道二阶可辨流派</span>
         )}
         {(rival || thirdProfile) && (
           <span className="sect-intel-chip" data-tone="violet">
-            三方混战 · +{rival?.sectName ?? thirdProfile?.name ?? '第三方'}
+            三方混战 · {rival?.sectName ?? thirdProfile?.name ?? '第三方'}
           </span>
         )}
         {mutators.map((m) => (
@@ -124,7 +129,7 @@ export function EnemyIntelCard({
       </div>
 
       <p className="sect-intel-advice">
-        <b>军师破局：</b>
+        <b>阵眼 · </b>
         {advice}
       </p>
     </section>
@@ -212,7 +217,11 @@ export function ThreeLayerRoster({
       {!chosen ? (
         <p className="sect-roster-empty">须有一位未在出征的弟子挂帅。</p>
       ) : root && trait && (
-        <>
+        <details className="sect-muster">
+          <summary>
+            <span><strong>{chosen.name}</strong> · {SPIRIT_ROOTS[root].name} · {DISCIPLE_TRAITS[trait].name}</span>
+            <span>查阵容</span>
+          </summary>
           <div className="sect-rts-brief">
             <span>
               <strong>{SPIRIT_ROOTS[root].name}</strong> ·{' '}
@@ -225,12 +234,12 @@ export function ThreeLayerRoster({
             </span>
           </div>
 
-          <div className="sect-build-layers" aria-label="三层流派构筑">
+          <div className="sect-build-layers" aria-label="兵法、器效与军需">
             <div className="sect-build-chip" data-active={auth.allowDoctrine}>
               <small>授业兵法</small>
               <strong>
                 {!auth.allowDoctrine
-                  ? '宗三解锁'
+                  ? '宗道三阶'
                   : playerBuild
                     ? `${RTS_DOCTRINES[playerBuild.doctrine].name}${playerBuild.doctrineFull ? ` · 全效${playerBuild.artScore ? `(${playerBuild.artScore}级)` : ''}` : ' · 本系半效'}`
                     : '本系基础兵法'}
@@ -245,7 +254,7 @@ export function ThreeLayerRoster({
               </small>
               <strong>
                 {!auth.allowDoctrine
-                  ? '宗三解锁'
+                  ? '宗道三阶'
                   : playerBuild?.relicEffect
                     ? describeRelicEffect(playerBuild.relicEffect)
                     : '未赐真身法宝'}
@@ -255,7 +264,7 @@ export function ThreeLayerRoster({
               <small>战备军需</small>
               <strong>
                 {!auth.allowSectSeal
-                  ? '宗四解锁'
+                  ? '宗道四阶'
                   : playerBuild?.supplyEffect
                     ? describeSupplyEffect(playerBuild.supplyEffect)
                     : '未配丹药或奇珍'}
@@ -263,14 +272,14 @@ export function ThreeLayerRoster({
             </div>
             {auth.allowSectSeal && playerBuild && (
               <div className="sect-build-chip sect-build-seal" data-active={true}>
-                <small>宗印 R{resolved && resolved.startingSectQi > 0 ? ` · 开局宗气 +${resolved.startingSectQi}` : ''}</small>
+                <small>宗印{resolved && resolved.startingSectQi > 0 ? ` · 开局宗气 +${resolved.startingSectQi}` : ''}</small>
                 <strong>【{RTS_SECT_SEALS[playerBuild.doctrine].name}】</strong>
               </div>
             )}
           </div>
 
           {launch && (
-            <div className="sect-meta-summary" aria-label="局外养成战前汇总">
+            <div className="sect-meta-summary" aria-label="临阵助益">
               <div className="sect-meta-pills">
                 <span className="sect-meta-pill">境界 {DISCIPLE_REALMS[chosen.rank - 1]}</span>
                 {totalStartFaith > 0 && <span className="sect-meta-pill">开局香火 +{totalStartFaith}</span>}
@@ -306,7 +315,7 @@ export function ThreeLayerRoster({
               )}
             </div>
           )}
-        </>
+        </details>
       )}
 
       {auth.allowDeputy && steles.length > 0 && (
@@ -351,8 +360,8 @@ export function ThreeLayerRoster({
             <p className="sect-deputy-note">
               <Sparkles size={12} aria-hidden="true" />
               {selectedStele.root === root
-                ? `同系道统共鸣：主帅被动效果 +35%，宗印 R 充能速率 +25%`
-                : `${DEPUTY_AURA_TEXT[selectedStele.root]}${selectedStele.traits[0] && RTS_TRAITS[selectedStele.traits[0] as RtsTrait] ? ` · 副词条「${DISCIPLE_TRAITS[selectedStele.traits[0]]?.name}」75% 效` : ''}`}
+                ? `同系道统共鸣：主帅被动效果 +35%，宗印蓄势 +25%`
+                : `${DEPUTY_AURA_TEXT[selectedStele.root]}${selectedStele.traits[0] && RTS_TRAITS[selectedStele.traits[0] as RtsTrait] ? ` · 英灵「${DISCIPLE_TRAITS[selectedStele.traits[0]]?.name}」75% 效` : ''}`}
             </p>
           )}
         </div>

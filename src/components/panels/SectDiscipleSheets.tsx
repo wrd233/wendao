@@ -146,7 +146,7 @@ export function SectDisciplesHallContent({
       {tab === 'inner' && (
         <div className="sect-hall-section">
           <p className="sect-hall-sub">
-            真传弟子享灌顶、授业、赐宝、挂帅夺脉与大比出战。席位随宗道阶位扩至 10 席（当前宗{sectTier || 1}：{innerLimit} 席）。
+            点名可灌顶、授业、赐宝。真传能挂帅夺脉、出战大比；随宗道精进，最多收十人。
           </p>
           {inner.length === 0 ? (
             <p className="sect-roster-empty">暂无内门真传，可前往「山门招贤榜」择才收徒，或将外门弟子晋升真传。</p>
@@ -295,7 +295,7 @@ export function SectDisciplesHallContent({
 
           {sectTier >= 3 && (
             <div className="sect-bias-row" role="group" aria-label="灵根偏向帖">
-              <span>偏向灵根（刷新必出 ≥1 名）：</span>
+              <span>广发英雄帖，至少来一位此灵根：</span>
               <button type="button" className="ink-action" aria-pressed={biasRoot === null} onClick={() => setBiasRoot(null)}>不限</button>
               {ROOT_LIST.map((r) => (
                 <button key={r} type="button" className="ink-action" aria-pressed={biasRoot === r} onClick={() => setBiasRoot(r)}>
@@ -320,8 +320,8 @@ export function SectDisciplesHallContent({
                     </div>
                   </div>
                   <p className="sect-recruit-line"><b>山门：</b>{trait.note}</p>
-                  <p className="sect-recruit-line"><b>夺脉词条：</b>{rtsTrait?.tip}</p>
-                  <p className="sect-recruit-line muted"><b>主帅流向：</b>{rootBrief[0]}</p>
+                  <p className="sect-recruit-line"><b>夺脉天赋：</b>{rtsTrait?.tip}</p>
+                  <p className="sect-recruit-line muted"><b>挂帅所长：</b>{rootBrief[0]}</p>
                   <button
                     type="button"
                     className="ink-primary"
@@ -442,7 +442,7 @@ export function SectDiscipleDetailContent({
               <small>{COMMANDER_BRIEF[root as RtsRoot][1]}</small>
             </div>
           </header>
-          <p><b>战场词条：</b>{rtsTrait?.tip ?? '无'}</p>
+          <p><b>战场天赋：</b>{rtsTrait?.tip ?? '无'}</p>
           <p>
             <b>境界底蕴：</b>
             开局香火 +{4 * rankOffset} · 双技冷却 −{2 * rankOffset}%

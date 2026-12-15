@@ -137,7 +137,17 @@ export function tacticalFocusCamera(battle: RtsBattle, board: BoardSize, zoom = 
   const avgY = friendly.reduce((sum, n) => sum + n.y, 0) / friendly.length;
   const cx = avgX * 0.62 + RTS_WORLD.width * 0.5 * 0.38;
   const cy = avgY * 0.72 + RTS_WORLD.height * 0.5 * 0.28;
-  return clampCamera({ cx, cy, zoom }, viewport);
+  const camera = clampCamera({ cx, cy, zoom }, viewport);
+  // A distant friendly front tower can pull the opening frame so far east
+  // that the first drag starts under the troop rail. Only adjust automatic
+  // framing; an explicit focus, pan or pinch remains entirely player-led.
+  if (board.width <= 520) {
+    const safeX = 5 + 44 + 22 + 4; // rail inset, width, half a node, breathing room
+    const focused = { ...board, camera };
+    const remaining = safeX - boardPoint(focused, hq).x;
+    if (remaining > 0) return clampCamera({ ...camera, cx: camera.cx - remaining / worldScale(focused) }, viewport);
+  }
+  return camera;
 }
 
 export const displayedTroops = (troops: number) => troops > 0 ? Math.max(1, Math.floor(troops)) : 0;

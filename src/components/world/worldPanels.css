@@ -1,0 +1,480 @@
+/* Only the three riverside scenes share this lazy sheet. Return paths and
+   guide buttons belong to SceneFrame; leave every other scene untouched. */
+.v5-shell .game-scene:is([data-scene="arena"], [data-scene="school"], [data-scene="clones"]) :is(button, input),
+.v5-shell dialog:is([data-sheet="arena:intro"], [data-sheet="school:intro"], [data-sheet="clones:intro"]) button,
+.v5-shell:has(.game-scene:is([data-scene="arena"], [data-scene="school"])) [data-sheet="shell:curated"] button {
+  min-inline-size: 44px;
+  min-block-size: max(44px, var(--panel-tap, 44px));
+}
+.v5-shell:has(.game-scene:is([data-scene="arena"], [data-scene="school"])) [data-sheet="shell:curated"] button.glossary-term,
+.v5-shell .game-scene:is([data-scene="arena"], [data-scene="school"], [data-scene="clones"]) button.glossary-term {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+.game-scene:is([data-scene="arena"], [data-scene="school"], [data-scene="clones"]) > .origin-link,
+.v5-shell dialog:is([data-sheet^="clones:"], [data-sheet^="school:"], [data-sheet^="arena:"]) .sheet-origin {
+  font-variant-emoji: text;
+  font-family: "DejaVu Sans", "Noto Sans Symbols 2", "Segoe UI Symbol", var(--font-display);
+}
+.game-scene:is([data-scene="arena"], [data-scene="school"], [data-scene="clones"]) > .origin-link {
+  margin: 0 0 .28rem clamp(.5rem, 2vw, 1.5rem);
+  border-radius: 1.3rem .28rem;
+  color: #c7e6d7;
+  background: linear-gradient(110deg, #193737ce, #1223259c);
+  border-color: #71b09f6b;
+}
+.game-scene:is([data-scene="arena"], [data-scene="school"], [data-scene="clones"]) :focus-visible {
+  outline: 2px solid #f7d899;
+  outline-offset: -3px;
+}
+.river-vignette { display: block; pointer-events: none; }
+.journey-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .35rem; }
+.journey-heading h3 {
+  font: 650 clamp(1rem, 2.15cqw, 1.42rem)/1.35 var(--font-display);
+  letter-spacing: .12em;
+  color: #f8d89d;
+}
+.journey-heading p { font-size: .83rem; color: #d1dfd6; }
+.journey-heading h3, .journey-heading p { margin: 0; }
+
+/* Three suspended seals. The same ink wash folds into horizontal slips on a phone. */
+.journey-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  scrollbar-width: thin;
+}
+.journey-assembly {
+  margin: auto;
+  width: min(100%, 58rem);
+  display: grid;
+  gap: clamp(.6rem, 2.7cqh, 1rem);
+  padding: 1rem .45rem;
+}
+.journey-seats { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(.55rem, 2cqw, 1.35rem); }
+.journey-seal {
+  --river: #bed7c8;
+  position: relative;
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  padding: 0 0 1.2rem;
+  background: linear-gradient(168deg, #102529ed, #0a171ced 64%, #0c191ded);
+  border: 1px solid color-mix(in srgb, var(--river) 56%, transparent);
+  border-radius: .3rem .3rem 2rem .3rem;
+  color: var(--river);
+  box-shadow: 0 .6rem 1.7rem #03090c80, inset 0 -5px 0 #c6a46315;
+  cursor: pointer;
+  overflow: hidden;
+}
+.journey-seal[data-job="tower"] { --river: #91b8e2; }
+.journey-seal[data-job="travel"] { --river: #80d5bb; }
+.journey-seal[data-job="furnace"] { --river: #eeab82; }
+.journey-seal:disabled { --river: #9ba7a5; }
+.journey-seal:disabled .journey-paper { opacity: .35; filter: grayscale(1); }
+.journey-seal:not(:disabled):hover { border-color: #f2cc80; box-shadow: inset 0 -3px 0 #a48b584a, 0 0 1.3rem #8ccbae30; }
+.journey-paper { display: grid; overflow: hidden; background: linear-gradient(180deg, #0a171c33, #0a171cf5); }
+.journey-paper .river-vignette { width: 100%; align-self: center; }
+.journey-ordinal {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: .8rem;
+  left: .8rem;
+  width: 1.85rem;
+  height: 2.22rem;
+  color: #ffe1ba;
+  border: 1px solid #df8c71;
+  background: #722f23d6;
+  box-shadow: inset 0 0 0 2px #411f19, inset 0 0 0 3px #dda78470;
+  border-radius: .24rem;
+  font: 600 1.12rem var(--font-display);
+  transform: rotate(-5deg);
+}
+.journey-seal:disabled .journey-ordinal { filter: grayscale(1); }
+.journey-seal:nth-child(2) .journey-paper .river-vignette { transform: scaleX(-1); }
+.journey-seal:nth-child(3)[data-job="idle"] { --river: #acc0d2; }
+.journey-name, .journey-progress { display: flex; margin-inline: 1.1rem; align-items: center; justify-content: space-between; gap: .35rem; }
+.journey-name strong { font: 650 clamp(1rem, 2cqw, 1.24rem) var(--font-display); color: #f5e2b4; letter-spacing: .08em; }
+.journey-name small { color: var(--river); font: 600 .82rem var(--font-display); letter-spacing: .08em; }
+.journey-progress { align-items: flex-start; flex-direction: column; font-size: .82rem; margin-top: .7rem; }
+.journey-track { display: block; height: 3px; width: 100%; background: #abc1b432; }
+.journey-track > span { display: block; height: 100%; background: var(--river); box-shadow: 0 0 8px var(--river); }
+.journey-post, .journey-letters { display: grid; gap: .55rem; }
+.journey-letters {
+  margin-top: .6rem;
+  border-block: 1px solid #c5ae754d;
+  padding: .85rem .9rem;
+  background: linear-gradient(110deg, #0b191eee, #12242acc);
+}
+.journey-line {
+  display: grid;
+  align-items: center;
+  text-align: start;
+  grid-template-columns: auto minmax(0,1fr) auto auto;
+  gap: .5rem;
+  color: #b5e7d6;
+  padding: .68rem .8rem;
+  background: linear-gradient(110deg, #244239a1, #183032aa);
+  border-inline-start: 2px solid currentColor;
+  cursor: pointer;
+}
+.journey-line strong { font: 600 1rem/1.35 var(--font-display); letter-spacing: .04em; }
+.journey-line > span { font-size: .85rem; }
+.journey-line:hover { outline: 1px solid currentColor; }
+.journey-line.is-urgent { color: #ffb094; background: linear-gradient(100deg,#54302bde,#221b1a90); }
+.journey-line.is-auction { color: #f5d094; background: linear-gradient(100deg,#524126de,#241e1490); }
+.journey-empty { font: .94rem/1.6 var(--font-display); color: #adc9bc; margin: 0; }
+[data-sheet^="clones:"] .clone-jobs button { min-block-size: 68px; }
+[data-sheet^="clones:"] .clone-jobs button[aria-pressed="true"] { color: #17180f; background: #e2c384; }
+[data-sheet^="clones:"] .sink-preview { padding: .7rem; display: grid; gap: .5rem; }
+[data-sheet^="clones:"] .sink-preview .sheet-actions > button { flex: 1 1 9rem; padding: .4rem .55rem; }
+
+/* The eight schools. The impression of an earned seal remains on its own
+   plinth across lives; a separate next-guardian marker is only for this life. */
+[data-scene="school"] .school-gates-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: clamp(.75rem, 3cqh, 1.65rem);
+  padding: .45rem;
+}
+.school-pavilions { margin: 0; }
+.school-pavilions .school-gates-grid {
+  min-height: 0;
+  margin-top: .65rem;
+  gap: clamp(.38rem,1.25cqw,1rem);
+  grid-template-columns: repeat(5,minmax(0,1fr));
+}
+.school-pavilions:last-child .school-gates-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.school-pavilions .school-v5-plaque {
+  position: relative;
+  display: grid;
+  gap: .36rem;
+  padding: .8rem .3rem;
+  --panel-tap: clamp(9rem,31cqh,14rem);
+  border: 1px solid color-mix(in srgb, var(--school-pigment) 42%, transparent);
+  border-radius: .3rem .3rem .3rem 1.35rem;
+  background: radial-gradient(ellipse at 50% 10%, var(--school-tint), transparent 78%), linear-gradient(157deg,#1e3037ed,#0e181fef 74%);
+  box-shadow: inset 0 -4px 0 #f3c98212, 0 6px 16px #050b1066;
+}
+.school-pavilions .school-v5-plaque svg { width: clamp(3rem,9.5cqh,5.5rem); height: auto; }
+.school-pavilions .school-v5-plaque strong { color: #fbe7b8; font-size: clamp(.96rem,1.9cqw,1.22rem); letter-spacing: .12em; }
+.school-pavilions .school-v5-plaque small { font: .85rem var(--font-display); letter-spacing: .14em; color: color-mix(in srgb, var(--school-pigment) 65%, #fff); }
+.school-pavilions .school-v5-plaque span { font-weight: 500; color: #c1bcb1; }
+.school-pavilions .school-v5-plaque.is-open { border-color: #dfbf7b; }
+.school-pavilions .school-v5-plaque.is-open span { color: #a2ebcc; }
+.school-pavilions .school-v5-plaque.is-veiled { background: #101b22d1; border-style: dashed; }
+.school-pavilions .school-v5-plaque:hover { box-shadow: inset 0 0 2.2rem var(--school-glow); }
+.school-mark {
+  position: absolute;
+  right: .5rem;
+  top: .5rem;
+  color: #ffb89b;
+  border: 1px solid #ed9573a0;
+  background: #521c1c;
+  padding: .1rem .18rem;
+  font: .78rem var(--font-display);
+  transform: rotate(6deg);
+}
+[data-scene="school"] .school-seals-dock { max-width: 51rem; }
+[data-scene="school"] .school-seals-row { height: auto; gap: .35rem; }
+.school-imprint {
+  flex: 1 0 44px;
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: .12rem;
+  padding: .23rem 0;
+  color: #a1ada9;
+  cursor: pointer;
+  border-radius: .25rem;
+}
+.school-imprint span {
+  display: grid;
+  place-items: center;
+  height: 1.84rem;
+  width: 1.84rem;
+  border: 1px solid #84958e84;
+  border-radius: .38rem .28rem .35rem .18rem;
+  font: 600 1rem var(--font-display);
+  background: #14232b;
+}
+.school-imprint small { font: .8rem var(--font-display); }
+.school-imprint.is-earned { color: #fbe5af; background: linear-gradient(0deg,var(--school-tint),transparent); }
+.school-imprint.is-earned span {
+  border: 1px solid #f7b89e;
+  color: #ffd7a4;
+  background: #853827;
+  box-shadow: inset 0 0 0 2px #571d13, inset 0 0 0 3px #f3ba8566, 0 0 12px var(--school-glow);
+  transform: rotate(-4deg);
+}
+.school-imprint svg { position: absolute; top: .1rem; right: 0; }
+.school-imprint:hover { outline: 1px solid var(--school-pigment); outline-offset: -1px; }
+[data-scene="school"] .school-hall-stage { grid-template-rows: auto auto auto; align-content: start; padding: .38rem; }
+[data-scene="school"] .school-hall-hero { background: linear-gradient(126deg,var(--school-tint), #111e25c9 66%); }
+[data-scene="school"] .school-trials-section { grid-template-rows: auto auto; }
+.school-trials-head > span { font-size: .82rem; color: #bcdfcd; }
+.guardian-trail .school-rank-step {
+  background: #0d191dd9;
+  gap: .2rem;
+  position: relative;
+  padding: .45rem .12rem;
+  grid-template-rows: auto auto 1fr auto;
+}
+.guardian-trail .school-rank-step.is-current { box-shadow: inset 0 0 1.2rem var(--school-glow); }
+.guardian-trail .school-rank-step.is-next { color: #f1d092; background: #41321fc9; }
+.guardian-trail .guardian-name { color: #e4d9c4; font: .85rem/1.3 var(--font-display); }
+.guardian-trail .school-rank-step.is-next .guardian-name { color: #fee3a8; }
+.school-sheet-actions { position: sticky; bottom: 0; background: #101922f5; padding-block: .38rem; z-index: 1; }
+.school-sheet-actions button { flex-grow: 1; }
+[data-sheet^="school:detail:"] .school-sheet-sections { grid-template-columns: repeat(3,minmax(0,1fr)); align-items: stretch; }
+[data-sheet^="school:detail:"] .school-sheet-block { align-content: start; }
+[data-sheet^="school:detail:"] .school-stock-tags { align-content: start; }
+
+/* Arena: one opponent, one clear action. The selected opponent and the
+   independently scrollable board both stay usable with long pact notices. */
+[data-scene="arena"] .arena-invitation {
+  display: grid;
+  grid-template-rows: minmax(0,1fr) auto;
+  border-radius: 1.5rem .32rem .32rem;
+  padding: 0;
+  overflow: hidden;
+  background: linear-gradient(140deg,#1f3335ef,#0d191fe8 65%);
+}
+.arena-invitation-scroll {
+  display: grid;
+  min-height: 0;
+  align-content: start;
+  gap: clamp(.55rem,2.4cqh,1.05rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 0 1.1rem .55rem;
+}
+.arena-invitation .arena-focus-head {
+  min-height: clamp(8rem,31cqh,13.5rem);
+  grid-template-columns: auto minmax(0,1fr);
+  position: relative;
+  isolation: isolate;
+  padding-right: 37%;
+}
+.arena-invitation .river-vignette {
+  position: absolute;
+  right: -.75rem;
+  top: 0;
+  height: 100%;
+  max-width: 58%;
+  color: #efb77c;
+  z-index: -1;
+  mask-image: linear-gradient(90deg,transparent,black 38%), linear-gradient(0deg,transparent,black 18%);
+  mask-composite: intersect;
+}
+.arena-invitation .arena-focus-badges { gap: .3rem; }
+.arena-invitation .arena-defeated-stamp { font-size: .72rem; padding: .08rem .2rem; transform: rotate(-2deg); }
+.arena-invitation .arena-taunt-quote {
+  margin-top: -.3rem;
+  padding: .25rem .6rem;
+  color: #fae7c6;
+  background: linear-gradient(90deg,#182326de,#101a1c14);
+}
+.arena-invitation .arena-prize-block {
+  background: linear-gradient(115deg,#48341e9c,#1a2225bb);
+  border-color: #d8a65b66;
+}
+.arena-invitation .arena-prize-block .arena-block-label { font: 600 1rem var(--font-display); color: #ffd98a; }
+.arena-invitation .arena-cta-bar { padding: 0 1.1rem .88rem; }
+.arena-invitation .arena-challenge-btn { --panel-tap: 50px; }
+.arena-replay-note { display: flex; gap: .4rem; align-items: center; font-size: .88rem; color: #bcdecc; }
+[data-scene="arena"] .arena-roster-pane { display: flex; flex-direction: column; border-radius: .32rem 1.5rem .32rem .32rem; }
+.arena-roster-pane .arena-roster-head { flex: none; gap: .4rem; background: #122029ed; min-width: 0; }
+.arena-roster-head > .num-tabular { flex-shrink: 0; }
+.arena-roster-note { padding: .24rem .65rem; }
+.arena-roster-list .arena-roster-row {
+  --panel-tap: clamp(4.4rem,15cqh,6rem);
+  background: linear-gradient(105deg,#15272dd9,#112027a6);
+  border: 1px solid transparent;
+  border-bottom-color: #bdac8140;
+  border-radius: .3rem;
+}
+.arena-roster-list .arena-roster-row.is-selected { background: linear-gradient(105deg,#594324d9,#223033a6); border-color: #eac779c9; }
+.arena-roster-pane .gear-filter-pill { display: inline-flex; align-items: center; justify-content: center; gap: .13rem; color: #d1cdbf; padding: .28rem .65rem; }
+.arena-roster-pane .gear-filter-pill[aria-pressed="true"] { color: #18130c; background: #e6c585; }
+.arena-roster-pane .arena-roster-name-line strong { font: 650 1.03rem var(--font-display); }
+.arena-roster-pane .arena-roster-meta { font-size: .78rem; }
+.arena-mode-tabs .ink-action { width: 7.5rem; }
+
+/* The combat canvas retains its original 5:3 drawing surface. Only the result
+   sheet uses the larger free area between the two combat bars; on a phone,
+   fitting result actions into the 5:3 crop used to leave no reachable exit. */
+:is([data-scene="school"], [data-scene="arena"]) .duel-canvas-shell { position: relative; }
+:is([data-scene="school"], [data-scene="arena"]) .duel-canvas-wrap:has(.duel-result-overlay) {
+  position: static;
+  overflow: visible;
+}
+:is([data-scene="school"], [data-scene="arena"]) .duel-result-overlay {
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: minmax(0,1fr);
+}
+:is([data-scene="school"], [data-scene="arena"]) .duel-result-card {
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:is([data-scene="school"], [data-scene="arena"]) .talent-curated-btn {
+  flex: none;
+  gap: .2rem;
+  white-space: nowrap;
+  padding-inline: .45rem;
+}
+:is([data-scene="school"], [data-scene="arena"]) .scene-status { flex-wrap: wrap; }
+[data-scene="arena"] .arena-gauntlet-card { grid-template-rows: auto auto auto auto auto; }
+[data-scene="arena"] .arena-gauntlet-card .arena-cta-bar {
+  position: sticky;
+  bottom: 0;
+  background: #0e1e23f5;
+  padding: .27rem;
+}
+
+
+@media (max-width: 52rem) {
+  [data-scene="arena"] .arena-hub-layout {
+    gap: .45rem;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: minmax(0, 1.6fr) minmax(0, 1fr);
+  }
+  [data-scene="arena"] .arena-invitation { gap: .35rem; }
+  .arena-invitation .arena-focus-head { min-height: 5.2rem; gap: .45rem; padding: .36rem 29% .1rem 0; }
+  .arena-invitation .river-vignette { right: -.6rem; max-width: 44%; }
+  .arena-invitation .arena-focus-title h3 { font-size: 1.15rem; gap: .15rem .4rem; }
+  .arena-invitation .arena-focus-title h3 small { font-size: .78rem; }
+  .arena-invitation .arena-rank-seal { min-width: 2.35rem; }
+  .arena-invitation .arena-cta-bar { padding: 0 .55rem .55rem; gap: .28rem; }
+  .arena-invitation .arena-taunt-quote { font-size: .88rem; padding: .15rem .3rem; }
+  .arena-invitation .arena-prize-block { padding: .35rem .45rem; gap: .3rem; }
+  .arena-invitation .arena-prize-block .arena-block-label { font-size: .84rem; }
+  .arena-invitation-scroll { gap: .65rem; padding: 0 .62rem .45rem; }
+  .arena-invitation .arena-pattern-tags, .arena-invitation .arena-prize-grid { gap: .18rem; }
+  .arena-invitation :is(.arena-pattern-chip, .arena-prize-pill) { font-size: .77rem; padding: .12rem .33rem; }
+  .arena-roster-pane .arena-roster-head { padding: .28rem .5rem; }
+  .arena-roster-pane .arena-roster-list { padding: .26rem; gap: .18rem; }
+  .arena-roster-pane .arena-roster-row { --panel-tap: 60px; padding: .36rem .4rem; gap: .28rem; }
+  .arena-roster-pane .gear-filter-pill { padding: .25rem .35rem; white-space: nowrap; }
+  .arena-roster-pane .arena-roster-name-line strong { font-size: .95rem; }
+  .arena-roster-pane .arena-roster-name-line { flex-wrap: wrap; gap: .15rem .35rem; }
+  .arena-roster-note { margin: 0; line-height: 1.35; }
+  :is([data-scene="school"], [data-scene="arena"]) .duel-util-btn { justify-content: center; padding: .2rem; }
+  .arena-gauntlet-card .gauntlet-step-card {
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: .1rem .35rem;
+    padding: .34rem .46rem;
+  }
+  .arena-gauntlet-card .gauntlet-lineup { gap: .28rem; }
+  .arena-gauntlet-card .arena-prize-grid { gap: .2rem; }
+  .arena-gauntlet-card .arena-prize-pill { padding: .13rem .35rem; font-size: .72rem; }
+  .arena-gauntlet-card .arena-prize-block { padding: .35rem .48rem; }
+  .arena-gauntlet-card .arena-focus-title h3 { gap: .16rem; font-size: 1.1rem; }
+  .arena-gauntlet-card .gauntlet-step-card > .ink-tag { grid-row: 1 / 3; }
+  .arena-gauntlet-card .gauntlet-step-card > small { grid-column: 2; }
+  .arena-gauntlet-card .gauntlet-step-card .arena-pattern-tags { grid-column: 3; grid-row: 1 / 3; display: grid; gap: .1rem; }
+  .arena-gauntlet-card .arena-pattern-chip { padding: .1rem .38rem; font-size: .7rem; }
+  .arena-gauntlet-card .v9-tier-bar button { flex: 1 1 auto; padding-inline: .2rem; }
+  [data-scene="arena"] .arena-gauntlet-card .arena-cta-bar { bottom: -.75rem; }
+  .school-pavilions .school-gates-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .school-pavilions .school-v5-plaque { --panel-tap: 8rem; gap: .2rem; }
+  [data-sheet^="school:detail:"] .school-sheet-sections { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .3rem; }
+  [data-sheet^="school:detail:"] .school-sheet-block:last-child { grid-column: 1 / -1; }
+  [data-sheet^="school:detail:"] .school-sheet-block { padding: .4rem .5rem; }
+}
+@media (max-width: 42rem) {
+  .journey-assembly { gap: .65rem; padding: .3rem; }
+  .journey-heading { flex-wrap: wrap; gap: .3rem; }
+  .journey-heading p { font-size: .78rem; }
+  .journey-seats { grid-template-columns: 1fr; gap: .55rem; }
+  .journey-seal {
+    grid-template-columns: 42% minmax(0,1fr);
+    grid-template-rows: 1fr 1fr;
+    --panel-tap: clamp(6.8rem,20cqh,9rem);
+    padding: 0;
+    border-radius: .22rem .22rem 1.1rem .22rem;
+  }
+  .journey-paper { grid-area: 1 / 1 / 3 / 2; mask-image: linear-gradient(90deg,black 80%,transparent); }
+  .journey-paper .river-vignette { width: 137%; max-width: none; justify-self: center; }
+  .journey-ordinal { left: .45rem; top: .44rem; width: 1.42rem; height: 1.82rem; font-size: .9rem; }
+  .journey-name, .journey-progress { margin: .4rem .8rem .4rem .4rem; }
+  .journey-name { align-self: end; }
+  .journey-progress { align-self: start; }
+  .journey-letters { padding: .65rem; margin-top: .15rem; }
+  .journey-line { gap: .4rem; padding: .6rem .38rem; }
+  .journey-line strong { font-size: .9rem; }
+  .journey-line > span { font-size: .76rem; }
+  [data-scene="school"] .school-gates-stage { gap: 1rem; padding-inline: .15rem; }
+  [data-scene="school"] .school-status-seals { display: none; }
+  [data-scene="arena"] .arena-rank-prefix { display: none; }
+  :is([data-scene="school"], [data-scene="arena"]) .scene-topbar-left { flex: none; }
+  :is([data-scene="school"], [data-scene="arena"]) .talent-curated-btn { font-size: .77rem; padding-inline: .34rem; }
+  :is([data-scene="school"], [data-scene="arena"]) .talent-curated-btn svg { display: none; }
+  .school-pavilions .school-gates-grid { margin-top: .5rem; }
+  .school-pavilions:first-child .school-gates-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .school-pavilions:first-child .school-v5-plaque { grid-column: span 2; }
+  .school-pavilions:first-child .school-v5-plaque:nth-child(4) { grid-column: 2 / span 2; }
+  .school-pavilions .school-v5-plaque { --panel-tap: 8rem; padding: .46rem .18rem; gap: .24rem; }
+  .school-pavilions .school-v5-plaque svg { width: 2.3rem; }
+  .school-pavilions .school-v5-plaque strong { font-size: .92rem; letter-spacing: .05em; }
+  .school-pavilions .school-v5-plaque small { font-size: .75rem; }
+  .school-pavilions .school-v5-plaque span { font-size: .78rem; white-space: normal; }
+  .school-pavilions .school-mark { right: .16rem; top: .16rem; }
+  .v5-shell [data-scene="school"] .school-seals-dock { gap: .14rem; }
+  .v5-shell [data-scene="school"] .school-seals-row { gap: 2px; height: auto; }
+  [data-scene="school"] .school-hall-stage { padding: .1rem; gap: .5rem; }
+  [data-scene="school"] .school-hall-hero { padding: .5rem; }
+  [data-scene="school"] .school-hall-crest { grid-template-columns: auto minmax(0,1fr) auto; gap: .45rem; }
+  [data-scene="school"] .school-directory-btn { grid-column: auto; padding-inline: .4rem; }
+  [data-scene="school"] .school-hall-title-row { gap: .3rem; }
+  [data-scene="school"] .school-hall-title-row h3 { font-size: 1rem; }
+  [data-scene="school"] .school-trials-grid { gap: .36rem; }
+  [data-scene="school"] .school-trial-card.is-claimed {
+    display: flex;
+    align-items: center;
+    padding-block: .28rem;
+  }
+  [data-scene="school"] .school-trial-card.is-claimed .school-trial-reward { display: none; }
+  [data-scene="school"] .school-trial-card.is-claimed .school-trial-desc { flex: 1; }
+  [data-scene="school"] .school-trial-card.is-claimed .school-trial-tier { white-space: nowrap; }
+  [data-scene="school"] .school-trial-card .school-trial-done { min-height: 1.4rem; background: none; border: none; }
+  [data-scene="school"] .school-rank-section { padding: .3rem .38rem; gap: .38rem; }
+  [data-scene="school"] .school-duel-bar { padding: .33rem .42rem; gap: .35rem; }
+  [data-scene="school"] .school-trial-card {
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto auto;
+    gap: .3rem .5rem;
+    padding: .45rem .55rem;
+  }
+  [data-scene="school"] .school-trial-action { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+  [data-scene="school"] .school-trial-action > :is(button, span) { min-width: 4.5rem; padding-inline: .32rem; }
+  .guardian-trail { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .24rem; }
+  .guardian-trail .school-rank-step {
+    grid-template-columns: auto minmax(0,1fr);
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: .2rem;
+    padding: .36rem .22rem;
+  }
+  .guardian-trail .school-rank-step strong { font-size: .76rem; }
+  .guardian-trail .guardian-name { grid-column: 2; grid-row: 2; font-size: .77rem; text-wrap: balance; }
+  .guardian-trail .school-rank-step small { grid-column: 1; grid-row: 2; font-size: .65rem; }
+  .guardian-trail .school-rank-step:last-child .guardian-name { grid-column: 1 / -1; }
+  .guardian-trail .school-rank-step:last-child small { display: none; }
+  .guardian-trail .school-rank-node { width: 1.2rem; height: 1.2rem; }
+}
+@media (max-height: 32rem) and (max-width: 52rem) {
+  [data-scene="arena"] .arena-hub-layout { grid-template-columns: minmax(0,1.2fr) minmax(0,1fr); grid-template-rows: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-scene="school"] .school-joined-stamp.is-stamping { animation: none; }
+}
