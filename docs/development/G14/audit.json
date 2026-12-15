@@ -1,0 +1,222 @@
+{
+  "dao": {
+    "routes": 88,
+    "missing": 80,
+    "capacity": 16,
+    "reach": 8,
+    "policies": 64,
+    "counterexamples": 48,
+    "differences": 0,
+    "nonSpecialtyChecks": 49,
+    "nine": {
+      "legal": 5123,
+      "passed": 8,
+      "best": {
+        "least": 2,
+        "remaining": 0,
+        "total": 14,
+        "resistance": [
+          2,
+          8,
+          4
+        ],
+        "sequence": "引承承引消引引引引"
+      }
+    },
+    "upperBound": {
+      "ok": false,
+      "used": 14,
+      "budget": 10,
+      "remaining": -4,
+      "laws": 0,
+      "slots": 4,
+      "issues": [
+        "超身"
+      ],
+      "verdict": "超身"
+    },
+    "examples": [
+      [
+        "通",
+        "有可选物",
+        11,
+        "已达"
+      ],
+      [
+        "通",
+        "去九项",
+        11,
+        "已达"
+      ],
+      [
+        "通",
+        "再去顺手之物",
+        11,
+        "已达"
+      ],
+      [
+        "通",
+        "无此门两种试法",
+        3,
+        "合流"
+      ],
+      [
+        "通",
+        "无外界实变",
+        5,
+        "入世"
+      ],
+      [
+        "通",
+        "无法成立一界",
+        7,
+        "立界"
+      ],
+      [
+        "通",
+        "无空辟无旧界",
+        8,
+        "初境"
+      ],
+      [
+        "通",
+        "只知不能施",
+        9,
+        "入法"
+      ],
+      [
+        "通",
+        "只照抄常题",
+        10,
+        "明证"
+      ],
+      [
+        "通",
+        "九劫全托管",
+        10,
+        "九劫"
+      ]
+    ]
+  },
+  "sect": {
+    "people": {
+      "guard": {
+        "choice": "guard",
+        "withoutOrder": "guard",
+        "scores": {
+          "guard": 7
+        },
+        "scoresWithoutOrder": {
+          "guard": 4
+        },
+        "reason": "清玄早已答应替人值这一夜。他收住脚步，仍守南阵。",
+        "breaches": false,
+        "disobeys": false
+      },
+      "rescue": {
+        "choice": "rescue",
+        "withoutOrder": "rescue",
+        "scores": {
+          "rescue": 6,
+          "guard": 1
+        },
+        "scoresWithoutOrder": {
+          "rescue": 6,
+          "guard": -2
+        },
+        "reason": "他回头听见落水的人还在呼救。顾不上师命，他离开南阵去救人，守阵之约未能守住。",
+        "breaches": true,
+        "disobeys": true
+      },
+      "handover": {
+        "choice": "handover",
+        "withoutOrder": "handover",
+        "scores": {
+          "handover": 9
+        },
+        "scoresWithoutOrder": {
+          "handover": 9
+        },
+        "reason": "他回头听见落水的人还在呼救。替手已经到场，他先交印，再下水救人，南阵未空。",
+        "breaches": false,
+        "disobeys": false
+      },
+      "recognition": {
+        "repeat": false,
+        "public": false,
+        "counter": false,
+        "private": true
+      },
+      "seats": [
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ]
+    },
+    "grants": [
+      {
+        "policy": "council",
+        "approved": false,
+        "balance": 1000,
+        "received": 0,
+        "places": 16,
+        "movements": 1,
+        "reason": "公议须保 500 石公储，本笔不批",
+        "rebuilt": true
+      },
+      {
+        "policy": "autonomy",
+        "approved": false,
+        "balance": 1000,
+        "received": 0,
+        "places": 16,
+        "movements": 1,
+        "reason": "自治只支本峰之份，尚可支 400 石",
+        "rebuilt": true
+      },
+      {
+        "policy": "founder",
+        "approved": true,
+        "balance": 200,
+        "received": 800,
+        "places": 3,
+        "movements": 2,
+        "reason": "东湾修堤实拨 800 石，真余 200 石",
+        "rebuilt": true
+      }
+    ],
+    "halls": {
+      "mining": 6,
+      "training": 12,
+      "beds": 2,
+      "privatePaid": 3,
+      "publicPaid": 7,
+      "tenths": 0,
+      "veins": 16,
+      "jade": {
+        "first": 10.8,
+        "second": 10.8
+      },
+      "carrySteps": 100,
+      "cappedFaith": 36000
+    },
+    "lineage": {
+      "history": [
+        "沈砚将印交给李，旧掌门不再代决。",
+        "第10年，有粮路。撤下无人维护的古渡。",
+        "第20年，有传人、有粮路、近期授业。恢复古渡。",
+        "李公开交印，沈砚复掌东峰，旧赠不追。"
+      ],
+      "privateReturn": false,
+      "publicReturn": true,
+      "after": [
+        "pending",
+        "remnant"
+      ]
+    }
+  }
+}
