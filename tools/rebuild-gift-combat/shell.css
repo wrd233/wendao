@@ -1,0 +1,109 @@
+html[data-wendao-duo] {
+  font-family: "Songti SC", STSong, "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  background: #102729;
+  color: #f7f1df;
+}
+:where(#scrolls, #scrolls *), :where(#scrolls *)::before, :where(#scrolls *)::after { box-sizing: border-box; }
+html[data-wendao-duo], html[data-wendao-duo] body { margin: 0; overflow: hidden; }
+:where(#scrolls) button { min-width: 44px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:where(#scrolls) button:enabled:active { filter: brightness(.85); }
+:where(#scrolls) button:disabled { cursor: default; }
+:where(#scrolls) button:focus-visible { outline: 3px solid #eabe71; outline-offset: -3px; }
+#scrolls {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.duo-stage { height: 100%; min-width: 0; min-height: 0; overflow: hidden; }
+.duo-stage[hidden] { display: none; }
+.duo-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 0 clamp(12px, 3vw, 58px);
+  min-height: 62px;
+  border-bottom: 1px solid #bc9e645e;
+  background: linear-gradient(112deg, #152d2c, #102628 55%, #0f2224);
+}
+.duo-brand { display: flex; align-items: center; gap: 14px; }
+.duo-brand strong { font-size: 19px; letter-spacing: .2em; }
+.duo-brand span {
+  display: grid;
+  place-content: center;
+  border: 1px solid #dc8266;
+  outline: 1px solid #8b3d2c;
+  background: #a94731;
+  color: #fff3da;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1.15;
+  padding: 4px 5px;
+  writing-mode: vertical-rl;
+  transform: rotate(-4deg);
+  border-radius: 2px 4px;
+}
+.duo-bar nav { display: flex; gap: clamp(8px, 2vw, 36px); align-self: stretch; }
+.duo-bar button {
+  position: relative;
+  border: 0;
+  color: #adc8c3;
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: .12em;
+  padding: 0 16px;
+  background: transparent;
+}
+.duo-bar button[aria-selected=true] { color: #f4d299; background: linear-gradient(transparent 40%, #d2a66312); }
+.duo-bar button[aria-selected=true]::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #d6b375 30% 70%, transparent);
+}
+.duo-bar small { justify-self: end; color: #acc3bd; letter-spacing: .12em; }
+.duo-combat { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); }
+.duo-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  gap: 12px;
+  background: #102729;
+  color: #c9d9ce;
+  font-size: 13px;
+  letter-spacing: .08em;
+}
+.duo-status button { border: 1px solid #ae905b; background: #f4d299; color: #172927; font-weight: 700; padding: 0 14px; }
+.duo-message { max-width: 26em; margin: 15vh auto; padding: 1em; line-height: 1.8; }
+@media (max-width: 750px) {
+  .duo-brand strong { display: none; }
+  .duo-bar small span { display: block; height: 0; overflow: hidden; }
+  .duo-bar { grid-template-columns: auto 1fr auto; gap: 8px; min-height: 54px; }
+  .duo-bar small { max-width: 5.5em; font-size: 11px; line-height: 1.6; letter-spacing: .04em; text-align: center; }
+  .duo-bar nav { justify-content: center; gap: 4px; }
+  .duo-bar button { padding: 0 8px; font-size: 15px; letter-spacing: .06em; }
+  .duo-status { font-size: 12px; }
+}
+@media (max-width: 360px) {
+  .duo-bar { padding: 0 6px; gap: 4px; }
+  .duo-bar button { padding: 0 4px; }
+}
+@media (max-height: 480px) {
+  .duo-bar { min-height: 45px; }
+  .duo-status { min-height: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(#scrolls, #scrolls *), :where(#scrolls *)::before, :where(#scrolls *)::after {
+    scroll-behavior: auto;
+    animation: none;
+    transition: none;
+  }
+}
