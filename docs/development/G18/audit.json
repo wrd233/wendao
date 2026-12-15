@@ -1,0 +1,220 @@
+{
+  "headlessModules": 27,
+  "atlas": {
+    "towerRows": 1000,
+    "encounterRows": 1000,
+    "comparedCells": 22000,
+    "mismatches": 0,
+    "seed": 812,
+    "kings": 14,
+    "summits": 6,
+    "snake": 1,
+    "patrols": 179,
+    "groups": 800,
+    "variants": 90,
+    "localVariants": 679,
+    "phases": {
+      "domains": 14,
+      "samples": 1104480,
+      "onsets": 31,
+      "warningTicks": 72
+    },
+    "samples": 14,
+    "revisitPaths": 28
+  },
+  "equipment": {
+    "relics": 54,
+    "slots": {
+      "兵": 19,
+      "器": 13,
+      "衣": 11,
+      "饰": 11
+    },
+    "sets": 9,
+    "books": 18,
+    "combos": 10,
+    "matchedCells": 1175,
+    "substitutions": {
+      "wildcard": "万象",
+      "solo": "孤剑",
+      "missing": [
+        "relic_qingming_mark"
+      ],
+      "missingTraitGranted": false
+    },
+    "affixes": 12,
+    "materials": [
+      [
+        "普通",
+        0,
+        0
+      ],
+      [
+        "炼洗",
+        2,
+        0
+      ],
+      [
+        "仙纹",
+        4,
+        1
+      ]
+    ],
+    "lockedStoneFocus": [
+      41,
+      131
+    ],
+    "custom": {
+      "stones": 360,
+      "focus": 720,
+      "washStones": 18,
+      "seconds": 900
+    },
+    "inscriptions": 12,
+    "comparedMarks": 36,
+    "trial": {
+      "firstFailure": 5,
+      "resistance": 18,
+      "passed": 9,
+      "focusSpent": 256
+    }
+  },
+  "proof": {
+    "fruit": {
+      "uses": 40,
+      "firsts": 103,
+      "ceiling": {
+        "rank": 78,
+        "proof": 240,
+        "first": 309,
+        "depth": 10,
+        "challenge": 27,
+        "total": 664
+      },
+      "centuryRows": 300,
+      "totals": {
+        "照旧": 43,
+        "逐项": 664,
+        "极限": 664
+      }
+    },
+    "maps": {
+      "regular": 16,
+      "rival": 21,
+      "drill": 5,
+      "nodes": 916,
+      "edges": 1556,
+      "bridges": 72,
+      "portals": 24,
+      "tides": 16,
+      "surges": 12,
+      "nests": 4,
+      "zones": 25,
+      "sha256": "818989773d7054b0709dde9268e233dee0e2f904688ae7bb65f44d213e2d0561"
+    }
+  },
+  "replay": {
+    "hz": 120,
+    "floors": [
+      20,
+      35,
+      50,
+      105,
+      160,
+      220,
+      280,
+      345,
+      430,
+      520,
+      615,
+      720,
+      850,
+      1000,
+      875,
+      900,
+      925,
+      950,
+      975,
+      990,
+      5,
+      10,
+      1,
+      21,
+      36,
+      51,
+      106,
+      161,
+      221,
+      281,
+      346,
+      431,
+      521,
+      616,
+      721,
+      851
+    ],
+    "forms": [
+      "御剑",
+      "斩岳",
+      "引雷",
+      "千蛊",
+      "周天"
+    ],
+    "stances": [
+      "甲",
+      "乙"
+    ],
+    "recordings": 360,
+    "hits": 8698,
+    "matrixSha256": "e306bde7771ed75181470d676e87a2bb05bd6ed454c4ae31d692860fea0ad1d0",
+    "counters": [
+      {
+        "kind": "极闪",
+        "inputTick": 276,
+        "impactTick": 288,
+        "damage": 216,
+        "poise": 1
+      },
+      {
+        "kind": "化解",
+        "inputTick": 271,
+        "impactTick": 288,
+        "damage": 336,
+        "poise": 2.5
+      }
+    ],
+    "frost": [
+      {
+        "stance": "甲",
+        "tick": 1728,
+        "inputs": 2,
+        "hits": 24,
+        "hp": 0,
+        "enemies": [
+          [
+            163.2,
+            1
+          ]
+        ],
+        "status": "lose",
+        "ledgerSha256": "15461dd8e90366b78d651960d9f92eda4740bccbdec723c050bb2a02c0366577"
+      },
+      {
+        "stance": "乙",
+        "tick": 1392,
+        "inputs": 1,
+        "hits": 18,
+        "hp": 1200,
+        "enemies": [
+          [
+            0,
+            6
+          ]
+        ],
+        "status": "win",
+        "ledgerSha256": "a3d146b3f9f23eed9447e5bd5194c4bb370194d754039b0a71ba444dbd01fd89"
+      }
+    ]
+  },
+  "ok": true
+}
