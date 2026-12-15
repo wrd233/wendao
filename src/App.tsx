@@ -22,7 +22,7 @@ import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
 import { cultivationGoal, gameAttention } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
-import { totalLongevityChests } from './engine/glossaryEngine';
+import { totalLongevityChests } from './engine/glossaryCounters';
 import { computeDerivedStats } from './engine/modifierEngine';
 import { DEW_SECONDS, MAX_WARP_SECONDS } from './engine/progressionEngine';
 import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './engine/questEngine';

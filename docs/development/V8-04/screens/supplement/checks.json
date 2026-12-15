@@ -1,0 +1,409 @@
+{
+  "largeText": {
+    "round1": {
+      "started": "2026-12-15T13:51:04.545Z",
+      "shipped": {
+        "files": 127,
+        "listSHA256": "0a28219025838be24f4c39274ac7507a4288fb7e47f88e5abff79c43ab435a6c"
+      },
+      "pages": [
+        {
+          "file": "round1-200.jpg",
+          "sha256": "3dcf40ce8306b3dbd181a27f7d56c807481b63622050341c0d80786d3e9b8a78",
+          "name": "phone-book",
+          "width": 390,
+          "height": 844,
+          "context": "emulated",
+          "reducedMotion": true,
+          "rootFont": "32px",
+          "h": 217.796875,
+          "overflow": 96,
+          "outside": [
+            "山河纪",
+            "长生印"
+          ]
+        },
+        {
+          "file": "round1-print-200.jpg",
+          "sha256": "4ef6565d3ac809f2f76426a14b12eeae331dfa3d2a80ab5c39cab81b613669c3",
+          "name": "phone-print",
+          "width": 390,
+          "height": 844,
+          "context": "emulated",
+          "reducedMotion": true,
+          "rootFont": "32px",
+          "h": 217.796875,
+          "overflow": 0,
+          "outside": []
+        }
+      ]
+    },
+    "final": {
+      "started": "2026-12-15T13:52:52.118Z",
+      "shipped": {
+        "files": 127,
+        "listSHA256": "5df6efd168d0ad88236dbcfa57c5fbecadfe273ac74eabd8f03d2bb475656736"
+      },
+      "pages": [
+        {
+          "file": "final-200.jpg",
+          "sha256": "8ef909a2edd04bb0f07ae19609007dcaa418843295fe91e7c269346815465f21",
+          "name": "phone-book",
+          "width": 390,
+          "height": 844,
+          "context": "emulated",
+          "reducedMotion": true,
+          "rootFont": "32px",
+          "h": 110.921875,
+          "overflow": 0,
+          "outside": []
+        },
+        {
+          "file": "final-print-200.jpg",
+          "sha256": "76342b6f3509c7f2b8f5b457cee118aecfe182745507c6f09abf3654b9cb1568",
+          "name": "phone-print",
+          "width": 390,
+          "height": 844,
+          "context": "emulated",
+          "reducedMotion": true,
+          "rootFont": "32px",
+          "h": 110.921875,
+          "overflow": 0,
+          "outside": []
+        }
+      ]
+    }
+  },
+  "handoffs": {
+    "intermediate": {
+      "started": "2026-12-15T13:50:42.030Z",
+      "shipped": {
+        "files": 127,
+        "listSHA256": "6287e59b995ed81ef8891bdeb35c1c7b39ca2c68ec2d40e02edcb92da07a74e9"
+      },
+      "runs": [
+        {
+          "profile": "desktop-sidesteps",
+          "measured": [
+            {
+              "label": "亲传弟子",
+              "w": 76.03,
+              "h": 38.39,
+              "hit": true
+            },
+            {
+              "label": "临行托付",
+              "w": 87.5,
+              "h": 38.66,
+              "hit": true
+            },
+            {
+              "label": "回到临行前",
+              "w": 558,
+              "h": 40.66,
+              "hit": true
+            }
+          ],
+          "checks": [
+            [
+              "旧档化神、山门、楼层",
+              [
+                20,
+                "照溪门",
+                25
+              ]
+            ],
+            [
+              "旧档佩剑、淬铭与题名方",
+              true
+            ],
+            [
+              "旧档珍株及陈设",
+              true
+            ],
+            [
+              "未改写损坏备份",
+              true
+            ],
+            [
+              "V20 已迁移",
+              true
+            ],
+            [
+              "可进宗门",
+              true
+            ],
+            [
+              "行囊往返保留托看",
+              true
+            ],
+            [
+              "试炼往返保留托看",
+              true
+            ],
+            [
+              "取消后未换世，未托管",
+              true
+            ]
+          ],
+          "mapOverflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "phone-sidesteps",
+          "measured": [
+            {
+              "label": "亲传弟子",
+              "w": 64.75,
+              "h": 38.39,
+              "hit": true
+            },
+            {
+              "label": "临行托付",
+              "w": 87.5,
+              "h": 38.66,
+              "hit": true
+            },
+            {
+              "label": "回到临行前",
+              "w": 362.41,
+              "h": 40.66,
+              "hit": true
+            }
+          ],
+          "checks": [
+            [
+              "旧档化神、山门、楼层",
+              [
+                20,
+                "照溪门",
+                25
+              ]
+            ],
+            [
+              "旧档佩剑、淬铭与题名方",
+              true
+            ],
+            [
+              "旧档珍株及陈设",
+              true
+            ],
+            [
+              "未改写损坏备份",
+              true
+            ],
+            [
+              "V20 已迁移",
+              true
+            ],
+            [
+              "可进宗门",
+              true
+            ],
+            [
+              "行囊往返保留托看",
+              true
+            ],
+            [
+              "试炼往返保留托看",
+              true
+            ],
+            [
+              "取消后未换世，未托管",
+              true
+            ]
+          ],
+          "mapOverflow": [
+            0,
+            0,
+            270
+          ]
+        }
+      ]
+    },
+    "final": {
+      "started": "2026-12-15T13:52:31.168Z",
+      "shipped": {
+        "files": 127,
+        "listSHA256": "5df6efd168d0ad88236dbcfa57c5fbecadfe273ac74eabd8f03d2bb475656736"
+      },
+      "runs": [
+        {
+          "profile": "desktop-sidesteps",
+          "measured": [
+            {
+              "label": "亲传弟子",
+              "w": 76.03,
+              "h": 44,
+              "hit": true
+            },
+            {
+              "label": "临行托付",
+              "w": 87.5,
+              "h": 44,
+              "hit": true
+            },
+            {
+              "label": "回到临行前",
+              "w": 558,
+              "h": 44,
+              "hit": true
+            }
+          ],
+          "checks": [
+            [
+              "旧档化神、山门、楼层",
+              [
+                20,
+                "照溪门",
+                25
+              ]
+            ],
+            [
+              "旧档佩剑、淬铭与题名方",
+              true
+            ],
+            [
+              "旧档珍株及陈设",
+              true
+            ],
+            [
+              "未改写损坏备份",
+              true
+            ],
+            [
+              "V20 已迁移",
+              true
+            ],
+            [
+              "可进宗门",
+              true
+            ],
+            [
+              "宗门地图仅局部横滚",
+              true
+            ],
+            [
+              "宗门亲传入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "行囊入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "行囊往返保留托看",
+              true
+            ],
+            [
+              "试炼入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "试炼往返保留托看",
+              true
+            ],
+            [
+              "取消后未换世，未托管",
+              true
+            ]
+          ],
+          "mapOverflow": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "profile": "phone-sidesteps",
+          "measured": [
+            {
+              "label": "亲传弟子",
+              "w": 64.75,
+              "h": 44,
+              "hit": true
+            },
+            {
+              "label": "临行托付",
+              "w": 87.5,
+              "h": 44,
+              "hit": true
+            },
+            {
+              "label": "回到临行前",
+              "w": 362.41,
+              "h": 44,
+              "hit": true
+            }
+          ],
+          "checks": [
+            [
+              "旧档化神、山门、楼层",
+              [
+                20,
+                "照溪门",
+                25
+              ]
+            ],
+            [
+              "旧档佩剑、淬铭与题名方",
+              true
+            ],
+            [
+              "旧档珍株及陈设",
+              true
+            ],
+            [
+              "未改写损坏备份",
+              true
+            ],
+            [
+              "V20 已迁移",
+              true
+            ],
+            [
+              "可进宗门",
+              true
+            ],
+            [
+              "宗门地图仅局部横滚",
+              true
+            ],
+            [
+              "宗门亲传入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "行囊入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "行囊往返保留托看",
+              true
+            ],
+            [
+              "试炼入口 ≥ 44 且中心命中",
+              44
+            ],
+            [
+              "试炼往返保留托看",
+              true
+            ],
+            [
+              "取消后未换世，未托管",
+              true
+            ]
+          ],
+          "mapOverflow": [
+            0,
+            0,
+            270
+          ]
+        }
+      ]
+    }
+  }
+}

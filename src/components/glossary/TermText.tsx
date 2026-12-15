@@ -1,6 +1,7 @@
 import { Fragment, type KeyboardEvent, type MouseEvent } from 'react';
 import type { GlossaryId } from '../../data/glossary';
 import { tokenizeGlossaryText } from '../../engine/glossaryEngine';
+import { GlossaryButton } from './GlossaryButton';
 import { useGlossary } from './GlossaryContext';
 
 export function TermText({
@@ -68,21 +69,7 @@ export function TermText({
           );
         }
 
-        return (
-          <button
-            key={`${id}-${index}`}
-            type="button"
-            data-glossary-term={id}
-            className={termClass}
-            aria-label={`查看词条：${entry.term}`}
-            onClick={(event) => {
-              event.stopPropagation();
-              triggerTerm(id, event.currentTarget);
-            }}
-          >
-            {token.text}
-          </button>
-        );
+        return <GlossaryButton key={`${id}-${index}`} id={id} term={entry.term} nested={nested} className={termClass} />;
       })}
     </>
   );

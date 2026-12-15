@@ -557,6 +557,8 @@ export interface GameState {
   arenaPactClears: Partial<Record<MasterId, number>>;
   schoolGrandmasterCleared: SchoolId[];
 
+  lives?: import('../engine/chronicle/livesTypes').LivesState;
+  tiandao?: import('../engine/chronicle/tiandaoProtocol').TiandaoState;
   schemaVersion: number;
   lastSavedAt: number;
   activeTab: SystemId;

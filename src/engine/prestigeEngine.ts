@@ -1,3 +1,4 @@
+import { departingItem, nextLives } from './chronicle/livesCarry';
 import { initialTowerInk } from './towerInkState';
 import { crossRealmDaoFruits } from './daoLadderEngine';
 import { hyperbolic } from './mathCurves';
@@ -44,7 +45,9 @@ export function prestigeBreakdown(state: GameState) {
   const towerScore = 28 * hyperbolic(state.lifeManualTowerWave, 48);
   const codexScore = 16 * hyperbolic(Math.max(0, new Set(state.discoveredCodex).size - state.lifeStartCodexCount), 18);
   const veinScore = 18 * hyperbolic(state.sectRts.firstClearedVeins.length, 1.5);
-  const inscriptionScore = 12 * hyperbolic(Object.keys(state.relicInscriptions).filter((id) => activeRelicInscription(state, id)).length, 1.5);
+  const leaving = departingItem(state);
+  const inscriptionScore = 12 * hyperbolic(Object.keys(state.relicInscriptions)
+    .filter((id) => id !== leaving && activeRelicInscription(state, id)).length, 1.5);
   const leylineScore = 12 * hyperbolic(Math.floor(state.leylineLevel / 5), 2);
   const vaultScore = 12 * hyperbolic(Math.floor(state.swordVaultLevel / 5), 2);
   const temperScore = 6 * hyperbolic(state.bodyTemperExp, 84_000);
@@ -84,6 +87,8 @@ export function designateDestiny(state: GameState, id: string) {
 export function rebirthLegacy(state: GameState, base: GameState) {
   return {
     ...schoolLegacy(state, base),
+    // Ascension stays in this life. Only a mortal reset closes the leaf.
+    lives: state.lives && { ...state.lives, finds: undefined, plan: {} }, tiandao: state.tiandao,
     retreatIntent: state.retreatIntent, sweepRelicPity: state.sweepRelicPity, sweepSerial: state.sweepSerial,
     towerManualFirstClears: state.towerManualFirstClears,
     ...rememberStoryAchievements(state),
@@ -195,13 +200,22 @@ export function packedInheritance(state: GameState) {
 export function resetMortalLife(state: GameState, base: GameState, trialId: string | null, calamityLevel: number, lifeDoctrine = state.lifeDoctrine, selected: GameState['carriedProofId'] = null): GameState {
   const { inheritedRelicIds, inheritedStarCores, inheritedCurios, inheritedSpiritFire } = packedInheritance(state);
   const trials = { ...state.trials, activeId: trialId };
+  const leaving = departingItem(state);
+  const legacy = rebirthLegacy(state, base);
+  if (leaving) {
+    // A new drop of the same catalogue item must not recreate the old sword.
+    legacy.relicStars = { ...legacy.relicStars };
+    legacy.relicRefineLevels = { ...legacy.relicRefineLevels };
+    delete legacy.relicStars[leaving];
+    delete legacy.relicRefineLevels[leaving];
+  }
   const traits = retainRelicTraits(state, inheritedRelicIds);
   const carriedProofId = selected && availableDaoProofs(state).includes(selected) ? selected : null;
   const next: GameState = {
     ...base, carriedProofId,
     ...sectLegacyAtRebirth(state),
     sectRts: { ...state.sectRts, firstClearedVeins: [] },
-    ...rebirthLegacy(state, base),
+    ...legacy, lives: nextLives(state),
     ...traits, relicSpiritExp: { ...base.relicSpiritExp, ...traits.relicSpiritExp },
     ...startingEquipment({ ...base, realmIndex: base.realmIndex, trials }, [...inheritedRelicIds, ...base.equippedRelics]),
     ownedRelics: [...new Set([...base.ownedRelics, ...inheritedRelicIds])],

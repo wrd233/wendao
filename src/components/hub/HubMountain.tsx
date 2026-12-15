@@ -1,4 +1,7 @@
-import { TermText } from '../glossary/TermText';
+import { GlossaryButton } from '../glossary/GlossaryButton';
+import { hasLivesMail } from '../../engine/chronicle/livesClock';
+import { shouldLightTiandao } from '../../engine/chronicle/tiandaoRead';
+import '../chronicle/StoryLamp.css';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
 import { daoSheetId } from '../layout/SingularityEntry';
 import { daoTierStatus } from '../../engine/daoLadderEngine';
@@ -21,7 +24,7 @@ import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms
 import { computeSixAttributes } from '../../engine/attributeEngine';
 import { pathRealm, type cultivationGoal, type gameAttention } from '../../engine/attentionEngine';
 import type { CaveEvalSummary } from '../../engine/caveGrid';
-import { overflowQiAmount } from '../../engine/glossaryEngine';
+import { overflowQiAmount } from '../../engine/glossaryCounters';
 import { meditationGain, nextSecondQi, retreatQiAllowance, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { sideQuestView, storyChaptersView, type mainQuestView, type QuestRoute } from '../../engine/questEngine';
 import type { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -34,6 +37,8 @@ import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
+const StoryHub = lazy(() => import('../chronicle/StoryHub'));
+const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
 const RetreatSealCase = lazy(() => import('../layout/RetreatActions').then(m => ({ default: m.RetreatSealCase })));
 
@@ -207,7 +212,8 @@ export function HubMountain({
   const lastBreath = useRef(-Infinity);
   const [floats, setFloats] = useState<FloatingNote[]>([]);
   const [temperPulse, setTemperPulse] = useState(0);
-  const { sheet, tracking } = useSceneUi();
+  const { sheet, tracking, closeSheet } = useSceneUi();
+  const lit = hasLivesMail(state) || shouldLightTiandao(state);
 
   const realm = getRealmByIndex(state.realmIndex);
   const realmDisplay = isGreaterPass(state.realmIndex)
@@ -363,7 +369,7 @@ export function HubMountain({
 
           <div className="hub-resources num-tabular" aria-label="核心灵资">
             <span className={`hub-res-item ${overflowQi > 0 ? 'is-overflow' : ''}`}>
-              <TermText text="灵气"/> <strong>{formatNumber(state.qi)}</strong>
+              <GlossaryButton id="spiritQi" term="灵气" /> <strong>{formatNumber(state.qi)}</strong>
               {stats.qiPerSec > 0 && <small>+{formatNumber(nextSecondQi(state, stats.qiPerSec))}/s</small>}
             </span>
             {showStones && (
@@ -435,7 +441,22 @@ export function HubMountain({
             <Settings2 size={16} aria-hidden="true" />
           </button>
         </div>
+        <nav className="story-lamp" aria-label="故人与往事">
+          <button type="button" data-story="lamp" data-lit={lit} onClick={() => onOpenSheet('shell:letters')}
+            aria-label={lit ? '飞鸿信灯 · 有来信或故人可访' : '飞鸿信灯 · 亲传与故人'}>
+            <svg aria-hidden="true" width="22" height="35" viewBox="0 0 24 38" fill="none" stroke="currentColor">
+              <path d="M12 1v7M6 8h12M4 11h16l-2 12H6ZM8 26h8m-4 0v9m-2-5-1 6m5-6 1 6" strokeLinecap="round" />
+              <path className="story-wick" d="M7 13h10l-1.5 8h-7Z" fill="currentColor" stroke="none" />
+            </svg>
+            飞鸿
+          </button>
+          <button type="button" data-story="book" onClick={() => onOpenSheet('shell:chronicle')}>长生录</button>
+        </nav>
       </header>
+      <Suspense fallback={null}>
+        {sheet === 'shell:chronicle' && <ChronicleBook onClose={closeSheet} onStory={() => onOpenSheet('shell:tiandao-letter')} />}
+        {(sheet === 'shell:letters' || sheet === 'shell:tiandao-letter') && <StoryHub openLetter={sheet === 'shell:tiandao-letter'} />}
+      </Suspense>
 
       <div className="hub-dantian-anchor">
         {nextRealm && (goal.ready ? (

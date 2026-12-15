@@ -1,3 +1,4 @@
+import { overflowQiAmount, totalLongevityChests } from './glossaryCounters';
 import { nextSecondQi } from './progressionEngine';
 import { GLOSSARY, type GlossaryEntry, type GlossaryId } from '../data/glossary';
 import { LONGEVITY_CHEST_INTERVAL_SEC } from '../data/longevity';
@@ -49,13 +50,7 @@ export function tokenizeGlossaryText(text: string, excludeId?: GlossaryId): Glos
   return tokens;
 }
 
-export function totalLongevityChests(chests: GameState['longevityChests']): number {
-  return Object.values(chests).reduce<number>((sum, count) => sum + (count ?? 0), 0);
-}
-
-export function overflowQiAmount(state: Pick<GameState, 'qi' | 'realmIndex'>): number {
-  return Math.max(0, state.qi - getRealmByIndex(state.realmIndex).qiCap);
-}
+export { overflowQiAmount, totalLongevityChests };
 
 export function readGlossaryStatus(
   state: GameState,
