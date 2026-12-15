@@ -22,6 +22,7 @@ import { rebirthPreviewReady } from '../../engine/questEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
+import StoryFarewell, { StoryArrival } from '../chronicle/StoryFarewell';
 import { InkSheet } from '../modals/InkSheet';
 import { SectLegacySheet } from './SectLegacySheet';
 import { archetypeTones, InkGlyph, relicGlyph } from '../visuals/InkGlyph';
@@ -198,6 +199,7 @@ export function PrestigePanel() {
         <div className="destiny-stage">
           <div className="destiny-pair-layout" data-local-scroll>
             <section className="destiny-column" aria-label="择先天命格">
+              <StoryArrival />
               <div className="destiny-column-head">
                 <strong>先天命格 · 三选一</strong>
                 <span className="num-tabular">道果 {state.daoFruits}</span>
@@ -578,7 +580,7 @@ export function PrestigePanel() {
         </section>
 
         {available && <div className="sheet-actions">
-          <button className="ink-primary" onClick={() => openSheet('prestige:confirm')}>前往{rebirthLabel}结算</button>
+          <button className="ink-primary" style={{ minHeight: 44 }} onClick={() => openSheet('prestige:confirm')}>临行托付</button>
         </div>}
       </InkSheet>}
       {sheet === 'prestige:trials' && <InkSheet id="prestige:trials" title="天道试炼">
@@ -597,7 +599,7 @@ export function PrestigePanel() {
           </label>)}
         </fieldset>
         {calamityDial}
-        {available && <button className="ink-action" onClick={() => openSheet('prestige:confirm')}>回到轮回结算</button>}
+        {available && <button className="ink-action" style={{ minHeight: 44 }} onClick={() => openSheet('prestige:confirm')}>回到临行前</button>}
       </InkSheet>}
       {chronicle && (
         <InkSheet id="prestige:chronicle" title="历世长卷" eyebrow="道果编年">
@@ -655,14 +657,9 @@ export function PrestigePanel() {
           <button className="ink-action" onClick={() => openSheet('prestige:upgrades')}>道果树</button>
         </div>
       </InkSheet>}
-      {sheet === 'prestige:confirm' && <InkSheet id="prestige:confirm" title={'确认' + rebirthLabel} eyebrow={immortal ? '太初重入凡尘' : '兵解轮回'}>
-        <div className="epoch-record">
-          <strong>{REALMS[state.realmIndex].name} · 当世通塔 {state.bestTowerWave} 层 · 道果 {state.daoFruits} → {state.daoFruits + prestige.fruits}</strong>
-          <p>留存 · 历世塔峰、仙录 {state.discoveredCodex.length} 项、器谱与淬锋、道果树、试炼勋章。</p>
-          <p>重修 · 境界、灵石、星印与洞府重新起步。未携法宝需重新寻回。</p>
-          <p>随身 · {carried.join('、') || '行囊为空，可先整点再入世'}{bag.inheritedRelicIds.length > 0 && ' · 虚影随境界解封'}</p>
-          <p>第 {state.reincarnationCount + 2} 世 · 择一先天命格，花道果修前世道忆。</p>
-        </div>
+      {sheet === 'prestige:confirm' && !pending && <StoryFarewell
+        carried={carried} fruits={prestige.fruits} label={rebirthLabel} available={available}
+        onRebirth={() => (immortal ? state.beginMortalEpoch : state.performReincarnation)(selectedTrial, calamity)}>
         <p>下一世规则 · <strong>{selectedTrial ? PRACTICE_TRIAL_MAP[selectedTrial].name : '常规轮回'}</strong></p>
         {calamityDial}
         {renderDoctrinePicker('下一世道途', state.nextLifeDoctrine, state.selectLifeDoctrine, !available)}
@@ -676,15 +673,7 @@ export function PrestigePanel() {
           </div>
           <p className="doctrine-summary">{state.nextProofId ? PROOF_PRIVILEGES[state.nextProofId] : '可钦点一枚本世真证。'}</p>
         </section>}
-        <div className="sheet-actions">
-          <button className="ink-action" onClick={() => openSheet('prestige:inherit')}>整点行囊</button>
-          <button className="ink-action" onClick={() => openSheet('prestige:trials')}>选择试炼</button>
-          <button className="ink-primary" disabled={!available} onClick={() => {
-            const rebirth = immortal ? state.beginMortalEpoch : state.performReincarnation;
-            if (rebirth(selectedTrial, calamity)) closeSheet();
-          }}>确认{rebirthLabel}</button>
-        </div>
-      </InkSheet>}
+      </StoryFarewell>}
     </SceneFrame>
   );
 }

@@ -1,0 +1,85 @@
+{
+  "format": "TiandaoArcPack",
+  "version": 1,
+  "id": "reed-ferry",
+  "title": "鹭渡来书",
+  "scenes": [
+    {
+      "id": "reed-lamp",
+      "title": "浅滩一盏灯",
+      "from": "渡娘",
+      "body": "东岸的渡口挪了三里。入夜，芦苇里还亮着一盏灯。\n我摇船过去，灯下没有人，只有一双湿透的草鞋。\n你说，今夜这盏灯还留不留？",
+      "when": {
+        "life": 1
+      },
+      "choices": [
+        {
+          "id": "keep",
+          "label": "留灯",
+          "hint": "替我把灯挑高些。",
+          "effects": [
+            {
+              "kind": "seed",
+              "key": "lamp",
+              "text": "鹭渡迁了。旧埠还留着一盏灯。"
+            }
+          ],
+          "next": "pole"
+        },
+        {
+          "id": "dark",
+          "label": "收灯",
+          "hint": "新渡在下游，别叫人走错。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "移灯下游三里。自那夜起，来船不再搁浅。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pole",
+      "title": "竹篙上的水痕",
+      "from": "渡娘",
+      "body": "天快亮时，一个孩子凫水回来取鞋。\n他在对岸采药，认得那盏灯，不认得新渡口。说身上没带船钱，往我篙头绑了两株草。",
+      "when": {
+        "seed": "lamp"
+      },
+      "choices": [
+        {
+          "id": "tea",
+          "label": "收下青灵草",
+          "hint": "改日上山来，我煮茶。",
+          "effects": [
+            {
+              "kind": "herb",
+              "id": "green_spirit_grass",
+              "count": 2
+            },
+            {
+              "kind": "bond",
+              "relation": "茶友"
+            },
+            {
+              "kind": "record",
+              "text": "渡娘后来上山，带了半瓮江心的水。"
+            }
+          ]
+        },
+        {
+          "id": "roots",
+          "label": "种在渡口",
+          "hint": "明年不必过河去采。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "两株青灵草留在旧埠。春水一退，叶尖已高过草鞋。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

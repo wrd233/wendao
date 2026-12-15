@@ -1,0 +1,155 @@
+{
+  "label": "baseline",
+  "started": "2026-12-15T13:41:47.485Z",
+  "finished": "2026-12-15T13:41:57.003Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "chromium": "159.0.8154.59",
+  "indexSHA256": "1541094e3cab1c667ba7f9a034d89c2959f98ab9f8c0b1fbae404f3031b7812a",
+  "shipped": {
+    "files": 118,
+    "listSHA256": "8bb9f2da91782fe52694f8ff344eeb55b216b8cf3ee02e1c28a74d5cd3dc5976"
+  },
+  "scope": "Local production preview; isolated generated saves; desktop mouse and Chromium touch emulation, not a physical phone.",
+  "totals": {
+    "profiles": 2,
+    "checks": 11,
+    "actions": 14,
+    "screenshots": 8,
+    "archived": 4
+  },
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "issues": [],
+  "runs": [
+    {
+      "name": "desktop-old",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            21,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "兵解、择命",
+          true
+        ]
+      ],
+      "rites": [],
+      "inputVersion": 21,
+      "inputFingerprint": "4ec89f3c4c23314c8d6f3c42e0ece1b742bbe7fd3c90337e875a4fc0b766f4e8",
+      "webAudio": {
+        "AudioDestination": 1,
+        "Gain": 5,
+        "DynamicsCompressor": 1,
+        "Oscillator": 4
+      },
+      "frames": 4,
+      "targets": 7,
+      "allCentersVisible": true,
+      "scopedMinWidth": null,
+      "scopedMinHeight": null,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "游历山门",
+        "轮回台",
+        "兵解重修",
+        "确认兵解",
+        "择命",
+        "应命",
+        "归山"
+      ]
+    },
+    {
+      "name": "phone-old",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            20,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "V20 已迁移",
+          true
+        ],
+        [
+          "兵解、择命",
+          true
+        ]
+      ],
+      "rites": [],
+      "inputVersion": 20,
+      "inputFingerprint": "6b60434e7e1d78221eddc13f3032a21ff88097621927ad439928b391192cfded",
+      "webAudio": {
+        "AudioDestination": 1,
+        "Gain": 5,
+        "DynamicsCompressor": 1,
+        "Oscillator": 4
+      },
+      "frames": 4,
+      "targets": 7,
+      "allCentersVisible": true,
+      "scopedMinWidth": null,
+      "scopedMinHeight": null,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "游历山门",
+        "轮回台",
+        "兵解重修",
+        "确认兵解",
+        "择命",
+        "应命",
+        "归山"
+      ]
+    }
+  ],
+  "sha256": {
+    "desktop/lamp.jpg": "f661d83da1968523e443a4e7b9b91e6862d4105d430738117ab79caeabfe1812",
+    "desktop/farewell.jpg": "7929d94f8018dc55a2fe48d82d8f983d5fa8fe75e0966ed7eb43c603b1032be0",
+    "phone/lamp.jpg": "8aa80cd594ecdf96ef8e6abeb20484702db40afb7221e3289c0bafc6ea0ef430",
+    "phone/farewell.jpg": "6fb554f25d55f3dbce59f114ccf6032d2991dba24ec9660667fa1aba010a9321"
+  }
+}

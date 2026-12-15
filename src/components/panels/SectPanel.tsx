@@ -56,6 +56,7 @@ interface ActiveDefense {
 }
 
 const VEIN_TIER_LABEL = { 1: '一阶 · 近山凡脉', 2: '二阶 · 九州灵脉', 3: '三阶 · 仙阶宝脉', 4: '四阶 · 争霸祖脉' } as const;
+const StoryHub = lazy(() => import('../chronicle/StoryHub'));
 const SectRtsStage = lazy(() => import('../sect/SectRtsStage'));
 
 export function SectPanel() {
@@ -197,7 +198,7 @@ export function SectPanel() {
           victoryHeadline="击退外宗来犯"
           victorySubline="山门灵脉安然无恙，护宗威名远播九州。"
           victoryBadges={['宗门奇珍', '悟道点 +1', `灵石 +${formatNumber(1400 * veinTier)}`]}
-          defeatTip="归山调整阵法、任命亲传护法或强化法宝后再行迎战。"
+          defeatTip="归山调整阵法、任命首席护法或强化法宝后再行迎战。"
           exitLabel="回到山门"
           onRematch={() => setActiveDefense({ ...activeDefense, runKey: runKey + 1 })}
           onExit={() => setActiveDefense(null)}
@@ -215,6 +216,7 @@ export function SectPanel() {
       </span>}
       tools={
         <>
+          <button type="button" className="ink-action" data-story="sect-lamp" style={{ minHeight: 44 }} onClick={() => openSheet('sect:letters')}>亲传弟子</button>
           {sect.name && <>
             {sect.disciples.length > 0 && <button className="ink-action" onClick={() => openSheet('sect:pill-tribute')}>丹堂供奉</button>}
             <button type="button" className="ink-action" onClick={() => openSheet('sect:disciples')}>
@@ -252,6 +254,7 @@ export function SectPanel() {
       }
     >
       <style href="sect-panel" precedence="scene">{sectPanelStyles}</style>
+      {sheet === 'sect:letters' && <Suspense fallback={null}><StoryHub /></Suspense>}
       {!sect.name ? (
         <div className="sect-foundation">
           <InkGlyph kind="peak" tone="gold" />
@@ -290,7 +293,7 @@ export function SectPanel() {
         <InkSheet
           id="sect:disciples"
           title="宗门弟子堂"
-          eyebrow={`真传 ${innerList.length}/${innerLimit} · 总门人 ${sect.disciples.length}/${totalLimit}${chief ? ` · 亲传 ${chief.name}` : ''}`}
+          eyebrow={`真传 ${innerList.length}/${innerLimit} · 总门人 ${sect.disciples.length}/${totalLimit}${chief ? ` · 首席 ${chief.name}` : ''}`}
         >
           {!sect.disciples.length && <p>先收一位真传。亲临可任选一人挂帅，遣徒须派往护宗战堂。</p>}
           <SectDisciplesHallContent
@@ -305,7 +308,7 @@ export function SectPanel() {
         <InkSheet
           id={sheet}
           title={chosenDisciple.name}
-          eyebrow={`${isInnerDisciple(chosenDisciple) ? '内门真传' : '外门执事'} · ${DISCIPLE_REALMS[chosenDisciple.rank - 1]}${state.chiefDiscipleId === chosenDisciple.id ? ' · 亲传护法' : ''}`}
+          eyebrow={`${isInnerDisciple(chosenDisciple) ? '内门真传' : '外门执事'} · ${DISCIPLE_REALMS[chosenDisciple.rank - 1]}${state.chiefDiscipleId === chosenDisciple.id ? ' · 首席护法' : ''}`}
         >
           <SectDiscipleDetailContent
             disciple={chosenDisciple}

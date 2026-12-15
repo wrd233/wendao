@@ -1,3 +1,5 @@
+import { checkLives } from './chronicle/livesRead';
+import { readTiandao } from './chronicle/tiandaoRead';
 import { initialTowerInk, readSavedTower } from './towerInkState';
 import { readBatchSettings, readKilnSettings } from './alchemyEngine';
 import { makeLog } from '../utils/gameLog';
@@ -31,6 +33,7 @@ export { makeLog };
 export function createInitialState(now = Date.now(), leylineRandom = seededRandom(now)): GameState {
   return {
     schemaVersion: SCHEMA_VERSION,
+    lives: undefined, tiandao: undefined,
     lastSavedAt: now,
     activeTab: 'meridian',
     unlockedSystems: [...REALMS[0].unlocksSystems],
@@ -281,6 +284,8 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
       // Old rolls did not keep dispatch memoir counters beside the assignments.
       clones: { ...base.clones, ...data.clones }, lastSavedAt: Math.min(now, data.lastSavedAt),
     };
+    if (loaded.lives !== undefined && !checkLives(loaded)) return null;
+    if (loaded.tiandao !== undefined) loaded.tiandao = readTiandao(loaded.tiandao, loaded);
     if (data.schemaVersion === 20) return migrateV20ToV21(loaded);
     if (!validSectPhase2(loaded) || !Array.isArray(loaded.activeSingularities) || loaded.activeSingularities.length > singularitySeats(loaded) ||
       !Array.isArray(loaded.crossRealmRecords) || !Array.isArray(loaded.equippedGrimoire) || loaded.equippedGrimoire.length > 3 ||

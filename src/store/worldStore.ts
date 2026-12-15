@@ -1,3 +1,4 @@
+import { afterDissolution, clearPlannedGift, markSignatures, towerFinds } from '../engine/chronicle/livesCarry';
 import { readGameBackup } from '../engine/historicalSave';
 import { towerActions, type TowerActions } from './towerActions';
 import { closedDaoTrial, settleClosedDaoTrial, swordTombBoonChoices, type ClosedDaoTrial } from '../engine/daoExamEngine';
@@ -229,6 +230,8 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
     discovered.add(herb.codexId);
   }
   const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
+  // The guaranteed tower copy cannot be farmed by giving it away.
+  for (const p of state.lives?.students ?? []) if (p.gift) owned.add(p.gift.id);
   const relicDrops: string[] = [];
   const logs = [...state.logs];
   for (const relic of RELICS) {
@@ -276,6 +279,7 @@ function combatProgress(state: GameState, waveReached: number, loot: CombatLoot,
     daoEssence: creditDaoEssence(state.daoEssence, loot.daoEssence ?? 0),
     herbs,
     ...equipment,
+    ...(relicDrops.length && { lives: towerFinds(state, waveReached, relicDrops) }),
     ...firstClear,
     logs: logs.slice(0, 40),
   };
@@ -290,16 +294,21 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
   const firstBossDefeat = wave > state.towerTokenWave;
   const core = TOWER_STAR_CORES[wave];
   const rekindleLotus = wave === 15 && !state.spiritFires.includes('lotus');
-  const cleaver = wave === 5 && (!state.ownedRelics.includes('relic_iron_cleaver') ||
+  const cleaver = wave === 5 && !state.lives?.students.some(p => p.gift?.id === 'relic_iron_cleaver') &&
+    (!state.ownedRelics.includes('relic_iron_cleaver') ||
     state.phantomRelicIds.includes('relic_iron_cleaver'))
     ? collectRelics(state, ['relic_iron_cleaver']) : null;
   const verified = verifyWeaponClue(state, 'combat');
   const market = wave >= 10 ? verifyDaoClue({ ...state, ...verified }, 'market_tycoon', 'combat') : {};
   const newSets = getTowerSegment(wave + 1).minWave === wave + 1
     ? activeGearSets(state).filter(({ four }) => four).map(({ id }) => id) : [];
-  if (!isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
+  if (!manual && !isNew && !patch && !firstBossDefeat && !core && !rekindleLotus && !cleaver && !verified.daoClues && !market.daoClues && !newSets.length) return;
   return {
     ...patch, ...verified, ...market,
+    ...(manual || cleaver ? { lives: {
+      ...towerFinds(state, wave, cleaver ? ['relic_iron_cleaver'] : []),
+      ...(manual && { kingFloor: wave }),
+    } } : {}),
     ...(isNew ? {
       towerManualFirstClears: [...state.towerManualFirstClears, wave],
       lifeManualTowerWave: Math.max(state.lifeManualTowerWave, wave),
@@ -317,6 +326,7 @@ function bossDefeat(state: GameState, wave: number, manual: boolean, doubleBreak
 }
 
 export interface GameActions extends TowerActions {
+  chronicleAction: (resolve: (state: GameState) => Partial<GameState> | null) => boolean;
   advanceDaoTier: (id: SingularityId) => boolean;
   createClosedDaoDuel: (trial: ClosedDaoTrial, options?: DuelOptions) => DuelEngine | null;
   beginSwordThunderExam: () => boolean;
@@ -534,6 +544,23 @@ export function withDuels(runtime: DuelRuntime) {
 }
 
 type Session = GameState & GameActions & GameSession;
+
+// Materialize a consequential choice only after this tab still owns the save.
+// The lazy chronicle obtains exactly one snapshot; JSON never supplies code here.
+function keepMoment(s: Session, patch: Partial<GameState & GameSession>, set: (value: Partial<Session>) => void) {
+  if (typeof window === 'undefined') {
+    set(patch);
+    return true;
+  }
+  const lastSavedAt = Date.now();
+  const saveStatus = saveSession.write(serializeSave({ ...s, ...patch }, lastSavedAt));
+  if (saveStatus !== 'ready') {
+    set({ saveStatus });
+    return false;
+  }
+  set({ ...patch, lastSavedAt, saveStatus });
+  return true;
+}
 const store = create<Session>((set, get) => ({
   ...loaded.state,
   ...towerActions(get, set, combatProgress, bossDefeat),
@@ -542,6 +569,13 @@ const store = create<Session>((set, get) => ({
   saveStatus: loaded.saveStatus,
   saveEpoch: 0,
   lastHarvest: '', trackedGearSetId: null,
+
+  chronicleAction: (resolve) => {
+    const s = get();
+    if (isBattleActive() || s.tribulation || s.ascensionTrial || s.refiningTrial || s.pendingDestinyChoices.length) return false;
+    const patch = resolve(s);
+    return !!patch && keepMoment(s, patch, set);
+  },
 
   setRetreatIntent: (retreatIntent) => {
     if (!canSetRetreatIntent(get(), retreatIntent)) return;
@@ -1719,6 +1753,7 @@ const store = create<Session>((set, get) => ({
       daoEvidence: { ...proof.daoEvidence, potionTrials: (state.daoEvidence.potionTrials ?? 0) + 1 },
     } : {};
     const trace = trueGold ? witnessedDaoClue({ ...state, ...proof, ...trialSuccess }, 'meridian_innate', 'alchemy') : {};
+    const alchemy = finishKiln(state.alchemy, batch, result);
     const name = PILL_MAP[result.pillId].name;
     const message = batch.mutationTrial ? `镇住异变丹劫，【${name}】出炉 ×${result.count}！` : PILL_MAP[result.pillId].isWaste ? `试药无成，炉底留下【${name}】。`
       : `神识镇住赤焰，【${name}】出炉 ×${result.count}！${credited.learnedRecipes !== state.learnedRecipes ? '已收录古丹方。' : ''}`;
@@ -1728,7 +1763,8 @@ const store = create<Session>((set, get) => ({
       alchemyBrewCount: state.alchemyBrewCount + successfulBrews([result]),
       mainQuest: rememberPillBrewed(state.mainQuest, [result]),
       spirit: state.spirit - suppressionCost(batch) + (PILL_MAP[result.pillId].isWaste ? 0 : privileges.spiritPerPill * result.count + fireSpiritRefund(batch, result, privileges.firePower)),
-      alchemy: finishKiln(state.alchemy, batch, result),
+      alchemy,
+      ...(batch.signature && { lives: markSignatures(state, alchemy) }),
       logs: [makeLog('alchemy', message), ...state.logs].slice(0, 40),
     });
     inkSynth.playBreakthrough();
@@ -1789,7 +1825,7 @@ const store = create<Session>((set, get) => ({
   dissolveIdleRelic: (relicId) => {
     const patch = dissolveIdleRelic(get(), relicId);
     if (!patch) return false;
-    set(patch);
+    set(afterDissolution(get(), patch));
     inkSynth.playForge();
     get().saveNow();
     return true;
@@ -1799,7 +1835,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     const patch = dissolveIdleMinorRelics(state, state.trackedGearSetId);
     if (!patch) return false;
-    set(patch);
+    set(afterDissolution(state, patch));
     inkSynth.playForge();
     state.saveNow();
     return true;
@@ -2125,7 +2161,7 @@ const store = create<Session>((set, get) => ({
     if (!canInheritRelic(state, id)) return;
     const selected = toggleBagSelection(state.inheritedRelicIds, state.ownedRelics, id, reincarnationBagLimits(state).relics);
     if (!selected) return;
-    set({ inheritedRelicIds: selected });
+    set({ inheritedRelicIds: selected, ...clearPlannedGift(state, id) });
     get().saveNow();
   },
 
@@ -2156,11 +2192,10 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (isBattleActive() || !canReincarnate(state) || !canSelectCalamity(state, calamityLevel) || (trialId && !Object.hasOwn(PRACTICE_TRIAL_MAP, trialId))) return false;
     const next = resetMortalLife(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
-    inkSynth.playBreakthrough();
-    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
-      `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
-    get().saveNow();
-    return true;
+    const saved = keepMoment(state, { ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1,
+      logs: [makeLog('prestige', `兵解重修，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
+    if (saved) inkSynth.playBreakthrough();
+    return saved;
   },
 
   chooseDestiny: (destinyId) => {
@@ -2384,7 +2419,7 @@ const store = create<Session>((set, get) => ({
       if (relicId) {
         const slots = { ...state.equippedBySlot };
         for (const slot of Object.keys(slots) as EquipmentSlot[]) if (slots[slot] === relicId) slots[slot] = null;
-        Object.assign(patch, equipmentPatch(slots), {
+        Object.assign(patch, equipmentPatch(slots), clearPlannedGift(state, relicId), {
           inheritedRelicIds: state.inheritedRelicIds.filter((relic) => relic !== relicId),
           epochInheritance: state.epochInheritance?.kind === 'relic' && state.epochInheritance.id === relicId ? null : state.epochInheritance,
           boundSwordSpirits: Object.fromEntries(Object.entries(state.boundSwordSpirits).filter(([relic]) => relic !== relicId)),
@@ -2533,7 +2568,7 @@ const store = create<Session>((set, get) => ({
     const state = get();
     if (state.ascensionTrial || (state.realmIndex < MAHAYANA_REALM_INDEX && !state.ascensionCount) ||
       (choice && !validEpochInheritance(state, choice))) return;
-    set({ epochInheritance: choice });
+    set({ epochInheritance: choice, ...(choice?.kind === 'relic' && clearPlannedGift(state, choice.id)) });
     get().saveNow();
   },
 
@@ -2562,10 +2597,8 @@ const store = create<Session>((set, get) => ({
     if (isBattleActive()) return false;
     const next = returnToMortalRealm(state, createInitialState(Date.now(), Math.random), trialId, calamityLevel, state.nextLifeDoctrine, state.nextProofId);
     if (!next) return false;
-    set({ ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1, logs: [makeLog('prestige',
-      `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] });
-    get().saveNow();
-    return true;
+    return keepMoment(state, { ...next, lastHarvest: '', nextLifeDoctrine: 'free', nextProofId: null, saveEpoch: state.saveEpoch + 1,
+      logs: [makeLog('prestige', `重入凡尘，得 ${next.daoFruits - state.daoFruits} 枚历世道果。请选择本世先天命格。`)] }, set);
   },
 
   learnImmortalTalent: (id) => {

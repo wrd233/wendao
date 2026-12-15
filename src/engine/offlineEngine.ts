@@ -1,3 +1,5 @@
+import { elapseLives } from './chronicle/livesClock';
+import { markSignatures } from './chronicle/livesCarry';
 import { passage } from './towerPassage';
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { makeLog } from '../utils/gameLog';
@@ -337,7 +339,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
   const farmRoll = stream(clock, 'farms', draw);
   const furnaceRoll = stream(clock, 'furnace', draw);
   const random = draw ?? seededRandom(clock.seed ^ before.clones.trips);
-  const result: Production = { idleClock: clock };
+  const result: Production = { idleClock: clock, lives: elapseLives(before, summary.elapsedSec) };
   const s = { ...before };
   function apply(patch: Partial<GameState>) {
     Object.assign(result, patch);
@@ -575,6 +577,7 @@ function produce(before: GameState, summary: Summary, paused: boolean, online: b
     apply(completePracticeTrial(s)?.nextState ?? {});
     summary.garden = gardenNote(s, total, used);
   }
+  if (s.alchemy.signatures !== before.alchemy.signatures) result.lives = markSignatures(before, s.alchemy, result.lives);
   apply(reconcileCurios(s, mutations));
   return result;
 }

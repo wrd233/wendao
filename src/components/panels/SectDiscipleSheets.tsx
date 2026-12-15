@@ -175,7 +175,7 @@ export function SectDisciplesHallContent({
                       <div className="sect-inner-title">
                         <strong>
                           {disciple.name}
-                          {isChief && <em className="sect-mini-badge gold">亲传</em>}
+                          {isChief && <em className="sect-mini-badge gold">首席</em>}
                         </strong>
                         <small>{DISCIPLE_REALMS[disciple.rank - 1]} · {DISCIPLE_JOB_META[disciple.job].short} · 战力 {disciplePower(disciple, state.discipleTraining[disciple.id])}</small>
                       </div>
@@ -428,7 +428,7 @@ export function SectDiscipleDetailContent({
             </div>
           </header>
           <p><b>天赋「{trait.name}」：</b>{trait.note}</p>
-          <p><b>亲传护法：</b>{chiefStyleNote(root)}。</p>
+          <p><b>首席护法：</b>{chiefStyleNote(root)}。</p>
           <p className="muted">
             丹堂修为 {training}/800 · 下次回报 {formatDuration(Math.ceil(SECT_CYCLE_SECONDS - disciple.progressSec))}
           </p>
@@ -717,7 +717,7 @@ export function SectDiscipleDetailContent({
             }}
           >
             <Crown size={14} aria-hidden="true" />
-            {isChief ? '卸任亲传护法' : '任命亲传护法'}
+            {isChief ? '卸任首席护法' : '任命首席护法'}
           </button>
         )}
 

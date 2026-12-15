@@ -1,0 +1,1629 @@
+{
+  "label": "round1",
+  "started": "2026-12-15T13:48:00.008Z",
+  "finished": "2026-12-15T13:49:50.817Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "chromium": "159.0.8154.59",
+  "indexSHA256": "c2dfe3882b3b2fdaaec8cbaaa12f3cf98884c523df5b443957f7ae6d04dd47d1",
+  "shipped": {
+    "files": 127,
+    "listSHA256": "0a28219025838be24f4c39274ac7507a4288fb7e47f88e5abff79c43ab435a6c"
+  },
+  "scope": "Local production preview; isolated generated saves; desktop mouse and Chromium touch emulation, not a physical phone.",
+  "totals": {
+    "profiles": 8,
+    "checks": 153,
+    "actions": 191,
+    "screenshots": 113,
+    "archived": 53
+  },
+  "passed": true,
+  "errors": [],
+  "warnings": [],
+  "issues": [],
+  "runs": [
+    {
+      "name": "desktop-lives",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            21,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "信灯不催，无自动弹窗",
+          true
+        ],
+        [
+          "过场收卷 · admit",
+          "admit"
+        ],
+        [
+          "清玄拜师入门",
+          true
+        ],
+        [
+          "过场收卷 · teach",
+          "teach"
+        ],
+        [
+          "实授青云御剑诀",
+          true
+        ],
+        [
+          "练剑弟子欲试医药",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "信中抉择落档",
+          true
+        ],
+        [
+          "所赠实剑正佩在身",
+          true
+        ],
+        [
+          "过场收卷 · gift",
+          "gift"
+        ],
+        [
+          "赠剑后只留图录",
+          true
+        ],
+        [
+          "剑、铭、器灵同往",
+          {
+            "uid": "1:qingxuan:relic_cloud_sword",
+            "id": "relic_cloud_sword",
+            "name": "折云霜锋",
+            "year": 1,
+            "origin": "早年所得，来处未记",
+            "stars": 3,
+            "refinement": 2,
+            "spirit": 72,
+            "forge": 0,
+            "inscription": {
+              "id": "storm_etch",
+              "tierId": "silver"
+            }
+          }
+        ],
+        [
+          "过场收卷 · recipe",
+          "recipe"
+        ],
+        [
+          "赐方而不忘所知",
+          "听雨消寒"
+        ],
+        [
+          "过场收卷 · admit",
+          "admit"
+        ],
+        [
+          "阿生入门",
+          true
+        ],
+        [
+          "确认前只预览，不交剑、不换世",
+          true
+        ],
+        [
+          "过场收卷 · farewell",
+          "farewell"
+        ],
+        [
+          "新世只抽三席、只换一世",
+          [
+            1,
+            3,
+            50
+          ]
+        ],
+        [
+          "天地纪年跨世，亲传不回档",
+          [
+            1,
+            62
+          ]
+        ],
+        [
+          "珍株、茶席、丹方、山门俱在",
+          true
+        ],
+        [
+          "二剑留世，剑匣随身",
+          true
+        ],
+        [
+          "过场收卷 · visit",
+          "visit"
+        ],
+        [
+          "在旧山看到原剑及淬铭",
+          true
+        ],
+        [
+          "过场收卷 · learn",
+          "learn"
+        ],
+        [
+          "习得变招不取回旧剑",
+          {
+            "met": 62,
+            "metLife": 2,
+            "learned": 62,
+            "learnedLife": 2
+          }
+        ],
+        [
+          "反哺进入原功法熟练",
+          [
+            0,
+            120
+          ]
+        ],
+        [
+          "过场收卷 · visit",
+          "visit"
+        ],
+        [
+          "寿尽遗札与故人相见分开记载",
+          true
+        ],
+        [
+          "首世小传有据可查",
+          true
+        ],
+        [
+          "雅册 · 清玄",
+          true
+        ],
+        [
+          "雅册 · 折云霜锋",
+          true
+        ],
+        [
+          "雅册 · 照溪门",
+          true
+        ],
+        [
+          "传世物本卷可滑至旧剑及淬铭",
+          {
+            "visible": true,
+            "offset": 0,
+            "x": 741,
+            "y": 573,
+            "h": 440
+          }
+        ],
+        [
+          "客户端预览与实际下载 PNG 字节相同，长幅非空",
+          {
+            "width": 1080,
+            "height": 1883,
+            "hash": "9818295316b9c129dbdfc6abcdba5a5e474a245c0c475ba529adb1a0b744f139",
+            "gold": 677,
+            "cinnabar": 68,
+            "light": 1413
+          }
+        ],
+        [
+          "导出第二世脱敏底稿",
+          [
+            "TiandaoChronicle",
+            2,
+            62
+          ]
+        ],
+        [
+          "拒绝超量第二幕，剧情与库存不变",
+          true
+        ],
+        [
+          "导入只添来信，不先给药",
+          true
+        ],
+        [
+          "新卷第一幕",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "条件解锁第二幕，药仍未领",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "仅两株青灵草，路径唯一",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新保留原剑去向、习得、遗札、命格、故事和奖励",
+          true
+        ],
+        [
+          "山河纪收录实际选项",
+          true
+        ],
+        [
+          "刷新后二幕入稿，客札以别称代替且不泄原文",
+          true
+        ],
+        [
+          "同卷不再发药",
+          true
+        ],
+        [
+          "有声状态触发浏览器发声器",
+          43
+        ]
+      ],
+      "rites": [
+        {
+          "kind": "admit",
+          "scene": "initiation",
+          "skipped": false,
+          "ms": 2254,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "teach",
+          "scene": "teaching",
+          "skipped": true,
+          "ms": 998,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "seal-note",
+          "skipped": false,
+          "ms": 1657,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "gift",
+          "scene": "giving",
+          "skipped": false,
+          "ms": 2259,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "recipe",
+          "scene": "giving-recipe",
+          "skipped": true,
+          "ms": 1002,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "admit",
+          "scene": false,
+          "skipped": true,
+          "ms": 96,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "farewell",
+          "scene": "parting",
+          "skipped": false,
+          "ms": 2253,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "visit",
+          "scene": "reunion",
+          "skipped": false,
+          "ms": 2257,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "learn",
+          "scene": "learning-rite",
+          "skipped": true,
+          "ms": 981,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "visit",
+          "scene": "unposted",
+          "skipped": true,
+          "ms": 980,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "reed-note",
+          "skipped": true,
+          "ms": 417,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "reed-end",
+          "skipped": true,
+          "ms": 414,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        }
+      ],
+      "inputVersion": 21,
+      "inputFingerprint": "f2a5d45e51d51a7002e156a54c39a1a075ba0d9cf28ed6cb49b12b66ce525924",
+      "webAudio": {
+        "AudioDestination": 1,
+        "Gain": 47,
+        "DynamicsCompressor": 1,
+        "Oscillator": 43,
+        "AudioBufferSource": 3,
+        "BiquadFilter": 3
+      },
+      "rubbing": {
+        "gesture": "wheel",
+        "initial": {
+          "visible": false,
+          "offset": 493,
+          "x": 741,
+          "y": 573,
+          "h": 440
+        },
+        "seen": {
+          "visible": true,
+          "offset": 0,
+          "x": 741,
+          "y": 573,
+          "h": 440
+        }
+      },
+      "rejectedByteIdentical": true,
+      "evidence": {
+        "fate": "destiny_year_walker",
+        "oldSword": "1:qingxuan:relic_cloud_sword",
+        "learned": 62,
+        "years": [
+          1,
+          1,
+          62
+        ],
+        "path": [
+          {
+            "life": 2,
+            "year": 62,
+            "id": "keep"
+          },
+          {
+            "life": 2,
+            "year": 62,
+            "id": "tea"
+          }
+        ]
+      },
+      "frames": 45,
+      "targets": 74,
+      "allCentersVisible": true,
+      "scopedMinWidth": 44,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "看信灯",
+        "见 1:qingxuan",
+        "收徒 1:qingxuan",
+        "teach",
+        "择 tech_qingyun_sword",
+        "交予 tech_qingyun_sword",
+        "略过 · teach",
+        "展开值夜来信",
+        "允他试一月",
+        "gift",
+        "择 relic_cloud_sword",
+        "交予 relic_cloud_sword",
+        "recipe",
+        "择 qi_gathering_pill",
+        "交予 qi_gathering_pill",
+        "略过 · recipe",
+        "读归鸿",
+        "回到徒弟身边",
+        "回到山门",
+        "见 1:asheng",
+        "收徒 1:asheng",
+        "略过 · admit",
+        "合卷",
+        "游历山门",
+        "轮回台",
+        "兵解重修",
+        "托付 · cave",
+        "托付 · sect",
+        "托付 · recipe",
+        "为阿生留剑",
+        "选流莹丝剑",
+        "临行托付",
+        "细看随身物",
+        "确认兵解重修",
+        "择命",
+        "应命",
+        "归山",
+        "看信灯",
+        "问故山剑式",
+        "反求收剑一式",
+        "略过 · learn",
+        "回山径",
+        "去接遗札",
+        "略过 · visit",
+        "合卷",
+        "长生录",
+        "前一世",
+        "翻至 people",
+        "翻至 objects",
+        "翻至 lands",
+        "再看传世物",
+        "旧人再见",
+        "由故人翻至重逢",
+        "回前世落印",
+        "长生印",
+        "download:seal",
+        "返回书中",
+        "后一世",
+        "天机",
+        "download:draft",
+        "导入 forbidden",
+        "导入 reed-letter",
+        "拆信",
+        "留灯",
+        "略过 · seal",
+        "拆下一封信",
+        "收下青灵草",
+        "略过 · seal",
+        "合卷",
+        "刷新后重翻",
+        "查看新写山河纪",
+        "再翻天机",
+        "download:draft-2",
+        "导入 reed-letter"
+      ],
+      "downloads": [
+        {
+          "format": "png",
+          "bytes": 1281471,
+          "sha256": "9818295316b9c129dbdfc6abcdba5a5e474a245c0c475ba529adb1a0b744f139"
+        },
+        {
+          "format": "json",
+          "bytes": 2635,
+          "sha256": "379ddfa0c8ce1adde249644dc1ac7e21064d7e50f769adb8857002d5002f4dfc"
+        },
+        {
+          "format": "json",
+          "bytes": 3227,
+          "sha256": "d69b7b58845309b065872f38f266b249c918813990619077d7e3bd04be53c527"
+        }
+      ]
+    },
+    {
+      "name": "desktop-quiet",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": true,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            20,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "V20 已迁移",
+          true
+        ],
+        [
+          "Tab 可达信灯",
+          7
+        ],
+        [
+          "焦点入卷",
+          true
+        ],
+        [
+          "Esc 还焦到信灯",
+          true
+        ],
+        [
+          "减动无拦路过场 · admit",
+          true
+        ],
+        [
+          "减动无长动画 · admit",
+          []
+        ],
+        [
+          "未赠先合卷，进度原样",
+          true
+        ],
+        [
+          "刷新未送出，未替人作主",
+          true
+        ],
+        [
+          "减动无拦路过场 · gift",
+          true
+        ],
+        [
+          "减动无长动画 · gift",
+          []
+        ],
+        [
+          "已赠无第二个赠送入口",
+          true
+        ],
+        [
+          "新入门不追写三十年",
+          true
+        ],
+        [
+          "赠剑刷新不重放，合信未代答",
+          true
+        ],
+        [
+          "静音未发出振荡音",
+          {}
+        ]
+      ],
+      "rites": [],
+      "inputVersion": 20,
+      "inputFingerprint": "6d249c987a92d54fdcd5286ad08c57de41af8fba34c89b6ee88dadaeffa6fbed",
+      "webAudio": {},
+      "frames": 7,
+      "targets": 14,
+      "allCentersVisible": true,
+      "scopedMinWidth": 52.89,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "键盘开信",
+        "看信灯",
+        "见 1:qingxuan",
+        "收徒 1:qingxuan",
+        "试着挑剑",
+        "试选折云霜锋",
+        "合卷",
+        "看信灯",
+        "重见清玄",
+        "gift",
+        "择 relic_cloud_sword",
+        "交予 relic_cloud_sword",
+        "读来信",
+        "合卷"
+      ]
+    },
+    {
+      "name": "desktop-fresh",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "首屏不催读",
+          true
+        ],
+        [
+          "空卷不补造人物旧事",
+          true
+        ]
+      ],
+      "rites": [],
+      "webAudio": {},
+      "frames": 2,
+      "targets": 1,
+      "allCentersVisible": true,
+      "scopedMinWidth": 44,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "无前缘开卷"
+      ]
+    },
+    {
+      "name": "desktop-earlier",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": true,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            21,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "减动无拦路过场 · admit",
+          true
+        ],
+        [
+          "减动无长动画 · admit",
+          []
+        ],
+        [
+          "减动无拦路过场 · teach",
+          true
+        ],
+        [
+          "减动无长动画 · teach",
+          []
+        ],
+        [
+          "刚授剑不写三十年",
+          true
+        ],
+        [
+          "保留未决心愿",
+          true
+        ]
+      ],
+      "rites": [],
+      "inputVersion": 21,
+      "inputFingerprint": "640f089f28f8919223a67a1153d458e69c141219697b3ec162e1ca0b9b2af074",
+      "webAudio": {},
+      "frames": 3,
+      "targets": 8,
+      "allCentersVisible": true,
+      "scopedMinWidth": 52.89,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "看信灯",
+        "见 1:qingxuan",
+        "收徒 1:qingxuan",
+        "teach",
+        "择 tech_qingyun_sword",
+        "交予 tech_qingyun_sword",
+        "初次读信",
+        "合卷"
+      ]
+    },
+    {
+      "name": "desktop-thirty",
+      "width": 1280,
+      "height": 800,
+      "emulatedTouch": false,
+      "reducedMotion": true,
+      "checks": [
+        [
+          "三十年有凭据，仍未代答",
+          [
+            54000,
+            30
+          ]
+        ],
+        [
+          "另一选择有另一封回信",
+          true
+        ]
+      ],
+      "rites": [],
+      "simulatedOfflineSeconds": 54000,
+      "inputVersion": 21,
+      "inputFingerprint": "5800b37a45d8338ba2a88fcb88590fee805956ea549f43b0f79c807183d34ee5",
+      "webAudio": {},
+      "frames": 3,
+      "targets": 6,
+      "allCentersVisible": true,
+      "scopedMinWidth": 52.89,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "合卷",
+        "看信灯",
+        "三十年后见清玄",
+        "读迟来的问话",
+        "换我守一夜",
+        "回信"
+      ]
+    },
+    {
+      "name": "phone-lives",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            20,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "V20 已迁移",
+          true
+        ],
+        [
+          "信灯不催，无自动弹窗",
+          true
+        ],
+        [
+          "过场收卷 · admit",
+          "admit"
+        ],
+        [
+          "清玄拜师入门",
+          true
+        ],
+        [
+          "过场收卷 · teach",
+          "teach"
+        ],
+        [
+          "实授青云御剑诀",
+          true
+        ],
+        [
+          "练剑弟子欲试医药",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "信中抉择落档",
+          true
+        ],
+        [
+          "所赠实剑正佩在身",
+          true
+        ],
+        [
+          "过场收卷 · gift",
+          "gift"
+        ],
+        [
+          "赠剑后只留图录",
+          true
+        ],
+        [
+          "剑、铭、器灵同往",
+          {
+            "uid": "1:qingxuan:relic_cloud_sword",
+            "id": "relic_cloud_sword",
+            "name": "折云霜锋",
+            "year": 1,
+            "origin": "早年所得，来处未记",
+            "stars": 3,
+            "refinement": 2,
+            "spirit": 72,
+            "forge": 0,
+            "inscription": {
+              "id": "storm_etch",
+              "tierId": "silver"
+            }
+          }
+        ],
+        [
+          "过场收卷 · recipe",
+          "recipe"
+        ],
+        [
+          "赐方而不忘所知",
+          "听雨消寒"
+        ],
+        [
+          "过场收卷 · admit",
+          "admit"
+        ],
+        [
+          "阿生入门",
+          true
+        ],
+        [
+          "确认前只预览，不交剑、不换世",
+          true
+        ],
+        [
+          "过场收卷 · farewell",
+          "farewell"
+        ],
+        [
+          "新世只抽三席、只换一世",
+          [
+            1,
+            3,
+            50
+          ]
+        ],
+        [
+          "天地纪年跨世，亲传不回档",
+          [
+            1,
+            62
+          ]
+        ],
+        [
+          "珍株、茶席、丹方、山门俱在",
+          true
+        ],
+        [
+          "二剑留世，剑匣随身",
+          true
+        ],
+        [
+          "过场收卷 · visit",
+          "visit"
+        ],
+        [
+          "在旧山看到原剑及淬铭",
+          true
+        ],
+        [
+          "过场收卷 · learn",
+          "learn"
+        ],
+        [
+          "习得变招不取回旧剑",
+          {
+            "met": 62,
+            "metLife": 2,
+            "learned": 62,
+            "learnedLife": 2
+          }
+        ],
+        [
+          "反哺进入原功法熟练",
+          [
+            0,
+            120
+          ]
+        ],
+        [
+          "过场收卷 · visit",
+          "visit"
+        ],
+        [
+          "寿尽遗札与故人相见分开记载",
+          true
+        ],
+        [
+          "首世小传有据可查",
+          true
+        ],
+        [
+          "雅册 · 清玄",
+          true
+        ],
+        [
+          "雅册 · 折云霜锋",
+          true
+        ],
+        [
+          "雅册 · 照溪门",
+          true
+        ],
+        [
+          "传世物本卷可滑至旧剑及淬铭",
+          {
+            "visible": true,
+            "offset": 0,
+            "x": 247,
+            "y": 678,
+            "h": 567
+          }
+        ],
+        [
+          "客户端预览与实际下载 PNG 字节相同，长幅非空",
+          {
+            "width": 1080,
+            "height": 1883,
+            "hash": "9818295316b9c129dbdfc6abcdba5a5e474a245c0c475ba529adb1a0b744f139",
+            "gold": 677,
+            "cinnabar": 68,
+            "light": 1413
+          }
+        ],
+        [
+          "导出第二世脱敏底稿",
+          [
+            "TiandaoChronicle",
+            2,
+            62
+          ]
+        ],
+        [
+          "拒绝超量第二幕，剧情与库存不变",
+          true
+        ],
+        [
+          "导入只添来信，不先给药",
+          true
+        ],
+        [
+          "新卷第一幕",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "条件解锁第二幕，药仍未领",
+          true
+        ],
+        [
+          "过场收卷 · seal",
+          "seal"
+        ],
+        [
+          "仅两株青灵草，路径唯一",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新保留原剑去向、习得、遗札、命格、故事和奖励",
+          true
+        ],
+        [
+          "山河纪收录实际选项",
+          true
+        ],
+        [
+          "刷新后二幕入稿，客札以别称代替且不泄原文",
+          true
+        ],
+        [
+          "同卷不再发药",
+          true
+        ],
+        [
+          "有声状态触发浏览器发声器",
+          43
+        ]
+      ],
+      "rites": [
+        {
+          "kind": "admit",
+          "scene": "initiation",
+          "skipped": false,
+          "ms": 2254,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "teach",
+          "scene": "teaching",
+          "skipped": true,
+          "ms": 1000,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "seal-note",
+          "skipped": false,
+          "ms": 1654,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "gift",
+          "scene": "giving",
+          "skipped": false,
+          "ms": 2254,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "recipe",
+          "scene": "giving-recipe",
+          "skipped": true,
+          "ms": 999,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "admit",
+          "scene": false,
+          "skipped": true,
+          "ms": 145,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "farewell",
+          "scene": "parting",
+          "skipped": false,
+          "ms": 2253,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "visit",
+          "scene": "reunion",
+          "skipped": false,
+          "ms": 2255,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "learn",
+          "scene": "learning-rite",
+          "skipped": true,
+          "ms": 983,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "visit",
+          "scene": "unposted",
+          "skipped": true,
+          "ms": 982,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "reed-note",
+          "skipped": true,
+          "ms": 416,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        },
+        {
+          "kind": "seal",
+          "scene": "reed-end",
+          "skipped": true,
+          "ms": 415,
+          "motion": [
+            2250,
+            1550,
+            460,
+            460,
+            550
+          ]
+        }
+      ],
+      "inputVersion": 20,
+      "inputFingerprint": "66ed3e200907267bb670aac70feb2683f1522365b4c12b5d03f1749e5e724bdb",
+      "webAudio": {
+        "AudioDestination": 1,
+        "Gain": 47,
+        "DynamicsCompressor": 1,
+        "Oscillator": 43,
+        "AudioBufferSource": 3,
+        "BiquadFilter": 3
+      },
+      "rubbing": {
+        "gesture": "touch swipe",
+        "initial": {
+          "visible": false,
+          "offset": 543,
+          "x": 247,
+          "y": 678,
+          "h": 567
+        },
+        "seen": {
+          "visible": true,
+          "offset": 0,
+          "x": 247,
+          "y": 678,
+          "h": 567
+        }
+      },
+      "rejectedByteIdentical": true,
+      "evidence": {
+        "fate": "destiny_year_walker",
+        "oldSword": "1:qingxuan:relic_cloud_sword",
+        "learned": 62,
+        "years": [
+          1,
+          1,
+          62
+        ],
+        "path": [
+          {
+            "life": 2,
+            "year": 62,
+            "id": "keep"
+          },
+          {
+            "life": 2,
+            "year": 62,
+            "id": "tea"
+          }
+        ]
+      },
+      "frames": 45,
+      "targets": 74,
+      "allCentersVisible": true,
+      "scopedMinWidth": 44,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "看信灯",
+        "见 1:qingxuan",
+        "收徒 1:qingxuan",
+        "teach",
+        "择 tech_qingyun_sword",
+        "交予 tech_qingyun_sword",
+        "略过 · teach",
+        "展开值夜来信",
+        "允他试一月",
+        "gift",
+        "择 relic_cloud_sword",
+        "交予 relic_cloud_sword",
+        "recipe",
+        "择 qi_gathering_pill",
+        "交予 qi_gathering_pill",
+        "略过 · recipe",
+        "读归鸿",
+        "回到徒弟身边",
+        "回到山门",
+        "见 1:asheng",
+        "收徒 1:asheng",
+        "略过 · admit",
+        "合卷",
+        "游历山门",
+        "轮回台",
+        "兵解重修",
+        "托付 · cave",
+        "托付 · sect",
+        "托付 · recipe",
+        "为阿生留剑",
+        "选流莹丝剑",
+        "临行托付",
+        "细看随身物",
+        "确认兵解重修",
+        "择命",
+        "应命",
+        "归山",
+        "看信灯",
+        "问故山剑式",
+        "反求收剑一式",
+        "略过 · learn",
+        "回山径",
+        "去接遗札",
+        "略过 · visit",
+        "合卷",
+        "长生录",
+        "前一世",
+        "翻至 people",
+        "翻至 objects",
+        "翻至 lands",
+        "再看传世物",
+        "旧人再见",
+        "由故人翻至重逢",
+        "回前世落印",
+        "长生印",
+        "download:seal",
+        "返回书中",
+        "后一世",
+        "天机",
+        "download:draft",
+        "导入 forbidden",
+        "导入 reed-letter",
+        "拆信",
+        "留灯",
+        "略过 · seal",
+        "拆下一封信",
+        "收下青灵草",
+        "略过 · seal",
+        "合卷",
+        "刷新后重翻",
+        "查看新写山河纪",
+        "再翻天机",
+        "download:draft-2",
+        "导入 reed-letter"
+      ],
+      "downloads": [
+        {
+          "format": "png",
+          "bytes": 1281471,
+          "sha256": "9818295316b9c129dbdfc6abcdba5a5e474a245c0c475ba529adb1a0b744f139"
+        },
+        {
+          "format": "json",
+          "bytes": 2635,
+          "sha256": "379ddfa0c8ce1adde249644dc1ac7e21064d7e50f769adb8857002d5002f4dfc"
+        },
+        {
+          "format": "json",
+          "bytes": 3227,
+          "sha256": "d69b7b58845309b065872f38f266b249c918813990619077d7e3bd04be53c527"
+        }
+      ]
+    },
+    {
+      "name": "phone-quiet",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reducedMotion": true,
+      "checks": [
+        [
+          "旧档化神、山门、楼层",
+          [
+            21,
+            "照溪门",
+            25
+          ]
+        ],
+        [
+          "旧档佩剑、淬铭与题名方",
+          true
+        ],
+        [
+          "旧档珍株及陈设",
+          true
+        ],
+        [
+          "未改写损坏备份",
+          true
+        ],
+        [
+          "减动无拦路过场 · admit",
+          true
+        ],
+        [
+          "减动无长动画 · admit",
+          []
+        ],
+        [
+          "未赠先合卷，进度原样",
+          true
+        ],
+        [
+          "刷新未送出，未替人作主",
+          true
+        ],
+        [
+          "减动无拦路过场 · gift",
+          true
+        ],
+        [
+          "减动无长动画 · gift",
+          []
+        ],
+        [
+          "已赠无第二个赠送入口",
+          true
+        ],
+        [
+          "新入门不追写三十年",
+          true
+        ],
+        [
+          "赠剑刷新不重放，合信未代答",
+          true
+        ],
+        [
+          "静音未发出振荡音",
+          {}
+        ]
+      ],
+      "rites": [],
+      "inputVersion": 21,
+      "inputFingerprint": "26c2e99c7ae746ff6d61c96a203912a61b6c66cd8dad523f449314e5137302ee",
+      "webAudio": {},
+      "frames": 6,
+      "targets": 13,
+      "allCentersVisible": true,
+      "scopedMinWidth": 52.89,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "看信灯",
+        "见 1:qingxuan",
+        "收徒 1:qingxuan",
+        "试着挑剑",
+        "试选折云霜锋",
+        "合卷",
+        "看信灯",
+        "重见清玄",
+        "gift",
+        "择 relic_cloud_sword",
+        "交予 relic_cloud_sword",
+        "读来信",
+        "合卷"
+      ]
+    },
+    {
+      "name": "phone-fresh",
+      "width": 390,
+      "height": 844,
+      "emulatedTouch": true,
+      "reducedMotion": false,
+      "checks": [
+        [
+          "首屏不催读",
+          true
+        ],
+        [
+          "空卷不补造人物旧事",
+          true
+        ]
+      ],
+      "rites": [],
+      "webAudio": {},
+      "frames": 2,
+      "targets": 1,
+      "allCentersVisible": true,
+      "scopedMinWidth": 44,
+      "scopedMinHeight": 44,
+      "maximumOverflowPx": 0,
+      "maximumDialogs": 1,
+      "outOfBoundsFocus": [],
+      "actions": [
+        "无前缘开卷"
+      ]
+    }
+  ],
+  "sha256": {
+    "desktop/lamp.jpg": "0f9e2e73a9f1adfed872701368a7c6b8445852f8838916041d5e07a366c1a3fe",
+    "desktop/candidate.jpg": "b8e590695ecb7082238782ab07d50795297a7bcb7769dc17d8d0875676f87557",
+    "desktop/letter.jpg": "d6ebef18ad2b3da0d568dd4bd3aa9585ff64922273b593b7fee1dc3a1d568187",
+    "desktop/seal-note.jpg": "3e1307fc5f552f6b48412fbefad20c9de10e99bfa685d115bb15d1802db2e32e",
+    "desktop/selection.jpg": "81ba61aa2d5100c90dab7591dde04afb7ba306c43746d21b57643a263efb63a5",
+    "desktop/giving.jpg": "b4aa12bc7d02dfb4395079cf386c3fc2d2ae9a865b48d4baec0d0a32e8a32383",
+    "desktop/recipe.jpg": "f7da1ab2f5c4b6e1bbeacbd19588fbeb5c37faab6dc3b996b83ea140c69d1ee1",
+    "desktop/reply.jpg": "aa3112d5d7a9d1d8c0e51999cf5737fb2eba9226d7fd00eff6b664ea7a75588b",
+    "desktop/arranged.jpg": "6885e255f888626ea3620b97317780fe44250fa1b4f76b9109c57de9542c7806",
+    "desktop/ready.jpg": "146e9dd6058105298c572eb82561f8e7161d9675350cc3818a55ec3a4d49a8b9",
+    "desktop/parting.jpg": "9f1f63e071843ca2a6b0f46f4ad135492a8e1cafe297f906d3511ee03f742457",
+    "desktop/reunion.jpg": "460cfe01e158e5e09dfe6a5dd35b9867fe7a0df9a24b59a48743c39743248427",
+    "desktop/sword.jpg": "4012473f76e8fa8bf9d684bd784f54be9c4e9556a26f884a47ce17ea78e5f2ff",
+    "desktop/unposted.jpg": "9920cc20ffeb5230d7638fb9fa87a195adaca2020f0f5f42fc2fb6ae5e3562e2",
+    "desktop/postscript.jpg": "6db1db264f25a6fb1dc02ebf81222538ccc0368cc6fc05416eacdb285c19ba8c",
+    "desktop/life1.jpg": "70a4bdce72860d572447d5317587034ec9f21339608d22483652c4e1b4e1750b",
+    "desktop/life2.jpg": "745aece73763821876deface0133fb1bced8c1cb872a35a47aceebcc5f0d3ccf",
+    "desktop/people.jpg": "17965430be2244ede0669bd5e25183d0fd75473453587df778ecae1cfd98f9cf",
+    "desktop/objects.jpg": "340ec7afc1f9a45bcb52e2c35bf2546223ea1111bb8ffe937545325bdc3565df",
+    "desktop/objects-sword.jpg": "243e84a9cd1c869d105d68cdf29b8a6b75e10637e5b13aecedc0a799c32298a3",
+    "desktop/lands.jpg": "b88ddfadf4777a9b26be8cc6b3bfc2039e1d5ed8f7ef5904aa5072faa5c15eda",
+    "desktop/portrait.jpg": "3b33e4f33b9d909a00b362cd1f37cf4b58cdc54cf162056d1df552da62fe1ff2",
+    "desktop/refused.jpg": "4728371c0c18a783b5a07d0854b26ee3adad7c70a183e54e147e5e647118639a",
+    "desktop/installed.jpg": "758be271974dd959f38f1e83b2ef73ba6d9c32ca7954ce0ed98a08fc6b8fec93",
+    "desktop/reed2.jpg": "234b4b7ea45f4b7ca0f49a1652540147af52761f74d90725ce6ed35165a7cf1a",
+    "desktop/river.jpg": "ee4ce89881c39f49e32bbbecc1472b29b0d0d18c39263ffff5f59d81c174aab5",
+    "seal.png": "9818295316b9c129dbdfc6abcdba5a5e474a245c0c475ba529adb1a0b744f139",
+    "phone/lamp.jpg": "1df9ca561afd44b4012221f32d67536ce3a00f7cf54087c006309713d65d3627",
+    "phone/candidate.jpg": "8fc8e4e4195369b95ba92dbbff8b2a5d67abce43f349eb4bac9e9d8e8944bbb8",
+    "phone/letter.jpg": "ac93b20b259624b2e423039318a6b84ebc56f7ba171af1c942f038df177ed116",
+    "phone/seal-note.jpg": "cc784c0c11d3a2b0cfaad4a9f1958d228d9cd296dae0584cb0cde8a2eb316629",
+    "phone/selection.jpg": "75708f210f7a2a3c4c6cc502a5e01e0a13d66f403d125d905e5dadfbe79d66ec",
+    "phone/giving.jpg": "3a0e8b8b3c5bfe4a5dec65560e999f1517499e5c8aaababe2c04ce72554c5c1b",
+    "phone/recipe.jpg": "f79d4b2e491af77d962ebeed1865732be9364de8b89a424596d88c2617a81219",
+    "phone/reply.jpg": "71dfa1495141ded1018fee2258dfd91a9ae4df3d11d553ed9d489886a5644790",
+    "phone/arranged.jpg": "108271e985d039b6f5e5fd29eba52bbced3c77d5961001686e08d0d46b019d38",
+    "phone/ready.jpg": "ee637e8e5bbb558c77b5706776688c15bb33d79ef6232ac3bfcddcd85caa8011",
+    "phone/parting.jpg": "a61e19a415d879115e619750d1fad79be0b21e8bb1ae2e7740ac277a7fe73a13",
+    "phone/reunion.jpg": "fc9a3f1fdec28f6d0a10d409dae929a425936ca7f43aeba10ddef8572ae27349",
+    "phone/sword.jpg": "bf622e955272a32f9faacc0e8d208fc97ff0babba16feb58f4938d16d3a94ac8",
+    "phone/unposted.jpg": "9e939de84d18be75f6040e26b3c1ce18d48c0d663443ad3855385bbfa57b56fa",
+    "phone/postscript.jpg": "4c4f4f2a0704554829f4703c8e6616c980c6c70f183077f4a1fa2b4d88d48fb4",
+    "phone/life1.jpg": "178a5b5c2a641349f1cbe6f08f44611dabc33f377445c9a1575e30a5bf65db09",
+    "phone/life2.jpg": "8848e755343a464bec4ae813e05faec59015d44e0b4d4c7c87a67809d9d257f0",
+    "phone/people.jpg": "ad777626085c5d22d22318d025dfd55ce7998ba57c7c8416780ae638f8c363f3",
+    "phone/objects.jpg": "e162456def312d614759c6bc89ec60e3a6769acff251620edbc6d99d97c51ae9",
+    "phone/objects-sword.jpg": "d9199ba465e8e95a7b0d48b90fd5b74ca0e8cfb2883c6b49f72ce92c1e940863",
+    "phone/lands.jpg": "28017947b09ee80ced6eb7e2e840ba2cb15f9254fc3ec1c9b7c51312fdf61361",
+    "phone/portrait.jpg": "0049ed973d2173dd5d81ca1a730a18b51de2c422817f4266bb09d0a9cbf9765f",
+    "phone/refused.jpg": "40b8b177354593dec4322cbb09e17ef50b99e6fc5ec7f3a622e5b2152ba30330",
+    "phone/installed.jpg": "69dde8637c21fcf8beb1f096e580ca93fbbeed5a1b2e0a6dd589e884720dc7ca",
+    "phone/reed2.jpg": "9f1273bdba675e589b65dc500c0457a65288bd2b57b7fa4b5483e89be9a2237d",
+    "phone/river.jpg": "7f1d0b9037a79ade6aac9c19b8a8514fe4ec5621d87e93ac6c8b7acabf8cbec1"
+  }
+}
