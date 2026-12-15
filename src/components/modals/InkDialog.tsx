@@ -12,6 +12,7 @@ interface InkDialogProps {
 
 export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: InkDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pressedShade = useRef(false);
   const titleId = useId();
 
   useLayoutEffect(() => {
@@ -37,13 +38,21 @@ export function InkDialog({ title, eyebrow, onClose, sheetId, wide, children }: 
         event.preventDefault();
         onClose?.();
       }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose?.(); }}
+      onPointerDown={event => {
+        pressedShade.current = event.target === event.currentTarget && event.button === 0;
+      }}
+      onPointerCancel={() => { pressedShade.current = false; }}
+      onClick={event => {
+        // Dragging or selecting text out of the paper isn't a backdrop tap.
+        if (pressedShade.current && event.target === event.currentTarget) onClose?.();
+        pressedShade.current = false;
+      }}
     >
       <div className="ink-dialog-content">
         <header className="ink-dialog-heading">
           {eyebrow && <p>{eyebrow}</p>}
           <h2 id={titleId}>{title}</h2>
-          {onClose && <button className="ink-close" onClick={onClose} aria-label="关闭弹窗">×</button>}
+          {onClose && <button type="button" className="ink-close" onClick={onClose} aria-label="关闭弹窗">×</button>}
         </header>
         <div className="ink-dialog-scroll" data-local-scroll>{children}</div>
       </div>

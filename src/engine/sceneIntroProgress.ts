@@ -1,4 +1,4 @@
-import { isSceneIntroId } from '../data/lore';
+import { isSceneIntroId } from '../data/systems';
 import type { GameState, SceneIntroId } from '../types/game';
 
 export function firstSceneIntro(state: Pick<GameState, 'activeTab' | 'sceneIntrosSeen'>): SceneIntroId | null {

@@ -24,7 +24,7 @@ import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost }
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
 import { cultivationGoal } from '../../engine/attentionEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
 import { CombatLedger } from '../layout/CombatLedger';

@@ -268,6 +268,7 @@ export class CombatEngine {
   private player: Vec2 = { x: ARENA_WIDTH / 2, y: ARENA_HEIGHT / 2 };
   private playerTrail: (Vec2 & { facing: number; life: number })[] = [];
   private cursorTarget: Vec2 | null = null;
+  private analog: Vec2 | null = null;
   private autoTarget: Vec2 | null = null;
   private autoPlanTimer = 0;
   private playerHp = 120;
@@ -492,7 +493,7 @@ export class CombatEngine {
     this.enemyShots.length = 0;
     this.autoTarget = null;
     this.autoPlanTimer = 0;
-    this.cursorTarget = null;
+    this.setCursorTarget(null);
     this.projectiles = [];
     this.telegraphs = [];
     this.effects = [];
@@ -571,20 +572,40 @@ export class CombatEngine {
 
   public setSuspended(suspended: boolean): void {
     this.suspended = suspended;
-    if (suspended) this.cursorTarget = null;
+    if (suspended) this.setCursorTarget(null);
   }
 
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
-    this.cursorTarget = null;
+    this.setCursorTarget(null);
     this.autoPlanTimer = 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
     this.emitHud();
   }
 
+  /** The projected body, normalized to the current canvas, never a mutable reference. */
+  public get playerInView(): Vec2 {
+    const { x, y } = this.view.project(this.player);
+    return { x: x / this.view.width, y: y / this.view.height };
+  }
+
   public setCursorTarget(pos: Vec2 | null): void {
+    this.analog = null;
     if (pos && this.controlMode === 'manual_kite') this.lastManualSteer = this.formTime;
     this.cursorTarget = pos;
+  }
+
+  /** Unlike a mouse target, a held thumb is a direction with variable throw.
+   * Keep the original combat speed, acceleration, limits and keyboard steering. */
+  public steerStick(horizontal: number, vertical: number): void {
+    const length = Math.hypot(horizontal, vertical);
+    this.setCursorTarget(null);
+    if (!Number.isFinite(length) || !length || this.controlMode !== 'manual_kite' || !this.isFighting()) return;
+    const norm = Math.max(1, length);
+    this.analog = this.view.portrait
+      ? { x: vertical / norm, y: -horizontal / norm }
+      : { x: horizontal / norm, y: vertical / norm };
+    this.lastManualSteer = this.formTime;
   }
 
   public steerFromView(horizontal: number, vertical: number): void {
@@ -997,7 +1018,7 @@ export class CombatEngine {
 
   private update(dt: number): void {
     if (!this.isFighting()) return;
-    if (this.cursorTarget) this.markBossInput();
+    if (this.cursorTarget || this.analog) this.markBossInput();
     const stats = this.getEffectiveCombatStats();
     const seals = stats.singularities;
     if (seals && (seals.goldRain || seals.elders.length) && (this.sealPulseTimer -= dt) <= 0) {
@@ -1457,10 +1478,12 @@ export class CombatEngine {
     const dy = (target?.y ?? this.player.y) - this.player.y;
     const scale = Math.min(moveSpeed / (Math.hypot(dx, dy) || 1), 12);
     const damping = 1 - Math.exp(-15 * dt);
-    this.velocity.x += (dx * scale - this.velocity.x) * damping;
-    this.velocity.y += (dy * scale - this.velocity.y) * damping;
+    const vx = this.analog ? this.analog.x * moveSpeed : dx * scale;
+    const vy = this.analog ? this.analog.y * moveSpeed : dy * scale;
+    this.velocity.x += (vx - this.velocity.x) * damping;
+    this.velocity.y += (vy - this.velocity.y) * damping;
     prune(this.playerTrail, (point) => (point.life -= dt) > 0);
-    if (Math.hypot(this.velocity.x, this.velocity.y) < 12) return;
+    if (!this.analog && Math.hypot(this.velocity.x, this.velocity.y) < 12) return;
     const last = this.playerTrail.at(-1);
     if (!this.reducedMotion && (!last || distanceSquared(last.x, last.y, this.player.x, this.player.y) > 49)) {
       this.playerTrail.push({ ...this.player, facing: this.facing, life: 0.28 });

@@ -15,11 +15,12 @@ import type { CombatLoot } from '../types/combat';
 import type { GameState } from '../types/game';
 import { makeLog } from '../utils/gameLog';
 import { seededRandom } from '../utils/random';
+import type { SaveStatus } from './saveSession';
 import type { GameActions } from './useGameStore';
 
 export interface TowerActions {
   setPlan: (plan: TowerPlan) => void;
-  beginInk: (plan: TowerPlan, floor: number) => InkSetup | null;
+  beginInk: (plan: TowerPlan, floor: number, entry?: 'chosen' | 'carry' | 'flow') => InkSetup | null;
   launchInk: (setup: InkSetup) => boolean;
   leaveInk: (setup: InkSetup) => void;
   settleInk: (setup: InkSetup, result: InkResult) => boolean;
@@ -29,7 +30,7 @@ export interface TowerActions {
   observeClue: (clue: TowerClue) => boolean;
 }
 
-type Session = GameState & GameActions & { saveEpoch: number };
+type Session = GameState & GameActions & { saveEpoch: number; saveStatus: SaveStatus };
 type Progress = (state: GameState, floor: number, loot: CombatLoot, manual: boolean) => Partial<GameState>;
 type Boss = (state: GameState, floor: number, manual: boolean, doubleBreak: boolean) => Partial<GameState> | undefined;
 type Issued = {
@@ -37,12 +38,18 @@ type Issued = {
   setup: InkSetup;
   original: string;
   medicine: string;
+  entry: 'chosen' | 'carry' | 'flow';
   dropRate: number;
   launched: boolean;
 };
 
 const planOf = ({ form, stance, auto }: TowerPlan): TowerPlan => ({ form, stance, auto });
 const remember = (list: number[], floor: number) => list.includes(floor) ? list : [...list, floor];
+
+// Moving through the fog is not consent to take another dose. Empty slots
+// for this one encounter, both at preview and launch, without changing the kit.
+const outfit = (state: GameState, entry: Issued['entry']): GameState =>
+  entry === 'flow' ? { ...state, battlePillSlots: [null, null] } : state;
 
 /** The same old orb model without a second roll when repainting the reward screen. */
 function spoils(state: GameState, setup: InkSetup, dropRate: number): CombatLoot {
@@ -98,14 +105,16 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       commit({ towerInk: { ...get().towerInk, ...planOf(plan) } });
     },
 
-    beginInk: (plan, floor) => {
-      const state = get();
+    beginInk: (plan, floor, entry = 'chosen') => {
+      const session = get();
+      if (session.saveStatus !== 'ready') return null;
+      const state = outfit(session, entry);
       if (current() || isBattleActive() || !isTowerPlan(plan) || !openInkFloor(state, floor) ||
         state.tribulation || state.ascensionTrial || state.refiningTrial) return null;
       const stats = computeDerivedStats(state);
       const setup = makeInkSetup(state, plan, floor, stats);
       const { used, spent } = inkMedicine(state, floor);
-      issued = { setup, epoch: state.saveEpoch, dropRate: stats.dropRateMultiplier,
+      issued = { setup, epoch: session.saveEpoch, entry, dropRate: stats.dropRateMultiplier,
         original: JSON.stringify(setup), medicine: JSON.stringify([used, spent]), launched: false };
       return setup;
     },
@@ -114,13 +123,21 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const ticket = current();
       if (!ticket || ticket.setup !== setup || ticket.launched || ticket.original !== JSON.stringify(setup)) return false;
       const state = get();
-      const { pills, spent, used } = inkMedicine(state, setup.floor);
+      if (state.saveStatus !== 'ready') return false;
+      const { pills, spent, used } = inkMedicine(outfit(state, ticket.entry), setup.floor);
       if (!openInkFloor(state, setup.floor) || ticket.medicine !== JSON.stringify([used, spent])) return false;
       ticket.launched = true;
-      const towerInk = { ...state.towerInk, ...planOf(setup), started: true, bouts: state.towerInk.bouts + 1 };
-      return commit({ towerInk, ...(spent.length ? {
+      // A nudge on the stick takes over this journey, not future visits.
+      const auto = ticket.entry === 'chosen' ? setup.auto : state.towerInk.auto;
+      const towerInk = { ...state.towerInk, ...planOf(setup), auto, started: true, bouts: state.towerInk.bouts + 1 };
+      commit({ towerInk, ...(spent.length ? {
         pills, logs: [makeLog('alchemy', '入塔服下' + spent.map((id) => PILL_MAP[id].name).join('、') + '。'), ...state.logs].slice(0, 40),
       } : {}) });
+      if (get().saveStatus === 'ready') return true;
+      // A competing tab or a full disk stopped the opening. Nothing fought yet.
+      issued = null;
+      set({ towerInk: state.towerInk, pills: state.pills, logs: state.logs });
+      return false;
     },
 
     leaveInk: (setup) => {
@@ -147,7 +164,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const king = won && setup.enemy.boss ? boss(state, floor, manual, verified.doubleBreak === true) : undefined;
       const clear = won && frontier ? progress({ ...state, ...king }, floor, spoils(state, setup, ticket.dropRate), manual) : {};
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
-      set({ ...king, ...clear, towerInk, ...(manual && setup.intentStacks ? {
+      set({ ...king, ...clear, towerInk, ...(won ? { towerStartWave: null } : {}), ...(manual && setup.intentStacks ? {
         bossBreakStacks: Math.max(0, state.bossBreakStacks - setup.intentStacks),
       } : {}) });
       if (verified.lastHit) {

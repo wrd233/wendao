@@ -1,7 +1,7 @@
 import { INSCRIPTION_MAP, REFINING_TIER_MAP } from '../../data/refining';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { refiningCosts } from '../../engine/refiningEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { InkDialog } from './InkDialog';
 import { LightningRitual } from './LightningRitual';
 

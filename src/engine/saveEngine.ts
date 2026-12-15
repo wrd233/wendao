@@ -22,7 +22,7 @@ import { emptySectLegacySupplies } from './sectLegacyEngine';
 import { DISCIPLE_TRAITS, SECT_FIELD_SUPPLY, SECT_STELE_LIMIT, SPIRIT_ROOTS, VEIN_MAP } from '../data/sect';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../data/relicsAndTechniques';
 
-export const SAVE_KEY = 'wendao_changsheng_save_v1';
+export { SAVE_KEY } from '../saveKey';
 export const SCHEMA_VERSION = 21;
 
 export { makeLog };

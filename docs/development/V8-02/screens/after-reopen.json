@@ -1,0 +1,47 @@
+{
+  "scope": "独立临时 Chromium 配置，直点塔门、无引导奖励。第三层未结束时关闭 Chromium，使用同一临时配置开启新进程。不是同标签刷新。",
+  "tree": "308d64d41241b6adc3fc550a13c0e7485bd42ec2",
+  "index": "d6371cf3a02c802496d23c2185ae44952ba2b74194fa8a3213a3e7c319688136",
+  "chrome": "158.0.8127.0",
+  "playwright": "1.62.1",
+  "outgoing": {
+    "state": {
+      "best": 2,
+      "reward": 0,
+      "stones": 159,
+      "herbs": {
+        "green_spirit_grass": 8,
+        "corrosive_vine": 2
+      },
+      "pills": {},
+      "quest": {},
+      "conquered": [
+        1,
+        2
+      ],
+      "bouts": 3
+    },
+    "tick": 72
+  },
+  "closedAt": "2026-12-15T11:26:26.300Z",
+  "restored": {
+    "state": {
+      "best": 2,
+      "reward": 0,
+      "stones": 159,
+      "herbs": {
+        "green_spirit_grass": 8,
+        "corrosive_vine": 2
+      },
+      "pills": {},
+      "quest": {},
+      "conquered": [
+        1,
+        2
+      ],
+      "bouts": 3
+    },
+    "label": "登第 3 层",
+    "reopenedAt": "2026-12-15T11:26:27.379Z"
+  }
+}

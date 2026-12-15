@@ -1,6 +1,6 @@
 import { REALMS } from '../../data/realms';
 import { spiritGuardCost } from '../../engine/tribulationEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { LightningRitual } from './LightningRitual';
 import { InkDialog } from './InkDialog';
 

@@ -1,0 +1,3062 @@
+{
+  "phase": "before",
+  "tree": "eec2acdbcd8c36a5e38bb29343e0febb7053e666",
+  "started": "2026-12-15T10:46:56.350Z",
+  "index": "bd1c0a52771cd9c30c21e6bf5e1f275e9dd3c90540747369a90f05ed83ee3203",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "errors": [],
+  "warnings": [],
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "actions": [
+        {
+          "ms": 711,
+          "name": "新档",
+          "reduced": false
+        },
+        {
+          "ms": 1671,
+          "name": "吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8",
+          "device": "touch"
+        },
+        {
+          "ms": 1992,
+          "name": "冲开灵海穴 · 38/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 2427,
+          "name": "冲开灵海穴 · 52/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 2710,
+          "name": "冲开灵海穴 · 65/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 3028,
+          "name": "冲开灵海穴 · 78/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 3341,
+          "name": "冲开灵海穴 · 90/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 3656,
+          "name": "冲开灵海穴 · 104/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 4073,
+          "name": "冲开灵海穴 · 117/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 4393,
+          "name": "冲开灵海穴 · 130/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "touch"
+        },
+        {
+          "ms": 4942,
+          "name": "冲开灵海穴 · 140/140 灵气已足 · 去冲穴",
+          "device": "touch"
+        },
+        {
+          "ms": 5612,
+          "name": "灵海穴 需 140 灵气",
+          "device": "touch"
+        },
+        {
+          "ms": 5798,
+          "name": "闯塔",
+          "device": "touch"
+        },
+        {
+          "ms": 7159,
+          "name": "斩岳",
+          "device": "touch"
+        },
+        {
+          "ms": 7283,
+          "name": "甲 分潮 横扫开路，重劈收势",
+          "device": "touch"
+        },
+        {
+          "ms": 7542,
+          "name": "进入锁妖塔",
+          "device": "touch"
+        },
+        {
+          "ms": 12686,
+          "name": "旧版小结",
+          "floor": 1,
+          "outcome": "win",
+          "remainingHp": "147.01",
+          "remainingEnemyHp": "0",
+          "ticks": "504"
+        },
+        {
+          "ms": 13492,
+          "name": "续战 · 第 2 层",
+          "device": "touch"
+        },
+        {
+          "ms": 16685,
+          "name": "旧版小结",
+          "floor": 2,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "348"
+        },
+        {
+          "ms": 16959,
+          "name": "续战 · 第 3 层",
+          "device": "touch"
+        },
+        {
+          "ms": 23435,
+          "name": "旧版小结",
+          "floor": 3,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "744"
+        },
+        {
+          "ms": 23712,
+          "name": "续战 · 第 4 层",
+          "device": "touch"
+        },
+        {
+          "ms": 29168,
+          "name": "旧版小结",
+          "floor": 4,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "624"
+        },
+        {
+          "ms": 29466,
+          "name": "续战 · 第 5 层",
+          "device": "touch"
+        },
+        {
+          "ms": 2533.3,
+          "name": "五层 · 帧距",
+          "first": 247,
+          "last": 551,
+          "logicHz": 120,
+          "raf": {
+            "count": 145,
+            "hz": 57.2,
+            "median": 16.7,
+            "p95": 16.7
+          },
+          "ticks": {
+            "count": 145,
+            "hz": 57.2,
+            "median": 16.7,
+            "p95": 16.7
+          }
+        },
+        {
+          "ms": 40286,
+          "name": "旧版小结",
+          "floor": 5,
+          "outcome": "win",
+          "remainingHp": "93.7611",
+          "remainingEnemyHp": "0",
+          "ticks": "1272"
+        },
+        {
+          "ms": 41172,
+          "name": "回塔前",
+          "device": "touch"
+        },
+        {
+          "ms": 41355,
+          "name": "幻境",
+          "device": "touch"
+        },
+        {
+          "ms": 42001,
+          "name": "摇签入梦",
+          "device": "touch"
+        },
+        {
+          "ms": 42538,
+          "name": "通用 · 凡品 寻宝照夜 战利品倍率 ×1.45，剑伤 ×1.12。",
+          "device": "touch"
+        },
+        {
+          "ms": 42668,
+          "name": "幻境直接拖动战场",
+          "x": 195,
+          "y": 484.946875
+        }
+      ],
+      "screens": [
+        {
+          "ms": 1461,
+          "file": "before-phone-mountain.jpg",
+          "sha256": "2b1f54a6a30864c88c43ec713ae183e9a124110ed325092c05453db587499279",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "打开道体玉简，当前 炼气初期",
+              "x": 61,
+              "y": 28,
+              "w": 97.34,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看词条：灵气",
+              "x": 34,
+              "y": 70,
+              "w": 25.25,
+              "h": 19.11,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "灵石 · 查看来源与用途",
+              "x": 121,
+              "y": 70,
+              "w": 29.19,
+              "h": 18.11,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "岁月凝露 3 滴",
+              "x": 163,
+              "y": 70,
+              "w": 43.78,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "玉简传书",
+              "x": 318,
+              "y": 28,
+              "w": 36,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "存档与设置",
+              "x": 360,
+              "y": 28,
+              "w": 36,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "破境条件 0/2 灵气还差125",
+              "x": 195,
+              "y": 509,
+              "w": 152.67,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "吐纳引气，增加 10 灵气，气海 11%",
+              "x": 195,
+              "y": 380,
+              "w": 222.3,
+              "h": 194.5,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "经脉气海",
+              "x": 51,
+              "y": 253,
+              "w": 81.89,
+              "h": 88.38,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "锁妖塔",
+              "x": 339,
+              "y": 270,
+              "w": 59.3,
+              "h": 74.08,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8",
+              "x": 195,
+              "y": 696,
+              "w": 203.14,
+              "h": 60.75,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "游历山门",
+              "x": 328,
+              "y": 753,
+              "w": 101,
+              "h": 38,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "行囊",
+              "x": 69,
+              "y": 816,
+              "w": 125.06,
+              "h": 56,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "锁妖塔",
+              "x": 194,
+              "y": 816,
+              "w": 126.08,
+              "h": 56,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "仙途录",
+              "x": 321,
+              "y": 816,
+              "w": 126.08,
+              "h": 56,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "道 炼气初期 灵气 24 +7.5/s 75 3 破境 0/2 · 灵气还差125 吐纳引气 11% 归山以来 · 灵气净增 4.6 经脉气海 锁妖塔 吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8 游历山门 行囊 锁妖塔 仙途录",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 6974,
+          "file": "before-phone-gate.jpg",
+          "sha256": "d5a85bbbca30121a7275a7cbb7e12e98ee9e7e092d5053803c080955b24dacac",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "关闭引路条",
+              "x": 353,
+              "y": 83,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 59,
+              "y": 139,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖",
+              "x": 150,
+              "y": 139,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "探幽",
+              "x": 240,
+              "y": 139,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "幻境",
+              "x": 331,
+              "y": 139,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "查看塔图 · 青林",
+              "x": 39,
+              "y": 249,
+              "w": 48.3,
+              "h": 113.31,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "第 1 层",
+              "x": 353,
+              "y": 236,
+              "w": 44,
+              "h": 87.44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "御剑",
+              "x": 54,
+              "y": 623,
+              "w": 66.66,
+              "h": 75.5,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "斩岳",
+              "x": 124,
+              "y": 623,
+              "w": 66.67,
+              "h": 75.5,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "引雷",
+              "x": 195,
+              "y": 623,
+              "w": 66.66,
+              "h": 75.5,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "千蛊",
+              "x": 266,
+              "y": 623,
+              "w": 66.67,
+              "h": 75.5,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "星轨",
+              "x": 336,
+              "y": 623,
+              "w": 66.67,
+              "h": 75.5,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "甲 照水 去重回轻，穿阵先伤",
+              "x": 105,
+              "y": 698,
+              "w": 169.47,
+              "h": 55.39,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "乙 迟归 回锋蓄力，趁隙重创",
+              "x": 285,
+              "y": 698,
+              "w": 169.47,
+              "h": 55.39,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 65,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "进入锁妖塔",
+              "x": 195,
+              "y": 760,
+              "w": 145.86,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "备战",
+              "x": 325,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 163,
+              "y": 817,
+              "w": 72.06,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "塔图",
+              "x": 234,
+              "y": 817,
+              "w": 59.06,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "text": "归山 锁妖塔 初登 ? 闯过第 2 层 登塔 镇妖 探幽 幻境 青林 前路 第 1 层 青林群妖 林叶向内合成半圈 · 青冥外域 御剑 斩岳 引雷 千蛊 星轨 甲 照水 去重回轻，穿阵先伤 乙 迟归 回锋蓄力，趁隙重创 神识托管 进入锁妖塔 备战 镇妖碑 塔图 冲开第一处穴位 · 已得灵石 ×10 闯过第 2 层",
+          "duel": {},
+          "focus": "tower-enter"
+        },
+        {
+          "ms": 8553,
+          "file": "before-phone-early.jpg",
+          "sha256": "6e001b2435b7c4611f49e53f3c84c42280a701a1665f2cbc59beae7b921b88bf",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 195,
+              "y": 84,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 54,
+              "y": 792,
+              "w": 75.13,
+              "h": 75.13,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 233,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 328,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 156,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 219,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 283,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 346,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            7,
+            58,
+            376,
+            781
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 150 青林群妖 164 神识御战 · 移步便亲控 移 神识托管 留住神通 极闪 化解 5.1 收山 75% 神通",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "61",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "163.2379",
+            "charge": "76",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 9530,
+          "file": "before-phone-battle.jpg",
+          "sha256": "81fce5a566804d860a71a1b393f3453d2706d44e1bac74e1beb3c5d18c4624e3",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 195,
+              "y": 84,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 54,
+              "y": 792,
+              "w": 75.13,
+              "h": 75.13,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 233,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 328,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 156,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 219,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 283,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 346,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            7,
+            58,
+            376,
+            781
+          ],
+          "text": "归山 锁妖塔 第 1 层 ? 自身 150 青林群妖 138 神识御战 · 移步便亲控 移 神识托管 留住神通 极闪 化解 4.3 收山 83% 神通",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "155",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "137.50900000000001",
+            "charge": "83",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 13159,
+          "file": "before-phone-passing.jpg",
+          "sha256": "9f3c074485c2293b453277c2f8c9f007aff7d5251644d759ac5986ef1db5bc1d",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 59,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "镇妖",
+              "x": 150,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "探幽",
+              "x": 240,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "幻境",
+              "x": 331,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "回塔前",
+              "x": 65,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "续战 · 第 2 层",
+              "x": 195,
+              "y": 760,
+              "w": 145.86,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "原敌试招",
+              "x": 325,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 135,
+              "y": 817,
+              "w": 50.5,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "拓印 1 层",
+              "x": 198,
+              "y": 817,
+              "w": 65,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "调装",
+              "x": 258,
+              "y": 817,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "归山 锁妖塔 已破 1 层 ? 登塔 镇妖 探幽 幻境 第 1 层 · 青林群妖 长风破关 斩岳 · 分潮 4.2 息 余血 148 神识御战，此关已破。 灵石 +36 青灵草 +3 回塔前 续战 · 第 2 层 原敌试招 镇妖碑 拓印 1 层 调装",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 31419,
+          "file": "before-phone-boss.jpg",
+          "sha256": "ad0aa847dbf7333232e61e1644046ecb8a4b3263470683fc154bfffc14744ba0",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 195,
+              "y": 84,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 54,
+              "y": 792,
+              "w": 75.13,
+              "h": 75.13,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 233,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 328,
+              "y": 740,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 156,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 219,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 283,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 346,
+              "y": 792,
+              "w": 56.34,
+              "h": 56.34,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            7,
+            58,
+            376,
+            781
+          ],
+          "text": "归山 锁妖塔 第 5 层 ? 自身 150 玄鳞妖蟒 643 破阵冲锋 · 白尖将至 移 神识托管 留住神通 极闪 化解 3.7 收山 89% 神通",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "232",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "74",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "642.2198",
+            "charge": "90",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 41054,
+          "file": "before-phone-summit.jpg",
+          "sha256": "744dc569951e539e2d875211f6e6c6b4f60c2299be2b940e30c4aa2cd29b58eb",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 59,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "镇妖",
+              "x": 150,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "探幽 新",
+              "x": 240,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "幻境",
+              "x": 331,
+              "y": 81,
+              "w": 82.63,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "潭心有异光 · 去探幽",
+              "x": 195,
+              "y": 686,
+              "w": 192.2,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "回塔前",
+              "x": 65,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "续战 · 第 6 层",
+              "x": 195,
+              "y": 760,
+              "w": 145.86,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "原敌试招",
+              "x": 325,
+              "y": 760,
+              "w": 101.28,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 135,
+              "y": 817,
+              "w": 50.5,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "拓印 5 层",
+              "x": 198,
+              "y": 817,
+              "w": 65,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "调装",
+              "x": 258,
+              "y": 817,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "归山 锁妖塔 已破 5 层 ? 登塔 镇妖 探幽 新 幻境 第 5 层 · 玄鳞妖蟒 长风破关 斩岳 · 分潮 10.6 息 余血 94 化去锋芒，回敬 2 击。 灵石 +80 青灵草 +1 玄铁重刀 潭心有异光 · 去探幽 回塔前 续战 · 第 6 层 原敌试招 镇妖碑 拓印 5 层 调装",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 43396,
+          "file": "before-phone-dream.jpg",
+          "sha256": "b66d09c9a7d7197baed192e3c69b87d39d023a056dbe93d1856a3d05b1c79fa4",
+          "width": 390,
+          "height": 844,
+          "scrollWidth": 390,
+          "scrollHeight": 844,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 39,
+              "y": 29,
+              "w": 63.55,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看幻境试炼玩法速查",
+              "x": 360,
+              "y": 29,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "收招",
+              "x": 72,
+              "y": 813,
+              "w": 49.75,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "梦签 1",
+              "x": 133,
+              "y": 813,
+              "w": 60.55,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "交给神识",
+              "x": 207,
+              "y": 813,
+              "w": 75.75,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            7,
+            109,
+            376,
+            626
+          ],
+          "text": "归山 幻境试炼 ? 第 1 层 斩妖 0 · 寻宝照夜 气血 150/150 拖动走位 · 蓄满后点神通 收招 梦签 1 交给神识 神通 50%",
+          "duel": {},
+          "focus": "CANVAS"
+        }
+      ],
+      "saves": [
+        {
+          "ms": 744,
+          "reason": "仙山",
+          "schemaVersion": 21,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "stones": 75,
+          "herbs": {
+            "green_spirit_grass": 4,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {},
+          "form": "sword",
+          "stance": "A",
+          "auto": true,
+          "conquered": [],
+          "bouts": 0,
+          "seen": [],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 7003,
+          "reason": "开穴入塔",
+          "schemaVersion": 21,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "stones": 93,
+          "herbs": {
+            "green_spirit_grass": 4,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed"
+          },
+          "form": "sword",
+          "stance": "A",
+          "auto": true,
+          "conquered": [],
+          "bouts": 0,
+          "seen": [],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 12715,
+          "reason": "旧版第 1 层",
+          "schemaVersion": 21,
+          "best": 1,
+          "peak": 1,
+          "reward": 0,
+          "stones": 129,
+          "herbs": {
+            "green_spirit_grass": 7,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1
+          ],
+          "bouts": 1,
+          "seen": [
+            1
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 16704,
+          "reason": "旧版第 2 层",
+          "schemaVersion": 21,
+          "best": 2,
+          "peak": 2,
+          "reward": 0,
+          "stones": 193,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2
+          ],
+          "bouts": 2,
+          "seen": [
+            1,
+            2
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 23465,
+          "reason": "旧版第 3 层",
+          "schemaVersion": 21,
+          "best": 3,
+          "peak": 3,
+          "reward": 0,
+          "stones": 253,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3
+          ],
+          "bouts": 3,
+          "seen": [
+            1,
+            2,
+            3
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 29202,
+          "reason": "旧版第 4 层",
+          "schemaVersion": 21,
+          "best": 4,
+          "peak": 4,
+          "reward": 0,
+          "stones": 325,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "bouts": 4,
+          "seen": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 40351,
+          "reason": "旧版第 5 层",
+          "schemaVersion": 21,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "stones": 405,
+          "herbs": {
+            "green_spirit_grass": 9,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bouts": 5,
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        }
+      ],
+      "checks": [
+        "新角色，无爬塔进度",
+        "闯塔引导聚焦真实入口",
+        "吐纳与灵海穴均已领赏",
+        "塔前已选 blade/A · 神识",
+        "旧版第 1 层结束即销毁战场",
+        "旧版第 2 层结束即销毁战场",
+        "旧版第 3 层结束即销毁战场",
+        "旧版第 4 层结束即销毁战场",
+        "五层连续观测 2.5 秒",
+        "旧版第 5 层结束即销毁战场",
+        "幻境三签"
+      ]
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "actions": [
+        {
+          "ms": 44236,
+          "name": "新档",
+          "reduced": false
+        },
+        {
+          "ms": 46047,
+          "name": "吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8",
+          "device": "mouse"
+        },
+        {
+          "ms": 46290,
+          "name": "冲开灵海穴 · 44/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 46552,
+          "name": "冲开灵海穴 · 57/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 46895,
+          "name": "冲开灵海穴 · 70/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 47160,
+          "name": "冲开灵海穴 · 83/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 47873,
+          "name": "冲开灵海穴 · 99/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 48158,
+          "name": "冲开灵海穴 · 111/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 48417,
+          "name": "冲开灵海穴 · 124/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 48768,
+          "name": "冲开灵海穴 · 137/140 吐纳 +10 · 冲穴后自动聚气更快",
+          "device": "mouse"
+        },
+        {
+          "ms": 49073,
+          "name": "冲开灵海穴 · 140/140 灵气已足 · 去冲穴",
+          "device": "mouse"
+        },
+        {
+          "ms": 49523,
+          "name": "灵海穴 需 140 灵气",
+          "device": "mouse"
+        },
+        {
+          "ms": 49729,
+          "name": "闯塔",
+          "device": "mouse"
+        },
+        {
+          "ms": 51793,
+          "name": "斩岳",
+          "device": "mouse"
+        },
+        {
+          "ms": 51904,
+          "name": "甲 分潮 横扫开路，重劈收势",
+          "device": "mouse"
+        },
+        {
+          "ms": 52245,
+          "name": "进入锁妖塔",
+          "device": "mouse"
+        },
+        {
+          "ms": 57487,
+          "name": "旧版小结",
+          "floor": 1,
+          "outcome": "win",
+          "remainingHp": "147.01",
+          "remainingEnemyHp": "0",
+          "ticks": "504"
+        },
+        {
+          "ms": 58172,
+          "name": "续战 · 第 2 层",
+          "device": "mouse"
+        },
+        {
+          "ms": 61467,
+          "name": "旧版小结",
+          "floor": 2,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "348"
+        },
+        {
+          "ms": 61842,
+          "name": "续战 · 第 3 层",
+          "device": "mouse"
+        },
+        {
+          "ms": 68237,
+          "name": "旧版小结",
+          "floor": 3,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "744"
+        },
+        {
+          "ms": 68435,
+          "name": "续战 · 第 4 层",
+          "device": "mouse"
+        },
+        {
+          "ms": 74019,
+          "name": "旧版小结",
+          "floor": 4,
+          "outcome": "win",
+          "remainingHp": "150",
+          "remainingEnemyHp": "0",
+          "ticks": "624"
+        },
+        {
+          "ms": 74304,
+          "name": "续战 · 第 5 层",
+          "device": "mouse"
+        },
+        {
+          "ms": 2500,
+          "name": "五层 · 帧距",
+          "first": 253,
+          "last": 553,
+          "logicHz": 120,
+          "raf": {
+            "count": 138,
+            "hz": 55.2,
+            "median": 16.7,
+            "p95": 33.3
+          },
+          "ticks": {
+            "count": 138,
+            "hz": 55.2,
+            "median": 16.7,
+            "p95": 33.3
+          }
+        },
+        {
+          "ms": 85067,
+          "name": "旧版小结",
+          "floor": 5,
+          "outcome": "win",
+          "remainingHp": "93.7611",
+          "remainingEnemyHp": "0",
+          "ticks": "1272"
+        },
+        {
+          "ms": 85657,
+          "name": "回塔前",
+          "device": "mouse"
+        },
+        {
+          "ms": 85799,
+          "name": "幻境",
+          "device": "mouse"
+        },
+        {
+          "ms": 86407,
+          "name": "摇签入梦",
+          "device": "mouse"
+        },
+        {
+          "ms": 86873,
+          "name": "1 万剑 · 玄品 紫霄剑雷印 暴击引雷，雷击叠剑意，剑伤 ×1.25。",
+          "device": "mouse"
+        }
+      ],
+      "screens": [
+        {
+          "ms": 45576,
+          "file": "before-desktop-mountain.jpg",
+          "sha256": "a10fc0a26ac7e812e12ba9de697e51368dacf801de4f91b248e6e55dbcd87c44",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "打开道体玉简，当前 炼气初期",
+              "x": 83,
+              "y": 32,
+              "w": 113.14,
+              "h": 36.39,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看词条：灵气",
+              "x": 172,
+              "y": 32,
+              "w": 25.25,
+              "h": 20.34,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "灵石 · 查看来源与用途",
+              "x": 263,
+              "y": 32,
+              "w": 30.09,
+              "h": 19.34,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "岁月凝露 3 滴",
+              "x": 308,
+              "y": 32,
+              "w": 43.78,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "玉简传书",
+              "x": 1192,
+              "y": 30,
+              "w": 36,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "存档与设置",
+              "x": 1236,
+              "y": 30,
+              "w": 36,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "破境条件 0/2 灵气还差124",
+              "x": 640,
+              "y": 514,
+              "w": 152.67,
+              "h": 36,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "吐纳引气，增加 10 灵气，气海 11%",
+              "x": 640,
+              "y": 352,
+              "w": 288,
+              "h": 252,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "经脉气海",
+              "x": 282,
+              "y": 352,
+              "w": 128,
+              "h": 123.41,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "锁妖塔",
+              "x": 1050,
+              "y": 352,
+              "w": 128,
+              "h": 129.28,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8",
+              "x": 640,
+              "y": 682,
+              "w": 203.14,
+              "h": 60.75,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "游历山门",
+              "x": 1200,
+              "y": 692,
+              "w": 111.19,
+              "h": 40.66,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "行囊",
+              "x": 463,
+              "y": 757,
+              "w": 175.73,
+              "h": 52.8,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "锁妖塔",
+              "x": 640,
+              "y": 757,
+              "w": 176.75,
+              "h": 52.8,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "仙途录",
+              "x": 816,
+              "y": 757,
+              "w": 176.73,
+              "h": 52.8,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "道 炼气初期 灵气 25 +7.5/s 75 3 破境 0/2 · 灵气还差124 吐纳引气 11% 归山以来 · 灵气净增 5.3 经脉气海 锁妖塔 吐纳一口天地灵气 点丹田吐纳 · 灵石 ×8 游历山门 行囊 锁妖塔 仙途录",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 51617,
+          "file": "before-desktop-gate.jpg",
+          "sha256": "b809f1b81b0041393c6d629c8b8f36279279617b1c9637bcbbc2e3f6dfbd925a",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "关闭引路条",
+              "x": 1227,
+              "y": 86,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 409,
+              "y": 143,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖",
+              "x": 563,
+              "y": 143,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "探幽",
+              "x": 717,
+              "y": 143,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "幻境",
+              "x": 871,
+              "y": 143,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "查看塔图 · 青林",
+              "x": 246,
+              "y": 296,
+              "w": 79.64,
+              "h": 168.27,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "第 1 层",
+              "x": 1051,
+              "y": 266,
+              "w": 44,
+              "h": 107.92,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "御剑",
+              "x": 418,
+              "y": 588,
+              "w": 99.19,
+              "h": 76.64,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "斩岳",
+              "x": 529,
+              "y": 588,
+              "w": 99.2,
+              "h": 76.64,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "引雷",
+              "x": 640,
+              "y": 588,
+              "w": 99.2,
+              "h": 76.64,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "千蛊",
+              "x": 751,
+              "y": 588,
+              "w": 99.2,
+              "h": 76.64,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "星轨",
+              "x": 862,
+              "y": 588,
+              "w": 99.19,
+              "h": 76.64,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "甲 照水 去重回轻，穿阵先伤",
+              "x": 477,
+              "y": 657,
+              "w": 314.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "乙 迟归 回锋蓄力，趁隙重创",
+              "x": 803,
+              "y": 657,
+              "w": 314.81,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 433,
+              "y": 714,
+              "w": 162.59,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "进入锁妖塔",
+              "x": 640,
+              "y": 714,
+              "w": 234.17,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "备战",
+              "x": 847,
+              "y": 714,
+              "w": 162.61,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 598,
+              "y": 771,
+              "w": 81.36,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "塔图",
+              "x": 689,
+              "y": 771,
+              "w": 67.36,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "text": "归山 锁妖塔 初登 御剑 · 甲 ? 闯过第 2 层 登塔 镇妖 探幽 幻境 青林 前路 第 1 层 青林群妖 林叶向内合成半圈 · 青冥外域 御剑 斩岳 引雷 千蛊 星轨 甲 照水 去重回轻，穿阵先伤 乙 迟归 回锋蓄力，趁隙重创 神识托管 进入锁妖塔 备战 镇妖碑 塔图 冲开第一处穴位 · 已得灵石 ×10 闯过第 2 层",
+          "duel": {},
+          "focus": "tower-enter"
+        },
+        {
+          "ms": 53798,
+          "file": "before-desktop-early.jpg",
+          "sha256": "a6440d795ed48c59e4b589c18520ae2d090372593ac5beaae1ead529f428df1f",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 640,
+              "y": 88,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 144,
+              "y": 737,
+              "w": 92,
+              "h": 92,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 510,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 621,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 877,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 966,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 1056,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 1146,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            54,
+            62,
+            1171,
+            732
+          ],
+          "text": "归山 锁妖塔 第 1 层 斩岳 · 甲 ? 自身 150 / 150 青林群妖 164 / 341 神识御战 · 移步便亲控 移 WASD / 方向键 点地移步 神识托管 留住神通 极闪 Shift 化解 E 5.0 收山 Q 76% 神通 R",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "67",
+            "control": "auto",
+            "status": "running",
+            "warning": "",
+            "tell": "",
+            "until": "0",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "163.2379",
+            "charge": "76",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 54753,
+          "file": "before-desktop-battle.jpg",
+          "sha256": "1296ebe7783cede46ef716f69e90a6f60bf985a9672f157a8556e922d50c17e7",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 640,
+              "y": 88,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 144,
+              "y": 737,
+              "w": 92,
+              "h": 92,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 510,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 621,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 877,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 966,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 1056,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 1146,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            54,
+            62,
+            1171,
+            732
+          ],
+          "text": "归山 锁妖塔 第 1 层 斩岳 · 甲 ? 自身 150 / 150 青林群妖 134 / 341 追魂矢 · 白尖将至 移 WASD / 方向键 点地移步 神识托管 留住神通 极闪 Shift 化解 E 3.8 收山 Q 88% 神通 R",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "青林群妖",
+            "maxEnemyHp": "341",
+            "form": "blade",
+            "stance": "A",
+            "tick": "213",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "61",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "133.44740000000002",
+            "charge": "88",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 57945,
+          "file": "before-desktop-passing.jpg",
+          "sha256": "ff8a1f6045bd7f9987bb43942e7e4b2abc8c9d4e98efed388844840a8c567b12",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 409,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "镇妖",
+              "x": 563,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "探幽",
+              "x": 717,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "幻境",
+              "x": 871,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "回塔前",
+              "x": 433,
+              "y": 714,
+              "w": 162.59,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "续战 · 第 2 层",
+              "x": 640,
+              "y": 714,
+              "w": 234.17,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "原敌试招",
+              "x": 847,
+              "y": 714,
+              "w": 162.61,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 552,
+              "y": 771,
+              "w": 81.36,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "拓印 1 层",
+              "x": 647,
+              "y": 771,
+              "w": 74.63,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "调装",
+              "x": 735,
+              "y": 771,
+              "w": 67.36,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "归山 锁妖塔 已破 1 层 斩岳 · 甲 ? 登塔 镇妖 探幽 幻境 第 1 层 · 青林群妖 长风破关 斩岳 · 分潮 4.2 息 余血 148 神识御战，此关已破。 灵石 +36 青灵草 +3 回塔前 续战 · 第 2 层 原敌试招 镇妖碑 拓印 1 层 调装",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 76363,
+          "file": "before-desktop-boss.jpg",
+          "sha256": "f17ef13fb8bd871be71d629b7c06cd4fcba8b7c2a9f6a1610b353bffa6d0ad7f",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "暂停斗法",
+              "x": 640,
+              "y": 88,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "移步，拖动或用方向键",
+              "x": 144,
+              "y": 737,
+              "w": 92,
+              "h": 92,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "神识托管",
+              "x": 510,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "留住神通",
+              "x": 621,
+              "y": 737,
+              "w": 104.8,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "极闪",
+              "x": 877,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "化解",
+              "x": 966,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "战技 · 收山",
+              "x": 1056,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "老祖神通",
+              "x": 1146,
+              "y": 737,
+              "w": 72,
+              "h": 72,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            54,
+            62,
+            1171,
+            732
+          ],
+          "text": "归山 锁妖塔 第 5 层 斩岳 · 甲 ? 自身 150 / 150 玄鳞妖蟒 643 / 731 破阵冲锋 · 白尖将至 移 WASD / 方向键 点地移步 神识托管 留住神通 极闪 Shift 化解 E 3.6 收山 Q 90% 神通 R",
+          "duel": {
+            "inkDuel": "",
+            "paused": "false",
+            "enemy": "玄鳞妖蟒",
+            "maxEnemyHp": "731",
+            "form": "blade",
+            "stance": "A",
+            "tick": "231",
+            "control": "auto",
+            "status": "running",
+            "warning": "white",
+            "tell": "line",
+            "until": "75",
+            "enraged": "false",
+            "casts": "0",
+            "guards": "0",
+            "counters": "0",
+            "dashes": "0",
+            "interrupts": "0",
+            "q": "1",
+            "shots": "0",
+            "hp": "150",
+            "enemyHp": "642.2198",
+            "charge": "90",
+            "hold": "false"
+          },
+          "focus": "BODY"
+        },
+        {
+          "ms": 85485,
+          "file": "before-desktop-summit.jpg",
+          "sha256": "1c52d82c89a2709b940e34643c4c0c0f7e75bdb3edb452547082b8fe2840ff1f",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看锁妖塔玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "登塔",
+              "x": 409,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "镇妖",
+              "x": 563,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "探幽 新",
+              "x": 717,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "幻境",
+              "x": 871,
+              "y": 85,
+              "w": 128,
+              "h": 46,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "潭心有异光 · 去探幽",
+              "x": 640,
+              "y": 633,
+              "w": 201.27,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "回塔前",
+              "x": 433,
+              "y": 714,
+              "w": 162.59,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "续战 · 第 6 层",
+              "x": 640,
+              "y": 714,
+              "w": 234.17,
+              "h": 50,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "原敌试招",
+              "x": 847,
+              "y": 714,
+              "w": 162.61,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "镇妖碑",
+              "x": 552,
+              "y": 771,
+              "w": 81.36,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "拓印 5 层",
+              "x": 647,
+              "y": 771,
+              "w": 74.63,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "调装",
+              "x": 735,
+              "y": 771,
+              "w": 67.36,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            }
+          ],
+          "text": "归山 锁妖塔 已破 5 层 斩岳 · 甲 ? 登塔 镇妖 探幽 新 幻境 第 5 层 · 玄鳞妖蟒 长风破关 斩岳 · 分潮 10.6 息 余血 94 化去锋芒，回敬 2 击。 灵石 +80 青灵草 +1 玄铁重刀 潭心有异光 · 去探幽 回塔前 续战 · 第 6 层 原敌试招 镇妖碑 拓印 5 层 调装",
+          "duel": {},
+          "focus": "BODY"
+        },
+        {
+          "ms": 88100,
+          "file": "before-desktop-dream.jpg",
+          "sha256": "4ae79d9900b6ba792f955cc813be8c255d3c51e621152602269919e56722992a",
+          "width": 1280,
+          "height": 800,
+          "scrollWidth": 1280,
+          "scrollHeight": 800,
+          "controls": [
+            {
+              "id": "返回仙山全景画卷",
+              "x": 60,
+              "y": 30,
+              "w": 71.47,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "查看幻境试炼玩法速查",
+              "x": 1234,
+              "y": 30,
+              "w": 44,
+              "h": 44,
+              "hit": true,
+              "primary": false
+            },
+            {
+              "id": "收招",
+              "x": 478,
+              "y": 767,
+              "w": 62,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "梦签 1",
+              "x": 562,
+              "y": 767,
+              "w": 73.73,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            },
+            {
+              "id": "交给神识",
+              "x": 660,
+              "y": 767,
+              "w": 90,
+              "h": 44,
+              "hit": true,
+              "primary": true
+            }
+          ],
+          "canvas": [
+            103,
+            93,
+            1074,
+            644
+          ],
+          "text": "归山 幻境试炼 梦中奇缘 ? 第 1 层 斩妖 0 · 紫霄剑雷印 气血 150/150 拖动或方向键走位 · R 放神通 收招 梦签 1 交给神识 神通 50%",
+          "duel": {},
+          "focus": "CANVAS"
+        }
+      ],
+      "saves": [
+        {
+          "ms": 44276,
+          "reason": "仙山",
+          "schemaVersion": 21,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "stones": 75,
+          "herbs": {
+            "green_spirit_grass": 4,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {},
+          "form": "sword",
+          "stance": "A",
+          "auto": true,
+          "conquered": [],
+          "bouts": 0,
+          "seen": [],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 51673,
+          "reason": "开穴入塔",
+          "schemaVersion": 21,
+          "best": 0,
+          "peak": 0,
+          "reward": 0,
+          "stones": 93,
+          "herbs": {
+            "green_spirit_grass": 4,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed"
+          },
+          "form": "sword",
+          "stance": "A",
+          "auto": true,
+          "conquered": [],
+          "bouts": 0,
+          "seen": [],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 57532,
+          "reason": "旧版第 1 层",
+          "schemaVersion": 21,
+          "best": 1,
+          "peak": 1,
+          "reward": 0,
+          "stones": 129,
+          "herbs": {
+            "green_spirit_grass": 7,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1
+          ],
+          "bouts": 1,
+          "seen": [
+            1
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 61492,
+          "reason": "旧版第 2 层",
+          "schemaVersion": 21,
+          "best": 2,
+          "peak": 2,
+          "reward": 0,
+          "stones": 193,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 2
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2
+          ],
+          "bouts": 2,
+          "seen": [
+            1,
+            2
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 68254,
+          "reason": "旧版第 3 层",
+          "schemaVersion": 21,
+          "best": 3,
+          "peak": 3,
+          "reward": 0,
+          "stones": 253,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3
+          ],
+          "bouts": 3,
+          "seen": [
+            1,
+            2,
+            3
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 74037,
+          "reason": "旧版第 4 层",
+          "schemaVersion": 21,
+          "best": 4,
+          "peak": 4,
+          "reward": 0,
+          "stones": 325,
+          "herbs": {
+            "green_spirit_grass": 8,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "bouts": 4,
+          "seen": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        },
+        {
+          "ms": 85092,
+          "reason": "旧版第 5 层",
+          "schemaVersion": 21,
+          "best": 5,
+          "peak": 5,
+          "reward": 0,
+          "stones": 405,
+          "herbs": {
+            "green_spirit_grass": 9,
+            "corrosive_vine": 3
+          },
+          "daoEssence": 0,
+          "pills": {},
+          "realmIndex": 0,
+          "mainQuest": {
+            "meditate": "claimed",
+            "first_meridian": "claimed",
+            "tower_two": "claimed"
+          },
+          "form": "blade",
+          "stance": "A",
+          "auto": true,
+          "conquered": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "bouts": 5,
+          "seen": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "requested": null,
+          "towerManualFirstClears": []
+        }
+      ],
+      "checks": [
+        "新角色，无爬塔进度",
+        "闯塔引导聚焦真实入口",
+        "吐纳与灵海穴均已领赏",
+        "塔前已选 blade/A · 神识",
+        "旧版第 1 层结束即销毁战场",
+        "旧版第 2 层结束即销毁战场",
+        "旧版第 3 层结束即销毁战场",
+        "旧版第 4 层结束即销毁战场",
+        "五层连续观测 2.5 秒",
+        "旧版第 5 层结束即销毁战场",
+        "幻境三签"
+      ]
+    }
+  ],
+  "chromium": "158.0.8127.0",
+  "ended": "2026-12-15T10:48:24.484Z"
+}

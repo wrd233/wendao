@@ -29,7 +29,11 @@ export const MountainAir = memo(function MountainAir({ rank, stage }: {rank:numb
     previous.current = { rank, stage };
   }, [rank, stage]);
   return <div aria-hidden="true" className="mountain-air" data-paused={hidden}>
-    <img className="summit-sky" fetchPriority="high" src={art(landscapes[rank])} alt=""/>
+    <picture>
+      {landscapes[rank] === 'pine' &&
+        <source media="(max-aspect-ratio: 2/3)" srcSet={art('pine-portrait')}/>}
+      <img className="summit-sky" fetchPriority="high" src={art(landscapes[rank])} alt=""/>
+    </picture>
     <img className="cloud-bank far-bank" src={art('cloud')} alt=""/>
     <img className="cloud-bank near-bank" src={art('cloud')} alt=""/>
     {rank < 8 && <svg className="returning-flock" viewBox="0 0 140 40">

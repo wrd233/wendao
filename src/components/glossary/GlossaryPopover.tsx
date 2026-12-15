@@ -4,7 +4,7 @@ import { GLOSSARY, type GlossaryId } from '../../data/glossary';
 import { evaluateGameCave } from '../../engine/caveGrid';
 import { glossaryQuickSheet, readGlossaryStatus, SYSTEM_LABELS } from '../../engine/glossaryEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { useGlossary } from './GlossaryContext';
 import { TermText } from './TermText';
 

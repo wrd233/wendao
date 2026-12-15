@@ -43,7 +43,7 @@
 .garden-view .cave-board { isolation:isolate; width:min(89cqw,calc(100cqh - 104px),38rem); aspect-ratio:1; }
 .garden-view .cave-grid { gap:0; padding:0; border:1px solid #ad916588; border-radius:2px; box-shadow:0 12px 48px #021115ca,inset 0 0 28px #05141b; background:
   radial-gradient(ellipse at 32% 24%,#56817d55,transparent 55%),
-  linear-gradient(135deg,#0a2429da,#0b2228f5),url(/art/scene-cave.jpg) center/cover; }
+  linear-gradient(135deg,#0a2429da,#0b2228f5),url(/art/scene-cave.webp) center/cover; }
 .garden-view .cave-mode-banner { margin-bottom:16px; }
 .garden-edge { z-index:1; }
 .garden-plan .garden-edge { opacity:0; }
@@ -78,7 +78,7 @@
 [data-scene=gear]:has(.weapon-hall) .scene-art-scrim { background:linear-gradient(#080e19d9,#07152255 42%,#081422f5); }
 .weapon-hall { width:min(100%,1050px); height:100cqh; justify-self:center; display:grid; grid-template-columns:52% minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto; gap:15px; padding:12px 22px; }
 .moon-window { grid-row:1/3; position:relative; display:grid; place-items:center; isolation:isolate; background:none; border:0; cursor:pointer; container-type:size; padding:0; }
-.moon-lattice { position:absolute; width:min(85cqw,78cqh); aspect-ratio:1; border-radius:50%; border:6px double #a0825b; background:linear-gradient(#cbe8f766,#12394e88),url(/art/hub-mountain.jpg) center / cover; box-shadow:0 0 0 9px #0b1720,0 0 0 11px #947852, inset 0 0 50px #020c18,0 0 90px #70d5f338; }
+.moon-lattice { position:absolute; width:min(85cqw,78cqh); aspect-ratio:1; border-radius:50%; border:6px double #a0825b; background:linear-gradient(#cbe8f766,#12394e88),url(/art/hub-mountain.webp) center / cover; box-shadow:0 0 0 9px #0b1720,0 0 0 11px #947852, inset 0 0 50px #020c18,0 0 90px #70d5f338; }
 .moon-lattice::before { content:''; position:absolute; inset:3%; border-radius:50%; border:1px solid #f8df9b8c; background:repeating-linear-gradient(90deg,transparent 0 22px,#152431 22px 28px); mask:linear-gradient(90deg,black 13%,transparent 23% 77%,black 87%); }
 .armament { display:block; height:100%; width:100%; filter:drop-shadow(3px 6px 4px #0008); }
 .moon-window .armament { height:91%; position:absolute; top:1%; filter:drop-shadow(2px 7px 5px #071220) drop-shadow(0 0 14px #bbecff9c); animation:blade-rise 7s infinite alternate ease-in-out; }
@@ -213,12 +213,17 @@
   position:absolute; pointer-events:none; user-select:none;
 }
 .mountain-air { inset:0; z-index:-2; overflow:hidden; }
+/* Inline a tiny wash beneath the incoming valley, not a second network image. */
+.hub-mountain[data-sky=pine] .mountain-air { background:#11292c url(./pine-wash.webp) 50% 15% / cover; }
 .summit-sky { inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 15%; }
 .hub-mountain .hub-vignette {
   background:linear-gradient(#06132299,transparent 17%,transparent 53%,#08141a77 73%,#06111cee),
     radial-gradient(ellipse at 50% 39%,transparent 40%,#03131c66);
 }
+.summit-stone:not([data-arrived]) { background:url(./stone-wash.webp) center / contain no-repeat; }
+.summit-figure[data-robe=linen] .summit-robe:not([data-arrived]) { background:url(./linen-wash.webp) center bottom / contain no-repeat; }
 .summit-stone {
+  aspect-ratio:1176 / 662;
   left:50%; top:var(--ground); transform:translate(-50%,-49%);
   width:min(1180px, max(69vw,99dvh)); max-width:none;
   mask-image:linear-gradient(90deg,transparent,#000 10% 90%,transparent),linear-gradient(#000 69%,transparent 99%);

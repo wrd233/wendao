@@ -13,7 +13,7 @@ import { sectFaithRate } from '../../engine/sectEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { schoolAdmission } from '../../engine/schoolEngine';
 import { activePracticeTrial } from '../../engine/trialEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { AttributeId } from '../../types/attributes';
 import type { SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';

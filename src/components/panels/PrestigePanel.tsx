@@ -19,7 +19,7 @@ import { packedInheritance, canInheritRelic, canReincarnate, canReturnToMortalRe
   reincarnationBagLimits } from '../../engine/prestigeEngine';
 import { activePracticeTrial, practiceTrialProgress } from '../../engine/trialEngine';
 import { rebirthPreviewReady } from '../../engine/questEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';

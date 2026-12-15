@@ -5,7 +5,7 @@ import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIERS, REFINING_TIER_MAP } from
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { canBeginRefining, refiningCosts, type RefiningPayment } from '../../engine/refiningEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { TermText } from '../glossary/TermText';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';

@@ -1,6 +1,6 @@
 import { Clipboard, Copy, Volume2, Vibrate } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { saveSession } from '../../store/saveSession';
 import { InkDialog } from './InkDialog';
 

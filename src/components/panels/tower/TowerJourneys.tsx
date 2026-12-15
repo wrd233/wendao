@@ -4,7 +4,7 @@ import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Eye, Gem, Spa
 import { HERB_MAP } from '../../../data/herbs';
 import { POOL_READINGS, earlierReading, poolReading, poolWitness, type PoolSpot, type TowerClue } from '../../../engine/towerClues';
 import { availableTargets, suppressionYield, towerRegion } from '../../../engine/towerFusion';
-import { useGameStore } from '../../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatDuration, formatNumber } from '../../../utils/format';
 import { herbGlyph, InkGlyph } from '../../visuals/InkGlyph';
 import './towerJourneys.css';
@@ -120,7 +120,7 @@ export function TowerExplore({ onClimb }: JourneyProps) {
     }
   }, [clue, canAct]);
 
-  return <section ref={scene} className="tj-scene tj-pool" data-journey="explore" aria-label="青冥返照潭"
+  return <section ref={scene} className="ink-enter tj-scene tj-pool" data-journey="explore" aria-label="青冥返照潭"
     data-discoveries={witness.discoveries.join(',')} onKeyDown={(event) => {
       if (event.key === 'Escape' && clue) { event.stopPropagation(); returnToPool(); }
     }}>
@@ -205,7 +205,7 @@ export function TowerSuppress({ onClimb }: JourneyProps) {
     return <option key={floor} value={floor}>第 {floor} 层 · {towerRegion(floor).domain} · {supply.name}</option>;
   }), [targets]);
 
-  if (!selected) return <section className="tj-scene tj-ward" data-journey="suppress" aria-label="镇妖">
+  if (!selected) return <section className="ink-enter tj-scene tj-ward" data-journey="suppress" aria-label="镇妖">
     <WardWheel active={false} progress={0} /><Gate onClimb={onClimb} memory={peak >= 5} />
   </section>;
   const here = selected === active;
@@ -220,7 +220,7 @@ export function TowerSuppress({ onClimb }: JourneyProps) {
     restoreFocus.current = setSuppression(floor);
   };
 
-  return <section className="tj-scene tj-ward" data-journey="suppress" aria-label="镇妖">
+  return <section className="ink-enter tj-scene tj-ward" data-journey="suppress" aria-label="镇妖">
     <div className="tj-ward-title">
       <label className="tj-target">
         <span>第 {selected} 层 · {region.domain}</span>

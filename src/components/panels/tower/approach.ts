@@ -1,5 +1,8 @@
+import { SPIRIT_FIRES } from '../../../data/alchemyDepth';
+import { CURIO_MAP } from '../../../data/curios';
 import { HERB_MAP } from '../../../data/herbs';
 import { RELIC_MAP } from '../../../data/relicsAndTechniques';
+import { STAR_CORE_MAP } from '../../../data/starCores';
 import { towerMilestoneAt } from '../../../engine/towerProgress';
 import { inkForms, type InkResult, type InkSetup, type TowerPlan } from '../../../engine/towerFusion';
 import { BATTLE_MOVES } from '../../../engine/towerInk/moves';
@@ -54,7 +57,9 @@ export function nextFloor(best: number, limit: number, preferred?: number | null
   return preferred && Number.isSafeInteger(preferred) && preferred > 0 && preferred <= edge ? preferred : edge;
 }
 
-export function encounterNote(result: InkResult, maxHp: number, plan: TowerPlan) {
+/** The final handover may differ from both the starting preference and
+ * "manual": a player can take the reins without landing a move yet. */
+export function encounterNote(result: InkResult, maxHp: number, plan: TowerPlan, auto = plan.auto && !result.manual) {
   if (result.won) {
     if (result.interrupts > 0) return '断敌蓄势 ' + result.interrupts + ' 次，趁隙破阵。';
     if (result.counters > 0) return '化去锋芒，回敬 ' + result.counters + ' 击。';
@@ -63,40 +68,64 @@ export function encounterNote(result: InkResult, maxHp: number, plan: TowerPlan)
   }
   const sight = result.reason === 'timeout' ? '久战未决。' : result.enraged ? '半血后妖王暴走。' :
     result.enemyHp <= maxHp / 5 ? '敌血只余两成以内。' : '';
-  if (plan.auto && !result.manual) {
+  if (auto) {
     const other = opposite(plan);
-    return sight + '托管可试' + STANCES[other.stance] + '式「' + artName(other) + '」，' +
+    return (sight || '气血先耗尽。') + '可试' + STANCES[other.stance] + '式「' + artName(other) + '」，' +
       ARTS[other.form][other.stance] + '。';
   }
   if (result.reason === 'timeout') return sight + '试换伤势更重的一式，或添一枚战备丹。';
   if (result.enraged) return sight + '红弧闭拢时极闪，见白尖再化解。';
   if (sight) return sight + '留住神通，等敌将发招时打断。';
-  if (!result.counters) return '白尖临身时化解，可借来势还击。';
+  if (!result.counters) return '气血先耗尽。白尖临身时化解，借势还击。';
   return '硬接不易。试换一式，绕开敌锋再施战技。';
 }
 
 type Pack = Pick<GameState, 'spiritStones' | 'daoEssence' | 'timeDew' | 'immortalSource' |
-  'herbs' | 'ownedRelics' | 'towerRewardWave' | 'bestTowerWave'>;
+  'herbs' | 'ownedRelics' | 'towerRewardWave' | 'bestTowerWave'> &
+  Partial<Pick<GameState, 'immortalSeekTokens' | 'starCoreShards' | 'talentPoints' |
+    'ownedStarCores' | 'ownedCurios' | 'spiritFires' | 'phantomRelicIds'>>;
 
-/** Only what changed inside this synchronous victory, never what a table predicts we ought to get. */
-export function spoils(before: Pack, after: Pack) {
-  const gains: string[] = [];
+export interface Haul {
+  amounts: Record<string, number>;
+  treasures: string[];
+}
+
+/** Count just this synchronous settlement. A leg-wide wallet difference would
+ * accidentally include garden income, patrols, offline time and kit changes. */
+export function haul(before: Pack, after: Pack, prior?: Haul): Haul {
+  const amounts = { ...prior?.amounts };
+  const treasures = [...(prior?.treasures ?? [])];
   function gain(name: string, amount: number) {
-    if (amount > 0) gains.push(name + ' +' + formatNumber(amount));
+    if (amount > 0) amounts[name] = (amounts[name] ?? 0) + amount;
   }
   gain('灵石', after.spiritStones - before.spiritStones);
   gain('凝露', after.timeDew - before.timeDew);
   gain('道韵', after.daoEssence - before.daoEssence);
   gain('仙源', after.immortalSource - before.immortalSource);
+  gain('寻仙令', (after.immortalSeekTokens ?? 0) - (before.immortalSeekTokens ?? 0));
+  gain('星核碎片', (after.starCoreShards ?? 0) - (before.starCoreShards ?? 0));
+  gain('悟道点', (after.talentPoints ?? 0) - (before.talentPoints ?? 0));
   for (const [id, amount] of Object.entries(after.herbs)) {
     const herb = HERB_MAP[id];
     if (herb) gain(herb.name, amount - (before.herbs[id] ?? 0));
   }
   for (const id of after.ownedRelics) {
-    if (!before.ownedRelics.includes(id) && RELIC_MAP[id]) gains.push(RELIC_MAP[id].name);
+    if ((!before.ownedRelics.includes(id) || before.phantomRelicIds?.includes(id)) &&
+        !after.phantomRelicIds?.includes(id) && RELIC_MAP[id]) treasures.push(RELIC_MAP[id].name);
   }
+  for (const id of after.ownedStarCores ?? []) if (!before.ownedStarCores?.includes(id)) treasures.push(STAR_CORE_MAP[id].name);
+  for (const id of after.ownedCurios ?? []) if (!before.ownedCurios?.includes(id)) treasures.push(CURIO_MAP[id].name);
+  for (const id of after.spiritFires ?? []) if (!before.spiritFires?.includes(id)) treasures.push(SPIRIT_FIRES[id].name);
+  return { amounts, treasures };
+}
+
+export function describeHaul({ amounts, treasures }: Haul): string[] {
+  return [...Object.entries(amounts).map(([name, amount]) => name + ' +' + formatNumber(amount)), ...treasures];
+}
+
+export function spoils(before: Pack, after: Pack) {
   return {
-    gains,
+    gains: describeHaul(haul(before, after)),
     newlyCleared: after.bestTowerWave > before.bestTowerWave,
     milestone: after.towerRewardWave > before.towerRewardWave ? towerMilestoneAt(after.towerRewardWave) : undefined,
   };
@@ -104,7 +133,5 @@ export function spoils(before: Pack, after: Pack) {
 
 export interface Passage {
   setup: InkSetup;
-  /** A familiar, unopposed route is not a second duel. No invented time, health or hits. */
-  result: InkResult | null;
   spoils: ReturnType<typeof spoils>;
 }

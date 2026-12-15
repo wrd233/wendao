@@ -17,7 +17,7 @@ import { hasFurnaceClone } from '../../engine/cloneEngine';
 import { effectiveToxicity } from '../../engine/mathCurves';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { activePracticeTrial, pillMultiplier } from '../../engine/trialEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { FireMode, PillConfig } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';

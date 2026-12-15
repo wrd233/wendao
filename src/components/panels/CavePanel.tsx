@@ -27,7 +27,7 @@ import { caveBestPlacements, CAVE_TEMPLATES, planCaveTemplate, type CaveTemplate
 import { infusionCost, canPlantHerb, herbSeedPrice } from '../../engine/farmEngine';
 import { caveInfusionRate } from '../../engine/mathCurves';
 import { placePocketCore } from '../../engine/pocketCosmosEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { AttributeId } from '../../types/attributes';
 import type { CaveBuildingConfig, CaveCellState, CaveLeyline, ElementType } from '../../types/game';
 import { formatDuration, formatNumber } from '../../utils/format';

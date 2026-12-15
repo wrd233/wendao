@@ -28,7 +28,7 @@ import {
 import { holdsTrueRelic } from '../../engine/equipmentCollection';
 import { legacyUnsealScale } from '../../engine/phantomEngine';
 import { achievedTowerMilestone, towerChronicleCount, towerChronicleWave } from '../../engine/towerProgress';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { CodexEntryConfig, GameState } from '../../types/game';
 import type { StatId } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';

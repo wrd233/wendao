@@ -19,7 +19,7 @@ import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { SIDE_QUESTS, type SideReward } from '../../data/sideQuests';
 import { STAR_CORE_MAP } from '../../data/starCores';
 import { sideQuestView, storyChaptersView } from '../../engine/questEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { SystemId } from '../../types/game';
 import { formatNumber } from '../../utils/format';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';

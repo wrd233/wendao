@@ -1,15 +1,17 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import type { CSSProperties, PointerEvent as ReactPointer } from 'react'
-import { Pause, Sparkles, Wind, Shield, Swords } from 'lucide-react'
+import type { ReactNode, RefObject } from 'react'
+import { Pause } from 'lucide-react'
 import { inkSynth } from '../../audio/inkSynth'
-import { setBattleActive } from '../../engine/combat/battleActivity'
-import { createArena, inkResult, queueInput, stepArena } from '../../engine/towerInk'
+import { createArena, inkResult, queueInput, stepArena, type ArenaInput } from '../../engine/towerInk'
 import type { InkResult, InkSetup } from '../../engine/towerFusion'
 import { formatNumber } from '../../utils/format'
 import { InkDialog } from '../modals/InkDialog'
+import { press } from '../towerControls/ControlDeck'
 import { ArenaClock } from './clock'
+import { DuelControls } from './DuelControls'
 import { bindHands } from './hands'
+import { InkMotion, type HealthWake } from './motion'
 import { createPainter } from './paint'
 import { callout, readout, reflect, sound } from './readout'
 import './duel.css'
@@ -17,76 +19,107 @@ import './duel.css'
 interface InkDuelProps {
   setup: InkSetup
   onStart: () => boolean
-  onFinish: (result: InkResult) => void
+  onFinish: (result: InkResult, mode: { auto: boolean; hold: boolean }) => void
   onLeave: () => void
   suspended: boolean
+  stopped?: boolean
+  initialHold?: boolean
+  children?: ReactNode
 }
 
-const skills = [
-  ['dash', '极闪', 'Shift', Wind], ['guard', '化解', 'E', Shield],
-  ['q', '战技', 'Q', Swords], ['art', '老祖神通', 'R', Sparkles],
-] as const
-
-/** A pointer-down matters within a six-tick window. The synthesized click
- * must not spend another command; native keyboard activation has detail 0. */
-function press(fn: () => void) {
-  return {
-    onPointerDown(event: ReactPointer<HTMLButtonElement>) {
-      if (event.button === 0) fn()
-    },
-    onClick(event: { detail: number }) { if (event.detail === 0) fn() },
-  }
-}
-
-function Vitality({ name, hp, max, shield, enemy }: {
+function Vitality({ name, hp, max, shield, enemy, meter }: {
   name: string; hp: number; max: number; shield?: number; enemy?: boolean
+  meter: RefObject<HTMLDivElement | null>
 }) {
   return <div className="ti-vital" data-enemy={!!enemy}>
     <div><strong>{name}</strong><span>{formatNumber(Math.ceil(hp))}<small> / {formatNumber(max)}</small>
       {shield ? <em>护 {formatNumber(shield)}</em> : null}</span></div>
-    <div className="ti-line" role="meter" aria-label={name + '气血'} aria-valuemin={0}
+    <div ref={meter} className="ti-line" role="meter" aria-label={name + '气血'} aria-valuemin={0}
       aria-valuemax={max} aria-valuenow={Math.min(max, Math.ceil(hp))}>
-      <i style={{ transform: 'scaleX(' + Math.min(1, hp / max) + ')' }} />
+      <b aria-hidden="true" />
+      <i aria-hidden="true" style={{ transform: 'scaleX(' + Math.max(0, Math.min(1, hp / max)) + ')' }} />
     </div>
   </div>
 }
 
+// Only the pale edge animates at the paint rate. The true edge, numerals
+// and accessible reading must always be committed together, even on a hit.
+function trail(el: HTMLDivElement, hp: HealthWake) {
+  const fraction = String(hp.trail)
+  if (el.style.getPropertyValue('--ti-trail') !== fraction) el.style.setProperty('--ti-trail', fraction)
+}
+
 export function InkDuel(props: InkDuelProps) {
-  const { setup } = props
+  const { setup, stopped = false } = props
   const callbacks = useRef(props)
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const painter = useRef<ReturnType<typeof createPainter> | null>(null)
   const stick = useRef<HTMLButtonElement>(null)
-  const [battle] = useState(() => createArena(setup))
-  const [hud, show] = useState(() => readout(battle))
+  const pauseButton = useRef<HTMLButtonElement>(null)
+  const pause = useRef<() => void>(() => {})
+  const self = useRef<HTMLDivElement>(null)
+  const enemy = useRef<HTMLDivElement>(null)
+  const command = useRef<(input: ArenaInput) => void>(() => {})
+  const [hud, show] = useState(() => readout(createArena(setup)))
   const [paused, setPaused] = useState(false)
   const rest = useRef(false)
   useLayoutEffect(() => { callbacks.current = props; rest.current = paused })
 
+  // One paper for the entire ascent. A fresh setup replaces only the fight,
+  // its input tape and clock; never key or remount the canvas between waves.
   useLayoutEffect(() => {
     const stage = host.current!, field = canvas.current!, thumb = stick.current!
-    const brush = createPainter(field)
+    const brush = painter.current ??= createPainter(field)
+    const battle = createArena(setup)
+    if (callbacks.current.initialHold) queueInput(battle, { type: 'hold', hold: true })
+    const ink = new InkMotion(battle)
     const timer = new ArenaClock()
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let hasBegun = false, finished = false, blurred = false
-    let frame = 0, lastHud = -1, heard = 0, lastCue = ''
-    function stopped() {
-      return finished || rest.current || callbacks.current.suspended || document.hidden || blurred ||
-        !!document.querySelector('dialog[open]')
+    let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
+    let frame = 0, lastHud = -1, heard = 0, lastCue = '', alpha = 0
+    setPaused(false)
+    show(readout(battle))
+
+    function blocked() {
+      return finished || callbacks.current.stopped || rest.current || callbacks.current.suspended ||
+        document.hidden || blurred || !!document.querySelector('dialog[open]')
     }
     function paint() {
-      brush.draw(battle, motion.matches)
+      brush.draw(battle, motion.matches, ink, alpha)
+      trail(self.current!, ink.actors[0].hp)
+      trail(enemy.current!, ink.crowd)
       reflect(stage, battle)
     }
-    const hands = bindHands(field, thumb, {
-      blocked: stopped, send: input => queueInput(battle, input), pause: () => setPaused(true),
-    })
+
+    // Include handovers in the tape. Even a cooling guard expresses an
+    // intention to take over. A released thumb must not walk after a pause.
+    function send(input: ArenaInput) {
+      if (blocked() && !(input.type === 'move' && !input.x && !input.y)) return
+      if (input.type === 'mode') hands.release()
+      if ((input.type === 'guard' || input.type === 'dash') && battle.mode === 'auto') {
+        queueInput(battle, { type: 'mode', mode: 'manual' })
+      }
+      queueInput(battle, input)
+    }
+    const hands = bindHands(field, thumb, { blocked, send, pause: halt })
+    command.current = send
+    pause.current = halt
+
     function freeze() { hands.release(); timer.freeze() }
+    function halt() {
+      if (blocked()) return
+      // Release the first finger now, before the modal takes focus. A second
+      // touch can be real even though it never synthesizes a click.
+      rest.current = true
+      freeze()
+      setPaused(true)
+    }
     function blur() { blurred = true; freeze() }
     function focus() { blurred = false; timer.freeze() }
     function tick(now: number) {
       if (finished) return
-      if (stopped()) {
+      if (blocked()) {
         freeze()
         frame = requestAnimationFrame(tick)
         return
@@ -99,28 +132,39 @@ export function InkDuel(props: InkDuelProps) {
           return
         }
         hasBegun = true
-        setBattleActive(battle, true)
       }
-      const { ticks, draw } = timer.sample(now, 1)
-      const before = battle.cursor
-      if (ticks) stepArena(battle, ticks)
-      while (heard < battle.log.length) sound(battle.log[heard++])
+      const sample = timer.sample(now, 1)
+      alpha = sample.alpha
+      const before = battle.mode, held = battle.hold
+      for (let i = 0; i < sample.ticks && battle.status === 'running'; i++) {
+        stepArena(battle)
+        ink.observe(battle)
+      }
+      notify ||= heard < battle.log.length || before !== battle.mode || held !== battle.hold
+      while (heard < battle.log.length) sound(battle.log[heard++], setup.form)
       const cue = callout(battle).message
       const changed = lastHud >= 0 && lastCue !== cue
-      if (changed || draw || battle.status !== 'running') paint()
-      // A warning that just appeared or resolved may not wait for the 15 Hz
-      // meter refresh. Only cue edges flush, not pointer moves or cooldown ticks.
-      if (changed || lastHud < 0 || battle.tick - lastHud >= 8 || battle.cursor !== before) {
-        if (changed) flushSync(() => show(readout(battle)))
-        else show(readout(battle))
-        lastHud = battle.tick
-        lastCue = cue
+      const terminal = battle.status !== 'running'
+      if (changed || sample.draw || terminal) {
+        paint()
+        // Pair a hit or a handover with its actual paint, including on fast
+        // panels. Joystick samples alone never invalidate the React tree.
+        if (changed || terminal || notify || lastHud < 0 || battle.tick - lastHud >= 8) {
+          if (changed || terminal || notify) flushSync(() => show(readout(battle)))
+          else show(readout(battle))
+          lastHud = battle.tick
+          lastCue = cue
+          notify = false
+        }
       }
-      if (battle.status !== 'running') {
+      if (terminal) {
         finished = true
-        setBattleActive(battle, false)
-        if (battle.status === 'win') inkSynth.playBreakthrough()
-        callbacks.current.onFinish(inkResult(battle))
+        hands.release()
+        if (battle.status === 'win') {
+          if (setup.enemy.boss) inkSynth.playBreakthrough()
+          else inkSynth.playChime(setup.floor % 5)
+        }
+        callbacks.current.onFinish(inkResult(battle), { auto: battle.mode === 'auto', hold: battle.hold })
         return
       }
       frame = requestAnimationFrame(tick)
@@ -129,6 +173,7 @@ export function InkDuel(props: InkDuelProps) {
     const observer = new ResizeObserver(resize)
     observer.observe(field)
     resize()
+    motion.addEventListener('change', paint)
     document.addEventListener('visibilitychange', freeze)
     window.addEventListener('blur', blur)
     window.addEventListener('focus', focus)
@@ -138,63 +183,39 @@ export function InkDuel(props: InkDuelProps) {
       cancelAnimationFrame(frame)
       hands.destroy()
       observer.disconnect()
-      setBattleActive(battle, false)
+      motion.removeEventListener('change', paint)
       document.removeEventListener('visibilitychange', freeze)
       window.removeEventListener('blur', blur)
       window.removeEventListener('focus', focus)
     }
-  }, [battle])
+  }, [setup])
 
-  return <div ref={host} className="ti-stage" data-ink-duel="" data-paused={paused || props.suspended}
+  return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-paused={paused || props.suspended}
+    data-stopped={stopped} data-floor={setup.floor}
     data-enemy={setup.enemy.name} data-max-enemy-hp={setup.enemy.hp} data-form={setup.form} data-stance={setup.stance}>
-    <canvas ref={canvas} data-ink="canvas" tabIndex={0}
-      aria-label={'锁妖塔第' + setup.floor + '层，' + setup.enemy.name + '。点地移步，右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
-    <div className="ti-health">
-      <Vitality name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield} />
-      <button type="button" data-ink="pause" aria-label="暂停斗法" onClick={() => setPaused(true)}>
-        <Pause size={18} fill="currentColor" strokeWidth={1.5} />
-      </button>
-      <Vitality enemy name={(hud.angry ? '怒 · ' : '') + setup.enemy.name} hp={hud.enemyHp} max={setup.enemy.hp} />
-    </div>
-    <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>
-    <div className="ti-controls">
-      <button type="button" data-ink="stick" className="ti-stick" ref={stick}
-        aria-label="移步，拖动或用方向键" title="拖动移步，或用 WASD 与方向键">
-        <span>移</span>
-      </button>
-      <span className="ti-keys">WASD / 方向键 <br /> 点地移步</span>
-      <div className="ti-toggles">
-        <button type="button" data-ink="mode" aria-pressed={hud.auto}
-          onClick={() => queueInput(battle, { type: 'mode', mode: hud.auto ? 'manual' : 'auto' })}>
-          <i />{hud.auto ? '神识托管' : '本人亲控'}
+    <div className="ti-paper" inert={stopped}>
+      <canvas ref={canvas} data-ink="canvas" tabIndex={0}
+        aria-label={'锁妖塔第' + setup.floor + '层，' + setup.enemy.name + '。左下摇杆移步，鼠标点地、右键择敌。方向键身法，Shift 极闪，E 化解，Q 战技，R 老祖神通。'} />
+      <div className="ti-health">
+        <Vitality meter={self} name="自身" hp={hud.hp} max={setup.player.hp} shield={hud.shield} />
+        <button ref={pauseButton} type="button" data-ink="pause" aria-label="暂停斗法" {...press(() => {
+          pauseButton.current?.focus({ preventScroll: true })
+          pause.current()
+        })}>
+          <Pause size={18} fill="currentColor" strokeWidth={1.5} />
         </button>
-        <button type="button" data-ink="hold" aria-pressed={hud.hold} aria-label="留住神通"
-          onClick={() => queueInput(battle, { type: 'hold', hold: !hud.hold })}>
-          <i />{hud.hold ? '已留神通' : '留住神通'}
-        </button>
+        <Vitality meter={enemy} enemy name={(hud.angry ? '怒 · ' : '') + setup.enemy.name}
+          hp={hud.enemyHp} max={setup.enemy.hp} />
       </div>
-      <div className="ti-skills">
-        {skills.map(([kind, name, hotkey, Icon]) => {
-          const left = hud.ready[kind]
-          const charging = kind === 'art' && hud.charge < 100
-          const progress = charging ? hud.charge : left > 0 ? 0 : 100
-          return <button type="button" key={kind} data-ink={kind} aria-keyshortcuts={hotkey}
-            className="ti-skill" aria-label={kind === 'q' ? name + ' · ' + hud.style : name}
-            style={{ '--energy': progress + '%' } as CSSProperties}
-            data-hot={hud.beat.hot === kind} data-ready={progress === 100} title={name + ' · ' + hotkey}
-            {...press(() => queueInput(battle, { type: kind }))}>
-            {charging || left > 0 ? <span>{charging ? hud.charge + '%' : left.toFixed(1)}</span>
-              : <Icon size={20} strokeWidth={1.7} />}
-            <strong>{kind === 'art' ? '神通' : kind === 'q' ? hud.style : name}</strong>
-            <kbd>{hotkey}</kbd>
-          </button>
-        })}
-      </div>
+      {!stopped && hud.beat.message && <div className="ti-cue" data-level={hud.beat.level}>{hud.beat.message}</div>}
+      <DuelControls hud={hud} stick={stick} stopped={stopped || paused || props.suspended}
+        send={input => command.current(input)} />
     </div>
-    {paused && <InkDialog title="暂歇一息" eyebrow={setup.enemy.domain + ' · 第' + setup.floor + '层'}
+    {props.children}
+    {paused && !stopped && <InkDialog title="暂歇一息" eyebrow={setup.enemy.domain + ' · 第' + setup.floor + '层'}
       onClose={() => setPaused(false)}>
       <div className="ti-rest">
-        <p>随手移步便可亲控。白尖临身时化解，红弧合拢前极闪。</p>
+        <p>轻推摇杆便可亲控。白尖临身时化解，红弧合拢前极闪。</p>
         <p>战技随兵形而变，神通既能断法，也能荡清妖弹。留住神通，便只等你亲自施放。</p>
         {setup.pills.length > 0 && <p>此战所用的{setup.pills.join('、')}，退走也不复还。</p>}
         <div>

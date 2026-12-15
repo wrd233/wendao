@@ -1,0 +1,191 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ChevronRight, Feather, Gem, RotateCcw, ScrollText } from 'lucide-react';
+import { towerWorldLimitHint } from '../../../engine/combat/runRules';
+import { inkMedicine, towerRegion } from '../../../engine/towerFusion';
+import { useWorldStore as useGameStore } from '../../../store/worldStore';
+import { useSceneUi } from '../../layout/SceneUi';
+import { ARTS, STANCES, artName, describeHaul, encounterNote, opposite } from './approach';
+import { PASS_MS, PassageClock, type Decision, type Stopped, type TowerStep } from './towerRun';
+import './towerFlow.css';
+
+interface Props {
+  step: Exclude<TowerStep, { phase: 'running' }>;
+  suspended: boolean;
+  limit: number;
+  onAdvance: (action: Decision) => void;
+  onLobby: (target: number | null) => void;
+  onExplore: () => void;
+}
+
+function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopped }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [passage] = useState(() => new PassageClock());
+  const live = useRef({ suspended, onAdvance });
+  useLayoutEffect(() => { live.current = { suspended, onAdvance }; });
+  useLayoutEffect(() => {
+    const node = host.current!;
+    let raf = 0;
+    let blurred = !document.hasFocus();
+    const freeze = () => {
+      passage.freeze();
+      node.toggleAttribute('data-rest', true);
+    };
+    const visibility = () => { passage.release(); freeze(); };
+    const blur = () => { blurred = true; visibility(); };
+    const focus = () => { blurred = false; freeze(); };
+    const tick = () => {
+      if (document.hidden || blurred || passage.held || live.current.suspended || document.querySelector('dialog[open]')) {
+        freeze();
+      } else {
+        // Don't scrub eight full-screen gradients with a per-frame style write.
+        // CSS handles the sweep. Only the visible clock may hand off the duel.
+        node.toggleAttribute('data-rest', false);
+        if (passage.frame(performance.now())) {
+          live.current.onAdvance('pass');
+          return;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    node.style.setProperty('--ink-duration', PASS_MS + 'ms');
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('blur', blur);
+    window.addEventListener('focus', focus);
+    tick();
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('blur', blur);
+      window.removeEventListener('focus', focus);
+      document.removeEventListener('visibilitychange', visibility);
+    };
+  }, [step, passage]);
+  const { setup: { floor }, reward: { gains, newlyCleared } } = step;
+  const next = towerRegion(floor + 1);
+  function stop() {
+    if (!document.hidden && !suspended && !document.querySelector('dialog[open]')) onLobby(floor + 1);
+  }
+  return <div className="tf-crossing" ref={host}>
+    <div className="tf-tidings" role="status">
+      <div className="tf-thread" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map(i => <i key={i} data-lit={i <= floor % 5} />)}
+      </div>
+      <h3>第 {floor} 层{newlyCleared ? '已破' : '再破'}</h3>
+      {gains.length > 0 && <p>{gains.join('　')}</p>}
+      <span>{next.boss ? '妖王将至' : '乘风而上'} · 第 {floor + 1} 层{next.boss && '　' + next.enemy}</span>
+    </div>
+    <button type="button" data-tower="lobby" className="tf-stop"
+      onPointerDown={e => {
+        if (e.button !== 0 || !passage.press(e.pointerId)) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+      }}
+      onPointerUp={e => {
+        if (!passage.release(e.pointerId)) return;
+        e.preventDefault();
+        if (e.currentTarget.contains(document.elementFromPoint(e.clientX, e.clientY))) stop();
+      }}
+      onPointerCancel={e => passage.release(e.pointerId)}
+      onLostPointerCapture={e => passage.release(e.pointerId)}
+      onKeyDown={e => { if (e.key === ' ') passage.press('space'); }}
+      onKeyUp={e => { if (e.key === ' ') passage.release('space'); }}
+      onBlur={() => passage.release('space')}
+      onClick={e => { if (e.detail === 0 && !passage.held) stop(); }}>收招</button>
+  </div>;
+}
+
+function DecisionView({ step, limit, onAdvance, onLobby, onExplore }: Props & { step: Stopped }) {
+  const { openSheet, navigateTo } = useSceneUi();
+  const { setup, result, leg, reward } = step;
+  const { floor, enemy } = setup;
+  const boss = step.phase === 'boss';
+  const atTop = floor >= limit;
+  const ascend = useGameStore(s => s.unlockedSystems.includes('prestige'));
+  const canImprint = useGameStore(s => s.bestTowerWave > s.imprintedSweepWave && s.bestTowerWave === floor);
+  const dose = useGameStore(s => s.battlePillSlots.some(Boolean) ?
+    inkMedicine(s, boss ? floor + 1 : floor).spent.length : 0);
+  const other = opposite(setup);
+  const loot = leg.loot && describeHaul(leg.loot);
+  const title = boss ? enemy.name + (reward.newlyCleared ? '已伏' : '再伏') : '暂退半步';
+  const foeLeft = Math.ceil(100 * result.enemyHp / enemy.hp);
+  return <section className="vt-report tf-result ink-enter" data-outcome={boss ? 'win' : 'loss'}
+    data-remaining-hp={result.hp} data-remaining-enemy-hp={result.enemyHp} data-ticks={result.ticks}
+    data-first-floor={leg.first} aria-label={title}>
+    <div className="tf-stanza" data-local-scroll>
+      <p className="tf-kicker">{enemy.domain} · 第 {boss && leg.first !== floor && leg.first + ' 至 '}{floor} 层
+        {!boss && '　' + enemy.name}</p>
+      <h3>{title}</h3>
+      {boss ? <>
+        <p className="tf-feat">{ARTS[setup.form].name} · {artName(setup)}　{leg.bouts > 1 && leg.bouts + ' 战共 '}{(leg.ticks / 120).toFixed(1)} 息
+          {leg.doses > 0 && '　用丹 ' + leg.doses + ' 枚'}</p>
+        {loot && loot.length > 0 && <p className="tf-gains" aria-label="此段塔中所得">{loot.map(item => <span key={item}>{item}</span>)}</p>}
+        {reward.milestone && <button type="button" data-tower="milestones" className="tf-discovery"
+          onClick={() => openSheet('combat:milestones')}>
+          <Gem size={16}/>镇妖碑新赏 · {reward.milestone.title}<ChevronRight size={16}/>
+        </button>}
+        {floor === 5 && <button type="button" className="tf-discovery" data-tower="explore" onClick={onExplore}>
+          <Feather size={16}/>{reward.newlyCleared ? '返照潭已开 · 去探幽' : '重访返照潭'}<ChevronRight size={16}/>
+        </button>}
+        {atTop && <p>{towerWorldLimitHint(limit)}</p>}
+      </> : <>
+        <p className="tf-feat">{artName(setup)} · {step.auto ? '神识托管' : '本人亲控'} · 敌余 {foeLeft}% 气血</p>
+        <p className="tf-advice">{encounterNote(result, enemy.hp, setup, step.auto)}</p>
+      </>}
+    </div>
+    <div className="tf-actions">
+      {boss && !atTop && <button type="button" className="tf-primary" data-tower="next" onClick={() => onAdvance('next')}>
+        乘势直入下一段<small>第 {floor + 1} 层 · {step.auto ? '神识托管' : '本人亲控'}{dose ? ' · 起手用丹 ' + dose + ' 枚' : ''}</small>
+      </button>}
+      {boss && atTop && ascend && <button type="button" className="tf-primary" data-tower="ascend"
+        onClick={() => navigateTo('prestige')}>{limit === 100 ? '前往飞升' : '前往问境'}</button>}
+      {!boss && <button type="button" className="tf-primary" data-tower="adapt" onClick={() => onAdvance('adapt')}>
+        换{STANCES[other.stance]}式再战
+        {!step.auto && <small>{artName(other)} · {ARTS[other.form][other.stance]}</small>}
+      </button>}
+      {!boss && dose > 0 && <p>再战起手用丹 {dose} 枚 · 连战不续丹</p>}
+      <div className="tf-choices">
+        {boss ? <>
+          {canImprint && <button type="button" data-guide="tower-imprint" onClick={() => useGameStore.getState().imprintBestWave()}>
+            拓印 {floor} 层
+          </button>}
+          <button type="button" data-tower="rematch" onClick={() => onLobby(floor)}>原敌试招</button>
+        </> : <>
+          <button type="button" data-tower="retry" onClick={() => onAdvance('retry')}><RotateCcw size={15}/>原式再战</button>
+          <button type="button" data-tower="prepare" onClick={() => openSheet('combat:prepare')}><ScrollText size={15}/>备战</button>
+        </>}
+        <button type="button" data-tower="lobby" onClick={() => onLobby(boss ? null : floor)}>归塔整备</button>
+      </div>
+    </div>
+  </section>;
+}
+
+export function TowerOverlay(props: Props) {
+  const { step, onLobby, suspended } = props;
+  const focus = useRef<HTMLDivElement>(null);
+  const back = useRef(onLobby);
+  useLayoutEffect(() => { back.current = onLobby; });
+  useLayoutEffect(() => {
+    if (step.phase !== 'passing' && !document.querySelector('dialog[open]')) {
+      focus.current?.focus({ preventScroll: true });
+    }
+  }, [step]);
+  useLayoutEffect(() => {
+    if (suspended) return;
+    const retreat = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!e.repeat) back.current(step.phase === 'passing' ? step.setup.floor + 1 :
+        step.phase === 'boss' ? null : step.setup.floor);
+    };
+    window.addEventListener('keydown', retreat, true);
+    return () => window.removeEventListener('keydown', retreat, true);
+  }, [step, suspended]);
+  if (step.phase === 'passing') return <Crossing {...props} step={step}/>;
+  return <div className="tf-still" ref={focus} tabIndex={-1} role="group"
+    aria-label={step.phase === 'boss' ? '此段已破' : step.phase === 'defeat' ? '此战未胜' : '暂歇'}>
+    {step.phase === 'blocked' ? <div className="tf-message">
+      <p role="alert">{step.detail}</p>
+      <button type="button" className="ink-action" data-tower="lobby" onClick={() => onLobby(null)}>归塔整备</button>
+    </div> : <DecisionView {...props} step={step}/>}
+  </div>;
+}

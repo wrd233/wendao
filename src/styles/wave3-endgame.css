@@ -56,7 +56,7 @@
   opacity: 1;
 }
 
-/* 星穹画布：彻底移除矩形外盒、灰底与粗滚动条，融入底层 scene-astral.jpg */
+/* 星穹画布：彻底移除矩形外盒、灰底与粗滚动条，融入底层 scene-astral.webp */
 .talent-canvas {
   --branch-pigment: #e5b95c;
   --branch-glow: #e5b95c55;

@@ -42,24 +42,24 @@
 .rts-stage {
   background:
     linear-gradient(180deg, #0b151a9e, #101a1e46 34%, #10191842 70%, #0b1519d9),
-    url('/art/hub-mountain.jpg') center / cover;
+    url('/art/hub-mountain.webp') center / cover;
 }
 .rts-stage[data-map='dragon_crown'] { background-position: 39% 50%; }
 .rts-stage:is([data-map='cloud_seat'], [data-map='thunder_ridge']) { background-position: 65% 27%; }
 .rts-stage:is([data-map='eastern_tide'], [data-map='broken_tide'], [data-map='misty_ford'], [data-map^='guichao_']) {
-  background-image: linear-gradient(160deg, #0a2025a8, #10252a75 56%, #0a171cdb), url('/art/hub-mountain.jpg');
+  background-image: linear-gradient(160deg, #0a2025a8, #10252a75 56%, #0a171cdb), url('/art/hub-mountain.webp');
   background-position: 58% 62%;
 }
 .rts-stage:is([data-map='nine_horizons'], [data-map='nether_crossroads'], [data-map^='youming_']) {
-  background-image: linear-gradient(150deg, #12152988, #251c354c 48%, #0b1521d6), url('/art/hub-mountain.jpg');
+  background-image: linear-gradient(150deg, #12152988, #251c354c 48%, #0b1521d6), url('/art/hub-mountain.webp');
   background-position: 75% 50%;
 }
 .rts-stage:is([data-map='ember_valley'], [data-map='vermilion_steppe'], [data-map^='chixiao_']) {
-  background-image: linear-gradient(160deg, #21121094, #2817134e 52%, #0d1519db), url('/art/hub-mountain.jpg');
+  background-image: linear-gradient(160deg, #21121094, #2817134e 52%, #0d1519db), url('/art/hub-mountain.webp');
   background-position: 42% 55%;
 }
 .rts-stage:is([data-map='taixuan_apex'], [data-map^='taixuan_']) {
-  background-image: linear-gradient(155deg, #1a19129c, #2421174a 48%, #0b151ad8), url('/art/hub-mountain.jpg');
+  background-image: linear-gradient(155deg, #1a19129c, #2421174a 48%, #0b151ad8), url('/art/hub-mountain.webp');
   background-position: 50% 35%;
 }
 .rts-stage::before {

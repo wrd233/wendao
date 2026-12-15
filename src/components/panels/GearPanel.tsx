@@ -56,7 +56,7 @@ import { computeDerivedStats } from '../../engine/modifierEngine';
 import { activeRelicInscription, PHANTOM_STAGES, phantomStage, refineMultiplier } from '../../engine/phantomEngine';
 import { canLearnTechnique, MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { techniqueSlots } from '../../engine/trialEngine';
-import { useGameStore } from '../../store/useGameStore';
+import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
 import { CombatLedger } from '../layout/CombatLedger';
 import { horizontalWheelRef } from '../layout/horizontalWheelRef';
