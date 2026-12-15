@@ -7,6 +7,7 @@ import { TREASURE_OWNER, TREASURE_WORLD } from '../../../game/treasures'
 import { BATTLE_FORMS, BATTLE_STYLES } from '../../../game/tower'
 import { create, open, type Decision, type Domain, type Json, type Session, type Snapshot, type View } from '../../runtime'
 import { ensure, equal } from '../../storage'
+import { array, fields, oneOf, record } from '../../runtime/domain-shape'
 import { beginJourney, travel, type TowerIntent, type TowerState } from './journey'
 
 const ledger = 'batch:G12'
@@ -48,8 +49,44 @@ export function towerCommand(s: Snapshot, intent: TowerIntent, operation: Operat
 // than accepted as a second independently mutable copy of the inventory.
 function evidence({ gear, ...state }: TowerState): Json {
   const { book, ...worn } = gear
-  return JSON.parse(JSON.stringify({ format: signature, history: book.history, state: { ...state, gear: worn } },
-    (_, value) => typeof value === 'number' && !Number.isSafeInteger(value) ? String(value) : value))
+  const copy = structuredClone({ format: signature, history: book.history, state: { ...state, gear: worn } })
+  return wireValue(copy)
+}
+
+// Preserve the G12/1 representation: optional object keys were omitted and
+// fractional battle data was persisted as decimal text, never rounded.
+function wireValue(value: unknown): Json {
+  if (value === null || typeof value === 'boolean' || typeof value === 'string') return value
+  if (typeof value === 'number') return Number.isSafeInteger(value) ? (value || 0) : String(value)
+  if (Array.isArray(value)) return value.map(item => item === undefined ? null : wireValue(item))
+  record(value, 'g12:invalid-evidence')
+  return Object.fromEntries(Object.entries(value).filter(([, item]) => item !== undefined)
+    .map(([key, item]) => [key, wireValue(item)]))
+}
+
+const checkHeader = fields({
+  format: oneOf(signature), history: array,
+  state: fields({ gear: record, frontier: record, exploration: record, suppression: record,
+    tab: oneOf('kit', 'frontier', 'route', 'explore') }),
+})
+
+// Unlike the other adapters, the tower never returns the supplied object.
+// Every field (including optional battle fields) must match the exact shape,
+// order and values derived from trusted replay. Report the offending path.
+function checkEvidence(value: unknown, expected: Json, path: string) {
+  if (Object.is(value, expected)) return
+  if (Array.isArray(expected)) {
+    array(value, path)
+    ensure(value.length === expected.length, path + '.length')
+    expected.forEach((item, i) => checkEvidence(value[i], item, path + '[' + i + ']'))
+  } else if (expected !== null && typeof expected === 'object') {
+    record(value, path)
+    for (const key of Object.keys(expected)) {
+      ensure(Object.hasOwn(value, key), path + '.' + key + ': missing')
+      checkEvidence(value[key], expected[key], path + '.' + key)
+    }
+    for (const key of Object.keys(value)) ensure(Object.hasOwn(expected, key), path + '.' + key + ': unexpected')
+  } else throw Error(path + ': inconsistent with replay')
 }
 
 interface Trace {
@@ -127,6 +164,7 @@ function calculate(t: Trace, command: Command) {
 // an operation count or a caller-supplied digest. Reload starts cold.
 let prefix: { accepted: string[]; trace: Trace } | undefined
 function inspect(s: Snapshot) {
+  checkHeader(s.domain, 'g12:domain-evidence')
   const world = readWorld(s.world)
   const root = start()
   const initial = root.state.gear.book.world
@@ -145,7 +183,7 @@ function inspect(s: Snapshot) {
   const book = trace.state.gear.book
   ensure(world.version.value === trace.revision.value && equal(world.cursor, trace.cursor), 'g12:cursor')
   ensure(equal(world.assets, book.world.assets), 'g12:physical-inventory')
-  ensure(equal(s.domain, evidence(trace.state)), 'g12:domain-evidence')
+  checkEvidence(s.domain, evidence(trace.state), 'g12:domain-evidence')
   ensure(equal(trace.sources, s.sources) && equal(trace.claims, s.claims), 'g12:claims-or-sources')
   if (!memo || memo.trace.state.gear.book !== book) {
     const check = auditHistory(book.world, book.history)

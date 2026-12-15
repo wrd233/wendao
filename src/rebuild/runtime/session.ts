@@ -3,11 +3,13 @@ import {
   checked, decodeSave, encodeSave, ensure, equal, hash, seal,
   type Fault, type Frame, type Links, type Repository, type Slot, type Snapshot,
 } from '../storage'
+import { forDomain, sealAppend } from '../storage/format'
 import { prepare, refused, type Domain, type Result } from './commands'
 
 export type View = Frame & { epoch: string }
 export type Mode = 'writer' | 'observer' | 'readonly'
 export interface Options {
+  keepRecent?: number
   notify?: (view: View, receipt: Receipt) => void
   fault?: (point: Fault) => void
 }
@@ -67,7 +69,7 @@ export class Session {
   private requireOpen() { ensure(!this.closed, 'closed') }
   private assertValid(snapshot: Snapshot) {
     ensure(snapshot.world.world === this.id, 'wrong-world')
-    this.domain.validate(structuredClone(snapshot))
+    this.domain.validate(forDomain(snapshot))
   }
 
   private quarantine(error: unknown) {
@@ -222,11 +224,11 @@ export class Session {
     if (!active()) return refused('lost-writer')
     if ('kind' in candidate) return structuredClone(candidate)
     const { receipt, snapshot, review, irreversible } = candidate
-    const next = await seal(snapshot, {
+    const next = await sealAppend(snapshot, {
       branch: frame.branch, previous: frame.pointer,
       irreversible: irreversible ? frame.pointer : frame.irreversible,
       forkedFrom: frame.forkedFrom, originalPointer: frame.originalPointer, originalHash: frame.originalHash,
-    })
+    }, frame)
     try {
       await this.repo.write({ base, next, owner: this.owner, review, active, fault: this.options.fault })
     } catch (error) {
@@ -242,7 +244,7 @@ export class Session {
     const published = await this.verifyPublication(next)
     const result = receipt.result
     if (result.status === 'rejected') return { ...refused(result.reason), receipt }
-    this.options.notify?.(published, structuredClone(receipt))
+    this.options.notify?.(published(), structuredClone(receipt))
     return { kind: 'committed', receipt, changes: result.changes }
   }
 
@@ -253,7 +255,9 @@ export class Session {
     // Verify this receipt's own immutable frame, not the intervening action.
     const written = fresh.frame.pointer === next.pointer ? fresh.frame : await this.repo.at(next.pointer)
     ensure(written.checksum === next.checksum, 'readback-mismatch')
-    return view(written, fresh.head.epoch)
+    // Clone the public view only if a consumer asks for it. Do not copy a
+    // full logical archive simply to discard it on a silent submission.
+    return () => view(written, fresh.head.epoch)
   }
 
   async readAt(pointer: string) {
@@ -346,7 +350,8 @@ export class Session {
       }
       this.generation++ // invalidate requests queued on the old fork
       this.options.fault?.('after-commit')
-      return this.verifyPublication(next)
+      const published = await this.verifyPublication(next)
+      return published()
     })
   }
 }

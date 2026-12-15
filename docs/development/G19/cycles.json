@@ -1,0 +1,907 @@
+{
+  "schema": 1,
+  "roots": [
+    "src/game/",
+    "src/rebuild/"
+  ],
+  "method": "TypeScript AST and bundler resolution; Tarjan strongly connected components, including self-imports. Tests, type-only imports, re-exports and literal dynamic imports are included.",
+  "moduleCount": 374,
+  "edgeCount": 1379,
+  "typeOnlyEdgeCount": 254,
+  "staticCycleCount": 6,
+  "runtimeCycleCount": 1,
+  "productionCrossDomainCycleCount": 0,
+  "staticModules": [
+    {
+      "modules": [
+        "src/game/cultivation/aspects-effects.ts",
+        "src/game/cultivation/aspects.ts",
+        "src/game/cultivation/gates-evidence.ts",
+        "src/game/cultivation/gates-mirror.ts",
+        "src/game/cultivation/gates.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/game/cultivation/aspects-effects.ts",
+          "to": "src/game/cultivation/gates.ts",
+          "line": 2,
+          "specifier": "./gates",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/cultivation/aspects-effects.ts",
+          "to": "src/game/cultivation/gates-evidence.ts",
+          "line": 3,
+          "specifier": "./gates-evidence",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/aspects.ts",
+          "to": "src/game/cultivation/gates.ts",
+          "line": 2,
+          "specifier": "./gates",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/cultivation/aspects.ts",
+          "to": "src/game/cultivation/gates-evidence.ts",
+          "line": 3,
+          "specifier": "./gates-evidence",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/aspects.ts",
+          "to": "src/game/cultivation/aspects-effects.ts",
+          "line": 101,
+          "specifier": "./aspects-effects",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates-evidence.ts",
+          "to": "src/game/cultivation/gates.ts",
+          "line": 2,
+          "specifier": "./gates",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/cultivation/gates-mirror.ts",
+          "to": "src/game/cultivation/gates-evidence.ts",
+          "line": 1,
+          "specifier": "./gates-evidence",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates.ts",
+          "to": "src/game/cultivation/aspects.ts",
+          "line": 2,
+          "specifier": "./aspects",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates.ts",
+          "to": "src/game/cultivation/gates-evidence.ts",
+          "line": 3,
+          "specifier": "./gates-evidence",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates.ts",
+          "to": "src/game/cultivation/gates-mirror.ts",
+          "line": 4,
+          "specifier": "./gates-mirror",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates.ts",
+          "to": "src/game/cultivation/gates-evidence.ts",
+          "line": 10,
+          "specifier": "./gates-evidence",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/gates.ts",
+          "to": "src/game/cultivation/gates-mirror.ts",
+          "line": 11,
+          "specifier": "./gates-mirror",
+          "kind": "re-export",
+          "typeOnly": false
+        }
+      ]
+    },
+    {
+      "modules": [
+        "src/game/cultivation/origin.ts",
+        "src/game/cultivation/parameters.ts",
+        "src/game/cultivation/supplies.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/game/cultivation/origin.ts",
+          "to": "src/game/cultivation/parameters.ts",
+          "line": 3,
+          "specifier": "./parameters",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/origin.ts",
+          "to": "src/game/cultivation/supplies.ts",
+          "line": 4,
+          "specifier": "./supplies",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/cultivation/parameters.ts",
+          "to": "src/game/cultivation/origin.ts",
+          "line": 1,
+          "specifier": "./origin",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/cultivation/supplies.ts",
+          "to": "src/game/cultivation/parameters.ts",
+          "line": 3,
+          "specifier": "./parameters",
+          "kind": "import",
+          "typeOnly": false
+        }
+      ]
+    },
+    {
+      "modules": [
+        "src/game/heaven/abyss.ts",
+        "src/game/heaven/abyssWatch.ts",
+        "src/game/heaven/ascension.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/game/heaven/abyss.ts",
+          "to": "src/game/heaven/ascension.ts",
+          "line": 2,
+          "specifier": "./ascension",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/heaven/abyssWatch.ts",
+          "to": "src/game/heaven/ascension.ts",
+          "line": 4,
+          "specifier": "./ascension",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/heaven/abyssWatch.ts",
+          "to": "src/game/heaven/abyss.ts",
+          "line": 5,
+          "specifier": "./abyss",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/heaven/ascension.ts",
+          "to": "src/game/heaven/abyssWatch.ts",
+          "line": 3,
+          "specifier": "./abyssWatch",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/heaven/ascension.ts",
+          "to": "src/game/heaven/abyss.ts",
+          "line": 10,
+          "specifier": "./abyss",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/heaven/ascension.ts",
+          "to": "src/game/heaven/abyss.ts",
+          "line": 16,
+          "specifier": "./abyss",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/heaven/ascension.ts",
+          "to": "src/game/heaven/abyssWatch.ts",
+          "line": 17,
+          "specifier": "./abyssWatch",
+          "kind": "re-export",
+          "typeOnly": false
+        }
+      ]
+    },
+    {
+      "modules": [
+        "src/game/heaven/thunder-growth.ts",
+        "src/game/heaven/thunder.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/game/heaven/thunder-growth.ts",
+          "to": "src/game/heaven/thunder.ts",
+          "line": 4,
+          "specifier": "./thunder",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/heaven/thunder.ts",
+          "to": "src/game/heaven/thunder-growth.ts",
+          "line": 7,
+          "specifier": "./thunder-growth",
+          "kind": "re-export",
+          "typeOnly": false
+        }
+      ]
+    },
+    {
+      "modules": [
+        "src/game/rebirth/fate.ts",
+        "src/game/rebirth/fateEffects.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/game/rebirth/fate.ts",
+          "to": "src/game/rebirth/fateEffects.ts",
+          "line": 3,
+          "specifier": "./fateEffects",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/game/rebirth/fate.ts",
+          "to": "src/game/rebirth/fateEffects.ts",
+          "line": 5,
+          "specifier": "./fateEffects",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/game/rebirth/fateEffects.ts",
+          "to": "src/game/rebirth/fate.ts",
+          "line": 3,
+          "specifier": "./fate",
+          "kind": "import",
+          "typeOnly": true
+        }
+      ]
+    },
+    {
+      "modules": [
+        "src/rebuild/app/activities.ts",
+        "src/rebuild/app/clock.ts",
+        "src/rebuild/app/clockField.ts",
+        "src/rebuild/app/grand.ts",
+        "src/rebuild/app/grandBalances.ts",
+        "src/rebuild/app/grandCore.ts",
+        "src/rebuild/app/grandMigration.ts",
+        "src/rebuild/app/grandSession.ts",
+        "src/rebuild/app/personal.ts",
+        "src/rebuild/app/personalAspects.ts",
+        "src/rebuild/app/personalGates.ts",
+        "src/rebuild/app/personalHeaven.ts",
+        "src/rebuild/app/voyage.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/rebuild/app/activities.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 6,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/activities.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 7,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/clock.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 8,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/clock.ts",
+          "to": "src/rebuild/app/activities.ts",
+          "line": 9,
+          "specifier": "./activities",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/clock.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 11,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/clock.ts",
+          "to": "src/rebuild/app/voyage.ts",
+          "line": 12,
+          "specifier": "./voyage",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/clock.ts",
+          "to": "src/rebuild/app/clockField.ts",
+          "line": 13,
+          "specifier": "./clockField",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/clockField.ts",
+          "to": "src/rebuild/app/clock.ts",
+          "line": 14,
+          "specifier": "./clock",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/clockField.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 16,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/clockField.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 17,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 7,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/activities.ts",
+          "line": 8,
+          "specifier": "./activities",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/clock.ts",
+          "line": 9,
+          "specifier": "./clock",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/clockField.ts",
+          "line": 10,
+          "specifier": "./clockField",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/voyage.ts",
+          "line": 11,
+          "specifier": "./voyage",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/grandSession.ts",
+          "line": 53,
+          "specifier": "./grandSession",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/grandCore.ts",
+          "line": 54,
+          "specifier": "./grandCore",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grand.ts",
+          "to": "src/rebuild/app/grandMigration.ts",
+          "line": 55,
+          "specifier": "./grandMigration",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandBalances.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 5,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/activities.ts",
+          "line": 11,
+          "specifier": "./activities",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/clock.ts",
+          "line": 12,
+          "specifier": "./clock",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/clockField.ts",
+          "line": 13,
+          "specifier": "./clockField",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 15,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/grandMigration.ts",
+          "line": 16,
+          "specifier": "./grandMigration",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/grandBalances.ts",
+          "line": 17,
+          "specifier": "./grandBalances",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 19,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandCore.ts",
+          "to": "src/rebuild/app/voyage.ts",
+          "line": 20,
+          "specifier": "./voyage",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandMigration.ts",
+          "to": "src/rebuild/app/grandBalances.ts",
+          "line": 11,
+          "specifier": "./grandBalances",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandSession.ts",
+          "to": "src/rebuild/app/grandCore.ts",
+          "line": 5,
+          "specifier": "./grandCore",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandSession.ts",
+          "to": "src/rebuild/app/grandMigration.ts",
+          "line": 6,
+          "specifier": "./grandMigration",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/grandSession.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 7,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/personal.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 15,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/personal.ts",
+          "to": "src/rebuild/app/personalGates.ts",
+          "line": 17,
+          "specifier": "./personalGates",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/personal.ts",
+          "to": "src/rebuild/app/personalHeaven.ts",
+          "line": 18,
+          "specifier": "./personalHeaven",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/personal.ts",
+          "to": "src/rebuild/app/personalAspects.ts",
+          "line": 21,
+          "specifier": "./personalAspects",
+          "kind": "re-export",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/personalAspects.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 8,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/personalGates.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 9,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/personalHeaven.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 11,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        },
+        {
+          "from": "src/rebuild/app/personalHeaven.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 12,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/voyage.ts",
+          "to": "src/rebuild/app/grand.ts",
+          "line": 7,
+          "specifier": "./grand",
+          "kind": "import",
+          "typeOnly": true
+        }
+      ]
+    }
+  ],
+  "runtimeModules": [
+    {
+      "modules": [
+        "src/rebuild/app/personal.ts",
+        "src/rebuild/app/personalHeaven.ts"
+      ],
+      "edges": [
+        {
+          "from": "src/rebuild/app/personal.ts",
+          "to": "src/rebuild/app/personalHeaven.ts",
+          "line": 18,
+          "specifier": "./personalHeaven",
+          "kind": "import",
+          "typeOnly": false
+        },
+        {
+          "from": "src/rebuild/app/personalHeaven.ts",
+          "to": "src/rebuild/app/personal.ts",
+          "line": 12,
+          "specifier": "./personal",
+          "kind": "import",
+          "typeOnly": false
+        }
+      ]
+    }
+  ],
+  "domainCycles": [],
+  "unresolvedRelative": [],
+  "nonLiteralImports": [],
+  "computedBenchmarkImports": [
+    {
+      "from": "src/rebuild/runtime/stress-2000.mjs",
+      "line": 14,
+      "kind": "require"
+    },
+    {
+      "from": "src/rebuild/runtime/stress-2000.mjs",
+      "line": 15,
+      "kind": "require"
+    },
+    {
+      "from": "src/rebuild/runtime/stress-2000.mjs",
+      "line": 29,
+      "kind": "literal-dynamic"
+    }
+  ],
+  "staticResourceImports": [
+    {
+      "from": "src/game/combat/frost.test.ts",
+      "line": 3,
+      "to": "docs/specs/current-design/model/results/frost-events.csv"
+    },
+    {
+      "from": "src/game/combat/frost.test.ts",
+      "line": 4,
+      "to": "docs/specs/current-design/model/results/frost-stress.csv"
+    },
+    {
+      "from": "src/game/tower/battle-replay.test.ts",
+      "line": 3,
+      "to": "docs/specs/current-design/model/results/crowd.csv"
+    },
+    {
+      "from": "src/game/tower/battle-replay.test.ts",
+      "line": 4,
+      "to": "docs/specs/current-design/model/results/guards.csv"
+    },
+    {
+      "from": "src/game/tower/battle-replay.test.ts",
+      "line": 5,
+      "to": "docs/specs/current-design/model/results/frost.csv"
+    },
+    {
+      "from": "src/game/tower/battle-replay.test.ts",
+      "line": 6,
+      "to": "docs/specs/current-design/model/results/frost-events.csv"
+    },
+    {
+      "from": "src/game/tower/integration.test.ts",
+      "line": 3,
+      "to": "docs/specs/current-design/model/results/tower.csv"
+    },
+    {
+      "from": "src/game/tower/integration.test.ts",
+      "line": 4,
+      "to": "docs/specs/current-design/model/results/encounters.csv"
+    },
+    {
+      "from": "src/rebuild/arena/ArenaStage.tsx",
+      "line": 11,
+      "to": "src/rebuild/arena/stage.css"
+    },
+    {
+      "from": "src/rebuild/features/cave/CaveScreen.tsx",
+      "line": 8,
+      "to": "src/rebuild/features/cave/cave.css"
+    },
+    {
+      "from": "src/rebuild/features/combat/CombatFeature.tsx",
+      "line": 6,
+      "to": "src/rebuild/features/combat/frost.css"
+    },
+    {
+      "from": "src/rebuild/features/cultivation/index.tsx",
+      "line": 11,
+      "to": "src/rebuild/features/cultivation/cultivation.css"
+    },
+    {
+      "from": "src/rebuild/features/gift/index.tsx",
+      "line": 6,
+      "to": "src/rebuild/features/gift/gift.css"
+    },
+    {
+      "from": "src/rebuild/features/heaven/HeavenPage.tsx",
+      "line": 9,
+      "to": "src/rebuild/features/heaven/heaven.css"
+    },
+    {
+      "from": "src/rebuild/features/production/mount.tsx",
+      "line": 7,
+      "to": "src/rebuild/features/production/style.css"
+    },
+    {
+      "from": "src/rebuild/features/sect/index.tsx",
+      "line": 8,
+      "to": "src/rebuild/features/sect/ink.css"
+    },
+    {
+      "from": "src/rebuild/features/tower/TowerFeature.tsx",
+      "line": 12,
+      "to": "src/rebuild/features/tower/tower.css"
+    },
+    {
+      "from": "src/rebuild/features/world/WorldFeature.tsx",
+      "line": 7,
+      "to": "src/rebuild/features/world/world.css"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 1,
+      "to": "public/art/summit/heaven.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 2,
+      "to": "public/art/summit/storm.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 3,
+      "to": "public/art/spirit/hall.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 6,
+      "to": "public/art/summit/pine.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 7,
+      "to": "public/art/summit/spring.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 8,
+      "to": "public/art/summit/tide.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 9,
+      "to": "public/art/summit/void.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 10,
+      "to": "public/art/summit/stone.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 11,
+      "to": "public/art/summit/cloud.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 12,
+      "to": "public/art/summit/crane.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 13,
+      "to": "public/art/summit/linen.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 14,
+      "to": "public/art/summit/snow.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 15,
+      "to": "public/art/spirit/ding.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 16,
+      "to": "public/art/spirit/soul.webp"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 17,
+      "to": "public/art/scene-sanctuary.jpg"
+    },
+    {
+      "from": "src/rebuild/ui/Scenery.tsx",
+      "line": 18,
+      "to": "public/art/scene-alchemy.jpg"
+    },
+    {
+      "from": "src/rebuild/ui/start.tsx",
+      "line": 23,
+      "to": "src/rebuild/theme/tokens.css"
+    },
+    {
+      "from": "src/rebuild/ui/start.tsx",
+      "line": 24,
+      "to": "src/rebuild/ui/ink.css"
+    },
+    {
+      "from": "src/rebuild/ui/start.tsx",
+      "line": 25,
+      "to": "src/rebuild/ui/grand.css"
+    }
+  ],
+  "towerTreasuresRuntimeEdges": [
+    {
+      "from": "src/game/treasures/compare.ts",
+      "to": "src/game/tower/battle.ts",
+      "line": 1,
+      "specifier": "../tower/battle",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "src/game/treasures/ledger.ts",
+      "to": "src/game/tower/lots.ts",
+      "line": 3,
+      "specifier": "../tower/lots",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "src/game/treasures/ledger.ts",
+      "to": "src/game/tower/lots.ts",
+      "line": 5,
+      "specifier": "../tower/lots",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    {
+      "from": "src/game/treasures/model.ts",
+      "to": "src/game/tower/supplies.ts",
+      "line": 3,
+      "specifier": "../tower/supplies",
+      "kind": "import",
+      "typeOnly": false
+    },
+    {
+      "from": "src/game/treasures/model.ts",
+      "to": "src/game/tower/supplies.ts",
+      "line": 6,
+      "specifier": "../tower/supplies",
+      "kind": "re-export",
+      "typeOnly": false
+    },
+    {
+      "from": "src/game/treasures/pills.ts",
+      "to": "src/game/tower/supplies.ts",
+      "line": 1,
+      "specifier": "../tower/supplies",
+      "kind": "import",
+      "typeOnly": false
+    }
+  ]
+}

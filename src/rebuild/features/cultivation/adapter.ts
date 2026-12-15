@@ -8,6 +8,7 @@ import {
 } from '../../runtime'
 import { ensure, equal } from '../../storage'
 import { act, beginJourney, openedCount, type Journey } from './journey'
+import { assertJourney } from './domainShape'
 
 export const cultivationWorld = 'world:g11-cultivation-v1'
 const root = 'batch:g11-journey'
@@ -27,8 +28,8 @@ function evidence(journey: Journey): Json {
 // and integer safety; validate() below reconstructs the entire domain, including
 // its independent G04 movement history and the original three-seat draw.
 export function journeyOf(snapshot: Snapshot): Journey {
-  const data = snapshot.domain as unknown as { format: string; journey: Journey }
-  ensure(data?.format === 'G11/1' && data.journey?.self, 'g11:unknown-format')
+  const data: unknown = snapshot.domain
+  assertJourney(data)
   return data.journey
 }
 
@@ -148,6 +149,7 @@ function plan(s: Snapshot, command: Command): Decision {
 }
 
 export function recoverCultivation(s: Snapshot) {
+  assertJourney(s.domain)
   const world = readWorld(s.world)
   let expected = initialCultivation(world.world)
   const start = expected.world.receipts.length

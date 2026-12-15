@@ -8,7 +8,7 @@ export type { Decision, Domain, Result } from './commands'
 export type { Mode, View, Preview, Session, Options } from './session'
 
 async function start(id: WorldId, domain: Domain, options?: Options, seed?: Snapshot) {
-  const storage = await connect(id)
+  const storage = await connect(id, options?.keepRecent)
   const session = new Session(id, storage, domain, options)
   try { return await session.start(seed) }
   catch (error) { session.close(); throw error }

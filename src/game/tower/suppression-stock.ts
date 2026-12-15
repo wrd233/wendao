@@ -1,6 +1,6 @@
 import { auditHistory, type Book, type Lot } from '../assets'
 import { available, rightsOf, type Subject } from '../contracts'
-import { receiveLot, TREASURE_OWNER } from '../treasures'
+import { receiveLot, TREASURE_OWNER } from './lots'
 import { towerPrizes, type TowerPrize } from './floor'
 
 const prizeNature = '塔内首破'

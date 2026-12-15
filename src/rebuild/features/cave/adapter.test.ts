@@ -167,3 +167,22 @@ describe('G13 · 山居事务与跨域实物', () => {
     session.close()
   })
 })
+
+it('G13 rejects malformed boards, stock and market records even when the G05 checksum is correct', async () => {
+  const cases: [string, (state: ReturnType<typeof caveOf>) => boolean][] = [
+    ['board.warm', s => Reflect.set(s.board, 'warm', 'false')],
+    ['board.pieces[1].width', s => Reflect.deleteProperty(s.board.pieces[1], 'width')],
+    ['stock.grass', s => Reflect.set(s.stock, 'grass', -1)],
+    ['markets.南岸.bids[0].cash', s => Reflect.set(s.markets.南岸.bids[0], 'cash', '96')],
+    ['shipment.voyage', s => Reflect.set(s, 'shipment', { subject: 'batch:药' })],
+    ['book.history[0].legs[0].after.asset.holder', s =>
+      Reflect.set(s.book.history[0].legs[0].after!.asset, 'holder', true)],
+  ]
+  for (const [path, corrupt] of cases) {
+    const copy = initialCaveSave()
+    expect(corrupt(caveOf(copy))).toBe(true)
+    const damaged = await decodeSave(await encodeSave(copy))
+    expect(() => caveOf(damaged)).toThrow('g13:domain.' + path)
+    expect(() => caveDomain.validate(damaged)).toThrow('g13:domain.' + path)
+  }
+})

@@ -21,7 +21,7 @@ describe('寒潭 · 按书签恢复读到哪一击', () => {
       let frame = recover({ style, step: 0 })
       const final = advance(frame, 'fast')
       for (let n = 0; n <= final.events.length; n++) {
-        const mark = JSON.parse(JSON.stringify({ style, step: n }))
+        const mark = structuredClone({ style, step: n })
         expect(validBookmark(mark)).toBe(true)
         expect(recover(mark)).toEqual(frame)
         expect(advance(frame, 'fast')).toEqual(final)

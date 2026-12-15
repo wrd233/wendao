@@ -1,12 +1,9 @@
+import { pillPower } from '../tower/supplies'
 import { borrowGrade, highWater, loadout, wornGear } from './gear'
 import { moveLot, requireGear, stock } from './ledger'
-import { PILL_BATCHES, type FieldKit, type PillBatch, type PillGrade, type PillName, type Treasury } from './model'
+import { PILL_BATCHES, type FieldKit, type PillBatch, type PillName, type Treasury } from './model'
 
-export function pillPower(grade: PillGrade, bonus = 0) {
-  const base = { 普: 100, 上: 125, 仙: 160 }[grade]
-  requireGear(base && Number.isSafeInteger(bonus) && bonus >= 0, '药效参数无效')
-  return Math.min(25000, base * (100 + Math.min(100, bonus))) / 10000
-}
+export { pillPower }
 
 function getBatch(id: string) {
   const pill = PILL_BATCHES.find(p => p.id === id)

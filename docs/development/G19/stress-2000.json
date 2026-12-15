@@ -1,0 +1,438 @@
+{
+  "node": "v24.24.0",
+  "fakeIndexedDB": "6.2.4",
+  "base": "1e1e4fcdb9554bd7d76a9189deaaca1357ae5036",
+  "baseline": false,
+  "samples": [
+    {
+      "n": 50,
+      "databaseVersion": 1,
+      "counts": {
+        "debits": 11,
+        "facts": 11,
+        "indexes": 11,
+        "meta": 2,
+        "originals": 1,
+        "records": 11
+      },
+      "archivePages": 0,
+      "coldAnchors": 0,
+      "bytes": {
+        "debits": 11221,
+        "facts": 24265,
+        "indexes": 77441,
+        "meta": 798,
+        "originals": 17929,
+        "records": 448443
+      },
+      "totalBytes": 580133,
+      "frameBytes": 66232,
+      "frameReceipts": 51,
+      "archived": 0,
+      "version": "51",
+      "produced": 50,
+      "submitMs": {
+        "n": 50,
+        "p50": 13.199,
+        "p95": 29.93
+      },
+      "openMs": 7.495,
+      "digestMs": {
+        "n": 150,
+        "p50": 0.134,
+        "p95": 1.336
+      },
+      "maxDigestBytes": 54756
+    },
+    {
+      "n": 200,
+      "databaseVersion": 1,
+      "counts": {
+        "debits": 12,
+        "facts": 12,
+        "indexes": 12,
+        "meta": 3,
+        "originals": 1,
+        "records": 12
+      },
+      "archivePages": 0,
+      "coldAnchors": 1,
+      "bytes": {
+        "debits": 12273,
+        "facts": 106048,
+        "indexes": 327197,
+        "meta": 134845,
+        "originals": 17929,
+        "records": 1973534
+      },
+      "totalBytes": 2571862,
+      "frameBytes": 254505,
+      "frameReceipts": 201,
+      "archived": 0,
+      "version": "201",
+      "produced": 200,
+      "submitMs": {
+        "n": 150,
+        "p50": 61.004,
+        "p95": 117.641
+      },
+      "openMs": 23.545,
+      "digestMs": {
+        "n": 450,
+        "p50": 0.284,
+        "p95": 4.184
+      },
+      "maxDigestBytes": 209424
+    },
+    {
+      "n": 500,
+      "databaseVersion": 1,
+      "counts": {
+        "debits": 12,
+        "facts": 12,
+        "indexes": 12,
+        "meta": 24,
+        "originals": 1,
+        "records": 12
+      },
+      "archivePages": 15,
+      "coldAnchors": 7,
+      "bytes": {
+        "debits": 12305,
+        "facts": 12264,
+        "indexes": 43080,
+        "meta": 1209277,
+        "originals": 17929,
+        "records": 222274
+      },
+      "totalBytes": 1517165,
+      "frameBytes": 27282,
+      "frameReceipts": 20,
+      "archived": 480,
+      "version": "500",
+      "produced": 499,
+      "submitMs": {
+        "n": 300,
+        "p50": 25.698,
+        "p95": 179.998
+      },
+      "openMs": 20.788,
+      "digestMs": {
+        "n": 441,
+        "p50": 0.322,
+        "p95": 7.441
+      },
+      "maxDigestBytes": 266349
+    },
+    {
+      "n": 1000,
+      "databaseVersion": 1,
+      "counts": {
+        "debits": 12,
+        "facts": 12,
+        "indexes": 12,
+        "meta": 48,
+        "originals": 1,
+        "records": 12
+      },
+      "archivePages": 31,
+      "coldAnchors": 15,
+      "bytes": {
+        "debits": 12306,
+        "facts": 8010,
+        "indexes": 30162,
+        "meta": 2126145,
+        "originals": 17929,
+        "records": 143625
+      },
+      "totalBytes": 2338213,
+      "frameBytes": 12166,
+      "frameReceipts": 8,
+      "archived": 992,
+      "version": "1000",
+      "produced": 999,
+      "submitMs": {
+        "n": 500,
+        "p50": 32.584,
+        "p95": 85.204
+      },
+      "openMs": 100.675,
+      "digestMs": {
+        "n": 532,
+        "p50": 0.149,
+        "p95": 3.146
+      },
+      "maxDigestBytes": 39848
+    },
+    {
+      "n": 2000,
+      "databaseVersion": 1,
+      "counts": {
+        "debits": 12,
+        "facts": 12,
+        "indexes": 12,
+        "meta": 95,
+        "originals": 1,
+        "records": 12
+      },
+      "archivePages": 62,
+      "coldAnchors": 31,
+      "bytes": {
+        "debits": 12335,
+        "facts": 10528,
+        "indexes": 37530,
+        "meta": 3937340,
+        "originals": 17929,
+        "records": 186724
+      },
+      "totalBytes": 4202422,
+      "frameBytes": 22533,
+      "frameReceipts": 16,
+      "archived": 1984,
+      "version": "2000",
+      "produced": 1999,
+      "submitMs": {
+        "n": 1000,
+        "p50": 62.794,
+        "p95": 178.418
+      },
+      "openMs": 698.781,
+      "digestMs": {
+        "n": 1062,
+        "p50": 0.636,
+        "p95": 6.84
+      },
+      "maxDigestBytes": 40232
+    }
+  ],
+  "checks": {
+    "submitted": 2000,
+    "forkAfter": 350,
+    "verifiedMilestones": 16,
+    "lastMarker": 1921,
+    "lostOnRollback": 80,
+    "replay": "replay",
+    "changedPayload": "conflict",
+    "discarded": "branch-changed",
+    "exportedBytes": 3332407,
+    "sha256": "4913a450aae663a7b88461d007cc0139f981d5b5adb6348683aef4a2809db630",
+    "restored": 1999,
+    "firstClaim": "op:produce:1"
+  },
+  "elapsedMs": 171813.912,
+  "bounds": {
+    "bytes2000Over500": 2.7699,
+    "maxGrowth": 5,
+    "maxPointers": 16
+  },
+  "retention": {
+    "injectedCuts": [
+      "before-facts",
+      "after-facts",
+      "before-debit",
+      "after-debit",
+      "before-index",
+      "after-index",
+      "before-pointer",
+      "after-pointer",
+      "after-commit"
+    ],
+    "exactRollbacks": 8,
+    "afterCommitReplay": true,
+    "nestedRollback": 2,
+    "repromotedPrevious": true,
+    "retainedImports": 2,
+    "corruptOriginalRejected": true,
+    "keepRecent": 2,
+    "bootstrap": {
+      "before": 20,
+      "after": 5
+    }
+  },
+  "archive": {
+    "boundary": 256,
+    "rollbackAtFirstSeal": true,
+    "acceptedAndRejectedReplay": true,
+    "archivedClaim": true,
+    "warmTamperDetected": true,
+    "sharedPages": 8,
+    "copiedFrames": true,
+    "corruption": [
+      "archive-checksum",
+      "missing-archive-page"
+    ],
+    "repaired": true
+  },
+  "control": {
+    "node": "v24.24.0",
+    "fakeIndexedDB": "6.2.4",
+    "base": "1e1e4fcdb9554bd7d76a9189deaaca1357ae5036",
+    "baseline": true,
+    "samples": [
+      {
+        "n": 50,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 52,
+          "facts": 52,
+          "indexes": 52,
+          "meta": 1,
+          "originals": 1,
+          "records": 52
+        },
+        "archivePages": 0,
+        "coldAnchors": 0,
+        "bytes": {
+          "debits": 53097,
+          "facts": 77678,
+          "indexes": 253730,
+          "meta": 329,
+          "originals": 17929,
+          "records": 1421616
+        },
+        "totalBytes": 1824415,
+        "frameBytes": 66232,
+        "frameReceipts": 51,
+        "archived": 0,
+        "version": "51",
+        "produced": 50,
+        "submitMs": {
+          "n": 50,
+          "p50": 14.169,
+          "p95": 31.522
+        },
+        "openMs": 10.344,
+        "digestMs": {
+          "n": 150,
+          "p50": 0.15,
+          "p95": 1.423
+        },
+        "maxDigestBytes": 54756
+      },
+      {
+        "n": 200,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 202,
+          "facts": 202,
+          "indexes": 202,
+          "meta": 1,
+          "originals": 1,
+          "records": 202
+        },
+        "archivePages": 0,
+        "coldAnchors": 0,
+        "bytes": {
+          "debits": 206701,
+          "facts": 1129580,
+          "indexes": 3520683,
+          "meta": 329,
+          "originals": 17929,
+          "records": 21078158
+        },
+        "totalBytes": 25953416,
+        "frameBytes": 254505,
+        "frameReceipts": 201,
+        "archived": 0,
+        "version": "201",
+        "produced": 200,
+        "submitMs": {
+          "n": 150,
+          "p50": 81.571,
+          "p95": 142.647
+        },
+        "openMs": 39.61,
+        "digestMs": {
+          "n": 450,
+          "p50": 0.307,
+          "p95": 5.649
+        },
+        "maxDigestBytes": 209424
+      },
+      {
+        "n": 500,
+        "databaseVersion": 1,
+        "counts": {
+          "debits": 503,
+          "facts": 503,
+          "indexes": 503,
+          "meta": 1,
+          "originals": 1,
+          "records": 503
+        },
+        "archivePages": 0,
+        "coldAnchors": 0,
+        "bytes": {
+          "debits": 515226,
+          "facts": 7019793,
+          "indexes": 21554326,
+          "meta": 329,
+          "originals": 17929,
+          "records": 130432831
+        },
+        "totalBytes": 159540470,
+        "frameBytes": 631544,
+        "frameReceipts": 500,
+        "archived": 0,
+        "version": "500",
+        "produced": 499,
+        "submitMs": {
+          "n": 300,
+          "p50": 238.328,
+          "p95": 381.166
+        },
+        "openMs": 90.542,
+        "digestMs": {
+          "n": 900,
+          "p50": 0.552,
+          "p95": 5.339
+        },
+        "maxDigestBytes": 518889
+      }
+    ],
+    "checks": {
+      "submitted": 500,
+      "forkAfter": 350,
+      "verifiedMilestones": 4,
+      "lastMarker": 385,
+      "lostOnRollback": 116,
+      "replay": "replay",
+      "changedPayload": "conflict",
+      "discarded": "branch-changed",
+      "exportedBytes": 831894,
+      "sha256": "51eaf761e403e1dab1e2e8ebc9df5293b36e0c4c646cc65533bb8485fae24e97",
+      "restored": 499,
+      "firstClaim": "op:produce:1"
+    },
+    "elapsedMs": 98116.89
+  },
+  "comparison": {
+    "atSubmissions": 500,
+    "beforeBytes": 159540470,
+    "afterBytes": 1517165,
+    "reductionPct": 99.049,
+    "beforeFrameBytes": 631544,
+    "afterFrameBytes": 27282,
+    "beforePointersPerStore": 503,
+    "afterPointersPerStore": 12,
+    "after2000Bytes": 4202422,
+    "after2000Over500": 2.7699
+  },
+  "regression": {
+    "initial": "开发中一次运行的 2,000 次采样完成，但后续归档测试在篡改已缓存祖页后 refresh() 未拒绝，整次运行判失败，不计为交付证据。",
+    "cause": "暖读只核对了封缄链尖，没有把祖页与已验缓存逐一比较。",
+    "fixed": "暖读及写事务比对祖页。最终重跑覆盖暖读、冷开、丢页、修复和恢复。",
+    "promotedPrevious": "直接 Repository.write 令冷锚点临时升为 previous 时，旧实现在再次移出热表后丢失该锚点（missing-block:records）。修复后保留来源钉记；用原始校验值核对提升与降回后的内容。"
+  },
+  "method": {
+    "runner": "src/rebuild/runtime/stress-2000.mjs",
+    "control": "固定基点未改动，复制同一压测入口与向量，--baseline 只测至 500。无 2,000 次旧库实测，不外推。",
+    "workload": "合成三批资产。创档并复导原件，固定每次真实 submit 入账 1 件，第 1 次登记一次性权益，第 1、129、257…次标记不可逆；第 350 次退回上一帧并分叉。每个采样点关闭、重开、接管，再核原件。",
+    "totalBytes": "Session.exportRaw() 所有表、键、值及外壳的完整 UTF-8 JSON 字节，含 meta 封缄页、锚点与 originals，不是浏览器磁盘配额。bytes 为逐表 JSON 字节，未分摊外壳。",
+    "frameBytes": "当前指针对应 records/facts/debits/indexes 四个值各自 JSON UTF-8 字节之和。archived 是已封缄回执数，frameReceipts 是热帧回执数。",
+    "submitMs": "自上一采样点后的全部成功 submit，performance.now() 墙钟毫秒，最近秩 P50/P95；不计造令、查询、采样、回退与接管。",
+    "digestMs": "同一区间 submit 内原生 WebCrypto SHA-256 调用毫秒，含异步排队。maxDigestBytes 为单次最大输入字节。含首轮压实与后续新页，不含冷开和导出。",
+    "openMs": "同一进程中关闭旧 Session 与其连接后，重新调用 open() 直至验证完毕；不含写权接管。非浏览器进程重启。",
+    "limits": "时延受并行负载和 GC 影响，仅作观测。固定向量不代表变化中的领域状态上界。全量逻辑历史、版本验证与导出仍随操作数增长。"
+  }
+}
