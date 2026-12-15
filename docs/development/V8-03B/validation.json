@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "baseline": "ffb420690315ddf92703d814316b91c78752f046",
+  "branch": "codex/v8-03b-dao-cave-alchemy-offline",
+  "baselineTests": 576,
+  "node": "24.24.0",
+  "viteBuild": {
+    "warningsOver500kB": 0,
+    "jsChunkCount": 73,
+    "largest": {
+      "file": "world-rules-B3Dld3fZ.js",
+      "bytes": 360002
+    }
+  },
+  "checks": {
+    "typecheck": {
+      "exit": 0,
+      "wallSeconds": 28
+    },
+    "test": {
+      "exit": 0,
+      "wallSeconds": 26
+    },
+    "build": {
+      "exit": 0,
+      "wallSeconds": 29
+    },
+    "scope": {
+      "exit": 0,
+      "wallSeconds": 1
+    },
+    "whitespace": {
+      "exit": 0,
+      "wallSeconds": 0
+    }
+  },
+  "sourcePatchSha256": "4d104867d0c1531b921e9726201440c1e7e446cefe22e27962934386a7920a21",
+  "testFiles": 75,
+  "tests": 632,
+  "noTestsSkipped": true,
+  "chromium": "143.0.7499.0",
+  "browserCases": [
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "steps": 19,
+      "images": 14
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "steps": 19,
+      "images": 14
+    }
+  ],
+  "freshReleaseBuildIndexSha256": "8a95de16fbde7c15f0ea2e69f83b757c54329f8529eb7ca5373bc07af3bb034a",
+  "screenshotBuildIndexSha256": "8a95de16fbde7c15f0ea2e69f83b757c54329f8529eb7ca5373bc07af3bb034a",
+  "bothBrowserRunsPassed": true,
+  "sameBuildIndex": true,
+  "overflowAdvisoryPresentAtExactBaseline": true,
+  "browserErrors": []
+}

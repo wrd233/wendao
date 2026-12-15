@@ -2,7 +2,11 @@ import { singularityActive } from '../data/singularities';
 import { getActiveSynergies } from '../data/codex';
 import { immortalTalentRank } from '../data/ascension';
 import { destinyBonuses } from '../data/destinies';
-import type { GameState, HerbConfig } from '../types/game';
+import { HERB_MAP } from '../data/herbs';
+import { reconcileCurios } from './curioEngine';
+import { evaluateGameCave } from './caveGrid';
+import { lawRules } from './lawEngine';
+import type { CaveCare, FarmPlotState, GameState, HerbConfig } from '../types/game';
 import { legacyUnsealScale } from './phantomEngine';
 
 export function mutationBonus(state: Pick<GameState, 'discoveredCodex' | 'activeDestinyId' | 'realmIndex'>): number {
@@ -58,4 +62,122 @@ export function herbSeedPrice(herb: HerbConfig, state: Pick<GameState, 'bazaar'>
 
 export function infusionCost(qi: number) {
   return Math.max(80, qi * .2);
+}
+
+/** 一圈年轮只由留养后实际经过的时间长成，灵田倍率只加速成熟。 */
+export const GARDEN_YEAR_SEC = 600;
+
+export function herbRings(seconds: number) {
+  const years = Math.floor((seconds + 1e-8) / GARDEN_YEAR_SEC);
+  return years >= 1000 ? { years, tier: '千年', aroma: '月魄回香' }
+    : years >= 100 ? { years, tier: '百年', aroma: '露凝玉髓' }
+    : { years, tier: '留养', aroma: '一叶清露' };
+}
+
+/** 在线与闭关共用。手采只等一茬，不积欠产量；留养是从手采队列中也摘出的那一株。 */
+export function advanceGarden(
+  farm: FarmPlotState, herb: HerbConfig, elapsedSec: number, growth: number, autoGather: boolean,
+) {
+  const total = farm.progressSec + elapsedSec * growth;
+  // 只抹平小数拍在成熟边界上的浮点误差，不把每一步取整。
+  const next = Math.round(total / herb.growthSec) * herb.growthSec;
+  const progress = Math.abs(total - next) <= 1e-8 ? next : total;
+  if (farm.keptSec !== undefined || !autoGather) {
+    const held = { ...farm, progressSec: Math.min(herb.growthSec, progress) };
+    if (farm.keptSec !== undefined) held.keptSec = farm.keptSec + elapsedSec;
+    return { farm: held, harvests: 0 };
+  }
+  const harvests = Math.floor(progress / herb.growthSec);
+  return { farm: { ...farm, progressSec: progress - harvests * herb.growthSec }, harvests };
+}
+
+export function caveCareOf(state: Pick<GameState, 'caveCare'>): CaveCare {
+  return state.caveCare ?? { autoGather: true, decor: [], gentleSealUsed: false };
+}
+
+const AGED_HERB_YEARS = 100;
+
+/** 只采成熟珍株，取一茬和至多两份本草的既有异变物，不越过飞升药种门槛。 */
+export function agedHerbYield(farm?: FarmPlotState) {
+  if (!farm?.herbId || farm.keptSec === undefined) return null;
+  const herb = HERB_MAP[farm.herbId];
+  const { years } = herbRings(farm.keptSec);
+  if (!herb || farm.progressSec < herb.growthSec || years < AGED_HERB_YEARS) return null;
+  const count = years >= 1000 ? 2 : 1;
+  return herb.mutatesIntoId ? [{ id: herb.id, count: 1 }, { id: herb.mutatesIntoId, count }]
+    : [{ id: herb.id, count: count + 1 }];
+}
+
+export type CaveCareAction =
+  | { type: 'auto' }
+  | { type: 'keep' | 'pluck'; row: number; col: number }
+  | { type: 'decor'; id: CaveCare['decor'][number] }
+  | { type: 'gather' };
+
+export function tendCave(
+  state: GameState, action: CaveCareAction, bonus?: number, random = Math.random,
+): Partial<GameState> | null {
+  if (!state.unlockedSystems.includes('cave')) return null;
+  const care = caveCareOf(state);
+  if (action.type === 'auto') return { caveCare: { ...care, autoGather: !care.autoGather } };
+  if (action.type === 'decor') {
+    const placed = care.decor.includes(action.id);
+    if (!placed && care.decor.length >= 2) return null;
+    return { caveCare: { ...care, decor: placed
+      ? care.decor.filter(id => id !== action.id) : [...care.decor, action.id] } };
+  }
+  if (action.type === 'keep' || action.type === 'pluck') {
+    const { row, col } = action;
+    const cell = state.caveGrid[row]?.[col];
+    if (cell?.buildingId !== 'herb_plot' || !cell.farm?.herbId) return null;
+    const caveGrid = state.caveGrid.map(line => [...line]);
+    if (action.type === 'pluck') {
+      const yieldList = agedHerbYield(cell.farm);
+      if (!yieldList) return null;
+      const herbs = { ...state.herbs };
+      const known = new Set(state.discoveredCodex);
+      for (const { id, count } of yieldList) {
+        herbs[id] = (herbs[id] ?? 0) + count;
+        known.add(HERB_MAP[id].codexId);
+      }
+      caveGrid[row][col] = { ...cell, farm: { ...cell.farm, progressSec: 0, keptSec: 0 } };
+      return { caveGrid, herbs, discoveredCodex: [...known] };
+    }
+    const farm = { ...cell.farm };
+    if (farm.keptSec !== undefined) delete farm.keptSec;
+    else {
+      if (state.caveGrid.flat().filter(c => c.farm?.keptSec !== undefined).length >= 2) return null;
+      farm.keptSec = 0;
+    }
+    caveGrid[row][col] = { ...cell, farm };
+    return { caveGrid };
+  }
+
+  // 手采也按当前位置、法则与全套变异加成结算。仅手采请求需要传入派生值。
+  if (care.autoGather || bonus === undefined || action.type !== 'gather') return null;
+  const cave = evaluateGameCave(state);
+  const copies = lawRules(state).cropCopies ?? 1;
+  const herbs = { ...state.herbs };
+  const discovered = new Set(state.discoveredCodex);
+  const mutations: string[] = [];
+  let picked = false;
+  const caveGrid = state.caveGrid.map(line => line.map(cell => {
+    const farm = cell.farm;
+    if (cell.buildingId !== 'herb_plot' || !farm?.herbId || farm.keptSec !== undefined) return cell;
+    const herb = HERB_MAP[farm.herbId];
+    if (!herb || farm.progressSec < herb.growthSec) return cell;
+    picked = true;
+    herbs[herb.id] = (herbs[herb.id] ?? 0) + copies;
+    discovered.add(herb.codexId);
+    const neighbors = cave.cells[cell.row][cell.col].generatesBonusCount;
+    for (const { id, count } of rollFarmMutations(state, herb, 1, neighbors, bonus, random)) {
+      herbs[id] = (herbs[id] ?? 0) + count;
+      discovered.add(HERB_MAP[id].codexId);
+      mutations.push(id);
+    }
+    return { ...cell, farm: { ...farm, progressSec: 0 } };
+  }));
+  if (!picked) return null;
+  // 与自动归仓共享异变履历；仅采得同名药材（如采珍留根）不冒充真实异变。
+  return { caveGrid, herbs, ...reconcileCurios({ ...state, discoveredCodex: [...discovered] }, mutations) };
 }

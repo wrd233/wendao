@@ -1,0 +1,175 @@
+/* 松阴小院：小景在阵盘外，印记随植株走，不替换原阵盘与流光。 */
+.cave-stage.garden-view .cave-mode-banner {
+  background: linear-gradient(90deg, #0a2220bd, #0b2524f5 18% 82%, #0a2220bd);
+  border-inline-color: transparent;
+  padding: 3px 8px;
+  min-height: 62px;
+  display: grid;
+  align-content: center;
+  margin-bottom: 12px;
+}
+.cave-craft-rail,
+.cave-cell-craft {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+.cave-craft-rail {
+  font-size: .86rem;
+  color: #f2e1b6;
+}
+.cave-craft-rail .cave-home-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  min-height: 36px;
+  color: #ecd3a0;
+  font: inherit;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.cave-craft-rail .cave-home-action[aria-pressed=true] { color: #b0e6cf; }
+.cave-craft-rail .cave-home-action b {
+  background: #b1c6971e;
+  font-size: .78rem;
+  padding: 2px 4px;
+  font-weight: 500;
+  border-radius: 2px;
+}
+.cave-craft-rail .cave-home-action:hover:not(:disabled),
+.cave-craft-rail .cave-home-action:focus-visible { border-color: #cfaa6e88; background: #fadb7d12; }
+.cave-craft-rail .cave-home-action:disabled { opacity: .6; cursor: default; }
+.cave-stage .cave-craft-rail :is(.ink-action,.ink-primary) { min-height: 36px; margin: 0; font-size: .82rem; }
+.cave-home-whisper { font-size: .77rem; color: #c5cebb; padding: 0 5px 3px; }
+.cave-net { color: #98f0cd; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.is-warn .cave-net { color: #ffb491; }
+.garden-view .cave-links[data-predict=true] .cave-vein.is-focused { opacity: 1; }
+.garden-view .cave-links[data-predict=true] :is(.cave-vein-flow,.cave-cycle-flow) { display: block; }
+.cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base { stroke-width: 3px; filter: drop-shadow(0 0 3px #8adabd); }
+.cave-stage .cave-links[data-predict=true] .is-focused .cave-vein-base.counter { filter: drop-shadow(0 0 3px #ee8965); }
+.cave-stage.garden-view .cave-grid .cave-tile.is-drop-target {
+  outline: 2px solid #b0eacb;
+  background: radial-gradient(ellipse, #98dec970, transparent);
+}
+.cave-stage.garden-view .cave-grid .cave-tile.is-drop-invalid { outline: 2px dashed #f09483; }
+.cave-stage.garden-view .cave-grid .cave-tile.is-drag-origin { outline: 1px dashed #f2da9d; }
+.cave-stage .cave-tile[data-plant] .garden-plot { filter: drop-shadow(0 0 6px #7cea9f9c); }
+.cave-stage .cave-tile[data-plant="百年"] .garden-plot { filter: drop-shadow(0 0 8px #dfb455); }
+.cave-stage .cave-tile[data-plant="千年"] .garden-plot { filter: drop-shadow(0 0 9px #c3b8ff); }
+.cave-stage .cave-kept {
+  position: absolute;
+  top: 31%;
+  right: 4%;
+  transform: translateY(-50%);
+  z-index: 4;
+  font: 500 clamp(11px, 1.8cqh, 14px)/1.2 var(--font-display);
+  border: 1px solid #ecd6a79c;
+  border-radius: 2px;
+  background: #883e2de8;
+  color: #fff1ca;
+  padding: 2px 3px;
+  pointer-events: none;
+}
+.cave-stage.garden-plan .cave-kept { right: 50%; top: 48%; transform: translate(50%,-50%); }
+.cave-ornament {
+  position: absolute;
+  z-index: 3;
+  width: 23%;
+  bottom: 0;
+  left: -22%;
+  pointer-events: none;
+}
+.cave-ornament + .cave-ornament { left: auto; right: -22%; }
+@container (aspect-ratio < 1.55) {
+  .cave-ornament { bottom: -11%; left: -3%; }
+  .cave-ornament + .cave-ornament { right: -3%; }
+  .garden-view .cave-board:has(.cave-ornament) { width: min(89cqw, calc(87cqh - 85px), 38rem); }
+}
+.home-vignette { display: block; width: 100%; filter: drop-shadow(0 2px 4px #001214bf); }
+.cave-decor-book { display: grid; gap: 8px; }
+.cave-decor-book button {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px;
+  border: 1px solid #b397674d;
+  border-radius: 3px;
+  background: linear-gradient(100deg, #183536ab, #26373555);
+  color: #e3d3b1;
+  cursor: pointer;
+}
+.cave-decor-book button[aria-pressed=true] { border-color: #7db99c; background: #1b403be0; }
+.cave-decor-book button:disabled { opacity: .6; cursor: default; }
+.cave-decor-book button > b { font-size: .82rem; font-weight: 500; color: #f3d393; }
+.cave-decor-book small { display: block; margin-top: 5px; color: #bccec4; font-size: .78rem; }
+.cave-cell-craft .ink-action { flex: 1; min-height: 40px; }
+.cave-cell-craft .ink-action[aria-pressed=true] { background: #173e34; color: #c3ecd1; border-color: #79b99d; }
+.cave-age-scroll {
+  padding: 8px 12px;
+  border-left: 2px solid #98cbaa;
+  background: linear-gradient(90deg, #599e7a22, transparent);
+  color: #cadbcc;
+  font-size: .87rem;
+  line-height: 1.6;
+}
+.cave-age-scroll strong { color: #ecd397; display: block; }
+@media (max-width: 560px) {
+  .cave-craft-rail { gap: 3px; font-size: .8rem; }
+  .cave-craft-rail .cave-home-action { gap: 3px; padding-inline: 4px; min-height: 38px; }
+  .cave-craft-rail .cave-home-action b { font-size: .73rem; }
+  .cave-stage.garden-view .cave-mode-banner { padding-inline: 4px; }
+  .cave-stage .cave-kept { top: 27%; right: 2px; padding: 1px 2px; }
+}
+.cave-age-scroll span { display: block; }
+.cave-age-scroll button { margin-top: 6px; }
+
+/* 保留正向落位舞台；只有侧边这一小段能进入拆除确认。 */
+.cave-toolset .cave-drag-guide {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0b211fde;
+  color: #bbebd3;
+  border: 1px solid #89b7874f;
+  padding-left: 14px;
+  font-size: .82rem;
+  border-radius: 4px;
+  backdrop-filter: blur(6px);
+}
+.cave-drag-guide > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 100%;
+  padding-inline: 12px;
+  border-left: 1px dashed #ceb98670;
+  font-size: .76rem;
+  color: #c7bca3;
+}
+.cave-drag-guide > .is-armed { background: #552f22; color: #ffceaf; }
+.cave-landing-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  z-index: 3;
+  pointer-events: none;
+}
+.cave-tile .cave-landing-art ~ :is(.garden-plot,.cave-farm-meter,.cave-kept,.plot-name) { visibility: hidden; }
+.cave-stage .cave-tile .cave-landing-art .garden-plot {
+  width: 78%;
+  height: 78%;
+  opacity: 1;
+  filter: drop-shadow(0 0 8px #96efcb96);
+}

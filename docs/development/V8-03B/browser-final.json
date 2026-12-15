@@ -1,0 +1,512 @@
+{
+  "phase": "final",
+  "started": "2026-12-15T12:38:24.483Z",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "indexSHA256": "8a95de16fbde7c15f0ea2e69f83b757c54329f8529eb7ca5373bc07af3bb034a",
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "input": "mouse",
+      "screens": [
+        {
+          "file": "desktop-dao.jpg",
+          "sha256": "ba14f66e78cfd8103bdb2b94c0f77439dc85d58eae28b7e1acf432d3e0c2f5b1",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-ascend.jpg",
+          "sha256": "d7a41917adf71e32618a6255e8e3e2792fd352baaeeecf0c12b8d7753fc7b73c",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-preview.jpg",
+          "sha256": "a3c6acd50bd001afbce4256db3499bbb60d367db5a4acb8413f6ff1360314c06",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-home.jpg",
+          "sha256": "f4388616c21c87298ab6542ad5a06c815f9897d825cb3b6f1b0a566f2a46f6a3",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-gold.jpg",
+          "sha256": "2277e5064e760cd7d1f1fb96315b6eb8ac8eb939208da4e0703385e04d5dd1c9",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-signature.jpg",
+          "sha256": "a21a06e148a9fc8742dab3d4963c19284c455bd27e90671c62a0c1cd312e48ff",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-kiln.jpg",
+          "sha256": "0254b9d529b52847a958487f2e8acb02d4c73b86336036347b0569128d9cb491",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-ledger.jpg",
+          "sha256": "7d66a3c0275273a4a435c8affb63cd6601414e2dffae3ff0459aed11cd8eb4e3",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-offline.jpg",
+          "sha256": "f4aa28a2e23cf76cf0754de3b867a65321fdcf5865f02e7a3a01d8a50e223963",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-old-six.jpg",
+          "sha256": "d7be826346cfa0a3d457742b995b29f6fa90034b556b5b0e18f973e83da0707c",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-full-ring.jpg",
+          "sha256": "40c19b85ae88d9aaa755cd7f6c90d6584fe7158638f67dac169561246dc70455",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "desktop-cave-age.jpg",
+          "sha256": "c3ad917d9ff5eca03a296782384ead0e934810b7890d285a4c06bab63874f783",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-cave-seal.jpg",
+          "sha256": "286a462798fc6a4826c360d3b09a5e5744fb54b1e18c06a67178f5f35d8c08ea",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "desktop-cave-nested.jpg",
+          "sha256": "15c1d6517644cedf99e7273cf9a3364e6a6d64a0ae317cadb10660b18ec4c046",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        }
+      ],
+      "steps": [
+        {
+          "name": "V21 · 只备剑证",
+          "wave": 70,
+          "faith": 0,
+          "veins": 0
+        },
+        {
+          "name": "择印查看，单剑证破境",
+          "clues": {
+            "alchemy": "炉火心得 · 0 / 3",
+            "formation": "待成周天 · 50 / 180 气/秒",
+            "sword": "本世登塔 · 70 / 70 层"
+          },
+          "after": 7,
+          "stones": 355000
+        },
+        {
+          "name": "落子前推演",
+          "links": 2,
+          "net": "净 +2.25/秒"
+        },
+        {
+          "name": "免费换位、撤销、点选换位、归仓、留养、陈设",
+          "care": {
+            "autoGather": true,
+            "decor": [
+              "pine"
+            ],
+            "gentleSealUsed": false
+          },
+          "stones": 355000
+        },
+        {
+          "name": "金窗亲压",
+          "pills": {
+            "qi_gathering_pill_fine": 2
+          },
+          "window": "炉温 88.1 · 74.0–100.0 金窗"
+        },
+        {
+          "name": "交炉守底未扣草",
+          "grass": 20,
+          "reserve": 20
+        },
+        {
+          "name": "金窗亲压",
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2
+          },
+          "window": "炉温 88.3 · 74.0–100.0 金窗"
+        },
+        {
+          "name": "暖玉题方，成丹收谱",
+          "ledger": "独门\n听松凝露\n聚气丹 · 多养 18 神识"
+        },
+        {
+          "name": "关闭页面后再开 · 8 小时",
+          "text": "蓄势破境 · 闭关 8 小时\n\n出关简报\n×\n一夜山雨，满庭新绿\n灵气\n+1929.13万\n神识\n+6.81万\n灵田收草\n114株\n投药入炉\n112株\n成丹入囊\n86枚\n\n青灵草余 20 株，留 20 株，暂歇炉火\n诸草共 31 株\n\n闭关有得 · 新缘入手\n下一境 · 炼虚初期\n49% → 56%\n用异变灵草试药\n分配新悟道点\n器灵成长\n0 → 7 阶\n山中拾遗\n展开所得"
+        },
+        {
+          "name": "田炉简报对照存档",
+          "picked": 114,
+          "used": 112,
+          "produced": 86,
+          "grass": 20,
+          "shortcuts": [
+            "用异变灵草试药",
+            "分配新悟道点"
+          ],
+          "remainingSec": 0
+        },
+        {
+          "name": "留养复查",
+          "before": 17.40030000000075,
+          "after": 28817.4003,
+          "reload": 28818.903299999994,
+          "grass": 20,
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2,
+            "qi_gathering_pill_warm": 86
+          }
+        },
+        {
+          "name": "刷新不重发",
+          "keptSec": 28818.903299999994,
+          "care": {
+            "autoGather": true,
+            "decor": [
+              "pine"
+            ],
+            "gentleSealUsed": false
+          },
+          "grass": 20,
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2,
+            "qi_gathering_pill_warm": 86
+          },
+          "signatures": {
+            "qi_gathering_pill": {
+              "name": "听松凝露",
+              "note": "warm"
+            }
+          },
+          "reserve": 20
+        },
+        {
+          "name": "基点 V21 旧炉开档 · 六方换位并撤回",
+          "sha256": "594cb58b9ad914ecd217b8fa596c59c2a6be5a77c43e9cbc36e9902c7b47dca2",
+          "side": 6,
+          "grass": 2,
+          "paidAtSec": 3.4,
+          "pills": {
+            "qi_gathering_pill": 9
+          }
+        },
+        {
+          "name": "合成千年珍株 · 采珍留根",
+          "orchid": 2,
+          "grass": 1,
+          "protected": true,
+          "immediateRepeat": false
+        },
+        {
+          "name": "取消拆除，原阵保留"
+        },
+        {
+          "name": "一代免费升华，十格原阵全留"
+        },
+        {
+          "name": "二代扣护阵石，旧核不再占格",
+          "cost": 6190
+        },
+        {
+          "name": "整页刷新与冷启重读，旧阵、留养药龄、二代核、陈设一致"
+        },
+        {
+          "name": "complete"
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "screens": [
+        {
+          "file": "phone-dao.jpg",
+          "sha256": "b5b270cda72c917b27e598e2ea0376e2977a956856e5b35844a169c676e0363f",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-ascend.jpg",
+          "sha256": "aedfdb1f06de66a263cc06c5031482cf744e2f56598371ca6bd56a5e96439e2c",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-preview.jpg",
+          "sha256": "cbc964a708a00222dc2d66cb10f7ab0335e56dfbc9c2f6da985e5c2f7e763090",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-home.jpg",
+          "sha256": "512752a571eb5cac79567c02a20d546204a7591a4a65b412f193da6d2a37d578",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-gold.jpg",
+          "sha256": "0c0f81951beb470c260b83d570136e17aa9480beb9d9b30632d2b2da6354da11",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-signature.jpg",
+          "sha256": "69f8d7ae7ee946c9d630233771fdae564a564a3717ba7e1f42922719c4b4799c",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-kiln.jpg",
+          "sha256": "6a88aeb97384cfad45a851de2230c8c47b502654b323abac1a4b3cd3e06144f9",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-ledger.jpg",
+          "sha256": "6d20222fea20f3748034e2d394a366f5f6abf4ce4d41febc3f7210a499c7a6a2",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-offline.jpg",
+          "sha256": "ea77865ca0ec6912fd929165b6edf041731186d863e89c0e2742345958726f1a",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-old-six.jpg",
+          "sha256": "4764c8dffd28fc84c93f8edb37c59a06d5ae43ce4bfc00e1d6a8daf762b6fb32",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-full-ring.jpg",
+          "sha256": "bba287f1bd8f64d5dc64c0b03cd5e73f0977aabdf4ff2cdc14ec33a5d4223abb",
+          "pageX": 0,
+          "pageY": 0
+        },
+        {
+          "file": "phone-cave-age.jpg",
+          "sha256": "b0b56bc82f1624db9c3499ba796307bb53f4c0f544badbc7f426f60e369f57c3",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-cave-seal.jpg",
+          "sha256": "0df081f2dbf33b9b737ad990d69969444cbb2f5a494e99f5e562ee60bbee30a3",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        },
+        {
+          "file": "phone-cave-nested.jpg",
+          "sha256": "70af64d9568a5cae74cf24b9ff3a7b39cbb1c56ac19ad2c8c873ab22b806c2fe",
+          "pageX": 0,
+          "pageY": 0,
+          "sheetX": 0,
+          "sheetY": 0
+        }
+      ],
+      "steps": [
+        {
+          "name": "V21 · 只备剑证",
+          "wave": 70,
+          "faith": 0,
+          "veins": 0
+        },
+        {
+          "name": "择印查看，单剑证破境",
+          "clues": {
+            "alchemy": "炉火心得 · 0 / 3",
+            "formation": "待成周天 · 50 / 180 气/秒",
+            "sword": "本世登塔 · 70 / 70 层"
+          },
+          "after": 7,
+          "stones": 355000
+        },
+        {
+          "name": "落子前推演",
+          "links": 2,
+          "net": "净 +2.25/秒"
+        },
+        {
+          "name": "免费换位、撤销、点选换位、归仓、留养、陈设",
+          "care": {
+            "autoGather": true,
+            "decor": [
+              "pine"
+            ],
+            "gentleSealUsed": false
+          },
+          "stones": 355000
+        },
+        {
+          "name": "金窗亲压",
+          "pills": {
+            "qi_gathering_pill_fine": 2
+          },
+          "window": "炉温 88.3 · 74.0–100.0 金窗"
+        },
+        {
+          "name": "交炉守底未扣草",
+          "grass": 20,
+          "reserve": 20
+        },
+        {
+          "name": "金窗亲压",
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2
+          },
+          "window": "炉温 85.4 · 74.0–100.0 金窗"
+        },
+        {
+          "name": "暖玉题方，成丹收谱",
+          "ledger": "独门\n听松凝露\n聚气丹 · 多养 18 神识"
+        },
+        {
+          "name": "关闭页面后再开 · 8 小时",
+          "text": "蓄势破境 · 闭关 8 小时\n\n出关简报\n×\n一夜山雨，满庭新绿\n灵气\n+1929.13万\n神识\n+6.81万\n灵田收草\n114株\n投药入炉\n112株\n成丹入囊\n84枚\n\n炉中尚有一剂，再候 32秒\n诸草共 33 株\n\n闭关有得 · 新缘入手\n下一境 · 炼虚初期\n49% → 56%\n用异变灵草试药\n分配新悟道点\n器灵成长\n0 → 7 阶\n山中拾遗\n展开所得"
+        },
+        {
+          "name": "田炉简报对照存档",
+          "picked": 114,
+          "used": 112,
+          "produced": 84,
+          "grass": 20,
+          "shortcuts": [
+            "用异变灵草试药",
+            "分配新悟道点"
+          ],
+          "remainingSec": 31.805979999997362
+        },
+        {
+          "name": "留养复查",
+          "before": 15.900000000000002,
+          "after": 28815.9,
+          "reload": 28817.201999999983,
+          "grass": 20,
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2,
+            "qi_gathering_pill_warm": 84
+          }
+        },
+        {
+          "name": "刷新不重发",
+          "keptSec": 28817.201999999983,
+          "care": {
+            "autoGather": true,
+            "decor": [
+              "pine"
+            ],
+            "gentleSealUsed": false
+          },
+          "grass": 20,
+          "pills": {
+            "qi_gathering_pill_fine": 2,
+            "qi_gathering_pill_warm_fine": 2,
+            "qi_gathering_pill_warm": 84
+          },
+          "signatures": {
+            "qi_gathering_pill": {
+              "name": "听松凝露",
+              "note": "warm"
+            }
+          },
+          "reserve": 20
+        },
+        {
+          "name": "基点 V21 旧炉开档 · 六方换位并撤回",
+          "sha256": "594cb58b9ad914ecd217b8fa596c59c2a6be5a77c43e9cbc36e9902c7b47dca2",
+          "side": 6,
+          "grass": 2,
+          "paidAtSec": 3.4,
+          "pills": {
+            "qi_gathering_pill": 9
+          }
+        },
+        {
+          "name": "合成千年珍株 · 采珍留根",
+          "orchid": 2,
+          "grass": 1,
+          "protected": true,
+          "immediateRepeat": false
+        },
+        {
+          "name": "取消拆除，原阵保留"
+        },
+        {
+          "name": "一代免费升华，十格原阵全留"
+        },
+        {
+          "name": "二代扣护阵石，旧核不再占格",
+          "cost": 6190
+        },
+        {
+          "name": "整页刷新与冷启重读，旧阵、留养药龄、二代核、陈设一致"
+        },
+        {
+          "name": "complete"
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true,
+  "finished": "2026-12-15T12:39:33.707Z"
+}

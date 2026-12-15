@@ -1,6 +1,5 @@
 import { BATTLE_RECIPES, fireGradePills } from './alchemyDepth';
-import type { FireMode } from '../types/game';
-import type { PillConfig } from '../types/game';
+import type { FireMode, PillConfig, RecipeSignature } from '../types/game';
 
 export const FIRE_MODES: Record<FireMode, { seconds: number; risk: number; peak: number; extraYield: number }> = {
   gentle: { seconds: 7.2, risk: 0, peak: 78, extraYield: .08 },
@@ -106,7 +105,31 @@ const BASE_PILLS: PillConfig[] = [
 ];
 
 const recipes = [...BASE_PILLS, ...BATTLE_RECIPES];
-export const PILLS = [...recipes, ...recipes.flatMap(fireGradePills)];
+// Names are player data, not item keys. Each note has a bounded set of
+// separate bottles, so a new inscription cannot change medicine already owned.
+export const RECIPE_NOTES = {
+  warm: { title: '暖玉', effect: '多养 18 神识', fire: 'fierce', preset: '松窗照雪' },
+  clear: { title: '清露', effect: '多化 8 丹毒', fire: 'gentle', preset: '竹露凝秋' },
+} as const;
+
+function inscribedPills(source: PillConfig): PillConfig[] {
+  if (source.isWaste || source.battleOnly) return [];
+  return (Object.keys(RECIPE_NOTES) as RecipeSignature['note'][]).flatMap(note => {
+    const { title, effect } = RECIPE_NOTES[note];
+    const pill: PillConfig = {
+      ...source, id: `${source.id}_${note}`, name: `${title}·${source.name}`,
+      description: `独门改方 · 服后较原方${effect}（基础值）。`,
+      hidden: undefined, ingredients: {}, basePillId: source.id,
+      baseToxicity: note === 'clear' ? Math.max(0, source.baseToxicity - 8) : source.baseToxicity,
+      effects: { ...source.effects, ...(note === 'clear'
+        ? source.effects.toxicityDelta === undefined ? {} : { toxicityDelta: source.effects.toxicityDelta - 8 }
+        : { spiritGain: (source.effects.spiritGain ?? 0) + 18 }) },
+    };
+    return [pill, ...fireGradePills(pill).map(graded => ({ ...graded, basePillId: source.id }))];
+  });
+}
+
+export const PILLS = [...recipes, ...recipes.flatMap(fireGradePills), ...recipes.flatMap(inscribedPills)];
 export const CRAFTABLE_PILLS = recipes.filter((p) => !p.isWaste);
 export const HIDDEN_PILLS = CRAFTABLE_PILLS.filter((pill) => pill.hidden);
 export const PILL_MAP: Record<string, PillConfig> = Object.fromEntries(PILLS.map((p) => [p.id, p]));

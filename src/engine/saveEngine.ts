@@ -1,4 +1,5 @@
 import { initialTowerInk, readSavedTower } from './towerInkState';
+import { readBatchSettings, readKilnSettings } from './alchemyEngine';
 import { makeLog } from '../utils/gameLog';
 import { singularitySeats } from './singularityEngine';
 import { DAO_IDS, DAO_LADDER } from '../data/daoLadder';
@@ -74,6 +75,7 @@ export function createInitialState(now = Date.now(), leylineRandom = seededRando
     meridianFlowFocus: 'qi',
     meridianOverclockLevel: 0,
     caveGrid: createEmptyCaveGrid(),
+    caveCare: undefined, idleClock: undefined,
     caveLeylines: generateCaveLeylines(leylineRandom),
     caveBlueprint: null, pocketCores: [],
     selectedBuildingId: 'spirit_spring',
@@ -248,10 +250,37 @@ export function parseSave(raw: string, now = Date.now()): GameState | null {
         !Object.hasOwn(PILL_MAP, data.alchemy?.selectedRecipeId) ||
         (data.alchemy.batch && (!Object.hasOwn(PILL_MAP, data.alchemy.batch.recipeId) ||
           !Number.isFinite(data.alchemy.batch.durationSec) || data.alchemy.batch.durationSec <= 0))) return null;
+    const clock = data.idleClock;
+    if (clock !== undefined && (!clock || typeof clock !== 'object' || Array.isArray(clock) ||
+        ![clock.seed, clock.farms, clock.furnace, clock.sweepRuns, clock.drops].every(n => Number.isSafeInteger(n) && n >= 0) ||
+        clock.seed > 0xffffffff || ![clock.bountySec, clock.dropSec].every(n => Number.isFinite(n) && n >= 0) ||
+        (clock.sweepCarry !== undefined && (!Number.isFinite(clock.sweepCarry) || clock.sweepCarry < 0 || clock.sweepCarry >= 1)) ||
+        (clock.temperQi !== undefined && (!Number.isFinite(clock.temperQi) || clock.temperQi < 0)) ||
+        (clock.temperRealm !== undefined && (!Number.isSafeInteger(clock.temperRealm) || !REALMS[clock.temperRealm])))) return null;
+    const breath = clock?.breath;
+    if (breath !== undefined && (!breath || typeof breath !== 'object' || Array.isArray(breath) ||
+        ![breath.realm, breath.peak, breath.reward, breath.codex].every(n => Number.isSafeInteger(n) && n >= 0) ||
+        !REALMS[breath.realm] || !Number.isFinite(breath.seconds) || breath.seconds < 0 || breath.seconds >= 28_800)) return null;
+    const care = data.caveCare;
+    if (care !== undefined && (!care || typeof care !== 'object' || Array.isArray(care) ||
+        typeof care.autoGather !== 'boolean' || typeof care.gentleSealUsed !== 'boolean' ||
+        !Array.isArray(care.decor) || care.decor.length > 2 || new Set(care.decor).size !== care.decor.length ||
+        care.decor.some(id => !['pine', 'sword', 'tea'].includes(id)))) return null;
+    const kept = data.caveGrid.flat().filter(cell => cell.farm?.keptSec !== undefined);
+    if (kept.length > 2 || kept.some(cell => cell.buildingId !== 'herb_plot' || !cell.farm?.herbId ||
+        !Number.isFinite(cell.farm.keptSec) || cell.farm.keptSec! < 0)) return null;
+    const alchemy = { ...data.alchemy, ...readKilnSettings(data.alchemy),
+      batch: data.alchemy.batch && { ...data.alchemy.batch, ...readBatchSettings(data.alchemy.batch) } };
     const sectRts = readSectRtsProgress(data.sectRts);
     const towerInk = readSavedTower(data.towerInk, data.bestTowerWave);
     if (!sectRts || !towerInk) return null;
-    const loaded = { ...createInitialState(now), ...data, ...transientState, sectRts, towerInk, lastSavedAt: Math.min(now, data.lastSavedAt) };
+    if (data.clones !== undefined && (!data.clones || typeof data.clones !== 'object' || Array.isArray(data.clones))) return null;
+    const base = createInitialState(now);
+    const loaded = {
+      ...base, ...data, ...transientState, alchemy, sectRts, towerInk,
+      // Old rolls did not keep dispatch memoir counters beside the assignments.
+      clones: { ...base.clones, ...data.clones }, lastSavedAt: Math.min(now, data.lastSavedAt),
+    };
     if (data.schemaVersion === 20) return migrateV20ToV21(loaded);
     if (!validSectPhase2(loaded) || !Array.isArray(loaded.activeSingularities) || loaded.activeSingularities.length > singularitySeats(loaded) ||
       !Array.isArray(loaded.crossRealmRecords) || !Array.isArray(loaded.equippedGrimoire) || loaded.equippedGrimoire.length > 3 ||
@@ -282,10 +311,10 @@ export function serializeSave(state: GameState, now = Date.now()): string {
 }
 
 export function resumeCultivation(state: GameState, now = Date.now(), pending = state.pendingOfflineSummary, towerPaused = false): GameState {
-  const elapsed = Math.max(0, Math.floor((now - state.lastSavedAt) / 1000));
+  const elapsed = Math.max(0, (now - state.lastSavedAt) / 1000);
   const opened = { ...state, ...unlockCarriedProof(state) };
   const { nextState, summary } = calculateOfflineProgress(opened, elapsed, undefined, towerPaused);
-  return { ...opened, ...nextState, lastSavedAt: now, pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
+  return { ...opened, ...nextState, lastSavedAt: Math.max(now, state.lastSavedAt), pendingOfflineSummary: elapsed >= OFFLINE_NOTICE_SEC ? summary : pending };
 }
 
 export function encodeSave(raw: string): string {

@@ -4,11 +4,11 @@ import { doctrineCost, singularityActive } from '../data/singularities';
 import { hasConstellation } from './constellationEngine';
 import type { SpiritFireId } from '../data/alchemyDepth';
 import { schoolRankScale } from '../data/schools';
-import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP } from '../data/pills';
+import { CRAFTABLE_PILLS, FIRE_MODES, PILL_MAP, RECIPE_NOTES } from '../data/pills';
 import { HERB_MAP } from '../data/herbs';
 import { CAVE_FORMATIONS } from '../data/formations';
 import { REALMS } from '../data/realms';
-import type { AlchemyBatch, FireMode, GameState, PillConfig } from '../types/game';
+import type { AlchemyBatch, FireMode, GameState, PillConfig, RecipeSignature } from '../types/game';
 import { goldenPill, hasTalent } from './talentEngine';
 import { evaluateGameCave, type CaveEvalSummary } from './caveGrid';
 import { hasKarmaClear } from '../data/karmaRealms';
@@ -41,6 +41,103 @@ export function alchemyPrivileges(state: GameState) {
 }
 
 export interface AlchemyResult { pillId: string; count: number }
+
+type Kiln = GameState['alchemy'];
+export const HERB_RESERVES = [0, 20, 50, 100] as const;
+const recipeKeys = new Set(CRAFTABLE_PILLS.map(pill => pill.id));
+const isRow = (raw: unknown): raw is Record<string, unknown> =>
+  raw !== null && typeof raw === 'object' && !Array.isArray(raw);
+const isSignature = (raw: unknown): raw is RecipeSignature => isRow(raw) &&
+  typeof raw.name === 'string' && /^[\p{L}\p{N}·]{1,6}$/u.test(raw.name) &&
+  (raw.note === 'warm' || raw.note === 'clear');
+
+export function canInscribe(kiln: Kiln, signature: RecipeSignature) {
+  const { selectedRecipeId: id, batch } = kiln;
+  return !!kiln.mastered?.[id] && recipeKeys.has(id) && !PILL_MAP[id].battleOnly &&
+    (!batch || (!!batch.autoWarm && batch.recipeId === id)) && isSignature(signature);
+}
+
+// Absent options are left absent, including in untouched V20/21 saves.
+// Invalid opt-ins must never silently enable a debiting action.
+export function readKilnSettings(raw: unknown): Partial<Kiln> {
+  if (!isRow(raw)) throw new Error('丹炉记录缺失');
+  const settings: Partial<Kiln> = {};
+  if (raw.mastered !== undefined) {
+    if (!isRow(raw.mastered)) throw new Error('熟路须逐方记录');
+    const mastered: Kiln['mastered'] = {};
+    for (const [id, fire] of Object.entries(raw.mastered)) {
+      if (!recipeKeys.has(id) || !(fire === 'gentle' || fire === 'fierce' || fire === 'demonic')) throw new Error('未知丹方或火候');
+      mastered[id] = fire;
+    }
+    settings.mastered = mastered;
+  }
+  if (raw.reserve !== undefined) {
+    if (typeof raw.reserve !== 'number' || !HERB_RESERVES.some(n => n === raw.reserve)) throw new Error('留草底线不在档位内');
+    settings.reserve = raw.reserve;
+  }
+  if (raw.entrusted !== undefined) {
+    if (typeof raw.entrusted !== 'boolean' || (raw.entrusted && (raw.autoCraft !== true ||
+        typeof raw.selectedRecipeId !== 'string' || !Object.hasOwn(settings.mastered ?? {}, raw.selectedRecipeId)))) {
+      throw new Error('托管须由已悟丹方开启');
+    }
+    settings.entrusted = raw.entrusted;
+  }
+  if (raw.signatures !== undefined) {
+    if (!isRow(raw.signatures)) throw new Error('独门方须逐方记录');
+    const signatures: Kiln['signatures'] = {};
+    for (const [id, entry] of Object.entries(raw.signatures)) {
+      if (!Object.hasOwn(settings.mastered ?? {}, id) || PILL_MAP[id].battleOnly || !isSignature(entry)) throw new Error('独门方失真');
+      signatures[id] = { name: entry.name, note: entry.note };
+    }
+    settings.signatures = signatures;
+  }
+  if (isRow(raw.batch) && (raw.batch.entrusted || raw.batch.signature) &&
+      (typeof raw.batch.recipeId !== 'string' || !Object.hasOwn(settings.mastered ?? {}, raw.batch.recipeId))) {
+    throw new Error('在制独门方未经传授');
+  }
+  return settings;
+}
+
+export function readBatchSettings(raw: unknown): Partial<AlchemyBatch> {
+  if (!isRow(raw)) throw new Error('在制记录缺失');
+  const settings: Partial<AlchemyBatch> = {};
+  if (raw.entrusted !== undefined) {
+    if (raw.entrusted !== true || raw.autoWarm !== true || raw.experiment ||
+        typeof raw.recipeId !== 'string' || !recipeKeys.has(raw.recipeId)) throw new Error('在制托管方失真');
+    settings.entrusted = true;
+  }
+  if (raw.signature !== undefined) {
+    if (!isSignature(raw.signature) || raw.experiment || typeof raw.recipeId !== 'string' ||
+        !recipeKeys.has(raw.recipeId) || PILL_MAP[raw.recipeId].battleOnly ||
+        (raw.autoWarm && !raw.entrusted) || RECIPE_NOTES[raw.signature.note].fire !== raw.fireMode) {
+      throw new Error('在制方笺失真');
+    }
+    settings.signature = { name: raw.signature.name, note: raw.signature.note };
+  }
+  return settings;
+}
+
+export function finishKiln(kiln: Kiln, batch: AlchemyBatch, result: AlchemyResult, byClone = false): Kiln {
+  const next = { ...kiln, batch: null };
+  if (batch.autoWarm || byClone || PILL_MAP[result.pillId].isWaste) return next;
+  const id = batch.recipeId;
+  return {
+    ...next, mastered: { ...kiln.mastered, [id]: batch.fireMode },
+    ...(batch.signature ? { signatures: { ...kiln.signatures, [id]: batch.signature } } : {}),
+  };
+}
+
+export function setEntrusted(kiln: Kiln, enabled: boolean): Kiln {
+  if (enabled && (!recipeKeys.has(kiln.selectedRecipeId) || !kiln.mastered?.[kiln.selectedRecipeId])) return kiln;
+  return { ...kiln, autoCraft: enabled, entrusted: enabled };
+}
+
+function signedResult(batch: AlchemyBatch, result: AlchemyResult): AlchemyResult {
+  const { signature, recipeId } = batch;
+  if (!signature || PILL_MAP[result.pillId].isWaste) return result;
+  const grade = result.pillId.slice(recipeId.length);
+  return { ...result, pillId: `${recipeId}_${signature.note}${grade}` };
+}
 
 export function alchemyMaterials(recipe: PillConfig, saveHerb = false, fire?: SpiritFireId, deepMaterials = 1) {
   return Object.entries(recipe.ingredients).map(([id, count], index) => {
@@ -86,19 +183,19 @@ const indexOfMain = (recipe: PillConfig) => Object.keys(recipe.ingredients)[0];
 // A warm batch already paid its ingredients. Hand firing starts a fresh
 // timing window with the original recipe and fire, never a second debit.
 export function takeOverWarmBatch(batch: AlchemyBatch, quality: number, cave: CaveEvalSummary, speed: number) {
-  return batch.autoWarm ? alchemyPlan(PILL_MAP[batch.recipeId], batch.fireMode, quality, cave, speed) : null;
+  if (!batch.autoWarm) return null;
+  const plan = alchemyPlan(PILL_MAP[batch.recipeId], batch.fireMode, quality, cave, speed);
+  return batch.signature ? { ...plan, signature: batch.signature } : plan;
 }
 
 export function startAlchemyBatch(
   recipe: PillConfig, fire: FireMode, herbs: Record<string, number>, quality: number, cave: CaveEvalSummary,
   speed = 1, saveHerb = false, spiritFire?: SpiritFireId, deepMaterials = 1,
 ) {
-  if (!hasIngredients(recipe, herbs, saveHerb, spiritFire, deepMaterials)) return null;
+  const bill = herbBill(recipe, herbs, saveHerb, spiritFire, deepMaterials);
+  if (recipe.isWaste || recipe.basePillId || bill.some(row => !(row.owned >= row.need))) return null;
   const stock = { ...herbs };
-  for (const [id, count] of alchemyMaterials(recipe, saveHerb, spiritFire, deepMaterials)) {
-    const savedSingle = keepsMain(recipe, id, saveHerb, spiritFire);
-    stock[id] -= savedSingle ? 0 : count;
-  }
+  for (const { id, left } of bill) stock[id] = left;
   return { batch: alchemyPlan(recipe, fire, quality, cave, speed, spiritFire), herbs: stock };
 }
 
@@ -131,8 +228,9 @@ export function suppressionCost(batch: AlchemyBatch): number {
 export function suppressedAlchemyResult(batch: AlchemyBatch, bonusPills = 0, extraWastePills = 0,
   random = Math.random, firePower = 1, celestialRate = 1, manual = false): AlchemyResult {
   if (batch.recipeId === 'waste_pill') return resolveAlchemyBatch(batch, () => 0, 0, { extraWastePills });
-  return rollCelestial(batch, random, firePower * celestialRate) ?? (manual && (batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD)
+  const result = rollCelestial(batch, random, firePower * celestialRate) ?? (manual && (batch.mutationTrial || furnaceDanger(batch) >= SUPPRESSION_THRESHOLD)
     ? { pillId: `${batch.recipeId}_fine`, count: 2 + bonusPills } : gradedResult(batch, 2 + bonusPills));
+  return signedResult(batch, result);
 }
 
 export function purifyAlchemyResult(result: AlchemyResult, enabled = false): AlchemyResult {
@@ -254,27 +352,28 @@ export function resolveAlchemyBatch(
   firePower = 1, celestialRate = 1,
 ): AlchemyResult {
   const celestial = rollCelestial(batch, random, firePower * celestialRate);
-  if (celestial) return celestial;
+  if (celestial) return signedResult(batch, celestial);
   if (random() < batch.failChance) {
     const count = (batch.corrupted ? 2 : 1) + extraWastePills;
     if (batch.spiritFire === 'nether') return { pillId: 'refined_waste_pill_nether', count: Math.round(count * 2 * firePower) };
     return { pillId: batch.corrupted ? 'refined_waste_pill' : 'waste_pill', count };
   }
   const count = random() < FIRE_MODES[batch.fireMode].extraYield + doublePillChance + (batch.spiritFire === 'thunder' ? .35 * firePower : 0) ? 2 : 1;
-  return gradedResult(batch, count + (batch.experiment ? bonusPills : 0));
+  return signedResult(batch, gradedResult(batch, count + (batch.experiment ? bonusPills : 0)));
 }
 
 export function advanceAlchemyBatch(
   batch: AlchemyBatch, seconds: number, random = Math.random, bonusPills = 0, formation?: FormationYield, firePower = 1, celestialRate = 1,
 ) {
   const elapsedSec = batch.elapsedSec + seconds;
-  if (elapsedSec < batch.durationSec) {
+  if (batch.durationSec - elapsedSec > 1e-8) {
     return { batch: { ...batch, elapsedSec }, result: null, remainingSec: 0 };
   }
   return {
     batch: null, result: batch.mutationTrial ? { pillId: 'refined_waste_pill', count: 1 }
       : resolveAlchemyBatch(batch, random, bonusPills, formation, firePower, celestialRate),
-    remainingSec: elapsedSec - batch.durationSec,
+    // Snap an exact endpoint instead of accidentally paying for a phantom next batch.
+    remainingSec: elapsedSec - batch.durationSec > 1e-8 ? elapsedSec - batch.durationSec : 0,
   };
 }
 
@@ -318,9 +417,51 @@ function nextGuardTime(batch: AlchemyBatch, seconds: number, spirit: number, rat
   return null;
 }
 
-export function canAutoWarm(alchemy: GameState['alchemy'], spiritFire?: SpiritFireId) {
-  const recipe = PILL_MAP[alchemy.selectedRecipeId];
-  return alchemy.fireMode === 'gentle' && !spiritFire && !recipe.hidden && !recipe.battleOnly;
+export function canAutoWarm(alchemy: Kiln, spiritFire?: SpiritFireId) {
+  const id = alchemy.selectedRecipeId;
+  if (!recipeKeys.has(id)) return false;
+  if (alchemy.entrusted) return !!alchemy.mastered?.[id];
+  return alchemy.fireMode === 'gentle' && !spiritFire && !PILL_MAP[id].hidden && !PILL_MAP[id].battleOnly;
+}
+
+// Need (what must be present) and cost (what leaves storage) differ when
+// the recipe keeps its single main herb. Preview and actual debit share this bill.
+export function herbBill(recipe: PillConfig, herbs: GameState['herbs'], saveHerb = false, fire?: SpiritFireId, deep = 1) {
+  return alchemyMaterials(recipe, saveHerb, fire, deep).map(([id, need]) => {
+    const cost = keepsMain(recipe, id, saveHerb, fire) ? 0 : need;
+    const owned = herbs[id] ?? 0;
+    return { id, need, cost, owned, left: owned - cost };
+  });
+}
+
+// A reserve is not the reason for stopping if even the bill cannot be paid.
+// Entrusted fire never consumes an equipped spirit fire or its discounts.
+export function furnaceReserveStop(kiln: Kiln, herbs: GameState['herbs'], saveHerb = false, fire?: SpiritFireId, deep = 1) {
+  const reserve = kiln.reserve ?? 0;
+  if (!reserve || !kiln.autoCraft || !canAutoWarm(kiln, fire)) return false;
+  const recipe = PILL_MAP[kiln.selectedRecipeId];
+  const bill = herbBill(recipe, herbs, saveHerb, undefined, deep);
+  return bill.every(row => row.owned >= row.need) && bill.some(row => row.cost && row.left < reserve);
+}
+
+function beginWarm(kiln: Kiln, herbs: GameState['herbs'], conditions: FurnaceConditions) {
+  const { spiritFire, speed, quality, cave, privileges, autoWarmRate } = conditions;
+  if (!kiln.autoCraft || !canAutoWarm(kiln, spiritFire) ||
+      furnaceReserveStop(kiln, herbs, privileges?.saveHerb, spiritFire, privileges?.deepMaterials)) return null;
+  const id = kiln.selectedRecipeId;
+  const signature = kiln.entrusted ? kiln.signatures?.[id] : undefined;
+  const fire = signature ? RECIPE_NOTES[signature.note].fire : kiln.entrusted ? kiln.mastered?.[id] : 'gentle';
+  if (!fire) return null;
+  const started = startAlchemyBatch(PILL_MAP[id], fire, herbs, quality, cave, speed, privileges?.saveHerb, undefined, privileges?.deepMaterials);
+  if (!started) return null;
+  const batch: AlchemyBatch = {
+    ...started.batch, durationSec: warmSeconds(speed, autoWarmRate), failChance: 0, corrupted: false, autoWarm: true,
+    ...(kiln.entrusted ? { entrusted: true } : {}), ...(signature ? { signature } : {}),
+  };
+  // Count actual debits here, not net herb stock after byproducts appear.
+  const usedHerbs = Object.keys(PILL_MAP[id].ingredients).reduce((sum, key) =>
+    sum + (herbs[key] - started.herbs[key]), 0);
+  return { batch, herbs: started.herbs, usedHerbs };
 }
 
 const PLAIN_PILL_QI_SHARE: Readonly<Record<string, number>> = {
@@ -350,7 +491,7 @@ export function pillManualQiShare(pillId: string): number {
   const pill = PILL_MAP[pillId];
   if (!pill || pill.isWaste || pill.battleOnly || !(pill.effects.qiGain ?? 0)) return 0;
   if (pill.potency) return pillId.endsWith('_celestial') ? 0.022 : 0.015;
-  const baseId = pillId.replace(/_(fine|exquisite|celestial)$/, '');
+  const baseId = pill.basePillId ?? pillId;
   return PLAIN_PILL_QI_SHARE[baseId] ?? 0.0004;
 }
 
@@ -369,7 +510,7 @@ export function evaluatePillConsume(state: GameState, pillId: string, count = 1,
   const toxicityDelta = appliedToxPerPill * amount;
   const nextToxicity = Math.max(0, state.pillToxicity + toxicityDelta);
 
-  const baseId = pillId.replace(/_(fine|exquisite|celestial)$/, '');
+  const baseId = pill.basePillId ?? pillId;
   const realmQiReq = REALMS[state.realmIndex].breakthroughReq.qi;
   const baseQi = baseId === 'qi_gathering_pill' ? Math.min(1800, .00012 * realmQiReq) : pill.effects.qiGain ?? 0;
   const baseQiTotal = baseQi * amount * effectiveness;
@@ -400,25 +541,26 @@ export function evaluatePillConsume(state: GameState, pillId: string, count = 1,
 }
 
 export function advanceFurnace(state: FurnaceState, conditions: FurnaceConditions, random = Math.random) {
-  const { enabled, autoGuard, spiritRate, spiritReference, heatRelief = 0, quality, cave, speed, bonusPills, privileges } = conditions;
+  const { enabled, autoGuard, spiritRate, spiritReference, heatRelief = 0, cave, bonusPills, privileges } = conditions;
   let seconds = conditions.seconds;
   let next = state;
   let spirit = state.spirit;
   const produced: FurnaceOutput[] = [];
+  let usedHerbs = 0;
 
   while (enabled && seconds > 0) {
     const current = next.alchemy;
     let batch = current.batch;
-    if (!batch && current.autoCraft && canAutoWarm(current, conditions.spiritFire)) {
-      const started = startAlchemyBatch(PILL_MAP[current.selectedRecipeId], 'gentle', next.herbs, quality, cave, speed, privileges?.saveHerb);
-      if (started) {
-        batch = { ...started.batch, durationSec: warmSeconds(speed, conditions.autoWarmRate), failChance: 0, corrupted: false, autoWarm: true };
-        next = { ...next, herbs: started.herbs };
-      }
+    if (!batch) {
+      if (!isKnownRecipe(PILL_MAP[current.selectedRecipeId], next.learnedRecipes)) break;
+      const started = beginWarm(current, next.herbs, conditions);
+      if (!started) break;
+      batch = started.batch;
+      usedHerbs += started.usedHerbs;
+      next = { ...next, herbs: started.herbs };
     }
-    if (!batch) break;
 
-    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial
+    const guardAt = autoGuard && !batch.autoWarm && !batch.mutationTrial && !batch.signature
       ? nextGuardTime(batch, seconds, spirit, spiritRate, spiritReference, heatRelief) : null;
     const advanced = guardAt === null
       ? advanceAlchemyBatch(batch, seconds, random, bonusPills, cave, privileges?.firePower, privileges?.celestialRate)
@@ -432,9 +574,9 @@ export function advanceFurnace(state: FurnaceState, conditions: FurnaceCondition
       const credited = creditAlchemyResult(next, result);
       if (!PILL_MAP[result.pillId].isWaste) spirit += (privileges?.spiritPerPill ?? 0) * result.count + fireSpiritRefund(batch, result, privileges?.firePower);
       produced.push({ ...result, ...(batch.experiment && { experiment: true }), ...(batch.mutationTrial && { missedTrial: true }), suppression: guardAt !== null, discovery: next.learnedRecipes !== credited.learnedRecipes });
-      next = { ...next, ...credited };
+      next = { ...next, ...credited, alchemy: finishKiln(current, batch, result, guardAt !== null) };
     }
     seconds = advanced.remainingSec;
   }
-  return { state: { ...next, spirit: spirit + spiritRecovery(spirit, spiritReference, spiritRate, seconds) }, produced };
+  return { state: { ...next, spirit: spirit + spiritRecovery(spirit, spiritReference, spiritRate, seconds) }, produced, usedHerbs };
 }

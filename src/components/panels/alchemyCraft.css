@@ -1,0 +1,101 @@
+/* Scoped to the bronze kiln and the formula / reserve ink sheets. */
+.kiln .kiln-formula {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 10px;
+  letter-spacing: .08em;
+}
+.kiln .kiln-formula small { font: 13px var(--font-ui); color: #f0ddb8; }
+.kiln .kiln-formula small::after { content: ' 〉'; color: #eeb967; }
+.kiln .kiln-seal, .kiln-ledger .kiln-seal {
+  border: 1px solid #e3b673;
+  color: #f7d296;
+  background: #362616c4;
+  padding: 3px;
+  border-radius: 4px 2px 5px 3px;
+  font: 600 12px/1 var(--font-display);
+  letter-spacing: .08em;
+}
+.kiln .kiln-docket, .kiln-slip .kiln-reserves, .kiln-slip .kiln-blends {
+  width: min(100%, 390px);
+  display: grid;
+  grid-template-columns: 1.2fr 1fr .82fr;
+  gap: 6px;
+}
+.kiln .kiln-docket button, .kiln-slip :is(.kiln-reserves, .kiln-blends) button {
+  min-height: 44px;
+  border: 1px solid #cba76a72;
+  background: linear-gradient(#29221bd9,#13191bf2);
+  color: #efdfc2;
+  border-radius: 5px 10px;
+  padding: 4px;
+  font: 500 14px/1.4 var(--font-display);
+}
+.kiln .kiln-docket button[data-kiln=entrust] { border-color: #eed091bc; color: #f4d397; }
+.kiln .kiln-docket button[aria-pressed=true], .kiln-slip :is(.kiln-reserves, .kiln-blends) button[aria-pressed=true] {
+  background: linear-gradient(#123534e6,#102622e6);
+  color: #b1f0d8;
+  border-color: #7bceac;
+}
+.kiln .kiln-hint {
+  min-height: 30px;
+  padding-inline: 8px;
+  color: #e0d3bb;
+  text-shadow: 0 1px 4px black;
+  font-size: 13px;
+}
+.kiln .kiln-foot output { pointer-events: none; }
+.kiln-slip { display: grid; gap: 14px; color: var(--ink-soft); }
+.kiln-slip .kiln-reserves { width: 100%; grid-template-columns: repeat(4, minmax(0,1fr)); }
+.kiln-slip .kiln-blends { width: 100%; grid-template-columns: 1fr 1fr; }
+.kiln-slip .kiln-blends button { display: grid; gap: 5px; padding: 12px 5px; }
+.kiln-slip .kiln-blends button[data-note=warm][aria-pressed=true] {
+  color: #ffdb99;
+  border-color: #ddad70;
+  background: linear-gradient(120deg,#482c20,#2c2119);
+}
+.kiln-slip .kiln-blends small { font: 13px var(--font-ui); }
+.kiln-slip .kiln-calligraphy { display: flex; align-items: center; gap: 12px; }
+.kiln-slip .kiln-calligraphy label { display: flex; flex: 1; min-width: 0; align-items: center; gap: 8px; }
+.kiln-slip .kiln-calligraphy input {
+  min-width: 0;
+  min-height: 44px;
+  width: 0;
+  flex: 1;
+  border-bottom: 1px solid #cda7629e;
+  color: #ffe2ae;
+  font: 600 18px var(--font-display);
+  text-align: center;
+  letter-spacing: .14em;
+}
+.kiln-slip .kiln-wait { color: #ffc483; }
+.kiln-ledger { display: grid; gap: 4px; }
+.kiln-ledger button {
+  min-height: 46px;
+  display: flex;
+  gap: 6px 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #9f7b464f;
+  padding-block: 7px;
+  text-align: left;
+}
+.kiln-ledger b { color: #ffe2ae; font: 600 16px var(--font-display); }
+.kiln-ledger small { color: #ddceb1; font-size: 13px; }
+@media (max-width: 358px), (max-height: 510px) {
+  .kiln .kiln-docket button { font-size: 13px; padding: 2px; }
+  .kiln .kiln-hint { min-height: 24px; font-size: 12px; }
+}
+/* Hold the hearth in place as the management row gives way to the heat scale. */
+.kiln .kiln-inkline {
+  min-height: 62px;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+}
+.kiln .kiln-inkline strong { color: #ffe3a4; font: 600 16px var(--font-display); letter-spacing: .08em; }
+@media (min-height: 620px) {
+  .kiln .kiln-foot { min-height: 154px; }
+}

@@ -1,7 +1,12 @@
+import { passage } from './towerPassage';
+import { TOWER_BOSS_INTERVAL } from '../data/gacha';
+import { makeLog } from '../utils/gameLog';
+import { VEIN_MAP } from '../data/sect';
+import { PILL_MAP } from '../data/pills';
 import { suppressionYield } from './towerSuppression';
 import { diagnoseOfflineReturn } from './offlineReturnEngine';
 import { canSetRetreatIntent, swordVaultBonuses } from './sinkEngine';
-import { advanceLivingTower, economySideRoutes } from './towerAutoEngine';
+import { advanceLivingTower, economySideRoutes, towerProbe } from './towerAutoEngine';
 import { advanceStarIdle } from './talentEngine';
 import { journeyDaoClues, witnessedDaoClue } from './daoLadderEngine';
 import { recordLawProof } from './lawEngine';
@@ -20,12 +25,12 @@ import { REALMS, realmSpiritReference } from '../data/realms';
 import { towerBenefits, towerIncome } from './towerProgress';
 import { HERB_MAP, towerHerbs } from '../data/herbs';
 import { RELICS } from '../data/relicsAndTechniques';
-import type { ChestFocus, GameState, LongevityChestRewards, OfflineSummary } from '../types/game';
-import { advanceFurnace, alchemyPrivileges } from './alchemyEngine';
+import type { ChestFocus, GameState, IdleClock, LongevityChestRewards, OfflineSummary } from '../types/game';
+import { advanceFurnace, alchemyPrivileges, canAutoWarm, furnaceReserveStop, furnaceStock, herbBill, warmSeconds } from './alchemyEngine';
 import { divinedEssence, rollUpperRelic } from './ascensionEngine';
 import { advanceClones, emptyCloneReport, hasFurnaceClone } from './cloneEngine';
 import { evaluateGameCave } from './caveGrid';
-import { rollFarmMutations } from './farmEngine';
+import { advanceGarden, rollFarmMutations } from './farmEngine';
 import { creditDaoEssence, lawRules, sweepEssence } from './lawEngine';
 import { computeDerivedStats } from './modifierEngine';
 import { effectiveDropRate, effectiveSweepWave, hyperbolic } from './mathCurves';
@@ -128,20 +133,22 @@ export function settleSideIncome(state: GameState, seconds: number, cave: number
   };
 }
 
-export function calculateOfflineProgress(
-  state: GameState,
-  rawElapsedSec: number,
-  random = seededRandom(state.lastSavedAt),
-  towerPaused = false,
-): OfflineApplyResult {
-  const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, Math.floor(rawElapsedSec)) : 0;
-  const effectiveSec = Math.min(elapsedSec, offlineEfficiencyCap(state));
+type Summary = Omit<OfflineSummary, 'diagnosis'>;
+type Stats = ReturnType<typeof computeDerivedStats>;
+type Cave = ReturnType<typeof evaluateGameCave>;
+type Production = Partial<GameState> & { lastHarvest?: string };
+const EPS = 1e-8;
+const count = (items: Record<string, number>) => Object.values(items).reduce((a, b) => a + b, 0);
+const increment = (items: Record<string, number>, id: string, n: number) => { items[id] = (items[id] ?? 0) + n; };
+const imprint = (s: GameState) => Math.min(s.imprintedSweepWave, s.bestTowerWave);
+
+function report(state: GameState, elapsedSec: number, effectiveSec: number): Summary {
   const overflowSec = elapsedSec - effectiveSec;
   const accumulated = state.longevityChestProgressSec + overflowSec;
   const longevityChestsGained = Math.floor(accumulated / LONGEVITY_CHEST_INTERVAL_SEC);
   const longevityChestProgressSec = accumulated % LONGEVITY_CHEST_INTERVAL_SEC;
   const intent = canSetRetreatIntent(state, state.retreatIntent) ? state.retreatIntent : 'breakthrough';
-  const summary: Omit<OfflineSummary, 'diagnosis'> = {
+  return {
     sweepBasisWave: Math.min(state.imprintedSweepWave, state.bestTowerWave),
     retreatIntentApplied: intent,
     spiritStonesBreakdown: { sweep: 0, towerAuto: 0, cave: 0, clones: 0, sect: 0 },
@@ -153,216 +160,455 @@ export function calculateOfflineProgress(
     spiritStonesGained: 0, daoEssenceGained: 0, immortalSeekTokensGained: 0, lawBounty: 0, herbsHarvested: {}, mutatedHerbs: {}, relicGrowth: [], relicDrops: [],
     pillsCrafted: {}, sweepRuns: 0, newCodexUnlocked: [], openedMeridians: [], clones: emptyCloneReport(), sect: emptySectReport(), refining: null,
   };
+}
 
-  const cave = evaluateGameCave(state);
-  const stats = computeDerivedStats(state, cave);
-  if (elapsedSec === 0) return { nextState: {}, summary: { ...summary, diagnosis: diagnoseOfflineReturn(state, state, summary, stats) } };
-  const rules = stats.lawRules ?? {};
+// The tower decides if a floor can be cleared. We only ask when its next
+// reward may change the rates. Do not replay the whole night at the final rate.
+function frontier(s: GameState, stats: Stats, paused: boolean) {
+  if (paused || !s.towerAuto.enabled || !s.unlockedSystems.includes('combat') ||
+      (!s.bestTowerWave && s.towerInk.trusted !== 1)) return Infinity;
+  const wave = s.bestTowerWave + 1;
+  const probe = towerProbe(s, stats, wave);
+  if (!probe.worldOpen) return Infinity;
+  const path = passage(s, s.towerInk, stats, wave, probe.ratio, wave % TOWER_BOSS_INTERVAL ? 8 : 12);
+  if (!path.allowed) return Infinity;
+  const earned = s.towerAuto.mode === 'push' && s.towerAuto.currentWave === wave ? s.towerAuto.progressSec : 0;
+  return Math.max(EPS, path.duration - earned - (path.entrusted ? 0 : s.towerInk.momentum));
+}
+
+// Draws belong to an actual plant or batch, not to the caller's frame number.
+function stream(clock: IdleClock, key: 'farms' | 'furnace', override?: () => number) {
+  const salt = key === 'farms' ? 0xc0a7 : 0xf17e;
+  return () => {
+    const index = ++clock[key];
+    return override?.() ?? seededRandom(clock.seed ^ salt ^ Math.imul(index, 0x9e3779b9))();
+  };
+}
+
+function nextHarvest(s: GameState, cave: Cave, speed: number) {
+  let wait = Infinity;
+  if (s.caveCare?.autoGather === false) return wait;
+  for (const row of s.caveGrid) for (const cell of row) {
+    const farm = cell.farm;
+    if (cell.buildingId !== 'herb_plot' || !farm?.herbId || farm.keptSec !== undefined) continue;
+    const herb = HERB_MAP[farm.herbId];
+    const rate = speed * cave.cells[cell.row][cell.col].efficiencyMult;
+    if (herb && rate > 0) wait = Math.min(wait, Math.max(EPS, (herb.growthSec - farm.progressSec) / rate));
+  }
+  return wait;
+}
+
+function harvest(s: GameState, cave: Cave, stats: Stats, dt: number, speed: number, summary: Summary,
+  picked: Record<string, number>, random: () => number) {
+  let changed = false;
+  const herbs = { ...s.herbs };
+  const codex = new Set(s.discoveredCodex);
+  const add = (id: string, n: number) => {
+    increment(herbs, id, n);
+    increment(summary.herbsHarvested, id, n);
+    codex.add(HERB_MAP[id].codexId);
+  };
+  const rate = summary.retreatIntentApplied === 'alchemy' ? RETREAT_INTENTS.alchemy.mutation : 1;
+  const grid = s.caveGrid.map((row, r) => row.map((cell, c) => {
+    if (cell.buildingId !== 'herb_plot' || !cell.farm?.herbId) return cell;
+    const herb = HERB_MAP[cell.farm.herbId];
+    if (!herb) return cell;
+    changed = true;
+    const slot = cave.cells[r][c];
+    const { farm, harvests } = advanceGarden(cell.farm, herb, dt, speed * slot.efficiencyMult, s.caveCare?.autoGather ?? true);
+    if (harvests) {
+      const n = harvests * (stats.lawRules?.cropCopies ?? 1);
+      increment(picked, herb.id, n);
+      add(herb.id, n);
+      for (const { id, count } of rollFarmMutations(s, herb, harvests, slot.generatesBonusCount, stats.farmMutationBonus, random, rate)) {
+        add(id, count);
+        increment(summary.mutatedHerbs, id, count);
+      }
+    }
+    return { ...cell, farm };
+  }));
+  return changed ? { caveGrid: grid, herbs, discoveredCodex: [...codex] } : {};
+}
+
+function sweep(s: GameState, stats: Stats, dt: number, sides: number, clock: IdleClock, summary: Summary,
+  deliver: (id: string, amount: number) => void, draw?: () => number): Partial<GameState> {
+  const wave = imprint(s);
+  if (!wave) return {};
+  const elapsed = s.sweepProgressSec + dt;
+  const regular = Math.floor((elapsed + EPS) / SWEEP_INTERVAL_SEC);
+  const sweepProgressSec = Math.max(0, elapsed - regular * SWEEP_INTERVAL_SEC);
+  if (!regular) return { sweepProgressSec };
+  const echo = stats.lawRules?.sweepEchoEvery;
+  const old = clock.sweepRuns;
+  clock.sweepRuns += regular;
+  const runs = regular + (echo ? Math.floor(clock.sweepRuns / echo) - Math.floor(old / echo) : 0);
+  const gain = summary.retreatIntentApplied === 'treasure' ? RETREAT_INTENTS.treasure.sweep : 1;
+  const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (s.daoUpgrades.dao_offline_extend ?? 0));
+  const sync = wave === s.bestTowerWave ? 1 : 1 / 1.15;
+  const loot = 1 + .12 * (2 * hyperbolic(dropRate, 1) - 1);
+  const perRun = (OFFLINE_ECONOMY.sweepShare - .0125 * sides) * towerIncome(wave) * sync * gain * loot / 120;
+  const next = s.sweepSerial + runs;
+  // Carry the amount actually earned. Repricing the old serial at the new
+  // floor loses (or invents) fractional stones on the first change of seal.
+  const due = (clock.sweepCarry ?? (s.sweepSerial * perRun) % 1) + runs * perRun;
+  const stones = Math.floor(due + EPS);
+  clock.sweepCarry = Math.max(0, due - stones);
+  summary.spiritStonesBreakdown.sweep += stones;
+  summary.sweepRuns += runs;
+  const school = s.activeSchoolId === 'xingqiong' ? 1.75 : 1;
+  const tokens = (n: number) => wave < SWEEP_TOKEN_MIN_WAVE ? 0 :
+    Math.floor(calamityTokenReward(Math.floor(n / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(s), s.calamityLevel) * school);
+  const forage = towerHerbs(wave, !!s.ascensionCount);
+  const owned = new Set(s.ownedRelics.filter(id => !s.phantomRelicIds.includes(id)));
+  const drops: string[] = [];
+  let pity = s.sweepRelicPity;
+  let remnants = 0;
+  for (let serial = s.sweepSerial + 1; serial <= next; serial++) {
+    if (forage.length && serial % 6 === 0) {
+      const value = draw?.() ?? seededRandom(clock.seed ^ Math.imul(serial, 0x1eed))();
+      deliver(forage[Math.floor(value * forage.length)].id, 1);
+    }
+    const trial = seededRandom(serial);
+    pity += 5 / 6 * gain;
+    const guaranteed = pity >= 100 - EPS;
+    const opportunity = serial % 24 === 0 && trial() < Math.min(.14, .07 * dropRate);
+    if (!guaranteed && !opportunity) continue;
+    if (guaranteed) pity = Math.max(0, pity - 100);
+    if (!clock.drops) {
+      const candidates = RELICS.filter(r => !r.upperRealm && r.sweepMinWave && wave >= r.sweepMinWave && !owned.has(r.id));
+      const picked = rollUpperRelic(s, wave, owned, guaranteed ? 1 : .14, trial) ?? candidates[Math.floor(trial() * candidates.length)];
+      if (picked) {
+        drops.push(picked.id);
+        owned.add(picked.id);
+        clock.drops++;
+        continue;
+      }
+    }
+    if (guaranteed) remnants++;
+  }
+  clock.dropSec += regular * SWEEP_INTERVAL_SEC;
+  if (clock.dropSec >= OFFLINE_ECONOMY.referenceSeconds) {
+    clock.dropSec %= OFFLINE_ECONOMY.referenceSeconds;
+    clock.drops = 0;
+  }
+  summary.sweepRelicRemnants += remnants;
+  summary.relicDrops.push(...drops);
+  const essence = sweepEssence(wave, next) - sweepEssence(wave, s.sweepSerial);
+  return {
+    sweepProgressSec, sweepSerial: next, sweepRelicPity: pity, spiritStones: s.spiritStones + stones,
+    immortalSeekTokens: s.immortalSeekTokens + tokens(next) - tokens(s.sweepSerial),
+    daoEssence: creditDaoEssence(s.daoEssence, essence * stats.tower.offlineRate * school),
+    relicEssence: s.relicEssence + remnants * (20 + Math.floor(.6 * effectiveSweepWave(wave))),
+    reforgeStones: s.reforgeStones + remnants,
+    ...(drops.length ? collectRelics(s, drops) : {}),
+  };
+}
+
+function gardenNote(s: GameState, picked: number, used: number) {
+  const { alchemy: kiln } = s;
+  if (!picked && !used && !s.unlockedSystems.includes('alchemy')) return;
+  const base = { picked, used, stored: count(s.herbs) };
+  if (kiln.batch) return { ...base, remainingSec: Math.max(0, kiln.batch.durationSec - kiln.batch.elapsedSec) };
+  if (!s.unlockedSystems.includes('alchemy')) return base;
+  const { saveHerb, deepMaterials } = alchemyPrivileges(s);
+  const fire = alchemyFireUnlocked(s) ? s.spiritFire ?? undefined : undefined;
+  const reserve = kiln.reserve ?? 0;
+  const held = furnaceReserveStop(kiln, s.herbs, saveHerb, fire, deepMaterials)
+    ? herbBill(PILL_MAP[kiln.selectedRecipeId], s.herbs, saveHerb, undefined, deepMaterials).find(row => row.cost && row.left < reserve)
+    : undefined;
+  const stopped = !kiln.autoCraft ? '炉火已歇，等你亲自开炉'
+    : !canAutoWarm(kiln, fire) ? '这炉要你亲自照看'
+    : held ? HERB_MAP[held.id].name + '余 ' + held.owned + ' 株，留 ' + reserve + ' 株，暂歇炉火'
+    : !furnaceStock(PILL_MAP[kiln.selectedRecipeId], s.herbs, saveHerb, undefined, deepMaterials).batches
+      ? '药材尚未齐，待草熟再开炉' : undefined;
+  return { ...base, stopped };
+}
+
+function produce(before: GameState, summary: Summary, paused: boolean, online: boolean, draw?: () => number): Production {
+  const { effectiveSec, retreatIntentApplied: intent } = summary;
+  if (!(effectiveSec > 0)) return {};
   const treasure = intent === 'treasure';
   const alchemy = intent === 'alchemy';
   const breakthrough = intent === 'breakthrough';
-  const sides = economySideRoutes(state, cave.totalStonesPerSec);
-  const warpSeconds = Math.min(effectiveSec, state.timeWarpRemainingSec) * 4;
-  const productionSec = effectiveSec * stats.tower.offlineRate;
-  const dewQi = dewBonus(state, stats.qiPerSec, effectiveSec);
-  const { opened, ...cultivation } = settleMeridianCultivation(state, stats.qiPerSec, productionSec,
-    (current) => computeDerivedStats(current, cave).qiPerSec, breakthrough);
-  summary.openedMeridians = opened.map((node) => node.name);
-  const grownQi = cultivation.qi + dewQi;
-  const realm = REALMS[state.realmIndex];
-  const excess = state.realmIndex >= 2 ? Math.max(0, grownQi - Math.max(state.qi, realm.qiCap)) : 0;
-  const temper = overflowTemper(excess, realm.breakthroughReq.qi, breakthrough ? RETREAT_INTENTS.breakthrough.conversion : 1);
-  const destiny = destinyBonuses(state);
-  const herbs = { ...state.herbs };
-  const discovered = new Set(state.discoveredCodex);
-  const recordHerb = (id: string, count: number) => {
-    herbs[id] = (herbs[id] ?? 0) + count;
-    summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + count;
-    discovered.add(HERB_MAP[id].codexId);
+  const clock: IdleClock = before.idleClock ? { ...before.idleClock } : {
+    seed: before.lastSavedAt >>> 0, farms: 0, furnace: 0, bountySec: 0,
+    sweepRuns: before.sweepSerial, dropSec: (before.sweepSerial * SWEEP_INTERVAL_SEC) % OFFLINE_ECONOMY.referenceSeconds, drops: 0,
+  };
+  const farmRoll = stream(clock, 'farms', draw);
+  const furnaceRoll = stream(clock, 'furnace', draw);
+  const random = draw ?? seededRandom(clock.seed ^ before.clones.trips);
+  const result: Production = { idleClock: clock };
+  const s = { ...before };
+  function apply(patch: Partial<GameState>) {
+    Object.assign(result, patch);
+    Object.assign(s, patch);
+  }
+  const cave = evaluateGameCave(s);
+  const sides = economySideRoutes(s, cave.totalStonesPerSec);
+  const guard = hasFurnaceClone(s);
+  const warmRate = alchemy ? RETREAT_INTENTS.alchemy.furnace : 1;
+  const equipped = effectiveRelics(s);
+  const warmth = cave.relicExpPerSec * swordVaultBonuses(s.swordVaultLevel).warmth;
+  const fire = alchemyFireUnlocked(s) ? s.spiritFire ?? undefined : undefined;
+  const enabled = s.unlockedSystems.includes('alchemy');
+  const picked: Record<string, number> = {};
+  const arrivals: Record<string, number> = {};
+  const deliveries: Record<string, number> = {};
+  let used = 0;
+  let echo = false;
+  let remaining = effectiveSec;
+  let stats = computeDerivedStats(s, cave);
+  // During one ordinary watch (the economy's existing reference span), newly
+  // earned inscriptions and discoveries do not reprice breathing, dew or the
+  // sword pool. Buying a node, moving a spring or changing gear still applies.
+  // Store only the basis, never a trusted rate. Reopening is not a new watch.
+  const startWatch = () => ({
+    realm: s.realmIndex, seconds: 0, peak: Math.max(s.towerPeakWave, s.abyssBestWave),
+    reward: s.towerRewardWave, codex: s.discoveredCodex.length,
+  });
+  let watch = clock.breath?.realm === s.realmIndex ? { ...clock.breath } : startWatch();
+  const priorSeconds = watch.seconds;
+  const breathing = (current: GameState) => {
+    if (current === s && watch.peak === Math.max(s.towerPeakWave, s.abyssBestWave) && watch.reward === s.towerRewardWave &&
+        watch.codex === s.discoveredCodex.length) return stats;
+    return computeDerivedStats({ ...current, towerPeakWave: Math.min(current.towerPeakWave, watch.peak),
+      abyssBestWave: Math.min(current.abyssBestWave, watch.peak), towerRewardWave: Math.min(current.towerRewardWave, watch.reward),
+      discoveredCodex: current.discoveredCodex.slice(0, watch.codex) }, cave);
+  };
+  let breath = breathing(s);
+  const deliver = (id: string, amount: number) => {
+    increment(arrivals, id, amount);
+    increment(summary.herbsHarvested, id, amount);
+  };
+  const receive = (items: Record<string, number>) => {
+    if (!Object.keys(items).length) return;
+    const herbs = { ...s.herbs };
+    const book = new Set(s.discoveredCodex);
+    for (const [id, n] of Object.entries(items)) {
+      increment(herbs, id, n);
+      book.add(HERB_MAP[id].codexId);
+      delete items[id];
+    }
+    apply({ herbs, discoveredCodex: [...book] });
   };
 
-  let harvestCount = 0;
-  const farmSpeed = sectElderSpeed(state);
-  const caveGrid = state.caveGrid.map((row, r) => row.map((cell, c) => {
-    const herb = cell.buildingId === 'herb_plot' && cell.farm?.herbId ? HERB_MAP[cell.farm.herbId] : null;
-    if (!herb || !cell.farm) return cell;
-    const cellEval = cave.cells[r][c];
-    const growth = productionSec * stats.herbGrowthSpeed * cellEval.efficiencyMult;
-    const naturalHarvests = Math.floor((cell.farm.progressSec + growth) / herb.growthSec);
-    const progress = cell.farm.progressSec + growth * farmSpeed;
-    const harvests = Math.floor(progress / herb.growthSec);
-    if (harvests > 0) {
-      harvestCount += harvests;
-      recordHerb(herb.id, harvests * (rules.cropCopies ?? 1));
-      const farmRate = alchemy ? RETREAT_INTENTS.alchemy.mutation : 1;
-      const mutations = rollFarmMutations(state, herb, naturalHarvests, cellEval.generatesBonusCount, stats.farmMutationBonus, random, farmRate);
-      if (harvests > naturalHarvests) mutations.push(...rollFarmMutations(state, herb, harvests - naturalHarvests,
-        cellEval.generatesBonusCount, stats.farmMutationBonus, seededRandom(state.lastSavedAt + r * 17 + c), farmRate));
-      for (const { id, count } of mutations) {
-        recordHerb(id, count);
-        summary.mutatedHerbs[id] = (summary.mutatedHerbs[id] ?? 0) + count;
+  // [now, end): only stock already in the room may feed this stretch of fire.
+  // At end: finish work, then receive plants, patrols and the new tower seal.
+  while (remaining > 0) {
+    const rules = stats.lawRules ?? {};
+    const batch = s.alchemy.batch;
+    // A hand-fired batch uses its real danger window, never a sped-up UI clock.
+    const rate = batch && !batch.autoWarm ? 1 : stats.tower.offlineRate;
+    const growth = rate * stats.herbGrowthSpeed * sectElderSpeed(s);
+    const privileges = alchemyPrivileges(s);
+    const bounty = rules.offlineBounty;
+    const patrol = s.towerInk.suppression;
+    const towerGrass = s.towerAuto.enabled && s.bestTowerWave && s.unlockedSystems.includes('combat')
+      ? (1 - s.towerAuto.bankedLoot.herbs) * 24 * OFFLINE_ECONOMY.farmSeconds : Infinity;
+    const warm = enabled && s.alchemy.autoCraft && canAutoWarm(s.alchemy, fire) && s.alchemyBrewCount < 12 &&
+      furnaceStock(PILL_MAP[s.alchemy.selectedRecipeId], s.herbs, privileges.saveHerb, undefined, privileges.deepMaterials).batches > 0 &&
+      !furnaceReserveStop(s.alchemy, s.herbs, privileges.saveHerb, fire, privileges.deepMaterials);
+    const burn = batch ? batch.durationSec - batch.elapsedSec : warm ? warmSeconds(stats.furnaceSpeed, warmRate) : Infinity;
+    const boundary = Math.min(OFFLINE_ECONOMY.referenceSeconds - watch.seconds, frontier(s, stats, paused), nextHarvest(s, cave, growth), burn / rate, towerGrass,
+      imprint(s) ? SWEEP_INTERVAL_SEC - s.sweepProgressSec : Infinity,
+      patrol === null ? Infinity : suppressionYield(patrol).seconds - s.towerInk.suppressionSeconds,
+      bounty ? bounty.intervalHour * 3600 - clock.bountySec : Infinity);
+    const dt = Math.min(remaining, Math.max(EPS, boundary));
+    const work = dt * rate;
+    const practice = dt * (batch && !batch.autoWarm ? 1 : breath.tower.offlineRate);
+    const { opened, ...cultivation } = settleMeridianCultivation(s, breath.qiPerSec, practice,
+      current => breathing(current).qiPerSec, breakthrough);
+    summary.openedMeridians.push(...opened.map(node => node.name));
+    const dewQi = dewBonus(s, breath.qiPerSec, dt);
+    const grown = cultivation.qi + dewQi;
+    const realm = REALMS[s.realmIndex];
+    const excess = s.realmIndex >= 2 ? Math.max(0, grown - Math.max(s.qi, realm.qiCap)) : 0;
+    const old = clock.temperRealm === s.realmIndex ? clock.temperQi ?? 0 : 0;
+    const convert = (amount: number) => overflowTemper(amount, realm.breakthroughReq.qi,
+      breakthrough ? RETREAT_INTENTS.breakthrough.conversion : 1);
+    const temper = convert(old + excess) - convert(old);
+    clock.temperQi = old + excess;
+    clock.temperRealm = s.realmIndex;
+
+    const furnace = advanceFurnace({
+      alchemy: s.alchemy, spirit: s.spirit, herbs: s.herbs, pills: s.pills,
+      learnedRecipes: s.learnedRecipes, discoveredCodex: s.discoveredCodex,
+    }, {
+      enabled, autoGuard: guard, seconds: work, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(s.realmIndex),
+      heatRelief: stats.suppressionHeatRelief, quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed,
+      autoWarmRate: warmRate, spiritFire: fire, bonusPills: destinyBonuses(s)?.bonusPills, privileges,
+    }, furnaceRoll);
+    used += furnace.usedHerbs;
+    for (const brew of furnace.produced) {
+      increment(summary.pillsCrafted, brew.pillId, brew.count);
+      if (brew.suppression) summary.clones.suppressions++;
+    }
+    const side = settleSideIncome(s, dt, cave.totalStonesPerSec * dt, 0, 0);
+    summary.spiritStonesBreakdown.cave += side.caveStones;
+    const relicSpiritExp = { ...s.relicSpiritExp };
+    if (warmth > 0) for (const id of equipped) {
+      relicSpiritExp[id] = warmRelic(relicSpiritExp[id] ?? 0, warmth * breath.tower.relicRate, practice);
+    }
+    apply({
+      ...cultivation, ...furnace.state, ...recordAlchemyProof(s, furnace.produced),
+      qi: grown - excess, bodyTemperExp: s.bodyTemperExp + temper, retreatBonusQi: s.retreatBonusQi + dewQi,
+      alchemyBrewCount: s.alchemyBrewCount + successfulBrews(furnace.produced),
+      mainQuest: rememberPillBrewed(s.mainQuest, furnace.produced),
+      caveStoneCarry: side.progress.caveStoneCarry, caveStoneOverflow: side.progress.caveStoneOverflow,
+      spiritStones: s.spiritStones + side.caveStones, relicEssence: s.relicEssence + side.essence, relicSpiritExp,
+      pillToxicity: Math.max(0, s.pillToxicity - (dt + 4 * Math.min(dt, s.timeWarpRemainingSec)) * toxicityDecayPerSec(s)),
+      timeWarpRemainingSec: Math.max(0, s.timeWarpRemainingSec - dt),
+    });
+    if (online && (furnace.produced.length || opened.length)) {
+      const logs = furnace.produced.map(brew => {
+        const text = brew.missedTrial ? '镇焰失利，炉底留下火候遗痕' : brew.discovery ? '参透古丹方'
+          : brew.suppression ? '分身压炉' : '丹炉开盖';
+        return makeLog('alchemy', text + '【' + PILL_MAP[brew.pillId].name + '】×' + brew.count + '。');
+      });
+      if (opened.length) logs.push(makeLog('info', '前世道忆贯通 ' + opened.map(node => node.name).join('、') + '。'));
+      apply({ logs: [...logs.reverse(), ...s.logs].slice(0, 40) });
+    }
+
+    apply(harvest(s, cave, stats, dt, growth, summary, picked, farmRoll));
+    if (bounty) {
+      const interval = bounty.intervalHour * 3600;
+      clock.bountySec += dt;
+      if (clock.bountySec + EPS >= interval) {
+        clock.bountySec = Math.max(0, clock.bountySec - interval);
+        const id = bounty.herbs[Math.floor(farmRoll() * bounty.herbs.length)];
+        const n = farmRoll() < bounty.chance ? bounty.criticalYield : 1;
+        deliver(id, n);
+        summary.lawBounty += n;
       }
     }
-    return { ...cell, farm: { ...cell.farm, progressSec: progress % herb.growthSec } };
-  }));
-
-  const bounty = rules.offlineBounty;
-  if (bounty) {
-    const windows = Math.floor(effectiveSec / (bounty.intervalHour * 3600));
-    for (let window = 0; window < windows; window++) {
-      const id = bounty.herbs[Math.floor(random() * bounty.herbs.length)];
-      const count = random() < bounty.chance ? bounty.criticalYield : 1;
-      recordHerb(id, count);
-      summary.lawBounty += count;
-    }
-  }
-
-  const relicSpiritExp = { ...state.relicSpiritExp };
-  for (const id of effectiveRelics(state)) {
-    const before = relicSpiritExp[id] ?? 0;
-    const after = warmRelic(before, cave.relicExpPerSec * stats.tower.relicRate * swordVaultBonuses(state.swordVaultLevel).warmth, productionSec);
-    if (after <= before) continue;
-    relicSpiritExp[id] = after;
-    summary.relicGrowth.push({ id, exp: after - before, fromLevel: relicSpiritLevel(before), toLevel: relicSpiritLevel(after) });
-  }
-
-  const furnace = advanceFurnace({
-    alchemy: state.alchemy, spirit: state.spirit, herbs, pills: state.pills,
-    learnedRecipes: state.learnedRecipes, discoveredCodex: [...discovered],
-  }, {
-    enabled: state.unlockedSystems.includes('alchemy'), autoGuard: hasFurnaceClone(state),
-    seconds: productionSec, spiritRate: stats.spiritPerSec, spiritReference: realmSpiritReference(state.realmIndex), heatRelief: stats.suppressionHeatRelief,
-    quality: stats.alchemyQualityBonus, cave, speed: stats.furnaceSpeed, autoWarmRate: alchemy ? RETREAT_INTENTS.alchemy.furnace : 1, spiritFire: alchemyFireUnlocked(state) ? state.spiritFire ?? undefined : undefined, bonusPills: destiny?.bonusPills, privileges: alchemyPrivileges(state),
-  }, random);
-  Object.assign(herbs, furnace.state.herbs);
-  furnace.state.discoveredCodex.forEach((id) => discovered.add(id));
-  for (const { pillId, count } of furnace.produced) {
-    summary.pillsCrafted[pillId] = (summary.pillsCrafted[pillId] ?? 0) + count;
-  }
-
-  const owned = new Set(state.ownedRelics.filter((id) => !state.phantomRelicIds.includes(id)));
-  const wave = summary.sweepBasisWave;
-  let { sweepProgressSec, sweepSerial, sweepRelicPity } = state;
-  let remnants = 0;
-  if (wave > 0) {
-    const sweepTime = sweepProgressSec + effectiveSec;
-    const regularRuns = Math.floor(sweepTime / SWEEP_INTERVAL_SEC);
-    sweepProgressSec = sweepTime % SWEEP_INTERVAL_SEC;
-    const runs = regularRuns + (rules.sweepEchoEvery ? Math.floor(regularRuns / rules.sweepEchoEvery) : 0);
-    const dropRate = effectiveDropRate(stats.dropRateMultiplier * 1.12 ** (state.daoUpgrades.dao_offline_extend ?? 0));
-    summary.sweepRuns = runs;
-    if (wave >= SWEEP_TOKEN_MIN_WAVE) summary.immortalSeekTokensGained = calamityTokenReward(Math.floor(runs / SWEEP_RUNS_PER_TOKEN) * marketTokenMultiplier(state), state.calamityLevel);
-    const intent = treasure ? RETREAT_INTENTS.treasure.sweep : 1;
-    const sync = wave === state.bestTowerWave ? 1 : 1 / 1.15;
-    const loot = 1 + .12 * (2 * hyperbolic(dropRate, 1) - 1);
-    const perRun = (OFFLINE_ECONOMY.sweepShare - .0125 * sides) * towerIncome(wave) * sync * intent * loot / 120;
-    summary.spiritStonesBreakdown.sweep = Math.floor((sweepSerial + runs) * perRun) - Math.floor(sweepSerial * perRun);
-    const forage = towerHerbs(wave, !!state.ascensionCount);
-    if (forage.length > 0) {
-      for (let i = 0; i < Math.floor(runs / 6); i++) recordHerb(forage[Math.floor(random() * forage.length)].id, 1);
-    }
-    const candidates = RELICS.filter((relic) => !relic.upperRealm && relic.sweepMinWave && wave >= relic.sweepMinWave && !owned.has(relic.id));
-    const cap = Math.min(3, Math.max(1, Math.floor(effectiveSec / OFFLINE_ECONOMY.referenceSeconds)));
-    for (let i = 0; i < runs; i++) {
-      const trial = seededRandom(++sweepSerial);
-      sweepRelicPity += 5 / 6 * intent;
-      const guaranteed = sweepRelicPity >= 100 - 1e-8;
-      const opportunity = sweepSerial % 24 === 0 && trial() < Math.min(.14, .07 * dropRate);
-      if (!guaranteed && !opportunity) continue;
-      if (guaranteed) sweepRelicPity = Math.max(0, sweepRelicPity - 100);
-      if (summary.relicDrops.length < cap) {
-        const upper = rollUpperRelic(state, wave, owned, guaranteed ? 1 : .14, trial);
-        const picked = upper ?? candidates.splice(Math.floor(trial() * candidates.length), 1)[0];
-        if (picked) {
-          owned.add(picked.id);
-          summary.relicDrops.push(picked.id);
-          continue;
-        }
+    const oldRuns = clock.sweepRuns;
+    const serial = s.sweepSerial;
+    apply(sweep(s, stats, dt, sides, clock, summary, deliver, draw));
+    if (s.sweepSerial - serial > clock.sweepRuns - oldRuns) echo = true;
+    // Legacy guard dispatches report their own away supplies on return.
+    // An entrusted recipe, unlike a guard's single manual watch, can use deliveries.
+    if (guard && !s.alchemy.entrusted) {
+      for (const [id, n] of Object.entries(arrivals)) { increment(deliveries, id, n); delete arrivals[id]; }
+    } else receive(arrivals);
+    const tower = advanceLivingTower(s, dt, stats, sides, treasure, paused);
+    summary.spiritStonesBreakdown.towerAuto += (tower.spiritStones ?? s.spiritStones) - s.spiritStones;
+    if (tower.herbs) {
+      for (const [id, qty] of Object.entries(tower.herbs)) {
+        const n = qty - (s.herbs[id] ?? 0);
+        if (n > 0) increment(summary.herbsHarvested, id, n);
       }
-      if (guaranteed) remnants++;
+      if (patrol !== null) {
+        const { material: herb, count: amount } = suppressionYield(patrol);
+        const gained = (tower.herbs[herb] ?? 0) - (s.herbs[herb] ?? 0);
+        const total = (summary.suppression?.count ?? 0) + gained;
+        if (gained > 0) summary.suppression = { wave: patrol, herb, count: total, rounds: total / amount };
+      }
     }
+    apply(tower);
+    apply(reconcileCurios(s, Object.keys(summary.mutatedHerbs)));
+    watch.seconds += dt;
+    const renewal = watch.seconds + EPS >= OFFLINE_ECONOMY.referenceSeconds;
+    if (renewal) watch = startWatch();
+    remaining -= dt;
+    if (remaining < EPS) break;
+    stats = computeDerivedStats(s, cave);
+    if (renewal || opened.length) breath = breathing(s);
   }
-  const stars = advanceStarIdle(state, effectiveSec, alchemy ? RETREAT_INTENTS.alchemy.travel : 1);
-  const swordIntentTime = state.bossBreakProgressSec + (treasure ? effectiveSec : 0);
-  const bossBreakStacks = Math.min(4, state.bossBreakStacks + Math.floor(swordIntentTime / 7200));
-  summary.sweepRelicRemnants = remnants;
-
-  const astralSchool = state.activeSchoolId === 'xingqiong';
-  if (astralSchool) summary.immortalSeekTokensGained = Math.floor(summary.immortalSeekTokensGained * 1.75);
-  const resetBazaar = elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market');
-  const bonusRefresh = state.activeSchoolId === 'wanbao' && elapsedSec >= OFFLINE_NOTICE_SEC;
-  const production: Partial<GameState> = {
-    ...furnace.state, ...cultivation, ...stars, longevityChestProgressSec,
-    qi: grownQi - excess, bodyTemperExp: state.bodyTemperExp + temper, retreatBonusQi: state.retreatBonusQi + dewQi,
-    sweepProgressSec, sweepSerial, sweepRelicPity, bossBreakStacks, bossBreakProgressSec: swordIntentTime % 7200,
-    relicEssence: state.relicEssence + remnants * (20 + Math.floor(.6 * effectiveSweepWave(wave))),
-    reforgeStones: state.reforgeStones + remnants,
-    longevityChests: longevityChestsGained ? {
-      ...state.longevityChests,
-      [state.realmIndex]: (state.longevityChests[state.realmIndex] ?? 0) + longevityChestsGained,
-    } : state.longevityChests,
-    spiritStones: state.spiritStones + summary.spiritStonesBreakdown.sweep,
-    immortalSeekTokens: state.immortalSeekTokens + summary.immortalSeekTokensGained,
-    ...(resetBazaar || bonusRefresh ? {
-      bazaar: { ...state.bazaar,
-        rerollCount: resetBazaar ? 0 : state.bazaar.rerollCount,
-        freeRerolls: Math.max(state.bazaar.freeRerolls, resetBazaar ? BAZAAR_FREE_REROLLS : 0) + Number(bonusRefresh),
-      },
-    } : {}),
-    daoEssence: creditDaoEssence(divinedEssence(state, effectiveSec), sweepEssence(wave, summary.sweepRuns) * stats.tower.offlineRate * (astralSchool ? 1.75 : 1)),
-    ...recordAlchemyProof(state, furnace.produced),
-    alchemyBrewCount: state.alchemyBrewCount + successfulBrews(furnace.produced),
-    mainQuest: rememberPillBrewed(state.mainQuest, furnace.produced),
-    pillToxicity: Math.max(0, state.pillToxicity - (effectiveSec + warpSeconds) * toxicityDecayPerSec(state)),
-    timeWarpRemainingSec: Math.max(0, state.timeWarpRemainingSec - elapsedSec),
-    caveGrid, herbs, relicSpiritExp,
-    ...collectRelics({ ...state, discoveredCodex: [...discovered] }, summary.relicDrops),
-  };
-  const clones = advanceClones({ ...state, ...production }, effectiveSec, stats.dropRateMultiplier, random, alchemy ? RETREAT_INTENTS.alchemy.travel : 1);
-  summary.clones = { ...clones.report, suppressions: furnace.produced.filter((entry) => entry.suppression).length };
-
-  let dispatched = { ...state, ...production, ...clones.nextState };
-  dispatched = { ...dispatched, ...recordLawProof(dispatched, [
-    ...(harvestCount ? ['emerald_rebirth'] : []),
+  // Internal crop/heat boundaries can be irrational. Publish elapsed time
+  // from the actual input, not a sum of their subtractions.
+  const offset = (priorSeconds + effectiveSec) % OFFLINE_ECONOMY.referenceSeconds;
+  watch.seconds = OFFLINE_ECONOMY.referenceSeconds - offset <= EPS ? 0 : offset;
+  clock.breath = watch;
+  receive(deliveries);
+  const total = count(picked);
+  for (const id of equipped) {
+    const from = before.relicSpiritExp[id] ?? 0;
+    const to = s.relicSpiritExp[id] ?? 0;
+    if (to > from) summary.relicGrowth.push({ id, exp: to - from, fromLevel: relicSpiritLevel(from), toLevel: relicSpiritLevel(to) });
+  }
+  const travel = alchemy ? RETREAT_INTENTS.alchemy.travel : 1;
+  const swordTime = s.bossBreakProgressSec + (treasure ? effectiveSec : 0);
+  apply({
+    ...advanceStarIdle(s, effectiveSec, travel),
+    bossBreakStacks: Math.min(4, s.bossBreakStacks + Math.floor(swordTime / 7200)),
+    bossBreakProgressSec: swordTime % 7200,
+    ...(s.ascensionCount ? { daoEssence: divinedEssence(s, effectiveSec) } : {}),
+  });
+  const initialStones = s.spiritStones;
+  const clones = advanceClones(s, effectiveSec, stats.dropRateMultiplier, random, travel);
+  summary.clones = { ...clones.report, suppressions: summary.clones.suppressions };
+  apply(clones.nextState);
+  apply(recordLawProof(s, [
+    ...(total ? ['emerald_rebirth'] : []),
     ...(cave.relations.some(({ kind }) => kind === 'resonate') ? ['inverted_elements'] : []),
-    ...(rules.sweepEchoEvery && summary.sweepRuns > Math.floor(effectiveSec / SWEEP_INTERVAL_SEC) ? ['mirror_imprint'] : []),
-    ...(bounty && effectiveSec >= bounty.intervalHour * 3600 || cultivation.timeDew > state.timeDew ? ['sumeru_wheel'] : []),
-  ]) };
-  if (clones.report.towerRuns || furnace.produced.some(({ suppression }) => suppression)) {
-    dispatched.daoEvidence = { ...dispatched.daoEvidence, cloneService: true };
-  }
-  if (cultivation.qi > state.qi) dispatched = { ...dispatched, ...recordMeridianUse(dispatched, 'gathering') };
-  if (cave.hasFiveElementCycle) dispatched = { ...dispatched, ...witnessedDaoClue(dispatched, 'meridian_innate', 'cave', random) };
-  dispatched = { ...dispatched, ...journeyDaoClues(dispatched, clones.report.trips, random) };
-  const clueRate = alchemy ? RETREAT_INTENTS.alchemy.furnace : 1;
-  const clues = alchemyTravelClues(dispatched, Object.keys(summary.mutatedHerbs).length ? 4 : harvestCount, clones.report.trips, random, clueRate);
-  const sect = advanceSect(dispatched, effectiveSec, random);
+    ...(echo ? ['mirror_imprint'] : []),
+    ...(summary.lawBounty || s.timeDew > before.timeDew ? ['sumeru_wheel'] : []),
+  ]));
+  if (clones.report.towerRuns || summary.clones.suppressions) apply({ daoEvidence: { ...s.daoEvidence, cloneService: true } });
+  if (s.qi > before.qi) apply(recordMeridianUse(s, 'gathering'));
+  if (cave.hasFiveElementCycle) apply(witnessedDaoClue(s, 'meridian_innate', 'cave', random));
+  apply(journeyDaoClues(s, clones.report.trips, random));
+  const mutations = Object.keys(summary.mutatedHerbs);
+  apply(alchemyTravelClues(s, mutations.length ? 4 : total, clones.report.trips, random, warmRate));
+  const sect = advanceSect(s, effectiveSec, random);
   summary.sect = sect.report;
-  const side = settleSideIncome(state, effectiveSec, cave.totalStonesPerSec * effectiveSec, clones.report.stones, sect.report.stones);
-  summary.spiritStonesBreakdown.cave = side.caveStones;
-  summary.spiritStonesBreakdown.clones = side.cloneStones;
-  summary.spiritStonesBreakdown.sect = side.sectStones;
-  summary.clones.stones = side.cloneStones;
-  summary.sect.stones = side.sectStones;
-  const refining = advanceRefining({ ...dispatched, ...clues }, effectiveSec);
-  summary.refining = refining.result;
-  const settled = {
-    ...production, ...clones.nextState, daoEvidence: dispatched.daoEvidence, ownedStarCores: dispatched.ownedStarCores,
-    ...sect.nextState, ...clues, ...refining.nextState,
-    ...side.progress,
-    spiritStones: state.spiritStones + summary.spiritStonesBreakdown.sweep + side.caveStones + side.cloneStones + side.sectStones,
-    relicEssence: dispatched.relicEssence + side.essence,
-    clones: { ...(sect.nextState.clones ?? dispatched.clones), memoirs: dispatched.clones.memoirs + side.memoirs },
-    ...(refining.result && elapsedSec < OFFLINE_NOTICE_SEC ? { refiningResult: refining.result } : {}),
-  };
-  const completion = completePracticeTrial({ ...state, ...settled });
-  const reconciled = { ...settled, ...completion?.nextState };
-  const updated = { ...reconciled, ...reconcileCurios({ ...state, ...reconciled }, Object.keys(summary.mutatedHerbs)) };
-  const beforeTower = { ...state, ...updated };
-  const tower = advanceLivingTower(beforeTower, effectiveSec, computeDerivedStats(beforeTower), sides, treasure, towerPaused);
-  const nextState = { ...updated, ...tower };
+  apply(sect.nextState);
+  const side = settleSideIncome(before, effectiveSec, 0, clones.report.stones, sect.report.stones);
+  summary.clones.stones = summary.spiritStonesBreakdown.clones = side.cloneStones;
+  summary.sect.stones = summary.spiritStonesBreakdown.sect = side.sectStones;
+  apply({
+    dispatchStoneCarry: side.progress.dispatchStoneCarry, dispatchStoneOverflow: side.progress.dispatchStoneOverflow,
+    spiritStones: initialStones + side.cloneStones + side.sectStones,
+    ...(side.memoirs ? { clones: { ...s.clones, memoirs: s.clones.memoirs + side.memoirs } } : {}),
+  });
+  if (online) {
+    if (total) result.lastHarvest = Object.entries(picked).map(([id, n]) => HERB_MAP[id].name + ' ×' + n).join('、');
+    const { securedVeinId, contestedVeinId } = summary.sect;
+    if (securedVeinId) apply({ logs: [makeLog('loot', '弟子攻占【' + VEIN_MAP[securedVeinId].name + '】。'), ...s.logs].slice(0, 40) });
+    if (contestedVeinId) apply({ logs: [makeLog('info', '【' + VEIN_MAP[contestedVeinId].name + '】遇强敌，等候法相降临。'), ...s.logs].slice(0, 40) });
+  } else {
+    // The separate V20 lightning ritual still counts only whole unattended seconds.
+    const refining = advanceRefining(s, Math.floor(effectiveSec));
+    summary.refining = refining.result;
+    apply(refining.nextState);
+    if (refining.result && summary.elapsedSec < OFFLINE_NOTICE_SEC) apply({ refiningResult: refining.result });
+    apply(completePracticeTrial(s)?.nextState ?? {});
+    summary.garden = gardenNote(s, total, used);
+  }
+  apply(reconcileCurios(s, mutations));
+  return result;
+}
+
+/** Foreground trials are driven by worldStore after ordinary production. */
+export function advanceIdleProduction(state: GameState, dtSec: number, towerPaused = false): Production {
+  if (!(dtSec > 0) || !Number.isFinite(dtSec)) return {};
+  return produce(state, report(state, dtSec, dtSec), towerPaused, true);
+}
+
+export function calculateOfflineProgress(state: GameState, rawElapsedSec: number, random?: () => number,
+  towerPaused = false): OfflineApplyResult {
+  const elapsedSec = Number.isFinite(rawElapsedSec) ? Math.max(0, rawElapsedSec) : 0;
+  const summary = report(state, elapsedSec, Math.min(elapsedSec, offlineEfficiencyCap(state)));
+  const nextState = produce(state, summary, towerPaused, false, random);
+  if (elapsedSec) {
+    nextState.longevityChestProgressSec = summary.longevityChestProgressSec;
+    // Keeping a specimen records its age, never extra harvests beyond the cap.
+    if (summary.overflowSec && state.caveGrid.some(row => row.some(cell => cell.farm?.keptSec !== undefined))) {
+      nextState.caveGrid = (nextState.caveGrid ?? state.caveGrid).map(row => row.map(cell =>
+        cell.farm?.keptSec === undefined ? cell : { ...cell, farm: { ...cell.farm, keptSec: cell.farm.keptSec + summary.overflowSec } }));
+    }
+    if (summary.longevityChestsGained) nextState.longevityChests = {
+      ...state.longevityChests,
+      [state.realmIndex]: (state.longevityChests[state.realmIndex] ?? 0) + summary.longevityChestsGained,
+    };
+    const reset = elapsedSec >= BAZAAR_REFRESH_RESET_SEC && state.unlockedSystems.includes('market');
+    const bonus = state.activeSchoolId === 'wanbao' && elapsedSec >= OFFLINE_NOTICE_SEC;
+    if (reset || bonus) nextState.bazaar = {
+      ...state.bazaar, rerollCount: reset ? 0 : state.bazaar.rerollCount,
+      freeRerolls: Math.max(state.bazaar.freeRerolls, reset ? BAZAAR_FREE_REROLLS : 0) + Number(bonus),
+    };
+  }
   const after = { ...state, ...nextState };
-  summary.spiritStonesBreakdown.towerAuto = after.spiritStones - beforeTower.spiritStones;
   summary.spiritStonesGained = after.spiritStones - state.spiritStones;
   summary.relicEssenceGained = after.relicEssence - state.relicEssence;
   summary.bodyTemperGained = after.bodyTemperExp - state.bodyTemperExp;
@@ -375,23 +621,11 @@ export function calculateOfflineProgress(
   summary.bossBreakStacksGained = after.bossBreakStacks - state.bossBreakStacks;
   summary.travelMemoirsGained = after.clones.memoirs - state.clones.memoirs;
   summary.urgentDispatchSpawned = after.clones.urgentNotice !== state.clones.urgentNotice && !!after.clones.urgentNotice;
-  if (tower.herbs) {
-    for (const [id, count] of Object.entries(tower.herbs)) {
-      const gained = count - (beforeTower.herbs[id] ?? 0);
-      if (gained > 0) summary.herbsHarvested[id] = (summary.herbsHarvested[id] ?? 0) + gained;
-    }
-    const wave = beforeTower.towerInk.suppression;
-    if (wave !== null) {
-      const { material: herb, count } = suppressionYield(wave);
-      const gained = tower.herbs[herb] - (beforeTower.herbs[herb] ?? 0);
-      if (gained > 0) summary.suppression = { wave, herb, count: gained, rounds: gained / count };
-    }
-  }
   summary.qiGained = after.qi - state.qi;
-  summary.spiritGained = furnace.state.spirit - state.spirit;
-  summary.immortalSeekTokensGained = (nextState.immortalSeekTokens ?? state.immortalSeekTokens) - state.immortalSeekTokens;
+  summary.spiritGained = after.spirit - state.spirit;
+  summary.immortalSeekTokensGained = after.immortalSeekTokens - state.immortalSeekTokens;
   summary.timeDewGained = after.timeDew - state.timeDew;
-  summary.daoEssenceGained = (nextState.daoEssence ?? state.daoEssence) - state.daoEssence;
-  summary.newCodexUnlocked = (nextState.discoveredCodex ?? []).filter((id) => !state.discoveredCodex.includes(id));
+  summary.daoEssenceGained = after.daoEssence - state.daoEssence;
+  summary.newCodexUnlocked = after.discoveredCodex.filter(id => !state.discoveredCodex.includes(id));
   return { nextState, summary: { ...summary, diagnosis: diagnoseOfflineReturn(state, after, summary, computeDerivedStats(after)) } };
 }

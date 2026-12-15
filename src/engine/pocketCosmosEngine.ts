@@ -3,7 +3,8 @@ import { POCKET_CORE_BUILDING } from '../data/buildings';
 import { pocketCoresUnlocked, pocketUpgradeUnlocked } from './progressionUnlocks';
 import type { CaveCellState, GameState, PocketCore } from '../types/game';
 import { canPlaceFootprint } from './caveFootprint';
-import { createEmptyCaveGrid, evaluateGameCave } from './caveGrid';
+import { caveCareOf } from './farmEngine';
+import { caveBuildCost, caveUpgradeCost, createEmptyCaveGrid, evaluateGameCave } from './caveGrid';
 import { leylineBonuses } from './sinkEngine';
 import { pocketYield } from './mathCurves';
 
@@ -41,13 +42,35 @@ export function inspectPocketSeal(state: GameState, cave = evaluateGameCave(stat
   };
 }
 
-export function sealPocketCosmos(state: GameState, slot?: number) {
+/** 首次赠一次护阵；以后按原阵重建所需的灵石计，不能无成本连刷道韵。 */
+export function preserveFormationCost(state: GameState) {
+  if (!state.caveCare?.gentleSealUsed) return 0;
+  let stones = 0;
+  for (const cell of state.caveGrid.flat()) {
+    if (!cell.buildingId || cell.buildingId === POCKET_CORE_BUILDING) continue;
+    stones += caveBuildCost(state, cell.buildingId);
+    for (let level = 1; level < (cell.level ?? 1); level++) {
+      stones += caveUpgradeCost(state, cell.buildingId, level).stones;
+    }
+  }
+  return stones;
+}
+
+export function sealPocketCosmos(state: GameState, slot?: number, gentle = false) {
   const seal = inspectPocketSeal(state);
   const id = slot ?? seal.absorbed[0]?.id ?? seal.slots[0];
   if (seal.reason || !seal.slots.includes(id)) return null;
+  const cost = gentle ? preserveFormationCost(state) : 0;
+  if (cost > state.spiritStones || (!gentle && state.caveGrid.some(row => row.some(cell => cell.farm?.keptSec !== undefined)))) return null;
   const core: PocketCore = { id, ...seal.yield };
   return {
-    caveGrid: createEmptyCaveGrid(state.caveGrid.length),
+    // 嵌入的旧核已参与合炼，原位留空；不能让阵盘再次引用被吸收的核。
+    caveGrid: gentle ? state.caveGrid.map(line => line.map(cell => cell.buildingId === POCKET_CORE_BUILDING
+      ? { row: cell.row, col: cell.col, buildingId: null } : cell)) : createEmptyCaveGrid(state.caveGrid.length),
+    ...(gentle ? {
+      caveCare: { ...caveCareOf(state), gentleSealUsed: true },
+      spiritStones: state.spiritStones - cost,
+    } : {}),
     pocketCores: [...seal.retained, core].sort((left, right) => left.id - right.id),
     core,
     daoEvidence: core.generation === 1 ? { ...state.daoEvidence, sealedCore: core.id } : state.daoEvidence,
