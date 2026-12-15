@@ -2,47 +2,104 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import { createRoot } from 'react-dom/client'
 import { ms } from '../../game/contracts'
 import { qing } from '../../game/relationships'
-import { openEvening, type Evening } from '../app'
-import { PageGate, canWrite, phase, type Approval, type Reading, type Request } from './demo'
-import { Action, Waypoints, first, type Frame, type Page } from './controls'
+import { openGrand, type Grand, type GrandAction } from '../app/grand'
+import { nextBoundary } from '../app/clock'
+import { fieldView } from '../app/clockField'
+import { personalView } from '../app/personal'
+import { hash } from '../storage'
+import type { View } from '../runtime'
+import { PageGate, canWrite, phase, purseNote, type Approval, type Reading } from './demo'
+import { Action, Acts, Heading, Waypoints, first, places, type Frame, type Page } from './controls'
 import { fieldStops, iceMarks, nameOf, nextDelay, rematch, seconds } from './evening'
 import { Chapter } from './Chapters'
 import { Scenery } from './Scenery'
 import { Sheet, type Paper } from './Sheet'
+import { Opening, downloadBytes } from './Opening'
+import { Summit, destination, inscription, plainNews } from './Summit'
+import { DomainPersonal } from './DomainPersonal'
+import { DomainCave, DomainSect, DomainTower } from './DomainActivities'
+import { DomainWorld } from './DomainWorld'
+import type { Desk, SceneProps, SeenWorld } from './sceneTypes'
+import '../theme/tokens.css'
 import './ink.css'
+import './grand.css'
 
 type Trail = { frame: Frame; focus: string; top: number }
-const message = (reason: unknown) => reason instanceof Error ? reason.message : String(reason)
+const message = (e: unknown) => e instanceof Error ? e.message : String(e)
+const download = async (desk: Desk) => downloadBytes(await desk.exportRaw(), '问鼎长生录-诊断.json')
 
-async function download(desk: Evening) {
-  const data = await desk.exportRaw()
-  const link = document.createElement('a')
-  link.download = 'lujin-r2-diagnostic.json'
-  link.href = URL.createObjectURL(new Blob([new Uint8Array(data)], { type: 'application/json' }))
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+function priorScene(branch: string, game: Grand): Page {
+  const at = window.history.state
+  const entry = at?.branch === branch && places(game.start === 'lujin').find(([id]) => id === at.scene)
+  return entry ? entry[0] : 'home'
 }
 
-function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
-  const { view, game, mode, pending, uncertain, diagnostic } = reading
-  const { production, combat: { mark, reports }, gift, targets } = game
+function ChapterView({ scene, reading, frame, playing, seek }: {
+  scene: SceneProps; reading: Reading; frame: Frame; playing: boolean; seek: (step: number) => void
+}) {
+  const { game, go } = scene
+  const { page } = frame
+  const native = () => {
+    switch (page) {
+      case 'cultivation': case 'heaven': case 'rebirth': return <DomainPersonal scene={page} {...scene} />
+      case 'tower': return <DomainTower {...scene} />
+      case 'sect': return <DomainSect {...scene} />
+      case 'cave': return <DomainCave {...scene} />
+      case 'world': case 'chronicle': return <DomainWorld page={page} {...scene} />
+      case 'mirror':
+        if (game.start !== 'lujin') return <DomainPersonal scene="rebirth" {...scene} />
+    }
+    return null
+  }
+  if (page === 'home') return <Summit game={game} go={go} />
+  const panel = native()
+  if (panel) return <div data-native-scene="">{panel}</div>
+  if (page === 'mirror' && game.personal.self.growth.r < 5 && !game.evening.gift.settlement) {
+    return <>
+      <Heading mark="镜中 · 旧约" title="重返元婴" />
+      <p>尚未重返元婴。候潮与封存的旧约仍可在物篇查证。</p>
+      <Acts><Action name="book" primary>查物篇</Action></Acts>
+    </>
+  }
+  return <>
+    <Chapter frame={frame} reading={reading} playing={playing} seek={seek} />
+    {page === 'mirror' && <Action name="rebirth" className="lj-fold">查看天命与熟路 ›</Action>}
+    {page === 'book' && <Action name="archive" className="lj-fold">查看历世长生录 ›</Action>}
+  </>
+}
+
+function MountainView({ desk, state, game, view, restart }: {
+  desk: Desk; state: SeenWorld; game: Grand; view: View; restart: () => void
+}) {
+  const { mode, pending, uncertain, diagnostic } = state
+  const { production, combat: { mark, reports }, gift, targets } = game.evening
+  const person = personalView(game)
+  const field = fieldView(game)
+  const g = game.personal.self.growth
+  const lujin = game.start === 'lujin'
+  const reading: Reading = { ...state, view, game: game.evening, purse: purseNote(person),
+    absentSword: game.start === 'legacy', personalGift: !lujin }
+  const writable = canWrite(state)
   const world = view.snapshot.world
-  const [frame, setFrame] = useState(() => first('home'))
+  const [frame, setFrame] = useState(() => first(priorScene(view.branch, game)))
   const [paper, setPaper] = useState<Paper | null>(null)
   const [playing, setPlaying] = useState(false)
   const [still, setStill] = useState(false)
   const [error, setError] = useState('')
-  const [gate] = useState(() => new PageGate())
+  const [notice, setNotice] = useState('')
+  const [working, setWorking] = useState(false)
+  const [gate] = useState(() => new PageGate<GrandAction>())
   const history = useRef<Trail[]>([])
   const local = useRef<HTMLElement>(null)
   const landing = useRef<{ focus: string; top: number } | null>({ focus: '', top: 0 })
   const origin = useRef('')
+  const ticket = useRef(0)
   const report = mark.style === '迟归' ? rematch : reports.original
   const { page } = frame
   const alert = diagnostic ? '只读诊断：' + diagnostic : uncertain ? '尚未核实上笔结果，请按原号重试。' : error
 
   function focusAction(id: string) {
-    return local.current?.closest('.lujin')?.querySelector<HTMLElement>('[data-action="' + id + '"]')
+    return local.current?.closest('.lujin')?.querySelector<HTMLElement>('[data-action="' + CSS.escape(id) + '"]')
   }
 
   useLayoutEffect(() => {
@@ -50,7 +107,7 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
     if (!scroller || paper) return
     const heading = scroller.querySelector('h1')
     if (!heading) return
-    document.title = heading.textContent + ' · 芦津一夜 R2'
+    document.title = heading.textContent + ' · 问鼎长生录'
     if (!landing.current) return
     const { focus, top } = landing.current
     landing.current = null
@@ -59,26 +116,41 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
     const target = element && !element.matches(':disabled') ? element : heading
     target.focus({ preventScroll: true })
     if (scroller.contains(target)) {
-      const view = scroller.getBoundingClientRect()
       const box = target.getBoundingClientRect()
-      if (box.top < view.top || box.bottom > view.bottom) target.scrollIntoView({ block: 'nearest' })
+      const bounds = scroller.getBoundingClientRect()
+      if (box.top < bounds.top || box.bottom > bounds.bottom) target.scrollIntoView({ block: 'nearest' })
     }
   })
 
+  useEffect(() => {
+    // A page-local bookmark cannot modify the world. Never restore a pending
+    // signature or a one-shot battle result from navigation history.
+    window.history.replaceState({ branch: view.branch, scene: page === 'play' || page === 'win' ? 'fight' : page }, '')
+  }, [page, view.branch])
+
   function leave() {
     if (paper?.kind === 'preview') desk.cancel(paper.preview)
+    if (paper?.kind === 'rollback') desk.cancelRollback()
+    ticket.current++
     gate.leave()
     setPlaying(false)
     setPaper(null)
     setError('')
+    setNotice('')
+    setWorking(false)
   }
 
-  function go(next: Page, source: string, replace = false) {
+  function go(next: Page, source = '', replace = false) {
     leave()
-    if (next === page) return
+    if (next === page) {
+      landing.current = { focus: source, top: 0 }
+      local.current?.scrollTo({ top: 0 })
+      return
+    }
     if (replace && history.current.at(-1)?.frame.page === next) history.current.pop()
     if (!replace) {
-      history.current = [...history.current.slice(-39), { frame, top: local.current?.scrollTop ?? 0, focus: source }]
+      const focus = source || (document.activeElement instanceof HTMLElement ? document.activeElement.dataset.action : '')
+      history.current = [...history.current.slice(-39), { frame, top: local.current?.scrollTop ?? 0, focus: focus ?? '' }]
     }
     landing.current = { focus: '', top: 0 }
     setFrame(first(next))
@@ -86,7 +158,7 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
 
   function back() {
     const previous = history.current.pop()
-    if (!previous) return
+    if (!previous) return go('home', '', true)
     leave()
     landing.current = previous
     setFrame(previous.frame)
@@ -104,29 +176,30 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
     setPaper(next)
   }
 
-  async function submit(action: Request, seen: Approval = view, after?: () => void) {
+  async function submit(action: GrandAction, seen: Approval = view, after?: () => void) {
     setError('')
     try {
       const result = await gate.submit(desk, action, seen)
-      if (result === 'busy' || result === 'detached') return
-      if (result === 'accepted') return after?.()
+      if (result === 'busy' || result === 'detached') return false
+      if (result === 'accepted') { after?.(); return true }
       setPlaying(false)
       const latest = desk.current()
       const reason = result === 'stale' ? '存档已变，请重读后再试。' :
         latest.mode === 'observer' ? '已失去写权，本页仅可旁观。' : latest.message || '请重读当前存档。'
       setError('落笔未生效：' + reason)
-      if (!paper) local.current?.scrollTo({ top: 0 })
     } catch (error) {
       setPlaying(false)
       setError('未能核实本次落笔：' + message(error))
     }
+    if (!paper) local.current?.scrollTo({ top: 0 })
+    return false
   }
 
   function seek(step: number, autoplay = false, start = '') {
     if (!autoplay) setPlaying(false)
     const style = start ? '迟归' : mark.style
     const count = style === '迟归' ? rematch.events.length : reports.original.events.length
-    if (step < 1 || step > count || !canWrite(reading)) return
+    if (step < 1 || step > count || !writable) return
     void submit({ kind: 'combat', mark: { style, step } }, view, () => {
       if (step === count) go(style === '迟归' ? 'win' : 'fight', 'finish', true)
       else if (start) go('play', start)
@@ -136,48 +209,93 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
   useEffect(() => {
     if (!playing || page !== 'play' || paper || pending) return
     const delay = nextDelay(report, mark.step)
-    if (delay === null || !canWrite(reading)) return setPlaying(false)
-    // Only pace the reader. Hit order and contact values come from the 120 Hz
-    // report; every displayed step is an acknowledged bookmark, even on pause.
+    if (delay === null || !writable) return setPlaying(false)
     const handle = window.setTimeout(() => seek(mark.step + 1, true), delay)
     return () => window.clearTimeout(handle)
   }, [playing, page, mark.step, mark.style, paper, pending, mode, view.pointer])
 
   useEffect(() => {
-    const pause = () => { if (document.hidden) setPlaying(false) }
-    document.addEventListener('visibilitychange', pause)
-    return () => document.removeEventListener('visibilitychange', pause)
-  }, [])
+    const update = () => {
+      if (document.hidden) { setPlaying(false); return }
+      const at = Date.now()
+      const current = desk.current()
+      if (canWrite(current) && current.game && at !== current.game.wall) {
+        void desk.run({ kind: 'resume', wall: at }).catch(e => setError(message(e)))
+      }
+    }
+    document.addEventListener('visibilitychange', update)
+    return () => document.removeEventListener('visibilitychange', update)
+  }, [desk])
+
+  async function original(rollback: boolean) {
+    if (working || pending) return
+    const ticketNumber = ++ticket.current
+    setWorking(true)
+    setError('')
+    try {
+      if (rollback) {
+        const preview = await desk.previewRollback()
+        if (ticketNumber !== ticket.current) return
+        show(origin.current, { kind: 'rollback', seen: view, lost: preview.lost })
+      } else {
+        const data = await desk.original()
+        const digest = await hash(data)
+        if (ticketNumber !== ticket.current) return
+        setNotice('原件校验通过 · ' + data.length + ' 字节 · SHA-256 ' + digest)
+        downloadBytes(data, '原卷-' + digest.slice(0, 12) + '.json')
+      }
+    } catch (e) {
+      if (ticketNumber === ticket.current) setError(message(e))
+    } finally { if (ticketNumber === ticket.current) setWorking(false) }
+  }
 
   function act(id: string) {
-    if (id.startsWith('nav-')) return go(id.slice(4) as Page, id)
+    if (id.startsWith('nav-') || id.startsWith('jump-')) {
+      const target = places(lujin).find(([key]) => id.endsWith('-' + key))
+      if (target) go(target[0], id.startsWith('jump-') ? 'directory' : id)
+      return
+    }
     if (id.startsWith('ice-')) return setFrame({ ...frame, trace: Number(id.slice(4)) })
     if (id.startsWith('advance-')) {
-      const at = fieldStops(production.at, targets.next).find(t => 'advance-' + seconds(t) === id)
-      if (at) void submit({ kind: 'production', action: '推进', at })
+      if (paper?.kind === 'settings') {
+        const amount = id === 'advance-next' ? nextBoundary(game) : Number(id.slice(8)) * 1000
+        if (id === 'advance-next' || [600_000, 7_200_000, 28_800_000].includes(amount)) {
+          void submit({ kind: 'advance', ms: amount })
+        }
+      } else if (page === 'field') {
+        const at = fieldStops(production.at, targets.next).find(t => 'advance-' + seconds(t) === id)
+        if (at) void submit({ kind: 'production', action: '推进', at })
+      }
       return
     }
     switch (id) {
       case 'back': return back()
       case 'close': case 'cancel': return dismiss()
-      case 'settings': case 'receipt': case 'source': case 'report': case 'original': case 'hold':
+      case 'settings': case 'receipt': case 'source': case 'report': case 'hold': case 'directory':
         return show(id, { kind: id })
+      case 'original-report': return show(id, { kind: 'original' })
       case 'still': return setStill(!still)
-      case 'reset': return show(id, { kind: id, seen: view })
-      case 'confirm-reset':
-        if (paper?.kind === 'reset') void submit({ kind: 'reset' }, paper.seen)
+      case 'theme': return void submit({ kind: 'theme', theme: game.theme === 'ink' ? 'paper' : 'ink' })
+      case 'reset': case 'confirm-reset': return restart()
+      case 'original': case 'rollback': return void original(id === 'rollback')
+      case 'confirm-rollback':
+        if (paper?.kind === 'rollback') void submit({ kind: 'rollback' }, paper.seen)
         return
       case 'takeover': case 'refresh': case 'retry': return void submit({ kind: id })
       case 'export': return void download(desk).catch(e => setError('导出失败：' + message(e)))
-      case 'cave': case 'book': case 'mirror': case 'fight': case 'home': return go(id, id)
+      case 'cave': case 'field': case 'book': case 'mirror': case 'fight': case 'home': case 'tower': case 'world': case 'rebirth':
+        return go(id, id)
+      case 'summit': return go('home', id)
+      case 'archive': return go('chronicle', id)
+      case 'hall': return go('sect', id)
       case 'seed': return void submit({ kind: 'production', action: '确认播种续炉', at: ms(0n) })
       case 'cancel-400': return void submit({ kind: 'production', action: '撤续炉', at: ms(400000n) })
       case 'resume': return void submit({ kind: 'production', action: '许续炉', at: ms(BigInt(production.at.value) + 1n) })
       case 'loan': case 'return': case 'give': return void submit({ kind: 'gift', action: id })
       case 'gift': case 'carry': return setFrame({ ...frame, inheritance: id })
-      case 'preview':
+      case 'preview': case 'gift-now':
         try {
-          const preview = desk.preview(frame.inheritance)
+          const preview = desk.preview(id === 'gift-now' ? 'give' : frame.inheritance)
           if (preview) show(id, { kind: 'preview', preview, seen: view })
           else setError('当前无法预览，请重读物篇。')
         } catch (reason) { setError('未交割：' + message(reason)) }
@@ -203,21 +321,21 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
   }
 
   return <div className={'lujin' + (still ? ' lj-still' : '')}
-    data-page={page} data-phase={phase(reading, error)} data-mode={mode}
-    data-pointer={view.pointer} data-branch={view.branch} data-epoch={view.epoch}
+    data-page={page} data-scene={page} data-start={game.start} data-theme={game.theme} data-busy={pending || working}
+    data-phase={phase(reading, error)} data-mode={mode} data-pointer={view.pointer} data-branch={view.branch} data-epoch={view.epoch}
     data-version={world.version.value} data-world={world.world} data-receipts={world.receipts.length}
-    data-receipt={world.receipts.at(-1)?.command.operation ?? ''}
-    data-owner={nameOf(gift.owner)} data-holder={nameOf(gift.holder)} data-stones={gift.stones}
-    data-at={seconds(production.at)} data-remaining={production.remaining ? seconds(production.remaining) : ''}
-    data-growing={production.state.growing} data-pills={production.pills} data-grass={production.herbs}
-    data-in-process={production.inProcess} data-won={!!reports.late} data-hit={mark.step} data-playing={playing}
+    data-owner={game.migration ? '' : nameOf(gift.owner)} data-holder={game.migration ? '' : nameOf(gift.holder)}
+    data-stones={person.stones} data-qi={person.qi} data-mind={person.mind} data-realm={g.r} data-life={person.life}
+    data-at={seconds(production.at)} data-time={game.time} data-remaining={field.remainingMs === null ? '' : field.remainingMs / 1000}
+    data-growing={field.growing} data-pills={field.pills} data-grass={field.herbs}
+    data-in-process={field.inProcess} data-won={!!reports.late} data-hit={mark.step} data-playing={playing}
     onClick={event => {
       const button = (event.target as Element).closest<HTMLButtonElement>('button[data-action]')
-      if (!button?.dataset.action || button.disabled || event.detail > 1) return
+      if (!button?.dataset.action || button.disabled || event.detail > 1 || button.closest('[data-native-scene]')) return
       act(button.dataset.action)
     }}
     onKeyDown={event => {
-      if (event.key === 'Escape' && !paper) { event.preventDefault(); back() }
+      if (event.key === 'Escape' && !paper && !event.defaultPrevented) { event.preventDefault(); back() }
       if ((event.key === 'Enter' || event.key === ' ') && event.repeat) event.preventDefault()
       const id = (event.target as Element).closest<HTMLElement>('[data-action]')?.dataset.action
       if (id?.startsWith('ice-') && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
@@ -228,54 +346,71 @@ function EveningView({ desk, reading }: { desk: Evening; reading: Reading }) {
         focusAction(adjacent)?.focus()
       }
     }}>
-    <Scenery frame={frame} secondLife={!!gift.settlement} inSheath={gift.holder === qing}
-      current={page === 'play' ? report.events[mark.step - 1] : undefined} />
-    <section className="lj-paper" aria-label="芦津一夜">
+    <Scenery frame={frame} secondLife={person.life > 1} inSheath={gift.holder === qing}
+      identity={'沈砚 · ' + person.realm} life={inscription(game)} rank={g.r} holes={g.opened.length}
+      tower={game.activities.tower.frontier.cleared} destination={destination(game)}
+      legacy={!!game.migration} upper={g.r === 11} current={page === 'play' ? report.events[mark.step - 1] : undefined} />
+    <section className="lj-paper" aria-label="问鼎长生录">
       <div className="lj-rail">
-        <span>成熟版 · 芦津一夜<span>（R2 实玩世界）</span></span>
-        {history.current.length > 0 && <Action name="back">‹ 返回</Action>}
+        <span>{page === 'home' ? '仙山' : person.realm} · {game.migration ? '旧卷' : lujin ? '芦津初夜' : '山中岁月'}</span>
+        {(history.current.length > 0 || page !== 'home') && <Action name="back">‹ 返回</Action>}
       </div>
       <main className="paper-scroll" data-local-scroll="" ref={local}>
         <article key={page}>
-          {alert && <p role="alert" className="lj-alert">{alert}</p>}
+          {alert && <p role="alert" className="lj-alert">{plainNews(alert)}</p>}
           {uncertain && <Action name="retry" className="lj-fold" disabled={pending}>原号重试</Action>}
-          <Chapter frame={frame} reading={reading} playing={playing} seek={seek} />
-          <span className="lj-reader" role="status">{pending ? '落笔中' : reading.message}</span>
+          {game.summary && game.latest === game.summary && (page === 'home' || game.summary.startsWith('归山简报')) &&
+          <p className="r10-return" data-value="homecoming" role="status">
+            {plainNews(game.summary)}
+          </p>}
+          <ChapterView scene={{ game, run: submit, canWrite: writable, go }} reading={reading} frame={frame} playing={playing} seek={seek} />
+          <span className="lj-reader" role="status">{pending ? '落笔中' : state.message && plainNews(state.message)}</span>
         </article>
       </main>
       <footer className="lj-rail">
         {mode === 'observer' ? <Action name="takeover" disabled={pending}>旁观 · 接管</Action> :
           <span>{mode === 'readonly' ? '只读' : pending ? '落笔中' : '本页执笔'} · 第 {world.version.value} 版</span>}
-        <Action name="reset" disabled={!canWrite(reading)} aria-label="隔离重置新档"><span>隔离</span>重置<span>新档</span></Action>
+        <Action name="seal" className="r10-stamp" onClick={() => show('seal', { kind: 'settings' })}>存档</Action>
       </footer>
     </section>
-    <Waypoints page={page} />
-    {paper && <Sheet paper={paper} reading={reading} still={still} error={alert} dismiss={dismiss} />}
+    <Waypoints page={page} lujin={lujin} />
+    {paper && <Sheet paper={paper} reading={reading} grand={game} still={still} error={alert}
+      dismiss={dismiss} notice={notice} working={working} />}
   </div>
 }
 
-function Reader({ desk }: { desk: Evening }) {
+function Reader({ desk }: { desk: Desk }) {
   const state = useSyncExternalStore(desk.subscribe, desk.current)
   const [failure, setFailure] = useState('')
-  if (!state.view || !state.game) {
+  const [renew, setRenew] = useState('')
+  const { view, game } = state
+  if (state.diagnostic && state.diagnostic !== 'not-found' && (!view || !game)) {
     return <main className="lj-failure">
-      <h1>芦津一夜 · 只读诊断</h1>
+      <h1>问鼎长生录 · 只读诊断</h1>
       <p role="alert">{failure || state.diagnostic || state.message}。未用新档覆盖。</p>
       <button onClick={() => location.reload()}>重读</button>
       <button onClick={() => void download(desk).catch(e => setFailure('导出失败：' + message(e)))}>导出诊断包</button>
     </main>
   }
-  return <EveningView key={state.view.branch} desk={desk} reading={{ ...state, game: state.game, view: state.view }} />
+  if (!view || !game || (renew && renew === view.branch)) return <Opening key={view?.branch} desk={desk} state={state}
+    back={view && game ? () => setRenew('') : undefined} />
+  return <MountainView key={view.branch} desk={desk} state={state} game={game} view={view}
+    restart={() => setRenew(view.branch)} />
 }
 
 const root = createRoot(document.getElementById('root')!)
-root.render(<p role="status" className="lj-failure">展开芦津卷…</p>)
-void openEvening().then(desk => {
+const lifetime = new AbortController()
+import.meta.hot?.dispose(() => {
+  lifetime.abort()
+  root.unmount()
+})
+root.render(<p role="status" className="lj-failure">正展山河卷…</p>)
+void openGrand().then(desk => {
+  if (lifetime.signal.aborted) return desk.close()
+  lifetime.signal.addEventListener('abort', () => desk.close(), { once: true })
   root.render(<Reader desk={desk} />)
-  // G05 retains the writer generation after a crash. Never give another tab
-  // custody merely because this page became hidden.
-  window.addEventListener('pagehide', event => { if (!event.persisted) desk.close() })
-}).catch(reason => root.render(<main className="lj-failure">
-  <h1>芦津卷未能打开</h1><p role="alert">{message(reason)}。请检查本机存储权限，未另建内存档。</p>
+  window.addEventListener('pagehide', event => { if (!event.persisted) lifetime.abort() }, { signal: lifetime.signal })
+}).catch(reason => !lifetime.signal.aborted && root.render(<main className="lj-failure">
+  <h1>山河卷未能打开</h1><p role="alert">{message(reason)}。请检查本机存储权限，未另建内存档。</p>
   <button onClick={() => location.reload()}>重读</button>
 </main>))

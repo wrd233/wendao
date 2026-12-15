@@ -1,0 +1,47 @@
+{
+  "base": "29ded0994061d0c62f1e0b5033ed020c2f364eb7",
+  "deliveryBranch": "codex/g17-grand-unified-app",
+  "world": "world:问鼎长生-r10",
+  "environment": {
+    "node": "24.24.0",
+    "npm": "11.21.3",
+    "vitest": "5.1.2",
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "platform": "Linux x64"
+  },
+  "baselineVitest": { "suites": 134, "passing": 1293 },
+  "selfVitest": { "suites": 140, "passing": 1333, "exit": 0 },
+  "cleanVitest": { "suites": 140, "passing": 1333, "exit": 0 },
+  "targetedVitest": { "suites": 8, "passing": 83, "exit": 0 },
+  "checks": [
+    { "command": "npm ci", "exit": 0 },
+    { "command": "npm run typecheck", "exit": 0 },
+    { "command": "npm run build", "exit": 0 },
+    { "command": "node tools/rebuild-ui/run.mjs build", "exit": 0 },
+    { "command": "node tools/rebuild-ui/verify.mjs", "selfExit": 0, "cleanExit": 0 },
+    { "command": "git diff --check 29ded0994061d0c62f1e0b5033ed020c2f364eb7", "exit": 0 }
+  ],
+  "classicBuild": {
+    "matchingFiles": 79,
+    "hashManifestSha256": "5c1feffc10537c3ae9d1090f5aa1835e7620d73ef7ab7e560cac95450ffa958c",
+    "reverseModernImports": 0
+  },
+  "browser": {
+    "evidence": "browser.json",
+    "viewports": [[1280, 800], [390, 844], [320, 568], [844, 390]],
+    "interactionsPerRun": 548,
+    "idbChecksPerRun": 600,
+    "controlHitsPerRun": 5416,
+    "storedJpegs": 40,
+    "identicalJpegsOnRepeat": 39,
+    "nonidenticalJpeg": { "file": "screens/desktop-first-pill.jpg", "changedPixels": 123 },
+    "sameGameplayResultsAndImportGraph": true,
+    "selfUtc": ["2026-12-15T04:06:49.245Z", "2026-12-15T04:08:35.575Z"],
+    "cleanUtc": ["2026-12-15T04:10:02.510Z", "2026-12-15T04:11:06.166Z"]
+  },
+  "rechecks": [
+    "首次独立冷测与四个 Chromium 窗口争 CPU 时，未改动的 G15 用例用时 5108ms，超过原 5000ms。待浏览器退出后，不改命令、测试或限时再跑全部通过。",
+    "经典版首次字节对比发现样式自动扫描额外生成两条未使用样式。只调整白名单内文本和浏览器探针，最后文件全同。"
+  ]
+}

@@ -1,0 +1,2211 @@
+{
+  "game": "R10",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "browser": "Chromium 143.0.7499.0",
+  "protocol": "独立生产预览 · 四个临时同源资料 · 仅控制 Date.now 和候选摘要返回时序 · 只读核账",
+  "modules": {
+    "r10": 313,
+    "classic": 1850,
+    "rendered": 231,
+    "active": {
+      "src/game/cultivation/": 10,
+      "src/game/rebirth/": 5,
+      "src/game/production/": 3,
+      "src/game/relationships/": 2,
+      "src/game/combat/": 1,
+      "src/game/treasures/": 4,
+      "src/game/tower/": 9,
+      "src/game/cave/": 8,
+      "src/game/economy/": 4,
+      "src/game/dao/": 3,
+      "src/game/sect/": 6,
+      "src/game/heaven/": 6,
+      "src/game/world/": 5,
+      "src/game/migration/": 7,
+      "src/game/time/": 8,
+      "src/game/assets/": 7,
+      "src/game/contracts/": 6,
+      "src/rebuild/runtime/": 3,
+      "src/rebuild/storage/": 2,
+      "src/rebuild/app/": 21,
+      "src/rebuild/ui/": 16
+    },
+    "defaultImportedRebuild": 0,
+    "classicTokens": [],
+    "readOnlyModules": 95,
+    "readOnlyRendered": 91,
+    "bridges": 48,
+    "codec": [
+      "SCHEMA_VERSION",
+      "createInitialState",
+      "makeLog",
+      "migrateV20ToV21",
+      "parseSave",
+      "resumeCultivation",
+      "serializeSave"
+    ]
+  },
+  "endpoints": [
+    {
+      "path": "/rebuild/",
+      "status": 200
+    },
+    {
+      "path": "/rebuild/index.html",
+      "status": 200
+    },
+    {
+      "path": "/",
+      "status": 404
+    },
+    {
+      "path": "/index.html",
+      "status": 404
+    },
+    {
+      "path": "/src/main.tsx",
+      "status": 404
+    },
+    {
+      "path": "/rebuild/missing",
+      "status": 404
+    },
+    {
+      "path": "/graph.json",
+      "status": 404
+    }
+  ],
+  "viewports": [
+    {
+      "name": "desktop",
+      "viewport": [
+        1280,
+        800
+      ],
+      "launches": 2,
+      "actions": 137,
+      "frameChecks": 150,
+      "focusChecks": 11,
+      "focusReturns": 9,
+      "storageChecks": 12,
+      "layoutChecks": 61,
+      "controls": 1354,
+      "centerHits": 1354,
+      "minWidth": 44,
+      "minHeight": 44,
+      "overflow": 0,
+      "takeover": {
+        "candidate": "4347a1f0-de55-47af-89ec-5ff9d9eb1f4a",
+        "pointer": "bec539f2-0eb2-4e43-a551-b807eb020e19",
+        "oldEpoch": "6",
+        "newEpoch": "7",
+        "oldAt": 580000,
+        "requestedAt": 980000,
+        "currentAt": 580000,
+        "unchanged": true
+      },
+      "forks": [
+        {
+          "start": "lujin",
+          "from": "main",
+          "to": "branch:b5b2d358-5ed6-4d29-8da7-8f43af514104",
+          "retained": "157203e8-339e-4542-b987-8d0936c71467",
+          "checksum": "2af780db38734c3d36e57d235254d0df190f0dbfb449d220dcaf74c322653992"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:b5b2d358-5ed6-4d29-8da7-8f43af514104",
+          "to": "branch:8f2c7d94-7693-49dd-bdba-92106ba48633",
+          "retained": "1fceea9b-67a2-4bdb-82fb-61387518291c",
+          "checksum": "83ab5401df47cdc15cab7c29ee4cdbd9b5cce5bb82aeaedd5724de9c56a8f84d"
+        },
+        {
+          "start": "lujin",
+          "from": "branch:8f2c7d94-7693-49dd-bdba-92106ba48633",
+          "to": "branch:0b80bead-3994-4f47-9ae1-88d1913184ed",
+          "retained": "27f0342a-b237-4630-b13f-bdee871de52a",
+          "checksum": "03ae91518ec67e5771238d9a635fb0b98de91cd2e6bf65b22989cfe66de075a1"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:0b80bead-3994-4f47-9ae1-88d1913184ed",
+          "to": "branch:06b87d62-71d1-42d4-b08e-91dce176a340",
+          "retained": "bd67c734-82bd-4941-8b58-797f39450aba",
+          "checksum": "48df5bc1ac6ccbf9fa354f31133909bb8889302a1626544d7922d86de7f84f51"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:06b87d62-71d1-42d4-b08e-91dce176a340",
+          "to": "branch:8ea22760-eef0-4509-bf6c-91c416aac183",
+          "retained": "d83f6001-7567-400a-901e-4cbc7ab743f7",
+          "checksum": "926c987663f72b4005355d859e58accf39aa0bc6279fafd5adaad907d3ccc6be"
+        }
+      ],
+      "errors": [],
+      "screens": [
+        {
+          "file": "screens/desktop-defenses.jpg",
+          "sha256": "ea3d2802226575da8fa9dcc056199a581ba265dda869c94a09cd57f7856ed3ab"
+        },
+        {
+          "file": "screens/desktop-first-pill.jpg",
+          "sha256": "82d50db70a15ae4b788d4cb9773724280698b033fde800dac61cc9750f0c30aa"
+        },
+        {
+          "file": "screens/desktop-paper-reload.jpg",
+          "sha256": "4101085c0775435f8ff6ab34e464d87ed4029e95b9b1cf1924b2164b7b107300"
+        },
+        {
+          "file": "screens/desktop-580-home.jpg",
+          "sha256": "8c0d922b6fedaeba783d2e68dd08fb4544f73e2841e139449fcc0ef1810cffe4"
+        },
+        {
+          "file": "screens/desktop-gift-reload.jpg",
+          "sha256": "6d7e998b3dbd51d1638b7ba6a3f2243f9ce103e616dd4e80b7985caa33c4cb29"
+        },
+        {
+          "file": "screens/desktop-v21-preview.jpg",
+          "sha256": "4e9d557bc06b9acbf2b7bebbb9de474b2020e6b0c65aca8d104e11e0851c67ba"
+        },
+        {
+          "file": "screens/desktop-paused-restored.jpg",
+          "sha256": "bf4ec348b2302e56a8f54975c37d74d52cc7a21102bf08b473f3f6b4f2466aa7"
+        },
+        {
+          "file": "screens/desktop-opening.jpg",
+          "sha256": "3e61b03dabc37d4a66d5c886df5cbaf65a0649f4fa2ce4d5d6cc6c4248f54677"
+        },
+        {
+          "file": "screens/desktop-win.jpg",
+          "sha256": "0f9e5eadf424bab1fef70a59f37d49655203ce52dcce5f912c59c7cd1ec22b1f"
+        },
+        {
+          "file": "screens/desktop-return.jpg",
+          "sha256": "2ba2b0995bf02836541891efed4ed9d83c068c2964b898b958eaaaac58a1daf7"
+        },
+        {
+          "file": "screens/desktop-tower.jpg",
+          "sha256": "bf45d7785d2fb65b139a8be92e2a7979122a7eb1226618127c371e9916635c64"
+        },
+        {
+          "file": "screens/desktop-late-rejected.jpg",
+          "sha256": "9cabafb445ac496136bb389feb6d196a7d1228f2477ca29caa5d6b0ffc92ae7d"
+        },
+        {
+          "file": "screens/desktop-chronicle.jpg",
+          "sha256": "e121ae96e6064731e869066e5c2a838806cb747879e8c2d2620f1faaa20601d9"
+        }
+      ],
+      "fresh": {
+        "realm": [
+          "炼气初",
+          "炼气圆满 · 极境",
+          "筑基初"
+        ],
+        "points": 6,
+        "change": [
+          "御剑 · 甲 · 青竹剑 · 照水",
+          "斩岳 · 乙 · 玄铁重刀 · 听山"
+        ],
+        "warmSeconds": 520,
+        "controlledMs": 600000,
+        "beforeConsentMs": 12137,
+        "plantedAtMs": "0",
+        "pills": 1,
+        "theme": "paper"
+      },
+      "offline": {
+        "elapsed": 600000,
+        "from": 1558804,
+        "to": 2158804,
+        "pills": [
+          "1",
+          "2"
+        ],
+        "noExtraPost": true,
+        "restart": true
+      },
+      "commerce": {
+        "sale": {
+          "town": "南岸",
+          "gross": 24,
+          "commission": 2,
+          "net": 22
+        },
+        "stones": [
+          "75",
+          "97",
+          "97"
+        ],
+        "publicGrant": {
+          "balance": 200,
+          "places": 3,
+          "text": "东湾修堤实拨 800 石，真余 200 石",
+          "approved": true
+        },
+        "dao": "商",
+        "balanceSeparated": true
+      },
+      "lujin": {
+        "deliveredAt": 580000,
+        "won": true,
+        "owner": "person:清玄",
+        "stones": "375",
+        "elapsedWhileReading": 1001,
+        "singleSignature": true,
+        "sameLedger": true
+      },
+      "rollback": {
+        "previous": "branch:b5b2d358-5ed6-4d29-8da7-8f43af514104",
+        "migrated": "branch:8f2c7d94-7693-49dd-bdba-92106ba48633",
+        "restored": "branch:0b80bead-3994-4f47-9ae1-88d1913184ed",
+        "cancelledWithoutWriting": true,
+        "byteMatch": true,
+        "originalRetained": true
+      },
+      "imports": [
+        {
+          "kind": "v21",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "6e5f91e4a60d4ea0cceb88ec22d9783465cbab6e5c50f61a5113f4e18cd459a7",
+          "bytes": 8133,
+          "importHash": "6b658e15392c2fbd4e4726e0e41789b85f2827839a5cc71fa25d504553638478",
+          "at": "27f0342a-b237-4630-b13f-bdee871de52a",
+          "downloadVerified": true
+        },
+        {
+          "kind": "v20",
+          "version": 20,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "sha256": "0ee3bc1e3963d4dae53b513a3d4fb266187b59dcd0bf945da73813b7e95f3096",
+          "bytes": 1976,
+          "importHash": "79f00098409306b5e83e109730f036afca8b0908ac18325264ff435d3b519e87",
+          "at": "d83f6001-7567-400a-901e-4cbc7ab743f7",
+          "downloadVerified": true
+        },
+        {
+          "kind": "summit",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "b5fde9d347d86440e081af4c52b1f8eaad5bc44f0a4a4d57a38a9191885241e3",
+          "bytes": 8144,
+          "importHash": "662ba55687e33b25cae39162e0eaf91a032ff3c5a682314fe48e225999cfad48",
+          "at": "3a6725e8-898b-48f3-a3b8-11cb6bd9dd49",
+          "downloadVerified": true
+        }
+      ],
+      "heaven": {
+        "started": "26",
+        "afterFirst": "27",
+        "paused": "28",
+        "resumed": "29",
+        "recoveryDigest": "3709664832a3b7e4018e01feb1cf0cf3deaebdee965782d87c891f75c02eba67",
+        "pending": {
+          "status": "paused",
+          "steps": 1,
+          "spent": 3600,
+          "hp": [
+            44,
+            37,
+            44
+          ],
+          "remaining": 10
+        },
+        "sameAssets": true,
+        "noDuplicateSpend": true,
+        "crossing": {
+          "steps": 9,
+          "spent": 32400,
+          "floor": 15,
+          "rank": 1,
+          "before": [
+            2,
+            1
+          ],
+          "above": [
+            2,
+            2
+          ],
+          "after": [
+            3,
+            2
+          ],
+          "source": [
+            "35",
+            "41",
+            "61",
+            "61"
+          ]
+        }
+      },
+      "reducedMotion": null,
+      "storageViolations": [],
+      "consoleErrors": 0,
+      "maxSheets": 1,
+      "milestones": [
+        {
+          "step": "fresh",
+          "version": "17",
+          "ms": 0,
+          "hash": "0187dd992088c4a569ff69949f5d3866c898b20bbe439a9cc1fc62fb62493a5c",
+          "assets": 16,
+          "receipts": 17,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "foundation",
+          "version": "26",
+          "ms": 946667,
+          "hash": "cca459dd7d440d2a487a2b9c6fa0ac5c9f1cc669b2af96f664d6e8cddd55e101",
+          "assets": 16,
+          "receipts": 26,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "first-pill",
+          "version": "29",
+          "ms": 1558804,
+          "hash": "af75e16c9d1199c0181d5bde85772370b69b60cd99d8e6a31b3c065ff99dff30",
+          "assets": 18,
+          "receipts": 29,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "tower",
+          "version": "30",
+          "ms": 1558804,
+          "hash": "d55f416a8c5477573d7f95c8be4b7a9a1d43f2833d1e14eb12bb6f79674abaed",
+          "assets": 18,
+          "receipts": 30,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "33",
+          "ms": 2158804,
+          "hash": "4814a17ff0732ef32ac7072fe0571cd8e640ed58a13f664e39c767aebfc39595",
+          "assets": 19,
+          "receipts": 33,
+          "pills": "2",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "grant",
+          "version": "40",
+          "ms": 2158804,
+          "hash": "2af780db38734c3d36e57d235254d0df190f0dbfb449d220dcaf74c322653992",
+          "assets": 22,
+          "receipts": 40,
+          "pills": "1",
+          "stones": "97",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "490",
+          "version": "20",
+          "ms": 490000,
+          "hash": "e15adcbc5c1ec00220e1b6de06abd95624ff9d2265ee176955cad9dc55d106bf",
+          "assets": 15,
+          "receipts": 20,
+          "pills": "0",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "580-first",
+          "version": "21",
+          "ms": 580000,
+          "hash": "4d47ecef9d0339cd4d1ee8e03f97230901503e9d916ef39e8661ac6b9b64b7df",
+          "assets": 15,
+          "receipts": 21,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "win",
+          "version": "24",
+          "ms": 580000,
+          "hash": "0a5907e48b6d68e29632f7302929c1478466544ced3d9a0be20d83e7d1feed8a",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "late-rejected",
+          "version": "24",
+          "ms": 580000,
+          "hash": "0a5907e48b6d68e29632f7302929c1478466544ced3d9a0be20d83e7d1feed8a",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "26",
+          "ms": 580000,
+          "hash": "68d72d5804117e7a70a32cf795ec9aef0734da1f32e58d2f3069be76b154b0f8",
+          "assets": 15,
+          "receipts": 26,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "gift-signed",
+          "version": "27",
+          "ms": 581001,
+          "hash": "83ab5401df47cdc15cab7c29ee4cdbd9b5cce5bb82aeaedd5724de9c56a8f84d",
+          "assets": 19,
+          "receipts": 27,
+          "pills": "0",
+          "stones": "375",
+          "owner": "person:清玄",
+          "life": 2,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "v21-restored",
+          "version": "22",
+          "ms": 0,
+          "hash": "03ae91518ec67e5771238d9a635fb0b98de91cd2e6bf65b22989cfe66de075a1",
+          "assets": 22,
+          "receipts": 22,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "v20-restored",
+          "version": "14",
+          "ms": 0,
+          "hash": "926c987663f72b4005355d859e58accf39aa0bc6279fafd5adaad907d3ccc6be",
+          "assets": 14,
+          "receipts": 14,
+          "pills": "0",
+          "stones": "200000",
+          "owner": null,
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "paused-restored",
+          "version": "28",
+          "ms": 0,
+          "hash": "3709664832a3b7e4018e01feb1cf0cf3deaebdee965782d87c891f75c02eba67",
+          "assets": 24,
+          "receipts": 28,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "resumed",
+          "version": "29",
+          "ms": 0,
+          "hash": "6ea9f7f9247045246410957e3a9e3b917e2115da7bf29c01e62df21daa1428b5",
+          "assets": 24,
+          "receipts": 29,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "above",
+          "version": "40",
+          "ms": 0,
+          "hash": "5b9f5b2cc7dfec5f691fcfa825b20c3423274ae317cf2b416ec9a5bb3c56db3b",
+          "assets": 26,
+          "receipts": 40,
+          "pills": "0",
+          "stones": "30000",
+          "owner": null,
+          "life": 2,
+          "epoch": 2,
+          "source": "41"
+        },
+        {
+          "step": "mortal-reload",
+          "version": "42",
+          "ms": 0,
+          "hash": "26d133411143e0867e94cb53a4d38279eaf23f5ecd586cc8e7db3b87de2e22de",
+          "assets": 30,
+          "receipts": 42,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 3,
+          "epoch": 2,
+          "source": "61"
+        }
+      ]
+    },
+    {
+      "name": "phone",
+      "viewport": [
+        390,
+        844
+      ],
+      "launches": 2,
+      "actions": 137,
+      "frameChecks": 150,
+      "focusChecks": 11,
+      "focusReturns": 9,
+      "storageChecks": 12,
+      "layoutChecks": 61,
+      "controls": 1354,
+      "centerHits": 1354,
+      "minWidth": 44,
+      "minHeight": 44,
+      "overflow": 0,
+      "takeover": {
+        "candidate": "4048dfca-c39c-49da-a2bc-e05dde60744b",
+        "pointer": "3acc82b4-43b8-42e1-85ac-7deb6bd8c13b",
+        "oldEpoch": "6",
+        "newEpoch": "7",
+        "oldAt": 580000,
+        "requestedAt": 980000,
+        "currentAt": 580000,
+        "unchanged": true
+      },
+      "forks": [
+        {
+          "start": "lujin",
+          "from": "main",
+          "to": "branch:181a21ab-85df-4781-b3fb-3656a86febdb",
+          "retained": "f5ab55ba-89d4-4268-bd20-72e7a6959454",
+          "checksum": "97a746415bc57fcfe7693144663cdedff32db4c7c8e7898427e8cb4bba7cf3d0"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:181a21ab-85df-4781-b3fb-3656a86febdb",
+          "to": "branch:72dfa696-ed41-46f5-bbb7-c3c9a6fe3d16",
+          "retained": "afc269e4-9606-4446-aded-7b2584f0fb08",
+          "checksum": "a484cb7db00c2ad2f8185d4f09f2acf333ec6438271b60e74011d08033aeba02"
+        },
+        {
+          "start": "lujin",
+          "from": "branch:72dfa696-ed41-46f5-bbb7-c3c9a6fe3d16",
+          "to": "branch:99527374-8d40-4595-8628-997091fa9044",
+          "retained": "b5a8d2dd-efb4-490a-a71e-e3440c138e46",
+          "checksum": "0a6bc931ff4873ffaf1eedaaad747b7189a9df2fd361b7dd5ed824e2eb314845"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:99527374-8d40-4595-8628-997091fa9044",
+          "to": "branch:a3dc4a1e-f050-4590-a28a-e959df4f25c1",
+          "retained": "5054aae8-d83e-4666-8cb4-ab5660ab851b",
+          "checksum": "29a5373314c0ae4416a966ee71f94e9e67cc8314ac58261851ec6d6e98aafd66"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:a3dc4a1e-f050-4590-a28a-e959df4f25c1",
+          "to": "branch:d3e408c7-81db-48cb-853d-41969022f7d0",
+          "retained": "5467e060-9498-4631-afa4-b815be66191a",
+          "checksum": "b1b7a273fb3ff3721a1a291939351a968d87d3466270aab978654759f25d3a85"
+        }
+      ],
+      "errors": [],
+      "screens": [
+        {
+          "file": "screens/phone-defenses.jpg",
+          "sha256": "751b55f946617bac3434a98caa18df30897f48fb582c3eafb6de46c45c915316"
+        },
+        {
+          "file": "screens/phone-first-pill.jpg",
+          "sha256": "aa1066470ea6134c3f91d0ffb4d85e349400b34eb3e6628ae0b14b97d27277df"
+        },
+        {
+          "file": "screens/phone-paper-reload.jpg",
+          "sha256": "22ed4aeea5d0d6f26636af9c5f206edbb1481c7715479f53d3e459d3f66b485a"
+        },
+        {
+          "file": "screens/phone-580-home.jpg",
+          "sha256": "81d5faeb25c43d4a170e21ed5e1fc2b061ca54179cd040a2dccf5f4340e4ec26"
+        },
+        {
+          "file": "screens/phone-gift-reload.jpg",
+          "sha256": "965187b9f12b105e26b3cbcea4c47fba3af1b8badd7e2f48c41724ff7ec8d44a"
+        },
+        {
+          "file": "screens/phone-v21-preview.jpg",
+          "sha256": "cb5ae2728208b9b1ad671634742ecd914c65e8cd6466d67eb537e8ace3767592"
+        },
+        {
+          "file": "screens/phone-paused-restored.jpg",
+          "sha256": "5069673b80907cbb9f7e4e184cb71e6ef8a920a921a5aed68fdc7744f8394911"
+        },
+        {
+          "file": "screens/phone-opening.jpg",
+          "sha256": "27ab514b3e30690b992bf11b75a84f7e92db0f43ca564aadbff7d595d5ea1238"
+        },
+        {
+          "file": "screens/phone-win.jpg",
+          "sha256": "61ee258fdadb0460974b8426163faa817e070da122cb1e5e1c1acd12b03cab4f"
+        },
+        {
+          "file": "screens/phone-return.jpg",
+          "sha256": "38e5b24725737d5b41ee44d7d7db93618dc9519a76fb6c9e44065829596682cb"
+        },
+        {
+          "file": "screens/phone-tower.jpg",
+          "sha256": "27606ceff749723b19d4c9ab35c5524a1ba7f41bf274d14e273f73d854a3841d"
+        },
+        {
+          "file": "screens/phone-late-rejected.jpg",
+          "sha256": "d50cc956696ae0ac93b2394ddf5f9cc9a9c86f69dcfc56c38b26f3989c2a7470"
+        },
+        {
+          "file": "screens/phone-chronicle.jpg",
+          "sha256": "d3bcb8570e6cc1a7581389b19d61da441ffff781902cec156e0ddf940fd58b1e"
+        }
+      ],
+      "fresh": {
+        "realm": [
+          "炼气初",
+          "炼气圆满 · 极境",
+          "筑基初"
+        ],
+        "points": 6,
+        "change": [
+          "御剑 · 甲 · 青竹剑 · 照水",
+          "斩岳 · 乙 · 玄铁重刀 · 听山"
+        ],
+        "warmSeconds": 520,
+        "controlledMs": 600000,
+        "beforeConsentMs": 12137,
+        "plantedAtMs": "0",
+        "pills": 1,
+        "theme": "paper"
+      },
+      "offline": {
+        "elapsed": 600000,
+        "from": 1558804,
+        "to": 2158804,
+        "pills": [
+          "1",
+          "2"
+        ],
+        "noExtraPost": true,
+        "restart": true
+      },
+      "commerce": {
+        "sale": {
+          "town": "南岸",
+          "gross": 24,
+          "commission": 2,
+          "net": 22
+        },
+        "stones": [
+          "75",
+          "97",
+          "97"
+        ],
+        "publicGrant": {
+          "balance": 200,
+          "places": 3,
+          "text": "东湾修堤实拨 800 石，真余 200 石",
+          "approved": true
+        },
+        "dao": "商",
+        "balanceSeparated": true
+      },
+      "lujin": {
+        "deliveredAt": 580000,
+        "won": true,
+        "owner": "person:清玄",
+        "stones": "375",
+        "elapsedWhileReading": 1001,
+        "singleSignature": true,
+        "sameLedger": true
+      },
+      "rollback": {
+        "previous": "branch:181a21ab-85df-4781-b3fb-3656a86febdb",
+        "migrated": "branch:72dfa696-ed41-46f5-bbb7-c3c9a6fe3d16",
+        "restored": "branch:99527374-8d40-4595-8628-997091fa9044",
+        "cancelledWithoutWriting": true,
+        "byteMatch": true,
+        "originalRetained": true
+      },
+      "imports": [
+        {
+          "kind": "v21",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "6e5f91e4a60d4ea0cceb88ec22d9783465cbab6e5c50f61a5113f4e18cd459a7",
+          "bytes": 8133,
+          "importHash": "6b658e15392c2fbd4e4726e0e41789b85f2827839a5cc71fa25d504553638478",
+          "at": "b5a8d2dd-efb4-490a-a71e-e3440c138e46",
+          "downloadVerified": true
+        },
+        {
+          "kind": "v20",
+          "version": 20,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "sha256": "0ee3bc1e3963d4dae53b513a3d4fb266187b59dcd0bf945da73813b7e95f3096",
+          "bytes": 1976,
+          "importHash": "79f00098409306b5e83e109730f036afca8b0908ac18325264ff435d3b519e87",
+          "at": "5467e060-9498-4631-afa4-b815be66191a",
+          "downloadVerified": true
+        },
+        {
+          "kind": "summit",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "b5fde9d347d86440e081af4c52b1f8eaad5bc44f0a4a4d57a38a9191885241e3",
+          "bytes": 8144,
+          "importHash": "662ba55687e33b25cae39162e0eaf91a032ff3c5a682314fe48e225999cfad48",
+          "at": "dc154c3f-af8e-477e-96c5-d227939417e8",
+          "downloadVerified": true
+        }
+      ],
+      "heaven": {
+        "started": "26",
+        "afterFirst": "27",
+        "paused": "28",
+        "resumed": "29",
+        "recoveryDigest": "a7cdcffde087b4226e35c2a7d2af5d748d5d00efcbd61be29f9fff57489f1aaf",
+        "pending": {
+          "status": "paused",
+          "steps": 1,
+          "spent": 3600,
+          "hp": [
+            44,
+            37,
+            44
+          ],
+          "remaining": 10
+        },
+        "sameAssets": true,
+        "noDuplicateSpend": true,
+        "crossing": {
+          "steps": 9,
+          "spent": 32400,
+          "floor": 15,
+          "rank": 1,
+          "before": [
+            2,
+            1
+          ],
+          "above": [
+            2,
+            2
+          ],
+          "after": [
+            3,
+            2
+          ],
+          "source": [
+            "35",
+            "41",
+            "61",
+            "61"
+          ]
+        }
+      },
+      "reducedMotion": null,
+      "storageViolations": [],
+      "consoleErrors": 0,
+      "maxSheets": 1,
+      "milestones": [
+        {
+          "step": "fresh",
+          "version": "17",
+          "ms": 0,
+          "hash": "f04772ac5d381efcacd1938e494d02519b8e8f13e19003e853f517d2e4399f29",
+          "assets": 16,
+          "receipts": 17,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "foundation",
+          "version": "26",
+          "ms": 946667,
+          "hash": "d257950d380d18ac00cc2bf82163142e3ef126525e79cf6639120c7e3215b676",
+          "assets": 16,
+          "receipts": 26,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "first-pill",
+          "version": "29",
+          "ms": 1558804,
+          "hash": "4bb021ae1c9302a4562920d242022bc62f7f6a857fe2650bfe6970d3dc821f53",
+          "assets": 18,
+          "receipts": 29,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "tower",
+          "version": "30",
+          "ms": 1558804,
+          "hash": "9ba04719f855c50c677ca7e47ec39e22ea48d024c22c46bcae77e7369d960a47",
+          "assets": 18,
+          "receipts": 30,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "33",
+          "ms": 2158804,
+          "hash": "0dd7a8bbfbf012c7b994e1fc851b4dd9dfcfa479babd43d7e5cc7604e3d9ce3c",
+          "assets": 19,
+          "receipts": 33,
+          "pills": "2",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "grant",
+          "version": "40",
+          "ms": 2158804,
+          "hash": "97a746415bc57fcfe7693144663cdedff32db4c7c8e7898427e8cb4bba7cf3d0",
+          "assets": 22,
+          "receipts": 40,
+          "pills": "1",
+          "stones": "97",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "490",
+          "version": "20",
+          "ms": 490000,
+          "hash": "e79790216c0479b87835bcd73d9d6b85aa358b2f9c367a37fd288f32898fa7d1",
+          "assets": 15,
+          "receipts": 20,
+          "pills": "0",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "580-first",
+          "version": "21",
+          "ms": 580000,
+          "hash": "6fd2671b24a65e2b41797e7db4143949172cd7a17b7b82a83f348efb70f4cefa",
+          "assets": 15,
+          "receipts": 21,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "win",
+          "version": "24",
+          "ms": 580000,
+          "hash": "8a207b6cc94b29807d23f40e1d1637a2b63379d8d111505b64c55e6992fae232",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "late-rejected",
+          "version": "24",
+          "ms": 580000,
+          "hash": "8a207b6cc94b29807d23f40e1d1637a2b63379d8d111505b64c55e6992fae232",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "26",
+          "ms": 580000,
+          "hash": "a342dbf2901394737251ff4d3caf5b30299bbc0dab6a55e4b3b7c3b3e418ab5b",
+          "assets": 15,
+          "receipts": 26,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "gift-signed",
+          "version": "27",
+          "ms": 581001,
+          "hash": "a484cb7db00c2ad2f8185d4f09f2acf333ec6438271b60e74011d08033aeba02",
+          "assets": 19,
+          "receipts": 27,
+          "pills": "0",
+          "stones": "375",
+          "owner": "person:清玄",
+          "life": 2,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "v21-restored",
+          "version": "22",
+          "ms": 0,
+          "hash": "0a6bc931ff4873ffaf1eedaaad747b7189a9df2fd361b7dd5ed824e2eb314845",
+          "assets": 22,
+          "receipts": 22,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "v20-restored",
+          "version": "14",
+          "ms": 0,
+          "hash": "b1b7a273fb3ff3721a1a291939351a968d87d3466270aab978654759f25d3a85",
+          "assets": 14,
+          "receipts": 14,
+          "pills": "0",
+          "stones": "200000",
+          "owner": null,
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "paused-restored",
+          "version": "28",
+          "ms": 0,
+          "hash": "a7cdcffde087b4226e35c2a7d2af5d748d5d00efcbd61be29f9fff57489f1aaf",
+          "assets": 24,
+          "receipts": 28,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "resumed",
+          "version": "29",
+          "ms": 0,
+          "hash": "fb86b7dcfa274d2e219944ddb016a8dc78fa52b33160924af5533fd608534c3d",
+          "assets": 24,
+          "receipts": 29,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "above",
+          "version": "40",
+          "ms": 0,
+          "hash": "1b1fa4d6bb8e080b6668584389b46c51251b5a2bcfd92236b0b0a6e2669177f4",
+          "assets": 26,
+          "receipts": 40,
+          "pills": "0",
+          "stones": "30000",
+          "owner": null,
+          "life": 2,
+          "epoch": 2,
+          "source": "41"
+        },
+        {
+          "step": "mortal-reload",
+          "version": "42",
+          "ms": 0,
+          "hash": "a1523f4f7a4c0ee98811308a84b0141f934f9352c5a7db58647207d875cb979f",
+          "assets": 30,
+          "receipts": 42,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 3,
+          "epoch": 2,
+          "source": "61"
+        }
+      ]
+    },
+    {
+      "name": "narrow",
+      "viewport": [
+        320,
+        568
+      ],
+      "launches": 2,
+      "actions": 137,
+      "frameChecks": 150,
+      "focusChecks": 11,
+      "focusReturns": 9,
+      "storageChecks": 12,
+      "layoutChecks": 61,
+      "controls": 1354,
+      "centerHits": 1354,
+      "minWidth": 44,
+      "minHeight": 44,
+      "overflow": 0,
+      "takeover": {
+        "candidate": "bca663a2-2fb0-4030-919b-e055541dc57e",
+        "pointer": "5751786e-d7f8-43fc-b4c6-748d1e5c99e0",
+        "oldEpoch": "6",
+        "newEpoch": "7",
+        "oldAt": 580000,
+        "requestedAt": 980000,
+        "currentAt": 580000,
+        "unchanged": true
+      },
+      "forks": [
+        {
+          "start": "lujin",
+          "from": "main",
+          "to": "branch:65bd3f04-2d19-40e4-a804-076369371615",
+          "retained": "e4aa5680-9c82-4fa3-89d3-47f547b81dda",
+          "checksum": "bcc9edda7dc901a6d90f90bce49bf9ec8f2fcd53253fc590e4779dab45bdeafb"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:65bd3f04-2d19-40e4-a804-076369371615",
+          "to": "branch:9e7698c0-9630-4787-b81f-bbc586fc21c3",
+          "retained": "e70a2ae0-3e21-4ffb-83da-7692a7c70b32",
+          "checksum": "7346e71195b1b0fa0b9421cc0893c67c52ede4f168eeddc0067397cd28aa5253"
+        },
+        {
+          "start": "lujin",
+          "from": "branch:9e7698c0-9630-4787-b81f-bbc586fc21c3",
+          "to": "branch:7d85b97a-058c-4cd8-bc91-364309b7cc74",
+          "retained": "18cc8022-f9fd-432c-86b6-10d158902b63",
+          "checksum": "c85333483c841239b2409cb0552cc6b6d69a8b50379e30e91bd0fd0b5655510d"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:7d85b97a-058c-4cd8-bc91-364309b7cc74",
+          "to": "branch:2977e77c-6f75-46a5-b77a-4f307b8eccdd",
+          "retained": "0d731b0a-06ad-48b3-a4b4-1e1352bae4d9",
+          "checksum": "6b2e0a650d20d21d1afe5697314c3b2a2f4fd8d1b05df3ee48c462628a4c5941"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:2977e77c-6f75-46a5-b77a-4f307b8eccdd",
+          "to": "branch:7e9c3b7f-cb07-4d8c-afb3-2443bd2bb145",
+          "retained": "622b6c61-541c-4dc6-bae6-3449c9366224",
+          "checksum": "ab40e3475d9b32f96cde7364c3cc6967803b9b8662704e568429f6e01396b141"
+        }
+      ],
+      "errors": [],
+      "screens": [
+        {
+          "file": "screens/narrow-defenses.jpg",
+          "sha256": "14f9a40f4d879e44b709ec98e6cc5bc6ebb4d60a8261b08240b902920503540d"
+        },
+        {
+          "file": "screens/narrow-first-pill.jpg",
+          "sha256": "3c65887d16d31b75c5df82603ca3d96e15fc76bc32507f919c978c61c86d96e4"
+        },
+        {
+          "file": "screens/narrow-paper-reload.jpg",
+          "sha256": "40833a7abf392c5b9e78d468a0071302a69a987d455ac112ee21df8deb2c7f9d"
+        },
+        {
+          "file": "screens/narrow-580-home.jpg",
+          "sha256": "1e99233478e921aff49707f7c7b824b20ebee413246b392b80716e4792ed8d11"
+        },
+        {
+          "file": "screens/narrow-gift-reload.jpg",
+          "sha256": "b5ad7afc45a191571740234c59a24733d998cb1d539e3408200ebb0f6c93ae2a"
+        },
+        {
+          "file": "screens/narrow-v21-preview.jpg",
+          "sha256": "dbbb4c15c3f94017e6aab868225d949a66e7913b66f458647a915fa25c94e89a"
+        },
+        {
+          "file": "screens/narrow-paused-restored.jpg",
+          "sha256": "944c4ff88ec834a036b4d8cb05e6ecc7433f13dc8ad26380865b87fa2dbfb976"
+        }
+      ],
+      "fresh": {
+        "realm": [
+          "炼气初",
+          "炼气圆满 · 极境",
+          "筑基初"
+        ],
+        "points": 6,
+        "change": [
+          "御剑 · 甲 · 青竹剑 · 照水",
+          "斩岳 · 乙 · 玄铁重刀 · 听山"
+        ],
+        "warmSeconds": 520,
+        "controlledMs": 600000,
+        "beforeConsentMs": 12137,
+        "plantedAtMs": "0",
+        "pills": 1,
+        "theme": "paper"
+      },
+      "offline": {
+        "elapsed": 600000,
+        "from": 1558804,
+        "to": 2158804,
+        "pills": [
+          "1",
+          "2"
+        ],
+        "noExtraPost": true,
+        "restart": true
+      },
+      "commerce": {
+        "sale": {
+          "town": "南岸",
+          "gross": 24,
+          "commission": 2,
+          "net": 22
+        },
+        "stones": [
+          "75",
+          "97",
+          "97"
+        ],
+        "publicGrant": {
+          "balance": 200,
+          "places": 3,
+          "text": "东湾修堤实拨 800 石，真余 200 石",
+          "approved": true
+        },
+        "dao": "商",
+        "balanceSeparated": true
+      },
+      "lujin": {
+        "deliveredAt": 580000,
+        "won": true,
+        "owner": "person:清玄",
+        "stones": "375",
+        "elapsedWhileReading": 1001,
+        "singleSignature": true,
+        "sameLedger": true
+      },
+      "rollback": {
+        "previous": "branch:65bd3f04-2d19-40e4-a804-076369371615",
+        "migrated": "branch:9e7698c0-9630-4787-b81f-bbc586fc21c3",
+        "restored": "branch:7d85b97a-058c-4cd8-bc91-364309b7cc74",
+        "cancelledWithoutWriting": true,
+        "byteMatch": true,
+        "originalRetained": true
+      },
+      "imports": [
+        {
+          "kind": "v21",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "6e5f91e4a60d4ea0cceb88ec22d9783465cbab6e5c50f61a5113f4e18cd459a7",
+          "bytes": 8133,
+          "importHash": "6b658e15392c2fbd4e4726e0e41789b85f2827839a5cc71fa25d504553638478",
+          "at": "18cc8022-f9fd-432c-86b6-10d158902b63",
+          "downloadVerified": true
+        },
+        {
+          "kind": "v20",
+          "version": 20,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "sha256": "0ee3bc1e3963d4dae53b513a3d4fb266187b59dcd0bf945da73813b7e95f3096",
+          "bytes": 1976,
+          "importHash": "79f00098409306b5e83e109730f036afca8b0908ac18325264ff435d3b519e87",
+          "at": "622b6c61-541c-4dc6-bae6-3449c9366224",
+          "downloadVerified": true
+        },
+        {
+          "kind": "summit",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "b5fde9d347d86440e081af4c52b1f8eaad5bc44f0a4a4d57a38a9191885241e3",
+          "bytes": 8144,
+          "importHash": "662ba55687e33b25cae39162e0eaf91a032ff3c5a682314fe48e225999cfad48",
+          "at": "54cfc73c-826c-48a4-bf04-6815dd11a189",
+          "downloadVerified": true
+        }
+      ],
+      "heaven": {
+        "started": "26",
+        "afterFirst": "27",
+        "paused": "28",
+        "resumed": "29",
+        "recoveryDigest": "fb726d9aa0c3e808c81433e3cd3cb3d76057714fab188eb4c3a740df44f75bcd",
+        "pending": {
+          "status": "paused",
+          "steps": 1,
+          "spent": 3600,
+          "hp": [
+            44,
+            37,
+            44
+          ],
+          "remaining": 10
+        },
+        "sameAssets": true,
+        "noDuplicateSpend": true,
+        "crossing": {
+          "steps": 9,
+          "spent": 32400,
+          "floor": 15,
+          "rank": 1,
+          "before": [
+            2,
+            1
+          ],
+          "above": [
+            2,
+            2
+          ],
+          "after": [
+            3,
+            2
+          ],
+          "source": [
+            "35",
+            "41",
+            "61",
+            "61"
+          ]
+        }
+      },
+      "reducedMotion": {
+        "matches": true,
+        "running": 0
+      },
+      "storageViolations": [],
+      "consoleErrors": 0,
+      "maxSheets": 1,
+      "milestones": [
+        {
+          "step": "fresh",
+          "version": "17",
+          "ms": 0,
+          "hash": "382938c0441e73f7a5c5ad766d4348389f912a6bc794cfd4daff8b9c1f57485d",
+          "assets": 16,
+          "receipts": 17,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "foundation",
+          "version": "26",
+          "ms": 946667,
+          "hash": "d56e463e8218d146df84f9a011bc45e158dff954d0ae30c0682a25549947262f",
+          "assets": 16,
+          "receipts": 26,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "first-pill",
+          "version": "29",
+          "ms": 1558804,
+          "hash": "9cf88284eab0e53e9c0990e8db1f87541de8836c6a338c0201f966309d2ef787",
+          "assets": 18,
+          "receipts": 29,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "tower",
+          "version": "30",
+          "ms": 1558804,
+          "hash": "9f1266aa401bf1ed690db762346b8e84ddaa4d63bd8a724472681ed38895fba9",
+          "assets": 18,
+          "receipts": 30,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "33",
+          "ms": 2158804,
+          "hash": "e5b35e4277bd4512ab568bc0eae9d0a5163694a9790edc6b0973609122e2697c",
+          "assets": 19,
+          "receipts": 33,
+          "pills": "2",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "grant",
+          "version": "40",
+          "ms": 2158804,
+          "hash": "bcc9edda7dc901a6d90f90bce49bf9ec8f2fcd53253fc590e4779dab45bdeafb",
+          "assets": 22,
+          "receipts": 40,
+          "pills": "1",
+          "stones": "97",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "490",
+          "version": "20",
+          "ms": 490000,
+          "hash": "5a8168b7818f64a00a84c867e6ac66cdab000573d9401a7d698cd295d892ba5b",
+          "assets": 15,
+          "receipts": 20,
+          "pills": "0",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "580-first",
+          "version": "21",
+          "ms": 580000,
+          "hash": "fd4a35ffaad91e5dc975345202e2ad3954b3e7b030985cec62d9d004cf3a42cb",
+          "assets": 15,
+          "receipts": 21,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "win",
+          "version": "24",
+          "ms": 580000,
+          "hash": "adbbb51c94dc4d21d897d7ab6368219ca2ccfc34548080e496132a8935e396b6",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "late-rejected",
+          "version": "24",
+          "ms": 580000,
+          "hash": "adbbb51c94dc4d21d897d7ab6368219ca2ccfc34548080e496132a8935e396b6",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "26",
+          "ms": 580000,
+          "hash": "6d2b14243a780afc84f8db61e381af12eb65674c7f0f778cf106171d6a321dca",
+          "assets": 15,
+          "receipts": 26,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "gift-signed",
+          "version": "27",
+          "ms": 581001,
+          "hash": "7346e71195b1b0fa0b9421cc0893c67c52ede4f168eeddc0067397cd28aa5253",
+          "assets": 19,
+          "receipts": 27,
+          "pills": "0",
+          "stones": "375",
+          "owner": "person:清玄",
+          "life": 2,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "v21-restored",
+          "version": "22",
+          "ms": 0,
+          "hash": "c85333483c841239b2409cb0552cc6b6d69a8b50379e30e91bd0fd0b5655510d",
+          "assets": 22,
+          "receipts": 22,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "v20-restored",
+          "version": "14",
+          "ms": 0,
+          "hash": "ab40e3475d9b32f96cde7364c3cc6967803b9b8662704e568429f6e01396b141",
+          "assets": 14,
+          "receipts": 14,
+          "pills": "0",
+          "stones": "200000",
+          "owner": null,
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "paused-restored",
+          "version": "28",
+          "ms": 0,
+          "hash": "fb726d9aa0c3e808c81433e3cd3cb3d76057714fab188eb4c3a740df44f75bcd",
+          "assets": 24,
+          "receipts": 28,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "resumed",
+          "version": "29",
+          "ms": 0,
+          "hash": "7010364daedf141943cea869303e1ec3640831a092f9a5e6d18819987f55ec39",
+          "assets": 24,
+          "receipts": 29,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "above",
+          "version": "40",
+          "ms": 0,
+          "hash": "8464578b1f64b47f65b8ae6247d3ab66ea4b412f6ef70ede4870ac8e442deba5",
+          "assets": 26,
+          "receipts": 40,
+          "pills": "0",
+          "stones": "30000",
+          "owner": null,
+          "life": 2,
+          "epoch": 2,
+          "source": "41"
+        },
+        {
+          "step": "mortal-reload",
+          "version": "42",
+          "ms": 0,
+          "hash": "7203058d2fa803b3121b61dfee697795260b0bb5b3af21286907fdd4cfdbc4ff",
+          "assets": 30,
+          "receipts": 42,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 3,
+          "epoch": 2,
+          "source": "61"
+        }
+      ]
+    },
+    {
+      "name": "landscape",
+      "viewport": [
+        844,
+        390
+      ],
+      "launches": 2,
+      "actions": 137,
+      "frameChecks": 150,
+      "focusChecks": 11,
+      "focusReturns": 9,
+      "storageChecks": 12,
+      "layoutChecks": 61,
+      "controls": 1354,
+      "centerHits": 1354,
+      "minWidth": 44,
+      "minHeight": 44,
+      "overflow": 0,
+      "takeover": {
+        "candidate": "a9d9ab19-b793-4a2b-96b6-10d5c0024cf1",
+        "pointer": "4f6af399-408f-4f6f-9b99-68c2939707ab",
+        "oldEpoch": "6",
+        "newEpoch": "7",
+        "oldAt": 580000,
+        "requestedAt": 980000,
+        "currentAt": 580000,
+        "unchanged": true
+      },
+      "forks": [
+        {
+          "start": "lujin",
+          "from": "main",
+          "to": "branch:1dd81519-41bf-423f-9462-6cfa2358e675",
+          "retained": "0069932d-c028-4331-8ae1-a56730e7e03d",
+          "checksum": "9c4383805d4edce9016175ec33fcc62999569c5110cda33a1ad96a77abf5f342"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:1dd81519-41bf-423f-9462-6cfa2358e675",
+          "to": "branch:c607fdae-889c-4817-af97-2e92f2134ec4",
+          "retained": "5cf88089-cce2-4d17-9456-6e39633866e4",
+          "checksum": "042a6168f9a866858efb1292ee2a1673b6eddcf960f7058aa8811725295a2677"
+        },
+        {
+          "start": "lujin",
+          "from": "branch:c607fdae-889c-4817-af97-2e92f2134ec4",
+          "to": "branch:866b1f59-de7e-4669-8647-be820910b36a",
+          "retained": "fba42d24-bba6-4ef9-b4cd-0749c5713f31",
+          "checksum": "d8c41eae2fe36b4bd3227e219eac6262d2779f36810245ac38b7fe2172c44e5f"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:866b1f59-de7e-4669-8647-be820910b36a",
+          "to": "branch:d333ae3e-c120-4b4a-9754-ffc1aa556c3b",
+          "retained": "5684530e-9e7c-4bc8-b46f-62f77a8d1e6e",
+          "checksum": "29d311da7bbee96c9857899d701d2443ee809e70ef85ff2abf2476e0d3726de3"
+        },
+        {
+          "start": "legacy",
+          "from": "branch:d333ae3e-c120-4b4a-9754-ffc1aa556c3b",
+          "to": "branch:cfd89eb9-1a6c-4d07-b2d8-d7ee8b0f17a4",
+          "retained": "46e59ed8-8551-4307-804c-61f5ae90ec92",
+          "checksum": "2f9c8a550f725c68a52bfadb8972f072ca007ef34200c62571325e1a97483649"
+        }
+      ],
+      "errors": [],
+      "screens": [
+        {
+          "file": "screens/landscape-defenses.jpg",
+          "sha256": "d6c7934aa1538a241616350674a342ecdc8c78745d1f92c4c76889ea9c3b3397"
+        },
+        {
+          "file": "screens/landscape-first-pill.jpg",
+          "sha256": "c7eec47ff81fa4ca327265bb22df8eeadbb7f31cd107cf37892e2367cabda52d"
+        },
+        {
+          "file": "screens/landscape-paper-reload.jpg",
+          "sha256": "986fe592051d0ec888368980fc47de05c570f4ac99d12a2d1964b5acdb8faa33"
+        },
+        {
+          "file": "screens/landscape-580-home.jpg",
+          "sha256": "61d5a32023f0072722b12ed2deea8ce92b0c26b4b5943567ae0ba1c62597344f"
+        },
+        {
+          "file": "screens/landscape-gift-reload.jpg",
+          "sha256": "488676670a7f17b8dd1ae94b9499a48e5f08f7ad4e88a721423b7d0ccf36ee13"
+        },
+        {
+          "file": "screens/landscape-v21-preview.jpg",
+          "sha256": "c463950a4d4b84a3555fb1ed98f82bb82facfbd0019699c696a49b8509f9aa4b"
+        },
+        {
+          "file": "screens/landscape-paused-restored.jpg",
+          "sha256": "0743cce59c5e1b08f37248e43e076c3697e2ac8d09e2c41101bbc5be9e294b37"
+        }
+      ],
+      "fresh": {
+        "realm": [
+          "炼气初",
+          "炼气圆满 · 极境",
+          "筑基初"
+        ],
+        "points": 6,
+        "change": [
+          "御剑 · 甲 · 青竹剑 · 照水",
+          "斩岳 · 乙 · 玄铁重刀 · 听山"
+        ],
+        "warmSeconds": 520,
+        "controlledMs": 600000,
+        "beforeConsentMs": 12137,
+        "plantedAtMs": "0",
+        "pills": 1,
+        "theme": "paper"
+      },
+      "offline": {
+        "elapsed": 600000,
+        "from": 1558804,
+        "to": 2158804,
+        "pills": [
+          "1",
+          "2"
+        ],
+        "noExtraPost": true,
+        "restart": true
+      },
+      "commerce": {
+        "sale": {
+          "town": "南岸",
+          "gross": 24,
+          "commission": 2,
+          "net": 22
+        },
+        "stones": [
+          "75",
+          "97",
+          "97"
+        ],
+        "publicGrant": {
+          "balance": 200,
+          "places": 3,
+          "text": "东湾修堤实拨 800 石，真余 200 石",
+          "approved": true
+        },
+        "dao": "商",
+        "balanceSeparated": true
+      },
+      "lujin": {
+        "deliveredAt": 580000,
+        "won": true,
+        "owner": "person:清玄",
+        "stones": "375",
+        "elapsedWhileReading": 1001,
+        "singleSignature": true,
+        "sameLedger": true
+      },
+      "rollback": {
+        "previous": "branch:1dd81519-41bf-423f-9462-6cfa2358e675",
+        "migrated": "branch:c607fdae-889c-4817-af97-2e92f2134ec4",
+        "restored": "branch:866b1f59-de7e-4669-8647-be820910b36a",
+        "cancelledWithoutWriting": true,
+        "byteMatch": true,
+        "originalRetained": true
+      },
+      "imports": [
+        {
+          "kind": "v21",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "6e5f91e4a60d4ea0cceb88ec22d9783465cbab6e5c50f61a5113f4e18cd459a7",
+          "bytes": 8133,
+          "importHash": "6b658e15392c2fbd4e4726e0e41789b85f2827839a5cc71fa25d504553638478",
+          "at": "fba42d24-bba6-4ef9-b4cd-0749c5713f31",
+          "downloadVerified": true
+        },
+        {
+          "kind": "v20",
+          "version": 20,
+          "before": [
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0
+          ],
+          "sha256": "0ee3bc1e3963d4dae53b513a3d4fb266187b59dcd0bf945da73813b7e95f3096",
+          "bytes": 1976,
+          "importHash": "79f00098409306b5e83e109730f036afca8b0908ac18325264ff435d3b519e87",
+          "at": "46e59ed8-8551-4307-804c-61f5ae90ec92",
+          "downloadVerified": true
+        },
+        {
+          "kind": "summit",
+          "version": 21,
+          "before": [
+            7,
+            5
+          ],
+          "after": [
+            91,
+            35
+          ],
+          "sha256": "b5fde9d347d86440e081af4c52b1f8eaad5bc44f0a4a4d57a38a9191885241e3",
+          "bytes": 8144,
+          "importHash": "662ba55687e33b25cae39162e0eaf91a032ff3c5a682314fe48e225999cfad48",
+          "at": "336fd038-aa7c-4fa8-9a6b-7daa1f2b974d",
+          "downloadVerified": true
+        }
+      ],
+      "heaven": {
+        "started": "26",
+        "afterFirst": "27",
+        "paused": "28",
+        "resumed": "29",
+        "recoveryDigest": "1585540870a9d56df4654b21002ddf0bbcfe636fcac690c69fbaecbe5489ce51",
+        "pending": {
+          "status": "paused",
+          "steps": 1,
+          "spent": 3600,
+          "hp": [
+            44,
+            37,
+            44
+          ],
+          "remaining": 10
+        },
+        "sameAssets": true,
+        "noDuplicateSpend": true,
+        "crossing": {
+          "steps": 9,
+          "spent": 32400,
+          "floor": 15,
+          "rank": 1,
+          "before": [
+            2,
+            1
+          ],
+          "above": [
+            2,
+            2
+          ],
+          "after": [
+            3,
+            2
+          ],
+          "source": [
+            "35",
+            "41",
+            "61",
+            "61"
+          ]
+        }
+      },
+      "reducedMotion": {
+        "matches": true,
+        "running": 0
+      },
+      "storageViolations": [],
+      "consoleErrors": 0,
+      "maxSheets": 1,
+      "milestones": [
+        {
+          "step": "fresh",
+          "version": "17",
+          "ms": 0,
+          "hash": "4fc50a0d5ded55bb96c33db17c0d51a95b1fa4118bbb9df122fa392348202fe9",
+          "assets": 16,
+          "receipts": 17,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "foundation",
+          "version": "26",
+          "ms": 946667,
+          "hash": "7d9b90b350e761a8cacb682aa0934294a9b4d9f0563614d291970a78b173afa4",
+          "assets": 16,
+          "receipts": 26,
+          "pills": "0",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "first-pill",
+          "version": "29",
+          "ms": 1558804,
+          "hash": "91b0a1404e43aa03a990caebeb441d622b38b4dafd80eb35a775021b31898deb",
+          "assets": 18,
+          "receipts": 29,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "tower",
+          "version": "30",
+          "ms": 1558804,
+          "hash": "f9a75d628caabcbb36c68967682674586e8011c9f0d176ffedae1a95bb9a50f4",
+          "assets": 18,
+          "receipts": 30,
+          "pills": "1",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "33",
+          "ms": 2158804,
+          "hash": "94387f932775dd57c05d9698e974332a2748f83fe9959dc0fc5663de08ee0d19",
+          "assets": 19,
+          "receipts": 33,
+          "pills": "2",
+          "stones": "75",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "grant",
+          "version": "40",
+          "ms": 2158804,
+          "hash": "9c4383805d4edce9016175ec33fcc62999569c5110cda33a1ad96a77abf5f342",
+          "assets": 22,
+          "receipts": 40,
+          "pills": "1",
+          "stones": "97",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "490",
+          "version": "20",
+          "ms": 490000,
+          "hash": "ffe88c79c427b70277912d6fcd3bd795eaa15435fb28e603fd5c1f5a621720f2",
+          "assets": 15,
+          "receipts": 20,
+          "pills": "0",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "580-first",
+          "version": "21",
+          "ms": 580000,
+          "hash": "8492824e4ce280de34924f79a16abbf43e3690fa6e71a4154d027a281c9a2911",
+          "assets": 15,
+          "receipts": 21,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "win",
+          "version": "24",
+          "ms": 580000,
+          "hash": "f891bdc946064fcefa3fb656d1da77cc8d633daf1c7f56b8343bb8d63c360d1b",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "late-rejected",
+          "version": "24",
+          "ms": 580000,
+          "hash": "f891bdc946064fcefa3fb656d1da77cc8d633daf1c7f56b8343bb8d63c360d1b",
+          "assets": 15,
+          "receipts": 24,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "return",
+          "version": "26",
+          "ms": 580000,
+          "hash": "139efc961cdb8e80f6ab75e069c0676b635c7d1f7308ac2a50863a688604a9d6",
+          "assets": 15,
+          "receipts": 26,
+          "pills": "1",
+          "stones": "900",
+          "owner": "person:沈砚",
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "gift-signed",
+          "version": "27",
+          "ms": 581001,
+          "hash": "042a6168f9a866858efb1292ee2a1673b6eddcf960f7058aa8811725295a2677",
+          "assets": 19,
+          "receipts": 27,
+          "pills": "0",
+          "stones": "375",
+          "owner": "person:清玄",
+          "life": 2,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "v21-restored",
+          "version": "22",
+          "ms": 0,
+          "hash": "d8c41eae2fe36b4bd3227e219eac6262d2779f36810245ac38b7fe2172c44e5f",
+          "assets": 22,
+          "receipts": 22,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "v20-restored",
+          "version": "14",
+          "ms": 0,
+          "hash": "2f9c8a550f725c68a52bfadb8972f072ca007ef34200c62571325e1a97483649",
+          "assets": 14,
+          "receipts": 14,
+          "pills": "0",
+          "stones": "200000",
+          "owner": null,
+          "life": 1,
+          "epoch": 0,
+          "source": "0"
+        },
+        {
+          "step": "paused-restored",
+          "version": "28",
+          "ms": 0,
+          "hash": "1585540870a9d56df4654b21002ddf0bbcfe636fcac690c69fbaecbe5489ce51",
+          "assets": 24,
+          "receipts": 28,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "resumed",
+          "version": "29",
+          "ms": 0,
+          "hash": "689a4e8e19ab4fae97da27350e23ff96df3367db42ae68164e3f816b54376d6a",
+          "assets": 24,
+          "receipts": 29,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 2,
+          "epoch": 1,
+          "source": "35"
+        },
+        {
+          "step": "above",
+          "version": "40",
+          "ms": 0,
+          "hash": "1857a05d9b06309c02e0e86be0e6a8cd376305c8bd3a66be7ca1987cfe79f2c0",
+          "assets": 26,
+          "receipts": 40,
+          "pills": "0",
+          "stones": "30000",
+          "owner": null,
+          "life": 2,
+          "epoch": 2,
+          "source": "41"
+        },
+        {
+          "step": "mortal-reload",
+          "version": "42",
+          "ms": 0,
+          "hash": "c3f1a8b4ac5eb6082db32ca49085d04a5a37d40d976b81586cb71d82b1410b68",
+          "assets": 30,
+          "receipts": 42,
+          "pills": "0",
+          "stones": "75",
+          "owner": null,
+          "life": 3,
+          "epoch": 2,
+          "source": "61"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+/* The two papers share typography and linework. Use roles, not palette
+   names in scenes: jade means available, gold means the step to take now. */
+:root {
+  --song: "Songti SC", STSong, "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  --kai: "Kaiti SC", STKaiti, KaiTi, var(--song);
+  --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --night: #fff8e2;
+  --seal: #a93825;
+  --touch: 44px;
+}
+:root, [data-theme="ink"] {
+  color-scheme: dark;
+  --ink: #f3edd9;
+  --quiet: #afc7bf;
+  --surface: #0b2224;
+  --surface-lit: #15383a;
+  --surface-edge: #081a20;
+  --gold: #f1ce87;
+  --gold-light: #f9dfa5;
+  --gold-deep: #d5a459;
+  --on-gold: #212514;
+  --jade: #97dac7;
+  --wash: #85d8b512;
+  --cinnabar: #f5a086;
+  --rule-color: #b7cbb030;
+  --hairline: 1px solid var(--rule-color);
+  --ornament: #d8b6755c;
+  --shade: #071f26;
+  --focus: #ffce73;
+}
+[data-theme="paper"] {
+  color-scheme: light;
+  --ink: #202f31;
+  --quiet: #4e5a54;
+  --surface: #f5f0e1;
+  --surface-lit: #fffdf4;
+  --surface-edge: #e6dcc3;
+  --gold: #845922;
+  --gold-light: #f0d193;
+  --gold-deep: #d8aa59;
+  --on-gold: #251e0c;
+  --jade: #12584d;
+  --wash: #1757530c;
+  --cinnabar: #913821;
+  --rule-color: #95784456;
+  --ornament: #92682070;
+  --shade: #f0e8d7;
+  --focus: #9b3d1e;
+}

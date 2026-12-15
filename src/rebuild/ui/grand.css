@@ -1,0 +1,153 @@
+/* R10 · location always changes the painted stage, never the scroll root. */
+.lujin {
+  --gutter: clamp(24px, 3vw, 54px);
+  font-size: 1rem;
+}
+.lj-paper {
+  padding-top: max(12px, 2vh, env(safe-area-inset-top));
+  border-left: 1px solid var(--ornament);
+}
+.lj-paper::after { border-color: var(--ornament); }
+.lujin[data-theme="ink"] .lj-paper::before { display: none; }
+.lj-paper > footer { margin-bottom: max(14px, 2vh, env(safe-area-inset-bottom)); }
+.lj-paper > .lj-rail { min-width: 0; }
+.lj-paper h1 { color: var(--ink); }
+.lj-paper h2, .lj-paper h3, .lj-sheet h3 { font-family: var(--kai); color: var(--gold); }
+.lj-paper h2 { font-size: 1.45rem; }
+.lj-paper h3, .lj-sheet h3 { margin: 1.15em 0 .5em; font-size: 1.18rem; }
+.lujin .lj-ink strong { color: inherit; }
+.lujin button, .lujin input, .lujin select, .lujin summary {
+  min-width: var(--touch); min-height: var(--touch);
+  max-width: 100%; touch-action: manipulation;
+}
+.lujin summary { cursor: pointer; color: var(--jade); padding-block: 10px; }
+.lujin button:disabled { opacity: .53; }
+.lujin input, .lujin select { border: 1px solid var(--ornament); font: inherit; color: var(--ink); background: var(--surface); }
+.lujin .lj-line { min-height: 46px; padding-block: 8px; }
+.lujin .lj-line:is(button):hover { background: var(--wash); }
+.lujin .lj-actions > button, .lj-acts > button { min-height: var(--touch); }
+.lujin .lj-ink { min-height: 48px; }
+.lj-acts { gap: 8px; margin-top: 16px; }
+.lj-register { margin-top: 16px; }
+.lj-paper .lj-mark, .lj-sheet header small { color: var(--gold); }
+.lj-paper .lj-mark::before, .lj-sheet header small::before { color: var(--cinnabar); }
+.lj-brand .r10-brand { color: var(--night); padding: 0 3px; }
+.r10-top-actions { display: flex; gap: 8px; }
+.r10-top-actions button {
+  min-width: 52px; text-shadow: 0 1px 2px #001012;
+  border: 1px solid #e5d49d80; color: #ffefc6; background: #092123a8;
+}
+.lj-brand > span i, .r10-brand i { background: var(--seal); }
+.lj-brand .r10-brand, .lj-brand > span {
+  filter: drop-shadow(0 1px 5px #06232392); white-space: nowrap;
+}
+.lj-scene .g11-land, .lj-scene .wd-scene { width: 100%; height: 100%; inset: 0; }
+.lujin .lj-art::after {
+  background: linear-gradient(180deg, #041b22b8, transparent 28%, transparent 57%, #061e2a94 79%, #051920 99%);
+}
+.lj-ways { scroll-padding-inline: 10px; }
+.lj-ways button svg { width: 25px; height: 25px; }
+.lujin .lj-ways button { color: #eee5cd; }
+.lujin .lj-ways [aria-current] { color: #ffdb8e; }
+.lujin .r10-stamp { padding-inline: 7px; color: var(--gold); }
+.r10-resources {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 17px;
+  padding-block: 10px; margin: 0 0 19px; border-block: var(--hairline);
+}
+.r10-resources div { min-width: 0; }
+.r10-resources dt { color: var(--quiet); letter-spacing: .15em; font-size: .83rem; }
+.r10-resources dd { margin: 0; color: var(--gold); font-size: clamp(1.12rem, 2vw, 1.5rem); line-height: 1.45; }
+.lujin .r10-next { display: flex; width: 100%; justify-content: space-between; align-items: center; text-align: start; gap: 8px; }
+.r10-next span { font-size: 1.4rem; line-height: 1; }
+.lujin .r10-return { background: var(--wash); border-left: 2px solid var(--jade); padding: 8px 10px; font-size: .91rem; color: var(--quiet); }
+.lj-paper .r10-purse { margin: -7px 0 15px; color: var(--jade); }
+.r10-adjust { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.r10-adjust button, [data-native-scene] button:not(.lj-ink, .lj-line) {
+  border: 1px solid var(--rule-color); padding: 7px; color: var(--jade);
+}
+[data-native-scene] button[aria-pressed="true"]:not(.lj-ink) {
+  background: var(--wash); border-color: var(--jade); box-shadow: inset 0 -2px var(--jade);
+}
+[data-native-scene] .lj-acts > button:not(.lj-ink) { flex: 1 1 auto; }
+[data-native-scene] .lj-acts > button:only-child { width: 100%; }
+[data-native-scene] :is(code,pre) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.r10-opening .lj-caption { bottom: 7%; }
+.r10-opening .lj-brand > span { font-size: clamp(1.2rem, 2.5vw, 2rem); }
+.r10-opening .lj-robe { bottom: 12%; }
+.r10-opening .lj-lead { color: var(--quiet); }
+.r10-choices { display: grid; gap: 13px; margin-top: 23px; }
+.r10-choices button {
+  display: grid; width: 100%; grid-template-columns: minmax(0,1fr) auto; column-gap: 12px;
+  padding: 14px 18px; text-align: start; color: var(--jade); border: 1px solid var(--ornament);
+}
+.r10-choices .lj-ink { padding: 16px 18px; }
+.r10-choices button::after {
+  content: "›"; grid-area: 1 / 2 / span 2; align-self: center; font: 2rem/1 var(--kai);
+}
+.r10-choices b { font: 600 1.29rem/1.4 var(--kai); letter-spacing: .12em; }
+.r10-choices small { display: block; font-size: .88rem; line-height: 1.58; margin-top: 4px; letter-spacing: .02em; font-weight: 400; }
+.r10-choices button:not(.lj-ink) small { color: var(--quiet); }
+.r10-compare { border-block: var(--hairline); padding-inline: 6px; font-size: .92rem; }
+.r10-compare summary { padding-block: 11px; }
+@media (hover: hover) {
+  .r10-choices button:hover, .lj-ways button:hover { text-decoration: none; border-color: var(--gold); }
+  .r10-choices button:hover::after { transform: translateX(2px); }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 640px), (max-height: 540px) {
+  .lujin { --gutter: clamp(14px, 5.25vw, 24px); }
+  .lj-paper { border: 0; padding-top: 0; }
+  .lujin .lj-paper > footer { margin-bottom: 0; }
+  .lj-paper .lj-rail, .lj-paper .lj-rail > span { min-width: 0; }
+  .lj-paper .lj-rail { white-space: normal; gap: 4px; }
+  .lj-paper .lj-rail > button { flex-shrink: 0; }
+  .lj-paper .lj-rail > button.r10-stamp { padding-inline: 3px; }
+  .r10-opening .lj-rail { min-height: 27px; }
+  .r10-opening .lj-rail > span { display: inline; }
+  .r10-opening .lj-paper > footer { padding-right: var(--gutter); }
+  .r10-opening .paper-scroll { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .r10-opening .lj-caption { bottom: 12px; }
+  .r10-resources { margin-bottom: 13px; padding-block: 7px; }
+  .r10-choices { gap: 10px; margin-top: 16px; }
+  .r10-choices button, .r10-choices .lj-ink { padding: 11px 14px; }
+  .r10-choices b { font-size: 1.15rem; }
+  .r10-choices small { margin-top: 2px; }
+  .lj-ways { gap: 6px; }
+  .lj-ways button { min-width: 51px; padding-inline: 3px; }
+  .lj-brand .r10-brand { gap: 9px; font-size: 19px; padding: 0; }
+  .r10-top-actions { gap: 5px; }
+  .r10-top-actions button { min-width: 45px; padding: 5px; }
+  .lujin .lj-line { min-height: 44px; padding-block: 6px; }
+  .lujin .r10-next { padding: 9px 13px; }
+  .lujin .lj-gauge .lj-line { min-height: 30px; }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 640px) {
+  .lujin:not(.r10-opening) { grid-template-rows: clamp(132px, 29svh, 364px) minmax(0,1fr) auto; }
+  .lj-ways { background: linear-gradient(#123434,#0a2427); border-top: 1px solid #c8aa7455; }
+  .lj-ways::after { content: ""; flex: 0 0 6px; }
+  .lj-sheet { width: min(calc(100% - 14px), 490px); margin: auto auto max(7px, env(safe-area-inset-bottom)); }
+}
+@media (max-width: 360px), (max-height: 590px) {
+  .r10-choices { gap: 7px; margin-top: 10px; }
+  .r10-choices button, .r10-choices .lj-ink { padding: 8px 11px; }
+  .r10-choices b { font-size: 1.06rem; }
+  .r10-choices small { font-size: .8rem; }
+  .lujin .lj-rail { font-size: .75rem; }
+  .r10-choices button::after { font-size: 1.6rem; }
+  .lj-sheet .lj-acts { flex-wrap: nowrap; }
+  .lujin .lj-sheet > .lj-acts button { font-size: .97rem; }
+  .lujin .lj-sheet .sheet-scroll .lj-acts { flex-wrap: wrap; }
+}
+@media (max-width: 360px) {
+  .lujin:not(.r10-opening) { grid-template-rows: clamp(122px, 24svh, 172px) minmax(0,1fr) auto; }
+  .lj-brand { left: 12px; right: 9px; }
+  .lj-brand .r10-brand { font-size: 17px; }
+  .lj-brand i { font-size: 12px; }
+  .r10-resources { gap: 8px; }
+  .lj-ways button svg { width: 21px; height: 21px; }
+}
+@media (max-height: 540px) and (min-width: 641px) {
+  .lujin { --gutter: 20px; }
+  .r10-opening .lj-caption { bottom: 5%; }
+  .lj-caption { bottom: 23%; }
+  .lj-ways { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+}

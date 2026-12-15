@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import { copyFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
-import { buildR2, startPreview, temporary } from './server.mjs';
+import { availableParallelism } from 'node:os';
+import { buildR10, startPreview, temporary } from './server.mjs';
 import { runCase } from './probe.mjs';
+import { evidence } from './evidence.mjs';
 import { journey } from './journeys.mjs';
 
 const require = createRequire(import.meta.url);
@@ -15,10 +17,10 @@ const report = {
 };
 
 async function boundaries(build, url) {
-  const { r2, classic, audit, groups, rendered } = build.graph;
+  const { r10, classic, audit, groups, rendered } = build.graph;
   report.isolation = {
-    r2Modules: r2.length, classicModules: classic.length, rendered, groups, ...audit,
-    art: r2.map(m => m.id).filter(id => id.startsWith('public/art/')),
+    r10Modules: r10.length, classicModules: classic.length, rendered, groups, ...audit,
+    art: r10.map(m => m.id).filter(id => id.startsWith('public/art/')),
     emitted: build.files,
   };
   for (const [path, status] of [
@@ -28,13 +30,13 @@ async function boundaries(build, url) {
     const r = await fetch(new URL(path, url), { redirect: 'manual' });
     report.endpoints.push({ path, status: r.status });
     assert.equal(r.status, status, path);
-    if (status === 200) assert.match(await r.text(), /芦津一夜/);
+    if (status === 200) assert.match(await r.text(), /问鼎长生/);
   }
 }
 
 let preview;
 try {
-  const build = await buildR2({ auditDefault: true });
+  const build = await buildR10({ auditDefault: true });
   await copyFile(build.graphPath, join(dir, 'graph.json'));
   preview = await startPreview(build);
   console.log('独立生产预览：' + preview.url + '（结束自动关闭）');
@@ -50,30 +52,35 @@ try {
     { name: 'narrow', width: 320, height: 568, touch: true, reduced: true },
     { name: 'landscape', width: 844, height: 390, touch: true, reduced: true },
   ];
-  // At most two disjoint profiles at once. Wait for both to close before
-  // shutting down their shared loopback preview, even after a failure.
-  for (let i = 0; i < cases.length; i += 2) {
-    const pair = cases.slice(i, i + 2);
-    const results = await Promise.allSettled(pair.map(options =>
+  // Use disjoint profiles. Wait for the whole batch to close before
+  // shutting down the loopback preview, even after a failure.
+  const parallel = availableParallelism() >= 8 ? 4 : 2;
+  for (let i = 0; i < cases.length; i += parallel) {
+    const batch = cases.slice(i, i + parallel);
+    const results = await Promise.allSettled(batch.map(options =>
       runCase(chromium, preview.url, dir, report, options, journey)));
     const failed = results.find(result => result.status === 'rejected');
     if (failed) throw failed.reason;
   }
   assert.equal(report.cases.length, cases.length);
-  assert(report.cases.every(c => c.passed && c.takeover && c.forks.length === 2));
+  assert(report.cases.every(c => c.passed && c.takeover?.unchanged && c.forks.length === 5 &&
+    c.offline?.noExtraPost && c.rollback?.originalRetained && c.migrations.length === 3 &&
+    c.heaven?.noDuplicateSpend && c.heaven.crossing?.steps === 9 &&
+    c.commerce?.balanceSeparated && c.returnedTo >= 4));
   report.summary = report.cases.map(c => {
     const controls = c.views.flatMap(v => v.controls);
     return {
       name: c.name, viewport: [c.width, c.height], launches: c.launches,
       actions: c.actions.length, frameChecks: c.frames.length, focusChecks: c.focus.length,
       focusReturns: c.returnedTo,
-      storageChecks: c.storageChecks, diagnostic: c.diagnostic,
+      storageChecks: c.storageChecks,
       layoutChecks: c.views.length, controls: controls.length, centerHits: controls.filter(b => b.hit).length,
       minWidth: Math.min(...controls.map(b => b.width)), minHeight: Math.min(...controls.map(b => b.height)),
       overflow: Math.max(...c.views.flatMap(v => Object.values(v.overflow))),
       takeover: c.takeover, forks: c.forks, errors: c.errors, screens: c.screens,
     };
   });
+  await evidence(dir, report);
   report.passed = true;
 } catch (error) {
   report.failure = String(error.stack || error);

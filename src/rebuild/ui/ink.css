@@ -1,14 +1,8 @@
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-body { background: #102729; color: #202f31; }
+body { background: var(--surface); color: var(--ink); }
 .lujin {
-  --jade: #175753;
-  --cinnabar: #913821;
-  --quiet: #4e5a54;
-  --hairline: 1px solid #95784450;
-  --song: "Songti SC", STSong, "Source Han Serif SC", "Noto Serif CJK SC", serif;
-  --kai: "Kaiti SC", STKaiti, KaiTi, var(--song);
-  --night: #fff9e6;
+  color: var(--ink); background: var(--surface);
   --gutter: clamp(26px, 3.45vw, 68px);
   display: grid;
   grid-template: "scene paper" minmax(0, 1fr) "paths paper" auto / minmax(0, 1fr) clamp(390px, 37vw, 620px);
@@ -19,7 +13,7 @@ body { background: #102729; color: #202f31; }
   overflow-wrap: anywhere;
 }
 .lujin button, .lujin input {
-  min-width: 44px; min-height: 44px; max-width: 100%;
+  min-width: var(--touch); min-height: var(--touch); max-width: 100%;
   color: inherit; font: inherit; line-height: 1.4; cursor: pointer;
   touch-action: manipulation; -webkit-tap-highlight-color: transparent;
 }
@@ -28,7 +22,7 @@ body { background: #102729; color: #202f31; }
   letter-spacing: .04em; overflow-wrap: anywhere;
 }
 .lujin button:active { background-color: #9c772b24; }
-.lujin :focus-visible { outline: 3px solid #ae401f; outline-offset: 2px; }
+.lujin :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .lujin h1:focus, .lujin .sheet-scroll:focus { outline: none; }
 .lujin h1, .lujin h2, .lujin blockquote, .lujin p { margin: 0; }
 .lujin strong { color: var(--jade); font-weight: 600; }
@@ -72,7 +66,7 @@ body { background: #102729; color: #202f31; }
   top: max(22px, env(safe-area-inset-top)); left: max(3.1vw, env(safe-area-inset-left)); right: 26px;
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
 }
-.lj-brand > span {
+.lj-brand > span, .lj-brand .r10-brand {
   display: flex; align-items: center; gap: 14px; font: 600 clamp(21px, 2.1vw, 35px)/1.28 var(--kai);
   letter-spacing: .15em;
 }
@@ -81,18 +75,19 @@ body { background: #102729; color: #202f31; }
   outline: 2px solid #9d3725; border-radius: 3px 5px 1px 3px; padding: 5px 4px;
   font: 18px/1 var(--kai); letter-spacing: .05em; text-shadow: none; transform: rotate(-4deg);
 }
-.lj-brand button { font-size: .95rem; text-shadow: inherit; }
+.lj-brand button:not(.r10-brand) { font-size: .95rem; text-shadow: inherit; }
 .lj-caption { bottom: 14.5%; left: 4vw; font: 21px/1.75 var(--kai); letter-spacing: .1em; }
 .lj-caption small { display: block; font: 14px/1.8 var(--song); letter-spacing: .16em; color: #fff0c8; }
 .lj-ways {
   grid-area: paths; position: relative; z-index: 1;
-  display: grid; grid-template-columns: repeat(6, minmax(44px, 1fr)); gap: 5px;
-  padding: 6px 3.3vw max(20px, env(safe-area-inset-bottom));
+  display: flex; min-width: 0; gap: 5px; overflow: auto hidden; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: #e6c38166 transparent;
+  padding: 6px max(1.25vw, env(safe-area-inset-left)) max(20px, env(safe-area-inset-bottom));
   color: var(--night); container-type: inline-size;
 }
 .lj-ways button {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 4px; position: relative; font-size: 1rem; text-shadow: 0 2px 4px #081e27;
+  flex: 1 0 auto; gap: 4px; min-width: 46px; position: relative; font-size: .93rem; padding-inline: 3px; white-space: nowrap; text-shadow: 0 2px 4px #081e27;
 }
 .lj-ways svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; stroke-linecap: round; }
 .lj-ways [aria-current] { color: #ffe0a0; }
@@ -105,11 +100,11 @@ body { background: #102729; color: #202f31; }
   .lj-ways button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 
-/* Fine gold rules on a warm, lightly mottled sheet. */
+/* One paper, two ink palettes. */
 .lj-paper, .lj-sheet {
-  background-color: #f7f1df;
+  background-color: var(--surface);
   background-image: repeating-linear-gradient(113deg, #86663602 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at 60% 29%, #fffdf4, #f5f0e1 65%, #e6dcc3);
+    radial-gradient(ellipse at 60% 29%, var(--surface-lit), var(--surface) 65%, var(--surface-edge));
 }
 .lj-paper {
   grid-area: paper; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; container-type: inline-size; position: relative; min-width: 0; min-height: 0;
@@ -163,23 +158,23 @@ body { background: #102729; color: #202f31; }
 .lj-fold { color: var(--jade); }
 .lj-acts, .lj-options, .lj-traces { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; }
 .lj-acts { margin-top: 24px; }
-.lj-acts > button { border-bottom: 1px solid #345451; padding-inline: 8px; }
+.lj-acts > button { border-bottom: 1px solid var(--ornament); color: var(--jade); padding-inline: 8px; }
 .lujin .lj-ink {
-  flex: 1 1 auto; background: #144f4a; color: var(--night); letter-spacing: .09em; padding: 11px 17px; min-height: 48px;
-  border: 1px solid #16453e; box-shadow: inset 0 0 0 3px #164e49, inset 0 0 0 4px #cfb4789c, 0 4px 9px #24382f22;
+  flex: 1 1 auto; background: linear-gradient(111deg, var(--gold-deep), var(--gold-light) 55%, var(--gold-deep)); color: var(--on-gold); letter-spacing: .09em; padding: 11px 17px; min-height: 48px;
+  border: 1px solid var(--gold-light); box-shadow: inset 0 0 0 2px #dfb774, inset 0 0 0 3px #52370f99, 0 4px 9px #052a2922; font-weight: 600;
 }
 .lujin .lj-seal {
-  background: #913821; border-color: #692716;
+  background: #953f2c; color: var(--night); border-color: #e99477;
   box-shadow: inset 0 0 0 3px #913821, inset 0 0 0 4px #e3bc839c;
 }
 .lj-options { gap: 8px; margin-block: 14px 9px; }
 .lj-options button { flex: 1 1 7em; border: var(--hairline); font-size: .975rem; }
-.lj-options [aria-pressed=true], .lj-traces [aria-pressed=true] { color: #134743; background: #17575312; border-color: var(--jade); box-shadow: inset 0 -2px var(--jade); }
+.lj-options [aria-pressed=true], .lj-traces [aria-pressed=true] { color: var(--jade); background: var(--wash); border-color: var(--jade); box-shadow: inset 0 -2px var(--jade); }
 .lj-traces { gap: 6px; margin: 8px 0 16px; }
 .lj-traces button { flex: 1 1 44px; font-size: .957rem; border-bottom: var(--hairline); padding-inline: 2px; letter-spacing: 0; }
 .lj-cadence { display: flex; gap: 4px; flex-wrap: wrap; margin-block: 16px; font-size: .875rem; letter-spacing: .035em; }
-.lj-cadence span { padding: 7px 12px; background: #dbe7e5; flex: 1 1 7em; border-left: 2px solid #476d73; }
-.lj-cadence span + span { background: #f0e6cb; border-color: #a48240; }
+.lj-cadence span { padding: 7px 12px; background: var(--wash); flex: 1 1 7em; border-left: 2px solid #476d73; }
+.lj-cadence span + span { background: #d6af6a1c; border-color: #a48240; }
 .lj-cadence b { display: block; font-size: 1rem; }
 .lj-hit { font-size: 1.125rem; }
 .lj-gauge .lj-line { border: 0; min-height: 42px; padding-bottom: 2px; }
@@ -195,14 +190,14 @@ body { background: #102729; color: #202f31; }
   --pad: clamp(20px, 4vw, 34px);
   width: min(calc(100vw - 32px), 470px); max-width: none; max-height: calc(100dvh - 32px);
   padding: 0; overflow: hidden; color: inherit; border: 1px solid #a28554;
-  box-shadow: 0 24px 100px #03162077, inset 0 0 0 6px #f6f1e4, inset 0 0 0 7px #ad8f5b;
+  box-shadow: 0 24px 100px #03162077, inset 0 0 0 6px var(--surface), inset 0 0 0 7px var(--ornament);
 }
 .lj-sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .lj-sheet::backdrop { background: #041924ce; }
 .lj-sheet header { display: flex; align-items: start; justify-content: space-between; gap: 8px; padding: 23px var(--pad) 10px; }
 .lj-sheet small { font-size: .8125rem; margin-bottom: 5px; }
 .lj-sheet h2 { text-wrap: balance; font: 600 1.75rem/1.35 var(--kai); letter-spacing: .055em; }
-.lj-sheet .lj-close { font: 1.875rem/1 var(--song); color: #53593f; margin-right: -9px; }
+.lj-sheet .lj-close { font: 1.875rem/1 var(--song); color: var(--ink); margin-right: -9px; }
 .sheet-scroll { padding-inline: var(--pad); padding-bottom: 13px; }
 .sheet-scroll:last-child { padding-bottom: 24px; }
 .sheet-scroll p:first-child:not(.lj-mark) { margin-top: 3px; }
@@ -220,9 +215,9 @@ body { background: #102729; color: #202f31; }
   .lj-scene { grid-area: scene; }
   .lj-art::after { background: linear-gradient(#061e2aad, transparent 36%, transparent 60%, #061c28a8); }
   .lj-brand { top: max(9px, env(safe-area-inset-top)); left: 19px; right: 13px; }
-  .lj-brand > span { font-size: 21px; gap: 10px; }
+  .lj-brand > span, .lj-brand .r10-brand { font-size: 21px; gap: 10px; }
   .lj-brand i { font-size: 14px; }
-  .lj-brand button { font-size: .875rem; }
+  .lj-brand button:not(.r10-brand) { font-size: .875rem; }
   .lj-caption { left: var(--gutter); bottom: 15px; font-size: 17px; }
   .lj-caption small { font-size: 12px; }
   .lj-robe { width: min(33%, 16svh); left: 54%; bottom: 14%; }
@@ -261,7 +256,7 @@ body { background: #102729; color: #202f31; }
 @media (max-height: 540px) and (min-width: 641px) {
   .lujin { --gutter: 23px; grid-template-columns: minmax(0, 1fr) 47vw; }
   .lj-brand { left: max(16px, env(safe-area-inset-left)); right: 14px; top: max(5px, env(safe-area-inset-top)); }
-  .lj-brand > span { font-size: 18px; gap: 8px; }
+  .lj-brand > span, .lj-brand .r10-brand { font-size: 18px; gap: 8px; }
   .lj-brand i { font-size: 12px; }
   .lj-caption { bottom: 19%; font-size: 16px; }
   .lj-caption small { font-size: 12px; }
@@ -325,16 +320,16 @@ body { background: #102729; color: #202f31; }
   .lujin[data-page=play] .lj-acts { margin-top: 5px; }
 }
 
-/* R2 · one journal, with the scene visible even while a long record scrolls. */
+/* One journal, with the scene visible even while a long record scrolls. */
 .lj-failure { max-width: 38rem; margin: 15vh auto; padding: 20px; color: #fff9e6; overflow-wrap: anywhere; }
 .lj-failure button { min-height: 44px; min-width: 44px; font: inherit; margin-right: 16px; padding-inline: 14px; }
 .lj-reader { position: absolute; top: 0; left: 0; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
 .lj-paper .lj-rail { letter-spacing: .045em; }
-.lj-rail > span > span { color: #755a2f; }
+.lj-rail > span > span { color: var(--gold); }
 .lj-rail [data-action=takeover] { color: var(--jade); font-weight: 700; margin-right: 0; }
 .lj-rail [data-action=reset] { color: var(--cinnabar); }
 .lujin .lj-main-way { padding: 11px 14px; }
-.lj-main-way strong { color: #fff9e6; }
+.lj-main-way strong { color: inherit; }
 .lj-stops { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr)); gap: 7px; }
 .lj-stops button, .lj-stops .lj-ink { border: var(--hairline); font-size: .94rem; padding: 7px 3px; letter-spacing: .025em; }
 .lj-stops button:not(.lj-ink) { color: var(--jade); }
@@ -365,13 +360,4 @@ body { background: #102729; color: #202f31; }
   .lj-recent span { font-size: .875rem; }
   .lj-stops { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .lj-stops button, .lujin .lj-stops .lj-ink { font-size: .9rem; padding-inline: 4px; }
-}
-@container (width < 26rem) {
-  .lj-rail > span > span { display: none; }
-  .lj-rail > span > span::before { content: none; }
-  .lj-paper > div.lj-rail > span::after { content: " · R2"; color: #755a2f; }
-}
-@container (width < 23rem) {
-  .lujin[data-mode=observer] .lj-paper > div.lj-rail > span { font-size: 0; }
-  .lujin[data-mode=observer] .lj-paper > div.lj-rail > span::after { content: "芦津一夜 R2"; font-size: .8125rem; }
 }

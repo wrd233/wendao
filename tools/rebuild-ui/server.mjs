@@ -13,12 +13,29 @@ const host = '127.0.0.1';
 const html = 'rebuild/index.html';
 const ui = 'src/rebuild/ui/';
 const home = '/rebuild/';
+// The only permitted bridge into the existing V20/V21 reader, immutable
+// tables and pure campaign rules is through the already integrated G14/G16
+// modules below. An app/feature/UI import directly into those files fails.
+const historical = /^src\/(?:data|engine|types|utils)\/.*\.ts$/;
+const bridges = new Set([
+  'src/game/migration/reader.ts', 'src/game/migration/estate.ts',
+  'src/game/migration/accounts.ts', 'src/game/migration/fixtures.ts',
+  'src/game/sect/halls.ts', 'src/game/world/rts.ts',
+  'src/game/world/battle.ts', 'src/game/world/chronicleWorks.ts',
+]);
+const domains = [
+  'cultivation', 'rebirth', 'production', 'relationships', 'combat', 'treasures',
+  'tower', 'cave', 'economy', 'dao', 'sect', 'heaven', 'world', 'migration',
+  'time', 'assets', 'contracts',
+];
 const required = [
-  'game/production', 'game/relationships', 'game/combat', 'game/time', 'game/assets', 'game/contracts',
-  'rebuild/runtime', 'rebuild/storage', 'rebuild/app', 'rebuild/ui',
-].map(name => 'src/' + name + '/');
-const sources = [...required, 'src/rebuild/features/combat/', 'src/rebuild/features/gift/', 'src/rebuild/features/production/'];
-const forbidden = /wendao_changsheng_save|wendao\.lujin\.demo|saveEngine|useGameStore|LJ-\d+-|EveningAdapter|__WENDAO_G06_ISOLATED__/;
+  ...domains.map(id => 'src/game/' + id + '/'),
+  'src/rebuild/runtime/', 'src/rebuild/storage/', 'src/rebuild/app/', ui,
+];
+const sources = [...required, 'src/rebuild/theme/', ...[
+  'production', 'gift', 'combat', 'cultivation', 'tower', 'cave', 'sect', 'heaven', 'world',
+].map(feature => 'src/rebuild/features/' + feature + '/')];
+const forbidden = /wendao_changsheng_save|wendao\.lujin\.demo|useGameStore|LJ-\d+-|EveningAdapter|__WENDAO_G06_ISOLATED__|localStorage|sessionStorage/;
 const entry = join(root, html);
 
 export async function temporary(label) {
@@ -26,15 +43,15 @@ export async function temporary(label) {
   const path = relative(root, parent);
   assert(isAbsolute(path) || path === '..' || path.startsWith('../') || path.startsWith('..\\'),
     '临时目录必须在仓库外，请更换 TMPDIR。');
-  return mkdtemp(join(parent, 'wendao-g10-' + label + '-'));
+  return mkdtemp(join(parent, 'wendao-g17-' + label + '-'));
 }
 
 // Only the HTML input below is a Rollup entry. No classic public tree, config,
-// .env, index fallback or default dependency scan is inherited by the r2.
+// .env, index fallback or default dependency scan is inherited by R10.
 const config = {
   root,
   configFile: false,
-  define: { __WENDAO_G10_ISOLATED__: 'true' },
+  define: { __WENDAO_G17_ISOLATED__: 'true' },
   envFile: false,
   base: '/',
   publicDir: false,
@@ -49,24 +66,30 @@ function name(id) {
 
 // Capture the actual resolved imports, including dynamic and tree-shaken modules,
 // not a grep of the minified bundle. The second build uses the original config.
-function graphPlugin(graph, r2) {
+function graphPlugin(graph, r10) {
   return {
-    name: 'g10-boundary',
+    name: 'g17-boundary',
     generateBundle() {
       for (const id of this.getModuleIds()) {
         const info = this.getModuleInfo(id);
         const file = name(id);
-        if (r2) {
+        if (r10) {
           const source = file.split('?')[0];
           assert(!info.isExternal, '未打包依赖：' + file);
           assert(
-            source === html || sources.some(prefix => source.startsWith(prefix)) || source.startsWith('node_modules/') ||
+            source === html || historical.test(source) || sources.some(prefix => source.startsWith(prefix)) || source.startsWith('node_modules/') ||
             /^public\/art\/[\w./-]+\.(webp|png|jpe?g|svg)$/.test(source) ||
             (id.startsWith('\0') && !isAbsolute(source) && !source.startsWith('src/')),
-            'R2越界导入：' + file,
+            'R10越界导入：' + file,
           );
+          assert(!/\.(?:spec|test)\.[tj]sx?$/.test(source), '测试文件进入试玩：' + file);
+          if (historical.test(source)) {
+            const parents = [...info.importers, ...info.dynamicImporters].map(name);
+            assert(parents.length && parents.every(id => historical.test(id) || bridges.has(id)),
+              '仅限 G14/G16 只读边界：' + file + ' ← ' + parents.join(', '));
+          }
         } else {
-          assert(!/^(src\/)?rebuild\//.test(file), '默认入口引入 R2：' + file);
+          assert(!/^(src\/)?rebuild\//.test(file), '默认入口引入 R10：' + file);
         }
         graph.push({
           id: file,
@@ -75,19 +98,19 @@ function graphPlugin(graph, r2) {
       }
       graph.sort((a, b) => a.id.localeCompare(b.id));
       const ids = new Set(graph.map(m => m.id));
-      assert(ids.has(r2 ? html : 'index.html') && ids.has(r2 ? ui + 'main.tsx' : 'src/main.tsx'),
+      assert(ids.has(r10 ? html : 'index.html') && ids.has(r10 ? ui + 'main.tsx' : 'src/main.tsx'),
         '实际入口与预期不符。');
     },
   };
 }
 
-export async function buildR2({ auditDefault = false } = {}) {
+export async function buildR10({ auditDefault = false } = {}) {
   const work = await temporary('build');
   const outDir = join(work, 'site');
-  const r2 = [];
+  const r10 = [];
   const result = await build({
     ...config,
-    plugins: [react(), graphPlugin(r2, true)],
+    plugins: [react(), graphPlugin(r10, true)],
     build: {
       outDir,
       emptyOutDir: false,
@@ -97,7 +120,7 @@ export async function buildR2({ auditDefault = false } = {}) {
   });
   const files = result.output.map(item => item.fileName);
   assert(files.includes(html) && files.every(file => file === html || file.startsWith('rebuild/assets/')),
-    '产物中有非芦津入口或资源。');
+    '产物中有非问鼎长生入口或资源。');
   const page = await readFile(join(outDir, html), 'utf8');
   const urls = Array.from(page.matchAll(/(?:src|href)="([^"]+)"/g), m => m[1]).filter(s => !s.startsWith('data:'));
   assert(urls.some(s => s.endsWith('.js')) && urls.every(s => files.includes(s.slice(1)) && s.startsWith('/rebuild/assets/')),
@@ -113,7 +136,21 @@ export async function buildR2({ auditDefault = false } = {}) {
   const chunks = result.output.filter(item => item.type === 'chunk').map(item => item.code);
   const classicTokens = [page, ...chunks].flatMap(text => Array.from(text.match(forbidden) ?? []));
   assert.deepEqual(classicTokens, [], '存在经典版或 G06 旧入口与存档引用：' + classicTokens.join(', '));
-  const graph = { r2, groups, rendered, audit: { classicTokens, classicRebuildModules: null } };
+  const legacy = r10.filter(node => historical.test(node.id)).map(node => node.id);
+  const readOnlyEdges = r10.filter(node => bridges.has(node.id)).flatMap(node =>
+    node.imports.filter(id => historical.test(id)).map(id => ({ from: node.id, to: id })));
+  const legacyRendered = rendered.filter(id => historical.test(id));
+  const codec = result.output.filter(item => item.type === 'chunk')
+    .flatMap(chunk => Object.entries(chunk.modules).filter(([id]) => name(id) === 'src/engine/saveEngine.ts'))
+    .flatMap(([, info]) => info.renderedExports).sort();
+  assert(codec.includes('parseSave') && codec.includes('resumeCultivation') && !['SAVE_KEY', 'encodeSave', 'decodeSave'].some(key => codec.includes(key)),
+    'G16 必须使用真实的只读分界解析器，且不能携带旧档键');
+  assert(r10.some(node => node.id === 'src/rebuild/theme/tokens.css'), '缺少共享墨玉/宣纸色板');
+  const graph = {
+    r10, groups, rendered, legacy, legacyRendered, readOnlyEdges,
+    audit: { classicTokens, classicRebuildModules: null, codec, readOnlyEdges: readOnlyEdges.length,
+      readOnlyModules: legacy.length, readOnlyRendered: legacyRendered.length },
+  };
   if (auditDefault) {
     graph.classic = [];
     await build({
@@ -128,8 +165,8 @@ export async function buildR2({ auditDefault = false } = {}) {
   }
   const graphPath = join(work, 'graph.json');
   await writeFile(graphPath, JSON.stringify(graph, null, 2) + '\n', { flag: 'wx' });
-  console.log('R2 独立构建：' + join(outDir, html));
-  console.log('模块依赖图：' + graphPath + '（R2 ' + r2.length +
+  console.log('R10 独立构建：' + join(outDir, html));
+  console.log('模块依赖图：' + graphPath + '（R10 ' + r10.length +
     (auditDefault ? '，默认 ' + graph.classic.length : '') + '）');
   return { outDir, files, graphPath, graph };
 }
@@ -192,7 +229,7 @@ export async function startDev(port) {
     fsPrefix(cacheDir), fsPrefix(join(root, 'node_modules')),
   ];
   const guard = {
-    name: 'g10-dev-only',
+    name: 'g17-dev-only',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         let path;
@@ -202,7 +239,7 @@ export async function startDev(port) {
           return notFound(res);
         }
         if (path.includes('..') || path.includes('\\') || path.includes('%') ||
-            !(allowed.some(prefix => path.startsWith(prefix)) ||
+            !(historical.test(path.slice(1)) || allowed.some(prefix => path.startsWith(prefix)) ||
             [home, '/' + html, '/@vite/client', '/@vite/env', '/@react-refresh'].includes(path))) {
           return notFound(res);
         }

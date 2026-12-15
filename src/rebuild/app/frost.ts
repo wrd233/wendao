@@ -62,7 +62,7 @@ export function play(s: Snapshot, c: Command, prior: Trial) {
   const fact: Fact = {
     at: c.input.at, stage: 6, sequence: sequence(0n), event: `event:r2:${c.operation}`,
     kind: 'checkpoint', source: c.operation, rules: 'rule:r2-frost-1', actor: shen, subject: bookmark,
-    cause: s.world.assets.find(a => a.subject === sword)!.custody, where: '寒潭旧战', knownBy: [shen],
+    cause: s.world.assets.find(a => a.subject === sword)?.custody ?? null, where: '寒潭旧战', knownBy: [shen],
     action: '记下试影', condition: mark.style, effect: `第${mark.step}击 · ${state.outcome} · 不发真赏`, cost: '无',
   }
   return { next: { mark, win }, fact }

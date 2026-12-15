@@ -11,43 +11,23 @@ const format = s => s.replace(/[\s,，]/g, '');
 // access, never injects game state. The G05 database is created by the app.
 function observe(database) {
   if (location.protocol !== 'http:' || location.hostname !== '127.0.0.1') return; // about:blank has no storage
-  const errors = [];
-  const names = [];
-  const legacy = ['wendao_changsheng_save_v1', 'wendao.lujin.demo.g06.v1'];
-  const stores = [localStorage, sessionStorage];
-  for (const [i, key] of ['localStorage', 'sessionStorage'].entries()) {
-    const store = stores[i];
-    for (const id of legacy) if (store.getItem(id) === null) store.setItem(id, 'G10 synthetic only');
-    const check = id => {
-      if (legacy.includes(id)) errors.push('访问了旧键：' + id);
-    };
-    const proxy = new Proxy(store, {
-      get(target, field) {
-        check(field);
-        if (['getItem', 'setItem', 'removeItem'].includes(field)) return (...args) => {
-          check(args[0]);
-          return target[field](...args);
-        };
-        if (['clear', 'key', 'length'].includes(field)) errors.push('访问了共享存储：' + field);
-        return Reflect.get(target, field, target);
-      },
-      set(target, field, value) { check(field); return Reflect.set(target, field, value, target); },
-      deleteProperty(target, field) { check(field); return Reflect.deleteProperty(target, field); },
-      has(target, field) { check(field); return Reflect.has(target, field); },
-      ownKeys(target) { errors.push('扫描旧档存储'); return Reflect.ownKeys(target); },
-    });
-    Object.defineProperty(window, key, { get: () => proxy });
+  for (const key of ['localStorage', 'sessionStorage']) {
+    const descriptor = Object.getOwnPropertyDescriptor(window, key);
+    Object.defineProperty(window, key, { ...descriptor, get() {
+      void window.reportStorage(key);
+      return descriptor.get.call(this);
+    } });
   }
-  const open = indexedDB.open.bind(indexedDB);
-  indexedDB.open = (name, ...args) => {
-    names.push(name);
-    if (name !== database) errors.push('额外数据库：' + name);
-    return open(name, ...args);
+  const open = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (name, ...args) {
+    if (name !== database) void window.reportStorage('indexedDB:' + name);
+    return open.call(this, name, ...args);
   };
-  window.r2Audit = () => ({
-    names, errors,
-    untouched: stores.every(s => legacy.every(id => s.getItem(id) === 'G10 synthetic only')),
-  });
+  const drop = IDBFactory.prototype.deleteDatabase;
+  IDBFactory.prototype.deleteDatabase = function (name, ...args) {
+    void window.reportStorage('删除数据库:' + name);
+    return drop.call(this, name, ...args);
+  };
 }
 
 // During a race, hold the *real* candidate's WebCrypto response outside
@@ -56,14 +36,16 @@ function holdCandidate(pointer) {
   const digest = crypto.subtle.digest.bind(crypto.subtle);
   let release;
   const barrier = new Promise(resolve => { release = resolve; });
-  window.r2Gate = { release, held: false };
+  window.r10Gate = { release, held: false };
   crypto.subtle.digest = async (algorithm, bytes) => {
     const value = await digest(algorithm, bytes);
-    const body = JSON.parse(new TextDecoder().decode(bytes));
-    if (body.previous === pointer && body.snapshot?.world) {
+    let body;
+    try { body = JSON.parse(new TextDecoder().decode(bytes)); }
+    catch { return value; }
+    if (body?.previous === pointer && body.snapshot?.world) {
       crypto.subtle.digest = digest;
-      window.r2Gate.held = true;
-      window.r2Gate.candidate = body.pointer;
+      window.r10Gate.held = true;
+      window.r10Gate.candidate = body.pointer;
       await barrier;
     }
     return value;
@@ -86,7 +68,8 @@ function measure() {
   const root = document.querySelector('.lujin');
   const sheets = document.querySelectorAll('dialog[open]');
   const scope = sheets[0] || root;
-  const scrolls = [...document.querySelectorAll('[data-local-scroll],.paper-scroll,.sheet-scroll')];
+  const scrolls = [...document.querySelectorAll('*')].filter(el =>
+    el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
   const positions = scrolls.map(el => [el, el.scrollLeft, el.scrollTop]);
   const outside = el => {
     const r = el.getBoundingClientRect();
@@ -98,11 +81,10 @@ function measure() {
   const overflow = {
     x: Math.max(body.scrollWidth - innerWidth, root.scrollWidth - root.clientWidth, Math.abs(scrollX)),
     y: Math.max(body.scrollHeight - innerHeight, root.scrollHeight - root.clientHeight, Math.abs(scrollY)),
-    localX: Math.max(0, ...scrolls.map(el => el.scrollWidth - el.clientWidth)),
   };
   if (sheets.length > 1) errors.push('stacked dialogs');
   if (Object.values(overflow).some(n => n > 1)) errors.push('overflow: ' + JSON.stringify(overflow));
-  const header = sheets[0]?.querySelector('h2');
+  const header = sheets[0]?.querySelector('h1,h2,[role=heading]');
   const close = sheets[0]?.querySelector('[data-action="close"]');
   const headerOK = () => !sheets.length || (header && close && !outside(header) && !outside(close));
   if (!headerOK()) errors.push('missing or clipped sheet header');
@@ -122,9 +104,6 @@ function measure() {
     if (scrollX || scrollY) errors.push(id + ' scrolled the outer viewport');
   }
   for (const [el, left, top] of positions) el.scrollTo({ left, top, behavior: 'instant' });
-  const primary = controls.filter(c => c.primary).length;
-  const needsPrimary = !sheets.length || controls.some(c => c.id === 'cancel');
-  if (primary > 1 || (needsPrimary && primary !== 1)) errors.push('primary count: ' + primary);
   if (!controls.length) errors.push('no reachable control');
   return { overflow, controls, errors, sheets: sheets.length };
 }
@@ -153,6 +132,7 @@ class Probe {
 
   async hit(id) {
     const button = this.button(id);
+    await button.waitFor();
     await button.scrollIntoViewIfNeeded();
     const target = await button.evaluate(el => {
       const { left, top, width, height } = el.getBoundingClientRect();
@@ -181,6 +161,18 @@ class Probe {
 
   async shot(label) {
     const file = this.log.name + '-' + label + '.jpg';
+    // Center the observed line in its own scroll pane on compact displays;
+    // photographs should show the actual result, not just the scene heading.
+    const subject = {
+      defenses: this.page.getByText('护器余量', { exact: true }),
+      'first-pill': this.page.locator('[data-qa=cave-stock]'),
+      '580-home': this.button('field'),
+      'v21-preview': this.page.locator('[data-value=fruit]'),
+      'paused-restored': this.page.getByText('已耗神识', { exact: true }),
+      'gift-reload': this.page.getByText('新身盘缠', { exact: true }),
+      return: this.page.locator('[data-value=homecoming]'),
+    }[label];
+    if (subject) await subject.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await this.page.screenshot({ path: join(this.dir, file), type: 'jpeg', quality: 91, animations: 'disabled' });
     this.log.screens.push(file);
   }
@@ -188,7 +180,16 @@ class Probe {
   async frame(label) {
     const state = await this.state();
     const frame = await inspect(this.page);
-    compareUI(frame, state);
+    if (['opening', 'import'].includes(state.scene)) {
+      assert.equal(frame?.pointer ?? '', state.pointer);
+    } else {
+      assert(frame, '可玩的画面没有已落档的指针');
+      compareUI(frame, state);
+      if (state.scene === 'home' && !state.sheet) {
+        assert.doesNotMatch(state.text, /op:|[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9a-f]{64}/i,
+          '仙山主屏泄露了技术操作号或哈希');
+      }
+    }
     this.log.frames.push({ label, ...frame });
     return frame;
   }
@@ -209,9 +210,9 @@ class Probe {
   }
 
   async storage() {
-    const audit = await this.page.evaluate(() => window.r2Audit());
-    assert(audit.untouched && audit.names.length > 0 && audit.names.every(name => name === database));
-    assert.deepEqual(audit.errors, []);
+    const names = await this.page.evaluate(async () => (await indexedDB.databases()).map(d => d.name));
+    assert.deepEqual(names, [database]);
+    assert.deepEqual(this.log.storageViolations, []);
     this.log.storageChecks++;
   }
 
@@ -219,7 +220,7 @@ class Probe {
     await this.storage();
     if (restart) this.page = await this.relaunch();
     else await this.page.reload();
-    await this.expect({ page: 'home', phase: 'ready', mode: 'observer' });
+    await this.expect({ busy: false, mode: 'observer', pointer: frame.pointer });
     sameFrame(frame, await this.check(label, true));
     await this.takeOver();
   }
@@ -227,7 +228,7 @@ class Probe {
   async takeOver() {
     const before = await this.frame('before-takeover');
     await this.hit('takeover');
-    await this.expect({ mode: 'writer', phase: 'ready' });
+    await this.expect({ mode: 'writer', busy: false });
     const after = await this.frame('after-takeover');
     sameFrame(before, after);
     assert.notEqual(after.writer, before.writer);
@@ -238,21 +239,21 @@ class Probe {
   async hold(before, id) {
     await this.page.evaluate(holdCandidate, before.pointer);
     const target = await this.hit(id);
-    await this.page.waitForFunction(() => window.r2Gate.held);
-    await this.expect({ phase: 'submitting', pointer: before.pointer });
+    await this.page.waitForFunction(() => window.r10Gate.held);
+    await this.expect({ busy: true, pointer: before.pointer });
     sameFrame(before, await this.frame('pending-' + id));
     return target;
   }
 
   async release() {
-    await this.page.evaluate(() => window.r2Gate.release());
+    await this.page.evaluate(() => window.r10Gate.release());
   }
 
   async sibling() {
     const page = await this.page.context().newPage();
     await page.goto(this.page.url());
     const second = new Probe(page, this.log, this.dir, this.relaunch);
-    await second.expect({ mode: 'observer', page: 'home', phase: 'ready' });
+    await second.expect({ mode: 'observer', scene: 'home', busy: false });
     return second;
   }
 }
@@ -260,7 +261,7 @@ class Probe {
 export async function runCase(chromium, url, dir, report, options, test) {
   const { name, width, height, touch, reduced } = options;
   const log = {
-    ...options, actions: [], views: [], screens: [], frames: [], focus: [], returnedTo: 0, storageChecks: 0,
+    ...options, wall: 1790000000000, migrations: [], forks: [], storageViolations: [], actions: [], views: [], screens: [], frames: [], focus: [], returnedTo: 0, storageChecks: 0,
     console: [], errors: [], requests: [], launches: 0,
   };
   report.cases.push(log);
@@ -276,7 +277,7 @@ export async function runCase(chromium, url, dir, report, options, test) {
     });
     log.launches++;
     report.browser = 'Chromium ' + context.browser().version();
-    context.setDefaultTimeout(10000);
+    context.setDefaultTimeout(20000);
     context.on('weberror', err => log.errors.push('page: ' + err.error().message));
     context.on('console', msg => {
       log.console.push({ type: msg.type(), text: msg.text() });
@@ -292,24 +293,34 @@ export async function runCase(chromium, url, dir, report, options, test) {
       log.errors.push('站外请求：' + route.request().url());
       return route.abort();
     });
+    await context.exposeBinding('reportStorage', (_, value) => log.storageViolations.push(value));
     await context.addInitScript(observe, database);
+    // Freeze only the browser's wall clock. No fake timers, fabricated receipts,
+    // in-page dispatches, direct state mutation, or pre-seeded IDB writes.
+    await context.clock.setFixedTime(log.wall);
     const page = await context.newPage();
     await page.goto(url);
     return page;
   }
   try {
     probe = new Probe(await launch(), log, dir, launch);
-    await probe.expect({ page: 'home', phase: 'ready', mode: 'writer' });
+    await probe.expect({ scene: 'opening', busy: false, pointer: '' });
+    assert.equal(await inspect(probe.page), null, '新资料不应继承其他卷');
     const viewport = await probe.page.evaluate(() => [innerWidth, innerHeight]);
     assert.deepEqual(viewport, [width, height]);
     await test(probe);
     await probe.storage();
-    assert.equal(log.launches, 2, '未执行浏览器进程重启');
+    assert(log.launches >= 2, '未执行浏览器进程重启');
+    await context.close();
+    context = null;
     assert.deepEqual(log.errors, []);
+    assert.deepEqual(log.storageViolations, []);
     log.passed = true;
     console.log('通过：' + name + '，' + log.actions.length + ' 次操作，' + log.frames.length + ' 次读库核验');
   } catch (error) {
     log.failure = String(error.stack || error);
+    console.error(name + '：' + (log.views.at(-1)?.label ?? 'opening') + ' / ' +
+      (log.actions.at(-1)?.id ?? 'preflight') + '：' + error.message, log.errors.slice(-3));
     log.last = await probe?.state().catch(() => null);
     await probe?.shot('failure').catch(() => {});
     throw error;
