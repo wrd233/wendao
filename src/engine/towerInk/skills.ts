@@ -127,6 +127,21 @@ export function castArt(s: ArenaState, explicit: boolean) {
   const p = s.player
   if (p.charge12 < 1200 || p.ready.art > s.tick) return
   if (!explicit && (s.hold || s.mode !== 'auto')) return
+  // Bank the fourth tide for the king. On a carried charge the spirit
+  // waits for visible danger, instead of spending at the empty doorway.
+  if (!explicit && s.setup.mechanisms) {
+    if (s.setup.floor % 5 === 4) return
+    if (s.setup.enemy.boss) {
+      if (s.flow.opening && s.tick < 216) return
+      // A full gauge must not erase the warning on its first frame. Keep
+      // the last 32 ticks to interrupt. A bell lets a ready guard finish;
+      // the spirit never waits past that tell or holds back a manual cast.
+      const white = s.hazards.find(h => h.white)
+      if (white && ((s.flow.opening && white.end - s.tick > 32) ||
+        (s.setup.mechanisms.bell && (p.ready.guard <= white.end || p.guardUntil > white.end)))) return
+      if (s.flow.bellAt > 0 && s.tick - s.flow.bellAt < 24) return
+    }
+  }
   const target = primary(s)
   if (!target) return
   const threats = s.hazards.length

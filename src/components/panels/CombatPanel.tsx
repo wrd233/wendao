@@ -2,7 +2,7 @@ import { lazy, memo, Suspense, useEffect, useLayoutEffect, useState } from 'reac
 import { useShallow } from 'zustand/react/shallow';
 import { ABYSS_START } from '../../data/abyss';
 import { checkpointUnlocked, towerWorldLimit } from '../../engine/combat/runRules';
-import { autoSetup, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
+import { autoHordeSetup, inkMedicine, type TowerPlan } from '../../engine/towerFusion';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { SceneFrame, useSceneUi, useViewSelection } from '../layout/SceneUi';
 import { TowerMilestoneSheet } from '../modals/TowerMilestoneSheet';
@@ -86,7 +86,7 @@ export const CombatPanel = memo(function CombatPanel({ suspended, challenge, onC
 
   function sprint() {
     const before = useGameStore.getState();
-    const setup = autoSetup(before, plan, floor);
+    const setup = autoHordeSetup(before, plan, floor);
     if (!before.sprintInk(plan, floor)) {
       setNotice('今身不借丹力尚难独过，换式或亲自迎战。');
       return;

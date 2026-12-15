@@ -1,11 +1,12 @@
 import { badges, drawBadges, wounds } from './badges'
 import { layout, type View } from './view'
 import { PaintBudget } from './clock'
-import type { ArenaState, Point } from '../../engine/towerInk/types'
+import type { ArenaEnemy, ArenaHazard, ArenaState, Point, Shot } from '../../engine/towerInk/types'
 import { arc, echoes, foe, hero, legend, line, mint, ochre, pale, parting, red, silhouette, tau, type Pen } from './figures'
 import { washLandscape } from './landscape'
 import { technique, warning } from './techniques'
-import { emphatic, type InkFrame, type InkMotion } from './motion'
+import { emphatic, type InkFrame, type InkMotion, type Pose } from './motion'
+import { isSigil, orbit, pearls, RelicRack } from './relicInk'
 
 // White rime moves inward while freezing and splits outward on exposure.
 // Other terrain signatures are not enemy damage footprints (no teeth or '!').
@@ -60,14 +61,16 @@ function destination(view: View, c: Pen, target: Point, isAim: boolean) {
 // One ink bloom per struck body, sampled from confirmed hits only. One path
 // per colour keeps the cost bounded when a volley lands on the whole crowd.
 function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: number) {
-  let struck = 0
+  let near = 0, far = 0
   for (let i = s.log.length - 1; i >= 0; i--) {
     const hit = s.log[i]
     if (s.tick - hit.tick > 28) break
-    const mask = 1 << hit.target
-    if (!hit.actual || (struck & mask)) continue
+    // A horde can contain more than 31 bodies: #33 is not #1.
+    const mask = 1 << (hit.target & 31)
+    if (!hit.actual || ((hit.target < 32 ? near : far) & mask)) continue
     if (!budget.take('effects')) break
-    struck |= mask
+    if (hit.target < 32) near |= mask
+    else far |= mask
     const phase = Math.max(0, (time - hit.tick) / 30)
     const force = emphatic(hit) ? 1.4 : 1
     const distance = 9 + 43 * (1 - (1 - phase) ** 2)
@@ -90,13 +93,27 @@ function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: nu
   }
 }
 
+class Palette {
+  readonly warnings: ArenaHazard[] = []
+  readonly bolts: Shot[] = []
+  readonly present: ArenaEnemy[] = []
+  readonly rack = new RelicRack()
+  readonly poses: Pose[] = []
+}
+
 /** Shared by the real stage and offscreen overload test. No timer or simulation writes. */
-export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean, frame?: InkFrame) {
+export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean,
+  frame?: InkFrame, palette = new Palette()) {
   const time = frame?.time ?? s.tick
   const budget = new PaintBudget(small, quiet)
-  const warnings = s.hazards.filter(h => h.start <= s.tick && s.tick < h.end && budget.take('effects'))
-  const bolts = s.shots.filter(() => budget.take('effects'))
-  const present = s.enemies.filter(e => e.hp > 0 && e.spawnTick <= s.tick)
+  const { warnings, bolts, present, rack } = palette
+  warnings.length = bolts.length = present.length = 0
+  for (const h of s.hazards) {
+    if (h.start <= s.tick && s.tick < h.end && budget.take('effects')) warnings.push(h)
+  }
+  for (const shot of s.shots) if (budget.take('effects')) bolts.push(shot)
+  for (const e of s.enemies) if (e.hp > 0 && e.spawnTick <= s.tick) present.push(e)
+  rack.select(s.effects, s.tick, small)
   c.lineJoin = 'round'
   c.lineCap = 'round'
   for (const e of present) {
@@ -107,14 +124,20 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   }
   if (s.player.destination && s.mode === 'manual' && budget.take('effects')) destination(view, c, s.player.destination, false)
   if (s.player.aim && budget.take('effects')) destination(view, c, s.player.aim, true)
-  if (!quiet) {
-    if (frame) echoes(view, c, frame, budget)
-    blooms(view, c, s, budget, time)
-  }
+  // Reserve actual threats before the first friendly mark. Keep one stroke
+  // per mechanism and the confirmable pickup, then spend spare ink on repeats.
+  orbit(view, c, budget, s, quiet, time)
+  rack.reserve(budget, s.flow.beads, small)
+  if (!quiet && frame) echoes(view, c, frame, budget)
+  rack.draw(view, c, budget, quiet, time)
   for (let i = s.effects.length - 1; i >= 0; i--) {
     const effect = s.effects[i]
-    if (effect.start <= s.tick && effect.end > s.tick) technique(view, c, effect, s, budget, quiet, time)
+    if (effect.start <= s.tick && effect.end > s.tick && !isSigil(effect.kind)) {
+      technique(view, c, effect, s, budget, quiet, time)
+    }
   }
+  if (!quiet) blooms(view, c, s, budget, time)
+  pearls(view, c, frame, rack, small, quiet)
   // Lock the footprints above friendly trails. Robes, scales and true
   // ground seals stay readable instead of being tinted by the red wash.
   const plan = badges(view, s, present, small)
@@ -150,6 +173,8 @@ export function createPainter(canvas: HTMLCanvasElement) {
   const c = canvas.getContext('2d', { alpha: false })
   if (!c) throw new Error('此处无法铺开画卷')
   const paper = canvas.ownerDocument.createElement('canvas')
+  const palette = new Palette()
+  let previousMask = -1
   let domain = 0, width = 0, height = 0, ratio = 0
   let frame = layout(800, 480)
   return {
@@ -178,7 +203,12 @@ export function createPainter(canvas: HTMLCanvasElement) {
       const py = (top + view.py(s.player) * scale).toFixed(2)
       if (canvas.dataset.px !== px) canvas.dataset.px = px
       if (canvas.dataset.py !== py) canvas.dataset.py = py
-      return paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet))
+      const used = paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet, palette.poses), palette)
+      if (previousMask !== palette.rack.mask) {
+        previousMask = palette.rack.mask
+        canvas.dataset.strokes = palette.rack.names()
+      }
+      return used
     },
   }
 }

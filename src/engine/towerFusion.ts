@@ -15,13 +15,22 @@ import { computeDerivedStats } from './modifierEngine';
 import { bossInsightBonuses } from './sinkEngine';
 import { runInkDuel } from './towerInk';
 import type { RecordedInput } from './towerInk/types';
+import { resolveGearMechanisms, towerTrainingState, type MechanismRanks } from './towerInk/attunement';
 import { isFloor, isTowerPlan, type TowerPlan } from './towerInkState';
 import { towerWaveVitality, towerBossWeight, towerPressure } from './towerProgress';
 
 export { readTower, type TowerPlan, type TowerInk } from './towerInkState';
 export { availableTargets, suppressionYield } from './towerSuppression';
 
-export interface InkSetup extends TowerPlan {
+/** Ephemeral, replayable hand-off within one uninterrupted climb. Never stored. */
+export interface InkCarry {
+  carryMomentum: number;
+  carryCharge: number;
+}
+
+export interface InkSetup extends TowerPlan, Partial<InkCarry> {
+  /** Absent in classic, offline and existing verified recordings. */
+  mechanisms?: MechanismRanks;
   floor: number
   /** 攻击为单击，攻速为击/秒，护盾为气血，回复为气血/秒，暴伤为倍率，其余为比例。 */
   player: {
@@ -76,7 +85,7 @@ export interface InkSetup extends TowerPlan {
   fingerprint: string
 }
 
-export interface InkResult {
+export interface InkResult extends Partial<InkCarry> {
   won: boolean
   ticks: number
   hp: number
@@ -161,8 +170,8 @@ function fingerprint(value: object) {
   return (code >>> 0).toString(36);
 }
 
-/** A duel snapshots the equipped body. Qi accruing in a second tab is never a mid-fight buff.
- * No reroll, no duplicate realm multiplier, no estimator's DPS passed in as damage. */
+/** Original snapshot protocol, including offline journey estimates.
+ * Kept byte-stable for legacy recordings and V8-03B's separate offline path. */
 export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
   stats: DerivedStats = computeDerivedStats(state)): InkSetup {
   const region = towerRegion(floor);
@@ -230,13 +239,35 @@ export function makeInkSetup(state: GameState, plan: TowerPlan, floor: number,
   return { ...setup, fingerprint: fingerprint({ setup, equipment: state.equippedBySlot, arts: state.equippedTechniques }) };
 }
 
+/** The live climb uses the same equipment snapshot as the tower preparation paper.
+ * Slot attunement only feeds derived stats: it cannot alter a piece or its inscription. */
+export function makeHordeSetup(state: GameState, plan: TowerPlan, floor: number,
+  stats?: DerivedStats, carry?: InkCarry): InkSetup {
+  const trained = towerTrainingState(state);
+  const { fingerprint: legacy, ...snapshot } = makeInkSetup(trained, plan, floor, trained === state ? stats : undefined);
+  const opening = (floor - 1) % TOWER_BOSS_INTERVAL === 0;
+  const setup = {
+    ...snapshot,
+    mechanisms: resolveGearMechanisms(state),
+    ...(!opening && carry && Number.isFinite(carry.carryMomentum) && Number.isFinite(carry.carryCharge) ? {
+      carryMomentum: Math.min(100, Math.max(0, carry.carryMomentum)),
+      carryCharge: Math.min(100, Math.max(0, carry.carryCharge)),
+    } : {}),
+  };
+  return { ...setup, fingerprint: fingerprint({ version: 3, legacy, setup }) };
+}
+
+export function autoHordeSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {
+  return makeHordeSetup({ ...state, battlePillSlots: [null, null], bossBreakStacks: 0 }, { ...plan, auto: true }, floor, stats);
+}
+
 export function autoSetup(state: GameState, plan: TowerPlan, floor: number, stats?: DerivedStats) {
   return makeInkSetup({ ...state, battlePillSlots: [null, null], bossBreakStacks: 0 }, { ...plan, auto: true }, floor, stats);
 }
 
 export function canSprint(state: GameState, plan: TowerPlan, floor: number): boolean {
   if (!isTowerPlan(plan) || !openInkFloor(state, floor) || !state.towerInk.conquered.includes(floor)) return false;
-  const current = autoSetup(state, plan, floor);
+  const current = autoHordeSetup(state, plan, floor);
   // Stored records are not authority: even an unchanged loadout must defeat the current enemy again.
   return runInkDuel(current).won;
 }

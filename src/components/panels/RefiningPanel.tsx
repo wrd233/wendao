@@ -3,6 +3,8 @@ import { BookOpen, Gem, Sparkles, Zap } from 'lucide-react';
 import { REALMS } from '../../data/realms';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIERS, REFINING_TIER_MAP } from '../../data/refining';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { inscriptionMechanism } from '../../engine/gearMechanisms';
+import { InscriptionSignature } from './tower/BuildRibbon';
 import { relicSpiritLevel } from '../../engine/progressionEngine';
 import { canBeginRefining, refiningCosts, type RefiningPayment } from '../../engine/refiningEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -53,7 +55,7 @@ export function RefiningPanel() {
         </>
       }
     >
-      <div className="relic-altar">
+      <div className="relic-altar gf-altar">
         <svg className="altar-orbit" viewBox="0 0 320 240" aria-hidden="true">
           <ellipse cx="160" cy="173" rx="146" ry="50" fill="#9580af" fillOpacity=".09" stroke="#aa8ebc" strokeOpacity=".31" strokeDasharray="2 6" />
           <ellipse cx="160" cy="172" rx="120" ry="34" fill="#161926" fillOpacity=".73" stroke="#e0c5f8" strokeOpacity=".25" />
@@ -64,18 +66,17 @@ export function RefiningPanel() {
           <button
             type="button"
             className="altar-relic"
+            data-gear="altar"
             onClick={() => openSheet('refining:relics')}
             aria-label={`选择承雷法宝，当前 ${relic.name}`}
           >
             <InkGlyph {...relicGlyph(relic)} />
             <strong>{relic.name}</strong>
+            {original ? <InscriptionSignature state={state} id={relicId}/>
+              : <span className="gf-etch">器灵 {spiritLevel} 阶 · 初次承雷，可得一枚铭文</span>}
             <small>{tier.name} · 铭文 ×{tier.strength} · {state.spirit < cost.minSpirit
               ? '缺 ' + Math.ceil(cost.minSpirit - state.spirit) + ' 神识' : formatNumber(cost.stones) + ' 灵石或 ' + cost.karma + ' 业障'}</small>
-            <span className={`ink-tag ${original?.id === 'set_wildcard' ? 'ink-tag-gold' : ''}`}>
-              {original
-                ? `${INSCRIPTION_MAP[original.id].name}${original.id === 'set_wildcard' ? ' · 套装三成四' : ''}`
-                : `器灵 ${spiritLevel} 阶`}
-            </span>
+            <span className="gf-rechoose">换一件承雷</span>
           </button>
         ) : (
           <span className="scene-empty">尚无承雷法宝</span>
@@ -91,6 +92,7 @@ export function RefiningPanel() {
               return (
                 <ItemTile
                   key={id}
+                  data-etch-relic={id}
                   name={item.name}
                   glyph={relicGlyph(item)}
                   rank={item.rarity}
@@ -133,9 +135,10 @@ export function RefiningPanel() {
           {relic && (
             <SheetItem glyph={relicGlyph(relic)}>
               <strong>{relic.name}</strong>
+              <InscriptionSignature state={state} id={relicId}/>
               <p>器灵 {spiritLevel} 阶。温养提升承雷气血与祭宝次数。</p>
               {original && (
-                <p>当前 {INSCRIPTION_MAP[original.id].name} · {REFINING_TIER_MAP[original.tierId].name}。成功时替换铭文。</p>
+                <p>上次承{REFINING_TIER_MAP[original.tierId].name}。本次成功后会换下旧铭。</p>
               )}
             </SheetItem>
           )}
@@ -169,18 +172,20 @@ export function RefiningPanel() {
       {sheet === 'refining:affixes' && (
         <InkSheet id="refining:affixes" title="十二天劫铭文" eyebrow={`共 ${INSCRIPTIONS.length} 种`}>
           <ul className="sheet-list refining-affix-list">
-            {INSCRIPTIONS.map((affix) => {
+            {[...INSCRIPTIONS].sort((a, b) => Number(b.id === original?.id) - Number(a.id === original?.id)).map((affix) => {
               const isWildcard = affix.id === 'set_wildcard';
               return (
                 <li key={affix.id} className={isWildcard ? 'is-wildcard' : ''}>
-                  <div className="refining-affix-head">
-                    <strong>
-                      {isWildcard && <Sparkles size={13} aria-hidden="true" />}
-                      {affix.name}
-                    </strong>
-                    {isWildcard && <span className="ink-tag ink-tag-gold">四件套仅需三件</span>}
-                  </div>
-                  <p><TermText text={affix.description} /></p>
+                  <details className="gf-etch-page">
+                    <summary>
+                      <strong>
+                        {isWildcard && <Sparkles size={13} aria-hidden="true" />}
+                        {affix.name}{original?.id === affix.id && <em>本器</em>}
+                      </strong>
+                      <span>{inscriptionMechanism(affix.id, state, relicId)}</span>
+                    </summary>
+                    <p><TermText text={affix.description} /></p>
+                  </details>
                 </li>
               );
             })}

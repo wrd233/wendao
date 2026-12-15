@@ -102,6 +102,15 @@ export function hero(view: View, c: Pen, s: ArenaState, budget: PaintBudget, pos
   arc(c, 0, 0, radius, mint, 2.5)
   arc(c, 0, 0, radius + 7, '#041c1fcf', 6.5, facing - .55, facing + .55)
   arc(c, 0, 0, radius + 7, pale, 3, facing - .5, facing + .5)
+  const strength = s.flow.momentum / 100
+  if (strength && budget.take('effects')) {
+    // The gold edge fills in four floors; it is not another health bar.
+    const light = radius + 11
+    arc(c, 0, 0, light, '#f2bb5aa3', 1.4 + 1.8 * strength, -Math.PI / 2, strength * tau - Math.PI / 2)
+    for (let j = 1; j <= strength * 4; j++) {
+      dot(c, light * Math.sin(j * Math.PI / 2), -light * Math.cos(j * Math.PI / 2), 2.5, '#ffdd8c')
+    }
+  }
   if (p.shield > 0 && s.tick < p.shieldUntil && budget.take('effects')) {
     arc(c, 0, -12, 35, '#a4e8ff', 2)
     arc(c, 0, -12, 39, '#a4e8ff7c', 1)

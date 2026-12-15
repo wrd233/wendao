@@ -6,7 +6,7 @@ import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
 import { applyTowerClue, type TowerClue } from '../engine/towerClues';
 import {
-  autoSetup, inkForms, inkMedicine, makeInkSetup, openInkFloor, type InkSetup, type InkResult, type TowerPlan,
+  autoHordeSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
 } from '../engine/towerFusion';
 import { runInkDuel } from '../engine/towerInk';
 import { isTowerPlan, type TowerInk } from '../engine/towerInkState';
@@ -78,7 +78,9 @@ function spoils(state: GameState, setup: InkSetup, dropRate: number): CombatLoot
 
 function encounter(tower: TowerInk, setup: InkSetup, result: InkResult, frontier: boolean): TowerInk {
   const { floor } = setup;
-  const proof = result.won && setup.auto && !setup.pills.length && !result.tape?.length;
+  // The saved fingerprint is read by the untouched offline simulator. A
+  // live horde victory unlocks the floor, but cannot attest to that other fight.
+  const proof = !setup.mechanisms && result.won && setup.auto && !setup.pills.length && !result.tape?.length;
   return {
     ...tower, seen: remember(tower.seen, floor),
     conquered: result.won ? remember(tower.conquered, floor) : tower.conquered,
@@ -92,6 +94,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
   // The caller must return the exact issued object. A second tab, imported
   // save, departed battle or forged victory cannot close somebody else's duel.
   let issued: Issued | null = null;
+  let relay: { from: InkSetup; epoch: number; carry: InkCarry } | null = null;
   const current = () => issued?.epoch === get().saveEpoch ? issued : null;
   const commit = (patch: Partial<GameState>) => {
     set(patch);
@@ -102,6 +105,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
   return {
     setPlan: (plan) => {
       if (!isTowerPlan(plan) || current()) return;
+      relay = null;
       commit({ towerInk: { ...get().towerInk, ...planOf(plan) } });
     },
 
@@ -111,8 +115,13 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const state = outfit(session, entry);
       if (current() || isBattleActive() || !isTowerPlan(plan) || !openInkFloor(state, floor) ||
         state.tribulation || state.ascensionTrial || state.refiningTrial) return null;
+      const handoff = relay;
+      const matched = handoff && handoff.epoch === session.saveEpoch && handoff.from.floor + 1 === floor &&
+        handoff.from.form === plan.form && handoff.from.stance === plan.stance;
+      if (entry === 'flow' && !matched) return null;
+      relay = null;
       const stats = computeDerivedStats(state);
-      const setup = makeInkSetup(state, plan, floor, stats);
+      const setup = makeHordeSetup(state, plan, floor, stats, entry === 'flow' && matched ? handoff.carry : undefined);
       const { used, spent } = inkMedicine(state, floor);
       issued = { setup, epoch: session.saveEpoch, entry, dropRate: stats.dropRateMultiplier,
         original: JSON.stringify(setup), medicine: JSON.stringify([used, spent]), launched: false };
@@ -142,6 +151,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
 
     leaveInk: (setup) => {
       if (issued?.setup === setup) issued = null;
+      if (relay?.from === setup) relay = null;
     },
 
     settleInk: (setup, result) => {
@@ -175,6 +185,13 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       }
       for (const id of verified.lawWitnesses ?? []) get().attestLaw(id);
       get().saveNow();
+      const { carryMomentum, carryCharge } = verified;
+      // The successor can inherit only this freshly verified, safely stored encounter.
+      const after = get();
+      relay = won && !setup.enemy.boss && after.saveStatus === 'ready' && after.saveEpoch === ticket.epoch &&
+        carryMomentum !== undefined && carryCharge !== undefined
+        ? { from: setup, epoch: ticket.epoch, carry: { carryMomentum, carryCharge } }
+        : null;
       return true;
     },
 
@@ -182,7 +199,8 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const state = get();
       if (current() || isBattleActive() || !isTowerPlan(plan) || !openInkFloor(state, floor) ||
         !state.towerInk.conquered.includes(floor)) return false;
-      const setup = autoSetup(state, plan, floor);
+      relay = null;
+      const setup = autoHordeSetup(state, plan, floor);
       const result = runInkDuel(setup);
       if (!result.won) return false;
       const frontier = floor > state.bestTowerWave;

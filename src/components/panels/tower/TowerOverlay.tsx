@@ -72,6 +72,11 @@ function Crossing({ step, suspended, onAdvance, onLobby }: Props & { step: Stopp
       <h3>第 {floor} 层{newlyCleared ? '已破' : '再破'}</h3>
       {gains.length > 0 && <p>{gains.join('　')}</p>}
       <span>{next.boss ? '妖王将至' : '乘风而上'} · 第 {floor + 1} 层{next.boss && '　' + next.enemy}</span>
+      {next.boss && (step.result.carryMomentum ?? 0) > 0 &&
+        <span className="tf-king-breath" data-carry-to-king={step.result.carryMomentum}>
+          {step.result.carryMomentum === 100 ? '剑势已满' : '乘势入王关'}
+          {step.result.carryCharge === 100 && ' · 神通已备'}
+        </span>}
     </div>
     <button type="button" data-tower="lobby" className="tf-stop"
       onPointerDown={e => {

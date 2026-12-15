@@ -22,6 +22,10 @@ export function badges(view: View, s: ArenaState, present: ArenaEnemy[], small: 
   }
   const bars = present.map(e => {
     const boss = e.role === '王', broken = e.openUntil > s.tick
+    const venom = Math.max(e.mireUntil ?? 0, e.venomUntil) > s.tick
+    // Presence can cross 8 ↔ 9 repeatedly within a single sweep. An
+    // untouched wave never needs a scar; being wounded or marked does.
+    if (s.flow.waves > 1 && !boss && !broken && e.hp === e.maxHp && !venom) return
     const angry = boss && e.hp <= e.maxHp / 2
     const label = broken ? '空门 ' + ((e.openUntil - s.tick) / 120).toFixed(1)
       : boss ? (angry ? '怒 · ' : '') + e.name : ''
@@ -31,21 +35,26 @@ export function badges(view: View, s: ArenaState, present: ArenaEnemy[], small: 
     const x = px(e), y = Math.max(boss ? 74 : 40, py(e))
     const side = (boss ? 62 : 39) + w, direction = e.id % 2 ? 1 : -1
     const roof = y - (boss ? 79 : 45) - h
-    const candidates = [[x, roof], [x + direction * side, y - 20], [x - direction * side, y - 20],
-      [x, y + h + (boss ? 28 : 12)], [x + direction * side, roof], [x - direction * side, roof]]
-    // A horizontal file can be only one step apart. Use successively
-    // higher rows before giving up a bar that the body would have hidden.
-    for (let k = 1; k <= 4; k++) {
-      candidates.push([x, roof - k * (2 * h + 4)], [x, y + h + 16 + k * (2 * h + 4)])
+    // Test the original fourteen positions in order, reusing one box.
+    // Materialising two candidate lists per body used to churn on a horde.
+    const box = { x: 0, y: 0, w, h }
+    let found = false
+    for (let k = 0; k < 14; k++) {
+      const sideStep = k === 1 || k === 4 ? 1 : k === 2 || k === 5 ? -1 : 0
+      const row = Math.floor((k - 4) / 2) * (2 * h + 4)
+      const by = k === 1 || k === 2 ? y - 20 : k === 3 ? y + h + (boss ? 28 : 12)
+        : k < 6 ? roof : k % 2 ? y + h + 16 + row : roof - row
+      box.x = Math.max(w, Math.min(width - w, x + sideStep * direction * side))
+      box.y = Math.max(h + 8, Math.min(height - h, by))
+      found = true
+      for (const item of reserved) {
+        if (overlaps(item, box)) { found = false; break }
+      }
+      if (found) break
     }
-    const options = candidates.map(([a, b]) => ({
-      x: Math.max(w, Math.min(width - w, a)), y: Math.max(h + 8, Math.min(height - h, b)), w, h,
-    }))
-    const box = options.find(rect => !reserved.some(b => overlaps(rect, b)))
-    // The top meter still includes every enemy even at an overcrowded wall.
-    if (!box) return
+    if (!found) return
     reserved.push(box)
-    return { id: e.id, x, y, box, boss, broken, label, bar, size, hp: e.hp / e.maxHp, venom: e.venomUntil > s.tick }
+    return { id: e.id, x, y, box, boss, broken, label, bar, size, hp: e.hp / e.maxHp, venom }
   })
   return { reserved, bars }
 }
@@ -64,7 +73,12 @@ export function drawBadges(c: Pen, plan: ReturnType<typeof badges>, budget: Pain
     if (trail > hp) line(c, box.x - bar / 2, row, box.x + bar * (trail - .5), row, pale, 3)
     line(c, box.x - bar / 2, row, box.x + bar * (hp - .5), row, '#ff987b', 3)
     if (label && budget.take('labels')) legend(c, label, box.x, box.y - 4, broken ? pale : '#ffdcb4', size)
-    if (venom) dot(c, box.x + bar / 2 + 5, row, 3, '#c2fc75')
+    if (venom) {
+      const x = box.x + bar / 2 + 4
+      dot(c, x, row, 4.6, '#411f52')
+      dot(c, x, row, 2.8, '#efaaff')
+      line(c, x - 2, row - 5, x, row - 2, '#efc0ff', 1.6)
+    }
   }
 }
 
