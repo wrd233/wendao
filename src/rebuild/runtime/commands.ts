@@ -60,13 +60,9 @@ interface Candidate {
   review: (actual: Snapshot) => void
 }
 
-function apply(s: Snapshot, c: Command, receipt: Receipt, decision: Decision | undefined, expected: Record<string, string>) {
-  const world = { ...s.world, receipts: [...s.world.receipts, receipt], version: receipt.result.after }
-  // Rejection consumes only an operation id. No sidecar from a refused plan
-  // (not even a notification bit, cursor or reservation) may escape.
-  if (receipt.result.status === 'rejected') return checked({ ...s, world })
-  ensure(decision, 'missing-decision')
-  const { assets, cursor, domain, claim, touched } = decision
+// A plan can discover additional sources beyond the command's direct subject.
+// Bad plans remain errors; missing observations are normal admission failures.
+function observed(s: Snapshot, { assets, touched }: Decision, expected: Record<string, string>) {
   const keys = new Set(touched)
   ensure(Array.isArray(touched) && keys.size === touched.length, 'duplicate-source')
   const old = new Map(s.world.assets.map(a => [a.subject, a]))
@@ -74,11 +70,22 @@ function apply(s: Snapshot, c: Command, receipt: Receipt, decision: Decision | u
   for (const subject of new Set([...old.keys(), ...next.keys()])) {
     if (!equal(old.get(subject) ?? null, next.get(subject) ?? null)) ensure(keys.has(subject), 'untracked:' + subject)
   }
-  const sources = { ...s.sources }
   for (const key of keys) {
     ensure(typeof key === 'string' && key.trim() && key !== '__proto__', 'invalid-source')
+  }
+  return touched.every(key => !Object.hasOwn(s.sources, key) || Object.hasOwn(expected, key))
+}
+
+function apply(s: Snapshot, c: Command, receipt: Receipt, decision: Decision | undefined) {
+  const world = { ...s.world, receipts: [...s.world.receipts, receipt], version: receipt.result.after }
+  // Rejection consumes only an operation id. No sidecar from a refused plan
+  // (not even a notification bit, cursor or reservation) may escape.
+  if (receipt.result.status === 'rejected') return checked({ ...s, world })
+  ensure(decision, 'missing-decision')
+  const { assets, cursor, domain, claim, touched } = decision
+  const sources = { ...s.sources }
+  for (const key of touched) {
     const known = Object.hasOwn(sources, key)
-    ensure(!known || Object.hasOwn(expected, key), 'unseen-source:' + key)
     sources[key] = (BigInt(known ? sources[key] : '0') + 1n).toString()
   }
   const claims = claim === undefined ? s.claims : { ...s.claims, [claim]: c.operation }
@@ -106,12 +113,15 @@ export async function prepare(
       ensure(typeof decision.claim === 'string' && decision.claim.trim(), 'invalid-claim')
       if (Object.hasOwn(s.claims, decision.claim)) proposal = reject(s, command, 'already-claimed')
     }
+    if (proposal.result.status === 'accepted' && !observed(s, decision, expected)) {
+      proposal = reject(s, command, 'source-changed')
+    }
   }
 
   // Private candidate only; never return this receipt to a caller before IDB
   // completion and verified readback. G02 checks the entire appended history.
   const receipt = readReceipt({ ...proposal, kind: 'receipt' })
-  const snapshot = apply(s, command, receipt, decision, expected)
+  const snapshot = apply(s, command, receipt, decision)
   domain.validate(structuredClone(snapshot))
   return {
     snapshot, receipt, irreversible: receipt.result.status === 'accepted' && decision?.irreversible === true,

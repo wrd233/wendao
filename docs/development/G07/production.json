@@ -1,0 +1,548 @@
+{
+  "base": "23a0005953fe2f4cb871f38b14c86b48f9492ddf",
+  "scope": "isolated-production-prototype; before upstream patches",
+  "node": "v24.24.0",
+  "browser": "143.0.7499.0",
+  "playwright": "1.62.1",
+  "typecheck": "pass",
+  "vitest": {
+    "tests": 6,
+    "passed": 6
+  },
+  "verify": {
+    "passed": true,
+    "runs": [
+      {
+        "width": 390,
+        "height": 844,
+        "checkpoints": 10
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "checkpoints": 10
+      }
+    ],
+    "errors": []
+  },
+  "directCapture": {
+    "passed": true,
+    "methods": [
+      "touch-390",
+      "keyboard-1280"
+    ],
+    "columns": [
+      "label",
+      "atMs",
+      "herbs",
+      "inProcess",
+      "pills",
+      "remainingMs",
+      "version",
+      "receiptCount",
+      "mode",
+      "status"
+    ],
+    "runs": [
+      {
+        "width": 390,
+        "height": 844,
+        "checkpoints": 10,
+        "geometry": true,
+        "rows": [
+          [
+            "新档",
+            "0",
+            "0",
+            "0",
+            "0",
+            null,
+            "0",
+            "0",
+            "writer",
+            "open"
+          ],
+          [
+            "确认播种续炉",
+            "0",
+            "0",
+            "0",
+            "0",
+            null,
+            "1",
+            "1",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 200",
+            "200000",
+            "1",
+            "0",
+            "0",
+            null,
+            "2",
+            "2",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 400",
+            "400000",
+            "0",
+            "2",
+            "0",
+            "180000",
+            "3",
+            "3",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 490",
+            "490000",
+            "0",
+            "2",
+            "0",
+            "90000",
+            "4",
+            "4",
+            "writer",
+            "committed"
+          ],
+          [
+            "刷新 490",
+            "490000",
+            "0",
+            "2",
+            "0",
+            "90000",
+            "4",
+            "4",
+            "observer",
+            "open"
+          ],
+          [
+            "推进 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "writer",
+            "committed"
+          ],
+          [
+            "刷新 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "observer",
+            "open"
+          ],
+          [
+            "回执重放 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "writer",
+            "replay"
+          ],
+          [
+            "推进 980",
+            "980000",
+            "0",
+            "0",
+            "2",
+            null,
+            "6",
+            "6",
+            "writer",
+            "committed"
+          ]
+        ],
+        "idempotence": [
+          {
+            "timeSeconds": "490",
+            "compared": 2,
+            "identical": [
+              "pointer",
+              "version",
+              "receipts",
+              "checksum",
+              "branch"
+            ],
+            "checksum": "71786ae86da51ed935cf0e6dc70071a9d1beec20668646e188e9387e40c5ad82"
+          },
+          {
+            "timeSeconds": "580",
+            "compared": 3,
+            "identical": [
+              "pointer",
+              "version",
+              "receipts",
+              "checksum",
+              "branch"
+            ],
+            "checksum": "173096a1962ecde9701b7cedb14c627363b08036d7dd6f75ac7180bd0bf3df44"
+          }
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "checkpoints": 10,
+        "geometry": true,
+        "rows": [
+          [
+            "新档",
+            "0",
+            "0",
+            "0",
+            "0",
+            null,
+            "0",
+            "0",
+            "writer",
+            "open"
+          ],
+          [
+            "确认播种续炉",
+            "0",
+            "0",
+            "0",
+            "0",
+            null,
+            "1",
+            "1",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 200",
+            "200000",
+            "1",
+            "0",
+            "0",
+            null,
+            "2",
+            "2",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 400",
+            "400000",
+            "0",
+            "2",
+            "0",
+            "180000",
+            "3",
+            "3",
+            "writer",
+            "committed"
+          ],
+          [
+            "推进 490",
+            "490000",
+            "0",
+            "2",
+            "0",
+            "90000",
+            "4",
+            "4",
+            "writer",
+            "committed"
+          ],
+          [
+            "刷新 490",
+            "490000",
+            "0",
+            "2",
+            "0",
+            "90000",
+            "4",
+            "4",
+            "observer",
+            "open"
+          ],
+          [
+            "推进 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "writer",
+            "committed"
+          ],
+          [
+            "刷新 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "observer",
+            "open"
+          ],
+          [
+            "回执重放 580",
+            "580000",
+            "0",
+            "0",
+            "1",
+            null,
+            "5",
+            "5",
+            "writer",
+            "replay"
+          ],
+          [
+            "推进 980",
+            "980000",
+            "0",
+            "0",
+            "2",
+            null,
+            "6",
+            "6",
+            "writer",
+            "committed"
+          ]
+        ],
+        "idempotence": [
+          {
+            "timeSeconds": "490",
+            "compared": 2,
+            "identical": [
+              "pointer",
+              "version",
+              "receipts",
+              "checksum",
+              "branch"
+            ],
+            "checksum": "f03b68a0d85933ee10473b7e7ac6f09662ae5a9e47503dc4ed3af347f17cd999"
+          },
+          {
+            "timeSeconds": "580",
+            "compared": 3,
+            "identical": [
+              "pointer",
+              "version",
+              "receipts",
+              "checksum",
+              "branch"
+            ],
+            "checksum": "2830057425a358c83dd8d677a1c9780b48ac26df35e96b7d658c463c6c64520c"
+          }
+        ]
+      }
+    ],
+    "errors": [],
+    "sha256": {
+      "screens/1280-490-reload.jpg": "ea45f58631fe28f79ce82bd1cf19867625bc796da186f1ccf80f7134775b8d28",
+      "screens/1280-580-reload.jpg": "33d505136f1732ffd175110c1893d383e4516af818f2791472fd0d7392252984",
+      "screens/1280-980.jpg": "7befeee3602d21ad75627b02b1baecce5c045a8290b546caed5ff6dbf27fd9ae",
+      "screens/390-490-reload.jpg": "7183d53ad7912e581825b51293a08ddccee7930b1992c26722d04c6056ad7254",
+      "screens/390-580-reload.jpg": "06422edc870380ba1bf23852f3c05b6b541ae8e297644177611850b13ea73324",
+      "screens/390-980.jpg": "5c70712083a4ad150544387f7de43fc103f9fb1d7772bca2d37dc86b610ff996"
+    }
+  },
+  "supplementalProbe": {
+    "sample": [
+      {
+        "atMs": "0",
+        "version": "1",
+        "harvested": "0",
+        "stockHerbs": "0",
+        "inProcess": "0",
+        "pills": "0",
+        "remainingMs": null,
+        "grossCreatedHerbs": "0",
+        "grossConsumedHerbs": "0",
+        "internalRebooked": "0",
+        "movements": 0,
+        "audit": {
+          "ok": true,
+          "subjects": 0
+        },
+        "ownership": []
+      },
+      {
+        "atMs": "200000",
+        "version": "2",
+        "harvested": "1",
+        "stockHerbs": "1",
+        "inProcess": "0",
+        "pills": "0",
+        "remainingMs": null,
+        "grossCreatedHerbs": "1",
+        "grossConsumedHerbs": "0",
+        "internalRebooked": "0",
+        "movements": 1,
+        "audit": {
+          "ok": true,
+          "subjects": 1
+        },
+        "ownership": [
+          {
+            "subject": "batch:青灵草-1",
+            "state": "stock",
+            "holder": "person:山居主人",
+            "pieces": "1"
+          }
+        ]
+      },
+      {
+        "atMs": "400000",
+        "version": "3",
+        "harvested": "2",
+        "stockHerbs": "0",
+        "inProcess": "2",
+        "pills": "0",
+        "remainingMs": "180000",
+        "grossCreatedHerbs": "4",
+        "grossConsumedHerbs": "2",
+        "internalRebooked": "2",
+        "movements": 6,
+        "audit": {
+          "ok": true,
+          "subjects": 3
+        },
+        "ownership": [
+          {
+            "subject": "batch:入炉-1",
+            "state": "in-process",
+            "holder": "person:山居主人",
+            "pieces": "2"
+          }
+        ]
+      },
+      {
+        "atMs": "490000",
+        "version": "4",
+        "harvested": "2",
+        "stockHerbs": "0",
+        "inProcess": "2",
+        "pills": "0",
+        "remainingMs": "90000",
+        "grossCreatedHerbs": "4",
+        "grossConsumedHerbs": "2",
+        "internalRebooked": "2",
+        "movements": 6,
+        "audit": {
+          "ok": true,
+          "subjects": 3
+        },
+        "ownership": [
+          {
+            "subject": "batch:入炉-1",
+            "state": "in-process",
+            "holder": "person:山居主人",
+            "pieces": "2"
+          }
+        ]
+      },
+      {
+        "atMs": "580000",
+        "version": "5",
+        "harvested": "2",
+        "stockHerbs": "0",
+        "inProcess": "0",
+        "pills": "1",
+        "remainingMs": null,
+        "grossCreatedHerbs": "4",
+        "grossConsumedHerbs": "4",
+        "internalRebooked": "2",
+        "movements": 7,
+        "audit": {
+          "ok": true,
+          "subjects": 4
+        },
+        "ownership": [
+          {
+            "subject": "batch:聚气丹-1",
+            "state": "stock",
+            "holder": "person:山居主人",
+            "pieces": "1"
+          }
+        ]
+      },
+      {
+        "atMs": "980000",
+        "version": "6",
+        "harvested": "4",
+        "stockHerbs": "0",
+        "inProcess": "0",
+        "pills": "2",
+        "remainingMs": null,
+        "grossCreatedHerbs": "8",
+        "grossConsumedHerbs": "8",
+        "internalRebooked": "4",
+        "movements": 14,
+        "audit": {
+          "ok": true,
+          "subjects": 8
+        },
+        "ownership": [
+          {
+            "subject": "batch:聚气丹-1",
+            "state": "stock",
+            "holder": "person:山居主人",
+            "pieces": "1"
+          },
+          {
+            "subject": "batch:聚气丹-2",
+            "state": "stock",
+            "holder": "person:山居主人",
+            "pieces": "1"
+          }
+        ]
+      }
+    ],
+    "cuts": [
+      {
+        "steps": [
+          "1000"
+        ],
+        "count": 980,
+        "durationMs": 427,
+        "exactDraft": true
+      },
+      {
+        "steps": [
+          "100"
+        ],
+        "count": 9800,
+        "durationMs": 3658,
+        "exactDraft": true
+      },
+      {
+        "steps": [
+          "355",
+          "101013",
+          "102",
+          "51141"
+        ],
+        "count": 26,
+        "durationMs": 56,
+        "exactDraft": true
+      }
+    ]
+  }
+}

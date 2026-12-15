@@ -171,24 +171,53 @@ export class Session {
     return !this.closed && this.state === 'writer' && this.generation === ticket
   }
 
-  // Keep branch and source evidence with the ORIGINAL intent, including on
-  // retries. The two-argument shorthand is valid only on the initial branch.
-  submit(input: unknown, expectedSources?: Record<string, string>, observedBranch = 'main'): Promise<Result> {
+  private writerSlot() {
     this.requireOpen()
-    if (this.state !== 'writer') return Promise.resolve(refused(this.state === 'readonly' ? 'readonly' : 'not-writer'))
-    const command = readCommand(input)
-    const expected = structuredClone(expectedSources ?? this.slot!.frame.snapshot.sources)
-    const ticket = this.generation
-    return this.serial(() => this.run(command, expected, observedBranch, ticket))
+    if (this.state !== 'writer') return this.state === 'readonly' ? 'readonly' : 'not-writer'
+    return this.slot ?? 'no-save'
   }
 
-  private async run(command: Command, expected: Record<string, string>, branch: string, ticket: number): Promise<Result> {
+  // Capture defaults together, before entering the FIFO. Delayed retries should
+  // always carry the branch and source evidence of the ORIGINAL intent.
+  submit(input: unknown, expectedSources?: Record<string, string>, observedBranch?: string): Promise<Result> {
+    const slot = this.writerSlot()
+    if (typeof slot === 'string') return Promise.resolve(refused(slot))
+    const command = readCommand(input)
+    const expected = structuredClone(expectedSources ?? slot.frame.snapshot.sources)
+    const implicit = observedBranch === undefined
+    const branch = implicit ? slot.frame.branch : observedBranch
+    const ticket = this.generation
+    return this.serial(() => this.run(command, expected, branch, ticket, implicit))
+  }
+
+  // A rollback can restore exactly the same root and source revisions. Do not
+  // reinterpret an untagged retry of a discarded operation as a new intent.
+  private async discarded(frame: Frame, command: Command) {
+    const hasOperation = (f: Frame) => f.snapshot.world.receipts.some(r => r.command.operation === command.operation)
+    if (command.world !== this.id || hasOperation(frame)) return false
+    const seen = new Set<string>()
+    let pointer = frame.forkedFrom
+    while (pointer) {
+      ensure(!seen.has(pointer), 'invalid-fork')
+      seen.add(pointer)
+      const previous = await this.repo.at(pointer)
+      if (hasOperation(previous)) return true
+      pointer = previous.forkedFrom
+    }
+    return false
+  }
+
+  private async run(
+    command: Command, expected: Record<string, string>, branch: string, ticket: number, implicit: boolean,
+  ): Promise<Result> {
     const active = () => this.active(ticket)
     if (!active()) return refused('lost-writer')
     const base = await this.reload()
     if (!base || !active()) return refused('lost-writer')
     const { frame } = base
     if (frame.branch !== branch) return refused('branch-changed')
+    if (implicit && frame.forkedFrom && await this.discarded(frame, command)) return refused('branch-changed')
+    if (!active()) return refused('lost-writer')
     const candidate = await prepare(frame.snapshot, command, expected, this.domain)
     if (!active()) return refused('lost-writer')
     if ('kind' in candidate) return structuredClone(candidate)
@@ -281,14 +310,17 @@ export class Session {
 
   cancel(preview: Preview) { this.choices.delete(preview) }
 
-  restore(preview: Preview): Promise<View> {
+  async restore(preview: Preview): Promise<View> {
+    const slot = this.writerSlot()
+    if (typeof slot === 'string') throw new Error(slot)
+    const ticket = this.generation
     return this.serial(async () => {
       const choice = this.choices.get(preview)
       ensure(choice, 'invalid-preview')
       this.choices.delete(preview)
       const { base, original, target, generation } = choice
-      const active = () => this.active(generation)
-      ensure(active() && base.head.owner === this.owner, 'not-writer')
+      const active = () => this.active(ticket)
+      ensure(active() && ticket === generation && base.head.owner === this.owner, 'lost-writer')
       const pointer = crypto.randomUUID()
       const next = await seal(target.snapshot, {
         branch: 'branch:' + crypto.randomUUID(), forkedFrom: base.frame.pointer,
