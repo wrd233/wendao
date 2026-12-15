@@ -1,0 +1,80 @@
+{
+  "format": "TiandaoArcPack",
+  "version": 2,
+  "id": "guest-inkstone",
+  "title": "砚池听雨",
+  "scenes": [
+    {
+      "id": "roof",
+      "title": "两处漏雨",
+      "from": "陆小满",
+      "mood": "rain",
+      "body": "雨从砚铺的瓦缝里滴下来。砚工拿两只碗去接，一只响，一只不响。\n我在不响的那只里摸到一团棉絮。揭开来，是半片砚，背上刻了你的山门。",
+      "choices": [
+        {
+          "id": "turn",
+          "label": "翻过来瞧",
+          "hint": "字刻得浅，先别拿布擦。",
+          "effects": [
+            {
+              "kind": "seed",
+              "key": "edge",
+              "text": "砚背上，山门少了左边一扇。"
+            }
+          ],
+          "next": "line"
+        },
+        {
+          "id": "leave",
+          "label": "替他补瓦",
+          "hint": "这阵雨下完了再说。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "补好漏雨的檐角。后来下山，听不到那一声碗响了。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "line",
+      "title": "磨去半扇门",
+      "from": "陆小满",
+      "mood": "incense",
+      "when": {
+        "seed": "edge"
+      },
+      "body": "焚过一炷香，砚工才认出来。那是他头一回上山，门关着，他在外头临的。\n「左边呢？」\n「画到那儿，有人给我开了门。」",
+      "choices": [
+        {
+          "id": "keep",
+          "label": "还留着吧",
+          "hint": "下回上山，另半扇也给你开。",
+          "effects": [
+            {
+              "kind": "herb",
+              "id": "green_spirit_grass",
+              "count": 2
+            },
+            {
+              "kind": "record",
+              "text": "砚上半扇山门，自此留着，再未添过一刀。"
+            }
+          ]
+        },
+        {
+          "id": "new",
+          "label": "刻一方新砚",
+          "hint": "这一回，从门里往外刻。",
+          "effects": [
+            {
+              "kind": "titleNote",
+              "text": "山门内外，皆有砚池。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

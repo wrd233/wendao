@@ -1,5 +1,5 @@
 import type { GameState } from '../../types/game';
-import type { LivesState, Persona, Pupil, SavedLeaf } from './livesTypes';
+import type { LivesState, Pupil, SavedLeaf } from './livesTypes';
 
 // This clock measures the world, not furnace work or amplified qi. One real
 // half-hour is a year. A generation passes between leaving and returning.
@@ -22,15 +22,11 @@ export function studentReady(s: GameState, p: Pupil) {
   return !p.choice && !!(p.technique || p.gift || p.recipe || worldYear(s) > p.admitted);
 }
 
-export function visitors(s: GameState) {
-  const names: Persona[] = [];
-  if (!s.pendingDestinyChoices.length) {
-    if ((s.realmIndex >= 2 && s.bestTowerWave >= 5) || s.realmIndex >= 4) names.push('qingxuan');
-    if (s.realmIndex >= 3 && (s.bestTowerWave >= 15 || s.realmIndex >= 5)) names.push('asheng');
-    if (s.realmIndex >= 4 && (s.alchemyBrewCount > 0 || s.realmIndex >= 6)) names.push('zhiyao');
-  }
-  return names.filter((persona) => !s.lives?.students.some(p => p.persona === persona));
-}
+// Anyone eligible for 阿生 (realm 3 + floor 15 or realm 5) or 芷药
+// (realm 4+), with no students admitted yet, is already eligible for 清玄.
+// The lamp needs only this threshold; the guest list belongs in the hall.
+export const canReceiveVisitors = (s: GameState) =>
+  (s.realmIndex >= 2 && s.bestTowerWave >= 5) || s.realmIndex >= 4;
 
 // Only a voluntary change of lifetime closes an old crossing. Leaving the
 // app for months cannot substitute a farewell for a promised living meeting.
@@ -48,7 +44,7 @@ export const echoKey = (book: LivesState, leaf: SavedLeaf, p: Pupil) =>
 export function hasLivesMail(s: GameState) {
   if (s.pendingDestinyChoices.length) return false;
   const book = livesOf(s);
-  return (!book.students.length && visitors(s).length > 0) ||
+  return (!book.students.length && canReceiveVisitors(s)) ||
     book.students.some(p => studentReady(s, p) || (!!p.choice && !p.read)) ||
     book.history.some(leaf => leaf.students.some(p => !book.visits[echoKey(book, leaf, p)]?.met));
 }

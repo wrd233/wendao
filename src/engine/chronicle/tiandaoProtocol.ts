@@ -5,13 +5,22 @@ import { TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { actLives } from './lives';
 import { studentReady, worldYear } from './livesClock';
 import type { Counsel, Persona, Pupil } from './livesTypes';
+import { REALMS } from '../../data/realms';
 import {
-  currentLetter, deliveryBlock, PACK_BYTES, readPack, readTiandao, unfold, VOLUME_LIMIT,
-  type Decision, type TiandaoChoice, type TiandaoScene, type Volume,
+  ARCHIVE_LIMIT, VOLUME_LIMIT, challengeOf, deliveryBlock,
+  readTiandao, unfold, type Decision, type Volume,
 } from './tiandaoRead';
+import { currentLetter, gate, letterState, mark } from './tiandaoLens';
+import {
+  parseTiandao, readPack, type TiandaoArcPack, type TiandaoChallenge, type TiandaoChoice,
+  type TiandaoMood, type TiandaoScene, type TiandaoWhen,
+} from './tiandaoSchema';
+import { folded, originalId, readable, verified } from './tiandaoGuard';
 
-export type { TiandaoArcPack, TiandaoState, TiandaoScene, TiandaoChoice, TiandaoEffect } from './tiandaoRead';
-export { exportTiandao } from './tiandaoExport';
+export type * from './tiandaoSchema';
+export type { TiandaoState } from './tiandaoRead';
+export { exportTiandao, herbGate } from './tiandaoExport';
+export { parseTiandao } from './tiandaoSchema';
 
 export interface TiandaoLetter {
   token: string;
@@ -19,50 +28,51 @@ export interface TiandaoLetter {
   from: string;
   body: string;
   studentId?: string;
-  choices: { id: string; label: string; hint: string }[];
+  volumeId?: string;
+  volumeTitle?: string;
+  mood?: TiandaoMood;
+  ordinal: number;
+  choices: { id: string; label: string; hint: string; spoken?: string; attached?: string; blocked?: string }[];
 }
-
 interface Result { ok: boolean; message: string; patch: Partial<GameState> | null }
 const reject = (message: string): Result => ({ ok: false, message, patch: null });
 const accept = (message: string, patch: Partial<GameState>): Result => ({ ok: true, message, patch });
 
-/** JSON.parse alone collapses duplicate keys and rounds fractional amounts.
- * Inspect spelling BEFORE accepting the parsed value. Escaped key names are
- * compared decoded, not as source bytes. No eval, URL loading or callbacks. */
-export function parseTiandao(text: string) {
-  if (typeof text !== 'string' || text.length > PACK_BYTES ||
-    new TextEncoder().encode(text).byteLength > PACK_BYTES) throw new Error('卷幅太长。');
-  const value: unknown = JSON.parse(text);
-  const keys: Set<string>[] = [];
-  for (const [part] of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}\[\]]|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
-    if (part === '{' || part === '[') {
-      if (keys.length >= 12) throw new Error('卷中复卷，层数太多。');
-      keys.push(new Set());
-    } else if (part === '}' || part === ']') keys.pop();
-    else if (part.endsWith(':')) {
-      const key = JSON.parse(part.slice(0, -1)) as string;
-      const at = keys.at(-1)!;
-      if (at.has(key)) throw new Error('一处落了两笔。');
-      at.add(key);
-    } else if (!part.startsWith('"') && !/^\d+$/.test(part)) throw new Error('数目不合。');
-  }
-  return readPack(value);
-}
+type Preview = { ok: true; message: string; pack: TiandaoArcPack } | { ok: false; message: string };
+const bad = '此卷有些地方不合。旧卷未动，请来稿人再校一遍。';
 
-export function installTiandao(s: GameState, text: string): Result {
+/** A preview holds no capability: install re-parses the source against the
+ * current shelf. Discard it to cancel, without touching the world or clock. */
+export function previewTiandao(s: GameState, text: string, builtin = false): Preview {
   try {
     const pack = parseTiandao(text);
-    const volumes = s.tiandao?.volumes ?? [];
-    if (volumes.some(v => v.pack.id === pack.id)) return reject('这卷已在案头，不必再收。');
-    if (volumes.length >= VOLUME_LIMIT) return reject('匣中八卷已满，且读旧篇。');
-    const volume = { pack, path: [] };
-    return accept(currentLetter(s, volume) ? '卷中有信，可拆来读。' : '已收入匣，待有缘时再读。',
-      { tiandao: { volumes: [volume, ...volumes] } });
+    const volumes = verified(s);
+    if (volumes.some(v => v.pack.id === pack.id)) return { ok: false, message: '这卷已在案头，不必再收。' };
+    if (builtin ? pack.version !== 2 || !originalId(pack.id) : pack.version === 2 && originalId(pack.id)) {
+      return { ok: false, message: '此名已留给山中旧事，请另取卷名。' };
+    }
+    if (!builtin) {
+      const guest = volumes.filter(v => !v.builtin);
+      if (guest.length >= ARCHIVE_LIMIT) return { ok: false, message: '新篇旧卷已满三十二卷，暂难再收。' };
+      if (guest.filter(v => unfold(v)).length >= VOLUME_LIMIT) {
+        return { ok: false, message: '尚有八卷未读完，读罢一卷再来吧。' };
+      }
+    }
+    const ready = currentLetter(s, { pack, path: [] });
+    return { ok: true, pack, message: ready ? '卷中有信，可拆来读。' : '已收入匣，待有缘时再读。' };
   } catch {
-    // Never reflect untrusted parser output, file paths, or story content in errors.
-    return reject('此卷有越分之处，未曾收入。');
+    return { ok: false, message: bad };
   }
 }
+function install(s: GameState, text: string, builtin: boolean): Result {
+  const seen = previewTiandao(s, text, builtin);
+  if (!seen.ok) return reject(seen.message);
+  const volume = folded({ pack: seen.pack, path: [], ...(builtin && { builtin: true }) });
+  return accept(seen.message, { tiandao: { volumes: [volume, ...s.tiandao?.volumes ?? []] } });
+}
+export const installTiandao = (s: GameState, text: string) => install(s, text, false);
+// The UI calls this only with the three bundled, reviewed strings, never a file.
+export const installOriginal = (s: GameState, text: string) => install(s, text, true);
 
 type Lines = { title: string; body: string; answers: [Counsel, string, string][] };
 
@@ -126,11 +136,23 @@ function pupilVolume(p: Pupil, year: number): Volume {
 }
 
 interface Cue { token: string; volume: Volume; scene: TiandaoScene; pupil?: Pupil }
-function* playable(s: GameState, studentId?: string): Generator<Cue> {
-  if (studentId === undefined) for (const volume of s.tiandao?.volumes ?? []) {
+function* playable(s: GameState, studentId?: string, volumeId?: string, writing = false): Generator<Cue> {
+  if (studentId === undefined) for (const volume of writing ? verified(s) : readable(s)) {
+    if (volumeId !== undefined && volume.pack.id !== volumeId) continue;
     const scene = currentLetter(s, volume);
-    if (scene) yield { token: ['guest', volume.pack.id, scene.id, s.reincarnationCount].join(':'), volume, scene };
+    if (!scene) continue;
+    const parts = ['guest', volume.pack.id, scene.id, s.reincarnationCount];
+    if (volume.pack.version === 2) {
+      // If the record changes while the invitation is on screen, show the
+      // new terms first. Never silently raise the stakes of a challenge.
+      parts.push(volume.seal!, ...scene.choices.map(c => {
+        const target = challengeOf(c);
+        return target ? mark(s, target) : '';
+      }));
+    }
+    yield { token: parts.join(':'), volume, scene };
   }
+  if (volumeId !== undefined) return;
   for (const pupil of s.lives?.students ?? []) {
     if ((studentId !== undefined && studentId !== pupil.id) || !studentReady(s, pupil)) continue;
     const volume = pupilVolume(pupil, worldYear(s));
@@ -139,21 +161,73 @@ function* playable(s: GameState, studentId?: string): Generator<Cue> {
   }
 }
 
-// The author writes the reply; the host names the actual enclosure.
-function invitation(s: GameState, c: TiandaoChoice) {
+const host = { herbalist: '陆青禾', smith: '铁九', swordsman: '沈照雪', taoist: '云岫' };
+const paths = {
+  formation: '阵道', merchant: '商道', polymath: '通才', free: '随心',
+  sword: '剑道', alchemy: '丹道', body: '脉道', star: '星道', sect: '宗道',
+};
+function challengeLine(s: GameState, e: TiandaoChallenge, at?: Decision) {
+  const prior = at ? at.prior! : mark(s, e);
+  const same = !at || at.life === s.reincarnationCount + 1;
+  if (e.target === 'tower') {
+    const king = '锁妖塔第' + e.floor + '层妖王';
+    if (same && prior === 1) return '此战方过。来世亲手再破' + king + '。';
+    return '亲手斩过' + king + (prior < 0 ? '。' : '，便来拆信。');
+  }
+  if (same && prior >= 4) return '今生四约已尽。来世再胜陆青松。';
+  if (same && prior >= 0) return '去论道台，立下至少' + '一二三四'[prior] + '重约，再胜陆青松。';
+  return '去论道台，胜过陆青松。';
+}
+function explain(s: GameState, code?: string, w?: TiandaoWhen, prev?: Decision) {
+  switch (code) {
+    case 'destiny': return '定下今生天命，再拆此信。';
+    case 'time': {
+      const life = Math.max(w?.life ?? 1, (prev?.life ?? 1) + (w?.afterLives ?? 0));
+      const year = Math.max(w?.year ?? 1, (prev?.year ?? 1) + (w?.afterYears ?? 0));
+      if (life > s.reincarnationCount + 1) return life === s.reincarnationCount + 2 ? '待来世再会。' : '待到第' + life + '世。';
+      return '待天地' + year + '年。';
+    }
+    case 'realm': return '待入' + REALMS[w!.realm!].name + '。';
+    case 'tower': return '登到锁妖塔第' + w!.tower + '层。';
+    case 'student': return '待' + names[w!.student!] + '拜入门下。';
+    case 'victory': return '今生须在论道台胜过陆青松。';
+    case 'doctrine': return '待主修' + paths[w!.doctrine!] + '。';
+    case 'grudge': return '待在夜渡鬼市与' + (w!.ghostGrudge === true ? '人' : w!.ghostGrudge) + '结下梁子。';
+    case 'inspect': return '去夜渡鬼市辨一回宝。';
+    case 'favor': return '待得雅集' + host[w!.gatheringFavor!.merchant] + (w!.gatheringFavor!.min === 2 ? '邀看私藏。' : '青眼。');
+    case 'recipe': return '待在丹房为一味丹方题名。';
+    case 'herb': return '待洞府留养一株' + (w!.heirloomYears === 1000 ? '千年' : w!.heirloomYears ? '百年' : '') + '灵草。';
+    case 'pill': return '此身尚不能收丹。信先搁着。';
+    case 'size': return '行囊装不下了，信还在。';
+  }
+}
+
+// The author writes the reply; the host names the actual enclosure and terms.
+function invitation(s: GameState, c: TiandaoChoice, volume: Volume) {
   const contents: string[] = [];
   for (const e of c.effects) {
     if (e.kind === 'herb') contents.push(HERB_MAP[e.id].name + '一两三'[e.count - 1] + '株');
     if (e.kind === 'pill') contents.push(PILL_MAP[e.id].name + '一枚');
+    if (e.kind === 'stones') contents.push('灵石' + e.count + '枚');
+    if (e.kind === 'spirit') contents.push('神识' + e.count + '点');
   }
-  const hint = contents.length ? c.hint + '　随信附' + contents.join('、') + '。' : c.hint;
-  return { id: c.id, label: c.label, hint: hint + (deliveryBlock(s, c) ?? '') };
+  const prev = volume.path.at(-1);
+  const blocked = explain(s, gate(s, c, prev) ?? deliveryBlock(s, c), c.when, prev);
+  const duel = challengeOf(c);
+  const attached = [contents.length ? '随信附' + contents.join('、') + '。' : '',
+    duel ? challengeLine(s, duel) : ''].filter(Boolean).join('　');
+  const hint = c.hint + (attached ? '　' + attached : '');
+  return volume.pack.version === 1
+    ? { id: c.id, label: c.label, hint: hint + (blocked ?? '') }
+    : { id: c.id, label: c.label, hint, spoken: c.hint, attached: attached || undefined, blocked };
 }
 
-export function pendingTiandao(s: GameState, studentId?: string): TiandaoLetter | null {
-  for (const { token, scene, pupil } of playable(s, studentId)) return {
-    token, title: scene.title, from: pupil ? scene.from : '客札·' + scene.from, body: scene.body, studentId: pupil?.id,
-    choices: scene.choices.map(c => invitation(s, c)),
+export function pendingTiandao(s: GameState, studentId?: string, volumeId?: string): TiandaoLetter | null {
+  for (const { token, scene, pupil, volume } of playable(s, studentId, volumeId)) return {
+    token, title: scene.title, from: pupil ? scene.from : (volume.builtin ? '' : '客札·') + scene.from,
+    body: scene.body, studentId: pupil?.id, mood: scene.mood, ordinal: volume.path.length + 1,
+    ...(pupil ? {} : { volumeId: volume.pack.id, volumeTitle: volume.pack.title }),
+    choices: scene.choices.map(c => invitation(s, c, volume)),
   };
   return null;
 }
@@ -161,8 +235,7 @@ export function pendingTiandao(s: GameState, studentId?: string): TiandaoLetter 
 export function answerTiandao(s: GameState, token: string, choiceId: string): Result {
   const stale = reject('信里的人已另有打算。且看新来的那一封。');
   try {
-    readTiandao(s.tiandao, s);
-    for (const cue of playable(s)) {
+    for (const cue of playable(s, undefined, undefined, true)) {
       if (cue.token !== token) continue;
       const choice = cue.scene.choices.find(c => c.id === choiceId);
       if (!choice) return stale;
@@ -179,45 +252,70 @@ export function answerTiandao(s: GameState, token: string, choiceId: string): Re
 }
 
 function deliver(s: GameState, volume: Volume, choice: TiandaoChoice): Result {
-  // No change to a shared object, even if a later effect is refused.
-  const blocked = deliveryBlock(s, choice);
+  // A refusal invalidates the whole selection, including any earlier enclosures.
+  const prev = volume.path.at(-1);
+  const blocked = explain(s, gate(s, choice, prev) ?? deliveryBlock(s, choice), choice.when, prev);
   if (blocked) return reject(blocked);
   const patch: Partial<GameState> = {};
+  const at: Decision = { life: s.reincarnationCount + 1, year: worldYear(s), id: choice.id };
   for (const effect of choice.effects) {
+    if (effect.kind === 'stones') patch.spiritStones = s.spiritStones + effect.count;
+    if (effect.kind === 'spirit') patch.spirit = s.spirit + effect.count;
+    if (effect.kind === 'challenge') at.prior = mark(s, effect);
     if (effect.kind !== 'herb' && effect.kind !== 'pill') continue;
     const slot = effect.kind === 'herb' ? 'herbs' : 'pills';
-    const count = s[slot][effect.id] ?? 0;
-    patch[slot] = { ...s[slot], [effect.id]: count + effect.count };
+    patch[slot] = { ...s[slot], [effect.id]: (s[slot][effect.id] ?? 0) + effect.count };
   }
-  const at = { life: s.reincarnationCount + 1, year: worldYear(s), id: choice.id };
-  patch.tiandao = readTiandao({ volumes: s.tiandao!.volumes.map(v => v === volume ? { pack: v.pack, path: [...v.path, at] } : v) });
+  const next = folded({ ...volume, path: [...volume.path, at] });
+  patch.tiandao = readTiandao({ volumes: s.tiandao!.volumes.map(v => v === volume ? next : v) }, s);
   return accept('信已收妥。', patch);
 }
 
+function memory(scene: TiandaoScene, c: TiandaoChoice) {
+  const lines = c.effects.flatMap(e => e.kind === 'seed' || e.kind === 'record' || e.kind === 'titleNote' ? [e.text] : []);
+  const bond = c.effects.find(e => e.kind === 'bond');
+  if (bond) lines.push('与' + scene.from + '结为' + bond.relation + '。');
+  return lines.join('\n');
+}
+interface Moment {
+  title: string; label: string; life: number; year: number; mood?: TiandaoMood; text?: string;
+}
+
 export function tiandaoShelf(s: GameState) {
-  return (s.tiandao?.volumes ?? []).map(v => ({
-    id: v.pack.id, title: v.pack.title,
-    status: !unfold(v) ? 'finished' as const : currentLetter(s, v) ? 'ready' as const : 'waiting' as const,
-  }));
+  return readable(s).map(v => {
+    const history: Moment[] = [];
+    unfold(v, (scene, c, { life, year }) => history.push({
+      title: scene.title, label: c.label, life, year, mood: scene.mood, text: memory(scene, c) || undefined,
+    }));
+    const { scene, waiting, duel, prev } = letterState(s, v);
+    let reason = explain(s, waiting, scene?.when, prev);
+    if (waiting === 'duel' && duel) reason = challengeLine(s, duel, prev);
+    if (waiting === 'full' && scene) {
+      const choice = scene.choices.find(c => !c.when)!;
+      reason = explain(s, deliveryBlock(s, choice));
+    }
+    return {
+      id: v.pack.id, title: v.pack.title, builtin: !!v.builtin, history, total: v.pack.scenes.length,
+      mood: scene?.mood ?? history.at(-1)?.mood, next: scene?.title, reason, waiting,
+      status: !scene ? 'finished' as const : waiting ? 'waiting' as const : 'ready' as const,
+    };
+  });
 }
 
 export function tiandaoEntries(s: GameState) {
   const entries: { life: number; year: number; title: string; text: string }[] = [];
-  for (const v of s.tiandao?.volumes ?? []) unfold(v, (scene, c, { life, year }) => {
-    // One entry per chosen scene, even if names/years coincide across volumes.
-    const lines = c.effects.flatMap(e => e.kind === 'seed' || e.kind === 'record' ? [e.text] : []);
-    const bond = c.effects.find(e => e.kind === 'bond');
-    if (bond) lines.push('与' + scene.from + '结为' + bond.relation + '。');
-    if (lines.length) entries.push({ life, year, title: '客卷·' + scene.title, text: lines.join('\n') });
+  for (const v of readable(s)) unfold(v, (scene, c, { life, year }) => {
+    const text = memory(scene, c);
+    if (text) entries.push({ life, year, title: (v.builtin ? v.pack.title : '客卷') + '·' + scene.title, text });
   });
   return entries.sort((a, b) => b.year - a.year);
 }
 
 export function tiandaoFriends(s: GameState) {
   const friends = new Map<string, { name: string; relation: string; life: number; year: number }>();
-  for (const v of s.tiandao?.volumes ?? []) unfold(v, (scene, choice, { life, year }: Decision) => {
+  for (const v of readable(s)) unfold(v, (scene, choice, { life, year }: Decision) => {
     for (const effect of choice.effects) if (effect.kind === 'bond') {
-      friends.set(v.pack.id + ':' + scene.from, { name: '客札·' + scene.from, relation: effect.relation, life, year });
+      friends.set(v.pack.id + ':' + scene.from, { name: (v.builtin ? '' : '客札·') + scene.from, relation: effect.relation, life, year });
     }
   });
   return [...friends.values()];

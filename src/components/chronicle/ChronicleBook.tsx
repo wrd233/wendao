@@ -5,7 +5,7 @@ import { worldYear } from '../../engine/chronicle/livesClock';
 import { useWorldStore } from '../../store/worldStore';
 import { InkDialog } from '../modals/InkDialog';
 import { paintFerry, paintSeal } from './ChroniclePainting';
-import { saveLocal, TiandaoCabinet } from './TiandaoCabinet';
+import { saveLocal, TiandaoCabinet, type CabinetHandle } from './TiandaoCabinet';
 import './chronicle.css';
 
 const tabs = { bio: '本世小传', people: '故人谱', objects: '传世物', lands: '山河纪' } as const;
@@ -128,8 +128,10 @@ interface BookProps {
   onStory: () => void;
 }
 
-export default function ChronicleBook({ onClose, onStory, initial = 'book' }: BookProps) {
+export default function ChronicleBook({ onClose, initial = 'book' }: BookProps) {
   const epoch = useWorldStore(s => s.saveEpoch);
+  const cabinet = useRef<CabinetHandle>(null);
+  const stories = useWorldStore(s => s.tiandao);
   const year = useWorldStore(worldYear);
   const life = useWorldStore(s => s.reincarnationCount) + 1;
   const [screen, show] = useState<Screen>(initial);
@@ -138,7 +140,7 @@ export default function ChronicleBook({ onClose, onStory, initial = 'book' }: Bo
   const [print, setPrint] = useState<Biography>();
   // One reading, one snapshot. Background work may continue while a page is
   // being read; it must not replace a scroll already offered for download.
-  const book = useMemo(() => openBook(useWorldStore.getState()), [epoch, year, life]);
+  const book = useMemo(() => openBook(useWorldStore.getState()), [epoch, year, life, stories]);
   const index = book.pages.findIndex(p => p.life === number);
   const at = index < 0 ? book.pages.length - 1 : index;
   const leaf = book.pages[at];
@@ -148,21 +150,36 @@ export default function ChronicleBook({ onClose, onStory, initial = 'book' }: Bo
     const from = previous.current;
     previous.current = screen;
     if (from === screen) return;
-    if (screen !== 'book') view.current?.focus({ preventScroll: true });
-    else view.current?.querySelector<HTMLButtonElement>('[data-book="' + from + '"]')?.focus({ preventScroll: true });
+    // The cabinet takes its own focus, including keyboard paste on arrival.
+    if (screen === 'seal') view.current?.focus({ preventScroll: true });
+    if (screen === 'book') view.current?.querySelector<HTMLButtonElement>('[data-book="' + from + '"]')?.focus({ preventScroll: true });
+  }, [screen]);
+  useLayoutEffect(() => {
+    // Repeated native cancel events need not be cancelable in Chromium.
+    // Consume Escape for inner leaves *before* the dialog is asked to close.
+    if (screen === 'book') return;
+    const dialog = view.current?.closest('dialog');
+    function leafKey(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (screen !== 'tiandao' || !cabinet.current?.back()) show('book');
+    }
+    dialog?.addEventListener('keydown', leafKey);
+    return () => dialog?.removeEventListener('keydown', leafKey);
   }, [screen]);
 
   function turn(n: number) { select(n); choose('bio') }
-  function back() { show('book') }
-  const title = screen === 'seal' ? '长生印' : '长生录';
+  function back() {
+    if (screen === 'tiandao' && cabinet.current?.back()) return;
+    show('book');
+  }
+  const title = screen === 'seal' ? '长生印' : screen === 'tiandao' ? '天机阁' : '长生录';
   return <InkDialog title={title} eyebrow={'天地 · ' + yearLabel(year)}
     sheetId="chronicle:book" wide onClose={screen === 'book' ? onClose : back}>
     <div className="cs-reader" data-screen={screen} ref={view} tabIndex={-1}>
       {screen === 'seal' && print ? <Seal leaf={print} back={back} /> :
-        screen === 'tiandao' ? <>
-          <div className="cs-pane" data-local-scroll><TiandaoCabinet onStory={onStory} /></div>
-          <div className="cs-footer"><button data-book="back" onClick={back}>返回书中</button></div>
-        </> : <>
+        screen === 'tiandao' ? <TiandaoCabinet ref={cabinet} key={epoch} onBack={back} /> : <>
           <nav className="cs-tabs" aria-label="长生录分卷">
             {(Object.keys(tabs) as Tab[]).map(k => <button key={k} data-book={k}
               aria-pressed={k === tab} onClick={() => choose(k)}>{tabs[k]}</button>)}
@@ -170,7 +187,7 @@ export default function ChronicleBook({ onClose, onStory, initial = 'book' }: Bo
           {tab === 'bio' ? <Portrait key={leaf.life} leaf={leaf} /> :
             <Album key={tab} tab={tab} entries={book[tab]} turn={turn} numbers={new Set(book.pages.map(p => p.life))} />}
           <footer className="cs-footer">
-            <button data-book="tiandao" onClick={() => show('tiandao')}>天机</button>
+            <button data-book="tiandao" onClick={() => show('tiandao')}>天机阁</button>
             {tab === 'bio' ? <>
               <div className="cs-pager">
                 <button data-book="prev" disabled={at === 0} onClick={() => turn(book.pages[at - 1].life)}>

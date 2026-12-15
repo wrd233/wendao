@@ -1,0 +1,1502 @@
+{
+  "baseline": "05f7c7cfc89ec0c0bad62118d30414868ed09881",
+  "started": "2026-12-15T15:01:32.231Z",
+  "pairs": 10,
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "builds": {
+    "baseline": {
+      "index": "289fef02a4ea28982c574652f3fae889fca8d60d35ecab4b626abde0a72574ce",
+      "jsCssSha256": "6d143d407c74fb9bbba0aa4dc61edc4d53e2d9900d9728bdeffb00a388d4723d",
+      "jsCount": 84,
+      "max": [
+        "world-rules-BtH_B71M.js",
+        385269
+      ],
+      "above500kB": [],
+      "desktop-new": {
+        "samples": [
+          {
+            "fcp": 32,
+            "seat": 79,
+            "art": 84
+          },
+          {
+            "fcp": 28,
+            "seat": 86,
+            "art": 91
+          },
+          {
+            "fcp": 36,
+            "seat": 81,
+            "art": 87
+          },
+          {
+            "fcp": 24,
+            "seat": 82,
+            "art": 82
+          },
+          {
+            "fcp": 28,
+            "seat": 88,
+            "art": 92
+          },
+          {
+            "fcp": 28,
+            "seat": 89,
+            "art": 96
+          },
+          {
+            "fcp": 24,
+            "seat": 88,
+            "art": 93
+          },
+          {
+            "fcp": 28,
+            "seat": 71,
+            "art": 77
+          },
+          {
+            "fcp": 24,
+            "seat": 72,
+            "art": 77
+          },
+          {
+            "fcp": 24,
+            "seat": 68,
+            "art": 74
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/linen.webp",
+            53534,
+            53534
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/pine.webp",
+            274168,
+            274168
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/assets/index-D4k2tc_q.js",
+            1711,
+            3231
+          ],
+          [
+            "/assets/mount-CPhWvz1k.js",
+            47677,
+            139626
+          ],
+          [
+            "/assets/mount-Du5KqJiu.css",
+            76799,
+            328881
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/world-data-DkkHT6sN.js",
+            89294,
+            243102
+          ],
+          [
+            "/assets/world-rules-BtH_B71M.js",
+            144361,
+            385269
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 14,
+          "js": 352869,
+          "jsRaw": 995939,
+          "css": 76799,
+          "cssRaw": 328881,
+          "art": 549322,
+          "total": 980830,
+          "raw": 1877309
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 32,
+            "max": 36
+          },
+          "seat": {
+            "p50": 81,
+            "p90": 88,
+            "max": 89
+          },
+          "art": {
+            "p50": 84,
+            "p90": 93,
+            "max": 96
+          }
+        }
+      },
+      "desktop-V21": {
+        "samples": [
+          {
+            "fcp": 24,
+            "seat": 84,
+            "art": 89
+          },
+          {
+            "fcp": 36,
+            "seat": 87,
+            "art": 92
+          },
+          {
+            "fcp": 20,
+            "seat": 77,
+            "art": 83
+          },
+          {
+            "fcp": 32,
+            "seat": 88,
+            "art": 96
+          },
+          {
+            "fcp": 32,
+            "seat": 81,
+            "art": 86
+          },
+          {
+            "fcp": 24,
+            "seat": 94,
+            "art": 100
+          },
+          {
+            "fcp": 24,
+            "seat": 77,
+            "art": 82
+          },
+          {
+            "fcp": 28,
+            "seat": 98,
+            "art": 105
+          },
+          {
+            "fcp": 32,
+            "seat": 147,
+            "art": 153
+          },
+          {
+            "fcp": 32,
+            "seat": 76,
+            "art": 80
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cave.webp",
+            24820,
+            24820
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/crane.webp",
+            61916,
+            61916
+          ],
+          [
+            "/art/summit/gear.webp",
+            22448,
+            22448
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/art/summit/tide.webp",
+            206814,
+            206814
+          ],
+          [
+            "/assets/index-D4k2tc_q.js",
+            1711,
+            3231
+          ],
+          [
+            "/assets/mount-CPhWvz1k.js",
+            47677,
+            139626
+          ],
+          [
+            "/assets/mount-Du5KqJiu.css",
+            76799,
+            328881
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/RetreatActions-B-SxmzCE.js",
+            3704,
+            9814
+          ],
+          [
+            "/assets/world-data-DkkHT6sN.js",
+            89294,
+            243102
+          ],
+          [
+            "/assets/world-rules-BtH_B71M.js",
+            144361,
+            385269
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 17,
+          "js": 356573,
+          "jsRaw": 1005753,
+          "css": 76799,
+          "cssRaw": 328881,
+          "art": 537618,
+          "total": 972830,
+          "raw": 1875419
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 32,
+            "max": 36
+          },
+          "seat": {
+            "p50": 84,
+            "p90": 98,
+            "max": 147
+          },
+          "art": {
+            "p50": 89,
+            "p90": 105,
+            "max": 153
+          }
+        }
+      },
+      "phone-new": {
+        "samples": [
+          {
+            "fcp": 20,
+            "seat": 77,
+            "art": 77
+          },
+          {
+            "fcp": 32,
+            "seat": 81,
+            "art": 86
+          },
+          {
+            "fcp": 24,
+            "seat": 78,
+            "art": 79
+          },
+          {
+            "fcp": 20,
+            "seat": 78,
+            "art": 78
+          },
+          {
+            "fcp": 28,
+            "seat": 82,
+            "art": 82
+          },
+          {
+            "fcp": 24,
+            "seat": 83,
+            "art": 83
+          },
+          {
+            "fcp": 32,
+            "seat": 73,
+            "art": 79
+          },
+          {
+            "fcp": 28,
+            "seat": 83,
+            "art": 83
+          },
+          {
+            "fcp": 32,
+            "seat": 71,
+            "art": 71
+          },
+          {
+            "fcp": 28,
+            "seat": 71,
+            "art": 77
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/linen.webp",
+            53534,
+            53534
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/pine-portrait.webp",
+            88000,
+            88000
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/assets/index-D4k2tc_q.js",
+            1711,
+            3231
+          ],
+          [
+            "/assets/mount-CPhWvz1k.js",
+            47677,
+            139626
+          ],
+          [
+            "/assets/mount-Du5KqJiu.css",
+            76799,
+            328881
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/world-data-DkkHT6sN.js",
+            89294,
+            243102
+          ],
+          [
+            "/assets/world-rules-BtH_B71M.js",
+            144361,
+            385269
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 14,
+          "js": 352869,
+          "jsRaw": 995939,
+          "css": 76799,
+          "cssRaw": 328881,
+          "art": 363154,
+          "total": 794662,
+          "raw": 1691141
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 32,
+            "max": 32
+          },
+          "seat": {
+            "p50": 78,
+            "p90": 83,
+            "max": 83
+          },
+          "art": {
+            "p50": 79,
+            "p90": 83,
+            "max": 86
+          }
+        }
+      },
+      "phone-V21": {
+        "samples": [
+          {
+            "fcp": 28,
+            "seat": 93,
+            "art": 98
+          },
+          {
+            "fcp": 28,
+            "seat": 71,
+            "art": 77
+          },
+          {
+            "fcp": 36,
+            "seat": 79,
+            "art": 83
+          },
+          {
+            "fcp": 32,
+            "seat": 77,
+            "art": 82
+          },
+          {
+            "fcp": 36,
+            "seat": 77,
+            "art": 82
+          },
+          {
+            "fcp": 20,
+            "seat": 76,
+            "art": 82
+          },
+          {
+            "fcp": 32,
+            "seat": 74,
+            "art": 80
+          },
+          {
+            "fcp": 24,
+            "seat": 74,
+            "art": 78
+          },
+          {
+            "fcp": 28,
+            "seat": 75,
+            "art": 80
+          },
+          {
+            "fcp": 28,
+            "seat": 71,
+            "art": 77
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cave.webp",
+            24820,
+            24820
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/crane.webp",
+            61916,
+            61916
+          ],
+          [
+            "/art/summit/gear.webp",
+            22448,
+            22448
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/art/summit/tide.webp",
+            206814,
+            206814
+          ],
+          [
+            "/assets/index-D4k2tc_q.js",
+            1711,
+            3231
+          ],
+          [
+            "/assets/mount-CPhWvz1k.js",
+            47677,
+            139626
+          ],
+          [
+            "/assets/mount-Du5KqJiu.css",
+            76799,
+            328881
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/RetreatActions-B-SxmzCE.js",
+            3704,
+            9814
+          ],
+          [
+            "/assets/world-data-DkkHT6sN.js",
+            89294,
+            243102
+          ],
+          [
+            "/assets/world-rules-BtH_B71M.js",
+            144361,
+            385269
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 17,
+          "js": 356573,
+          "jsRaw": 1005753,
+          "css": 76799,
+          "cssRaw": 328881,
+          "art": 537618,
+          "total": 972830,
+          "raw": 1875419
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 36,
+            "max": 36
+          },
+          "seat": {
+            "p50": 75,
+            "p90": 79,
+            "max": 93
+          },
+          "art": {
+            "p50": 80,
+            "p90": 83,
+            "max": 98
+          }
+        }
+      }
+    },
+    "candidate": {
+      "index": "1aac9b7d20c2f4e45d02d12b44cf1b8db022fb3109a064347bee0998f1a9ebcd",
+      "jsCssSha256": "933021063391dd424b9ef678a5bb670b08eb5b90f80f28507142280be27b7674",
+      "jsCount": 90,
+      "max": [
+        "world-rules-Bpr1-D5C.js",
+        384266
+      ],
+      "above500kB": [],
+      "desktop-new": {
+        "samples": [
+          {
+            "fcp": 36,
+            "seat": 85,
+            "art": 91
+          },
+          {
+            "fcp": 32,
+            "seat": 75,
+            "art": 81
+          },
+          {
+            "fcp": 24,
+            "seat": 87,
+            "art": 92
+          },
+          {
+            "fcp": 20,
+            "seat": 86,
+            "art": 86
+          },
+          {
+            "fcp": 32,
+            "seat": 75,
+            "art": 81
+          },
+          {
+            "fcp": 20,
+            "seat": 90,
+            "art": 95
+          },
+          {
+            "fcp": 28,
+            "seat": 102,
+            "art": 102
+          },
+          {
+            "fcp": 28,
+            "seat": 69,
+            "art": 75
+          },
+          {
+            "fcp": 24,
+            "seat": 81,
+            "art": 87
+          },
+          {
+            "fcp": 48,
+            "seat": 108,
+            "art": 115
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/linen.webp",
+            53534,
+            53534
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/pine.webp",
+            274168,
+            274168
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/assets/index-Dda7ZWa5.js",
+            1710,
+            3231
+          ],
+          [
+            "/assets/mount-dUyC6MBB.css",
+            76697,
+            328415
+          ],
+          [
+            "/assets/mount-DxBBy9N_.js",
+            47942,
+            140302
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/world-data-B-Ofy_sy.js",
+            89296,
+            243102
+          ],
+          [
+            "/assets/world-rules-Bpr1-D5C.js",
+            144142,
+            384266
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 14,
+          "js": 352916,
+          "jsRaw": 995612,
+          "css": 76697,
+          "cssRaw": 328415,
+          "art": 549322,
+          "total": 980775,
+          "raw": 1876516
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 36,
+            "max": 48
+          },
+          "seat": {
+            "p50": 85,
+            "p90": 102,
+            "max": 108
+          },
+          "art": {
+            "p50": 87,
+            "p90": 102,
+            "max": 115
+          }
+        }
+      },
+      "desktop-V21": {
+        "samples": [
+          {
+            "fcp": 28,
+            "seat": 80,
+            "art": 85
+          },
+          {
+            "fcp": 24,
+            "seat": 73,
+            "art": 78
+          },
+          {
+            "fcp": 20,
+            "seat": 78,
+            "art": 84
+          },
+          {
+            "fcp": 28,
+            "seat": 84,
+            "art": 89
+          },
+          {
+            "fcp": 28,
+            "seat": 103,
+            "art": 109
+          },
+          {
+            "fcp": 24,
+            "seat": 83,
+            "art": 88
+          },
+          {
+            "fcp": 32,
+            "seat": 83,
+            "art": 90
+          },
+          {
+            "fcp": 28,
+            "seat": 81,
+            "art": 85
+          },
+          {
+            "fcp": 36,
+            "seat": 96,
+            "art": 102
+          },
+          {
+            "fcp": 32,
+            "seat": 75,
+            "art": 82
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cave.webp",
+            24820,
+            24820
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/crane.webp",
+            61916,
+            61916
+          ],
+          [
+            "/art/summit/gear.webp",
+            22448,
+            22448
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/art/summit/tide.webp",
+            206814,
+            206814
+          ],
+          [
+            "/assets/index-Dda7ZWa5.js",
+            1710,
+            3231
+          ],
+          [
+            "/assets/mount-dUyC6MBB.css",
+            76697,
+            328415
+          ],
+          [
+            "/assets/mount-DxBBy9N_.js",
+            47942,
+            140302
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/RetreatActions-Ej_Tbhnd.js",
+            3704,
+            9814
+          ],
+          [
+            "/assets/world-data-B-Ofy_sy.js",
+            89296,
+            243102
+          ],
+          [
+            "/assets/world-rules-Bpr1-D5C.js",
+            144142,
+            384266
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 17,
+          "js": 356620,
+          "jsRaw": 1005426,
+          "css": 76697,
+          "cssRaw": 328415,
+          "art": 537618,
+          "total": 972775,
+          "raw": 1874626
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 32,
+            "max": 36
+          },
+          "seat": {
+            "p50": 81,
+            "p90": 96,
+            "max": 103
+          },
+          "art": {
+            "p50": 85,
+            "p90": 102,
+            "max": 109
+          }
+        }
+      },
+      "phone-new": {
+        "samples": [
+          {
+            "fcp": 28,
+            "seat": 90,
+            "art": 95
+          },
+          {
+            "fcp": 32,
+            "seat": 73,
+            "art": 78
+          },
+          {
+            "fcp": 28,
+            "seat": 84,
+            "art": 85
+          },
+          {
+            "fcp": 24,
+            "seat": 79,
+            "art": 79
+          },
+          {
+            "fcp": 32,
+            "seat": 77,
+            "art": 82
+          },
+          {
+            "fcp": 32,
+            "seat": 73,
+            "art": 73
+          },
+          {
+            "fcp": 28,
+            "seat": 75,
+            "art": 79
+          },
+          {
+            "fcp": 20,
+            "seat": 73,
+            "art": 73
+          },
+          {
+            "fcp": 32,
+            "seat": 71,
+            "art": 71
+          },
+          {
+            "fcp": 28,
+            "seat": 70,
+            "art": 75
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/linen.webp",
+            53534,
+            53534
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/pine-portrait.webp",
+            88000,
+            88000
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/assets/index-Dda7ZWa5.js",
+            1710,
+            3231
+          ],
+          [
+            "/assets/mount-dUyC6MBB.css",
+            76697,
+            328415
+          ],
+          [
+            "/assets/mount-DxBBy9N_.js",
+            47942,
+            140302
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/world-data-B-Ofy_sy.js",
+            89296,
+            243102
+          ],
+          [
+            "/assets/world-rules-Bpr1-D5C.js",
+            144142,
+            384266
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 14,
+          "js": 352916,
+          "jsRaw": 995612,
+          "css": 76697,
+          "cssRaw": 328415,
+          "art": 363154,
+          "total": 794607,
+          "raw": 1690348
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 28,
+            "p90": 32,
+            "max": 32
+          },
+          "seat": {
+            "p50": 73,
+            "p90": 84,
+            "max": 90
+          },
+          "art": {
+            "p50": 78,
+            "p90": 85,
+            "max": 95
+          }
+        }
+      },
+      "phone-V21": {
+        "samples": [
+          {
+            "fcp": 20,
+            "seat": 82,
+            "art": 87
+          },
+          {
+            "fcp": 20,
+            "seat": 74,
+            "art": 79
+          },
+          {
+            "fcp": 32,
+            "seat": 84,
+            "art": 89
+          },
+          {
+            "fcp": 28,
+            "seat": 88,
+            "art": 93
+          },
+          {
+            "fcp": 32,
+            "seat": 84,
+            "art": 89
+          },
+          {
+            "fcp": 16,
+            "seat": 72,
+            "art": 72
+          },
+          {
+            "fcp": 32,
+            "seat": 76,
+            "art": 80
+          },
+          {
+            "fcp": 24,
+            "seat": 87,
+            "art": 92
+          },
+          {
+            "fcp": 28,
+            "seat": 75,
+            "art": 80
+          },
+          {
+            "fcp": 20,
+            "seat": 71,
+            "art": 75
+          }
+        ],
+        "requests": [
+          [
+            "/",
+            1422,
+            2749
+          ],
+          [
+            "/art/summit/cave.webp",
+            24820,
+            24820
+          ],
+          [
+            "/art/summit/cloud.webp",
+            37850,
+            37850
+          ],
+          [
+            "/art/summit/combat.webp",
+            18828,
+            18828
+          ],
+          [
+            "/art/summit/crane.webp",
+            61916,
+            61916
+          ],
+          [
+            "/art/summit/gear.webp",
+            22448,
+            22448
+          ],
+          [
+            "/art/summit/meridian.webp",
+            14872,
+            14872
+          ],
+          [
+            "/art/summit/stone.webp",
+            150070,
+            150070
+          ],
+          [
+            "/art/summit/tide.webp",
+            206814,
+            206814
+          ],
+          [
+            "/assets/index-Dda7ZWa5.js",
+            1710,
+            3231
+          ],
+          [
+            "/assets/mount-dUyC6MBB.css",
+            76697,
+            328415
+          ],
+          [
+            "/assets/mount-DxBBy9N_.js",
+            47942,
+            140302
+          ],
+          [
+            "/assets/react-vendor-AOAJSjhS.js",
+            69826,
+            224711
+          ],
+          [
+            "/assets/RetreatActions-Ej_Tbhnd.js",
+            3704,
+            9814
+          ],
+          [
+            "/assets/world-data-B-Ofy_sy.js",
+            89296,
+            243102
+          ],
+          [
+            "/assets/world-rules-Bpr1-D5C.js",
+            144142,
+            384266
+          ],
+          [
+            "/favicon.svg",
+            418,
+            418
+          ]
+        ],
+        "bytes": {
+          "count": 17,
+          "js": 356620,
+          "jsRaw": 1005426,
+          "css": 76697,
+          "cssRaw": 328415,
+          "art": 537618,
+          "total": 972775,
+          "raw": 1874626
+        },
+        "metrics": {
+          "fcp": {
+            "p50": 24,
+            "p90": 32,
+            "max": 32
+          },
+          "seat": {
+            "p50": 76,
+            "p90": 87,
+            "max": 88
+          },
+          "art": {
+            "p50": 80,
+            "p90": 92,
+            "max": 93
+          }
+        }
+      }
+    }
+  },
+  "checks": [
+    {
+      "profile": "desktop",
+      "id": "night-ferry",
+      "cabinet": [],
+      "selected": [
+        "/assets/night-ferry-ejQLD4O8.js"
+      ],
+      "cancelled": true
+    },
+    {
+      "profile": "desktop",
+      "id": "pine-furnace",
+      "cabinet": [],
+      "selected": [
+        "/assets/pine-furnace-CrZBw31v.js"
+      ],
+      "cancelled": true
+    },
+    {
+      "profile": "desktop",
+      "id": "second-lamp",
+      "cabinet": [],
+      "selected": [
+        "/assets/second-lamp-DBVXvnl7.js"
+      ],
+      "cancelled": true
+    },
+    {
+      "profile": "phone",
+      "id": "night-ferry",
+      "cabinet": [],
+      "selected": [
+        "/assets/night-ferry-ejQLD4O8.js"
+      ],
+      "cancelled": true
+    },
+    {
+      "profile": "phone",
+      "id": "pine-furnace",
+      "cabinet": [],
+      "selected": [
+        "/assets/pine-furnace-CrZBw31v.js"
+      ],
+      "cancelled": true
+    },
+    {
+      "profile": "phone",
+      "id": "second-lamp",
+      "cabinet": [],
+      "selected": [
+        "/assets/second-lamp-DBVXvnl7.js"
+      ],
+      "cancelled": true
+    }
+  ],
+  "errors": [],
+  "inputs": {
+    "package.json": "676ee8e4423cb7c817b77434252f23e35b871801cb8c3551e4b0b15064fa954d",
+    "package-lock.json": "c5d86727cce58aff733aaba71ad9e168801453d8fd072d0e0eb3dfeae98df9be",
+    "vite.config.ts": "063b998d9aafef3f84a981ab80d592078b2a237c89e2a6b660b0c07f9c60b3c3"
+  },
+  "chromium": "159.0.8154.59",
+  "lamp": [
+    {
+      "profile": "desktop",
+      "old": {
+        "baseline": {
+          "lit": true,
+          "count": 14,
+          "total": 980830
+        },
+        "candidate": {
+          "lit": true,
+          "count": 14,
+          "total": 980775
+        }
+      },
+      "returning": {
+        "extra": [
+          [
+            "/assets/tiandaoLens-DMIodfbU.js",
+            5955,
+            11819
+          ]
+        ],
+        "start": 77,
+        "seat": 70,
+        "beforeYear": false,
+        "afterYear": true
+      },
+      "reload": {
+        "lit": true,
+        "unchanged": true
+      },
+      "failedImport": {
+        "lit": false,
+        "restoredAfterReload": true,
+        "unchanged": true
+      }
+    },
+    {
+      "profile": "phone",
+      "old": {
+        "baseline": {
+          "lit": true,
+          "count": 14,
+          "total": 794662
+        },
+        "candidate": {
+          "lit": true,
+          "count": 14,
+          "total": 794607
+        }
+      },
+      "returning": {
+        "extra": [
+          [
+            "/assets/tiandaoLens-DMIodfbU.js",
+            5955,
+            11819
+          ]
+        ],
+        "start": 77,
+        "seat": 72,
+        "beforeYear": false,
+        "afterYear": true
+      },
+      "reload": {
+        "lit": true,
+        "unchanged": true
+      },
+      "failedImport": {
+        "lit": false,
+        "restoredAfterReload": true,
+        "unchanged": true
+      }
+    }
+  ],
+  "graph": {
+    "matchedJS": 90,
+    "matchedCSS": 17,
+    "cold": [
+      "engine/chronicle/livesClock.ts",
+      "engine/chronicle/livesCarry.ts",
+      "engine/chronicle/livesRead.ts",
+      "engine/chronicle/tiandaoLegacy.ts",
+      "components/chronicle/StoryLamp.ts"
+    ],
+    "deferred": [
+      "components/chronicle/StoryFarewell.tsx",
+      "engine/chronicle/livesScenes.ts",
+      "engine/chronicle/lives.ts",
+      "engine/chronicle/chronology.ts",
+      "components/chronicle/StoryRite.tsx",
+      "components/chronicle/StoryGifts.tsx",
+      "components/chronicle/StoryFigure.tsx",
+      "components/chronicle/StoryHub.tsx",
+      "engine/chronicle/tiandaoGuard.ts",
+      "engine/chronicle/tiandaoExport.ts",
+      "engine/chronicle/tiandaoProtocol.ts",
+      "components/chronicle/TiandaoVignette.tsx",
+      "components/chronicle/TiandaoTheatre.tsx",
+      "engine/chronicle/tiandaoSchema.ts",
+      "engine/chronicle/tiandaoLens.ts",
+      "engine/chronicle/biography.ts",
+      "engine/chronicle/seal.ts",
+      "components/chronicle/ChroniclePainting.ts",
+      "components/chronicle/tiandaoIntake.ts",
+      "data/tiandaoArcs/index.ts",
+      "components/chronicle/TiandaoShelf.tsx",
+      "components/chronicle/TiandaoCabinet.tsx",
+      "components/chronicle/ChronicleBook.tsx",
+      "data/tiandaoArcs/night-ferry.json?raw",
+      "data/tiandaoArcs/pine-furnace.json?raw",
+      "data/tiandaoArcs/second-lamp.json?raw"
+    ],
+    "arcs": {
+      "night-ferry": "/assets/night-ferry-ejQLD4O8.js",
+      "pine-furnace": "/assets/pine-furnace-CrZBw31v.js",
+      "second-lamp": "/assets/second-lamp-DBVXvnl7.js"
+    },
+    "firstLines": {
+      "night-ferry": 6,
+      "pine-furnace": 5,
+      "second-lamp": 6
+    }
+  },
+  "ended": "2026-12-15T15:03:05.409Z"
+}

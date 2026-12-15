@@ -4,11 +4,21 @@ import { TECHNIQUE_MASTERY_RANKS } from '../../data/gearDepth';
 import type { GameState } from '../../types/game';
 import { equipmentPatch } from '../gearSetEngine';
 import { canGive, gardenOf, keepsake, leafOf, signed, validFarewell } from './livesCarry';
-import { livesOf, studentReady, visitors, worldYear } from './livesClock';
+import { canReceiveVisitors, livesOf, studentReady, worldYear } from './livesClock';
 import { arriving, scenes, studentOf } from './livesScenes';
-import type { Farewell, LifeLeaf, LivesAction, Pupil } from './livesTypes';
+import type { Farewell, LifeLeaf, LivesAction, Persona, Pupil } from './livesTypes';
 
 export type * from './livesTypes';
+
+function visitors(s: GameState) {
+  const names: Persona[] = [];
+  if (!s.pendingDestinyChoices.length) {
+    if (canReceiveVisitors(s)) names.push('qingxuan');
+    if (s.realmIndex >= 3 && (s.bestTowerWave >= 15 || s.realmIndex >= 5)) names.push('asheng');
+    if (s.realmIndex >= 4 && (s.alchemyBrewCount > 0 || s.realmIndex >= 6)) names.push('zhiyao');
+  }
+  return names.filter((persona) => !s.lives?.students.some(p => p.persona === persona));
+}
 
 export function readLives(s: GameState) {
   const year = worldYear(s);

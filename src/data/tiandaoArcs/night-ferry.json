@@ -1,0 +1,265 @@
+{
+  "format": "TiandaoArcPack",
+  "version": 2,
+  "id": "night-ferry",
+  "title": "夜渡旧债",
+  "scenes": [
+    {
+      "id": "empty",
+      "title": "十张船票",
+      "from": "柳听潮",
+      "mood": "rain",
+      "body": "雨脚密，鬼市散得早。柳听潮掀开船篷，十个空座，座上各压着一张船票。\n「一人包了我的船，偏不许我渡人。你说，这叫什么买卖？」\n船尾那顶斗笠动了动。有人把灯捻亮了一分。",
+      "choices": [
+        {
+          "id": "ask",
+          "label": "问一句船钱",
+          "hint": "掌篙的也付了么？",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "夜渡雨急。问到第十一个人的船钱，柳听潮愣住了。"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "inspect",
+          "label": "迎灯照纸",
+          "hint": "票上可有水痕？",
+          "when": {
+            "ghostInspected": true
+          },
+          "effects": [
+            {
+              "kind": "record",
+              "text": "照过鬼市的蒙尘物，再照船票。十道水痕，恰好能接成一圈。"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "recognise",
+          "label": "向旧客让座",
+          "hint": "斗笠下可是旧相识？",
+          "when": {
+            "ghostGrudge": true
+          },
+          "effects": [
+            {
+              "kind": "seed",
+              "key": "old-voice",
+              "text": "鬼市以威压截拍，结过一场怨。今夜隔着雨帘，又听见那人清嗓子。"
+            }
+          ],
+          "next": "hat"
+        }
+      ]
+    },
+    {
+      "id": "hat",
+      "title": "檐下半尺",
+      "from": "夜渡旧客",
+      "mood": "mist",
+      "when": {
+        "seed": "old-voice"
+      },
+      "body": "「那天我把价写好了。你一来，那张纸连拆也没拆。」\n斗笠下伸出一只手，把你让的那张船票按回长凳。\n「今夜换你在外头站一站。」\n雨又斜过来。那人往里挤了挤，给你腾出半尺干处。",
+      "choices": [
+        {
+          "id": "listen",
+          "label": "听完这口价",
+          "hint": "念完了，再赔那一礼。",
+          "effects": [
+            {
+              "kind": "bond",
+              "relation": "同行"
+            },
+            {
+              "kind": "record",
+              "text": "旧客报了价，我赔了礼。两个人撑一柄伞，谁也没再提那件宝物。"
+            }
+          ],
+          "next": "paper"
+        },
+        {
+          "id": "stand",
+          "label": "站在雨里听",
+          "hint": "借灯一照，问问那些空座。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "鬼市的旧怨还在。问起渡船，客人倒肯把灯举过来。"
+            }
+          ],
+          "next": "paper"
+        }
+      ]
+    },
+    {
+      "id": "paper",
+      "title": "票背",
+      "from": "包船客",
+      "mood": "lantern",
+      "body": "票背拼成一把旧伞，一瓣一个名字。\n「大水那年，柳听潮把我们十个捞上船。今夜凑了船钱，请他也坐一回。」\n柳听潮没松篙：「江心三股逆流，谁替我撑？」\n岸上，陆青松用剑鞘敲了三下石阶。",
+      "choices": [
+        {
+          "id": "row",
+          "label": "替他掌篙",
+          "hint": "你指水路，我慢些撑。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "柳听潮说了半天水路，才肯把篙松开。掌心里一道深槽。"
+            }
+          ],
+          "next": "seat"
+        },
+        {
+          "id": "challenge",
+          "label": "接试剑帖",
+          "hint": "拿他的三剑试一试水。",
+          "effects": [
+            {
+              "kind": "challenge",
+              "target": "arena",
+              "id": "lu_qingsong"
+            },
+            {
+              "kind": "record",
+              "text": "听松小剑客愿以三剑演江流，约我上台。"
+            }
+          ],
+          "next": "water"
+        },
+        {
+          "id": "next-life",
+          "label": "来世再渡",
+          "hint": "把这一程写进伞柄里。",
+          "effects": [
+            {
+              "kind": "seed",
+              "key": "fare",
+              "text": "把一程船约写进伞柄，约好换一世再来。"
+            }
+          ],
+          "next": "handle"
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "title": "头一回坐船",
+      "from": "柳听潮",
+      "mood": "mist",
+      "body": "左一点。再左一点。到了江心，他忽然没了声。\n对岸鬼市的檐下挂着一排鱼灯。搭船的孩子年年指给他看，他每回都说看见了。\n「原来鱼是倒着游的。」",
+      "choices": [
+        {
+          "id": "tea",
+          "label": "邀他吃茶",
+          "hint": "茶凉也无妨，等他看够了。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "柳听潮头一回坐自己的船。江心吃茶，盏里也有两尾倒游的鱼。"
+            },
+            {
+              "kind": "bond",
+              "relation": "茶友"
+            }
+          ]
+        },
+        {
+          "id": "drift",
+          "label": "收篙片刻",
+          "hint": "这一段顺水，谁都不必说话。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "顺流漂过鬼市。两岸灯尽，柳听潮还朝着黑漆漆的水面笑。"
+            },
+            {
+              "kind": "spirit",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "title": "第四剑",
+      "from": "陆青松",
+      "mood": "blade",
+      "body": "论道台上，陆青松认了输。下台来，拿剑鞘在积水里引了三道波纹。\n「江心这三股，你都过得去。且猜第四剑从哪儿来？」\n他转过剑鞘，递给柳听潮。倒影里又一道水纹，从岸边追了上来。",
+      "choices": [
+        {
+          "id": "return",
+          "label": "回身迎浪",
+          "hint": "第四道是自家船尾的水。",
+          "effects": [
+            {
+              "kind": "titleNote",
+              "text": "夜渡回澜客"
+            },
+            {
+              "kind": "record",
+              "text": "论道胜陆青松，夜渡却向柳听潮讨教。篙入水，才晓得这一剑是自己送来的。"
+            }
+          ]
+        },
+        {
+          "id": "together",
+          "label": "请他撑回程",
+          "hint": "咱俩换着撑。让他坐个来回。",
+          "effects": [
+            {
+              "kind": "bond",
+              "relation": "同行"
+            },
+            {
+              "kind": "record",
+              "text": "我与陆青松轮换着掌篙。柳听潮在篷里睡熟，船到两回岸，都没舍得喊他。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "handle",
+      "title": "伞柄里的人",
+      "from": "渡口新客",
+      "mood": "snow",
+      "when": {
+        "afterLives": 1,
+        "afterYears": 61,
+        "seed": "fare"
+      },
+      "body": "渡口换过几班人。檐下还垂着那副伞骨。伞柄里，旧约旁边添了一行小字。\n「你往后若来，替我坐一回。我试过了，两只手一闲，竟不知该往哪儿搁。」\n下面画了两只手，一只放在膝上，一只浸在江心。",
+      "choices": [
+        {
+          "id": "touch",
+          "label": "伸手入江",
+          "hint": "照着画，替他坐到对岸。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "隔世赴柳听潮的船约。手浸到江心，忍不住又捞了一把月亮。"
+            }
+          ]
+        },
+        {
+          "id": "invite",
+          "label": "请船家坐下",
+          "hint": "我撑这一程。你把手搁在膝上试试。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "隔世替新人掌篙。船家把手往膝上一放，笑道，原来可以这样坐。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "format": "TiandaoArcPack",
+  "version": 2,
+  "id": "guest-pine",
+  "title": "旧伞未还",
+  "scenes": [
+    {
+      "id": "handle",
+      "title": "伞柄上的松针",
+      "from": "采药翁",
+      "mood": "snow",
+      "when": {
+        "ghostGrudge": true,
+        "gatheringFavor": {
+          "merchant": "herbalist",
+          "min": 1
+        }
+      },
+      "body": "那夜截拍，众人都往船头挤。唯独一把伞，斜过来护着我的药篓。\n撑伞人不肯留名。我在伞柄里，抖出两根青松针。",
+      "choices": [
+        {
+          "id": "seek",
+          "label": "去问陆青松",
+          "hint": "借论道的机会，问他一声。",
+          "effects": [
+            {
+              "kind": "challenge",
+              "target": "arena",
+              "id": "lu_qingsong"
+            }
+          ],
+          "next": "closer"
+        },
+        {
+          "id": "mend",
+          "label": "补好伞面",
+          "hint": "下回下雨，先替旁人撑着。",
+          "effects": [
+            {
+              "kind": "record",
+              "text": "补伞的青线绕了十二圈。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "closer",
+      "title": "竹篓下的剑",
+      "from": "陆青松",
+      "mood": "blade",
+      "body": "「你赢了。我说实话。」\n他把剑塞进药篓，严丝合缝。\n「那日下船，实在腾不出手。是我借他的篓，不是他借我的伞。」",
+      "choices": [
+        {
+          "id": "offer",
+          "label": "下回同船",
+          "hint": "我也有只药篓。",
+          "effects": [
+            {
+              "kind": "stones",
+              "count": 6
+            },
+            {
+              "kind": "record",
+              "text": "陆青松的剑在篓里，剑穗系在篓外。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

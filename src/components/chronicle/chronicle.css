@@ -77,14 +77,14 @@
 }
 .cs-reader [data-local-scroll] { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#8b8f79 #101f2344; }
 .cs-reader [data-local-scroll]:focus-visible { outline:1px solid var(--cs-jade); outline-offset:-1px; }
-.cs-essay, .cs-album, .cs-cabinet { overflow-wrap:anywhere; text-wrap:pretty; line-break:strict; }
+.cs-essay, .cs-album { overflow-wrap:anywhere; text-wrap:pretty; line-break:strict; }
 .cs-essay {
   padding:.6rem 1.35rem 1rem clamp(1rem,3vw,2.6rem);
   font-size:1.11rem; line-height:2; letter-spacing:.06em;
 }
 .cs-essay header { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; border-bottom:1px solid var(--cs-edge); padding-bottom:.8rem; }
-.cs-essay h3, .cs-album h3, .cs-cabinet h3 { font:550 1.5rem/1.5 var(--cs-script); color:var(--cs-gold); letter-spacing:.14em; }
-.cs-essay header span, .cs-album small, .cs-note { color:var(--cs-faint); font-size:.9rem; font-weight:400; }
+.cs-essay h3, .cs-album h3 { font:550 1.5rem/1.5 var(--cs-script); color:var(--cs-gold); letter-spacing:.14em; }
+.cs-essay header span, .cs-album small { color:var(--cs-faint); font-size:.9rem; font-weight:400; }
 .cs-essay p { margin-top:1rem; }
 .cs-reader aside { color:var(--cs-jade); margin-top:1rem; font-size:1rem; letter-spacing:.04em;
   border-left:2px solid #77ad9d6e; padding-left:.9rem; line-height:1.84; }
@@ -95,15 +95,15 @@
 }
 .cs-pager { display:flex; gap:1rem; }
 .cs-pager button { white-space:nowrap; }
-.cs-reader .cs-primary,.cs-tools button {
+.cs-reader .cs-primary {
   border:1px solid #ccad70b5; padding-inline:1.5rem;
   border-radius:.28rem; color:var(--cs-gold);
 }
 .cs-reader .cs-primary { background:linear-gradient(135deg,#caaa5e23,#b1925320); }
 .cs-reader .cs-primary:hover:not(:disabled) { border-color:var(--cs-gold); background-color:#daba6c38; }
-.cs-album,.cs-cabinet { margin:.3rem auto 1rem; width:min(90%,42rem); }
+.cs-album { margin:.3rem auto 1rem; width:min(90%,42rem); }
 .cs-album article { display:grid; grid-template-columns:minmax(4.75rem,20%) minmax(0,1fr); gap:1.5rem; margin:0; padding:1.1rem 0; }
-.cs-album article + article,.cs-shelf li { border-top:1px solid var(--cs-edge); }
+.cs-album article + article { border-top:1px solid var(--cs-edge); }
 .cs-album .cs-from {
   display:flex; align-items:flex-end; flex-direction:column; padding-right:1.25rem;
   border-right:1px solid var(--cs-edge); color:var(--cs-faint); font-size:.91rem;
@@ -115,19 +115,6 @@
 .cs-album p { margin-top:.32rem; white-space:pre-line; }
 .cs-album .cs-blank { color:var(--cs-faint); margin:16% auto; text-align:center; }
 .cs-album h3 { font-size:1.27rem; }
-.cs-shelf { margin-top:1.25rem; }
-.cs-shelf li,.cs-reader .cs-letter {
-  display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.65rem 0;
-}
-.cs-shelf small { color:var(--cs-faint); white-space:nowrap; }
-.cs-reader .cs-letter { width:100%; margin-top:1rem; border:1px solid var(--cs-edge); padding:.8rem 1rem; color:#edc789; }
-.cs-letter span { text-align:left; overflow-wrap:anywhere; max-width:74%; }
-.cs-cabinet { padding:1.3rem 0; max-width:34rem; }
-.cs-cabinet > p { margin-top:.65rem; }
-.cs-cabinet .cs-notice { color:var(--cs-jade); }
-.cs-cabinet [role="alert"] { color:#ffc4ae; }
-.cs-cabinet .cs-tools { display:flex; gap:1rem; margin-top:1.35rem; }
-.cs-tools button { flex:1; padding-inline:.5rem; }
 .cs-preview { text-align:center; padding:.75rem; background:#070e1266; }
 .cs-reader .cs-print { height:100%; width:auto; padding:0; margin:auto; cursor:zoom-in; display:block; }
 .cs-print img { height:100%; max-width:100%; margin:auto; object-fit:contain; }
@@ -135,7 +122,7 @@
 .cs-print[data-enlarged="true"] img { width:100%; height:auto; }
 .cs-preview .cs-print { max-width:100%; overflow:hidden; }
 @media (prefers-reduced-motion:no-preference) {
-  .cs-portrait, .cs-album, .cs-cabinet, .cs-print { animation:cs-gather .26s ease-out; }
+  .cs-portrait, .cs-album, .cs-print { animation:cs-gather .26s ease-out; }
   @keyframes cs-gather { from { opacity:.25; transform:translateY(.2rem) } }
 }
 @media (max-width:44rem) {
@@ -194,8 +181,4 @@
   .cs-album article { display:block; padding-block:.8rem; }
   .cs-album .cs-from { flex-flow:row wrap; align-items:center; border-right:none; gap:0 .6rem; }
   .cs-from span { text-align:left; }
-  .cs-cabinet .cs-tools { gap:8px; flex-wrap:wrap; }
-  .cs-tools button { flex:1 0 4.75em; }
-  .cs-reader .cs-letter,.cs-shelf li { flex-wrap:wrap; gap:.4rem; }
-  .cs-letter span { max-width:100%; }
 }
