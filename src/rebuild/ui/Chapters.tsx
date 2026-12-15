@@ -191,7 +191,7 @@ function Book({ reading }: { reading: Reading }) {
         gift.canLend ? <Action name="loan" disabled={locked}>借给清玄</Action> : null}
       {gift.canChoose && (reading.personalGift
         ? <Action name="gift-now" primary disabled={locked}>预览赠剑</Action>
-        : <Action name="mirror" primary>照因果镜</Action>)}
+        : <Action name="nav-mirror" primary>照因果镜</Action>)}
       <Action name="source">查来历</Action>
       {settled && <Action name="home" primary>归山</Action>}
     </Acts>

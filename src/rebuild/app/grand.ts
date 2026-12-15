@@ -9,6 +9,8 @@ import type { Activities, ActivitiesAction } from './activities'
 import type { ClockState } from './clock'
 import type { ClockField, FieldAction } from './clockField'
 import type { Voyage, VoyageAction } from './voyage'
+import type { ArenaLedger, ArenaAction } from './g20-arena'
+import type { ForgeState, ForgeAction } from './g20-forge'
 
 export type Start = 'fresh' | 'lujin' | 'legacy'
 export type Grand = {
@@ -23,12 +25,14 @@ export type Grand = {
   personal: Personal
   activities: Activities
   voyage: Voyage
+  arena?: ArenaLedger
+  forge?: ForgeState
   evening: Game
   summary: string
   latest: string
 }
 
-export type Move = Order | ActivitiesAction | FieldAction | VoyageAction
+export type Move = Order | ActivitiesAction | FieldAction | VoyageAction | ArenaAction | ForgeAction
   | { kind: 'personal'; action: PersonalAction }
   | { kind: 'theme'; theme: Grand['theme'] }
   | { kind: 'advance'; ms: number }
@@ -51,6 +55,9 @@ export type GrandState = {
 }
 
 export { GrandDesk, openGrand } from './grandSession'
-export { grandWorld, initialGrand, grandOrder, grandDomain, inspectGrand, readGrandBook } from './grandCore'
+export { grandWorld, initialGrand, grandOrder, grandDomain, inspectGrand, readGrandBook, arenaChallenge } from './grandCore'
 export { legacySample, migrationTime } from './grandMigration'
 export type { GiftPreview } from './index'
+
+export { arenaStatus, type ArenaChallenge, type ArenaPurpose, type ArenaRecord, type ArenaAction } from './g20-arena'
+export type { ForgeState, ForgeAction } from './g20-forge'

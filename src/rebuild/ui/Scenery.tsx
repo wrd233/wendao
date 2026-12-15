@@ -139,7 +139,7 @@ function illustration({ frame, current, secondLife, inSheath, identity, life, ra
   if (page === 'cultivation') return { backdrop: pine, caption: identity, location: '修行 · 周天六穴',
     art: <Mountain rank={rank} holes={holes} thunder={rank === 1} returner={secondLife} /> }
   if (page === 'tower') return { backdrop: storm, caption: tower ? '已破 ' + tower + ' 层' : '初闯塔门',
-    location: '锁妖塔 · 每五层一盏灯', art: <Pagoda cleared={tower} /> }
+    location: tower > 50 ? '锁妖塔 · 千层十四域' : '锁妖塔 · 每五层一盏灯', art: <Pagoda cleared={tower} /> }
   if (page === 'world' || page === 'chronicle') return {
     backdrop: tide, caption: page === 'world' ? destination : '长生录',
     location: page === 'world' ? '九州 · 驿路' : '历世 · 人间事', art: <Scene stele={page === 'chronicle'} /> }
@@ -148,6 +148,9 @@ function illustration({ frame, current, secondLife, inSheath, identity, life, ra
   if (page === 'heaven') return { backdrop: upper ? sky : peak, caption: upper ? '混沌深渊' : '九霄仙劫',
     location: upper ? '上界 · 五仙阶' : '天门 · 身地时',
     art: <svg className="lj-relic" viewBox="-225 -225 450 450"><Compass /></svg> }
+  if (page === 'gear') return { backdrop: storm, caption: '器法图鉴', location: '物篇 · 图录不等于实持',
+    art: <svg className="lj-relic" viewBox="-225 -225 450 450" aria-hidden="true"><Compass /></svg> }
+  if (page === 'market') return { backdrop: tide, caption: '南岸渡', location: '市坊 · 水路寄售', art: <Scene stele={false} /> }
   if (page === 'book') {
     return { backdrop: retreat, caption: legacy ? '物证' : '候潮', location: legacy ? '旧卷 · 未见此剑' : '长生录 · 青竹剑', art: <Relic empty={legacy} /> }
   }

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { migrationWalk } from './migration.mjs';
+import { arenaWalk } from './arena-walk.mjs';
+import { gearWalk } from './gear-walk.mjs';
 import { inspect, sameFrame } from './ledger.mjs';
 
 const ready = { busy: false, mode: 'writer' };
@@ -18,9 +20,21 @@ async function committed(p, id, expected = {}, ...text) {
   return frame;
 }
 
+// Preserve one-tap contextual shortcuts on the original playthrough. Only
+// use secondary navigation when the destination isn't directly offered.
 async function go(p, scene) {
+  const from = (await p.state()).scene;
+  const primary = { fight: 'tower', field: 'cave', world: 'sect', friend: 'sect',
+    rebirth: 'cultivation', mirror: 'cultivation', heaven: 'cultivation' }[scene];
+  const direct = await p.button('nav-' + scene).isVisible();
+  if (!direct && primary) {
+    await p.hit('nav-' + primary);
+    await p.expect({ scene: primary, busy: false });
+  }
   await p.hit('nav-' + scene);
-  return p.expect({ scene, busy: false });
+  const result = await p.expect({ scene, busy: false });
+  p.log.routes.push({ from, to: scene, taps: direct ? 1 : 2 });
+  return result;
 }
 
 async function dismiss(p, origin, how = 'Escape') {
@@ -64,12 +78,14 @@ async function fork(p, old, start) {
   return next;
 }
 
-async function fresh(p) {
+async function fresh(p, domains) {
   assert.equal(await p.check('opening', true), null);
   await p.hit('new-life');
   await p.expect({ ...ready, scene: 'home', theme: 'ink' }, '炼气');
   const first = await p.check('fresh', true);
   assert.equal(first.start, 'fresh');
+  p.log.navigation = p.log.views.at(-1).navigation;
+  assert.deepEqual(p.log.navigation.labels, ['仙山', '修行', '洞府', '锁妖塔', '物篇', '人间', '长生录']);
   assert.equal(first.time, 0);
   assert.equal(Number(first.reading.qi), 20);
   assert.equal(Number(first.reading.stones), 75);
@@ -102,6 +118,8 @@ async function fresh(p) {
   const passed = await committed(p, 'p-self', {}, '筑基');
   assert.notEqual(gate.reading.realm, passed.reading.realm);
   await p.check('foundation', true);
+  await go(p, 'rebirth');
+  sameFrame(passed, await p.check('rebirth'));
   await go(p, 'cave');
   const warm = await committed(p, 'water-warm');
   assert.match(compact(await field(p, 'water-report')), /520秒/);
@@ -130,9 +148,10 @@ async function fresh(p) {
   assert.notEqual(changed, old);
   assert.match(changed, /斩岳.*乙/);
   await p.check('tower', true);
+  const signed = await arenaWalk(p, { go, committed, domains, gear });
   await settings(p);
   const paper = await committed(p, 'theme', { theme: 'paper' });
-  assert.equal(gear.assetsHash, paper.assetsHash);
+  assert.equal(signed.assetsHash, paper.assetsHash);
   await closeIfOpen(p);
   await p.recover(paper, 'paper-reload');
   await p.expect({ theme: 'paper', pills: 1 });
@@ -174,6 +193,14 @@ async function away(p, before) {
   assert.equal(exercise.assetsHash, returned.assetsHash, '玉壶演练发了实赏');
   await go(p, 'chronicle');
   await p.expect(ready, '发生·', '获知·', '驿书');
+  if (p.log.arena.frost) {
+    // The earlier claim and victory both survive the second match, travel,
+    // theme change, a simulated absence and a full browser process restart.
+    for (const title of ['锁妖塔实战', '寒潭实战']) {
+      const entries = p.page.locator('.lj-journal li b').filter({ hasText: title });
+      assert.equal(await entries.count(), 1, '长生录应各有一笔 ' + title);
+    }
+  }
   await p.check('chronicle', true);
   p.log.offline = { elapsed: returned.wall - before.wall, from: before.time, to: returned.time,
     pills: [before.reading.pills, returned.reading.pills], noExtraPost: true, restart: true };
@@ -212,6 +239,8 @@ async function commerce(p) {
   assert.notEqual(authorized.assetsHash, sold.assetsHash);
   assert.equal(authorized.reading.stones, sold.reading.stones);
   await p.check('grant', true);
+  await go(p, 'friend');
+  sameFrame(authorized, await p.check('friend'));
   p.log.commerce = { sale: sold.sale, stones: [before.reading.stones, sold.reading.stones, authorized.reading.stones],
     publicGrant: authorized.grant, dao: '商', balanceSeparated: true };
 }
@@ -327,13 +356,20 @@ async function relationship(p) {
     stones: gift.reading.stones, elapsedWhileReading: gift.time - before.time, singleSignature: true, sameLedger: true };
 }
 
-export async function journey(p) {
-  const paper = await fresh(p);
+export async function journey(p, domains) {
+  p.log.routes = [];
+  const paper = await fresh(p, domains);
   await away(p, paper);
   await commerce(p);
   const pill = await farm(p);
   const won = await battle(p, pill);
   await twoTabs(p, won);
   await relationship(p);
-  await migrationWalk(p, { opening, fork, go, settings, closeIfOpen, committed });
+  await migrationWalk(p, { opening, fork, go, settings, closeIfOpen, committed, gearWalk });
+  const destinations = new Set(p.log.routes.map(r => r.to));
+  assert.deepEqual(destinations, new Set(['home', 'cultivation', 'cave', 'field', 'tower', 'fight',
+    'friend', 'book', 'sect', 'world', 'chronicle', 'mirror', 'rebirth', 'heaven']));
+  for (const route of p.log.routes) {
+    assert.equal(route.taps, 1, '原路径多出一层：' + JSON.stringify(route));
+  }
 }

@@ -1,7 +1,7 @@
 import { ms } from '../../game/contracts'
 import { calendarAt } from '../../game/time'
 import { fieldView } from '../app/clockField'
-import type { Grand } from '../app/grand'
+import { arenaStatus, type Grand } from '../app/grand'
 import { personalView, trialPending } from '../app/personal'
 import { Action, Heading, Line, quantity, type Page } from './controls'
 import { purseNote } from './demo'
@@ -44,6 +44,7 @@ export function Summit({ game, go }: { game: Grand; go: (page: Page) => void }) 
   const person = personalView(game)
   const field = fieldView(game)
   const { frontier } = game.activities.tower
+  const { cleared } = arenaStatus(game)
   const next = suggested(game)
   const fieldSummary = field.remainingMs !== null ? '炉余 ' + Math.ceil(field.remainingMs / 1000) + ' 秒' :
     field.growing ? '青灵草 ' + field.herbs : '未落种'
@@ -58,12 +59,15 @@ export function Summit({ game, go }: { game: Grand; go: (page: Page) => void }) 
       {next.text} <span aria-hidden="true">›</span>
     </Action>
     <div className="lj-register">
-      <Line action={game.start === 'lujin' ? 'field' : 'cave'} label="洞府" value={fieldSummary + ' · 聚气丹 ' + field.pills} />
-      <Line action="tower" label="锁妖塔" value={frontier.status === 'gate' ? '第 ' + (frontier.cleared + 1) + ' 层 · 等你入关'
-        : frontier.cleared ? '已过 ' + frontier.cleared + ' 层' : '尚未登塔'} />
-      <Line action="world" label="九州行程" value={destination(game)} />
+      <Line action={game.start === 'lujin' ? 'nav-field' : 'cave'} label="洞府" value={fieldSummary + ' · 聚气丹 ' + field.pills} />
+      <Line action="tower" label="锁妖塔" value={frontier.status === 'gate' ? '第 ' + (cleared + 1) + ' 层 · 等你入关'
+        : cleared ? '已过 ' + cleared + ' 层' : '尚未登塔'} />
+      {game.personal.self.growth.r >= 10 &&
+        <Line action="nav-heaven" label="天门" value={trialPending(game.personal) ? '续渡九雷' :
+          game.personal.self.growth.r === 11 ? '上界与归途' : '九霄仙劫'} />}
+      <Line action="nav-world" label="九州行程" value={destination(game)} />
       {game.start === 'lujin' &&
-        <Line action="fight" label="寒潭旧战" value={combat.reports.late ? '迟归试胜 · ' + combat.reports.late.seconds + ' 秒'
+        <Line action="nav-fight" label="寒潭旧战" value={combat.reports.late ? '迟归试胜 · ' + combat.reports.late.seconds + ' 秒'
           : '照水败 · ' + combat.reports.original.seconds + ' 秒'} />}
       {(game.start === 'lujin' || (game.start === 'fresh' && (gift.borrowed || gift.givenNow || gift.settlement))) && <>
         <Line action="book" label="候潮" value={'剑归' + nameOf(gift.owner) + ' · ' + person.stones + ' 石'} />

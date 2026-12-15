@@ -6,16 +6,16 @@ import { tmpdir } from 'node:os';
 import { extname, isAbsolute, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { build, createServer as createVite, normalizePath } from 'vite';
+import { build, createLogger, createServer as createVite, normalizePath } from 'vite';
+import { measure, partition } from './bundle.mjs';
 
 const root = await realpath(fileURLToPath(new URL('../../', import.meta.url)));
 const host = '127.0.0.1';
 const html = 'rebuild/index.html';
 const ui = 'src/rebuild/ui/';
 const home = '/rebuild/';
-// The only permitted bridge into the existing V20/V21 reader, immutable
-// tables and pure campaign rules is through the already integrated G14/G16
-// modules below. An app/feature/UI import directly into those files fails.
+// Only the existing G14/G16 modules and G18's five read-only map tables
+// can cross this boundary. Direct app/feature/UI imports still fail.
 const historical = /^src\/(?:data|engine|types|utils)\/.*\.ts$/;
 const bridges = new Set([
   'src/game/migration/reader.ts', 'src/game/migration/estate.ts',
@@ -23,14 +23,17 @@ const bridges = new Set([
   'src/game/sect/halls.ts', 'src/game/world/rts.ts',
   'src/game/world/battle.ts', 'src/game/world/chronicleWorks.ts',
 ]);
+const mapReader = 'src/game/content/sectMaps.ts';
+const mapTable = /^src\/data\/sect(?:Rts|Rivals|RtsDrills|RtsRelics)?\.ts$/;
+const rebuildOnly = /^(?:rebuild\/|src\/(?:rebuild|game)\/|tools\/rebuild-)/;
 const domains = [
   'cultivation', 'rebirth', 'production', 'relationships', 'combat', 'treasures',
   'tower', 'cave', 'economy', 'dao', 'sect', 'heaven', 'world', 'migration',
-  'time', 'assets', 'contracts',
+  'time', 'assets', 'contracts', 'content',
 ];
 const required = [
   ...domains.map(id => 'src/game/' + id + '/'),
-  'src/rebuild/runtime/', 'src/rebuild/storage/', 'src/rebuild/app/', ui,
+  'src/rebuild/runtime/', 'src/rebuild/storage/', 'src/rebuild/app/', 'src/rebuild/arena/', ui,
 ];
 const sources = [...required, 'src/rebuild/theme/', ...[
   'production', 'gift', 'combat', 'cultivation', 'tower', 'cave', 'sect', 'heaven', 'world',
@@ -85,11 +88,12 @@ function graphPlugin(graph, r10) {
           assert(!/\.(?:spec|test)\.[tj]sx?$/.test(source), '测试文件进入试玩：' + file);
           if (historical.test(source)) {
             const parents = [...info.importers, ...info.dynamicImporters].map(name);
-            assert(parents.length && parents.every(id => historical.test(id) || bridges.has(id)),
-              '仅限 G14/G16 只读边界：' + file + ' ← ' + parents.join(', '));
+            assert(parents.length && parents.every(id => historical.test(id) || bridges.has(id) ||
+              (id === mapReader && mapTable.test(source))),
+              '仅限 G14/G16/G18 只读边界：' + file + ' ← ' + parents.join(', '));
           }
         } else {
-          assert(!/^(src\/)?rebuild\//.test(file), '默认入口引入 R10：' + file);
+          assert(!rebuildOnly.test(file), '默认入口引入 R10：' + file);
         }
         graph.push({
           id: file,
@@ -108,14 +112,22 @@ export async function buildR10({ auditDefault = false } = {}) {
   const work = await temporary('build');
   const outDir = join(work, 'site');
   const r10 = [];
+  const logger = createLogger(config.logLevel);
   const result = await build({
     ...config,
+    customLogger: logger,
     plugins: [react(), graphPlugin(r10, true)],
     build: {
       outDir,
       emptyOutDir: false,
       assetsDir: 'rebuild/assets',
-      rollupOptions: { input: entry },
+      rollupOptions: {
+        input: entry,
+        // These two G18 re-exports only prepare their own immutable tables.
+        // Do not build 42 campaign maps merely to read a sword's inscription.
+        treeshake: { moduleSideEffects: id => ![mapReader, 'src/game/content/proofs.ts'].includes(name(id)) },
+        output: { onlyExplicitManualChunks: true, manualChunks: id => partition(name(id)) },
+      },
     },
   });
   const files = result.output.map(item => item.fileName);
@@ -133,11 +145,15 @@ export async function buildR10({ auditDefault = false } = {}) {
       .map(([id]) => name(id))).filter(id => id.startsWith('src/')).sort();
   const groups = Object.fromEntries(required.map(prefix => [prefix, rendered.filter(id => id.startsWith(prefix))]));
   for (const [prefix, ids] of Object.entries(groups)) assert(ids.length > 0, '未打包真实模块：' + prefix);
+  for (const source of ['src/rebuild/arena/engine/index.ts', 'src/game/content/atlas.ts', 'src/game/content/engraving.ts']) {
+    assert(rendered.includes(source), '缺少真实战局或器法：' + source);
+  }
+  const bundle = measure(result.output, name, logger);
   const chunks = result.output.filter(item => item.type === 'chunk').map(item => item.code);
   const classicTokens = [page, ...chunks].flatMap(text => Array.from(text.match(forbidden) ?? []));
   assert.deepEqual(classicTokens, [], '存在经典版或 G06 旧入口与存档引用：' + classicTokens.join(', '));
   const legacy = r10.filter(node => historical.test(node.id)).map(node => node.id);
-  const readOnlyEdges = r10.filter(node => bridges.has(node.id)).flatMap(node =>
+  const readOnlyEdges = r10.filter(node => bridges.has(node.id) || node.id === mapReader).flatMap(node =>
     node.imports.filter(id => historical.test(id)).map(id => ({ from: node.id, to: id })));
   const legacyRendered = rendered.filter(id => historical.test(id));
   const codec = result.output.filter(item => item.type === 'chunk')
@@ -148,7 +164,7 @@ export async function buildR10({ auditDefault = false } = {}) {
   assert(r10.some(node => node.id === 'src/rebuild/theme/tokens.css'), '缺少共享墨玉/宣纸色板');
   const graph = {
     r10, groups, rendered, legacy, legacyRendered, readOnlyEdges,
-    audit: { classicTokens, classicRebuildModules: null, codec, readOnlyEdges: readOnlyEdges.length,
+    audit: { bundle, classicTokens, classicRebuildModules: null, codec, readOnlyEdges: readOnlyEdges.length,
       readOnlyModules: legacy.length, readOnlyRendered: legacyRendered.length },
   };
   if (auditDefault) {
@@ -160,12 +176,14 @@ export async function buildR10({ auditDefault = false } = {}) {
       plugins: [graphPlugin(graph.classic, false)],
       build: { write: false },
     });
-    graph.audit.classicRebuildModules = graph.classic.filter(node => /^(src\/)?rebuild\//.test(node.id)).length;
+    graph.audit.classicRebuildModules = graph.classic.filter(node => rebuildOnly.test(node.id)).length;
     assert.equal(graph.audit.classicRebuildModules, 0);
   }
   const graphPath = join(work, 'graph.json');
   await writeFile(graphPath, JSON.stringify(graph, null, 2) + '\n', { flag: 'wx' });
   console.log('R10 独立构建：' + join(outDir, html));
+  console.log('R10 JS：' + bundle.allJS.count + ' 块，最大 ' + bundle.scripts[0].bytes +
+    ' 字节，启动 ' + bundle.bootJS.bytes + ' 字节，Vite 告警 ' + bundle.warnings);
   console.log('模块依赖图：' + graphPath + '（R10 ' + r10.length +
     (auditDefault ? '，默认 ' + graph.classic.length : '') + '）');
   return { outDir, files, graphPath, graph };

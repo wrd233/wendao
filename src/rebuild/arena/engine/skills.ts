@@ -9,7 +9,7 @@ const cooldown = { 御剑: 600, 斩岳: 660, 引雷: 540, 千蛊: 600, 周天: 7
 /** G2: no target, no charge. Delayed moves own their original geometry through a change of hands. */
 export function prepareQ(s: ArenaState) {
   const p = s.player
-  if (p.ready.q > s.tick) return
+  if (s.config.tactics === false || p.ready.q > s.tick) return
   const first = primary(s)
   if (!first) return
   const origin = point(p), aim = toward(p, first)

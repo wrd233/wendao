@@ -36,13 +36,22 @@ interface Model {
   book: Book
 }
 
+function isEvidence(v: unknown): v is Json {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return true
+  if (typeof v === 'number') return Number.isSafeInteger(v) && !Object.is(v, -0)
+  if (Array.isArray(v)) return v.every(isEvidence)
+  return typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype && Object.values(v).every(isEvidence)
+}
+
 function evidence(field: Field, gift: Ledger, trial: Trial, book: Book): Json {
   const { journal, ...state } = field.state
-  return JSON.parse(JSON.stringify({
+  const detached: unknown = structuredClone({
     format: 'R2/1',
     production: { ...state, journal: { links: journal.links, firings: journal.firings } },
     gift: { settlement: gift.settlement }, combat: archive(trial), ledger: book.history,
-  }))
+  })
+  ensure(isEvidence(detached), 'r2:invalid-evidence')
+  return detached
 }
 
 function seed(): Model {

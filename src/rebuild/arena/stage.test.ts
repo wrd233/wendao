@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ArenaStage, arenaResult, createArena, replayArena, type ArenaHit } from './index'
+import { ArenaStage, arenaResult, createArena, queueInput, replayArena, type ArenaHit } from './index'
 import { ArenaClock, FrameTrace, PaintBudget } from './clock'
 import { groundPoint, stickVector } from './controls'
 import { paintArena } from './paint'
@@ -9,6 +9,111 @@ import { ArenaSession } from './session'
 
 const duelist = { floor: 50, form: '御剑', stance: '乙' } as const
 const costs = { swords: 112, effects: 40, labels: 32, particles: 96 }
+
+describe('实战与仿影的交接边界', () => {
+  const frost = { ...duelist, attack: 480, body: 480, magicPower: 480 }
+  const playOut = (s: ArenaSession) => {
+    if (!s.playing) s.toggle()
+    for (let sec = 0; s.playing && sec <= 120; sec++) s.frame(sec * 1000)
+    expect(s.state).toBe('ended')
+  }
+
+  it('实战须有器法数值和核验入口，拒绝悄悄使用仿影定标', () => {
+    expect(() => new ArenaSession(duelist, 'real')).toThrow('器法数值')
+    expect(() => renderToStaticMarkup(createElement(ArenaStage, {
+      initial: frost, mode: 'real',
+    }))).toThrow('录像核验入口')
+  })
+
+  it('寒潭实战显示此身境界和战备，不能在舞台换层换式或重开', () => {
+    const html = renderToStaticMarkup(createElement(ArenaStage, {
+      initial: { ...frost, form: '周天' }, mode: 'real', encounter: 'frost',
+      player: '砚白', realm: '元婴', onExit: vi.fn(), onFinish: vi.fn(),
+    }))
+    for (const text of ['寒潭实战', '真战入账', '星轨', '砚白', '元婴', 'data-action="exit"']) {
+      expect(html).toContain(text)
+    }
+    for (const action of ['restart', 'domain', 'floor', 'form', 'stance', 'speed']) {
+      expect(html).not.toContain('data-action="' + action + '"')
+    }
+    expect(html).not.toContain('试锋')
+  })
+
+  it('保留千层仿影与回放，终局永不向主程序申请落笔', () => {
+    const s = new ArenaSession(duelist)
+    const html = renderToStaticMarkup(createElement(ArenaStage, { mode: 'trial', initial: duelist }))
+    expect(html).toContain('仿影试锋 · 不计真赏')
+    expect(html).toContain('data-action="floor"')
+    s.reset({ floor: 1000, form: '千蛊' })
+    playOut(s)
+    expect(s.board.config).toMatchObject({ floor: 1000, form: '千蛊' })
+    expect(s.takeFinish()).toBeUndefined()
+    s.replay()
+    playOut(s)
+    expect(s.takeFinish()).toBeUndefined()
+  })
+
+  it('实战开局后更改外部对象、重置或试图回放都不改当局；中途离开无回执', () => {
+    const options = { ...frost }
+    const s = new ArenaSession(options, 'real')
+    options.attack = 1
+    s.input({ type: 'mode', mode: 'manual' })
+    s.input({ type: 'q' })
+    s.toggle()
+    s.frame(0); s.frame(500)
+    s.pause()
+    s.reset({ floor: 1, form: '千蛊' })
+    s.replay()
+    expect(s.state).toBe('paused')
+    expect(s.board.tick).toBe(60)
+    expect(s.board.config).toMatchObject(frost)
+    expect(s.packet().replay.inputs.map(row => row.input.type)).toEqual(['mode', 'q'])
+    expect(s.takeFinish()).toBeUndefined()
+  })
+
+  it('未获战技时，神识不放、按键不录、伪造 Q 录像拒收，旧仿影仍按原格式', () => {
+    const novice = { ...frost, tactics: false }
+    const s = new ArenaSession(novice, 'real')
+    s.input({ type: 'q' })
+    expect(s.board.inputs).toEqual([])
+    expect(() => queueInput(s.board, { type: 'q' })).toThrow('未获准')
+    playOut(s)
+    const { replay, result } = s.takeFinish()!
+    expect(result.log.some(row => row.q)).toBe(false)
+    expect(replay.config.tactics).toBe(false)
+    expect(arenaResult(replayArena(replay))).toEqual(result)
+    expect(() => replayArena({ ...replay, inputs: [{ tick: 1, input: { type: 'q' } }] })).toThrow('未获准')
+    expect(createArena(frost).config).not.toHaveProperty('tactics')
+    expect(createArena({ ...frost, tactics: true }).config).toEqual(createArena(frost).config)
+    expect(() => createArena({ ...frost, tactics: 1 as unknown as boolean })).toThrow('战技权限')
+  })
+
+  it.each([
+    { attack: 480, body: 480, magicPower: 480, status: 'win', tick: 996 },
+    { attack: 1, body: 1, magicPower: 1, status: 'lose', tick: 768 },
+    { attack: 1, body: 10000000, magicPower: 1, status: 'timeout', tick: 14400 },
+  ])('每次实战只交一次可独立复算的终局（$status）；回看不重送', ({ status, tick, ...values }) => {
+    const s = new ArenaSession({ ...duelist, ...values }, 'real')
+    playOut(s)
+    const packet = s.takeFinish()!
+    expect(packet.result).toMatchObject({ status, tick })
+    const wire = JSON.stringify(packet)
+    const restored = JSON.parse(wire)
+    expect(restored).toEqual(packet)
+    expect(arenaResult(replayArena(restored.replay))).toEqual(packet.result)
+    packet.result.log.length = 0
+    packet.replay.config.floor = 99
+    expect(s.packet()).toEqual(restored)
+    expect(s.takeFinish()).toBeUndefined()
+    s.toggle()
+    expect(s.state).toBe('ended')
+    s.replay()
+    expect(s.state).toBe('replay')
+    playOut(s)
+    expect(s.packet()).toEqual(restored)
+    expect(s.takeFinish()).toBeUndefined()
+  })
+})
 
 describe('画面时钟不参与招式判定', () => {
   it.each([24, 30, 60, 90, 120, 144, 240])('%i Hz 显示器仍是 120 Hz 推演、至多 60 帧', hz => {

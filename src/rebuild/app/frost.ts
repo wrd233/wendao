@@ -33,13 +33,13 @@ export function archive({ mark, win }: Trial) {
   return { mark, reports: { original: record(original, null), late: win ? record(late, win) : null } }
 }
 
-function valid(style: string, step: number): style is SwordStyle {
+export function validMark(style: string, step: number): style is SwordStyle {
   return (style === '照水' || style === '迟归') && Number.isSafeInteger(step) && step >= 0 &&
     !Object.is(step, -0) && step <= (style === '照水' ? original : late).events.length
 }
 
 export function frostOrder(s: Snapshot, { style, step }: Mark, operation: OperationId) {
-  ensure(valid(style, step), 'r2:invalid-step')
+  ensure(validMark(style, step), 'r2:invalid-step')
   return readCommand({
     world: s.world.world, seen: s.world.version, operation, actor: shen,
     authority: { kind: 'direct', basis: '本人查阅旧战试影' },
@@ -50,7 +50,7 @@ export function frostOrder(s: Snapshot, { style, step }: Mark, operation: Operat
 export function readMark(s: Snapshot, c: Command): Mark | null {
   const style = c.input.action
   const step = Number(c.input.quantity?.value)
-  return valid(style, step) && equal(c, frostOrder(s, { style, step }, c.operation)) ? { style, step } : null
+  return validMark(style, step) && equal(c, frostOrder(s, { style, step }, c.operation)) ? { style, step } : null
 }
 
 export function play(s: Snapshot, c: Command, prior: Trial) {

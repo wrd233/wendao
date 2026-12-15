@@ -4,7 +4,7 @@ import { inspect, sameFrame, sha } from './ledger.mjs';
 
 // Only temporary synthetic files supplied by the app/UI. A file chooser path
 // uses in-memory buffers; no browser profile, local player save or old key.
-export async function migrationWalk(p, { opening, fork, go, settings, closeIfOpen, committed }) {
+export async function migrationWalk(p, { opening, fork, go, settings, closeIfOpen, committed, gearWalk }) {
   async function preview(kind, before, label = kind + '-preview') {
     await p.hit('import');
     await p.expect({ scene: 'import', busy: false });
@@ -47,6 +47,7 @@ export async function migrationWalk(p, { opening, fork, go, settings, closeIfOpe
   }
 
   const old = await opening(p);
+  const v21Writes = await p.writes();
   await preview('v21', old, 'v21-cancel-preview');
   await p.hit('import-cancel');
   await p.expect({ scene: 'opening', busy: false });
@@ -54,6 +55,7 @@ export async function migrationWalk(p, { opening, fork, go, settings, closeIfOpe
   sameFrame(old, cancelled);
   assert.equal(cancelled.frames, old.frames);
   assert.equal(cancelled.archives, old.archives);
+  assert.equal(await p.writes(), v21Writes, 'V21 试迁取消发生写入');
   // A malformed upload must not offer "confirm". It must also leave the
   // opening UI usable for the next genuine attempt.
   await p.hit('import');
@@ -81,8 +83,17 @@ export async function migrationWalk(p, { opening, fork, go, settings, closeIfOpe
   assert.deepEqual(archived.original, entered.original, '回退后旧卷原件不可读');
   p.log.rollback = { previous: old.branch, migrated: entered.branch, restored: back.branch,
     cancelledWithoutWriting: true, byteMatch: true, originalRetained: true };
-  const v20 = await open('v20', await opening(p));
+  const prior = await opening(p);
+  const writes = await p.writes();
+  await preview('v20', prior, 'v20-cancel-preview');
+  await p.hit('import-cancel');
+  await p.expect({ scene: 'opening', busy: false });
+  sameFrame(prior, await p.frame('v20-cancelled'));
+  assert.equal(await p.writes(), writes, 'V20 试迁取消发生写入');
+  p.log.rollback.v20CancelledWithoutWriting = true;
+  const v20 = await open('v20', prior);
   await p.recover(v20, 'v20-restored');
+  await gearWalk(p, { go, committed, v20 });
   const summit = await open('summit', await opening(p));
   await go(p, 'heaven');
   if (await p.button('p-heaven-witness').isVisible()) await committed(p, 'p-heaven-witness');

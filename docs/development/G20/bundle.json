@@ -1,0 +1,306 @@
+{
+  "base": "1e1e4fcdb9554bd7d76a9189deaaca1357ae5036",
+  "tools": {
+    "node": "v24.24.0",
+    "vite": "6.4.6",
+    "rollup": "4.69.1"
+  },
+  "method": "node tools/rebuild-ui/run.mjs build；按磁盘文件 UTF-8 字节计，每文件用 Node gzipSync 默认参数独立压缩。启动含入口和立即加载的 start 及二者的传递静态依赖；不含后续按需界面与场景图片。site 包含全部构建文件。gzip 是估算，不等于实传。",
+  "limitBytes": 500000,
+  "before": {
+    "r10Modules": 313,
+    "classicModules": 1850,
+    "defaultImportsR10": 0,
+    "site": {
+      "files": 20,
+      "bytes": 6131606
+    },
+    "warnings": 1,
+    "maxJS": {
+      "file": "rebuild/assets/start-BGsGBRZm.js",
+      "bytes": 1043800,
+      "gzip": 389509
+    },
+    "overBudget": 1,
+    "allJS": {
+      "count": 2,
+      "bytes": 1045846,
+      "gzip": 390553
+    },
+    "bootJS": {
+      "count": 2,
+      "bytes": 1045846,
+      "gzip": 390553
+    },
+    "allCSS": {
+      "count": 1,
+      "bytes": 26143,
+      "gzip": 7156
+    },
+    "bootCSS": {
+      "count": 1,
+      "bytes": 26143,
+      "gzip": 7156
+    },
+    "scripts": [
+      {
+        "file": "rebuild/assets/start-BGsGBRZm.js",
+        "bytes": 1043800,
+        "gzip": 389509,
+        "boot": true
+      },
+      {
+        "file": "rebuild/assets/index-BdG3sG2B.js",
+        "bytes": 2046,
+        "gzip": 1044,
+        "boot": true
+      }
+    ],
+    "styles": [
+      {
+        "file": "rebuild/assets/start-f89678aU.css",
+        "bytes": 26143,
+        "gzip": 7156,
+        "boot": true
+      }
+    ],
+    "deferred": []
+  },
+  "after": {
+    "r10Modules": 1952,
+    "classicModules": 1850,
+    "defaultImportsR10": 0,
+    "site": {
+      "files": 31,
+      "bytes": 6331866
+    },
+    "warnings": 0,
+    "maxJS": {
+      "file": "rebuild/assets/legacy-reader-E9rZJB9J.js",
+      "bytes": 317827,
+      "gzip": 120121
+    },
+    "overBudget": 0,
+    "allJS": {
+      "count": 10,
+      "bytes": 1222717,
+      "gzip": 466370
+    },
+    "bootJS": {
+      "count": 7,
+      "bytes": 1148490,
+      "gzip": 436442
+    },
+    "allCSS": {
+      "count": 4,
+      "bytes": 49532,
+      "gzip": 13987
+    },
+    "bootCSS": {
+      "count": 1,
+      "bytes": 28658,
+      "gzip": 7680
+    },
+    "scripts": [
+      {
+        "file": "rebuild/assets/legacy-reader-E9rZJB9J.js",
+        "bytes": 317827,
+        "gzip": 120121,
+        "boot": true,
+        "imports": [],
+        "dynamic": [],
+        "styles": []
+      },
+      {
+        "file": "rebuild/assets/start-CN8extMM.js",
+        "bytes": 239940,
+        "gzip": 94626,
+        "boot": true,
+        "imports": [
+          "rebuild/assets/index-D33InODA.js",
+          "rebuild/assets/react-CI6SGl1L.js",
+          "rebuild/assets/ledger-C_LrU8E_.js",
+          "rebuild/assets/domains-CCkVGyee.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js",
+          "rebuild/assets/atlas-engine-BYhBRk05.js"
+        ],
+        "dynamic": [
+          "rebuild/assets/ArenaStage-CtCPoJkq.js",
+          "rebuild/assets/G20Atlas-Bgia84ax.js",
+          "rebuild/assets/G20Gear-BqmPfgpG.js"
+        ],
+        "styles": [
+          "rebuild/assets/start-CoZIuNbz.css"
+        ]
+      },
+      {
+        "file": "rebuild/assets/domains-CCkVGyee.js",
+        "bytes": 237521,
+        "gzip": 99862,
+        "boot": true,
+        "imports": [
+          "rebuild/assets/ledger-C_LrU8E_.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js"
+        ],
+        "dynamic": [],
+        "styles": []
+      },
+      {
+        "file": "rebuild/assets/react-CI6SGl1L.js",
+        "bytes": 223078,
+        "gzip": 69169,
+        "boot": true,
+        "imports": [],
+        "dynamic": [],
+        "styles": []
+      },
+      {
+        "file": "rebuild/assets/atlas-engine-BYhBRk05.js",
+        "bytes": 66233,
+        "gzip": 30070,
+        "boot": true,
+        "imports": [
+          "rebuild/assets/domains-CCkVGyee.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js"
+        ],
+        "dynamic": [],
+        "styles": []
+      },
+      {
+        "file": "rebuild/assets/ledger-C_LrU8E_.js",
+        "bytes": 61614,
+        "gzip": 21436,
+        "boot": true,
+        "imports": [],
+        "dynamic": [],
+        "styles": []
+      },
+      {
+        "file": "rebuild/assets/ArenaStage-CtCPoJkq.js",
+        "bytes": 50454,
+        "gzip": 19806,
+        "boot": false,
+        "imports": [
+          "rebuild/assets/react-CI6SGl1L.js",
+          "rebuild/assets/domains-CCkVGyee.js",
+          "rebuild/assets/atlas-engine-BYhBRk05.js",
+          "rebuild/assets/ledger-C_LrU8E_.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js"
+        ],
+        "dynamic": [],
+        "styles": [
+          "rebuild/assets/ArenaStage-CGx1sVsL.css"
+        ]
+      },
+      {
+        "file": "rebuild/assets/G20Gear-BqmPfgpG.js",
+        "bytes": 17694,
+        "gzip": 7151,
+        "boot": false,
+        "imports": [
+          "rebuild/assets/react-CI6SGl1L.js",
+          "rebuild/assets/atlas-engine-BYhBRk05.js",
+          "rebuild/assets/start-CN8extMM.js",
+          "rebuild/assets/domains-CCkVGyee.js",
+          "rebuild/assets/ledger-C_LrU8E_.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js",
+          "rebuild/assets/index-D33InODA.js"
+        ],
+        "dynamic": [],
+        "styles": [
+          "rebuild/assets/G20Gear-Cf_vMHoN.css"
+        ]
+      },
+      {
+        "file": "rebuild/assets/G20Atlas-Bgia84ax.js",
+        "bytes": 6079,
+        "gzip": 2971,
+        "boot": false,
+        "imports": [
+          "rebuild/assets/react-CI6SGl1L.js",
+          "rebuild/assets/atlas-engine-BYhBRk05.js",
+          "rebuild/assets/domains-CCkVGyee.js",
+          "rebuild/assets/ledger-C_LrU8E_.js",
+          "rebuild/assets/start-CN8extMM.js",
+          "rebuild/assets/legacy-reader-E9rZJB9J.js",
+          "rebuild/assets/index-D33InODA.js"
+        ],
+        "dynamic": [],
+        "styles": [
+          "rebuild/assets/G20Atlas-d-RPvHXG.css"
+        ]
+      },
+      {
+        "file": "rebuild/assets/index-D33InODA.js",
+        "bytes": 2277,
+        "gzip": 1158,
+        "boot": true,
+        "imports": [],
+        "dynamic": [
+          "rebuild/assets/start-CN8extMM.js"
+        ],
+        "styles": []
+      }
+    ],
+    "styles": [
+      {
+        "file": "rebuild/assets/start-CoZIuNbz.css",
+        "bytes": 28658,
+        "gzip": 7680,
+        "boot": true
+      },
+      {
+        "file": "rebuild/assets/G20Gear-Cf_vMHoN.css",
+        "bytes": 2324,
+        "gzip": 816,
+        "boot": false
+      },
+      {
+        "file": "rebuild/assets/ArenaStage-CGx1sVsL.css",
+        "bytes": 16441,
+        "gzip": 4630,
+        "boot": false
+      },
+      {
+        "file": "rebuild/assets/G20Atlas-d-RPvHXG.css",
+        "bytes": 2109,
+        "gzip": 861,
+        "boot": false
+      }
+    ],
+    "deferred": [
+      {
+        "component": "arena/ArenaStage",
+        "file": "rebuild/assets/ArenaStage-CtCPoJkq.js"
+      },
+      {
+        "component": "ui/G20Atlas",
+        "file": "rebuild/assets/G20Atlas-Bgia84ax.js"
+      },
+      {
+        "component": "ui/G20Gear",
+        "file": "rebuild/assets/G20Gear-BqmPfgpG.js"
+      }
+    ]
+  },
+  "change": {
+    "largestBytes": -725973,
+    "largestReductionPercent": 69.55,
+    "allJsBytes": 176871,
+    "bootJsBytes": 102644,
+    "bootJsGzip": 45889
+  },
+  "classic": {
+    "compared": 79,
+    "byteDifferences": 0,
+    "reverseImports": 0,
+    "sha256Manifest": "b7f2856667428b4d03faefc5f5832f0ae8f7a7060e59caeaec9a03eef1d7ab8c",
+    "format": "以相对 dist 的 ./ 路径按序逐文件计算 sha256sum，LF 文本整体取 SHA-256",
+    "legacyEntry": {
+      "file": "assets/index-HR6P_EHv.js",
+      "bytes": 1059902,
+      "gzip": 375269
+    },
+    "note": "经典版 npm run build 仍会报基点已有的 500 kB 大块提示；零告警检查只针对 R10 独立生产构建。"
+  }
+}

@@ -1,0 +1,103 @@
+/* Seven fixed roads. At 320px, 7 × 44px plus 12px of margins, no pan.
+   Keep the glyph and a short label together even on the short landscape. */
+.lujin .lj-ways {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(var(--touch), 1fr));
+  gap: 0;
+  width: 100%;
+  padding-inline: clamp(0px, calc((100% - 308px) / 2), max(2.3vw, env(safe-area-inset-left)));
+  overflow: visible;
+}
+.lujin .lj-ways::after { content: none; }
+.lujin .lj-ways button {
+  min-width: var(--touch);
+  padding-inline: 1px;
+  white-space: normal;
+  letter-spacing: .055em;
+  font-weight: 500;
+  border-radius: 0;
+  background: none;
+}
+.lujin .lj-ways button[aria-current] {
+  background: radial-gradient(ellipse at 50% 95%, #deaf5121, transparent 75%);
+  text-shadow: 0 1px 4px #041920, 0 0 12px #efc06a66;
+}
+.lujin .lj-ways button:focus-visible { outline-offset: -2px; }
+@container (width < 28rem) {
+  .lujin .lj-ways button { font-size: .8125rem; letter-spacing: 0; }
+}
+@media (max-width: 319px) {
+  .lujin .lj-ways { grid-template-columns: repeat(4, minmax(var(--touch), 1fr)); }
+}
+@media (min-width: 641px) and (max-width: 760px) and (orientation: landscape) {
+  .lujin { grid-template-columns: minmax(0, 1fr) min(390px, 51vw); }
+  .lj-brand { left: 11px; right: 9px; }
+  .lj-brand .r10-brand { font-size: 17px; }
+}
+
+/* One local row, never a second permanent rail over the mountain. */
+.g20-roads {
+  display: flex;
+  align-items: stretch;
+  border-bottom: var(--hairline);
+  margin-bottom: clamp(11px, 2vh, 18px);
+}
+.lujin .g20-roads button {
+  color: var(--quiet);
+  border-radius: 0;
+  flex: 1 1 auto;
+  min-width: var(--touch);
+  line-height: 1.4;
+  font-size: .95rem;
+  padding: 6px 4px;
+}
+.lujin .g20-roads [aria-pressed=true] {
+  color: var(--gold);
+  box-shadow: inset 0 -2px currentColor;
+}
+.g20-tower-rooms {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(var(--touch), 1fr));
+  gap: clamp(2px, 1cqw, 5px);
+  margin-bottom: 10px;
+}
+.lujin [data-native-scene] .g20-tower-rooms button {
+  padding: 5px 1px;
+  font-size: .93rem;
+  letter-spacing: 0;
+}
+@container (width < 295px) {
+  .g20-tower-rooms { grid-template-columns: repeat(3, minmax(var(--touch), 1fr)); }
+}
+.lujin .g20-result {
+  border-block: var(--hairline);
+  color: var(--ink);
+  font-size: .925rem;
+  margin: 8px 0 12px;
+}
+.lujin .g20-result summary { font-size: .94rem; }
+.lujin .g20-result small { color: var(--quiet); display: block; margin: 4px 0 12px; }
+.lujin .g20-result ol { margin-bottom: 0; }
+.lujin .g20-result li { font-size: .9rem; margin: 0; padding-block: 8px; }
+.g20-frost { margin-bottom: 10px; }
+.lujin .g20-frost > button { width: 100%; }
+.lujin .g20-frost p.lj-quiet { font-size: .875rem; margin-block: 6px; }
+.g20-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100dvh;
+  background: #071719;
+}
+.lujin[inert] { visibility: hidden; }
+.g20-wait { display: grid; height: 100%; place-content: center; padding: 16px; }
+.g20-wait [data-action] {
+  border: 1px solid var(--ornament);
+  color: var(--gold);
+  font: inherit;
+  min-height: var(--touch);
+  min-width: var(--touch);
+  background: var(--wash);
+  cursor: pointer;
+}

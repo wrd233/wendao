@@ -72,7 +72,7 @@ function pack(state: Tower, next: TowerState) {
   return { ...state, ...next, gear }
 }
 
-function adopt(ledger: ActivityBook, book: Book) {
+export function adopt(ledger: ActivityBook, book: Book) {
   const suffix = book.history.slice(ledger.book.history.length)
   for (const leg of suffix) ledger.append(leg)
   // Materials won through the tower's custody pass to the acting body
@@ -149,13 +149,13 @@ export function towerAction(t: Tower, g: Growth, text: string, op: OperationId) 
   return { tower: pack(t, next), growth: { ...g, book: ledger.book }, note }
 }
 
-export function patrol(t: Tower, g: Growth, elapsedMs: number, workMs: number) {
+export function patrol(t: Tower, g: Growth, elapsedMs: number, workMs: number, fighting = false) {
   const effective = t.fractionMs + workMs
   const idle = t.restingMs + elapsedMs - workMs
   const seconds = Math.floor(effective / 1000)
   const resting = Math.floor(idle / 1000)
   const fractionMs = effective % 1000, restingMs = idle % 1000
-  const waiting = canWaitFrontier(t.frontier)
+  const waiting = !fighting && canWaitFrontier(t.frontier)
   const frontier = waiting ? waitFrontier(t.frontier, seconds) : t.frontier
   if (!t.frontier.cleared || (!seconds && !resting)) {
     return { tower: { ...t, frontier, fractionMs, restingMs }, growth: g }

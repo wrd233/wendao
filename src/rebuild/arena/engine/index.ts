@@ -20,9 +20,10 @@ function oneOf<T extends string>(value: T, list: readonly string[]): T {
   return value
 }
 
-/** The isolated trial has no store. A fresh simulation owns every mutable body and resource. */
+/** Trials and verified runs share this simulation. Neither owns a store. */
 export function createArena(options: ArenaConfig): ArenaState {
   const floor = towerFloor(options.floor)
+  if (options.tactics !== undefined && typeof options.tactics !== 'boolean') throw new RangeError('战技权限无效')
   const config = Object.freeze({
     floor: floor.floor,
     form: oneOf(options.form, ['御剑', '斩岳', '引雷', '千蛊', '周天']),
@@ -33,6 +34,7 @@ export function createArena(options: ArenaConfig): ArenaState {
     body: integer(options.body ?? floor.pressure, 1, 10000000),
     magicPower: integer(options.magicPower ?? floor.pressure, 1, 10000000),
     frequency: integer(options.frequency ?? 100, 50, 200),
+    ...(options.tactics === false ? { tactics: false } : {}),
   })
   const hp = config.body * 10
   return {
@@ -74,6 +76,7 @@ function clean(input: ArenaInput): ArenaInput {
 
 function append(s: ArenaState, tick: number, input: ArenaInput) {
   if (s.inputs.length >= 200000 || (s.inputs.at(-1)?.tick ?? 0) > tick) throw new RangeError('录像过长或乱序')
+  if (s.config.tactics === false && input.type === 'q') throw new RangeError('未获准使用战技')
   s.inputs.push(Object.freeze({ tick, input: Object.freeze(clean(input)) }))
 }
 
@@ -148,3 +151,7 @@ export function arenaResult(s: ArenaState) {
     log: s.log.map(hit => ({ ...hit })),
   }
 }
+
+/** Results are claimed outputs only. Rebuild the expected config and compare
+ * arenaResult(replayArena(packet.replay)) before committing any world effect. */
+export type ArenaPacket = { replay: ArenaReplay; result: ReturnType<typeof arenaResult> }
