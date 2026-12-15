@@ -41,6 +41,7 @@ export function advance<S>(input: Draft<S>, target: Millis, domain: Domain<S>, b
   if (checkedMillis(target) < checkedMillis(input.through)) throw Error('cannot reverse time')
   const { past, agenda } = inspect(input)
   const facts = [...input.facts]
+  const passiveEventIds = [...(input.passiveEventIds ?? [])]
   let view: View<S> = {
     state: input.state, through: input.through, cursor: input.cursor, attention: input.attention,
   }
@@ -51,7 +52,10 @@ export function advance<S>(input: Draft<S>, target: Millis, domain: Domain<S>, b
     if (cause && !past.has(cause)) throw Error('unknown prior cause: ' + cause)
     if (participation) {
       const attention = applyParticipation(view.attention, view.through, participation)
-      if (participation.kind === 'passive') return // host observation, no business fact or draw
+      if (participation.kind === 'passive') {
+        passiveEventIds.push(event.event)
+        return // host observation, no business fact or draw
+      }
       view = { ...view, attention }
     }
     const { cursor } = view
@@ -77,7 +81,7 @@ export function advance<S>(input: Draft<S>, target: Millis, domain: Domain<S>, b
       || checkedMillis(predicted.at) <= checkedMillis(through))) throw Error('invalid domain boundary')
     const next = earliest(agenda.first()?.at, predicted?.at, nextThreshold(attention, through))
     if (through.value === target.value || jumps === budget) {
-      const draft = { ...input, ...view, facts, pending: agenda.remaining() }
+      const draft = { ...input, ...view, facts, passiveEventIds, pending: agenda.remaining() }
       inspect(draft)
       return through.value === target.value
         ? { kind: 'ready', stop: 'target', draft, proposal: proposalFor(draft), next, jumps }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { micros, ms, pieces, sequence, type Remainder, type Stage } from '../contracts'
 import {
-  accumulate, advance, begin, nextSecond, resume, trial, untilWhole,
+  accumulate, advance, begin, nextSecond, quietWorld, resume, trial, untilWhole,
   type Domain, type Scheduled,
 } from './index'
 
@@ -35,6 +35,82 @@ function ready(events: Scheduled[], to: bigint, domain = probe) {
   if (result.kind !== 'ready') throw Error('expected a ready draft')
   return result
 }
+
+describe('被动事件去重', () => {
+  const load: Scheduled = { ...step('读', 10n, 3), participation: { kind: 'passive', reason: 'load' } }
+  const duplicate = 'duplicate event: event:读'
+
+  it.each(['整段', '切段', '序列化恢复'])('%s：后续交付不能再使用已经消费的加载号', path => {
+    const domain: typeof probe = {
+      ...probe,
+      boundary: ({ through }) => BigInt(through.value) < 20n ? step('读', 20n, 1) : null,
+    }
+    const input = start(load)
+    if (path === '整段') {
+      expect(() => advance(input, ms(20n), domain)).toThrow(duplicate)
+    } else if (path === '切段') {
+      const first = advance(input, ms(10n), domain)
+      if (first.kind !== 'ready') throw Error('expected a ready draft')
+      expect(() => advance(first.draft, ms(20n), domain)).toThrow(duplicate)
+    } else {
+      const first = advance(input, ms(20n), domain, 1)
+      if (first.kind !== 'paused') throw Error('expected pause after load')
+      expect(() => resume(reload(first.checkpoint), domain)).toThrow(duplicate)
+    }
+  })
+
+  it('刷新后补排的本人令和动态续排也不能复用加载号', () => {
+    const { draft, proposal } = ready([load], 10n)
+    expect(proposal).toBeNull()
+    expect(draft.cursor).toEqual(draft.anchor.cursor)
+    const active: Scheduled = { ...step('读', 20n, 3), participation: { kind: 'active', reason: 'inspect' } }
+    const saved = reload(draft)
+    expect(() => advance({ ...saved, pending: [active] }, ms(20n), probe)).toThrow(duplicate)
+    const following: typeof probe = {
+      ...probe,
+      react(...args) {
+        const result = probe.react(...args)
+        return args[1].action === '指令' ? { ...result, schedule: [step('读', 20n, 5)] } : result
+      },
+    }
+    const command = step('指令', 20n, 3)
+    expect(() => advance({ ...saved, pending: [command] }, ms(20n), following)).toThrow(duplicate)
+    // A passive reservation is not a business fact and cannot supply a cause.
+    const invalid = { ...command, cause: load.event }
+    expect(() => advance({ ...saved, pending: [invalid] }, ms(20n), probe)).toThrow('unknown prior cause')
+  })
+
+  it('只保留已出队的被动号；旧快照可继续，静默重建须随领域数据保留去重表', () => {
+    const next = { ...load, event: 'event:再读', at: ms(20n) } as const
+    const { passiveEventIds, ...legacy } = start(next, load)
+    expect(passiveEventIds).toEqual([])
+    const first = advance(legacy, ms(10n), probe)
+    if (first.kind !== 'ready') throw Error('expected a ready draft')
+    const saved = reload(first.draft)
+    expect(saved.passiveEventIds).toEqual([load.event])
+    expect(saved.pending).toEqual([next])
+    const hostIds = [...(saved.passiveEventIds ?? [])]
+    const restored = begin({
+      anchor: quietWorld(saved), command: saved.command, attention: saved.attention,
+      state: saved.state, events: saved.pending, passiveEventIds: hostIds,
+    })
+    hostIds.length = 0
+    const result = advance(restored, ms(20n), probe)
+    expect(result).toEqual({ ...ready([load, next], 20n), jumps: 1 })
+    expect(result).toMatchObject({ draft: { passiveEventIds: [load.event, next.event] }, proposal: null })
+    expect(saved.passiveEventIds).toEqual([load.event])
+  })
+
+  it('拒绝损坏的去重表及其与既有业务事实的冲突', () => {
+    const saved = ready([step('读', 10n, 1)], 10n).draft
+    expect(() => advance({ ...saved, passiveEventIds: [load.event] }, ms(20n), probe)).toThrow(duplicate)
+    expect(() => advance({ ...start(), passiveEventIds: [load.event, load.event] }, ms(20n), probe))
+      .toThrow(duplicate)
+    expect(() => advance({ ...start(), passiveEventIds: ['event:'] }, ms(20n), probe)).toThrow('invalid event ID')
+    // @ts-expect-error a corrupt JSON checkpoint must not be treated as an empty history
+    expect(() => advance({ ...start(), passiveEventIds: null }, ms(20n), probe)).toThrow('invalid passive event IDs')
+  })
+})
 
 describe('临界点与阶段', () => {
   it('乱序排入 0–6、序号 9、10 及超安全整数，严格按 G02 位置执行', () => {
@@ -156,7 +232,7 @@ describe('临界点与阶段', () => {
     const ask: Scheduled = { ...step('查', 38n * hour, 3), participation: { kind: 'active', reason: 'progress' } }
     const delivery = step('已约交付', 39n * hour, 1)
     const a = ready([cap, load, ask, delivery], 40n * hour)
-    expect(a.draft).toEqual(ready([cap, ask, delivery], 40n * hour).draft)
+    expect(a.draft).toEqual({ ...ready([cap, ask, delivery], 40n * hour).draft, passiveEventIds: [load.event] })
     expect(a.draft.attention).toMatchObject({ effective: ms(36n * hour), lastActive: ms(38n * hour) })
     expect(a.draft.state.elapsed).toEqual(ms(40n * hour))
     expect(a.draft.facts.map(f => f.action)).toEqual(['升', '查', '已约交付'])

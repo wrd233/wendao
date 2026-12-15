@@ -1,0 +1,79 @@
+{
+  "base": "23a0005953fe2f4cb871f38b14c86b48f9492ddf",
+  "node": "24.24.0",
+  "codes": {
+    "ci": 0,
+    "typecheck": 0,
+    "g03": 0,
+    "g05": 0,
+    "full": 0,
+    "build": 0,
+    "g05browser": 0,
+    "diff": 0
+  },
+  "red": {
+    "g03": [
+      "FAIL  src/game/time/advance.test.ts > 被动事件去重 > 切段：后续交付不能再使用已经消费的加载号",
+      "AssertionError: expected [Function] to throw an error",
+      "FAIL  src/game/time/advance.test.ts > 被动事件去重 > 序列化恢复：后续交付不能再使用已经消费的加载号",
+      "AssertionError: expected [Function] to throw an error",
+      "Tests  2 failed | 1 passed | 14 skipped (17)"
+    ],
+    "g05": [
+      "FAIL  src/rebuild/runtime/session.test.ts > one immutable request and one publication > records an unseen second source as a replayable rejection without any planned effects",
+      "Error: unseen-source:batch:kiln",
+      "FAIL  src/rebuild/runtime/session.test.ts > one immutable request and one publication > binds omitted branches to the observed fork without resurrecting discarded operations",
+      "AssertionError: expected 'rejected' to be 'committed' // Object.is equality",
+      "FAIL  src/rebuild/runtime/session.test.ts > one immutable request and one publication > fails closed instead of dereferencing a missing writer slot, even with explicit evidence",
+      "TypeError: Cannot read properties of null (reading 'frame')",
+      "FAIL  src/rebuild/runtime/session.test.ts > one immutable request and one publication > guards restore at admission and again when a queued writer is fenced",
+      "AssertionError: expected [Function] to throw error including 'readonly' but got 'not-writer'",
+      "Tests  4 failed | 18 passed (22)"
+    ]
+  },
+  "green": {
+    "g03": [
+      "Tests  40 passed (40)"
+    ],
+    "g05": [
+      "Tests  22 passed (22)"
+    ],
+    "full": [
+      "Tests  629 passed (629)"
+    ]
+  },
+  "g05Chromium": {
+    "ok": true,
+    "steps": 81,
+    "cuts": 9
+  },
+  "integrated": {
+    "steps": {
+      "ci": 0,
+      "g07": 0,
+      "typecheck": 0,
+      "ui-check": 0,
+      "full": 0,
+      "build": 0,
+      "browser": 0,
+      "smoke": 0
+    },
+    "baselineVitest": 619,
+    "vitest": 635,
+    "files": 69,
+    "added": {
+      "G03": 6,
+      "G05": 4,
+      "G07": 6
+    }
+  },
+  "classicBuild": {
+    "files": 79,
+    "byteIdenticalToBase": true,
+    "manifestSha256": "b7f2856667428b4d03faefc5f5832f0ae8f7a7060e59caeaec9a03eef1d7ab8c"
+  },
+  "unchangedG06Browser": {
+    "passed": true,
+    "checks": 11
+  }
+}

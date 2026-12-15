@@ -18,6 +18,9 @@ export interface Draft<S> extends View<S> {
   readonly command: Command
   readonly facts: readonly Fact[]          // pending, never new receipts
   readonly pending: readonly Scheduled[]
+  // Host-only reservations, not facts or causes. Pre-fix snapshots omitted
+  // these IDs; a missing list can only carry forward an empty history.
+  readonly passiveEventIds?: readonly EventId[]
 }
 
 export function begin<S>(input: {
@@ -26,15 +29,17 @@ export function begin<S>(input: {
   state: S
   events?: readonly Scheduled[]
   attention?: Attention
+  passiveEventIds?: readonly EventId[]
 }): Draft<S> {
   const anchor = readWorld(input.anchor)
   const attention = input.attention ?? initialAttention()
+  const { passiveEventIds = [] } = input
   const draft = {
-    anchor, command: readCommand(input.command), state: input.state, attention,
+    anchor, command: readCommand(input.command), state: input.state, attention, passiveEventIds,
     through: attention.settledAt, cursor: anchor.cursor, pending: input.events ?? [], facts: [],
   }
   const { agenda } = inspect(draft)
-  return { ...draft, pending: agenda.remaining() }
+  return { ...draft, passiveEventIds: [...passiveEventIds], pending: agenda.remaining() }
 }
 
 // v1 requires at least one fact on an accepted operation. No fake save event
@@ -102,5 +107,5 @@ export function inspect<S>(draft: Draft<S>) {
     || completed.at.unit !== 'ms' || completed.sequence.unit !== 'sequence' : completed !== null) {
     throw Error('wrong completed position')
   }
-  return { past, agenda: new Agenda(draft.pending, past, through) }
+  return { past, agenda: new Agenda(draft.pending, past, through, draft.passiveEventIds) }
 }
