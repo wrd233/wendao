@@ -1,38 +1,180 @@
-/* 天道法则 */
-
-.game-scene[data-scene="laws"] { --scene-pigment: #55416b5c; }
+/* 法则星穹 · 外环读法，内席看眼下。星轨与题字等速反向，拨动时字不翻转。 */
+.game-scene[data-scene="laws"] {
+  --scene-pigment: #26435379;
+  --law-gilt: #f4d39a;
+  --law-violet: #d5c6f3;
+  --law-river: #aededa;
+}
+.game-scene[data-scene="laws"] .scene-stage { grid-template-rows: minmax(0, 1fr); }
+.game-scene[data-scene="laws"] button,
+.ink-dialog[data-sheet^="laws:"] button { min-height: 44px; min-width: 44px; }
+.game-scene[data-scene="laws"] :is(.scene-back-btn,.scene-info-btn,.scene-tools button,.scene-guide-banner button) { min-height: 44px; }
+.game-scene[data-scene="laws"] button:focus-visible { outline: 2px solid #ffdf96; outline-offset: 2px; }
 .law-stage {
-  width: min(100%, 51rem); min-height: 0; justify-self: center;
-  display: grid; grid-template-rows: minmax(0, 1fr) minmax(5rem, 40%); gap: .42rem;
+  width: min(100%, 67rem); height: 100%; min-width: 0; min-height: 0;
+  justify-self: center; display: grid; align-items: center;
+  grid-template-columns: minmax(0, 1.36fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+  gap: clamp(.6rem, 4cqw, 3.2rem);
+  background: radial-gradient(ellipse at 28% 49%, #27546542, transparent 59%);
 }
-.law-orbit {
-  position: relative; width: min(100%, 32rem); min-height: 0; justify-self: center;
-  background: radial-gradient(ellipse at center, #4136505d, transparent 65%);
+.law-well { height: 100%; min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.law-sky {
+  --sky-turn: 0deg;
+  position: relative; width: min(100cqw, 100cqh, 38rem); aspect-ratio: 1;
+  /* 旋转整块正方形会让无形四角撑出滚动区，只让盘内的星位转动。 */
+  overflow: clip;
+  container-type: inline-size; touch-action: none; user-select: none; -webkit-user-select: none;
+  background: radial-gradient(circle, #32496033, #15243136 57%, transparent 70%);
 }
-.law-orbit-lines { position: absolute; width: 100%; height: 100%; pointer-events: none; }
-.law-orbit-lines ellipse { fill: none; stroke: #bc9de77b; stroke-dasharray: 1 2.6; stroke-width: .45; }
-.law-orbit-lines path { stroke: #9f8dba58; stroke-width: .55; }
-.law-orbit-lines path[data-woven="true"] { stroke: #e6bc79; filter: drop-shadow(0 0 .2rem #e7bc7980); }
-.law-orbit-core {
-  position: absolute; inset: 51% auto auto 50%; transform: translate(-50%, -50%);
-  display: grid; justify-items: center; align-content: center; gap: .24rem;
+.law-engraving,.law-rotor { position: absolute; inset: 0; width: 100%; height: 100%; }
+.law-engraving { pointer-events: none; }
+.law-time-marks { fill: none; stroke: #e2c38878; stroke-width: .9; }
+.law-time-marks path:last-child { fill: #f5d697; }
+.law-orbital-lines { stroke: #8cc7c555; stroke-width: 1; fill: none; }
+.law-rotor { transform: rotate(var(--sky-turn)); }
+.law-star {
+  width: clamp(44px, 14.4cqw, 4.7rem); height: clamp(44px, 14cqw, 4.7rem);
+  transform: translate(-50%, -50%) rotate(calc(-1 * var(--sky-turn)));
+  position: absolute; isolation: isolate; display: grid; place-items: center; align-content: center;
+  appearance: none; border: 0; border-radius: 50%; padding: 0; cursor: pointer;
+  color: #c1d7dd; font: 600 clamp(13px, 3.7cqw, 1.04rem)/1.2 var(--font-display);
+  background: radial-gradient(circle, #132134 41%, #0d2029b3 60%, transparent 73%);
 }
-.law-orbit-core > .ink-glyph { width: clamp(3.05rem, 22cqw, 7.2rem); filter: drop-shadow(0 0 .7rem #e0b87265); }
-.law-slot.item-tile {
-  position: absolute; transform: translate(-50%, -50%);
-  width: clamp(4.05rem, 21cqw, 6.35rem); min-height: clamp(3.2rem, 17cqh, 6rem);
-  --tile-glyph: clamp(1.65rem, 8cqh, 3rem);
+.law-rotor,.law-star { transition: transform .38s cubic-bezier(.19,.77,.26,1); }
+.law-sky[data-turning] :is(.law-rotor,.law-star) { transition: none; cursor: grabbing; }
+.law-star svg {
+  width: clamp(21px, 6.8cqw, 2.4rem);
+  fill: none; stroke: currentColor; stroke-linejoin: round; stroke-linecap: round; stroke-width: 1.7;
 }
-.law-slot.item-tile:disabled { opacity: .65; cursor: default; }
-.law-library { --tile-width: 5rem; border-top: 1px solid #c4a6755c; }
+.law-star::before,.law-star::after { content: ''; pointer-events: none; position: absolute; }
+.law-star::before { inset: 0; border-radius: 50%; border: 1px dashed transparent; }
+.law-star[data-known="true"] { color: var(--law-violet); }
+.law-star[data-known="true"]::before { border-color: #ac9cd694; }
+.law-star[data-woven="true"] { color: var(--law-gilt); }
+.law-star[data-woven="true"]::before { inset: 1px; border: 3px double #ecd495be; }
+.law-star[data-echo="true"]::after {
+  width: 7px; height: 7px; top: 6%; right: 6%; transform: rotate(45deg);
+  border: 1px solid #cafdf6; background: #78cec1; box-shadow: 0 0 .6rem #8adecf;
+}
+.law-star[aria-pressed="true"] {
+  color: #fff0bc; background: radial-gradient(ellipse at 50% 62%, #524329, #302a21 66%, #11191d);
+  box-shadow: 0 0 0 1px #f0cf92, 0 0 1.15rem #d2b86764;
+}
+.law-star[aria-pressed="true"] span { text-shadow: 0 0 .5rem #dcbd70b3; }
+.law-heavens {
+  position: absolute; inset: 28.8% 26%; display: grid; pointer-events: none;
+  grid-template-columns: repeat(2, auto); grid-template-rows: repeat(2, auto); place-content: space-between;
+}
+.law-heavens button {
+  pointer-events: auto; display: grid; align-content: center; justify-items: center; cursor: pointer;
+  width: clamp(49px, 17cqw, 5.75rem); height: clamp(44px, 13cqw, 4.15rem);
+  font: 600 clamp(13px, 3.75cqw, 1.1rem)/1.25 var(--font-display);
+  color: var(--law-gilt); background: radial-gradient(ellipse at center, #453923e6, #111e28 84%);
+  border-block: 1px solid #d1b88391; border-radius: 48% 24%; padding: 0;
+}
+.law-heavens button small { font: 400 clamp(11px, 3.1cqw, .81rem)/1.32 var(--font-ui); color: inherit; }
+.law-heavens [data-law-seat="empty"] {
+  background: radial-gradient(ellipse at center,#1b363b,#111f2abf);
+  color: var(--law-river); border-color: #83ccbe80;
+}
+.law-heavens button:disabled {
+  cursor: default; color: #a2b1bf; border-color: #9bacc038; opacity: 1;
+  background: radial-gradient(ellipse,#172733d1,transparent);
+}
+.law-count {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%);
+  padding-inline: .65em; background: radial-gradient(ellipse, #162937 53%, transparent 73%);
+  font: 600 clamp(14px, 4.3cqw, 1.28rem)/1.45 var(--font-display); letter-spacing: .08em;
+  white-space: nowrap; color: #fae5b6; pointer-events: none; text-shadow: 0 1px 4px #070a0b;
+}
+@media (hover: hover) {
+  .law-star:hover,.law-heavens button:not(:disabled):hover { color: #fff1c0; box-shadow: 0 0 0 1px #dac38cba; }
+}
 
-@media (max-height: 41rem) and (orientation: landscape) {
-  .law-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .law-orbit-core > .ink-glyph { width: min(6rem, 36cqh); }
+/* 一道星光落在案上，只先点出最能改变这一夜的差别。 */
+.law-reading {
+  position: relative; width: 100%; min-height: 0; height: min(100%, 26rem); overflow: hidden;
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: clamp(.72rem, 2.5cqh, 1.25rem);
+  padding: clamp(.85rem, 3cqh, 1.8rem) clamp(.75rem, 2cqw, 1.65rem);
+  background: linear-gradient(100deg,#102432ce,#0b1923c9 68%,#0e1a25a1);
+  border-block: 1px solid #b6aaa959;
 }
+.law-reading::before {
+  content: ''; position: absolute; top: 0; left: 8%; width: 30%; height: 1px;
+  background: linear-gradient(90deg, transparent,#f4d39a, transparent);
+}
+.law-leaf {
+  min-height: 0; min-width: 0; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; padding-inline: 1px; display: grid; align-content: safe center; gap: clamp(.6rem, 2cqh, .96rem);
+}
+.law-into {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem;
+  color: var(--law-river); letter-spacing: .08em; font-size: .855rem;
+}
+.law-into > span + span { color: var(--law-violet); letter-spacing: .02em; }
+.law-reading[data-mode="woven"] .law-into > span + span { color: var(--law-gilt); }
+.law-leaf h3 {
+  font: 650 clamp(1.7rem, 3.2cqw, 2.75rem)/1.3 var(--font-display); letter-spacing: .16em;
+  color: #f6e8c2;
+}
+.law-verse { color: #d5e1de; font: 500 1rem/1.7 var(--font-display); }
+.law-comparison {
+  margin-top: .45rem; padding-block: .75rem;
+  border-block: 1px solid #97b3b03d; font-variant-numeric: tabular-nums;
+}
+.law-key,.law-pair { display: grid; align-items: center; grid-template-columns: 1.35fr 1fr 1fr; gap: .4rem; }
+.law-key { color: #aabdc6; font-size: .82rem; }
+.law-key > :not(:first-child),.law-pair > :not(:first-child) { text-align: center; }
+.law-pair { margin-top: .42rem; color: #d6dfdf; font-size: .92rem; }
+.law-pair > span:nth-child(2) { color: #b5c6cc; }
+.law-pair > strong { position: relative; font-size: 1.02rem; font-weight: 600; color: var(--law-gilt); }
+.law-pair > strong::before {
+  content: '›'; position: absolute; left: -.35rem; top: 50%; transform: translateY(-55%);
+  color: #9ab0b1; font-family: var(--font-ui); font-weight: 400;
+}
+.law-reflection,.law-caution { color: #d3d5e0; line-height: 1.65; font-size: .88rem; }
+.law-reflection span { color: var(--law-river); padding-right: .7rem; }
+.law-reflection span::before { content: '◇ '; }
+.law-reading .ink-primary { justify-self: stretch; justify-content: center; }
+.law-manual { display: grid; gap: .85rem; line-height: 1.75; }
+.law-manual .law-comparison { margin-top: 0; }
+.law-attest { border-left: 2px solid #dabb73ad; padding-left: .75rem; color: #d5dbd6; }
+.law-attest strong { color: var(--law-gilt); margin-right: .7rem; }
+.law-replace,.law-sources { display: grid; gap: .68rem; width: 100%; }
+.law-replace .ink-action { display: flex; gap: .2rem .65rem; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.law-replace .ink-action span { color: #c7d3d8; font-size: .81rem; font-weight: 400; }
+.law-sources > div { border-bottom: 1px solid #b5c8c328; padding-block: .2rem .8rem; }
+.law-sources dt { font: 600 1.04rem/1.5 var(--font-display); color: var(--law-river); }
+.law-sources dd { margin-top: .24rem; color: #dbd7d0; }
+.law-footnotes {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+  border-top: 1px solid #abb5aa34; font-size: .84rem; color: #a8b8bd;
+}
+.law-term {
+  cursor: pointer; padding-inline: .45rem; background: transparent; color: var(--law-river);
+  text-decoration: underline dotted #6eaba1; text-underline-offset: .3rem;
+}
+.law-term:hover { color: #f1e0b7; }
+.law-manual + p { line-height: 1.7; }
 
-@media (max-width: 44rem) and (orientation: portrait) {
-  .law-stage { grid-template-rows: minmax(0, 1fr) min(52%, 15.5rem); }
-  .law-library { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .law-library .item-tile { min-height: 4.35rem; --tile-glyph: 2.45rem; }
+@container (width < 680px) {
+  .law-stage {
+    grid-template-columns: minmax(0, 1fr); width: min(100%, 30rem); align-items: center;
+    grid-template-rows: clamp(290px, min(100cqw, 56cqh), 440px) minmax(210px, 1fr);
+    gap: .38rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  .law-reading { height: min(100%, 21rem); padding: .72rem .85rem; gap: .72rem; }
+  .law-leaf { gap: .52rem; }
+  .law-leaf h3 { font-size: 1.63rem; }
+  .law-verse { font-size: .93rem; }
+  .law-into { font-size: .82rem; }
+  .law-reading .law-comparison { padding-block: .55rem; margin-top: .08rem; }
+}
+@container (height < 310px) and (width >= 680px) {
+  .law-stage { overflow-y: auto; grid-template-rows: 300px; }
+  .law-reading { gap: .55rem; }
+  .law-leaf { gap: .32rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .law-star,.law-rotor { transition: none; }
 }
