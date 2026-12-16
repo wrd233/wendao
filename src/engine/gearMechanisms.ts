@@ -1,3 +1,4 @@
+import { gloryKey, owner, readArchive, stamp, swordAnnals } from './swordDeck/records';
 import { TECHNIQUE_COMBOS } from '../data/gearDepth';
 import { GEAR_SETS, type GearSetId } from '../data/gearSets';
 import { INSCRIPTION_MAP } from '../data/refining';
@@ -13,6 +14,10 @@ import {
 } from './towerInk/attunement';
 
 export { relicKey, resolveGearMechanisms, towerTrainingState, type MechanismKey, type MechanismRanks };
+
+// The existing, scene-only equipment boundary also serves the read-only
+// sword memories. No reader has to load the combat table or a second store.
+export const swordRecords = { gloryKey, owner, readArchive, stamp, swordAnnals } as const;
 
 export interface MechanismStamp {
   key: MechanismKey;

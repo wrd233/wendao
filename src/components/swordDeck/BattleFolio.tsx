@@ -1,13 +1,14 @@
+import { SwordChoice } from './useSwordPress';
 import { CARDS } from '../../data/swordDeck/cards';
 import { RELICS, SPIRITS } from '../../data/swordDeck/relics';
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
-import type { Battle, BattleAction, Card } from '../../engine/swordDeck';
+import { handLimit, playLimit, type Battle, type BattleAction, type Card } from '../../engine/swordDeck';
 import { InkSheet } from '../modals/InkSheet';
 import { InkGlyph } from '../visuals/InkGlyph';
 
-export type Leaf = 'intent' | 'deck' | 'potions' | 'form';
+export type Leaf = 'intent' | 'deck' | 'potions' | 'form' | 'inscriptions';
 export const INTENT_NAMES = { attack: '出剑', defend: '回守', charge: '蓄力', disrupt: '破阵' };
-const TITLE = { intent: '看清来剑', deck: '剑匣与行招', potions: '丹药囊', form: '问剑心法' };
+const TITLE = { intent: '看清来剑', deck: '剑匣与行招', potions: '丹药囊', form: '问剑心法', inscriptions: '随身古器与心印' };
 const POTIONS: Record<string, [string, string]> = {
   heal: ['回春', '回气血十四'], energy: ['聚气', '添一剑气'], guard: ['固元', '添十点护身'],
   draw: ['醒神', '再抽两枚剑简'], might: ['壮锋', '下一剑伤多五成'],
@@ -51,13 +52,29 @@ function pile(cards: Card[]) {
   return [...groups.keys()].sort().map(label => label + ' ×' + groups.get(label)).join('　') || '无';
 }
 
-function DeckLore({ battle: b }: { battle: Battle }) {
+function InscriptionLore({ battle: b, carried }: { battle: Battle; carried?: string[] }) {
+  return <>
+    <p className="wj-leaf-title">心法 · 起手所佩、当场所悟，皆随这一战。</p>
+    {b.powers.length ? b.powers.map(id => {
+      const c = CARDS[id];
+      return <p key={id}><b>{c.name}</b>　{c.seal ? c.seal + '之印' : c.path} · {c.description}</p>;
+    }) : <p>这场尚未运起心法。打出「心」字简，便能留到战罢。</p>}
+    {!!b.relics.length && <p className="wj-leaf-title">古器 · 得有所长，亦须知所舍。</p>}
+    {b.relics.map(id => <p key={id}><b>{RELICS[id].name}</b>　{carried && !carried.includes(id) ? '仅借此战' : RELICS[id].tier} · {RELICS[id].description}</p>)}
+    <p>掌中可留 {handLimit(b)} 简。一合至多出 {playLimit(b)} 简，眼下已出 {b.plays} 简。</p>
+  </>;
+}
+
+function DeckLore({ battle: b, carried }: { battle: Battle; carried?: string[] }) {
   const piles: [string, Card[]][] = [['剑匣', b.draw], ['掌中', b.hand], ['尘剑', b.discard], ['散意', b.exhaust]];
   return <>
     <p>剑匣空时，尘剑洗回匣中。散意的剑简本战不再归手。</p>
     {piles.map(([label, cards]) => <p key={label}><b>{label} · {cards.length}</b>　{pile(cards)}</p>)}
-    {[...b.spirits.map(id => SPIRITS[id]), ...b.relics.map(id => RELICS[id])].filter(Boolean).map(item =>
+    {piles.flatMap(([, cards]) => cards).filter(c => CARDS[c.id].signature).map(c =>
+      <p key={c.uid}><b>名器 · {CARDS[c.id].signature}</b>　{CARDS[c.id].name} · {CARDS[c.id].description}</p>)}
+    {b.spirits.map(id => SPIRITS[id]).filter(Boolean).map(item =>
       <p key={item.id}><b>{item.name}</b>　{item.description}</p>)}
+    {(b.powers.length > 0 || b.relics.length > 0) && <InscriptionLore battle={b} carried={carried} />}
     {b.log.length > 0 && <div>
       <b>方才几招</b>
       <ol>{b.log.map((line, index) => <li key={index}>{line}</li>)}</ol>
@@ -65,28 +82,30 @@ function DeckLore({ battle: b }: { battle: Battle }) {
   </>;
 }
 
-export function BattleFolio({ leaf, battle: b, legal, onClose, onAction }: {
-  leaf: Leaf; battle: Battle; legal: BattleAction[]; onClose: () => void; onAction: (action: BattleAction) => void;
+export function BattleFolio({ leaf, battle: b, carried, legal, onClose, onAction }: {
+  leaf: Leaf; battle: Battle; carried?: string[]; legal: BattleAction[]; onClose: () => void; onAction: (action: BattleAction) => void;
 }) {
   return <InkSheet id="gear:sword-deck-lore" title={TITLE[leaf]} eyebrow={'问剑 · 第 ' + b.turn + ' 合'} onClose={onClose}>
     <div className="wj-folio">
       {leaf === 'intent' && <IntentLore battle={b} />}
-      {leaf === 'deck' && <DeckLore battle={b} />}
+      {leaf === 'deck' && <DeckLore battle={b} carried={carried} />}
+      {leaf === 'inscriptions' && <InscriptionLore battle={b} carried={carried} />}
       {leaf === 'potions' && <>
         <p>丹药每格仅可服一次，此战用尽便空。</p>
         {b.potions.map((name, slot) => {
           const [label, effect] = POTIONS[name] ?? ['空囊', ''];
-          return <button key={slot} type="button" className="ink-action" data-sword-action={'potion-' + slot}
+          return <SwordChoice key={slot} type="button" className="ink-action" data-sword-action={'potion-' + slot}
             disabled={!legal.some(a => a.type === 'potion' && a.slot === slot)}
             onClick={() => onAction({ type: 'potion', slot })}>
             <InkGlyph kind="gourd" tone="jade" />{slot === 0 ? '一' : '二'} · {label}　{effect}
-          </button>;
+          </SwordChoice>;
         })}
       </>}
       {leaf === 'form' && <>
         <p className="wj-leaf-title">剑道 {b.playerRank} 阶 · {COMBAT_FORMS[b.form].name}</p>
         <p>简首的数字是剑气。轻点看简，再点出招；向上划亦可直出。收剑后，对手便按来势出招。</p>
-        <p>这一合已出 {b.plays} 简。十简之后真气燥热，对手趁势反击。{b.enemy.rank >= 6 ? '此人会在十二简时封剑。' : '出至十四简，自当收剑。'}</p>
+        <p>墨边为凡，玉边为灵，金边为秘。「铭」出自名器，「心」一经打出，心法便留至战罢。「雷」是引雷台失手留下的余烬，养成剑便不再随身。</p>
+        <p>这一合已出 {b.plays} 简。{playLimit(b) > 10 && '十简之后真气燥热，对手趁势反击。'}出至 {playLimit(b)} 简，自当收剑。</p>
         {b.playerRank >= 3 && <p>攻守相接、破定或易兵，皆可点灯。五灯通明，下一张绝招省一气，残影再斩。只守不攻，灯会暗下去。</p>}
         {b.secondary && <p>每合只可易兵一次，点一灯。换{COMBAT_FORMS[b.secondary].name}：{SWITCH_ART[b.secondary]}。</p>}
         {b.soulReady && <p>器魂可助一剑，原伤七，削定五，不算亲手命中。</p>}

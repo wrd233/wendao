@@ -329,6 +329,8 @@ export function GearPanel() {
       status={reserves}
       tools={
         <>
+          {daoTier(state, 'gear_soul') >= 1 && <button type="button" className="ink-action" data-sword-entry=""
+            onClick={() => openSheet('gear:sword-arts')}><Sword size={15} aria-hidden="true"/>剑道修习</button>}
           {hasWeapon && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '全身构筑与功法' : '赏兵'}</button>}
           {!hall && <>
           {state.realmIndex >= 3 && (
@@ -370,7 +372,6 @@ export function GearPanel() {
               <Eye size={14} aria-hidden="true" />{showUnobtained ? '仅看已得' : `查未得 (${hiddenCount})`}
             </button>
           )}
-          {daoTier(state, 'gear_soul') >= 3 && <button className="ink-action" onClick={() => openSheet('gear:sword-arts')}>剑道修习</button>}
           </>}
           <button className="ink-action" onClick={() => openSheet('gear:ledger')}>
             <ScrollText size={15} aria-hidden="true" />战力明细

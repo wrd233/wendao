@@ -232,6 +232,56 @@ const camps: SwordScene[] = [
       still('灯影把你的手投在纸上。笔在一边，另一边用旧纸包着一件遗物。'),
     ],
   },
+  {
+    title: '还剩一片', subtitle: '竹涧 · 悬枝', mood: 'mist', choiceLabel: '枝上最后一片叶子，交给谁？',
+    beats: [
+      guest('方才见你连出七剑。你数的是剑，我数的是叶子。'),
+      you('斩落了几片？'),
+      guest('一片也没斩着。你收手时，风倒是卷走了满树。', 'smile'),
+      still('最后一片悬在枯枝上，叶尖轻轻触着斗笠。'),
+      you('那我这一式，是跟你学，还是跟树学？'),
+    ],
+  },
+  {
+    title: '受得住，才抬得起', subtitle: '风口 · 负梁', mood: 'blade', choiceLabel: '阿生把担子挪了挪。',
+    beats: [
+      porter('过岭收两文。替我抬一下这根木头，就免了。'),
+      you('这么粗，山崩压下来的？'),
+      porter('撑桥的。你脚下三十丈的人，都压在这一头。', 'lowered'),
+      still('你刚把肩膀送过去，桥心那块歪斜的青石，竟慢慢正了。'),
+      porter('歇一口气？还是先喝点水？', 'smile'),
+    ],
+  },
+  {
+    title: '灯纸上还剩一道褶', subtitle: '潮头 · 熨雷', mood: 'rain', choiceLabel: '趁火未凉。',
+    beats: [
+      lantern('别把这火挑亮。今夜来取灯的是个孩子，听见雷要哭的。', 'lamp'),
+      still('一缕青烟自纸缝里直往下沉。灯穗一颤，响得像一颗豆子落地。'),
+      you('能把雷声也熨平么？'),
+      lantern('能。要有个人替他把那一声听了。', 'lowered'),
+      still('她把炉中一枚红石翻了个面。你听见河那边有人在喊娘。'),
+    ],
+  },
+  {
+    title: '留一道门', subtitle: '溪源 · 护蝉', mood: 'incense', choiceLabel: '不替它剪破那层壳。',
+    beats: [
+      healer('把剑收一收，别替它忙。'),
+      you('它在这条缝里卡了一夜。'),
+      healer('我替上一只剪过。翅膀没挤开，到秋天也没能飞。', 'lowered'),
+      still('漆罐轻轻一响。一只湿透的蝉从自己背上，先探出半个身子。'),
+      you('原来要从这里，才能出去。'),
+    ],
+  },
+  {
+    title: '赊月', subtitle: '灯下 · 还影', mood: 'lantern', choiceLabel: '这一弯月，今夜就还么？',
+    beats: [
+      seer('借你半个月亮。明日下山，替我还给溪里。', 'smile'),
+      you('到时若是阴天呢？'),
+      seer('那就等。沈迟当年等了十七夜。'),
+      still('云岫递来一枚玉简。你伸手一挡，水中也有个人，恰好接住了它。'),
+      you('要是今晚就还，他接得住么？', 'sword'),
+    ],
+  },
 ];
 
 export function campScene(id: number): SwordScene {

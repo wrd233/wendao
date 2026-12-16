@@ -7,7 +7,9 @@ import { useWorldStore } from '../../store/worldStore';
 import { saveSession } from '../../store/saveSession';
 import { createCombatTestEnvironment } from '../../test/combatHarness';
 import type { GameState } from '../../types/game';
-import { openPage, owner, packPage, readPage } from './checkpoint';
+import { openPage, owner, packPage, readPage, stamp } from './checkpoint';
+import { recordFame, readEmbers } from './glory';
+import { updateArchive } from './keepsake';
 import { advance, currentBattle, emptyProfile, recordOutcome, settlement, startJourney, type Journey, type Plan } from './journey';
 import { exam, proofPatch, sealVictory, swordKit, takeBoon } from './world';
 
@@ -203,4 +205,86 @@ it('同页留笺以最新一步为准，重导主卷即使种子相同也不续�
   expect(openPage(s).active).toEqual(j);
   expect(saveSession.write(serializeSave(s), true)).toBe('ready');
   expect(openPage(s).active).toBeUndefined();
+});
+
+it('旧剑笺保留访胜、五试与残卷，不把旧手牌套在新剑谱上，也不改主卷', () => {
+  const s = ready();
+  const who = owner(s, null);
+  const saved = serializeSave(s, s.lastSavedAt);
+  const earlier = { serial: 6, trials: [1, 5], visits: [2], scrolls: ['heavy_melee'] };
+  const legacy = (version: number, active?: object) => {
+    const body = { version, owner: who, profile: earlier, active };
+    return JSON.stringify({ ...body, check: stamp(JSON.stringify(body)) });
+  };
+  expect(readPage(s, who, legacy(1))).toEqual({ profile: earlier });
+  const oldBattle = legacy(1, { ...base, actions: [], run: { phase: 'map' } });
+  const page = readPage(s, who, oldBattle);
+  expect(page.profile).toEqual(earlier);
+  expect(page.note).toContain('剑谱已换');
+  expect(page.active).toBeUndefined();
+  expect(readPage(s, who, oldBattle.replace('"serial":6', '"serial":7')).profile).toEqual(profile);
+  expect(readPage(s, who, legacy(99)).profile).toEqual(profile);
+  expect(readPage(s, { ...who, replaced: 42 }, oldBattle).profile).toEqual(profile);
+  expect(packPage(who, page.profile)).toContain('"version":2');
+  expect(serializeSave(s, s.lastSavedAt)).toEqual(saved);
+});
+
+it('未悟兵形不能循开局入口绕过，但问剑五试照常借招', () => {
+  const s = createInitialState(1790000000000);
+  const locked = { ...base, form: 'heavy_melee', index: 1 } as const;
+  expect(startJourney(s, profile, { ...locked, mode: 'exam' })).toBeUndefined();
+  expect(startJourney(s, profile, { ...locked, mode: 'trial' })?.battle?.trial).toBe(1);
+  const learnt = { ...s, historicalRelics: ['relic_iron_cleaver'] };
+  expect(startJourney(learnt, profile, { ...locked, mode: 'exam' })?.battle?.form).toBe('heavy_melee');
+});
+
+it('两枚引雷余烬，温养其一后续战仍是一剑一烬；回放不再燃尽，不借给试剑台', () => {
+  const s: GameState = { ...ready(), daoTiers: { gear_soul: 7 } };
+  mount(s);
+  // The real forge is tested independently: these two sparks
+  // represent the already recorded source, not two fabricated victories.
+  expect(updateArchive(s, p => { p.embers = 2; })).toBe(true);
+  const plan = { ...base, index: 15, seed: 4208, embers: readEmbers(s) };
+  expect(startJourney(s, profile, { ...plan, embers: 3 })).toBeUndefined();
+  const intro = startJourney(s, profile, plan)!;
+  expect(intro.run?.deck.filter(c => c.seedEmber)).toHaveLength(2);
+  const first = advance(intro, { type: 'lane', index: 0 }, s)!;
+  const battle = currentBattle(first)!;
+  const scar = battle.hand.find(c => c.uid === battle.warmedUid)!;
+  expect(scar).toMatchObject({ id: 'ember', seedEmber: true });
+  const next = advance(first, { type: 'play', uid: scar.uid }, s)!;
+  expect(next.run?.seedTempered).toBe(1);
+  expect(openPage(s).store(profile, next)).toBe(true);
+  expect(recordFame(s, first, next)).toBe(true);
+  expect(readEmbers(s)).toBe(1);
+  const resumed = openPage(s).active!;
+  expect(resumed).toEqual(next);
+  expect(currentBattle(resumed)?.hand.find(c => c.uid === scar.uid)?.id).toBe('tempered');
+  expect(recordFame(s, first, next)).toBe(true);
+  expect(readEmbers(s)).toBe(1);
+  const again = startJourney(s, profile, { ...plan, embers: readEmbers(s) })!;
+  expect(again.run?.deck.filter(c => c.seedEmber)).toHaveLength(1);
+  const examBattle = startJourney(s, profile, { ...plan, mode: 'exam', index: 1 })!.battle!;
+  expect([...examBattle.draw, ...examBattle.hand].some(c => c.seedEmber)).toBe(false);
+});
+
+it('深冢守关后，奇器和剑简同取舍；重读不会多发，也不收不存在的第三件', () => {
+  const s: GameState = { ...ready(), daoTiers: { gear_soul: 7 },
+    relicRefineLevels: { [relic]: 2 }, battlePillSlots: ['battle_life', 'battle_pierce'],
+    pills: { battle_life: 2, battle_pierce: 2 } };
+  const who = owner(s, null);
+  let j = startJourney(s, profile, { ...base, index: 15 })!;
+  for (const index of [0, 0, 1, 1, 0]) {
+    j = advance(j, { type: 'lane', index }, s)!;
+    if (j.run?.phase === 'camp') j = advance(j, { type: 'camp', index: 1 }, s)!;
+    j = resolve(s, j).result;
+    if (j.run!.floor < 5) j = advance(j, { type: 'reward', index: -1 }, s)!;
+  }
+  expect(j.run?.relicChoices).toHaveLength(2);
+  expect(advance(j, { type: 'reward', index: 0, relicIndex: 2 }, s)).toBeUndefined();
+  const chosen = advance(j, { type: 'reward', index: 1, relicIndex: 1 }, s)!;
+  expect(chosen.run!.deck.at(-1)?.id).toBe(j.run!.rewards[1]);
+  expect(chosen.run!.relics).toEqual([...j.run!.relics, j.run!.relicChoices[1]]);
+  expect(readPage(s, who, packPage(who, profile, chosen)).active).toEqual(chosen);
+  expect(advance(chosen, { type: 'reward', index: 1, relicIndex: 1 }, s)).toBeUndefined();
 });

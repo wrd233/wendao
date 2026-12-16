@@ -2,13 +2,19 @@ import type { CombatFormId } from '../combat/combatForm';
 export type { CombatFormId };
 
 export type CardEffect = 'volley' | 'wind' | 'focus' | 'cleave' | 'shock' | 'thunder'
-  | 'venom' | 'distill' | 'burst' | 'orbit' | 'reflect' | 'warm' | 'tempered' | 'energy' | 'finisher';
+  | 'venom' | 'distill' | 'burst' | 'orbit' | 'reflect' | 'warm' | 'tempered' | 'energy' | 'finisher'
+  | 'scatter' | 'pursuit' | 'allIn' | 'bulwark' | 'seedEmber' | 'forkEmber' | 'wildfire'
+  | 'multiply' | 'blood' | 'leech' | 'constellation' | 'riposte' | 'lantern';
 
 export interface CardDef {
   id: string;
   name: string;
   form: CombatFormId | 'common';
-  kind: 'attack' | 'guard' | 'skill' | 'core' | 'wound';
+  kind: 'attack' | 'guard' | 'skill' | 'core' | 'wound' | 'power';
+  tier: '凡' | '灵' | '秘';
+  path?: string;
+  signature?: string;
+  seal?: string;
   cost: number;
   damage: number;
   poise: number;
@@ -26,6 +32,11 @@ export interface Card {
   upgraded: boolean;
   warmth: number;
   temporary?: boolean;
+  /** Seed scars are permanent until tempered. A relic's borrowed wounds never count. */
+  seedEmber?: boolean;
+  /** A borrowed ember circulates within a fight, unlike a fleeting sword. */
+  borrowed?: boolean;
+  held?: number;
 }
 
 export interface Intent {
@@ -89,6 +100,9 @@ export interface BattleOptions {
   floor?: number;
   proofGap?: number;
   boon?: string;
+  signatures?: string[];
+  powers?: string[];
+  embers?: number;
 }
 
 export type BattleAction =
@@ -113,6 +127,8 @@ export interface BattleStats {
   taken: number;
   wastedEnergy: number;
   tempered: number;
+  seedTempered: number;
+  scattered: number;
   switches: number;
   desperate: number;
   parries: number;
@@ -159,6 +175,14 @@ export interface Battle {
   attacked: boolean;
   rhythm: 'offense' | 'guard' | 'none';
   discountUid?: number;
+  freeUid?: number;
+  powers: string[];
+  emptyDraws: number;
+  scatterCount: number;
+  inscribed: boolean;
+  flintReady: boolean;
+  bloodEdge: number;
+  firstGuard: boolean;
   enemy: Enemy;
   stats: BattleStats;
   log: string[];
@@ -173,7 +197,7 @@ export interface TombNode {
   story?: number;
 }
 
-export type CampChoice = 'heal' | 'upgrade' | 'trim' | 'remove' | 'warm' | 'relic' | 'ember';
+export type CampChoice = 'heal' | 'upgrade' | 'trim' | 'remove' | 'warm' | 'relic' | 'ember' | 'learn';
 export interface TombRun {
   depth: 6 | 15;
   options: BattleOptions;
@@ -186,6 +210,11 @@ export interface TombRun {
   deck: Card[];
   relics: string[];
   rewards: string[];
+  relicChoices: string[];
+  /** Actual paid plays across the whole route, not the names of drafted slips. */
+  byCard: Record<string, number>;
+  seedTempered: number;
+  tempered: number;
   log: string[];
   battle?: Battle;
   campId?: number;

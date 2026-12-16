@@ -1,13 +1,13 @@
 import { lazy, memo, Suspense, useEffect, useRef } from 'react';
+import './towerThreshold.css';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { ABYSS_START } from '../../../data/abyss';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { towerWorldLimitHint } from '../../../engine/combat/runRules';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
-import { BATTLE_MOVES } from '../../../engine/towerInk/moves';
 import { useSceneUi } from '../../layout/SceneUi';
 import { washLandscape } from '../../towerInk/landscape';
-import { ARTS, FORMS, STANCES, artName, type Passage } from './approach';
+import type { Passage } from './approach';
 
 // A lost slip of paper must not bar the way into the tower.
 const ExplorationSign = lazy(() => import('./exploration/ExplorationSign').catch(() => ({ default: () => null })));
@@ -54,49 +54,12 @@ const TowerSky = memo(function TowerSky({ domain }: {domain: number}) {
   </div>;
 });
 
-const strokes = {
-  sword: 'M8 32L13 27M8 21L20 33M13 24L28 7L35 5L33 12L16 27ZM17 24L29 12',
-  blade: 'M7 33L15 25M8 20L19 31M12 23Q24 13 31 4L35 16Q24 26 17 28ZM18 23Q25 20 31 14',
-  thunder: 'M22 4C9 3 5 15 7 21M29 9Q39 17 32 27M25 6L10 23L19 22L15 36L31 16L22 17Z',
-  gu: 'M20 10C10 1 2 8 6 15Q9 21 17 20Q6 23 9 32Q16 35 20 25Q24 35 31 32Q34 23 23 20Q31 21 34 15C38 8 30 1 20 10ZM20 10V27M18 6L16 3M22 6L24 3',
-  star: 'M20 6C36 6 41 27 24 34C10 39 1 21 7 15M8 12L28 27L28 9L8 25ZM20 13L22 18L27 20L22 22L20 27L18 22L13 20L18 18Z',
-};
-
-function ArtMark({ form }: {form: TowerPlan['form']}) {
-  return <svg viewBox="0 0 40 40" aria-hidden="true" className="vt-mark">
-    <path d={strokes[form]} fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>;
-}
-
-function Rhythm({ plan }: {plan: TowerPlan}) {
-  const beats = BATTLE_MOVES[ARTS[plan.form].name][STANCES[plan.stance]].parts;
-  return <svg viewBox="0 0 128 12" className="tf-rhythm" aria-hidden="true">
-    <path d="M0 6H128" stroke="currentColor" strokeWidth=".8" opacity=".5"/>
-    {beats.map(([beat, kind, strength]) =>
-      <circle key={kind + beat} cx={beat * 6 + 4} cy="6" r={1.5 + strength / 50} fill="currentColor"
-        style={{ animationDelay: beat * 40 + 'ms' }}/>)}
-  </svg>;
-}
+const Forms = lazy(() => import('../../swordDeck/TowerForms'));
 
 export function Discipline({ plan }: {plan: TowerPlan}) {
-  const change = useGameStore(s => s.setPlan);
-  const art = ARTS[plan.form];
-  return <div className="vt-discipline">
-    <div className="vt-forms" role="group" aria-label="兵形">
-      {FORMS.map(form => <button type="button" key={form} data-form={form}
-        aria-pressed={plan.form === form} onClick={() => change({...plan, form})}>
-        <ArtMark form={form} /><span>{ARTS[form].name}</span>
-      </button>)}
-    </div>
-    <div className="vt-stances" role="group" aria-label="甲乙定式">
-      {(['A', 'B'] as const).map(stance => <button type="button" key={stance} data-stance={stance}
-        aria-pressed={plan.stance === stance} onClick={() => change({...plan, stance})}>
-        <strong><i>{STANCES[stance]}</i>{artName({...plan, stance})}</strong>
-        <span>{art[stance]}</span>
-        <Rhythm key={plan.form + plan.stance} plan={{ ...plan, stance }} />
-      </button>)}
-    </div>
-  </div>;
+  return <Suspense fallback={<div className="vt-await" role="status">候剑鸣…</div>}>
+    <Forms plan={plan} />
+  </Suspense>;
 }
 
 function Dose({ floor }: {floor: number}) {

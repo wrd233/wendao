@@ -1,6 +1,6 @@
 import { EXAMINERS } from '../../data/swordDeck/examiners';
 import { CARDS } from '../../data/swordDeck/cards';
-import { bounded, draw, swordAuthorities } from './pack';
+import { bounded, draw, isStrike, playLimit, price, swordAuthorities, turnDraw, turnEnergy } from './pack';
 import type { Battle, CombatFormId, Intent } from './types';
 
 export const critical = (b: Battle) => b.hp * 10 <= b.maxHp * 3;
@@ -72,6 +72,10 @@ export function announce(b: Battle): Intent {
     block = Math.floor(block * 0.75);
   }
   if (damage > 0) damage += e.pressure;
+  if (line.kind === 'charge' && b.relics.includes('inversion')) {
+    damage = Math.ceil(damage * 135 / 100);
+    extra.push('倒悬古镜映敌锋，截断可回气血、点心灯');
+  }
   if (line.kind === 'disrupt') extra.push('护身只抵一半');
   return { ...line, damage, block, description: line.description + (extra.length ? extra.join('、') + '。' : '') };
 }
@@ -112,7 +116,7 @@ function countProof(b: Battle) {
 
 /** Settle the cutting edge before opening the posture window. The breaking
  * card is not amplified by the very window it opens; the next one is. */
-export function hit(b: Battle, damage: number, poise: number, manual: boolean) {
+export function hit(b: Battle, damage: number, poise: number, manual: boolean, countBreak = manual) {
   if (b.result !== 'playing') return;
   const e = b.enemy;
   const phase = b.proof?.phase;
@@ -120,17 +124,38 @@ export function hit(b: Battle, damage: number, poise: number, manual: boolean) {
   if (e.open || b.result !== 'playing' || !poise) return;
   e.poise = Math.max(0, e.poise - poise);
   if (e.poise) return;
-  if (manual && phase === 2) countProof(b);
+  if (countBreak && phase === 2) countProof(b);
   e.open = true;
   b.stats.breaks++;
   if (e.intent.kind === 'charge') {
     e.intent = { ...e.intent, name: '蓄力已断', damage: 0, block: 0, description: '锋芒已散。此刻落剑，剑伤多五成。' };
     b.stats.interrupts++;
+    if (b.relics.includes('knot')) b.energy++;
+    if (b.relics.includes('inversion')) {
+      b.hp = Math.min(b.maxHp, b.hp + 10);
+      light(b, 3);
+      note(b, '倒悬古镜 · 截下雷霆，回十点气血，续三灯。');
+    }
   }
   b.energy++;
   draw(b, 1);
   light(b, 1);
   if (manual && b.spirits.includes('blood')) b.hp = Math.min(b.maxHp, b.hp + 4);
+  if (b.powers.includes('poisonPact')) b.hp = Math.min(b.maxHp, b.hp + Math.min(6, e.poison));
+  if (b.relics.includes('jar')) e.poison = Math.min(18, e.poison + 3);
+  if (b.relics.includes('twins')) {
+    // Draw first. Of tied payable costs, the leftmost blade wins.
+    let highest = 0;
+    for (const c of b.hand) {
+      if (!isStrike(CARDS[c.id])) continue;
+      const cost = price(b, c);
+      if (cost > highest) {
+        highest = cost;
+        b.freeUid = c.uid;
+      }
+    }
+    if (highest) note(b, '双鱼玉佩 · 掌中重剑，此合不费气。');
+  }
   if (b.relics.includes('bell')) wound(b, 3, false);
   note(b, '破定 · 空门。回一剑气，再抽一简。');
 }
@@ -141,23 +166,30 @@ export function shock(b: Battle, add: number) {
   if (e.shock >= 5) {
     e.shock -= 5;
     hit(b, cut(b, 16), 7, false);
+    if (b.powers.includes('cloudPact')) draw(b, 1);
+    if (b.relics.includes('kite')) b.block += 2;
     note(b, '雷满五重，九霄劫雷落。');
   }
 }
 
 function answer(b: Battle) {
   const e = b.enemy;
-  const { damage, block, kind } = e.intent;
+  const incoming = e.intent.damage;
   // A parry was committed in hand, unlike passive poison and delayed thunder.
-  if (b.parry > 0 && damage > 0) {
+  if (b.parry > 0 && incoming > 0) {
     b.stats.parries++;
     countProof(b);
-    hit(b, cut(b, Math.min(b.parry, damage)), 0, true);
+    const force = Math.min(b.parry, incoming);
+    const poise = (b.powers.includes('lakePact') ? force : 0) + (b.relics.includes('mirror') ? 5 : 0);
+    // One measured reply is one proof even if it opens the guard too.
+    hit(b, cut(b, force), poise, true, false);
     if (!e.hp) return;
     note(b, '照影 · 借来剑一分力。');
   }
+  const { damage, block, kind } = e.intent; // The riposte itself can interrupt a charge.
   const stopped = Math.min(damage, kind === 'disrupt' ? Math.floor(b.block / 2) : b.block);
   b.stats.blocked += stopped;
+  b.block -= stopped;
   hurt(b, damage - stopped);
   if (!b.hp) return;
   e.block = block;
@@ -184,7 +216,6 @@ export function endTurn(b: Battle) {
     b.stats.idleTurns++;
     b.rhythm = 'none';
   }
-  b.stats.wastedEnergy += b.energy;
   const wounds = b.hand.filter(c => c.id === 'ember').length;
   if (wounds) {
     hurt(b, 2 * wounds);
@@ -209,6 +240,11 @@ export function endTurn(b: Battle) {
     note(b, '竹叶已过，明日仍可再练。');
     return;
   }
+  if (b.turn >= 60) {
+    b.result = 'lost';
+    note(b, '六十合已尽。剑意未分，且归山再练。');
+    return;
+  }
   if (e.open) {
     e.fortitude = Math.min(2, e.fortitude + 1);
     e.maxPoise = Math.ceil(e.basePoise * (100 + 15 * e.fortitude) / 100);
@@ -222,20 +258,30 @@ export function endTurn(b: Battle) {
     e.poise = Math.min(e.poise, e.maxPoise);
   }
   const retained = [];
-  for (const c of b.hand) {
-    if (CARDS[c.id].retain) retained.push(c);
+  for (const [i, c] of b.hand.entries()) {
+    const keep = CARDS[c.id].retain || b.relics.includes('stillCloud')
+      || (b.turn === 1 && i === 0 && b.relics.includes('reed'));
+    if (keep) retained.push(b.powers.includes('moonPact') ? { ...c, held: (c.held ?? 0) + 1 } : c);
     else if (c.temporary) b.exhaust.push(c);
     else b.discard.push(c);
   }
   b.hand = retained;
+  const bank = b.powers.includes('poolPact') || b.relics.includes('cistern');
+  if (!bank) b.stats.wastedEnergy += b.energy;
   b.turn++;
   b.attacked = false;
-  b.energy = 3;
-  b.plays = b.heat = b.parry = b.block = 0;
+  b.energy = turnEnergy(b) + (bank ? b.energy : 0);
+  b.block = b.powers.includes('rockPact') ? Math.floor(b.block / 2) : 0;
+  if (b.relics.includes('silk')) b.block += retained.length * 2;
+  if (b.powers.includes('zhoutianSeal')) b.stars = Math.min(6, b.stars + 2);
+  b.plays = b.heat = b.parry = b.emptyDraws = b.scatterCount = b.bloodEdge = 0;
   b.switched = false;
-  b.discountUid = undefined;
-  b.pulseReady = true;
-  draw(b, 5);
+  // Leaving an own, undefined key here makes a later pair of discounts
+  // serialize in a different order after a JSON round trip.
+  delete b.discountUid;
+  delete b.freeUid;
+  b.pulseReady = b.firstGuard = true;
+  draw(b, turnDraw(b));
   e.intent = announce(b);
 }
 
@@ -247,9 +293,10 @@ export function heat(b: Battle) {
     hurt(b, b.heat * 2);
     note(b, '真气燥热 · 越出剑，棘甲越重。');
   }
-  const limit = swordAuthorities(b.enemy.rank).temper ? 12 : 14;
+  const limit = playLimit(b);
   if (b.result === 'playing' && b.plays >= limit) {
-    note(b, limit === 12 ? '十二剑封 · 轮到对手出招。' : '剑气已尽，收剑。');
+    note(b, limit === 8 ? '折柳令 · 八剑已尽，且歇一息。'
+      : limit === 12 ? '十二剑封 · 轮到对手出招。' : '剑气已尽，收剑。');
     endTurn(b);
   }
 }

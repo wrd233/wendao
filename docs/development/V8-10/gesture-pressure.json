@@ -1,0 +1,489 @@
+{
+  "scope": "Chromium 触控模拟，组件级补测，非实体手机、非生产整条路线。输入为可信 CDP 手势，无程序代打。",
+  "reproduce": [
+    "npm run build",
+    "node docs/development/V8-10/gesture-pressure.mjs",
+    "node docs/development/V8-09A/hand-pressure.mjs",
+    "node docs/development/V8-10/choice-pressure.mjs"
+  ],
+  "environment": "PW_PATH / CHROME 同完整路线；V8_SOURCE 可指向另备、已构建且已安装依赖的上游目录。V8_DIST 可另指定对应构建目录。",
+  "method": [
+    "每次重开问剑第五试，横舟上滑 96px，立刻点收剑。固定坐标，无等待、无重试。下一绘制帧检查 play,end 各一次且只进第二合。",
+    "同法对剑道七阶、固定种子 42、锁横舟的寒山初手，分别接器魂、易兵和归宗；每次只收两条指令且回合不前进。",
+    "gapMs 是滑动松手至后续按下的实测区间，受并机负载影响。noClick 表示同一目标未收到 click，亦含触摸松手即更新后按钮消失或禁用，不单独认定为漏点。",
+    "取消和滑离必须不收剑；回车和鼠标必须各收一次。八简压力另用既有脚本的合成手牌，复核触控面积和上浮。"
+  ],
+  "baseline": {
+    "source": "f89d79ffc09340ddbebe33b6c76af0446b8b1ad0",
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "fixture": "trial-5",
+    "viewport": [
+      390,
+      844
+    ],
+    "samples": 60,
+    "acceptedOnce": 48,
+    "endWithoutClick": 12,
+    "endPointerUps": 60,
+    "errors": [],
+    "auxiliary": {
+      "soul": {
+        "samples": 12,
+        "acceptedOnce": 12,
+        "pointerUps": 12,
+        "noClick": 0
+      },
+      "switch": {
+        "samples": 12,
+        "acceptedOnce": 12,
+        "pointerUps": 12,
+        "noClick": 0
+      },
+      "domain": {
+        "samples": 12,
+        "acceptedOnce": 11,
+        "pointerUps": 12,
+        "noClick": 1
+      }
+    },
+    "gapMs": {
+      "min": 18.2,
+      "max": 917.9
+    },
+    "cancel": [],
+    "dragAway": [],
+    "keyboard": [
+      "end"
+    ],
+    "mouse": [
+      "end"
+    ],
+    "exitCode": 1,
+    "failureCount": 13,
+    "firstFailures": [
+      {
+        "kind": "end",
+        "index": 1,
+        "events": [
+          "pointerdown",
+          "pointerup"
+        ],
+        "actions": [
+          "play"
+        ],
+        "gapMs": 156.4,
+        "turn": 1
+      },
+      {
+        "kind": "domain",
+        "index": 9,
+        "events": [
+          "pointerdown",
+          "pointerup"
+        ],
+        "actions": [
+          "play"
+        ],
+        "gapMs": 59.3,
+        "turn": 1
+      }
+    ]
+  },
+  "candidate": {
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "fixture": "trial-5",
+    "viewport": [
+      390,
+      844
+    ],
+    "samples": 60,
+    "acceptedOnce": 60,
+    "endWithoutClick": 8,
+    "endPointerUps": 60,
+    "errors": [],
+    "auxiliary": {
+      "soul": {
+        "samples": 12,
+        "acceptedOnce": 12,
+        "pointerUps": 12,
+        "noClick": 12
+      },
+      "switch": {
+        "samples": 12,
+        "acceptedOnce": 12,
+        "pointerUps": 12,
+        "noClick": 12
+      },
+      "domain": {
+        "samples": 12,
+        "acceptedOnce": 12,
+        "pointerUps": 12,
+        "noClick": 12
+      }
+    },
+    "gapMs": {
+      "min": 32.6,
+      "max": 1223
+    },
+    "cancel": [],
+    "dragAway": [],
+    "keyboard": [
+      "end"
+    ],
+    "mouse": [
+      "end"
+    ],
+    "exitCode": 0,
+    "failureCount": 0,
+    "firstFailures": [],
+    "source": "2026-12-16 13:17:27 +08:00 战场手势版；收剑、易兵、器魂、归宗已定，尚未将同一手势接至抓牌页。"
+  },
+  "earlierEndOnly": {
+    "note": "前期排查，仅收剑，手势结束后直接读回；未纳入最终计数，保留以说明漏点概率受调度影响。",
+    "before": {
+      "chromium": "143.0.7499.0",
+      "playwright": "1.62.1",
+      "fixture": "trial-5",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 60,
+      "acceptedOnce": 12,
+      "endWithoutClick": 48,
+      "endPointerUps": 60,
+      "errors": [],
+      "gapMs": {
+        "min": 23.5,
+        "max": 194.6
+      },
+      "cancel": [],
+      "dragAway": [],
+      "keyboard": [
+        "end"
+      ],
+      "mouse": [
+        "end"
+      ],
+      "exitCode": 1,
+      "failureCount": 48,
+      "firstFailures": [
+        {
+          "kind": "end",
+          "index": 0,
+          "events": [
+            "pointerdown",
+            "pointerup"
+          ],
+          "actions": [
+            "play"
+          ],
+          "gapMs": 45.2,
+          "turn": 1
+        }
+      ]
+    },
+    "after": {
+      "chromium": "143.0.7499.0",
+      "playwright": "1.62.1",
+      "fixture": "trial-5",
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": 60,
+      "acceptedOnce": 60,
+      "endWithoutClick": 31,
+      "endPointerUps": 60,
+      "errors": [],
+      "gapMs": {
+        "min": 25.2,
+        "max": 459.6
+      },
+      "cancel": [],
+      "dragAway": [],
+      "keyboard": [
+        "end"
+      ],
+      "mouse": [
+        "end"
+      ],
+      "exitCode": 0,
+      "failureCount": 0,
+      "firstFailures": []
+    }
+  },
+  "fullHand": {
+    "fixture": "synthetic-eight-slips",
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "profiles": [
+      {
+        "width": 390,
+        "height": 844,
+        "input": "touch",
+        "liftPx": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "minTargetPx": 44,
+        "minLabelGapPx": 9.08,
+        "centerMisses": 0,
+        "extraWidthPx": 0,
+        "outerOverflowPx": 0,
+        "errors": []
+      },
+      {
+        "width": 1280,
+        "height": 800,
+        "input": "mouse",
+        "liftPx": [
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56,
+          56
+        ],
+        "minTargetPx": 44,
+        "minLabelGapPx": 3.15,
+        "centerMisses": 0,
+        "extraWidthPx": 0,
+        "outerOverflowPx": 0,
+        "errors": []
+      }
+    ],
+    "source": "同一战场手势版，非关后抉择补丁后的重跑。"
+  },
+  "choice": {
+    "source": "2026-12-16 13:25:23 +08:00 问剑独立对话框内首次同触点余响拦截补丁后，轻量组件复验，不以此替代完整生产路线。",
+    "reason": "上一版手机生产复验末手松开后 1279ms，抓牌目标又收到了按下与松开却没有 click。补入抉择按钮，不延长等待。 补入松手后，手机真实过关又出现跨页误触：选入关后，指尖同处的新「看清来剑」抽屉被上一触的派生点击打开。",
+    "method": "原生触控，按钮原地换字。首例故意在文档捕获阶段截住 click，不送达 React；events 中仍可见被拦的原生事件。其后恢复正常传递。实战整条路线与合成组件分列。 换页用同一坐标，将被触动的抉择直接换为原生按钮；页面捕获可见派生点击，接收按钮不应执行。下一记真实触摸必须准确执行一次。",
+    "traceColumns": [
+      "event",
+      "element",
+      "pointerId",
+      "pointerType",
+      "clientX",
+      "clientY",
+      "cancelable",
+      "firesTouchEvents"
+    ],
+    "beforeEchoFix": {
+      "source": "13:22:41 抉择接入后、拦截余响前的独立无外框初探",
+      "exitCode": 1,
+      "hits": 1,
+      "trace": [
+        [
+          "pointerdown",
+          "入关",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          null
+        ],
+        [
+          "pointerup",
+          "入关",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          null
+        ],
+        [
+          "click",
+          "看清来剑",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          true
+        ]
+      ]
+    },
+    "mutation": {
+      "source": "同一带对话框的最终探针，临时副本只删掉 catchTouchEcho(e) 调用，仓库不改。",
+      "exitCode": 1,
+      "hits": 1,
+      "trace": [
+        [
+          "pointerdown",
+          "入关",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          null
+        ],
+        [
+          "pointerup",
+          "入关",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          null
+        ],
+        [
+          "click",
+          "看清来剑",
+          7,
+          "touch",
+          108,
+          42,
+          true,
+          true
+        ]
+      ]
+    },
+    "final": {
+      "exitCode": 0,
+      "chromium": "143.0.7499.0",
+      "playwright": "1.62.1",
+      "steps": [
+        {
+          "name": "click-withheld",
+          "events": [
+            "pointerdown",
+            "pointerup",
+            "click"
+          ],
+          "actions": [
+            "取简"
+          ],
+          "step": 1
+        },
+        {
+          "name": "cancel",
+          "events": [
+            "pointerdown",
+            "pointercancel"
+          ],
+          "actions": [
+            "取简"
+          ],
+          "step": 1
+        },
+        {
+          "name": "drag-away",
+          "events": [
+            "pointerdown",
+            "pointercancel"
+          ],
+          "actions": [
+            "取简"
+          ],
+          "step": 1
+        },
+        {
+          "name": "native-tap",
+          "events": [
+            "pointerdown",
+            "pointerup",
+            "click"
+          ],
+          "actions": [
+            "取简",
+            "借式"
+          ],
+          "step": 2
+        },
+        {
+          "name": "keyboard",
+          "events": [
+            "click"
+          ],
+          "actions": [
+            "取简",
+            "借式",
+            "入关"
+          ],
+          "step": 3
+        },
+        {
+          "name": "mouse",
+          "events": [
+            "pointerdown",
+            "pointerup",
+            "click"
+          ],
+          "actions": [
+            "取简",
+            "借式",
+            "入关",
+            "回阁"
+          ],
+          "step": 4
+        },
+        {
+          "name": "disabled",
+          "events": [
+            "pointerdown",
+            "pointerup"
+          ],
+          "actions": [
+            "取简",
+            "借式",
+            "入关",
+            "回阁"
+          ],
+          "step": 4
+        }
+      ],
+      "errors": [],
+      "handoff": {
+        "hits": 0,
+        "trace": [
+          [
+            "pointerdown",
+            "入关",
+            7,
+            "touch",
+            108,
+            42,
+            true,
+            null
+          ],
+          [
+            "pointerup",
+            "入关",
+            7,
+            "touch",
+            108,
+            42,
+            true,
+            null
+          ],
+          [
+            "click",
+            "看清来剑",
+            7,
+            "touch",
+            108,
+            42,
+            true,
+            true
+          ]
+        ]
+      },
+      "nextTap": 1
+    }
+  }
+}

@@ -3,7 +3,7 @@ import { CAMP_CHOICES, ROUTES } from '../../data/swordDeck/routes';
 import { RELICS } from '../../data/swordDeck/relics';
 import { createBattle, stepBattle } from './battle';
 import { bounded, collectDeck, freshCard, initialDeck, next, shuffle, swordAuthorities, warmCard } from './pack';
-import type { BattleAction, BattleOptions, CampChoice, Card, TombNode, TombRun } from './types';
+import type { BattleAction, BattleOptions, CampChoice, Card, CardDef, TombNode, TombRun } from './types';
 
 function fork(run: TombRun, channel: number) {
   // The path, seed and channel distinguish deal, draft and relic streams.
@@ -26,9 +26,9 @@ export function createTomb(options: BattleOptions & { depth: 6 | 15 }): TombRun 
     depth, options: { ...options, mode: 'tomb' }, floor,
     phase: floor === depth ? 'complete' : 'map', route: route.map(row => row.map(n => ({ ...n }))),
     path: Array.from({ length: floor }, () => -1),
-    hp: bounded(options.hp ?? maxHp, 1, maxHp), maxHp, deck: initialDeck(options),
+    hp: bounded(options.hp ?? maxHp, 1, maxHp), maxHp, deck: initialDeck({ ...options, mode: 'tomb' }),
     relics: [...new Set(options.relics)].filter(id => Object.hasOwn(RELICS, id)),
-    rewards: [], log: [],
+    rewards: [], relicChoices: [], log: [], byCard: {}, seedTempered: 0, tempered: 0,
   };
 }
 
@@ -38,10 +38,17 @@ export function tombChoices(run: TombRun): TombNode[] {
   return run.route[run.floor].filter(n => from < 0 || Math.abs(n.lane - from) <= 1);
 }
 
-function findRelic(run: TombRun): TombRun {
-  const pool = Object.keys(RELICS).filter(id => !run.relics.includes(id));
-  if (!pool.length) return withNote({ ...run, hp: Math.min(run.maxHp, run.hp + 8) }, '旧物既全，且回八点气血。');
-  const id = pool[fork(run, 1) % pool.length];
+function unclaimed(run: TombRun, tier: '普通' | '精英' | '镇冢') {
+  const { secondary, form, playerRank } = run.options;
+  const canSwap = secondary && secondary !== form && swordAuthorities(playerRank).swap;
+  return Object.keys(RELICS).filter(id => RELICS[id].tier === tier && !run.relics.includes(id)
+    && (id !== 'rattle' || canSwap));
+}
+
+function findRelic(run: TombRun, tier: '普通' | '精英' = '普通', gift?: string): TombRun {
+  const pool = unclaimed(run, gift ? RELICS[gift].tier : tier);
+  if (!pool.length) return withNote(run, '此处旧物，你已得全。');
+  const id = gift && pool.includes(gift) ? gift : pool[fork(run, 1) % pool.length];
   return withNote({ ...run, relics: [...run.relics, id] }, '拾得' + RELICS[id].name + '。');
 }
 
@@ -64,21 +71,52 @@ export function enterTomb(run: TombRun, lane: number): TombRun {
   return begin(node.kind === 'relic' ? findRelic(moved) : moved);
 }
 
-function offers(run: TombRun) {
+const candidates = Object.values(CARDS).filter(c => !c.seal && !c.signature
+  && !['ember', 'tempered', 'flying'].includes(c.id));
+const tiers: CardDef['tier'][] = ['凡', '灵', '秘'];
+
+/** Choose rank, then a title, without replacement. A larger set of common
+ * cards must not silently lower the odds of a secret. Empty tiers have zero
+ * weight, including the first lesson's guaranteed offer of one native pact. */
+function offers(run: TombRun, kind: TombNode['kind']) {
   const { form, secondary, playerRank } = run.options;
-  const eligible = Object.values(CARDS).filter(c => !['ember', 'tempered', 'flying'].includes(c.id));
-  const rng = { rng: fork(run, 3) };
-  const own = shuffle(eligible.filter(c => c.form === form), rng);
-  const other = secondary && swordAuthorities(playerRank).swap ? secondary : 'common';
-  const choice = shuffle(eligible.filter(c => c.form === other && c.form !== form), rng);
-  return [own[0].id, own[1].id, choice[0]?.id ?? own[2].id];
+  const weights = kind === 'boss' ? [12, 43, 45] : kind === 'elite' ? [38, 42, 20] : [64, 30, 6];
+  const chosen: string[] = [];
+  let rng = fork(run, 3);
+  const roll = (n: number) => Math.floor((rng = next(rng)) * n / 4294967296);
+  function pick(origin: CardDef['form'], lesson = false) {
+    const deck = candidates.filter(c => c.form === origin && !chosen.includes(c.id));
+    const fresh = deck.filter(c => c.kind !== 'power' || !run.deck.some(x => x.id === c.id));
+    const pacts = lesson ? fresh.filter(c => c.kind === 'power') : [];
+    const pool = pacts.length ? pacts : fresh;
+    const groups = tiers.map((tier, i) => ({ weight: weights[i], cards: pool.filter(c => c.tier === tier) }))
+      .filter(group => group.cards.length);
+    let cursor = roll(groups.reduce((n, g) => n + g.weight, 0));
+    for (const group of groups) {
+      if (cursor < group.weight) {
+        chosen.push(group.cards[roll(group.cards.length)].id);
+        return;
+      }
+      cursor -= group.weight;
+    }
+  }
+  pick(form);
+  pick(form, run.floor === 1 && CARDS[chosen[0]].kind !== 'power');
+  pick(secondary && secondary !== form && swordAuthorities(playerRank).swap && run.floor % 3 !== 0 ? secondary : 'common');
+  return chosen;
 }
 
 export function actTomb(run: TombRun, action: BattleAction): TombRun {
   if (run.phase !== 'battle' || !run.battle) return run;
   const battle = stepBattle(run.battle, action);
   if (run.battle === battle) return run;
-  const moved = { ...run, hp: battle.hp, battle };
+  const played = action.type === 'play' ? run.battle.hand.find(c => c.uid === action.uid)?.id : undefined;
+  const moved = {
+    ...run, hp: battle.hp, battle,
+    byCard: played ? { ...run.byCard, [played]: (run.byCard[played] ?? 0) + 1 } : run.byCard,
+    seedTempered: run.seedTempered + battle.stats.seedTempered - run.battle.stats.seedTempered,
+    tempered: run.tempered + battle.stats.tempered - run.battle.stats.tempered,
+  };
   if (battle.result === 'playing') return moved;
   const deck = collectDeck(battle);
   if (battle.result === 'lost') return { ...moved, deck, phase: 'lost' };
@@ -86,21 +124,31 @@ export function actTomb(run: TombRun, action: BattleAction): TombRun {
   if (floor === run.depth) return { ...moved, deck, floor, phase: 'complete' };
   const node = run.route[run.floor][run.path[run.floor]];
   const carried = { ...moved, floor, deck };
-  const rewarded = node.kind === 'elite' || node.kind === 'boss' ? findRelic(carried) : carried;
-  return { ...rewarded, phase: 'reward', rewards: offers(rewarded) };
+  const rewarded = node.kind === 'elite' ? findRelic(carried, '精英') : carried;
+  const relicChoices = node.kind === 'boss' ? shuffle(unclaimed(rewarded, '镇冢'), { rng: fork(rewarded, 4) }).slice(0, 2) : [];
+  return { ...rewarded, phase: 'reward', rewards: offers(rewarded, node.kind), relicChoices };
 }
 
 function append(deck: Card[], id: string) {
   return [...deck, freshCard(id, 1 + Math.max(0, ...deck.map(c => c.uid)))];
 }
 
-export function rewardTomb(run: TombRun, index: number): TombRun {
+export function rewardHeal(run: TombRun, index: number, relicIndex = -1) {
+  if (run.relics.includes('cloak') || run.relicChoices[relicIndex] === 'cloak') return 0;
+  return Math.min(run.maxHp - run.hp, index === -1 ? 8 : 4);
+}
+
+export function rewardTomb(run: TombRun, index: number, relicIndex = -1): TombRun {
   if (run.phase !== 'reward' || !Number.isInteger(index) || index < -1 || index >= run.rewards.length) return run;
+  if (!Number.isInteger(relicIndex) || relicIndex < -1 || relicIndex >= run.relicChoices.length) return run;
+  const chosen = run.relicChoices[relicIndex];
+  const relics = chosen ? [...run.relics, chosen] : run.relics;
   const deck = index === -1 ? run.deck : append(run.deck, run.rewards[index]);
-  const heal = Math.min(run.maxHp - run.hp, index === -1 ? 8 : 4);
-  const name = index === -1 ? '此关不取剑简' : '收入' + CARDS[run.rewards[index]].name;
+  const heal = rewardHeal(run, index, relicIndex);
+  const name = (chosen ? '携' + RELICS[chosen].name + '，' : '')
+    + (index === -1 ? '此关不取剑简' : '收入' + CARDS[run.rewards[index]].name);
   return withNote({
-    ...run, deck, hp: run.hp + heal, phase: 'map', battle: undefined, rewards: [],
+    ...run, deck, relics, hp: run.hp + heal, phase: 'map', battle: undefined, rewards: [], relicChoices: [],
   }, name + (heal ? `，回${heal}点气血。` : '。'));
 }
 
@@ -118,7 +166,11 @@ export function campTomb(run: TombRun, choice: CampChoice, uid?: number): TombRu
       changed = { ...run, hp: Math.min(run.maxHp, run.hp + 22) };
       break;
     case 'relic':
-      changed = findRelic(run);
+      changed = findRelic(run, '普通', event.gift);
+      break;
+    case 'learn':
+      if (!event.gift || !candidates.some(c => c.id === event.gift)) return run;
+      changed = { ...run, deck: append(run.deck, event.gift) };
       break;
     case 'ember':
       changed = { ...run, deck: append(run.deck, 'ember') };
@@ -136,7 +188,13 @@ export function campTomb(run: TombRun, choice: CampChoice, uid?: number): TombRu
       if (!scar || scar.id !== 'ember') return run;
       const first = run.deck.find(c => c.id === 'ember' || c.id === 'tempered');
       const short = swordAuthorities(run.options.playerRank).temper && scar.uid === first?.uid;
-      changed = { ...run, deck: run.deck.map(c => c.uid === scar.uid ? warmCard(c, short) : c) };
+      const blade = warmCard(scar, short);
+      const tempered = Number(blade.id === 'tempered');
+      changed = {
+        ...run, deck: run.deck.map(c => c.uid === scar.uid ? blade : c),
+        tempered: run.tempered + tempered,
+        seedTempered: run.seedTempered + (scar.seedEmber ? tempered : 0),
+      };
       break;
     }
   }

@@ -1,3 +1,4 @@
+import { swordForms, swordSeals } from '../../engine/swordDeck/equipment';
 import { PILL_MAP } from '../../data/pills';
 import { STARTERS, CARDS } from '../../data/swordDeck/cards';
 import { type GauntletBoonId } from '../../data/arena';
@@ -32,6 +33,10 @@ const potions: Record<string, string> = {
 // the actual prepared medicine (including its trial bans and rarity aliases).
 export function swordKit(s: GameState, form: CombatFormId, secondary: CombatFormId, annotations: CombatFormId[]) {
   const tier = daoTier(s, 'gear_soul');
+  const access = swordForms(s);
+  if (!access[form].learned) form = 'flying_sword';
+  if (!access[secondary].learned) secondary = form;
+  const { signatures, powers } = swordSeals(s);
   const active = effectiveRelics(s);
   const blades = [...new Set([s.natalWeaponId, s.equippedBySlot.weapon])].filter((id): id is string =>
     !!id && active.includes(id) && phantomStage(s, id) >= 3);
@@ -52,7 +57,7 @@ export function swordKit(s: GameState, form: CombatFormId, secondary: CombatForm
   const imprint = natal && activeRelicInscription(s, natal);
   const medicine = prepareBattleMedicine(s, () => 1).used.slice(0, tier >= 4 ? 2 : 1);
   return {
-    form, playerRank: Math.max(1, tier), secondary: tier >= 5 && secondary !== form ? secondary : undefined,
+    signatures, powers, form, playerRank: Math.max(1, tier), secondary: tier >= 5 && secondary !== form ? secondary : undefined,
     maxHp: 80 + Math.min(9, Math.floor((s.realmIndex + stars) / 2)),
     openingBlock: Math.min(6, affinity + Number(natal !== undefined)), spirits, scrolls,
     lockId: tier >= 2 && locked ? 'sunder' : undefined,

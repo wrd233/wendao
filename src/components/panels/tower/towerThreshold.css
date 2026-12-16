@@ -1,0 +1,36 @@
+.vt-discipline .vt-forms button[aria-disabled=true],
+.vt-discipline .vt-stances button[aria-disabled=true] {
+  color:#899d9d; cursor:help;
+}
+.vt-discipline .vt-forms button[aria-disabled=true] .vt-mark {
+  border:1px dashed #81999b73; background:#0b171f80; color:#738c90;
+}
+.vt-discipline .vt-stances button[aria-disabled=true] {
+  border-style:dashed; background:#0a171b7d;
+}
+.vt-awaken {
+  text-align:center; color:#b8d6c9; font:.84rem/1.45 var(--font-ui);
+  text-wrap:balance; text-shadow:0 1px 3px #000;
+}
+.vt-awaken[data-wish=true] { color:#f2d395; }
+.vt-scroll .vt-script { color:#b7dbc8; font-size:.88rem; }
+.vt-scroll [data-sword-seals] {
+  display:flex; align-items:center; gap:.75rem;
+  border-block:1px solid #c3af7d3d; padding:.55rem;
+  background:linear-gradient(100deg,#bda15c13,transparent);
+}
+.vt-scroll .vt-script strong { color:#f1d28e; font-size:.9rem; white-space:nowrap; }
+.vt-scroll .vt-script span { display:block; line-height:1.58; }
+.vt-stage:not([data-second-stance=true]) .tf-actions [data-tower=adapt] { display:none; }
+.vt-stage:not([data-second-stance=true]) .tf-choices [data-tower=retry] { border:1px solid #dab47770; color:#efd69d; border-radius:.35rem; }
+@container vt-gate (max-height:535px) {
+  .vt-discipline .vt-awaken { font-size:.74rem; }
+  .vt-gate .vt-discipline { gap:.15rem; }
+}
+@media (max-width:445px) {
+  .vt-scroll [data-sword-seals] { gap:.48rem; }
+  .vt-scroll [data-sword-seals] strong { writing-mode:vertical-rl; font-size:.79rem; letter-spacing:.08em; }
+}
+
+.vt-await { min-height:10rem; display:grid; place-items:center; color:#b8d6c9; }
+@container vt-gate (max-height:535px) { .vt-await { min-height:6rem; } }

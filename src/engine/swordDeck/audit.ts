@@ -3,7 +3,7 @@
 import { CARDS, STARTERS } from '../../data/swordDeck/cards';
 import type { CombatFormId } from '../combat/combatForm';
 import { cardInfo, createBattle, legalActions, stepBattle } from './index';
-import type { Battle, BattleAction, BattleOptions } from './index';
+import type { Battle, BattleAction, BattleOptions, CardDef } from './index';
 
 export const forms = ['flying_sword', 'heavy_melee', 'thunder_cast', 'venom_aura', 'orbit_array'] as const satisfies readonly CombatFormId[];
 export const policies = ['read', 'rush', 'first', 'guard'] as const;
@@ -36,7 +36,8 @@ type Play = Extract<BattleAction, { type: 'play' }>;
 
 // Score only the current hand and announced intent. No deck inspection,
 // hidden random state, replaying a draw, or rollouts until a win is found.
-function score(b: Battle, action: Play, policy: Policy): number {
+type Preference = (b: Battle, card: CardDef) => number;
+function score(b: Battle, action: Play, policy: Policy, preference?: Preference): number {
   const card = b.hand.find(c => c.uid === action.uid);
   if (!card) throw Error('出牌候选不在掌中');
   const c = cardInfo(b, card);
@@ -61,10 +62,10 @@ function score(b: Battle, action: Play, policy: Policy): number {
           : c.effect === 'orbit' ? 6 : c.effect === 'reflect' && threat > 0 ? b.stars * 4
             : c.effect === 'energy' ? 15 : c.kind === 'wound' && threat < b.hp ? 2 : 0);
   const tempo = breakable ? (pressing ? 34 : 17) : 0;
-  return (offense + defense + setup + tempo) / (.6 + c.cost);
+  return (offense + defense + setup + tempo) / (.6 + c.cost) + (preference?.(b, c) ?? 0);
 }
 
-export function decide(b: Battle, policy: Policy): BattleAction {
+export function decide(b: Battle, policy: Policy, preference?: Preference): BattleAction {
   let chosen: BattleAction = { type: 'end' };
   let best = -Infinity;
   for (const action of legalActions(b)) {
@@ -80,7 +81,7 @@ export function decide(b: Battle, policy: Policy): BattleAction {
       if (action.type === 'domain' && b.enemy.open) return action;
     }
     if (action.type !== 'play') continue;
-    const weight = score(b, action, policy);
+    const weight = score(b, action, policy, preference);
     if (weight > best) { best = weight; chosen = action; }
   }
   return chosen;

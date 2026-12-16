@@ -3,22 +3,16 @@ import { closedDaoTrial, swordTombBoonChoices } from '../../engine/daoExamEngine
 import type { GameState } from '../../types/game';
 import { advance, emptyProfile, finished, forms, startJourney, type Journey, type JourneyStep, type Plan, type Profile } from './journey';
 import { tomb } from './world';
+import { owner, stamp } from './swordOwner';
 
+export { owner, stamp };
+
+// Keep the original local lookup key. The envelope, not the key, marks
+// which battle rules generated the action stream.
 const key = 'wendao:sword-deck:v1';
+const currentVersion = 2;
 const maxLength = 524288;
 
-// A corruption check, not an anti-cheat signature. The authoritative save is
-// not modified for a checkpoint. Only a newly won, live fight can settle.
-export function stamp(raw: string): number {
-  let h = 2166136261;
-  for (let i = 0; i < raw.length; i++) h = Math.imul(h ^ raw.charCodeAt(i), 16777619);
-  return h >>> 0;
-}
-
-export function owner(s: GameState, replaced: string | null) {
-  return { life: s.reincarnationCount + 1, era: s.ascensionCount, seed: s.idleClock?.seed ?? s.lastSavedAt >>> 0,
-    start: s.lives?.start ?? 1, replaced: stamp(replaced ?? '') };
-}
 type Owner = ReturnType<typeof owner>;
 const obj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 const int = (x: unknown, lo = 0, hi = 0xffffffff): x is number =>
@@ -26,10 +20,11 @@ const int = (x: unknown, lo = 0, hi = 0xffffffff): x is number =>
 const form = (x: unknown): x is Plan['form'] => forms.some(id => id === x);
 
 function readPlan(x: Record<string, unknown>): Plan | undefined {
-  const { mode, form: primary, secondary, index, from, seed } = x;
+  const { mode, form: primary, secondary, index, from, seed, embers } = x;
   if ((mode !== 'trial' && mode !== 'tomb' && mode !== 'exam') || !form(primary) || !form(secondary) ||
       !int(index, 1, 15) || !int(from, 0, 5) || !int(seed)) return;
-  return { mode, form: primary, secondary, index, from, seed };
+  if (embers !== undefined && (mode !== 'tomb' || !int(embers, 0, 2))) return;
+  return { mode, form: primary, secondary, index, from, seed, embers };
 }
 
 function validProfile(x: unknown): x is Profile {
@@ -43,7 +38,9 @@ function readStep(x: unknown): JourneyStep | undefined {
     case 'switch': case 'soul': case 'domain': case 'end': return { type: x.type };
     case 'play': return int(x.uid) ? { type: 'play', uid: x.uid } : undefined;
     case 'potion': return int(x.slot, 0, 1) ? { type: 'potion', slot: x.slot } : undefined;
-    case 'lane': case 'reward': return int(x.index, -1, 2) ? { type: x.type, index: x.index } : undefined;
+    case 'lane': return int(x.index, 0, 2) ? { type: x.type, index: x.index } : undefined;
+    case 'reward': return int(x.index, -1, 2) && (x.relicIndex === undefined || int(x.relicIndex, -1, 1))
+      ? { type: 'reward', index: x.index, relicIndex: x.relicIndex } : undefined;
     case 'camp': return int(x.index, 0, 2) && (x.uid === undefined || int(x.uid))
       ? { type: 'camp', index: x.index, uid: x.uid } : undefined;
   }
@@ -69,7 +66,7 @@ function replay(s: GameState, profile: Profile, raw: unknown): Journey | undefin
 
 type Page = { profile: Profile; active?: Journey; note?: string };
 export function packPage(who: Owner, profile: Profile, active?: Journey) {
-  const page = { version: 1, owner: who, profile, active };
+  const page = { version: currentVersion, owner: who, profile, active };
   return JSON.stringify({ ...page, check: stamp(JSON.stringify(page)) });
 }
 export function readPage(s: GameState, who: Owner, raw: string | null): Page {
@@ -79,7 +76,7 @@ export function readPage(s: GameState, who: Owner, raw: string | null): Page {
   if (raw.length > maxLength) return damaged;
   try {
     const page: unknown = JSON.parse(raw);
-    if (!obj(page) || page.version !== 1 || !validProfile(page.profile) || !obj(page.owner)) return damaged;
+    if (!obj(page) || (page.version !== 1 && page.version !== currentVersion) || !validProfile(page.profile) || !obj(page.owner)) return damaged;
     const { check, ...body } = page;
     if (stamp(JSON.stringify(body)) !== check) return damaged;
     const then = page.owner;
@@ -91,6 +88,10 @@ export function readPage(s: GameState, who: Owner, raw: string | null): Page {
       return passed ? { profile: page.profile } : blank;
     }
     if (!page.active) return { profile: page.profile };
+    // V1 profiles are portable. Their live draws, powers and reward rolls
+    // are not: never resolve previous actions under a different card pool.
+    if (page.version === 1) return { profile: page.profile,
+      note: '剑谱已换，未完的旧局不能续。旧日胜迹、残卷与主卷都在。' };
     const active = replay(s, page.profile, page.active);
     return { profile: page.profile, active, note: active ? undefined : '剑招或行装已变，旧局不续。主卷仍在。' };
   } catch { return damaged; }

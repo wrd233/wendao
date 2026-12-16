@@ -1,0 +1,98 @@
+[
+  {
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "htmlSha256": "d41a891dbf7f38c838995a437d674fe82816a82631af219876070ccf13bde92e",
+    "width": 390,
+    "height": 844,
+    "input": "CDP swipe then one tap on soul",
+    "fieldOrder": "+ actual - expected",
+    "failure": "stage 3 after snowPact,cloudSplit,windPact,tempered,soul",
+    "delta": [
+      "+     hp: 37,",
+      "-     hp: 32,",
+      "+   soulReady: true,",
+      "-   soulReady: false,"
+    ],
+    "shot": "screens/review/phone-soul-3.jpg",
+    "sha256": "28a8b981b87909ac8b1e7a3911517bfeda0e4f8f37393c6d9ebe9acc71f221ba"
+  },
+  {
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "htmlSha256": "d41a891dbf7f38c838995a437d674fe82816a82631af219876070ccf13bde92e",
+    "width": 390,
+    "height": 844,
+    "input": "CDP swipe then one tap on soul",
+    "fieldOrder": "+ actual - expected",
+    "failure": "stage 4 after cloudSplit,soul",
+    "delta": [
+      "+     hp: 67,",
+      "-     hp: 62,",
+      "+   soulReady: true,",
+      "-   soulReady: false,"
+    ],
+    "shot": "screens/review/phone-soul-4.jpg",
+    "sha256": "e1dbd57821ebef406c12e39a8202a7320916d97998f768822215e3b0b1ff26fe"
+  },
+  {
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "width": 390,
+    "height": 844,
+    "input": "Swipe the winning flying sword, tap the second draft option",
+    "htmlSha256": "490e6212f2c3cdfc223b73745858f00fab6c9b7b7a734eca49a1a52b092a9186",
+    "trace": [
+      [
+        "volley",
+        "pointerup",
+        34916,
+        true
+      ],
+      [
+        "flying",
+        "pointerdown",
+        35052,
+        true
+      ],
+      [
+        "flying",
+        "pointerup",
+        35115,
+        true
+      ],
+      [
+        "draft:1",
+        "pointerdown",
+        36394,
+        true
+      ],
+      [
+        "draft:1",
+        "pointerup",
+        36395,
+        true
+      ]
+    ],
+    "cause": "The draft did not receive a click. The reward screen remained open; no boon button.",
+    "failure": "locator.getAttribute: Timeout 20000ms exceeded.",
+    "shot": "screens/review/phone-draft.jpg",
+    "sha256": "44aa71341b74eb635752157a7b4a1c7a03a0b69cd8602525a52bd7b9aae43649"
+  },
+  {
+    "chromium": "143.0.7499.0",
+    "playwright": "1.62.1",
+    "width": 390,
+    "height": 844,
+    "input": "After one draft and one loan, select second floor middle lane, then swipe snowPact.",
+    "htmlSha256": "41d514177fe885343097e6b2b1557ec906bd6bf4c8d9a5ec3d60d26e598cbf7b",
+    "firstDraft": {
+      "reward": "snowPact",
+      "resolved": 1,
+      "borrowed": 1
+    },
+    "failure": "An unintended intent sheet covered the hand. An attempted swipe did not play snowPact.",
+    "shot": "screens/review/phone-intent.jpg",
+    "sha256": "6cefb5ef6e8d14234dfff3114cd13a9f2a400a35d92dfc8bfef94ecdce064740"
+  }
+]

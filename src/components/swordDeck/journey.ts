@@ -10,7 +10,7 @@ import type { GameState } from '../../types/game';
 import { boonRelic, exam, openTomb, swordKit, tomb } from './world';
 
 export type Mode = 'trial' | 'exam' | 'tomb';
-export type JourneyStep = BattleAction | { type: 'lane'; index: number } | { type: 'reward'; index: number }
+export type JourneyStep = BattleAction | { type: 'lane'; index: number } | { type: 'reward'; index: number; relicIndex?: number }
   | { type: 'camp'; index: number; uid?: number };
 
 export type Plan = {
@@ -20,6 +20,8 @@ export type Plan = {
   index: number; // trial number, examiner rank or tomb depth
   from: number;
   seed: number;
+  // A launch input, never the live count after a discharge or later forge.
+  embers?: number;
 };
 export type Journey = Plan & {
   actions: JourneyStep[];
@@ -59,6 +61,7 @@ export function startJourney(s: GameState, p: Profile, plan: Plan): Journey | un
   }
   const rank = daoTier(s, 'gear_soul');
   const kit = swordKit(s, form, secondary, p.scrolls);
+  if (kit.form !== form) return; // A locked primary cannot claim another form's scroll.
   if (mode === 'exam' && index >= 1 && index <= 7) {
     const ticket = closedDaoTrial(s, exam);
     const formal = ticket?.tier === index;
@@ -72,8 +75,10 @@ export function startJourney(s: GameState, p: Profile, plan: Plan): Journey | un
   const formal = index === 6 && s.swordTrials.tombCleared < 6;
   // Pending boons may arise legitimately *after* a stage on reload. Before
   // entering another node they must be resolved against the main world.
-  return { ...base, formal, run: createTomb({
-    ...kit, mode, seed, enemyRank: 1, depth: index, floor: from, proofGap: formal ? 0 : undefined,
+  const embers = plan.embers ?? 0;
+  if (!Number.isInteger(embers) || embers < 0 || embers > 2) return;
+  return { ...base, formal, embers, run: createTomb({
+    ...kit, mode, seed, embers, enemyRank: 1, depth: index, floor: from, proofGap: formal ? 0 : undefined,
   }) };
 }
 
@@ -92,7 +97,7 @@ export function advance(j: Journey, a: JourneyStep, s: GameState): Journey | und
   }
   if (a.type === 'reward') {
     if (!run || run.phase !== 'reward') return;
-    const next = rewardTomb(run, a.index);
+    const next = rewardTomb(run, a.index, a.relicIndex);
     return next !== run ? { ...j, actions, run: next } : undefined;
   }
   if (a.type === 'camp') {

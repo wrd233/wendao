@@ -11,7 +11,7 @@ import { counter, fight, forms, nativeCore, total, type Counter, type Policy } f
 type Depth = TombRun['depth'];
 export type Path = 'valley' | 'ridge';
 
-function camp(run: TombRun) {
+export function camp(run: TombRun) {
   if (run.campId === undefined) throw Error('营火失去来历');
   const choices = CAMP_CHOICES[run.campId].map(c => c.kind);
   const byHealth = run.hp * 5 < run.maxHp * 4;

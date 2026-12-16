@@ -1,0 +1,287 @@
+{
+  "phase": "landing",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "d6ff8c688dcd0af090ae8621b7837dd64b497844032c7d20f2a6c507349e5e4e",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 6,
+      "saveReads": 6,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "landing",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 4744,
+              "x": 909.1799926757812,
+              "y": 275.7900085449219,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 4749,
+              "x": 909.1799926757812,
+              "y": 275.7900085449219,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 4750,
+              "x": 909,
+              "y": 275,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            }
+          ],
+          "modal": 0,
+          "events": [
+            {
+              "type": "lane",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "id": "intent-by-choice",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 5467,
+              "x": 640,
+              "y": 302,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 5468,
+              "x": 640,
+              "y": 302,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 5566,
+              "x": 640,
+              "y": 302,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            }
+          ],
+          "modal": 1
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-landing.jpg",
+          "sha256": "68a836364adeb0340fa4de388398b899ef7db6681dd2da9e057469d665ee254c",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "逐鱼",
+              31
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "拨云鳞",
+              19
+            ],
+            [
+              "横舟",
+              31
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 6,
+      "saveReads": 6,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "landing",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 4582,
+              "x": 194.99000549316406,
+              "y": 392.94000244140625,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 4582,
+              "x": 194.99000549316406,
+              "y": 392.94000244140625,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 4770,
+              "x": 195,
+              "y": 393,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            }
+          ],
+          "modal": 0,
+          "events": [
+            {
+              "type": "lane",
+              "index": 1
+            }
+          ]
+        },
+        {
+          "id": "intent-by-choice",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 5416,
+              "x": 195,
+              "y": 377.260009765625,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 5417,
+              "x": 195,
+              "y": 377.260009765625,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 5419,
+              "x": 195,
+              "y": 377,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            }
+          ],
+          "modal": 1
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-landing.jpg",
+          "sha256": "80596a69cd0474350fbc0808e02dea0c84592c6be1591a9495fbc000b254821a",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "逐鱼",
+              35
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "双燕还",
+              42
+            ],
+            [
+              "拨云鳞",
+              42
+            ],
+            [
+              "横舟",
+              51
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

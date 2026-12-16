@@ -17,12 +17,15 @@ function move(b: Battle, token: string) {
 }
 
 describe('识剑五试', () => {
-  it('五试、七剑、四剑格、十古器、八残卷各归各位', () => {
+  it('五试、七剑、四剑格、廿七古器、八残卷各归各位，十件旧器不失', () => {
     expect(PUZZLES.map(p => p.id)).toEqual([1, 2, 3, 4, 5]);
     expect(EXAMINERS.map(e => e.rank)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     expect(new Set(EXAMINERS.map(e => e.intents.map(i => i.name).join('/'))).size).toBe(7);
     expect(Object.keys(SPIRITS).sort()).toEqual(['blood', 'breaker', 'lone', 'thunder']);
-    expect(Object.keys(RELICS)).toHaveLength(10);
+    expect(Object.keys(RELICS)).toHaveLength(27);
+    expect(Object.keys(RELICS)).toEqual(expect.arrayContaining([
+      'reed', 'mirror', 'flint', 'bell', 'salve', 'bronze', 'river', 'bone', 'knot', 'quill',
+    ]));
     expect(Object.keys(SCROLLS)).toHaveLength(8);
   });
 

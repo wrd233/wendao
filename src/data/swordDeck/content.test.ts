@@ -71,7 +71,7 @@ describe('隔溪一瞬 · 剑谱与分镜校样', () => {
         }
       });
     }
-    expect([...stories].sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    expect([...stories].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(() => campScene(-1)).toThrow(RangeError);
   });
 

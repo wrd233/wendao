@@ -1,4 +1,5 @@
-import { useRef, type CSSProperties, type PointerEvent } from 'react';
+import type { CSSProperties } from 'react';
+import { useSwordPress } from './useSwordPress';
 import { cardInfo, type Battle, type Card, type CardDef } from '../../engine/swordDeck';
 
 type CardChoice = { card: Card; art: CardDef; playable: boolean };
@@ -7,7 +8,7 @@ export function readHand(battle: Battle, playable: Set<number>): CardChoice[] {
   return battle.hand.map(card => ({ card, art: cardInfo(battle, card), playable: playable.has(card.uid) }));
 }
 
-const KIND = { attack: '攻', guard: '守', skill: '引', core: '绝', wound: '伤' };
+const KIND = { attack: '攻', guard: '守', skill: '引', core: '绝', wound: '伤', power: '心' };
 
 // Fine-line watermarks keep each school recognizable without embedding artwork.
 const ETCHING: Record<CardDef['form'], string> = {
@@ -28,7 +29,8 @@ export function faceValues(art: CardDef) {
 }
 
 function shortEffect({ card, art }: CardChoice) {
-  if (art.kind === 'wound') return '温养' + card.warmth;
+  if (art.kind === 'power') return '常驻';
+  if (art.kind === 'wound') return card.warmth ? '温' + card.warmth + '重' : '未温';
   if (art.draw) return '抽' + art.draw;
   return art.retain ? '留牌' : '';
 }
@@ -43,78 +45,35 @@ function Slip({ option, index, count, selected, onFocusCard, onCast }: {
   onFocusCard: (uid: number) => void;
   onCast: (uid: number) => void;
 }) {
-  const gesture = useRef<{ x: number; y: number; id: number } | null>(null);
-  const suppressClick = useRef(false);
   const { card, art, playable } = option;
   const values = faceValues(art);
   const offset = (index - (count - 1) / 2) / Math.max((count - 1) / 2, 2);
   const style: CSSProperties & Record<'--bend' | '--sink', string> = {
     '--bend': (offset * 5) + 'deg', '--sink': (offset * offset * 12) + 'px',
   };
-  function clearGesture(button: HTMLButtonElement) {
-    gesture.current = null;
-    button.style.removeProperty('--flick');
-  }
-  function release(event: PointerEvent<HTMLButtonElement>) {
-    const start = gesture.current;
-    if (!start || start.id !== event.pointerId) return;
-    const up = start.y - event.clientY;
-    const across = Math.abs(start.x - event.clientX);
-    clearGesture(event.currentTarget);
-    if (up >= 42 && up > across) {
-      suppressClick.current = true;
-      if (playable) onCast(card.uid);
-      else onFocusCard(card.uid);
-    } else if (Math.abs(up) > 14 || across > 14) {
-      // A sideways browse, downward cancellation or aborted flick isn't a tap.
-      suppressClick.current = true;
-    }
-  }
+  const cast = () => playable ? onCast(card.uid) : onFocusCard(card.uid);
+  const press = useSwordPress(() => selected ? cast() : onFocusCard(card.uid), cast);
+  const seal = art.signature ? '铭' : card.seedEmber && card.id === 'ember' ? '雷' :
+    card.upgraded ? '炼' : KIND[art.kind];
   return <button
     type="button" className="wj-slip" style={style}
     data-sword-card={card.uid} data-card-id={card.id} data-name={art.name}
-    data-kind={art.kind} data-form={art.form} data-cost={art.cost}
+    data-tier={art.tier} data-signature={art.signature} data-kind={art.kind} data-form={art.form} data-cost={art.cost}
     data-long={art.name.length >= 5} data-three={values.length === 3}
-    aria-label={[art.name, card.upgraded && '已炼', art.cost + '气', ...values, art.description, !playable ? '此刻不可出' : ''].filter(Boolean).join('，')}
+    aria-label={[art.name, art.tier + '品', art.signature, art.kind === 'power' && '心法', card.upgraded && '已炼', art.cost + '气', ...values, art.description, !playable ? '此刻不可出' : ''].filter(Boolean).join('，')}
     aria-pressed={selected} aria-disabled={!playable}
-    onPointerDown={event => {
-      if (!event.isPrimary || event.button !== 0) return;
-      suppressClick.current = false;
-      gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
-      event.currentTarget.setPointerCapture(event.pointerId);
-    }}
-    onPointerMove={event => {
-      const start = gesture.current;
-      if (start?.id === event.pointerId) {
-        const lift = Math.max(0, Math.min(42, start.y - event.clientY));
-        event.currentTarget.style.setProperty('--flick', -lift + 'px');
-      }
-    }}
-    onPointerUp={release}
-    onPointerCancel={event => {
-      suppressClick.current = true;
-      clearGesture(event.currentTarget);
-    }}
-    onContextMenu={event => event.preventDefault()}
-    onClick={event => {
-      if (suppressClick.current && event.detail !== 0) {
-        suppressClick.current = false;
-        return;
-      }
-      if (selected && playable) onCast(card.uid);
-      else onFocusCard(card.uid);
-    }}>
+    {...press}>
     <span className="wj-slip-face" aria-hidden="true">
       <svg className="wj-slip-etch" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.4">
         <path d={ETCHING[art.form]} />
       </svg>
       <span className="wj-slip-cost">{art.cost}</span>
-      <span className="wj-slip-kind" data-refined={card.upgraded}>{card.upgraded ? '炼' : KIND[art.kind]}</span>
+      <span className="wj-slip-kind" data-refined={card.upgraded || !!art.signature || art.kind === 'power' || card.seedEmber}>{seal}</span>
       <span className="wj-slip-name">{art.name}</span>
       <span className="wj-slip-stats">
         {values.length ? values.map(value => <span key={value}>{value}</span>) : <span>{shortEffect(option)}</span>}
       </span>
-      <small className="wj-slip-rider">{art.description}</small>
+      <small className="wj-slip-rider">{art.description.length > 16 ? art.path || art.signature || art.tier + '品' : art.description}</small>
     </span>
   </button>;
 }

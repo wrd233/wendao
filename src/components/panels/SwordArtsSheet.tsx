@@ -19,7 +19,7 @@ type Entry = 'trial' | 'exam' | 'tomb';
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.45rem' };
 const acts = [
   ['trial', '问剑五试', '借一手残招，试剑不伤身。', '破局'],
-  ['tomb', '古剑冢 · 问剑牌局', '六关沉潭，三幕问心。', '探潭'],
+  ['tomb', '古剑冢 · 问剑牌局', '沉潭六关，深冢三幕。', '探潭'],
   ['exam', '寒山试剑台', '与七剑论招，凭亲证叩关。', '试剑'],
 ] as const;
 
@@ -113,12 +113,13 @@ function SwordShelf({ enter }: { enter: (game: Entry) => void }) {
     <ul className="sheet-list" data-guide="sword-arts">
       {acts.map(([key, name, hint, label]) => <li key={key}
         style={{ ...row, background: 'linear-gradient(110deg,#173332,#101e24)', borderInlineStart: '2px solid #c7ac77' }}>
-        <div><strong>{name}</strong><p>{hint}</p></div>
+        <div><strong>{name}</strong><p>{key === 'tomb'
+          ? <>沉潭 {stages}/{SWORD_TOMB_STAGES.length}　{boons.length ? '可借一式' : tier >= 5 ? '深冢十五关' : '五阶启深冢'}</>
+          : hint}</p></div>
         <button data-sword={'open-' + key} className="ink-action" onClick={() => enter(key)}>{label}</button>
       </li>)}
       <li style={row}><strong>剑格绑定</strong><button className="ink-action" onClick={() => openSheet('gear:sword-spirits')}>问格</button></li>
       <li style={row}><strong>剑意残卷</strong><button className="ink-action" onClick={() => openSheet('gear:sword-scrolls')}>阅卷</button></li>
-      {tier >= 4 && <li style={row}><strong>古剑冢 · {stages}/6</strong><button className="ink-action" onClick={() => openSheet('gear:sword-tomb')}>入冢</button></li>}
     </ul>
   </InkSheet>;
 }

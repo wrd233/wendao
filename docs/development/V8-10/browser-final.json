@@ -1,0 +1,3566 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "d6ff8c688dcd0af090ae8621b7837dd64b497844032c7d20f2a6c507349e5e4e",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 217,
+      "saveReads": 136,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "fresh",
+          "learned": [
+            "sword"
+          ],
+          "hints": {
+            "blade": "得重刃或明王一器，可悟斩岳。",
+            "thunder": "得雷器、九霄一器或雷法，可悟引雷。",
+            "gu": "得蛊器、九幽一器或毒经，可悟千蛊。",
+            "star": "得星器、周天一器或星法，可悟星轨。",
+            "B": "筑基、真器升星祭炼、成双器或合击，可悟乙式。"
+          },
+          "weapon": "relic_wooden_sword"
+        },
+        {
+          "id": "wear.relic_iron_cleaver",
+          "worn": [
+            "relic_iron_cleaver"
+          ],
+          "words": "问剑\n佩玄铁重刀，携金简【铁衣横溪】"
+        },
+        {
+          "id": "wear.relic_thunder_box",
+          "worn": [
+            "relic_iron_cleaver",
+            "relic_thunder_box"
+          ],
+          "words": "问剑\n佩玄铁重刀，携金简【铁衣横溪】\n佩噬雷剑匣，携金简【噬雷引】"
+        },
+        {
+          "id": "tower.match",
+          "hint": "佩噬雷剑匣，携金简【噬雷引】"
+        },
+        {
+          "id": "first-rank.entry",
+          "known": [
+            "flying_sword",
+            "heavy_melee",
+            "thunder_cast"
+          ],
+          "lock": "得蛊器、九幽一器或毒经，可悟千蛊。"
+        },
+        {
+          "id": "refining.failure",
+          "glory": {
+            "version": 1,
+            "owner": {
+              "life": 1,
+              "era": 0,
+              "seed": 3175470272,
+              "start": 1,
+              "replaced": 2166136261
+            },
+            "embers": 1,
+            "notes": [],
+            "burns": [],
+            "check": 642530208
+          },
+          "stoneBalance": 26400
+        },
+        {
+          "id": "tomb.loadout",
+          "options": {
+            "signatures": [
+              "cloudSplit"
+            ],
+            "powers": [
+              "qingmingSeal"
+            ],
+            "form": "flying_sword",
+            "playerRank": 4,
+            "maxHp": 85,
+            "openingBlock": 4,
+            "spirits": [
+              "blood"
+            ],
+            "scrolls": [],
+            "inscription": 0,
+            "soul": true,
+            "potions": [],
+            "mode": "tomb",
+            "seed": 565331873,
+            "embers": 1,
+            "enemyRank": 1,
+            "depth": 6,
+            "floor": 0,
+            "proofGap": 0
+          }
+        },
+        {
+          "id": "signature.lift",
+          "stage": 1,
+          "risePx": 56,
+          "preview": "秘 · 折云分影 · 0气 · 伤2 · 削定3\n唤两柄飞剑，分影后散意再点出招"
+        },
+        {
+          "id": "signature.play",
+          "gain": 3,
+          "qi": [
+            2,
+            2
+          ],
+          "hand": [
+            "guard",
+            "volley",
+            "sunder",
+            "flying",
+            "flying",
+            "flying"
+          ]
+        },
+        {
+          "id": "win.1",
+          "opening": [
+            "cloudSplit",
+            "guard",
+            "ember",
+            "volley",
+            "sunder"
+          ],
+          "sequence": [
+            "ember",
+            "cloudSplit",
+            "sunder",
+            "flying",
+            "soul",
+            "flying",
+            "flying",
+            "strike",
+            "volley",
+            "flying"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": []
+        },
+        {
+          "id": "reward.1",
+          "reward": [
+            "cloud",
+            "snowPact",
+            "backstep"
+          ],
+          "pick": 1,
+          "boon": "quick_skill",
+          "resolved": 1,
+          "borrowed": 1,
+          "keyboard": false
+        },
+        {
+          "id": "power.after-end",
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "turn": 2
+        },
+        {
+          "id": "ember.tempered",
+          "stage": 2,
+          "turn": 2,
+          "sealCount": 1,
+          "notes": [
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tempered",
+              "level": 0,
+              "form": "flying_sword"
+            }
+          ]
+        },
+        {
+          "id": "resume.after-temper",
+          "turn": 2
+        },
+        {
+          "id": "win.2",
+          "opening": [
+            "cloudSplit",
+            "finish",
+            "cloud",
+            "guard",
+            "snowPact",
+            "sunder"
+          ],
+          "sequence": [
+            "snowPact",
+            "end",
+            "ember",
+            "cloudSplit",
+            "tempered",
+            "soul",
+            "flying",
+            "flying"
+          ],
+          "turn": 2,
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "relics": [
+            "reed"
+          ]
+        },
+        {
+          "id": "reward.2",
+          "reward": [
+            "volley",
+            "cloud",
+            "backstep"
+          ],
+          "pick": -1,
+          "boon": "low_hp_poise",
+          "resolved": 1,
+          "borrowed": 2,
+          "keyboard": true
+        },
+        {
+          "id": "twig.effect",
+          "stage": 3,
+          "newCards": [
+            "windPact"
+          ],
+          "lines": [
+            "枯木生枝 · 偶悟散意归风。"
+          ],
+          "discovery": "枯木生枝 · 偶悟散意归风"
+        },
+        {
+          "id": "win.3",
+          "opening": [
+            "cloudSplit",
+            "fish",
+            "strike",
+            "snowPact",
+            "tempered"
+          ],
+          "sequence": [
+            "snowPact",
+            "cloudSplit",
+            "windPact",
+            "tempered",
+            "soul",
+            "flying",
+            "finish"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal",
+            "snowPact",
+            "windPact"
+          ],
+          "relics": [
+            "twig",
+            "bone"
+          ]
+        },
+        {
+          "id": "reward.3",
+          "reward": [
+            "swallow",
+            "dip",
+            "reedWhistle"
+          ],
+          "pick": -1,
+          "boon": "dodge_phantom",
+          "resolved": 1,
+          "borrowed": 3,
+          "keyboard": false
+        },
+        {
+          "id": "win.4",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "fish",
+            "guard",
+            "strike"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "soul",
+            "sunder",
+            "snowPact",
+            "flying",
+            "flying",
+            "flying",
+            "current"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "relics": [
+            "twig",
+            "quill"
+          ]
+        },
+        {
+          "id": "reward.4",
+          "reward": [
+            "wind",
+            "current",
+            "riverLock"
+          ],
+          "pick": -1,
+          "boon": "parry_heal",
+          "resolved": 1,
+          "borrowed": 4,
+          "keyboard": false
+        },
+        {
+          "id": "win.5",
+          "opening": [
+            "cloudSplit",
+            "strike",
+            "finish",
+            "sunder",
+            "torrent"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "soul",
+            "whorl",
+            "tempered",
+            "finish"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": [
+            "twig",
+            "mirror",
+            "river"
+          ]
+        },
+        {
+          "id": "reward.5",
+          "reward": [
+            "dip",
+            "cloud",
+            "strike"
+          ],
+          "pick": -1,
+          "boon": "crit_storm",
+          "resolved": 1,
+          "borrowed": 5,
+          "keyboard": false
+        },
+        {
+          "id": "win.6",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "finish",
+            "tempered",
+            "torrent"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "windPact",
+            "tempered",
+            "soul",
+            "finish",
+            "flying",
+            "flying",
+            "flying",
+            "wind",
+            "flying",
+            "needle",
+            "end",
+            "sunder",
+            "flying",
+            "torrent",
+            "flying",
+            "flying",
+            "snowPact",
+            "end",
+            "torrent"
+          ],
+          "turn": 3,
+          "powers": [
+            "qingmingSeal",
+            "windPact",
+            "snowPact"
+          ],
+          "relics": [
+            "twig",
+            "mirror",
+            "bronze"
+          ]
+        },
+        {
+          "id": "win.exam",
+          "opening": [
+            "cloudSplit",
+            "fish",
+            "cloud",
+            "guard",
+            "wind"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "flying",
+            "flying",
+            "flying",
+            "wind",
+            "fish",
+            "soul",
+            "flying",
+            "strike",
+            "cloud",
+            "flying",
+            "end",
+            "sunder",
+            "torrent",
+            "flying",
+            "flying",
+            "flying",
+            "volley",
+            "flying"
+          ],
+          "turn": 2,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": []
+        },
+        {
+          "id": "annals",
+          "notes": [
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tempered",
+              "level": 0,
+              "form": "flying_sword"
+            },
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tomb",
+              "level": 6,
+              "form": "flying_sword",
+              "path": "散意飞剑"
+            },
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "exam",
+              "level": 1,
+              "form": "flying_sword",
+              "path": "散意飞剑"
+            }
+          ]
+        },
+        {
+          "id": "export",
+          "sword": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "百炼破劫斩",
+              "text": "留一道劫雷在鞘中，夜夜温之，竟成「百炼破劫斩」。",
+              "school": "游龙御剑"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "古剑冢 · 沉潭六关",
+              "text": "我自古剑冢沉潭六关归。拂尽剑衣，袖底犹藏一式「游龙御剑·散意飞剑」。",
+              "school": "游龙御剑",
+              "path": "散意飞剑"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒山初胜 · 第一剑",
+              "text": "寒山问剑，初以「游龙御剑·散意飞剑」胜过第一剑。对坐松下，未言输赢。",
+              "school": "游龙御剑",
+              "path": "散意飞剑"
+            }
+          ],
+          "sha256": "13d05792558737d9df50af42e72b17a178eb1aaef04ea3a32d80a15955700d2d"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-start.jpg",
+          "sha256": "adf29ebe1f29fc03090fc1fe42f1ce36adab952780fd5de0b9f5ed573e7e8eac",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            99.2,
+            44
+          ]
+        },
+        {
+          "name": "desktop-promise.jpg",
+          "sha256": "82414a4a5982b384f145c046ec9589f61d9269e733ad5bd3723441a0960c0d52",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            99.2,
+            44
+          ]
+        },
+        {
+          "name": "desktop-bare-kit.jpg",
+          "sha256": "369a8ddb645a8e2a06e45438d307f23058b28e8a41df9b7d054835231f73b147",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            87.5,
+            74.4
+          ]
+        },
+        {
+          "name": "desktop-blade.jpg",
+          "sha256": "80d2e6d5737ac40044cea3ce4cb0a86f418d3cf7eb79b2e052e1573569028244",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            87.5,
+            74.4
+          ]
+        },
+        {
+          "name": "desktop-thunder.jpg",
+          "sha256": "36739c7b8afd91d6ea814e89a5cfb51ec1e62ad6d753cc3f838ead895b13236b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            87.5,
+            74.4
+          ]
+        },
+        {
+          "name": "desktop-thunder-form.jpg",
+          "sha256": "8ee05b9cb24e8a5f4a30a12ad96af995fde55bedbae3019cba71f04357195ff3",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            99.2,
+            44
+          ]
+        },
+        {
+          "name": "desktop-first-rank.jpg",
+          "sha256": "73e9b02b1aacad3b9009666e0d0989d3f0086e8063f14056b3bb32d8fe95f673",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            98.7,
+            44
+          ]
+        },
+        {
+          "name": "desktop-arts.jpg",
+          "sha256": "ff302c8beb56970792536c5ce5685188909f7188ae0768bf1ee2297f67c2d2c1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            62,
+            44
+          ]
+        },
+        {
+          "name": "desktop-two-marks.jpg",
+          "sha256": "ed1a327762872ddcbb41bf043e14daa72707372841195c4f65039a2930511f28",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            75.6,
+            44
+          ]
+        },
+        {
+          "name": "desktop-payment.jpg",
+          "sha256": "0884c2ae8c646a995de89dc8e40baa024cbf35ccb653285335fb4d5fc0951e33",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-thunder-loss.jpg",
+          "sha256": "f19b01c2da1af5da5dd419aa73155c697bfb4ceb68ae6dfb08796500dcc90414",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-embers.jpg",
+          "sha256": "8d546ce15bfced81bd098c5cd21720307f301eaa13f585cf21aa68c177c4a439",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-one-door.jpg",
+          "sha256": "a846b03fb558d2b697fc64e1c1c1bbc009d0d2b03fd053a87a9e7b96687b6e1d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            62,
+            44
+          ]
+        },
+        {
+          "name": "desktop-kit.jpg",
+          "sha256": "bf3894bea6a1a347daf25b328069c7559643895cdf6facb1e4ee678f7fcff60d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            75.6,
+            44
+          ]
+        },
+        {
+          "name": "desktop-seed.jpg",
+          "sha256": "163044e74d50c1f772d25caae1aee954dfd2b3907f5d05de2037f84016ab6547",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 12,
+          "hits": 12,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "劫雷余烬",
+              8
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "叩石",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-in-hand.jpg",
+          "sha256": "3810d5f1645baeb48df7418617e398ddee7ce615a028f1a505b9d53468361672",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "叩石",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-gold.jpg",
+          "sha256": "fb85434620bdba54a38a5a44c73306e9674695715221bbebe841c7bec892fd24",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "叩石",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-draft.jpg",
+          "sha256": "0b72ad15fbed7c1422a4cf8c6f28defabe787ac689ff4d752c8b3cfec9f57383",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-power.jpg",
+          "sha256": "97f327c7e49280d9f6a0e17933a892958b83d20755e86fe47ebc44a0c4e6e587",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "劫雷余烬",
+              8
+            ],
+            [
+              "剪风",
+              31
+            ],
+            [
+              "逐鱼",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-tempered.jpg",
+          "sha256": "447d5aeeecc473039ac0c796b0df65c501586a28a2e878e92d09ac6d83da2b55",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "剪风",
+              31
+            ],
+            [
+              "逐鱼",
+              31
+            ],
+            [
+              "百炼破劫斩",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "desktop-gift.jpg",
+          "sha256": "34526975e273bfebb5d72e27cf186b7f100ee0e097c56c8e76a77898f06a7cb8",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-twig.jpg",
+          "sha256": "45ae148dec462e9308e517cc89a3dd8146285205d90ae9928f1175d15cce7873",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 15,
+          "hits": 15,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "逐鱼",
+              31
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "百炼破劫斩",
+              7
+            ],
+            [
+              "游龙飞剑",
+              8
+            ],
+            [
+              "游龙飞剑",
+              8
+            ],
+            [
+              "游龙飞剑",
+              8
+            ],
+            [
+              "散意归风",
+              8
+            ]
+          ]
+        },
+        {
+          "name": "desktop-lore.jpg",
+          "sha256": "8eefb133890e5df73ecad385593c7a4f5d95501770c23848c3041a7c029f5e66",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-six.jpg",
+          "sha256": "8bf5a488836d6a383256a318df154003c9ed3c8c524f0c6a8277b5a1edf147b1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-exam.jpg",
+          "sha256": "8e1c0f66351ac3f0fb69ea28e52f0d0b715dd434aaf32f5ec347bccd99c1b9fc",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-annals.jpg",
+          "sha256": "ad19753a44b57e8dc87a25e3b4f7aaeb8d01297e4aee94286c8adaa3dfb78873",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-export.jpg",
+          "sha256": "d4af6700c1e9881ac7c637755c283954e9b9ed6c12b7acd00f63620ec8ef79bd",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 344,
+      "saveReads": 186,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "fresh",
+          "learned": [
+            "sword"
+          ],
+          "hints": {
+            "blade": "得重刃或明王一器，可悟斩岳。",
+            "thunder": "得雷器、九霄一器或雷法，可悟引雷。",
+            "gu": "得蛊器、九幽一器或毒经，可悟千蛊。",
+            "star": "得星器、周天一器或星法，可悟星轨。",
+            "B": "筑基、真器升星祭炼、成双器或合击，可悟乙式。"
+          },
+          "weapon": "relic_wooden_sword"
+        },
+        {
+          "id": "wear.relic_iron_cleaver",
+          "worn": [
+            "relic_iron_cleaver"
+          ],
+          "words": "问剑\n佩玄铁重刀，携金简【铁衣横溪】"
+        },
+        {
+          "id": "wear.relic_thunder_box",
+          "worn": [
+            "relic_iron_cleaver",
+            "relic_thunder_box"
+          ],
+          "words": "问剑\n佩玄铁重刀，携金简【铁衣横溪】\n佩噬雷剑匣，携金简【噬雷引】"
+        },
+        {
+          "id": "tower.match",
+          "hint": "佩噬雷剑匣，携金简【噬雷引】"
+        },
+        {
+          "id": "first-rank.entry",
+          "known": [
+            "flying_sword",
+            "heavy_melee",
+            "thunder_cast"
+          ],
+          "lock": "得蛊器、九幽一器或毒经，可悟千蛊。"
+        },
+        {
+          "id": "refining.failure",
+          "glory": {
+            "version": 1,
+            "owner": {
+              "life": 1,
+              "era": 0,
+              "seed": 3175470272,
+              "start": 1,
+              "replaced": 2166136261
+            },
+            "embers": 1,
+            "notes": [],
+            "burns": [],
+            "check": 642530208
+          },
+          "stoneBalance": 26400
+        },
+        {
+          "id": "tomb.loadout",
+          "options": {
+            "signatures": [
+              "cloudSplit"
+            ],
+            "powers": [
+              "qingmingSeal"
+            ],
+            "form": "flying_sword",
+            "playerRank": 4,
+            "maxHp": 85,
+            "openingBlock": 4,
+            "spirits": [
+              "blood"
+            ],
+            "scrolls": [],
+            "inscription": 0,
+            "soul": true,
+            "potions": [],
+            "mode": "tomb",
+            "seed": 565331873,
+            "embers": 1,
+            "enemyRank": 1,
+            "depth": 6,
+            "floor": 0,
+            "proofGap": 0
+          }
+        },
+        {
+          "id": "signature.lift",
+          "stage": 1,
+          "risePx": 56,
+          "preview": "秘 · 折云分影 · 0气 · 伤2 · 削定3\n唤两柄飞剑，分影后散意再点出招"
+        },
+        {
+          "id": "signature.play",
+          "gain": 3,
+          "qi": [
+            2,
+            2
+          ],
+          "hand": [
+            "guard",
+            "volley",
+            "sunder",
+            "flying",
+            "flying",
+            "flying"
+          ]
+        },
+        {
+          "id": "soul.1",
+          "applied": true,
+          "trace": [
+            [
+              "sunder",
+              "pointerdown",
+              24025,
+              true
+            ],
+            [
+              "sunder",
+              "pointerup",
+              24135,
+              true
+            ],
+            [
+              "flying",
+              "pointerdown",
+              24269,
+              true
+            ],
+            [
+              "flying",
+              "pointerup",
+              24407,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              24588,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              24588,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.1",
+          "opening": [
+            "cloudSplit",
+            "guard",
+            "ember",
+            "volley",
+            "sunder"
+          ],
+          "sequence": [
+            "ember",
+            "cloudSplit",
+            "sunder",
+            "flying",
+            "soul",
+            "flying",
+            "flying",
+            "strike",
+            "volley",
+            "flying"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": []
+        },
+        {
+          "id": "press.draft.1",
+          "trace": [
+            [
+              "volley",
+              "pointerup",
+              25551,
+              true
+            ],
+            [
+              "flying",
+              "pointerdown",
+              25726,
+              true
+            ],
+            [
+              "flying",
+              "pointerup",
+              25811,
+              true
+            ],
+            [
+              "draft:1",
+              "pointerdown",
+              27108,
+              true
+            ],
+            [
+              "draft:1",
+              "pointerup",
+              27108,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "reward.1",
+          "reward": [
+            "cloud",
+            "snowPact",
+            "backstep"
+          ],
+          "pick": 1,
+          "boon": "quick_skill",
+          "resolved": 1,
+          "borrowed": 1,
+          "keyboard": false
+        },
+        {
+          "id": "power.after-end",
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "turn": 2
+        },
+        {
+          "id": "ember.tempered",
+          "stage": 2,
+          "turn": 2,
+          "sealCount": 1,
+          "notes": [
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tempered",
+              "level": 0,
+              "form": "flying_sword"
+            }
+          ]
+        },
+        {
+          "id": "resume.after-temper",
+          "turn": 2
+        },
+        {
+          "id": "soul.2",
+          "applied": true,
+          "trace": [
+            [
+              "cloudSplit",
+              "pointerdown",
+              32585,
+              true
+            ],
+            [
+              "cloudSplit",
+              "pointerup",
+              32653,
+              true
+            ],
+            [
+              "tempered",
+              "pointerdown",
+              32851,
+              true
+            ],
+            [
+              "tempered",
+              "pointerup",
+              33107,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              33403,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              33405,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.2",
+          "opening": [
+            "cloudSplit",
+            "finish",
+            "cloud",
+            "guard",
+            "snowPact",
+            "sunder"
+          ],
+          "sequence": [
+            "snowPact",
+            "end",
+            "ember",
+            "cloudSplit",
+            "tempered",
+            "soul",
+            "flying",
+            "flying"
+          ],
+          "turn": 2,
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "relics": [
+            "reed"
+          ]
+        },
+        {
+          "id": "press.draft.2",
+          "trace": [
+            [
+              "flying",
+              "pointerup",
+              33882,
+              true
+            ],
+            [
+              "flying",
+              "pointerdown",
+              34529,
+              true
+            ],
+            [
+              "flying",
+              "pointerup",
+              34603,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerdown",
+              35701,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerup",
+              35702,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "reward.2",
+          "reward": [
+            "volley",
+            "cloud",
+            "backstep"
+          ],
+          "pick": -1,
+          "boon": "low_hp_poise",
+          "resolved": 1,
+          "borrowed": 2,
+          "keyboard": false
+        },
+        {
+          "id": "twig.effect",
+          "stage": 3,
+          "newCards": [
+            "windPact"
+          ],
+          "lines": [
+            "枯木生枝 · 偶悟散意归风。"
+          ],
+          "discovery": "枯木生枝 · 偶悟散意归风"
+        },
+        {
+          "id": "soul.3",
+          "applied": true,
+          "trace": [
+            [
+              "windPact",
+              "pointerdown",
+              39629,
+              true
+            ],
+            [
+              "windPact",
+              "pointerup",
+              39697,
+              true
+            ],
+            [
+              "tempered",
+              "pointerdown",
+              39905,
+              true
+            ],
+            [
+              "tempered",
+              "pointerup",
+              39963,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              40341,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              40344,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.3",
+          "opening": [
+            "cloudSplit",
+            "fish",
+            "strike",
+            "snowPact",
+            "tempered"
+          ],
+          "sequence": [
+            "snowPact",
+            "cloudSplit",
+            "windPact",
+            "tempered",
+            "soul",
+            "flying",
+            "finish"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal",
+            "snowPact",
+            "windPact"
+          ],
+          "relics": [
+            "twig",
+            "bone"
+          ]
+        },
+        {
+          "id": "press.draft.3",
+          "trace": [
+            [
+              "flying",
+              "pointerup",
+              41742,
+              true
+            ],
+            [
+              "finish",
+              "pointerdown",
+              42698,
+              true
+            ],
+            [
+              "finish",
+              "pointerup",
+              42810,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerdown",
+              44351,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerup",
+              44352,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "reward.3",
+          "reward": [
+            "swallow",
+            "dip",
+            "reedWhistle"
+          ],
+          "pick": -1,
+          "boon": "dodge_phantom",
+          "resolved": 1,
+          "borrowed": 3,
+          "keyboard": false
+        },
+        {
+          "id": "soul.4",
+          "applied": true,
+          "trace": [
+            [
+              "cloudSplit",
+              "pointerdown",
+              45803,
+              true
+            ],
+            [
+              "cloudSplit",
+              "pointerup",
+              45849,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              46150,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              46151,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.4",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "fish",
+            "guard",
+            "strike"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "soul",
+            "sunder",
+            "snowPact",
+            "flying",
+            "flying",
+            "flying",
+            "current"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal",
+            "snowPact"
+          ],
+          "relics": [
+            "twig",
+            "quill"
+          ]
+        },
+        {
+          "id": "press.draft.4",
+          "trace": [
+            [
+              "flying",
+              "pointerup",
+              50010,
+              true
+            ],
+            [
+              "current",
+              "pointerdown",
+              50277,
+              true
+            ],
+            [
+              "current",
+              "pointerup",
+              50413,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerdown",
+              52121,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerup",
+              52124,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "reward.4",
+          "reward": [
+            "wind",
+            "current",
+            "riverLock"
+          ],
+          "pick": -1,
+          "boon": "parry_heal",
+          "resolved": 1,
+          "borrowed": 4,
+          "keyboard": false
+        },
+        {
+          "id": "soul.5",
+          "applied": true,
+          "trace": [
+            [
+              "cloudSplit",
+              "pointerdown",
+              56100,
+              true
+            ],
+            [
+              "cloudSplit",
+              "pointerup",
+              56176,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              56955,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              56956,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.5",
+          "opening": [
+            "cloudSplit",
+            "strike",
+            "finish",
+            "sunder",
+            "torrent"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "soul",
+            "whorl",
+            "tempered",
+            "finish"
+          ],
+          "turn": 1,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": [
+            "twig",
+            "mirror",
+            "river"
+          ]
+        },
+        {
+          "id": "press.draft.5",
+          "trace": [
+            [
+              "tempered",
+              "pointerup",
+              57846,
+              true
+            ],
+            [
+              "finish",
+              "pointerdown",
+              58217,
+              true
+            ],
+            [
+              "finish",
+              "pointerup",
+              58342,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerdown",
+              59632,
+              true
+            ],
+            [
+              "draft:-1",
+              "pointerup",
+              59635,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "reward.5",
+          "reward": [
+            "dip",
+            "cloud",
+            "strike"
+          ],
+          "pick": -1,
+          "boon": "crit_storm",
+          "resolved": 1,
+          "borrowed": 5,
+          "keyboard": false
+        },
+        {
+          "id": "soul.6",
+          "applied": true,
+          "trace": [
+            [
+              "windPact",
+              "pointerdown",
+              61785,
+              true
+            ],
+            [
+              "windPact",
+              "pointerup",
+              61894,
+              true
+            ],
+            [
+              "tempered",
+              "pointerdown",
+              62267,
+              true
+            ],
+            [
+              "tempered",
+              "pointerup",
+              62334,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              62770,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              62771,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.6",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "finish",
+            "tempered",
+            "torrent"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "windPact",
+            "tempered",
+            "soul",
+            "finish",
+            "flying",
+            "flying",
+            "flying",
+            "wind",
+            "flying",
+            "needle",
+            "end",
+            "sunder",
+            "flying",
+            "torrent",
+            "flying",
+            "flying",
+            "snowPact",
+            "end",
+            "torrent"
+          ],
+          "turn": 3,
+          "powers": [
+            "qingmingSeal",
+            "windPact",
+            "snowPact"
+          ],
+          "relics": [
+            "twig",
+            "mirror",
+            "bronze"
+          ]
+        },
+        {
+          "id": "soul.exam",
+          "applied": true,
+          "trace": [
+            [
+              "wind",
+              "pointerdown",
+              78619,
+              true
+            ],
+            [
+              "wind",
+              "pointerup",
+              78773,
+              true
+            ],
+            [
+              "fish",
+              "pointerdown",
+              79124,
+              true
+            ],
+            [
+              "fish",
+              "pointerup",
+              79236,
+              true
+            ],
+            [
+              "soul",
+              "pointerdown",
+              79941,
+              true
+            ],
+            [
+              "soul",
+              "pointerup",
+              79944,
+              true
+            ]
+          ]
+        },
+        {
+          "id": "win.exam",
+          "opening": [
+            "cloudSplit",
+            "fish",
+            "cloud",
+            "guard",
+            "wind"
+          ],
+          "sequence": [
+            "cloudSplit",
+            "flying",
+            "flying",
+            "flying",
+            "wind",
+            "fish",
+            "soul",
+            "flying",
+            "strike",
+            "cloud",
+            "flying",
+            "end",
+            "sunder",
+            "torrent",
+            "flying",
+            "flying",
+            "flying",
+            "volley",
+            "flying"
+          ],
+          "turn": 2,
+          "powers": [
+            "qingmingSeal"
+          ],
+          "relics": []
+        },
+        {
+          "id": "annals",
+          "notes": [
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tempered",
+              "level": 0,
+              "form": "flying_sword"
+            },
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "tomb",
+              "level": 6,
+              "form": "flying_sword",
+              "path": "散意飞剑"
+            },
+            {
+              "life": 1,
+              "start": 1,
+              "year": 1,
+              "feat": "exam",
+              "level": 1,
+              "form": "flying_sword",
+              "path": "散意飞剑"
+            }
+          ]
+        },
+        {
+          "id": "export",
+          "sword": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "百炼破劫斩",
+              "text": "留一道劫雷在鞘中，夜夜温之，竟成「百炼破劫斩」。",
+              "school": "游龙御剑"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "古剑冢 · 沉潭六关",
+              "text": "我自古剑冢沉潭六关归。拂尽剑衣，袖底犹藏一式「游龙御剑·散意飞剑」。",
+              "school": "游龙御剑",
+              "path": "散意飞剑"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒山初胜 · 第一剑",
+              "text": "寒山问剑，初以「游龙御剑·散意飞剑」胜过第一剑。对坐松下，未言输赢。",
+              "school": "游龙御剑",
+              "path": "散意飞剑"
+            }
+          ],
+          "sha256": "13d05792558737d9df50af42e72b17a178eb1aaef04ea3a32d80a15955700d2d"
+        },
+        {
+          "id": "rapid",
+          "total": 24,
+          "applied": 24,
+          "nativeClicks": 4
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-start.jpg",
+          "sha256": "b026a8d181fcae6fbbf9e2cf1046b36bad732b8b34ddd6ccf58e3e884407c61b",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            66.7,
+            44
+          ]
+        },
+        {
+          "name": "phone-promise.jpg",
+          "sha256": "b5412a78bd4ee8c7bed5c32fabea5919231e3ac48d48059d6642917b40290268",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            66.7,
+            44
+          ]
+        },
+        {
+          "name": "phone-bare-kit.jpg",
+          "sha256": "1d3ac2ce305ed5d3ca596305b304d992a84769b0df6837ba9bf2d9a06e61c945",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            85.2,
+            74.4
+          ]
+        },
+        {
+          "name": "phone-blade.jpg",
+          "sha256": "9e31802f962567f4fd8e198d4ef4fb1ee6ece70fb6b498cc5e4f8af70d1ce722",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            85.2,
+            74.4
+          ]
+        },
+        {
+          "name": "phone-thunder.jpg",
+          "sha256": "5708334edbb94f6996697d799bf91c20670f5d37c55c1850a10a7a1e4202fb38",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            85.2,
+            74.4
+          ]
+        },
+        {
+          "name": "phone-thunder-form.jpg",
+          "sha256": "30386104f3f387b3845f620e2083d898e62728c6217d87517fc755bfbfc0acc0",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            66.7,
+            44
+          ]
+        },
+        {
+          "name": "phone-first-rank.jpg",
+          "sha256": "d5a3988799317e0e2a0dbeb51c2000deeeeed9f0d35132ddf99019eb46620a51",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            85,
+            44
+          ]
+        },
+        {
+          "name": "phone-arts.jpg",
+          "sha256": "602f3d3a6bc8c57ffd647f1dce604c54730177a5beb0a8ef6796f5b73759b735",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            62,
+            44
+          ]
+        },
+        {
+          "name": "phone-two-marks.jpg",
+          "sha256": "ecf9b29520ac1764907dd07596ae6ce59603352e5e717b355da2fb55752a846e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            71,
+            44
+          ]
+        },
+        {
+          "name": "phone-payment.jpg",
+          "sha256": "e567f17d621fae33c6c32149f4d8b598b0b316496f3eadd0b1817ca0a048e0a6",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-thunder-loss.jpg",
+          "sha256": "2aa231fdf69007733fdd7cf8e12d9e91bfa255c56c50b6165fcc299fc625961b",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-embers.jpg",
+          "sha256": "9b57c419c91728cdb1768983d7636206d884f2b60be1d9681c304cc870ec331e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-one-door.jpg",
+          "sha256": "dd909ff4b9f63bf949c0ef713b75b035f6a41fec8c7a360a50f07c202c7d3806",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            62,
+            44
+          ]
+        },
+        {
+          "name": "phone-kit.jpg",
+          "sha256": "16c0d9d0daf11d2453d32b01b4bbad3f0f1636ebaf68986eb1671fca7e254ef2",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            71,
+            44
+          ]
+        },
+        {
+          "name": "phone-seed.jpg",
+          "sha256": "f579e80a0f51907422a037b94719f0aa718ee9b8e7796c34371de9b877cab9d2",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 12,
+          "hits": 12,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "劫雷余烬",
+              32
+            ],
+            [
+              "双燕还",
+              42
+            ],
+            [
+              "叩石",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-in-hand.jpg",
+          "sha256": "0d78387abad006bb961918926180678e9e79af14e956cdfc677d5e8c87b9376f",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "双燕还",
+              42
+            ],
+            [
+              "叩石",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-gold.jpg",
+          "sha256": "977aad112e325e385083772ff3757b92f614a0f96edaaa17765413e8c008c9c4",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "双燕还",
+              42
+            ],
+            [
+              "叩石",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-draft.jpg",
+          "sha256": "44aa71341b74eb635752157a7b4a1c7a03a0b69cd8602525a52bd7b9aae43649",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "phone-power.jpg",
+          "sha256": "4a38154b7518839a34e85efc47308a43e8e1f517673a7af1192c899d3091e767",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "劫雷余烬",
+              32
+            ],
+            [
+              "剪风",
+              35
+            ],
+            [
+              "逐鱼",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-tempered.jpg",
+          "sha256": "cf3f312ded29428e694fcf5e83818dcd53a69d83a4d119066b6230655a005bf1",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              16
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "剪风",
+              35
+            ],
+            [
+              "逐鱼",
+              35
+            ],
+            [
+              "百炼破劫斩",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "phone-gift.jpg",
+          "sha256": "394156c15b1b0902bf8bc734260e7d87984fd96dc50e977866b041913c007c66",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-twig.jpg",
+          "sha256": "b15a29a42787b6235e4d1dbdcc4c4f3604c5d93648ba00c3f893dfe813e03c5b",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 15,
+          "hits": 15,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "逐鱼",
+              37
+            ],
+            [
+              "探溪",
+              37
+            ],
+            [
+              "百炼破劫斩",
+              9
+            ],
+            [
+              "游龙飞剑",
+              18
+            ],
+            [
+              "游龙飞剑",
+              18
+            ],
+            [
+              "游龙飞剑",
+              18
+            ],
+            [
+              "散意归风",
+              33
+            ]
+          ]
+        },
+        {
+          "name": "phone-lore.jpg",
+          "sha256": "47fbe77cba96c9ec085a1f7c4ed5840cb45c35e57006b2ba5af3e1318f203282",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-six.jpg",
+          "sha256": "7da3c8353b27beae15b94842bcca79c530c06d278fa9a35b81a07fed5aafea96",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-exam.jpg",
+          "sha256": "929e7947d8122f0ec0120a05048d891d34fbde5714b802368bba3c4e1070a6c0",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-annals.jpg",
+          "sha256": "70bfcfa29e1a2838a25b202b7f65af79b07ed67df5b8e4fceea2d6aec1512223",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-export.jpg",
+          "sha256": "ed49bf46f0b14b4c547133ac45952d73e92ee14b9c43070f15e1f93a16552b34",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-swift.jpg",
+          "sha256": "e2a0a01e81df4644aad0f735f83f6889d9ba05b9d41755a557edeaf5ad26cf63",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "叩石",
+              35
+            ],
+            [
+              "隔溪一剑",
+              16
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "横舟",
+              51
+            ]
+          ]
+        }
+      ],
+      "rapid": [
+        {
+          "attempt": 1,
+          "moves": 1,
+          "gapMs": 368,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              4228,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              4296,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              4664,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              4680,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 2,
+          "moves": 2,
+          "gapMs": 124,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 3,
+          "moves": 3,
+          "gapMs": 79,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              9826,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              9942,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              10021,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              10076,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 4,
+          "moves": 4,
+          "gapMs": 84,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              12408,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              12561,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              12645,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              12658,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 5,
+          "moves": 1,
+          "gapMs": 121,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              14160,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              14208,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              14329,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              14378,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 6,
+          "moves": 2,
+          "gapMs": 108,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              16611,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              16693,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              16801,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              16808,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 7,
+          "moves": 3,
+          "gapMs": 59,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              18657,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              18782,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              18841,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              18858,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 8,
+          "moves": 4,
+          "gapMs": 62,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              20492,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              20657,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              20719,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              20758,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 9,
+          "moves": 1,
+          "gapMs": 49,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              22041,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              22092,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              22141,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              22163,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 10,
+          "moves": 2,
+          "gapMs": 85,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              23643,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              23724,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              23809,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              23831,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 11,
+          "moves": 3,
+          "gapMs": 108,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 12,
+          "moves": 4,
+          "gapMs": 119,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              28126,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              28293,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              28412,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              28427,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 13,
+          "moves": 1,
+          "gapMs": 80,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              29747,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              29813,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              29893,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              29911,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 14,
+          "moves": 2,
+          "gapMs": 133,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              32178,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              32282,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              32415,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              32466,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 15,
+          "moves": 3,
+          "gapMs": 81,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              35147,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              35276,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              35357,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              35421,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 16,
+          "moves": 4,
+          "gapMs": 1148,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 17,
+          "moves": 1,
+          "gapMs": 88,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 18,
+          "moves": 2,
+          "gapMs": 162,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              44027,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              44161,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              44323,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              44374,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 19,
+          "moves": 3,
+          "gapMs": 198,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              45961,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              46077,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              46275,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              46314,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 20,
+          "moves": 4,
+          "gapMs": 66,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              47674,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              47823,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              47889,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              47925,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 21,
+          "moves": 1,
+          "gapMs": 94,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              49309,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              49358,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              49452,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              49457,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 22,
+          "moves": 2,
+          "gapMs": 92,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              50440,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              50534,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              50626,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              50648,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 23,
+          "moves": 3,
+          "gapMs": 109,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              51861,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              51974,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              52083,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              52090,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 24,
+          "moves": 4,
+          "gapMs": 229,
+          "click": false,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              53878,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              54057,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              54286,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              54324,
+              true
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

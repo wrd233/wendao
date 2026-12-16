@@ -2,7 +2,11 @@ import { CARDS } from '../../data/swordDeck/cards';
 import { EXAMINERS } from '../../data/swordDeck/examiners';
 import { RELICS, SPIRITS } from '../../data/swordDeck/relics';
 import { announce, critical, cut, endTurn, heat, hit, light, note, shock } from './flow';
-import { bounded, conjure, draw, initialDeck, next, shuffle, swordAuthorities, warmCard } from './pack';
+import {
+  bounded, conjure, draw, echoReady, initialDeck, isStrike, lendEmber, next, price, shuffle,
+  swordAuthorities, turnDraw, turnEnergy,
+} from './pack';
+import { afterPlay, resolveRider } from './riders';
 import type { Battle, BattleAction, BattleOptions, Card, CardDef, Enemy } from './types';
 
 const potionIds = new Set(['heal', 'guard', 'energy', 'draw', 'might']);
@@ -27,7 +31,9 @@ export function createBattle(options: BattleOptions): Battle {
   };
   const seed = options.seed >>> 0;
   const maxHp = bounded(options.maxHp ?? 80, 80, 89);
-  const hp = bounded((options.hp ?? maxHp) + (relics.includes('salve') ? 4 : 0), 1, maxHp);
+  const beforeSalve = bounded(options.hp ?? maxHp, 1, maxHp);
+  const hp = Math.min(maxHp, beforeSalve + (relics.includes('salve') ? 4 : 0));
+  const powers = [...new Set(options.powers)].filter(id => Object.hasOwn(CARDS, id) && CARDS[id].kind === 'power');
   const deck = initialDeck(options);
   const inscription = rights.soul ? bounded(options.inscription ?? 0, 0, 9) : 0;
   const b: Battle = {
@@ -35,9 +41,13 @@ export function createBattle(options: BattleOptions): Battle {
     mode: options.mode, elite, form: options.form,
     secondary: rights.swap && options.secondary !== options.form ? options.secondary : undefined,
     playerRank: rights.rank, enemy, intentOffset: options.mode === 'exam' ? 0 : next(seed) % exam.intents.length,
-    hp, maxHp, energy: 3 + Number(relics.includes('flint')),
-    block: bounded(options.openingBlock ?? 0, 0, 6) + (relics.includes('mirror') ? 6 : 0),
-    lamps: Number(rights.lamps && relics.includes('bronze')), stars: 0, parry: 0, focused: false,
+    hp, maxHp, energy: 0,
+    block: bounded(options.openingBlock ?? 0, 0, 6) + (relics.includes('mirror') ? 6 : 0)
+      + (relics.includes('salve') && beforeSalve * 10 <= maxHp * 3 ? 8 : 0) + (relics.includes('cloak') ? 14 : 0),
+    lamps: Number(rights.lamps && relics.includes('bronze')), stars: powers.includes('zhoutianSeal') ? 2 : 0,
+    parry: 0, focused: false,
+    powers, emptyDraws: 0, scatterCount: 0, bloodEdge: 0, inscribed: false, firstGuard: true,
+    flintReady: relics.includes('flint'),
     turn: 1, plays: 0, heat: 0, hand: [], draw: [], discard: [], exhaust: [],
     relics, spirits, inscription, thunderReady: spirits.includes('thunder') && inscription > 0,
     pulseReady: true, switched: false, soulReady: rights.soul && !!options.soul, domainReady: rights.domain,
@@ -46,16 +56,25 @@ export function createBattle(options: BattleOptions): Battle {
     stats: {
       plays: 0, breaks: 0, interrupts: 0, openDamage: 0, openKill: false, lit: 0, echoes: 0,
       overheats: 0, idleTurns: 0, blocked: 0, taken: 0, wastedEnergy: 0, tempered: 0,
-      switches: 0, desperate: 0, parries: 0, byCard: {},
+      switches: 0, desperate: 0, parries: 0, byCard: {}, seedTempered: 0, scattered: 0,
     },
     log: [], result: 'playing',
   };
   if (options.proofGap !== undefined) b.proof = { phase: 1, hit: false, gap: bounded(options.proofGap, 0, 2), count: 0 };
-  b.warmedUid = rights.temper ? deck.find(c => c.id === 'ember' || c.id === 'tempered')?.uid : undefined;
-  b.draw = shuffle(deck, b);
+  b.energy = turnEnergy(b) + Number(relics.includes('flint'));
+  b.draw = deck;
+  if (relics.includes('wedge')) lendEmber(b, 2, true);
+  b.warmedUid = rights.temper ? b.draw.find(c => c.id === 'ember' || c.id === 'tempered')?.uid : undefined;
+  b.draw = shuffle(b.draw, b);
+  // Each named slip is still the original card with its original UID. No
+  // free copies when a carried deck is reshuffled or a fight is restored.
+  for (const id of [...new Set(options.signatures)].reverse()) {
+    const at = b.draw.findIndex(c => c.id === id && CARDS[c.id].signature);
+    if (at >= 0) b.draw.unshift(...b.draw.splice(at, 1));
+  }
   const locked = rights.lock ? b.draw.findIndex(c => c.id === options.lockId) : -1;
   if (locked >= 0) b.draw.unshift(...b.draw.splice(locked, 1));
-  draw(b, relics.includes('reed') ? 6 : 5);
+  draw(b, turnDraw(b) + Number(relics.includes('reed')));
   enemy.intent = announce(b);
   return b;
 }
@@ -65,19 +84,9 @@ function turnCopy(b: Battle): Battle {
   // before resolving the action; no browser clone API, timers or ambient RNG.
   return {
     ...b, hand: b.hand.slice(), draw: b.draw.slice(), discard: b.discard.slice(), exhaust: b.exhaust.slice(),
-    potions: b.potions.slice(), enemy: { ...b.enemy }, log: b.log.slice(),
+    potions: b.potions.slice(), powers: b.powers.slice(), enemy: { ...b.enemy }, log: b.log.slice(),
     proof: b.proof && { ...b.proof }, stats: { ...b.stats, byCard: { ...b.stats.byCard } },
   };
-}
-
-const strikeCard = (c: CardDef) => c.damage > 0 || c.poise > 0;
-const echoReady = (b: Battle, c: CardDef) => b.playerRank >= 3 && b.lamps === 5 && c.kind === 'core';
-
-function price(b: Battle, c: Card) {
-  const base = CARDS[c.id];
-  const reduction = Number(echoReady(b, base)) + Number(b.discountUid === c.uid)
-    + Number(b.thunderReady && base.kind === 'core');
-  return Math.max(0, base.cost - reduction);
 }
 
 /** Up-front numbers used by both the UI and resolution. Enemy block and the
@@ -90,13 +99,16 @@ export function cardInfo(b: Battle, card: Card): CardDef {
   if (card.upgraded) {
     if (damage) damage += 3;
     if (poise) poise += 2;
-    if (block) block += 3;
+    if (block || (!damage && !poise)) block += 3;
   }
   if (base.effect === 'warm') {
     const needed = b.warmedUid === card.uid ? 2 : 3;
-    description = `再温养${needed - card.warmth}次化剑，留掌中伤二。`;
+    const steps = Math.max(1, needed - card.warmth - Number(b.flintReady));
+    description = `再温养${steps}次化剑，留掌中伤二。`;
   }
   if (base.effect === 'distill') block += Math.min(e.poison, 9);
+  if (base.effect === 'blood' && b.hp <= 3)
+    description = description.replace('舍三血回二气', b.hp > 1 ? '留一血回一气' : '仅余一血，不舍不回');
   if (base.effect === 'thunder') {
     damage += 4 * e.shock;
     poise += 2 * e.shock;
@@ -105,8 +117,26 @@ export function cardInfo(b: Battle, card: Card): CardDef {
     damage += 2 * e.poison;
     poise += e.poison;
   }
+  if (base.effect === 'allIn') {
+    const rest = Math.max(0, b.energy - cost);
+    damage += rest * 9;
+    poise += rest * 4;
+  }
+  if (base.effect === 'bulwark') {
+    damage += Math.floor(b.block / 2);
+    poise += Math.floor(b.block / 2);
+  }
+  if (base.effect === 'constellation') {
+    damage += 4 * b.stars;
+    poise += 3 * b.stars;
+  }
+  if (base.effect === 'wildfire') damage += 6 * b.hand.filter(c => c.id === 'ember').length;
+  if (base.effect === 'scatter') damage += Math.min(16, 2 * b.stats.scattered);
+  if (base.effect === 'pursuit') poise += Math.min(12, 2 * b.plays);
   if (block && b.relics.includes('river')) block += 2;
-  if (strikeCard(base)) {
+  if (block && b.relics.includes('cloak')) block = Math.floor(block * 130 / 100);
+  if (isStrike(base)) {
+    damage += 3 * (card.held ?? 0) + b.bloodEdge;
     if (!b.attacked && critical(b)) poise += 4;
     if (!b.attacked && b.relics.includes('quill')) poise++;
     if (critical(b) && b.relics.includes('bone')) damage += 2;
@@ -114,6 +144,7 @@ export function cardInfo(b: Battle, card: Card): CardDef {
     if (b.focused) {
       damage = Math.floor(damage * 1.5);
       if (base.effect === 'cleave') poise = Math.floor(poise * 1.5);
+      if (b.powers.includes('peakPact')) poise += 7;
     }
     if (e.open && b.spirits.includes('lone')) damage += 5;
     // No per-hit multiplier on zero-cost generated blades.
@@ -122,8 +153,10 @@ export function cardInfo(b: Battle, card: Card): CardDef {
       damage += Math.ceil(b.inscription / 3);
       if (b.spirits.length === 2) poise += 2;
     }
+    if (!cost && e.open && b.powers.includes('snowPact')) damage *= 2;
     damage = cut(b, damage);
   }
+  if (base.kind === 'guard' && b.powers.includes('ironPact')) poise += Math.floor(block / 2);
   return { ...base, damage, poise, block, cost, description };
 }
 
@@ -157,26 +190,35 @@ function switchForm(b: Battle) {
   b.switched = true;
   b.stats.switches++;
   light(b, 1);
+  if (b.relics.includes('rattle')) draw(b, 1);
   switch (b.form) {
     case 'flying_sword': conjure(b, 'flying'); break;
     case 'heavy_melee': b.focused = true; break;
     case 'thunder_cast': shock(b, 2); draw(b, 1); break;
     case 'venom_aura': b.block += Math.min(10, 3 + b.enemy.poison); break;
-    case 'orbit_array':
+    case 'orbit_array': {
       b.block += 4;
-      b.discountUid = shuffle(b.hand.filter(c => price(b, c) > 0), b)[0]?.uid;
+      const chosen = shuffle(b.hand.filter(c => price(b, c) > 0), b)[0];
+      if (chosen) b.discountUid = chosen.uid;
       break;
+    }
   }
   note(b, '易兵变招 · 心灯相应。');
 }
 
 function play(b: Battle, uid: number) {
-  const [card] = b.hand.splice(b.hand.findIndex(c => c.uid === uid), 1);
-  const info = cardInfo(b, card);
-  const base = CARDS[card.id];
-  const isCore = base.kind === 'core';
-  const echo = echoReady(b, base);
-  b.energy -= info.cost;
+  const [held] = b.hand.splice(b.hand.findIndex(c => c.uid === uid), 1);
+  const info = cardInfo(b, held);
+  const { held: _spent, ...card } = held;
+  const isCore = info.kind === 'core';
+  const firstCore = isCore && b.pulseReady;
+  const echo = echoReady(b, info);
+  const attacking = isStrike(CARDS[card.id]);
+  const firstAttack = attacking && !b.attacked;
+  const scars = info.effect === 'wildfire' ? b.hand.filter(c => c.id === 'ember') : [];
+  b.energy = info.effect === 'allIn' ? 0 : b.energy - info.cost;
+  if (b.freeUid === uid) delete b.freeUid;
+  if (b.discountUid === uid) delete b.discountUid;
   b.plays++;
   b.stats.plays++;
   b.stats.byCard[card.id] = (b.stats.byCard[card.id] ?? 0) + 1;
@@ -184,60 +226,44 @@ function play(b: Battle, uid: number) {
     b.lamps = 0;
     b.stats.echoes++;
   }
-  const attacking = strikeCard(base);
   if (attacking || info.block) {
     const rhythm = attacking ? 'offense' : 'guard';
     if (b.rhythm !== 'none' && b.rhythm !== rhythm) light(b, 1);
     b.rhythm = rhythm;
   }
   if (attacking) {
-    if (!b.attacked && critical(b)) b.stats.desperate++;
+    if (firstAttack && critical(b)) b.stats.desperate++;
     b.attacked = true;
     b.focused = false;
+    b.bloodEdge = 0;
   }
   if (isCore) b.pulseReady = false;
-  if (info.effect === 'thunder') b.enemy.shock = 0;
-  if (info.effect === 'burst') b.enemy.poison = 0;
+  if (info.effect === 'thunder') b.enemy.shock = b.powers.includes('cloudPact') ? Math.floor(b.enemy.shock / 2) : 0;
+  if (info.effect === 'burst') b.enemy.poison = b.powers.includes('poisonPact') ? Math.floor(b.enemy.poison / 2) : 0;
   b.block += info.block;
-  hit(b, info.damage, info.poise, true);
+  // A guard may strip poise with a pact, but never stands in for a manual sword proof.
+  hit(b, info.damage, info.poise, attacking);
   if (echo) {
     b.block += Math.floor(info.block / 2);
     // A shadow copies numbers, not triggers: no second draw, cast, thaw or refund.
     hit(b, Math.floor(info.damage / 2), Math.floor(info.poise / 2), false);
+    if (b.relics.includes('candle')) light(b, 2);
+    if (b.relics.includes('bronze')) draw(b, 1);
     note(b, '剑心通明 · 残影回锋。');
   }
   if (isCore && b.thunderReady) {
     b.thunderReady = false;
     shock(b, 2);
   }
-  switch (info.effect) {
-    case 'volley': conjure(b, 'flying', 2); break;
-    case 'wind': conjure(b, 'flying'); break;
-    case 'focus': b.focused = true; break;
-    case 'shock': shock(b, 2); break;
-    case 'venom': b.enemy.poison = Math.min(18, b.enemy.poison + 3); break;
-    case 'orbit': b.stars = Math.min(6, b.stars + 2); break;
-    case 'reflect': {
-      const reflected = Math.min(3, b.stars);
-      b.parry += 4 * reflected;
-      b.stars -= reflected;
-      break;
-    }
-    case 'energy': b.energy++; break;
+  if (firstAttack && b.powers.includes('qingmingSeal')) conjure(b, 'flying');
+  if (firstCore && b.powers.includes('jiuxiaoSeal')) shock(b, 2);
+  if (firstCore && b.powers.includes('mingwangSeal')) b.block += 6;
+  if (b.firstGuard && info.kind === 'guard') {
+    b.firstGuard = false;
+    if (b.powers.includes('jiuyouSeal')) b.enemy.poison = Math.min(18, b.enemy.poison + 3);
   }
-  if (info.draw) draw(b, info.draw);
-  if (info.effect === 'warm') {
-    const warmed = warmCard(card, b.warmedUid === uid);
-    if (warmed.id === 'tempered') {
-      b.hand.push(warmed);
-      b.stats.tempered++;
-      note(b, '雷烬褪尽 · 百炼破劫斩已成。');
-    } else {
-      b.discard.push(warmed);
-      note(b, '煨过一回。刃上已有一点光。');
-    }
-  } else if (card.temporary || info.exhaust) b.exhaust.push(card);
-  else b.discard.push(card);
+  resolveRider(b, info, scars);
+  afterPlay(b, card, info);
   if (b.result === 'playing') heat(b);
 }
 

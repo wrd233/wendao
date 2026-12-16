@@ -10,7 +10,7 @@ import { isSectRelicGifted } from '../sectLegacyEngine';
 import { GHOST_LOTS } from '../../data/ghostMarket';
 import { herbRings } from '../farmEngine';
 import { ghostView } from '../ghostMarketEngine';
-import { mechanismSummary } from '../gearMechanisms';
+import { mechanismSummary, swordRecords } from '../gearMechanisms';
 import { gardenOf, signed } from './livesCarry';
 import { echoKey, livesOf, studentReady, worldYear } from './livesClock';
 import type { Pupil, SignatureGift, Visit } from './livesTypes';
@@ -177,6 +177,7 @@ export function exportTiandao(s: GameState) {
       realm: REALMS[r.peakRealmIndex]?.name, tower: r.peakTowerWave,
     })),
     exploration: explorationEntries(s),
+    sword: swordRecords.swordAnnals(s),
     stories, friends, seeds, triggered, pending,
   };
 }

@@ -59,7 +59,7 @@ describe('沉潭试炼的路和火', () => {
     expect(after.deck.some(c => c.temporary)).toBe(false);
   });
 
-  it('营火不算通关，六段奇遇各给两种可执行抉择，过期选择不能重收', () => {
+  it('营火不算通关，原六段与五处流派奇遇各给两种可执行抉择，过期选择不能重收', () => {
     const offered = new Set<number>();
     for (const [floor, row] of start(15).route.entries()) {
       for (const node of row) {
@@ -74,7 +74,7 @@ describe('沉潭试炼的路和火', () => {
         expect(waiting.campId).toBe(node.story);
         const choices = CAMP_CHOICES[node.story];
         expect(choices).toHaveLength(2);
-        for (const { kind } of choices) {
+        for (const { kind, gift } of choices) {
           const uid = kind === 'warm' ? 912 : waiting.deck[0].uid;
           const next = campTomb(waiting, kind, uid);
           expect(next.phase).toBe('battle');
@@ -84,6 +84,12 @@ describe('沉潭试炼的路和火', () => {
           if (kind === 'warm') expect(next.deck.find(c => c.uid === uid)?.warmth).toBe(2);
           if (kind === 'upgrade') expect(next.deck.find(c => c.uid === uid)?.upgraded).toBe(true);
           if (kind === 'relic') expect(next.relics.length).toBe(1);
+          if (kind === 'relic' && gift) expect(next.relics).toEqual([gift]);
+          if (kind === 'learn') {
+            expect(next.deck.at(-1)?.id).toBe(gift);
+            expect(next.deck.length).toBe(waiting.deck.length + 1);
+            expect(next.relics).toHaveLength(0);
+          }
           if (kind === 'heal') expect(next.hp).toBeGreaterThan(waiting.hp);
           if (kind === 'ember') expect(next.deck.filter(c => c.id === 'ember')).toHaveLength(2);
         }
@@ -91,7 +97,7 @@ describe('沉潭试炼的路和火', () => {
         expect(waiting.deck.find(c => c.uid === 912)?.warmth).toBe(1);
       }
     }
-    expect(offered.size).toBe(6);
+    expect([...offered].sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
   it('反例回归：苇岸只守也会受剑压，不能在第一关永远攒护身', () => {

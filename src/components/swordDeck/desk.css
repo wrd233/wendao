@@ -64,6 +64,18 @@ dialog.sd-desk {
 .sd-ranks button + button, .sd-forms button + button { margin-left:-1px; }
 .sd-set { border-top:1px solid var(--sd-line); padding-top:.4rem; margin:1.2rem 0 1rem; }
 .sd-set p, .sd-set label, .sd-kit, .sd-map p { font-size:.96rem; }
+.sd-forms button[aria-disabled=true] { color:#a2b2b4; background:#0c1d2175; border-style:dashed; }
+.sd-forms small { display:block; font:12px var(--font-ui); color:#b6bfbd; }
+.sd-forms button[aria-pressed=true] { background:linear-gradient(120deg,#273029,#423723); }
+.sd-set .sd-form-line { margin-bottom:0; color:var(--sd-gold); }
+.sd-set .sd-stance { color:#c0d3ca; font-size:.88rem; line-height:1.45; margin-top:.1rem; }
+.sd-set .sd-roads { color:var(--sd-jade); font-size:.9rem; line-height:1.55; }
+.sd-impressions { background:linear-gradient(105deg,#362b1aab,#061d20a6); padding:.36rem .62rem; border-inline-start:2px solid #d7b071; margin-top:.8rem; }
+.sd-impressions p { font-size:.94rem; line-height:1.55; }
+.sd-impressions b { padding:.04rem .14rem; border:1px solid #cf846b; color:#f3c3ac; margin-right:.45rem; font-size:.83rem; font-weight:400; }
+.sd-impressions em { color:var(--sd-gold); font-style:normal; white-space:nowrap; }
+.sd-impressions [data-sword-seal] :is(em,b) { color:var(--sd-jade); border-color:#7bb6a6; }
+.sd-set .sd-seed { color:#edbf9b; font-size:.88rem; line-height:1.5; margin-top:.65rem; }
 .sd-set label { display:block; margin-top:.5rem; }
 .sd-set select { padding-block:.3rem; }
 .sd-set details, .sd-map details { margin-top:.4rem; }
@@ -74,6 +86,22 @@ dialog.sd-desk {
 .sd-picks b { font-size:1.12rem; color:var(--sd-gold); letter-spacing:.12em; }
 .sd-picks small { text-align:right; font-size:.84rem; }
 .sd-picks span { grid-column:1/-1; font-size:.94rem; margin-top:.25rem; }
+.sd-desk [data-tier="凡"] { --sd-rim:#acbac3; }
+.sd-desk [data-tier="灵"] { --sd-rim:#8ce2be; }
+.sd-desk [data-tier="秘"] { --sd-rim:#f1c779; }
+.sd-picks button[data-tier] {
+  border-color:var(--sd-rim); padding:.65rem .9rem;
+  background:linear-gradient(108deg,#182b32f5,#0a1d22ee);
+}
+.sd-picks button[data-tier="灵"] { background:linear-gradient(108deg,#153b32f5,#0a1d22ee); }
+.sd-picks button[data-tier="秘"] { background:linear-gradient(108deg,#433521f5,#0a1d22ee); }
+.sd-picks [data-tier] :is(b,em), .sd-picks .sd-path { color:var(--sd-rim); font-style:normal; }
+.sd-picks .sd-path { font-size:.84rem; }
+.sd-picks i { display:inline-block; padding:.06rem .14rem; margin-right:.36rem; font:normal .84rem var(--font-display); border:1px solid currentColor; }
+.sd-loot .sd-earned { color:#dcd6c8; font-size:.94rem; }
+.sd-earned strong, .sd-loot .sd-rethink { color:var(--sd-gold); }
+.sd-loot .sd-rethink { border-bottom:1px solid var(--sd-line); }
+.sd-slip-list [data-tier] { border-color:var(--sd-rim); }
 .sd-map { width:min(80rem,82vw); display:grid; grid-template-columns: .86fr 1fr; gap:4vw; align-items:center; min-height:0; height:100%; }
 .sd-map-tale { max-height:100%; overflow:auto; }
 .sd-roll { min-height:0; max-height:100%; width:100%; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#ac986d transparent; padding:.8rem; background:linear-gradient(90deg,#06191c22,#0a1a20a6,#06191c22); border-block:1px solid var(--sd-line); }
@@ -101,6 +129,12 @@ dialog.sd-desk {
   .sd-leaf .sd-verse { font-size:1.06rem; }
   .sd-page::before { background:linear-gradient(0deg,#041315fa,#041b20a8 70%,#08191d46),url('/art/summit/pine-portrait.webp') center / cover; }
   [data-sword-surface="tomb"] .sd-page::before { background:linear-gradient(0deg,#020b10ef,#06171ace 50%,#081a219e),url('/art/exploration/tomb-p.webp') center / cover; }
+  .sd-picks button[data-tier] { padding:.62rem .65rem; }
+  .sd-picks [data-tier] b { font-size:1.04rem; letter-spacing:.03em; }
+  .sd-picks [data-tier] small { font-size:.8rem; }
+  .sd-loot h2 { margin-bottom:.6rem; }
+  .sd-loot p { line-height:1.6; }
+  .sd-loot .sd-picks { margin-block:.85rem; }
   .sd-map { display:flex; flex-direction:column; align-items:stretch; gap:.5rem; }
   .sd-map-tale { flex-shrink:0; max-height:42dvh; }
   .sd-map h2 { font-size:1.55rem; margin:.4rem 0; }
