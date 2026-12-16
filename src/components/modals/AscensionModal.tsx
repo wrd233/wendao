@@ -1,50 +1,47 @@
+import { useEffect, useState, type ComponentType } from 'react';
 import { ASCENSION_RITE } from '../../data/ascension';
 import { ascensionSpiritCost } from '../../engine/ascensionEngine';
-import { useWorldStore as useGameStore } from '../../store/worldStore';
-import { formatNumber } from '../../utils/format';
-import { InkSheet } from './InkSheet';
+import { TRIBULATION_GUARD_WINDOW } from '../../engine/tribulationEngine';
+import { useWorldStore } from '../../store/worldStore';
 import { InkDialog } from './InkDialog';
 import { LightningRitual } from './LightningRitual';
 
+// The normal path arrives here with PrestigePanel already loaded. A reload
+// during a live trial must still accept guards before the scenery can load.
+let ready: ComponentType | undefined;
+export async function prepareSky() {
+  try { ready = (await import('../panels/PrestigePanel')).SkyRite; }
+  catch { /* Keep the local, playable surface even on a failed request. */ }
+}
+
 export function AscensionModal() {
-  const trial = useGameStore((state) => state.ascensionTrial);
-  const celebration = useGameStore((state) => state.realmCelebration);
-  const swordAuthority = useGameStore((state) => state.daoTiers.gear_soul === 7);
-  const result = useGameStore((state) => state.ascensionResult);
-  const unlockedTalents = useGameStore((state) => state.unlockedTalents);
-  const spirit = useGameStore((state) => state.spirit);
-  const guard = useGameStore((state) => state.defendAscension);
-  const dismiss = useGameStore((state) => state.dismissAscensionResult);
-  if (trial) return (
-    <LightningRitual title={ASCENSION_RITE.name} eyebrow="飞升上界" trial={trial} maxHp={trial.maxHp}
-      spirit={spirit} spiritCost={ascensionSpiritCost({ unlockedTalents })} onGuard={guard}
-      hint="九雷三重。雷眼明亮时，可动用神识、法宝或已织法则。"
-      ascension={{ phases: ASCENSION_RITE.phases, lawCharges: trial.lawCharges, onLawGuard: () => guard('law') }} />
-  );
-  if (!result) return null;
+  const [Rite, setRite] = useState(() => ready);
+  // Never move a guard target under a player's finger during an open beat.
+  const hold = useWorldStore(({ ascensionTrial: t }) =>
+    !!t && !t.guard && t.strikeTimeLeft <= TRIBULATION_GUARD_WINDOW);
+  useEffect(() => {
+    if (Rite || hold) return;
+    let mounted = true;
+    void prepareSky().then(() => { if (mounted && ready) setRite(() => ready); });
+    return () => { mounted = false; };
+  }, [Rite, hold]);
+  return Rite ? <Rite /> : <ImmediateRite />;
+}
 
-  if (result.success) return (
-    <InkSheet id="prestige:ascension:result" title="破云成境" eyebrow={`第 ${result.era} 纪元`} onClose={dismiss}>
-      <div className="realm-celebration">
-        <h3>太初真仙</h3>
-        <p>九雷俱寂，万里天开</p>
-        {swordAuthority && <p className="ink-tag ink-tag-gold">真仙权柄 · 万兵归宗</p>}
-        {celebration && <p className="num-tabular">战力 {formatNumber(celebration.before)} → {formatNumber(celebration.after)}</p>}
-        <p>仙源 +{result.source}{result.inheritance ? ` · ${result.inheritance}随身` : ''}</p>
-        <button className="ink-primary" onClick={dismiss}>收卷</button>
-      </div>
-    </InkSheet>
+function ImmediateRite() {
+  const s = useWorldStore();
+  const t = s.ascensionTrial;
+  const guard = s.defendAscension;
+  if (t) return (
+    <LightningRitual title={ASCENSION_RITE.name} eyebrow="飞升上界" trial={t} maxHp={t.maxHp}
+      spirit={s.spirit} spiritCost={ascensionSpiritCost(s)} onGuard={guard} hint="雷眼亮时，择一道护法。"
+      ascension={{ phases: ASCENSION_RITE.phases, lawCharges: t.lawCharges, onLawGuard: () => guard('law') }} />
   );
-
-  return (
-    <InkDialog title="仙门暂闭" eyebrow={ASCENSION_RITE.name} sheetId="prestige:ascension:result" onClose={dismiss}>
-      <div className="tribulation-scene ascension-ritual" aria-hidden="true">
-        <div className="tribulation-halo" /><div className="tribulation-seal">雷</div>
-      </div>
-      <div className="ink-dialog-body sheet-body">
-        <p>仙劫散去，灵气折损。补足底蕴后可再叩仙门。</p>
-        <button className="ink-primary justify-self-start" onClick={dismiss}>调息再战</button>
-      </div>
-    </InkDialog>
-  );
+  const result = s.ascensionResult;
+  return result && <InkDialog title={result.success ? '太初真仙' : '仙门暂闭'} onClose={s.dismissAscensionResult}>
+    <div className="ink-dialog-body">
+      <p>{result.success ? `仙源 +${result.source}` : '灵气折损。调息后再来。'}</p>
+      <button className="ink-primary" onClick={s.dismissAscensionResult}>收卷</button>
+    </div>
+  </InkDialog>;
 }

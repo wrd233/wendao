@@ -1,0 +1,4012 @@
+{
+  "base": "11a3ac41087390bf323a3bbfb76864c79d5f9673",
+  "node": "v24.19.0",
+  "chromium": "159.0.8154.108",
+  "profiles": {
+    "desktop": [
+      1280,
+      800,
+      1
+    ],
+    "phone": [
+      390,
+      844,
+      2
+    ]
+  },
+  "fixtureHash": {
+    "first": "ca02bec9f218ca17ce96369520fcc8cf12e927675c0c0b5acc76f08e5b7c5ce2",
+    "elder": "5c3e0022fff6061de521ce2cd0c4053c924da4833243e029aacd6ba97a736fc6",
+    "sky": "14ac4732e26a8d2cdfedb6c6434a26933e8226f7bb03506d647ce8fbcf88e71f",
+    "alone": "c39a2285d2fde6c9de53f5920bdf3ca75eb609cf0b6610ce0ade9492cf35ca09",
+    "sword": "313f3b0a53756c17c64a140117650d9bcf9fe9a21187c3f6dff4b55b68689d3c",
+    "sect": "a5444f8d2d0af54cc8e459519154e9677a27f5d2bd784fb5c7ed52e06f972bfa"
+  },
+  "before": [
+    {
+      "route": "desktop-first",
+      "inputs": 6,
+      "assertions": 3,
+      "geometry": [
+        4,
+        38,
+        0,
+        19,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1100536,
+        "gzip": 382124
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1537637,
+        "gzip": 812792
+      },
+      "idle": {
+        "count": 68,
+        "raw": 2616950,
+        "gzip": 1514038
+      },
+      "coldFiles": {
+        "index.html": [
+          6193,
+          2586
+        ],
+        "index-DNeXyq7D.js": [
+          2191,
+          1232
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "mount-7I878Pea.js": [
+          142903,
+          49476
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "world-data-BfFtcXL2.js": [
+          235012,
+          85953
+        ],
+        "world-rules-C91NBzW_.js": [
+          376376,
+          140728
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "RetreatActions-BkKro2tn.js": [
+          9851,
+          3720
+        ]
+      },
+      "facts": {}
+    },
+    {
+      "route": "desktop-elder",
+      "inputs": 2,
+      "assertions": 0,
+      "geometry": [
+        1,
+        11,
+        0,
+        8,
+        0
+      ],
+      "facts": {}
+    },
+    {
+      "route": "desktop-sky",
+      "inputs": 4,
+      "assertions": 0,
+      "geometry": [
+        2,
+        9,
+        0,
+        6,
+        0
+      ],
+      "facts": {}
+    },
+    {
+      "route": "phone-first",
+      "inputs": 6,
+      "assertions": 3,
+      "geometry": [
+        4,
+        38,
+        0,
+        19,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1100536,
+        "gzip": 382124
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1537637,
+        "gzip": 812792
+      },
+      "idle": {
+        "count": 68,
+        "raw": 2616950,
+        "gzip": 1514038
+      },
+      "coldFiles": {
+        "index.html": [
+          6193,
+          2586
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "index-DNeXyq7D.js": [
+          2191,
+          1232
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-7I878Pea.js": [
+          142903,
+          49476
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "world-data-BfFtcXL2.js": [
+          235012,
+          85953
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "world-rules-C91NBzW_.js": [
+          376376,
+          140728
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "RetreatActions-BkKro2tn.js": [
+          9851,
+          3720
+        ]
+      },
+      "facts": {}
+    },
+    {
+      "route": "phone-elder",
+      "inputs": 2,
+      "assertions": 0,
+      "geometry": [
+        1,
+        11,
+        0,
+        8,
+        0
+      ],
+      "facts": {}
+    },
+    {
+      "route": "phone-sky",
+      "inputs": 4,
+      "assertions": 0,
+      "geometry": [
+        2,
+        9,
+        0,
+        6,
+        0
+      ],
+      "facts": {}
+    }
+  ],
+  "round1": [
+    {
+      "route": "desktop-first-read-rich",
+      "inputs": 66,
+      "assertions": 44,
+      "geometry": [
+        19,
+        102,
+        0,
+        0,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1100271,
+        "gzip": 382086
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1537372,
+        "gzip": 812752
+      },
+      "idle": {
+        "count": 69,
+        "raw": 2616955,
+        "gzip": 1514308
+      },
+      "coldFiles": {
+        "index.html": [
+          6223,
+          2601
+        ],
+        "index-7zU98DV-.js": [
+          2191,
+          1229
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "mount-cvBqHnmH.js": [
+          142602,
+          49432
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "world-data-Bt5azH51.js": [
+          235012,
+          85953
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "world-rules-B0MuzAqk.js": [
+          376382,
+          140722
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ],
+        "RetreatActions-DyRKO-i1.js": [
+          9851,
+          3718
+        ]
+      },
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "read"
+      },
+      "turn": [
+        [
+          [
+            630,
+            0,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            145,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            290,
+            "rotateY(180deg)"
+          ]
+        ]
+      ],
+      "lines": [
+        "江雾。渡头的石阶没了两级。你和清玄并肩站着，等水涨上来。",
+        "清玄。师父，船来了。",
+        "你。嗯。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。那件折云霜锋，我会好好用的。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你低头。那半幅徒弟的衣袖，原来一直攥在自己手里。"
+      ],
+      "facts": {
+        "问津第1步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 1": [
+          "此去，能给来世留下些什么？",
+          "来世可得 36 枚道果"
+        ],
+        "问津第2步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 2": [
+          "随身带走\n历世道果\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石、星核一枚",
+          "随身带走\n历世道果、星核一枚\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石"
+        ],
+        "问津第3步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 3": [
+          "手有 36 枚道果 · 还要亲自冲穴",
+          "余 0 枚道果 · 灵气一足，穴位自开"
+        ],
+        "问津第4步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 4": [
+          "试点一签，看看这世怎么走。",
+          "想早登高塔，先养一群飞剑。"
+        ],
+        "问津前后逐字节不变、无储存事件": {
+          "before": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "after": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "writes": []
+        },
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-first-skip-eco",
+      "inputs": 27,
+      "assertions": 21,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "skip"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-quick-reduce",
+      "inputs": 7,
+      "assertions": 9,
+      "geometry": [
+        2,
+        12,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "f56ebb5e3720f209b4c804a97bfe9968adaba76926192545330ebc57fdbc8d3e",
+        "bytes": 9942,
+        "kind": "quick"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_toxic_body"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-elder-still",
+      "inputs": 44,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "9c9d8e7d1d71a7c2c3b499bb82fe8826fd75171cb07112f485d3c58e1e2a0b82",
+        "bytes": 10482,
+        "kind": "elder"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。渡头的石阶没了两级。你和清玄并肩站着，等水涨上来。",
+        "清玄。师父，船来了。",
+        "你。嗯。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。那件折云霜锋，我会好好用的。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你低头。那半幅徒弟的衣袖，原来一直攥在自己手里。"
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 60,
+          "balance": 180
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_sword_fetus",
+          "destiny_pill_master",
+          "destiny_year_walker"
+        ]
+      }
+    },
+    {
+      "route": "desktop-sky-sky-rich",
+      "inputs": 17,
+      "assertions": 23,
+      "geometry": [
+        9,
+        29,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 498.72,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 418.39,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "失血后残影晚于实血": [
+          {
+            "id": "echo",
+            "width": 498.72,
+            "duration": "0.47s"
+          },
+          {
+            "id": "actual",
+            "width": 418.39,
+            "duration": "0.16s"
+          }
+        ],
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "phone-first-read-rich",
+      "inputs": 67,
+      "assertions": 44,
+      "geometry": [
+        19,
+        103,
+        0,
+        0,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1100271,
+        "gzip": 382086
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1537372,
+        "gzip": 812752
+      },
+      "idle": {
+        "count": 69,
+        "raw": 2616955,
+        "gzip": 1514308
+      },
+      "coldFiles": {
+        "index.html": [
+          6223,
+          2601
+        ],
+        "index-7zU98DV-.js": [
+          2191,
+          1229
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-cvBqHnmH.js": [
+          142602,
+          49432
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "world-data-Bt5azH51.js": [
+          235012,
+          85953
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "world-rules-B0MuzAqk.js": [
+          376382,
+          140722
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "RetreatActions-DyRKO-i1.js": [
+          9851,
+          3718
+        ]
+      },
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "read"
+      },
+      "turn": [
+        [
+          [
+            630,
+            0,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            145,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            290,
+            "rotateY(180deg)"
+          ]
+        ]
+      ],
+      "lines": [
+        "江雾。渡头的石阶没了两级。你和清玄并肩站着，等水涨上来。",
+        "清玄。师父，船来了。",
+        "你。嗯。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。那件折云霜锋，我会好好用的。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你低头。那半幅徒弟的衣袖，原来一直攥在自己手里。"
+      ],
+      "facts": {
+        "问津第1步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            257
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 1": [
+          "此去，能给来世留下些什么？",
+          "来世可得 36 枚道果"
+        ],
+        "问津第2步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 2": [
+          "随身带走\n历世道果\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石、星核一枚",
+          "随身带走\n历世道果、星核一枚\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石"
+        ],
+        "问津第3步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 3": [
+          "手有 36 枚道果 · 还要亲自冲穴",
+          "余 0 枚道果 · 灵气一足，穴位自开"
+        ],
+        "问津第4步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.88)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 4": [
+          "试点一签，看看这世怎么走。",
+          "想早登高塔，先养一群飞剑。"
+        ],
+        "问津前后逐字节不变、无储存事件": {
+          "before": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "after": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "writes": []
+        },
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-first-skip-eco",
+      "inputs": 27,
+      "assertions": 21,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "skip"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-quick-reduce",
+      "inputs": 7,
+      "assertions": 9,
+      "geometry": [
+        2,
+        12,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "3669438404f819aef23bec1cadf6f32934baaa1272f7fe0cd9d93ae80a04fbd8",
+        "bytes": 9953,
+        "kind": "quick"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_sect_ancestor",
+          "destiny_five_elements",
+          "destiny_treasure_hunter"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-elder-still",
+      "inputs": 44,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "64938117de7ab521f44c8c273ae7c99698a3c4f90d32ae5e671226b920a78588",
+        "bytes": 10487,
+        "kind": "elder"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。渡头的石阶没了两级。你和清玄并肩站着，等水涨上来。",
+        "清玄。师父，船来了。",
+        "你。嗯。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。那件折云霜锋，我会好好用的。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你低头。那半幅徒弟的衣袖，原来一直攥在自己手里。"
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 60,
+          "balance": 180
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_treasure_hunter",
+          "destiny_thunder_body",
+          "destiny_sword_fetus"
+        ]
+      }
+    },
+    {
+      "route": "phone-sky-sky-rich",
+      "inputs": 17,
+      "assertions": 23,
+      "geometry": [
+        9,
+        29,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 295.9,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 273.64,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "失血后残影晚于实血": [
+          {
+            "id": "echo",
+            "width": 295.9,
+            "duration": "0.47s"
+          },
+          {
+            "id": "actual",
+            "width": 273.64,
+            "duration": "0.16s"
+          }
+        ],
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "desktop-alone-alone-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是守卷人": "灯下。江雾合拢。守卷人摘下檐前的灯，递给你。"
+      }
+    },
+    {
+      "route": "desktop-sword-sword-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是陆青松": "松风。送行的人散了。陆青松还立在埠头，剑没出鞘。"
+      }
+    },
+    {
+      "route": "desktop-sect-sect-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是阿生": "江雾。阿生挑着一担空桶，在渡头等你。"
+      }
+    },
+    {
+      "route": "desktop-sky-fail-still",
+      "inputs": 9,
+      "assertions": 4,
+      "geometry": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "不护身未渡成，灵气回落、仍为大乘": {
+          "qi": 5183568937.4
+        }
+      }
+    },
+    {
+      "route": "phone-alone-alone-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是守卷人": "灯下。江雾合拢。守卷人摘下檐前的灯，递给你。"
+      }
+    },
+    {
+      "route": "phone-sword-sword-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是陆青松": "松风。送行的人散了。陆青松还立在埠头，剑没出鞘。"
+      }
+    },
+    {
+      "route": "phone-sect-sect-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是阿生": "江雾。阿生挑着一担空桶，在渡头等你。"
+      }
+    },
+    {
+      "route": "phone-sky-fail-still",
+      "inputs": 9,
+      "assertions": 4,
+      "geometry": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "不护身未渡成，灵气回落、仍为大乘": {
+          "qi": 5183568937.4
+        }
+      }
+    }
+  ],
+  "after": [
+    {
+      "route": "desktop-first-read-rich",
+      "inputs": 66,
+      "assertions": 48,
+      "geometry": [
+        19,
+        103,
+        0,
+        0,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1099641,
+        "gzip": 381717
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1536742,
+        "gzip": 812381
+      },
+      "idle": {
+        "count": 68,
+        "raw": 2616185,
+        "gzip": 1513691
+      },
+      "coldFiles": {
+        "index.html": [
+          6193,
+          2587
+        ],
+        "index-ByHocBMp.js": [
+          2191,
+          1231
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "mount-3F8Iefqj.js": [
+          142460,
+          49339
+        ],
+        "world-data-BrcfED5b.js": [
+          234545,
+          85681
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "world-rules-Dj7YOT0c.js": [
+          376391,
+          140730
+        ],
+        "RetreatActions-D_fqcFGe.js": [
+          9851,
+          3716
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ]
+      },
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "read"
+      },
+      "turn": [
+        [
+          [
+            630,
+            0,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            145,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            290,
+            "rotateY(180deg)"
+          ]
+        ]
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。折云霜锋，我会好好用的。不供着。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "问津第1步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 1": [
+          "此去，能给来世留下些什么？",
+          "来世可得 36 枚道果"
+        ],
+        "问津第2步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 2": [
+          "随身带走\n历世道果\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石、星核一枚",
+          "随身带走\n历世道果、星核一枚\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石"
+        ],
+        "问津第3步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 3": [
+          "身有 36 枚道果 · 还要亲自冲穴",
+          "余 0 枚道果 · 灵气一足，穴位自开"
+        ],
+        "问津第4步亮框/遮罩/不压字": {
+          "size": [
+            524,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 28,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 4": [
+          "试点一签，看看这世怎么走。",
+          "想早登高塔，先养一群飞剑。"
+        ],
+        "问津前后逐字节不变、无储存事件": {
+          "before": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "after": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "writes": []
+        },
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-first-skip-eco",
+      "inputs": 27,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "skip"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-quick-reduce",
+      "inputs": 7,
+      "assertions": 9,
+      "geometry": [
+        2,
+        12,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "56eb23cf07b5de3b912abf13c403a9be00349273bb4965049b69b0738cd099bc",
+        "bytes": 9941,
+        "kind": "quick"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_five_elements",
+          "destiny_thunder_body",
+          "destiny_sect_ancestor"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-elder-still",
+      "inputs": 44,
+      "assertions": 24,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "56616d9600da3547eb9fd7a3db74bbf9323a0bf481387d7eea8cfc9aa7623c4c",
+        "bytes": 10487,
+        "kind": "elder"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。折云霜锋，我会好好用的。不供着。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 60,
+          "balance": 180
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_sect_ancestor",
+          "destiny_toxic_body",
+          "destiny_treasure_hunter"
+        ]
+      }
+    },
+    {
+      "route": "desktop-sky-sky-rich",
+      "inputs": 17,
+      "assertions": 23,
+      "geometry": [
+        9,
+        29,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 483.36,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 418.39,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "失血后残影晚于实血": [
+          {
+            "id": "echo",
+            "width": 483.36,
+            "duration": "0.47s"
+          },
+          {
+            "id": "actual",
+            "width": 418.39,
+            "duration": "0.16s"
+          }
+        ],
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "phone-first-read-rich",
+      "inputs": 67,
+      "assertions": 48,
+      "geometry": [
+        19,
+        104,
+        0,
+        0,
+        0
+      ],
+      "static": {
+        "count": 8,
+        "raw": 1099641,
+        "gzip": 381717
+      },
+      "cold": {
+        "count": 18,
+        "raw": 1536742,
+        "gzip": 812381
+      },
+      "idle": {
+        "count": 68,
+        "raw": 2616185,
+        "gzip": 1513691
+      },
+      "coldFiles": {
+        "index.html": [
+          6193,
+          2587
+        ],
+        "mount-BXdaNMLO.css": [
+          110163,
+          30986
+        ],
+        "index-ByHocBMp.js": [
+          2191,
+          1231
+        ],
+        "preload-helper-ckwbz45p.js": [
+          1142,
+          665
+        ],
+        "mount-3F8Iefqj.js": [
+          142460,
+          49339
+        ],
+        "react-vendor-DaB11fZ4.js": [
+          226556,
+          70498
+        ],
+        "favicon.svg": [
+          418,
+          267
+        ],
+        "world-data-BrcfED5b.js": [
+          234545,
+          85681
+        ],
+        "world-rules-Dj7YOT0c.js": [
+          376391,
+          140730
+        ],
+        "tide.webp": [
+          133680,
+          133743
+        ],
+        "cloud.webp": [
+          37850,
+          37883
+        ],
+        "stone.webp": [
+          112418,
+          112026
+        ],
+        "crane.webp": [
+          61916,
+          61954
+        ],
+        "meridian.webp": [
+          14872,
+          14895
+        ],
+        "combat.webp": [
+          18828,
+          18856
+        ],
+        "cave.webp": [
+          24820,
+          24848
+        ],
+        "gear.webp": [
+          22448,
+          22476
+        ],
+        "RetreatActions-D_fqcFGe.js": [
+          9851,
+          3716
+        ]
+      },
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "read"
+      },
+      "turn": [
+        [
+          [
+            630,
+            0,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            145,
+            "rotateY(180deg)"
+          ]
+        ],
+        [
+          [
+            630,
+            290,
+            "rotateY(180deg)"
+          ]
+        ]
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。折云霜锋，我会好好用的。不供着。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "问津第1步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            257
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 1": [
+          "此去，能给来世留下些什么？",
+          "来世可得 36 枚道果"
+        ],
+        "问津第2步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 2": [
+          "随身带走\n历世道果\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石、星核一枚",
+          "随身带走\n历世道果、星核一枚\n留于世间\n旧山门里，弟子守着一盏灯\n归于天地\n此身修为、灵石"
+        ],
+        "问津第3步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 3": [
+          "身有 36 枚道果 · 还要亲自冲穴",
+          "余 0 枚道果 · 灵气一足，穴位自开"
+        ],
+        "问津第4步亮框/遮罩/不压字": {
+          "size": [
+            345,
+            256
+          ],
+          "halo": "\"\"",
+          "edge": "2px",
+          "shade": "rgba(2, 9, 14, 0.92)",
+          "inView": true,
+          "gap": 29,
+          "focus": "H2",
+          "modal": true
+        },
+        "问津试选 4": [
+          "试点一签，看看这世怎么走。",
+          "想早登高塔，先养一群飞剑。"
+        ],
+        "问津前后逐字节不变、无储存事件": {
+          "before": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "after": "d965810943adc2b61bb8c5fc3ef5dc22f800a0bf60731a67f608ac1a8dd47da5",
+          "writes": []
+        },
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-first-skip-eco",
+      "inputs": 27,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "e0f0dc4441788e4a5195c2a29eb420c224630d3fb981ab952f32b07684766c37",
+        "bytes": 10214,
+        "kind": "skip"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 48,
+          "balance": 48
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 2,
+          "realm": 0,
+          "fruits": 48,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-quick-reduce",
+      "inputs": 7,
+      "assertions": 9,
+      "geometry": [
+        2,
+        12,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "1108274f7ba3629296ef7ea0daf3ce622ec8a09adee3712e2f15e2fcda12f8bb",
+        "bytes": 9949,
+        "kind": "quick"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_pill_master",
+          "destiny_treasure_hunter",
+          "destiny_toxic_body"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-elder-still",
+      "inputs": 44,
+      "assertions": 24,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "c1fc05e2cd3609ee50d373751e9015ff79af737c90c2cafa32f62cd94a0c1d85",
+        "bytes": 10479,
+        "kind": "elder"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。折云霜锋，我会好好用的。不供着。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "道果预报与既有引擎一致": {
+          "gain": 60,
+          "balance": 180
+        },
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "临行赠剑唯一、旧宅留茶席": {
+          "who": "清玄",
+          "item": "折云霜锋",
+          "end": 33,
+          "start": 94
+        },
+        "三签与真存档逐项相同": [
+          "destiny_toxic_body",
+          "destiny_sword_fetus",
+          "destiny_year_walker"
+        ]
+      }
+    },
+    {
+      "route": "phone-sky-sky-rich",
+      "inputs": 17,
+      "assertions": 23,
+      "geometry": [
+        9,
+        29,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 338.66,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 273.9,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "失血后残影晚于实血": [
+          {
+            "id": "echo",
+            "width": 338.66,
+            "duration": "0.47s"
+          },
+          {
+            "id": "actual",
+            "width": 273.9,
+            "duration": "0.16s"
+          }
+        ],
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "desktop-elder-walk-still",
+      "inputs": 26,
+      "assertions": 9,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "1954b037076615ff210f13decdbf4ddba48ffb91e7265facd53b2cfb2b1ed4cf",
+        "bytes": 9943,
+        "kind": "walk"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。往后下雨，我会记得把廊下的鞋往里挪一挪。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-familiar-eco",
+      "inputs": 8,
+      "assertions": 8,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "1954b037076615ff210f13decdbf4ddba48ffb91e7265facd53b2cfb2b1ed4cf",
+        "bytes": 9943,
+        "kind": "familiar"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "desktop-elder-free-still",
+      "inputs": 10,
+      "assertions": 9,
+      "geometry": [
+        1,
+        7,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "d9ce690652391481d1b2690780775877b7b42d4837c171b3fd028dd0110a6725",
+        "bytes": 9948,
+        "kind": "free"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_sword_fetus",
+          "destiny_sect_ancestor",
+          "destiny_treasure_hunter"
+        ]
+      }
+    },
+    {
+      "route": "desktop-alone-alone-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是守卷人": "灯下。江雾合拢。守卷人摘下檐前的灯，递给你。"
+      }
+    },
+    {
+      "route": "desktop-sword-sword-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是陆青松": "松风。送行的人散了。陆青松还立在埠头，剑没出鞘。"
+      }
+    },
+    {
+      "route": "desktop-sect-sect-rich",
+      "inputs": 8,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是阿生": "江雾。阿生挑着一担空桶，在渡头等你。"
+      }
+    },
+    {
+      "route": "desktop-sky-sky-eco",
+      "inputs": 19,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 464.82,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 418.39,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "desktop-sky-sky-still",
+      "inputs": 19,
+      "assertions": 23,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 418.39,
+          "duration": "0s"
+        },
+        {
+          "id": "actual",
+          "width": 418.39,
+          "duration": "0s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "desktop-sky-sky-reduce",
+      "inputs": 15,
+      "assertions": 23,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 418.39,
+          "duration": "0s"
+        },
+        {
+          "id": "actual",
+          "width": 418.39,
+          "duration": "0s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "desktop-sky-fail-still",
+      "inputs": 9,
+      "assertions": 4,
+      "geometry": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "不护身未渡成，灵气回落、仍为大乘": {
+          "qi": 5183568937.4
+        }
+      }
+    },
+    {
+      "route": "phone-elder-walk-still",
+      "inputs": 26,
+      "assertions": 9,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "1954b037076615ff210f13decdbf4ddba48ffb91e7265facd53b2cfb2b1ed4cf",
+        "bytes": 9943,
+        "kind": "walk"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "lines": [
+        "江雾。水漫过第二级石阶。你和清玄并肩站着，谁也没往上退。",
+        "清玄。师父，船来了。",
+        "你。今日这船，倒来得早。",
+        "江雾。船家又敲了一回舷。行囊上的结，已经打了两遍。",
+        "清玄。往后下雨，我会记得把廊下的鞋往里挪一挪。",
+        "你。好。回吧，别送了。",
+        "清玄。那……您倒松一松手。",
+        "江雾。你这才低下头。手心里还攥着徒弟的半幅衣袖。"
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-familiar-eco",
+      "inputs": 8,
+      "assertions": 8,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "1954b037076615ff210f13decdbf4ddba48ffb91e7265facd53b2cfb2b1ed4cf",
+        "bytes": 9943,
+        "kind": "familiar"
+      },
+      "turn": [
+        [
+          [
+            220,
+            0,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            65,
+            "translateY(4px)"
+          ]
+        ],
+        [
+          [
+            220,
+            130,
+            "translateY(4px)"
+          ]
+        ]
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_year_walker",
+          "destiny_sect_ancestor",
+          "destiny_five_elements"
+        ]
+      }
+    },
+    {
+      "route": "phone-elder-free-still",
+      "inputs": 10,
+      "assertions": 9,
+      "geometry": [
+        1,
+        5,
+        0,
+        0,
+        0
+      ],
+      "reset": {
+        "hash": "13d10059fd92b67bba236a61e36e732c6c28d561f88d40aa935548c58d18dc44",
+        "bytes": 9939,
+        "kind": "free"
+      },
+      "turn": [
+        [],
+        [],
+        []
+      ],
+      "facts": {
+        "落印只写一次新世": 1,
+        "换世次数/重修/道果/塔层一致": {
+          "life": 3,
+          "realm": 0,
+          "fruits": 180,
+          "tower": 45
+        },
+        "三签与真存档逐项相同": [
+          "destiny_pill_master",
+          "destiny_year_walker",
+          "destiny_sword_fetus"
+        ]
+      }
+    },
+    {
+      "route": "phone-alone-alone-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是守卷人": "灯下。江雾合拢。守卷人摘下檐前的灯，递给你。"
+      }
+    },
+    {
+      "route": "phone-sword-sword-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是陆青松": "松风。送行的人散了。陆青松还立在埠头，剑没出鞘。"
+      }
+    },
+    {
+      "route": "phone-sect-sect-rich",
+      "inputs": 9,
+      "assertions": 3,
+      "geometry": [
+        1,
+        6,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "来送行的是阿生": "江雾。阿生挑着一担空桶，在渡头等你。"
+      }
+    },
+    {
+      "route": "phone-sky-sky-eco",
+      "inputs": 19,
+      "assertions": 22,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 338.66,
+          "duration": "0.47s"
+        },
+        {
+          "id": "actual",
+          "width": 279.57,
+          "duration": "0.16s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "phone-sky-sky-still",
+      "inputs": 19,
+      "assertions": 23,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 273.64,
+          "duration": "0s"
+        },
+        {
+          "id": "actual",
+          "width": 273.64,
+          "duration": "0s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "phone-sky-sky-reduce",
+      "inputs": 15,
+      "assertions": 23,
+      "geometry": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "strikes": [
+        [
+          1,
+          "law",
+          131,
+          16,
+          1,
+          3
+        ],
+        [
+          2,
+          "spirit",
+          125,
+          13,
+          6,
+          5
+        ],
+        [
+          3,
+          "relic",
+          125,
+          21,
+          0,
+          8
+        ],
+        [
+          4,
+          null,
+          101,
+          0,
+          24,
+          8
+        ],
+        [
+          5,
+          "law",
+          99,
+          24,
+          2,
+          11
+        ],
+        [
+          6,
+          "spirit",
+          90,
+          20,
+          9,
+          13
+        ],
+        [
+          7,
+          "spirit",
+          80,
+          23,
+          10,
+          15
+        ],
+        [
+          8,
+          "spirit",
+          68,
+          26,
+          12,
+          17
+        ]
+      ],
+      "bars": [
+        {
+          "id": "echo",
+          "width": 273.64,
+          "duration": "0s"
+        },
+        {
+          "id": "actual",
+          "width": 273.64,
+          "duration": "0s"
+        }
+      ],
+      "facts": {
+        "第1道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 1
+        },
+        "第2道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 1,
+          "relic": 1
+        },
+        "第3道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 1,
+          "relic": 0
+        },
+        "第5道仅护一次，实耗一致": {
+          "cost": 0,
+          "law": 0,
+          "relic": 0
+        },
+        "第6道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第7道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第8道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "第9道仅护一次，实耗一致": {
+          "cost": 48,
+          "law": 0,
+          "relic": 0
+        },
+        "九雷渡成，仅一次仙源": {
+          "realm": 11,
+          "source": 102,
+          "count": 1
+        }
+      }
+    },
+    {
+      "route": "phone-sky-fail-still",
+      "inputs": 9,
+      "assertions": 4,
+      "geometry": [
+        1,
+        2,
+        0,
+        0,
+        0
+      ],
+      "facts": {
+        "不护身未渡成，灵气回落、仍为大乘": {
+          "qi": 5183568937.4
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "before/desktop-first.jpg",
+      "sha256": "f6280987d969e89cb8b3eae125e19a4aa1ce28b9198b66f2dbcb577ec37736d9"
+    },
+    {
+      "file": "before/phone-first.jpg",
+      "sha256": "19f5fcaf7893baff3c64f6b59866aa3ebf3cab3eec3349d8ed980d9e866a1f3b"
+    },
+    {
+      "file": "before/desktop-farewell.jpg",
+      "sha256": "11390c37b0d8f10286e72ad71228c8d711f68830021f2d091bed3c967c52b23c"
+    },
+    {
+      "file": "before/phone-farewell.jpg",
+      "sha256": "2bc3f3402e79d170bfa6829fdfb8499c9277e132e510849691d309467913982f"
+    },
+    {
+      "file": "before/desktop-destiny.jpg",
+      "sha256": "7faff04cd68cf5308594ff9eaedd0dcac3d6ce52b0aecbc461671bc91b8392a2"
+    },
+    {
+      "file": "before/phone-destiny.jpg",
+      "sha256": "e22446a7755655ccdf8991031aa99ea6562c3266146537e93bf461bb94ab52b5"
+    },
+    {
+      "file": "before/desktop-trial.jpg",
+      "sha256": "85540ac95c51fde6509adcecc6fecf5e9d2bfa47d7a7a7e2ee131d7e05d29582"
+    },
+    {
+      "file": "before/phone-trial.jpg",
+      "sha256": "394dee4d0d1e81028064044fef67ad2f5fc9938ed2e75fd751e8c2241fef73d3"
+    },
+    {
+      "file": "round1/desktop-destinations.jpg",
+      "sha256": "5a8a93ceeb10d76d532a72e9716a5969ecc3cd284b812b3426ce8e1477ade23d"
+    },
+    {
+      "file": "round1/phone-guide-2.jpg",
+      "sha256": "f633e503cc52f883c9d9236ff8d985048934778d59bef2d96ff4b0a88aa7ec96"
+    },
+    {
+      "file": "round1/phone-confirm.jpg",
+      "sha256": "0239e655ae6d9ab91d7f0c3f82a6b2f353ed0747c6402a0c2aa3460732ffe220"
+    },
+    {
+      "file": "round1/phone-destiny.jpg",
+      "sha256": "bb364aa269046c9f975d492d63fd894795f505240d7008a188be04d60d770fd8"
+    },
+    {
+      "file": "round1/phone-impact.jpg",
+      "sha256": "9e03430010f06457216fa11b9f1e07a8e34e0b4f881aca7ba437dd205e4eeab9"
+    },
+    {
+      "file": "round1/desktop-keyboard-failed.jpg",
+      "sha256": "d887b6c27b822863fd3eba6465cc7388fa9c4aa39854264f4620754e1a3ab16e"
+    },
+    {
+      "file": "after/desktop-first.jpg",
+      "sha256": "b662d5d4e013d63f56ce5cfd1edd10efffefed02b2884c372f74975505b1ae45"
+    },
+    {
+      "file": "after/phone-first.jpg",
+      "sha256": "ec5dd9af31e6e99f31efa15c27067f3a8681bf720ec88d3e9ed0dbcf3e72c8eb"
+    },
+    {
+      "file": "after/desktop-guide-2.jpg",
+      "sha256": "49229e19960a89073a773c74fb7ae095e86cd4591581e6076801aa9ad4df253a"
+    },
+    {
+      "file": "after/phone-guide-2.jpg",
+      "sha256": "77fe6a54d558ee06ff3a0996189db38bcce415cd83a35c739233d0ed03648cba"
+    },
+    {
+      "file": "after/desktop-review.jpg",
+      "sha256": "3598580af0d9ab03ada52d8d76f583308aab0f3ece230cf13086a57c99e5bdcc"
+    },
+    {
+      "file": "after/phone-review.jpg",
+      "sha256": "56db55fa4f8cd17005119994090b645d05c25f51b1efeae9d88c1e828ac0da14"
+    },
+    {
+      "file": "after/desktop-destinations.jpg",
+      "sha256": "3605004db68c5245a93ad3e52abd1bd34440b183cebe7af87940901efbdd7ef3"
+    },
+    {
+      "file": "after/phone-destinations.jpg",
+      "sha256": "3cfc5af532eac8b50f82538f3a3c30ab160d5e0e7fdde7151e523409c3345348"
+    },
+    {
+      "file": "after/desktop-sleeve.jpg",
+      "sha256": "2757b90c2c03fefd9fb3b82c06230c6625e8fec5584070b9d28b1d1cd01383d1"
+    },
+    {
+      "file": "after/phone-sleeve.jpg",
+      "sha256": "99af312a99c1a7565bec8d5d7a1832cbbe9eeb8b53d10e3477ec3143f2c1b578"
+    },
+    {
+      "file": "after/desktop-confirm.jpg",
+      "sha256": "070937d977f8ecaa04b3f4e4e28f779afd06ae0944b80c5d25254e94d584f573"
+    },
+    {
+      "file": "after/phone-confirm.jpg",
+      "sha256": "bb9af692f7a5370b11f6afcb80ae48b71e72142683aa1b898f3b1a90b9cfc67f"
+    },
+    {
+      "file": "after/desktop-destiny.jpg",
+      "sha256": "226b309c9f1d46ac8c41825a5f09ce47d109d74ccb63ac85363a2325896a6f1d"
+    },
+    {
+      "file": "after/phone-destiny.jpg",
+      "sha256": "dcf6892ae7bfdc99c8c08a9740f8dce9922745ae9541742e0f5ffa3dad6a25b4"
+    },
+    {
+      "file": "after/desktop-second.jpg",
+      "sha256": "f0c92f74ce4a4654561901dab764e949ffcca1f902dd3290107f5c042d627117"
+    },
+    {
+      "file": "after/phone-second.jpg",
+      "sha256": "8d34fe8381616b6de8fda096f2811d7d51e238a9ac078ab247a4adb1bedc8d96"
+    },
+    {
+      "file": "after/desktop-trial.jpg",
+      "sha256": "e5c411874d08595b738848e1d88b1bc3700433a8da15b4a9d2cdbadfe98315b9"
+    },
+    {
+      "file": "after/phone-trial.jpg",
+      "sha256": "f562b00dd1bff4909aee8e6d52fdee3892d7709a4d9f4464eccf1be1c9480170"
+    },
+    {
+      "file": "after/desktop-impact.jpg",
+      "sha256": "9998207bc73431f916a11535b9b57405b6e0f3a9b57e0aa02c3a30d55227c587"
+    },
+    {
+      "file": "after/phone-impact.jpg",
+      "sha256": "ec96759a2e98892f3a662daf4ad38708442c652bf2c483d7e2867820378eaf69"
+    },
+    {
+      "file": "after/desktop-resumed.jpg",
+      "sha256": "3d39209b9a46e10587dd6a82965094df373e975e6c9e321558c9326139824e6c"
+    },
+    {
+      "file": "after/phone-resumed.jpg",
+      "sha256": "b8eb9e4ac94dde45b8d90d44467509f10e3df1b155faf3b50b84e277bd6578e4"
+    },
+    {
+      "file": "after/desktop-ascended.jpg",
+      "sha256": "34668f4e51e87a083f1c5b29fda5e6524a5e68ffccda30d864fed6c5fe40b03a"
+    },
+    {
+      "file": "after/phone-ascended.jpg",
+      "sha256": "04ac45b56b925a5087889c0c21106b1b199e76e17b38acefd026518870a437b5"
+    },
+    {
+      "file": "round1/320-signs.jpg",
+      "sha256": "aa464ed0f2bbc6ca07fe14f0adef1a238787a0ce04904192937bc24bada95c8f"
+    },
+    {
+      "file": "round1/844-guide2.jpg",
+      "sha256": "d088646a2e2454b85cb5e69009c747076f4fdc4153012b4cca4834087f91ffdd"
+    },
+    {
+      "file": "after/320-signs.jpg",
+      "sha256": "721ade3c9d9bd7a9f7bf862b18e234b3872091988408e461a6bb8ded8fcdb449"
+    },
+    {
+      "file": "after/844-guide2.jpg",
+      "sha256": "e36573c6bed04e9a957a5c3233e2f6f044061988fe70f8935cd97f06bed970e3"
+    },
+    {
+      "file": "round1/phone-bolt.jpg",
+      "sha256": "8b864d9524e7e1c9e90896211d19266c3f9c77c15f41d94fe2a7c2e703be2def"
+    },
+    {
+      "file": "after/phone-bolt.jpg",
+      "sha256": "ee117bdab9286166cfeb9d680db237c5ce00d9dcb80748e8c2ec6a926c32df2d"
+    }
+  ],
+  "totals": {
+    "before": {
+      "routes": 6,
+      "inputs": 24,
+      "assertions": 6,
+      "frames": 14,
+      "targets": 116,
+      "misses": 0,
+      "small": 66,
+      "overflow": 0
+    },
+    "round1": {
+      "routes": 18,
+      "inputs": 392,
+      "assertions": 264,
+      "frames": 68,
+      "targets": 327,
+      "misses": 0,
+      "small": 0,
+      "overflow": 0
+    },
+    "after": {
+      "routes": 30,
+      "inputs": 586,
+      "assertions": 466,
+      "frames": 70,
+      "targets": 341,
+      "misses": 0,
+      "small": 0,
+      "overflow": 0
+    }
+  },
+  "round1Keyboard": {
+    "sequence": "第 5 雷点法则，第 6 雷按 1；等待该道神识护持超时，失去窗口。",
+    "route": "desktop-sky-sky-rich",
+    "event": [
+      "键盘 1"
+    ],
+    "result": "仙门暂闭",
+    "includedInTotals": false
+  }
+}
