@@ -1,0 +1,277 @@
+{
+  "browser": "159.0.8154.59",
+  "stageTimingMs": 35220,
+  "profiles": {
+    "desktop": [
+      1280,
+      800
+    ],
+    "phone": [
+      390,
+      844
+    ]
+  },
+  "cases": [
+    {
+      "name": "desktop",
+      "id": "delayed",
+      "errors": [],
+      "held": 1,
+      "ok": true,
+      "actions": 2
+    },
+    {
+      "name": "desktop",
+      "id": "unavailable",
+      "errors": [],
+      "held": 2,
+      "ok": true,
+      "actions": 1
+    },
+    {
+      "name": "desktop",
+      "id": "old-20",
+      "errors": [],
+      "held": 0,
+      "cold": {
+        "requests": 13,
+        "jsCssBytes": 429721
+      },
+      "ok": true,
+      "actions": 0
+    },
+    {
+      "name": "desktop",
+      "id": "old-21",
+      "errors": [],
+      "held": 0,
+      "cold": {
+        "requests": 13,
+        "jsCssBytes": 429721
+      },
+      "ok": true,
+      "actions": 4
+    },
+    {
+      "name": "desktop",
+      "id": "stale",
+      "errors": [],
+      "held": 0,
+      "ok": true,
+      "actions": 2
+    },
+    {
+      "name": "desktop",
+      "id": "live",
+      "errors": [],
+      "held": 0,
+      "seal": [
+        1080,
+        1580
+      ],
+      "ok": true,
+      "actions": 7
+    },
+    {
+      "name": "desktop",
+      "id": "large",
+      "errors": [],
+      "held": 0,
+      "font": "32px",
+      "tools": [
+        {
+          "key": "auto",
+          "x": 688.140625,
+          "y": 51.1875,
+          "width": 139.875,
+          "height": 51.6875,
+          "hit": true
+        },
+        {
+          "key": "history",
+          "x": 845.609375,
+          "y": 51.1875,
+          "width": 111.734375,
+          "height": 51.6875,
+          "hit": true
+        },
+        {
+          "key": "skip",
+          "x": 974.9375,
+          "y": 51.1875,
+          "width": 111.734375,
+          "height": 51.6875,
+          "hit": true
+        },
+        {
+          "key": "close",
+          "x": 1104.265625,
+          "y": 51.1875,
+          "width": 111.734375,
+          "height": 51.6875,
+          "hit": true
+        }
+      ],
+      "ok": true,
+      "actions": 4
+    },
+    {
+      "name": "phone",
+      "id": "delayed",
+      "errors": [],
+      "held": 1,
+      "ok": true,
+      "actions": 2
+    },
+    {
+      "name": "phone",
+      "id": "unavailable",
+      "errors": [],
+      "held": 2,
+      "ok": true,
+      "actions": 1
+    },
+    {
+      "name": "phone",
+      "id": "old-20",
+      "errors": [],
+      "held": 0,
+      "cold": {
+        "requests": 13,
+        "jsCssBytes": 429721
+      },
+      "ok": true,
+      "actions": 0
+    },
+    {
+      "name": "phone",
+      "id": "old-21",
+      "errors": [],
+      "held": 0,
+      "cold": {
+        "requests": 13,
+        "jsCssBytes": 429721
+      },
+      "ok": true,
+      "actions": 4
+    },
+    {
+      "name": "phone",
+      "id": "stale",
+      "errors": [],
+      "held": 0,
+      "ok": true,
+      "actions": 2
+    },
+    {
+      "name": "phone",
+      "id": "live",
+      "errors": [],
+      "held": 0,
+      "seal": [
+        1080,
+        1580
+      ],
+      "ok": true,
+      "actions": 7
+    },
+    {
+      "name": "phone",
+      "id": "large",
+      "errors": [],
+      "held": 0,
+      "font": "32px",
+      "tools": [
+        {
+          "key": "auto",
+          "x": 120,
+          "y": 6,
+          "width": 74.5,
+          "height": 44,
+          "hit": true
+        },
+        {
+          "key": "history",
+          "x": 196.5,
+          "y": 6,
+          "width": 58.5,
+          "height": 44,
+          "hit": true
+        },
+        {
+          "key": "skip",
+          "x": 257,
+          "y": 6,
+          "width": 58.5,
+          "height": 44,
+          "hit": true
+        },
+        {
+          "key": "close",
+          "x": 317.5,
+          "y": 6,
+          "width": 58.5,
+          "height": 44,
+          "hit": true
+        }
+      ],
+      "ok": true,
+      "actions": 4
+    }
+  ],
+  "legacyStartup": {
+    "profiles": [
+      {
+        "profile": "desktop",
+        "shell": {
+          "background": "rgb(14, 16, 20)",
+          "opacity": "1",
+          "motion": "moon-breath"
+        },
+        "sky": "/art/summit/pine.webp",
+        "blocked": {
+          "reads": 0,
+          "writes": 0,
+          "firstMeditation": null
+        },
+        "resumed": {
+          "reads": 2,
+          "writes": 1,
+          "firstMeditation": true
+        },
+        "sandbox": true,
+        "reload": true,
+        "errors": []
+      },
+      {
+        "profile": "phone",
+        "shell": {
+          "background": "rgb(14, 16, 20)",
+          "opacity": "1",
+          "motion": "none"
+        },
+        "sky": "/art/summit/pine-portrait.webp",
+        "blocked": {
+          "reads": 0,
+          "writes": 0,
+          "firstMeditation": null
+        },
+        "resumed": {
+          "reads": 2,
+          "writes": 1,
+          "firstMeditation": true
+        },
+        "sandbox": true,
+        "reload": true,
+        "errors": []
+      }
+    ],
+    "chromium": "159.0.8154.59",
+    "decoded": 41,
+    "interrupted": {
+      "injectedStatus": 503,
+      "failed": 2,
+      "recovered": true
+    }
+  }
+}

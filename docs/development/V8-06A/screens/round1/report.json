@@ -1,0 +1,7225 @@
+{
+  "phase": "round1",
+  "started": "2026-12-16T00:45:03.369Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 168,
+  "manifest": "7f05b4a013b45ef7b4b9e799837681e122afac584436c63ca33a2a30d9f0b2b2",
+  "runs": [
+    {
+      "name": "phone-opening",
+      "started": "2026-12-16T00:45:03.798Z",
+      "touch": true,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "actions": [
+        {
+          "action": "初世起心 travel",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 590,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "第一缕吐纳",
+          "via": "tap",
+          "hit": true,
+          "w": 222.3,
+          "h": 194.5,
+          "x": 195,
+          "y": 380,
+          "focused": true,
+          "avg": false
+        },
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "重温初入",
+          "via": "tap",
+          "hit": true,
+          "w": 111.16,
+          "h": 44,
+          "x": 312,
+          "y": 383,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "略过重温",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 night-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 356,
+          "h": 106,
+          "x": 195,
+          "y": 432,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 night-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "轻点补第一句",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "轻点步入下句",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "切换自动",
+          "via": "tap",
+          "hit": true,
+          "w": 64.75,
+          "h": 44,
+          "x": 171,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "听见的前文",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 234,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "接着读",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 315,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "问船钱",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 386,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "续读票背",
+          "via": "tap",
+          "hit": true,
+          "w": 138.77,
+          "h": 48.38,
+          "x": 100,
+          "y": 582,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳过至下一处抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "替他掌篙",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 405,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "头一回坐船",
+          "via": "tap",
+          "hit": true,
+          "w": 186.77,
+          "h": 48.38,
+          "x": 124,
+          "y": 582,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳至茶叙",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "邀他吃茶",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 485,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "Esc 收卷",
+          "via": "Escape"
+        },
+        {
+          "action": "Esc 回到书中",
+          "via": "Escape"
+        },
+        {
+          "action": "Esc 回山",
+          "via": "Escape"
+        },
+        {
+          "action": "重翻长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "山河纪",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 330,
+          "y": 168,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-opening-snow.jpg",
+          "sha256": "a96fe0bc917765d3133f863078bfde51685726b5da06e66e6fea20fa7eb5141b",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            20,
+            725.4,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-keeper.jpg",
+          "sha256": "bc01c46fd3c52ffc194b4d6ee7a6e5400de52154c0a63e00bf9e47d92f87308d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                -42.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-traveler.jpg",
+          "sha256": "b96d6427ec8d4b9ac7be09507f92d8db0db42963fed20d54769431844df3e244",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "3",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "false",
+              "box": [
+                -83.3,
+                242.6,
+                322.6,
+                322.6
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "true",
+              "box": [
+                125.8,
+                217.3,
+                351.8,
+                351.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-answer.jpg",
+          "sha256": "b5cf9c719c62ba9bdb389dab1212d40fbce0600b872200856edde5da5352004d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "4",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                -87.6,
+                217.3,
+                351.8,
+                351.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "false",
+              "box": [
+                150.7,
+                242.6,
+                322.6,
+                322.6
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-intent.jpg",
+          "sha256": "4fc0db6ddc3c6b477ee244847db8920ce42932a518b4f1278cc1fbca8adef332",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                -60.8,
+                132.1,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "false",
+              "box": [
+                163.8,
+                135.3,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [
+            [
+              12,
+              395,
+              366,
+              71.8
+            ],
+            [
+              12,
+              474.5,
+              366,
+              71.8
+            ],
+            [
+              12,
+              553.9,
+              366,
+              71.8
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-mountain.jpg",
+          "sha256": "94e9dfb48c46a7ae11ecb37432763bdddb0439a5cc0b6bd5f2d079bc9ca24056",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-book.jpg",
+          "sha256": "7c7731b989aaccbffa578071cdb542ddaef91046c55bcdc6b8d74d378be0ea8c",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-replay.jpg",
+          "sha256": "d3e5485be96b645ca51ad907cc61d2c0fd5170d9b3e44fb42716d72ed61ed12a",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "typing",
+          "portraits": [],
+          "line": [
+            20,
+            725.4,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-boat.jpg",
+          "sha256": "efb509878c7cc51345dd6643829e273b8031dd973361613f7f76ed59fef7a2e7",
+          "focus": "advance",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                -42.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-history.jpg",
+          "sha256": "e0811e3b2c36338ab051b648208ef5bc1be62ee430b72dd2a7493f713b295320",
+          "focus": "BODY",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                -42.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-night.jpg",
+          "sha256": "58cc827a2c178829a403bb0d0246a0bb45161946b761b794ca3f444878d532ed",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "3",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                -83.3,
+                242.6,
+                322.6,
+                322.6
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "true",
+              "box": [
+                125.8,
+                217.3,
+                351.8,
+                351.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-boat-answer.jpg",
+          "sha256": "dc2182f3e072f74f5bfff4a82890c82f272203a48acddeaf2afcf2e7cbb31988",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "5",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                -87.6,
+                217.3,
+                351.8,
+                351.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                150.7,
+                242.6,
+                322.6,
+                322.6
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-choices.jpg",
+          "sha256": "0ecefa4b1895e8b0f1a1d9eda63b5c8fc308b890d6aaac7daf9522ebcc6455ec",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                -70.2,
+                135.3,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                163.8,
+                135.3,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            725.4,
+            350,
+            34
+          ],
+          "choices": [
+            [
+              12,
+              350.5,
+              366,
+              71.8
+            ],
+            [
+              12,
+              430,
+              366,
+              94
+            ],
+            [
+              12,
+              531.7,
+              366,
+              94
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-sent.jpg",
+          "sha256": "89c3be7e379c1ace41a4801b961783e391429497f213ab1468e0c4c4f4f2f9b9",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "7",
+          "phase": "result",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                -70.2,
+                135.3,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                163.8,
+                135.3,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            725.4,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-paper.jpg",
+          "sha256": "64a92579d25dbf2ace4fec75b55bdb42b0df1b255fa805eed4af79a3de693616",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "ferryman-guest",
+              "active": "true",
+              "box": [
+                -22.8,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-paper-choices.jpg",
+          "sha256": "989daa7274b1a3869464da81128f93bcc8ef5ecf37f1e82442f37c951076e337",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                162.3,
+                135.2,
+                297,
+                297
+              ],
+              "loaded": true
+            },
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                -70.3,
+                135.2,
+                296.6,
+                296.6
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            708.4,
+            350,
+            68.1
+          ],
+          "choices": [
+            [
+              12,
+              369.3,
+              366,
+              71.8
+            ],
+            [
+              12,
+              448.7,
+              366,
+              97.5
+            ],
+            [
+              12,
+              553.9,
+              366,
+              71.8
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-ending.jpg",
+          "sha256": "385db65370ea90632f3f8b9450016544432f2cb649d78d7cec16940e3b53b064",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "7",
+          "phase": "result",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                46.8,
+                132.1,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-opening-lands.jpg",
+          "sha256": "7eb26c0f13e0751689a3e4ec8362ac7ed0c372b6d220636f270ffaa9d2806b9b",
+          "focus": "lands",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "满幅而非抽屉局部",
+          [
+            390,
+            844,
+            390,
+            844
+          ]
+        ],
+        [
+          "开卷未曾替玩家写下起心",
+          true
+        ],
+        [
+          "旅人开口，听者退后",
+          [
+            "traveler"
+          ]
+        ],
+        [
+          "守卷人答话，视线换边",
+          true
+        ],
+        [
+          "序章连续自动至起心耗时（毫秒）",
+          35347
+        ],
+        [
+          "三念同在，不急着替玩家选",
+          true
+        ],
+        [
+          "卷首真实存入，不发奖不换流派",
+          "travel"
+        ],
+        [
+          "退场焦点交给吐纳",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "吐纳与题记均跨刷新",
+          true
+        ],
+        [
+          "卷首先见本人题记",
+          "初世起心 · 为看遍九州。想看看，江水在哪儿变咸。"
+        ],
+        [
+          "重温不改先前题记",
+          true
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            390,
+            844,
+            390,
+            844
+          ]
+        ],
+        [
+          "文字未落，不催选择",
+          [
+            "0",
+            "typing",
+            "false"
+          ]
+        ],
+        [
+          "补全时不跳句",
+          "雨把鬼市赶散了。柳听潮挑开船篷，忽然拦了你一把。"
+        ],
+        [
+          "读到柳听潮第一句",
+          "慢着。那儿有人。"
+        ],
+        [
+          "不自动时停在眼前这一句",
+          true
+        ],
+        [
+          "回看只见已读两拍，无后文",
+          [
+            "雨把鬼市赶散了。柳听潮挑开船篷，忽然拦了你一把。",
+            "慢着。那儿有人。"
+          ]
+        ],
+        [
+          "在回看中暂停自动",
+          true
+        ],
+        [
+          "斗笠客开口，船家倾听",
+          true
+        ],
+        [
+          "半幕尚未见抉择",
+          true
+        ],
+        [
+          "柳听潮接话，斗笠客退后",
+          true
+        ],
+        [
+          "未辨宝或结怨的两签灰显，说明去向",
+          true
+        ],
+        [
+          "自动停在抉择，不代答",
+          true
+        ],
+        [
+          "第一封只记一次问船钱",
+          true
+        ],
+        [
+          "第二幕回到第一拍",
+          true
+        ],
+        [
+          "跳过并不替玩家撑船",
+          true
+        ],
+        [
+          "掌篙只生效一次",
+          true
+        ],
+        [
+          "坐船、吃茶这一条路读完",
+          true
+        ],
+        [
+          "收卷后焦点回到原书",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "整卷分支刷新无重领",
+          true
+        ],
+        [
+          "结局在山河纪可追溯",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/art/portraits/traveler.webp",
+        "/art/portraits/traveler.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/assets/night-ferry-BHH2HPMb.js",
+        "/favicon.svg",
+        "/art/summit/void.webp",
+        "/art/portraits/liu-tingchao.webp",
+        "/art/portraits/ferryman-guest.webp",
+        "/art/portraits/ferryman-guest.webp",
+        "/art/spirit/hall.webp",
+        "/art/hub-mountain.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css"
+      ],
+      "width": 390,
+      "height": 844,
+      "autoMs": 35347,
+      "finished": "2026-12-16T00:46:25.336Z"
+    },
+    {
+      "name": "desktop-opening",
+      "started": "2026-12-16T00:45:03.799Z",
+      "touch": false,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "actions": [
+        {
+          "action": "初世起心 sword",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 287,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "第一缕吐纳",
+          "via": "click",
+          "hit": true,
+          "w": 288,
+          "h": 252,
+          "x": 640,
+          "y": 352,
+          "focused": true,
+          "avg": false
+        },
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "重温初入",
+          "via": "click",
+          "hit": true,
+          "w": 111.16,
+          "h": 44,
+          "x": 970,
+          "y": 229,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "略过重温",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 night-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 258.38,
+          "h": 240.75,
+          "x": 368,
+          "y": 423,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 night-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "补全第一句",
+          "via": "Space"
+        },
+        {
+          "action": "步入下句",
+          "via": "Enter"
+        },
+        {
+          "action": "切换自动",
+          "via": "click",
+          "hit": true,
+          "w": 69.94,
+          "h": 44,
+          "x": 987,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "听见的前文",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1059,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "Esc 仅收回看",
+          "via": "Escape"
+        },
+        {
+          "action": "问船钱",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 240,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "续读票背",
+          "via": "click",
+          "hit": true,
+          "w": 138.77,
+          "h": 48.38,
+          "x": 499,
+          "y": 427,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳过至下一处抉择",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "替他掌篙",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 250,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "头一回坐船",
+          "via": "click",
+          "hit": true,
+          "w": 186.77,
+          "h": 48.38,
+          "x": 523,
+          "y": 443,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳至茶叙",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "邀他吃茶",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 297,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "Esc 收卷",
+          "via": "Escape"
+        },
+        {
+          "action": "Esc 回到书中",
+          "via": "Escape"
+        },
+        {
+          "action": "Esc 回山",
+          "via": "Escape"
+        },
+        {
+          "action": "重翻长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "山河纪",
+          "via": "click",
+          "hit": true,
+          "w": 79.17,
+          "h": 44,
+          "x": 825,
+          "y": 167,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-opening-snow.jpg",
+          "sha256": "1dfb864f30cf0cfc5665d3672c581138fffb49eda2a18fa329125fc843ff3aa1",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            152.8,
+            686.3,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-keeper.jpg",
+          "sha256": "107144daa092ab28788d2b0b305626984d9e4c0df8e13510766451a9d1a23c0a",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                197.7,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-traveler.jpg",
+          "sha256": "7c5fa6aa197bb7fa9daab801cb5ccaef11dbbcdc92bcf0d49447c68c96ca3f84",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "3",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "false",
+              "box": [
+                70.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "true",
+              "box": [
+                672.1,
+                112.8,
+                543.9,
+                543.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-answer.jpg",
+          "sha256": "9e03cb215db764ba688c43b3fb986a6d174bc088edbbffe70cb186cda528770b",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "4",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                64,
+                112.8,
+                543.9,
+                543.9
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "false",
+              "box": [
+                710.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-intent.jpg",
+          "sha256": "e900771e1891f996bb7a5c1cd50738a20c9ef8f452636505bb7e7f89e5ad8201",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "keeper",
+              "active": "true",
+              "box": [
+                64,
+                112.8,
+                543.9,
+                543.9
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "false",
+              "box": [
+                710.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              247.4,
+              498,
+              79.7
+            ],
+            [
+              391,
+              340.2,
+              498,
+              79.7
+            ],
+            [
+              391,
+              433,
+              498,
+              79.7
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-mountain.jpg",
+          "sha256": "1e283b6b4a97be6ff656932bbacde99d8a07ce22a0673625ec1fa934d6cdc87f",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-book.jpg",
+          "sha256": "ccf80238706f9897185b16ec8fc93edfdb85af23f9a600a5522a1c8ebbf7bf61",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-replay.jpg",
+          "sha256": "f25afabb44e84e0abdfa8d422ada5de6d9a6c1f034beb8210f805c621f7986fc",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "typing",
+          "portraits": [],
+          "line": [
+            152.8,
+            686.3,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-boat.jpg",
+          "sha256": "1e8eceb0c099fcf953a206a89463dc3addd26a06c96b83f5d1d5831a951c92ed",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                197.7,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-history.jpg",
+          "sha256": "4e0b89dc3616cfd968d2183b571962850d737336d466af8b5250b8b0cd9529b5",
+          "focus": "BODY",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                197.7,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-night.jpg",
+          "sha256": "d797d2917122d07f368c3d69ef4532b79a6a08c89c59d8dfd23cb0ccb879ca43",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "3",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                70.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "true",
+              "box": [
+                672.1,
+                112.8,
+                543.9,
+                543.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-boat-answer.jpg",
+          "sha256": "de0a46c4bdaf580ce09a6502938546e57d7e4f1f50afb96819227afd2dc6f149",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "5",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                64,
+                112.8,
+                543.9,
+                543.9
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                710.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-choices.jpg",
+          "sha256": "a7269a6e2d5939504cfad4490c6871337e4a4dfb2bbf24aa06a5d9f3381cf350",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                70.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                710.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            686.3,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              200.6,
+              498,
+              79.7
+            ],
+            [
+              391,
+              293.4,
+              498,
+              102.7
+            ],
+            [
+              391,
+              409.2,
+              498,
+              102.7
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-sent.jpg",
+          "sha256": "e374611a1ae3ff18f463fe99d55f8cb3878825093c6ab6e18b75c9079e66a1ab",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "7",
+          "phase": "result",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                70.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            },
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                710.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            686.3,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-paper.jpg",
+          "sha256": "7d17f1f677cfacade19101c9fe40c62d36b8625e718dfd50e16bd1c24534e614",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "ferryman-guest",
+              "active": "true",
+              "box": [
+                523.4,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-paper-choices.jpg",
+          "sha256": "de69c4886b0d3c3782336e3c2ec1ab150d16c3831e14848e64f076c95b23de91",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "7",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "ferryman-guest",
+              "active": "false",
+              "box": [
+                708.8,
+                151.9,
+                498.9,
+                498.9
+              ],
+              "loaded": true
+            },
+            {
+              "id": "liu-tingchao",
+              "active": "false",
+              "box": [
+                70.6,
+                152,
+                498.8,
+                498.8
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            686.3,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              210.4,
+              498,
+              79.7
+            ],
+            [
+              391,
+              303.2,
+              498,
+              106.2
+            ],
+            [
+              391,
+              422.5,
+              498,
+              79.7
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-ending.jpg",
+          "sha256": "34e49b1d24291b182c1a154123e8e92c8c9b5c7697fa5ab4ba9a63268380446c",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "7",
+          "phase": "result",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-opening-lands.jpg",
+          "sha256": "5a12f116dda7dfdfbdea5f938db5acf3af50911ab43d8b1016c5d8d09c9f61cb",
+          "focus": "lands",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "满幅而非抽屉局部",
+          [
+            1280,
+            800,
+            1280,
+            800
+          ]
+        ],
+        [
+          "开卷未曾替玩家写下起心",
+          true
+        ],
+        [
+          "旅人开口，听者退后",
+          [
+            "traveler"
+          ]
+        ],
+        [
+          "守卷人答话，视线换边",
+          true
+        ],
+        [
+          "序章连续自动至起心耗时（毫秒）",
+          35356
+        ],
+        [
+          "三念同在，不急着替玩家选",
+          true
+        ],
+        [
+          "卷首真实存入，不发奖不换流派",
+          "sword"
+        ],
+        [
+          "退场焦点交给吐纳",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "吐纳与题记均跨刷新",
+          true
+        ],
+        [
+          "卷首先见本人题记",
+          "初世起心 · 为手中剑。山道窄，想走在旁人前头。"
+        ],
+        [
+          "重温不改先前题记",
+          true
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            1280,
+            800,
+            1280,
+            800
+          ]
+        ],
+        [
+          "文字未落，不催选择",
+          [
+            "0",
+            "typing",
+            "false"
+          ]
+        ],
+        [
+          "补全时不跳句",
+          "雨把鬼市赶散了。柳听潮挑开船篷，忽然拦了你一把。"
+        ],
+        [
+          "读到柳听潮第一句",
+          "慢着。那儿有人。"
+        ],
+        [
+          "不自动时停在眼前这一句",
+          true
+        ],
+        [
+          "回看只见已读两拍，无后文",
+          [
+            "雨把鬼市赶散了。柳听潮挑开船篷，忽然拦了你一把。",
+            "慢着。那儿有人。"
+          ]
+        ],
+        [
+          "在回看中暂停自动",
+          true
+        ],
+        [
+          "斗笠客开口，船家倾听",
+          true
+        ],
+        [
+          "半幕尚未见抉择",
+          true
+        ],
+        [
+          "柳听潮接话，斗笠客退后",
+          true
+        ],
+        [
+          "未辨宝或结怨的两签灰显，说明去向",
+          true
+        ],
+        [
+          "自动停在抉择，不代答",
+          true
+        ],
+        [
+          "第一封只记一次问船钱",
+          true
+        ],
+        [
+          "第二幕回到第一拍",
+          true
+        ],
+        [
+          "跳过并不替玩家撑船",
+          true
+        ],
+        [
+          "掌篙只生效一次",
+          true
+        ],
+        [
+          "坐船、吃茶这一条路读完",
+          true
+        ],
+        [
+          "收卷后焦点回到原书",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "整卷分支刷新无重领",
+          true
+        ],
+        [
+          "结局在山河纪可追溯",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/art/portraits/traveler.webp",
+        "/art/portraits/traveler.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/assets/night-ferry-BHH2HPMb.js",
+        "/favicon.svg",
+        "/art/summit/void.webp",
+        "/art/portraits/liu-tingchao.webp",
+        "/art/portraits/ferryman-guest.webp",
+        "/art/portraits/ferryman-guest.webp",
+        "/art/spirit/hall.webp",
+        "/art/portraits/liu-tingchao.webp",
+        "/art/hub-mountain.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css"
+      ],
+      "width": 1280,
+      "height": 800,
+      "autoMs": 35356,
+      "finished": "2026-12-16T00:46:24.655Z"
+    },
+    {
+      "name": "desktop-skip",
+      "started": "2026-12-16T00:46:24.704Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": true,
+      "actions": [
+        {
+          "action": "跳过序章",
+          "via": "Escape"
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "普通读者条件，空白网址自动开场",
+          true
+        ],
+        [
+          "跳过不强写愿望",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "跳过状态可复读",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:26.599Z"
+    },
+    {
+      "name": "phone-skip",
+      "started": "2026-12-16T00:46:25.358Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": true,
+      "actions": [
+        {
+          "action": "立即跳过",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "普通读者条件，空白网址自动开场",
+          true
+        ],
+        [
+          "跳过不强写愿望",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "跳过状态可复读",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:27.638Z"
+    },
+    {
+      "name": "desktop-old",
+      "started": "2026-12-16T00:46:26.716Z",
+      "touch": false,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "48db368a65df226e560dfcaf3acbc7177f49030ee619983e8098350dc22b305b",
+      "actions": [
+        {
+          "action": "旧档重翻长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "从卷首点重温",
+          "via": "click",
+          "hit": true,
+          "w": 111.16,
+          "h": 44,
+          "x": 970,
+          "y": 229,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "略过旧档序章",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "旧档虽未入门，不补题记",
+          true
+        ],
+        [
+          "旧档回看不写入起心",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:29.471Z"
+    },
+    {
+      "name": "phone-old",
+      "started": "2026-12-16T00:46:27.759Z",
+      "touch": true,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "28406aa723b93c5377bfea75432af329e9c56c14da72a9265e03548ac0dcc0d0",
+      "actions": [
+        {
+          "action": "旧档重翻长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "从卷首点重温",
+          "via": "tap",
+          "hit": true,
+          "w": 111.16,
+          "h": 44,
+          "x": 312,
+          "y": 383,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "略过旧档序章",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "旧档虽未入门，不补题记",
+          true
+        ],
+        [
+          "旧档回看不写入起心",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/keeper.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:30.500Z"
+    },
+    {
+      "name": "desktop-broken",
+      "started": "2026-12-16T00:46:29.567Z",
+      "touch": false,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "1161a37e1acfd26f09decf061a9854359e234215bba78e42e73262bc1fcf2d1d",
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "损坏存档保留原字节，停在原生修复入口",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/SaveModal-BnvpqH-P.js",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:30.676Z"
+    },
+    {
+      "name": "phone-broken",
+      "started": "2026-12-16T00:46:30.603Z",
+      "touch": true,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "1161a37e1acfd26f09decf061a9854359e234215bba78e42e73262bc1fcf2d1d",
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "损坏存档保留原字节，停在原生修复入口",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/SaveModal-BnvpqH-P.js",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:31.739Z"
+    },
+    {
+      "name": "desktop-automated",
+      "started": "2026-12-16T00:46:30.704Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "直接入山，没有杜撰题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:31.833Z"
+    },
+    {
+      "name": "phone-automated",
+      "started": "2026-12-16T00:46:31.763Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "直接入山，没有杜撰题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:32.921Z"
+    },
+    {
+      "name": "desktop-slow",
+      "started": "2026-12-16T00:46:31.861Z",
+      "touch": false,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "actions": [
+        {
+          "action": "序章较慢，先吐纳",
+          "via": "click",
+          "hit": true,
+          "w": 288,
+          "h": 252,
+          "x": 640,
+          "y": 352,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "开场文件迟到也不打断已开始修行的玩家",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "玩家实际吐纳，无题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:35.495Z"
+    },
+    {
+      "name": "phone-slow",
+      "started": "2026-12-16T00:46:32.942Z",
+      "touch": true,
+      "reduced": false,
+      "query": "?prologue=1",
+      "reader": false,
+      "actions": [
+        {
+          "action": "序章较慢，先吐纳",
+          "via": "tap",
+          "hit": true,
+          "w": 222.3,
+          "h": 194.5,
+          "x": 195,
+          "y": 380,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [],
+      "checks": [
+        [
+          "开场文件迟到也不打断已开始修行的玩家",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "玩家实际吐纳，无题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/OpeningPrologue-BeNDl5hH.js",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:36.636Z"
+    },
+    {
+      "name": "desktop-legacy",
+      "started": "2026-12-16T00:46:35.602Z",
+      "touch": false,
+      "reduced": true,
+      "query": "",
+      "reader": false,
+      "seed": "771a8e4605b7e143f7e1f84a5c6d99878539dee7c764e29473cd9f5ad89d0713",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "Enter",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "Enter",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 鹭渡来书",
+          "via": "click",
+          "hit": true,
+          "w": 190.44,
+          "h": 44,
+          "x": 946,
+          "y": 178,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 reed-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "click",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 900,
+          "y": 197,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "留灯",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读第二封",
+          "via": "click",
+          "hit": true,
+          "w": 202.77,
+          "h": 48.38,
+          "x": 531,
+          "y": 427,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "click",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 900,
+          "y": 244,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "收下青灵草",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-legacy-letter.jpg",
+          "sha256": "0883984593ea983748508e190e178907abce8dc77c0ee60e0e089be3d4f40fa2",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-legacy-memory.jpg",
+          "sha256": "5babfac3291e5faa222629eb98ac7cdd3cc4ac9ddbba4b6f27d4c920bc14a081",
+          "focus": "back",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "3",
+          "phase": "choosing",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              270,
+              498,
+              79.7
+            ],
+            [
+              391,
+              362.8,
+              498,
+              79.7
+            ]
+          ],
+          "archived": false
+        },
+        {
+          "file": "desktop-legacy-herbs.jpg",
+          "sha256": "36be28a77fda171e514e883d0103f7342533da8e45b5c3bbce45b7ef30761c47",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-legacy-end.jpg",
+          "sha256": "8e7b55e2ff612845a4a70cb6acc632118a04cc21aeb57a257f16abfe7999a71f",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "2",
+          "phase": "result",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            1280,
+            800,
+            1280,
+            800
+          ]
+        ],
+        [
+          "旧卷没有分镜 · 浅滩一盏灯",
+          1
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 3",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 浅滩一盏灯",
+          [
+            "东岸的渡口挪了三里。",
+            "入夜，芦苇里还亮着一盏灯。",
+            "我摇船过去，灯下没有人，只有一双湿透的草鞋。",
+            "你说，今夜这盏灯还留不留？"
+          ]
+        ],
+        [
+          "前文不缺字 · 浅滩一盏灯",
+          true
+        ],
+        [
+          "减动模式无持续动效",
+          []
+        ],
+        [
+          "v1 第一封只记留灯",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 竹篙上的水痕",
+          1
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 2",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 竹篙上的水痕",
+          [
+            "天快亮时，一个孩子凫水回来取鞋。",
+            "他在对岸采药，认得那盏灯，不认得新渡口。",
+            "说身上没带船钱，往我篙头绑了两株草。"
+          ]
+        ],
+        [
+          "前文不缺字 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "v1 留灯以后收下两株草",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "重进不重领旧卷草药",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/favicon.svg",
+        "/art/hub-mountain.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:41.033Z"
+    },
+    {
+      "name": "phone-legacy",
+      "started": "2026-12-16T00:46:36.751Z",
+      "touch": true,
+      "reduced": true,
+      "query": "",
+      "reader": false,
+      "seed": "c236e941873d0e73d08a28360e3aeb6e2b275913ac403550fdd97baa88b89be6",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 鹭渡来书",
+          "via": "tap",
+          "hit": true,
+          "w": 173.84,
+          "h": 44,
+          "x": 286,
+          "y": 263,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 reed-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 211,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "留灯",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读第二封",
+          "via": "tap",
+          "hit": true,
+          "w": 202.77,
+          "h": 48.38,
+          "x": 132,
+          "y": 582,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 256,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "收下青灵草",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-legacy-letter.jpg",
+          "sha256": "9dc6848023140badd13934fc339c58548dce44b4c86cddd00490376c45641f51",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-legacy-memory.jpg",
+          "sha256": "bc1acfdb6ef7635658e727673fc37b04a49f6b2bc5d004914f6896d208782577",
+          "focus": "back",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "3",
+          "phase": "choosing",
+          "portraits": [],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [
+            [
+              12,
+              474.5,
+              366,
+              71.8
+            ],
+            [
+              12,
+              553.9,
+              366,
+              71.8
+            ]
+          ],
+          "archived": false
+        },
+        {
+          "file": "phone-legacy-herbs.jpg",
+          "sha256": "e95f822e28b990f9c9e09a55b37c58a4bf8d553e1c43c49a39d2716f9da96390",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-legacy-end.jpg",
+          "sha256": "339d4b7c32535e780ad955a7a7feba3cd2ee1a1b36a30de2dea387b4b30bc29d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "2",
+          "phase": "result",
+          "portraits": [],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            390,
+            844,
+            390,
+            844
+          ]
+        ],
+        [
+          "旧卷没有分镜 · 浅滩一盏灯",
+          1
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 浅滩一盏灯 3",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 浅滩一盏灯",
+          [
+            "东岸的渡口挪了三里。",
+            "入夜，芦苇里还亮着一盏灯。",
+            "我摇船过去，灯下没有人，只有一双湿透的草鞋。",
+            "你说，今夜这盏灯还留不留？"
+          ]
+        ],
+        [
+          "前文不缺字 · 浅滩一盏灯",
+          true
+        ],
+        [
+          "减动模式无持续动效",
+          []
+        ],
+        [
+          "v1 第一封只记留灯",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 竹篙上的水痕",
+          1
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 2",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 竹篙上的水痕",
+          [
+            "天快亮时，一个孩子凫水回来取鞋。",
+            "他在对岸采药，认得那盏灯，不认得新渡口。",
+            "说身上没带船钱，往我篙头绑了两株草。"
+          ]
+        ],
+        [
+          "前文不缺字 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "v1 留灯以后收下两株草",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "重进不重领旧卷草药",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/favicon.svg",
+        "/art/hub-mountain.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:42.215Z"
+    },
+    {
+      "name": "desktop-continued",
+      "started": "2026-12-16T00:46:41.140Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "578f1878742d8d4fa12912776dcfd39400870f657846f6c4d0d584c2c3e6d76e",
+      "actions": [
+        {
+          "action": "从飞鸿入口拆信",
+          "via": "click",
+          "hit": true,
+          "w": 52.89,
+          "h": 44,
+          "x": 1169,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "第二封旧信",
+          "via": "click",
+          "hit": true,
+          "w": 606,
+          "h": 121.19,
+          "x": 640,
+          "y": 386,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "跳过旧信演出",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到灯下",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1188,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "再读此信",
+          "via": "click",
+          "hit": true,
+          "w": 606,
+          "h": 121.19,
+          "x": 640,
+          "y": 386,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "click",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 900,
+          "y": 244,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "收下青灵草",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-continued-herbs.jpg",
+          "sha256": "1d0db8d1abbcb5be6f9ba3c55084c656f9ba1e42c886fe9fb394846e67cff03a",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-continued-end.jpg",
+          "sha256": "bdb85c74e0cd15e8d420bb8001ef67a462dccdfa78d423f40dc0030e2aa49cce",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "2",
+          "phase": "result",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "接续基线写好的未完 v1",
+          true
+        ],
+        [
+          "非减动模式旧卷也逐字浮现",
+          [
+            "0",
+            "typing",
+            "false"
+          ]
+        ],
+        [
+          "旧信略过不赠药",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 竹篙上的水痕",
+          1
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 2",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 竹篙上的水痕",
+          [
+            "天快亮时，一个孩子凫水回来取鞋。",
+            "他在对岸采药，认得那盏灯，不认得新渡口。",
+            "说身上没带船钱，往我篙头绑了两株草。"
+          ]
+        ],
+        [
+          "前文不缺字 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "v1 留灯以后收下两株草",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "重进不重领旧卷草药",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/StoryHub-sKTSlXY7.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/StoryCues-Cwet_dHj.js",
+        "/assets/StoryGifts-C4W55wZ3.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp",
+        "/art/hub-mountain.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:51.647Z"
+    },
+    {
+      "name": "phone-continued",
+      "started": "2026-12-16T00:46:42.350Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "b520f9ebcf014f0eb659ff6bc135190a0c5ace2620706e272649dc6f66afcd74",
+      "actions": [
+        {
+          "action": "从飞鸿入口拆信",
+          "via": "tap",
+          "hit": true,
+          "w": 44.5,
+          "h": 44,
+          "x": 302,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "第二封旧信",
+          "via": "tap",
+          "hit": true,
+          "w": 388,
+          "h": 98,
+          "x": 195,
+          "y": 688,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "跳过旧信演出",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到灯下",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 347,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "再读此信",
+          "via": "tap",
+          "hit": true,
+          "w": 388,
+          "h": 98,
+          "x": 195,
+          "y": 688,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 256,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "收下青灵草",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-continued-herbs.jpg",
+          "sha256": "f03741c93ae75dbdbb889355bb8428f4e8c26b95de7843dfe612ef6b08a41634",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-continued-end.jpg",
+          "sha256": "5203156c3c55952a41ac000e3023790676cc7781ad6cb63640fc953b972513a7",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "2",
+          "phase": "result",
+          "portraits": [],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "接续基线写好的未完 v1",
+          true
+        ],
+        [
+          "非减动模式旧卷也逐字浮现",
+          [
+            "0",
+            "typing",
+            "false"
+          ]
+        ],
+        [
+          "旧信略过不赠药",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 竹篙上的水痕",
+          1
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 竹篙上的水痕 2",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 竹篙上的水痕",
+          [
+            "天快亮时，一个孩子凫水回来取鞋。",
+            "他在对岸采药，认得那盏灯，不认得新渡口。",
+            "说身上没带船钱，往我篙头绑了两株草。"
+          ]
+        ],
+        [
+          "前文不缺字 · 竹篙上的水痕",
+          true
+        ],
+        [
+          "v1 留灯以后收下两株草",
+          [
+            4,
+            6
+          ]
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "重进不重领旧卷草药",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/StoryHub-sKTSlXY7.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/StoryCues-Cwet_dHj.js",
+        "/assets/StoryGifts-C4W55wZ3.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp",
+        "/art/hub-mountain.webp",
+        "/favicon.svg",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:52.745Z"
+    },
+    {
+      "name": "desktop-old-v2",
+      "started": "2026-12-16T00:46:51.759Z",
+      "touch": false,
+      "reduced": true,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "7ab11e79d9c186157e72d925962b4ebf13cc45cf20e5e7e2b348305d001a4d2a",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "重读旧藏夜渡",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 374,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "click",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 900,
+          "y": 105,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "先不回信",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1188,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-old-v2-letter.jpg",
+          "sha256": "9f98e7c8c2af24974cab87e9371297bd184d23b2e2278622a2ca9e7c58e51931",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-old-v2-memory.jpg",
+          "sha256": "cfeb7e75b0db64911e9b2a03a04e2b6bae41fe9fd2baa57d7a93ec3bfd649c23",
+          "focus": "back",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "5",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              200.6,
+              498,
+              79.7
+            ],
+            [
+              391,
+              293.4,
+              498,
+              102.7
+            ],
+            [
+              391,
+              409.2,
+              498,
+              102.7
+            ]
+          ],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "旧 v2 夜渡卷保留原貌",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 十张船票",
+          2
+        ],
+        [
+          "读完之前不出签 · 十张船票 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 3",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 4",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 5",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 十张船票",
+          [
+            "雨脚密，鬼市散得早。",
+            "柳听潮掀开船篷，十个空座，座上各压着一张船票。",
+            "「一人包了我的船，偏不许我渡人。",
+            "你说，这叫什么买卖？」",
+            "船尾那顶斗笠动了动。",
+            "有人把灯捻亮了一分。"
+          ]
+        ],
+        [
+          "前文不缺字 · 十张船票",
+          true
+        ],
+        [
+          "旧 v2 收卷无进度或格式变化",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/art/summit/void.webp",
+        "/art/portraits/liu-tingchao.webp",
+        "/favicon.svg"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:46:54.929Z"
+    },
+    {
+      "name": "phone-old-v2",
+      "started": "2026-12-16T00:46:52.852Z",
+      "touch": true,
+      "reduced": true,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "95ca1eae2ec08c15df41c4887091f9669532e70ec8047b3bc699c127903adec5",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "重读旧藏夜渡",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 450,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 122,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "先不回信",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 347,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-old-v2-letter.jpg",
+          "sha256": "cf06f632ef63b47d7b14876a6864ad63102ba3a7736d32f3b774f7c80380952d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-old-v2-memory.jpg",
+          "sha256": "b099ab8b4c3db039961721df949e05dbfcefb15f76587d8b3b4a900fee0364bf",
+          "focus": "back",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "5",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "liu-tingchao",
+              "active": "true",
+              "box": [
+                46.8,
+                132.1,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [
+            [
+              12,
+              350.5,
+              366,
+              71.8
+            ],
+            [
+              12,
+              430,
+              366,
+              94
+            ],
+            [
+              12,
+              531.7,
+              366,
+              94
+            ]
+          ],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "旧 v2 夜渡卷保留原貌",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 十张船票",
+          2
+        ],
+        [
+          "读完之前不出签 · 十张船票 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 3",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 4",
+          true
+        ],
+        [
+          "读完之前不出签 · 十张船票 5",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 十张船票",
+          [
+            "雨脚密，鬼市散得早。",
+            "柳听潮掀开船篷，十个空座，座上各压着一张船票。",
+            "「一人包了我的船，偏不许我渡人。",
+            "你说，这叫什么买卖？」",
+            "船尾那顶斗笠动了动。",
+            "有人把灯捻亮了一分。"
+          ]
+        ],
+        [
+          "前文不缺字 · 十张船票",
+          true
+        ],
+        [
+          "旧 v2 收卷无进度或格式变化",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/art/summit/void.webp",
+        "/art/portraits/liu-tingchao.webp",
+        "/favicon.svg"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:46:56.331Z"
+    },
+    {
+      "name": "desktop-pupil",
+      "started": "2026-12-16T00:46:55.025Z",
+      "touch": false,
+      "reduced": true,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "55283d8c267f40c96518992dff82ef542dc3bb9f03bf63e97b952b1dadf6e132",
+      "actions": [
+        {
+          "action": "山门飞鸿",
+          "via": "click",
+          "hit": true,
+          "w": 52.89,
+          "h": 44,
+          "x": 1169,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "见清玄",
+          "via": "click",
+          "hit": true,
+          "w": 554.81,
+          "h": 83.38,
+          "x": 640,
+          "y": 404,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "先问",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "听来意",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "略至相问",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "收为亲传",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 334,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "传技",
+          "via": "click",
+          "hit": true,
+          "w": 166.22,
+          "h": 44,
+          "x": 446,
+          "y": 604,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "青云御剑诀",
+          "via": "click",
+          "hit": true,
+          "w": 554.81,
+          "h": 73.5,
+          "x": 640,
+          "y": 478,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "传授",
+          "via": "click",
+          "hit": true,
+          "w": 160,
+          "h": 44,
+          "x": 640,
+          "y": 596,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "拆信",
+          "via": "click",
+          "hit": true,
+          "w": 554.81,
+          "h": 73.5,
+          "x": 640,
+          "y": 496,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "看她的难处",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "试一月",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 287,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读回信",
+          "via": "click",
+          "hit": true,
+          "w": 554.81,
+          "h": 73.5,
+          "x": 640,
+          "y": 496,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "展信",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-pupil-guest.jpg",
+          "sha256": "b613f840cc24507095e75c1c644dbe6f9a543740327aafbaf87737d07d107dbe",
+          "focus": "advance",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "2",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "desktop-pupil-letter.jpg",
+          "sha256": "5348b0c299c858665dd5aee23ac75a434cb241dd800572aa09a74ec8813c2604",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-pupil-counsel.jpg",
+          "sha256": "564bf98740c2a0e38ae504f74907efbd7063f11a1389de0e1c31ade20289e8e5",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "4",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [
+            [
+              391,
+              247.4,
+              498,
+              79.7
+            ],
+            [
+              391,
+              340.2,
+              498,
+              79.7
+            ],
+            [
+              391,
+              433,
+              498,
+              79.7
+            ]
+          ],
+          "archived": false
+        },
+        {
+          "file": "desktop-pupil-reply.jpg",
+          "sha256": "7f0aba55cc7136de5416658a39a34d34763a8cdd4cc598316b3a68749134521b",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            1280,
+            800,
+            1280,
+            800
+          ]
+        ],
+        [
+          "尚未听清来意，不急着收徒",
+          true
+        ],
+        [
+          "略过拜师演出并未收徒",
+          true
+        ],
+        [
+          "亲传信读出真正所授之技",
+          true
+        ],
+        [
+          "传技后真有来信，亲传抉择不挤占客卷",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "回书刷新仍为天地元年已读",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-DBbIwoXU.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp",
+        "/assets/StoryHub-sKTSlXY7.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/StoryCues-Cwet_dHj.js",
+        "/assets/StoryGifts-C4W55wZ3.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/qingxuan.webp",
+        "/art/portraits/asheng.webp",
+        "/art/portraits/zhiyao.webp",
+        "/art/hub-mountain.webp",
+        "/favicon.svg",
+        "/art/spirit/hall.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-DBbIwoXU.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:47:00.787Z"
+    },
+    {
+      "name": "phone-pupil",
+      "started": "2026-12-16T00:46:56.516Z",
+      "touch": true,
+      "reduced": true,
+      "query": "?prologue=1",
+      "reader": false,
+      "seed": "e151ba1223c26fd9aa4b0fb0adc6bd4d33e6ea701694a63860a8c837d85bf609",
+      "actions": [
+        {
+          "action": "山门飞鸿",
+          "via": "tap",
+          "hit": true,
+          "w": 44.5,
+          "h": 44,
+          "x": 302,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "见清玄",
+          "via": "tap",
+          "hit": true,
+          "w": 356.81,
+          "h": 78.38,
+          "x": 195,
+          "y": 577,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "先问",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "听来意",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "略至相问",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "收为亲传",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "传技",
+          "via": "tap",
+          "hit": true,
+          "w": 100.22,
+          "h": 44,
+          "x": 67,
+          "y": 805,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "青云御剑诀",
+          "via": "tap",
+          "hit": true,
+          "w": 356.81,
+          "h": 73.5,
+          "x": 195,
+          "y": 790,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "传授",
+          "via": "tap",
+          "hit": true,
+          "w": 160,
+          "h": 44,
+          "x": 195,
+          "y": 786,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "拆信",
+          "via": "tap",
+          "hit": true,
+          "w": 356.81,
+          "h": 73.5,
+          "x": 195,
+          "y": 656,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "看她的难处",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "试一月",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 431,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读回信",
+          "via": "tap",
+          "hit": true,
+          "w": 356.81,
+          "h": 73.5,
+          "x": 195,
+          "y": 656,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "展信",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-pupil-guest.jpg",
+          "sha256": "60e5f5f0124f0fe66dcb187187aad419352c98e12109e9bc791712abf6af84cb",
+          "focus": "advance",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "2",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-pupil-letter.jpg",
+          "sha256": "55f20f7b622401b9812e50fca4dae90bd2e904021d0ee9fce4b4769758bb2b29",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-pupil-counsel.jpg",
+          "sha256": "5bd0ee638585df4c9e541ec8327657520d237d73bc55352cf324418f27bdbe68",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "4",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                46.8,
+                132.1,
+                296.4,
+                296.4
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [
+            [
+              12,
+              395,
+              366,
+              71.8
+            ],
+            [
+              12,
+              474.5,
+              366,
+              71.8
+            ],
+            [
+              12,
+              553.9,
+              366,
+              71.8
+            ]
+          ],
+          "archived": false
+        },
+        {
+          "file": "phone-pupil-reply.jpg",
+          "sha256": "6318c528ac1a042fe5e70d4cd1bbb538cc10073dfe274e26a36c114692521655",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "qingxuan",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "满幅而非抽屉局部",
+          [
+            390,
+            844,
+            390,
+            844
+          ]
+        ],
+        [
+          "尚未听清来意，不急着收徒",
+          true
+        ],
+        [
+          "略过拜师演出并未收徒",
+          true
+        ],
+        [
+          "亲传信读出真正所授之技",
+          true
+        ],
+        [
+          "传技后真有来信，亲传抉择不挤占客卷",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "回书刷新仍为天地元年已读",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-DBbIwoXU.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp",
+        "/assets/StoryHub-sKTSlXY7.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/StoryCues-Cwet_dHj.js",
+        "/assets/StoryGifts-C4W55wZ3.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp",
+        "/art/portraits/qingxuan.webp",
+        "/art/portraits/asheng.webp",
+        "/art/portraits/zhiyao.webp",
+        "/art/hub-mountain.webp",
+        "/favicon.svg",
+        "/art/spirit/hall.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-DBbIwoXU.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:47:02.604Z"
+    },
+    {
+      "name": "desktop-optout",
+      "started": "2026-12-16T00:47:00.839Z",
+      "touch": false,
+      "reduced": false,
+      "query": "?skipPrologue=1",
+      "reader": true,
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "直接入山，没有杜撰题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:47:02.024Z"
+    },
+    {
+      "name": "desktop-gallery",
+      "started": "2026-12-16T00:47:02.248Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "2cd823eb17f0873c2f9ad310d5ea78cedd440f3c4aea10aa8afdf84d78b064aa",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 pine-furnace",
+          "via": "click",
+          "hit": true,
+          "w": 258.39,
+          "h": 240.75,
+          "x": 640,
+          "y": 423,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 pine-furnace",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "听见 lu-qinghe",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳至抉择",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "落下 paper",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 298,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1188,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "翻开 second-lamp",
+          "via": "click",
+          "hit": true,
+          "w": 367.22,
+          "h": 94.06,
+          "x": 857,
+          "y": 452,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 second-lamp",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "跳至抉择",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "落下 finger",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1188,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-gallery-pine-furnace.jpg",
+          "sha256": "916cd055d81282724260568b7182666b14e8d1b00f7337a03e055a80671bc071",
+          "focus": "advance",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "lu-qinghe",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "desktop-gallery-second-lamp.jpg",
+          "sha256": "90f476b86c068ed3a3ff95e1c2800cfe7ecc434113e8d47d62be442586601438",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                360.6,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "馆藏对白与题名 pine-furnace",
+          true
+        ],
+        [
+          "馆藏动作只生效一次 pine-furnace",
+          true
+        ],
+        [
+          "馆藏对白与题名 second-lamp",
+          true
+        ],
+        [
+          "馆藏动作只生效一次 second-lamp",
+          true
+        ],
+        [
+          "转场后未残留剧场",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/pine-furnace-B-973U2x.js",
+        "/favicon.svg",
+        "/art/scene-alchemy.webp",
+        "/art/spirit/ding.webp",
+        "/art/portraits/lu-qinghe.webp",
+        "/assets/second-lamp-CiJUICEY.js",
+        "/art/scene-market.webp",
+        "/art/portraits/xiaoman.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:47:12.922Z"
+    },
+    {
+      "name": "phone-optout",
+      "started": "2026-12-16T00:47:02.658Z",
+      "touch": true,
+      "reduced": false,
+      "query": "?skipPrologue=1",
+      "reader": true,
+      "actions": [],
+      "screens": [],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "直接入山，没有杜撰题记",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:47:03.787Z"
+    },
+    {
+      "name": "phone-gallery",
+      "started": "2026-12-16T00:47:03.912Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "4c9c91967f01164743b6a67f62fa2e499a7aaab573f5cb2ae7d08381ed8b036e",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 pine-furnace",
+          "via": "tap",
+          "hit": true,
+          "w": 356,
+          "h": 106,
+          "x": 195,
+          "y": 548,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 pine-furnace",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "听见 lu-qinghe",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "跳至抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "落下 paper",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 488,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 347,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "翻开 second-lamp",
+          "via": "tap",
+          "hit": true,
+          "w": 356,
+          "h": 94.06,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 second-lamp",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "跳至抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "落下 finger",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 347,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-gallery-pine-furnace.jpg",
+          "sha256": "abcdbbffb46bf3921be39ae4299e0ea6d46be3226f032a2d52e5fdcbd9c55691",
+          "focus": "advance",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "1",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "lu-qinghe",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            710.5,
+            350,
+            68.1
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-gallery-second-lamp.jpg",
+          "sha256": "29e625ec48e53c17f831013aaab7fd36e70082bec32b5d183ad4353de11390dc",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                -32.9,
+                167.7,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "馆藏对白与题名 pine-furnace",
+          true
+        ],
+        [
+          "馆藏动作只生效一次 pine-furnace",
+          true
+        ],
+        [
+          "馆藏对白与题名 second-lamp",
+          true
+        ],
+        [
+          "馆藏动作只生效一次 second-lamp",
+          true
+        ],
+        [
+          "转场后未残留剧场",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/assets/pine-furnace-B-973U2x.js",
+        "/favicon.svg",
+        "/art/scene-alchemy.webp",
+        "/art/spirit/ding.webp",
+        "/art/portraits/lu-qinghe.webp",
+        "/assets/second-lamp-CiJUICEY.js",
+        "/art/scene-market.webp",
+        "/art/portraits/xiaoman.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:47:14.584Z"
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "issues": [],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-16T00:47:14.610Z",
+  "stats": {
+    "contexts": 24,
+    "checks": 208,
+    "actions": 196,
+    "controls": 186,
+    "centerHits": 186,
+    "theatreControls": 114,
+    "theatreMinimum": [
+      50.69,
+      44
+    ],
+    "frames": 64,
+    "archived": 18
+  }
+}

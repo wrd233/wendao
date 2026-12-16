@@ -9,6 +9,7 @@ import { SWORD_SPIRITS } from '../../data/swordDao';
 import type { GameState, LifeDoctrine, ReincarnationEntry } from '../../types/game';
 import { towerRegion } from '../towerFusion';
 import { readLives } from './lives';
+import { firstLine } from './livesPrologue';
 import { tiandaoEntries, tiandaoFriends } from './tiandaoProtocol';
 import type { Echo, Keepsake, LifeLeaf, Student } from './livesTypes';
 
@@ -19,6 +20,8 @@ export interface Biography {
   title: string;
   period: string;
   paragraphs: string[];
+  /** The reader's inscription occupies paragraph zero, including on the seal. */
+  hasMotive?: true;
   postscript?: string;
 }
 
@@ -251,6 +254,13 @@ export function openBook(s: GameState) {
   const echoes = lives.echoes.map(e => ({
     ...e, learned: s.lives?.visits[e.id]?.learned, learnedLife: s.lives?.visits[e.id]?.learnedLife,
   }));
-  return writeBook({ ...lives, echoes, old: s.reincarnationChronicle,
+  const book = writeBook({ ...lives, echoes, old: s.reincarnationChronicle,
     stories: tiandaoEntries(s), contacts: tiandaoFriends(s) });
+  const note = firstLine(s.lives?.prologue);
+  const first = book.pages.find(leaf => leaf.life === 1);
+  if (note && first) {
+    first.paragraphs.unshift(note);
+    first.hasMotive = true;
+  }
+  return book;
 }

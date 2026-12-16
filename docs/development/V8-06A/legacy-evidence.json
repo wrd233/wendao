@@ -1,0 +1,49 @@
+{
+  "reports": [
+    {
+      "file": "docs/development/V8-04/samples/reed-letter.json",
+      "version": 1,
+      "pass": 80,
+      "fail": 1223,
+      "beats": 7
+    },
+    {
+      "file": "docs/development/V8-05A/support/inkstone.json",
+      "version": 2,
+      "pass": 60,
+      "fail": 1180,
+      "beats": 8
+    },
+    {
+      "file": "docs/development/V8-05A/support/oath.json",
+      "version": 2,
+      "pass": 53,
+      "fail": 1061,
+      "beats": 9
+    },
+    {
+      "file": "src/data/tiandaoArcs/night-ferry.json",
+      "version": 2,
+      "pass": 206,
+      "fail": 3953,
+      "beats": 35
+    },
+    {
+      "file": "src/data/tiandaoArcs/pine-furnace.json",
+      "version": 2,
+      "pass": 184,
+      "fail": 3303,
+      "beats": 32
+    },
+    {
+      "file": "src/data/tiandaoArcs/second-lamp.json",
+      "version": 2,
+      "pass": 204,
+      "fail": 3661,
+      "beats": 35
+    }
+  ],
+  "pass": 787,
+  "fail": 14381,
+  "mismatch": 0
+}

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { type AlbumEntry, type Biography, openBook } from '../../engine/chronicle/biography';
 import { lifeLabel, yearLabel } from '../../engine/chronicle/chronology';
 import { worldYear } from '../../engine/chronicle/livesClock';
@@ -7,6 +7,12 @@ import { InkDialog } from '../modals/InkDialog';
 import { paintFerry, paintSeal } from './ChroniclePainting';
 import { saveLocal, TiandaoCabinet, type CabinetHandle } from './TiandaoCabinet';
 import './chronicle.css';
+import type { OpeningProps } from './OpeningPrologue';
+import './OpeningPrologueBook.css';
+
+const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() => import('./OpeningPrologue').catch(() => ({
+  default: () => <span role="alert">山雪未散，重入仙山再看。</span>,
+})));
 
 const tabs = { bio: '本世小传', people: '故人谱', objects: '传世物', lands: '山河纪' } as const;
 type Tab = keyof typeof tabs;
@@ -44,11 +50,25 @@ function Ferry({ leaf }: { leaf: Biography }) {
 }
 
 function Portrait({ leaf }: { leaf: Biography }) {
+  const [listening, revisit] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const returnToBook = useCallback(() => {
+    revisit(false);
+    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+  }, []);
   return <article className="cs-portrait" data-book-life={leaf.life}>
     <Ferry leaf={leaf} />
     <div className="cs-essay" data-local-scroll tabIndex={0}>
-      <header><h3>{leaf.label}</h3><span>{leaf.period}</span></header>
-      {leaf.paragraphs.map((p, index) => <p key={index}>{p}</p>)}
+      <header>
+        <h3>{leaf.label}</h3><span>{leaf.period}</span>
+        <button className="cs-revisit" type="button" ref={trigger} data-book="opening"
+          aria-label="重温初入" onClick={() => revisit(true)}>重温初入</button>
+        {listening && <Suspense fallback={<span role="status">挑灯中…</span>}>
+          <OpeningPrologue replay onClose={returnToBook} />
+        </Suspense>}
+      </header>
+      {leaf.paragraphs.map((p, index) =>
+        <p key={index} data-book={leaf.hasMotive && index === 0 ? 'motive' : undefined}>{p}</p>)}
       {leaf.postscript && <aside>{leaf.postscript}</aside>}
     </div>
   </article>;

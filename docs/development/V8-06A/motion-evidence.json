@@ -1,0 +1,44 @@
+{
+  "browser": "159.0.8154.59",
+  "rows": [
+    {
+      "name": "desktop",
+      "width": 1280,
+      "height": 800,
+      "scale": 1,
+      "cpuThrottle": 4,
+      "frames": 180,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "over33": 0,
+      "runningAnimations": 42,
+      "backdrop": 0
+    },
+    {
+      "name": "phone",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "cpuThrottle": 4,
+      "frames": 180,
+      "medianMs": 16.7,
+      "p95Ms": 16.7,
+      "over33": 0,
+      "runningAnimations": 42,
+      "backdrop": 0
+    },
+    {
+      "name": "phone-reduced",
+      "width": 390,
+      "height": 844,
+      "scale": 2,
+      "cpuThrottle": 4,
+      "frames": 180,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "over33": 0,
+      "runningAnimations": 0,
+      "backdrop": 0
+    }
+  ]
+}

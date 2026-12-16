@@ -13,8 +13,9 @@ import {
 import { currentLetter, gate, letterState, mark } from './tiandaoLens';
 import {
   parseTiandao, readPack, type TiandaoArcPack, type TiandaoChallenge, type TiandaoChoice,
-  type TiandaoMood, type TiandaoScene, type TiandaoWhen,
+  type TiandaoBeat, type TiandaoMood, type TiandaoScene, type TiandaoWhen,
 } from './tiandaoSchema';
+import { sceneBeats, splitTiandaoBeats } from './tiandaoBeats';
 import { folded, originalId, readable, verified } from './tiandaoGuard';
 
 export type * from './tiandaoSchema';
@@ -27,6 +28,7 @@ export interface TiandaoLetter {
   title: string;
   from: string;
   body: string;
+  beats: TiandaoBeat[];
   studentId?: string;
   volumeId?: string;
   volumeTitle?: string;
@@ -225,6 +227,7 @@ function invitation(s: GameState, c: TiandaoChoice, volume: Volume) {
 export function pendingTiandao(s: GameState, studentId?: string, volumeId?: string): TiandaoLetter | null {
   for (const { token, scene, pupil, volume } of playable(s, studentId, volumeId)) return {
     token, title: scene.title, from: pupil ? scene.from : (volume.builtin ? '' : '客札·') + scene.from,
+    beats: pupil ? splitTiandaoBeats(scene.body, scene.from, pupil.persona) : sceneBeats(scene),
     body: scene.body, studentId: pupil?.id, mood: scene.mood, ordinal: volume.path.length + 1,
     ...(pupil ? {} : { volumeId: volume.pack.id, volumeTitle: volume.pack.title }),
     choices: scene.choices.map(c => invitation(s, c, volume)),

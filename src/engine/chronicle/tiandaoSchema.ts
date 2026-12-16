@@ -11,6 +11,24 @@ export const MOODS = ['mist', 'lantern', 'rain', 'snow', 'blade', 'incense'] as 
 export const MERCHANTS = ['herbalist', 'taoist', 'swordsman', 'smith'] as const;
 export const FOES = ['横刀客', '白鹭庵主', '鹤衣童子', '北岸钱九'] as const;
 export const ORIGINALS = ['night-ferry', 'pine-furnace', 'second-lamp'] as const;
+// v2.1 is an additive authoring profile of v2, not a new save version.
+// Only stage directions live here. No asset paths, code or choice authority.
+export const PORTRAITS = [
+  'keeper', 'liu-tingchao', 'lu-qinghe', 'lu-qingsong', 'lantern-keeper', 'ferryman-guest',
+  'qingxuan', 'asheng', 'zhiyao', 'traveler', 'xiaoman', 'yunxiu',
+] as const;
+export const EXPRESSIONS = ['still', 'lowered', 'smile', 'sword', 'lamp'] as const;
+export type TiandaoPortrait = typeof PORTRAITS[number];
+export type TiandaoExpression = typeof EXPRESSIONS[number];
+export interface TiandaoBeat {
+  text: string;
+  speaker?: string;
+  portrait?: TiandaoPortrait;
+  side?: 'left' | 'right' | 'center';
+  mood?: TiandaoExpression;
+  /** Extra rest after this line, in milliseconds. Never blocks manual input. */
+  pause?: number;
+}
 export type TiandaoMood = typeof MOODS[number];
 export type TiandaoMerchant = typeof MERCHANTS[number];
 export type TiandaoFoe = typeof FOES[number];
@@ -60,6 +78,7 @@ export interface TiandaoScene {
   title: string;
   from: string;
   body: string;
+  beats?: TiandaoBeat[];
   when?: TiandaoWhen;
   mood?: TiandaoMood;
   choices: TiandaoChoice[];
@@ -111,6 +130,37 @@ function prose(v2: boolean, value: string, path: string, max: number, lines = 1)
   const joined = normalized.replace(/\s/g, '');
   check(!link.test(joined), path, '不可夹带地址或外链');
   check(!reserved.test(normalized) && !reserved.test(joined), path, '请将行话改作卷中人的话');
+}
+
+// Extra diction checks only for the added lines. Never invalidate a v2
+// manuscript that was legal before it could contain stage directions.
+const stageJargon = /代码|前端|后端|状态机|命令行|参数|回滚|回调|渲染|序列化|持久化|埋点|哈希|分包|帧率|键值|核算|应收款|应付款|财务|流水账|发票|凭证编号|\b(?:css|vite|node|canvas|react|dom|fps|javascript|tsconfig|utf-?8|commit|sha|webp)\b/iu;
+function line(value: string, path: string, max: number) {
+  prose(true, value, path, max);
+  const normalized = value.normalize('NFKC');
+  check(!stageJargon.test(normalized) && !stageJargon.test(normalized.replace(/\s/g, '')), path, '请用戏中人的口吻');
+}
+
+export function checkTiandaoBeats(input: unknown, path = '$.beats'): asserts input is TiandaoBeat[] {
+  const beats = input as TiandaoBeat[];
+  list(beats, path, 12);
+  for (const [i, beat] of beats.entries()) {
+    const p = path + '[' + i + ']';
+    shape(beat, p, 'text', 'speaker portrait side mood pause');
+    line(beat.text, p + '.text', 72);
+    if (Object.hasOwn(beat, 'speaker')) line(beat.speaker!, p + '.speaker', 10);
+    if (Object.hasOwn(beat, 'portrait')) {
+      check(PORTRAITS.includes(beat.portrait!), p + '.portrait', '无此画中人');
+      check(Object.hasOwn(beat, 'speaker'), p + '.speaker', '请为画中人署名');
+    }
+    if (Object.hasOwn(beat, 'side')) {
+      check(beat.portrait && ['left', 'right', 'center'].includes(beat.side!), p + '.side', '请为画中人选左、右或居中');
+    }
+    if (Object.hasOwn(beat, 'mood')) {
+      check(beat.portrait && EXPRESSIONS.includes(beat.mood!), p + '.mood', '无此神态或未选画中人');
+    }
+    if (Object.hasOwn(beat, 'pause')) uint(beat.pause!, p + '.pause', 3000, 0);
+  }
 }
 
 const bounds = { life: 9999, year: 999999, realm: 11, tower: 1000, afterLives: 99, afterYears: 9999 };
@@ -215,7 +265,7 @@ export function auditTiandao(input: unknown) {
   const ids = new Map<string, number>();
   for (const [i, scene] of pack.scenes.entries()) {
     const p = '$.scenes[' + i + ']';
-    shape(scene, p, 'id title from body choices', v2 ? 'when mood' : 'when');
+    shape(scene, p, 'id title from body choices', v2 ? 'when mood beats' : 'when');
     tag(scene.id, p + '.id');
     check(!ids.has(scene.id), p + '.id', '幕名重复');
     ids.set(scene.id, i);
@@ -232,6 +282,7 @@ export function auditTiandao(input: unknown) {
     prose(v2, scene.title, p + '.title', 18);
     prose(v2, scene.from, p + '.from', 10);
     prose(v2, scene.body, p + '.body', 300, 6);
+    if (Object.hasOwn(scene, 'beats')) checkTiandaoBeats(scene.beats, p + '.beats');
     if (Object.hasOwn(scene, 'mood')) check(MOODS.includes(scene.mood!), p + '.mood', '无此氛围');
     if (Object.hasOwn(scene, 'when')) checkWhen(scene.when!, p + '.when', i === 0, at.common, v2);
     list(scene.choices, p + '.choices', 3);

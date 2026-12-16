@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // Node 24. Consult the same generated rows as the game, without booting the game.
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { registerHooks } from 'node:module';
 import { parseArgs } from 'node:util';
+import { EXPRESSIONS, MOODS, PORTRAITS } from '../src/engine/chronicle/tiandaoSchema.ts';
+import { EXPRESSION_NAMES, PORTRAIT_NAMES, PORTRAIT_TITLES, SCENE_NAMES } from '../src/engine/chronicle/tiandaoBeats.ts';
 
 const src = new URL('../src/', import.meta.url);
 const data = new URL('data/', src);
@@ -48,6 +50,17 @@ const named = ({ id, name }) => ({ id, name });
 const names = map => Object.entries(map).map(([id, { name }]) => ({ id, name }));
 const section = (title, source, items) => ({ title, source: 'src/' + source, items });
 
+// Resolve only known ids from the grammar, never a path from a player or script.
+function portraitEntry(id) {
+  const file = new URL('../public/art/portraits/' + id + '.webp', import.meta.url);
+  const stat = lstatSync(file);
+  if (!stat.isFile() || stat.size > 60_000) throw new Error(id + ' 立绘须为不超过 60,000 字节的本地文件。');
+  const data = readFileSync(file);
+  if (data.toString('ascii', 0, 4) !== 'RIFF' || data.toString('ascii', 8, 12) !== 'WEBP' ||
+    data.readUInt32LE(4) !== data.length - 8) throw new Error(id + ' 的 WebP 文件头不完整。');
+  return { id, name: PORTRAIT_NAMES[id], title: PORTRAIT_TITLES[id], bytes: data.length };
+}
+
 async function catalog() {
   const d = await loadData();
   const atlas = roster('towerFusion', 'atlas');
@@ -59,6 +72,12 @@ async function catalog() {
     throw new Error('千层图谱不完整，请核对 src/engine/towerFusion.ts#atlas。');
   }
   return {
+    portraits: section('画中人 · 每拍的 portrait', 'engine/chronicle/tiandaoSchema.ts#PORTRAITS',
+      PORTRAITS.map(portraitEntry)),
+    expressions: section('人物神态 · 每拍的 mood', 'engine/chronicle/tiandaoSchema.ts#EXPRESSIONS',
+      EXPRESSIONS.map(id => ({ id, name: EXPRESSION_NAMES[id] }))),
+    atmospheres: section('全幕画景 · 每幕的 mood', 'engine/chronicle/tiandaoSchema.ts#MOODS',
+      MOODS.map(id => ({ id, name: SCENE_NAMES[id] }))),
     realms: section('境界', 'data/realms.ts#REALMS',
       d.REALMS.map(({ id, name, index, stageLabel }) => ({ id, name, index, stageLabel }))),
     immortalRanks: section('上界仙阶', 'data/heartDemon.ts#IMMORTAL_RANKS',
@@ -102,6 +121,7 @@ function describe(key, item, items) {
     case 'realms': return '境序 ' + item.index + ' · ' + item.stageLabel;
     case 'immortalRanks': return item.stage + ' · ' + item.guardian;
     case 'schools': return '最低境序 ' + item.minRealm;
+    case 'portraits': return item.title + ' · ' + item.bytes + ' 字节';
     case 'arenaMasters': return item.title;
     case 'towerDomains': return item.start + '–' + item.end + ' 层 · 域王 ' + item.king + ' · ' + item.creatures.join('、');
     case 'ghostLots': return '真、伪、残、奇：' + ['true', 'fake', 'flawed', 'legend'].map(k => item.reading[k]).join('、') +

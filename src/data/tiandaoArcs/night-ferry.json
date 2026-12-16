@@ -10,6 +10,57 @@
       "from": "柳听潮",
       "mood": "rain",
       "body": "雨脚密，鬼市散得早。柳听潮掀开船篷，十个空座，座上各压着一张船票。\n「一人包了我的船，偏不许我渡人。你说，这叫什么买卖？」\n船尾那顶斗笠动了动。有人把灯捻亮了一分。",
+      "beats": [
+        {
+          "text": "雨把鬼市赶散了。柳听潮挑开船篷，忽然拦了你一把。",
+          "pause": 200
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "still",
+          "text": "慢着。那儿有人。",
+          "pause": 380
+        },
+        {
+          "text": "篷里十个空座。每个座上，都端端正正压着一张船票。"
+        },
+        {
+          "speaker": "斗笠客",
+          "portrait": "ferryman-guest",
+          "side": "right",
+          "mood": "lowered",
+          "text": "劳驾，最里头那张，往左挪半寸。"
+        },
+        {
+          "speaker": "斗笠客",
+          "portrait": "ferryman-guest",
+          "side": "right",
+          "mood": "still",
+          "text": "那儿漏雨。",
+          "pause": 460
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "lowered",
+          "text": "他一个人包了我的船，十份船钱，一文不少。"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "smile",
+          "text": "偏有一条，今夜不许我渡人。你说，这叫什么买卖？",
+          "pause": 320
+        },
+        {
+          "text": "船尾那顶斗笠动了动。灯火亮了一分。",
+          "pause": 670
+        }
+      ],
       "choices": [
         {
           "id": "ask",
@@ -65,6 +116,53 @@
         "seed": "old-voice"
       },
       "body": "「那天我把价写好了。你一来，那张纸连拆也没拆。」\n斗笠下伸出一只手，把你让的那张船票按回长凳。\n「今夜换你在外头站一站。」\n雨又斜过来。那人往里挤了挤，给你腾出半尺干处。",
+      "beats": [
+        {
+          "speaker": "夜渡旧客",
+          "portrait": "ferryman-guest",
+          "side": "center",
+          "mood": "still",
+          "text": "别让了。那晚在鬼市，你可没这么客气。",
+          "pause": 420
+        },
+        {
+          "text": "斗笠底下伸出一只手，把你让来的那张票按回长凳。"
+        },
+        {
+          "speaker": "夜渡旧客",
+          "portrait": "ferryman-guest",
+          "side": "center",
+          "mood": "lowered",
+          "text": "那天的价，我写在纸上，折了两折。"
+        },
+        {
+          "speaker": "夜渡旧客",
+          "portrait": "ferryman-guest",
+          "side": "center",
+          "mood": "still",
+          "text": "你一来，那张纸连拆也没拆。",
+          "pause": 540
+        },
+        {
+          "speaker": "夜渡旧客",
+          "portrait": "ferryman-guest",
+          "side": "center",
+          "mood": "still",
+          "text": "今夜，换你在外头站一站。"
+        },
+        {
+          "text": "雨斜进篷来。那人往里挤了挤，给你腾出半尺干处。",
+          "pause": 630
+        },
+        {
+          "speaker": "夜渡旧客",
+          "portrait": "ferryman-guest",
+          "side": "center",
+          "mood": "lamp",
+          "text": "……纸还在。你听不听？",
+          "pause": 490
+        }
+      ],
       "choices": [
         {
           "id": "listen",
@@ -102,6 +200,56 @@
       "from": "包船客",
       "mood": "lantern",
       "body": "票背拼成一把旧伞，一瓣一个名字。\n「大水那年，柳听潮把我们十个捞上船。今夜凑了船钱，请他也坐一回。」\n柳听潮没松篙：「江心三股逆流，谁替我撑？」\n岸上，陆青松用剑鞘敲了三下石阶。",
+      "beats": [
+        {
+          "speaker": "包船客",
+          "portrait": "ferryman-guest",
+          "side": "right",
+          "mood": "lamp",
+          "text": "把票翻过来。十张都要，少一张就漏雨了。",
+          "pause": 250
+        },
+        {
+          "text": "票背一瓣挨一瓣，合成一把伞。十个名字，沿着伞边挤了一圈。"
+        },
+        {
+          "speaker": "包船客",
+          "portrait": "ferryman-guest",
+          "side": "right",
+          "mood": "lowered",
+          "text": "大水那年，我在江里抱着这把伞。老柳，还记得么？"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "smile",
+          "text": "记得。捞了十个人，就你一个，连伞也要救。"
+        },
+        {
+          "speaker": "包船客",
+          "portrait": "ferryman-guest",
+          "side": "right",
+          "mood": "smile",
+          "text": "我们十个凑了这趟船钱。老柳，今儿请你也坐一回。",
+          "pause": 600
+        },
+        {
+          "text": "柳听潮的手松了松，又握紧了篙。篷下，旧伞还挂在原处。"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "still",
+          "text": "江心三股逆流。让我坐下，谁替我撑？",
+          "pause": 280
+        },
+        {
+          "text": "笃。笃。笃。岸上，陆青松拿剑鞘敲了三下石阶。",
+          "pause": 540
+        }
+      ],
       "choices": [
         {
           "id": "row",
@@ -153,6 +301,57 @@
       "from": "柳听潮",
       "mood": "mist",
       "body": "左一点。再左一点。到了江心，他忽然没了声。\n对岸鬼市的檐下挂着一排鱼灯。搭船的孩子年年指给他看，他每回都说看见了。\n「原来鱼是倒着游的。」",
+      "beats": [
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "center",
+          "mood": "still",
+          "text": "往左。再左一点……哎，莫松手。"
+        },
+        {
+          "text": "你把篙往下一送，船头摆正了。他那双手还悬在你手边。",
+          "pause": 300
+        },
+        {
+          "text": "到了江心，篷里忽然没了声。"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "center",
+          "mood": "lamp",
+          "text": "你瞧对岸，檐底下。那一排鱼灯。",
+          "pause": 280
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "center",
+          "mood": "lowered",
+          "text": "每年都有娃娃扯着我看。我怕错了水路，头也不敢抬。"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "center",
+          "mood": "lowered",
+          "text": "嘴里还说，瞧见啦，瞧见啦。",
+          "pause": 640
+        },
+        {
+          "text": "船身一晃，满江的鱼尾巴都翘了起来。",
+          "pause": 470
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "center",
+          "mood": "smile",
+          "text": "原来鱼是倒着游的。",
+          "pause": 960
+        }
+      ],
       "choices": [
         {
           "id": "tea",
@@ -192,6 +391,49 @@
       "from": "陆青松",
       "mood": "blade",
       "body": "论道台上，陆青松认了输。下台来，拿剑鞘在积水里引了三道波纹。\n「江心这三股，你都过得去。且猜第四剑从哪儿来？」\n他转过剑鞘，递给柳听潮。倒影里又一道水纹，从岸边追了上来。",
+      "beats": [
+        {
+          "speaker": "陆青松",
+          "portrait": "lu-qingsong",
+          "side": "right",
+          "mood": "sword",
+          "text": "论道台上，我认输。下了台，倒还有一剑想讨教。"
+        },
+        {
+          "text": "陆青松拿剑鞘在积水里引了三道纹。柳听潮蹲下来，看他的袖口。",
+          "pause": 200
+        },
+        {
+          "speaker": "陆青松",
+          "portrait": "lu-qingsong",
+          "side": "right",
+          "mood": "smile",
+          "text": "江心这三股，你都过得去。且猜第四剑从哪儿来？",
+          "pause": 370
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "smile",
+          "text": "小剑客，袖子挽一挽。莫教人疑心是袖子滴的水。"
+        },
+        {
+          "text": "陆青松一笑，挽起双袖，把剑鞘掉了个头，递给柳听潮。"
+        },
+        {
+          "speaker": "柳听潮",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "lowered",
+          "text": "别盯着鞘尖。看它走过的路。",
+          "pause": 340
+        },
+        {
+          "text": "剑鞘贴着水面，走了一程。那第四道水纹，才从身后追上来。",
+          "pause": 770
+        }
+      ],
       "choices": [
         {
           "id": "return",
@@ -236,6 +478,47 @@
         "seed": "fare"
       },
       "body": "渡口换过几班人。檐下还垂着那副伞骨。伞柄里，旧约旁边添了一行小字。\n「你往后若来，替我坐一回。我试过了，两只手一闲，竟不知该往哪儿搁。」\n下面画了两只手，一只放在膝上，一只浸在江心。",
+      "beats": [
+        {
+          "speaker": "你",
+          "portrait": "traveler",
+          "side": "right",
+          "mood": "lowered",
+          "text": "这渡口的人，一个都不认得了。怎么倒认得檐下那副伞骨？"
+        },
+        {
+          "text": "你摸到伞柄上前世刻的船约。紧挨着它，又添了几行小字。",
+          "pause": 460
+        },
+        {
+          "speaker": "柳听潮·伞上字",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "still",
+          "text": "你往后若来，替我坐一回。",
+          "pause": 430
+        },
+        {
+          "speaker": "柳听潮·伞上字",
+          "portrait": "liu-tingchao",
+          "side": "left",
+          "mood": "smile",
+          "text": "我试过了。两只手一闲，竟不知该往哪儿搁。",
+          "pause": 650
+        },
+        {
+          "text": "底下画了两只手。一只放在膝上，一只浸在江心。",
+          "pause": 520
+        },
+        {
+          "text": "新船家掸净座上的雪，两手又拢回篙上。"
+        },
+        {
+          "speaker": "新船家",
+          "text": "上船吧。今儿这趟，您坐哪儿？",
+          "pause": 540
+        }
+      ],
       "choices": [
         {
           "id": "touch",

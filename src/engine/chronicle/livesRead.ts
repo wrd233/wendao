@@ -36,6 +36,7 @@ export function checkLives(s: GameState) {
   if (!row(book) || !nat(book.start, 1) || !natural(book.elapsed) ||
       !Array.isArray(book.history) || !row(book.visits) || !row(book.plan) ||
       !king(book.kingFloor) ||
+      (book.prologue !== undefined && !['sword', 'alchemy', 'travel', 'blank'].includes(book.prologue)) ||
       (book.inscribed !== undefined && (!Array.isArray(book.inscribed) || !book.inscribed.every(signed)))) return false;
   const year = worldYear(s);
   if (book.finds !== undefined && (!row(book.finds) || Object.entries(book.finds).some(([id, source]) =>
