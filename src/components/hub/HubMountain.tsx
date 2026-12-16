@@ -19,6 +19,8 @@ import { towerWorldLimit, towerWorldLimitHint } from '../../engine/combat/runRul
 import { towerChallengeLabel, towerPowerBlock } from '../../engine/towerAutoEngine';
 import { ARENA_UNLOCK_REALM } from '../../data/arena';
 import { inkSynth } from '../../audio/inkSynth';
+import { SoundSeal } from '../../audio/SoundSeal';
+import soundSealStyles from '../../audio/SoundSeal.css?inline';
 import { questRewardLabel } from '../../data/mainQuest';
 import { immortalRankName, isGreaterPass, rankGateWave, realmStageDisplay } from '../../data/heartDemon';
 import { getRealmByIndex, IMMORTAL_REALM_INDEX, REALMS } from '../../data/realms';
@@ -237,7 +239,8 @@ export function HubMountain({
       <MountainAir rank={state.realmIndex} stage={state.realmIndex === IMMORTAL_REALM_INDEX ? state.immortalRank : state.realmSubStage}/>
       <div className="hub-vignette" aria-hidden="true" />
       {/* Top corners: minimal floating ink HUD */}
-      <header className="hub-hud-top">
+      <header className="hub-hud-top" style={{ maxWidth: '100vw', containerType: 'inline-size' }}>
+        <style href="ink-sound-seal" precedence="scene">{soundSealStyles}</style>
         <div className="hub-corner-left">
           <button
             type="button"
@@ -282,7 +285,8 @@ export function HubMountain({
           </div>
         </div>
 
-        <div className="hub-corner-right">
+        <div className="hub-corner-right" style={{ position: 'relative' }}>
+          <SoundSeal at="hub" enabled={state.soundEnabled} toggle={state.toggleSound} />
           {pendingPicks > 0 ? (
             <button
               type="button"

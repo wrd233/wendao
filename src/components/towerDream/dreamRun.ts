@@ -1,3 +1,4 @@
+import { inkSynth } from '../../audio/inkSynth';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../data/relicsAndTechniques';
 import { immortalProtection } from '../../engine/ascensionEngine';
 import { CombatEngine, type CombatCallbacks, type TowerReport } from '../../engine/combat/CombatEngine';
@@ -7,6 +8,10 @@ import { computeDerivedStats } from '../../engine/modifierEngine';
 import { towerBenefits } from '../../engine/towerProgress';
 import type { CombatHudSnapshot, CombatLoot, CombatProfile } from '../../types/combat';
 import type { GameState } from '../../types/game';
+
+const strokes = {
+  flying_sword: 'sword', heavy_melee: 'heavy', venom_aura: 'poison', thunder_cast: 'thunder', orbit_array: 'star',
+} as const;
 
 function emptyPouch() {
   return { stones: 0, herbs: 0, essence: 0, dao: 0, mastery: 0, deduction: 0, spent: 0 };
@@ -67,6 +72,12 @@ export function dreamCallbacks(
       if (!Number.isSafeInteger(amount) || amount <= 0 || amount > getProfile().spiritStones) return false;
       pouch.spent += amount;
       return true;
+    },
+    // Observe only the engine's first effective contact and successful
+    // manual art. Returning no link keeps the dream free of progression.
+    onDaoForm: form => {
+      inkSynth.play({ kind: 'stroke', form: strokes[form] });
+      return undefined;
     },
     onWaveClear: collect,
     onRunEnd: collect,

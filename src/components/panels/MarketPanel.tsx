@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, type KeyboardEvent } from 'react';
 import { Gem, Moon, ScrollText, Sparkles, Sword, Leaf } from 'lucide-react';
+import { useInkScene } from '../../audio/useInkScene';
 import { HEAVEN_EXCHANGE_COST } from '../../data/gacha';
 import { useWorldStore } from '../../store/worldStore';
 import { formatNumber } from '../../utils/format';
@@ -48,6 +49,7 @@ function Purse() {
 export function MarketPanel() {
   const { guide, sheet } = useSceneUi();
   const [mode, setMode] = useState<MarketMode>('common');
+  useInkScene(mode === 'night' ? 'market' : mode === 'gathering' ? 'mist' : null);
   const free = useWorldStore(s => s.bazaar.freeRerolls > 0);
   const ready = useWorldStore(s => s.immortalSeekTokens > 0 || s.gacha.heavenShards >= HEAVEN_EXCHANGE_COST);
 

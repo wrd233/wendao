@@ -1,5 +1,4 @@
-import { inkSynth } from '../../audio/inkSynth'
-import { type ArenaHit, type ArenaState } from '../../engine/towerInk'
+import type { ArenaState } from '../../engine/towerInk'
 import { signal, urgent } from './signal'
 import { ARTS } from '../panels/tower/approach'
 
@@ -52,18 +51,6 @@ export function callout(s: ArenaState) {
   const echo = signature(s)
   if (echo) return { message: echo, level: 'gold' }
   return { message: s.mode === 'auto' ? '' : '白尖临身可化解', level: 'still' }
-}
-
-const voices = { sword: 'sword', blade: 'body', thunder: 'thunder', gu: 'poison', star: 'formation' } as const
-export function sound(hit: ArenaHit, form: ArenaState['setup']['form']) {
-  if (hit.kind === '起势') return inkSynth.playStyleSkill(voices[form])
-  if (hit.kind === '化解') inkSynth.playParry()
-  else if (hit.kind === '极闪' || hit.kind === '闪避') inkSynth.playPerfectDodge()
-  else if (hit.broken || hit.kind === '暴走') inkSynth.playPoiseBreak()
-  else if (hit.kind === '神' || hit.kind === '霆' || hit.kind === '爆') inkSynth.playThunder()
-  else if (hit.critical) inkSynth.playCrit()
-  else if (hit.kind === '来') inkSynth.playClash()
-  else if (hit.kind === '去' || hit.kind === '回' || hit.kind === '劈') inkSynth.playSwordSwing()
 }
 
 export function enemyHp(s: ArenaState) {

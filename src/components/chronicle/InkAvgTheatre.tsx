@@ -3,6 +3,10 @@ import {
   type KeyboardEvent, type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { SoundSeal } from '../../audio/SoundSeal';
+import { inkSynth } from '../../audio/inkSynth';
+import { useInkScene } from '../../audio/useInkScene';
+import { useWorldStore } from '../../store/worldStore';
 import type { TiandaoBeat, TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
 import { PORTRAIT_TITLES } from '../../engine/chronicle/tiandaoBeats';
 import { InkAvgScene } from './InkAvgScene';
@@ -128,6 +132,17 @@ export function InkAvgTheatre({
   const identification = memory === 'absent' ? '遗音' : memory === 'aged' ? '旧影' : role;
   const speaker = beat.speaker ?? (setting === 'gate' ? '山门' : names[mood]);
 
+  const soundEnabled = useWorldStore(s => s.soundEnabled);
+  useInkScene(fading ? null : mood, 'dialogue');
+  // One brush per spoken line. Revealing letters, opening the log, returning
+  // from it or replaying a Strict Mode effect must not voice the line again.
+  const spoken = useRef(-1);
+  useEffect(() => {
+    if (paused || skipped || spoken.current === index) return;
+    spoken.current = index;
+    inkSynth.play({ kind: 'breath' });
+  }, [index, paused, skipped]);
+
   // A native top-layer dialog escapes the sheet's clipping and makes the
   // mountain inert. Parent sheets open in layout effects, so open this last.
   useEffect(() => {
@@ -216,11 +231,15 @@ export function InkAvgTheatre({
           <h2 id={titleId}>{title}</h2>
         </div>
         <nav aria-label="读卷">
+          <SoundSeal at="avg" enabled={soundEnabled} toggle={useWorldStore.getState().toggleSound} />
           {!finished && <button type="button" data-avg="auto" aria-pressed={auto} onClick={() => {
             setAuto(!auto);
             desk.current?.focus({ preventScroll: true });
           }}><i aria-hidden="true" />自动</button>}
-          <button ref={tools} type="button" data-avg="history" onClick={() => setHistory(true)}>回看</button>
+          <button ref={tools} type="button" data-avg="history" onClick={() => {
+            inkSynth.play({ kind: 'page' });
+            setHistory(true);
+          }}>回看</button>
           {!finished && <button type="button" data-book="skip" data-story="skip" data-avg="skip"
             onClick={skip} title={choices && !onSkip ? '跳过至抉择' : '跳过本幕'}>{skipLabel ?? '跳过'}</button>}
           <button type="button" data-book="return" data-story="back" data-avg="close" onClick={back}>{closeLabel}</button>

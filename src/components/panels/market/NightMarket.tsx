@@ -116,13 +116,14 @@ function UnderTheLamp({ view, stones, now }: { view: View; stones: number; now: 
     if (!ok) return;
     setChoice('browse');
     if (kind === 'inspect' || kind === 'haggle') {
-      inkSynth.playChime(kind === 'inspect' ? 2 : 1);
+      inkSynth.play({ kind });
     } else {
       // An unseated bidder must not see the winner's ceremony.
       const result = ghostView(useWorldStore.getState(), Date.now()).lots[index]?.receipt;
       if (result) {
         setFlare(true);
-        inkSynth.playChime(result.quality === 'legend' ? 5 : 3);
+        if (kind === 'bid' || kind === 'pressure') inkSynth.play({ kind: 'gavel' });
+        else inkSynth.playChime(result.quality === 'legend' ? 5 : 3);
       }
     }
     reading.current?.scrollTo(0, 0);

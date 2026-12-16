@@ -28,6 +28,7 @@ function TeaTable({ merchant, session }: { merchant: GatheringMerchant; session:
   const privateTaken = offers.some(o => o.kind === 'private' && o.receipt);
 
   function choose(choice: GatheringOffer) {
+    if (choice.id !== selected) inkSynth.play({ kind: 'inspect' });
     setSelected(choice.id);
     setConfirm('');
     setFailed(false);
@@ -43,7 +44,7 @@ function TeaTable({ merchant, session }: { merchant: GatheringMerchant; session:
     setFailed(false);
     setConfirm('');
     setSelected('done:' + offer.kind);
-    inkSynth.playChime(3);
+    inkSynth.play({ kind: gift ? 'seal' : 'haggle' });
     reading.current?.scrollTo(0, 0);
   }
 

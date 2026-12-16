@@ -12,8 +12,8 @@ export function storySound(kind: Moment | 'open') {
     inkSynth.playInk('old-chime', .3, [
       ['sine', 293, 292, 1.75, .035], ['sine', 589, 586, 1.1, .014], ['sine', 878, 877, .86, .008, .08],
     ]);
-  } else if (kind === 'seal') {
-    inkSynth.playInk('red-wax', .2, [['brush', 650, 140, .15, .047], ['sine', 197, 146, .35, .035]]);
+  } else if (kind === 'seal' || kind === 'open') {
+    inkSynth.play({ kind: kind === 'seal' ? 'seal' : 'unroll' });
   } else {
     inkSynth.playInk('at-the-window', .2, [
       ['triangle', 391, 392, .7, .021], ['sine', 587, 586, .86, .025, .16],

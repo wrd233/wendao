@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import type { ReactNode, RefObject } from 'react'
 import { Pause } from 'lucide-react'
 import { inkSynth } from '../../audio/inkSynth'
+import { useInkScene } from '../../audio/useInkScene'
 import { createArena, inkResult, queueInput, stepArena, type ArenaInput } from '../../engine/towerInk'
 import type { InkResult, InkSetup } from '../../engine/towerFusion'
 import { formatNumber } from '../../utils/format'
@@ -13,7 +14,7 @@ import { DuelControls } from './DuelControls'
 import { bindHands } from './hands'
 import { InkMotion, type HealthWake } from './motion'
 import { createPainter } from './paint'
-import { callout, readout, reflect, sound } from './readout'
+import { callout, readout, reflect } from './readout'
 import { BattleScore } from './score'
 import './duel.css'
 
@@ -64,6 +65,7 @@ function trail(el: HTMLDivElement, hp: HealthWake) {
 
 export function InkDuel(props: InkDuelProps) {
   const { setup, stopped = false } = props
+  useInkScene('battle')
   const callbacks = useRef(props)
   const host = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -91,7 +93,7 @@ export function InkDuel(props: InkDuelProps) {
     const score = new BattleScore()
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
-    let frame = 0, lastHud = -1, heard = 0, lastCue = '', alpha = 0
+    let frame = 0, lastHud = -1, lastCue = '', alpha = 0
     setPaused(false)
     show(readout(battle))
 
@@ -149,14 +151,13 @@ export function InkDuel(props: InkDuelProps) {
       }
       const sample = timer.sample(now, 1)
       alpha = sample.alpha
-      const before = battle.mode, held = battle.hold
+      const before = battle.mode, held = battle.hold, lines = battle.log.length
       for (let i = 0; i < sample.ticks && battle.status === 'running'; i++) {
         stepArena(battle)
         ink.observe(battle)
         score.listen(battle)
       }
-      notify ||= heard < battle.log.length || before !== battle.mode || held !== battle.hold
-      while (heard < battle.log.length) sound(battle.log[heard++], setup.form)
+      notify ||= lines < battle.log.length || before !== battle.mode || held !== battle.hold
       const cue = callout(battle).message
       const changed = lastHud >= 0 && lastCue !== cue
       const terminal = battle.status !== 'running'

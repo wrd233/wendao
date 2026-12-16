@@ -1,3 +1,4 @@
+import { inkSynth } from '../../audio/inkSynth';
 import { WeaponHall } from './WeaponHall';
 import { comboMechanism, mechanismSummary, setMechanism } from '../../engine/gearMechanisms';
 import { BuildRibbon, firstTry, MechanismChange, MechanismDetails, RelicSignature, TechniqueSignature } from './tower/BuildRibbon';
@@ -283,6 +284,7 @@ export function GearPanel() {
   const hiddenTechCount = sortedTechniques.length - visibleTechniques.length;
 
   function inspect(id: string) {
+    inkSynth.play({ kind: RELIC_MAP[id]?.slot === 'weapon' ? 'draw' : 'inspect' });
     state.inspectRelic(id);
     openSheet(`gear:relic:${id}`);
   }
@@ -738,7 +740,11 @@ export function GearPanel() {
                       className="ink-primary"
                       data-gear="equip"
                       disabled={!swap}
-                      onClick={() => state.equipRelicSlot(relic.slot, relic.id)}
+                      onClick={() => {
+                        if (state.equipRelicSlot(relic.slot, relic.id)) {
+                          inkSynth.play({ kind: relic.slot === 'weapon' ? 'draw' : 'landmark' });
+                        }
+                      }}
                     >
                       {nativeUnlocked && !swap ? '试炼限制' : nativeUnlocked ? `装入${SLOT_LABEL[relic.slot]}位` : `${SLOT_LABEL[relic.slot]}位${SLOT_UNLOCK_HINT[relic.slot]}`}
                     </button>
