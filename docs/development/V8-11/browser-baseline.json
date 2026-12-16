@@ -1,0 +1,1071 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "d6ff8c688dcd0af090ae8621b7837dd64b497844032c7d20f2a6c507349e5e4e",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 52,
+      "reads": 14,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "realm": 0,
+          "systems": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "spotlight.map",
+          "anchor": "meridian-map",
+          "hint": "打开经脉周天图冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "guide",
+          "focus": "meridian-qi_1",
+          "paid": 140,
+          "afterReload": [
+            "dantian",
+            "qi_1"
+          ]
+        },
+        {
+          "id": "spotlight.regular",
+          "anchor": "meridian-regular",
+          "hint": "切十二正经冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.extraordinary",
+          "anchor": "meridian-extraordinary",
+          "hint": "切奇经八脉冲任督大周天",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.routes",
+          "anchor": "meridian-routes",
+          "hint": "切换大周天行气路线",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.temper",
+          "anchor": "meridian-temper",
+          "hint": "灵气满溢后点淬体",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.overclock",
+          "anchor": "meridian-overclock",
+          "hint": "为经脉灵纹注能",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "old-tools",
+          "anchors": [
+            "meridian-map",
+            "dantian",
+            "meridian-qi_1",
+            "meridian-qi_2",
+            "meridian-sword_1",
+            "meridian-sword_2",
+            "meridian-spirit_1",
+            "meridian-spirit_2",
+            "meridian-small_cycle",
+            "meridian-mingmen",
+            "meridian-regular",
+            "meridian-taiyin_hand",
+            "meridian-yangming_hand",
+            "meridian-taiyin_foot",
+            "meridian-yangming_foot",
+            "meridian-shaoyin",
+            "meridian-jueyin",
+            "meridian-extraordinary",
+            "meridian-chong_dai",
+            "meridian-yang_qiao",
+            "meridian-yin_wei",
+            "meridian-great_cycle",
+            "breakthrough",
+            "meridian-temper",
+            "meridian-spirit",
+            "meridian-qi",
+            "meridian-sword",
+            "meridian-overclock",
+            "meridian-routes"
+          ],
+          "routes": [
+            "sword",
+            "body",
+            "thunder",
+            "gathering"
+          ],
+          "temper": [
+            0,
+            1720,
+            1724
+          ],
+          "rune": [
+            0,
+            1
+          ],
+          "ledger": true,
+          "body": true,
+          "reload": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-first.jpg",
+          "sha256": "ff5c1819d3bd3d85a1b77f932bd9d6e556289c9e91406c7811b40c62d90d3c6b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            44,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              48,
+              38
+            ],
+            [
+              "经脉·行气",
+              87,
+              38
+            ],
+            [
+              "破境",
+              48,
+              38
+            ],
+            [
+              "细看",
+              48,
+              38
+            ],
+            [
+              "灵气+35%",
+              156.5,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              156.5,
+              36.5
+            ],
+            [
+              "神识+50%",
+              156.5,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-guide.jpg",
+          "sha256": "323fcc75f206279f9a280428275e149abff6ad7069e71cd2209c24afb82115de",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": [
+            44,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              48,
+              38
+            ],
+            [
+              "经脉·行气",
+              87,
+              38
+            ],
+            [
+              "破境",
+              48,
+              38
+            ],
+            [
+              "冲开灵海穴·140灵气",
+              156.7,
+              38
+            ],
+            [
+              "细看",
+              48,
+              38
+            ],
+            [
+              "灵气+35%",
+              156.5,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              156.5,
+              36.5
+            ],
+            [
+              "神识+50%",
+              156.5,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-small.jpg",
+          "sha256": "eefa317b03af152f4d67e627910a2a3eec07dc55f4968a6c1c566e62856815d6",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 18,
+          "hits": 18,
+          "min": [
+            44,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              48,
+              38
+            ],
+            [
+              "经脉·行气",
+              87,
+              38
+            ],
+            [
+              "灵纹0",
+              59.7,
+              38
+            ],
+            [
+              "淬体",
+              48,
+              38
+            ],
+            [
+              "冲关",
+              48,
+              38
+            ],
+            [
+              "细看",
+              48,
+              38
+            ],
+            [
+              "灵气+35%",
+              156.5,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              156.5,
+              36.5
+            ],
+            [
+              "神识+50%",
+              156.5,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-regular.jpg",
+          "sha256": "f99086249935af2260a43f481b64532de3b99a00a5bdb2b92bb61262fef3a711",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            44,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              48,
+              38
+            ],
+            [
+              "十二正经",
+              76,
+              38
+            ],
+            [
+              "灵纹0",
+              59.7,
+              38
+            ],
+            [
+              "淬体",
+              48,
+              38
+            ],
+            [
+              "冲关",
+              48,
+              38
+            ],
+            [
+              "细看",
+              48,
+              38
+            ],
+            [
+              "灵气+35%",
+              156.5,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              156.5,
+              36.5
+            ],
+            [
+              "神识+50%",
+              156.5,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-extraordinary.jpg",
+          "sha256": "de37cab73ec2353c761359789d9db2e199b84de0e31bf9535d9bdf2f1cc00da7",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              48,
+              38
+            ],
+            [
+              "奇经八脉",
+              76,
+              38
+            ],
+            [
+              "灵纹0",
+              59.7,
+              38
+            ],
+            [
+              "淬体",
+              48,
+              38
+            ],
+            [
+              "冲关",
+              48,
+              38
+            ],
+            [
+              "细看",
+              48,
+              38
+            ],
+            [
+              "灵气+35%",
+              156.5,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              156.5,
+              36.5
+            ],
+            [
+              "神识+50%",
+              156.5,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-rune.jpg",
+          "sha256": "09dde4ade33e5effc23e9de04039ecceff5054edc9b8be0dfc5b64bfc62fec2a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            44,
+            38.7
+          ],
+          "small": [
+            [
+              "注能至Lv.2（9,600气/63神）",
+              223.3,
+              38.7
+            ]
+          ],
+          "jargon": [
+            "Lv.",
+            "Lv."
+          ]
+        },
+        {
+          "name": "desktop-routes.jpg",
+          "sha256": "08c2eb82e01de8c992f926ec5bdd431305b9047d5094091fe81d53661bae6adf",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            36
+          ],
+          "small": [
+            [
+              "小周天",
+              64,
+              38
+            ],
+            [
+              "十二正经",
+              78,
+              38
+            ],
+            [
+              "奇经八脉",
+              78,
+              38
+            ],
+            [
+              "战力明细",
+              90,
+              40.7
+            ],
+            [
+              "破境条件",
+              90,
+              40.7
+            ],
+            [
+              "剑脉行气",
+              69.8,
+              36
+            ],
+            [
+              "聚灵行气✓",
+              81,
+              36
+            ],
+            [
+              "霸体行气",
+              69.8,
+              36
+            ],
+            [
+              "雷神行气",
+              69.8,
+              36
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 52,
+      "reads": 14,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "realm": 0,
+          "systems": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "spotlight.map",
+          "anchor": "meridian-map",
+          "hint": "打开经脉周天图冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "guide",
+          "focus": "meridian-qi_1",
+          "paid": 140,
+          "afterReload": [
+            "dantian",
+            "qi_1"
+          ]
+        },
+        {
+          "id": "spotlight.regular",
+          "anchor": "meridian-regular",
+          "hint": "切十二正经冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.extraordinary",
+          "anchor": "meridian-extraordinary",
+          "hint": "切奇经八脉冲任督大周天",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.routes",
+          "anchor": "meridian-routes",
+          "hint": "切换大周天行气路线",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.temper",
+          "anchor": "meridian-temper",
+          "hint": "灵气满溢后点淬体",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.overclock",
+          "anchor": "meridian-overclock",
+          "hint": "为经脉灵纹注能",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "old-tools",
+          "anchors": [
+            "meridian-map",
+            "dantian",
+            "meridian-qi_1",
+            "meridian-qi_2",
+            "meridian-sword_1",
+            "meridian-sword_2",
+            "meridian-spirit_1",
+            "meridian-spirit_2",
+            "meridian-small_cycle",
+            "meridian-mingmen",
+            "meridian-regular",
+            "meridian-taiyin_hand",
+            "meridian-yangming_hand",
+            "meridian-taiyin_foot",
+            "meridian-yangming_foot",
+            "meridian-shaoyin",
+            "meridian-jueyin",
+            "meridian-extraordinary",
+            "meridian-chong_dai",
+            "meridian-yang_qiao",
+            "meridian-yin_wei",
+            "meridian-great_cycle",
+            "breakthrough",
+            "meridian-temper",
+            "meridian-spirit",
+            "meridian-qi",
+            "meridian-sword",
+            "meridian-overclock",
+            "meridian-routes"
+          ],
+          "routes": [
+            "sword",
+            "body",
+            "thunder",
+            "gathering"
+          ],
+          "temper": [
+            0,
+            1722,
+            1730
+          ],
+          "rune": [
+            0,
+            1
+          ],
+          "ledger": true,
+          "body": true,
+          "reload": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-first.jpg",
+          "sha256": "5697892fb1adae832795893dc60968d950a1371a5ebf35bb341e3c96678f788d",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            36,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              38,
+              38
+            ],
+            [
+              "经脉·行气",
+              74.3,
+              38
+            ],
+            [
+              "破境",
+              38,
+              38
+            ],
+            [
+              "细看",
+              36,
+              38
+            ],
+            [
+              "灵气+35%",
+              121.7,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              121.7,
+              36.5
+            ],
+            [
+              "神识+50%",
+              121.7,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "phone-guide.jpg",
+          "sha256": "8e5db609d63d8e5a4c645bc67a184f992d3b530082b4eac05138f66faf661946",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": [
+            36,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              38,
+              38
+            ],
+            [
+              "经脉·行气",
+              74.3,
+              38
+            ],
+            [
+              "破境",
+              38,
+              38
+            ],
+            [
+              "冲开灵海穴·140灵气",
+              136.9,
+              38
+            ],
+            [
+              "细看",
+              36,
+              38
+            ],
+            [
+              "灵气+35%",
+              121.7,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              121.7,
+              36.5
+            ],
+            [
+              "神识+50%",
+              121.7,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "phone-small.jpg",
+          "sha256": "b7e58addc3f8add595e22d10c9203db15dde01bd6b40c975f6fdd936844a22c6",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 18,
+          "hits": 18,
+          "min": [
+            36,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              38,
+              38
+            ],
+            [
+              "经脉·行气",
+              74.3,
+              38
+            ],
+            [
+              "灵纹0",
+              48.8,
+              38
+            ],
+            [
+              "淬体",
+              38,
+              38
+            ],
+            [
+              "冲关",
+              38,
+              38
+            ],
+            [
+              "细看",
+              36,
+              38
+            ],
+            [
+              "灵气+35%",
+              121.7,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              121.7,
+              36.5
+            ],
+            [
+              "神识+50%",
+              121.7,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "phone-regular.jpg",
+          "sha256": "e781f4c6fc106d4d278fea8af93514dbf9db2d09266ed15e1799a46c09452fd2",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            36,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              38,
+              38
+            ],
+            [
+              "十二正经",
+              64,
+              38
+            ],
+            [
+              "灵纹0",
+              48.8,
+              38
+            ],
+            [
+              "淬体",
+              38,
+              38
+            ],
+            [
+              "冲关",
+              38,
+              38
+            ],
+            [
+              "细看",
+              36,
+              38
+            ],
+            [
+              "灵气+35%",
+              121.7,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              121.7,
+              36.5
+            ],
+            [
+              "神识+50%",
+              121.7,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "phone-extraordinary.jpg",
+          "sha256": "50c5413c78f1a229514a81c653fb395ca2daebc805092d06cda7476433ee279c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            36,
+            36.5
+          ],
+          "small": [
+            [
+              "道体",
+              38,
+              38
+            ],
+            [
+              "奇经八脉",
+              64,
+              38
+            ],
+            [
+              "灵纹0",
+              48.8,
+              38
+            ],
+            [
+              "淬体",
+              38,
+              38
+            ],
+            [
+              "冲关",
+              38,
+              38
+            ],
+            [
+              "细看",
+              36,
+              38
+            ],
+            [
+              "灵气+35%",
+              121.7,
+              36.5
+            ],
+            [
+              "剑伤+40%",
+              121.7,
+              36.5
+            ],
+            [
+              "神识+50%",
+              121.7,
+              36.5
+            ]
+          ]
+        },
+        {
+          "name": "phone-rune.jpg",
+          "sha256": "4c5900172b10703967397860e0f7b94c0a609ae61996c6dcbc0474414c758142",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            44,
+            38.7
+          ],
+          "small": [
+            [
+              "注能至Lv.2（9,600气/63神）",
+              223.3,
+              38.7
+            ]
+          ],
+          "jargon": [
+            "Lv.",
+            "Lv."
+          ]
+        },
+        {
+          "name": "phone-routes.jpg",
+          "sha256": "0d29a923d70c328831153838edd4f9603d477e7704e537e6e1780834b37796fd",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            36
+          ],
+          "small": [
+            [
+              "小周天",
+              53,
+              38
+            ],
+            [
+              "十二正经",
+              66,
+              38
+            ],
+            [
+              "奇经八脉",
+              66,
+              38
+            ],
+            [
+              "战力明细",
+              90,
+              40.7
+            ],
+            [
+              "破境条件",
+              90,
+              40.7
+            ],
+            [
+              "剑脉行气",
+              69.8,
+              36
+            ],
+            [
+              "聚灵行气✓",
+              81,
+              36
+            ],
+            [
+              "霸体行气",
+              69.8,
+              36
+            ],
+            [
+              "雷神行气",
+              69.8,
+              36
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

@@ -3,7 +3,7 @@ import { DaoGate } from '../layout/SingularityEntry';
 import { extraordinaryMeridiansUnlocked, regularMeridiansUnlocked } from '../../engine/progressionUnlocks';
 import { hasGreaterMeridianRoute } from '../../engine/meridianEngine';
 import { singularityActive } from '../../data/singularities';
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Droplets, Sparkles, Swords, Wind } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
@@ -23,16 +23,49 @@ import { overflowQiAmount } from '../../engine/glossaryEngine';
 import { canUnlockMeridian, meridianOverclockAttributes, meridianOverclockCost } from '../../engine/meridianEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
 import { meditationGain, nextSecondQi, temperBody as previewTemper } from '../../engine/progressionEngine';
-import { DaoPathSheet } from '../modals/DaoBodySheet';
 import { cultivationGoal, pathRealm } from '../../engine/attentionEngine';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import type { StatId, StatModifier } from '../../types/modifiers';
 import { formatNumber } from '../../utils/format';
-import { CombatLedger } from '../layout/CombatLedger';
 import { SceneFrame, useViewSelection, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
 import { immortalTalentRank } from '../../data/ascension';
-import { BuildChanges } from './BuildChanges';
+import { InnerLandscape } from './meridian/InnerLandscape';
+
+const CombatLedger = lazy(() => import('../layout/CombatLedger').then(m => ({ default: m.CombatLedger })));
+const BuildChanges = lazy(() => import('./BuildChanges').then(m => ({ default: m.BuildChanges })));
+const MeridianTrial = lazy(() => import('./meridian/MeridianTrial'));
+const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
+
+interface Cover { name: string; heart: string; count: number; verse: string }
+
+/** 只翻卷首。每次吐纳更新时，不再翻阅整册。 */
+function useCover(epoch: number, life: number) {
+  const [cover, setCover] = useState<Cover>();
+  useEffect(() => {
+    let stopped = false;
+    const archive = import('../../engine/meridianDao/archive');
+    const refresh = async () => {
+      try {
+        const { readMeridianCover, heartDescription } = await archive;
+        if (stopped) return;
+        const page = readMeridianCover(useGameStore.getState());
+        setCover(page.name ? { ...page, verse: heartDescription(page.heart) } : undefined);
+      } catch {
+        if (!stopped) setCover(undefined);
+      }
+    };
+    void refresh();
+    window.addEventListener('storage', refresh);
+    window.addEventListener('wendao:meridian-book', refresh);
+    return () => {
+      stopped = true;
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('wendao:meridian-book', refresh);
+    };
+  }, [epoch, life]);
+  return cover;
+}
 
 type MeridianLayer = 'small' | 'regular' | 'extraordinary';
 
@@ -66,6 +99,9 @@ export function MeridianPanel({
   onGuide: (route: QuestRoute) => void;
 }) {
   const state = useGameStore();
+  const cover = useCover(state.saveEpoch, state.reincarnationCount);
+  const [entry, setEntry] = useState<'trials' | 'journal' | null>(null);
+  const closeEntry = useCallback(() => setEntry(null), []);
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
   const cave = evaluateGameCave(state);
   const stats = computeDerivedStats(state, cave);
@@ -76,7 +112,7 @@ export function MeridianPanel({
   const overview = () => openSheet(pathRealm(state.realmIndex) ? 'shell:dao-paths' : 'shell:gates');
   const canBreakthrough = goal.ready;
   const overflowQi = overflowQiAmount(state);
-  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0;
+  const showTemper = state.qi >= realm.qiCap || state.bodyTemperExp > 0 || guide?.anchor === 'meridian-temper';
 
   const [layer, setLayer] = useViewSelection<MeridianLayer>('pulse-layer', 'small');
   const [lastOpening, setLastOpening] = useState('');
@@ -98,7 +134,13 @@ export function MeridianPanel({
   const [temperNote, setTemperNote] = useState<string | null>(null);
   const temperNoteTimeout = useRef<number>(undefined);
   useEffect(() => () => window.clearTimeout(temperNoteTimeout.current), []);
-  const meditate = useRef<HTMLButtonElement>(null);
+  const [ripple, showRipple] = useState({ point: '', turn: 0 });
+  function touch(point: string) {
+    showRipple(prev => ({ point, turn: prev.turn + 1 }));
+  }
+  function rippleAt(point: string) {
+    return ripple.point === point && <i key={ripple.turn} className="inner-ripple" aria-hidden="true" />;
+  }
 
   const showRegularTab = regularMeridiansUnlocked(state);
   const showExtraTab = extraordinaryMeridiansUnlocked(state);
@@ -163,7 +205,10 @@ export function MeridianPanel({
   const focusAttrLabel = ATTRIBUTE_LABELS[focusAttrKey];
 
   function handleOverclock() {
-    if (state.overclockMeridian()) inkSynth.playChime(4);
+    if (state.overclockMeridian()) {
+      touch('rune');
+      inkSynth.playChime(4);
+    }
   }
 
   function handleDirectTemper() {
@@ -172,6 +217,7 @@ export function MeridianPanel({
     const before = computeSixAttributes(state, cave);
     const after = computeSixAttributes({ ...state, ...next }, cave);
     if (!state.temperBody(1)) return;
+    touch('temper');
     inkSynth.playChime(4);
     const dq = after.qiPower.value - before.qiPower.value;
     const dp = after.physique.value - before.physique.value;
@@ -204,6 +250,7 @@ export function MeridianPanel({
   function openPoint() {
     if (!projected) return;
     state.unlockMeridian(inspected.id);
+    touch(inspected.id);
     setFocused(null);
     setOpening(inspected.id);
     setLastOpening(inspected.name + '已通 · −' + inspected.qiCost + ' 灵气');
@@ -241,15 +288,21 @@ export function MeridianPanel({
     activeLayer === 'small' ? cycleOpen : activeLayer === 'regular' ? unlocked.has('jueyin') : greatCycleOpen;
   const gain = meditationGain(state, stats.qiPerSec);
   const map = (
-    <div className="pulse-space" data-guide={activeLayer === 'small' ? 'meridian-map' : 'meridian-' + activeLayer}>
+    <div className="pulse-space" key={activeLayer} data-guide={activeLayer === 'small' ? 'meridian-map' : 'meridian-' + activeLayer}>
       <div
         className="body-art"
         data-flow={state.meridianFlowFocus}
         data-closed={closed}
         data-rank={state.realmIndex >= 8 ? 'heaven' : state.realmIndex >= 4 ? 'core' : 'earth'}
       >
+        <InnerLandscape />
         <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
-          {closed && <path className="return-qi" d="M50 10C15 5 -4 83 50 74C104 83 85 5 50 10" />}
+          {closed && (
+            <g className="inner-return">
+              <path d="M50 10C14 6 -5 85 50 74C105 85 86 6 50 10" />
+              <path className="return-qi" d="M50 10C14 6 -5 85 50 74C105 85 86 6 50 10" />
+            </g>
+          )}
           {visibleNodes.map((n, i) =>
             n.parents.map((id) => {
               const [x, y] = points[i];
@@ -264,6 +317,7 @@ export function MeridianPanel({
                   data-main={n.branch === state.meridianFlowFocus}
                   data-fresh={opening === n.id && !!lastOpening}
                 >
+                  <path className="inner-riverbank" d={d} />
                   <path d={d} />
                   {lit && <path pathLength="1" d={d} />}
                 </g>
@@ -287,16 +341,18 @@ export function MeridianPanel({
           </output>
         )}
         <button
-          ref={meditate}
+          type="button"
           className="sea-core"
           data-guide="dantian"
           aria-label={`吐纳引气，增加 ${formatNumber(gain)} 灵气`}
           onClick={() => {
+            touch('sea');
             state.manualMeditate();
             setGained(useGameStore.getState().qi - state.qi);
             inhale((n) => n + 1);
           }}
         >
+          {rippleAt('sea')}
           吐纳{' '}
           <small>
             {state.qi > 0 && state.qi < realm.qiCap * 0.01 ? '<1' : Math.floor((state.qi / realm.qiCap) * 100)}%
@@ -314,10 +370,19 @@ export function MeridianPanel({
               data-open={unlocked.has(node.id)}
               data-ready={canUnlockMeridian(state, node)}
               aria-label={node.name + (unlocked.has(node.id) ? ' 已通' : ` 需 ${node.qiCost} 灵气`)}
-              onClick={() => (node === inspected && projected ? openPoint() : setFocused(node.id))}
+              onClick={() => {
+                if (node === inspected && projected) openPoint();
+                else {
+                  setFocused(node.id);
+                  setLastOpening('');
+                  touch(node.id);
+                  inkSynth.playChime(2);
+                }
+              }}
             >
-              <i />
-              {(node === inspected || canUnlockMeridian(state, node)) && <span>{node.name}</span>}
+              <i className="inner-stone" />
+              {rippleAt(node.id)}
+              <span>{node.name}</span>
             </button>
           ),
         )}
@@ -363,15 +428,33 @@ export function MeridianPanel({
       }
     >
       <div className="inner-sea">
+        <div className="inner-poem" aria-hidden="true">
+          <strong>内经图</strong>
+          <span>{cover ? cover.heart + ' · ' + cover.name : '一身山水，百脉归元'}</span>
+          <i>观</i>
+        </div>
+        <div className="inner-layers" role="group" aria-label="内景三卷">
+          {([['small', '小周天', '初醒', true], ['regular', '十二正经', '百川', showRegularTab],
+            ['extraordinary', '奇经八脉', '任督', showExtraTab]] as const).map(([id, label, verse, lit]) =>
+            <button key={id} type="button" data-inner-layer={id} aria-pressed={activeLayer === id} onClick={() => {
+              inkSynth.playChime(1);
+              if (!lit) { openSheet('shell:dao:meridian_innate'); return; }
+              setLayer(id); setFocused(null); setLastOpening('');
+            }}>{label}<small>{lit ? verse : id === 'regular' ? '炼气圆满 · 一阶' : '筑基 · 二阶'}</small></button>)}
+          <div className="inner-key">
+            <span>未通</span><span>可冲</span><span>已通</span>
+          </div>
+        </div>
         <div className="pulse-choices">
           <button onClick={() => openSheet('shell:daobody')}>道体</button>
-          <button onClick={() => openSheet('meridian:map')}>
-            {activeLayer === 'regular' ? '十二正经' : activeLayer === 'extraordinary' ? '奇经八脉' : '经脉 · 行气'}
+          <button data-inner-open="map" onClick={() => openSheet('meridian:map')}>
+            经脉 · 行气
           </button>
-          {overclockUnlocked && <button onClick={() => openSheet('meridian:overclock')}>灵纹 {overclockLevel}</button>}
+          {overclockUnlocked && <button data-inner-open="overclock" onClick={() => openSheet('meridian:overclock')}>灵纹 {overclockLevel}</button>}
           {showTemper && (
-            <button data-guide="meridian-temper" disabled={!overflowQi} onClick={handleDirectTemper}>
-              淬体
+            <button data-guide="meridian-temper" disabled={!overflowQi} onClick={handleDirectTemper}
+              title={overflowQi ? '将溢出的 ' + formatNumber(overflowQi) + ' 灵气尽数淬体' : '气海满溢后可淬体'}>
+              {rippleAt('temper')}淬体
             </button>
           )}
           {nextRealm && (
@@ -386,6 +469,26 @@ export function MeridianPanel({
           )}
         </div>
         {map}
+        <div className="inner-books">
+          <div className="inner-thought">
+            <strong>{cover ? '《' + cover.name + '》' : '寒潭初寂'}</strong>
+            <p>{cover ? cover.verse : '若有一日，旧路尽断，如何守住眉心一点明？'}</p>
+          </div>
+          <button data-inner-open="trials" aria-label="绝境试炼" onClick={() => {
+            inkSynth.play({ kind: 'unroll' });
+            setEntry('trials');
+          }}>
+            绝境试炼
+            <small>{cover ? '已证 ' + cover.count + ' / 6' : '改道守神 · 六试'}</small>
+          </button>
+          <button data-inner-open="journal" aria-label="脉修手记" onClick={() => {
+            inkSynth.play({ kind: 'unroll' });
+            setEntry('journal');
+          }}>
+            脉修手记
+            <small>{cover ? cover.heart + ' · 《' + cover.name + '》' : '自创脉法 · 旧事'}</small>
+          </button>
+        </div>
         <div className="pulse-read">
           {automatic && !cycleOpen && <small>前世道忆 · 自动冲穴中</small>}
           <span role="status">
@@ -403,7 +506,7 @@ export function MeridianPanel({
                 先通 {blocker.name}
               </button>
             ) : (
-              <button aria-pressed={!!projected} disabled={!projected} onClick={openPoint}>
+              <button data-inner-act="unseal" aria-pressed={!!projected} disabled={!projected} onClick={openPoint}>
                 {unlocked.has(inspected.id)
                   ? inspected.name + '已通'
                   : projected
@@ -420,7 +523,10 @@ export function MeridianPanel({
           </div>
         </div>
       </div>
-      {sheet === 'shell:dao-paths' && <DaoPathSheet goal={goal} onGuide={onGuide} onBreakthrough={onBreakthrough} />}
+      <Suspense fallback={<p className="inner-fog" role="status">凝神入境…</p>}>
+        {entry && <MeridianTrial initialView={entry} onClose={closeEntry} />}
+        {sheet === 'shell:dao-paths' && <DaoPathSheet goal={goal} onGuide={onGuide} onBreakthrough={onBreakthrough} />}
+      </Suspense>
       {sheet === 'meridian:map' && (
         <InkSheet
           id="meridian:map"
@@ -480,11 +586,24 @@ export function MeridianPanel({
               ) : null}
             </div>
           )}
+          <div className="inner-key">
+            <span>未通</span><span>可冲</span><span>已通</span>
+          </div>
           <p>
             聚气 {income.toFixed(2)}/秒 · 吐纳 +{formatNumber(gain)} · 气海 {Math.floor(state.qi).toLocaleString()} /{' '}
             {realm.qiCap.toLocaleString()}
           </p>
-          {projected && <BuildChanges state={state} patch={projected} />}
+          {cover && (
+            <div className="inner-inscription">
+              <strong>《{cover.name}》 · {cover.heart}</strong>
+              <p>{cover.verse}</p>
+            </div>
+          )}
+          {projected && (
+            <Suspense fallback={<p>推演冲穴所变…</p>}>
+              <BuildChanges state={state} patch={projected} />
+            </Suspense>
+          )}
           {automatic && <p>自动冲基础穴位至小周天，命门与进阶经脉须亲自打通。</p>}
           {showRoutes && !showExtraTab && (
             <p data-guide="meridian-routes">脉道二阶开启奇经八脉，贯通任督后可择行气路线。</p>
@@ -592,7 +711,7 @@ export function MeridianPanel({
       )}
 
       {sheet === 'meridian:overclock' && overclockUnlocked && (
-        <InkSheet id="meridian:overclock" title="经脉灵纹" eyebrow={`Lv.${overclockLevel} · 主脉【${focusAttrLabel}】`}>
+        <InkSheet id="meridian:overclock" title="经脉灵纹" eyebrow={`灵纹${overclockLevel}重 · 主脉【${focusAttrLabel}】`}>
           <p>注能灵气与神识入纹，主脉满额增益、两辅脉共振。</p>
           <div className="overclock-attr-grid">
             {(
@@ -628,7 +747,8 @@ export function MeridianPanel({
                 disabled={!canOverclock}
                 onClick={handleOverclock}
               >
-                注能至 Lv.{overclockLevel + 1}（{formatNumber(overclockCost.qi)}气 / {overclockCost.spirit}神）
+                {rippleAt('rune')}
+                注能至{overclockLevel + 1}重（{formatNumber(overclockCost.qi)}气 / {overclockCost.spirit}神）
               </button>
             ) : (
               <button
@@ -648,7 +768,9 @@ export function MeridianPanel({
 
       {sheet === 'meridian:ledger' && (
         <InkSheet id="meridian:ledger" title="战力明细">
-          <CombatLedger stats={stats} />
+          <Suspense fallback={<p>展卷中…</p>}>
+            <CombatLedger stats={stats} />
+          </Suspense>
         </InkSheet>
       )}
     </SceneFrame>

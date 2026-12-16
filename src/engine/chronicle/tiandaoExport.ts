@@ -11,6 +11,7 @@ import { GHOST_LOTS } from '../../data/ghostMarket';
 import { herbRings } from '../farmEngine';
 import { ghostView } from '../ghostMarketEngine';
 import { mechanismSummary, swordRecords } from '../gearMechanisms';
+import { openMeridianPage } from '../meridianDao/archive';
 import { gardenOf, signed } from './livesCarry';
 import { echoKey, livesOf, studentReady, worldYear } from './livesClock';
 import type { Pupil, SignatureGift, Visit } from './livesTypes';
@@ -91,8 +92,48 @@ function nuances(s: GameState) {
   };
 }
 
+/** The method title is explicitly for publication. Only the checked, short
+ * inscription and the choices actually made travel with these lines. The
+ * player's trail, unsaid replies and the local ownership marks stay at home. */
+export function meridianAnnals(s: GameState) {
+  const notes: { life: number; year: number; title: string; text: string; name?: string }[] = [];
+  const page = openMeridianPage(s)?.page;
+  if (!page?.named) return notes;
+  const { name, named, choices, actNames, actDates, proofs } = page;
+  const add = ({ life, year }: { life: number; year: number }, title: string, text: string, method?: string) =>
+    notes.push({ life, year, title, text, ...(method ? { name: method } : {}) });
+  add(named, '自题脉法', (named.life === proofs[0].life ? '寒潭初寂，眉间独留一缕明。自题脉法' : '重展前身脉法，今题作') +
+    '《' + name + '》。', name);
+  if (actDates[1]) add(actDates[1], '寒潭一缕', choices[1] === 'lend' ?
+    '《' + actNames[1] + '》只一页，全借了陆青松。后来他的剑名满天下，我还在山里听松。' :
+    '陆青松来借《' + actNames[1] + '》。只授半句收息诀，余下半句，留在山中亲证。', actNames[1]);
+
+  const crisis = proofs[2];
+  if (crisis) {
+    const day = '第' + '〇一二三四五六七'[crisis.rerouteDay] + '日';
+    const mark = actDates[2];
+    const together = mark?.life === crisis.life && mark.year === crisis.year;
+    const guard = crisis.route === 'guard';
+    const line = guard ? '第一日惯用气路已断，' +
+      (crisis.rerouteDay === 1 ? '改道守神七日。' : day + '改道。清醒七日，识海未昧。') :
+      '旧路首日便断，' + day + '改道，燃血强冲，断骨续脉。';
+    const answer = guard ? '第八日，同门来救。请芷药把这一行，往下挪了七行。' :
+      '石门是我开的。从门口到火边，是阿生背我走的。';
+    add(crisis, together ? '第八日，有人来救' : '遗迹七日', line + (together ? answer : ''));
+    if (mark && !together) add(mark, '第八日，有人来救', '再记遗迹旧事。' + answer);
+  }
+  const homecoming = proofs[4];
+  if (homecoming && actDates[3]?.year !== homecoming.year) {
+    add(homecoming, '寒潭入周天', '远游归来，泉已自通暗河。水上松针，犹在绕石。');
+  }
+  if (actDates[3]) add(actDates[3], '寒潭入周天', choices[3] === 'stone' ?
+    '重游寒潭，泉自成周天。刻《' + actNames[3] + '》于石壁，头一句又刻低了些，给小孩子摸。' :
+    '重游寒潭，泉自成周天。《' + actNames[3] + '》不刻石上，只留在一念呼吸里，待来世新身自认。', actNames[3]);
+  return notes.sort((a, b) => a.year - b.year);
+}
+
 /** Enumerate facts instead of deleting a handful of secrets from a save.
- * Story prose, custom titles and names are also free text: never copy them.
+ * Apart from the public method title, never copy private free text.
  * Per-export aliases preserve equality of two inscriptions without exporting
  * the player's words or using a reversible hash as a disguised identifier. */
 export function exportTiandao(s: GameState) {
@@ -178,6 +219,7 @@ export function exportTiandao(s: GameState) {
     })),
     exploration: explorationEntries(s),
     sword: swordRecords.swordAnnals(s),
+    meridian: meridianAnnals(s),
     stories, friends, seeds, triggered, pending,
   };
 }
