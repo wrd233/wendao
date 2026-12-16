@@ -151,7 +151,11 @@ export function AlchemyPanel() {
   useEffect(()=>{
     if (guide?.anchor==='furnace-ingredients') { setQuery(''); setReadyOnly(false); }
   },[guide]);
-  useEffect(()=>{ if(goldenWindow) inkSynth.playChime(3); },[goldenWindow]);
+  const heardGold = useRef(false);
+  useEffect(() => {
+    if (goldenWindow && !heardGold.current) inkSynth.play({ kind: 'golden' });
+    heardGold.current = goldenWindow;
+  }, [goldenWindow]);
   const manual = batch && !batch.autoWarm;
   const progress = batch ? batch.elapsedSec / batch.durationSec * 100 : 0;
   const trialWindow = preview.mutationTrial;
@@ -205,11 +209,21 @@ export function AlchemyPanel() {
     && (!readyOnly || hasIngredients(pill,state.herbs,privileges.saveHerb,fire,privileges.deepMaterials)));
   const inputs = manualBill.map(({ id, need, cost }) => HERB_MAP[id].name + (cost ? ' ×' + need : ' ×1（留用）')).join(' · ');
 
+  function turnFire(mode: FireMode) {
+    if (state.alchemy.fireMode !== mode) inkSynth.play({ kind: 'heat' });
+    state.setFireMode(mode);
+  }
+
+  function changeFlame(id: SpiritFireId | null) {
+    if (state.setSpiritFire(id) && (fire ?? null) !== id) inkSynth.play({ kind: 'heat' });
+    closeSheet();
+  }
+
   function handleSuppress() {
     if (!pressureReady || !batch) return;
     const prevPills = { ...useGameStore.getState().pills };
     const wasMutation = !!batch.mutationTrial;
-    state.suppressFurnaceWithSpirit();
+    inkSynth.asPill(state.suppressFurnaceWithSpirit);
     const after = useGameStore.getState();
     if (!after.alchemy.batch) {
       let gainedName = '';
@@ -310,7 +324,7 @@ export function AlchemyPanel() {
             <div className="fire-choice">
               {batch ? <span>点炉心转手炼 · 留药重计时，停续炉</span> :
                 (Object.keys(FIRE_LABELS) as FireMode[]).map(mode => <button key={mode} aria-pressed={mode===preview.fireMode}
-                  onClick={()=>state.setFireMode(mode)}>{FIRE_LABELS[mode]}</button>)}
+                  onClick={() => turnFire(mode)}>{FIRE_LABELS[mode]}</button>)}
             </div>
             <span>手炼 {preview.durationSec.toFixed(1)} 秒 · {trialWindow ? '异变须亲压' : `基础失败 ${+(preview.failChance*100).toFixed(2)}%`} · 压炉 {suppressionCost(preview)} 神识</span>
           </>}
@@ -674,12 +688,12 @@ export function AlchemyPanel() {
                 className={owned ? undefined : 'v5-veiled-item'} badge={id === fire ? '在炉' : owned ? '已得' : '未见'} onClick={() => openSheet(`alchemy:fire:${id}`)} />;
             })}
           </div>
-          {fire && <button className="ink-action" onClick={() => { state.setSpiritFire(null); closeSheet(); }}>收起炉火</button>}
+          {fire && <button className="ink-action" onClick={() => changeFlame(null)}>收起炉火</button>}
         </> : <div data-guide="alchemy-fires"><p>破丹道二阶后开启异火纳炉与双战备丹位。</p><DaoGate id="alchemy_sage" tier={2} /></div>}
       </InkSheet>}
       {sheet && fireUnlocked && fireId && inspectedFire && <InkSheet id={sheet} title={inspectedFire.name} eyebrow={inspectedFire.hint}>
         <SheetItem glyph={{ kind: 'hearth', tone: 'violet' }}><p>{inspectedFire.effect}</p></SheetItem>
-        {state.spiritFires.includes(fireId) && <button className="ink-primary" onClick={() => { state.setSpiritFire(fireId); closeSheet(); }}>引火入炉</button>}
+        {state.spiritFires.includes(fireId) && <button className="ink-primary" onClick={() => changeFlame(fireId)}>引火入炉</button>}
         {batch && <p>此炉已定火候，下炉起用。</p>}
       </InkSheet>}
       {sheet && fireUnlocked && slotIndex !== null && <InkSheet id={sheet} title={`战备丹位 ${slotIndex + 1}`}>
@@ -708,7 +722,7 @@ export function AlchemyPanel() {
             <button key={fire} type="button" className="ink-action" aria-pressed={state.alchemy.fireMode === fire}
               data-guide={fire === 'fierce' ? 'furnace-fierce' : undefined}
               title={`${FIRE_MODES[fire].seconds / stats.furnaceSpeed} 秒`}
-              onClick={() => state.setFireMode(fire)}>{FIRE_LABELS[fire]}</button>
+              onClick={() => turnFire(fire)}>{FIRE_LABELS[fire]}</button>
           ))}
         </div>
         <dl className="sheet-metrics">

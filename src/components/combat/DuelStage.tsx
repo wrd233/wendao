@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Bot, MousePointer2, RotateCcw, Shield, ShieldAlert, Sparkles, Square, Swords, Wind, Zap } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
+import { useInkScene } from '../../audio/useInkScene';
 import { DUEL_PARRY_COOLDOWN, type DuelEngine, type DuelHud, type DuelOptions, type DuelResult } from '../../engine/combat/DuelEngine';
 import type { DuelPatternId } from '../../engine/combat/duelPatterns';
 import { formatNumber } from '../../utils/format';
@@ -119,6 +120,7 @@ export function DuelStage({
   const [hud, setHud] = useState<DuelHud | null>(null);
   const [result, setResult] = useState<DuelResult | null>(null);
   const [assisted, setAssisted] = useState(false);
+  useInkScene(hud && !result ? 'battle' : null);
 
   useEffect(() => {
     const canvas = canvasRef.current;

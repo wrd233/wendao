@@ -1,5 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookOpen, Eye, Lock } from 'lucide-react';
+import { inkSynth, type InkScene } from '../../../../audio/inkSynth';
+import { useInkScene } from '../../../../audio/useInkScene';
 import { HERB_MAP } from '../../../../data/herbs';
 import { inscription, loadScene, scrolls } from '../../../../data/exploration';
 import { numeral } from '../../../../engine/chronicle/chronology';
@@ -14,6 +16,8 @@ import type { Play } from './Encounter';
 import { Painting } from './Painting';
 import { Journal, type Bookmark, type Recall } from './Journal';
 import './exploration.css';
+
+const echoes = { pool: 'pond', tomb: 'tomb', kiln: 'kiln', ferry: 'ferry', star: 'stars' } as const satisfies Record<ScrollId, InkScene>;
 
 type Focus = { spot: Spot; clue?: TowerClue; taken?: boolean };
 type Stage = { Theatre: typeof import('./Encounter')['Encounter']; play: Play };
@@ -85,6 +89,7 @@ export default function InkScrolls({ onClimb }: { onClimb: () => void }) {
   const page = scrolls[id];
   const explore = explorationViews(state);
   const view = explore(id);
+  useInkScene(view.unlocked ? echoes[id] : null);
   const { clue, spot } = focus ?? {};
   const reading = spot === undefined ? undefined : clue ? POOL_READINGS[clue] : page.spots[spot];
   const known = spot !== undefined && (clue ? view.history.includes(clue) : view.spots[spot].seen);
@@ -118,12 +123,14 @@ export default function InkScrolls({ onClimb }: { onClimb: () => void }) {
     focusOn(undefined);
   }
   function turn(next: ScrollId) {
+    if (next !== id) inkSynth.play({ kind: 'page' });
     clear();
     focusOn(undefined);
     senseOn(false);
     select(next);
   }
   function examine(i: Spot) {
+    inkSynth.play({ kind: 'landmark' });
     clear();
     const current = view.spots[i];
     returnTo.current = current.ready ? '[data-clue-act]' : '[data-clue-back]';
@@ -135,6 +142,13 @@ export default function InkScrolls({ onClimb }: { onClimb: () => void }) {
     if (now.saveEpoch !== epoch || !now.chronicleAction(s => applyExploration(s, { type:'see', id, spot, clue }))) {
       tell('山中起雾，且退一步再看。');
       return;
+    }
+    // Compare with the committed view: revisiting the old pool or its
+    // later clues must not ring the three-landmark chord a second time.
+    if (!view.complete && explorationViews(useWorldStore.getState())(id).complete) {
+      inkSynth.play({ kind: 'confluence' });
+    } else {
+      inkSynth.play({ kind: 'page' });
     }
     clear();
     returnTo.current = '[data-clue-back]';
@@ -195,7 +209,7 @@ export default function InkScrolls({ onClimb }: { onClimb: () => void }) {
     </nav>
     <div key={id} className="xe-page">
       <div className="xe-caption"><span>{gates[id]}</span><h3>{page.name}</h3></div>
-      <button type="button" className="xe-bookmark" data-journal="open" onClick={() => { clear(); browse({id}); }}>
+      <button type="button" className="xe-bookmark" data-journal="open" onClick={() => { clear(); inkSynth.play({ kind: 'unroll' }); browse({id}); }}>
         <BookOpen size={17} aria-hidden="true" />奇遇因果录
       </button>
       {!view.unlocked ? <Closed id={id} climb={onClimb} /> : <>
@@ -203,7 +217,11 @@ export default function InkScrolls({ onClimb }: { onClimb: () => void }) {
         {!reading ? <footer className="xe-coda">
           <p role="status">{notice || whisper(id,view,sense)}</p>
           <div className="xe-tools">
-            <button type="button" data-clue-sense aria-pressed={sense} onClick={() => { clear(); senseOn(!sense); }}>
+            <button type="button" data-clue-sense aria-pressed={sense} onClick={() => {
+              clear();
+              if (!sense) inkSynth.play({ kind: 'scan' });
+              senseOn(!sense);
+            }}>
               <Eye size={17} aria-hidden="true" />{sense ? '收敛神识' : '神识一扫'}
             </button>
             {meet}

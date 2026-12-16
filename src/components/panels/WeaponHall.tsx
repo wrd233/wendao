@@ -3,6 +3,7 @@ import { COMBAT_FORMS, resolveCombatForm } from '../../engine/combat/combatForm'
 import { MAX_RELIC_LEVEL, relicSpiritLevel } from '../../engine/progressionEngine';
 import { phantomStage } from '../../engine/phantomEngine';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
+import { inkSynth } from '../../audio/inkSynth';
 import { equipRelicSlot } from '../../engine/gearSetEngine';
 import { equipmentTraining } from '../../engine/equipmentCollection';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -39,7 +40,10 @@ export function WeaponHall({ inspect, climb, form }: {
   // A trial belongs to the outfit it compared against. If the player equips
   // a different blade in the library, return to that blade, not a stale trial.
   const [choice, select] = useViewSelection('hall-choice', { from: current, id: current });
-  const choose = (id: string) => select({ from: current, id });
+  const choose = (nextId: string) => {
+    if (nextId !== id) inkSynth.play({ kind: 'draw' });
+    select({ from: current, id: nextId });
+  };
   const id = choice.from === current && choice.id && weapons.includes(choice.id)
     ? choice.id : current ?? weapons[0];
   const item = RELIC_MAP[id];
@@ -79,7 +83,9 @@ export function WeaponHall({ inspect, climb, form }: {
       <button className="ink-action" data-guide="gear-inspect" onClick={()=>inspect(id)}>鉴兵<ChevronRight size={15} aria-hidden="true"/></button>
       {!worn && current && <button className="ink-action" data-gear="return" onClick={()=>choose(current)}>撤选</button>}
       {worn ? state.unlockedSystems.includes('combat') && <button className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>
-        : <button className="ink-primary" disabled={!swap} onClick={()=>state.equipRelicSlot('weapon',id)}>换上主兵</button>}
+        : <button className="ink-primary" disabled={!swap} onClick={() => {
+            if (state.equipRelicSlot('weapon', id)) inkSynth.play({ kind: 'draw' });
+          }}>换上主兵</button>}
     </div>
     {weapons.length>1 && <div className="weapon-rack" ref={horizontalWheelRef} data-local-scroll role="group" aria-label="主兵架">
       {weapons.map(key => <button key={key} data-weapon={key} aria-pressed={id === key}

@@ -1,13 +1,78 @@
-import { Clipboard, Copy, Volume2, Vibrate } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { Clipboard, Copy, Vibrate, Volume2, VolumeX } from 'lucide-react';
+import { useRef, useState, useSyncExternalStore, type ChangeEvent } from 'react';
+import { INK_PRESETS, inkSynth } from '../../audio/inkSynth';
+import type { InkMix } from '../../audio/inkTypes';
+import '../../audio/SoundMixer.css';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { saveSession } from '../../store/saveSession';
 import { InkDialog } from './InkDialog';
 
+const tracks = [
+  ['ambient', '山河风物', '雨雪 · 江潮'],
+  ['music', '松风丝竹', '古琴 · 清磬'],
+  ['effects', '金石行止', '剑鸣 · 翻卷'],
+] as const;
+const presets = [['all', '清听全开'], ['effects', '仅留金石'], ['mute', '静默无声']] as const;
+
+// A mute never overwrites the levels; an all-zero mix never flips the switch.
+// Only an explicit change of the master needs to write the game save.
+function setSound(on: boolean) {
+  const state = useGameStore.getState();
+  if (state.soundEnabled !== on) state.toggleSound();
+}
+
+function SoundMixer() {
+  const enabled = useGameStore(s => s.soundEnabled);
+  const shake = useGameStore(s => s.screenShakeEnabled);
+  const mix = useSyncExternalStore(inkSynth.subscribeMix, inkSynth.getMix);
+  const Icon = enabled ? Volume2 : VolumeX;
+  const hint = !enabled ? '开声后可试听' : tracks.some(([id]) => mix[id]) ? '拨弦试听' : '轻拨便有声';
+  const selected = !enabled ? 'mute' : presets.find(([id]) =>
+    id !== 'mute' && tracks.every(([key]) => mix[key] === INK_PRESETS[id][key]))?.[0];
+
+  function choose(id: typeof presets[number][0]) {
+    if (id === 'mute') return setSound(false);
+    inkSynth.setMix(INK_PRESETS[id]);
+    setSound(true);
+    inkSynth.preview(id === 'all' ? 'music' : 'effects');
+  }
+
+  function tune(track: keyof InkMix, value: number) {
+    inkSynth.setMix({ ...inkSynth.getMix(), [track]: value });
+    if (enabled && value > 0) inkSynth.preview(track);
+  }
+
+  return <section className="ink-mixer" aria-label="山中声息" data-muted={!enabled}>
+    <header>
+      <h3>山中声息<small>{hint}</small></h3>
+      <button type="button" data-ink-mute="settings" aria-pressed={enabled}
+        onClick={useGameStore.getState().toggleSound}><Icon size={16} aria-hidden /> 声音 {enabled ? '开' : '关'}</button>
+      <button type="button" aria-pressed={shake} onClick={useGameStore.getState().toggleScreenShake}>
+        <Vibrate size={16} aria-hidden /> 震屏 {shake ? '开' : '关'}
+      </button>
+    </header>
+    <div className="ink-tunings" role="group" aria-label="一键调声">
+      {presets.map(([id, name]) => <button key={id} type="button" data-ink-preset={id}
+        aria-pressed={id === selected} data-ink-mute={id === 'mute' ? 'preset' : undefined}
+        onClick={() => choose(id)}>
+        {name}
+      </button>)}
+    </div>
+    {tracks.map(([id, name, example]) => {
+      const value = Math.round(mix[id] * 100);
+      return <label key={id}>
+        <span>{name}<small>{example}</small></span>
+        <input type="range" data-ink-track={id} aria-label={name} aria-valuetext={value + '%'}
+          min={0} max={100} step={1} value={value} style={{ backgroundSize: value + '% 2px, 100% 2px' }}
+          onChange={event => tune(id, event.currentTarget.valueAsNumber / 100)} />
+        <span aria-hidden="true">{value}%</span>
+      </label>;
+    })}
+  </section>;
+}
+
 export function SaveModal({ onClose }: { onClose: () => void }) {
   const status = useGameStore((state) => state.saveStatus);
-  const soundEnabled = useGameStore((state) => state.soundEnabled);
-  const shakeEnabled = useGameStore((state) => state.screenShakeEnabled);
   const [originalJourney] = useState(saveSession.originalJourney);
   const [backup, setBackup] = useState('');
   const [incoming, setIncoming] = useState('');
@@ -66,14 +131,6 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
   return (
     <InkDialog eyebrow="藏经玉匣" title="存档与设置" onClose={onClose} sheetId="shell:save">
       <div className="ink-dialog-body space-y-5">
-        <div className="flex gap-2 flex-wrap">
-          <button aria-pressed={soundEnabled} className="ink-action" onClick={useGameStore.getState().toggleSound}>
-            <Volume2 size={16} /> 音效 {soundEnabled ? '开' : '关'}
-          </button>
-          <button aria-pressed={shakeEnabled} className="ink-action" onClick={useGameStore.getState().toggleScreenShake}>
-            <Vibrate size={16} /> 震屏 {shakeEnabled ? '开' : '关'}
-          </button>
-        </div>
         {status !== 'ready' && (
           <p role="status" className="text-sm text-[#f4a79b]">
             {status === 'stale' ? '另一页已更新存档。本页已停存，可先导出本页进度。' :
@@ -92,6 +149,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
             }}>找回上次快照</button>
           </>}
         </div>}
+        <SoundMixer />
         <section className="save-tools">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor="save-export">导出当前进度</label>
@@ -118,7 +176,7 @@ export function SaveModal({ onClose }: { onClose: () => void }) {
           </div>
           <input ref={fileInput} type="file" accept=".json,.txt,application/json,text/plain" hidden onChange={readBackupFile} />
           <textarea id="save-import" ref={input} value={incoming} rows={3} spellCheck={false}
-            placeholder="粘贴存档码或 JSON 存档" onChange={(event) => { setIncoming(event.target.value); setMessage(''); }} />
+            placeholder="粘贴备份码或存档全文" onChange={(event) => { setIncoming(event.target.value); setMessage(''); }} />
           <button className="ink-primary" onClick={importBackup} disabled={!incoming.trim() || status === 'stale'}>导入并替换当前进度</button>
         </section>
         {message && <p role="status" className="text-sm text-[#f1cc9c]">{message}</p>}

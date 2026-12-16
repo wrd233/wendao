@@ -1,0 +1,364 @@
+{
+  "node": "v24.19.0",
+  "runs": [
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "blade",
+      "previewThenEquip": true,
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 24,
+      "started": {
+        "draw": 2,
+        "style": 1,
+        "stroke:heavy": 3,
+        "分剑": 2,
+        "连斩": 5,
+        "poise": 1,
+        "拾珠": 3,
+        "crit": 2,
+        "链雷": 1,
+        "thunder": 1
+      },
+      "problems": 0,
+      "overlap": [
+        [
+          1888,
+          1888
+        ],
+        [
+          2489,
+          2489
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "ghost",
+      "auctionCommitted": true,
+      "scenes": [
+        "market",
+        "mist"
+      ],
+      "buffers": 9,
+      "started": {
+        "inspect": 2,
+        "haggle": 1,
+        "gavel": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "kiln",
+      "earlyPressSilent": true,
+      "scenes": [
+        "alchemy"
+      ],
+      "buffers": 9,
+      "started": {
+        "heat": 1,
+        "chime": 1,
+        "golden": 1,
+        "pill": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "sword",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 8,
+      "started": {
+        "style": 1,
+        "分剑": 1,
+        "连斩": 1,
+        "stroke:sword": 1,
+        "拾珠": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "gu",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 7,
+      "started": {
+        "style": 1,
+        "stroke:poison": 1,
+        "分剑": 1,
+        "连斩": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "thunder",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 8,
+      "started": {
+        "style": 1,
+        "链雷": 1,
+        "连斩": 2,
+        "stroke:thunder": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "star",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 7,
+      "started": {
+        "style": 1,
+        "链雷": 1,
+        "连斩": 1,
+        "stroke:star": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "route": "dream",
+      "cast": true,
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 18,
+      "started": {
+        "chime": 2,
+        "swing": 8,
+        "stroke:sword": 2,
+        "crit": 2,
+        "breakthrough": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "blade",
+      "previewThenEquip": true,
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 24,
+      "started": {
+        "draw": 2,
+        "style": 1,
+        "stroke:heavy": 3,
+        "分剑": 2,
+        "连斩": 5,
+        "poise": 1,
+        "拾珠": 3,
+        "crit": 2,
+        "链雷": 1,
+        "thunder": 1
+      },
+      "problems": 0,
+      "overlap": [
+        [
+          2075,
+          2075
+        ],
+        [
+          2676,
+          2676
+        ]
+      ],
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "ghost",
+      "auctionCommitted": true,
+      "scenes": [
+        "market",
+        "mist"
+      ],
+      "buffers": 10,
+      "started": {
+        "inspect": 2,
+        "haggle": 1,
+        "gavel": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "kiln",
+      "earlyPressSilent": true,
+      "scenes": [
+        "alchemy"
+      ],
+      "buffers": 9,
+      "started": {
+        "heat": 1,
+        "chime": 1,
+        "golden": 1,
+        "pill": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "sword",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 7,
+      "started": {
+        "style": 1,
+        "分剑": 1,
+        "连斩": 1,
+        "stroke:sword": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "gu",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 7,
+      "started": {
+        "style": 1,
+        "stroke:poison": 1,
+        "分剑": 1,
+        "连斩": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "thunder",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 7,
+      "started": {
+        "style": 1,
+        "链雷": 1,
+        "连斩": 1,
+        "stroke:thunder": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "star",
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 9,
+      "started": {
+        "style": 1,
+        "链雷": 1,
+        "连斩": 2,
+        "stroke:star": 1,
+        "拾珠": 1
+      },
+      "problems": 0,
+      "pass": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "route": "dream",
+      "cast": true,
+      "scenes": [
+        "battle"
+      ],
+      "buffers": 18,
+      "started": {
+        "chime": 2,
+        "swing": 9,
+        "stroke:sword": 2,
+        "crit": 1,
+        "breakthrough": 1
+      },
+      "problems": 0,
+      "pass": true
+    }
+  ],
+  "scripts": {
+    "soundscape-CwuMfMs6.js": "38fac66bb038871a8c2f84aaa8d74b61ac865f9886d2cc2af60ffec6b23e8d1c",
+    "world-rules-DHiYxZts.js": "913f34bea372957e2e5fcab31a27c1e26c957c176ed86a60cde40e2e504d8578"
+  },
+  "chromium": "Chrome/159.0.8154.108",
+  "beforeBlade": {
+    "scripts": {
+      "soundscape-ul9JYJ43.js": "1491870a63c0d4952207f67d03ba89f3249a71213096d7f2d86b9d7cdfeec285",
+      "world-rules-DabOfyJ9.js": "32b5ac99a684a86e6a2bc3528eb981a1ca330f11df3405cca5368e0a1eef3b5b"
+    },
+    "runs": [
+      {
+        "width": 1280,
+        "height": 800,
+        "overlap": [
+          [
+            2005,
+            null
+          ],
+          [
+            2605,
+            null
+          ]
+        ],
+        "criticalStarts": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overlap": [
+          [
+            2076,
+            null
+          ],
+          [
+            2675,
+            null
+          ]
+        ],
+        "criticalStarts": 0
+      }
+    ]
+  }
+}

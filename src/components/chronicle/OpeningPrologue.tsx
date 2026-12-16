@@ -37,10 +37,7 @@ export default memo(function OpeningPrologue({ replay = false, onClose }: Openin
     leaving.current = true;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) onClose();
     else fade(true);
-    if (!replay && mark !== 'blank') inkSynth.playInk('first-snow', .4, [
-      ['brush', 960, 210, .21, .038], ['sine', 294, 293, 1.65, .026, .1],
-      ['sine', 588, 586, 1.15, .011, .14],
-    ]);
+    if (!replay && mark !== 'blank') inkSynth.play({ kind: 'seal' });
   }
 
   const leave = () => finish('blank');

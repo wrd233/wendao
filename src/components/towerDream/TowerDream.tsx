@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Sparkles } from 'lucide-react';
+import { useInkScene } from '../../audio/useInkScene';
 import { ControlDeck, Skill } from '../towerControls/ControlDeck';
 import { bindSteering } from '../towerControls/stick';
 import { arenaView } from '../../engine/combat/arenaView';
@@ -35,6 +36,7 @@ function DreamStage({ suspended, onLeave }: Props) {
   const mouse = useRef<number | null>(null);
   const shaking = useGameStore(s => s.screenShakeEnabled);
   const hud = vision?.hud;
+  useInkScene(hud?.running ? 'battle' : null);
   const playing = hud?.running && !hud.pausedForBoon && !popup;
   const offer = hud?.towerEvent;
   const auto = hud?.controlMode === 'auto_pilot';

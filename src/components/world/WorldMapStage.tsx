@@ -3,6 +3,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { ArrowLeft, ChevronLeft, ChevronRight, Wind } from 'lucide-react';
+import { inkSynth } from '../../audio/inkSynth';
 import { useWorldStore } from '../../store/worldStore';
 import { useSceneUi, useViewSelection } from '../layout/SceneUi';
 import type { WorldRoute } from '../layout/sceneRouting';
@@ -56,6 +57,11 @@ export function WorldMapStage({ onBack, onVisit }: {
   const lens = useRef<SVGRectElement>(null);
   const drag = useRef<Drag | null>(null);
   const moved = useRef(false);
+  const sounded = useRef(false);
+  useEffect(() => {
+    if (!sounded.current) inkSynth.play({ kind: 'unroll' });
+    sounded.current = true;
+  }, []);
 
   useEffect(() => {
     unfolded = true;
@@ -117,6 +123,7 @@ export function WorldMapStage({ onBack, onVisit }: {
   }, [memory]);
 
   function choose(point: WorldLandmark, filter: WorldFilter = pick.filter) {
+    inkSynth.play({ kind: 'landmark' });
     setPick({ id: point.id, filter });
     const view = viewRef.current;
     if (view) view.scrollTo({ ...worldPan(view, point), behavior: reduced() ? 'instant' : 'smooth' });

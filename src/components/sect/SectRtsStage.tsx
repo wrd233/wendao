@@ -11,6 +11,7 @@ import {
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ChevronUp, Flame, Maximize2, Minimize2, Pause, RotateCcw, Settings2, X } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
+import { useInkScene } from '../../audio/useInkScene';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
 import { CURIO_MAP } from '../../data/curios';
 import { RTS_DRILLS, type RtsDrillId } from '../../data/sectRtsDrills';
@@ -543,6 +544,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   const intelPaused = intelSide !== null;
   const locked = !!battle.result || intelPaused || (controls.paused && !controls.relaxed);
   const result = battle.result;
+  useInkScene(!result && !controls.awaitingStart && !controls.muted ? 'battle' : null);
   const outcome = sectRtsOutcome(battle);
 
   const defaultCameraFor = useEffectEvent((active: RtsBattle, board: BoardSize): RtsCameraState => {

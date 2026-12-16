@@ -6,6 +6,7 @@ import { DAO_IDS } from './data/daoLadder';
 import { daoSheetId } from './components/layout/SingularityEntry';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { inkSynth } from './audio/inkSynth';
+import { useInkScene } from './audio/useInkScene';
 import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
 import { HubMountain } from './components/hub/HubMountain';
 import { preload } from 'react-dom';
@@ -359,6 +360,17 @@ function GameApp() {
   useEffect(() => {
     inkSynth.enabled = state.soundEnabled;
   }, [state.soundEnabled]);
+  useEffect(() => inkSynth.bind(), []);
+  useInkScene(activeView === 'world' ? 'map' : activeView === 'alchemy' ? 'alchemy' : 'mountain', 'base', ritual);
+
+  // Announce only entry into a live trial. The store already voices each
+  // strike and its outcome; its per-tick replacement objects are not cues.
+  const charging = !!(state.tribulation || state.refiningTrial || state.ascensionTrial);
+  const wasCharging = useRef(charging);
+  useEffect(() => {
+    if (charging && !wasCharging.current) inkSynth.play({ kind: 'charge' });
+    wasCharging.current = charging;
+  }, [charging]);
 
   useEffect(() => {
     let last = performance.now();
