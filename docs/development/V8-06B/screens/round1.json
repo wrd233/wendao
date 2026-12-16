@@ -1,0 +1,3543 @@
+{
+  "phase": "round1",
+  "started": "2026-12-15T16:41:18.436Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 167,
+  "manifest": "0570d4476d99c88a6cfb479802d7a5231f40af22e88e19cc57245603b09d392c",
+  "runs": [
+    {
+      "name": "desktop-gear",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "reduced": false,
+      "seed": "3145a54085a99818e045f0683bfffe1f73da3df6c1fafa948679621800994793",
+      "actions": [
+        [
+          "仙山 → 藏剑阁",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 507,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "鉴兵",
+          "click",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "试换重刀",
+          "click",
+          {
+            "center": true,
+            "w": 115.1,
+            "h": 64,
+            "x": 304,
+            "y": 684,
+            "focus": false
+          }
+        ],
+        [
+          "对比详情",
+          "click",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "收起对比",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": true
+          }
+        ],
+        [
+          "撤销试换",
+          "click",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 827,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "全身构筑",
+          "click",
+          {
+            "center": true,
+            "w": 117.6,
+            "h": 44,
+            "x": 587,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "展开战印",
+          "click",
+          {
+            "center": true,
+            "w": 698.9,
+            "h": 46,
+            "x": 597,
+            "y": 85,
+            "focus": false
+          }
+        ],
+        [
+          "查合击",
+          "click",
+          {
+            "center": true,
+            "w": 120.6,
+            "h": 44,
+            "x": 764,
+            "y": 209,
+            "focus": false
+          }
+        ],
+        [
+          "收起合击",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 333,
+            "focus": true
+          }
+        ],
+        [
+          "再展战印",
+          "click",
+          {
+            "center": true,
+            "w": 698.9,
+            "h": 46,
+            "x": 597,
+            "y": 85,
+            "focus": true
+          }
+        ],
+        [
+          "查套装",
+          "click",
+          {
+            "center": true,
+            "w": 109.7,
+            "h": 44,
+            "x": 531,
+            "y": 209,
+            "focus": false
+          }
+        ],
+        [
+          "收起套装",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 176,
+            "focus": true
+          }
+        ],
+        [
+          "回月窗",
+          "click",
+          {
+            "center": true,
+            "w": 48.3,
+            "h": 44,
+            "x": 395,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "重试换刀",
+          "click",
+          {
+            "center": true,
+            "w": 115.1,
+            "h": 64,
+            "x": 304,
+            "y": 684,
+            "focus": false
+          }
+        ],
+        [
+          "佩刀",
+          "click",
+          {
+            "center": true,
+            "w": 87.5,
+            "h": 44,
+            "x": 920,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "佩刀后查借灵",
+          "click",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "详看共修",
+          "click",
+          {
+            "center": true,
+            "w": 89.4,
+            "h": 44,
+            "x": 406,
+            "y": 226,
+            "focus": false
+          }
+        ],
+        [
+          "收起鉴兵",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "带刀入塔",
+          "click",
+          {
+            "center": true,
+            "w": 87.5,
+            "h": 44,
+            "x": 827,
+            "y": 503,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "当前主兵",
+          true
+        ],
+        [
+          "一行仪带已到位",
+          true
+        ],
+        [
+          "月窗无共修、铭文长条",
+          true
+        ],
+        [
+          "当前核心战印",
+          true
+        ],
+        [
+          "主兵架初见，佩剑整项可见",
+          true
+        ],
+        [
+          "原兵已是最高，不借灵",
+          true
+        ],
+        [
+          "关鉴兵焦点还原",
+          true
+        ],
+        [
+          "预览未佩刀",
+          true
+        ],
+        [
+          "预览新兵",
+          true
+        ],
+        [
+          "试换不重复铭文和共修",
+          true
+        ],
+        [
+          "试换只点明战印变化",
+          true
+        ],
+        [
+          "试换不改实装战印",
+          true
+        ],
+        [
+          "未换上不标真借灵",
+          true
+        ],
+        [
+          "撤选未换兵",
+          true
+        ],
+        [
+          "撤选，佩剑重回视窗",
+          true
+        ],
+        [
+          "全身构筑无第二叠条和规则",
+          true
+        ],
+        [
+          "套装简称未藏起",
+          true
+        ],
+        [
+          "五个器位",
+          true
+        ],
+        [
+          "图录仍有二十余器",
+          true
+        ],
+        [
+          "合击详情",
+          true
+        ],
+        [
+          "四个套装出处",
+          true
+        ],
+        [
+          "已佩重刀",
+          true
+        ],
+        [
+          "实借时一点青玉，说明收起",
+          true
+        ],
+        [
+          "实际借灵明细",
+          true
+        ],
+        [
+          "原器数据不变",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "desktop-gear-hall.jpg",
+          "sha256": "bb0353a396c78c473fa3fc1be1d88c6ad9edb97f58eac2a4833ef71fe06412d3",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "MAIN",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              248,
+              62,
+              784,
+              46,
+              23,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              675,
+              298,
+              468,
+              154,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              675,
+              481,
+              468,
+              151,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              137,
+              647,
+              1006,
+              74,
+              27,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-inspect.jpg",
+          "sha256": "0ef055b93df663f19056336e8821ee3bd3634f542546c84741d8f0ec016a21b3",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              302,
+              0,
+              547
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-try.jpg",
+          "sha256": "ae09da09ff423b8dbed996bd5091ac49b2adcba304a02173179611390db339e2",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              248,
+              62,
+              784,
+              46,
+              23,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              675,
+              266,
+              468,
+              186,
+              26,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              675,
+              481,
+              468,
+              151,
+              8,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              137,
+              647,
+              1006,
+              74,
+              27,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-compare.jpg",
+          "sha256": "4ebc578eaec6c64f37c1fddd8a33be02585084432fdd864b123683fb3c5e10c6",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              244,
+              0,
+              443
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-build.jpg",
+          "sha256": "ff1097490da4f7df49ebbaeadc45072ef30ef68034d52b89427a121d35d191b5",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              248,
+              62,
+              784,
+              46,
+              27,
+              0,
+              0
+            ],
+            [
+              "gear-loadout-zone",
+              248,
+              114,
+              784,
+              187,
+              50,
+              0,
+              0
+            ],
+            [
+              "gear-library-bar",
+              248,
+              310,
+              784,
+              48,
+              16,
+              0,
+              0
+            ],
+            [
+              "tile-grid",
+              248,
+              366,
+              784,
+              367,
+              166,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-seals.jpg",
+          "sha256": "70f7c481455b1eb450e0f4742fb9528f3d31322f59cd7e495a27406607ee7230",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              87,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              168,
+              606,
+              545,
+              210,
+              0,
+              0
+            ],
+            [
+              "gear-aura-strip",
+              361,
+              187,
+              558,
+              44,
+              29,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-borrow.jpg",
+          "sha256": "bd5a94b9eccd705caa9e2912f0071092b76050919f1397dbec62f7b5584639f4",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              233,
+              0,
+              389
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-loan.jpg",
+          "sha256": "62614f6caaa170304d18bdf9ba226a35ffeacc5af84656e996526eaf43410b37",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "SUMMARY",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              293,
+              0,
+              435
+            ]
+          ]
+        },
+        {
+          "file": "desktop-gear-tower.jpg",
+          "sha256": "f939377f292844b2e2ac38a5ad147631152947d02f4cf494d50b094d8489929c",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BODY",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        }
+      ]
+    },
+    {
+      "name": "desktop-guide",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "reduced": true,
+      "seed": "3e2c0a2c3cdb391fb10d954269ab5d33b42eaa4470227231476b6050fd0d8a9f",
+      "actions": [
+        [
+          "点击主线",
+          "click",
+          {
+            "center": true,
+            "w": 228.5,
+            "h": 60.8,
+            "x": 640,
+            "y": 682,
+            "focus": false
+          }
+        ],
+        [
+          "检视一件本命法宝",
+          "Enter",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 511,
+            "focus": true
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主线目标",
+          "检视一件本命法宝"
+        ],
+        [
+          "聚光目标可按且已获焦",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 511,
+            "focus": true
+          }
+        ],
+        [
+          "目标唯一",
+          true
+        ],
+        [
+          "主线记住本次操作",
+          "claimed"
+        ],
+        [
+          "查看的是佩剑",
+          true
+        ],
+        [
+          "刷新仍保留进度",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "desktop-guide-focus.jpg",
+          "sha256": "872a0acd5cecab164e71f418c5c679b6720a11f1389e85dc1f37003ca6a1a9a6",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "gear-inspect",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              248,
+              112,
+              784,
+              46,
+              23,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              675,
+              307,
+              468,
+              154,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              675,
+              489,
+              468,
+              143,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              137,
+              647,
+              1006,
+              74,
+              27,
+              0,
+              1
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "desktop-learn",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "reduced": true,
+      "seed": "1ba8f27ec25ec92b925494df70d8b1e19b8d9e88a4321a9b95c46ff0f4a798d0",
+      "actions": [
+        [
+          "点击主线",
+          "click",
+          {
+            "center": true,
+            "w": 227.8,
+            "h": 60.8,
+            "x": 640,
+            "y": 682,
+            "focus": false
+          }
+        ],
+        [
+          "运转一门新功法",
+          "Enter",
+          {
+            "center": true,
+            "w": 59.8,
+            "h": 44,
+            "x": 391,
+            "y": 312,
+            "focus": true
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主线目标",
+          "运转一门新功法"
+        ],
+        [
+          "聚光目标可按且已获焦",
+          {
+            "center": true,
+            "w": 59.8,
+            "h": 44,
+            "x": 391,
+            "y": 312,
+            "focus": true
+          }
+        ],
+        [
+          "目标唯一",
+          true
+        ],
+        [
+          "主线记住本次操作",
+          "claimed"
+        ],
+        [
+          "已运转万剑归宗篇",
+          true
+        ],
+        [
+          "刷新仍保留进度",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "desktop-learn-focus.jpg",
+          "sha256": "eb0acb03d2065907ff58d3c9bf1019f213e2b19a595b7f1550346d0943d889ce",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "gear-technique-tech_sword_rain_intent",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              12,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              262,
+              0,
+              71
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "desktop-craft",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "reduced": false,
+      "seed": "036871067fe8c663dd1e2c67d3cb8250b621d0a285998b2aa9769b54164e48d1",
+      "actions": [
+        [
+          "进藏剑阁",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 507,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "点月窗赏兵",
+          "click",
+          {
+            "center": true,
+            "w": 523.1,
+            "h": 505.8,
+            "x": 399,
+            "y": 379,
+            "focus": false
+          }
+        ],
+        [
+          "立折云为本命",
+          "click",
+          {
+            "center": true,
+            "w": 117.2,
+            "h": 44,
+            "x": 431,
+            "y": 442,
+            "focus": false
+          }
+        ],
+        [
+          "祭炼到灵宝",
+          "click",
+          {
+            "center": true,
+            "w": 103.4,
+            "h": 44,
+            "x": 425,
+            "y": 509,
+            "focus": false
+          }
+        ],
+        [
+          "洗练副词条",
+          "click",
+          {
+            "center": true,
+            "w": 221,
+            "h": 44,
+            "x": 471,
+            "y": 725,
+            "focus": false
+          }
+        ],
+        [
+          "收起对照",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "全身构筑",
+          "click",
+          {
+            "center": true,
+            "w": 117.6,
+            "h": 44,
+            "x": 587,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "从工具带继续洗练",
+          "click",
+          {
+            "center": true,
+            "w": 76,
+            "h": 44,
+            "x": 602,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "采用新词条",
+          "click",
+          {
+            "center": true,
+            "w": 101.4,
+            "h": 44,
+            "x": 522,
+            "y": 629,
+            "focus": false
+          }
+        ],
+        [
+          "收起养成",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "功法页",
+          "click",
+          {
+            "center": true,
+            "w": 64.6,
+            "h": 44,
+            "x": 351,
+            "y": 334,
+            "focus": false
+          }
+        ],
+        [
+          "点万剑归宗篇",
+          "click",
+          {
+            "center": true,
+            "w": 90.7,
+            "h": 84,
+            "x": 591,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "收起功法",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": true
+          }
+        ],
+        [
+          "法宝页",
+          "click",
+          {
+            "center": true,
+            "w": 64.6,
+            "h": 44,
+            "x": 280,
+            "y": 334,
+            "focus": false
+          }
+        ],
+        [
+          "套装筛选",
+          "click",
+          {
+            "center": true,
+            "w": 46.5,
+            "h": 44,
+            "x": 682,
+            "y": 334,
+            "focus": false
+          }
+        ],
+        [
+          "选青冥剑匣",
+          "click",
+          {
+            "center": true,
+            "w": 90.7,
+            "h": 84,
+            "x": 493,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "换入青冥剑匣",
+          "click",
+          {
+            "center": true,
+            "w": 101.4,
+            "h": 44,
+            "x": 412,
+            "y": 295,
+            "focus": false
+          }
+        ],
+        [
+          "收起青冥剑匣",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "取消筛选",
+          "click",
+          {
+            "center": true,
+            "w": 46.5,
+            "h": 44,
+            "x": 424,
+            "y": 334,
+            "focus": false
+          }
+        ],
+        [
+          "再看噬雷剑匣",
+          "click",
+          {
+            "center": true,
+            "w": 90.7,
+            "h": 84,
+            "x": 787,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "试装本命位",
+          "click",
+          {
+            "center": true,
+            "w": 160.5,
+            "h": 44,
+            "x": 550,
+            "y": 295,
+            "focus": false
+          }
+        ],
+        [
+          "装入本命位",
+          "click",
+          {
+            "center": true,
+            "w": 103.4,
+            "h": 44,
+            "x": 413,
+            "y": 533,
+            "focus": false
+          }
+        ],
+        [
+          "收起噬雷剑匣",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "剑匣蕴灵",
+          "click",
+          {
+            "center": true,
+            "w": 76,
+            "h": 44,
+            "x": 464,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "蕴灵一重",
+          "click",
+          {
+            "center": true,
+            "w": 140.4,
+            "h": 44,
+            "x": 431,
+            "y": 567,
+            "focus": false
+          }
+        ],
+        [
+          "收起剑匣蕴灵",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 229,
+            "focus": false
+          }
+        ],
+        [
+          "剑道修习",
+          "click",
+          {
+            "center": true,
+            "w": 76,
+            "h": 44,
+            "x": 771,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "收起剑道修习",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 282,
+            "focus": true
+          }
+        ],
+        [
+          "战力明细",
+          "click",
+          {
+            "center": true,
+            "w": 98.2,
+            "h": 44,
+            "x": 865,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "收起战力明细",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 79,
+            "focus": true
+          }
+        ],
+        [
+          "一键炼魄",
+          "click",
+          {
+            "center": true,
+            "w": 88.9,
+            "h": 44,
+            "x": 558,
+            "y": 769,
+            "focus": false
+          }
+        ],
+        [
+          "取消炼魄",
+          "click",
+          {
+            "center": true,
+            "w": 61.8,
+            "h": 44,
+            "x": 392,
+            "y": 463,
+            "focus": false
+          }
+        ],
+        [
+          "重新选择炼魄",
+          "click",
+          {
+            "center": true,
+            "w": 88.9,
+            "h": 44,
+            "x": 558,
+            "y": 769,
+            "focus": true
+          }
+        ],
+        [
+          "确认炼魄",
+          "click",
+          {
+            "center": true,
+            "w": 87.5,
+            "h": 44,
+            "x": 474,
+            "y": 463,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主兵成为本命道兵",
+          true
+        ],
+        [
+          "祭炼到一阶",
+          true
+        ],
+        [
+          "成本已扣、待定洗练入档",
+          true
+        ],
+        [
+          "两条候选副词条",
+          true
+        ],
+        [
+          "换用后词条与预览相同",
+          true
+        ],
+        [
+          "已合击的功法",
+          true
+        ],
+        [
+          "套装筛选选中",
+          true
+        ],
+        [
+          "秘宝已换",
+          true
+        ],
+        [
+          "试装未生效",
+          true
+        ],
+        [
+          "本命位实装",
+          true
+        ],
+        [
+          "升一重已记住",
+          true
+        ],
+        [
+          "剑道修习保留主线定位",
+          true
+        ],
+        [
+          "战力明细仍可读",
+          true
+        ],
+        [
+          "取消未消耗",
+          true
+        ],
+        [
+          "炼魄仅炼化闲置器",
+          [
+            23,
+            18,
+            1688,
+            1813
+          ]
+        ],
+        [
+          "本命位、祭炼、蕴灵、洗练全保留",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "desktop-craft-temper.jpg",
+          "sha256": "5f32d594a7a199c67be3deb5f870483b6d2d1f0a4900b17bcdde49977c625857",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              337,
+              49,
+              606,
+              81,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              337,
+              130,
+              606,
+              623,
+              366,
+              0,
+              674
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "desktop-route",
+      "width": 1280,
+      "height": 800,
+      "touch": false,
+      "reduced": false,
+      "seed": "6a337f4f4166c2c94d4491bc862bd2afa9c2ef0bd02647ef92a7a61c197dd7b8",
+      "actions": [
+        [
+          "进combat",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 595,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "备战",
+          "click",
+          {
+            "center": true,
+            "w": 162.6,
+            "h": 44,
+            "x": 847,
+            "y": 714,
+            "focus": false
+          }
+        ],
+        [
+          "塔前展开战印",
+          "click",
+          {
+            "center": true,
+            "w": 750,
+            "h": 44,
+            "x": 640,
+            "y": 171,
+            "focus": false
+          }
+        ],
+        [
+          "收起combat",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 1005,
+            "y": 89,
+            "focus": false
+          }
+        ],
+        [
+          "归山",
+          "click",
+          {
+            "center": true,
+            "w": 72.2,
+            "h": 44,
+            "x": 60,
+            "y": 30,
+            "focus": false
+          }
+        ],
+        [
+          "进cave",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 684,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "选种子",
+          "click",
+          {
+            "center": true,
+            "w": 63.7,
+            "h": 36,
+            "x": 682,
+            "y": 773,
+            "focus": false
+          }
+        ],
+        [
+          "收起cave",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 301,
+            "focus": true
+          }
+        ],
+        [
+          "归山",
+          "click",
+          {
+            "center": true,
+            "w": 72.2,
+            "h": 44,
+            "x": 60,
+            "y": 30,
+            "focus": false
+          }
+        ],
+        [
+          "进world",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 772,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "下一处",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 1012,
+            "y": 717,
+            "focus": false
+          }
+        ],
+        [
+          "地图归山",
+          "click",
+          {
+            "center": true,
+            "w": 81.2,
+            "h": 44,
+            "x": 66,
+            "y": 30,
+            "focus": false
+          }
+        ],
+        [
+          "进gear",
+          "click",
+          {
+            "center": true,
+            "w": 88.4,
+            "h": 52.8,
+            "x": 507,
+            "y": 757,
+            "focus": false
+          }
+        ],
+        [
+          "鉴兵",
+          "click",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 734,
+            "y": 503,
+            "focus": false
+          }
+        ],
+        [
+          "收起gear",
+          "click",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 909,
+            "y": 89,
+            "focus": true
+          }
+        ],
+        [
+          "归山",
+          "click",
+          {
+            "center": true,
+            "w": 72.2,
+            "h": 44,
+            "x": 60,
+            "y": 30,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "塔前战印局部展开",
+          true
+        ],
+        [
+          "不叠加第二层",
+          true
+        ],
+        [
+          "退出combat后不常驻",
+          true
+        ],
+        [
+          "退出cave后不常驻",
+          true
+        ],
+        [
+          "地图切换落点",
+          true
+        ],
+        [
+          "退出world后不常驻",
+          true
+        ],
+        [
+          "退出gear后不常驻",
+          true
+        ],
+        [
+          "切场、展卷未误换主兵",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "desktop-route-prepare.jpg",
+          "sha256": "20445a24e7f4bd6289ca35fa786bc81aad10eb4cbb67239e79b82360f3d73b28",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "seals",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              241,
+              49,
+              798,
+              81,
+              14,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              241,
+              130,
+              798,
+              623,
+              404,
+              0,
+              413
+            ]
+          ]
+        },
+        {
+          "file": "desktop-route-cave.jpg",
+          "sha256": "1c634467607fb929106f315da72a931cbe8041bcfc28549fe34548a4559ae449",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "MAIN",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        },
+        {
+          "file": "desktop-route-world.jpg",
+          "sha256": "1d61e712e5647a9aefd12221e4d11f5ad3d54f177f5208fcd42c48ff81ca3c76",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "下一处",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        }
+      ]
+    },
+    {
+      "name": "phone-gear",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": false,
+      "seed": "856a1ddc6648264aa8c8dbe7562d241523d557912b43f0b95cf4d01d27d08438",
+      "actions": [
+        [
+          "仙山 → 藏剑阁",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 100,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "鉴兵",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 149,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "收起鉴兵",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": true
+          }
+        ],
+        [
+          "试换重刀",
+          "tap",
+          {
+            "center": true,
+            "w": 99,
+            "h": 50,
+            "x": 70,
+            "y": 748,
+            "focus": false
+          }
+        ],
+        [
+          "对比详情",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 102,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "收起对比",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": true
+          }
+        ],
+        [
+          "撤销试换",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 195,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "全身构筑",
+          "tap",
+          {
+            "center": true,
+            "w": 102.6,
+            "h": 44,
+            "x": 150,
+            "y": 815,
+            "focus": false
+          }
+        ],
+        [
+          "展开战印",
+          "tap",
+          {
+            "center": true,
+            "w": 290.5,
+            "h": 46,
+            "x": 152,
+            "y": 81,
+            "focus": false
+          }
+        ],
+        [
+          "查合击",
+          "tap",
+          {
+            "center": true,
+            "w": 116.6,
+            "h": 44,
+            "x": 72,
+            "y": 269,
+            "focus": false
+          }
+        ],
+        [
+          "收起合击",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 688,
+            "focus": true
+          }
+        ],
+        [
+          "再展战印",
+          "tap",
+          {
+            "center": true,
+            "w": 290.5,
+            "h": 46,
+            "x": 152,
+            "y": 81,
+            "focus": true
+          }
+        ],
+        [
+          "查套装",
+          "tap",
+          {
+            "center": true,
+            "w": 105.7,
+            "h": 44,
+            "x": 173,
+            "y": 219,
+            "focus": false
+          }
+        ],
+        [
+          "收起套装",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 207,
+            "focus": true
+          }
+        ],
+        [
+          "回月窗",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 64,
+            "y": 766,
+            "focus": false
+          }
+        ],
+        [
+          "重试换刀",
+          "tap",
+          {
+            "center": true,
+            "w": 99,
+            "h": 50,
+            "x": 70,
+            "y": 748,
+            "focus": false
+          }
+        ],
+        [
+          "佩刀",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 288,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "佩刀后查借灵",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 149,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "详看共修",
+          "tap",
+          {
+            "center": true,
+            "w": 89.4,
+            "h": 44,
+            "x": 59,
+            "y": 261,
+            "focus": false
+          }
+        ],
+        [
+          "收起鉴兵",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "带刀入塔",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 241,
+            "y": 687,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "当前主兵",
+          true
+        ],
+        [
+          "一行仪带已到位",
+          true
+        ],
+        [
+          "月窗无共修、铭文长条",
+          true
+        ],
+        [
+          "当前核心战印",
+          true
+        ],
+        [
+          "原兵已是最高，不借灵",
+          true
+        ],
+        [
+          "预览未佩刀",
+          true
+        ],
+        [
+          "预览新兵",
+          true
+        ],
+        [
+          "试换不重复铭文和共修",
+          true
+        ],
+        [
+          "试换只点明战印变化",
+          true
+        ],
+        [
+          "试换不改实装战印",
+          true
+        ],
+        [
+          "未换上不标真借灵",
+          true
+        ],
+        [
+          "撤选未换兵",
+          true
+        ],
+        [
+          "全身构筑无第二叠条和规则",
+          true
+        ],
+        [
+          "套装简称未藏起",
+          true
+        ],
+        [
+          "五个器位",
+          true
+        ],
+        [
+          "图录仍有二十余器",
+          true
+        ],
+        [
+          "合击详情",
+          true
+        ],
+        [
+          "四个套装出处",
+          true
+        ],
+        [
+          "已佩重刀",
+          true
+        ],
+        [
+          "实借时一点青玉，说明收起",
+          true
+        ],
+        [
+          "实际借灵明细",
+          true
+        ],
+        [
+          "原器数据不变",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-gear-hall.jpg",
+          "sha256": "9df4b54e7c8b393b0025cadb55135fba07c78279c002404d8dcdf756c0e519f5",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "MAIN",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              577,
+              360,
+              79,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              662,
+              360,
+              50,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              718,
+              360,
+              60,
+              27,
+              337,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-inspect.jpg",
+          "sha256": "f81c190435f94497504704bf35dee07090f69e757b25f437fc6d8f229b5af4aa",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              302,
+              0,
+              457
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-try.jpg",
+          "sha256": "79efadf1743b05afe9aa6103f6ac082332246fbc4550527907606de58c3a99b7",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              546,
+              360,
+              110,
+              26,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              662,
+              360,
+              50,
+              8,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              718,
+              360,
+              60,
+              27,
+              337,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-compare.jpg",
+          "sha256": "bb40c0504c1672feba57826b173fe4f5a1eaed11c81a66870c4c9b46a596f347",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              244,
+              0,
+              447
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-build.jpg",
+          "sha256": "6b8a2457f85caaa15882a98a48ad9f9389bfff351d4be9613057c6c3e980e520",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "library",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              58,
+              376,
+              46,
+              21,
+              0,
+              0
+            ],
+            [
+              "gear-loadout-zone",
+              7,
+              110,
+              376,
+              170,
+              50,
+              0,
+              0
+            ],
+            [
+              "gear-library-bar",
+              7,
+              285,
+              376,
+              90,
+              16,
+              0,
+              0
+            ],
+            [
+              "tile-grid",
+              7,
+              378,
+              376,
+              355,
+              166,
+              0,
+              193
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-seals.jpg",
+          "sha256": "84aa5fd1cdc0c57257cdf94567f1b7e4391efecb5f9a37ee35f28d9c4a692ca9",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              107,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              184,
+              388,
+              660,
+              210,
+              0,
+              0
+            ],
+            [
+              "gear-aura-strip",
+              14,
+              197,
+              362,
+              94,
+              29,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-borrow.jpg",
+          "sha256": "7ebbb35e6115e3a65afbc1ff2cf89a8074b36c2be84c55a698cff8ba60bb8f03",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "关闭弹窗",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              233,
+              0,
+              342
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-loan.jpg",
+          "sha256": "30e8ecd9740657003240ff868944163ac6db92a04d3283f90d6219c52cfeb895",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "SUMMARY",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              293,
+              0,
+              409
+            ]
+          ]
+        },
+        {
+          "file": "phone-gear-tower.jpg",
+          "sha256": "c2bb7849f400c6effbc5968167603db3747c349049a7e969c6a4a9ed9b62bced",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BODY",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        }
+      ]
+    },
+    {
+      "name": "phone-guide",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": true,
+      "seed": "fbf2fae2202178a9fc02e5c6c11870a7cb90ceeb2dc64d4521020a268e2acfa5",
+      "actions": [
+        [
+          "点击主线",
+          "tap",
+          {
+            "center": true,
+            "w": 228.5,
+            "h": 60.8,
+            "x": 195,
+            "y": 690,
+            "focus": false
+          }
+        ],
+        [
+          "检视一件本命法宝",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 149,
+            "y": 687,
+            "focus": true
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主线目标",
+          "检视一件本命法宝"
+        ],
+        [
+          "聚光目标可按且已获焦",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 149,
+            "y": 687,
+            "focus": true
+          }
+        ],
+        [
+          "目标唯一",
+          true
+        ],
+        [
+          "主线记住本次操作",
+          "claimed"
+        ],
+        [
+          "查看的是佩剑",
+          true
+        ],
+        [
+          "刷新仍保留进度",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-guide-focus.jpg",
+          "sha256": "cd1315a897ad89318fc460101925a22b3fca8e53b3dce33b513ef0e4ece815cb",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "gear-inspect",
+          "blur": [],
+          "backdrop": null,
+          "regions": [
+            [
+              "gf-row",
+              7,
+              108,
+              376,
+              46,
+              17,
+              0,
+              0
+            ],
+            [
+              "weapon-reading",
+              15,
+              577,
+              360,
+              79,
+              18,
+              0,
+              0
+            ],
+            [
+              "hall-actions",
+              15,
+              662,
+              360,
+              50,
+              6,
+              0,
+              0
+            ],
+            [
+              "weapon-rack",
+              15,
+              718,
+              360,
+              60,
+              27,
+              337,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phone-learn",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": true,
+      "seed": "07d5add2a93e6635857e9fb241c72737f6cd3adf2f4134e78de614b218fdaaa4",
+      "actions": [
+        [
+          "点击主线",
+          "tap",
+          {
+            "center": true,
+            "w": 227.8,
+            "h": 60.8,
+            "x": 195,
+            "y": 690,
+            "focus": false
+          }
+        ],
+        [
+          "运转一门新功法",
+          "tap",
+          {
+            "center": true,
+            "w": 59.8,
+            "h": 44,
+            "x": 44,
+            "y": 347,
+            "focus": true
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主线目标",
+          "运转一门新功法"
+        ],
+        [
+          "聚光目标可按且已获焦",
+          {
+            "center": true,
+            "w": 59.8,
+            "h": 44,
+            "x": 44,
+            "y": 347,
+            "focus": true
+          }
+        ],
+        [
+          "目标唯一",
+          true
+        ],
+        [
+          "主线记住本次操作",
+          "claimed"
+        ],
+        [
+          "已运转万剑归宗篇",
+          true
+        ],
+        [
+          "刷新仍保留进度",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-learn-focus.jpg",
+          "sha256": "2876e1bd716a7e2606ecc14918edac9cbdfc92c8911e0d7ec778ea2b63af9750",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "gear-technique-tech_sword_rain_intent",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              12,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              262,
+              0,
+              48
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phone-craft",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": false,
+      "seed": "d1091b915e679ca7b3bf4d63f1f553807da75f180a12fe1d2d9bf05cd24c4979",
+      "actions": [
+        [
+          "进藏剑阁",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 100,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "点月窗赏兵",
+          "tap",
+          {
+            "center": true,
+            "w": 359.6,
+            "h": 456.9,
+            "x": 195,
+            "y": 343,
+            "focus": false
+          }
+        ],
+        [
+          "立折云为本命",
+          "tap",
+          {
+            "center": true,
+            "w": 117.2,
+            "h": 44,
+            "x": 84,
+            "y": 514,
+            "focus": false
+          }
+        ],
+        [
+          "祭炼到灵宝",
+          "tap",
+          {
+            "center": true,
+            "w": 103.4,
+            "h": 44,
+            "x": 77,
+            "y": 581,
+            "focus": false
+          }
+        ],
+        [
+          "洗练副词条",
+          "tap",
+          {
+            "center": true,
+            "w": 221,
+            "h": 44,
+            "x": 124,
+            "y": 819,
+            "focus": false
+          }
+        ],
+        [
+          "收起对照",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "全身构筑",
+          "tap",
+          {
+            "center": true,
+            "w": 102.6,
+            "h": 44,
+            "x": 150,
+            "y": 815,
+            "focus": false
+          }
+        ],
+        [
+          "从工具带继续洗练",
+          "tap",
+          {
+            "center": true,
+            "w": 66.4,
+            "h": 44,
+            "x": 298,
+            "y": 766,
+            "focus": false
+          }
+        ],
+        [
+          "采用新词条",
+          "tap",
+          {
+            "center": true,
+            "w": 101.4,
+            "h": 44,
+            "x": 175,
+            "y": 731,
+            "focus": false
+          }
+        ],
+        [
+          "收起养成",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "功法页",
+          "tap",
+          {
+            "center": true,
+            "w": 62.6,
+            "h": 44,
+            "x": 107,
+            "y": 307,
+            "focus": false
+          }
+        ],
+        [
+          "点万剑归宗篇",
+          "tap",
+          {
+            "center": true,
+            "w": 86.5,
+            "h": 84,
+            "x": 336,
+            "y": 561,
+            "focus": false
+          }
+        ],
+        [
+          "收起功法",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": true
+          }
+        ],
+        [
+          "法宝页",
+          "tap",
+          {
+            "center": true,
+            "w": 62.6,
+            "h": 44,
+            "x": 39,
+            "y": 307,
+            "focus": false
+          }
+        ],
+        [
+          "套装筛选",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 361,
+            "y": 352,
+            "focus": false
+          }
+        ],
+        [
+          "选青冥剑匣",
+          "tap",
+          {
+            "center": true,
+            "w": 86.5,
+            "h": 84,
+            "x": 242,
+            "y": 607,
+            "focus": false
+          }
+        ],
+        [
+          "换入青冥剑匣",
+          "tap",
+          {
+            "center": true,
+            "w": 101.4,
+            "h": 44,
+            "x": 64,
+            "y": 330,
+            "focus": false
+          }
+        ],
+        [
+          "收起青冥剑匣",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "取消筛选",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 29,
+            "y": 352,
+            "focus": false
+          }
+        ],
+        [
+          "再看噬雷剑匣",
+          "tap",
+          {
+            "center": true,
+            "w": 86.5,
+            "h": 84,
+            "x": 148,
+            "y": 691,
+            "focus": false
+          }
+        ],
+        [
+          "试装本命位",
+          "tap",
+          {
+            "center": true,
+            "w": 160.5,
+            "h": 44,
+            "x": 203,
+            "y": 330,
+            "focus": false
+          }
+        ],
+        [
+          "装入本命位",
+          "tap",
+          {
+            "center": true,
+            "w": 103.4,
+            "h": 44,
+            "x": 65,
+            "y": 568,
+            "focus": false
+          }
+        ],
+        [
+          "收起噬雷剑匣",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "剑匣蕴灵",
+          "tap",
+          {
+            "center": true,
+            "w": 66.4,
+            "h": 44,
+            "x": 124,
+            "y": 766,
+            "focus": false
+          }
+        ],
+        [
+          "蕴灵一重",
+          "tap",
+          {
+            "center": true,
+            "w": 140.4,
+            "h": 44,
+            "x": 84,
+            "y": 808,
+            "focus": false
+          }
+        ],
+        [
+          "收起剑匣蕴灵",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 479,
+            "focus": false
+          }
+        ],
+        [
+          "剑道修习",
+          "tap",
+          {
+            "center": true,
+            "w": 66.4,
+            "h": 44,
+            "x": 150,
+            "y": 815,
+            "focus": false
+          }
+        ],
+        [
+          "收起剑道修习",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 584,
+            "focus": true
+          }
+        ],
+        [
+          "战力明细",
+          "tap",
+          {
+            "center": true,
+            "w": 85.4,
+            "h": 44,
+            "x": 231,
+            "y": 815,
+            "focus": false
+          }
+        ],
+        [
+          "收起战力明细",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 123,
+            "focus": true
+          }
+        ],
+        [
+          "一键炼魄",
+          "tap",
+          {
+            "center": true,
+            "w": 80.8,
+            "h": 44,
+            "x": 206,
+            "y": 766,
+            "focus": false
+          }
+        ],
+        [
+          "取消炼魄",
+          "tap",
+          {
+            "center": true,
+            "w": 61.8,
+            "h": 44,
+            "x": 45,
+            "y": 808,
+            "focus": false
+          }
+        ],
+        [
+          "重新选择炼魄",
+          "tap",
+          {
+            "center": true,
+            "w": 80.8,
+            "h": 44,
+            "x": 206,
+            "y": 766,
+            "focus": true
+          }
+        ],
+        [
+          "确认炼魄",
+          "tap",
+          {
+            "center": true,
+            "w": 87.5,
+            "h": 44,
+            "x": 126,
+            "y": 808,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "主兵成为本命道兵",
+          true
+        ],
+        [
+          "祭炼到一阶",
+          true
+        ],
+        [
+          "成本已扣、待定洗练入档",
+          true
+        ],
+        [
+          "两条候选副词条",
+          true
+        ],
+        [
+          "换用后词条与预览相同",
+          true
+        ],
+        [
+          "已合击的功法",
+          true
+        ],
+        [
+          "套装筛选选中",
+          true
+        ],
+        [
+          "秘宝已换",
+          true
+        ],
+        [
+          "试装未生效",
+          true
+        ],
+        [
+          "本命位实装",
+          true
+        ],
+        [
+          "升一重已记住",
+          true
+        ],
+        [
+          "剑道修习保留主线定位",
+          true
+        ],
+        [
+          "战力明细仍可读",
+          true
+        ],
+        [
+          "取消未消耗",
+          true
+        ],
+        [
+          "炼魄仅炼化闲置器",
+          [
+            23,
+            18,
+            1688,
+            1813
+          ]
+        ],
+        [
+          "本命位、祭炼、蕴灵、洗练全保留",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-craft-temper.jpg",
+          "sha256": "c543fae481d7edea52ad44b247ef9cfae8367bd53dceb23c000840fa5e6ac3da",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "BUTTON",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              13,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              373,
+              0,
+              684
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "phone-route",
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "reduced": false,
+      "seed": "9129c11d95ce441830687f9b8377d94d2979b34c92a99fdac2b1e7f16a7f1fdc",
+      "actions": [
+        [
+          "进combat",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 163,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "备战",
+          "tap",
+          {
+            "center": true,
+            "w": 101.3,
+            "h": 44,
+            "x": 325,
+            "y": 760,
+            "focus": false
+          }
+        ],
+        [
+          "塔前展开战印",
+          "tap",
+          {
+            "center": true,
+            "w": 362.4,
+            "h": 61.1,
+            "x": 195,
+            "y": 215,
+            "focus": false
+          }
+        ],
+        [
+          "收起combat",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": false
+          }
+        ],
+        [
+          "归山",
+          "tap",
+          {
+            "center": true,
+            "w": 64.4,
+            "h": 44,
+            "x": 40,
+            "y": 29,
+            "focus": false
+          }
+        ],
+        [
+          "进cave",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 226,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "选种子",
+          "tap",
+          {
+            "center": true,
+            "w": 61.4,
+            "h": 36,
+            "x": 235,
+            "y": 819,
+            "focus": false
+          }
+        ],
+        [
+          "收起cave",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 631,
+            "focus": true
+          }
+        ],
+        [
+          "归山",
+          "tap",
+          {
+            "center": true,
+            "w": 64.4,
+            "h": 44,
+            "x": 40,
+            "y": 29,
+            "focus": false
+          }
+        ],
+        [
+          "进world",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 289,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "下一处",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 360,
+            "y": 716,
+            "focus": false
+          }
+        ],
+        [
+          "地图归山",
+          "tap",
+          {
+            "center": true,
+            "w": 76,
+            "h": 44,
+            "x": 46,
+            "y": 27,
+            "focus": false
+          }
+        ],
+        [
+          "进gear",
+          "tap",
+          {
+            "center": true,
+            "w": 63,
+            "h": 56,
+            "x": 100,
+            "y": 816,
+            "focus": false
+          }
+        ],
+        [
+          "鉴兵",
+          "tap",
+          {
+            "center": true,
+            "w": 86.4,
+            "h": 44,
+            "x": 149,
+            "y": 687,
+            "focus": false
+          }
+        ],
+        [
+          "收起gear",
+          "tap",
+          {
+            "center": true,
+            "w": 44,
+            "h": 44,
+            "x": 355,
+            "y": 132,
+            "focus": true
+          }
+        ],
+        [
+          "归山",
+          "tap",
+          {
+            "center": true,
+            "w": 64.4,
+            "h": 44,
+            "x": 40,
+            "y": 29,
+            "focus": false
+          }
+        ]
+      ],
+      "checks": [
+        [
+          "塔前战印局部展开",
+          true
+        ],
+        [
+          "不叠加第二层",
+          true
+        ],
+        [
+          "退出combat后不常驻",
+          true
+        ],
+        [
+          "退出cave后不常驻",
+          true
+        ],
+        [
+          "地图切换落点",
+          true
+        ],
+        [
+          "退出world后不常驻",
+          true
+        ],
+        [
+          "退出gear后不常驻",
+          true
+        ],
+        [
+          "切场、展卷未误换主兵",
+          true
+        ]
+      ],
+      "frames": [
+        {
+          "file": "phone-route-prepare.jpg",
+          "sha256": "d35133993baa3a34beff83fdcd378c062b8d23fcf31510a2d53b98854d8861d4",
+          "dialogs": 1,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "seals",
+          "blur": [],
+          "backdrop": "none",
+          "regions": [
+            [
+              "ink-dialog-heading",
+              1,
+              94,
+              388,
+              78,
+              14,
+              0,
+              0
+            ],
+            [
+              "ink-dialog-scroll",
+              1,
+              171,
+              388,
+              674,
+              404,
+              0,
+              695
+            ]
+          ]
+        },
+        {
+          "file": "phone-route-cave.jpg",
+          "sha256": "a0b08a556fac565ca63e6f04ccddb773cd9e7a0f571f1423ef4aaefc0f376a3c",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "MAIN",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        },
+        {
+          "file": "phone-route-world.jpg",
+          "sha256": "e0164dfe472f75e612b85d331587a54a92f91ef8a31f16979fc392bab96b6bed",
+          "dialogs": 0,
+          "overflow": [
+            0,
+            0
+          ],
+          "focus": "下一处",
+          "blur": [],
+          "backdrop": null,
+          "regions": []
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [],
+  "issues": [
+    [
+      "phone-gear",
+      "主兵架初见，佩剑整项可见",
+      true
+    ],
+    [
+      "phone-gear",
+      "撤选，佩剑重回视窗",
+      true
+    ]
+  ],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-15T16:42:04.459Z"
+}

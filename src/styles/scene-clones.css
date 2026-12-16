@@ -1,0 +1,24 @@
+/* 分身 · 游历与派遣 */
+
+.longlife-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .55rem .75rem; padding: .7rem; border: 1px solid #e5b95c32; border-radius: .4rem; background: #141820; color: #c1b69d; font-size: .75rem; }
+.longlife-option p + p { margin-top: .25rem; }
+
+.clone-podium {
+  width: min(100%, 46rem); align-self: center; justify-self: center;
+  display: flex; justify-content: center; align-items: stretch; gap: clamp(.35rem, 2.4cqw, 1rem); padding: 1rem .22rem;
+}
+.clone-podium { flex-wrap: wrap; background: radial-gradient(ellipse, #4a826525, transparent 70%); }
+.clone-orders { flex-basis: 100%; text-align: center; color: #c4dfce; font-size: .88rem; }
+.clone-podium .item-tile {
+  width: min(29cqw, 11.5rem); min-height: clamp(5rem, 36cqh, 14.7rem); padding-inline: .15rem;
+  --tile-glyph: min(23cqw, 9rem, 26cqh);
+  background: radial-gradient(ellipse at center, #768b653c, transparent 68%), linear-gradient(155deg, #2f3e3a, #192529 61%);
+}
+.clone-podium .item-name { font-size: clamp(.75rem, 2.2cqw, .96rem); }
+
+@media (max-width: 44rem) {
+  .clone-podium .item-tile { min-height: min(38cqh, 9rem); }
+}
+
+.clone-jobs button { flex-direction:column; min-height:60px; flex:1 0 42% }
+.clone-jobs small { font-size:13px }

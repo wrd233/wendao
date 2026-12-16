@@ -59,10 +59,14 @@ export const SCENE_ART: Record<SystemId | 'ascension', string> = {
   arena: '/art/scene-sanctuary.webp',
 };
 
+function markColdArt(image: HTMLImageElement | null) {
+  if (image && !image.complete) image.classList.add('ink-waiting');
+}
+
 function SceneBackdrop({ variant }: { variant: SystemId | 'ascension' }) {
   return <>
-    <img key={variant} src={SCENE_ART[variant]} alt="" aria-hidden="true" className="scene-art-bg"
-      onLoad={event => event.currentTarget.classList.add('ink-painted')} />
+    <img key={variant} ref={markColdArt} fetchPriority="high" src={SCENE_ART[variant]} alt="" aria-hidden="true" className="scene-art-bg"
+      onLoad={event => event.currentTarget.classList.replace('ink-waiting', 'ink-painted')} />
     <div className="scene-art-scrim" aria-hidden="true" />
   </>;
 }
@@ -77,12 +81,26 @@ function ReturnHome({ onBack }: { onBack: () => void }) {
 }
 
 /** A slow scene still has a way out. No hidden second panel or gameplay instance. */
-export function SceneArrival({ variant, onBack }: { variant: SystemId; onBack: () => void }) {
+export function SceneArrival({ variant, onBack }: { variant: SystemId | 'world'; onBack: () => void }) {
   return (
     <div className="scene-opening">
-      <SceneBackdrop variant={variant} />
+      {variant !== 'world' && <SceneBackdrop variant={variant} />}
       <div className="scene-topbar"><ReturnHome onBack={onBack} /></div>
       <p className="panel-loading" role="status">云开见山…</p>
+    </div>
+  );
+}
+
+export function SceneUnavailable({ retry }: { retry: () => void }) {
+  const { returnToHub } = useSceneUi();
+  return (
+    <div className="scene-opening scene-unavailable" role="alert">
+      <div className="scene-topbar"><ReturnHome onBack={returnToHub} /></div>
+      <div>
+        <p>山雾未散。</p>
+        <button type="button" className="ink-primary" onClick={retry}>再试一次</button>
+        <button type="button" className="ink-action" onClick={() => window.location.reload()}>重新入山</button>
+      </div>
     </div>
   );
 }

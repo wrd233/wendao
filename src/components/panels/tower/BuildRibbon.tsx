@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { TECHNIQUE_COMBOS } from '../../../data/gearDepth';
 import { INSCRIPTION_MAP } from '../../../data/refining';
 import { RELIC_MAP, TECHNIQUE_MAP } from '../../../data/relicsAndTechniques';
@@ -51,27 +51,52 @@ export function firstTry(state: GameState) {
   }
 }
 
+type Attire = { form: string; set?: string; combo?: string; next?: { name: string; unlock: string } };
+
+/** One place for the *current* outfit. A rack selection is only a preview;
+ * changing it must not switch the form or the seals shown up here. */
+function HallRibbon({ summary: { stamps }, attire, onRead }: {
+  summary: Summary; attire?: Attire; onRead: () => void;
+}) {
+  const count = stamps.length;
+  return <div className="gf-band">
+    <button type="button" className="gf-attire" data-gear="seals" aria-haspopup="dialog" onClick={onRead}>
+      {attire && <strong>{attire.form}</strong>}
+      {stamps[0] && <Seal stamp={stamps[0]}/>}
+      {attire?.set && <span className="gf-outfit-set">{attire.set}</span>}
+      {attire?.combo && <span className="gf-outfit-combo">合击<span> · {attire.combo}</span></span>}
+      {attire?.next && <span className="gf-outfit-next" title={attire.next.unlock} aria-label={attire.next.unlock}>
+        <Lock size={12} aria-hidden="true"/><span>{attire.next.name}</span>
+      </span>}
+      <span className="gf-count">{count ? count + '印' : '战印'}<ChevronRight size={15}/></span>
+    </button>
+  </div>;
+}
+
 /** The gear hall opens its existing sheet. The tower already is a sheet,
- * so the same button unfolds locally instead of stacking a second modal. */
-export function BuildRibbon({ summary, onRead, hint }: {summary: Summary; onRead?: () => void; hint?: string}) {
+ * so its own ribbon unfolds locally instead of stacking a second modal. */
+export function BuildRibbon({ summary, onRead, hint, attire }: {
+  summary: Summary; onRead?: () => void; hint?: string; attire?: Attire;
+}) {
   const [open, toggle] = useState(false);
+  if (onRead) return <HallRibbon summary={summary} attire={attire} onRead={onRead}/>;
   const { stamps, reactions } = summary;
   const count = stamps.length;
-  const line = reactions[0] ?? stamps[0]?.line ?? hint ?? '佩上法宝，试试两招如何相合';
+  const line = reactions[0] ?? stamps[0]?.line ?? hint;
   return <div className="gf-band">
     <button type="button" className="gf-ribbon" data-gear="seals"
-      aria-haspopup={onRead ? 'dialog' : undefined} aria-expanded={onRead ? undefined : open}
-      onClick={onRead ?? (() => toggle(!open))}>
+      aria-expanded={open}
+      onClick={() => toggle(!open)}>
       <span className="gf-seals">
         {stamps.slice(0, 5).map(stamp => <Seal key={stamp.key} stamp={stamp}/>)}
         {!count && <span>初试锋芒</span>}
       </span>
-      <span className="gf-spark" key={line}>{line}</span>
+      {line && <span className="gf-spark" key={line}>{line}</span>}
       <span className="gf-count">{count ? count + '印' : '看战印'}
-        {onRead ? <ChevronRight size={15}/> : <ChevronDown size={15}/>}
+        <ChevronDown size={15}/>
       </span>
     </button>
-    {!onRead && open && <MechanismDetails summary={{ stamps, reactions: reactions.slice(1) }}/>}
+    {open && <MechanismDetails summary={{ stamps, reactions: reactions.slice(1) }}/>}
   </div>;
 }
 
@@ -97,37 +122,46 @@ export function MechanismChange({ state, patch, brief }: {
   if (!gained.length && !lost.length) return <small className="gf-same">战印不变</small>;
   function side(label: '得' | '失', list: string[]) {
     if (!list.length) return null;
-    const first = list.slice(0, 2).join('、');
-    const more = list.length - 2;
+    const shown = brief ? 1 : 2;
+    const first = list.slice(0, shown).join('、');
+    const more = list.length - shown;
     const lead = <><b>{label}</b><span>{first}</span>{more > 0 && <small>另{more}项</small>}</>;
     const tone = label === '得' ? 'gf-gain' : 'gf-loss';
     return more > 0 && !brief
       ? <details className={tone} key={list.join()}>
         <summary>{lead}</summary>
-        <ul>{list.slice(2).map(line => <li key={line}>{line}</li>)}</ul>
+        <ul>{list.slice(shown).map(line => <li key={line}>{line}</li>)}</ul>
       </details>
       : <div className={tone}>{lead}</div>;
   }
   return <div className="gf-forecast">{side('得', gained)}{side('失', lost)}</div>;
 }
 
-export function InscriptionSignature({ state, id }: Subject) {
+export function InscriptionSignature({ state, id, alongside }: Subject & { alongside?: string }) {
   const mark = state.relicInscriptions[id];
   if (!mark) return null;
   const sealed = !activeRelicInscription(state, id) || state.starterReplicaIds.includes(id);
+  const effect = inscriptionMechanism(mark.id, state, id);
   return <span className="gf-etch">
-    <b>{INSCRIPTION_MAP[mark.id].name}</b> · {sealed && '真身方可用 · '}{inscriptionMechanism(mark.id, state, id)}
+    <b>{INSCRIPTION_MAP[mark.id].name}</b> · {sealed && '真身方可用 · '}
+    {effect && effect === alongside && !sealed ? '此铭与本招相合' : effect}
   </span>;
 }
 
-export function RelicSignature({ state, id }: Subject) {
+export function RelicSignature({ state, id, where = 'tower' }: Subject & { where?: 'hall' | 'detail' | 'tower' }) {
   const line = relicMechanism(state, id);
   const kind = relicKey(id);
-  const borrowing = relicTrainingLine(state, id);
+  const borrowing = where === 'hall' ? '' : relicTrainingLine(state, id, where === 'detail' ? 'worn' : 'preview');
   return <div className="gf-line" key={id}>
     {line && <strong>{kind && <Mark kind={kind}/>}{line}</strong>}
-    <InscriptionSignature state={state} id={id}/>
-    {borrowing && <small>{borrowing}</small>}
+    {where !== 'hall' && <InscriptionSignature state={state} id={id} alongside={line}/>}
+    {borrowing && (where === 'detail' ? (
+      <details className="gf-loan">
+        <summary><span>共修借灵</span><ChevronDown size={14}/></summary>
+        <p>{borrowing}</p>
+        <small>只在登塔时，借同位闲置真器最高的星阶、淬锋与器灵。铭文各随原器；赠予、炼魄仍看本身。</small>
+      </details>
+    ) : <small>{!state.equippedRelics.includes(id) && '试换后 · '}{borrowing}</small>)}
   </div>;
 }
 

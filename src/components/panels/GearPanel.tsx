@@ -8,9 +8,9 @@ import { SINK_CURVES } from '../../data/balance';
 import { sinkLevelCost } from '../../engine/sinkEngine';
 import { LevelSinkSheet } from '../layout/RetreatActions';
 import { DaoGate } from '../layout/SingularityEntry';
-import { COMBAT_FORMS, relicCombatForm } from '../../engine/combat/combatForm';
+import { COMBAT_FORMS, relicCombatForm, resolveCombatForm } from '../../engine/combat/combatForm';
 import { gearCombosUnlocked, gearRefiningUnlocked, gearReforgeUnlocked, gearFourPiecesUnlocked, natalSlotUnlocked } from '../../engine/progressionUnlocks';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { BookOpen, Compass, Eye, Flame, Gem, Lock, Plus, ScrollText, Sparkles, Sword, Unlock, Zap } from 'lucide-react';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS, TECHNIQUE_TREASURE_RARITIES } from '../../data/gacha';
 import {
@@ -173,11 +173,23 @@ function RelicSpiritRing({ name, exp, rarity }: { name: string; exp: number; rar
   );
 }
 
+// The two comparisons each derive both outfits. Do not run those calculations
+// on every clock tick while a closed disclosure is waiting for a tap.
+function GearDisclosure({ className, label, children }: {
+  className: string; label: string; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return <details className={className} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary>{label}</summary>
+    {open && children}
+  </details>;
+}
+
 export function GearPanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet, back, navigateTo } = useSceneUi();
   const seals = mechanismSummary(state);
-  const suggestion = seals.stamps.length ? undefined : firstTry(state);
+  const suggestion = sheet === 'gear:seals' && !seals.stamps.length ? firstTry(state) : undefined;
   const canClimb = state.unlockedSystems.includes('combat');
   const climb = () => back?.label === '挑战' ? back.restore() : navigateTo('combat');
   const [tab, setTab] = useState<'relic' | 'technique'>('relic');
@@ -189,9 +201,15 @@ export function GearPanel() {
   const [relicFilter, setRelicFilter] = useState<RelicFilter>(activeTracking ? 'sets' : 'all');
   const [showUnobtained, setShowUnobtained] = useState(!!activeTracking);
 
+  // The gallery needs the name of a form, not the full battle calculation.
+  // Don't recompute the comparison or the training route on every idle tick.
   const cave = evaluateGameCave(state);
-  const stats = computeDerivedStats(state, cave);
-  const focusSummary = gearFocusSummary(state);
+  const reserves = <span className="gf-stock num-tabular">
+    <span><Gem size={13} aria-label="灵石" />{formatNumber(state.spiritStones)}</span>
+    <span><Flame size={13} aria-hidden="true" />器魄 {formatNumber(state.relicEssence ?? 0)}</span>
+    <span>剑池 {cave.swordPoolCount}</span>
+  </span>;
+  const focusSummary = sheet === 'gear:seals' ? gearFocusSummary(state) : null;
   const openSlots = gearSlots(state, state.trials.completed);
   const techniqueLimit = techniqueSlots(state);
   const inspectId = state.equippedRelics[0] ?? state.ownedRelics[0];
@@ -210,6 +228,7 @@ export function GearPanel() {
     }
   }, [guide, setsVisible]);
   const sets = activeGearSets(state);
+  const featured = sets.find(set => set.four) ?? sets.find(set => set.two) ?? sets[0];
   const hasWildcard = state.equippedRelics.some((id) => activeRelicInscription(state, id)?.id === 'set_wildcard');
   const phantomBadge = (id: string) => state.phantomRelicIds.includes(id) ? '虚影 ' + phantomStage(state, id) + '/4' : undefined;
   const virtualSetSlot = state.realmIndex < 5 && gearFourPiecesUnlocked(state) && state.trials.completed.includes('lone_sword');
@@ -220,7 +239,9 @@ export function GearPanel() {
   const selectedCombo = TECHNIQUE_COMBOS.find(({ id }) => sheet === `gear:combo:${id}`);
   const relic = sheet?.startsWith('gear:relic:') ? RELIC_MAP[sheet.slice('gear:relic:'.length)] : undefined;
   const relicForm = relic && relicCombatForm(relic.id);
-  const formName = COMBAT_FORMS[stats.combatForm.id].name;
+  const form = resolveCombatForm(state, sets).id;
+  const formName = COMBAT_FORMS[form].name;
+  const equippedStats = relic && state.equippedBySlot.weapon === relic.id ? computeDerivedStats(state, cave) : null;
   const pendingRoll = state.pendingRelicRoll;
   const comparison = relic && pendingRoll?.relicId === relic.id ? pendingRoll.affixes : null;
   const canAccessReforge = !!relic && gearReforgeUnlocked(state, relic.id);
@@ -230,10 +251,10 @@ export function GearPanel() {
   const technique = sheet?.startsWith('gear:technique:') ? TECHNIQUE_MAP[sheet.slice('gear:technique:'.length)] : undefined;
 
   const tracks = (item: typeof RELICS[number]) => activeTracking !== null && item.gearSet === activeTracking;
-  const minorRelics = idleMinorRelics(state, trackedSetId);
+  const minorRelics = !hall || sheet === 'gear:dissolve-idle' ? idleMinorRelics(state, trackedSetId) : [];
   const minorEssence = minorRelics.reduce((sum, id) => sum + relicDissolveEssence(state, id), 0);
 
-  const sortedRelics = [...RELICS].sort(
+  const sortedRelics = hall || library !== 'relic' ? [] : [...RELICS].sort(
     (a, b) => Number(tracks(b)) - Number(tracks(a)) || Number(state.ownedRelics.includes(b.id)) - Number(state.ownedRelics.includes(a.id)),
   );
   const filteredRelics = sortedRelics.filter((item) => {
@@ -246,7 +267,7 @@ export function GearPanel() {
     : filteredRelics.filter((item) => state.ownedRelics.includes(item.id));
   const hiddenRelicCount = filteredRelics.length - visibleRelics.length;
 
-  const sortedTechniques = [...TECHNIQUES].sort(
+  const sortedTechniques = hall || library !== 'technique' ? [] : [...TECHNIQUES].sort(
     (a, b) =>
       Number(canLearnTechnique(state, b)) - Number(canLearnTechnique(state, a)) ||
       Number(state.unlockedTechniques.includes(b.id)) - Number(state.unlockedTechniques.includes(a.id)),
@@ -303,13 +324,7 @@ export function GearPanel() {
     <SceneFrame
       variant="gear"
       title="藏剑阁"
-      status={
-        <>
-          <span className="ink-tag num-tabular"><Gem size={13} aria-hidden="true" />{formatNumber(state.spiritStones)}</span>
-          <span className="ink-tag num-tabular"><Flame size={13} aria-hidden="true" />器魄 {formatNumber(state.relicEssence ?? 0)}</span>
-          <span className="ink-tag num-tabular">剑池 {cave.swordPoolCount}</span>
-        </>
-      }
+      status={reserves}
       tools={
         <>
           {hasWeapon && <button className="ink-action" data-gear="library" onClick={() => setLibraryOpen(hall)}>{hall ? '全身构筑与功法' : '赏兵'}</button>}
@@ -363,40 +378,16 @@ export function GearPanel() {
     >
       <div className="gf-scene">
         <div className="gf-row">
-          <BuildRibbon summary={seals} hint={suggestion?.line} onRead={() => openSheet('gear:seals')}/>
+          <BuildRibbon summary={seals} onRead={() => openSheet('gear:seals')} attire={{
+            form: formName,
+            set: featured && SET_SHORT_NAME[featured.id] + '·' + featured.count + '件',
+            combo: combos[0]?.name,
+            next: nextSlot && { name: SLOT_LABEL[nextSlot], unlock: SLOT_UNLOCK_HINT[nextSlot] + SLOT_LABEL[nextSlot] },
+          }}/>
           {!hall && canClimb && <button type="button" className="ink-primary" data-gear="climb" onClick={climb}>入塔试剑</button>}
         </div>
-      {hall ? <WeaponHall inspect={inspect} climb={climb}/> : <div className="gear-stage">
+      {hall ? <WeaponHall inspect={inspect} climb={climb} form={form}/> : <div className="gear-stage">
         <div className="gear-loadout-zone">
-          <div className="gear-aura-strip" role="group" aria-label="兵形与套装共鸣" data-local-scroll>
-            <span className="ink-tag ink-tag-jade gear-form-seal">兵形 · {formName}</span>
-            {sets.map((set) => (
-              <button
-                key={set.id}
-                type="button"
-                className={`gear-set-pill ${set.four ? 'is-four' : set.two ? 'is-two' : ''}`}
-                onClick={() => openSheet(`gear:set:${set.id}`)}
-              >
-                <Sparkles size={11} aria-hidden="true" />
-                <span>{set.name}</span>
-                <em className="num-tabular">{set.count}/{fourThreshold}</em>
-              </button>
-            ))}
-            {combos.map((combo) => (
-              <button
-                key={combo.id}
-                type="button"
-                className="gear-combo-pill"
-                onClick={() => openSheet(`gear:combo:${combo.id}`)}
-              >
-                <span>合击 · {combo.name}</span>
-              </button>
-            ))}
-            {nextSlot && (
-              <span className="gear-slot-unlock-tag">{SLOT_UNLOCK_HINT[nextSlot]}{SLOT_LABEL[nextSlot]}</span>
-            )}
-          </div>
-
           <div className="loadout-rack gear-v6-rack" aria-label="当前装配">
             <div
               className="loadout-group gear-five-slots"
@@ -580,11 +571,40 @@ export function GearPanel() {
 
       {sheet === 'gear:seals' && (
         <InkSheet id="gear:seals" title="此身战印" eyebrow="锁妖塔 · 随身器法">
+          <div className="gear-aura-strip" role="group" aria-label="兵形与套装共鸣">
+            <span className="ink-tag ink-tag-jade gear-form-seal">兵形 · {formName}</span>
+            {sets.map((set) => (
+              <button
+                key={set.id}
+                type="button"
+                className={`gear-set-pill ${set.four ? 'is-four' : set.two ? 'is-two' : ''}`}
+                onClick={() => openSheet(`gear:set:${set.id}`)}
+              >
+                <Sparkles size={11} aria-hidden="true" />
+                <span>{set.name}</span>
+                <em className="num-tabular">{set.count}/{fourThreshold}</em>
+              </button>
+            ))}
+            {combos.map((combo) => (
+              <button
+                key={combo.id}
+                type="button"
+                className="gear-combo-pill"
+                onClick={() => openSheet(`gear:combo:${combo.id}`)}
+              >
+                <span>合击 · {combo.name}</span>
+              </button>
+            ))}
+            {nextSlot && (
+              <span className="gear-slot-unlock-tag">{SLOT_UNLOCK_HINT[nextSlot]}{SLOT_LABEL[nextSlot]}</span>
+            )}
+          </div>
           <MechanismDetails summary={seals}/>
+          <div className="gf-reserves">{reserves}</div>
           {suggestion && <button type="button" className="ink-action" onClick={() => inspect(suggestion.id)}>
             试换{RELIC_MAP[suggestion.id].name}
           </button>}
-          {setAndRefineUnlocked && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
+          {setAndRefineUnlocked && focusSummary && <div className="gear-focus-bar" role="region" aria-label="养剑路标">
             <div className="gear-focus-pills" role="group" aria-label="切换本世养剑路线">
               {GEAR_FOCUS_PATHS.map((path) => (
                 <button
@@ -649,7 +669,7 @@ export function GearPanel() {
                 onClick={() => {
                   const next = trackedSetId === selectedSet.id ? null : selectedSet.id;
                   state.trackGearSet(next);
-                  if (next) { state.setGearFocusPath('set'); setShowUnobtained(true); setRelicFilter('sets'); setTab('relic'); closeSheet(); }
+                  if (next) { setLibraryOpen(true); state.setGearFocusPath('set'); setShowUnobtained(true); setRelicFilter('sets'); setTab('relic'); closeSheet(); }
                 }}
               >
                 <Compass size={14} aria-hidden="true" />{trackedSetId === selectedSet.id ? '取消追踪此套' : '追踪此套缺件'}
@@ -695,7 +715,7 @@ export function GearPanel() {
           title={relic.name}
           eyebrow={`${RANK_NAMES[relic.rarity]} · ${SLOT_LABEL[relic.slot]} · ${ARCHETYPE_LABEL[relic.archetype]}`}
         >
-          <RelicSignature state={state} id={relic.id}/>
+          <RelicSignature state={state} id={relic.id} where="detail"/>
           {swap && <>
             <small className="gf-before">试换{SLOT_LABEL[relic.slot]} · {RELIC_MAP[state.equippedBySlot[relic.slot] ?? '']?.name ?? '空位'} → {relic.name}</small>
             <MechanismChange state={state} patch={swap}/>
@@ -723,12 +743,12 @@ export function GearPanel() {
                       {nativeUnlocked && !swap ? '试炼限制' : nativeUnlocked ? `装入${SLOT_LABEL[relic.slot]}位` : `${SLOT_LABEL[relic.slot]}位${SLOT_UNLOCK_HINT[relic.slot]}`}
                     </button>
                     {natalSwap && (
-                      <details className="practice-note">
-                        <summary>试装本命位 · 替下{RELIC_MAP[state.equippedBySlot.natal ?? '']?.name ?? '空位'}</summary>
+                      <GearDisclosure className="practice-note"
+                        label={'试装本命位 · 替下' + (RELIC_MAP[state.equippedBySlot.natal ?? '']?.name ?? '空位')}>
                         <MechanismChange state={state} patch={natalSwap}/>
                         <BuildChanges state={state} patch={natalSwap}/>
                         <button className="ink-action" onClick={() => state.equipRelicSlot('natal', relic.id)}>装入本命位</button>
-                      </details>
+                      </GearDisclosure>
                     )}
                   </>
                 )}
@@ -758,7 +778,7 @@ export function GearPanel() {
             {relicForm && <p className="gear-form-detail">
               <span className="ink-tag ink-tag-jade">兵形 · {COMBAT_FORMS[relicForm].name}</span>
               {relic.slot !== 'weapon' && <small>需配同流派主修功法与通用主兵</small>}
-              {state.equippedRelics.includes(relic.id) && <small>{relicForm === stats.combatForm.id ? '当前生效' : `当前 · ${formName}`}</small>}
+              {state.equippedRelics.includes(relic.id) && <small>{relicForm === form ? '当前生效' : `当前 · ${formName}`}</small>}
             </p>}
             <p data-guide={`loot-relic-${relic.id}`} tabIndex={-1}>{relic.description}</p>
             {relic.legendaryEffect && LEGENDARY_EFFECTS[relic.legendaryEffect] !== relic.description && (
@@ -768,13 +788,12 @@ export function GearPanel() {
             )}
           </SheetItem>
 
-          {equippedSlot === 'weapon' && <p>原器 · 当前主兵 · 剑伤 {stats.swordDamage.toFixed(2)} · 攻速 {stats.swordAttackSpeed.toFixed(2)} · 飞剑 {stats.swordCount}</p>}
+          {equippedStats && <p>原器 · 当前主兵 · 剑伤 {equippedStats.swordDamage.toFixed(2)} · 攻速 {equippedStats.swordAttackSpeed.toFixed(2)} · 飞剑 {equippedStats.swordCount}</p>}
           {swap && <>
             {equippedSlot === 'natal' && <p className="loss">移回原位将空出本命位</p>}
-            <details className="gf-fold">
-              <summary>细看原器得失</summary>
+            <GearDisclosure className="gf-fold" label="细看原器得失">
               <BuildChanges state={state} patch={swap}/>
-            </details>
+            </GearDisclosure>
           </>}
           {loanedTo ? <p className="ink-tag ink-tag-jade">赐予{loanedTo.name} · 可在弟子堂收回</p> : owned ? (
             <>
@@ -1071,7 +1090,7 @@ export function GearPanel() {
       {sheet?.startsWith('gear:sword-') && <SwordArtsSheet />}
       {sheet === 'gear:vault' && <LevelSinkSheet id="swordVault" sheet={sheet} />}
       {sheet === 'gear:ledger' && (
-        <InkSheet id="gear:ledger" title="战力明细"><CombatLedger stats={stats} /></InkSheet>
+        <InkSheet id="gear:ledger" title="战力明细">{reserves}<CombatLedger stats={computeDerivedStats(state, cave)} /></InkSheet>
       )}
     </SceneFrame>
   );

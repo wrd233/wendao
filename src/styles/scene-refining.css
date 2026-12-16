@@ -1,0 +1,19 @@
+/* 引雷台 · 铭文 */
+
+.game-scene[data-scene="refining"] { --scene-pigment: #66517862; }
+
+.refining-affix-list li.is-wildcard {
+  border-color: #e5b95c90;
+  background: linear-gradient(135deg, #271f12d9, #131822e0);
+}
+.refining-affix-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+.refining-affix-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+}

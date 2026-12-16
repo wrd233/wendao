@@ -9,7 +9,7 @@ import { inkSynth } from './audio/inkSynth';
 import { GlossaryProvider, useGlossary } from './components/glossary/GlossaryContext';
 import { HubMountain } from './components/hub/HubMountain';
 import { preload } from 'react-dom';
-import { SCENE_ART, SceneArrival, SceneUiContext } from './components/layout/SceneUi';
+import { SceneArrival, SceneUiContext } from './components/layout/SceneUi';
 import type { WorldRoute } from './components/layout/sceneRouting';
 import { sheetForWorldVisit } from './components/world/worldVisit';
 import { sheetBelongsToScene, sheetForGuide, type SceneSheet } from './components/layout/sheetRouting';
@@ -22,7 +22,7 @@ import { getRealmByIndex } from './data/realms';
 import { formatNumber } from './utils/format';
 import { InkSheet } from './components/modals/InkSheet';
 import type { StoryChapterId } from './data/mainQuest';
-import { cultivationGoal, gameAttention } from './engine/attentionEngine';
+import { cultivationGoal, gameAttention, pathRealm } from './engine/attentionEngine';
 import { evaluateGameCave } from './engine/caveGrid';
 import { totalLongevityChests } from './engine/glossaryCounters';
 import { computeDerivedStats } from './engine/modifierEngine';
@@ -31,38 +31,14 @@ import { fixedRewardReady, gateRoute, mainQuestView, type QuestRoute } from './e
 import { firstSceneIntro } from './engine/sceneIntroProgress';
 import { useWorldStore as useGameStore } from './store/worldStore';
 import type { OfflineSummary, SceneIntroId, SystemId } from './types/game';
+import {
+  anticipate, idleScenes, intent, panels, scenePaintings, type Destination,
+  OfflineBriefingModal, GlossaryPopover, BreakthroughGatesSheet, DaoLadderSheet, DaoBodySheet,
+  LongevityChestSheet, QuestScrollSheet, CuratedPickModal, SceneIntroSheet, CultivationDuel, ClosedDaoDuel, StoryDuel,
+} from './components/layout/prefetch';
 
-
-const OfflineBriefingModal = lazy(() => import('./components/modals/OfflineBriefingModal').then(m => ({ default: m.OfflineBriefingModal })));
-const GlossaryPopover = lazy(() => import('./components/glossary/GlossaryPopover').then(m => ({ default: m.GlossaryPopover })));
-const BreakthroughGatesSheet = lazy(() => import('./components/layout/GoalCompass').then(m => ({ default: m.BreakthroughGatesSheet })));
-const DaoLadderSheet = lazy(() => import('./components/layout/DaoLadderSheet').then(m => ({ default: m.DaoLadderSheet })));
-const DaoBodySheet = lazy(() => import('./components/modals/DaoBodySheet').then(m => ({ default: m.DaoBodySheet })));
-const LongevityChestSheet = lazy(() => import('./components/modals/LongevityChestSheet').then(m => ({ default: m.LongevityChestSheet })));
-const QuestScrollSheet = lazy(() => import('./components/modals/QuestScrollSheet').then(m => ({ default: m.QuestScrollSheet })));
-const CuratedPickModal = lazy(() => import('./components/modals/CuratedPickModal').then(m => ({ default: m.CuratedPickModal })));
 const SaveModal = lazy(() => import('./components/modals/SaveModal').then(m => ({ default: m.SaveModal })));
-const SceneIntroSheet = lazy(() => import('./components/modals/SceneIntroSheet').then(m => ({ default: m.SceneIntroSheet })));
 const JadeDispatch = lazy(() => import('./components/layout/JadeDispatch').then(m => ({ default: m.JadeDispatch })));
-const WorldMapStage = lazy(() => import('./components/world/WorldMapStage'));
-const MarketPanel = lazy(() => import('./components/panels/MarketPanel').then(m => ({ default: m.MarketPanel })));
-const MeridianPanel = lazy(() => import('./components/panels/MeridianPanel').then(m => ({ default: m.MeridianPanel })));
-const ArenaPanel = lazy(() => import('./components/panels/ArenaPanel').then(m => ({ default: m.ArenaPanel })));
-const SchoolPanel = lazy(() => import('./components/panels/SchoolPanel').then(m => ({ default: m.SchoolPanel })));
-const TalentsPanel = lazy(() => import('./components/panels/TalentsPanel').then(m => ({ default: m.TalentsPanel })));
-const CultivationDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.CultivationDuel })));
-const ClosedDaoDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.ClosedDaoDuel })));
-const StoryDuel = lazy(() => import('./components/panels/CultivationDuel').then(m => ({ default: m.StoryDuel })));
-const CombatPanel = lazy(() => import('./components/panels/CombatPanel').then(m => ({ default: m.CombatPanel })));
-const CavePanel = lazy(() => import('./components/panels/CavePanel').then(m => ({ default: m.CavePanel })));
-const LawsPanel = lazy(() => import('./components/panels/LawsPanel').then(m => ({ default: m.LawsPanel })));
-const SectPanel = lazy(() => import('./components/panels/SectPanel').then(m => ({ default: m.SectPanel })));
-const PrestigePanel = lazy(() => import('./components/panels/PrestigePanel').then(m => ({ default: m.PrestigePanel })));
-const CodexPanel = lazy(() => import('./components/panels/CodexPanel').then(m => ({ default: m.CodexPanel })));
-const AlchemyPanel = lazy(() => import('./components/panels/AlchemyPanel').then(m => ({ default: m.AlchemyPanel })));
-const ClonePanel = lazy(() => import('./components/panels/ClonePanel').then(m => ({ default: m.ClonePanel })));
-const GearPanel = lazy(() => import('./components/panels/GearPanel').then(m => ({ default: m.GearPanel })));
-const RefiningPanel = lazy(() => import('./components/panels/RefiningPanel').then(m => ({ default: m.RefiningPanel })));
 
 function SceneOpening({ label, fallback, children }: { label: string; fallback?: ReactNode; children: ReactNode }) {
   return <Suspense fallback={fallback ?? <p className="panel-loading" role="status">{label}</p>}>{children}</Suspense>;
@@ -98,7 +74,7 @@ function GameApp() {
     tribulation: s.tribulation, tribulationResult: s.tribulationResult,
     refiningTrial: s.refiningTrial, refiningResult: s.refiningResult,
     ascensionTrial: s.ascensionTrial, ascensionResult: s.ascensionResult,
-    realmIndex: s.realmIndex, sceneIntrosSeen: s.sceneIntrosSeen,
+    realmIndex: s.realmIndex, unlockedSystems: s.unlockedSystems, sceneIntrosSeen: s.sceneIntrosSeen,
     rememberSceneIntro: s.rememberSceneIntro, setActiveTab: s.setActiveTab,
     dismissRealmCelebration: s.dismissRealmCelebration, attemptBreakthrough: s.attemptBreakthrough,
   })));
@@ -143,8 +119,10 @@ function GameApp() {
   const briefing = sheetRequest === 'shell:recap' ? lastReturn : quiet ? null : state.pendingOfflineSummary;
   const blocking = ritual || (!!briefing && !showSave);
   const inScene = activeView !== 'hub' && activeView !== 'world';
-  // Start the backdrop alongside the lazy panel, before SceneFrame mounts.
-  if (inScene) preload(SCENE_ART[activeView], { as: 'image', fetchPriority: 'low' });
+  // An actual keyboard, guide or touch navigation never relies on speculation.
+  if (inScene) scenePaintings(activeView).forEach((url, i) => {
+    preload(url, { as: 'image', fetchPriority: i ? 'low' : 'high' });
+  });
   const canArrive = inScene && !blocking && !showSave && state.pendingDestinyChoices.length === 0;
   const firstIntro = canArrive ? firstSceneIntro({ activeTab: activeView, sceneIntrosSeen: state.sceneIntrosSeen }) : null;
   const quietEntry = !!guideRequest || activeView === 'meridian' || activeView === 'combat';
@@ -172,7 +150,33 @@ function GameApp() {
   const guide = !blocking && guideRequest?.epoch === state.saveEpoch && guideMatchesView ? guideRequest : null;
   const spotlightGuide = guide && guide.sheet === sheet ? guide : null;
 
-  const { rememberSceneIntro, saveEpoch, setActiveTab } = state;
+  const { rememberSceneIntro, saveEpoch, setActiveTab, unlockedSystems, sceneIntrosSeen } = state;
+  const onMountain = activeView === 'hub' && !blocking && !unsafe && !state.pendingDestinyChoices.length;
+  useEffect(() => {
+    if (onMountain && !sheet && shell.current) return idleScenes(shell.current, { unlockedSystems, sceneIntrosSeen });
+  }, [onMountain, sheet, unlockedSystems, sceneIntrosSeen, saveEpoch]);
+
+  // Native pointerenter does not bubble. Capture both events at the shell:
+  // the finger often lands on an SVG path, not the button itself.
+  useEffect(() => {
+    const root = shell.current;
+    if (!onMountain || !root) return;
+    const warm = (event: PointerEvent) => {
+      if (event.isPrimary === false || !(event.target instanceof Element)) return;
+      const button = event.target.closest<HTMLElement>('[data-hub-entry],[data-guide],[data-story],.hub-mountain-stamp');
+      if (!button || button.matches(':disabled,[aria-disabled="true"]')) return;
+      if (event.type === 'pointerenter' ? event.pointerType === 'touch' || button !== event.target : event.button !== 0) return;
+      const current = useGameStore.getState();
+      const id = intent(button, () => questDestination(current), pathRealm(current.realmIndex));
+      if (id) anticipate(id, current);
+    };
+    root.addEventListener('pointerdown', warm, true);
+    root.addEventListener('pointerenter', warm, true);
+    return () => {
+      root.removeEventListener('pointerdown', warm, true);
+      root.removeEventListener('pointerenter', warm, true);
+    };
+  }, [onMountain]);
 
   const { remember, back, forget, memory } = useReturnPath(location, sheet, (view, sheet) => {
     setGuide(null);
@@ -423,13 +427,13 @@ function GameApp() {
             key={`stage-${state.saveEpoch}`}
           >
             <SceneOpening label="开卷中…" fallback={
-              inScene && !closedDaoId && !duelKind && !storyDuelId && !state.pendingDestinyChoices.length
+              activeView !== 'hub' && !closedDaoId && !duelKind && !storyDuelId && !state.pendingDestinyChoices.length
                 ? <SceneArrival variant={activeView} onBack={returnToHub} /> : undefined
             }>
             {closedDaoId === 'tomb' ? <ClosedDaoDuel key="tomb" trial={{ kind: 'tomb' }} onExit={returnFromDaoTrial} />
               : closedDao ? <ClosedDaoDuel key={closedDao} trial={{ kind: 'exam', dao: closedDao }} onExit={returnFromDaoTrial} />
               : storyDuelId ? <StoryDuel chapterId={storyDuelId} onExit={closeDuel} /> : duelKind ? <CultivationDuel kind={duelKind} onExit={closeDuel} />
-              : activeView === 'world' ? <WorldMapStage onBack={returnToHub} onVisit={navigate} /> : activeView === 'hub' ? (
+              : activeView === 'world' ? <panels.world onBack={returnToHub} onVisit={navigate} /> : activeView === 'hub' ? (
               <Mountain
                 onTowerChallenge={startTowerChallenge}
                 onEnterScene={navigate}
@@ -440,21 +444,21 @@ function GameApp() {
               />
             ) : (
               <>
-                {activeView === 'talents' && <TalentsPanel />}
-                {activeView === 'school' && <SchoolPanel />}
-                {activeView === 'arena' && <ArenaPanel opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
-                {activeView === 'market' && <MarketPanel />}
-                {activeView === 'meridian' && <MeridianPanel onBreakthrough={attemptRite} onGuide={followGuide} />}
-                {activeView === 'combat' && <CombatPanel suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />}
-                {activeView === 'cave' && <CavePanel />}
-                {activeView === 'gear' && <GearPanel />}
-                {activeView === 'alchemy' && <AlchemyPanel />}
-                {activeView === 'codex' && <CodexPanel />}
-                {activeView === 'clones' && <ClonePanel />}
-                {activeView === 'sect' && <SectPanel />}
-                {activeView === 'refining' && <RefiningPanel />}
-                {activeView === 'prestige' && <PrestigePanel />}
-                {activeView === 'laws' && <LawsPanel />}
+                {activeView === 'talents' && <panels.talents />}
+                {activeView === 'school' && <panels.school />}
+                {activeView === 'arena' && <panels.arena opponentId={visit?.system === 'arena' ? visit.opponentId : undefined} />}
+                {activeView === 'market' && <panels.market />}
+                {activeView === 'meridian' && <panels.meridian onBreakthrough={attemptRite} onGuide={followGuide} />}
+                {activeView === 'combat' && <panels.combat suspended={!!sheet || showSave || blocking} challenge={towerChallenge} onChallengeStart={clearTowerChallenge} />}
+                {activeView === 'cave' && <panels.cave />}
+                {activeView === 'gear' && <panels.gear />}
+                {activeView === 'alchemy' && <panels.alchemy />}
+                {activeView === 'codex' && <panels.codex />}
+                {activeView === 'clones' && <panels.clones />}
+                {activeView === 'sect' && <panels.sect />}
+                {activeView === 'refining' && <panels.refining />}
+                {activeView === 'prestige' && <panels.prestige />}
+                {activeView === 'laws' && <panels.laws />}
               </>
             )}
             </SceneOpening>
@@ -511,13 +515,27 @@ function GameApp() {
               </div>
             </InkSheet>
           )}
-          <TribulationModal />
-          <RefiningModal />
-          <AscensionModal />
+          {/* Never put a live lightning guard behind a network request. */}
+          {(state.tribulation || state.tribulationResult) && <TribulationModal />}
+          {(state.refiningTrial || state.refiningResult) && <RefiningModal />}
+          {(state.ascensionTrial || state.ascensionResult) && <AscensionModal />}
         </div>
       </SceneUiContext.Provider>
     </GlossaryProvider>
   );
+}
+
+// Read the same route as the mountain slip, only on intent. Meditation,
+// collected rewards and on-mountain breakthroughs must not heat a wrong scene.
+function questDestination(state: ReturnType<typeof useGameStore.getState>): Destination | undefined {
+  const id = state.tracking;
+  if (id === 'gear' || id === 'combat' || id === 'sect' || id === 'prestige') return id;
+  if (id === 'gates') return pathRealm(state.realmIndex) ? 'body' : 'compass';
+  if (id !== 'main') return;
+  const cave = evaluateGameCave(state);
+  const goal = cultivationGoal(state, computeDerivedStats(state, cave).caveQiPerSec);
+  const quest = mainQuestView(state, cave, goal.gates);
+  if (quest && !quest.ready && quest.route && !['dantian', 'breakthrough'].includes(quest.route.anchor)) return quest.route.system;
 }
 
 function Mountain(props: Pick<React.ComponentProps<typeof HubMountain>,

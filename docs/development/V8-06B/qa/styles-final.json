@@ -1,0 +1,108 @@
+{
+  "phase": "final",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "views": {
+    "desk-cold": {
+      "count": 21,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "seed": [
+        63.703125,
+        44
+      ],
+      "schoolY": 136.109375
+    },
+    "desk-warm": {
+      "count": 23,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 136.109375,
+      "seed": [
+        63.703125,
+        44
+      ]
+    },
+    "desk-reverse": {
+      "count": 4,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 136.109375
+    },
+    "mobile-cold": {
+      "count": 21,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "seed": [
+        61.375,
+        44
+      ],
+      "schoolY": 170.21875
+    },
+    "mobile-warm": {
+      "count": 23,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 170.21875,
+      "seed": [
+        61.375,
+        44
+      ]
+    },
+    "mobile-reverse": {
+      "count": 4,
+      "withBlur": 0,
+      "maxOverflow": [
+        0,
+        0
+      ],
+      "schoolY": 170.21875
+    }
+  },
+  "overlays": {
+    "desk-settings": "none",
+    "desk-intel": "none",
+    "desk-garden": "none",
+    "mobile-settings": "none",
+    "mobile-intel": "none",
+    "mobile-garden": "none"
+  },
+  "shots": {
+    "final-desk-school.jpg": "c0629d763ec675ab006fe30c3c7438da8420e8e4e27da4b31b9df2e6eb2d9112",
+    "final-mobile-school.jpg": "5fcfcb9e43d7168c1f2211fb42f39dc8a8e01a6f04c680115cf77275dc808600",
+    "final-mobile-cave.jpg": "81031cfba1079937635d36d60d2015f5bc09239e02430f0aab3211d8b2fa183d"
+  },
+  "errors": [],
+  "css": {
+    "mount": {
+      "files": 1,
+      "bytes": 109701,
+      "gzip": 31009
+    },
+    "scenes": {
+      "files": 17,
+      "bytes": 226157,
+      "gzip": 59733
+    },
+    "cssSha256": "f6411977276e4440592f8393afc23889312c121f01ae46771a1787aa4b19b620",
+    "blur": 4,
+    "blurAtLeast8": 1
+  },
+  "chromium": "159.0.8154.59",
+  "passed": true
+}

@@ -1,0 +1,430 @@
+/* 气海 · 经脉、穴道与周天 */
+
+.meridian-map {
+  position: relative;
+  height: clamp(19rem, 44vw, 24rem);
+  border: 1px solid #e5b95c25;
+  border-radius: .7rem;
+  background: radial-gradient(ellipse at center, #162425, #0e131b 76%);
+}
+
+.meridian-aura { fill: none; stroke: #d9be7922; stroke-width: .24; stroke-dasharray: .7 1.5; }
+.meridian-channel path { fill: none; stroke: #938e7478; stroke-width: .4; stroke-dasharray: 1.2 1.3; }
+.meridian-channel.lit path { stroke: #4fd1c596; stroke-width: .64; stroke-dasharray: none; }
+.meridian-flow { fill: #dbfff5; filter: drop-shadow(0 0 .55px #4fd1c5); }
+.meridian-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  gap: .15rem;
+  padding: .38rem .5rem;
+  min-height: 2rem;
+  white-space: nowrap;
+  border: 1px solid #ffffff29;
+  border-radius: .45rem;
+  background: #19202b;
+  color: #b0a99a;
+  font-size: clamp(.75rem, 1.4vw, .84rem);
+}
+@media (max-width: 560px) {
+  .meridian-node { min-height: 36px; padding: .3rem .2rem; font-size: .75rem; }
+  .meridian-map .meridian-node > span { font-size: .69rem; }
+}
+@media (prefers-reduced-motion: reduce) { .meridian-flow { display: none; } }
+.meridian-node > span { font-size: .75rem; font-weight: 400; }
+.meridian-node.ready { color: #d5f5e5; background: #233832; border-color: #89cbb3b0; cursor: pointer; }
+.meridian-node.open { color: #d7fff3; background: #183331; border-color: #4fd1c596; box-shadow: 0 0 12px #4fd1c541; }
+.meridian-detail {
+  position: absolute;
+  z-index: 2;
+  top: .55rem;
+  left: .55rem;
+  max-width: calc(100% - 1.1rem);
+  border: 1px solid #e5b95c65;
+  border-radius: .45rem;
+  pointer-events: none;
+  padding: .55rem .7rem;
+  background: #171c24f7;
+  box-shadow: 0 5px 20px #0008;
+  font-size: .75rem;
+  color: #eae3d2;
+}
+.meridian-detail strong { color: #f5d992; }
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-flow { display: none; }
+}
+.flow-button {
+  display: flex;
+  align-items: center;
+  gap: .48rem;
+  min-height: 2.3rem;
+  padding: .36rem .65rem;
+  border: 1px solid #a7b3a146;
+  border-radius: .42rem;
+  background: #121e23;
+  color: var(--ink-soft);
+  font-size: .8125rem;
+  cursor: pointer;
+}
+.flow-button svg { color: #a8c8b7; flex: none; }
+.flow-button b { margin-inline-start: auto; color: #d7e4ca; white-space: nowrap; }
+.flow-button[aria-pressed="true"] { border-color: #82cbb395; background: #275044; color: #e5f5e7; }
+.flow-button[aria-pressed="true"] b { color: #e5f5e7; }
+.flow-button:hover { border-color: #f2d493; }
+.dantian-vessel {
+  position: relative;
+  grid-area: vessel;
+  justify-self: center;
+  display: block;
+  width: min(100%, 16.25rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.dantian-vessel:hover .dantian-ink, .dantian-vessel:focus-visible .dantian-ink { filter: drop-shadow(0 0 .8rem #5ee1b74f); }
+.dantian-vessel[data-guide-hint] { border-radius: 50%; }
+.dantian-ink { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 .8rem #081218); }
+.dantian-orbit { color: #84c5ac8c; transform-origin: 108px 108px; }
+.dantian-vessel[data-ready="true"] .dantian-orbit { color: #f8d489; filter: drop-shadow(0 0 3px #f7c071); animation: dantian-orbit 11s linear infinite; }
+@keyframes dantian-orbit { to { transform: rotate(360deg); } }
+.dantian-level { transition: transform .2s linear; }
+.dantian-wave { animation: dantian-water 5.8s linear infinite; }
+.dantian-wave-back { animation: dantian-water 7.6s ease-in-out infinite reverse; }
+@keyframes dantian-water { to { transform: translateX(-76px); } }
+.dantian-mote { fill: #d0f6c9; animation: dantian-mote 4.5s ease-in infinite; }
+@keyframes dantian-mote {
+  0% { transform: translate(var(--mote-x), var(--mote-y)); opacity: 0; }
+  18%, 44% { opacity: .85; }
+  86%, 100% { transform: translate(0, 0); opacity: 0; }
+}
+.dantian-ripple { transform-origin: 108px 108px; stroke: #aaf4d3; stroke-width: 2; animation: dantian-ripple .62s ease-out both; }
+@keyframes dantian-ripple { from { transform: scale(.56); opacity: .8; } to { transform: scale(2.08); opacity: 0; } }
+.dantian-percent {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -55%);
+  color: #effbf3;
+  text-shadow: 0 1px .45rem #07191c, 0 1px .25rem #0b1718;
+  font-size: clamp(1.45rem, 3vw, 2.05rem);
+  font-weight: 760;
+}
+.dantian-percent small { margin-left: .12em; font-size: .75rem; }
+.dantian-label {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: .32rem;
+  min-height: 1.8rem;
+  padding: .22rem .55rem;
+  transform: translateX(-50%);
+  border: 1px solid #73b29d94;
+  border-radius: .4rem;
+  background: #16322d;
+  color: #d4f4e2;
+  font-size: .8125rem;
+  white-space: nowrap;
+}
+@media (max-width: 43rem) {
+  .flow-button { gap: .25rem; padding-inline: .35rem; }
+}
+@media (max-width: 23rem) {
+  .flow-button svg { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dantian-mote, .dantian-ripple { display: none; }
+}
+
+.meditation-space {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr);
+  align-content: center; justify-items: center; gap: clamp(.25rem, 2cqh, .85rem);
+  min-width: 0; min-height: 0;
+}
+.realm-verse { color: #d7c39d; font: 500 .84rem/1.2 var(--font-display); text-shadow: 0 1px .5rem #050d14; }
+.meditation-space .dantian-vessel { grid-area: auto; width: min(79cqw, 69cqh, 22rem); aspect-ratio: 1; }
+.meditation-seals { display: flex; align-items: center; justify-content: center; gap: clamp(1rem, 5cqw, 2.5rem); }
+.flow-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .33rem; width: min(100%, 30rem); }
+.flow-controls .flow-button { min-height: 2.28rem; padding-inline: .44rem; }
+.meridian-reading { display: grid; min-height: 3.3rem; gap: .16rem; font-size: .81rem; color: var(--ink-soft); }
+.meridian-reading strong { color: #f5d992; }
+
+@media (max-width: 44rem) {
+  .meridian-map { height: clamp(16rem, 44dvh, 23rem); }
+}
+@media (max-height: 41rem) and (orientation: landscape) {
+  .meditation-seals { position: absolute; inset-inline-end: 7%; }
+  .meditation-space .dantian-vessel { width: min(64cqw, 96cqh, 20rem); }
+}
+
+/* === V4.1 道体总览 · 协作铭牌 · 词条百科 · 无损资源池 · 长生岁华匣 === */
+
+.dantian-vessel[data-overflow="true"] .dantian-orbit {
+  color: #f2cb79;
+  filter: drop-shadow(0 0 3px #f0be608c);
+}
+.dantian-vessel[data-overflow="true"] .dantian-label {
+  border-color: #e6c274a8;
+  background: #382c17;
+  color: #ffebb8;
+}
+.dantian-percent b {
+  display: inline-block;
+  margin-inline-end: .16rem;
+  padding: .02rem .22rem;
+  border: 1px solid #f4d284a8;
+  border-radius: .24rem;
+  background: #4e3914b5;
+  color: #ffebb6;
+  font-size: .72rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+@media (max-width: 44rem) {
+  .meditation-seals { gap: clamp(.55rem, 3cqw, 1.3rem); }
+}
+
+/* Meridian Secondary Awakening (灵纹注能) */
+.meditation-space:has(.meridian-overclock-bar) .dantian-vessel {
+  width: min(72cqw, 54cqh, 19.5rem);
+}
+.meridian-overclock-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  width: min(100%, 28rem);
+  padding: .3rem .42rem .3rem .6rem;
+  border: 1px solid #b59a6458;
+  border-radius: .5rem;
+  background: linear-gradient(125deg, #1d2b2e9c, #131c23d9);
+  box-shadow: inset 0 1px #e7ca881e;
+}
+.meridian-overclock-bar.is-ready {
+  border-color: #78cfb19c;
+  box-shadow: inset 0 0 .7rem #5dc4a028, 0 0 .65rem #5dc4a025;
+}
+.meridian-overclock-info {
+  display: grid;
+  gap: .06rem;
+  text-align: left;
+  min-width: 0;
+  cursor: pointer;
+  color: #e6d4ad;
+}
+.meridian-overclock-info strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .24rem;
+  font-size: .78rem;
+  color: #f6dc9b;
+}
+.meridian-overclock-info em {
+  font-style: normal;
+  padding: .01rem .28rem;
+  border-radius: .24rem;
+  background: #46351c9c;
+  border: 1px solid #deb96e68;
+  color: #ffe8ae;
+  font-size: .68rem;
+}
+.meridian-overclock-info span {
+  font-size: .73rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meridian-overclock-info b { color: #b9f1dc; }
+.overclock-delta {
+  font-style: normal;
+  color: #f2cf7e;
+  font-weight: 600;
+}
+.meridian-overclock-btn {
+  flex: none;
+  min-height: 2.05rem;
+  padding: .2rem .55rem;
+  font-size: .74rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.meridian-overclock-btn.is-ready {
+  border-color: #82d6b8;
+  background: linear-gradient(135deg, #24574a, #183a36);
+  color: #d9fced;
+}
+.overclock-attr-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+}
+.overclock-attr-card {
+  display: grid;
+  gap: .3rem;
+  padding: .5rem .55rem;
+  border: 1px solid #a9946848;
+  border-radius: .44rem;
+  background: #121c23;
+}
+.overclock-attr-card.is-focus {
+  border-color: #ecc56eb8;
+  background: linear-gradient(145deg, #3c301c8c, #152329);
+  box-shadow: inset 0 0 .7rem #e8be5e24;
+}
+.overclock-attr-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25rem;
+}
+.overclock-attr-card strong { color: #f3d796; font-size: .82rem; }
+.overclock-attr-card header span { font-size: .68rem; color: var(--ink-muted); }
+.overclock-attr-card.is-focus header span { color: #9cead0; font-weight: 600; }
+.overclock-attr-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .3rem;
+}
+.overclock-attr-val b { font-size: 1.02rem; color: #f7e4b6; font-variant-numeric: tabular-nums; }
+.overclock-attr-val em { font-style: normal; font-size: .72rem; color: #96e6c8; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 44rem) {
+  .meridian-overclock-bar { padding: .24rem .36rem .24rem .46rem; gap: .35rem; }
+  .meridian-overclock-btn { padding: .18rem .42rem; font-size: .7rem; }
+  .overclock-attr-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meridian-overclock-bar.is-ready { outline: 1px solid #78cfb1; }
+}
+
+/* Hide native white scrollbars on all horizontal capsule bars */
+.meridian-route-bar {
+  scrollbar-width: none;
+}
+.meridian-route-bar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 5. Meridian Routes, 9-Vein Sect Map, Arena Gauntlet */
+.meridian-route-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .34rem;
+  overflow-x: auto;
+  max-width: 100%;
+  padding: .1rem .2rem;
+}
+.meridian-route-pill {
+  flex: none;
+  padding: .24rem .62rem;
+  font-size: .76rem;
+  border-radius: 999px;
+}
+.meridian-route-pill.is-active {
+  border-color: #4fd1c5;
+  color: #9bf1e7;
+  box-shadow: 0 0 10px #4fd1c535;
+}
+.meridian-route-pill.is-locked {
+  opacity: .56;
+}
+.meridian-layer-tabs {
+  display: flex;
+  justify-content: center;
+  gap: .36rem;
+  margin-block-end: .5rem;
+}
+
+.meridian-layer-tabs button[aria-pressed="true"] {
+  background: #262015e8;
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+
+@media (max-width: 480px) {
+  .game-scene[data-scene="meridian"] .scene-status .ink-tag:nth-child(2) {
+    display: none;
+  }
+}
+
+.meridian-route-pill, .meridian-overclock-btn {
+  min-height: 36px;
+}
+
+.v5-shell .game-scene[data-scene="meridian"] {
+  background:#030c10;
+  color:#f6e7cb;
+}
+.v5-shell .game-scene[data-scene="meridian"] :is(.scene-art-bg,.scene-art-scrim) { display:none }
+.v5-shell .game-scene[data-scene="meridian"] .scene-stage {
+  padding:0;grid-template-rows:minmax(0,1fr);
+}
+.inner-sea {display:grid;grid-template-rows:auto minmax(0,1fr) auto;text-align:center;text-shadow:0 1px 5px #000,0 0 8px black;font-size:14px}
+.pulse-read {display:grid;justify-items:center;align-content:center;gap:4px;position:relative;z-index:2}
+.pulse-space {container-type:size;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);display:grid;place-items:center;position:relative}
+.body-art {position:relative;width:min(90cqw,98cqh);aspect-ratio:1}
+.body-art>svg {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pulse-choices {display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px}
+.pulse-choices button {padding:6px 10px;min-height:38px;color:#eedebf;background:#100f16ad;border-block:1px solid #c49c5e55}
+.pulse-choices button[aria-pressed=true] {color:#ffe5a6;border-color:#ffdb8d;background:#653715ad}
+.inner-sea {background:radial-gradient(ellipse,#124044,transparent 69%)}
+.body-art {width:min(100cqw,100cqh);isolation:isolate}
+.body-art[data-rank=core] {--qi:#ffdf83}
+.body-art[data-rank=heaven] {--qi:#d4defe}
+.body-art[data-rank=heaven]:after,.body-art[data-closed=true]:after {content:'';position:absolute;inset:78% 12% 5%;border-radius:50%;border:1px solid var(--qi,#a9f7ec);box-shadow:0 0 20px #76eddd75;pointer-events:none}
+.body-art[data-closed=true]:after {outline:1px dashed #ffe6a36e;outline-offset:6px}
+.vessel-line path {stroke:#e4d2ad;stroke-width:.42;stroke-dasharray:1 1;opacity:.72}
+.vessel-line[data-lit=true] path,.return-qi,.inhale {stroke:#6bf2df;stroke-width:.6;stroke-dasharray:none;opacity:.92}
+.vessel-line[data-main=true][data-lit=true] path {stroke:var(--qi,#ffe699);stroke-width:.92}
+.vessel-line[data-lit=true] path+path,.inhale {stroke:white;stroke-dasharray:.17 .83;animation:plume 2.4s ease-in infinite}
+.inhale {animation:plume .7s ease-out forwards;stroke-dasharray:.12 .38}
+.return-qi {stroke:var(--qi,#b3fff5);stroke-dasharray:4 1 1 1;animation:circulate 12s linear infinite}
+@keyframes circulate {to{stroke-dashoffset:-98}}
+.acupoint,.sea-core {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:white}
+.acupoint i {width:14px;height:14px;background:linear-gradient(45deg,#151f22 45%,#c3b79f 46% 54%,#151f22 55%);border-radius:50%;border:1px solid #d2c6aa}
+.acupoint[data-ready=true] i {background:#0e3938;border:3px double #b7ffec;width:19px;height:19px;box-shadow:0 0 12px #57ffe3}
+.acupoint[data-open=true] i {background:white;border:2px solid #76ffe8;box-shadow:0 0 6px 3px teal,0 0 20px 7px #8fffee;}
+.acupoint[aria-pressed=true] {outline:1px solid #ffea98;box-shadow:0 0 12px #ffc85880}
+.acupoint span {position:absolute;top:81%;white-space:nowrap;font-size:13px;background:#04161de0;padding:1px 4px}
+.acupoint[aria-pressed=true] span {color:#ffdf8a}
+.sea-core {left:50%;top:74%;width:clamp(48px,14cqmin,76px);height:auto;aspect-ratio:1;align-content:center;background:radial-gradient(#061c22 35%,#255953 60%,#97f9df);border:1px solid var(--qi,#b2fff3);box-shadow:0 0 23px var(--qi,#5fefd6)}
+.pulse-read {padding:4px 0 8px}
+@media(max-width:420px){.pulse-choices button{font-size:13px;padding:6px}.pulse-read{font-size:12px}}
+@media(max-height:500px) and (orientation:landscape){
+ .inner-sea {grid-template-columns:52% 48%;grid-template-rows:auto 1fr}
+ .pulse-space {grid-area:1/1/3/2}
+ .inner-sea .pulse-choices {flex-wrap:wrap}
+ .inner-sea .pulse-choices button {font-size:12px;padding:4px}
+ .acupoint {height:32px;width:32px}
+ .acupoint span {font-size:11px}
+}
+.body-art:before {content:'';position:absolute;pointer-events:none;background:center/contain no-repeat url(/art/spirit/soul.webp);mask-image:radial-gradient(ellipse 56% 57%, black 64%,transparent 93%);inset:0;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+ .game-scene[data-scene=meridian] {animation:none!important;transition:none!important}
+ .inhale {display:none}
+}
+.body-art[data-flow=sword] .sea-core {border-color:#fff2da;box-shadow:0 0 17px #ffe7a4}
+.body-art[data-flow=spirit] .sea-core {border-color:#e2caff;box-shadow:0 0 17px #c386ff}
+.acupoint[data-fresh=true] i {animation:unseal .85s ease-out}
+.vessel-line[data-fresh=true] path:first-child {stroke:white;stroke-width:1}
+.inner-lotus {pointer-events:none;position:absolute;inset:58% 46% 26%}
+.inner-lotus i {position:absolute;inset:0;border-radius:100% 0 100% 0;border:1px solid var(--qi);background:linear-gradient(40deg,#ffe3a95e,transparent);transform-origin:50% 100%}
+@media(max-width:500px){
+ .pulse-read .pulse-choices {gap:3px}
+ .pulse-read .pulse-choices button {padding:5px}
+}
+.app-shell[data-view=meridian] .quest-receipt {bottom:calc(4.3rem + 70px)}
+.qi-wisp {position:absolute;top:60%;left:50%;transform:translateX(-50%);color:#e4fff5;pointer-events:none;animation:rise-qi .85s ease-out forwards}
+@keyframes rise-qi {to{top:49%;opacity:0}}
+@media(orientation:portrait) and (min-height:700px){
+ .body-art {width:min(110cqw,100cqh)}
+ .pulse-space {overflow:clip}
+}

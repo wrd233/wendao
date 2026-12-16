@@ -1,0 +1,1183 @@
+/* 问道星盘 · 星宿、星核与望星 */
+
+.talent-v5-tabs {
+  scrollbar-width: none;
+}
+.talent-v5-tabs::-webkit-scrollbar {
+  display: none;
+}
+.talent-points-pill strong {
+  color: #ffe7a8;
+  font-size: .92rem;
+}
+.talent-points-pill small {
+  color: #b7ad96;
+  font-size: .72rem;
+}
+
+.talent-stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: .45rem;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.talent-convert-btn,
+.talent-respec-btn {
+  min-height: 1.95rem;
+  padding: .18rem .56rem;
+  font-size: .76rem;
+  gap: .32rem;
+}
+.talent-convert-btn small,
+.talent-respec-btn small {
+  color: #c2b9a5;
+  font-size: .7rem;
+}
+.talent-branch-pill {
+  --branch-pigment: #f3cb74;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .28rem;
+  min-height: 1.85rem;
+  padding: .12rem .58rem;
+  border: 1px solid #b5a37e3d;
+  border-radius: 999px;
+  background: #111820cf;
+  color: #c7bfb0;
+  font-size: .76rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease, box-shadow .15s ease;
+}
+.talent-branch-pill em {
+  font-style: normal;
+  font-size: .68rem;
+  opacity: .78;
+}
+.talent-branch-pill:hover {
+  border-color: color-mix(in srgb, var(--branch-pigment) 68%, transparent);
+  color: #f7ebd0;
+}
+.talent-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.talent-constellation-halo {
+  fill: none;
+  stroke: var(--branch-pigment);
+  stroke-width: .9;
+  stroke-opacity: .16;
+  stroke-dasharray: 3 5;
+}
+.talent-constellation-halo.is-outer {
+  stroke-opacity: .09;
+  stroke-dasharray: 2 7;
+}
+.talent-edge {
+  stroke-linecap: round;
+  transition: stroke .2s ease, stroke-opacity .2s ease;
+}
+
+.talent-star-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: .22rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e6dac0;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform .16s ease;
+}
+.talent-star-node:hover,
+.talent-star-node:focus-visible {
+  transform: translate(-50%, -50%) scale(1.08);
+  z-index: 4;
+}
+
+.talent-star-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  border: 1.5px solid #9c917866;
+  background: radial-gradient(circle at 42% 35%, #232d37, #10161e 78%);
+  box-shadow: 0 .25rem .75rem #0008, inset 0 0 .5rem #ffffff0f;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+.talent-star-core {
+  display: grid;
+  place-items: center;
+  width: 1.68rem;
+  height: 1.68rem;
+  border-radius: 50%;
+  border: 1px solid #d5ba7a30;
+  color: #9e9686;
+  font-family: var(--font-display);
+  font-size: .78rem;
+  font-weight: 700;
+}
+
+.talent-star-node[data-status="unlocked"] .talent-star-ring {
+  border-color: var(--branch-pigment);
+  background: radial-gradient(circle at 40% 34%, color-mix(in srgb, var(--branch-pigment) 48%, #2a2417), #151d26 78%);
+  box-shadow: 0 0 16px var(--branch-glow), inset 0 0 10px color-mix(in srgb, var(--branch-pigment) 42%, transparent);
+}
+.talent-star-node[data-status="unlocked"] .talent-star-core {
+  border-color: #fff2cc88;
+  color: #fff6dc;
+}
+
+.talent-star-node[data-status="available"] .talent-star-ring {
+  border-color: #f5cd70;
+  background: radial-gradient(circle at 40% 34%, #57431f, #182028 78%);
+  box-shadow: 0 0 0 2px #f5cd7038, 0 0 15px #f2c25b66;
+  animation: talent-star-beckon 2.2s ease-in-out infinite;
+}
+.talent-star-node[data-status="available"] .talent-star-core {
+  color: #ffe8ad;
+}
+
+.talent-star-node[data-status="points"] .talent-star-ring {
+  border-color: color-mix(in srgb, var(--branch-pigment) 55%, #8a7f6b);
+}
+.talent-star-node[data-status="points"] .talent-star-core {
+  color: #d7ccb2;
+}
+
+/* Keystone: Octagonal / Diamond Golden Star Seal */
+.talent-star-node.is-keystone .talent-star-ring {
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: .56rem;
+  transform: rotate(45deg);
+  border-width: 2px;
+  border-color: #e6bf6aa8;
+  background: radial-gradient(circle at 40% 36%, color-mix(in srgb, var(--branch-pigment) 26%, #312516), #121820 78%);
+  box-shadow: 0 0 20px #e8b8533d, inset 0 0 12px #f7d68829;
+}
+.talent-star-node.is-keystone .talent-star-ring::before {
+  content: "";
+  position: absolute;
+  inset: -.34rem;
+  border-radius: .74rem;
+  border: 1px dashed #f5d17d70;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.talent-star-node.is-keystone .talent-star-core {
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: .36rem;
+  transform: rotate(-45deg);
+  font-size: 1rem;
+  color: #ffe8ad;
+}
+.talent-star-node.is-keystone[data-status="unlocked"] .talent-star-ring,
+.talent-star-node.is-keystone[data-status="available"] .talent-star-ring {
+  border-color: #ffdd87;
+  box-shadow: 0 0 24px #f5c75c78, 0 0 40px var(--branch-glow), inset 0 0 16px #ffe39945;
+  animation: talent-keystone-breathe 2.6s ease-in-out infinite;
+}
+
+.talent-star-node.is-just-lit .talent-star-ring {
+  animation: talent-star-burst .75s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.talent-star-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .22rem;
+  padding: .08rem .38rem;
+  border-radius: .32rem;
+  background: #0b1117d9;
+  border: 1px solid #b59f722e;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+.talent-star-label strong {
+  font-family: var(--font-display);
+  font-size: .74rem;
+  font-weight: 650;
+  color: #f3e3c2;
+}
+.talent-star-node.is-keystone .talent-star-label {
+  margin-top: .22rem;
+  border-color: #ecc46e75;
+  background: linear-gradient(135deg, #2e2313eb, #141a22f0);
+}
+.talent-star-node.is-keystone .talent-star-label strong {
+  color: #ffe39b;
+  font-size: .8rem;
+}
+.talent-star-label small {
+  color: #a9a190;
+  font-size: .64rem;
+}
+.talent-star-node[data-status="available"] .talent-star-label small {
+  color: #f5cf74;
+  font-weight: 650;
+}
+
+/* Talent Node Sheet */
+.talent-sheet-hero {
+  --branch-pigment: #f3cb74;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: .8rem;
+  padding: .7rem .8rem;
+  border: 1px solid color-mix(in srgb, var(--branch-pigment) 44%, transparent);
+  border-radius: .56rem;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--branch-pigment) 14%, #182028), #111820);
+}
+.talent-sheet-emblem {
+  display: grid;
+  place-items: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--branch-pigment);
+  background: #141d26;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #f9e3ad;
+}
+.talent-sheet-emblem.is-keystone {
+  border-radius: .48rem;
+  transform: rotate(45deg);
+  margin: .3rem;
+}
+.talent-sheet-emblem.is-keystone span {
+  transform: rotate(-45deg);
+}
+.talent-sheet-emblem.is-lit {
+  background: radial-gradient(circle, color-mix(in srgb, var(--branch-pigment) 42%, #2b2316), #141c24);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--branch-pigment) 45%, transparent);
+}
+.talent-sheet-copy {
+  display: grid;
+  gap: .35rem;
+}
+.talent-sheet-desc {
+  margin: 0;
+  color: #efe5cf;
+  font-size: .88rem;
+  line-height: 1.5;
+}
+
+@keyframes talent-edge-flow {
+  from { stroke-dashoffset: 20; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes talent-star-beckon {
+  0%, 100% { box-shadow: 0 0 0 2px #f5cd7038, 0 0 14px #f2c25b55; }
+  50% { box-shadow: 0 0 0 4px #f5cd7066, 0 0 22px #f7cf6f99; }
+}
+@keyframes talent-keystone-breathe {
+  0%, 100% { box-shadow: 0 0 18px #f5c75c60, 0 0 32px var(--branch-glow), inset 0 0 14px #ffe39938; }
+  50% { box-shadow: 0 0 28px #ffe08a9e, 0 0 48px var(--branch-glow), inset 0 0 20px #fff1c266; }
+}
+@keyframes talent-star-burst {
+  0% { transform: scale(.86); box-shadow: 0 0 0 0 #ffe49c; }
+  55% { transform: scale(1.16); box-shadow: 0 0 0 12px transparent; }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talent-edge, .talent-star-node, .talent-star-ring {
+    animation: none !important;
+    transition: none !important;
+  }
+  .talent-star-node[data-status="available"] .talent-star-ring, .talent-star-node.is-keystone[data-status="unlocked"] .talent-star-ring {
+    outline: 1.5px solid #f5cc70;
+    outline-offset: 2px;
+  }
+}
+
+.v5-shell .talent-stage:has(.talent-v5-stars) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.talent-v5-tabs {
+  display: flex;
+  gap: .3rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: .12rem .18rem;
+}
+.talent-v5-tabs button { flex: none; font: 13px var(--font-ui); }
+.talent-v5-stars .talent-star-label strong { font-size: 13px; }
+
+/* 1. Talents V6/V8: Clean Dock Buttons & Wish-in-Sheet */
+.talent-core-btn,
+.talent-preset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .78rem;
+}
+.talent-preset-btn small {
+  color: #e5b95c;
+  font-size: .7rem;
+}
+.wish-sheet-section {
+  display: grid;
+  gap: .45rem;
+  padding: .62rem .72rem;
+  margin-bottom: .68rem;
+  border: 1px solid rgba(229, 185, 92, .22);
+  border-radius: .52rem;
+  background: rgba(13, 17, 24, .65);
+}
+.wish-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .3rem .6rem;
+}
+.wish-sheet-head strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  color: #fae09a;
+  font-size: .84rem;
+}
+.wish-sheet-head small {
+  color: #a89f8e;
+  font-size: .72rem;
+}
+
+.talent-web-plane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.is-palace-web .talent-star-label { gap: .16rem; padding-inline: .3rem; }
+.is-palace-web .talent-star-node .talent-star-label strong { font-size: .75rem; }
+
+.talent-rank-pips {
+  position: absolute;
+  top: -.34rem;
+  display: flex;
+  gap: .16rem;
+  z-index: 3;
+}
+.talent-rank-pips i {
+  display: block;
+  width: .3rem;
+  height: .3rem;
+  border-radius: 50%;
+  background: #232b34;
+  border: 1px solid #b59f7275;
+}
+.talent-rank-pips i.is-filled {
+  background: #e5b95c;
+  border-color: #fff2cc;
+  box-shadow: 0 0 5px #e5b95c99;
+}
+
+.talent-star-node[data-partial="true"] .talent-star-ring {
+  border-color: color-mix(in srgb, var(--branch-pigment) 80%, #e5b95c);
+  box-shadow: 0 0 12px var(--branch-glow);
+}
+.talent-star-node.is-apex .talent-star-ring {
+  width: 3.35rem;
+  height: 3.35rem;
+  border-color: #f6cf70;
+}
+.talent-star-node.is-fork .talent-star-ring {
+  border-style: double;
+  border-width: 2px;
+}
+.talent-star-label .is-sealed-tag {
+  color: #e5534b;
+}
+.talent-star-label .is-jade-tag {
+  color: #4fd1c5;
+}
+
+.talent-canvas.is-constellation-wheel {
+  container-type: size;
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  overflow: auto;
+}
+.constellation-wheel-plane {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  min-width: 25rem;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.constellation-node .talent-star-label {
+  position: absolute;
+  top: calc(100% + .15rem);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.constellation-node.is-keystone .talent-star-label { top: calc(100% + .3rem); }
+
+.constellation-center-hub {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: .15rem;
+  padding: .75rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid #e5b95c52;
+  background: radial-gradient(circle, #1d2430e8, #0d1118f0 74%);
+  box-shadow: 0 0 28px #e5b95c24;
+  text-align: center;
+  pointer-events: none;
+  z-index: 2;
+}
+.constellation-center-hub strong {
+  font-family: var(--font-display);
+  font-size: .95rem;
+  color: #e5b95c;
+}
+.constellation-center-hub span { font-size: .78rem; color: #4fd1c5; }
+.constellation-center-hub small { font-size: .68rem; color: #a79f8e; }
+
+@media (max-width: 44rem) {
+  .talent-canvas.is-constellation-wheel { display: block; }
+  .constellation-wheel-plane {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .42rem;
+    width: 100%;
+    min-width: 0;
+    aspect-ratio: auto;
+    padding: 0 .2rem .35rem;
+  }
+  .constellation-wheel-plane .talent-lines-svg { display: none; }
+  .constellation-wheel-plane .constellation-center-hub {
+    position: sticky;
+    top: 0;
+    left: auto;
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: .4rem;
+    padding: .35rem .6rem;
+    transform: none;
+    background: #131b24;
+    z-index: 5;
+  }
+  .constellation-center-hub span::before { content: '· '; }
+  .constellation-center-hub small { display: none; }
+  .constellation-wheel-plane .constellation-node {
+    position: static;
+    transform: none;
+    align-content: center;
+    min-width: 0;
+    min-height: 4.45rem;
+    padding: .35rem .12rem;
+  }
+  .constellation-node.is-keystone .talent-star-ring { width: 2.35rem; height: 2.35rem; }
+  .constellation-node.is-keystone .talent-star-core { width: 1.68rem; height: 1.68rem; }
+  .constellation-wheel-plane .constellation-node .talent-star-label {
+    position: static;
+    transform: none;
+    margin: .14rem 0 0;
+    gap: .16rem;
+    padding-inline: .22rem;
+  }
+  .constellation-wheel-plane .constellation-node .talent-star-label strong { font-size: .74rem; }
+}
+
+.star-core-socket-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .45rem;
+  margin-block-end: .75rem;
+}
+.star-socket-card {
+  display: grid;
+  gap: .18rem;
+  padding: .5rem .55rem;
+  text-align: left;
+  border: 1px solid #a8956d38;
+  border-radius: .5rem;
+  background: #121821d8;
+}
+.star-socket-card.is-filled {
+  border-color: #4fd1c575;
+}
+.star-socket-card.is-selected {
+  border-color: #e5b95c;
+  box-shadow: 0 0 0 1px #e5b95c66;
+}
+.star-socket-idx { font-size: .68rem; color: #a89f8d; }
+.star-socket-card strong { font-size: .82rem; color: #ebe4d5; }
+.star-socket-card small { font-size: .7rem; color: #9ea6b2; line-height: 1.3; }
+
+.star-core-tray {
+  display: grid;
+  gap: .45rem;
+}
+.star-core-tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  font-size: .84rem;
+  color: #e5b95c;
+}
+.star-core-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+}
+.star-core-item {
+  display: grid;
+  gap: .24rem;
+  padding: .52rem .62rem;
+  text-align: left;
+  border-radius: .48rem;
+  border: 1px solid #a8956d30;
+  background: #11161fe6;
+}
+.star-core-item.is-current {
+  border-color: #4fd1c580;
+}
+.star-core-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+.star-core-item p { margin: 0; font-size: .74rem; color: #b9b1a1; line-height: 1.35; }
+
+.preset-sheet-list { display: grid; gap: .6rem; }
+.preset-slot-card {
+  display: grid;
+  gap: .45rem;
+  padding: .62rem .72rem;
+  border: 1px solid #c5a86b33;
+  border-radius: .52rem;
+  background: #121821d0;
+}
+.preset-slot-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.preset-name-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: .32rem .55rem;
+  border-radius: .38rem;
+  border: 1px solid #c5a86b42;
+  background: #0d1118;
+  color: #ebe4d5;
+  font-size: .86rem;
+}
+
+@media (max-width: 640px) {
+  .star-core-socket-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .star-core-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.talent-branch-pill[aria-pressed="true"], .star-socket-card[aria-pressed="true"] {
+  background: #262015e8;
+  border-color: #e5b95c;
+  color: #fae09a;
+}
+.star-socket-card[aria-pressed="true"] :is(.star-socket-idx, strong, small) { color: inherit; }
+
+.talent-branch-pill {
+  min-height: 36px;
+  min-width: 48px;
+  padding-inline: 11px;
+}
+
+.talent-path-meta {
+  display: none;
+}
+
+@media (max-width: 560px) {
+
+  /* 5.3 问道星盘手机端急救（<= 560px） */
+  .game-scene[data-scene="talents"] .scene-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 6px;
+    padding: max(8px, env(safe-area-inset-top)) 10px 6px;
+  }
+
+  .game-scene[data-scene="talents"] .scene-topbar-left {
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .game-scene[data-scene="talents"] .scene-topbar-title {
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 1rem;
+    letter-spacing: 0.03em;
+  }
+
+  .game-scene[data-scene="talents"] .scene-topbar-right {
+    display: contents;
+  }
+
+  .game-scene[data-scene="talents"] .scene-topbar-right .scene-info-btn {
+    grid-area: 1 / 2;
+  }
+
+  .game-scene[data-scene="talents"] .scene-status {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 6px;
+    overflow-x: auto;
+  }
+
+  .game-scene[data-scene="talents"] .scene-stage {
+    padding-inline: 0;
+  }
+
+  .game-scene[data-scene="talents"] .talent-v5-tabs {
+    padding-inline: 10px;
+  }
+
+  /* 主干 9 星：纵向微蜿蜒星阶轴，零文字碰撞 */
+  .talent-canvas[data-branch="path"] {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-lines-svg {
+    display: none;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-web-plane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 100%;
+    padding: 18px 14px 28px;
+    box-sizing: border-box;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-web-plane::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 28px;
+    bottom: 28px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(229, 185, 92, 0.55), rgba(145, 229, 196, 0.32), rgba(229, 185, 92, 0.16));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node {
+    position: relative;
+    left: auto !important;
+    top: auto !important;
+    transform: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(300px, calc(100% - 28px));
+    min-height: 58px;
+    padding: 8px 14px;
+    border: 1px solid rgba(229, 185, 92, 0.22);
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(20, 29, 36, 0.9), rgba(11, 17, 23, 0.94));
+    text-align: left;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-parity="even"] {
+    transform: translateX(-8px);
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-parity="odd"] {
+    transform: translateX(8px);
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-status="unlocked"] {
+    border-color: rgba(229, 185, 92, 0.58);
+    background: linear-gradient(145deg, rgba(42, 35, 22, 0.9), rgba(14, 20, 26, 0.94));
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-status="available"] {
+    border-color: #f6cd86;
+    box-shadow: 0 0 14px rgba(246, 205, 134, 0.22);
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node:hover,
+  .talent-canvas[data-branch="path"] .talent-star-node:focus-visible {
+    transform: scale(1.02);
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-ring {
+    flex-shrink: 0;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-label strong {
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-path-meta {
+    display: inline-block;
+    font-style: normal;
+    font-size: 0.72rem;
+    color: #bfb8a8;
+    white-space: nowrap;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-status="unlocked"] .talent-path-meta {
+    color: #91e5c4;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node[data-status="available"] .talent-path-meta {
+    color: #f6cd86;
+  }
+
+  /* 专精星宫：满出血横滑，节点拉宽保证星名零碰撞 */
+  .talent-canvas.is-palace-web .talent-web-plane {
+    min-width: 64rem;
+    min-height: 26rem;
+  }
+}
+
+.v5-shell .game-scene[data-scene="talents"] .scene-stage {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+
+.game-scene[data-scene="talents"] .talent-stage {
+  position: relative;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+}
+
+.game-scene[data-scene="talents"] .talent-v5-tabs {
+  width: min(100%, 76rem);
+  align-items: center;
+  align-self: start;
+  height: 54px;
+  overflow-y: hidden;
+  margin-inline: auto;
+  padding: .24rem clamp(.65rem, 2vw, 1.4rem) .32rem;
+  box-sizing: border-box;
+}
+
+.talent-v5-tabs > span { flex: none; white-space: nowrap; }
+.talent-branch-pill {
+  gap: .14rem;
+}
+
+.talent-branch-pill[aria-pressed="true"] {
+  border: 1.5px solid var(--branch-pigment);
+  background: color-mix(in srgb, var(--branch-pigment) 16%, rgba(12, 19, 24, 0.88));
+  color: #fbf2de;
+  box-shadow: inset 0 0 10px color-mix(in srgb, var(--branch-pigment) 18%, transparent);
+}
+
+.talent-branch-count {
+  font-style: normal;
+  font-size: .72rem;
+  font-weight: 650;
+  color: color-mix(in srgb, var(--branch-pigment) 84%, #f6cd86);
+  opacity: .92;
+}
+
+.talent-branch-pill[aria-pressed="true"] .talent-branch-count {
+  color: #fae4b8;
+  opacity: 1;
+}
+
+/* 星穹画布：彻底移除矩形外盒、灰底与粗滚动条，融入底层 scene-astral.webp */
+.talent-canvas {
+  --branch-pigment: #e5b95c;
+  --branch-glow: #e5b95c55;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 68% 64% at 50% 48%,
+    color-mix(in srgb, var(--branch-pigment) 6%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.talent-canvas.is-palace-web {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.talent-canvas.is-palace-web::-webkit-scrollbar,
+.talent-canvas.is-constellation-wheel::-webkit-scrollbar,
+.talent-canvas::-webkit-scrollbar {
+  display: none;
+}
+
+.talent-canvas,
+.talent-canvas.is-constellation-wheel {
+  scrollbar-width: none;
+}
+
+.is-palace-web .talent-web-plane {
+  width: 100%;
+  height: 100%;
+  min-width: min(100%, 56rem);
+  min-height: min(100%, 26rem);
+}
+
+.talent-v5-stars {
+  align-self: stretch;
+  min-height: 0;
+  margin: 0;
+}
+
+.talent-v5-stars .talent-star-node {
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
+.talent-palace-footer {
+  position: absolute;
+  left: clamp(.75rem, 2vw, 1.45rem);
+  bottom: .46rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .2rem .62rem;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  background: var(--ink-deep-wash);
+  box-shadow: inset 0 1px 0 #f3dea318;
+  color: #cfc6b4;
+  font-size: .74rem;
+  pointer-events: none;
+}
+
+.talent-palace-footer strong {
+  color: #f6cd86;
+}
+
+/* 星轨连线三级余光层级 */
+.talent-edge.is-locked {
+  stroke: #8f846b;
+  stroke-opacity: .22;
+  stroke-width: 1.25;
+  stroke-dasharray: 3 5;
+}
+
+.talent-edge.is-ready {
+  stroke: #f6cd86;
+  stroke-opacity: .72;
+  stroke-width: 1.9;
+  stroke-dasharray: 5 4;
+  filter: drop-shadow(0 0 4px rgba(246, 205, 134, 0.48));
+  animation: talent-edge-flow 2.4s linear infinite;
+}
+
+.talent-edge.is-lit {
+  stroke: color-mix(in srgb, var(--branch-pigment) 55%, #91e5c4);
+  stroke-opacity: .94;
+  stroke-width: 2.5;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--branch-pigment) 50%, rgba(145, 229, 196, 0.72)));
+}
+
+/* 星辰节点三级余光层级：1) 已点亮青玉/鎏金星芒 */
+.talent-star-node[data-status="unlocked"],
+.talent-star-node[data-partial="true"] {
+  opacity: 1;
+}
+
+.talent-star-node[data-status="unlocked"] .talent-star-ring,
+.talent-star-node[data-partial="true"] .talent-star-ring {
+  border-color: color-mix(in srgb, var(--branch-pigment) 56%, #91e5c4);
+  background: radial-gradient(
+    circle at 40% 34%,
+    color-mix(in srgb, var(--branch-pigment) 44%, #1e3330),
+    #121c24 78%
+  );
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--branch-pigment) 48%, rgba(145, 229, 196, 0.52)),
+    inset 0 0 10px color-mix(in srgb, var(--branch-pigment) 34%, rgba(246, 205, 134, 0.28));
+}
+
+.talent-star-node[data-status="unlocked"] .talent-star-label,
+.talent-star-node[data-partial="true"] .talent-star-label {
+  border-color: color-mix(in srgb, var(--branch-pigment) 44%, rgba(145, 229, 196, 0.42));
+}
+
+/* 2) 当前可点亮：鎏金慢呼吸外环 */
+.talent-star-node[data-status="available"] {
+  opacity: 1;
+}
+
+.talent-star-node[data-status="available"] .talent-star-ring {
+  border-color: #f6cd86;
+  background: radial-gradient(circle at 40% 34%, #523f1e, #151e26 78%);
+  box-shadow: 0 0 0 2px rgba(246, 205, 134, 0.3), 0 0 16px rgba(246, 205, 134, 0.5);
+  animation: talent-star-beckon 2.2s ease-in-out infinite;
+}
+
+.talent-star-node[data-status="available"] .talent-star-label {
+  border-color: rgba(246, 205, 134, 0.48);
+}
+
+/* 3) 未解锁/前置未达：保留星名和前置条件的对比度（含未启基石/极境星印） */
+.talent-star-node[data-status="points"]:not([data-partial="true"]) {
+  opacity: .95;
+}
+
+.talent-star-node[data-status="realm"],
+.talent-star-node[data-status="prerequisite"],
+.talent-star-node[data-status="sealed"],
+.talent-star-node[data-status="fusion"],
+.talent-star-node[data-status="dao-apex"],
+.talent-star-node[data-status="dao-fusion"] {
+  opacity: .84;
+  transition: transform .16s ease, opacity .16s ease;
+}
+
+.talent-star-node[data-status="sealed"] {
+  filter: grayscale(.85);
+}
+
+.talent-star-node:is([data-status="realm"], [data-status="prerequisite"], [data-status="sealed"], [data-status="fusion"], [data-status="dao-apex"], [data-status="dao-fusion"]):hover,
+.talent-star-node:is([data-status="realm"], [data-status="prerequisite"], [data-status="sealed"], [data-status="fusion"], [data-status="dao-apex"], [data-status="dao-fusion"]):focus-visible {
+  opacity: .8;
+}
+
+.talent-star-node.is-keystone:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-ring,
+.talent-star-node.is-apex:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-ring {
+  border-color: rgba(168, 150, 116, 0.36);
+  background: radial-gradient(circle at 40% 36%, rgba(30, 38, 46, 0.88), #0f161d 80%);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  animation: none;
+}
+
+.talent-star-node.is-keystone:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-ring::before {
+  border-color: rgba(168, 150, 116, 0.24);
+}
+
+.talent-star-node.is-keystone:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-core {
+  color: #a89e8c;
+}
+
+.talent-star-node.is-keystone:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-label {
+  border-color: rgba(168, 150, 116, 0.24);
+  background: rgba(11, 17, 23, 0.82);
+}
+
+.talent-star-node.is-keystone:not([data-status="unlocked"]):not([data-status="available"]):not([data-partial="true"]) .talent-star-label strong {
+  color: #cbbba0;
+}
+
+/* 260ms 星芒涟漪 */
+.talent-lit-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  border: 2px solid #91e5c4;
+  box-shadow: 0 0 14px rgba(246, 205, 134, 0.72), inset 0 0 10px rgba(145, 229, 196, 0.38);
+  transform: translate(-50%, -50%) scale(.75);
+  pointer-events: none;
+  z-index: 4;
+  animation: talent-lit-ripple 260ms cubic-bezier(.22, 1, .36, 1) forwards;
+}
+
+@media (max-width: 68rem) {
+  .game-scene[data-scene="talents"] .talent-v5-tabs {
+    padding-right: 26px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent 100%);
+  }
+}
+
+/* 2.3 手机端（<= 560px）奇数货架最后 1 张切为精致横排展台卡 */
+@media (max-width: 560px) {
+  .talent-canvas[data-branch="path"] .talent-web-plane::before {
+    z-index: 0;
+  }
+
+  .talent-canvas[data-branch="path"] .talent-star-node {
+    z-index: 1;
+    background: linear-gradient(145deg, #141d24, #0b1117);
+  }
+}
+
+@keyframes talent-lit-ripple {
+  0% {
+    opacity: .96;
+    transform: translate(-50%, -50%) scale(.75);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talent-lit-ripple {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .talent-star-node[data-status="available"] .talent-star-ring {
+    animation: none !important;
+    outline: 1.5px solid #f6cd86;
+    outline-offset: 2px;
+  }
+}
+
+.star-links { display:flex; flex-wrap:wrap; gap:.38rem 1rem; align-items:center; padding-block:.45rem; font-size:14px }
+
+@media(max-width:560px) {
+  .talent-canvas[data-branch="path"] .talent-web-plane { gap:0; padding:6px 12px; justify-content:space-evenly; }
+  .talent-canvas[data-branch="path"] .talent-web-plane::before { left:50%; width:1px; opacity:.55; }
+  .talent-canvas[data-branch="path"] .talent-star-node[data-parity] { border:none; border-radius:0; background:none; box-shadow:none; min-height:52px; width:100%; padding:4px 0; transform:none; justify-content:center; }
+  .talent-canvas[data-branch="path"] .talent-star-node .talent-star-ring { background:#10212c; }
+  .talent-canvas[data-branch="path"] .talent-star-node .talent-star-label { position:absolute; width:40%; flex-direction:column; gap:2px; inset:auto 0 auto auto; }
+  .talent-canvas[data-branch="path"] .talent-star-node[data-parity=even] .talent-star-label { left:0; right:auto; }
+}
+
+.v5-shell .game-scene[data-scene="talents"] {
+  background:#030c10;
+  color:#f6e7cb;
+}
+@keyframes enter-ink {from{opacity:.55}}
+.v5-shell .game-scene[data-scene="talents"] .scene-art-bg {
+  opacity:1;filter:none;transform:none;object-fit:cover;
+}
+.v5-shell .game-scene[data-scene="talents"] .scene-art-scrim {
+  background:linear-gradient(#050913df, #09081355 22%, #08081029 59%, #070911e6 95%);
+}
+.v5-shell .game-scene[data-scene="talents"] .scene-stage {
+  padding:0;grid-template-rows:minmax(0,1fr);
+}
+.atlas-nav button {padding:6px 10px;min-height:38px;color:#eedebf;background:#100f16ad;border-block:1px solid #c49c5e55}
+.atlas-nav button[aria-pressed=true] {color:#ffe5a6;border-color:#ffdb8d;background:#653715ad}
+.sky-scroll {min-height:0;overflow:auto;overscroll-behavior:contain}
+.sky-chart {position:relative;height:100%;min-height:390px;min-width:680px;max-width:1250px;margin:auto;animation:enter-ink .2s ease-out}
+.sky-chart[data-tall=true] {min-width:310px;min-height:510px}
+.armillary,.sky-lines {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--light)}
+.armillary {opacity:.29;stroke-width:.65}
+.sky-lines path {stroke:#e8e3ff;stroke-dasharray:3 4;stroke-width:1.2;opacity:.6}
+.sky-lines g[data-trace=true] path {opacity:1;stroke:var(--light)}
+.sky-lines g[data-live=true] path {stroke:var(--light);stroke-width:2;stroke-dasharray:none;opacity:1;filter:drop-shadow(0 0 4px var(--light))}
+.sky-lines g[data-live=true] path+path {stroke:white;stroke-width:4;stroke-dasharray:.15 .85;animation:plume .95s ease-out forwards}
+.sky-point,.sky-house {transform:translate(-50%,-50%);display:grid;place-items:center;color:#eeeaff;font-size:14px;text-shadow:0 1px 4px black}
+.sky-point {width:46px;height:46px;border-radius:50%}
+.sky-point i {width:13px;height:13px;border:1px solid #d3dafa;border-radius:50%;background:#161932;box-shadow:0 0 0 4px #0b101c63}
+.sky-point[data-major=true] i {border-radius:0;transform:rotate(45deg);width:20px;height:20px;border:3px double var(--light)}
+.sky-point[data-status=sealed] i {background:linear-gradient(45deg,#321520 43%,#ec9180 44% 56%,#321520 57%)}
+.sky-point[data-status=available] i {width:23px;height:23px;border:1px solid #ffda84;background:radial-gradient(#fff 5%,#f7c87a 16%,#482805 39%,#151224);box-shadow:0 0 12px #ffd783;outline:1px dashed #ffda84;outline-offset:5px}
+.sky-point[data-live=true] i {background:white;box-shadow:0 0 7px 3px var(--light),0 0 22px 9px var(--light)}
+.sky-point[data-live=true] i:after,.sky-point[data-status=available] i:after {content:'';position:absolute;inset:0;background:linear-gradient(white,var(--light));clip-path:polygon(50% 0,55% 43%,100% 50%,55% 56%,50% 100%,45% 56%,0 50%,45% 43%)}
+.sky-point[aria-pressed=true] {outline:1px solid var(--light)}
+.sky-point[data-new=true] {animation:unseal 1.25s ease-out}
+.sky-point[data-new=true][data-major=true] {box-shadow:0 0 75px 18px var(--light)}
+.sky-point span {position:absolute;top:87%;white-space:nowrap;background:#050b1dcc;border-radius:5px;padding:1px 4px;pointer-events:none}
+.sky-point[data-status=available] span {color:#ffdd85}
+.sky-house {width:90px;white-space:nowrap;color:var(--light)}
+.sky-house svg {width:100%;height:64px;overflow:visible;fill:currentColor;stroke:currentColor}
+.sky-house g[data-live=true] {fill:white;stroke-width:2;filter:drop-shadow(0 0 5px currentColor)}
+.sky-house span {background:#050b1d99;padding:2px 7px}
+.sky-note,.talent-stage .talent-palace-footer {position:static;justify-self:center;text-align:center;font-size:13px;color:#dedcf1;padding:5px;min-height:30px}
+.sky-chart[data-tall=true] .sky-house {width:72px;font-size:13px}
+.sky-chart[data-tall=true] .sky-house svg {height:48px}
+.sky-chart[data-tall=true] .sky-point {font-size:12px}
+.sky-chart[data-tall=true] .sky-point span {top:82%}
+@media(prefers-reduced-motion:reduce){
+ .game-scene[data-scene=talents] {animation:none!important;transition:none!important}
+}
+.sky-chart[data-region=path] {min-height:315px}
+.sky-chart[data-tall=true][data-region=path] {min-height:320px}
+.sky-chart[data-tall=true]:not([data-region=path]) {min-height:565px}
+.sky-chart[data-tall=true] .sky-point[data-status=sealed] span {font-size:11px}
+.sky-point[data-status=sealed] i:after {display:none}
+.sky-point[data-major=true] i {position:relative}
+.sky-point[data-major=true][data-live=true] i {background:var(--light);border-color:white;box-shadow:0 0 14px var(--light)}
+.sky-scroll {scrollbar-width:thin}
+@media(max-width:500px){
+ .v5-shell .game-scene[data-scene=talents] .scene-tools {gap:4px;padding:5px}
+ .v5-shell .game-scene[data-scene=talents] .scene-tools button {font-size:12px;padding:5px 7px}
+ .v5-shell .game-scene[data-scene=talents] .scene-tools button svg {display:none}
+ .sky-house span {font-size:12px}
+ .sky-point[data-status=available] span {font-weight:600}
+}
+@media(max-height:670px) and (orientation:portrait){
+ .sky-chart[data-tall=true] .sky-house svg {height:34px}
+ .sky-chart[data-tall=true] .sky-point {width:40px;height:40px}
+ .sky-chart[data-tall=true] .sky-point span {font-size:11px;top:78%}
+ .v5-shell .game-scene[data-scene=talents] .atlas-nav {height:45px}
+ .sky-note {min-height:22px;padding:2px}
+}
+@media(max-height:480px) and (orientation:landscape){
+ .sky-chart {min-height:360px}
+ .v5-shell .game-scene[data-scene=talents] .atlas-nav {height:42px}
+}
+.sky-point {scroll-margin:22px}
+.sky-scroll {position:relative}
+.sky-chart[data-tall=true] .sky-point[data-node$="_vault"] span {top:80%}
+.sky-chart[data-tall=true] .sky-point[data-node$="_apex"] span {top:78%}
+@media(max-height:500px) and (orientation:landscape){
+ .sky-chart[data-region=path] {min-height:235px}
+ .sky-chart .sky-house svg {height:30px}
+ .sky-chart .sky-house,.sky-chart .sky-point {font-size:12px}
+ .sky-note {min-height:19px;padding:0}
+}

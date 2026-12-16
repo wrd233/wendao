@@ -1,0 +1,64 @@
+{
+  "node": "v24.19.0",
+  "vite": "6.4.6",
+  "graph": {
+    "eager": [
+      "mount",
+      "react-vendor",
+      "world-data",
+      "world-rules",
+      "CSS"
+    ],
+    "jsByScene": {
+      "gear": 12,
+      "combat": 5,
+      "cave": 7,
+      "alchemy": 4,
+      "meridian": 13,
+      "world": 3,
+      "book": 6,
+      "intro": 5
+    },
+    "hintsGzip": 778,
+    "scenes": [
+      "data/sectRts.ts",
+      "data/towerBestiary.ts",
+      "engine/combat/combatForm.ts",
+      "engine/combat/runRules.ts",
+      "engine/sectRtsBridge.ts"
+    ]
+  },
+  "tests": {
+    "checks": 12016,
+    "views": 5,
+    "maps": 42,
+    "veins": 16,
+    "boons": 44,
+    "forms": 5
+  },
+  "played": {
+    "chromium": "159.0.8154.59",
+    "sandbox": {
+      "count": 42,
+      "prev": "jade_spring",
+      "next": "ember_valley",
+      "first": [
+        "3:30",
+        "3:29"
+      ],
+      "second": [
+        "3:30",
+        "3:29"
+      ]
+    },
+    "dream": {
+      "count": 3,
+      "canvas": [
+        1090,
+        654
+      ],
+      "defeatedEnemy": true,
+      "returned": true
+    }
+  }
+}
