@@ -10,6 +10,53 @@
       "from": "陆青禾",
       "mood": "incense",
       "body": "城门还没开，北岸采药翁已在丹房外蹲了半宿。\n缺口的粗瓷碗里有两张方子，都题着「松炉」。一张写青灵草二株，另一张刮去一横，成了一株。\n「假的是我印的。先别烧。天一亮，有人拿它来讨丹。」",
+      "beats": [
+        {
+          "text": "城门还没开。丹房门外，有人拿一只粗瓷碗，轻轻磕了两下。"
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "lamp",
+          "text": "劳驾，借点火光。坐了半宿，眼都看花了。",
+          "pause": 240
+        },
+        {
+          "text": "碗里两张方子，都题着「松炉」。一张写青灵草二株。"
+        },
+        {
+          "text": "另一张，刮去了一横。薄得透出一线灯光。",
+          "pause": 500
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "still",
+          "text": "一株。嗯，这张是假的。",
+          "pause": 310
+        },
+        {
+          "text": "陆青禾把假方往自己跟前拢了拢。拇指按着碗沿的缺口，指肚上一点红。"
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "lowered",
+          "text": "是我印的。",
+          "pause": 780
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "still",
+          "text": "且别烧。天一亮，就有人拿它来讨丹。",
+          "pause": 590
+        }
+      ],
       "choices": [
         {
           "id": "paper",
@@ -49,6 +96,52 @@
       "from": "云岫",
       "mood": "mist",
       "body": "云岫挑了挑灯芯。「聚气丹，寻常要青灵草两株。清露、暖玉，改的是火候。这纸上可写了怎么省草？」\n她从袖里抖出一叠假方。张张都有半轮朱月，月牙有的朝东，有的朝西。",
+      "beats": [
+        {
+          "speaker": "云岫",
+          "portrait": "yunxiu",
+          "side": "right",
+          "mood": "still",
+          "text": "昨儿有跑夜船的，拿着这方子来敲贫道的观门。"
+        },
+        {
+          "text": "云岫挑了挑灯芯。薄纸上，刮去的那一横又亮了。"
+        },
+        {
+          "speaker": "云岫",
+          "portrait": "yunxiu",
+          "side": "right",
+          "mood": "lamp",
+          "text": "聚气丹，寻常要青灵草两株。清露也好，暖玉也罢，改的是火候。"
+        },
+        {
+          "speaker": "云岫",
+          "portrait": "yunxiu",
+          "side": "right",
+          "mood": "lowered",
+          "text": "陆伯，您教教我。怎么省下这一株？",
+          "pause": 550
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "left",
+          "mood": "lowered",
+          "text": "我没改过火。",
+          "pause": 430
+        },
+        {
+          "speaker": "云岫",
+          "portrait": "yunxiu",
+          "side": "right",
+          "mood": "still",
+          "text": "那就劳您认一认，这一袖子的月亮。"
+        },
+        {
+          "text": "她一抖袖，一叠假方落在案上。张张半轮朱月，有的朝东，有的朝西。",
+          "pause": 730
+        }
+      ],
       "choices": [
         {
           "id": "fold",
@@ -89,6 +182,51 @@
       "from": "陆青禾",
       "mood": "rain",
       "body": "陆青禾蘸了点朱砂，把碗倒扣在两张纸的缝上。\n「船工赶早，城门没开就走了。这个留得下一株，那个也只够一株。纸一拼，草就齐了。松树底下搭个炉子，我替他们守火。」\n窗外有人喊：「陆伯，今儿出了几枚？」",
+      "beats": [
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "still",
+          "text": "两张纸挨紧。别松手，叫你看个明白。",
+          "pause": 200
+        },
+        {
+          "text": "陆青禾拿碗沿蘸了朱砂，往纸缝上一扣。碗一提，两边各分了半个月亮。",
+          "pause": 360
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "lowered",
+          "text": "北岸撑篙的，南岸解缆的，手里一人就一株。"
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "still",
+          "text": "等城门开，船早就离了岸。哪有工夫进城求药？"
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "smile",
+          "text": "在松下搭个炉子，两张纸一拼，草就齐了。我替他们守火。",
+          "pause": 340
+        },
+        {
+          "text": "窗纸上，先印出一只湿手，紧跟着又一只。",
+          "pause": 650
+        },
+        {
+          "speaker": "窗外的船工",
+          "text": "陆伯，今儿出了几枚？",
+          "pause": 880
+        }
+      ],
       "choices": [
         {
           "id": "open",
@@ -122,6 +260,52 @@
       "from": "松下船工",
       "mood": "lantern",
       "body": "碗里只滚着一枚聚气丹。\n「说好这回给我。」\n「上回你也这么说。」\n两人笑着推来让去。一声开船的号子响过，四根指头同时捏住了碗沿。\n陆青禾低下头。「我怕他们不肯凑这两株。两头都应了。」",
+      "beats": [
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "left",
+          "mood": "still",
+          "text": "当心，别叫它滚了。",
+          "pause": 200
+        },
+        {
+          "text": "碗往左一歪，一枚聚气丹滚到这头。往右一歪，还是那一枚。",
+          "pause": 440
+        },
+        {
+          "speaker": "撑篙人",
+          "text": "不是说好了，这回给我？"
+        },
+        {
+          "speaker": "解缆人",
+          "text": "上回你也这么说。"
+        },
+        {
+          "text": "两人都笑了。你推过来，我推过去，都说「你先」。",
+          "pause": 270
+        },
+        {
+          "text": "江上一声开船的号子。碗忽然不动了，四根手指一齐扣在碗沿。",
+          "pause": 760
+        },
+        {
+          "speaker": "你",
+          "portrait": "traveler",
+          "side": "right",
+          "mood": "lowered",
+          "text": "陆伯，你应了哪一头？",
+          "pause": 500
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "left",
+          "mood": "lowered",
+          "text": "我怕他们不肯凑这两株草。两头……我都应了。",
+          "pause": 890
+        }
+      ],
       "choices": [
         {
           "id": "stop",
@@ -172,6 +356,45 @@
       "from": "陆青禾",
       "mood": "incense",
       "body": "撑篙的先上了船，临走没拿丹。他把自己那半张纸钉在松树上。\n「这回让他。下回我不在，别又叫我让。」\n陆青禾找来一块薄木板，磨平了毛刺。板子朝江，正对每天最早靠岸的那条船。",
+      "beats": [
+        {
+          "text": "头班船又催了。撑篙的没拿丹，向陆青禾借了把锤子。"
+        },
+        {
+          "speaker": "陆青禾",
+          "portrait": "lu-qinghe",
+          "side": "center",
+          "mood": "lowered",
+          "text": "你就……空着手走？",
+          "pause": 340
+        },
+        {
+          "speaker": "撑篙人",
+          "text": "这回让他。",
+          "pause": 310
+        },
+        {
+          "text": "他把自己那半张纸钉在松树上。一锤下去，停了一停。",
+          "pause": 470
+        },
+        {
+          "speaker": "撑篙人",
+          "text": "陆伯，下回我不在，别又叫我让。",
+          "pause": 680
+        },
+        {
+          "text": "陆青禾找来一块薄木板，磨平了毛刺，朝江面比了比。"
+        },
+        {
+          "speaker": "撑篙人",
+          "text": "陆伯，烦您把字写大些。船还没拢岸，我就能瞧见。",
+          "pause": 280
+        },
+        {
+          "text": "船已离岸了。那人还在回头看一块空木板。",
+          "pause": 820
+        }
+      ],
       "choices": [
         {
           "id": "turn",

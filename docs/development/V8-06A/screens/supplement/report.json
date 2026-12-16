@@ -1,0 +1,983 @@
+{
+  "phase": "probe",
+  "started": "2026-12-16T00:49:13.272Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 168,
+  "manifest": "7f05b4a013b45ef7b4b9e799837681e122afac584436c63ca33a2a30d9f0b2b2",
+  "runs": [
+    {
+      "name": "phone-margins",
+      "started": "2026-12-16T00:49:13.916Z",
+      "touch": true,
+      "reduced": true,
+      "query": "",
+      "reader": false,
+      "seed": "fb55bec86ec1f7ec8ed6cd0491f58608ef832a356c9f63d5adf38c581d9e8eb7",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 画中人未识",
+          "via": "tap",
+          "hit": true,
+          "w": 173.84,
+          "h": 44,
+          "x": 286,
+          "y": 263,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 砚池听雨",
+          "via": "tap",
+          "hit": true,
+          "w": 173.84,
+          "h": 44,
+          "x": 286,
+          "y": 263,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入砚池听雨",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读砚池听雨",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "长句之后再续一句",
+          "via": "tap",
+          "hit": true,
+          "w": 759.63,
+          "h": 98.97,
+          "x": 422,
+          "y": 336,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "翻过来瞧",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 71.78,
+          "x": 195,
+          "y": 510,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "第二幕接回旧卷文",
+          "via": "tap",
+          "hit": true,
+          "w": 186.77,
+          "h": 48.38,
+          "x": 124,
+          "y": 582,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "tap",
+          "hit": true,
+          "w": 354.81,
+          "h": 185.67,
+          "x": 195,
+          "y": 734,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "tap",
+          "hit": true,
+          "w": 50.69,
+          "h": 44,
+          "x": 291,
+          "y": 33,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "tap",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 330,
+          "y": 211,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "还留着吧",
+          "via": "tap",
+          "hit": true,
+          "w": 366,
+          "h": 97.53,
+          "x": 195,
+          "y": 497,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-margins-guest.jpg",
+          "sha256": "c37625f10adcd0254def37115805d5aa9b5e6806a08d49b53cdca191d7a5b114",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                -42.9,
+                137.3,
+                455.7,
+                455.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            20,
+            629,
+            350,
+            170.2
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "phone-margins-narrow.jpg",
+          "sha256": "bb53c94404a49a02bb7cf6a1ae5438c05c5724052be8984515c38e610aca7e1d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            320,
+            568
+          ],
+          "stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                5.8,
+                114.3,
+                286.7,
+                286.7
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            14.4,
+            420.9,
+            291.3,
+            130.2
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-margins-landscape.jpg",
+          "sha256": "b9aae606af79d6b56949b32cb7627c4a51063f94b9cf3743607a0c7c49c56fe5",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            844,
+            390
+          ],
+          "stage": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                182.9,
+                56.2,
+                256.9,
+                256.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            45.4,
+            321,
+            753.3,
+            52.1
+          ],
+          "choices": [],
+          "archived": true
+        },
+        {
+          "file": "phone-margins-landscape-choice.jpg",
+          "sha256": "5d7f21fab5de9f95c28006cd81ec451d5f77e33df0ef9883b1ae696618345ffd",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            844,
+            390
+          ],
+          "stage": [
+            0,
+            0,
+            844,
+            390
+          ],
+          "beat": "1",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "false",
+              "box": [
+                89.5,
+                78.3,
+                243,
+                243
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "true",
+              "box": [
+                492.8,
+                59.2,
+                265,
+                265
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            45.4,
+            340.2,
+            753.3,
+            26
+          ],
+          "choices": [
+            [
+              138,
+              105.7,
+              568,
+              69.3
+            ],
+            [
+              138,
+              180.7,
+              568,
+              69.3
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-margins-narrow-choice.jpg",
+          "sha256": "c814cad00f00e749fcc41c0817085d06aed719482036f0ede68866064c246eda",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            320,
+            568
+          ],
+          "stage": [
+            0,
+            0,
+            320,
+            568
+          ],
+          "beat": "1",
+          "phase": "choosing",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "false",
+              "box": [
+                -57.6,
+                118.4,
+                243.2,
+                243.2
+              ],
+              "loaded": true
+            },
+            {
+              "id": "traveler",
+              "active": "true",
+              "box": [
+                126.7,
+                115.9,
+                243.2,
+                243.2
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            14.4,
+            518.2,
+            291.3,
+            26
+          ],
+          "choices": [
+            [
+              20,
+              323.9,
+              280,
+              68.3
+            ],
+            [
+              20,
+              397.9,
+              280,
+              68.3
+            ]
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-margins-mixed.jpg",
+          "sha256": "169eb960cedc8d2f176b67635389caa3cee3bea47fc7fd6a1715df3f04c88e2e",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "stage": [
+            0,
+            0,
+            390,
+            844
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            20,
+            727.5,
+            350,
+            34
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "未识画中人不收卷、不发起人物请求",
+          "此卷有些地方不合。旧卷未动，请来稿人再校一遍。"
+        ],
+        [
+          "验看长拍来卷时还没收入匣中",
+          true
+        ],
+        [
+          "导入带画中人的 v2，七十二字一句不漏",
+          true
+        ],
+        [
+          "续句从头显字，落到两枚签",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 磨去半扇门",
+          2
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 3",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 磨去半扇门",
+          [
+            "焚过一炷香，砚工才认出来。",
+            "那是他头一回上山，门关着，他在外头临的。",
+            "「左边呢？」",
+            "「画到那儿，有人给我开了门。」"
+          ]
+        ],
+        [
+          "前文不缺字 · 磨去半扇门",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "客卷混合有拍与无拍两幕，整卷分支重开仍在",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/favicon.svg",
+        "/art/summit/void.webp",
+        "/art/portraits/xiaoman.webp",
+        "/art/portraits/traveler.webp",
+        "/art/summit/pine.webp",
+        "/art/scene-alchemy.webp",
+        "/art/spirit/ding.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:49:20.856Z"
+    },
+    {
+      "name": "desktop-margins",
+      "started": "2026-12-16T00:49:13.961Z",
+      "touch": false,
+      "reduced": true,
+      "query": "",
+      "reader": false,
+      "seed": "ea6f8b8913462d86d8f76fe8adb605105bc3eade5a47625757c077023b8f7625",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 画中人未识",
+          "via": "click",
+          "hit": true,
+          "w": 190.44,
+          "h": 44,
+          "x": 946,
+          "y": 178,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 砚池听雨",
+          "via": "click",
+          "hit": true,
+          "w": 190.44,
+          "h": 44,
+          "x": 946,
+          "y": 178,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入砚池听雨",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读砚池听雨",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "长句之后再续一句",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "翻过来瞧",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 79.67,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "第二幕接回旧卷文",
+          "via": "click",
+          "hit": true,
+          "w": 186.77,
+          "h": 48.38,
+          "x": 523,
+          "y": 427,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "读下一拍",
+          "via": "click",
+          "hit": true,
+          "w": 992,
+          "h": 176,
+          "x": 640,
+          "y": 694,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "回看整封",
+          "via": "click",
+          "hit": true,
+          "w": 55.88,
+          "h": 44,
+          "x": 1123,
+          "y": 48,
+          "focused": false,
+          "avg": true
+        },
+        {
+          "action": "回到抉择",
+          "via": "click",
+          "hit": true,
+          "w": 62.38,
+          "h": 44,
+          "x": 900,
+          "y": 197,
+          "focused": true,
+          "avg": true
+        },
+        {
+          "action": "还留着吧",
+          "via": "click",
+          "hit": true,
+          "w": 498,
+          "h": 106.19,
+          "x": 640,
+          "y": 310,
+          "focused": false,
+          "avg": true
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-margins-guest.jpg",
+          "sha256": "d9e9038dec6dc427ef12ba5b724ab663186df44864cf1d96aa816ec2430c494d",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [
+            {
+              "id": "xiaoman",
+              "active": "true",
+              "box": [
+                197.7,
+                106.1,
+                558.9,
+                558.9
+              ],
+              "loaded": true
+            }
+          ],
+          "line": [
+            152.8,
+            669.4,
+            974.4,
+            82.4
+          ],
+          "choices": [],
+          "archived": false
+        },
+        {
+          "file": "desktop-margins-mixed.jpg",
+          "sha256": "5aa19f16ac8b4b181aa5ee39ee87b88f99b7d1ca72a9d14ca890d6649d735d7a",
+          "focus": "DIV",
+          "inside": true,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "stage": [
+            0,
+            0,
+            1280,
+            800
+          ],
+          "beat": "0",
+          "phase": "read",
+          "portraits": [],
+          "line": [
+            152.8,
+            690,
+            974.4,
+            41.2
+          ],
+          "choices": [],
+          "archived": false
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "未识画中人不收卷、不发起人物请求",
+          "此卷有些地方不合。旧卷未动，请来稿人再校一遍。"
+        ],
+        [
+          "验看长拍来卷时还没收入匣中",
+          true
+        ],
+        [
+          "导入带画中人的 v2，七十二字一句不漏",
+          true
+        ],
+        [
+          "续句从头显字，落到两枚签",
+          true
+        ],
+        [
+          "旧卷没有分镜 · 磨去半扇门",
+          2
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 1",
+          true
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 2",
+          true
+        ],
+        [
+          "读完之前不出签 · 磨去半扇门 3",
+          true
+        ],
+        [
+          "旧文拆拍不改一字 · 磨去半扇门",
+          [
+            "焚过一炷香，砚工才认出来。",
+            "那是他头一回上山，门关着，他在外头临的。",
+            "「左边呢？」",
+            "「画到那儿，有人给我开了门。」"
+          ]
+        ],
+        [
+          "前文不缺字 · 磨去半扇门",
+          true
+        ],
+        [
+          "刷新不再唤起剧场且无相关下载",
+          []
+        ],
+        [
+          "客卷混合有拍与无拍两幕，整卷分支重开仍在",
+          true
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-BiMZKYfJ.js",
+        "/assets/StoryRite-B-3gG64v.js",
+        "/assets/StoryRite-DaFOB71J.css",
+        "/assets/livesPrologue-jZ3YV-nB.js",
+        "/assets/TiandaoTheatre-q1STJ_Ck.js",
+        "/assets/tiandaoLens-fg4wTdSV.js",
+        "/assets/InkAvgTheatre-1QYkm-Ww.js",
+        "/assets/InkAvgTheatre-BASnU1bm.css",
+        "/assets/ghostMarketEngine-5ABWHuZt.js",
+        "/assets/gearMechanisms-M3Snd93B.js",
+        "/assets/TiandaoTheatre-xpaBQPev.css",
+        "/assets/ChronicleBook-B1AdOoFo.css",
+        "/art/summit/void.webp",
+        "/art/portraits/xiaoman.webp",
+        "/art/portraits/traveler.webp",
+        "/favicon.svg",
+        "/art/scene-alchemy.webp",
+        "/art/spirit/ding.webp",
+        "/",
+        "/assets/index-C1x6fTP-.js",
+        "/favicon.svg",
+        "/assets/mount-ChR5dXi7.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-D-4UQuzj.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:49:18.584Z"
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "issues": [],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-16T00:49:20.885Z",
+  "stats": {
+    "contexts": 2,
+    "checks": 26,
+    "actions": 30,
+    "controls": 30,
+    "centerHits": 30,
+    "theatreControls": 18,
+    "theatreMinimum": [
+      50.69,
+      44
+    ],
+    "frames": 8,
+    "archived": 4
+  }
+}

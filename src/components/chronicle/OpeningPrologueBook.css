@@ -1,0 +1,29 @@
+.cs-essay header .cs-revisit {
+  color: var(--cs-jade);
+  font: 500 .95rem/1.35 var(--cs-script);
+  letter-spacing: .1em;
+  margin-inline-start: auto;
+  padding-inline: .64em;
+  background: linear-gradient(90deg,transparent,#7ebca016,transparent) center / 100% 76% no-repeat;
+}
+.cs-revisit::before {
+  content: '序';
+  display: inline-block;
+  color: #e7ac92;
+  font-size: .78em;
+  line-height: 1.36;
+  margin-inline-end: .5em;
+  padding-inline: .15em;
+  border: 1px solid #b65e4fbc;
+  transform: rotate(-4deg);
+}
+.cs-essay [data-book="motive"] {
+  color: var(--cs-jade);
+  font-family: var(--cs-script);
+  letter-spacing: .06em;
+  text-wrap: pretty;
+}
+@container cs-page (max-width: 24rem) {
+  .cs-essay header:has(.cs-revisit) { gap: .1rem .65rem; padding-bottom: .35rem; }
+  .cs-essay header .cs-revisit { padding-inline: .25em; letter-spacing: .03em; }
+}

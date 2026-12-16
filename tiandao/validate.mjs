@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { BUILTIN_ARCS } from '../src/data/tiandaoArcs/index.ts';
 import { ORIGINALS, PACK_BYTES, REWARD_LIMITS, auditTiandao, parseTiandao } from '../src/engine/chronicle/tiandaoSchema.ts';
+import { sceneBeats } from '../src/engine/chronicle/tiandaoBeats.ts';
+import { sceneDuration } from '../src/components/chronicle/InkAvgTiming.ts';
 import { gatesFor, readChronicle } from './chronicle.mjs';
 
 const usage = 'node tiandao/validate.mjs [卷.json …] [--draft 底稿.json] [--json]\n' +
@@ -61,11 +63,21 @@ function inspect(file, draft) {
     throw new Error('$.id：内置原作专用卷号，请另起新号。');
   }
   if (draft?.stories.some(s => s.arc === pack.id)) throw new Error('$.id：底稿已有同号卷，不可重收或覆盖。');
-  const scenes = pack.scenes.map(({ id, title, mood, choices }) => ({
-    id, title, mood, choices: choices.map(({ id, label, next, effects }) => ({ id, label, next, effects })),
-  }));
+  const scenes = pack.scenes.map((scene, i) => {
+    const { id, title, mood, choices } = scene;
+    const beats = sceneBeats(scene);
+    const portraits = [...new Set(beats.flatMap(b => b.portrait ? [b.portrait] : []))];
+    if (original && (!scene.beats || beats.length < 4 || beats.length > 8 || !portraits.length)) {
+      throw new Error('$.scenes[' + i + '].beats：山中三卷每幕须手排四至八拍，至少一人入画。');
+    }
+    return {
+      id, title, mood, beats: beats.length, authored: !!scene.beats, portraits, autoMs: sceneDuration(beats),
+      choices: choices.map(({ id, label, next, effects }) => ({ id, label, next, effects })),
+    };
+  });
   return {
     file, id: pack.id, title: pack.title, version: pack.version, bytes,
+    beats: scenes.reduce((sum, scene) => sum + scene.beats, 0),
     ...auditTiandao(pack), limits: REWARD_LIMITS, scenes, gates: gatesFor(pack, draft),
   };
 }
@@ -86,10 +98,12 @@ function effectLabel(e) {
 function describe(r) {
   const lines = [
     '✓ 《' + r.title + '》 ' + r.id + ' · v' + r.version + ' · ' + r.bytes + ' 字节 · ' + JSON.stringify(r.file),
-    '逐幕分支图 · ' + r.scenes.length + ' 幕 / ' + r.paths + ' 条图上完整路径',
+    '逐幕分支图 · ' + r.scenes.length + ' 幕 / ' + r.beats + ' 拍 / ' + r.paths + ' 条图上完整路径',
   ];
   for (const [i, scene] of r.scenes.entries()) {
     lines.push((i + 1) + '. ' + scene.title + ' [' + scene.id + ']' + (scene.mood ? ' · ' + scene.mood : ''));
+    lines.push('   ' + (scene.authored ? '手排' : '自动拆句') + ' ' + scene.beats + ' 拍 · 自动至抉择约 ' +
+      (scene.autoMs / 1000).toFixed(1) + ' 秒' + (scene.portraits.length ? ' · ' + scene.portraits.join('、') : ''));
     for (const c of scene.choices) {
       const effects = c.effects.map(effectLabel).join('，');
       lines.push('   ' + c.label + ' [' + c.id + '] → ' + (c.next ?? '篇终') + (effects ? '（' + effects + '）' : ''));

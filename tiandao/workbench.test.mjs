@@ -146,3 +146,57 @@ describe('天道工作台 · 从子目录运行真正的 Node CLI', () => {
     }
   });
 });
+
+describe('天机工作台 · 画中人和分镜', () => {
+  it('名物册把画景、神态和人物的代号分开，保持与两张已有名册的称谓一致', () => {
+    const result = run('world-catalog', ['--json']);
+    expect(result.status, result.stderr).toBe(0);
+    const { portraits, expressions, atmospheres, merchants, arenaMasters } = JSON.parse(result.stdout);
+    expect(portraits.map(p => p.id)).toEqual([
+      'keeper', 'liu-tingchao', 'lu-qinghe', 'lu-qingsong', 'lantern-keeper', 'ferryman-guest',
+      'qingxuan', 'asheng', 'zhiyao', 'traveler', 'xiaoman', 'yunxiu',
+    ]);
+    expect(portraits.every(p => p.bytes > 0 && p.bytes <= 60_000)).toBe(true);
+    expect(expressions.map(m => m.id)).toEqual(['still', 'lowered', 'smile', 'sword', 'lamp']);
+    expect(atmospheres.map(m => m.id)).toEqual(['mist', 'lantern', 'rain', 'snow', 'blade', 'incense']);
+    for (const id of ['lu-qinghe', 'lu-qingsong', 'yunxiu']) {
+      const { name, title } = portraits.find(p => p.id === id);
+      expect([...merchants, ...arenaMasters].find(p => p.name === name)?.title).toBe(title);
+    }
+  });
+
+  it('旧卷自动拆拍，手排逐拍给出人数与时间，不改旧有图路', () => {
+    const pack = structuredClone(old);
+    pack.version = 2;
+    pack.scenes[0].beats = [
+      { text: '霜。' },
+      { text: '我来。', speaker: '守卷人', portrait: 'keeper', side: 'left', mood: 'lamp', pause: 470 },
+    ];
+    const result = validate(['--json', reed, '-'], JSON.stringify(pack));
+    expect(result.status, result.stderr).toBe(0);
+    const [letter, play] = JSON.parse(result.stdout).reports;
+    expect(letter).toMatchObject({ beats: 7, paths: 3 });
+    expect(letter.scenes[0]).toMatchObject({ authored: false, beats: 4, portraits: [] });
+    expect(play).toMatchObject({ beats: 5, paths: 3, maximum: letter.maximum, total: letter.total });
+    expect(play.scenes[0]).toMatchObject({ authored: true, beats: 2, portraits: ['keeper'] });
+    expect(play.scenes[0].autoMs).toBeGreaterThan(470);
+    expect(play.scenes[1]).toEqual(letter.scenes[1]);
+  });
+
+  it('CLI 与游戏同拒画像路径、过长台词、行话、额外后果与非整数停顿', () => {
+    for (const [key, value] of [
+      ['portrait', '../keeper'], ['text', '岸'.repeat(73)], ['text', '脚 本'], ['speaker', '记账'],
+      ['pause', 100.1], ['side', 'up'], ['mood', 'rain'], ['effects', []],
+    ]) {
+      const pack = structuredClone(old);
+      pack.version = 2;
+      pack.scenes[0].beats = [{ text: '雪停了。' }, { speaker: '守卷人', portrait: 'keeper', text: '谁在？', [key]: value }];
+      const result = validate(['--json', '-'], JSON.stringify(pack));
+      expect(result.status).toBe(1);
+      const { reports, errors } = JSON.parse(result.stdout);
+      expect(reports).toEqual([]);
+      expect(errors[0].message).toContain('$.scenes[0].beats[1].' + key);
+      expect(errors[0].message).not.toContain('雪停了');
+    }
+  });
+});

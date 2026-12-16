@@ -1,8 +1,6 @@
 import type { TiandaoMood } from '../../engine/chronicle/tiandaoProtocol';
 
-export const moodName = {
-  mist: '江雾', lantern: '孤灯', rain: '夜雨', snow: '落雪', blade: '孤锋', incense: '炉香',
-} satisfies Record<TiandaoMood, string>;
+export { SCENE_NAMES as moodName } from '../../engine/chronicle/tiandaoBeats';
 
 // The same six small woodcuts mark the spine, the cover and the open letter.
 // Only the theatre animates the weather. No downloaded images or script URLs.
@@ -75,7 +73,7 @@ function Pavilion() {
   </>;
 }
 
-function Brazier() {
+export function Brazier() {
   return <>
     <path d="M16 123h265l-42 12H73z" fill="#142125" />
     <path d="M67 123h190m-152 7h86" stroke="#a1895d" />

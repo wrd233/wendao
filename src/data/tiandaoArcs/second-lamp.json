@@ -10,6 +10,50 @@
       "from": "糊灯铺的小满",
       "mood": "snow",
       "body": "「蛇眠百载，醒吞一灯。」\n锁妖塔下，小姑娘背完这句，抬起脸来。雪落进她的嘴里。\n「第五层那条玄鳞妖蟒，把灯吞下去，肚皮里头亮不亮？」\n不等你答，袖中一条纸蟒，噗地吞了你的指尖。",
+      "beats": [
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "still",
+          "text": "蛇眠百载，醒吞一灯。",
+          "pause": 450
+        },
+        {
+          "text": "锁妖塔下，小满仰脸背完这一句。雪落进她嘴里，她也咽了。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "still",
+          "text": "第五层那条玄鳞妖蟒，嘴有这么大么？",
+          "pause": 240
+        },
+        {
+          "text": "糊灯铺的小姑娘，两手比了个圆。想了想，又往外让了一寸。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "lamp",
+          "text": "它把灯吞下去，肚皮里头……亮不亮？",
+          "pause": 670
+        },
+        {
+          "text": "不等你答，一条纸蟒从她袖里蹿出来。噗，吞了你的指尖。",
+          "pause": 370
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "smile",
+          "text": "咦，真吞得下。",
+          "pause": 560
+        }
+      ],
       "choices": [
         {
           "id": "finger",
@@ -43,6 +87,53 @@
       "from": "糊灯铺的小满",
       "mood": "incense",
       "body": "铺里一地碎纸。小满削细了竹篾，画的鳞还是太粗。\n「听说仙家有舍不得收的草，一年又一年，任它长。它们叶背上的纹路，可比我这支笔细？」\n她把剪子收进匣里。「画个样子就成。千万别摘。」",
+      "beats": [
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "lowered",
+          "text": "还缺一身鳞。你瞧，我都画坏这么多了。"
+        },
+        {
+          "text": "一地碎纸。小满拣起一片鳞，蒙在窗上。墨线太粗，透不过光。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "still",
+          "text": "竹篾削到这么细，再削，就断了。",
+          "pause": 300
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "still",
+          "text": "听说仙家有舍不得收的草，一年又一年，由着它长。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "lamp",
+          "text": "把叶子翻过来看，背上的纹路，可比我这支笔细？",
+          "pause": 370
+        },
+        {
+          "text": "你才往案上看了一眼，她忙把剪子收进匣里。咔嗒。",
+          "pause": 490
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "center",
+          "mood": "lowered",
+          "text": "画个样子就成。千万别摘。",
+          "pause": 630
+        }
+      ],
       "choices": [
         {
           "id": "promise",
@@ -101,6 +192,49 @@
         "hasHeirloomHerb": true
       },
       "body": "一条叶脉分出两岔，挨着画，便有了满身的鳞。\n小满把纸蟒绕上灯架，灯穗只打半个结。「还缺末一折。你进塔试剑，替我看一眼好不好？」\n「这一世若赶不及呢？」\n她搬过小凳，踮脚在招牌上添了一行：也接来世的生意。",
+      "beats": [
+        {
+          "text": "一条叶脉分出两岔。挨着描下去，纸蟒便有了一身的鳞。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "still",
+          "text": "哎，灯穗别拉。我只打了半个结，还缺末一折呢。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "lamp",
+          "text": "你进塔试剑，替我看一眼，好不好？就看它的肚皮。",
+          "pause": 290
+        },
+        {
+          "speaker": "你",
+          "portrait": "traveler",
+          "side": "right",
+          "mood": "lowered",
+          "text": "这一世若赶不及呢？",
+          "pause": 470
+        },
+        {
+          "text": "小满提着笔去开门。踮起脚，指尖离门闩还差两寸。",
+          "pause": 430
+        },
+        {
+          "text": "搬来小凳，她却没去开门，转身在招牌上添了一行。"
+        },
+        {
+          "speaker": "小满",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "smile",
+          "text": "也接来世的生意。",
+          "pause": 850
+        }
+      ],
       "choices": [
         {
           "id": "word",
@@ -139,6 +273,52 @@
         "seed": "unfinished-knot"
       },
       "body": "隔世再来，招牌上的小字已淡了。柜里一摞描鳞的旧纸，翻到背面，竟是些闲话。\n「今日我够得着门闩了。」\n「今日我女儿也够得着了。」\n「那个人若回来，劳驾替我问问，蟒肚子里亮不亮。」\n最后一行，笔头颤得厉害。",
+      "beats": [
+        {
+          "text": "隔世重来，招牌上那行小字已经淡了。门闩还在老地方。",
+          "pause": 270
+        },
+        {
+          "speaker": "灯铺掌柜",
+          "portrait": "lantern-keeper",
+          "side": "right",
+          "mood": "still",
+          "text": "这一摞都是她描鳞的纸。您翻过来看。",
+          "pause": 270
+        },
+        {
+          "speaker": "小满·旧笺",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "smile",
+          "text": "今日我够得着门闩了。",
+          "pause": 480
+        },
+        {
+          "text": "一页页翻过去。纸上的鳞，越画越细。",
+          "pause": 450
+        },
+        {
+          "speaker": "小满·旧笺",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "lowered",
+          "text": "今日我女儿也够得着了。",
+          "pause": 740
+        },
+        {
+          "text": "末了一行，笔尖颤得厉害。一个「灯」字，火旁和丁字各占了一片鳞。",
+          "pause": 480
+        },
+        {
+          "speaker": "小满·旧笺",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "lamp",
+          "text": "那个人若回来，劳驾替我问问。蟒吞了灯，肚子里亮不亮？",
+          "pause": 970
+        }
+      ],
       "choices": [
         {
           "id": "climb",
@@ -176,6 +356,50 @@
       "from": "糊灯铺",
       "mood": "blade",
       "body": "第五层的玄鳞妖蟒已伏。还灯时，铺里的人铺开白纸，磨了半砚墨。\n一身漆黑的鳞甲，你记得。借来的灯在鳞上一闪，你也记得。\n至于那姑娘问的，隔着这许多鳞片，又隔着这许多年——",
+      "beats": [
+        {
+          "speaker": "灯铺掌柜",
+          "portrait": "lantern-keeper",
+          "side": "left",
+          "mood": "still",
+          "text": "是这盏灯。您上过第五层了？"
+        },
+        {
+          "speaker": "你",
+          "portrait": "traveler",
+          "side": "right",
+          "mood": "lowered",
+          "text": "玄鳞妖蟒已伏。借来的灯……边上蹭掉了一小块漆。",
+          "pause": 210
+        },
+        {
+          "text": "掌柜铺开白纸，磨了半砚墨，在你手边搁下两支笔。"
+        },
+        {
+          "speaker": "灯铺掌柜",
+          "portrait": "lantern-keeper",
+          "side": "left",
+          "mood": "lamp",
+          "text": "写字，用这一支。要是画呢，取那支细的。",
+          "pause": 340
+        },
+        {
+          "speaker": "你",
+          "portrait": "traveler",
+          "side": "right",
+          "mood": "lamp",
+          "text": "我记得一身漆黑的鳞甲。灯在鳞上一闪，像鱼翻了个身。",
+          "pause": 480
+        },
+        {
+          "text": "可她问的，是鳞底下。",
+          "pause": 760
+        },
+        {
+          "text": "隔着这许多片鳞，又隔着这许多年。两支笔，都在手边。",
+          "pause": 800
+        }
+      ],
       "choices": [
         {
           "id": "true",
@@ -209,6 +433,51 @@
       "from": "小满",
       "mood": "lantern",
       "body": "铺里的人把你的纸糊在灯尾，请你到街上看戏。\n小孩儿一人举一盏灯，钻进长长的纸蟒里。沿着山路，一扭一扭，亮着肚皮往家走。\n灯穗上还系着张小笺。\n「第三年，我就想好怎么演了。可你那一折，我也想看。」",
+      "beats": [
+        {
+          "text": "掌柜把你的纸糊在灯尾。旁边伸来几双小手，稳稳捧住了它。"
+        },
+        {
+          "speaker": "灯铺掌柜",
+          "portrait": "lantern-keeper",
+          "side": "right",
+          "mood": "smile",
+          "text": "快，上街看。站在铺里，只瞧得见一截。",
+          "pause": 210
+        },
+        {
+          "text": "孩子们一人提一盏灯，猫着腰，钻进长长的纸蟒里。"
+        },
+        {
+          "speaker": "提灯的孩子",
+          "text": "前头慢点儿！我这尾巴还没出门呢。",
+          "pause": 160
+        },
+        {
+          "text": "沿着山路，一扭一扭，亮着肚皮往家走。",
+          "pause": 780
+        },
+        {
+          "text": "灯穗扫过你的手心。半个结底下，还系着一张小笺。",
+          "pause": 380
+        },
+        {
+          "speaker": "小满·旧笺",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "still",
+          "text": "第三年，我就想好怎么演了。",
+          "pause": 790
+        },
+        {
+          "speaker": "小满·旧笺",
+          "portrait": "xiaoman",
+          "side": "left",
+          "mood": "smile",
+          "text": "可你那一折，我也想看。",
+          "pause": 1100
+        }
+      ],
       "choices": [
         {
           "id": "follow",

@@ -1,5 +1,7 @@
 import { GlossaryButton } from '../glossary/GlossaryButton';
-import { hasLivesMail } from '../../engine/chronicle/livesClock';
+import { canOpenPrologue, hasLivesMail } from '../../engine/chronicle/livesClock';
+import { saveSession } from '../../store/saveSession';
+import type { OpeningProps } from '../chronicle/OpeningPrologue';
 import { shouldLightTiandao } from '../../engine/chronicle/tiandaoRead';
 import '../chronicle/StoryLamp.css';
 import { greaterBreakthroughGates } from '../../engine/tribulationEngine';
@@ -8,7 +10,7 @@ import { daoTierStatus } from '../../engine/daoLadderEngine';
 import { DAO_LADDER } from '../../data/daoLadder';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { prestigeBreakdown } from '../../engine/prestigeEngine';
-import { lazy, Suspense, useRef, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState, type CSSProperties } from 'react';
 import {
   Activity, Eye, ArrowRight, BookMarked, Backpack, Flame, Gem, Gift, Grid2X2, Hourglass,
   ScrollText, Settings2, Sparkles, Sword, Swords, Zap,
@@ -36,6 +38,9 @@ import { useSceneUi } from '../layout/SceneUi';
 import { CueText } from '../visuals/CueText';
 import { CloudSeat, Peak, MountainAir, landscapes } from './CloudSeat';
 
+// A failed optional scene must leave the mountain usable.
+const OpeningPrologue = lazy<React.ComponentType<OpeningProps>>(() =>
+  import('../chronicle/OpeningPrologue').catch(() => ({ default: () => null })));
 const StoryHub = lazy(() => import('../chronicle/StoryHub'));
 const ChronicleBook = lazy(() => import('../chronicle/ChronicleBook'));
 const DaoPathSheet = lazy(() => import('../modals/DaoBodySheet').then(m => ({ default: m.DaoPathSheet })));
@@ -100,6 +105,14 @@ export function HubMountain({
   const [temperPulse, setTemperPulse] = useState(0);
   const { sheet, tracking, closeSheet } = useSceneUi();
   const lit = hasLivesMail(state) || shouldLightTiandao(state);
+  const [opening, setOpening] = useState(() =>
+    canOpenPrologue(state, saveSession.original(), location.search, navigator.webdriver));
+  const enterMountain = useCallback(() => {
+    setOpening(false);
+    requestAnimationFrame(() => meditateRef.current?.focus({ preventScroll: true }));
+  }, []);
+  // If the player acted first on a slow connection, never interrupt them later.
+  if (opening && (sheet || state.mainQuest.meditate || state.pendingOfflineSummary || state.saveStatus !== 'ready')) setOpening(false);
 
   const realm = getRealmByIndex(state.realmIndex);
   const realmDisplay = isGreaterPass(state.realmIndex)
@@ -209,6 +222,7 @@ export function HubMountain({
   ] as const;
 
   return (
+    <>
     <section className="hub-mountain" onLoadCapture={event => {
       const layer = event.target;
       if (!(layer instanceof HTMLImageElement)) return;
@@ -481,5 +495,7 @@ export function HubMountain({
         </button>
       </nav>
     </section>
+    {opening && <Suspense fallback={null}><OpeningPrologue onClose={enterMountain} /></Suspense>}
+    </>
   );
 }

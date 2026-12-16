@@ -8,6 +8,9 @@ import { useSceneUi } from '../layout/SceneUi';
 import { InkDialog } from '../modals/InkDialog';
 import { TiandaoTheatre } from './TiandaoTheatre';
 import { StoryFigure } from './StoryFigure';
+import { InkAvgTheatre } from './InkAvgTheatre';
+import { portraitFile } from './InkAvgBlocking';
+import { answerSheet, audience, counsel, reunion, type Direction } from './StoryCues';
 import { KeepsakeLine, label, offeringName, RelicPicture, StoryGifts, type Offering } from './StoryGifts';
 import { Scroll, Stamp, stillPaper, StoryPage, StoryRite, storySound, Wing, type Scene } from './StoryRite';
 
@@ -17,6 +20,18 @@ type Page =
   | { at: 'offer'; id: string; kind: Offering }
   | { at: 'paper'; paper: TiandaoLetter };
 
+type Performance =
+  | { at: 'welcome'; guest: Student; direction: Direction }
+  | { at: 'counsel'; paper: TiandaoLetter; direction: Direction }
+  | { at: 'reply' | 'reunion'; direction: Direction };
+const question = (paper: TiandaoLetter): Performance => ({ at: 'counsel', paper, direction: counsel(paper) });
+
+function Portrait({ person }: { person: Student }) {
+  const file = portraitFile(person.persona);
+  return file ? <img alt="" loading="lazy" decoding="async" className="st-figure st-portrait"
+    src={import.meta.env.BASE_URL + file} /> : <StoryFigure person={person} />;
+}
+
 const hall: Page = { at: 'hall' };
 const person = (id: string): Page => ({ at: 'person', id });
 const openings = { qingxuan: '檐角最后一滴雨，落进了茶杯。', asheng: '草鞋沾着新泥。', zhiyao: '袖口有股药香。' };
@@ -24,25 +39,29 @@ const giving = { gift: '接过，向你郑重一揖', recipe: '把纸铺平，�
 
 export default function StoryHub({ openLetter = false }: { openLetter?: boolean }) {
   const state = useWorldStore();
+  const [epoch] = useState(() => state.saveEpoch);
   const { sheet, closeSheet, openSheet } = useSceneUi();
   const { life, year, students, candidates, echoes, gifts, recipes, techniques, history } = readLives(state);
   const pending = pendingTiandao(state);
-  const [page, setPage] = useState<Page>(() => openLetter && pending ? { at: 'paper', paper: pending } : hall);
+  const [page, setPage] = useState<Page>(() => openLetter && pending?.volumeId ? { at: 'paper', paper: pending } : hall);
+  // Freeze only the reading, not the world. A year crossing while the player
+  // listens must not restart a line or replace an answer under their finger.
+  const [play, perform] = useState<Performance | undefined>(() => openLetter && pending?.studentId ? question(pending) : undefined);
   const [scene, setScene] = useState<Scene>();
   const [note, setNote] = useState('');
   const [warning, setWarning] = useState('');
   const pupil: Student | undefined = 'id' in page ? students.find(p => p.id === page.id) : undefined;
-  const guest: Student | undefined = 'id' in page ? candidates.find(p => p.id === page.id) : undefined;
   const friend: Echo | undefined = page.at === 'old' ? echoes.find(e => e.id === page.id) : undefined;
   const arrived = page.at === 'person' && pupil ? pendingTiandao(state, pupil.id) : null;
   const items = { gift: gifts, recipe: recipes, teach: techniques };
   const heading = page.at === 'offer' ? label[page.kind] :
-    page.at === 'paper' ? page.paper.studentId ? page.paper.title : '飞鸿来书' :
+    page.at === 'paper' ? '飞鸿来书' :
     page.at === 'reply' ? (pupil?.name ?? '故人') + '的回书' :
-    friend ? friend.place : (pupil ?? guest)?.name ?? '飞鸿与故人';
+    friend ? friend.place : pupil?.name ?? '飞鸿与故人';
 
   function go(next: Page, moment?: Scene) {
     setWarning('');
+    perform(undefined);
     const still = stillPaper();
     setNote(moment && still ? moment.line : '');
     setScene(still ? undefined : moment);
@@ -51,7 +70,8 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
   }
 
   function write(action: LivesAction, next: Page, moment?: Scene) {
-    if (state.chronicleAction(s => actLives(s, action))) {
+    const fresh = useWorldStore.getState();
+    if (fresh.saveEpoch === epoch && fresh.chronicleAction(s => actLives(s, action))) {
       go(next, moment);
       return true;
     }
@@ -62,21 +82,35 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
   function visit(e: Echo) {
     const next: Page = { at: 'old', id: e.id };
     if (e.met) go(next);
-    else write({ type: 'visit', id: e.id }, next,
-      { kind: 'visit', title: e.place,
-        line: e.dead ? '门环上，蛛丝未断。' : e.form === '分灯' ? '一星灯火，分照两盏。' : '有人俯身，拂净了石阶。',
-        image: <StoryFigure person={e.student} old absent={e.dead} />,
-        lamp: !e.dead && e.form === '分灯' });
+    else if (!write({ type: 'visit', id: e.id }, next)) return;
+    const seen = readLives(useWorldStore.getState()).echoes.find(row => row.id === e.id);
+    if (seen?.met) perform({ at: 'reunion', direction: reunion(seen) });
+    storySound('visit');
   }
 
   function read(paper: TiandaoLetter) {
+    setWarning('');
     storySound('open');
-    go({ at: 'paper', paper });
+    if (paper.studentId) perform(question(paper));
+    else go({ at: 'paper', paper });
+  }
+
+  function learn(e: Echo) {
+    write({ type: 'learn', id: e.id }, { at: 'old', id: e.id },
+      { kind: 'learn', title: e.form, line: e.dead ? '展平纸背，再看一回。' : '这一次，换你作揖。',
+        lamp: !e.dead && e.form === '分灯' });
   }
 
   function answer(paper: TiandaoLetter, choice: TiandaoLetter['choices'][number]) {
     let reason = '';
-    const saved = state.chronicleAction(s => {
+    const fresh = useWorldStore.getState();
+    if (fresh.saveEpoch !== epoch) return setWarning('人事已改，请合卷再来。');
+    const saved = fresh.chronicleAction(s => {
+      const current = pendingTiandao(s, paper.studentId);
+      if (current?.token !== paper.token || current.body !== paper.body) {
+        reason = '案头的信已有变，请重新拆读。';
+        return null;
+      }
       const result = answerTiandao(s, paper.token, choice.id);
       if (!result.ok) reason = result.message;
       return result.patch;
@@ -90,6 +124,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
     const next: Page = { at: 'reply', id: p.id };
     if (p.read) go(next);
     else if (!write({ type: 'reply', id: p.id }, next)) return;
+    perform({ at: 'reply', direction: answerSheet(p) });
     storySound('open');
   }
 
@@ -104,8 +139,13 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
   function seat(p: Student, visiting: boolean) {
     const cue = visiting ? '迎客' : p.ready ? '有信' : p.reply && !p.read ? '有回书' : '叙话';
     return <button type="button" key={p.id} data-story={visiting ? 'candidate' : 'student'}
-      data-key={p.id} className="st-entry st-seat" onClick={() => go(person(p.id))}>
-      <StoryFigure person={p} />
+      data-key={p.id} className="st-entry st-seat" onClick={() => {
+        if (!visiting) return go(person(p.id));
+        setWarning('');
+        perform({ at: 'welcome', guest: p, direction: audience(p) });
+        storySound('open');
+      }}>
+      <Portrait person={p} />
       <span><b>{p.name}</b><small>{visiting ? p.temper : p.aspiration}</small></span><em>{cue}</em>
     </button>;
   }
@@ -144,9 +184,9 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
     {book}
   </>;
 
-  function portrait(p: Student, old?: boolean) {
+  function portrait(p: Student) {
     return <div className="st-hero">
-      <StoryFigure person={p} old={old} />
+      <Portrait person={p} />
       <div><small>{p.temper} · {numeral(p.age)}岁</small><p>{p.aspiration}</p></div>
     </div>;
   }
@@ -178,7 +218,10 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
     return <>
       {back()}
       <div className="st-hero st-reunion">
-        <StoryFigure person={p} old absent={e.dead} />
+        {e.dead ? <StoryFigure person={p} absent /> : <figure className="st-old-print">
+          <Portrait person={p} />
+          <figcaption>旧影</figcaption>
+        </figure>}
         <div><small>{lifeLabel(e.life)}门下 · {then?.end ? '一别' + numeral((e.met ?? year) - then.end) + '年' : '故人'}</small>
           <h3>{e.dead ? p.name + '的未寄遗札' : p.name + ' · ' + numeral(e.age) + '岁'}</h3>
           <small>{yearLabel(e.occurred)}{e.dead ? '留书' : '悟得'} · {yearLabel(e.met ?? year)}{e.dead ? '读到' : '重逢'}</small>
@@ -190,39 +233,50 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
       {p.gift && <KeepsakeLine gift={p.gift} name={p.name} />}
       {e.learned ? <div className="st-insight"><Stamp>会心</Stamp>
         <div><b>{e.form}</b><p>{e.insight}</p></div></div> :
-        <button type="button" className="ink-primary st-full" data-story="learn" onClick={() =>
-          write({ type: 'learn', id: e.id }, { at: 'old', id: e.id },
-            { kind: 'learn', title: e.form, line: e.dead ? '展平纸背，再看一回。' : '这一次，换你作揖。' })}>
+        <button type="button" className="ink-primary st-full" data-story="learn" onClick={() => learn(e)}>
           {e.dead ? '循纸上旧迹，学' : '向故人学'}「{e.form}」
         </button>}
       {book}
     </>;
   }
 
-  function content() {
-    if (page.at === 'paper') {
-      const { paper } = page;
-      if (paper.volumeId) return <TiandaoTheatre key={paper.token} paper={paper} book={book}
-        onBack={() => go(hall)} onNext={next => go({ at: 'paper', paper: next })} />;
-      return <>
-        {back(paper.studentId)}
-        <Scroll name={paper.from} text={paper.body} />
-        <h3>捎句话去</h3>
-        {paper.choices.map(c => <button type="button" key={c.id} data-story="answer" data-key={c.id}
-          className="st-entry st-answer" onClick={() => answer(paper, c)}>
-          <span><b>{c.label}</b><small>{c.hint}</small></span><em>寄</em>
-        </button>)}
-      </>;
-    }
-    if (page.at === 'person' && guest) return <>
-      {back()}{portrait(guest)}
-      <p className="st-scene">{guest.opening}</p>
-      <small>{students.length === 0 ? '三席尚空。若点头，' + guest.name + '便是这一世的开门弟子。' :
-        students.length === 1 ? '门下已有' + students[0].name + '。再添一人，尚余一席。' : '三席只余其一。'}</small>
-      <button type="button" data-story="admit" className="ink-primary st-full" onClick={() =>
+  function curtain() {
+    if (!play) return null;
+    const leave = () => { perform(undefined); setWarning(''); };
+    const { direction } = play;
+    const guest = play.at === 'welcome' && play.guest;
+    const paper = play.at === 'counsel' && play.paper;
+    const echo = play.at === 'reunion' && friend;
+    const choices = guest ? <>
+      <button type="button" data-story="admit" onClick={() =>
         write({ type: 'admit', id: guest.id }, person(guest.id),
-          { kind: 'admit', title: guest.name + '入门', line: openings[guest.persona] })}>收{guest.name}为亲传</button>
-    </>;
+          { kind: 'admit', title: guest.name + '入门', line: openings[guest.persona] })}>
+        <b>收{guest.name}为亲传</b><span>{guest.aspiration}</span>
+      </button>
+      <button type="button" data-story="later" onClick={leave}>
+        <b>来日再谈</b><span>留一盏茶，山门仍开着。</span>
+      </button>
+    </> : paper ? paper.choices.map(c => <button type="button" key={c.id} data-story="answer" data-key={c.id}
+      onClick={() => answer(paper, c)}>
+      <b>{c.label}</b><span>{c.hint}</span>
+    </button>) : echo && !echo.learned ? <>
+      <button type="button" data-story="learn" onClick={() => learn(echo)}>
+        <b>{echo.dead ? '循旧迹学' : '向故人学'}「{echo.form}」</b><span>{echo.insight}</span>
+      </button>
+      <button type="button" data-story="look" onClick={leave}>
+        <b>{echo.dead ? '展看遗札' : '再看一眼'}</b>
+        <span>{echo.student.gift ? '看看当年留下的' + echo.student.gift.name + '。' : '且把这一式看清楚。'}</span>
+      </button>
+    </> : undefined;
+    return <InkAvgTheatre {...direction} onClose={leave} choices={choices} warning={warning}
+      choiceLabel={guest ? '山门三席 · 尚余' + numeral(3 - students.length) + '席' : paper ? '捎句话去' : '旧式新意'}
+      closeLabel={play.at === 'reply' ? '展信' : '收卷'} />;
+  }
+
+  function content() {
+    if (page.at === 'paper') return <TiandaoTheatre key={page.paper.token} paper={page.paper} book={book}
+      onBack={() => go(hall)} onNext={next => go({ at: 'paper', paper: next })} />;
+    if (play?.at === 'reunion' || play?.at === 'reply') return null;
     if (page.at === 'person' && pupil) return detail(pupil);
     if (page.at === 'reply' && pupil?.reply) return <>
       {back(pupil.id)}
@@ -236,7 +290,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
     return hallPage;
   }
 
-  return <InkDialog wide={page.at === 'paper' && !!page.paper.volumeId} title={scene ? scene.kind === 'visit' ? '故地重游' : '山中一刻' : heading}
+  return <InkDialog wide={page.at === 'paper' && !!page.paper.volumeId} title={scene ? '山中一刻' : heading}
     eyebrow={lifeLabel(life) + ' · 天地' + yearLabel(year)} sheetId={sheet ?? undefined} onClose={closeSheet}>
     {scene ? <StoryPage mark={scene.kind}><StoryRite scene={scene} dismiss={() => setScene(undefined)} /></StoryPage> :
       page.at === 'offer' && pupil ?
@@ -249,6 +303,7 @@ export default function StoryHub({ openLetter = false }: { openLetter?: boolean 
           {note && <p role="status" className="st-note"><Stamp>记</Stamp>{note}</p>}
           {content()}
         </StoryPage>}
-    {warning && <p role="alert" className="st-warning">{warning}</p>}
+    {curtain()}
+    {warning && !play && <p role="alert" className="st-warning">{warning}</p>}
   </InkDialog>;
 }

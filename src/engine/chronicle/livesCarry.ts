@@ -102,6 +102,7 @@ export function nextLives(s: GameState): LivesState {
     },
   };
   return { start: year + INTERVAL_YEARS, elapsed: 0, history: [...book.history, leaf],
+    ...(book.prologue && { prologue: book.prologue }),
     students: [], visits: book.visits, plan: {} };
 }
 

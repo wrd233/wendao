@@ -103,7 +103,11 @@ export interface Echo extends Visit {
   form: string;
   insight: string;
 }
+// A memory, never a doctrine or a progression gate. 'blank' means the
+// reader chose to pass; an absent mark says nothing about an old save.
+export type OpeningMark = 'sword' | 'alchemy' | 'travel' | 'blank';
 export interface LivesState {
+  prologue?: OpeningMark;
   start: number;
   elapsed: number;
   kingFloor?: number;

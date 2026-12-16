@@ -90,6 +90,8 @@
 .st-page .st-entry:hover, .st-page .st-letter:hover { background-color: #f0ce8b0c; }
 .st-page .st-entry:hover em { color: var(--st-gold); }
 .st-seat .st-figure { width: 54px; height: 60px; flex-shrink: 0; mask: radial-gradient(ellipse 57% 68% at 48% 43%, #000 64%, transparent 102%); }
+.st-seat .st-portrait { object-fit: cover; object-position: 50% 0; }
+.st-hero .st-portrait { aspect-ratio: 1; object-fit: contain; object-position: bottom; }
 .st-mail, .st-path {
   padding: .7rem 1rem; border-left: 2px solid #ddb8799c;
   background: linear-gradient(95deg, #ddb87915, transparent);
@@ -153,8 +155,6 @@
   box-shadow: 0 0 0 1px #a33a27; font: normal 600 .86rem/1 var(--font-display);
   letter-spacing: .065em;
 }
-.st-page .st-answer { padding: .43rem .65rem; text-wrap: pretty; }
-.st-answer em { color: var(--st-gold); }
 .st-rite {
   min-height: clamp(14rem, 52dvh, 27rem); display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; padding: 3.5rem 1.25rem;
@@ -164,7 +164,7 @@
   position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(ellipse at center, #06171adc, #0b1d2172 65%, #0c2129ab), url(/art/scene-sanctuary.webp) center/cover;
 }
-.st-rite[data-rite="visit"] .st-ink, .st-rite[data-rite="farewell"] .st-ink {
+.st-rite:has(.st-lit) .st-ink, .st-rite[data-rite="farewell"] .st-ink {
   background: linear-gradient(#06131c52, #091519bd), url(/art/scene-cave.webp) center/cover;
 }
 .st-rite .st-wing { right: 10%; top: 12%; }
@@ -174,6 +174,12 @@
 .st-lit .st-flame { filter: drop-shadow(0 0 5px #f7c575); }
 .st-page:has(.st-reunion) { gap: .42rem; }
 .st-page .st-reunion .st-figure { max-width: 108px; }
+.st-old-print { position: relative; width: 31%; max-width: 108px; margin: 0; align-self: flex-end; }
+.st-old-print .st-portrait { width: 100%; display: block; opacity: .76; filter: saturate(.24); }
+.st-old-print figcaption {
+  position: absolute; left: 6px; bottom: 8px; writing-mode: vertical-rl;
+  font-size: .78rem; letter-spacing: .18em; color: var(--st-gold); text-shadow: 0 1px 3px #071718;
+}
 .st-page .st-reunion ~ .st-gift-line { padding-block: .26rem; }
 .st-page .st-reunion ~ .st-gift-line .st-blade { width: 2.58rem; height: 4.2rem; }
 .st-page .st-reunion ~ .st-scroll { padding-block: 1.85rem .74rem; }
@@ -210,7 +216,7 @@
   .st-page .st-hero { gap: .72rem; }
   .st-page .st-hero p { font-size: 1.04rem; }
   .st-scroll p { font-size: 1.01rem; letter-spacing: .04em; }
-  .st-seat .st-figure { width: 44px; height: 55px; }
+  .st-seat .st-figure { width: 58px; height: 55px; }
   .st-actions > .ink-action { padding-inline: .67rem; }
 }
 @media (max-height: 29rem) {

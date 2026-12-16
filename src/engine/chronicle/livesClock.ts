@@ -41,6 +41,19 @@ export function lastYear(leaf: SavedLeaf, p: Pupil, book: LivesState) {
 export const echoKey = (book: LivesState, leaf: SavedLeaf, p: Pupil) =>
   book.start >= lastYear(leaf, p, book) ? p.id + ':letter' : p.id;
 
+/** Sample only at the first mountain render, before App saves or starts
+ * ticking. A fresh body already carries 20 gifted qi. Even a pristine-looking
+ * existing save, an import/reset or a damaged fallback is not a new reader.
+ * Explicit opt-in only lifts the unattended browser default, never save guards. */
+export function canOpenPrologue(s: GameState & { saveEpoch: number; saveStatus: string },
+  original: string | null, search: string, automated: boolean) {
+  if (original !== null || s.saveStatus !== 'ready' || s.saveEpoch !== 0 || s.lives || s.tiandao ||
+      s.realmIndex !== 0 || s.reincarnationCount !== 0 || s.ascensionCount !== 0 || s.qi !== 20 ||
+      s.unlockedMeridians.length !== 1 || s.mainQuest.meditate || s.pendingOfflineSummary) return false;
+  const query = new URLSearchParams(search);
+  return !query.has('sandbox') && query.get('skipPrologue') !== '1' && (!automated || query.get('prologue') === '1');
+}
+
 export function hasLivesMail(s: GameState) {
   if (s.pendingDestinyChoices.length) return false;
   const book = livesOf(s);

@@ -1,7 +1,8 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useLayoutEffect, useState, type ReactNode } from 'react';
 import { HERB_MAP } from '../../data/herbs';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { actLives, readLives, type Farewell } from '../../engine/chronicle/lives';
+import type { Student } from '../../engine/chronicle/livesTypes';
 import { validFarewell } from '../../engine/chronicle/livesCarry';
 import { INTERVAL_YEARS } from '../../engine/chronicle/livesClock';
 import { lifeLabel, numeral, yearLabel } from '../../engine/chronicle/chronology';
@@ -10,19 +11,44 @@ import { InkDialog } from '../modals/InkDialog';
 import { useSceneUi } from '../layout/SceneUi';
 import { StoryGifts } from './StoryGifts';
 import { stillPaper, StoryPage, StoryRite, storySound, type Scene } from './StoryRite';
+import type { PartingProps } from './StoryParting';
+
+// If a slow connection drops after a real rebirth, the old closing tableau
+// still gives the player a way through to the destiny choices.
+function QuietParting({ scene, close }: PartingProps) {
+  return <InkDialog title="辞山" onClose={close}>
+    <StoryPage mark="parting"><p>{scene.line}</p><p>{scene.title}。</p>
+      <button type="button" className="ink-primary" onClick={close}>入世</button>
+    </StoryPage>
+  </InkDialog>;
+}
+const loadParting = () => import('./StoryParting').catch(() => ({ default: QuietParting }));
+const StoryParting = lazy(loadParting);
 
 const decor = { pine: '松石', tea: '茶席', sword: '剑架' };
 const interval = numeral(INTERVAL_YEARS) + '年';
 
 // The main stage remounts on a successful change of life. Only this one
 // ephemeral cue crosses that boundary, never a callback or a second transfer.
-let crossing: { epoch: number; scene: Scene } | undefined;
+let crossing: {
+  epoch: number;
+  scene: Scene;
+  speaker?: Pick<Student, 'persona' | 'name'>;
+  bequest?: string;
+} | undefined;
 
 export function StoryArrival() {
   const epoch = useWorldStore(s => s.saveEpoch);
-  const [scene, show] = useState(() => crossing?.epoch === epoch ? crossing.scene : undefined);
+  const [cue, show] = useState(() => crossing?.epoch === epoch ? crossing : undefined);
   useLayoutEffect(() => { crossing = undefined; }, []);
-  if (!scene) return null;
+  if (!cue || cue.epoch !== epoch) return null;
+  const { scene, speaker, bequest } = cue;
+  const close = () => show(undefined);
+  if (speaker) return <Suspense fallback={<InkDialog title="辞山" onClose={close}>
+    <StoryPage mark="parting"><p>{scene.line}</p></StoryPage>
+  </InkDialog>}>
+    <StoryParting scene={scene} speaker={speaker} bequest={bequest} interval={interval} close={close} />
+  </Suspense>;
   if (stillPaper()) return <p role="status" className="st-still">{scene.title}。{scene.line}</p>;
   return <InkDialog title="人间又一春" onClose={() => show(undefined)} sheetId="prestige:arrival">
     <StoryPage mark="arrival"><StoryRite scene={scene} dismiss={() => show(undefined)} /></StoryPage>
@@ -70,7 +96,12 @@ export default function StoryFarewell({ carried, fruits, label, available, onReb
     if (stale || !available) return;
     const line = owner && plan.gift ? '临行那日，你把' + RELIC_MAP[plan.gift.item].name + '留给了' + owner.name + '。' :
       students.length ? '犹记得临行时，石阶下那一揖。' : '风又过了一回山门。';
-    crossing = { epoch: state.saveEpoch + 1, scene: { kind: 'farewell', title: '人间已过' + interval, line } };
+    const last = owner ?? students[0];
+    crossing = {
+      epoch: state.saveEpoch + 1, scene: { kind: 'farewell', title: '人间已过' + interval, line },
+      speaker: last && { name: last.name, persona: last.persona },
+      bequest: owner && plan.gift ? RELIC_MAP[plan.gift.item].name : undefined,
+    };
     if (onRebirth()) {
       storySound('farewell');
       closeSheet();
@@ -136,7 +167,10 @@ export default function StoryFarewell({ carried, fruits, label, available, onReb
         </div>
         {stale && <button type="button" className="ink-action" onClick={() => arrange({})}>原先的物件有变，重新安排</button>}
         <button type="button" className="ink-primary" data-story="next" disabled={!available || stale}
-          onClick={() => setReview(true)}>再看一遍去留</button>
+          onClick={() => {
+            if (students.length) void loadParting();
+            setReview(true);
+          }}>再看一遍去留</button>
       </StoryPage>}
     {notice && <p className="st-warning" role="alert">{notice}</p>}
   </InkDialog>;

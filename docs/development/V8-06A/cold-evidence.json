@@ -1,0 +1,298 @@
+{
+  "browser": "159.0.8154.59",
+  "sceneOrPortraitRequests": 0,
+  "reports": [
+    {
+      "label": "base",
+      "name": "desktop",
+      "jsCssBytes": 429218,
+      "resources": [
+        {
+          "path": "/assets/index-BjPwHUoh.js",
+          "bytes": 2010,
+          "bodyBytes": 1710
+        },
+        {
+          "path": "/favicon.svg",
+          "bytes": 718,
+          "bodyBytes": 418
+        },
+        {
+          "path": "/assets/mount-CyhKssOP.js",
+          "bytes": 47850,
+          "bodyBytes": 47550
+        },
+        {
+          "path": "/assets/react-vendor-AOAJSjhS.js",
+          "bytes": 70126,
+          "bodyBytes": 69826
+        },
+        {
+          "path": "/assets/world-data-DJU-Vkdl.js",
+          "bytes": 89596,
+          "bodyBytes": 89296
+        },
+        {
+          "path": "/assets/world-rules-CjfQNYjn.js",
+          "bytes": 144439,
+          "bodyBytes": 144139
+        },
+        {
+          "path": "/assets/mount-dUyC6MBB.css",
+          "bytes": 76997,
+          "bodyBytes": 76697
+        },
+        {
+          "path": "/art/summit/pine.webp",
+          "bytes": 274468,
+          "bodyBytes": 274168
+        },
+        {
+          "path": "/art/summit/stone.webp",
+          "bytes": 150370,
+          "bodyBytes": 150070
+        },
+        {
+          "path": "/art/summit/linen.webp",
+          "bytes": 53834,
+          "bodyBytes": 53534
+        },
+        {
+          "path": "/art/summit/cloud.webp",
+          "bytes": 38150,
+          "bodyBytes": 37850
+        },
+        {
+          "path": "/art/summit/meridian.webp",
+          "bytes": 15172,
+          "bodyBytes": 14872
+        },
+        {
+          "path": "/art/summit/combat.webp",
+          "bytes": 19128,
+          "bodyBytes": 18828
+        }
+      ],
+      "htmlBytes": 1423
+    },
+    {
+      "label": "new",
+      "name": "desktop",
+      "jsCssBytes": 429721,
+      "resources": [
+        {
+          "path": "/assets/index-DcMne2kv.js",
+          "bytes": 2011,
+          "bodyBytes": 1711
+        },
+        {
+          "path": "/favicon.svg",
+          "bytes": 718,
+          "bodyBytes": 418
+        },
+        {
+          "path": "/assets/mount-CTrA1jRi.js",
+          "bytes": 48119,
+          "bodyBytes": 47819
+        },
+        {
+          "path": "/assets/world-data-DJU-Vkdl.js",
+          "bytes": 89596,
+          "bodyBytes": 89296
+        },
+        {
+          "path": "/assets/react-vendor-AOAJSjhS.js",
+          "bytes": 70126,
+          "bodyBytes": 69826
+        },
+        {
+          "path": "/assets/mount-dUyC6MBB.css",
+          "bytes": 76997,
+          "bodyBytes": 76697
+        },
+        {
+          "path": "/assets/world-rules-D-4UQuzj.js",
+          "bytes": 144672,
+          "bodyBytes": 144372
+        },
+        {
+          "path": "/art/summit/pine.webp",
+          "bytes": 274468,
+          "bodyBytes": 274168
+        },
+        {
+          "path": "/art/summit/cloud.webp",
+          "bytes": 38150,
+          "bodyBytes": 37850
+        },
+        {
+          "path": "/art/summit/stone.webp",
+          "bytes": 150370,
+          "bodyBytes": 150070
+        },
+        {
+          "path": "/art/summit/linen.webp",
+          "bytes": 53834,
+          "bodyBytes": 53534
+        },
+        {
+          "path": "/art/summit/meridian.webp",
+          "bytes": 15172,
+          "bodyBytes": 14872
+        },
+        {
+          "path": "/art/summit/combat.webp",
+          "bytes": 19128,
+          "bodyBytes": 18828
+        }
+      ],
+      "htmlBytes": 1422
+    },
+    {
+      "label": "base",
+      "name": "phone",
+      "jsCssBytes": 429218,
+      "resources": [
+        {
+          "path": "/assets/index-BjPwHUoh.js",
+          "bytes": 2010,
+          "bodyBytes": 1710
+        },
+        {
+          "path": "/favicon.svg",
+          "bytes": 718,
+          "bodyBytes": 418
+        },
+        {
+          "path": "/assets/mount-CyhKssOP.js",
+          "bytes": 47850,
+          "bodyBytes": 47550
+        },
+        {
+          "path": "/assets/react-vendor-AOAJSjhS.js",
+          "bytes": 70126,
+          "bodyBytes": 69826
+        },
+        {
+          "path": "/assets/world-data-DJU-Vkdl.js",
+          "bytes": 89596,
+          "bodyBytes": 89296
+        },
+        {
+          "path": "/assets/world-rules-CjfQNYjn.js",
+          "bytes": 144439,
+          "bodyBytes": 144139
+        },
+        {
+          "path": "/assets/mount-dUyC6MBB.css",
+          "bytes": 76997,
+          "bodyBytes": 76697
+        },
+        {
+          "path": "/art/summit/cloud.webp",
+          "bytes": 38150,
+          "bodyBytes": 37850
+        },
+        {
+          "path": "/art/summit/pine-portrait.webp",
+          "bytes": 88300,
+          "bodyBytes": 88000
+        },
+        {
+          "path": "/art/summit/linen.webp",
+          "bytes": 53834,
+          "bodyBytes": 53534
+        },
+        {
+          "path": "/art/summit/stone.webp",
+          "bytes": 150370,
+          "bodyBytes": 150070
+        },
+        {
+          "path": "/art/summit/meridian.webp",
+          "bytes": 15172,
+          "bodyBytes": 14872
+        },
+        {
+          "path": "/art/summit/combat.webp",
+          "bytes": 19128,
+          "bodyBytes": 18828
+        }
+      ],
+      "htmlBytes": 1423
+    },
+    {
+      "label": "new",
+      "name": "phone",
+      "jsCssBytes": 429721,
+      "resources": [
+        {
+          "path": "/assets/index-DcMne2kv.js",
+          "bytes": 2011,
+          "bodyBytes": 1711
+        },
+        {
+          "path": "/favicon.svg",
+          "bytes": 718,
+          "bodyBytes": 418
+        },
+        {
+          "path": "/assets/mount-CTrA1jRi.js",
+          "bytes": 48119,
+          "bodyBytes": 47819
+        },
+        {
+          "path": "/assets/world-data-DJU-Vkdl.js",
+          "bytes": 89596,
+          "bodyBytes": 89296
+        },
+        {
+          "path": "/assets/react-vendor-AOAJSjhS.js",
+          "bytes": 70126,
+          "bodyBytes": 69826
+        },
+        {
+          "path": "/assets/mount-dUyC6MBB.css",
+          "bytes": 76997,
+          "bodyBytes": 76697
+        },
+        {
+          "path": "/assets/world-rules-D-4UQuzj.js",
+          "bytes": 144672,
+          "bodyBytes": 144372
+        },
+        {
+          "path": "/art/summit/cloud.webp",
+          "bytes": 38150,
+          "bodyBytes": 37850
+        },
+        {
+          "path": "/art/summit/stone.webp",
+          "bytes": 150370,
+          "bodyBytes": 150070
+        },
+        {
+          "path": "/art/summit/linen.webp",
+          "bytes": 53834,
+          "bodyBytes": 53534
+        },
+        {
+          "path": "/art/summit/meridian.webp",
+          "bytes": 15172,
+          "bodyBytes": 14872
+        },
+        {
+          "path": "/art/summit/pine-portrait.webp",
+          "bytes": 88300,
+          "bodyBytes": 88000
+        },
+        {
+          "path": "/art/summit/combat.webp",
+          "bytes": 19128,
+          "bodyBytes": 18828
+        }
+      ],
+      "htmlBytes": 1422
+    }
+  ]
+}

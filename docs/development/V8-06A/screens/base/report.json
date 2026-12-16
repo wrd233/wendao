@@ -1,0 +1,789 @@
+{
+  "phase": "base",
+  "started": "2026-12-16T00:41:36.861Z",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "files": 150,
+  "manifest": "08e73f1506bd4830151a7c49a65a17ad8d57b73c6ef2f7bdb7aec88311696873",
+  "runs": [
+    {
+      "name": "desktop-opening",
+      "started": "2026-12-16T00:41:37.507Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 night-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 258.38,
+          "h": 240.75,
+          "x": 368,
+          "y": 423,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 night-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-opening-mountain.jpg",
+          "sha256": "c1f400f2b3da107401545e95bd148f117f5e134359148ef7185c6d046b87f6fc",
+          "focus": "BODY",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-book.jpg",
+          "sha256": "d823158a10054c12c61e19d9fdf847e0e171f46cafac40c68cb9435b946ba525",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        },
+        {
+          "file": "desktop-opening-night.jpg",
+          "sha256": "879a00b02865e460c322d89fb652b2440083539db9dcf9f95e12dc96fbe050c2",
+          "focus": "stage",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "旧程序生成未入门初始档",
+          [
+            21,
+            0,
+            20
+          ]
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-B4kGV011.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/ChronicleBook-ChQpp_67.css",
+        "/assets/night-ferry-ejQLD4O8.js",
+        "/favicon.svg"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:41:40.834Z"
+    },
+    {
+      "name": "phone-opening",
+      "started": "2026-12-16T00:41:37.508Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "翻开 night-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 356,
+          "h": 106,
+          "x": 195,
+          "y": 432,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 night-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-opening-mountain.jpg",
+          "sha256": "e5abfb66a69267796ad26ae887e6269d86e20f3da886b1c9a63a1e1415371edf",
+          "focus": "BODY",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-book.jpg",
+          "sha256": "5f28bd6265d8f4850389ccf5ded6ccee22a19af4c7aabf5d1593ed10edab5ce0",
+          "focus": "BUTTON",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        },
+        {
+          "file": "phone-opening-night.jpg",
+          "sha256": "1ffd64ffe6a557831ab5f7fac46c7bde3fca054234a8746959fd275ca7e41cf9",
+          "focus": "stage",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "旧程序生成未入门初始档",
+          [
+            21,
+            0,
+            20
+          ]
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-B4kGV011.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/ChronicleBook-ChQpp_67.css",
+        "/assets/night-ferry-ejQLD4O8.js",
+        "/favicon.svg"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:41:40.938Z"
+    },
+    {
+      "name": "desktop-legacy",
+      "started": "2026-12-16T00:41:41.056Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "8017deb539c4f06acfb7e64737d0299d1233488378ca2f097269e9460704d18a",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "click",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 1232,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "click",
+          "hit": true,
+          "w": 70.66,
+          "h": 44,
+          "x": 269,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 鹭渡来书",
+          "via": "click",
+          "hit": true,
+          "w": 190.44,
+          "h": 44,
+          "x": 946,
+          "y": 178,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "click",
+          "hit": true,
+          "w": 116.48,
+          "h": 44,
+          "x": 988,
+          "y": 687,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 reed-ferry",
+          "via": "click",
+          "hit": true,
+          "w": 378.91,
+          "h": 44,
+          "x": 446,
+          "y": 422,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "留灯",
+          "via": "click",
+          "hit": true,
+          "w": 386.56,
+          "h": 71.13,
+          "x": 441,
+          "y": 556,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-legacy-letter.jpg",
+          "sha256": "924c0d1f90e5f0f109dc1e7d5800cc8b629f709f1b35282c5b3d1ef7bc7545b9",
+          "focus": "stage",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "基线读过第一封",
+          [
+            "keep"
+          ]
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-B4kGV011.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/ChronicleBook-ChQpp_67.css",
+        "/favicon.svg"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:41:44.219Z"
+    },
+    {
+      "name": "phone-legacy",
+      "started": "2026-12-16T00:41:41.126Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "42cd9c163c24ffd95123b71a6ca17b1a63f48cc0f4d4067c12951f4696900b0f",
+      "actions": [
+        {
+          "action": "长生录",
+          "via": "tap",
+          "hit": true,
+          "w": 44,
+          "h": 44,
+          "x": 356,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "天机阁",
+          "via": "tap",
+          "hit": true,
+          "w": 59.36,
+          "h": 44,
+          "x": 43,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "选入 鹭渡来书",
+          "via": "tap",
+          "hit": true,
+          "w": 173.84,
+          "h": 44,
+          "x": 286,
+          "y": 263,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "收入匣中",
+          "via": "tap",
+          "hit": true,
+          "w": 88.94,
+          "h": 44,
+          "x": 333,
+          "y": 811,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "读 reed-ferry",
+          "via": "tap",
+          "hit": true,
+          "w": 323.63,
+          "h": 44,
+          "x": 196,
+          "y": 499,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "留灯",
+          "via": "tap",
+          "hit": true,
+          "w": 356,
+          "h": 63.78,
+          "x": 195,
+          "y": 579,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-legacy-letter.jpg",
+          "sha256": "91d6845776913eb46e69eb00e2bf696976e69146763a52ab840ebda0b20e99ac",
+          "focus": "stage",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ],
+        [
+          "基线读过第一封",
+          [
+            "keep"
+          ]
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/art/summit/pine-portrait.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/linen.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/assets/ChronicleBook-B4kGV011.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/ChronicleBook-ChQpp_67.css",
+        "/favicon.svg"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:41:44.321Z"
+    },
+    {
+      "name": "desktop-pupil",
+      "started": "2026-12-16T00:41:44.347Z",
+      "touch": false,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "b893e070d768da8d97c75aaac763f6b685737ccb8ff0c26176aea98af481253f",
+      "actions": [
+        {
+          "action": "飞鸿",
+          "via": "click",
+          "hit": true,
+          "w": 52.89,
+          "h": 44,
+          "x": 1169,
+          "y": 78,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "清玄",
+          "via": "click",
+          "hit": true,
+          "w": 554.81,
+          "h": 83.38,
+          "x": 640,
+          "y": 404,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "desktop-pupil-guest.jpg",
+          "sha256": "a6ffb63072730cf51413df6b100ff629c26b7a4276ec532ae57c94cdc3bbcf31",
+          "focus": "DIV",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            1280,
+            800
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-Dumc0erm.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp",
+        "/assets/StoryHub-C3okqGNm.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/StoryGifts-DkrBXAMA.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp"
+      ],
+      "width": 1280,
+      "height": 800,
+      "finished": "2026-12-16T00:41:46.480Z"
+    },
+    {
+      "name": "phone-pupil",
+      "started": "2026-12-16T00:41:44.486Z",
+      "touch": true,
+      "reduced": false,
+      "query": "",
+      "reader": false,
+      "seed": "94b672456a845d218b6dd9a18ff529d540b0d90900d0f32a4951e06ba8a9ac33",
+      "actions": [
+        {
+          "action": "飞鸿",
+          "via": "tap",
+          "hit": true,
+          "w": 44.5,
+          "h": 44,
+          "x": 302,
+          "y": 70,
+          "focused": false,
+          "avg": false
+        },
+        {
+          "action": "清玄",
+          "via": "tap",
+          "hit": true,
+          "w": 356.81,
+          "h": 78.38,
+          "x": 195,
+          "y": 577,
+          "focused": false,
+          "avg": false
+        }
+      ],
+      "screens": [
+        {
+          "file": "phone-pupil-guest.jpg",
+          "sha256": "db414caeafb692cf38ab78349506ea280e80bcfccc0492e428b51804fd79672e",
+          "focus": "DIV",
+          "inside": false,
+          "overflow": [
+            0,
+            0,
+            0
+          ],
+          "view": [
+            390,
+            844
+          ],
+          "archived": true
+        }
+      ],
+      "checks": [
+        [
+          "入山不自动加载剧场、人物或卷目",
+          []
+        ]
+      ],
+      "requests": [
+        "/",
+        "/assets/index-BjPwHUoh.js",
+        "/favicon.svg",
+        "/assets/mount-CyhKssOP.js",
+        "/assets/react-vendor-AOAJSjhS.js",
+        "/assets/world-data-DJU-Vkdl.js",
+        "/assets/world-rules-CjfQNYjn.js",
+        "/assets/mount-dUyC6MBB.css",
+        "/assets/RetreatActions-Dumc0erm.js",
+        "/art/summit/tide.webp",
+        "/art/summit/cloud.webp",
+        "/art/summit/stone.webp",
+        "/art/summit/crane.webp",
+        "/art/summit/meridian.webp",
+        "/art/summit/combat.webp",
+        "/art/summit/cave.webp",
+        "/art/summit/gear.webp",
+        "/assets/StoryHub-C3okqGNm.js",
+        "/assets/StoryRite-1uE-Hlca.js",
+        "/assets/StoryRite-BHh0gauU.css",
+        "/assets/TiandaoTheatre-Ds4m4iwV.js",
+        "/assets/tiandaoLens-B4DXDWa5.js",
+        "/assets/ghostMarketEngine-BBiN58jP.js",
+        "/assets/gearMechanisms-CJcsAT9t.js",
+        "/assets/TiandaoTheatre-BcgN8K5C.css",
+        "/assets/StoryGifts-DkrBXAMA.js",
+        "/assets/InkGlyph-CCx4qhKx.js",
+        "/art/scene-sanctuary.webp"
+      ],
+      "width": 390,
+      "height": 844,
+      "finished": "2026-12-16T00:41:46.512Z"
+    }
+  ],
+  "warnings": [],
+  "errors": [],
+  "issues": [],
+  "chromium": "159.0.8154.59",
+  "passed": true,
+  "finished": "2026-12-16T00:41:46.545Z",
+  "stats": {
+    "contexts": 6,
+    "checks": 8,
+    "actions": 26,
+    "controls": 26,
+    "centerHits": 26,
+    "theatreControls": 0,
+    "theatreMinimum": null,
+    "frames": 10,
+    "archived": 10
+  }
+}
