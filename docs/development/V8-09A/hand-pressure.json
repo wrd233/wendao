@@ -1,0 +1,49 @@
+{
+  "fixture": "synthetic-eight-slips",
+  "chromium": "143.0.7499.0",
+  "playwright": "1.62.1",
+  "profiles": [
+    {
+      "width": 390,
+      "height": 844,
+      "input": "touch",
+      "liftPx": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "minTargetPx": 44,
+      "minLabelGapPx": 9.08,
+      "centerMisses": 0,
+      "extraWidthPx": 0,
+      "outerOverflowPx": 0,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "input": "mouse",
+      "liftPx": [
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56,
+        56
+      ],
+      "minTargetPx": 44,
+      "minLabelGapPx": 3.15,
+      "centerMisses": 0,
+      "extraWidthPx": 0,
+      "outerOverflowPx": 0,
+      "errors": []
+    }
+  ]
+}

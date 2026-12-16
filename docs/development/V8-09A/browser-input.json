@@ -1,0 +1,123 @@
+{
+  "scope": "390×844，寒山第四剑，独立补充诊断。作废场次不计入首轮或二轮的通关和命中数。极速探针未捕获原失败的点击链，不能据此归责应用或确定唯一原因。",
+  "htmlSha256": "5fb39ff0002aea79875fc5829aac45241cc7bae2e4d6ead7efefc0e41675fb3a",
+  "rejected": [
+    {
+      "started": "2026-12-16T04:28:10.666Z",
+      "turn": 2,
+      "error": "page.waitForFunction: Timeout 3000ms exceeded.",
+      "screen": "screens/preflight/phone-turn-2.jpg",
+      "sha256": "ca085dc2a67a9434c4a2ece0e17b8097ab73501041600d33f970a113a0d30460"
+    },
+    {
+      "started": "2026-12-16T04:32:19.288Z",
+      "turn": 4,
+      "error": "No move recorded: {\"turn\":4,\"move\":{\"type\":\"end\"},\"action\":20}",
+      "screen": "screens/preflight/phone-turn-4.jpg",
+      "sha256": "abfe8662c1d1e4454479ce4016ef24d77a56533d7fe0f782171633e585ea971a"
+    }
+  ],
+  "readOnlyCapture": [
+    {
+      "started": "2026-12-16T04:36:46.781Z",
+      "seed": 2750118467,
+      "moves": 31,
+      "earned": {
+        "gear_soul": {
+          "4": 2
+        }
+      },
+      "allTrustedOnEnabledEnd": true,
+      "sequence": "pointerdown touchstart pointerup touchend mousedown mouseup click",
+      "input": [
+        {
+          "turn": 1,
+          "releaseToPressMs": 1310,
+          "downToUpMs": 1,
+          "downToClickMs": 10
+        },
+        {
+          "turn": 2,
+          "releaseToPressMs": 866,
+          "downToUpMs": 1,
+          "downToClickMs": 28
+        },
+        {
+          "turn": 3,
+          "releaseToPressMs": 230,
+          "downToUpMs": 1,
+          "downToClickMs": 9
+        },
+        {
+          "turn": 4,
+          "releaseToPressMs": 122,
+          "downToUpMs": 1,
+          "downToClickMs": 4
+        },
+        {
+          "turn": 5,
+          "releaseToPressMs": 192,
+          "downToUpMs": 1,
+          "downToClickMs": 15
+        }
+      ]
+    },
+    {
+      "started": "2026-12-16T04:37:48.354Z",
+      "seed": 2750118467,
+      "moves": 31,
+      "earned": {
+        "gear_soul": {
+          "4": 2
+        }
+      },
+      "allTrustedOnEnabledEnd": true,
+      "sequence": "pointerdown touchstart pointerup touchend mousedown mouseup click",
+      "input": [
+        {
+          "turn": 1,
+          "releaseToPressMs": 874,
+          "downToUpMs": 2,
+          "downToClickMs": 20
+        },
+        {
+          "turn": 2,
+          "releaseToPressMs": 575,
+          "downToUpMs": 1,
+          "downToClickMs": 33
+        },
+        {
+          "turn": 3,
+          "releaseToPressMs": 1651,
+          "downToUpMs": 0,
+          "downToClickMs": 159
+        },
+        {
+          "turn": 4,
+          "releaseToPressMs": 1044,
+          "downToUpMs": 0,
+          "downToClickMs": 4
+        },
+        {
+          "turn": 5,
+          "releaseToPressMs": 861,
+          "downToUpMs": 6,
+          "downToClickMs": 13
+        }
+      ]
+    }
+  ],
+  "plainHtmlControl": {
+    "scope": "无 React 和游戏脚本的双按钮页，独立于生产流程。数字是观测样本，不是设备失灵率。上划距离 102 像素，末一触点偏移横坐标 1 像素。",
+    "immediate": {
+      "attempts": 50,
+      "noClickIn400ms": 5,
+      "method": "按 22%、48%、76%、100% 发四次移动，不加停顿；紧接 Playwright tap。"
+    },
+    "paced": {
+      "attempts": 12,
+      "noClickIn800ms": 0,
+      "method": "每次移动隔 30ms，末步停 40ms 抬起，450ms 后以同一触点按 40ms。"
+    }
+  }
+}

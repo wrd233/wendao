@@ -1,0 +1,120 @@
+import { COMBAT_FORMS } from '../../engine/combat/combatForm';
+import { daoTier } from '../../engine/daoLadderEngine';
+import { closedDaoTrial, swordTombBoonChoices } from '../../engine/daoExamEngine';
+import { CAMP_CHOICES } from '../../data/swordDeck/routes';
+import {
+  actTomb, campTomb, createBattle, createTomb, createTrial, enterTomb, rewardTomb,
+  stepBattle, type Battle, type BattleAction, type CombatFormId, type TombRun,
+} from '../../engine/swordDeck';
+import type { GameState } from '../../types/game';
+import { boonRelic, exam, openTomb, swordKit, tomb } from './world';
+
+export type Mode = 'trial' | 'exam' | 'tomb';
+export type JourneyStep = BattleAction | { type: 'lane'; index: number } | { type: 'reward'; index: number }
+  | { type: 'camp'; index: number; uid?: number };
+
+export type Plan = {
+  mode: Mode;
+  form: CombatFormId;
+  secondary: CombatFormId;
+  index: number; // trial number, examiner rank or tomb depth
+  from: number;
+  seed: number;
+};
+export type Journey = Plan & {
+  actions: JourneyStep[];
+  formal: boolean;
+  gap: number;
+  battle?: Battle;
+  run?: TombRun;
+};
+
+export interface Profile {
+  serial: number;
+  trials: number[];
+  scrolls: CombatFormId[];
+  visits: number[];
+}
+
+export const currentBattle = (j: Journey) => j.run?.battle ?? j.battle;
+export const finished = (j: Journey) => j.run
+  ? j.run.phase === 'complete' || j.run.phase === 'lost'
+  : j.battle?.result !== 'playing';
+
+export const emptyProfile = (): Profile => ({ serial: 0, trials: [], scrolls: [], visits: [] });
+export const forms = Object.keys(COMBAT_FORMS) as CombatFormId[];
+export function recordOutcome(j: Journey, p: Profile): Profile {
+  if (!finished(j) || currentBattle(j)?.result !== 'won') return p;
+  const append = <T,>(xs: T[], x: T) => xs.includes(x) ? xs : xs.concat(x);
+  if (j.mode === 'trial') return { ...p, trials: append(p.trials, j.index) };
+  if (j.mode === 'exam') return { ...p, visits: append(p.visits, j.index) };
+  return j.index === 15 ? { ...p, scrolls: append(p.scrolls, j.form) } : p;
+}
+
+export function startJourney(s: GameState, p: Profile, plan: Plan): Journey | undefined {
+  const { mode, form, secondary, index, from, seed } = plan;
+  const base = { mode, form, secondary, index, from, seed, actions: [], formal: false, gap: 0 };
+  if (mode === 'trial') {
+    return index > 0 && index <= 5 ? { ...base, battle: createTrial(index) } : undefined;
+  }
+  const rank = daoTier(s, 'gear_soul');
+  const kit = swordKit(s, form, secondary, p.scrolls);
+  if (mode === 'exam' && index >= 1 && index <= 7) {
+    const ticket = closedDaoTrial(s, exam);
+    const formal = ticket?.tier === index;
+    const gap = formal ? ticket.terms.gap : 0;
+    return { ...base, formal, gap, battle: createBattle({
+      ...kit, mode, seed, enemyRank: index, proofGap: formal ? gap : undefined,
+    }) };
+  }
+  if (mode !== 'tomb' || !openTomb(s) || (index !== 6 && index !== 15) || (index === 15 && rank < 5)) return;
+  if (from < 0 || from > 5 || from > s.swordTrials.tombCleared || (index === 15 && from !== 0)) return;
+  const formal = index === 6 && s.swordTrials.tombCleared < 6;
+  // Pending boons may arise legitimately *after* a stage on reload. Before
+  // entering another node they must be resolved against the main world.
+  return { ...base, formal, run: createTomb({
+    ...kit, mode, seed, enemyRank: 1, depth: index, floor: from, proofGap: formal ? 0 : undefined,
+  }) };
+}
+
+export function advance(j: Journey, a: JourneyStep, s: GameState): Journey | undefined {
+  if (finished(j)) return;
+  const run = j.run;
+  const actions = [...j.actions, a];
+  if (a.type === 'lane') {
+    if (!run || run.phase !== 'map') return;
+    if (j.formal && run.floor === s.swordTrials.tombCleared &&
+        (swordTombBoonChoices(s).length || !closedDaoTrial(s, tomb))) return;
+    const prior = run.depth === 6 && run.floor > 0 ? s.swordTrials.tombBoons[run.floor - 1] : undefined;
+    const input = { ...run, options: { ...run.options, boon: prior && boonRelic[prior] } };
+    const next = enterTomb(input, a.index);
+    return next !== input ? { ...j, actions, run: next } : undefined;
+  }
+  if (a.type === 'reward') {
+    if (!run || run.phase !== 'reward') return;
+    const next = rewardTomb(run, a.index);
+    return next !== run ? { ...j, actions, run: next } : undefined;
+  }
+  if (a.type === 'camp') {
+    if (!run || run.phase !== 'camp' || run.campId === undefined) return;
+    const pick = CAMP_CHOICES[run.campId]?.[a.index];
+    if (!pick) return;
+    const next = campTomb(run, pick.kind, a.uid);
+    return next !== run ? { ...j, actions, run: next } : undefined;
+  }
+  if (run) {
+    if (run.phase !== 'battle') return;
+    const next = actTomb(run, a);
+    return next !== run ? { ...j, actions, run: next } : undefined;
+  }
+  if (!j.battle) return;
+  const next = stepBattle(j.battle, a);
+  return next !== j.battle ? { ...j, actions, battle: next } : undefined;
+}
+
+export function settlement(before: Journey, after: Journey) {
+  if (!before.formal || currentBattle(before)?.result !== 'playing' || currentBattle(after)?.result !== 'won') return;
+  if (before.mode === 'exam') return { kind: 'exam' as const, level: before.index, gap: before.gap };
+  if (before.run && after.run && after.run.floor === before.run.floor + 1)
+    return { kind: 'tomb' as const, level: before.run.floor, gap: 0 };
+}

@@ -1,6 +1,6 @@
 import { closedDaoTrial, closedDaoTrialTitle, type ClosedDaoTrial } from '../../engine/daoExamEngine';
 import { BossInsight } from '../layout/RetreatActions';
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { DaoPressureBadge, DUEL_PATTERN_LABEL, DuelStage } from '../combat/DuelStage';
 import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { InkSheet } from '../modals/InkSheet';
@@ -193,7 +193,18 @@ export function StoryDuel({ chapterId, onExit }: { chapterId: StoryChapterId; on
   );
 }
 
+const SwordDeck = lazy(() => import('../swordDeck/SwordDeck'));
+
 export function ClosedDaoDuel({ trial, onExit }: { trial: ClosedDaoTrial; onExit: () => void }) {
+  if (trial.kind === 'tomb' || trial.dao === 'gear_soul') {
+    return <Suspense fallback={<InkSheet id="arena:closed-dao" title="问剑牌局" onClose={onExit}>松风入席……</InkSheet>}>
+      <SwordDeck mode={trial.kind} onExit={onExit} />
+    </Suspense>;
+  }
+  return <OtherDaoDuel trial={trial} onExit={onExit} />;
+}
+
+function OtherDaoDuel({ trial, onExit }: { trial: ClosedDaoTrial; onExit: () => void }) {
   const [encounter] = useState(() => closedDaoTrial(useGameStore.getState(), trial));
   const [started, setStarted] = useState(false);
   const [attempt, setAttempt] = useState(0);
