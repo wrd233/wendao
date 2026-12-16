@@ -1,18 +1,20 @@
 import { SwordChoice } from './useSwordPress';
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { GAUNTLET_BOON_MAP, type GauntletBoonId } from '../../data/arena';
 import { EXAMINERS } from '../../data/swordDeck/examiners';
 import { PUZZLES } from '../../data/swordDeck/puzzles';
 import { RELICS, SCROLLS } from '../../data/swordDeck/relics';
 import { resolveCombatForm, type CombatFormId } from '../../engine/combat/combatForm';
 import { closedDaoTrial, swordTombBoonChoices } from '../../engine/daoExamEngine';
-import { daoTier } from '../../engine/daoLadderEngine';
 import { diagnose } from '../../engine/swordDeck';
+import type { LessonChapter } from '../../engine/swordDeck/tutorial';
 import { useWorldStore } from '../../store/worldStore';
-import { getPowerMode } from '../../utils/powerProfile';
 import { plainText } from '../../data/swordDeck/plainText';
 import { swordForms } from '../../engine/swordDeck/equipment';
+import { InkDialog } from '../modals/InkDialog';
 import { BattleStage } from './BattleStage';
+import { chapterBook, recommendation, revealArts, swordPhase } from './disclosure';
+import { ArtsGlimpse, GateStory, ReplayMenu, SidePaths, SwordGate } from './SwordGate';
 import { Loadout } from './Loadout';
 import { KeywordText } from './KeywordTip';
 import { canStartShallow, completeIntro, dismissIntro, offerIntro } from './entry';
@@ -37,21 +39,8 @@ function name(j: Journey) {
   return (j.index === 6 ? '浅潭' : '深冢') + ' · 第' + numeral(floor) + '关';
 }
 
-function RouteSeal({ deep = false }: { deep?: boolean }) {
-  return <svg className="sd-waymark" viewBox="0 0 50 42" aria-hidden="true" fill="none"
-    stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
-    {deep ? <>
-      <path d="M3 33 13 18l4 5L27 5l11 19 3-5 7 13M10 34l11-15-2 9 7-7 5 7-1-8 12 14" />
-      <path d="m25 10-5 14 7-6 4 4-3-11" strokeWidth=".6" />
-      <circle cx="11" cy="8" r="4" fill="currentColor" stroke="none" />
-    </> : <>
-      <path d="M3 25h12m3 0h7m6 0h15M9 30h19m6 0h6M16 35h17" />
-      <path d="M14 21a11.5 11.5 0 1 1 22 0M6 16l7 1 4-4M34 6l4 1 5-3" />
-    </>}
-  </svg>;
-}
-
-function Audience({ j, back, again, next }: {
+function Audience({ j, back, again, next, story }: {
+  story?: ReactNode;
   j: Journey; back: () => void; again: () => void; next: () => void;
 }) {
   const b = currentBattle(j)!;
@@ -66,6 +55,7 @@ function Audience({ j, back, again, next }: {
       : '只论剑招，不发道证。'}</p>}
     {j.mode === 'tomb' && won && <p>{j.index === 15 ? '得兵形残卷「' + SCROLLS[j.form].name + '」，留在此处，往后仍能用。'
       : j.formal ? '六影皆过，照胆剑诀收入剑意残卷。' : '旧影重逢，不重授残卷。'}</p>}
+    {story}
     <div className="sd-actions">
       <SwordChoice data-sword="back" className="sd-quiet" onClick={back}>回{titles[j.mode]}</SwordChoice>
       {!won && <SwordChoice data-sword="again" className="sd-call" onClick={again}>再试一回</SwordChoice>}
@@ -89,19 +79,24 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
 }) {
   const [mode, setMode] = useState(entry);
   const dialog = useRef<HTMLDialogElement>(null);
-  const [tutorial, setTutorial] = useState(startTutorial);
+  const [tutorial, setTutorial] = useState<LessonChapter | undefined>(startTutorial ? 'read' : undefined);
+  const [drawer, showDrawer] = useState<'replay' | 'more' | 'loadout'>();
+  const [preferShallow, setPreferShallow] = useState(false);
   const [offered, setOffered] = useState(() => !startTutorial && offerIntro());
   const [fromShelf, setFromShelf] = useState(startTutorial);
   const returnFocus = useRef<string | null>(null);
   const [epoch] = useState(() => useWorldStore.getState().saveEpoch);
   const [page] = useState(() => openPage(useWorldStore.getState()));
+  const [book] = useState(() => chapterBook(page.who));
   const [message, notify] = useState(page.note);
   const [profile, setProfile] = useState(page.profile);
   const [pending, setPending] = useState(page.active);
   const [j, setJourney] = useState<Journey>();
   const [opening, setOpening] = useState<number>();
   const [comment, setComment] = useState<string>();
-  const [settling, setSettling] = useState(false);
+  const [animating, setAnimating] = useState(false);
+  const battle = j && currentBattle(j);
+  const settling = animating && battle?.result !== 'playing';
   const [confirm, setConfirm] = useState(false);
   const [form, setForm] = useState<CombatFormId>(() => {
     const s = useWorldStore.getState();
@@ -112,45 +107,32 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
   const [rank, setRank] = useState<number>(() => closedDaoTrial(useWorldStore.getState(), exam)?.tier ?? 1);
   const [abandoned, setAbandoned] = useState(false);
   const world = useWorldStore.getState();
-  const tier = daoTier(world, 'gear_soul');
+  const phase = swordPhase(world);
+  const cleared = world.swordTrials.tombCleared;
+  const main = recommendation(phase, cleared, offered, preferShallow);
   const official = closedDaoTrial(world, exam);
   const owed = mode === 'tomb' ? swordTombBoonChoices(world) : [];
   const lock = useRef<JourneyStep['type'] | undefined>(undefined);
-  type Follow = Extract<JourneyStep, { type: 'end' | 'switch' | 'soul' | 'domain' }>;
-  const afterPlay = useRef<{ turn: number; action: Follow } | undefined>(undefined);
-
   useLayoutEffect(() => {
     const el = dialog.current!;
     el.showModal();
     const primary = el.querySelector<HTMLElement>('[data-sword="tutorial"], [data-sword="resume"]')
-      ?? el.querySelector<HTMLElement>('.sd-invite [data-sword="rehearse"], [data-sword="shallow"]:enabled, [data-sword="study"]');
+      ?? el.querySelector<HTMLElement>('[data-sword-main]:enabled, [data-sword="study"], [data-sword-boon], [data-sword="trial-1"]');
     primary?.focus({ preventScroll: true });
     return () => el.close();
   }, []);
   useLayoutEffect(() => {
-    if (!tutorial && returnFocus.current) {
-      dialog.current?.querySelector<HTMLElement>(returnFocus.current)?.focus();
+    if (!tutorial && !drawer && returnFocus.current) {
+      const el = dialog.current;
+      const target = el?.querySelector<HTMLElement>(returnFocus.current)
+        ?? el?.querySelector<HTMLElement>('[data-sword-main]:enabled, [data-sword="study"], [data-sword="resume"]');
+      target?.focus({ preventScroll: true });
       returnFocus.current = null;
     }
-  }, [tutorial, offered]);
-  // A following release may arrive before React commits the played card.
-  // Keep just one follow-up for this turn: a winning/auto-ending strike
-  // must not also end the *next* turn. Never replay a rejected instruction.
-  useLayoutEffect(() => {
-    lock.current = undefined;
-    const queued = afterPlay.current;
-    afterPlay.current = undefined;
-    if (queued && j && !tutorial) {
-      const b = currentBattle(j);
-      if (b?.result === 'playing' && b.turn === queued.turn) act(queued.action);
-    }
-  }, [j]);
-  useEffect(() => {
-    if (!settling) return;
-    const timer = window.setTimeout(() => setSettling(false),
-      getPowerMode() === 'rich' ? 520 : 0);
-    return () => window.clearTimeout(timer);
-  }, [settling]);
+  }, [tutorial, offered, drawer, mode, main, j, opening]);
+  // Keep exactly one synchronous writer. BattleStage owns the buffered
+  // follow-up gesture; replaying it here as well would advance two turns.
+  useLayoutEffect(() => { lock.current = undefined; }, [j]);
 
   function ready() {
     if (!page.fresh() || !worldReady(epoch)) {
@@ -163,6 +145,10 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
   function begin(index: number, target: Mode = mode) {
     if (!ready()) return;
     const s = useWorldStore.getState();
+    // Only new starts pass through this gate. Older signed journeys are
+    // restored with their original rules, without granting another entry.
+    if (target === 'tomb' && index === 15 && swordPhase(s) !== 3)
+      return notify('先过浅潭六关，剑道五阶再来叩门。');
     const from = target === 'tomb' && index === 6 ? s.swordTrials.tombCleared % 6 : 0;
     const p = { ...profile, serial: (profile.serial + 1) >>> 0 };
     const seed = stamp([page.who.seed, index, from, p.serial, form, secondary].join(':'));
@@ -175,6 +161,9 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
     setOffered(false);
     setMode(target);
     setJourney(journey);
+    // A first clear can open the deep gate. Only remember a *chosen*
+    // return to the shallows, not the required six encounters before it.
+    if (target === 'tomb') setPreferShallow(index === 6 && !journey.formal);
     setProfile(p);
     setPending(undefined);
     setOpening(undefined);
@@ -183,38 +172,31 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
 
   // The exercise never receives a Journey, a real action callback or the
   // page writer. Suspending the stage leaves the live checkpoint untouched.
-  function rehearse() {
+  function rehearse(at: LessonChapter) {
     if (settling || lock.current) return;
-    afterPlay.current = undefined;
+    returnFocus.current = drawer === 'replay' ? '[data-sword="rehearse"]' : '[data-sword-main]:enabled';
     setConfirm(false);
-    setOffered(false);
-    setTutorial(true);
+    showDrawer(undefined);
+    setTutorial(at);
   }
   function leaveTutorial() {
     if (fromShelf) return onExit();
-    returnFocus.current = '[data-sword="rehearse"]';
-    setTutorial(false);
+    setTutorial(undefined);
   }
   function skip() {
     dismissIntro();
-    returnFocus.current = openTomb(world) ? '[data-sword="shallow"]' : '[data-sword="study"]';
     setOffered(false);
+    returnFocus.current ??= '[data-sword-main]:enabled';
   }
   function startShallow() {
+    returnFocus.current = null;
     setFromShelf(false);
-    setTutorial(false);
+    setTutorial(undefined);
     if (!canStartShallow(useWorldStore.getState(), !!(j || pending || page.note))) return;
     begin(6, 'tomb');
   }
   function act(action: JourneyStep): boolean {
-    if (tutorial || settling || !j) return false;
-    if (lock.current) {
-      const turn = currentBattle(j)?.turn;
-      if (lock.current === 'play' && turn !== undefined && !afterPlay.current &&
-          (action.type === 'end' || action.type === 'switch' || action.type === 'soul' || action.type === 'domain'))
-        afterPlay.current = { turn, action };
-      return false;
-    }
+    if (tutorial || drawer || settling || !j || lock.current) return false;
     if (!ready()) return false;
     const next = advance(j, action, useWorldStore.getState());
     if (!next) return false;
@@ -236,7 +218,6 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
     notify(!saved ? '亲证已入主卷，余局未能留笺。请腾出余地再行。'
       : !recorded ? '此剑已落，剑名却未能入卷。请腾出余地。' : undefined);
     if (b && b.result !== 'playing' && currentBattle(j)?.result === 'playing') {
-      setSettling(true);
       if (next.mode === 'exam' && b.result === 'won' && (next.formal || !profile.visits.includes(next.index)))
         setComment(diagnose(b)[0]);
     }
@@ -252,13 +233,34 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
     else setAbandoned(!abandoned);
   }
 
-  function back() { setJourney(undefined); setComment(undefined); setOpening(undefined); }
-  function options() {
-    return <Loadout world={world} tomb={mode === 'tomb'} form={form} secondary={secondary} scrolls={profile.scrolls}
-      onSecond={setSecond} onForm={id => {
-        if (secondary === id) setSecond(form);
-        setForm(id);
-      }} />;
+  function back() {
+    setJourney(undefined);
+    setComment(undefined);
+    setOpening(undefined);
+    returnFocus.current = mode === 'trial' ? '[data-sword="trial-' + (opening ?? j?.index ?? 1) + '"]'
+      : mode === 'exam' ? '[data-sword="fight"]' : '[data-sword-main]:enabled';
+  }
+  function closeDrawer() {
+    returnFocus.current = '[data-sword="' + (drawer === 'replay' ? 'rehearse' : drawer) + '"]';
+    showDrawer(undefined);
+  }
+  function visit(target: Mode) {
+    showDrawer(undefined);
+    setMode(target);
+    returnFocus.current = target === 'trial' ? '[data-sword="trial-1"]' :
+      target === 'exam' ? '[data-sword="fight"]' : '[data-sword="more"]';
+  }
+  function sheets() {
+    if (drawer === 'replay') return <ReplayMenu close={closeDrawer} start={rehearse} />;
+    if (drawer === 'more') return <SidePaths close={closeDrawer} study={() => visit('trial')}
+      duel={() => visit('exam')} scrolls={profile.scrolls} phase={phase} />;
+    if (drawer === 'loadout') return <InkDialog title={phase === 3 ? '行装与兵形' : '此行所携'} onClose={closeDrawer}>
+      <Loadout world={world} phase={phase} tomb={mode === 'tomb'} form={form} secondary={secondary}
+        scrolls={profile.scrolls} onSecond={setSecond} onForm={id => {
+          if (secondary === id) setSecond(form);
+          setForm(id);
+        }} />
+    </InkDialog>;
   }
 
   function menu() {
@@ -285,7 +287,7 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
       <div className="sd-lessons">{PUZZLES.map(p => <SwordChoice key={p.id} data-sword={'trial-' + p.id} onClick={() => setOpening(p.id)}>
         <small>第{numeral(p.id)}试</small><b>{p.name}</b><span>{profile.trials.includes(p.id) ? '已破' : '请剑'}</span>
       </SwordChoice>)}</div>
-      {mode !== entry && <SwordChoice className="sd-quiet sd-return" onClick={() => setMode(entry)}>回{titles[entry]}</SwordChoice>}
+      {mode !== entry && <SwordChoice className="sd-quiet sd-return" onClick={() => visit(entry)}>回{titles[entry]}</SwordChoice>}
     </section>;
     if (mode === 'exam') return <section className="sd-leaf sd-exam">
       <span className="sd-kicker">寒山第{numeral(rank)}剑</span><h2>{EXAMINERS[rank - 1].name}</h2>
@@ -295,53 +297,35 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
       <p><KeywordText text={official?.tier === rank ? '升阶考验：对手半血前后，都要亲手出牌击中一次。' +
         (official.terms.gap ? '半血后还须破定或弹反' + numeral(official.terms.gap) + '次。' : '')
         : official ? '这位只陪练，挑战第' + numeral(official.tier) + '剑才可取升阶道证。' : '这场只切磋，不发道证。满足升阶条件后再来应考。'} /></p>
-      {options()}
       <div className="sd-actions">
-        <SwordChoice className="sd-quiet" data-sword="study" onClick={() => setMode('trial')}>先试残局</SwordChoice>
+        <SwordChoice className="sd-quiet" data-sword="loadout" aria-haspopup="dialog" onClick={() => showDrawer('loadout')}>
+          {phase === 3 ? '调配兵形' : '看行装'}
+        </SwordChoice>
+        <SwordChoice className="sd-quiet" data-sword="study" onClick={() => visit('trial')}>先试残局</SwordChoice>
         <SwordChoice data-sword="fight" className="sd-call" onClick={() => setOpening(rank)}>{official?.tier === rank ? '入场应考' : '请君赐教'}</SwordChoice>
       </div>
+      {mode !== entry && <SwordChoice className="sd-quiet sd-return" onClick={() => visit(entry)}>回{titles[entry]}</SwordChoice>}
     </section>;
     if (owed.length) return boons(owed, borrow);
-    const eligible = openTomb(world);
-    const cleared = world.swordTrials.tombCleared;
-    return <section className="sd-leaf sd-gate" aria-labelledby="sword-title">
-      <div className="sd-gate-story">
-        <span className="sd-kicker">溪上古剑冢</span>
-        <h2 id="sword-title">问剑牌局</h2>
-        <p>以竹简请教守剑人。看招格挡，打空定力，<br />便能打断蓄力，趁机重创对手。</p>
-        <p className="sd-purpose">浅潭取谱助升阶，深冢得残卷、留名《长生录》。</p>
-        {invite && <div className="sd-invite">
-          <SwordChoice data-sword="rehearse" onClick={rehearse}>
-            <b>先打两回合演练</b><span>约 90 秒上手 · 可随时重温</span>
-          </SwordChoice>
-          <SwordChoice data-sword="skip-tutorial" onClick={skip}>我已熟稔，直接入局</SwordChoice>
-        </div>}
-        <div className="sd-routes">
-          <SwordChoice data-sword="shallow" disabled={!eligible} onClick={() => begin(6)}>
-            <RouteSeal /><b>浅潭试剑 · 6 关</b>
-            <span>{cleared === 6 ? '重游练手 · 不重复发剑谱' : cleared ? '从第 ' + (cleared + 1) + ' 关继续 · 收集剑谱' : '稳步升阶 · 适合练手'}</span>
-          </SwordChoice>
-          <SwordChoice data-sword="deep" disabled={!eligible || tier < 5} onClick={() => begin(15)}>
-            <RouteSeal deep /><b>深冢远征 · 15 关</b>
-            <span>{tier < 5 ? '剑道五阶开启 · 搜寻古器' : '集古器配招 · 挑战剑主'}</span>
-          </SwordChoice>
-        </div>
-        {eligible ? <p className="sd-hint">{cleared < 6 ? '浅潭初闯：对手半血前后，各要亲手打中一次。'
-          : '已通浅潭。深冢可收集五种兵形的残卷，已有 ' + profile.scrolls.length + ' 种。'}</p>
-          : <div className="sd-hint"><p>入冢需剑道四阶、化神初期，并给佩戴的本命真身绑上剑格。</p>
-            <SwordChoice className="sd-quiet" data-sword="study" onClick={() => setMode('trial')}>先试五道残局</SwordChoice></div>}
-      </div>
-      {options()}
-    </section>;
+    return <SwordGate key={phase} phase={phase} main={main} cleared={cleared} book={book}
+      form={form} eligible={openTomb(world)} skip={skip}
+      start={() => main === 'rehearse' ? rehearse('read') : begin(main === 'deep' ? 15 : 6)}
+      change={() => {
+        returnFocus.current = '[data-sword-main]:enabled';
+        setPreferShallow(!preferShallow);
+      }}
+      loadout={() => showDrawer('loadout')} more={() => showDrawer('more')} study={() => visit('trial')} />;
   }
 
-  const invite = offered && mode === 'tomb' && !pending && !owed.length;
-  const battling = j && (settling || currentBattle(j)?.result === 'playing');
+  const invite = main === 'rehearse' && mode === 'tomb' && !pending && !owed.length;
+  const battling = battle && (animating || battle.result === 'playing');
   const freeToStart = tutorial && canStartShallow(world, !!(j || pending || page.note))
     && page.fresh() && worldReady(epoch);
 
   function render(): ReactNode {
-    if (tutorial) return <SwordTutorial onExit={leaveTutorial} onComplete={completeIntro}
+    if (tutorial) return <SwordTutorial startAt={tutorial} onExit={leaveTutorial}
+      onSkip={() => { skip(); leaveTutorial(); }}
+      onComplete={() => { completeIntro(); setOffered(false); }}
       returnLabel={fromShelf ? '回到剑阁' : j ? '回到对局' : '回到卷首'}
       onShallow={freeToStart ? startShallow : undefined} />;
     if (opening && mode === 'exam') return <Hanshan rank={opening} proceed={() => begin(opening)} exit={back} />;
@@ -355,11 +339,21 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
       </section>;
     }
     if (!j) return menu();
-    const b = currentBattle(j);
-    if (b && (settling || b.result === 'playing')) return <BattleStage battle={b} title={name(j)} carried={j.run?.relics} onExit={onExit} onAction={act}
-      onTutorial={settling ? undefined : rehearse} />;
+    if (battle && battling) {
+      // A final winning strike is already saved. Hold only its presentation
+      // until this exact beat lands, including fast and motionless modes.
+      const advanced = revealArts(j.formal && j.mode === 'tomb' && settling ? 1 : phase, j);
+      return <>
+        <BattleStage battle={battle} title={name(j)} carried={j.run?.relics} onExit={onExit}
+          onAction={act} advanced={advanced} onBusy={setAnimating}
+          onTutorial={settling ? undefined : () => showDrawer('replay')} />
+        {advanced && phase > 1 && !settling && !drawer && <ArtsGlimpse book={book} battle={battle} />}
+      </>;
+    }
     if (comment) return <Hanshan rank={j.index} comment={comment} proceed={() => setComment(undefined)} exit={onExit} />;
-    if (finished(j)) return <Audience j={j} again={() => { back(); if (mode === 'tomb') begin(j.index); else setOpening(j.index); }}
+    if (finished(j)) return <Audience j={j}
+      story={j.mode === 'tomb' && j.formal && battle?.result === 'won' && <GateStory phase={phase} book={book} />}
+      again={() => { back(); if (mode === 'tomb') begin(j.index); else setOpening(j.index); }}
       back={back} next={() => { back(); setOpening(j.index + 1); }} />;
     if (!j.run) return null;
     if (j.run.phase === 'reward') return <Draft run={j.run} act={act} />;
@@ -376,11 +370,12 @@ export default function SwordDeck({ mode: entry, onExit, startTutorial = false }
     }}>
     <div className="sd-page" data-local-scroll>
       {!tutorial && !battling && <div className="sd-nav">
-        {!j && !opening && !invite && <SwordChoice className="sd-quiet" data-sword="rehearse" onClick={rehearse}>
-          重温演练</SwordChoice>}
+        {!j && !opening && !invite && <SwordChoice className="sd-quiet" data-sword="rehearse" aria-haspopup="dialog"
+          onClick={() => showDrawer('replay')}>重温演练</SwordChoice>}
         <SwordChoice className="sd-leave" data-sword="exit" onClick={onExit}>{j && !finished(j) ? '暂离' : '回阁'}</SwordChoice>
       </div>}
       {render()}
+      {sheets()}
       {!tutorial && message && <button className="sd-notice" role="alert" onClick={() => notify(undefined)}>{message}　知道了</button>}
     </div>
   </dialog>;

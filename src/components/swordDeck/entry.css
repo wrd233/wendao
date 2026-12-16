@@ -1,43 +1,86 @@
-/* Keep the courtyard between invitation and baggage open to the landscape. */
+/* A single invitation on the bank. The gate and the swords in the
+   painting remain visible rather than sitting behind another stack of tiles. */
+[data-sword-surface=tomb] .sd-page:has(> .sd-gate)::before {
+  background:linear-gradient(90deg,#031013f7 0%,#061518de 21%,#07171b8c 38%,#05191d08 73%),
+    linear-gradient(0deg,#041315b8,transparent 55%),url('/art/exploration/tomb.webp') center / cover;
+}
 .sd-gate {
-  display:grid; align-items:center; grid-template-columns:minmax(0,1.16fr) minmax(0,1fr);
-  width:min(86vw,72rem); margin-inline:auto; gap:clamp(2rem,11vw,11rem);
+  width:min(27rem,42vw); margin-inline:clamp(2rem,9vw,10rem) 0;
+  display:flex; flex-direction:column; gap:clamp(1.6rem,6dvh,3.8rem);
 }
-.sd-gate-story { min-width:0; }
-.sd-gate h2 { margin:.55rem 0 .8rem; font-weight:500; letter-spacing:.16em; }
-.sd-gate-story > p { line-height:1.75; }
-.sd-gate-story .sd-purpose { margin:.45rem 0 1.5rem; color:var(--sd-jade); font-size:.94rem; }
-.sd-invite, .sd-routes { display:grid; min-width:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-.sd-invite { margin-bottom:1.2rem; grid-template-columns:minmax(0,1fr) auto; align-items:center; }
-.sd-invite button, .sd-routes button {
-  display:grid; justify-items:center; align-content:center; gap:.24rem;
-  padding:.75rem .5rem; border:1px solid var(--sd-line); border-radius:3px;
-  text-shadow:0 2px 4px #02090b96;
+.sd-gate h2 {
+  margin:.55rem 0 .85rem; font-size:clamp(2.9rem,4.9vw,4.3rem); letter-spacing:.16em;
+  text-shadow:0 2px 20px #071014,0 1px 8px #071014;
 }
-.sd-invite button[data-sword=rehearse] {
-  background:linear-gradient(104deg,#644622eb,#523719e8); border-color:#f5ca81; color:#ffedc6;
-  box-shadow:0 6px 26px #06090880,inset 0 0 0 3px #34220983,inset 0 0 0 4px #ffd49744;
+.sd-frontispiece > p { line-height:1.85; color:#e4e7d9; letter-spacing:.045em; }
+.sd-reveal {
+  color:#e6e8db; line-height:1.85; font-size:1.03rem; margin-top:.8rem;
+  padding-inline-start:1rem; border-inline-start:1px solid #b49d68ba;
+  background:linear-gradient(95deg,#06161a63,transparent);
 }
-.sd-invite [data-sword=skip-tutorial] {
-  border-color:transparent; color:#d3dbd5; font-size:.93rem; text-decoration:underline;
-  text-decoration-color:#d3dbd590; text-underline-offset:.38rem;
+.sd-reveal cite { font-style:normal; color:var(--sd-jade); font-size:.94rem; letter-spacing:.1em; }
+.sd-reveal span { display:block; }
+.sd-reveal [data-sword-story=deep] { color:var(--sd-gold); line-height:1.7; }
+.sd-routes { display:flex; flex-direction:column; align-items:center; gap:.45rem; }
+.sd-gate [data-sword-main] {
+  position:relative; display:grid; width:100%; grid-template-columns:auto minmax(0,1fr) auto;
+  gap:.26rem 1rem; align-items:center; text-align:left;
+  padding:1.15rem 1.3rem; border-radius:3px;
+  color:#ffebbe; text-shadow:0 2px 6px #10100b; border:1px solid #d7af72;
+  background:linear-gradient(103deg,#594023eb,#33251aeb 55%,#221c14db);
+  box-shadow:0 8px 32px #02080980,inset 0 0 0 3px #251b0d85,inset 0 0 0 4px #e9c37b45;
 }
-.sd-routes button {
-  grid-template-columns:auto 1fr;
-  background:linear-gradient(105deg,#0d3235e8,#101f22e8); border-color:#9ddccc8f;
-  min-height:84px;
+@media (hover:hover) {
+  .sd-gate [data-sword-main]:enabled:hover { background:linear-gradient(102deg,#76532c,#452c1e); }
 }
-.sd-routes button[data-sword=deep] {
-  background:linear-gradient(105deg,#182439ea,#141e24f0); border-color:#a4b9dd73;
+.sd-gate [data-sword-main]:disabled { opacity:.84; filter:grayscale(.65); }
+.sd-gate [data-sword-main] b { font-size:1.44rem; font-weight:500; letter-spacing:.07em; }
+.sd-gate [data-sword-main] span { font: .91rem/1.5 var(--font-ui); color:#ecdcc2; }
+.sd-waymark, .sd-routes i { grid-row:1/3; color:#f4d797; }
+.sd-waymark { width:clamp(34px,3.55vw,48px); }
+.sd-routes i { grid-column:3; font:normal 2rem/1 var(--font-display); }
+.sd-routes > button:not([data-sword-main]), .sd-sidepaths button, .sd-hint button {
+  color:#c3e3d9; padding:.45rem .7rem; font-size:.97rem;
 }
-.sd-invite b, .sd-routes b { font-size:1.15rem; font-weight:550; letter-spacing:.06em; }
-.sd-invite span, .sd-routes span { font: .86rem/1.5 var(--font-ui); }
-.sd-invite span { color:#ffe5b9; }
-.sd-routes span { color:#c0d8ce; }
-.sd-waymark { color:var(--sd-jade); width:clamp(30px,3.1vw,46px); grid-row:1/3; align-self:center; }
-.sd-routes [data-sword=deep] .sd-waymark { color:#b1caef; }
-.sd-gate .sd-hint, .sd-hint p { line-height:1.7; color:#d4d6ca; font-size:.9rem; margin-top:.78rem; }
-.sd-desk .sd-routes button:disabled { color:#cdcbbf; opacity:.84; border-color:#c2cfc364; }
+.sd-routes > button:not([data-sword-main]), .sd-hint button {
+  text-decoration:underline; text-decoration-color:#95bdb285; text-underline-offset:.39rem;
+}
+.sd-sidepaths {
+  width:100%; display:flex; justify-content:center; align-items:center;
+  border-top:1px solid #b9d3cc3b; padding-top:.4rem; gap:.65rem;
+}
+.sd-sidepaths button { padding-inline:.4rem; }
+.sd-sidepaths button+button { border-inline-start:1px solid #bac6b448; padding-inline-start:1.05rem; }
+.sd-gate .sd-hint, .sd-hint p {
+  line-height:1.7; font-size:.94rem; text-align:center; color:#d4d9cf;
+}
+.sd-gate .sd-hint { margin-block:.4rem; }
+/* These drawers sit above another native dialog. The shell's ordinary
+   page wash is behind the whole desk, so shade this layer directly. */
+.sd-desk .sd-page > .ink-dialog::backdrop {
+  background:radial-gradient(ellipse at 50% 42%,#06151aa3,#020a10db);
+  backdrop-filter:none;
+}
+.sd-pages { padding:.45rem 1.25rem 1.25rem; }
+.sd-pages button {
+  display:flex; align-items:center; justify-content:space-between; width:100%; min-height:60px;
+  font:.98rem/1.55 var(--font-display); padding:.75rem .5rem; gap:.65rem; text-align:left;
+  border-bottom:1px solid #b4a58044; cursor:pointer; touch-action:manipulation;
+}
+@media (hover:hover) {
+  .sd-pages button:hover { background:#a99b6433; }
+}
+@media (hover:none) {
+  /* A touch on "跳过" can leave :hover on the newly exposed link below it. */
+  .sd-gate .sd-routes button:enabled:hover:not([data-sword-main]) {
+    color:#c3e3d9; background-color:transparent; border-color:#bac6b448;
+  }
+}
+.sd-pages b { color:var(--sd-gold); font-weight:500; }
+.sd-pages span { color:#bfd3c8; font-size:.9rem; }
+.sd-remnants { padding:.85rem .5rem; }
+.sd-remnants h3 { color:var(--sd-jade); font:1rem/1.6 var(--font-display); }
+.sd-remnants p { color:#d5dacb; font-size:.92rem; margin:.6rem 0; }
 .sd-set {
   min-width:0; margin:1rem 0 .5rem; padding:.95rem 1.05rem .55rem;
   border-block:1px solid var(--sd-line);
@@ -71,43 +114,52 @@
 .sd-set .sd-kit { padding:.45rem .6rem; }
 .sd-set summary { line-height:1.6; min-height:44px; padding-block:.65rem; }
 .sd-set details { scroll-margin-bottom:calc(.55rem + env(safe-area-inset-bottom)); }
-.sd-set button[data-sword-keyword] { min-height:44px; min-width:44px; }
-/* Expanding details must not move the fold control underneath the cursor. */
-@media (min-width:841px) {
-  .sd-gate {
-    margin-block:0; align-items:start;
-    padding-block:calc(clamp(5rem,50dvh - 14rem,21rem) + env(safe-area-inset-top)) 1rem;
-  }
-  .sd-gate .sd-set { margin-top:clamp(1rem,5dvh,3rem); }
+:is(.sd-set,.sd-leaf) button.wj-keyword[data-sword-keyword] { min-height:44px; min-width:44px; }
+
+.sd-set .sd-forms button {
+  cursor:pointer; min-height:44px; font:1rem var(--font-display); color:#bcd0c8; touch-action:manipulation;
 }
-@media (max-width:1160px) {
-  .sd-gate { gap:5vw; width:92vw; }
-  .sd-invite b, .sd-routes b { font-size:1.05rem; }
-  .sd-routes button { grid-template-columns:1fr; }
-  .sd-waymark { width:32px; }
+.sd-set .sd-forms button[aria-pressed=true] { color:var(--sd-gold); border-color:#c6a972c9; }
+.ink-dialog .sd-set { margin:0; border:0; padding:1.2rem; }
+@media (max-width:1000px) {
+  .sd-gate { width:min(26rem,52vw); margin-inline-start:6vw; }
+  .sd-routes { gap:.3rem; }
 }
-@media (max-width:840px) {
-  .sd-gate {
-    grid-template-columns:minmax(0,1fr); gap:.85rem; width:min(32rem,91vw);
-    padding-block:calc(4.25rem + env(safe-area-inset-top)) calc(.9rem + env(safe-area-inset-bottom));
+@media (max-width:750px) {
+  [data-sword-surface=tomb] .sd-page:has(> .sd-gate)::before {
+    background:linear-gradient(0deg,#020d11fa 2%,#071b1fe3 24%,#0a202417 49%,#0e1d2263 59%,#071719dc 82%,#041517c2 100%),
+      url('/art/exploration/tomb-p.webp') center / cover;
   }
-  .sd-gate h2 { font-size:2.45rem; margin:.25rem 0 .5rem; }
-  .sd-gate-story > p { line-height:1.55; }
-  .sd-gate-story .sd-purpose { font-size:.9rem; margin-bottom:1rem; }
-  .sd-invite { gap:.35rem; margin-bottom:.8rem; }
-  .sd-invite [data-sword=skip-tutorial] { padding-inline:.2rem; font-size:.86rem; }
-  .sd-invite button, .sd-routes button { padding:.55rem .2rem; gap:.12rem; }
-  .sd-invite span, .sd-routes span { font-size:.79rem; }
-  .sd-gate .sd-hint { font-size:.86rem; }
-  .sd-set { margin:0; padding:.7rem .7rem .32rem; }
-  .sd-exam .sd-set { margin-top:.8rem; }
-  .sd-set :is(p,label), .sd-kit-title span { font-size:.88rem; }
+  .sd-gate {
+    width:min(27rem,89vw); margin-inline:auto; flex:1; justify-content:space-between;
+    gap:1.2rem; padding-block:calc(clamp(4.8rem,11dvh,8rem) + env(safe-area-inset-top))
+      calc(clamp(1.1rem,4.5dvh,4rem) + env(safe-area-inset-bottom));
+  }
+  .sd-gate h2 { font-size:2.74rem; margin:.2rem 0 .45rem; }
+  .sd-gate .sd-reveal { margin-top:.4rem; font-size:.96rem; line-height:1.63; }
+  .sd-frontispiece > p { font-size:.99rem; line-height:1.66; }
+  .sd-gate [data-sword-main] { gap:.2rem .7rem; padding:.95rem .9rem; }
+  .sd-gate [data-sword-main] b { font-size:1.23rem; }
+  .sd-gate [data-sword-main] span, .sd-gate .sd-hint, .sd-hint p { font-size:.86rem; }
+  .sd-sidepaths { gap:.4rem; }
+  .sd-sidepaths button { font-size:.92rem; }
+  .sd-sidepaths button+button { padding-inline-start:.8rem; }
+  .sd-pages { padding-inline:.85rem; }
+  .sd-pages button { padding-inline:.3rem; }
+  .ink-dialog .sd-set { padding:.85rem; }
+  .sd-set :is(p,label), .sd-kit-title span { font-size:.9rem; }
   .sd-forms { margin:.55rem 0 .4rem; }
-  .sd-impressions p { font-size:.84rem; }
+  .sd-impressions p { font-size:.86rem; }
+}
+@media (max-height:660px) and (max-width:750px) {
+  .sd-gate { gap:.8rem; padding-block:calc(4.4rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-bottom)); }
+  .sd-gate h2 { font-size:2.1rem; }
+  .sd-gate .sd-reveal { background:linear-gradient(105deg,#031318c2,#06161a33); }
 }
 @media (max-width:355px) {
-  .sd-invite { grid-template-columns:1fr; }
-  .sd-gate-story br { display:none; }
-  .sd-routes b { font-size:.95rem; }
-  .sd-set { padding-inline:.55rem; }
+  .sd-gate [data-sword-main] { gap:.12rem .55rem; padding:.85rem .65rem; }
+  .sd-gate [data-sword-main] b { font-size:1.13rem; }
+  .sd-gate [data-sword-main] span { font-size:.81rem; }
+  .sd-sidepaths button { padding-inline:.2rem; font-size:.87rem; }
+  .sd-pages button { flex-wrap:wrap; }
 }

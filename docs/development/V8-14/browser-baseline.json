@@ -1,0 +1,416 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "415685c83f99e2a7f748a5a6ed5e32e05f970fa442a8cc25475bc59340f7b9e6",
+  "assets": "68323edb39b5397fcca84ca80b9ebec096b9905f0705ce2c1125a67519554af4",
+  "bundles": [
+    "SwordDeck-fK-dg1Dj.css",
+    "SwordDeck-iMMCMR3Y.js"
+  ],
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "0af00173a7929508481b5dda9fced902d6d131b3a964530ddd98d0a4fda9a870",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "baseline-hand",
+          "hand": [
+            {
+              "id": "cloudSplit",
+              "uid": 12,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "strike",
+              "uid": 1,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "sunder",
+              "uid": 4,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "sunder",
+              "uid": 5,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "wind",
+              "uid": 7,
+              "upgraded": false,
+              "warmth": 0
+            }
+          ],
+          "enemy": {
+            "rank": 2,
+            "form": "heavy_melee",
+            "name": "剑门·石阶",
+            "hp": 60,
+            "maxHp": 60,
+            "block": 0,
+            "poise": 20,
+            "basePoise": 20,
+            "maxPoise": 20,
+            "open": false,
+            "fortified": false,
+            "fortitude": 0,
+            "intent": {
+              "kind": "charge",
+              "name": "山倾",
+              "damage": 28,
+              "block": 0,
+              "description": "一击如山，趁蓄力断其势。锁魂先手。"
+            },
+            "shock": 0,
+            "poison": 0,
+            "pressure": 0,
+            "lamps": 0,
+            "healed": false
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-door.jpg",
+          "sha256": "e7e74b5e0e46fd73f4f3d7604749bfa1e8046462cdeaa545266aff2a4ab90acd",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44
+        },
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "fc8263b9ee6180d2a9a41ae90fb09bccae9f73696db85f48c679e3511432d4b5",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44
+        },
+        {
+          "name": "desktop-battle.jpg",
+          "sha256": "6fd3d65ad5e1790c55dab1a054dbfee9e421dd5ba400a69d8bd4b1152c88dbab",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-preview.jpg",
+          "sha256": "1e202dd767dcecadcc9e81dae8cb3388db9623cb447b939d76dc88d521302c66",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        }
+      ],
+      "gestures": 9
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "128139a8dc91deb1ef39b2a9f8b76d55b22efef936365bfac4582f65a353d982",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "baseline-hand",
+          "hand": [
+            {
+              "id": "cloudSplit",
+              "uid": 12,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "strike",
+              "uid": 1,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "sunder",
+              "uid": 4,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "sunder",
+              "uid": 5,
+              "upgraded": false,
+              "warmth": 0
+            },
+            {
+              "id": "wind",
+              "uid": 7,
+              "upgraded": false,
+              "warmth": 0
+            }
+          ],
+          "enemy": {
+            "rank": 2,
+            "form": "heavy_melee",
+            "name": "剑门·石阶",
+            "hp": 60,
+            "maxHp": 60,
+            "block": 0,
+            "poise": 20,
+            "basePoise": 20,
+            "maxPoise": 20,
+            "open": false,
+            "fortified": false,
+            "fortitude": 0,
+            "intent": {
+              "kind": "charge",
+              "name": "山倾",
+              "damage": 28,
+              "block": 0,
+              "description": "一击如山，趁蓄力断其势。锁魂先手。"
+            },
+            "shock": 0,
+            "poison": 0,
+            "pressure": 0,
+            "lamps": 0,
+            "healed": false
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-door.jpg",
+          "sha256": "69b025044689c985b71f685a8ff8165e3277f2ad8d7b211f3f8d7cefeb25ce6b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44
+        },
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "579c9f1f7996dda6a91ddce84494058e868e809ab8ccdfd3b5ec6ef60bf8694b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-battle.jpg",
+          "sha256": "764ff24c9353cef8deffe42a3c2e9286a15f39d4ced95b7fff789dd7076eeb63",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-preview.jpg",
+          "sha256": "f0b5beab39ac074da713264d2341b4514a7fbba81af430d84295b9161ffb9e74",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        }
+      ],
+      "gestures": 11
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

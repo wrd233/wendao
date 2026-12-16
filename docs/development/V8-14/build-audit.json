@@ -1,0 +1,155 @@
+{
+  "pinnedBase": "ca59c5ebdbf51c250d07572d20b1ef82446f04e3",
+  "node": "v24.24.0",
+  "base": {
+    "htmlSha256": "415685c83f99e2a7f748a5a6ed5e32e05f970fa442a8cc25475bc59340f7b9e6",
+    "distManifestSha256": "e22156738e785ef8e40539c376a4cf88b143e64846583ff508feb948ba6db3fb",
+    "distFiles": 224,
+    "initial": {
+      "js": {
+        "raw": 984180,
+        "gzip": 350880
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6193,
+      "htmlGzip": 2590,
+      "files": [
+        {
+          "file": "assets/index-oKcBcGaM.js",
+          "raw": 2191,
+          "gzip": 1235
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-DiTzgmjv.js",
+          "raw": 142903,
+          "gzip": 49829
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-BfFtcXL2.js",
+          "raw": 235012,
+          "gzip": 87366
+        },
+        {
+          "file": "assets/world-rules-C91NBzW_.js",
+          "raw": 376376,
+          "gzip": 141363
+        }
+      ]
+    },
+    "eagerSword": [],
+    "lazySword": [
+      "assets/gearMechanisms-DYHlqEuA.js",
+      "assets/SwordDeck-iMMCMR3Y.js",
+      "assets/equipment-Dj8WaPG7.js",
+      "assets/keepsake-BT819Z-l.js",
+      "assets/TowerForms-CekpBDiC.js",
+      "assets/refiningEmber-BiMyycfT.js"
+    ],
+    "eagerSwordArtsSheet": false,
+    "largestJs": {
+      "file": "assets/world-rules-C91NBzW_.js",
+      "raw": 376376
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "8f2f6d81375d2389df6ae97180344df6aea9b6153f8c1185049b748d47ed51bf",
+    "distManifestSha256": "e1067965e157868c6b0de7bac76d49850910933d28a55dcb7a0316956b274fd2",
+    "distFiles": 224,
+    "initial": {
+      "js": {
+        "raw": 984180,
+        "gzip": 350882
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6193,
+      "htmlGzip": 2586,
+      "files": [
+        {
+          "file": "assets/index-DNeXyq7D.js",
+          "raw": 2191,
+          "gzip": 1235
+        },
+        {
+          "file": "assets/mount-7I878Pea.js",
+          "raw": 142903,
+          "gzip": 49831
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-BfFtcXL2.js",
+          "raw": 235012,
+          "gzip": 87366
+        },
+        {
+          "file": "assets/world-rules-C91NBzW_.js",
+          "raw": 376376,
+          "gzip": 141363
+        }
+      ]
+    },
+    "eagerSword": [],
+    "lazySword": [
+      "assets/gearMechanisms-UsGqfjjr.js",
+      "assets/SwordDeck-C6yVzsE3.js",
+      "assets/equipment-Dj8WaPG7.js",
+      "assets/keepsake-Q6RCNYwu.js",
+      "assets/TowerForms-DkwbS9oP.js",
+      "assets/refiningEmber-CLiwK5PT.js"
+    ],
+    "eagerSwordArtsSheet": false,
+    "largestJs": {
+      "file": "assets/world-rules-C91NBzW_.js",
+      "raw": 376376
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "jsGzip": 2,
+    "cssGzip": 0,
+    "htmlRaw": 0,
+    "htmlGzip": -4,
+    "totalGzip": -2
+  },
+  "newEagerSword": [],
+  "passed": true
+}

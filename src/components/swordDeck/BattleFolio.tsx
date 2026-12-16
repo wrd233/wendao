@@ -32,12 +32,21 @@ export function intentForce({ intent: { kind, damage, block } }: Battle['enemy']
   return name + ' ' + damage + ' 伤' + (block ? ' 加盾' + block : '');
 }
 
+function proofHint({ proof }: Battle) {
+  if (!proof) return null;
+  if (proof.phase === 1) return proof.hit ? '这一剑已算数，接着把对手气血压到一半。' : '对手气血过半前，须亲自出招击中一次。';
+  const rest = proof.gap - proof.count;
+  if (!proof.hit) return '还须亲手再击中一次' + (rest > 0 ? '，并破定或弹反 ' + rest + ' 次。' : '。');
+  return rest > 0 ? '还需亲自破定或弹反 ' + rest + ' 次。' : '亲手打出最后一剑即可过关。';
+}
+
 function IntentLore({ battle: b }: { battle: Battle }) {
   const { enemy, elite, mode } = b;
   const { intent } = enemy;
   const guard = projectGuard(b);
   return <>
     <p className="wj-leaf-title">{enemy.name} · {intent.name}　{intentForce(enemy)}</p>
+    {b.proof && <p>{proofHint(b)}</p>}
     <p><KeywordText text={intent.kind === 'charge' && !intent.damage ? '对手的蓄力已被打断，本合可以放心追击。' : intent.description} /></p>
     {intent.kind === 'disrupt' && <p>这次穿盾攻击，2 点护盾才能挡 1 伤。</p>}
     {!!guard.incoming && <p>现在收剑，护盾能挡 {guard.blocked} 伤，来袭会扣 {guard.damageTaken} 气血。
@@ -118,24 +127,26 @@ function CardLore({ battle: b, choice: { art, card } }: { battle: Battle; choice
   </>;
 }
 
-function FormLore({ battle: b }: { battle: Battle }) {
+function FormLore({ battle: b, advanced }: { battle: Battle; advanced: boolean }) {
   return <>
     <p className="wj-leaf-title">剑道 {b.playerRank} 阶 · {COMBAT_FORMS[b.form].name}</p>
     <p>牌顶是消耗的<KeywordTip term="剑气" />。轻点看效果，再点出招；上滑直接出招。收剑后轮到对手。</p>
+    {b.mode === 'trial' && <p>{b.trial === 5 && b.turn === 1 ? '这一试先稳住气血，下一合取胜。' : '这一试须在本合收剑前取胜。'}</p>}
+    {b.proof && <p>{proofHint(b)}</p>}
     <p>左下显示剩余剑气和本合基础值，回气或积蓄后可超过基础值。</p>
     <p>本合已出 {b.plays} 张，出满 {playLimit(b)} 张自动收剑。{playLimit(b) > 10 && '超过 10 张，自己受伤，对手加盾。'}</p>
-    {b.playerRank >= 3 && <p>攻守相接、破定或换兵器会增加<KeywordTip term="剑势" />。攒满 5 点，下一张绝招省 1 剑气，还会追加一击。只守不攻会减 2 点。</p>}
-    {b.secondary && <p>每合只可换兵器一次。换成{COMBAT_FORMS[b.secondary].name}：<KeywordText text={SWITCH_ART[b.secondary]} />。</p>}
-    {b.soulReady && <p>器魂出击：原伤 7，削定 5，不算亲自命中。</p>}
-    {b.domainReady && <p>补满剑势：回 1 剑气，再抽 1 张。本战只可用一次。</p>}
+    {b.playerRank >= 3 && <p>攻守相接、破定{advanced && b.secondary ? '或换兵器' : ''}会增加<KeywordTip term="剑势" />。攒满 5 点，下一张绝招省 1 剑气，还会追加一击。只守不攻会减 2 点。</p>}
+    {advanced && b.secondary && <p>每合只可换兵器一次。换成{COMBAT_FORMS[b.secondary].name}：<KeywordText text={SWITCH_ART[b.secondary]} />。</p>}
+    {advanced && b.soulReady && <p>器魂出击：原伤 7，削定 5，不算亲自命中。</p>}
+    {advanced && b.domainReady && <p>补满剑势：回 1 剑气，再抽 1 张。本战只可用一次。</p>}
     {b.focused && <p>正在<KeywordTip term="蓄势" />，下一剑伤害多五成。</p>}
     {(!!b.parry || !!b.stars) && <p>当前<KeywordTip term="悬星" /> {b.stars} 颗，收剑时最多可借对手 {b.parry} 点力反击。仍需护盾挡剑。</p>}
     <p>孤勇 · 气血不超过三成时，每合第一剑多削 4 定力。</p>
   </>;
 }
 
-export function BattleFolio({ leaf, battle: b, choice, carried, legal, onClose, onAction }: {
-  leaf: Leaf; battle: Battle; choice?: CardChoice; carried?: string[]; legal: BattleAction[]; onClose: () => void; onAction: (action: BattleAction) => void;
+export function BattleFolio({ leaf, battle: b, choice, carried, legal, onClose, onAction, advanced }: {
+  advanced: boolean; leaf: Leaf; battle: Battle; choice?: CardChoice; carried?: string[]; legal: BattleAction[]; onClose: () => void; onAction: (action: BattleAction) => void;
 }) {
   return <InkSheet id="gear:sword-deck-lore" title={TITLE[leaf]} eyebrow={'问剑 · 第 ' + b.turn + ' 合'} onClose={onClose}>
     <div className="wj-folio">
@@ -154,7 +165,7 @@ export function BattleFolio({ leaf, battle: b, choice, carried, legal, onClose, 
           </SwordChoice>;
         })}
       </>}
-      {leaf === 'form' && <FormLore battle={b} />}
+      {leaf === 'form' && <FormLore battle={b} advanced={advanced} />}
     </div>
   </InkSheet>;
 }
