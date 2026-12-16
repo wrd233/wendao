@@ -1,0 +1,2408 @@
+{
+ "base": "be7ec28ecd6d4af41834b94d16bc4d2108df1c59",
+ "baseline": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T04:18:20.756Z",
+  "finished": "2026-12-16T04:19:03.110Z",
+  "manifest": "11d0e2cdf6c4fbcb2b103cf5243adfcef49178e8a7609608580753f353a3a95f",
+  "files": 197,
+  "issues": 47,
+  "errors": 0,
+  "warnings": 0,
+  "paths": [
+   {
+    "name": "desktop-legacy",
+    "steps": 15,
+    "centers": 15,
+    "scoped": 11,
+    "min": 38,
+    "checks": 6,
+    "shots": 6
+   },
+   {
+    "name": "desktop-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 36,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "desktop-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "desktop-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 38.39,
+    "checks": 4,
+    "shots": 1
+   },
+   {
+    "name": "phone-legacy",
+    "steps": 15,
+    "centers": 15,
+    "scoped": 11,
+    "min": 38,
+    "checks": 6,
+    "shots": 6
+   },
+   {
+    "name": "phone-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 36,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "phone-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "phone-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 38.39,
+    "checks": 4,
+    "shots": 1
+   }
+  ],
+  "captures": {
+   "desktop-legacy-laws.jpg": "47e747a2f1ddd62709918f063d2e6cdd722496210b4527bd3740af04e16ed304",
+   "desktop-legacy-path.jpg": "56a1454aff96d0890623562b9293f607fd6c9cd5c02837d28c248fe8c70113f1",
+   "desktop-legacy-sword.jpg": "1fc6387855c117e7815af5e34b1e862bc72df87b5e060c97b6dc12ec6806a0fd",
+   "phone-legacy-laws.jpg": "0b9fb2d5c1c16219bb180adc0bf636668aff86b5660a2e6e3e361f89cb9a8228",
+   "phone-legacy-path.jpg": "48d8e9d3e7e371b855bbfe14a47b31f318627357a6abf211b43ce5d2d6a399d6",
+   "phone-legacy-sword.jpg": "268485bd0866e80c8f6bb1199cf07ab53174517364c376ab5a6f95f5b1bb7b6d"
+  }
+ },
+ "before": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T10:39:12.591Z",
+  "finished": "2026-12-16T10:41:08.560Z",
+  "manifest": "37fdc31b40413d4853ab79bacbab58392e94f6dd972dc90691d8df2c77014036",
+  "files": 203,
+  "issues": 12,
+  "errors": 0,
+  "warnings": 0,
+  "findings": [
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-sword.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-sword-after.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-hybrid.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-chart",
+    "旋盘未就位",
+    ".star-wheel"
+   ],
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-gesture-star-wheel.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-constellations.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-chart",
+    "溢出",
+    [
+     "phone-chart-constellation-lit.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ],
+   [
+    "phone-laws",
+    "旋盘未就位",
+    ".law-sky"
+   ],
+   [
+    "phone-laws",
+    "溢出",
+    [
+     "phone-laws-wall_word-reading.jpg",
+     [
+      0,
+      0,
+      76
+     ]
+    ]
+   ],
+   [
+    "phone-laws",
+    "溢出",
+    [
+     "phone-laws-life_guard-woven.jpg",
+     [
+      0,
+      0,
+      76
+     ]
+    ]
+   ],
+   [
+    "phone-laws",
+    "溢出",
+    [
+     "phone-laws-restored.jpg",
+     [
+      0,
+      0,
+      76
+     ]
+    ]
+   ],
+   [
+    "phone-guides",
+    "溢出",
+    [
+     "phone-guides-constellation-guide.jpg",
+     [
+      0,
+      0,
+      16
+     ]
+    ]
+   ]
+  ],
+  "paths": [
+   {
+    "name": "desktop-journey",
+    "steps": 135,
+    "centers": 135,
+    "scoped": 124,
+    "min": 44,
+    "checks": 33,
+    "shots": 25,
+    "acts": [
+     [
+      "well",
+      0,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      1,
+      false,
+      12
+     ],
+     [
+      "river",
+      0,
+      false,
+      12
+     ],
+     [
+      "well",
+      0,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      1,
+      true,
+      0
+     ],
+     [
+      "river",
+      0,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 27,
+       "evidence": "新添了1畦药草。",
+       "heat": [
+        3,
+        6
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 27,
+       "evidence": "炉火又走过几息。",
+       "heat": [
+        14,
+        17
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 122,
+       "evidence": "自立断起，天地已过十二息。",
+       "heat": [
+        26,
+        39
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "name": "phone-journey",
+    "steps": 135,
+    "centers": 135,
+    "scoped": 124,
+    "min": 44,
+    "checks": 33,
+    "shots": 25,
+    "acts": [
+     [
+      "well",
+      1,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      0,
+      false,
+      12
+     ],
+     [
+      "river",
+      1,
+      false,
+      12
+     ],
+     [
+      "well",
+      1,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      0,
+      true,
+      0
+     ],
+     [
+      "river",
+      1,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 26,
+       "evidence": "新添了1畦药草。",
+       "heat": [
+        3,
+        6
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 28,
+       "evidence": "炉火又走过几息。",
+       "heat": [
+        15,
+        18
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 122,
+       "evidence": "自立断起，天地已过十二息。",
+       "heat": [
+        28,
+        41
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "name": "desktop-chart",
+    "steps": 70,
+    "centers": 70,
+    "scoped": 64,
+    "min": 44,
+    "checks": 29,
+    "shots": 11,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 91
+     },
+     {
+      "selector": ".star-wheel",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-star][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "star-wheel",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "star-wheel",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     }
+    ]
+   },
+   {
+    "name": "phone-chart",
+    "steps": 72,
+    "centers": 72,
+    "scoped": 66,
+    "min": 44,
+    "checks": 28,
+    "shots": 12,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     },
+     {
+      "selector": ".star-wheel",
+      "deg": -30,
+      "ok": false,
+      "selected": "[data-star][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "constellation-node",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "constellation-node",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "constellation-node",
+        "true"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "star-wheel",
+        "-"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "star-wheel",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "star-wheel",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     }
+    ]
+   },
+   {
+    "name": "desktop-laws",
+    "steps": 57,
+    "centers": 57,
+    "scoped": 53,
+    "min": 44,
+    "checks": 55,
+    "shots": 13,
+    "turns": [
+     {
+      "selector": ".law-sky",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-law][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "law-rotor",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "law-sky",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "law-sky",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "law-sky",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 90
+     }
+    ]
+   },
+   {
+    "name": "phone-laws",
+    "steps": 58,
+    "centers": 58,
+    "scoped": 54,
+    "min": 44,
+    "checks": 54,
+    "shots": 14,
+    "turns": [
+     {
+      "selector": ".law-sky",
+      "deg": -30,
+      "ok": false,
+      "selected": "[data-law][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "law-star",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "law-star",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "law-star",
+        "true"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "law-sky",
+        "-"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "law-sky",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "law-sky",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 91
+     }
+    ]
+   },
+   {
+    "name": "desktop-veiled",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 4,
+    "shots": 2
+   },
+   {
+    "name": "desktop-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 44,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "phone-veiled",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 4,
+    "shots": 2
+   },
+   {
+    "name": "phone-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 44,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "desktop-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "desktop-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 4,
+    "shots": 1
+   },
+   {
+    "name": "phone-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "phone-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 4,
+    "shots": 1
+   }
+  ],
+  "captures": {
+   "desktop-chart-constellations.jpg": "947a77f1a1a61af3ffc2c1a372b0f48e49edcad5304e12d8e6a77f829e53f6f6",
+   "desktop-chart-cores.jpg": "2d279eb87cad59b8f2fd10753c9e3920066283879e49a77e3822cdccf5e7db58",
+   "desktop-chart-hybrid.jpg": "a68f031f132d28f10a0de5cc3b75036e0977e2c7634972de1c334c894b2659ee",
+   "desktop-chart-path.jpg": "017781e2c2d6de2d3760571bed8a8aff804adf427c77370e0a77b297a28b7076",
+   "desktop-chart-sword-after.jpg": "c4f59f54114876cc86c02b674e4ba831103f87c8dd125238508d198f34c8cd05",
+   "desktop-journey-answered.jpg": "1d3229ec1349ca5ec27d788991a96d499564540d7a9c9c034d17b6cdf4532a56",
+   "desktop-journey-choose-well.jpg": "fe80179400192e027f19a9081a1cdbdb70af6439b3789ad20f54434b9ff911f3",
+   "desktop-journey-ending-well.jpg": "cb6db34ab73861a44949311d9de833b90ef852421b406e6c187d339f1aef70f0",
+   "desktop-journey-journal-echo.jpg": "fc1ffdd1fb874b9f2e2769f91c175d568e32b6dd64b9ee7449ccf6cce1ce9f28",
+   "desktop-journey-law-echo.jpg": "d353defd77a628fa2fd913d68d796155328bf2eefaa5497fa1e3f3825aef3d90",
+   "desktop-journey-pending.jpg": "2ea584741e5336cc0c4e038fa630b13771f1e383ba81e36f5fda5c89db9c258b",
+   "desktop-journey-play-ferry-4.jpg": "6912a9efc9b015e23ec2a04093cb924f868ba43eb8aef4b2dc32fabb0aa006eb",
+   "desktop-journey-play-river-6.jpg": "7cad9feb167736935aa22eb5b50fe34d179e5f414cf8dc8c33248c11e7381590",
+   "desktop-journey-play-well-5.jpg": "7b9277e37e22af7b0b9a1707f4ac4796b2c1d510e3b26586d1edbb43b190755d",
+   "desktop-journey-refuted.jpg": "bb942efe8c40b486059c1bbbcacf21da3fa7a929768bc5c5ac832f75b85eeccf",
+   "desktop-journey-sign.jpg": "560eac238574d37ea3789a62b38af3a9ff9f11dc28af007f2644eb7251b4117b",
+   "desktop-journey-sky.jpg": "e230133ca71473bbdb9295ffcf1a18846575caefcc78965aa60944761ff3f0b7",
+   "desktop-laws-exchange.jpg": "fc62739530144abfff3d1df076f9292f685ed54abf5865abb344d250a8f89747",
+   "desktop-laws-sky.jpg": "b65ce91635e6826ab0d30b283b9b80b3766df6e2dd2aa5b8b7afbb43c92239db",
+   "desktop-laws-sumeru_wheel-detail.jpg": "0efbf0f9ff49bf65929e9e0017176127510a000d2e676a81ecce24b189249b56",
+   "desktop-laws-wall_word-reading.jpg": "6e0416a044f20a4ae2a978226230a5e0140ed0c3605a6cd430f4a3979e0968e6",
+   "phone-chart-constellations.jpg": "219551c9c264a37b01e04da25fe2e5e370d836dae32b389b41f17efce4ab1676",
+   "phone-chart-cores.jpg": "2de8ab8a34419083e831a789a84c8582fa88e26960fa66ce4758cf5b45552e49",
+   "phone-chart-gesture-star-wheel.jpg": "e4c37d9529b3460bea6bad79a54092fb1307bb08218cd4c691dfb32acc61b13e",
+   "phone-chart-hybrid.jpg": "23efaf361bef49423a11bd0d8cbecec656412cb3ac7c6478e4fcac4e4098487f",
+   "phone-chart-path.jpg": "47cf8b9968309a71a473fb66c9efefab207787b7b1796b2ad09b513d7e74bf46",
+   "phone-chart-sword-after.jpg": "095235742d312f8cd29dbd424629cdc285a4075010d78008a42f459160d4de37",
+   "phone-journey-answered.jpg": "1b8fa6bcf95156807676c8071001ccb69d531dcc7138bf485dbfd007dbcc15e2",
+   "phone-journey-choose-well.jpg": "9d016fdc2b7e26317a20700024133cba5057d2a89569d43a1a8dcb3c76e93db0",
+   "phone-journey-ending-well.jpg": "27ef2e3e3f62aaf7e2fa6ce274e76f399490e5e81928958c64fd3eb7eb0d13ce",
+   "phone-journey-journal-echo.jpg": "23f7e2231205a0b7efbf4dbca48aec5cfc070d409757d774d6341c3d7f59edfd",
+   "phone-journey-law-echo.jpg": "813a14c717e6b19c961e16ac69906059c9418fc2c824dc1dc52fedc52ef306a3",
+   "phone-journey-pending.jpg": "253aab7f757933d8dfd6933ba7702054f1e3b261e038f4674850f3360a1dd459",
+   "phone-journey-play-ferry-4.jpg": "8170675b0eb2577df231292a9c8ec65dd7813064e67afba0660b50b4ef966eb5",
+   "phone-journey-play-river-6.jpg": "b3f6652b0280adf7ac2ea5c9fe41e9fc55b5393de87564306dde7d068c9df3b5",
+   "phone-journey-play-well-5.jpg": "56ea0c25640fd13a002e276bcd6f35a8239c31e8c59fa1bd4f1e90942f37d692",
+   "phone-journey-refuted.jpg": "1b52ab1961c0a9cfd1a612405939b3bf619a7938c8f7c00f80e5c36ad0362d61",
+   "phone-journey-sign.jpg": "15639905837e2ad550147250b634ba701d7000d61f74b2ec1932c33a659dd994",
+   "phone-journey-sky.jpg": "381bb2528daa01ba4b7838e7e674072eccd35eb47f709ad14fbbbc4dbc92dc0a",
+   "phone-laws-exchange.jpg": "c2fe8d32bf9ace3734a8fff296f908c6379a7a6d6d8c342c4d54388f1f66980a",
+   "phone-laws-gesture-law-sky.jpg": "5ec0c7b8bea5486380f53e6224142347efc5a1cd127783ab56679b9a431d7d8e",
+   "phone-laws-sky.jpg": "5ec0c7b8bea5486380f53e6224142347efc5a1cd127783ab56679b9a431d7d8e",
+   "phone-laws-sumeru_wheel-detail.jpg": "80ea784e2589b9edccd3ad9316d9c767615b85f51d025dc2bbf26f01d7757189",
+   "phone-laws-wall_word-reading.jpg": "6d54eade7e526e260c0f25c95da219d8f72625c40e4bfb078ec9ac62e02cb758"
+  }
+ },
+ "after": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T10:47:39.728Z",
+  "finished": "2026-12-16T10:49:36.200Z",
+  "manifest": "c60c2b3893994900a7a1c5ac3be513807ba34144d6d5a105b422668f6fae88e4",
+  "files": 201,
+  "issues": 0,
+  "errors": 0,
+  "warnings": 0,
+  "paths": [
+   {
+    "name": "desktop-journey",
+    "steps": 138,
+    "centers": 138,
+    "scoped": 127,
+    "min": 44,
+    "checks": 45,
+    "shots": 25,
+    "acts": [
+     [
+      "well",
+      0,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      1,
+      false,
+      12
+     ],
+     [
+      "river",
+      0,
+      false,
+      12
+     ],
+     [
+      "well",
+      0,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      1,
+      true,
+      0
+     ],
+     [
+      "river",
+      0,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 27,
+       "evidence": "星签来信新添了1畦药草。",
+       "heat": [
+        3,
+        6
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 29,
+       "evidence": "星签来信炉火比先前更深了。",
+       "heat": [
+        15,
+        18
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 121,
+       "evidence": "候时自立断起，天地已过十二息。",
+       "heat": [
+        29,
+        42
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "name": "phone-journey",
+    "steps": 138,
+    "centers": 138,
+    "scoped": 127,
+    "min": 44,
+    "checks": 45,
+    "shots": 25,
+    "acts": [
+     [
+      "well",
+      1,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      0,
+      false,
+      12
+     ],
+     [
+      "river",
+      1,
+      false,
+      12
+     ],
+     [
+      "well",
+      1,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      0,
+      true,
+      0
+     ],
+     [
+      "river",
+      1,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 26,
+       "evidence": "星签来信新添了1畦药草。",
+       "heat": [
+        4,
+        6
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 29,
+       "evidence": "星签来信炉火比先前更深了。",
+       "heat": [
+        16,
+        19
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 122,
+       "evidence": "候时自立断起，天地已过十二息。",
+       "heat": [
+        30,
+        43
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "name": "desktop-chart",
+    "steps": 70,
+    "centers": 70,
+    "scoped": 64,
+    "min": 44,
+    "checks": 29,
+    "shots": 11,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     },
+     {
+      "selector": ".star-wheel",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-star][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "star-wheel",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "star-wheel",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 90
+     }
+    ]
+   },
+   {
+    "name": "phone-chart",
+    "steps": 70,
+    "centers": 70,
+    "scoped": 64,
+    "min": 44,
+    "checks": 29,
+    "shots": 11,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     },
+     {
+      "selector": ".star-wheel",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-star][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "gotpointercapture",
+        "touch",
+        "constellation-node",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "constellation-node",
+        "true"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "star-wheel",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "star-wheel",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 91
+     }
+    ]
+   },
+   {
+    "name": "desktop-laws",
+    "steps": 57,
+    "centers": 57,
+    "scoped": 53,
+    "min": 44,
+    "checks": 55,
+    "shots": 13,
+    "turns": [
+     {
+      "selector": ".law-sky",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-law][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "law-rotor",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "law-sky",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "law-sky",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "law-sky",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     }
+    ],
+    "rules": [
+     [
+      "规则 reverse_venom",
+      [
+       [
+        "化毒渐缓处",
+        "600",
+        "2400"
+       ],
+       [
+        "毒爆回气",
+        "无",
+        "12 点"
+       ]
+      ]
+     ],
+     [
+      "规则 inverted_elements",
+      [
+       [
+        "每处五行相克",
+        "−35%",
+        "+45%"
+       ]
+      ]
+     ],
+     [
+      "规则 double_pupil",
+      [
+       [
+        "重瞳追剑",
+        "无",
+        "×1"
+       ],
+       [
+        "剑影引雷",
+        "无",
+        "×1.1"
+       ]
+      ]
+     ],
+     [
+      "规则 sumeru_wheel",
+      [
+       [
+        "满效闭关",
+        "26 小时",
+        "38 小时"
+       ],
+       [
+        "溢灵凝露",
+        "×1",
+        "×1.6"
+       ],
+       [
+        "每满 4 小时",
+        "无添收",
+        "添 1 份"
+       ]
+      ]
+     ],
+     [
+      "规则 incense_mandate",
+      [
+       [
+        "合击扬威时",
+        "×1",
+        "×2.2"
+       ]
+      ]
+     ],
+     [
+      "规则 wall_word",
+      [
+       [
+        "化去余防",
+        "0%",
+        "65%"
+       ]
+      ]
+     ],
+     [
+      "规则 emerald_rebirth",
+      [
+       [
+        "每熟一回",
+        "1 株",
+        "2 株"
+       ],
+       [
+        "异变机会另加",
+        "0%",
+        "+10%"
+       ]
+      ]
+     ],
+     [
+      "规则 return_journey",
+      [
+       [
+        "另得一株星莲",
+        "无",
+        "每 3 趟"
+       ]
+      ]
+     ],
+     [
+      "规则 astral_echo",
+      [
+       [
+        "登塔星轨折射",
+        "无",
+        "72%"
+       ]
+      ]
+     ],
+     [
+      "规则 thunder_reprise",
+      [
+       [
+        "神通每中一敌",
+        "不回气",
+        "5 点"
+       ],
+       [
+        "一式至多回",
+        "无",
+        "25 点"
+       ]
+      ]
+     ],
+     [
+      "规则 mirror_imprint",
+      [
+       [
+        "本体每扫 5 趟",
+        "5 趟",
+        "6 趟"
+       ]
+      ]
+     ],
+     [
+      "规则 life_guard",
+      [
+       [
+        "以神通护命",
+        "无",
+        "50 点"
+       ]
+      ]
+     ]
+    ]
+   },
+   {
+    "name": "phone-laws",
+    "steps": 57,
+    "centers": 57,
+    "scoped": 53,
+    "min": 44,
+    "checks": 55,
+    "shots": 13,
+    "turns": [
+     {
+      "selector": ".law-sky",
+      "deg": -30,
+      "ok": true,
+      "selected": "[data-law][data-seat=\"1\"][aria-pressed=true]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "law-star",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "law-star",
+        "-"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "law-star",
+        "true"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "law-sky",
+        "true"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "law-sky",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "law-sky",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 91
+     }
+    ]
+   },
+   {
+    "name": "desktop-veiled",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 4,
+    "shots": 2
+   },
+   {
+    "name": "desktop-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 44,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "phone-veiled",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 4,
+    "shots": 2
+   },
+   {
+    "name": "phone-guides",
+    "steps": 24,
+    "centers": 24,
+    "scoped": 8,
+    "min": 44,
+    "checks": 7,
+    "shots": 5
+   },
+   {
+    "name": "desktop-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "desktop-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 4,
+    "shots": 1
+   },
+   {
+    "name": "phone-income",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 3,
+    "shots": 1
+   },
+   {
+    "name": "phone-enlighten",
+    "steps": 4,
+    "centers": 4,
+    "scoped": 1,
+    "min": 44,
+    "checks": 4,
+    "shots": 1
+   }
+  ],
+  "captures": {
+   "desktop-chart-constellation-lit.jpg": "d132f94b554866648d5ad7163d977bbfe84b10a23daa304a0646c76b77dc83bb",
+   "desktop-chart-constellations.jpg": "96767bfb122f6579c648efa85b79e6007fe4738f90502ab674b0431e3de6c500",
+   "desktop-chart-cores.jpg": "eb49c3c098b775c05dc528a86dc6688b1c9085f8c119873117f01ad4d99feca6",
+   "desktop-chart-hybrid.jpg": "abdeee0d7c05c87008ac06f869f7868d5c36fc7a30f6a4ec3f5e1b140544ef90",
+   "desktop-chart-path.jpg": "55c7a8df406d774284f6d0a463b21006d013a59678c0a885998b5d064fb28bc1",
+   "desktop-chart-swap.jpg": "4e2e4513d3fc48fea0982a698e581b6fd2da9e3246ef2646b291cf42be811905",
+   "desktop-chart-sword-after.jpg": "2985d57f79947385b8033a52e902ea20858a4710912d06482f63d50954ab7cc1",
+   "desktop-guides-first-guide.jpg": "4337ea2b2546a54179e32223a4b4f56639b14d6957546243b50d6879d47c03a8",
+   "desktop-journey-answered.jpg": "54ad9f5305fe828b0148b988f2dd67465b29a62f35c165df77082a18a4d730db",
+   "desktop-journey-choose-well.jpg": "32965249d69ee03a9dc489a5ff9401cf391d622056442e41907f28a3d9a8c762",
+   "desktop-journey-ending-well.jpg": "a4b7645622c9ce7673a6e0f9300735c75c2607d21e97ef10a9c1c000fa912f00",
+   "desktop-journey-journal-echo.jpg": "52276f7c9ac3fb4e83ff9c35e29cb580049f8072d76018a61d90c0b456fa7e2d",
+   "desktop-journey-law-echo.jpg": "57092694884fbc413926c0a95dbb0e9318e177cd41e7379a91b92355b431edbb",
+   "desktop-journey-pending.jpg": "71d4f72194144a110a519e768f106dbba42a8b38680d25090bc42abf92bd5843",
+   "desktop-journey-play-ferry-4.jpg": "3c5458b5773913893d3616c181ca3261bc262fc98aefcc88739cd8f014e58d5c",
+   "desktop-journey-play-river-6.jpg": "7cad9feb167736935aa22eb5b50fe34d179e5f414cf8dc8c33248c11e7381590",
+   "desktop-journey-play-well-5.jpg": "d08b100ce8d90c7ef6ffe80c8b26d64c437838092b238ab8a8c22e087766f688",
+   "desktop-journey-refuted.jpg": "efe5b823d9ec3e2052899c56cb78123919cccf64b6929dca33b3818b57bbf612",
+   "desktop-journey-replay-ferry.jpg": "106004d64ee0557c1eaa7150a808fff0e804c2544f20a11214b857039e449326",
+   "desktop-journey-sign.jpg": "c3a53e803f94d6178413ee408813cd8586387f8a6696d1303592957460545599",
+   "desktop-journey-sky.jpg": "c806a161fba3cde636ef28a9a9a1c50c33f43b1685a760c27953fad550014110",
+   "desktop-journey-sow.jpg": "e5ef6b0d61bb01ac17f4cd407d24410ff2ab7b8ce690e38c0b9abb863ccb8202",
+   "desktop-laws-emerald_rebirth-detail.jpg": "f5482854a707affc2a5439963410d3d6d38ccbf3aa34dbb8d0100fb403e3a2f1",
+   "desktop-laws-exchange.jpg": "41137c2298638bc7d5ca008674081f73d9e6ffbf802d2bad3fe4f481a1d71f10",
+   "desktop-laws-restored.jpg": "8e29719daba73417a1dc0ff3b5cad6c342660be376d0d9204ea4b7b1f3596c38",
+   "desktop-laws-sky.jpg": "9bad20d20ce151acff4e555bdb3d3c9e5a10bba6145dc894053cddbdd65c80b0",
+   "desktop-laws-sumeru_wheel-detail.jpg": "b994c43408fed9227c4afd11db4d53da91486b4a79adb4531d2ab4ebca6787a2",
+   "desktop-laws-wall_word-reading.jpg": "b5ba015e880621f271d4967e514d2bad0a9151d135f843de68559befc398ae5f",
+   "desktop-veiled-still.jpg": "fd76e9559f4956151400d4a7c5e68336124a969f856547568656549ef7376495",
+   "phone-chart-constellation-lit.jpg": "a5c3d29575d56830db66f54a192fb6f6d0786bc74d85f82c9ff89ee3359ede7f",
+   "phone-chart-constellations.jpg": "282004028317d5f272e84bfbb2caaf1bee4d7b498cd074bdf5cf2a7105e46472",
+   "phone-chart-cores.jpg": "22edf3beebbcbe019a650000764e8eced5833cd1eb21d845a44e8ce47d0f246d",
+   "phone-chart-hybrid.jpg": "39795326b87f8197cac715465cf6d22f35c75a318ba7ed85cb4f2e2e3fafed81",
+   "phone-chart-path.jpg": "2fac8aafeebe4baf7b6af9c12786c70435d0c180caa3dbfb12475eb1b4a970f0",
+   "phone-chart-swap.jpg": "3fde97c82836c65fca2076addd04437d5f04ee8a3210ec9765a774c4273cb324",
+   "phone-chart-sword-after.jpg": "d5c28f22a991a656bfef55c2da6e1d9e2a4ca176ec13b3aa2027a9f1f78e86bc",
+   "phone-guides-first-guide.jpg": "b11c2ffaf85bbbcb6286bb26a0ab0edf8ac9cfe9dcb4920403012a19a334386c",
+   "phone-journey-answered.jpg": "e95558830b3cdb86aa84d6e40ac82e29156c0129fb77533de7463fa9e9e647e0",
+   "phone-journey-choose-well.jpg": "e3fa34bd5cf2d7627edc3f3fa08dae0ff741617aef99ac282ebf091ef68704eb",
+   "phone-journey-ending-well.jpg": "3780aec7df4025b1c1d79b34e74a0176c92ad28d0f27846e2f11e74351ed5601",
+   "phone-journey-journal-echo.jpg": "c5b8d35134a8f3938852c702952c6543c29abd5f447d803365f805a4da4ac9df",
+   "phone-journey-law-echo.jpg": "6ade3ef0758174da2551149d66a756d7af13fd9b74128ede2d412c3ee59fa83a",
+   "phone-journey-pending.jpg": "df0eae7c5c6fd1ce8a3a172a843212b25904341b391dc7fd88c34f10752ef489",
+   "phone-journey-play-ferry-4.jpg": "55d888c6670e3c59bf2f66fb5fe2140d9ced65bceccc9ba4e50e833e3010e851",
+   "phone-journey-play-river-6.jpg": "e9a2afb2be539b8d59e067de1b661516ed07a6c4e8b621a709efd0f244a2470e",
+   "phone-journey-play-well-5.jpg": "80f681e10beeeca35e567d5666358ec4d362eec5fdaed946707557595dd7550c",
+   "phone-journey-refuted.jpg": "c9a2cbfd1cdd33e75cd137f4c265b78c781ed0bf1e42cd75f6f10826f010a6b1",
+   "phone-journey-replay-ferry.jpg": "70179843ca83566da12256ff6114396e8a8e0ab97b0931c9961ba1b508e756aa",
+   "phone-journey-sign.jpg": "e66e6753fc5a77458420646956ceebc37922aa83b54ac53af6d94ed2e4a502ab",
+   "phone-journey-sky.jpg": "76af961a301871133f0ff2f567d7a9f56ea4785a2a72ab2eeec4a88a65608a84",
+   "phone-journey-sow.jpg": "2d7d3262d6201b0242514222ad9e073d74bbbf7ff01f9a4789ada5667d4532a5",
+   "phone-laws-emerald_rebirth-detail.jpg": "b0d4803ab407fe6a07770f64d62a08b0674ddd8210e35374356cda4a34a679cc",
+   "phone-laws-exchange.jpg": "1bd7f0196bad225cab7fa7c8ecbb5a931d89b88cec8bc7ed606f8ba71f462724",
+   "phone-laws-restored.jpg": "c1a478465741a0841c081d977552e8fe9a93afe8444661491f45181b0e1672f9",
+   "phone-laws-sky.jpg": "e12b0daf01696a3a6d905532f5e91ff59dc5c74e17c606d1e4c6c8fadcb85c36",
+   "phone-laws-sumeru_wheel-detail.jpg": "e2bc8c23d389bd8f3aed310dab688cb415642daff57290fc51ab722fbe2d81fb",
+   "phone-laws-wall_word-reading.jpg": "0ef768da59ba93ccb8e681bab7841291d53a69c17edbba444949bf7f98f22a65",
+   "phone-veiled-still.jpg": "69c1ced75a4b044a92115cd0d3f41405ed2909c027c5d7adde8dd0b33014f1ee"
+  }
+ },
+ "through": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T10:47:39.728Z",
+  "finished": "2026-12-16T10:48:41.429Z",
+  "manifest": "c60c2b3893994900a7a1c5ac3be513807ba34144d6d5a105b422668f6fae88e4",
+  "files": 201,
+  "issues": 0,
+  "errors": 0,
+  "warnings": 0,
+  "paths": [
+   {
+    "name": "desktop-through",
+    "steps": 154,
+    "centers": 154,
+    "scoped": 141,
+    "min": 44,
+    "checks": 53,
+    "shots": 28,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "pointerup",
+        "mouse",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "mouse",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.8,
+      "max": 16.8,
+      "samples": 91
+     }
+    ],
+    "acts": [
+     [
+      "well",
+      0,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      1,
+      false,
+      12
+     ],
+     [
+      "river",
+      0,
+      false,
+      12
+     ],
+     [
+      "well",
+      0,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      1,
+      true,
+      0
+     ],
+     [
+      "river",
+      0,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 28,
+       "evidence": "星签来信新添了1畦药草。",
+       "heat": [
+        9,
+        12
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 30,
+       "evidence": "星签来信炉火比先前更深了。",
+       "heat": [
+        21,
+        24
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 122,
+       "evidence": "候时自立断起，天地已过十二息。",
+       "heat": [
+        35,
+        48
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   },
+   {
+    "name": "phone-through",
+    "steps": 154,
+    "centers": 154,
+    "scoped": 141,
+    "min": 44,
+    "checks": 53,
+    "shots": 28,
+    "turns": [
+     {
+      "selector": ".armillary-dial",
+      "deg": -90,
+      "ok": true,
+      "selected": "[data-node=sword_pair]",
+      "events": [
+       [
+        "pointerdown",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "gotpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ],
+       [
+        "pointerup",
+        "touch",
+        "armillary-dial",
+        "true"
+       ],
+       [
+        "lostpointercapture",
+        "touch",
+        "armillary-dial",
+        "-"
+       ]
+      ],
+      "p95": 16.7,
+      "max": 16.8,
+      "samples": 91
+     }
+    ],
+    "acts": [
+     [
+      "well",
+      1,
+      false,
+      10
+     ],
+     [
+      "ferry",
+      0,
+      false,
+      12
+     ],
+     [
+      "river",
+      1,
+      false,
+      12
+     ],
+     [
+      "well",
+      1,
+      true,
+      0
+     ],
+     [
+      "ferry",
+      0,
+      true,
+      0
+     ],
+     [
+      "river",
+      1,
+      true,
+      0
+     ]
+    ],
+    "observations": [
+     [
+      "实证 · well",
+      {
+       "ticks": 28,
+       "evidence": "星签来信新添了1畦药草。",
+       "heat": [
+        9,
+        12
+       ],
+       "beds": [
+        0,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · ferry",
+      {
+       "ticks": 25,
+       "evidence": "星签来信炉火比先前更深了。",
+       "heat": [
+        22,
+        25
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ],
+     [
+      "实证 · river",
+      {
+       "ticks": 122,
+       "evidence": "候时自立断起，天地已过十二息。",
+       "heat": [
+        36,
+        50
+       ],
+       "beds": [
+        1,
+        1
+       ]
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "carryOld": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T10:49:12.362Z",
+  "finished": "2026-12-16T10:49:19.290Z",
+  "manifest": "11d0e2cdf6c4fbcb2b103cf5243adfcef49178e8a7609608580753f353a3a95f",
+  "files": 197,
+  "issues": 25,
+  "errors": 0,
+  "warnings": 0,
+  "paths": [
+   {
+    "name": "desktop-legacy",
+    "steps": 15,
+    "centers": 15,
+    "scoped": 11,
+    "min": 38,
+    "checks": 7,
+    "shots": 6
+   },
+   {
+    "name": "phone-legacy",
+    "steps": 15,
+    "centers": 15,
+    "scoped": 11,
+    "min": 38,
+    "checks": 7,
+    "shots": 6
+   }
+  ]
+ },
+ "carryNew": {
+  "browser": "159.0.8154.108",
+  "node": "v24.19.0",
+  "playwright": "1.66.0",
+  "platform": "darwin-arm64",
+  "started": "2026-12-16T10:49:19.855Z",
+  "finished": "2026-12-16T10:49:23.763Z",
+  "manifest": "c60c2b3893994900a7a1c5ac3be513807ba34144d6d5a105b422668f6fae88e4",
+  "files": 201,
+  "issues": 0,
+  "errors": 0,
+  "warnings": 0,
+  "paths": [
+   {
+    "name": "desktop-carry",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 3,
+    "shots": 2
+   },
+   {
+    "name": "phone-carry",
+    "steps": 8,
+    "centers": 8,
+    "scoped": 6,
+    "min": 44,
+    "checks": 3,
+    "shots": 2
+   }
+  ]
+ },
+ "targets": [
+  {
+   "label": "desktop",
+   "errors": [],
+   "groups": [
+    {
+     "group": "path",
+     "buttons": 25,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 9,
+     "focused": 9
+    },
+    {
+     "group": "cave",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "sword",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "alchemy",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "fortune",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "spirit",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "body",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "thunder",
+     "buttons": 34,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "hybrid",
+     "buttons": 26,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 10,
+     "focused": 10
+    },
+    {
+     "group": "outer",
+     "buttons": 20,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 4,
+     "focused": 4
+    },
+    {
+     "group": "constellations",
+     "buttons": 29,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 12,
+     "focused": 12
+    }
+   ]
+  },
+  {
+   "label": "phone",
+   "errors": [],
+   "groups": [
+    {
+     "group": "path",
+     "buttons": 25,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 9,
+     "focused": 9
+    },
+    {
+     "group": "cave",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "sword",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "alchemy",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "fortune",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "spirit",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "body",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "thunder",
+     "buttons": 19,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 16,
+     "focused": 16
+    },
+    {
+     "group": "hybrid",
+     "buttons": 11,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 10,
+     "focused": 10
+    },
+    {
+     "group": "outer",
+     "buttons": 5,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 4,
+     "focused": 4
+    },
+    {
+     "group": "constellations",
+     "buttons": 14,
+     "minimum": 44,
+     "misses": 0,
+     "overflow": 0,
+     "opened": 12,
+     "focused": 12
+    }
+   ]
+  }
+ ],
+ "cold": {
+  "failures": [],
+  "before": {
+   "largest": [
+    "assets/world-rules-DHiYxZts.js",
+    374996
+   ],
+   "statics": [
+    {
+     "file": "assets/index-CX2hJtb2.js",
+     "raw": 2191,
+     "encoded": 1231
+    },
+    {
+     "file": "assets/mount-BX51flHo.js",
+     "raw": 145234,
+     "encoded": 50464
+    },
+    {
+     "file": "assets/mount-CQYqw5O5.css",
+     "raw": 109730,
+     "encoded": 31014
+    },
+    {
+     "file": "assets/preload-helper-ckwbz45p.js",
+     "raw": 1142,
+     "encoded": 665
+    },
+    {
+     "file": "assets/react-vendor-DaB11fZ4.js",
+     "raw": 226556,
+     "encoded": 70498
+    },
+    {
+     "file": "assets/world-data-DPLQfWyT.js",
+     "raw": 235195,
+     "encoded": 86046
+    },
+    {
+     "file": "assets/world-rules-DHiYxZts.js",
+     "raw": 374996,
+     "encoded": 140121
+    },
+    {
+     "file": "index.html",
+     "raw": 5935,
+     "encoded": 2475
+    }
+   ],
+   "staticTotal": {
+    "raw": 1100979,
+    "encoded": 382514,
+    "count": 8
+   },
+   "star": [
+    "assets/LawsPanel-CYT3dWPL.js",
+    "assets/TalentsPanel-Ck_Rt36o.js"
+   ],
+   "styles": [
+    "assets/scene-talents-DCsjB7vo.css",
+    "assets/scene-laws-B8l9aIjO.css"
+   ],
+   "cases": [
+    {
+     "name": "desktop-old",
+     "cold": {
+      "raw": 1519653,
+      "encoded": 801188,
+      "count": 15
+     },
+     "requestsThroughIdle": 54,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "desktop-concord",
+     "cold": {
+      "raw": 1584534,
+      "encoded": 859934,
+      "count": 18
+     },
+     "requestsThroughIdle": 64,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "desktop-new",
+     "cold": {
+      "raw": 1671950,
+      "encoded": 923952,
+      "count": 21
+     },
+     "requestsThroughIdle": 58,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-old",
+     "cold": {
+      "raw": 1426899,
+      "encoded": 708434,
+      "count": 15
+     },
+     "requestsThroughIdle": 54,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-concord",
+     "cold": {
+      "raw": 1584534,
+      "encoded": 859934,
+      "count": 18
+     },
+     "requestsThroughIdle": 64,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-new",
+     "cold": {
+      "raw": 1579196,
+      "encoded": 831198,
+      "count": 21
+     },
+     "requestsThroughIdle": 58,
+     "starThroughIdle": [],
+     "errors": []
+    }
+   ]
+  },
+  "after": {
+   "largest": [
+    "assets/world-rules-CFlwLlUN.js",
+    375059
+   ],
+   "statics": [
+    {
+     "file": "assets/index-BObRBWqu.js",
+     "raw": 2191,
+     "encoded": 1230
+    },
+    {
+     "file": "assets/mount-CQYqw5O5.css",
+     "raw": 109730,
+     "encoded": 31014
+    },
+    {
+     "file": "assets/mount-DGObAkZU.js",
+     "raw": 145292,
+     "encoded": 50513
+    },
+    {
+     "file": "assets/preload-helper-ckwbz45p.js",
+     "raw": 1142,
+     "encoded": 665
+    },
+    {
+     "file": "assets/react-vendor-DaB11fZ4.js",
+     "raw": 226556,
+     "encoded": 70498
+    },
+    {
+     "file": "assets/world-data-n5ah1NL5.js",
+     "raw": 235012,
+     "encoded": 85953
+    },
+    {
+     "file": "assets/world-rules-CFlwLlUN.js",
+     "raw": 375059,
+     "encoded": 140147
+    },
+    {
+     "file": "index.html",
+     "raw": 5935,
+     "encoded": 2478
+    }
+   ],
+   "staticTotal": {
+    "raw": 1100917,
+    "encoded": 382498,
+    "count": 8
+   },
+   "star": [
+    "assets/LawsPanel-U-lXoz6h.js",
+    "assets/TalentsPanel-CmJTEwBm.js",
+    "assets/useTurningSky-BnbyDIWT.js",
+    "assets/laws-DQYHBy8P.js",
+    "assets/StarObservatory-DWio8Kkc.js",
+    "assets/StarTheatre-3fw2DOWO.js"
+   ],
+   "styles": [
+    "assets/scene-talents-QeOCt3Ff.css",
+    "assets/scene-laws-DO4gcG-b.css"
+   ],
+   "cases": [
+    {
+     "name": "desktop-old",
+     "cold": {
+      "raw": 1519591,
+      "encoded": 801172,
+      "count": 15
+     },
+     "requestsThroughIdle": 54,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "desktop-concord",
+     "cold": {
+      "raw": 1584472,
+      "encoded": 859918,
+      "count": 18
+     },
+     "requestsThroughIdle": 64,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "desktop-new",
+     "cold": {
+      "raw": 1671888,
+      "encoded": 923939,
+      "count": 21
+     },
+     "requestsThroughIdle": 58,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-old",
+     "cold": {
+      "raw": 1426837,
+      "encoded": 708418,
+      "count": 15
+     },
+     "requestsThroughIdle": 54,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-concord",
+     "cold": {
+      "raw": 1584472,
+      "encoded": 859918,
+      "count": 18
+     },
+     "requestsThroughIdle": 64,
+     "starThroughIdle": [],
+     "errors": []
+    },
+    {
+     "name": "phone-new",
+     "cold": {
+      "raw": 1579134,
+      "encoded": 831185,
+      "count": 21
+     },
+     "requestsThroughIdle": 58,
+     "starThroughIdle": [],
+     "errors": []
+    }
+   ]
+  }
+ }
+}
