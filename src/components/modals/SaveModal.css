@@ -1,0 +1,339 @@
+.save-tools { display: grid; justify-items: start; gap: .6rem; font-size: .86rem; color: #ecdec4; }
+.save-tools > div { width: 100%; }
+.save-tools textarea {
+  border: 1px solid #e5b95c39;
+  border-radius: .4rem;
+  padding: .65rem;
+  width: 100%;
+  resize: vertical;
+  background: #0d121a;
+  color: #ebe7d6;
+  font: .76rem ui-monospace, monospace;
+  overflow-wrap: anywhere;
+}
+.save-reset { padding-top: .7rem; border-top: 1px solid #e5b95c29; }
+.save-reset > p { margin-bottom: .6rem; color: #dfc4b7; font-size: .82rem; }
+.ink-action.save-destructive { border-color: #e7857875; color: #f3ac9b; background: #e881731a; }
+
+/* The lid and three leaves are fixed. Only the open leaf can scroll. */
+[data-sheet="shell:save"].ink-dialog {
+  --jade-muted: #b6c5c0;
+  --jade-light: #a8dbc8;
+  --jade-gold: #f4d192;
+  --jade-edge: #b4c7b238;
+  background: radial-gradient(ellipse at 8% 0%, #2342427a, transparent 54%),
+    linear-gradient(160deg, #142328, #111b21 50%, #10171e);
+}
+[data-sheet="shell:save"] .ink-dialog-content { height: min(86dvh, 41.5rem); }
+[data-sheet="shell:save"] .ink-dialog-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .86rem;
+  padding-block: .7rem;
+  border-bottom: 0;
+}
+[data-sheet="shell:save"] .ink-dialog-heading p {
+  margin: 0;
+  padding: .24rem .4rem;
+  border-radius: .18rem;
+  color: #ffbf9e;
+  border: 1px solid #c96955a1;
+  background: #712a234f;
+  font-family: var(--font-display);
+  letter-spacing: .14em;
+}
+[data-sheet="shell:save"] .ink-dialog-scroll {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+.jade-save {
+  width: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0,1fr);
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+}
+.jade-save :is(button, input:not([hidden])) {
+  min-height: 44px;
+  min-width: 44px;
+}
+.jade-save button { cursor: pointer; touch-action: manipulation; }
+.jade-save button:disabled { cursor: default; }
+.jade-save button:focus-visible { outline-offset: -3px; }
+.jade-save .ink-primary {
+  background: linear-gradient(110deg, #e2b96c, #f2d493 51%, #e4b86c);
+  border: 1px solid #f1d899;
+  letter-spacing: .08em;
+  font: 650 .97rem var(--font-display);
+}
+.jade-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  background: #080e133f;
+  border-block: 1px solid var(--jade-edge);
+  padding-inline: .65rem;
+}
+.jade-tabs button {
+  min-height: 48px;
+  font: 600 1rem/1.4 var(--font-display);
+  letter-spacing: .08em;
+  color: #c7cdc4;
+  position: relative;
+}
+.jade-tabs [aria-selected=true] {
+  background: linear-gradient(0deg, #e1c78518, transparent);
+  color: var(--jade-gold);
+}
+.jade-tabs [aria-selected=true]::after {
+  content: '';
+  position: absolute;
+  width: 74%;
+  height: 2px;
+  left: 13%;
+  bottom: -1px;
+  background: linear-gradient(90deg, transparent, #f7d697 26% 74%, transparent);
+}
+.jade-pane {
+  padding: 1.05rem 1.35rem calc(1rem + env(safe-area-inset-bottom));
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #668879 transparent;
+  overflow-wrap: anywhere;
+}
+.jade-pane[hidden] { display: none; }
+.jade-pane p { text-wrap: pretty; }
+.jade-pane h3, .jade-pane h4 {
+  font-family: var(--font-display);
+  letter-spacing: .06em;
+}
+.jade-pane h3 { font-size: 1.07rem; color: #f3e6cb; font-weight: 600; }
+.jade-actions,
+.jade-handles {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+.jade-actions button { padding-inline: .38rem; }
+.jade-text,
+.jade-power header button {
+  color: var(--jade-light);
+  border-radius: .36rem;
+  font-size: .88rem;
+}
+.jade-text:enabled:hover,
+.jade-power header button:hover,
+.jade-modes button:hover,
+.jade-tabs button:enabled:hover { color: #ffe4b3; background-color: #d6aa5412; }
+
+/* Cloud seal. Moon to the right, with an opaque ink bed behind the title. */
+.jade-cloud { display: grid; gap: .95rem; align-content: start; grid-template-columns: minmax(0,1fr); }
+.jade-moon {
+  display: grid;
+  align-content: end;
+  position: relative;
+  z-index: 0;
+  border: 1px solid #d5b16e66;
+  border-radius: .6rem;
+  padding: 1rem 1.15rem;
+  min-height: 9.5rem;
+  background: #182d33;
+  overflow: hidden;
+}
+.jade-moon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #071317ee, transparent 75%),
+    linear-gradient(to left, #0d2026ed, #10252da8 46%, #10252d11 70%),
+    url('/art/summit/tide.webp') center 12% / cover;
+  transform: scaleX(-1);
+}
+.jade-moon h3 {
+  color: #fff0cd;
+  font-size: clamp(1.12rem, 5.1vw, 1.48rem);
+  letter-spacing: .09em;
+  line-height: 1.5;
+  text-shadow: 0 1px 4px #08121a;
+}
+.jade-moon h3:focus { outline: none; }
+.jade-moon p { font-size: .86rem; color: #e5ede3; margin-top: .3rem; }
+.jade-moon[data-scene=check] { min-height: 6.1rem; }
+.jade-choices,
+.jade-init,
+.jade-lookup {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  gap: .8rem;
+}
+.jade-choices { border: 0; padding: 0; margin: 0; }
+.jade-choices p, .jade-power p, .jade-pwa p {
+  font-size: .86rem;
+  line-height: 1.6;
+  color: var(--jade-muted);
+}
+.jade-init p { text-wrap: balance; }
+.jade-choices > .jade-lookup {
+  padding-top: 1.15rem;
+  margin-top: .4rem;
+  border-top: 1px solid var(--jade-edge);
+  gap: .55rem;
+}
+.jade-lookup label, .jade-local .save-tools label {
+  font: 600 1rem/1.5 var(--font-display);
+  letter-spacing: .055em;
+  color: #f0e6d1;
+}
+.jade-lookup > div {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  gap: .55rem;
+}
+.jade-lookup input,
+.jade-private input {
+  display: block;
+  width: 100%;
+  padding: .5rem .75rem;
+  border-radius: .38rem;
+  background: #08151cbd;
+  color: #e8eddc;
+  border: 1px solid #98c8ac66;
+  font-size: 1rem;
+  caret-color: #aedbc9;
+}
+.jade-lookup input::placeholder { color: #9faea7; }
+.jade-cloud [role=status] {
+  font-size: .89rem;
+  color: var(--jade-gold);
+  text-align: center;
+}
+.jade-cloud [role=status]:empty { margin-top: -.9rem; }
+.jade-private { border: 1px solid #cab37e55; background: #172b2a70; border-radius: .55rem; }
+.jade-private input {
+  font: 600 1.15rem/1.45 var(--font-display);
+  text-align: center;
+  color: var(--jade-gold);
+  letter-spacing: .12em;
+  background: linear-gradient(90deg, transparent, #d3b26b15, transparent);
+  border: 0;
+  border-bottom: 1px solid var(--jade-edge);
+  border-radius: 0;
+  user-select: text;
+}
+.jade-private .jade-actions { gap: 0; }
+.jade-private .jade-text + .jade-text { border-left: 1px solid var(--jade-edge); border-radius: 0; }
+.jade-handles { gap: 0; border-top: 1px solid var(--jade-edge); }
+.jade-handles button { font-size: .83rem; color: #c3d1ca; }
+.jade-comparison {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .6rem;
+}
+.jade-record {
+  padding: .92rem;
+  border: 1px solid #8abaad69;
+  border-radius: .52rem;
+  background: #26473e47;
+  font-variant-numeric: tabular-nums;
+}
+.jade-record h4 { color: #b1e5ce; font-size: .98rem; }
+.jade-record strong {
+  display: block;
+  font: 600 1.15rem/1.4 var(--font-display);
+  margin: .58rem 0 .4rem;
+  color: #f1ebd6;
+}
+.jade-record:last-child { border-color: #d1ae6966; background: #513c203d; }
+.jade-record:last-child h4 { color: var(--jade-gold); }
+.jade-record p { color: #deebdd; }
+.jade-record small { display: block; margin-top: .45rem; color: #b7c2bc; font-size: .78rem; }
+
+/* Light, sound, and offline paper. */
+.jade-pane .ink-mixer { padding-bottom: .45rem; }
+.jade-pane .ink-mixer label { padding-block: 0; }
+.jade-pane .ink-tunings { margin-block: .4rem .32rem; }
+.jade-power { border-bottom: 1px solid var(--jade-edge); margin-bottom: .5rem; }
+.jade-power header, .jade-pwa header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem;
+}
+.jade-power header button {
+  border: 1px solid var(--jade-edge);
+  padding: .2rem .7rem;
+  font-size: .82rem;
+}
+.jade-power header [aria-pressed=true] { border-color: #6dac9b75; }
+.jade-power p { padding: .3rem .05rem .46rem; }
+.jade-modes {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: .5rem;
+  margin-top: .42rem;
+}
+.jade-modes button { border: 1px solid var(--jade-edge); color: #d3dacf; border-radius: .42rem; }
+.jade-modes button[aria-pressed=true] {
+  color: #b5efd6;
+  border-color: #84c2a4b8;
+  background: linear-gradient(145deg, #38675e80, #28555155);
+  box-shadow: inset 0 0 0 2px #182427;
+}
+.jade-pwa { padding-top: .5rem; }
+.jade-pwa [data-pwa=status] { font-size: .84rem; color: var(--jade-light); }
+.jade-pwa p { margin-top: .25rem; }
+.jade-pwa .jade-actions { margin-top: .5rem; }
+.jade-local > * + * { margin-top: 1rem; }
+.jade-local .save-tools textarea { font-size: 1rem; line-height: 1.35; }
+.jade-local .save-tools .ink-primary { width: 100%; }
+.jade-local button.ink-action { padding-inline: .72rem; }
+.jade-local .save-tools > div > div { gap: .4rem; }
+.jade-local .save-reset .save-destructive:only-child { width: 100%; }
+
+@media (max-width: 44rem) {
+  [data-sheet="shell:save"].ink-dialog {
+    bottom: var(--jade-lift, 0);
+    max-height: min(89dvh, 48rem, var(--jade-height, 89dvh));
+  }
+  [data-sheet="shell:save"] .ink-dialog-content { height: min(86dvh, 42.5rem); }
+  .jade-local > * + * { margin-top: .6rem; }
+  .jade-local .save-tools { gap: .4rem; }
+  .jade-local .save-tools textarea { padding-block: .38rem; }
+  .jade-local .save-reset { padding-top: .48rem; }
+  .jade-tabs { padding-inline: .25rem; }
+  .jade-tabs button { letter-spacing: .035em; font-size: .945rem; }
+  .jade-pane { padding: .82rem .9rem calc(.8rem + env(safe-area-inset-bottom)); }
+  .jade-moon { min-height: 8.7rem; padding: .92rem; }
+  .jade-moon::before { background-position: center, center, center top; }
+  .jade-private input { letter-spacing: .08em; font-size: 1.075rem; }
+  .jade-record { padding: .7rem .63rem; }
+  .jade-record p { font-size: .82rem; }
+  .jade-record small { font-size: .75rem; }
+  .jade-local .ink-action { font-size: .82rem; }
+  .jade-local button.ink-action { padding-inline: .55rem; }
+  .jade-local .save-tools > div > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
+  .jade-local .save-tools > div > div button:last-child:nth-child(odd) { grid-column: 1/-1; }
+}
+@media (max-width: 22rem) {
+  [data-sheet="shell:save"] .ink-dialog-heading { padding-left: .6rem; gap: .4rem; }
+  .jade-pane { padding-inline: .66rem; }
+  .jade-tabs button { font-size: .87rem; }
+  .jade-private input { letter-spacing: 0; }
+  .jade-modes button, .jade-handles button { font-size: .8rem; }
+  .jade-comparison { gap: .35rem; }
+  .jade-record { padding-inline: .5rem; }
+}
+@media (max-height: 40rem) {
+  .jade-moon, .jade-moon[data-scene=check] { min-height: 4.5rem; padding: .6rem .82rem; }
+  .jade-pane { padding-top: .65rem; }
+  .jade-cloud, .jade-choices, .jade-init { gap: .6rem; }
+}

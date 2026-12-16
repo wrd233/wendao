@@ -1,3 +1,4 @@
+import { getPowerMode, PaintCadence, paintDpr, powerProfile, subscribePower } from '../../utils/powerProfile';
 import { arenaView, ARENA_WIDTH, ARENA_HEIGHT } from './arenaView';
 import { isFirstTowerBoss } from './runRules';
 import { hyperbolic } from '../mathCurves';
@@ -226,7 +227,15 @@ function emptyLoot(): CombatLoot {
 export class CombatEngine {
   private ctx: CanvasRenderingContext2D;
   private callbacks: CombatCallbacks;
-  private backdrop: HTMLCanvasElement;
+  private cadence = new PaintCadence();
+  private unsubscribe: () => void;
+  private destroyed = false;
+
+  // The historical motion flag also affects hit-stop and a familiar's attack
+  // origin. Never use a visual quality setting for either simulation branch.
+  private get quiet() { return this.reducedMotion || getPowerMode() === 'still'; }
+  private get labelLimit() { return MAX_DAMAGE_NUMBERS * powerProfile().labels; }
+
   private arenaImages = new Map<TowerBiome, HTMLCanvasElement>();
   private view = arenaView(false);
   private entry = 1;
@@ -362,38 +371,70 @@ export class CombatEngine {
     if (!ctx) throw new Error('Canvas 2D context unavailable');
     this.ctx = ctx;
     this.callbacks = callbacks;
-    this.backdrop = this.arenaImage(this.segment.biome);
     this.motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.reducedMotion = this.motionPreference.matches;
     this.motionPreference.addEventListener('change', this.updateMotionPreference);
     this.screenShake = callbacks.screenShakeEnabled();
-    this.resizeCanvas(canvas);
+    this.unsubscribe = subscribePower(this.refreshPaint);
+    document.addEventListener?.('visibilitychange', this.visibility);
+    this.resizeCanvas(canvas, true);
     if (typeof ResizeObserver !== 'undefined') {
       this.resizeObserver = new ResizeObserver(() => this.resizeCanvas(canvas));
       this.resizeObserver.observe(canvas);
     }
-    this.render(0);
   }
 
-  private resizeCanvas(canvas: HTMLCanvasElement): void {
+  private resizeCanvas(canvas: HTMLCanvasElement, force = false): void {
+    if (document.hidden || this.destroyed || this.suspended) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width <= 0) return;
     this.view = arenaView(rect.height > rect.width);
     const long = this.view.portrait ? rect.height : rect.width;
-    this.pixelScale = Math.max(1, Math.min(320, Math.round(long * (window.devicePixelRatio || 1) / 5))) / 160;
+    this.pixelScale = Math.max(1, Math.min(320, Math.floor(long * paintDpr() / 5))) / 160;
     const width = Math.round(this.view.width * this.pixelScale);
     const height = Math.round(this.view.height * this.pixelScale);
-    if (canvas.width === width && canvas.height === height) return;
-    canvas.width = width;
-    canvas.height = height;
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    } else if (!force) return;
     this.render(this.lastTime / 1000);
   }
 
   private updateMotionPreference = (event: MediaQueryListEvent): void => {
     this.reducedMotion = event.matches;
-    if (this.reducedMotion) {
+    this.refreshPaint();
+  };
+
+  private refreshPaint = () => {
+    this.cadence.reset();
+    this.floatingNums.splice(0, Math.max(0, this.floatingNums.length - this.labelLimit));
+    this.particles.splice(MAX_INK_PARTICLES * powerProfile().ink);
+    if (this.quiet) {
       this.playerTrail.length = 0;
       this.shake = 0;
+      for (const enemy of this.enemies.values()) enemy.hitFlash = 0;
+    }
+    this.resizeCanvas(this.ctx.canvas, true);
+  };
+
+  private cancelFrame() {
+    if (this.rafId !== null) cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+  }
+
+  private schedule() {
+    if (this.rafId === null && this.running && !this.suspended && !document.hidden &&
+        (!this.pausedForBoon || this.controlMode === 'auto_pilot')) {
+      this.rafId = requestAnimationFrame(this.loop);
+    }
+  }
+
+  private visibility = () => {
+    this.cancelFrame();
+    if (!document.hidden && !this.suspended && !this.destroyed) {
+      this.lastTime = performance.now();
+      this.refreshPaint();
+      this.schedule();
     }
   };
 
@@ -413,7 +454,6 @@ export class CombatEngine {
   public setPreviewWave(wave: number): void {
     if (this.running) return;
     this.segment = getTowerSegment(wave);
-    this.backdrop = this.arenaImage(this.segment.biome);
     this.render(0);
   }
 
@@ -513,9 +553,8 @@ export class CombatEngine {
     inkSynth.playChime(0);
     this.lastTime = performance.now();
     this.emitHud();
-    if (this.rafId === null) {
-      this.rafId = requestAnimationFrame(this.loop);
-    }
+    this.cadence.reset();
+    this.schedule();
   }
 
   public stopRun(emit = true): void {
@@ -545,10 +584,7 @@ export class CombatEngine {
         casts: this.casts, breaks: this.breaks, cause: this.cause, lastEvent: this.encounterOutcome,
       });
     }
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.cancelFrame();
     if (emit) {
       this.render(0);
       this.emitHud();
@@ -556,12 +592,12 @@ export class CombatEngine {
   }
 
   public destroy(): void {
+    this.destroyed = true;
+    this.unsubscribe();
+    document.removeEventListener?.('visibilitychange', this.visibility);
     this.resizeObserver?.disconnect();
     this.motionPreference.removeEventListener('change', this.updateMotionPreference);
-    if (this.rafId !== null) {
-      cancelAnimationFrame(this.rafId);
-      this.rafId = null;
-    }
+    this.cancelFrame();
     this.running = false;
     setBattleActive(this, false);
   }
@@ -571,12 +607,19 @@ export class CombatEngine {
   }
 
   public setSuspended(suspended: boolean): void {
+    if (this.suspended === suspended) return;
     this.suspended = suspended;
     if (suspended) this.setCursorTarget(null);
+    this.visibility();
   }
 
   public setControlMode(mode: CombatControlMode): void {
     this.controlMode = mode;
+    if (this.pausedForBoon) {
+      this.cancelFrame();
+      this.lastTime = performance.now();
+      this.schedule();
+    }
     this.setCursorTarget(null);
     this.autoPlanTimer = 0;
     this.autoChoiceTimeLeft = AUTO_CHOICE_SECONDS;
@@ -755,6 +798,10 @@ export class CombatEngine {
     this.pendingBoonChoices = [];
     this.encounter = null;
     this.pausedForBoon = false;
+    if (this.controlMode !== 'auto_pilot') {
+      this.lastTime = performance.now();
+      this.schedule();
+    }
     inkSynth.playChime(4);
     if (this.openingPicksLeft > 0) {
       this.openingPicksLeft -= 1;
@@ -877,7 +924,6 @@ export class CombatEngine {
     const calamity = calamityModifiers(karma?.calamityLevel ?? 0);
     this.enemyAttack = calamity.enemyAttack;
     this.specialFloor = specialTowerFloor(waveNum);
-    this.backdrop = this.arenaImage(this.segment.biome);
     this.herbDrops = towerHerbs(waveNum, this.ascended);
     this.waveVitality = towerWaveVitality(waveNum, this.segment, this.specialFloor) * calamity.enemyHp;
     this.lifeGuardUsed = false;
@@ -972,6 +1018,7 @@ export class CombatEngine {
 
   private loop = (now: number): void => {
     this.rafId = null;
+    if (document.hidden || this.suspended || !this.running) return;
     const dt = Math.max(0, Math.min(0.05, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
@@ -998,11 +1045,8 @@ export class CombatEngine {
         this.emitHud();
       }
     }
-    if (fighting) this.render(now / 1000);
-
-    if (this.running) {
-      this.rafId = requestAnimationFrame(this.loop);
-    }
+    if (fighting && this.running && this.cadence.due(now)) this.render(now / 1000);
+    this.schedule();
   };
 
   private courtAvatar(elder: NonNullable<CombatStats['singularities']>['elders'][number], target: Enemy | null, stats: CombatStats) {
@@ -1238,7 +1282,7 @@ export class CombatEngine {
     });
     prune(this.effects, (effect) => (effect.life -= dt) > 0);
     prune(this.floatingNums, (f) => {
-      f.y += f.vy * dt;
+      if (!this.quiet) f.y += f.vy * dt;
       return (f.life -= dt) > 0;
     });
 
@@ -1485,7 +1529,7 @@ export class CombatEngine {
     prune(this.playerTrail, (point) => (point.life -= dt) > 0);
     if (!this.analog && Math.hypot(this.velocity.x, this.velocity.y) < 12) return;
     const last = this.playerTrail.at(-1);
-    if (!this.reducedMotion && (!last || distanceSquared(last.x, last.y, this.player.x, this.player.y) > 49)) {
+    if (!this.quiet && (!last || distanceSquared(last.x, last.y, this.player.x, this.player.y) > 49)) {
       this.playerTrail.push({ ...this.player, facing: this.facing, life: 0.28 });
     }
     this.facing = Math.atan2(this.velocity.y, this.velocity.x);
@@ -2098,7 +2142,7 @@ export class CombatEngine {
   }
 
   private addShake(strength: number): void {
-    if (this.screenShake && !this.reducedMotion) this.shake = Math.max(this.shake, strength);
+    if (this.screenShake && !this.quiet) this.shake = Math.max(this.shake, strength);
   }
 
   private addEffect(effect: VisualEffect): void {
@@ -2148,7 +2192,7 @@ export class CombatEngine {
 
   private announceLaw(point: Vec2, text: string, color: string): void {
     if (this.floatingNums.some((value) => value.text === text)) return;
-    if (this.floatingNums.length === MAX_DAMAGE_NUMBERS) this.floatingNums.shift();
+    if (this.floatingNums.length >= this.labelLimit) this.floatingNums.shift();
     this.floatingNums.push({ x: point.x, y: point.y - 30, vy: -28, text, color, font: '600 16px serif', life: .8 });
   }
 
@@ -2243,7 +2287,7 @@ export class CombatEngine {
     if (stats.stars?.formationPower || kind === 'sword' && stats.stars?.swordRhythm) this.witness('star');
     if (kind === 'sword' || kind === 'poison') this.witness(kind);
     if (stats.form.id === 'thunder_cast' && kind === 'true' && color === COMBAT_FORMS.thunder_cast.color) this.witness('thunder');
-    enemy.hitFlash = 0.09;
+    enemy.hitFlash = this.quiet ? 0 : 0.09;
 
     this.showDamage(enemy, appliedDamage, isCrit, color);
     if (boss && !boss.enraged && boss.introLeft === 0 && enemy.hp <= enemy.maxHp * .5) this.enrageBoss(boss);
@@ -2289,7 +2333,7 @@ export class CombatEngine {
       recent.text = `${recent.critical ? '暴 ' : ''}${Math.floor(recent.damage)}`;
       return;
     }
-    if (this.floatingNums.length === MAX_DAMAGE_NUMBERS) return;
+    if (this.floatingNums.length >= this.labelLimit) return;
     this.floatingNums.push({
       x: enemy.x + (enemy.id % 3 - 1) * 6,
       y: enemy.y - enemy.radius, vy: -36, color, damage, critical,
@@ -2343,8 +2387,9 @@ export class CombatEngine {
       this.talentKillStreak = Math.min(12, this.talentKillStreak + 1);
       this.talentKillTimer = 5;
     }
-    const burstCount = this.reducedMotion ? 3 : isBoss ? 18 : enemy.kind === 'mite' ? 4 : 9;
-    for (let i = 0; i < burstCount && this.particles.length < MAX_INK_PARTICLES; i++) {
+    const ink = this.quiet ? 0 : powerProfile().ink;
+    const burstCount = Math.floor(ink * (isBoss ? 18 : enemy.kind === 'mite' ? 4 : 9));
+    for (let i = 0; i < burstCount && this.particles.length < MAX_INK_PARTICLES * ink; i++) {
       const angle = (i * 2.39996 + enemy.id) % (Math.PI * 2);
       const speed = 31 + (i % 5) * 19;
       const life = 0.42 + (i % 7) * 0.052;
@@ -2521,14 +2566,15 @@ export class CombatEngine {
   }
 
   private render(timeSec: number): void {
+    if (document.hidden || this.suspended || this.destroyed) return;
     const ctx = this.ctx;
     const { view, pixelScale: scale } = this;
     view.transform(ctx, scale);
-    ctx.drawImage(this.backdrop, 0, 0);
+    ctx.drawImage(this.arenaImage(this.segment.biome), 0, 0);
     if (!this.running) return;
-    if (!this.reducedMotion) drawArenaDrift(ctx, this.segment.biome, timeSec, ARENA_WIDTH, ARENA_HEIGHT);
+    if (getPowerMode() === 'rich' && !this.reducedMotion) drawArenaDrift(ctx, this.segment.biome, timeSec, ARENA_WIDTH, ARENA_HEIGHT);
     ctx.save();
-    if (this.shake > 0 && this.screenShake && !this.reducedMotion) {
+    if (this.shake > 0 && this.screenShake && !this.quiet) {
       ctx.translate(Math.sin(timeSec * 94) * this.shake, Math.cos(timeSec * 81) * this.shake * 0.62);
     }
     for (const hazard of this.telegraphs) drawHazard(ctx, hazard);
@@ -2562,7 +2608,7 @@ export class CombatEngine {
     if (view.portrait) { ctx.translate(0, ARENA_HEIGHT); ctx.rotate(-Math.PI / 2); }
     const turn = view.portrait ? Math.PI / 2 : 0;
     for (const trail of this.playerTrail) drawWanderer(ctx, view.project(trail), trail.facing + turn, trail.life * 0.64, false, this.robeStyle, .8, timeSec);
-    drawWanderer(ctx, view.project(this.player), this.facing + turn, 1, this.invulnTimer > 0, this.robeStyle, this.reducedMotion ? 0 : .65, this.reducedMotion ? 0 : timeSec);
+    drawWanderer(ctx, view.project(this.player), this.facing + turn, 1, !this.quiet && this.invulnTimer > 0, this.robeStyle, this.quiet ? 0 : .65, this.quiet ? 0 : timeSec);
     const chief = this.statsCache?.stats.chief;
     if (chief) {
       drawWanderer(ctx, view.project({ x: this.player.x - 25, y: this.player.y + 21 }), this.facing + turn, .62, false,

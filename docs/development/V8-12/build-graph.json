@@ -1,0 +1,162 @@
+{
+  "base": "4d8ecad68bc60f7aae824bf13afe51b7e1588f7f",
+  "node": "v24.24.0",
+  "baseline": {
+    "totals": {
+      "js": {
+        "raw": 985263,
+        "gzip": 351278
+      },
+      "css": {
+        "raw": 109730,
+        "gzip": 30596
+      },
+      "html": {
+        "raw": 5630,
+        "gzip": 2394
+      }
+    },
+    "files": [
+      {
+        "file": "assets/index-BKe0GoDy.js",
+        "raw": 2191,
+        "gzip": 1236
+      },
+      {
+        "file": "assets/mount-0NM-gNLt.js",
+        "raw": 145303,
+        "gzip": 50820
+      },
+      {
+        "file": "assets/mount-CQYqw5O5.css",
+        "raw": 109730,
+        "gzip": 30596
+      },
+      {
+        "file": "assets/preload-helper-ckwbz45p.js",
+        "raw": 1142,
+        "gzip": 663
+      },
+      {
+        "file": "assets/react-vendor-DaB11fZ4.js",
+        "raw": 226556,
+        "gzip": 70424
+      },
+      {
+        "file": "assets/world-data-01HKRJlf.js",
+        "raw": 235012,
+        "gzip": 87366
+      },
+      {
+        "file": "assets/world-rules-CsHz8OOv.js",
+        "raw": 375059,
+        "gzip": 140769
+      }
+    ],
+    "chunks": 119,
+    "cloudEager": [],
+    "cloudDeferred": [],
+    "pwaEager": [],
+    "violations": [],
+    "worker": null,
+    "largestJs": {
+      "file": "assets/world-rules-CsHz8OOv.js",
+      "raw": 375059
+    },
+    "overLimit": [],
+    "warnings": [],
+    "htmlSha256": "14d76cc467b213f467df19c56212f93b3f746e99a7b3e51a6e7bf68fca399cea",
+    "distFiles": 213,
+    "distManifestSha256": "d6ed57f1adaf64a728fc1555046700a0ac5389c5d69cc1830f15c527686b39e1"
+  },
+  "candidate": {
+    "totals": {
+      "js": {
+        "raw": 984180,
+        "gzip": 350883
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": {
+        "raw": 6193,
+        "gzip": 2588
+      }
+    },
+    "files": [
+      {
+        "file": "assets/index-BlAibt3k.js",
+        "raw": 2191,
+        "gzip": 1235
+      },
+      {
+        "file": "assets/mount-BXdaNMLO.css",
+        "raw": 110163,
+        "gzip": 30572
+      },
+      {
+        "file": "assets/mount-D-8iBKC1.js",
+        "raw": 142903,
+        "gzip": 49832
+      },
+      {
+        "file": "assets/preload-helper-ckwbz45p.js",
+        "raw": 1142,
+        "gzip": 663
+      },
+      {
+        "file": "assets/react-vendor-DaB11fZ4.js",
+        "raw": 226556,
+        "gzip": 70424
+      },
+      {
+        "file": "assets/world-data-BfFtcXL2.js",
+        "raw": 235012,
+        "gzip": 87366
+      },
+      {
+        "file": "assets/world-rules-C91NBzW_.js",
+        "raw": 376376,
+        "gzip": 141363
+      }
+    ],
+    "chunks": 122,
+    "cloudEager": [],
+    "cloudDeferred": [
+      "assets/SaveModal-ND_RCKqs.js"
+    ],
+    "pwaEager": [],
+    "violations": [],
+    "worker": {
+      "revision": "fc60f574aa4f9bd856839dbb",
+      "shell": 9,
+      "listedAssets": 166
+    },
+    "largestJs": {
+      "file": "assets/world-rules-C91NBzW_.js",
+      "raw": 376376
+    },
+    "overLimit": [],
+    "warnings": [],
+    "htmlSha256": "ad8eff6c6a4b896563813b1cad78abf39714330d98fc8d839782da5a1e50c5c1",
+    "distFiles": 224,
+    "distManifestSha256": "9b352ca77d5a58395a2321c2e3bc7a051bc3f09cf5202c5dd2600ba63423e206"
+  },
+  "delta": {
+    "js": {
+      "raw": -1083,
+      "gzip": -395
+    },
+    "css": {
+      "raw": 433,
+      "gzip": -24
+    },
+    "html": {
+      "raw": 563,
+      "gzip": 194
+    }
+  },
+  "staticJsCssRawDelta": -650,
+  "passed": true
+}

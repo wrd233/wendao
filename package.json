@@ -12,12 +12,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@netlify/blobs": "11.1.13",
     "lucide-react": "^0.511.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "zustand": "^5.0.5"
   },
   "devDependencies": {
+    "@netlify/functions": "7.0.0",
     "@tailwindcss/vite": "^4.1.7",
     "@types/react": "^19.1.2",
     "@types/react-dom": "^19.1.2",

@@ -552,22 +552,18 @@ button:not([aria-pressed]):disabled, .ink-action:disabled, .ink-primary:disabled
 
 .ink-action[aria-pressed="true"] { color: #16150e; background: #e5b95c; }
 
-.save-tools { display: grid; justify-items: start; gap: .6rem; font-size: .86rem; color: #ecdec4; }
-.save-tools > div { width: 100%; }
-.save-tools textarea {
-  border: 1px solid #e5b95c39;
-  border-radius: .4rem;
-  padding: .65rem;
-  width: 100%;
-  resize: vertical;
-  background: #0d121a;
-  color: #ebe7d6;
-  font: .76rem ui-monospace, monospace;
-  overflow-wrap: anywhere;
+/* Preserve the outline of active buttons when their halo stops breathing. */
+html[data-ink-power]:not([data-ink-power=rich]) {
+  *, *::before, *::after { animation: none !important; }
+  .glow-gold-ready, [data-window="open"] .tribulation-seal { outline: 1px solid #f7d589; }
+  .glow-jade-action { border-color: var(--glow-jade); }
+  .tribulation-ward-ring { opacity: 1; }
+  .summit-inhale, .hub-temper-shockwave, .glow-milestone-flash::before,
+  .tribulation-arcs, .tribulation-flash, .tribulation-bolt, .tribulation-pillar { display: none; }
 }
-.save-reset { padding-top: .7rem; border-top: 1px solid #e5b95c29; }
-.save-reset > p { margin-bottom: .6rem; color: #dfc4b7; font-size: .82rem; }
-.ink-action.save-destructive { border-color: #e7857875; color: #f3ac9b; background: #e881731a; }
+html[data-ink-power=still] {
+  *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
 
 .ink-select {
   min-width: 0;

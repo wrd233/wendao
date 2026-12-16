@@ -1,3 +1,4 @@
+import { getPowerMode, PaintCadence, paintDpr, powerProfile, subscribePower } from '../../utils/powerProfile';
 import type { DaoCombatMoment } from '../daoLadderEngine';
 import type { LawRules } from '../../data/laws';
 import {
@@ -11,7 +12,7 @@ import { DUEL_LIGHTNING_RODS, DuelArena, findGroundingRod, type DuelArenaSpot } 
 import type { ArchetypeTag } from '../../types/game';
 import type { GauntletBoonId } from '../../data/arena';
 import type { SchoolCombatPerks } from '../schoolEngine';
-import { DuelFeedback, POJUN_FALL_TIME, type DuelEffect, type DuelHitTone } from './duelFeedback';
+import { DUEL_FEEDBACK_LIMITS, DuelFeedback, POJUN_FALL_TIME, type DuelEffect, type DuelHitTone } from './duelFeedback';
 import { renderDuel } from './duelRenderer';
 import { StarBattle } from './starBattle';
 import { setBattleActive } from './battleActivity';
@@ -245,6 +246,28 @@ const MOVEMENT_KEYS = {
 } as const;
 type MovementKey = keyof typeof MOVEMENT_KEYS;
 
+// Effects can carry telegraphs and even the landing point of a strike. Only
+// decorative motes and text are disposable; neither consumes battle RNG.
+class PaintFeedback extends DuelFeedback {
+  trim() {
+    const profile = powerProfile();
+    const excess = this.numbers.length - DUEL_FEEDBACK_LIMITS.numbers * profile.labels;
+    if (excess > 0) this.numbers.splice(0, excess);
+    const extra = this.particles.length - DUEL_FEEDBACK_LIMITS.particles * profile.ink;
+    if (extra > 0) this.particles.splice(0, extra);
+  }
+
+  override number(...args: Parameters<DuelFeedback['number']>) {
+    super.number(...args);
+    this.trim();
+  }
+
+  override scatter(point: DuelPoint, tone: DuelHitTone, count: number, direction = 0) {
+    super.scatter(point, tone, Math.floor(count * powerProfile().ink), direction);
+    this.trim();
+  }
+}
+
 export class DuelEngine {
   readonly challenger: DuelOpponent & { arenaTheme: DuelArenaTheme };
   private readonly daoPressure: ReturnType<typeof daoPressure>;
@@ -300,7 +323,7 @@ export class DuelEngine {
   private perfectOnDash = false;
   private slowTimeLeft = 0;
   private opponentGlide: Glide | null = null;
-  private readonly feedback = new DuelFeedback();
+  private readonly feedback = new PaintFeedback();
   private shieldArt: 'lotus' | 'shell' = 'lotus';
   private chiefCast = 0;
   private poJunStrike: { effect: DuelEffect; timeLeft: number } | null = null;
@@ -362,7 +385,10 @@ export class DuelEngine {
   private ctx: CanvasRenderingContext2D | null = null;
   private resizeObserver: ResizeObserver | null = null;
   private motionQuery: MediaQueryList | null = null;
-  private frameId = 0;
+  private cadence = new PaintCadence();
+  private unsubscribe?: () => void;
+  private frameId: number | null = null;
+  private get quiet() { return !!this.motionQuery?.matches || getPowerMode() === 'still'; }
   private lastFrame = 0;
   private accumulator = 0;
   private hudTime = 0;
@@ -431,20 +457,22 @@ export class DuelEngine {
     window.addEventListener('keyup', this.keyUp);
     window.addEventListener('blur', this.clearMovement);
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    this.resizeObserver = new ResizeObserver(this.resizeCanvas);
+    this.unsubscribe = subscribePower(this.refreshPaint);
+    document.addEventListener('visibilitychange', this.visibility);
+    this.resizeObserver = new ResizeObserver(() => this.resizeCanvas());
     this.resizeObserver.observe(canvas);
-    this.resizeCanvas();
-    if (!this.result) {
-      setBattleActive(this, true);
-      this.frameId = requestAnimationFrame(this.animate);
-    }
+    if (!this.result) setBattleActive(this, true);
+    this.visibility();
   }
 
   stop() {
     setBattleActive(this, false);
     if (!this.ctx) return;
     this.spendBossIntent();
-    cancelAnimationFrame(this.frameId);
+    this.cancelFrame();
+    this.unsubscribe?.();
+    this.unsubscribe = undefined;
+    document.removeEventListener('visibilitychange', this.visibility);
     this.resizeObserver?.disconnect();
     const { canvas } = this.ctx;
     canvas.removeEventListener('pointermove', this.pointerMove);
@@ -474,8 +502,10 @@ export class DuelEngine {
   }
 
   setPaused(paused: boolean) {
+    if (this.paused === paused) return;
     this.paused = paused;
     if (paused) this.clearMovement();
+    if (this.ctx) this.visibility();
   }
 
   setAssist(enabled: boolean) {
@@ -625,7 +655,7 @@ export class DuelEngine {
       opponentMaxHp: this.challenger.maxHp + (this.options.twinPartner?.hp ?? 0), rage: this.rage, dashCooldown: this.dashCooldown,
       skillName: this.skill.name, skillCooldown: this.skillCooldown, skillMaxCooldown: this.skill.cooldown,
       parryCooldown: this.parryCooldown, poise: this.poise, maxPoise: this.maxPoise, staggerTimeLeft: this.staggerTimeLeft,
-      perfectDodgeFlash: this.perfectDodgeFlash, counterTimeLeft: this.counterTimeLeft, phase: this.phase,
+      perfectDodgeFlash: this.quiet ? 0 : this.perfectDodgeFlash, counterTimeLeft: this.counterTimeLeft, phase: this.phase,
       charging: this.cast?.id ?? null, reflectTimeLeft: this.reflectTimeLeft, stunTimeLeft: this.stunTimeLeft,
       dialogue: this.dialogueTimeLeft > 0
         ? (this.phase === 1 ? this.challenger.openingLine : this.challenger.awakeningLine) : null,
@@ -639,7 +669,7 @@ export class DuelEngine {
   }
 
   getView(alpha = 1): DuelView {
-    const reducedMotion = this.motionQuery?.matches ?? false;
+    const reducedMotion = this.quiet;
     if (this.hitstopTicks > 0) alpha = 1;
     const themes = { ink: 'body', sword: 'sword', venom: 'poison', five_elements: 'formation',
       thunder: 'thunder', astral: 'formation', stone: 'body', void: 'body', ember: 'thunder' } as const;
@@ -654,7 +684,7 @@ export class DuelEngine {
       shots: alpha === 1 ? this.shots : this.shots.map((shot) => atFrame(shot, alpha)),
       turrets: this.turrets, hazards: this.hazardViews(),
       dashTrail: this.dashTrail, dashTrailTimeLeft: this.dashTrailTimeLeft,
-      elapsed: this.elapsed, ultimateFlash: this.ultimateFlash, hitGrace: this.hitGrace,
+      elapsed: this.elapsed, ultimateFlash: reducedMotion ? 0 : this.ultimateFlash, hitGrace: this.hitGrace,
       slowTimeLeft: this.slowTimeLeft, playerShield: this.starBattle.shield > 0 ? this.shieldArt : null,
       parryTimeLeft: this.parryTimeLeft, bodyWardLeft: this.bodyWardLeft, field: this.field,
       arenaSpot: this.arena.spot, arenaRods: this.activeRods, arenaTheme: this.challenger.arenaTheme,
@@ -2016,7 +2046,7 @@ export class DuelEngine {
   }
 
   private showHit(actor: Actor, damage: number, tone: DuelHitTone, source: DuelPoint, recoil: number) {
-    actor.flash = .08;
+    actor.flash = this.quiet ? 0 : .08;
     const angle = duelAngle(source, actor);
     if (actor !== this.opponent || (this.challenger.speed > 0 && !this.opponentGlide)) {
       actor.vx += Math.cos(angle) * recoil;
@@ -2211,27 +2241,62 @@ export class DuelEngine {
     this.options.onEnd?.(result, { hpFraction: this.player.hp / this.stats.maxHp, manualCounters: this.manualCounters });
   }
 
-  private resizeCanvas = () => {
-    const { canvas } = this.ctx!;
+  private cancelFrame() {
+    if (this.frameId !== null) cancelAnimationFrame(this.frameId);
+    this.frameId = null;
+  }
+
+  private schedule() {
+    if (this.frameId === null && this.ctx && !this.paused && !this.result && !document.hidden) {
+      this.frameId = requestAnimationFrame(this.animate);
+    }
+  }
+
+  private visibility = () => {
+    this.cancelFrame();
+    // Keep the fractional 120 Hz remainder. Time spent away is not a duel turn.
+    this.lastFrame = 0;
+    if (!document.hidden && !this.paused) {
+      this.refreshPaint();
+      this.schedule();
+    }
+  };
+
+  private refreshPaint = () => {
+    this.cadence.reset();
+    this.feedback.trim();
+    if (this.quiet) {
+      this.player.flash = this.opponent.flash = 0;
+      this.feedback.shake = 0;
+    }
+    this.resizeCanvas(true);
+  };
+
+  private resizeCanvas = (force = false) => {
+    if (!this.ctx || this.paused || document.hidden) return;
+    const { canvas } = this.ctx;
     const cssWidth = canvas.getBoundingClientRect().width;
     if (cssWidth <= 0) return;
-    const width = Math.max(5, Math.min(DUEL_WIDTH * 2, Math.round(cssWidth * window.devicePixelRatio / 5) * 5));
+    const width = Math.max(5, Math.min(DUEL_WIDTH * 2, Math.floor(cssWidth * paintDpr() / 5) * 5));
     const height = width * DUEL_HEIGHT / DUEL_WIDTH;
     if (canvas.width !== width || canvas.height !== height) {
       canvas.width = width;
       canvas.height = height;
-    }
+    } else if (!force) return;
     this.render();
   };
 
   private render(alpha = 1) {
-    const ctx = this.ctx!;
+    if (!this.ctx || this.paused || document.hidden) return;
+    const ctx = this.ctx;
     const scale = ctx.canvas.width / DUEL_WIDTH;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     (this.options.render ?? renderDuel)(ctx, this.getView(alpha));
   }
 
   private animate = (now: number) => {
+    this.frameId = null;
+    if (!this.ctx || document.hidden || this.paused) return;
     const elapsed = this.lastFrame ? Math.min(.1, (now - this.lastFrame) / 1000) : 0;
     this.lastFrame = now;
     this.accumulator += elapsed;
@@ -2240,13 +2305,13 @@ export class DuelEngine {
       this.step();
     }
     if (!this.ctx) return;
-    this.render(this.paused || this.result ? 1 : this.accumulator / STEP);
+    if (this.result || this.cadence.due(now)) this.render(this.result ? 1 : this.accumulator / STEP);
     this.hudTime += elapsed;
     if (!this.result && this.hudTime >= 1 / 20) {
       this.hudTime = 0;
       this.options.onHud?.(this.getHud());
     }
-    if (this.ctx && !this.result) this.frameId = requestAnimationFrame(this.animate);
+    this.schedule();
   };
 
   private pointerMove = (event: PointerEvent) => {

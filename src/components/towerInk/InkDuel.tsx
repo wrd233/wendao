@@ -6,6 +6,7 @@ import { inkSynth } from '../../audio/inkSynth'
 import { useInkScene } from '../../audio/useInkScene'
 import { createArena, inkResult, queueInput, stepArena, type ArenaInput } from '../../engine/towerInk'
 import type { InkResult, InkSetup } from '../../engine/towerFusion'
+import { getPowerMode, PaintCadence, subscribePower } from '../../utils/powerProfile'
 import { formatNumber } from '../../utils/format'
 import { InkDialog } from '../modals/InkDialog'
 import { press } from '../towerControls/ControlDeck'
@@ -79,6 +80,7 @@ export function InkDuel(props: InkDuelProps) {
   const [hud, show] = useState(() => readout(createArena(setup)))
   const [paused, setPaused] = useState(false)
   const rest = useRef(false)
+  const wake = useRef<() => void>(() => {})
   useLayoutEffect(() => { callbacks.current = props; rest.current = paused })
 
   // One paper for the entire ascent. A fresh setup replaces only the fight,
@@ -90,10 +92,13 @@ export function InkDuel(props: InkDuelProps) {
     if (callbacks.current.initialHold) queueInput(battle, { type: 'hold', hold: true })
     const ink = new InkMotion(battle)
     const timer = new ArenaClock()
+    const cadence = new PaintCadence()
     const score = new BattleScore()
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     let hasBegun = false, finished = false, blurred = !document.hasFocus(), notify = false
-    let frame = 0, lastHud = -1, lastCue = '', alpha = 0
+    let frame: number | null = null
+    let lastHud = -1, lastCue = '', alpha = 0
+    let dialog: MutationObserver | undefined
     setPaused(false)
     show(readout(battle))
 
@@ -102,7 +107,8 @@ export function InkDuel(props: InkDuelProps) {
         document.hidden || blurred || !!document.querySelector('dialog[open]')
     }
     function paint() {
-      brush.draw(battle, motion.matches, ink, alpha)
+      if (document.hidden) return
+      brush.draw(battle, motion.matches, ink, alpha, getPowerMode())
       trail(self.current!, ink.actors[0].hp)
       trail(enemy.current!, ink.crowd)
       reflect(stage, battle)
@@ -122,7 +128,29 @@ export function InkDuel(props: InkDuelProps) {
     command.current = send
     pause.current = halt
 
-    function freeze() { hands.release(); timer.freeze() }
+    function freeze() {
+      if (frame !== null) cancelAnimationFrame(frame)
+      frame = null
+      hands.release()
+      timer.freeze()
+      cadence.reset()
+    }
+
+    function schedule(inspectModal = true) {
+      if (frame !== null || document.hidden || blurred || finished || callbacks.current.stopped ||
+          callbacks.current.suspended || rest.current) return
+      if (inspectModal) {
+        const modal = document.querySelector('dialog[open]')
+        dialog?.disconnect()
+        if (modal) {
+          // Observe only while an unrelated modal blocks this stage.
+          dialog ??= new MutationObserver(() => schedule())
+          dialog.observe(modal, { attributes: true, attributeFilter: ['open'] })
+          return
+        }
+      }
+      frame = requestAnimationFrame(tick)
+    }
     function halt() {
       if (blocked()) return
       // Release the first finger now, before the modal takes focus. A second
@@ -132,12 +160,21 @@ export function InkDuel(props: InkDuelProps) {
       setPaused(true)
     }
     function blur() { blurred = true; freeze() }
-    function focus() { blurred = false; timer.freeze() }
+    function focus() { blurred = false; timer.freeze(); schedule() }
+    function visibility() {
+      freeze()
+      if (!document.hidden) {
+        resize()
+        schedule()
+      }
+    }
+    wake.current = () => { if (blocked()) freeze(); else schedule() }
     function tick(now: number) {
+      frame = null
       if (finished) return
       if (blocked()) {
         freeze()
-        frame = requestAnimationFrame(tick)
+        schedule()
         return
       }
       if (!hasBegun) {
@@ -162,9 +199,9 @@ export function InkDuel(props: InkDuelProps) {
       const changed = lastHud >= 0 && lastCue !== cue
       const terminal = battle.status !== 'running'
       if (changed || sample.draw || terminal) {
-        paint()
-        // Pair a hit or a handover with its actual paint, including on fast
-        // panels. Joystick samples alone never invalidate the React tree.
+        if (terminal || cadence.due(now)) paint()
+        // Keep original hit/hand-over HUD cadence independent of ink quality.
+        // Joystick samples alone never invalidate the React tree.
         if (changed || terminal || notify || lastHud < 0 || battle.tick - lastHud >= 8) {
           if (changed || terminal || notify) flushSync(() => show(readout(battle)))
           else show(readout(battle))
@@ -183,28 +220,38 @@ export function InkDuel(props: InkDuelProps) {
         callbacks.current.onFinish(inkResult(battle), { auto: battle.mode === 'auto', hold: battle.hold })
         return
       }
-      frame = requestAnimationFrame(tick)
+      schedule(false)
     }
-    const resize = () => { brush.resize(); paint() }
+    function resize() {
+      if (document.hidden) return
+      brush.resize()
+      paint()
+    }
     const observer = new ResizeObserver(resize)
     observer.observe(field)
     resize()
-    motion.addEventListener('change', paint)
-    document.addEventListener('visibilitychange', freeze)
+    const repaint = () => { cadence.reset(); resize() }
+    const unsubscribe = subscribePower(repaint)
+    motion.addEventListener('change', repaint)
+    document.addEventListener('visibilitychange', visibility)
     window.addEventListener('blur', blur)
     window.addEventListener('focus', focus)
-    frame = requestAnimationFrame(tick)
+    schedule()
     return () => {
       finished = true
-      cancelAnimationFrame(frame)
+      if (frame !== null) cancelAnimationFrame(frame)
+      wake.current = () => {}
+      unsubscribe()
       hands.destroy()
+      dialog?.disconnect()
       observer.disconnect()
-      motion.removeEventListener('change', paint)
-      document.removeEventListener('visibilitychange', freeze)
+      motion.removeEventListener('change', repaint)
+      document.removeEventListener('visibilitychange', visibility)
       window.removeEventListener('blur', blur)
       window.removeEventListener('focus', focus)
     }
   }, [setup])
+  useLayoutEffect(() => wake.current(), [paused, props.suspended, stopped])
 
   return <div ref={host} className="ti-stage ink-enter" data-ink-duel="" data-paused={paused || props.suspended}
     data-stopped={stopped} data-floor={setup.floor}

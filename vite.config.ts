@@ -1,6 +1,8 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { localCloud } from './src/cloud/local.mjs';
+import { inkWorker } from './src/pwa/build.mjs';
 
 // Fetch the locked entry in parallel with main, but never *execute* it here.
 // Importing worldStore resumes offline time, which only the writer may do.
@@ -97,7 +99,7 @@ function sceneRules(): Plugin {
 export default defineConfig(() => {
   const initial = new Set<string>();
   return {
-    plugins: [react(), tailwindcss(), mountainPreload(), sceneRules()],
+    plugins: [react(), tailwindcss(), mountainPreload(), sceneRules(), localCloud(), inkWorker()],
     build: {
       rollupOptions: {
         output: {

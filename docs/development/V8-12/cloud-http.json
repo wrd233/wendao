@@ -1,0 +1,16 @@
+{
+  "contract": "cloud-http-v1",
+  "target": "isolated-loopback",
+  "firstRead": 404,
+  "proofRequired": 403,
+  "byteLimit": 413,
+  "parallelWriters": [
+    200,
+    409
+  ],
+  "afterWriteHead": 200,
+  "recordedRev": 1,
+  "tamperRejected": true,
+  "words": 7398,
+  "entropyBits": 51.41167834049598
+}
