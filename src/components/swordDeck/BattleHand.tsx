@@ -1,14 +1,14 @@
 import type { CSSProperties } from 'react';
+import { plainText, shortEffect } from '../../data/swordDeck/plainText';
 import { useSwordPress } from './useSwordPress';
 import { cardInfo, type Battle, type Card, type CardDef } from '../../engine/swordDeck';
 
-type CardChoice = { card: Card; art: CardDef; playable: boolean };
+export type CardChoice = { card: Card; art: CardDef; playable: boolean };
 
 export function readHand(battle: Battle, playable: Set<number>): CardChoice[] {
   return battle.hand.map(card => ({ card, art: cardInfo(battle, card), playable: playable.has(card.uid) }));
 }
 
-const KIND = { attack: '攻', guard: '守', skill: '引', core: '绝', wound: '伤', power: '心' };
 
 // Fine-line watermarks keep each school recognizable without embedding artwork.
 const ETCHING: Record<CardDef['form'], string> = {
@@ -22,73 +22,79 @@ const ETCHING: Record<CardDef['form'], string> = {
 
 export function faceValues(art: CardDef) {
   return [
-    art.damage && '伤' + art.damage,
+    art.damage && art.damage + '伤',
     art.poise && '削定' + art.poise,
-    art.block && '护' + art.block,
+    art.block && '护盾' + art.block,
   ].filter((n): n is string => typeof n === 'string');
 }
 
-function shortEffect({ card, art }: CardChoice) {
-  if (art.kind === 'power') return '常驻';
-  if (art.kind === 'wound') return card.warmth ? '温' + card.warmth + '重' : '未温';
-  if (art.draw) return '抽' + art.draw;
-  return art.retain ? '留牌' : '';
+function FaceLine({ text }: { text: string }) {
+  return <span>{text.split(/(\d+)/).map((part, i) => i % 2 ? <b key={i}>{part}</b> : part)}</span>;
 }
 
-/** The hit box stays in the fan. Only the illustrated slip rises, so a thumb
- * can repeat the tap at the same place or follow it up onto the raised slip. */
-function Slip({ option, index, count, selected, onFocusCard, onCast }: {
+type HandEvents = {
+  onFocusCard: (uid: number) => void;
+  onInspect: (uid?: number) => void;
+  onCast: (uid: number) => void;
+};
+
+/** Only the painted slip moves. Its original hit box remains in place for a
+ * second tap with the same thumb. Merely hovering never arms a cast. */
+function Slip({ option, index, count, selected, guided, onFocusCard, onInspect, onCast }: HandEvents & {
   option: CardChoice;
   index: number;
   count: number;
   selected: boolean;
-  onFocusCard: (uid: number) => void;
-  onCast: (uid: number) => void;
+  guided?: boolean;
 }) {
   const { card, art, playable } = option;
   const values = faceValues(art);
   const offset = (index - (count - 1) / 2) / Math.max((count - 1) / 2, 2);
   const style: CSSProperties & Record<'--bend' | '--sink', string> = {
-    '--bend': (offset * 5) + 'deg', '--sink': (offset * offset * 12) + 'px',
+    '--bend': (offset * 3) + 'deg', '--sink': (offset * offset * 7) + 'px',
   };
   const cast = () => playable ? onCast(card.uid) : onFocusCard(card.uid);
   const press = useSwordPress(() => selected ? cast() : onFocusCard(card.uid), cast);
-  const seal = art.signature ? '铭' : card.seedEmber && card.id === 'ember' ? '雷' :
-    card.upgraded ? '炼' : KIND[art.kind];
   return <button
     type="button" className="wj-slip" style={style}
     data-sword-card={card.uid} data-card-id={card.id} data-name={art.name}
     data-tier={art.tier} data-signature={art.signature} data-kind={art.kind} data-form={art.form} data-cost={art.cost}
-    data-long={art.name.length >= 5} data-three={values.length === 3}
-    aria-label={[art.name, art.tier + '品', art.signature, art.kind === 'power' && '心法', card.upgraded && '已炼', art.cost + '气', ...values, art.description, !playable ? '此刻不可出' : ''].filter(Boolean).join('，')}
-    aria-pressed={selected} aria-disabled={!playable}
+    data-letters={art.name.length} data-long={art.name.length >= 5} data-three={values.length === 3}
+    data-sword-guide={guided || undefined} disabled={guided === false}
+    aria-label={[art.name, art.tier + '品', art.signature, art.kind === 'power' && '心法', card.upgraded && '已淬炼',
+      '消耗' + art.cost + '剑气', ...values, plainText(art.description), !playable ? '剑气不足' : selected ? '再点出招' : '点选预演'].filter(Boolean).join('，')}
+    aria-pressed={selected} aria-disabled={!playable || guided === false}
+    onPointerEnter={e => { if (e.pointerType === 'mouse' && !e.buttons && !e.currentTarget.disabled) onInspect(card.uid); }}
+    onPointerLeave={e => { if (e.pointerType === 'mouse') onInspect(); }}
+    onFocus={e => { if (e.currentTarget.matches(':focus-visible')) onInspect(card.uid); }}
+    onBlur={() => onInspect()}
     {...press}>
     <span className="wj-slip-face" aria-hidden="true">
       <svg className="wj-slip-etch" viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="1.4">
         <path d={ETCHING[art.form]} />
       </svg>
       <span className="wj-slip-cost">{art.cost}</span>
-      <span className="wj-slip-kind" data-refined={card.upgraded || !!art.signature || art.kind === 'power' || card.seedEmber}>{seal}</span>
       <span className="wj-slip-name">{art.name}</span>
       <span className="wj-slip-stats">
-        {values.length ? values.map(value => <span key={value}>{value}</span>) : <span>{shortEffect(option)}</span>}
+        {values.length ? values.map(value => <FaceLine key={value} text={value} />) : <FaceLine text={shortEffect(art)} />}
       </span>
-      <small className="wj-slip-rider">{art.description.length > 16 ? art.path || art.signature || art.tier + '品' : art.description}</small>
     </span>
+    {!playable ? <span className="wj-scarce">剑气不足</span> :
+      selected && <span className="wj-armed">再点出招</span>}
   </button>;
 }
 
-export function BattleHand({ hand, focus, onFocusCard, onCast }: {
+export function BattleHand({ hand, focus, target, ...events }: HandEvents & {
   hand: CardChoice[];
   focus?: number;
-  onFocusCard: (uid: number) => void;
-  onCast: (uid: number) => void;
+  target?: number | 'end';
 }) {
   return <div className="wj-fan" data-local-scroll>
-    <div className="wj-hand" role="group" aria-label="掌中剑简" data-count={hand.length}>
+    <div className="wj-hand" role="group" aria-label="手牌" data-count={hand.length}>
       {hand.map((option, index) => <Slip key={option.card.uid} option={option} index={index} count={hand.length}
-        selected={focus === option.card.uid} onFocusCard={onFocusCard} onCast={onCast} />)}
-      {!hand.length && <span className="wj-empty">掌中无简，收剑换手。</span>}
+        selected={focus === option.card.uid} guided={target === undefined ? undefined : target === option.card.uid}
+        {...events} />)}
+      {!hand.length && <span className="wj-empty">手牌用尽，收剑再抽。</span>}
     </div>
   </div>;
 }

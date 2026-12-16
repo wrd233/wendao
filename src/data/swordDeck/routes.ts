@@ -54,47 +54,47 @@ export interface CampAction {
 // reading or skipping the scene; the run resolves only the selected action.
 export const CAMP_CHOICES: CampAction[][] = [
   [
-    { kind: 'upgrade', name: '同磨一刃', description: '择一招洗练', after: '磨石小了一圈。松针落在剑背，没断。' },
+    { kind: 'upgrade', name: '同磨一刃', description: '选1张牌强化', after: '磨石小了一圈。松针落在剑背，没断。' },
     { kind: 'heal', name: '摊开伤手', description: '歇息，回复气血', after: '陆青松把你的手裹好，替你把剑也裹了。' },
   ],
   [
-    { kind: 'ember', name: '接下雷烬', description: '将劫雷余烬收入剑匣', after: '断刃在掌中轻轻一颤，像雷声走远。' },
+    { kind: 'ember', name: '接下雷烬', description: '牌库多1张劫雷余烬', after: '断刃在掌中轻轻一颤，像雷声走远。' },
     { kind: 'relic', name: '拾起旧佩', description: '得一件古器', after: '你将余烬埋在瓦下，以旧佩为记。' },
   ],
   [
-    { kind: 'remove', name: '只留姓名', description: '从剑匣舍去一招', after: '削尽那些夸耀剑速的字，名字反倒看得清了。' },
+    { kind: 'remove', name: '只留姓名', description: '从牌库移除1张牌', after: '削尽那些夸耀剑速的字，名字反倒看得清了。' },
     { kind: 'relic', name: '摹下旧物', description: '得一件古器', after: '碑阴还刻着一把旧物。你在碑后找着了它。' },
   ],
   [
-    { kind: 'warm', name: '借火温刃', description: '温养劫雷余烬', after: '汤未滚，断刃已透出一线白。' },
+    { kind: 'warm', name: '借火温刃', description: '选1张余烬温养一次', after: '汤未滚，断刃已透出一线白。' },
     { kind: 'heal', name: '趁热喝汤', description: '歇息，回复气血', after: '你一口喝得太急。船家笑着又给盛了半碗。' },
   ],
   [
-    { kind: 'remove', name: '割去死结', description: '从剑匣舍去一招', after: '断绳只少了一指长。两岸又通了。' },
+    { kind: 'remove', name: '割去死结', description: '从牌库移除1张牌', after: '断绳只少了一指长。两岸又通了。' },
     { kind: 'heal', name: '坐下续绳', description: '歇息，回复气血', after: '旧绳里编进新麻。你也缓过一口气来。' },
   ],
   [
-    { kind: 'upgrade', name: '添一笔止', description: '择一招洗练', after: '石上只多一笔。重读一遍，满纸剑光都有了归处。' },
+    { kind: 'upgrade', name: '添一笔止', description: '选1张牌强化', after: '石上只多一笔。重读一遍，满纸剑光都有了归处。' },
     { kind: 'relic', name: '收存遗物', description: '得一件古器', after: '纸包里一角金石硌着心口。明日还得去溪边。' },
   ],
   [
-    { kind: 'learn', gift: 'windPact', name: '吹尽一枝', description: '学散意归风，散意得护身', after: '你吹掉最后一片叶子。斗笠客身后的山，忽然多了一条路。' },
-    { kind: 'relic', gift: 'twig', name: '折枝入袖', description: '取枯木生枝，散意时悟招', after: '枝梢挑破了衣袖。你正要拔它，针眼里钻出一瓣青。' },
+    { kind: 'learn', gift: 'windPact', name: '吹尽一枝', description: '学散意归风，散意加盾', after: '你吹掉最后一片叶子。斗笠客身后的山，忽然多了一条路。' },
+    { kind: 'relic', gift: 'twig', name: '折枝入袖', description: '取枯木生枝，散意时得新招', after: '枝梢挑破了衣袖。你正要拔它，针眼里钻出一瓣青。' },
   ],
   [
-    { kind: 'learn', gift: 'ironPact', name: '拿肩来试', description: '学以守代攻，护身亦削定', after: '横木一头落在你肩上，另一头从石缝里抬起。' },
-    { kind: 'relic', gift: 'cistern', name: '把水留下', description: '收蓄水铜壶，留下余气', after: '壶很轻。走到下一处风口，才听出里面盛着一场雨。' },
+    { kind: 'learn', gift: 'ironPact', name: '拿肩来试', description: '学以守代攻，防守牌也削定', after: '横木一头落在你肩上，另一头从石缝里抬起。' },
+    { kind: 'relic', gift: 'cistern', name: '把水留下', description: '取蓄水铜壶，留住剩余剑气', after: '壶很轻。走到下一处风口，才听出里面盛着一场雨。' },
   ],
   [
-    { kind: 'learn', gift: 'emberPact', name: '替她扶灯', description: '学雷骨淬身，出烬回气', after: '指节一麻。你听见一声闷雷，原来在自己胸口。' },
-    { kind: 'relic', gift: 'flint', name: '借石暖刃', description: '取炉心石，余烬早一分成剑', after: '你揣好炉石。小满用那点余温，把纸灯上最后一道褶熨平了。' },
+    { kind: 'learn', gift: 'emberPact', name: '替她扶灯', description: '学雷骨淬身，打出余烬回剑气', after: '指节一麻。你听见一声闷雷，原来在自己胸口。' },
+    { kind: 'relic', gift: 'flint', name: '借石暖刃', description: '取炉心石，余烬更快化剑', after: '你揣好炉石。小满用那点余温，把纸灯上最后一道褶熨平了。' },
   ],
   [
-    { kind: 'learn', gift: 'shellPact', name: '记住裂口', description: '学金蝉脱壳，舍血壮剑', after: '壳上那道裂口像一道窄门。你把它记在剑头。' },
-    { kind: 'relic', gift: 'jar', name: '等它先走', description: '得漆心罐，破定种毒', after: '一只新蝉爬出罐口，留给你一罐未散的苦香。' },
+    { kind: 'learn', gift: 'shellPact', name: '记住裂口', description: '学金蝉脱壳，扣血换气后增伤', after: '壳上那道裂口像一道窄门。你把它记在剑头。' },
+    { kind: 'relic', gift: 'jar', name: '等它先走', description: '得漆心罐，破定叠墨毒', after: '一只新蝉爬出罐口，留给你一罐未散的苦香。' },
   ],
   [
-    { kind: 'learn', gift: 'lakePact', name: '向水还剑', description: '学镜湖分月，弹反亦削定', after: '剑还没出鞘，水里已经有一把剑，从月心递到了你面前。' },
-    { kind: 'relic', gift: 'stillCloud', name: '把月赊下', description: '取停云玉简，留牌却少抽', after: '明明已到下弦，卷起那片水光，竟还有半个月亮。' },
+    { kind: 'learn', gift: 'lakePact', name: '向水还剑', description: '学镜湖分月，弹反也削定', after: '剑还没出鞘，水里已经有一把剑，从月心递到了你面前。' },
+    { kind: 'relic', gift: 'stillCloud', name: '把月赊下', description: '取停云玉简，留住手牌但少抽1张', after: '明明已到下弦，卷起那片水光，竟还有半个月亮。' },
   ],
 ];

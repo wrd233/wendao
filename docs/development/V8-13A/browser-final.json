@@ -1,0 +1,3820 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "415685c83f99e2a7f748a5a6ed5e32e05f970fa442a8cc25475bc59340f7b9e6",
+  "assets": "68323edb39b5397fcca84ca80b9ebec096b9905f0705ce2c1125a67519554af4",
+  "bundles": [
+    "SwordDeck-fK-dg1Dj.css",
+    "SwordDeck-iMMCMR3Y.js"
+  ],
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "fc1af0db0ec6c23e6d01f1c85fa2912ff0659bd37cd9ef20e8d80ddead991124",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "lesson",
+          "ms": 5771,
+          "trace": [
+            {
+              "id": "guard",
+              "method": "hover+click",
+              "uid": 1,
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 12,
+                "enemy": 0,
+                "posture": 0
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "strike",
+              "method": "hover+click",
+              "uid": 2,
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -6,
+                "posture": -5
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "line": "护盾挡下 10 伤，气血无损"
+            },
+            {
+              "id": "sunder",
+              "method": "hover+click",
+              "uid": 3,
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -3,
+                "posture": -8
+              },
+              "badges": [
+                "interrupt"
+              ],
+              "line": "破定！蓄力已断，追击增伤"
+            },
+            {
+              "id": "finish",
+              "method": "hover+click",
+              "uid": 4,
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -34,
+                "posture": 0
+              },
+              "badges": []
+            }
+          ],
+          "recap": "回到卷首 听松剑客 · 陆青松 两合制胜 「看清来势，守住气血。打空定力，再一剑定胜负。其余百般变化，皆由此生。」 守 横舟挡下 10 伤，气血无损。 破 叩石截下 18 伤，隔溪一剑打出 34 伤。 再练一遍 直入浅潭试剑",
+          "turns": 2,
+          "taken": 0
+        },
+        {
+          "id": "initial-sandbox",
+          "before": {
+            "main": "fc1af0db0ec6c23e6d01f1c85fa2912ff0659bd37cd9ef20e8d80ddead991124",
+            "deck": null,
+            "intro": null,
+            "others": "c0171858759737a3cd2eb990d03329c4432dbd79d6e40969ea38cad1c584c27a",
+            "writeIndex": 4
+          },
+          "after": {
+            "main": "fc1af0db0ec6c23e6d01f1c85fa2912ff0659bd37cd9ef20e8d80ddead991124",
+            "deck": null,
+            "intro": "done",
+            "others": "c0171858759737a3cd2eb990d03329c4432dbd79d6e40969ea38cad1c584c27a",
+            "writeIndex": 5
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "posture-tip",
+          "text": "破定打空定力能打断蓄力，回1剑气、有牌就补抽1张，本合再出剑会更痛。",
+          "aboveMeterLabel": 8
+        },
+        {
+          "id": "deck",
+          "count": 7,
+          "names": [
+            "横舟",
+            "隔溪一剑",
+            "逐鱼",
+            "拨云鳞",
+            "万壑归龙",
+            "双燕还"
+          ]
+        },
+        {
+          "id": "signature-preview",
+          "method": "hover+click",
+          "uid": 12,
+          "from": [
+            85,
+            4,
+            3,
+            55,
+            15
+          ],
+          "to": [
+            85,
+            4,
+            3,
+            53,
+            12
+          ],
+          "deltas": {
+            "player": 0,
+            "guard": 0,
+            "enemy": -2,
+            "posture": -3
+          },
+          "badges": [
+            "short"
+          ],
+          "lift": 56
+        },
+        {
+          "id": "card-tip",
+          "text": "飞剑唤来一张不花剑气的快剑，打出后这场不再抽到。",
+          "belowTerm": 8
+        },
+        {
+          "id": "autosave-control",
+          "ms": 82,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ]
+        },
+        {
+          "id": "partial-rehearsal-in-fight",
+          "before": {
+            "main": "a78d633bee967176db63f32965fed9a4d189669d22a46acc79a8542cadc51f4c",
+            "deck": "428db20edf53368a4f49067c739e37dcabb67bbc442d7fba74ec1190da7ad007",
+            "intro": "done",
+            "others": "a4d1c67679a2e4db16d3563cddb6829fa80d576f0e382bd3616c5b0b3194d16b",
+            "writeIndex": 11
+          },
+          "after": {
+            "main": "a78d633bee967176db63f32965fed9a4d189669d22a46acc79a8542cadc51f4c",
+            "deck": "428db20edf53368a4f49067c739e37dcabb67bbc442d7fba74ec1190da7ad007",
+            "intro": "done",
+            "others": "a4d1c67679a2e4db16d3563cddb6829fa80d576f0e382bd3616c5b0b3194d16b",
+            "writeIndex": 11
+          },
+          "changes": []
+        },
+        {
+          "id": "lesson-keyboard",
+          "ms": 1906,
+          "trace": [
+            {
+              "id": "guard",
+              "method": "keyboard",
+              "uid": 1,
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 12,
+                "enemy": 0,
+                "posture": 0
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "strike",
+              "method": "keyboard",
+              "uid": 2,
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -6,
+                "posture": -5
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "line": "护盾挡下 10 伤，气血无损"
+            },
+            {
+              "id": "sunder",
+              "method": "keyboard",
+              "uid": 3,
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -3,
+                "posture": -8
+              },
+              "badges": [
+                "interrupt"
+              ],
+              "line": "破定！蓄力已断，追击增伤"
+            },
+            {
+              "id": "finish",
+              "method": "keyboard",
+              "uid": 4,
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -34,
+                "posture": 0
+              },
+              "badges": []
+            }
+          ],
+          "recap": "听松剑客 · 陆青松 两合制胜 「看清来势，守住气血。打空定力，再一剑定胜负。其余百般变化，皆由此生。」 守 横舟挡下 10 伤，气血无损。 破 叩石截下 18 伤，隔溪一剑打出 34 伤。 再练一遍 回到对局",
+          "turns": 2,
+          "taken": 0
+        },
+        {
+          "id": "full-rehearsal-in-fight",
+          "before": {
+            "main": "a78d633bee967176db63f32965fed9a4d189669d22a46acc79a8542cadc51f4c",
+            "deck": "428db20edf53368a4f49067c739e37dcabb67bbc442d7fba74ec1190da7ad007",
+            "intro": "done",
+            "others": "a4d1c67679a2e4db16d3563cddb6829fa80d576f0e382bd3616c5b0b3194d16b",
+            "writeIndex": 11
+          },
+          "after": {
+            "main": "a78d633bee967176db63f32965fed9a4d189669d22a46acc79a8542cadc51f4c",
+            "deck": "428db20edf53368a4f49067c739e37dcabb67bbc442d7fba74ec1190da7ad007",
+            "intro": "done",
+            "others": "a4d1c67679a2e4db16d3563cddb6829fa80d576f0e382bd3616c5b0b3194d16b",
+            "writeIndex": 11
+          },
+          "changes": []
+        },
+        {
+          "id": "reduced-motion",
+          "reduced": "still",
+          "restored": "rich",
+          "animations": 0,
+          "actions": [
+            {
+              "type": "lane",
+              "index": 1
+            },
+            {
+              "type": "soul"
+            },
+            {
+              "type": "play",
+              "uid": 12
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "count": 1,
+          "names": [
+            "叩石"
+          ]
+        },
+        {
+          "id": "win-1",
+          "opening": [
+            "cloudSplit",
+            "strike",
+            "sunder",
+            "sunder",
+            "wind"
+          ],
+          "trace": [
+            {
+              "turn": 1,
+              "action": "soul"
+            },
+            {
+              "turn": 1,
+              "action": "cloudSplit",
+              "uid": 12,
+              "next": [
+                85,
+                4,
+                3,
+                53,
+                12
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 4,
+              "next": [
+                85,
+                4,
+                2,
+                50,
+                1
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 13,
+              "next": [
+                85,
+                4,
+                3,
+                47,
+                0
+              ],
+              "badges": [
+                "interrupt"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 14,
+              "next": [
+                85,
+                4,
+                3,
+                41,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 15,
+              "next": [
+                85,
+                4,
+                3,
+                35,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "wind",
+              "uid": 7,
+              "next": [
+                85,
+                4,
+                2,
+                30,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 16,
+              "next": [
+                85,
+                4,
+                2,
+                24,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "strike",
+              "uid": 1,
+              "next": [
+                85,
+                4,
+                1,
+                11,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 5,
+              "next": [
+                85,
+                4,
+                0,
+                5,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "end"
+            },
+            {
+              "turn": 2,
+              "action": "guard",
+              "uid": 2,
+              "next": [
+                85,
+                9,
+                2,
+                5,
+                23
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 2,
+              "action": "cloud",
+              "uid": 9,
+              "next": [
+                85,
+                16,
+                1,
+                5,
+                23
+              ],
+              "badges": [
+                "block"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 2,
+              "action": "end"
+            },
+            {
+              "turn": 3,
+              "action": "torrent",
+              "uid": 11,
+              "next": [
+                85,
+                0,
+                1,
+                0,
+                20
+              ],
+              "badges": [],
+              "input": "double-click"
+            }
+          ],
+          "turns": 3,
+          "proof": {
+            "phase": 2,
+            "hit": true,
+            "gap": 0,
+            "count": 0
+          },
+          "played": 12,
+          "interrupts": 1,
+          "blocked": 11,
+          "taken": 0
+        },
+        {
+          "id": "keep-1",
+          "prize": "snowPact",
+          "boon": "quick_skill",
+          "actions": 17
+        },
+        {
+          "id": "win-2",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "volley",
+            "torrent",
+            "guard",
+            "strike"
+          ],
+          "trace": [
+            {
+              "turn": 1,
+              "action": "soul"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 5,
+              "next": [
+                85,
+                4,
+                3,
+                40,
+                0
+              ],
+              "badges": [
+                "interrupt"
+              ],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "domain",
+              "crowded": 8
+            },
+            {
+              "turn": 1,
+              "action": "cloudSplit",
+              "uid": 12,
+              "next": [
+                85,
+                4,
+                4,
+                34,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "torrent",
+              "uid": 11,
+              "next": [
+                85,
+                4,
+                2,
+                24,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 14,
+              "next": [
+                85,
+                4,
+                2,
+                18,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 15,
+              "next": [
+                85,
+                4,
+                2,
+                12,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            },
+            {
+              "turn": 1,
+              "action": "strike",
+              "uid": 1,
+              "next": [
+                85,
+                4,
+                1,
+                0,
+                0
+              ],
+              "badges": [],
+              "input": "double-click"
+            }
+          ],
+          "turns": 1,
+          "proof": {
+            "phase": 2,
+            "hit": true,
+            "gap": 0,
+            "count": 0
+          },
+          "played": 6,
+          "interrupts": 1,
+          "blocked": 0,
+          "taken": 0
+        },
+        {
+          "id": "keep-2",
+          "prize": "wind",
+          "boon": "low_hp_poise",
+          "actions": 27
+        },
+        {
+          "id": "resume-after-refresh",
+          "sha256": "7f5032d2be6b72c841c9be7d6888443b9b5c9924380d0a8750464efec014f2e0",
+          "cleared": 2,
+          "marker": "done",
+          "phone": false
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-door.jpg",
+          "sha256": "e7e74b5e0e46fd73f4f3d7604749bfa1e8046462cdeaa545266aff2a4ab90acd",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44
+        },
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "2808e5da005d89d4502ff463da2563e71a334cd2c170efbca2a86b4d50735d05",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-start.jpg",
+          "sha256": "0b44a5f0209301ab246adc3fdfa8f04421525406dbfddba644538138cfb78124",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-guard.jpg",
+          "sha256": "285a2bef35c267f9eaa7da8f6aec94bd9b89afd0d76aa3d618eed7c1b2611381",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-strike.jpg",
+          "sha256": "359b8d93d3ec7fe716767d78e4e7cda0ecc748c5baed89097237393d6d03a10e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-end.jpg",
+          "sha256": "23fa1b6a743ff94514423bda8d31871795f33fbac9bd61b0865329159204cd3a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-blocked.jpg",
+          "sha256": "7cbd686ad70f4beb1441ba3205a1f3aa7f129fbf25458a0e39a59efd9d59ee4b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-sunder.jpg",
+          "sha256": "0ba4a6562f5f48f122202b24f548dda617907eb5247bfdc33167124b51bbdc4a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-broken.jpg",
+          "sha256": "df7e5c9f45804b102392fb1b9bdffd08ef11f96193ad77ee2af051aac4e44e28",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-finish.jpg",
+          "sha256": "7a4e38c910bc1a97bfea7d9b98acd7aa266b20056fa7eeb9677330d7b3e91d82",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-won.jpg",
+          "sha256": "8f94201fd89ab705829a596bc2d66b8af4f91bbdf455b874f16686bbb39a906c",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44.7
+        },
+        {
+          "name": "desktop-map.jpg",
+          "sha256": "4911749f200c895b8eec81628443037ebdee637ceb0f8adf240776642017f5af",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "desktop-battle.jpg",
+          "sha256": "6fd3d65ad5e1790c55dab1a054dbfee9e421dd5ba400a69d8bd4b1152c88dbab",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-posture-tip.jpg",
+          "sha256": "bbf72ea50f51f63fd7b109d6c670045165c4c161449f78037b201c9aebc7f913",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "tooltip": [
+              834,
+              171.63,
+              288,
+              72.28
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-deck.jpg",
+          "sha256": "7309234fda96c3461b451898abb8a36b52f5fa185c0209e291d46ba5823c43ab",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 24
+        },
+        {
+          "name": "desktop-preview.jpg",
+          "sha256": "cc6d617ffc7306ee1e0e4dda03e067d26babb728f4feff1a779f45ff4d365a76",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-card-tip.jpg",
+          "sha256": "5defd7a941ccf28df6fbb13ce57d4be694974d1087c02a8f5ef5e10889ee599b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 24,
+          "positions": {
+            "tooltip": [
+              267.02,
+              421.77,
+              288,
+              72.28
+            ]
+          }
+        },
+        {
+          "name": "desktop-reentry.jpg",
+          "sha256": "13798f8fd8ad927fa5d948a3df753e5047564bef5a91be4e24ad2d9dd781f041",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-back-to-fight.jpg",
+          "sha256": "734e10cba405607676bc7ea633eeab47d218af5c3ddd2bcb1e09e41b4de14497",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "734e10cba405607676bc7ea633eeab47d218af5c3ddd2bcb1e09e41b4de14497",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-discard.jpg",
+          "sha256": "6b6a5aacfe0070d7a8a51369cf4690758f5d08da83101962d060b5b45699db60",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 24
+        },
+        {
+          "name": "desktop-interrupt-1.jpg",
+          "sha256": "ec7997c1e4f7728dd4611ca502ff5bace7bf36467c915cd587227ef6690b1dd6",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-broken-1.jpg",
+          "sha256": "c1e6a95c2abe2fd22c8d91f71fa1986d96e1fa406a71b769d53455f1204c90aa",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-no-qi.jpg",
+          "sha256": "022d718325feee208bfbd6aa9c7b46276c23ec3242437cdb0c2d9017ffd55075",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-partial-guard.jpg",
+          "sha256": "df0ccadfeed9ce6844ebe5b3bb10b7c5773d3a8d4bd879ba6cc96a17da14b02b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-full-guard.jpg",
+          "sha256": "bb6a039859db78bb031c04dd5efe4e6b19ad4eb2ad50faca218c93de7bd0b1bc",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-absorbed.jpg",
+          "sha256": "7926f225be80ef708cebbf93648790a2535f25934124f9298371dfed56c734d5",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-reward.jpg",
+          "sha256": "e0d44aeabc3f9982125a64aef69f92735749c18df8ae8c21969496f617fe5642",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 11,
+          "hits": 11,
+          "min": 31.91
+        },
+        {
+          "name": "desktop-second.jpg",
+          "sha256": "03c826b5bdbe2b33670af7d13c6496997870669bc1d4ba67c17250e3cbf8dd09",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-interrupt-2.jpg",
+          "sha256": "7ca02f60ca222829fbb759c067d13abace61687f46f7d29201365b226d941cec",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "preview": [
+              92,
+              399.34,
+              1096,
+              49.3
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-broken-2.jpg",
+          "sha256": "048fdd02f12b1443cf98f7ca48f3b4f7d04bd86c37901c6c8051d1dba66c458f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-full-hand.jpg",
+          "sha256": "33fbd250a3a35587fd17742ac72541b99f4781bda46757ea56fd63e07b81ec7e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-two.jpg",
+          "sha256": "85ebcb37262664bffb2eefcc78fd897b21193721053cd907130e95ac22f57936",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 110
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "0d1d1393a476eb15252df49236a573b3983e15f5c33b28b7ce9512219615f051",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "lesson",
+          "ms": 3770,
+          "trace": [
+            {
+              "id": "guard",
+              "method": "touch",
+              "uid": 1,
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 12,
+                "enemy": 0,
+                "posture": 0
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "strike",
+              "method": "touch",
+              "uid": 2,
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -6,
+                "posture": -5
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "line": "护盾挡下 10 伤，气血无损"
+            },
+            {
+              "id": "sunder",
+              "method": "touch",
+              "uid": 3,
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -3,
+                "posture": -8
+              },
+              "badges": [
+                "interrupt"
+              ],
+              "line": "破定！蓄力已断，追击增伤"
+            },
+            {
+              "id": "finish",
+              "method": "touch",
+              "uid": 4,
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -34,
+                "posture": 0
+              },
+              "badges": []
+            }
+          ],
+          "recap": "回到卷首 听松剑客 · 陆青松 两合制胜 「看清来势，守住气血。打空定力，再一剑定胜负。其余百般变化，皆由此生。」 守 横舟挡下 10 伤，气血无损。 破 叩石截下 18 伤，隔溪一剑打出 34 伤。 再练一遍 直入浅潭试剑",
+          "turns": 2,
+          "taken": 0
+        },
+        {
+          "id": "initial-sandbox",
+          "before": {
+            "main": "0d1d1393a476eb15252df49236a573b3983e15f5c33b28b7ce9512219615f051",
+            "deck": null,
+            "intro": null,
+            "others": "52e60c709f8959d9d12830df76210e91dae7f0d48d72fee19d6b953e79d333a5",
+            "writeIndex": 5
+          },
+          "after": {
+            "main": "0d1d1393a476eb15252df49236a573b3983e15f5c33b28b7ce9512219615f051",
+            "deck": null,
+            "intro": "done",
+            "others": "52e60c709f8959d9d12830df76210e91dae7f0d48d72fee19d6b953e79d333a5",
+            "writeIndex": 6
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "posture-tip",
+          "text": "破定打空定力能打断蓄力，回1剑气、有牌就补抽1张，本合再出剑会更痛。",
+          "aboveMeterLabel": 8
+        },
+        {
+          "id": "deck",
+          "count": 7,
+          "names": [
+            "横舟",
+            "隔溪一剑",
+            "逐鱼",
+            "拨云鳞",
+            "万壑归龙",
+            "双燕还"
+          ]
+        },
+        {
+          "id": "signature-preview",
+          "method": "tap",
+          "uid": 12,
+          "from": [
+            85,
+            4,
+            3,
+            55,
+            15
+          ],
+          "to": [
+            85,
+            4,
+            3,
+            53,
+            12
+          ],
+          "deltas": {
+            "player": 0,
+            "guard": 0,
+            "enemy": -2,
+            "posture": -3
+          },
+          "badges": [
+            "short"
+          ],
+          "lift": 56
+        },
+        {
+          "id": "card-tip",
+          "text": "飞剑唤来一张不花剑气的快剑，打出后这场不再抽到。",
+          "belowTerm": 8
+        },
+        {
+          "id": "autosave-control",
+          "ms": 2867,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ]
+        },
+        {
+          "id": "partial-rehearsal-in-fight",
+          "before": {
+            "main": "1d74d6c09f91bc34f46145b9e2fe629897cc10da1525b199d03f4b21c843201f",
+            "deck": "48c4a864f80c2d8b6f819ae4c61e08f7c42b648ef898b506c8a50a9b8ff7c10d",
+            "intro": "done",
+            "others": "4908618d8cb08bfd70571cc3c945743094bd456585664ca1e371f0ce0434787d",
+            "writeIndex": 12
+          },
+          "after": {
+            "main": "1d74d6c09f91bc34f46145b9e2fe629897cc10da1525b199d03f4b21c843201f",
+            "deck": "48c4a864f80c2d8b6f819ae4c61e08f7c42b648ef898b506c8a50a9b8ff7c10d",
+            "intro": "done",
+            "others": "4908618d8cb08bfd70571cc3c945743094bd456585664ca1e371f0ce0434787d",
+            "writeIndex": 12
+          },
+          "changes": []
+        },
+        {
+          "id": "reduced-motion",
+          "reduced": "still",
+          "restored": "eco",
+          "animations": 0,
+          "actions": [
+            {
+              "type": "lane",
+              "index": 1
+            },
+            {
+              "type": "soul"
+            },
+            {
+              "type": "play",
+              "uid": 12
+            }
+          ]
+        },
+        {
+          "id": "discard",
+          "count": 1,
+          "names": [
+            "叩石"
+          ]
+        },
+        {
+          "id": "win-1",
+          "opening": [
+            "cloudSplit",
+            "strike",
+            "sunder",
+            "sunder",
+            "wind"
+          ],
+          "trace": [
+            {
+              "turn": 1,
+              "action": "soul"
+            },
+            {
+              "turn": 1,
+              "action": "cloudSplit",
+              "uid": 12,
+              "next": [
+                85,
+                4,
+                3,
+                53,
+                12
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 4,
+              "next": [
+                85,
+                4,
+                2,
+                50,
+                1
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 13,
+              "next": [
+                85,
+                4,
+                3,
+                47,
+                0
+              ],
+              "badges": [
+                "interrupt"
+              ],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 14,
+              "next": [
+                85,
+                4,
+                3,
+                41,
+                0
+              ],
+              "badges": [],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 15,
+              "next": [
+                85,
+                4,
+                3,
+                35,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "wind",
+              "uid": 7,
+              "next": [
+                85,
+                4,
+                2,
+                30,
+                0
+              ],
+              "badges": [],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 16,
+              "next": [
+                85,
+                4,
+                2,
+                24,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "strike",
+              "uid": 1,
+              "next": [
+                85,
+                4,
+                1,
+                11,
+                0
+              ],
+              "badges": [],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 5,
+              "next": [
+                85,
+                4,
+                0,
+                5,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "end"
+            },
+            {
+              "turn": 2,
+              "action": "guard",
+              "uid": 2,
+              "next": [
+                85,
+                9,
+                2,
+                5,
+                23
+              ],
+              "badges": [
+                "short"
+              ],
+              "input": "double-tap"
+            },
+            {
+              "turn": 2,
+              "action": "cloud",
+              "uid": 9,
+              "next": [
+                85,
+                16,
+                1,
+                5,
+                23
+              ],
+              "badges": [
+                "block"
+              ],
+              "input": "swipe"
+            },
+            {
+              "turn": 2,
+              "action": "end"
+            },
+            {
+              "turn": 3,
+              "action": "torrent",
+              "uid": 11,
+              "next": [
+                85,
+                0,
+                1,
+                0,
+                20
+              ],
+              "badges": [],
+              "input": "swipe"
+            }
+          ],
+          "turns": 3,
+          "proof": {
+            "phase": 2,
+            "hit": true,
+            "gap": 0,
+            "count": 0
+          },
+          "played": 12,
+          "interrupts": 1,
+          "blocked": 11,
+          "taken": 0
+        },
+        {
+          "id": "keep-1",
+          "prize": "snowPact",
+          "boon": "quick_skill",
+          "actions": 17
+        },
+        {
+          "id": "win-2",
+          "opening": [
+            "cloudSplit",
+            "sunder",
+            "volley",
+            "torrent",
+            "guard",
+            "strike"
+          ],
+          "trace": [
+            {
+              "turn": 1,
+              "action": "soul"
+            },
+            {
+              "turn": 1,
+              "action": "sunder",
+              "uid": 5,
+              "next": [
+                85,
+                4,
+                3,
+                40,
+                0
+              ],
+              "badges": [
+                "interrupt"
+              ],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "domain",
+              "crowded": 8
+            },
+            {
+              "turn": 1,
+              "action": "cloudSplit",
+              "uid": 12,
+              "next": [
+                85,
+                4,
+                4,
+                34,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "torrent",
+              "uid": 11,
+              "next": [
+                85,
+                4,
+                2,
+                24,
+                0
+              ],
+              "badges": [],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 14,
+              "next": [
+                85,
+                4,
+                2,
+                18,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            },
+            {
+              "turn": 1,
+              "action": "flying",
+              "uid": 15,
+              "next": [
+                85,
+                4,
+                2,
+                12,
+                0
+              ],
+              "badges": [],
+              "input": "swipe"
+            },
+            {
+              "turn": 1,
+              "action": "strike",
+              "uid": 1,
+              "next": [
+                85,
+                4,
+                1,
+                0,
+                0
+              ],
+              "badges": [],
+              "input": "double-tap"
+            }
+          ],
+          "turns": 1,
+          "proof": {
+            "phase": 2,
+            "hit": true,
+            "gap": 0,
+            "count": 0
+          },
+          "played": 6,
+          "interrupts": 1,
+          "blocked": 0,
+          "taken": 0
+        },
+        {
+          "id": "keep-2",
+          "prize": "wind",
+          "boon": "low_hp_poise",
+          "actions": 27
+        },
+        {
+          "id": "resume-after-refresh",
+          "sha256": "71672b8d3a7983419883244098aee1108f5171d14dfe483c6878861378280208",
+          "cleared": 2,
+          "marker": "done",
+          "phone": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-door.jpg",
+          "sha256": "69b025044689c985b71f685a8ff8165e3277f2ad8d7b211f3f8d7cefeb25ce6b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44
+        },
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "579c9f1f7996dda6a91ddce84494058e868e809ab8ccdfd3b5ec6ef60bf8694b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-start.jpg",
+          "sha256": "c944efdccd069ebac387f11e0dbfa7471ee763e9711e4dd2e12e586ac3b6b9be",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-guard.jpg",
+          "sha256": "dc774f648e2b679f2449a81701ddefed2cb1d856b1459d9f92032f6030d8268b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-strike.jpg",
+          "sha256": "de7aadc02bfcbba46404c283b0688277b5579bd48f4db9f675192784742ae7d9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-end.jpg",
+          "sha256": "d862407d89b359ae199f9379601c790ccd91f26f0fc56e82c0947f78b9fc56b4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-blocked.jpg",
+          "sha256": "24a44499d8da112f18e69e8fc4e1c755bcbd3cb359a4e39374b27630746e3508",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-sunder.jpg",
+          "sha256": "dd0c369d1b2a6c0115bf647f8831c7f47ca14da950270dcb2adb61c18246f7e9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-broken.jpg",
+          "sha256": "a773b9a9a5bac015f072d426db4ac69dc29ca706134f37ffc7930ed2bd085404",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-finish.jpg",
+          "sha256": "2ab70a757e2b691e513fb946d5fed6bc108917cb51913d9e7cfc407190c6ad25",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-won.jpg",
+          "sha256": "a9496d0da353965639f364d3b56094edeb8823a8f61d7996d675994f78d66397",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44.7
+        },
+        {
+          "name": "phone-map.jpg",
+          "sha256": "feeb75990ce06b7bf00907f7d20ba7a8965485be27003b293c6298de0b3ab224",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "phone-battle.jpg",
+          "sha256": "764ff24c9353cef8deffe42a3c2e9286a15f39d4ced95b7fff789dd7076eeb63",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-posture-tip.jpg",
+          "sha256": "ab5bf80ee9f80c2caef01ba62a0dcae646be3e27879bd8f1f7581a4e546ec670",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "tooltip": [
+              94,
+              189.61,
+              288,
+              72.28
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-deck.jpg",
+          "sha256": "97318aa66a499d57bcdec59bd7ee94bf658f8f180503edb1853ad0865db5c53f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-preview.jpg",
+          "sha256": "b34ba656f5071139c03d8e860de9ea2f23b3125a683635a22bb0f1970c239153",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-card-tip.jpg",
+          "sha256": "88f92fa01b57a5a352d109e9a0bc3ff0d04d0704d99e32816ec8c508730ff4ae",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "positions": {
+            "tooltip": [
+              8,
+              703.22,
+              288,
+              72.28
+            ]
+          }
+        },
+        {
+          "name": "phone-reentry.jpg",
+          "sha256": "e12bd363766540c3d778b1c566be3351ff3deb3f5a01afa30e4276f1f15123a8",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-back-to-fight.jpg",
+          "sha256": "4d70c8849cad8c870981aba0abebbcf097dea5e2d4aff2b146fcb55c8c7e7e40",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-still.jpg",
+          "sha256": "4d70c8849cad8c870981aba0abebbcf097dea5e2d4aff2b146fcb55c8c7e7e40",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-discard.jpg",
+          "sha256": "62b550511004b34b0b15d058f021105572b45363353d3b55fa874eac0dde5c2f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-interrupt-1.jpg",
+          "sha256": "b26f85ac5f151375cd5e0c763bac6b3520181a1dcd69ed23233f8365d44dbb26",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-broken-1.jpg",
+          "sha256": "ac41e09431f5ea478ec600fa210e5477bb4d625f098a1749ebd4abc98dd5e035",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-no-qi.jpg",
+          "sha256": "91fd67528c104c7c66fbe5f8476e14b20830a1bea2c57f2ebc4372b759dc125c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-partial-guard.jpg",
+          "sha256": "c6304622fff69b9b1d71ef4b5ada24b8dec4571fa6b881457e244761eebcd336",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-full-guard.jpg",
+          "sha256": "03126dc975951eb1b3c4f309e3ae2a40cc95e67c47e648003b9c1388a497037a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-absorbed.jpg",
+          "sha256": "b118c7bd1295810526a2a86ba9770bdbd7904b924a17d51d8aa6095c3f7df01c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-reward.jpg",
+          "sha256": "dd3ff5330940d159d17b2d274ca78492cf3de04b49a2717b1f28e76827b7b49e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-second.jpg",
+          "sha256": "92ea773ee1a4261058ecced8676f657a0e926e7ef3f31ad50482854c93b3ee54",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-interrupt-2.jpg",
+          "sha256": "899f1ee21d935cc7d2c8bebd71aac362411e15774b01879f9cf9af07220e2afd",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "preview": [
+              10,
+              456.98,
+              370,
+              44
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-broken-2.jpg",
+          "sha256": "7dfdca1c48c12c391f857b24a2f2ae618e8bec4bc9a0a706956a1e4e49c6f97f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-full-hand.jpg",
+          "sha256": "32f45f3b7ac20797bf4f5a5fe08430bbb109a0779fbb84caf8de689bc6ecafaf",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-two.jpg",
+          "sha256": "d65e0a3a678e117689cf485ddbf1f2792b4f5080fda7a8abda464a0bb58aa609",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 84
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "skippedInvite": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "bcaea9a8716913db58f6114b87639232c07fa8c6c2770e5ab6a94c97c08a788f",
+          "schema": 21,
+          "realm": 6,
+          "rank": 4,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "decline-and-reopen",
+          "before": {
+            "main": "bcaea9a8716913db58f6114b87639232c07fa8c6c2770e5ab6a94c97c08a788f",
+            "deck": null,
+            "intro": null,
+            "others": "f1be48e20d527df823ac85c0916df60420e1e916d80d3e56ec014dbfa38cd8df",
+            "writeIndex": 4
+          },
+          "after": {
+            "main": "bcaea9a8716913db58f6114b87639232c07fa8c6c2770e5ab6a94c97c08a788f",
+            "deck": null,
+            "intro": null,
+            "others": "f1be48e20d527df823ac85c0916df60420e1e916d80d3e56ec014dbfa38cd8df",
+            "writeIndex": 4
+          },
+          "changes": []
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-declined.jpg",
+          "sha256": "9fe1d358d74e32a4f895c4643769e8a56477786357759b16b2f548865157f195",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44.33
+        }
+      ],
+      "gestures": 12
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "cca8cfddd54eeb754070186e535e4e208a8f83750bfaa8a4f2f83345f8ebe7e9",
+          "schema": 21,
+          "realm": 6,
+          "rank": 4,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "decline-and-reopen",
+          "before": {
+            "main": "cca8cfddd54eeb754070186e535e4e208a8f83750bfaa8a4f2f83345f8ebe7e9",
+            "deck": null,
+            "intro": null,
+            "others": "b07c1f5408eb1fa180ab46b69e8c0893b80e09b3b0367ee09b95196ec79540e8",
+            "writeIndex": 5
+          },
+          "after": {
+            "main": "cca8cfddd54eeb754070186e535e4e208a8f83750bfaa8a4f2f83345f8ebe7e9",
+            "deck": null,
+            "intro": null,
+            "others": "b07c1f5408eb1fa180ab46b69e8c0893b80e09b3b0367ee09b95196ec79540e8",
+            "writeIndex": 5
+          },
+          "changes": []
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-declined.jpg",
+          "sha256": "1bf866c9d1d58a79c19d09f1f95143c59aff9bdea119dadcfd8214f10beb6091",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44.33
+        }
+      ],
+      "gestures": 14
+    }
+  ],
+  "completed": true
+}

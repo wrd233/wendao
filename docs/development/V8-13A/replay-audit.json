@@ -1,0 +1,14 @@
+{
+  "base": "c6dbd345cded8d2397bf81fa9c18830bd37101dc",
+  "records": {
+    "CARDS": 110,
+    "RELICS": 27,
+    "SPIRITS": 4,
+    "SCROLLS": 8,
+    "CAMP_CHOICES": 22
+  },
+  "runs": 14,
+  "checkpoints": 365,
+  "bytes": 2186327,
+  "digest": "77fca6a7e66ccafda32c16532a552fd5abfb8a838a38a5edd2f1206f417c1ea0"
+}

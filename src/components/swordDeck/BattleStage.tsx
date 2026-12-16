@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { inkSynth } from '../../audio/inkSynth';
+import { useMemo, useState } from 'react';
 import { useInkScene } from '../../audio/useInkScene';
-import { CARDS } from '../../data/swordDeck/cards';
-import { RELICS } from '../../data/swordDeck/relics';
-import { EXAMINER_PORTRAITS } from '../../data/swordDeck/examiners';
+import { plainText } from '../../data/swordDeck/plainText';
 import { COMBAT_FORMS } from '../../engine/combat/combatForm';
-import { legalActions, playLimit, proofText, swordAuthorities, type Battle, type BattleAction } from '../../engine/swordDeck';
+import { legalActions, playLimit, type Battle, type BattleAction } from '../../engine/swordDeck';
+import { energyLimit, projectCard, projectGuard, type CardProjection } from '../../engine/swordDeck/projection';
 import { InkGlyph } from '../visuals/InkGlyph';
-import { BattleFolio, INTENT_NAMES, intentForce, type Leaf } from './BattleFolio';
-import { BattleHand, faceValues, readHand } from './BattleHand';
-import { useSwordPress } from './useSwordPress';
+import { BattleField } from './BattleField';
+import { BattleFolio, type Leaf } from './BattleFolio';
+import { BattleHand, readHand, type CardChoice } from './BattleHand';
+import { SwordChoice } from './useSwordPress';
 import './BattleStage.css';
+
+type Lesson = { target: number | 'end'; hint: string; selectedHint: string };
 
 interface BattleStageProps {
   battle: Battle;
@@ -18,259 +19,147 @@ interface BattleStageProps {
   title?: string;
   carried?: string[];
   onExit?: () => void;
+  onTutorial?: () => void;
+  tutorial?: Lesson;
 }
 
-function meter(now: number, limit: number) {
-  return { width: Math.max(0, Math.min(100, now * 100 / Math.max(1, limit))) + '%' };
+function proofHint(b: Battle) {
+  const p = b.proof;
+  if (!p) return '';
+  if (p.phase === 1) return p.hit ? '已击中，接着把对手气血打到一半' : '先亲自出招，击中对手一次';
+  const remaining = p.gap - p.count;
+  if (!p.hit) return '半血后再亲自击中一次' + (remaining > 0 ? '，还要破定或弹反 ' + remaining + ' 次' : '');
+  if (remaining > 0) return '还需亲自破定或弹反 ' + remaining + ' 次';
+  return '亲自打出最后一剑即可过关';
 }
 
-function Lamps({ lamps }: { lamps: number }) {
-  return <span className="wj-lamps" role="img" aria-label={'剑势，五灯已亮' + lamps + '盏'}>
-    {[1, 2, 3, 4, 5].map(i => <i key={i} data-lit={lamps >= i} />)}
-  </span>;
+function cue(b: Battle, ready: boolean) {
+  if (b.result !== 'playing') return b.result === 'won' ? '胜负已分' : '收剑再来';
+  if (!ready) return '手牌已无招可出，收剑结束本合';
+  if (b.plays + 1 === playLimit(b)) return '再出一张牌，就会自动收剑';
+  if (b.plays >= 10) return '出牌已达十张，再出会受伤';
+  if (b.enemy.open) return '已破定！本合追击，伤害更高';
+  if (b.lamps === 5) return '剑势已满，绝招更省力并能追击';
+  if (b.hand.some(c => c.id === 'tempered')) return '百炼破劫斩已成，不耗剑气';
+  return '轻点预演，再点或上滑出招';
 }
 
-// The newest impression stays in sight. The rest, including provenance,
-// remain one tap away rather than shrinking the hand or covering the foe.
-function Chapter({ battle: b, title, inspect, carried }: {
-  battle: Battle; title: string; inspect: () => void; carried?: string[];
+function Cue({ battle: b, selected, chosen, preview, tutorial, inspect, ready }: {
+  battle: Battle; selected: boolean; chosen?: CardChoice; preview: CardProjection | null;
+  tutorial?: Lesson; inspect: () => void; ready: boolean;
 }) {
-  const activePower = useSwordPress(inspect);
-  const activeRelic = useSwordPress(inspect);
-  const power = b.powers.at(-1);
-  // A one-fight loan is appended last by the engine; never let it hide
-  // the actual relic just picked up on the road.
-  const relic = carried?.at(-1) ?? b.relics.at(-1);
-  return <header className="wj-chapter" data-inscribed={!!power || !!relic}>
-    <div className="wj-title"><strong>{title}</strong><span>第 {b.turn} 合</span></div>
-    {power && <button className="wj-inscription" type="button" data-sword-power={power} aria-haspopup="dialog" {...activePower}>
-      <i>{CARDS[power].seal ? '印' : '心'}</i><b>{CARDS[power].name}</b>
-      {b.powers.length > 1 && <small>另 {b.powers.length - 1} 道</small>}<span aria-hidden="true">›</span>
-    </button>}
-    {relic && <button className="wj-inscription" type="button" data-sword-relic={relic} aria-haspopup="dialog" {...activeRelic}>
-      <i>{carried && !carried.includes(relic) ? '借' : '器'}</i><b>{RELICS[relic].name}</b>
-      {b.relics.length > 1 && <small>另 {b.relics.length - 1} 件</small>}<span aria-hidden="true">›</span>
-    </button>}
-  </header>;
-}
-
-function Opponent({ enemy: e }: { enemy: Battle['enemy'] }) {
-  return <div className="wj-foe">
-    <div className="wj-foe-name">
-      <strong>{e.name}</strong>
-      <span>{e.open ? '空门' : e.fortified ? '固本' : '定势'}</span>
+  const expected = preview?.next;
+  const { art, playable } = chosen ?? {};
+  const hint = tutorial ? selected ? tutorial.selectedHint : tutorial.hint
+    : art ? !playable ? '剑气不足，还差 ' + (art.cost - b.energy) + ' 点剑气'
+    : preview?.next.result === 'lost' ? '此招过后会落败'
+    : preview?.autoEnded ? '出招后自动收剑'
+    : selected ? '再点这张牌，或上滑出招' : '轻点选中，再点或上滑出招'
+    : cue(b, ready);
+  const detail = tutorial ? '陆青松 · 第 ' + b.turn + ' 合' : art ? plainText(art.description)
+    : proofHint(b) || (b.mode === 'trial' ? b.trial === 5 && b.turn === 1 ? '先稳住气血，下一合取胜' : '此合收剑前须取胜'
+    : b.enemy.open ? '收剑后，对手会恢复定力' : '看右侧来势，再挑手牌');
+  return <div className="wj-cue" data-preview={chosen ? chosen.card.uid : undefined}
+    data-player-hp={expected?.hp} data-guard={expected?.block} data-energy={expected?.energy}
+    data-foe-hp={expected?.enemy.hp} data-posture={expected?.enemy.poise}>
+    <div role="status">
+      <strong>{hint}</strong>
+      <span>{detail}</span>
     </div>
-    <div className="wj-pools">
-      <div><span>气血</span><i><em style={meter(e.hp, e.maxHp)} /></i><b>{e.hp} / {e.maxHp}</b></div>
-      <div><span>定力</span><i><em style={meter(e.poise, e.maxPoise)} /></i><b>{e.poise} / {e.maxPoise}</b></div>
-    </div>
+    {selected && <SwordChoice data-sword-action="card" aria-haspopup="dialog" onClick={inspect}>
+      牌意 <span aria-hidden="true">›</span>
+    </SwordChoice>}
   </div>;
 }
 
-function ReadIntent({ enemy, onRead }: { enemy: Battle['enemy']; onRead: () => void }) {
-  const timer = useRef<number | undefined>(undefined);
-  const cancel = () => window.clearTimeout(timer.current);
-  useEffect(() => cancel, []);
-  const { kind, name } = enemy.intent;
-  const interrupted = enemy.open && kind === 'charge' && !enemy.intent.damage;
-  const cue = interrupted ? '蓄力已断' : INTENT_NAMES[kind] + ' · ' + name;
-  const force = intentForce(enemy);
-  const clue = kind === 'disrupt' ? '护身只抵一半' : kind === 'charge' ? '破定可截下这一剑' : '轻点细看来势';
-  return <button type="button" className="wj-intent" data-sword-intent={kind}
-    aria-label={'来剑：' + cue + '，' + force + '，细看'} aria-haspopup="dialog"
-    onPointerDown={event => {
-      cancel();
-      if (event.isPrimary && event.button === 0) timer.current = window.setTimeout(onRead, 420);
-    }}
-    onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
-    onContextMenu={event => event.preventDefault()} onClick={onRead}>
-    <InkGlyph kind={kind === 'defend' ? 'sigil' : kind === 'charge' ? 'thunderPillar' : 'sword'}
-      tone={enemy.open ? 'gold' : kind === 'defend' ? 'jade' : 'red'} />
-    <span><strong>{cue}</strong><small>{enemy.open ? '空门只此一合' : clue}</small></span>
-    <b>{force}</b><span aria-hidden="true">›</span>
-  </button>;
-}
-
-// Feedback comes from resolved changes only. Opening a saved position is silent.
-function useClash(b: Battle) {
-  const last = useRef(b);
-  const [stroke, setStroke] = useState<{ id: number; text: string; kind: string; discovery?: string }>();
-  useEffect(() => {
-    const was = last.current;
-    last.current = b;
-    if (was === b || was.seed !== b.seed) return;
-    const dealt = was.enemy.hp - b.enemy.hp;
-    const taken = was.hp - b.hp;
-    const turn = b.turn !== was.turn;
-    let text = '', kind = 'slash';
-    if (b.stats.breaks > was.stats.breaks) {
-      text = '破定 · 空门';
-      kind = 'break';
-      inkSynth.playPoiseBreak();
-    } else if (b.stats.tempered > was.stats.tempered) {
-      text = '百炼破劫';
-      inkSynth.playForge();
-    } else if (b.powers.length > was.powers.length) {
-      text = CARDS[b.powers[b.powers.length - 1]].name + ' · 入心';
-      kind = 'guard';
-      inkSynth.play({ kind: 'draw' });
-    } else if (b.stats.parries > was.stats.parries) {
-      text = '照影 · 还剑';
-      inkSynth.playParry();
-    } else if (b.stats.echoes > was.stats.echoes || (was.enemy.open && dealt > 0)) {
-      text = b.stats.echoes > was.stats.echoes ? '通明 · 残影' : '伤 ' + dealt;
-      inkSynth.playCrit();
-    } else if (dealt > 0 && !turn) {
-      text = '伤 ' + dealt;
-      inkSynth.playSwordSwing();
-    } else if (taken > 0) {
-      text = '受伤 ' + taken;
-      kind = 'danger';
-      inkSynth.playClash();
-    } else if (b.block > was.block) {
-      text = '护身 ' + (b.block - was.block);
-      kind = 'guard';
-      inkSynth.playParry();
-    } else {
-      text = turn ? '第 ' + b.turn + ' 合' : b.lamps === 5 ? '剑心通明' : '';
-      kind = 'guard';
-      inkSynth.play({ kind: 'draw' });
-    }
-    // Identify a discovered move by provenance and the new card's identity.
-    // A full hand can send it to 散意, so never announce a draw on overflow.
-    const found = b.stats.scattered > was.stats.scattered && b.relics.includes('twig')
-      ? b.hand.find(c => c.uid >= was.nextUid && c.temporary && c.id !== 'flying') : undefined;
-    const discovery = found ? '枯木生枝 · 偶悟' + CARDS[found.id].name : undefined;
-    setStroke(prev => ({ id: (prev?.id ?? 0) + 1, text, kind, discovery }));
-  }, [b]);
-  return stroke;
-}
-
-function condition(b: Battle) {
-  const e = b.enemy;
-  return [
-    b.heat && '燥热 ' + b.heat, b.hp * 10 <= b.maxHp * 3 && '孤勇', b.focused && '蓄势',
-    b.stars && '悬星 ' + b.stars, b.parry && '照影 ' + b.parry,
-    b.mode === 'exam' && !e.healed && e.hp > 0 && e.hp * 4 <= e.maxHp && '敌将服丹',
-    e.block && '敌护 ' + e.block, e.shock && '感电 ' + e.shock,
-    e.poison && '墨毒 ' + e.poison, e.pressure && '剑压 ' + e.pressure,
-  ].filter(Boolean).join('　');
-}
-
-function FaceOff({ battle: b, onRead }: { battle: Battle; onRead: () => void }) {
-  const enemy = b.enemy;
-  const portrait = EXAMINER_PORTRAITS[enemy.rank - 1] ?? 'ferryman-guest';
-  const stroke = useClash(b);
-  const state = condition(b);
-  return <div className="wj-field">
-    <Opponent enemy={enemy} />
-    <div className="wj-reflection">
-      <div className="wj-moon" aria-hidden="true">
-        <svg viewBox="0 0 120 120" fill="currentColor">
-          <path d="M60 4C12 8 -9 64 23 94C8 75 6 43 26 24Q41 10 60 4M80 7C117 22 130 78 90 106Q53 134 18 96C49 123 79 114 94 95Q130 46 80 7" />
-          <path d="M18 25Q51 -9 87 14Q47 -3 18 25M72 19Q62 56 44 87Q51 58 72 19M58 78Q56 45 43 35Q44 55 58 78M50 80Q78 54 95 52Q79 73 50 80" />
-        </svg>
-      </div>
-      <img className="wj-self" src="/art/portraits/traveler.webp" alt="" draggable={false} />
-      <img className="wj-rival" data-facing={portrait === 'lu-qingsong' || portrait === 'yunxiu' ? 'mirror' : 'normal'}
-        src={'/art/portraits/' + portrait + '.webp'} alt="" draggable={false} />
-      {(stroke?.text || stroke?.discovery) && <span className="wj-flash" key={stroke.id} data-stroke={stroke.kind} aria-hidden="true">
-        <i /><b>{stroke.text}{stroke.discovery && <small data-sword-insight>{stroke.discovery}</small>}</b>
-      </span>}
-    </div>
-    {state && <div className="wj-states">{state}</div>}
-    <ReadIntent enemy={enemy} onRead={onRead} />
-  </div>;
-}
-
-function Hint({ battle: b, chosen, ready }: {
-  battle: Battle; chosen?: ReturnType<typeof readHand>[number]; ready: boolean;
+function Arts({ battle: b, legal, inspect, act }: {
+  battle: Battle; legal: BattleAction[]; inspect: (leaf: Leaf) => void; act: (action: BattleAction) => void;
 }) {
-  if (chosen) {
-    const { art, playable } = chosen;
-    const crack = playable && !b.enemy.open && art.poise >= b.enemy.poise;
-    const next = !playable ? (art.cost > b.energy ? '还差' + (art.cost - b.energy) + '气' : '此刻不可出')
-      : crack ? '再点破定' : '再点出招';
-    return <div className="wj-cue" data-preview role="status">
-      <b>{[art.tier + ' · ' + art.name, art.kind === 'power' && '心法', art.cost + '气',
-        ...faceValues(art)].filter(Boolean).join(' · ')}</b>
-      <span>{art.description}<em>{next}</em></span>
-    </div>;
-  }
-  const line = !ready ? '掌中已无可出之招' : b.plays + 1 === playLimit(b) ? '再出一简，便要收剑'
-    : b.plays >= 10 ? '十简已过，再出将受反伤'
-    : b.enemy.open ? '破定 · 空门　此合出剑正好' : b.lamps === 5 ? '剑心通明 · 出绝招可留残影'
-    : b.hand.some(c => c.id === 'tempered') ? '百炼破劫斩 · 此剑不费气' : '轻点读简，再点出招';
-  const tip = b.enemy.open ? '返一气 · 抽一简　此合剑伤多五成' : '上滑也可出剑';
-  return <div className="wj-cue" role="status">
-    <b>{line}</b>
-    <span>{proofText(b) || (ready ? tip : '收剑，等下一合')}</span>
+  const available = (type: BattleAction['type']) => legal.some(a => a.type === type);
+  const potions = b.potions.filter(Boolean).length;
+  if (!potions && !b.secondary && !b.soulReady && !b.domainReady) return null;
+  return <div className="wj-arts">
+    {!!potions && <SwordChoice data-sword-action="potions" aria-haspopup="dialog" onClick={() => inspect('potions')}>
+      <InkGlyph kind="gourd" tone="jade" />丹药 {potions}
+    </SwordChoice>}
+    {b.secondary && <SwordChoice data-sword-action="switch" disabled={!available('switch')}
+      onClick={() => act({ type: 'switch' })}>换{COMBAT_FORMS[b.secondary].name}</SwordChoice>}
+    {b.soulReady && <SwordChoice data-sword-action="soul" disabled={!available('soul')}
+      onClick={() => act({ type: 'soul' })}>器魂出击</SwordChoice>}
+    {b.domainReady && <SwordChoice data-sword-action="domain" disabled={!available('domain')}
+      onClick={() => act({ type: 'domain' })}>补满剑势</SwordChoice>}
   </div>;
 }
 
-export function BattleStage({ battle: b, onAction, title = '问剑牌局', onExit, carried }: BattleStageProps) {
+function Pile({ discard, count, onClick }: { discard?: boolean; count: number; onClick: () => void }) {
+  return <SwordChoice className="wj-pile" data-sword-action={discard ? 'discard' : 'deck'}
+    aria-haspopup="dialog" onClick={onClick}>
+    <svg viewBox="0 0 26 30" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M4 25h14v-2M1 22h14v-2M7 28h16V7h-3M4 23V4h15v20M1 22V1h15" />
+      {discard ? <path d="m10 14 4 4 4-4m-4-4v8" /> : <path d="m10 15 4-4 4 4m-4-4v8" />}
+    </svg>
+    <span>{discard ? '弃牌' : '牌库'} <b>{count}</b></span>
+  </SwordChoice>;
+}
+
+export function BattleStage({ battle: b, onAction, title = '问剑牌局', onExit, onTutorial, carried, tutorial }: BattleStageProps) {
   const [choice, setChoice] = useState<number>();
+  const [hover, setHover] = useState<number>();
   const [leaf, setLeaf] = useState<Leaf>();
   const legal = legalActions(b);
-  const available = (kind: BattleAction['type']) => legal.some(a => a.type === kind);
-  const hand = readHand(b, new Set(legal.flatMap(a => a.type === 'play' ? [a.uid] : [])));
-  const chosen = hand.find(option => option.card.uid === choice);
-  const auth = swordAuthorities(b.playerRank);
-  const form = COMBAT_FORMS[b.form].name;
+  const validIds = new Set(legal.flatMap(a => a.type === 'play' ? [a.uid] : []));
+  const hand = readHand(b, validIds);
+  const chosen = hand.find(option => option.card.uid === (hover ?? choice));
+  const selected = !!chosen && chosen.card.uid === choice;
+  const inspectUid = chosen?.playable ? chosen.card.uid : undefined;
+  const preview = useMemo(() => inspectUid === undefined ? null : projectCard(b, inspectUid), [b, inspectUid]);
+  const guard = useMemo(() => preview ?? projectGuard(b), [b, preview]);
+  const base = energyLimit(b);
+  const canEnd = legal.some(a => a.type === 'end') && (!tutorial || tutorial.target === 'end');
   useInkScene(b.mode === 'tomb' ? 'tomb' : 'blade');
 
   function act(action: BattleAction) {
+    if (tutorial && tutorial.target !== (action.type === 'play' ? action.uid : action.type)) return;
     setLeaf(undefined);
     setChoice(undefined);
+    setHover(undefined);
     onAction(action);
   }
-  const end = useSwordPress(() => act({ type: 'end' }));
-  const switchForm = useSwordPress(() => act({ type: 'switch' }));
-  const soul = useSwordPress(() => act({ type: 'soul' }));
-  const domain = useSwordPress(() => act({ type: 'domain' }));
-  const potions = useSwordPress(() => setLeaf('potions'));
-  const deck = useSwordPress(() => setLeaf('deck'));
-  const lore = useSwordPress(() => setLeaf('form'));
+
   return <section className="wj-stage" aria-label={title} data-sword-battle={b.mode}
-    data-turn={b.turn} data-open={b.enemy.open} data-lamps={b.lamps} data-energy={b.energy}>
+    data-turn={b.turn} data-open={b.enemy.open} data-lamps={b.lamps} data-energy={b.energy}
+    data-player-hp={b.hp} data-guard={b.block} data-foe-hp={b.enemy.hp} data-posture={b.enemy.poise}>
     <div className="wj-board">
-      <div className="wj-hud">
-        {onExit && <button type="button" className="wj-leave" aria-label="暂离牌局" onClick={onExit}>
-          <span aria-hidden="true">‹</span> 暂离
-        </button>}
-        <div className="wj-health">
-          <span>气血 <b>{b.hp}/{b.maxHp}</b>　护 {b.block}</span>
-          <i><em style={meter(b.hp, b.maxHp)} /></i>
-        </div>
-        <button type="button" className="wj-lights" {...lore} aria-label="剑势与心法" aria-haspopup="dialog">
-          {auth.lamps ? <Lamps lamps={b.lamps} /> : <InkGlyph kind="book" tone="gold" />}
-          <small>心法</small>
-        </button>
-      </div>
-      <Chapter battle={b} title={title} carried={carried} inspect={() => setLeaf('inscriptions')} />
-      <FaceOff battle={b} onRead={() => setLeaf('intent')} />
-      <div className="wj-arts">
-        <span className="wj-form">{form}</span>
-        {!!b.potions.length && <button type="button" data-sword-action="potions" aria-haspopup="dialog" {...potions}>
-          <InkGlyph kind="gourd" tone="jade" />丹囊 {b.potions.filter(Boolean).length}
-        </button>}
-        {b.secondary && <button type="button" data-sword-action="switch" disabled={!available('switch')}
-          {...switchForm}>易兵 · {COMBAT_FORMS[b.secondary].name.slice(0, 2)}</button>}
-        {b.soulReady && <button type="button" data-sword-action="soul" disabled={!available('soul')}
-          {...soul}>器魂</button>}
-        {b.domainReady && <button type="button" data-sword-action="domain" disabled={!available('domain')}
-          {...domain}>归宗</button>}
-      </div>
-      <Hint battle={b} chosen={chosen} ready={available('play')} />
-      <BattleHand hand={hand} focus={choice} onFocusCard={setChoice} onCast={uid => act({ type: 'play', uid })} />
+      <header className="wj-hud">
+        {onExit && <SwordChoice className="wj-leave" aria-label={tutorial ? '退出演练' : '暂离牌局'} onClick={onExit}>
+          <span aria-hidden="true">‹</span> {tutorial ? '退出演练' : '暂离'}
+        </SwordChoice>}
+        <div className="wj-title">{title}<span>第 {b.turn} 合</span></div>
+        {onTutorial && <SwordChoice className="wj-rehearse" data-sword="rehearse" onClick={onTutorial}>
+          <InkGlyph kind="book" tone="gold" />重温演练
+        </SwordChoice>}
+      </header>
+      <BattleField battle={b} carried={carried} preview={preview} guard={guard} inspect={setLeaf} />
+      {!tutorial && <Arts battle={b} legal={legal} act={act} inspect={setLeaf} />}
+      <Cue battle={b} ready={!!validIds.size} chosen={chosen} selected={selected} preview={preview}
+        tutorial={tutorial} inspect={() => setLeaf('card')} />
+      <BattleHand hand={hand} focus={choice} target={tutorial?.target} onInspect={setHover}
+        onFocusCard={uid => { setHover(undefined); setChoice(uid); }} onCast={uid => act({ type: 'play', uid })} />
       <div className="wj-foot">
-        <div className="wj-energy"><span>剑气</span><strong>{b.energy}</strong></div>
-        <button type="button" className="wj-box" data-sword-action="deck" aria-haspopup="dialog" {...deck}>
-          <span>剑匣 <b>{b.draw.length}</b></span><span>尘剑 <b>{b.discard.length}</b></span><span>散意 <b>{b.exhaust.length}</b></span>
-        </button>
-        <button type="button" className="wj-end" data-sword-action="end" {...end} disabled={!available('end')}>收剑</button>
+        <div className="wj-energy">
+          <span>剑气 <strong>{b.energy}</strong>{b.energy <= base && ' / ' + base}</span>
+          <small>{preview ? '出招后余 ' + preview.immediate.energy : b.energy > base ? '含额外 ' + (b.energy - base) + ' 点' : '本合费用'}</small>
+        </div>
+        <Pile count={b.draw.length} onClick={() => setLeaf('deck')} />
+        <Pile discard count={b.discard.length} onClick={() => setLeaf('discard')} />
+        <SwordChoice className="wj-end" data-sword-action="end" data-sword-guide={tutorial?.target === 'end' || undefined}
+          disabled={!canEnd} onClick={() => act({ type: 'end' })}>
+          <b>收剑</b><small>结束本合</small>
+        </SwordChoice>
       </div>
-      {leaf && <BattleFolio battle={b} carried={carried} leaf={leaf} legal={legal} onClose={() => setLeaf(undefined)} onAction={act} />}
+      {leaf && <BattleFolio battle={b} carried={carried} leaf={leaf} legal={legal}
+        choice={hand.find(option => option.card.uid === choice)}
+        onClose={() => setLeaf(undefined)} onAction={act} />}
     </div>
   </section>;
 }

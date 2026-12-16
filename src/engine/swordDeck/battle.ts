@@ -1,7 +1,7 @@
 import { CARDS } from '../../data/swordDeck/cards';
 import { EXAMINERS } from '../../data/swordDeck/examiners';
 import { RELICS, SPIRITS } from '../../data/swordDeck/relics';
-import { announce, critical, cut, endTurn, heat, hit, light, note, shock } from './flow';
+import { announce, critical, cut, endTurn, heat, hit, light, note, shock, type TurnTrace } from './flow';
 import {
   bounded, conjure, draw, echoReady, initialDeck, isStrike, lendEmber, next, price, shuffle,
   swordAuthorities, turnDraw, turnEnergy,
@@ -206,7 +206,7 @@ function switchForm(b: Battle) {
   note(b, '易兵变招 · 心灯相应。');
 }
 
-function play(b: Battle, uid: number) {
+function play(b: Battle, uid: number, trace?: TurnTrace) {
   const [held] = b.hand.splice(b.hand.findIndex(c => c.uid === uid), 1);
   const info = cardInfo(b, held);
   const { held: _spent, ...card } = held;
@@ -264,15 +264,20 @@ function play(b: Battle, uid: number) {
   }
   resolveRider(b, info, scars);
   afterPlay(b, card, info);
-  if (b.result === 'playing') heat(b);
+  if (b.result === 'playing') heat(b, trace);
 }
 
 export function stepBattle(battle: Battle, action: BattleAction): Battle {
+  return resolveAction(battle, action);
+}
+
+// Shared with the projection, not a second implementation of the rules.
+export function resolveAction(battle: Battle, action: BattleAction, trace?: TurnTrace): Battle {
   if (!usable(battle, action)) return battle;
   const b = turnCopy(battle);
   switch (action.type) {
-    case 'play': play(b, action.uid); break;
-    case 'end': endTurn(b); break;
+    case 'play': play(b, action.uid, trace); break;
+    case 'end': endTurn(b, trace); break;
     case 'switch': switchForm(b); break;
     case 'potion':
       switch (b.potions[action.slot]) {
