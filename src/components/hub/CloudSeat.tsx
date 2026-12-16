@@ -1,10 +1,22 @@
-import { memo, useEffect, useRef, useState, type Ref } from 'react';
+import { lazy, Suspense, memo, useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { phantomStage } from '../../engine/phantomEngine';
 import { effectiveRelics } from '../../engine/gearSetEngine';
-import type { GameState } from '../../types/game';
+import type { GameState, RelicConfig } from '../../types/game';
 import { formatNumber } from '../../utils/format';
-import { Armament } from '../visuals/Armament';
+
+// A first life carries the wooden practice sword. Paint it here at the scale
+// of the mountain figure; reserve the full gallery for other armaments.
+function PracticeSword() {
+  return <svg className="armament" viewBox="-18 0 36 56" aria-hidden="true">
+    <path fill="#7db790" d="M0 4Q5 2 6 7T10 12Q12 14 10 20L8 14 9 12Q6 11 5 7T0 5Z"/>
+    <path fill="#976236" stroke="#e5b876" strokeWidth=".4" d="M-1.7 15H1.7L1.3 46 0 53-1.3 46Z"/>
+    <path fill="#f6d593" d="M0 15H1.4L0 51ZM0 1 2 3 1 5V14L5 14.5V16H-5V14.5L-1 14V5L-2 3Z"/>
+    <path fill="#26433d" d="M-.8 5H.8V13H-.8Z"/>
+  </svg>;
+}
+const Armament = lazy<ComponentType<{ item: RelicConfig }>>(() => import('../visuals/Armament').then(m => ({ default: m.Armament }),
+  () => ({ default: PracticeSword })));
 
 const art = (name: string) => '/art/summit/' + name + '.webp';
 
@@ -61,7 +73,8 @@ function Companion({state}: {state: GameState}) {
   if (!id) return null;
   const bound = id === state.natalWeaponId;
   return <i className="summit-weapon" data-weapon={id} data-phase={phantomStage(state,id)} data-bound={bound}>
-    <Armament item={RELIC_MAP[id]}/>
+    {id === 'relic_wooden_sword' ? <PracticeSword/> :
+      <Suspense fallback={<PracticeSword/>}><Armament item={RELIC_MAP[id]}/></Suspense>}
   </i>;
 }
 

@@ -1,0 +1,56 @@
+{
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "workerSha256": "f0d5fcb3f483a8b066d90f345c0799a4e25f4c5777522e155653ee253ca76810",
+  "indexSha256": "ad8eff6c6a4b896563813b1cad78abf39714330d98fc8d839782da5a1e50c5c1",
+  "original": "fc60f574aa4f9bd856839dbb",
+  "syntheticRevisionOnly": "093acc7d036f17bcd06ab12d",
+  "requiredBootFiles": 9,
+  "devices": [
+    {
+      "device": "desktop",
+      "width": 1280,
+      "height": 800,
+      "intentionalNetworkFailures": 0,
+      "iconRequestsToHub": 0,
+      "unavailableFallbackMs": 46,
+      "stalledFallbackMs": 2229,
+      "hiddenInSettings": true,
+      "clearPreservedSave": true,
+      "retainedBoot": true,
+      "note": {
+        "height": 44,
+        "overlaps": 0,
+        "centerHit": true
+      },
+      "image": "pwa-update-desktop.jpg",
+      "peerUninterrupted": true,
+      "previousEditionPruned": true,
+      "offlineMountainAfterUpgrade": true,
+      "missingEntry": 503
+    },
+    {
+      "device": "phone",
+      "width": 390,
+      "height": 844,
+      "intentionalNetworkFailures": 0,
+      "iconRequestsToHub": 0,
+      "hiddenInSettings": true,
+      "clearPreservedSave": true,
+      "retainedBoot": true,
+      "note": {
+        "height": 44,
+        "overlaps": 0,
+        "centerHit": true
+      },
+      "image": "pwa-update-phone.jpg",
+      "peerUninterrupted": true,
+      "previousEditionPruned": true,
+      "offlineMountainAfterUpgrade": true,
+      "missingEntry": 503
+    }
+  ],
+  "pageErrors": [],
+  "chromium": "143.0.7499.0",
+  "complete": true
+}

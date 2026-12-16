@@ -1,0 +1,1698 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "ad8eff6c6a4b896563813b1cad78abf39714330d98fc8d839782da5a1e50c5c1",
+  "assets": "4aae1a1836d43ca89503a491266a47483fe09f70923956fecae3fae5c3676d21",
+  "worker": "f0d5fcb3f483a8b066d90f345c0799a4e25f4c5777522e155653ee253ca76810",
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "cold",
+          "hubMs": 377,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 0,
+            "cache": 0,
+            "network": 7
+          },
+          "art": {
+            "requests": 6,
+            "sw": 0,
+            "cache": 0,
+            "network": 6
+          }
+        },
+        {
+          "id": "controlled",
+          "hubMs": 288,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 7,
+            "cache": 7,
+            "network": 0
+          },
+          "art": {
+            "requests": 6,
+            "sw": 6,
+            "cache": 6,
+            "network": 6
+          }
+        },
+        {
+          "id": "repeat",
+          "hubMs": 169,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 7,
+            "cache": 7,
+            "network": 0
+          },
+          "art": {
+            "requests": 6,
+            "sw": 6,
+            "cache": 6,
+            "network": 6
+          }
+        },
+        {
+          "id": "trial",
+          "name": "听雪归潮",
+          "route": "guard",
+          "days": 4,
+          "choice": "lend",
+          "journal": "c04fbd617c6fb21522edd407f3d2f1af5d4395ce522ff4347cab6a60c915c55e"
+        },
+        {
+          "id": "cloud.create",
+          "button": "create",
+          "method": "PUT",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 0,
+          "bytes": 14712
+        },
+        {
+          "id": "origin.1",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 156.5846184857381,
+          "sha256": "fa4f23d30e39d70eea45c035761085228943faaa8b93285fd05cf338c94070c0"
+        },
+        {
+          "id": "cloud.upload",
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 1,
+          "bytes": 14736
+        },
+        {
+          "id": "origin.2",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 239.05481428829376,
+          "sha256": "9116835b472da3076760b4002279ede40f962f6d3b545f95a16a273ba2e18045"
+        },
+        {
+          "id": "cloud.upload",
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 3,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 2,
+          "bytes": 14736
+        },
+        {
+          "id": "origin.3",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 282.5135992903923,
+          "sha256": "b9ee9410d06f42e436cfb654a091f69c22777bee36bc8588ae6d10d34174e40a"
+        },
+        {
+          "id": "cloud.upload",
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 4,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 3,
+          "bytes": 14732
+        },
+        {
+          "id": "origin.4",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 317.50468916491866,
+          "sha256": "a3f26f99fc76f4aa7890d2f80eac6a13a28cb1dc995be408eb94fd73fd2ee599"
+        },
+        {
+          "id": "cloud.pull",
+          "button": "pull",
+          "method": "GET",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "compare.5",
+          "pair": [
+            "本机当前\n炼气初期\n\n第 1 世 · 最高 0 层\n\n附脉修手记\n\n案头卷\n12月16日 19:39:51",
+            "云阁此卷\n炼气初期\n\n第 1 世 · 最高 0 层\n\n附脉修手记\n\n掌中卷\n12月16日 19:39:52"
+          ]
+        },
+        {
+          "id": "cloud.restore",
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "restored.5",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 301.87961876233226,
+          "sha256": "1a99a59d6393eb7632d2d4ca6b5ed6d00225eeb41ed50f3625fcfe7e3f75985e",
+          "journal": "c04fbd617c6fb21522edd407f3d2f1af5d4395ce522ff4347cab6a60c915c55e",
+          "beforeReplace": "89fcdbb3b6f3c27b77cd32c4785cde66882caca3f10fa1a7c6ca76d745188578",
+          "backupExact": true,
+          "revision": 5,
+          "name": "听雪归潮"
+        },
+        {
+          "id": "art-only",
+          "before": {
+            "art": 12,
+            "shell": 1,
+            "assets": 48,
+            "api": 0,
+            "other": 0
+          },
+          "after": {
+            "art": 0,
+            "shell": 1,
+            "assets": 48,
+            "api": 0,
+            "other": 0
+          },
+          "binding": true,
+          "main": true,
+          "book": true
+        },
+        {
+          "id": "hub-rich",
+          "animations": 13,
+          "hiddenMs": 958,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-rich",
+          "dpr": 1,
+          "scale": 1,
+          "css": [
+            942.140625,
+            565.28125
+          ],
+          "size": [
+            940,
+            564
+          ],
+          "pixels": 530160,
+          "ms": 1658.5,
+          "raf": 94,
+          "draws": 94,
+          "fps": 56.7,
+          "gapMsP50": 16.7,
+          "gapMsP95": 26.2,
+          "background": {
+            "hiddenMs": 956,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 24
+          }
+        },
+        {
+          "id": "system-motion",
+          "before": "eco",
+          "reduced": "still",
+          "resumed": "eco"
+        },
+        {
+          "id": "hub-eco",
+          "animations": 0,
+          "hiddenMs": 954,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-eco",
+          "dpr": 1,
+          "scale": 1,
+          "css": [
+            942.140625,
+            565.28125
+          ],
+          "size": [
+            940,
+            564
+          ],
+          "pixels": 530160,
+          "ms": 1654.1,
+          "raf": 100,
+          "draws": 50,
+          "fps": 30.2,
+          "gapMsP50": 33.3,
+          "gapMsP95": 34.2,
+          "background": {
+            "hiddenMs": 952,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 13
+          }
+        },
+        {
+          "id": "hub-still",
+          "animations": 0,
+          "hiddenMs": 968,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-still",
+          "dpr": 1,
+          "scale": 1,
+          "css": [
+            942.140625,
+            565.28125
+          ],
+          "size": [
+            940,
+            564
+          ],
+          "pixels": 530160,
+          "ms": 1654.5,
+          "raf": 94,
+          "draws": 48,
+          "fps": 29,
+          "gapMsP50": 33.4,
+          "gapMsP95": 48.4,
+          "background": {
+            "hiddenMs": 958,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 14
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-case.jpg",
+          "sha256": "2767dd65347d62c87c697e32526d6e6bba1efdf91b8930551df2703249d60f86",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-named.jpg",
+          "sha256": "599a7ed24001bdb9f948fc0af07ac5246dbf1a5ac9461bfb14051096e43abb63",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-private.jpg",
+          "sha256": "6d93256e6b3c6f2de672da1b7229f5ad9968633db9cdebf682bca7bcc86ce86a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 12,
+          "hits": 12,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-reverse.jpg",
+          "sha256": "3268c72b2efc758c4df951497cc5541ca3982a07ee591b4712eebb22a0cbbddd",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-cleared.jpg",
+          "sha256": "1de17036e1a8d08f6b453da164ee49be9381463ffe2daef656dafa76db03c07f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-power-rich.jpg",
+          "sha256": "b1240c521f067be8551fca1ed232015c38ecb6adec6c9fceca9c62e6e6650722",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-local.jpg",
+          "sha256": "55062c46de634e28019705cacd3a65a09e9692f428212d03cb5b22b9d11faad7",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 11,
+          "hits": 11,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-dream-rich.jpg",
+          "sha256": "ba0dce7915c1b35f05b5c144d64c1d07985d710210e9e56bd662496b2db1022a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-power-eco.jpg",
+          "sha256": "27bef8883cd857fd5df0af19c751c8efb005941fec270de2aa9e7346f1bef5de",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-reduced.jpg",
+          "sha256": "6648ed1b4fc3ae3e431e2b753741f7ccde82bd87f85b4e5b323ba26398505b55",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-dream-eco.jpg",
+          "sha256": "8d0b7db8897f8cea6c9e9849149a1d0a12a3244174aff9827f454243cd055fe9",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-power-still.jpg",
+          "sha256": "63f840014c835f1162e436ee33b393040184b01c9d101490b53a600b349b4adf",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": 44,
+          "pane": [
+            606,
+            558
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-dream-still.jpg",
+          "sha256": "af208cf1ca6f6224755d1a3fbcfbc660e570f3e7216686191c1eb1324bfbcdc0",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 83,
+      "http": [
+        {
+          "button": "create",
+          "method": "PUT",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 0,
+          "bytes": 14712
+        },
+        {
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 1,
+          "bytes": 14736
+        },
+        {
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 3,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 2,
+          "bytes": 14736
+        },
+        {
+          "button": "upload",
+          "method": "PUT",
+          "status": 200,
+          "rev": 4,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 3,
+          "bytes": 14732
+        },
+        {
+          "button": "pull",
+          "method": "GET",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true
+        }
+      ],
+      "networkSignals": []
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "cold",
+          "hubMs": 256,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 0,
+            "cache": 0,
+            "network": 7
+          },
+          "art": {
+            "requests": 6,
+            "sw": 0,
+            "cache": 0,
+            "network": 6
+          }
+        },
+        {
+          "id": "controlled",
+          "hubMs": 264,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 7,
+            "cache": 7,
+            "network": 0
+          },
+          "art": {
+            "requests": 6,
+            "sw": 6,
+            "cache": 6,
+            "network": 6
+          }
+        },
+        {
+          "id": "repeat",
+          "hubMs": 248,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 7,
+            "cache": 7,
+            "network": 0
+          },
+          "art": {
+            "requests": 6,
+            "sw": 6,
+            "cache": 6,
+            "network": 6
+          }
+        },
+        {
+          "id": "soft-keyboard-resize",
+          "focused": true,
+          "top": 335.40625,
+          "bottom": 379.40625,
+          "viewport": 432
+        },
+        {
+          "id": "cloud.find",
+          "button": "find",
+          "method": "GET",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "compare.1",
+          "pair": [
+            "本机当前\n炼气初期\n\n第 1 世 · 最高 0 层\n\n无脉修手记\n\n掌中卷\n12月16日 19:39:31",
+            "云阁此卷\n炼气初期\n\n第 1 世 · 最高 0 层\n\n附脉修手记\n\n案头卷\n12月16日 19:39:37"
+          ]
+        },
+        {
+          "id": "cloud.restore",
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "restored.1",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 156.5846184857381,
+          "sha256": "fa4f23d30e39d70eea45c035761085228943faaa8b93285fd05cf338c94070c0",
+          "journal": "c04fbd617c6fb21522edd407f3d2f1af5d4395ce522ff4347cab6a60c915c55e",
+          "beforeReplace": "34901ff6b18a9254f43a57da4ea374eb2684acaac79cc49a9ef6716efce3a364",
+          "backupExact": true,
+          "revision": 1,
+          "name": "听雪归潮"
+        },
+        {
+          "id": "interrupted-restore",
+          "injected": "torn journal + absent binding, main unchanged",
+          "recovered": true,
+          "rev": 1,
+          "title": "听雪归潮"
+        },
+        {
+          "id": "cloud.upload",
+          "button": "upload",
+          "method": "PUT",
+          "status": 409,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 1,
+          "bytes": 14728,
+          "verifiedByGet": true
+        },
+        {
+          "id": "cloud.view",
+          "button": "view",
+          "method": "GET",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "compare.2",
+          "pair": [
+            "本机当前\n炼气初期\n\n第 1 世 · 最高 0 层\n\n附脉修手记\n\n掌中卷\n12月16日 19:39:46",
+            "云阁此卷\n炼气初期\n\n第 1 世 · 最高 0 层\n\n附脉修手记\n\n案头卷\n12月16日 19:39:45"
+          ]
+        },
+        {
+          "id": "cloud.restore",
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "id": "restored.2",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 239.05481428829376,
+          "sha256": "9116835b472da3076760b4002279ede40f962f6d3b545f95a16a273ba2e18045",
+          "journal": "c04fbd617c6fb21522edd407f3d2f1af5d4395ce522ff4347cab6a60c915c55e",
+          "beforeReplace": "efd4456c49e5451245e5b4c3b16febd994d5740c528d566bd501f0ea90403df5",
+          "backupExact": true,
+          "revision": 2,
+          "name": "听雪归潮"
+        },
+        {
+          "id": "cloud.upload",
+          "button": "upload",
+          "method": "PUT",
+          "status": 409,
+          "rev": 3,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 2,
+          "bytes": 14736,
+          "verifiedByGet": true
+        },
+        {
+          "id": "cloud.confirm-overwrite",
+          "button": "confirm-overwrite",
+          "method": "PUT",
+          "status": 409,
+          "rev": 4,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 3,
+          "bytes": 14732,
+          "verifiedByGet": true
+        },
+        {
+          "id": "cloud.confirm-overwrite",
+          "button": "confirm-overwrite",
+          "method": "PUT",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 4,
+          "bytes": 14732
+        },
+        {
+          "id": "origin.5",
+          "schema": 21,
+          "realm": 0,
+          "stones": 83,
+          "qi": 301.87961876233226,
+          "sha256": "1a99a59d6393eb7632d2d4ca6b5ed6d00225eeb41ed50f3625fcfe7e3f75985e"
+        },
+        {
+          "id": "offline",
+          "httpRequests": 0,
+          "localAvailable": true,
+          "stillBound": true
+        },
+        {
+          "id": "art-only",
+          "before": {
+            "art": 10,
+            "shell": 1,
+            "assets": 47,
+            "api": 0,
+            "other": 0
+          },
+          "after": {
+            "art": 0,
+            "shell": 1,
+            "assets": 47,
+            "api": 0,
+            "other": 0
+          },
+          "binding": true,
+          "main": true,
+          "book": true
+        },
+        {
+          "id": "hub-rich",
+          "animations": 13,
+          "hiddenMs": 954,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-rich",
+          "dpr": 3,
+          "scale": 2,
+          "css": [
+            349.84375,
+            583.0625
+          ],
+          "size": [
+            699,
+            1165
+          ],
+          "pixels": 814335,
+          "ms": 1661,
+          "raf": 97,
+          "draws": 97,
+          "fps": 58.4,
+          "gapMsP50": 16.7,
+          "gapMsP95": 26.5,
+          "background": {
+            "hiddenMs": 955,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 26
+          }
+        },
+        {
+          "id": "system-motion",
+          "before": "eco",
+          "reduced": "still",
+          "resumed": "eco"
+        },
+        {
+          "id": "hub-eco",
+          "animations": 0,
+          "hiddenMs": 953,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-eco",
+          "dpr": 3,
+          "scale": 1.2,
+          "css": [
+            349.84375,
+            583.0625
+          ],
+          "size": [
+            435,
+            725
+          ],
+          "pixels": 315375,
+          "ms": 1658.9,
+          "raf": 99,
+          "draws": 49,
+          "fps": 29.5,
+          "gapMsP50": 33.3,
+          "gapMsP95": 34,
+          "background": {
+            "hiddenMs": 954,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 13
+          }
+        },
+        {
+          "id": "hub-still",
+          "animations": 0,
+          "hiddenMs": 955,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-still",
+          "dpr": 3,
+          "scale": 1,
+          "css": [
+            349.84375,
+            583.0625
+          ],
+          "size": [
+            348,
+            580
+          ],
+          "pixels": 201840,
+          "ms": 1655,
+          "raf": 99,
+          "draws": 49,
+          "fps": 29.6,
+          "gapMsP50": 33.3,
+          "gapMsP95": 35,
+          "background": {
+            "hiddenMs": 953,
+            "draws": 0,
+            "calls": 0,
+            "pending": 0,
+            "resumeDraws": 13
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-case.jpg",
+          "sha256": "f15b3c44bb73590ac1fe87759fa67c0b44ac15cf03a65ba11abd9d9dd320dab0",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-keyboard.jpg",
+          "sha256": "04b9895ddc3c0639829bc0b5e783603a8486b64f8e1914a1dc621a1b45bf4149",
+          "viewport": [
+            390,
+            432
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            388,
+            266
+          ],
+          "innerOverflow": [
+            0,
+            94
+          ]
+        },
+        {
+          "name": "phone-preview.jpg",
+          "sha256": "a934d3c909aff844869e53827bc5f20756d7584db21d59407abfbcd7da9d486c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-restored.jpg",
+          "sha256": "01ed6687a990cf76721db93fa873f81ffc50e682f6e3ad927d7fa554d424b73e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-conflict.jpg",
+          "sha256": "d7ef35d1c0ba47f40aa9adb8c4cb9244e989f52a537f435ed0002f106bb08f96",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 7,
+          "hits": 7,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-confirm.jpg",
+          "sha256": "62d37f1d4b7580f96cbdace9d32d49617805b62a636d905ae2c0b953eda7530d",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-offline.jpg",
+          "sha256": "42858b70db96ec082b7702ab2399aa7d8bbddf3b1bef01ddd84ead244ac66771",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 12,
+          "hits": 12,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-cleared.jpg",
+          "sha256": "6394bd50fbfaed222770a7d3192fbe377ab255f34ef4f8fada6b5b8e94b8f15c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-power-rich.jpg",
+          "sha256": "76328bd081d9aa85af98f267aaf83daf92b62b0a7793d9cc19f5fff0206d1408",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-local.jpg",
+          "sha256": "df9da1d86148962c75cfa4b13428233e61cc4de46d6fa84729c01409974b707c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 11,
+          "hits": 11,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-dream-rich.jpg",
+          "sha256": "f2ab8397414309b53f7612ec1b6a676e679c9361aa9b0d70ea61dd7c52a25b92",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-power-eco.jpg",
+          "sha256": "de0c8f026ae6754db86120e18f504bf0c4af1c51597285bb31aeda0416f257f3",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 17,
+          "hits": 17,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-reduced.jpg",
+          "sha256": "d8c02a4ff1a195fd913d96ab785dbe70e74ff25d9056342b731221c7ebdd3072",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-dream-eco.jpg",
+          "sha256": "09c1e4d52c239a0268381920658bb325f4bcf55b714548a59a016d0a95c8de00",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-power-still.jpg",
+          "sha256": "6009ddb30ae32dfbb3d49b5753ccebe059f3d3a90bcaafaf3a5b9d3976bb2ae2",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": 44,
+          "pane": [
+            388,
+            574
+          ],
+          "innerOverflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-dream-still.jpg",
+          "sha256": "f7866b9972d045056a611fe27e409dc921c33733174ccef6ec2850af2c5bf066",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 68,
+      "http": [
+        {
+          "button": "find",
+          "method": "GET",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 1,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "button": "upload",
+          "method": "PUT",
+          "status": 409,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 1,
+          "bytes": 14728,
+          "verifiedByGet": true
+        },
+        {
+          "button": "view",
+          "method": "GET",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "button": "restore",
+          "method": "GET",
+          "status": 200,
+          "rev": 2,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true
+        },
+        {
+          "button": "upload",
+          "method": "PUT",
+          "status": 409,
+          "rev": 3,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 2,
+          "bytes": 14736,
+          "verifiedByGet": true
+        },
+        {
+          "button": "confirm-overwrite",
+          "method": "PUT",
+          "status": 409,
+          "rev": 4,
+          "source": "案头卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 3,
+          "bytes": 14732,
+          "verifiedByGet": true
+        },
+        {
+          "button": "confirm-overwrite",
+          "method": "PUT",
+          "status": 200,
+          "rev": 5,
+          "source": "掌中卷",
+          "sw": false,
+          "noStore": true,
+          "expectedRev": 4,
+          "bytes": 14732
+        }
+      ],
+      "networkSignals": [
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Failed to load resource: the server responded with a status of 409 (Conflict)",
+        "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "server": [
+    [
+      "PUT",
+      200
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "PUT",
+      200
+    ],
+    [
+      "PUT",
+      409
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "PUT",
+      200
+    ],
+    [
+      "PUT",
+      409
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "PUT",
+      200
+    ],
+    [
+      "PUT",
+      409
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "PUT",
+      200
+    ],
+    [
+      "GET",
+      200
+    ],
+    [
+      "GET",
+      200
+    ]
+  ],
+  "heads": [
+    {
+      "rev": 1,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 1,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 1,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 2,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 2,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 2,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 2,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 2,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 3,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 3,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 3,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 4,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 4,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 4,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "案头卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 5,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "掌中卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 5,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "掌中卷",
+        "hasMeridianJournal": true
+      }
+    },
+    {
+      "rev": 5,
+      "summary": {
+        "realmName": "炼气初期",
+        "lifeNumber": 1,
+        "bestWave": 0,
+        "deviceLabel": "掌中卷",
+        "hasMeridianJournal": true
+      }
+    }
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

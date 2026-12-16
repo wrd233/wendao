@@ -1,0 +1,168 @@
+{
+  "phase": "supplement",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "b18f6db4129071a8846b140a122887a82e504ccd53011429ec84abc22f75ec1e",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "arena-rich",
+          "cssWidth": 373.625,
+          "dpr": 3,
+          "pixels": [
+            745,
+            447
+          ],
+          "frames": 79,
+          "ms": 1326,
+          "fps": 59.6,
+          "hiddenMs": 662,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 20
+        },
+        {
+          "id": "arena-eco",
+          "cssWidth": 373.625,
+          "dpr": 3,
+          "pixels": [
+            465,
+            279
+          ],
+          "frames": 40,
+          "ms": 1334,
+          "fps": 30,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "arena-still",
+          "cssWidth": 373.625,
+          "dpr": 3,
+          "pixels": [
+            370,
+            222
+          ],
+          "frames": 39,
+          "ms": 1323,
+          "fps": 29.5,
+          "hiddenMs": 661,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-arena-eco.jpg",
+          "sha256": "a4545c8287827af2ffefb02a1a88da7f4db2662015701ae03b957ff059709c8a",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 15,
+      "http": [],
+      "networkSignals": []
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "arena-rich",
+          "cssWidth": 943.546875,
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 79,
+          "ms": 1333,
+          "fps": 59.3,
+          "hiddenMs": 655,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 20
+        },
+        {
+          "id": "arena-eco",
+          "cssWidth": 943.546875,
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 39,
+          "ms": 1323,
+          "fps": 29.5,
+          "hiddenMs": 656,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "arena-still",
+          "cssWidth": 943.546875,
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 40,
+          "ms": 1325,
+          "fps": 30.2,
+          "hiddenMs": 657,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-arena-eco.jpg",
+          "sha256": "1b57cb5c7c2e07789026a07caeeabab2472f4626e0fc2314a5711724647b78cc",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 15,
+      "http": [],
+      "networkSignals": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

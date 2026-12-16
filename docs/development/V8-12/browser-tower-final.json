@@ -1,0 +1,210 @@
+{
+  "phase": "supplement",
+  "scene": "tower",
+  "baseline": false,
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "ad8eff6c6a4b896563813b1cad78abf39714330d98fc8d839782da5a1e50c5c1",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "tower-rich",
+          "css": [
+            375.625,
+            781.46875
+          ],
+          "dpr": 3,
+          "pixels": [
+            751,
+            1562
+          ],
+          "ticksPerSec": 119.5,
+          "hiddenTicks": 0,
+          "frames": 79,
+          "ms": 1331,
+          "fps": 59.4,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 19
+        },
+        {
+          "id": "tower-eco",
+          "css": [
+            375.625,
+            781.46875
+          ],
+          "dpr": 3,
+          "pixels": [
+            469,
+            976
+          ],
+          "ticksPerSec": 120.9,
+          "hiddenTicks": 0,
+          "frames": 40,
+          "ms": 1324,
+          "fps": 30.2,
+          "hiddenMs": 657,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "tower-pause-resume",
+          "tick": 309,
+          "resumed": 311
+        },
+        {
+          "id": "tower-still",
+          "css": [
+            375.625,
+            781.46875
+          ],
+          "dpr": 3,
+          "pixels": [
+            375,
+            781
+          ],
+          "ticksPerSec": 120.8,
+          "hiddenTicks": 0,
+          "frames": 40,
+          "ms": 1324,
+          "fps": 30.2,
+          "hiddenMs": 653,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-tower-eco.jpg",
+          "sha256": "4542f81689e90d1410689f7c7bd00d13bc38a77137f470b238ad33d840e4808e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 8,
+      "http": [],
+      "networkSignals": []
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "tower-rich",
+          "css": [
+            1171.21875,
+            731.703125
+          ],
+          "dpr": 1,
+          "pixels": [
+            1171,
+            731
+          ],
+          "ticksPerSec": 120.7,
+          "hiddenTicks": 0,
+          "frames": 80,
+          "ms": 1326,
+          "fps": 60.3,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 17
+        },
+        {
+          "id": "tower-eco",
+          "css": [
+            1171.21875,
+            731.703125
+          ],
+          "dpr": 1,
+          "pixels": [
+            1171,
+            731
+          ],
+          "ticksPerSec": 120.7,
+          "hiddenTicks": 0,
+          "frames": 40,
+          "ms": 1326,
+          "fps": 30.2,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "tower-pause-resume",
+          "tick": 283,
+          "resumed": 287
+        },
+        {
+          "id": "tower-still",
+          "css": [
+            1171.21875,
+            731.703125
+          ],
+          "dpr": 1,
+          "pixels": [
+            1171,
+            731
+          ],
+          "ticksPerSec": 120.9,
+          "hiddenTicks": 0,
+          "frames": 38,
+          "ms": 1324,
+          "fps": 28.7,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-tower-eco.jpg",
+          "sha256": "a09f043468d21ba4aaa1a1d349d00a4d9ed4df978cf44b54076ba83dd80aad58",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 8,
+      "http": [],
+      "networkSignals": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

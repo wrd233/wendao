@@ -1,0 +1,188 @@
+{
+  "phase": "supplement",
+  "scene": "duel",
+  "baseline": false,
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "ad8eff6c6a4b896563813b1cad78abf39714330d98fc8d839782da5a1e50c5c1",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "duel-rich",
+          "css": [
+            373.625,
+            223.375
+          ],
+          "dpr": 3,
+          "pixels": [
+            745,
+            447
+          ],
+          "frames": 79,
+          "ms": 1324,
+          "fps": 59.7,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 20
+        },
+        {
+          "id": "duel-eco",
+          "css": [
+            373.625,
+            223.375
+          ],
+          "dpr": 3,
+          "pixels": [
+            465,
+            279
+          ],
+          "frames": 40,
+          "ms": 1335,
+          "fps": 30,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "duel-still",
+          "css": [
+            373.625,
+            223.375
+          ],
+          "dpr": 3,
+          "pixels": [
+            370,
+            222
+          ],
+          "frames": 39,
+          "ms": 1323,
+          "fps": 29.5,
+          "hiddenMs": 661,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-duel-eco.jpg",
+          "sha256": "43d9e194df5f0366b9a03eaf5f9e5bab49f9c27b5e7aef46f08eb55ee939f03b",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 15,
+      "http": [],
+      "networkSignals": []
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "duel-rich",
+          "css": [
+            943.546875,
+            565.328125
+          ],
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 79,
+          "ms": 1324,
+          "fps": 59.7,
+          "hiddenMs": 655,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 19
+        },
+        {
+          "id": "duel-eco",
+          "css": [
+            943.546875,
+            565.328125
+          ],
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 40,
+          "ms": 1327,
+          "fps": 30.1,
+          "hiddenMs": 655,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        },
+        {
+          "id": "duel-still",
+          "css": [
+            943.546875,
+            565.328125
+          ],
+          "dpr": 1,
+          "pixels": [
+            940,
+            564
+          ],
+          "frames": 40,
+          "ms": 1328,
+          "fps": 30.1,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 0,
+          "resumed": 11
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-duel-eco.jpg",
+          "sha256": "5b4462614fffa998d1896ae9e6642558ccacb38a18ea03b927acdf19a6efb10b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 15,
+      "http": [],
+      "networkSignals": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

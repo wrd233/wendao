@@ -1,0 +1,280 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "14d76cc467b213f467df19c56212f93b3f746e99a7b3e51a6e7bf68fca399cea",
+  "assets": "59c79adf1ed433b07406377751a8f8b58231594ec318b2c56cd8c8dbf3080c70",
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "cold",
+          "hubMs": 425,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 0,
+            "cache": 0,
+            "network": 7
+          },
+          "art": {
+            "requests": 6,
+            "sw": 0,
+            "cache": 0,
+            "network": 6
+          }
+        },
+        {
+          "id": "hub-original",
+          "animations": 13,
+          "hiddenMs": 953,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-original",
+          "dpr": 1,
+          "scale": 1,
+          "css": [
+            942.140625,
+            565.28125
+          ],
+          "size": [
+            940,
+            564
+          ],
+          "pixels": 530160,
+          "ms": 1655.8,
+          "raf": 99,
+          "draws": 99,
+          "fps": 59.8,
+          "gapMsP50": 16.7,
+          "gapMsP95": 20.2,
+          "background": {
+            "hiddenMs": 954,
+            "draws": 0,
+            "calls": 0,
+            "pending": 1,
+            "resumeDraws": 23
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-case.jpg",
+          "sha256": "cd8b45fb5a8e458553ea6cc96415b623230a1e75afd7ed6cf428944cab9ba64d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hits": 15,
+          "min": 40.7,
+          "small": [
+            [
+              "复制存档",
+              112.2,
+              40.7
+            ],
+            [
+              "找回替换前进度",
+              132,
+              40.7
+            ],
+            [
+              "粘贴存档码",
+              126.2,
+              40.7
+            ],
+            [
+              "读取备份文件",
+              118,
+              40.7
+            ],
+            [
+              "导入并替换当前进度",
+              160,
+              40.7
+            ],
+            [
+              "重置存档",
+              90,
+              40.7
+            ]
+          ],
+          "skipped": [
+            "重置存档"
+          ]
+        },
+        {
+          "name": "desktop-dream-original.jpg",
+          "sha256": "eaee095540d8dabec0bc08ec7ceb353f86925a37835be4a8ab933a0d158b4890",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 9,
+      "http": [],
+      "networkSignals": []
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "cold",
+          "hubMs": 653,
+          "htmlNetwork": 1,
+          "assets": {
+            "requests": 7,
+            "sw": 0,
+            "cache": 0,
+            "network": 7
+          },
+          "art": {
+            "requests": 6,
+            "sw": 0,
+            "cache": 0,
+            "network": 6
+          }
+        },
+        {
+          "id": "hub-original",
+          "animations": 13,
+          "hiddenMs": 954,
+          "draws": 0,
+          "calls": 0,
+          "pending": 0,
+          "resumeDraws": 0
+        },
+        {
+          "id": "dream-original",
+          "dpr": 3,
+          "scale": 2.7,
+          "css": [
+            349.84375,
+            583.0625
+          ],
+          "size": [
+            960,
+            1600
+          ],
+          "pixels": 1536000,
+          "ms": 1669,
+          "raf": 100,
+          "draws": 100,
+          "fps": 59.9,
+          "gapMsP50": 16.7,
+          "gapMsP95": 20,
+          "background": {
+            "hiddenMs": 958,
+            "draws": 0,
+            "calls": 0,
+            "pending": 1,
+            "resumeDraws": 24
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-case.jpg",
+          "sha256": "83f007a2525972d463aa1b7d6da6cce6db42aded3cef0d88e30173f87fe48fe3",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 15,
+          "hits": 15,
+          "min": 40.7,
+          "small": [
+            [
+              "复制存档",
+              112.2,
+              40.7
+            ],
+            [
+              "找回替换前进度",
+              132,
+              40.7
+            ],
+            [
+              "粘贴存档码",
+              126.2,
+              40.7
+            ],
+            [
+              "读取备份文件",
+              118,
+              40.7
+            ],
+            [
+              "导入并替换当前进度",
+              160,
+              40.7
+            ],
+            [
+              "重置存档",
+              90,
+              40.7
+            ]
+          ],
+          "skipped": [
+            "重置存档"
+          ]
+        },
+        {
+          "name": "phone-dream-original.jpg",
+          "sha256": "f1f2aaac994895e5fef0bc151981187cbd8fbaff7734a42862f850f08bfb2d5a",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 9,
+      "http": [],
+      "networkSignals": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "server": [],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

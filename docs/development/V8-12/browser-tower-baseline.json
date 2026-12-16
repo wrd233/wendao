@@ -1,0 +1,116 @@
+{
+  "phase": "supplement",
+  "scene": "tower",
+  "baseline": true,
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "html": "14d76cc467b213f467df19c56212f93b3f746e99a7b3e51a6e7bf68fca399cea",
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 3,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "tower-rich",
+          "css": [
+            375.625,
+            781.46875
+          ],
+          "dpr": 3,
+          "pixels": [
+            751,
+            1563
+          ],
+          "ticksPerSec": 120.6,
+          "hiddenTicks": 0,
+          "frames": 81,
+          "ms": 1335,
+          "fps": 60.7,
+          "hiddenMs": 658,
+          "hiddenDraws": 0,
+          "pending": 1,
+          "resumed": 18
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-tower-rich.jpg",
+          "sha256": "d73fd4a9d60ea3f6ac7503241478fbf03850190dd02583ded0f73a0a5850b039",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 2,
+      "http": [],
+      "networkSignals": []
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "tower-rich",
+          "css": [
+            1171.21875,
+            731.703125
+          ],
+          "dpr": 1,
+          "pixels": [
+            1171,
+            732
+          ],
+          "ticksPerSec": 119.1,
+          "hiddenTicks": 0,
+          "frames": 78,
+          "ms": 1327,
+          "fps": 58.8,
+          "hiddenMs": 654,
+          "hiddenDraws": 0,
+          "pending": 1,
+          "resumed": 18
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-tower-rich.jpg",
+          "sha256": "b341f30609142ad926ed7a3cd7d0a6e1b7de16a51063cdb925f7256ef570ad74",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        }
+      ],
+      "interactions": 2,
+      "http": [],
+      "networkSignals": []
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

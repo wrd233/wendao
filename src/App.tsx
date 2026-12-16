@@ -1,3 +1,5 @@
+import './cloud/recovery';
+import { getPowerMode, mountPower } from './utils/powerProfile';
 import { useShallow } from 'zustand/react/shallow';
 import { questRewardLabel } from './data/mainQuest';
 import type { Tracking } from './components/layout/SceneUi';
@@ -68,6 +70,19 @@ export default function App() {
 }
 
 function GameApp() {
+  useLayoutEffect(mountPower, []);
+  useEffect(() => {
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+    let closed = false;
+    let stop: (() => void) | undefined;
+    const timer = window.setTimeout(() => {
+      void import('./pwa').then(controller => {
+        if (!closed) stop = controller.startPwa();
+      }).catch(() => { /* An uncached controller must not block offline play. */ });
+    }, 1000);
+    return () => { closed = true; window.clearTimeout(timer); stop?.(); };
+  }, []);
+
   const state = useGameStore(useShallow(s => ({
     saveEpoch: s.saveEpoch, saveStatus: s.saveStatus, soundEnabled: s.soundEnabled,
     realmCelebration: s.realmCelebration, pendingDestinyChoices: s.pendingDestinyChoices,
@@ -92,6 +107,15 @@ function GameApp() {
   const [arriving, setArriving] = useState<{ scene: SceneIntroId; epoch: number } | null>(null);
   const shell = useRef<HTMLDivElement>(null);
   const main = useRef<HTMLElement>(null);
+  const focusFrame = useRef<number | null>(null);
+  const focusMain = useCallback(() => {
+    if (!document.hidden && focusFrame.current === null) {
+      focusFrame.current = requestAnimationFrame(() => {
+        focusFrame.current = null;
+        main.current?.focus({ preventScroll: true });
+      });
+    }
+  }, []);
   const hubEntry = useRef<string | undefined>(undefined);
 
   const ritual = !!(state.realmCelebration || state.tribulation || state.tribulationResult || state.refiningTrial || state.refiningResult ||
@@ -240,8 +264,8 @@ function GameApp() {
   const closeDuel = useCallback(() => {
     setSheet(null);
     setGuide(null);
-    requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
-  }, []);
+    focusMain();
+  }, [focusMain]);
 
   const returnToHub = useCallback(() => {
     forget();
@@ -277,8 +301,8 @@ function GameApp() {
 
   const navigateToGoal = useCallback((system: SystemId) => {
     navigate(system);
-    window.requestAnimationFrame(() => main.current?.focus({ preventScroll: true }));
-  }, [navigate]);
+    focusMain();
+  }, [navigate, focusMain]);
 
   const openSheet = useCallback((next: SceneSheet) => {
     if (next === 'shell:temper') {
@@ -377,22 +401,31 @@ function GameApp() {
     let hiddenAt: number | null = document.hidden ? Date.now() : null;
     useGameStore.getState().saveNow();
 
-    const tickTimer = window.setInterval(() => {
-      const now = performance.now();
-      if (hiddenAt === null) {
+    let tickTimer: number, saveTimer: number;
+    const start = () => {
+      tickTimer = window.setInterval(() => {
+        if (hiddenAt !== null || document.hidden) return;
+        const now = performance.now();
         const seconds = (now - last) / 1000;
         if (seconds >= 2) useGameStore.getState().resumeFromBackground(Date.now() - seconds * 1000);
         else useGameStore.getState().tick(seconds);
-      }
-      last = now;
-    }, 100);
-    const saveTimer = window.setInterval(() => {
-      if (hiddenAt === null) useGameStore.getState().saveNow();
-    }, 15000);
-
+        last = now;
+      }, 100);
+      saveTimer = window.setInterval(() => {
+        if (hiddenAt === null && !document.hidden) useGameStore.getState().saveNow();
+      }, 15000);
+    };
+    const stop = () => {
+      window.clearInterval(tickTimer);
+      window.clearInterval(saveTimer);
+      if (focusFrame.current !== null) cancelAnimationFrame(focusFrame.current);
+      focusFrame.current = null;
+    };
+    if (hiddenAt === null) start();
     const pause = () => {
       if (hiddenAt !== null) return;
       hiddenAt = Date.now();
+      stop();
       useGameStore.getState().saveNow();
     };
     const resume = () => {
@@ -400,6 +433,7 @@ function GameApp() {
       const since = hiddenAt;
       hiddenAt = null;
       last = performance.now();
+      start();
       useGameStore.getState().resumeFromBackground(since);
     };
     const visibility = () => document.hidden ? pause() : resume();
@@ -407,8 +441,7 @@ function GameApp() {
     window.addEventListener('pagehide', pause);
     window.addEventListener('pageshow', resume);
     return () => {
-      window.clearInterval(tickTimer);
-      window.clearInterval(saveTimer);
+      stop();
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', pause);
       window.removeEventListener('pageshow', resume);
@@ -422,7 +455,15 @@ function GameApp() {
           ref={shell}
           className="app-shell v5-shell"
           data-view={activeView}
+          data-update-ready={onMountain && !sheet && !showSave && !guide && !showReceipt && !state.pendingCuratedPick ? '' : undefined}
           data-quest-ready={false}
+          onLoad={event => {
+            // HubMountain fades arriving layers via Web Animations, outside CSS.
+            const image = event.target;
+            if (getPowerMode() === 'still' && image instanceof HTMLImageElement && image.closest('.hub-mountain')) {
+              image.getAnimations?.().forEach(fade => fade.cancel());
+            }
+          }}
         >
           <main
             ref={main}

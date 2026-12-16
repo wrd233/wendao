@@ -1,6 +1,7 @@
 import { badges, drawBadges, wounds } from './badges'
 import { layout, type View } from './view'
-import { PaintBudget } from './clock'
+import { DRAW_CAPS, PaintBudget, type FrameUse } from './clock'
+import { paintDpr, type PowerMode } from '../../utils/powerProfile'
 import type { ArenaEnemy, ArenaHazard, ArenaState, Point, Shot } from '../../engine/towerInk/types'
 import { arc, echoes, foe, hero, legend, line, mint, ochre, pale, parting, red, silhouette, tau, type Pen } from './figures'
 import { washLandscape } from './landscape'
@@ -60,7 +61,7 @@ function destination(view: View, c: Pen, target: Point, isAim: boolean) {
 
 // One ink bloom per struck body, sampled from confirmed hits only. One path
 // per colour keeps the cost bounded when a volley lands on the whole crowd.
-function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: number) {
+function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: number, sparse: boolean) {
   let near = 0, far = 0
   for (let i = s.log.length - 1; i >= 0; i--) {
     const hit = s.log[i]
@@ -77,7 +78,7 @@ function blooms(view: View, c: Pen, s: ArenaState, budget: PaintBudget, time: nu
     c.save()
     c.translate(view.px(hit), view.py(hit) - 17)
     c.globalAlpha = .98 * (1 - phase)
-    for (const bright of [false, true]) {
+    for (const bright of sparse ? [true] : [false, true]) {
       c.beginPath()
       for (let n = 0; n < 5 && budget.take('particles'); n++) {
         const a = n * 2.4 + hit.tick * .27 + (bright ? .17 : 0)
@@ -101,11 +102,21 @@ class Palette {
   readonly poses: Pose[] = []
 }
 
+class LeanInk extends PaintBudget {
+  constructor(private readonly cap: number, small: boolean) { super(small, false) }
+
+  override take(kind: keyof FrameUse) {
+    // Reserve the original warning, named skill and projectile capacity.
+    return !(kind === 'particles' && this.used.particles >= this.cap) && super.take(kind)
+  }
+}
+
 /** Shared by the real stage and offscreen overload test. No timer or simulation writes. */
 export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, quiet: boolean,
-  frame?: InkFrame, palette = new Palette()) {
+  frame?: InkFrame, palette = new Palette(), mode: PowerMode = 'rich') {
   const time = frame?.time ?? s.tick
-  const budget = new PaintBudget(small, quiet)
+  const sparse = mode !== 'rich'
+  const budget = sparse && !quiet ? new LeanInk(small ? 16 : DRAW_CAPS.particles / 2, small) : new PaintBudget(small, quiet)
   const { warnings, bolts, present, rack } = palette
   warnings.length = bolts.length = present.length = 0
   for (const h of s.hazards) {
@@ -136,7 +147,7 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
       technique(view, c, effect, s, budget, quiet, time)
     }
   }
-  if (!quiet) blooms(view, c, s, budget, time)
+  if (!quiet) blooms(view, c, s, budget, time, sparse)
   pearls(view, c, frame, rack, small, quiet)
   // Lock the footprints above friendly trails. Robes, scales and true
   // ground seals stay readable instead of being tinted by the red wash.
@@ -150,8 +161,10 @@ export function paintArena(view: View, c: Pen, s: ArenaState, small: boolean, qu
   }
   hero(view, c, s, budget, frame?.actors[0])
   drawBadges(c, plan, budget, frame)
+  const markLimit = (DRAW_CAPS.labels - budget.used.labels) * (sparse ? .5 : 1)
+  let marks = 0
   for (const mark of wounds(view, s, plan.reserved, small, quiet, time)) {
-    if (!budget.take('labels')) break
+    if (++marks > markLimit || !budget.take('labels')) break
     c.globalAlpha = mark.alpha
     legend(c, mark.text, mark.x, mark.y, mark.color, mark.size)
   }
@@ -179,18 +192,21 @@ export function createPainter(canvas: HTMLCanvasElement) {
   let frame = layout(800, 480)
   return {
     resize() {
+      if (canvas.ownerDocument.hidden) return
       const rect = canvas.getBoundingClientRect()
-      const dpr = Math.min(2, window.devicePixelRatio || 1)
+      const dpr = paintDpr()
       if (!rect.width || !rect.height || (width === rect.width && height === rect.height && ratio === dpr)) return
       width = rect.width
       height = rect.height
       ratio = dpr
       frame = layout(width, height)
-      canvas.width = paper.width = Math.round(width * ratio)
-      canvas.height = paper.height = Math.round(height * ratio)
+      canvas.width = paper.width = Math.max(1, Math.floor(width * ratio))
+      canvas.height = paper.height = Math.max(1, Math.floor(height * ratio))
       domain = 0
     },
-    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number) {
+    draw(s: ArenaState, quiet: boolean, ink: InkMotion, alpha: number, mode: PowerMode = 'rich') {
+      if (!ratio || canvas.ownerDocument.hidden) return
+      quiet ||= mode === 'still'
       if (domain !== s.floor.domain) {
         washLandscape(paper, s.floor.domain)
         domain = s.floor.domain
@@ -203,7 +219,7 @@ export function createPainter(canvas: HTMLCanvasElement) {
       const py = (top + view.py(s.player) * scale).toFixed(2)
       if (canvas.dataset.px !== px) canvas.dataset.px = px
       if (canvas.dataset.py !== py) canvas.dataset.py = py
-      const used = paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet, palette.poses), palette)
+      const used = paintArena(view, c, s, scale < .86, quiet, ink.frame(view, s.tick, alpha, quiet, palette.poses), palette, mode)
       if (previousMask !== palette.rack.mask) {
         previousMask = palette.rack.mask
         canvas.dataset.strokes = palette.rack.names()
