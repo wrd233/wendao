@@ -122,12 +122,13 @@ function SwordShelf({ enter }: { enter: (game: Entry) => void }) {
         <strong>问剑牌局 · 古剑冢</strong>
         <p>看招出牌，挡住来剑。打空定力，再出重招。</p>
         <p style={{ marginBlock: '.4rem .8rem' }}>浅潭 {stages}/{SWORD_TOMB_STAGES.length} 关 · {boons.length
-          ? '先借一招再出发' : tier >= 5 ? '深冢通关得残卷' : '收集剑谱，助你升阶'}</p>
+          ? '先借一招再出发' : stages < SWORD_TOMB_STAGES.length ? '收集剑谱，助你升阶'
+            : tier >= 5 ? '深冢通关得残卷' : '器魂可助阵'}</p>
         <div style={row}>
           <button type="button" data-sword="open-tomb" className="ink-primary"
             style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tomb')}>进入牌局</button>
           <button type="button" data-sword="open-tutorial" className="ink-action"
-            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tutorial')}>两回合演练</button>
+            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tutorial')}>聚光演练</button>
         </div>
       </li>
       {acts.map(([key, name, hint, label]) => <li key={key} style={row}>

@@ -1,0 +1,804 @@
+{
+  "status": "diagnostic only; all failed checks preserved, not part of the accepted frame set",
+  "first": {
+    "assets": "fd2532efcd57ca79bacb3a0f4887622a359b0c799cc4adb0c8bc1bdbd1d3c391",
+    "bundleHashes": {
+      "SwordDeck-BpSuvGbh.js": "900fe8279140f80c61b4b4519651750eaae6bbbc38523f328e7b547d9f001f6a",
+      "SwordDeck-CReWuwW0.css": "b8d52bbbb38438674a0258326c4926076ed92d84521c846b64f0badd24f56f75"
+    },
+    "reason": [
+      "A late desktop tap crossed the 15 s autosave (no hero or save data retained).",
+      "The intent popup existed as .wj-folio inside a dialog, not a dialog with that class."
+    ],
+    "errors": [
+      [
+        "desktop",
+        "lesson",
+        "V21 bytes changed"
+      ],
+      [
+        "phone",
+        "firstBattle",
+        "locator.waitFor: Timeout 8000ms exceeded."
+      ],
+      [
+        "desktop",
+        "firstBattle",
+        "locator.waitFor: Timeout 8000ms exceeded."
+      ]
+    ],
+    "fences": [
+      {
+        "device": "desktop",
+        "id": "tutorial-complete",
+        "before": {
+          "main": "3d5e4028d5f6683c5bbd1b5359c1461af47cce88e962a62708eccabf15836aa8",
+          "deck": null,
+          "intro": null,
+          "others": "26ba749f0760337cf366a2888e7913f3aca64cc5f964542599650a11a191b949",
+          "index": 4
+        },
+        "after": {
+          "main": "87b899dc02b9bb7e7ada90ed3f96ddc9f78d134e861e04d5843af0e1222ec023",
+          "deck": null,
+          "intro": "done",
+          "others": "8ba43fbedde43bd9b3f6cc826e2e2f6f415e57f6f22afc6feb36ccbdaba2ba1a",
+          "index": 7
+        },
+        "changes": [
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1",
+          "wendao:sword-deck:intro:v1"
+        ]
+      },
+      {
+        "device": "phone",
+        "id": "tutorial-complete",
+        "before": {
+          "main": "da227dd991c27d2ffba9ab9012e99eae7be61ade3b28fc0f14489e455884da88",
+          "deck": null,
+          "intro": null,
+          "others": "058db9649afc8796cc85c1235375cf1fb1cb41429a9e9f2ee8d632c40f4c272e",
+          "index": 5
+        },
+        "after": {
+          "main": "da227dd991c27d2ffba9ab9012e99eae7be61ade3b28fc0f14489e455884da88",
+          "deck": null,
+          "intro": "done",
+          "others": "058db9649afc8796cc85c1235375cf1fb1cb41429a9e9f2ee8d632c40f4c272e",
+          "index": 6
+        },
+        "changes": [
+          "wendao:sword-deck:intro:v1"
+        ]
+      }
+    ]
+  },
+  "stress": {
+    "assets": "b252ac6147db1f69af0632ce8b111ebfefed16d22db4618dcf70c3ffaf5641bd",
+    "bundleHashes": {
+      "SwordDeck-C8AZpkYK.js": "39be27ad42eb9bee25e8ec4c14673c6069b90a21b759c7f8b831328047456fda",
+      "SwordDeck-CrsegIi5.css": "7ead9b9e2b6e85f5da83d44c90949de51a3df55f9fe80e4844e56259f25ad8cf"
+    },
+    "reason": [
+      "Three consecutive screen taps in fast mode ran past the first lock. Only total elapsed time was instrumented in this run.",
+      "Desktop and phone: the final enemy meter should settle under one CSS pixel on both layers before leaving."
+    ],
+    "errors": [
+      [
+        "phone",
+        "firstBattle",
+        "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      type: 'end'\n    },\n+   {\n+     type: 'end'\n+   }\n  ]\n"
+      ],
+      [
+        "phone",
+        "lesson",
+        "closing frame incomplete"
+      ],
+      [
+        "desktop",
+        "lesson",
+        "closing frame incomplete"
+      ]
+    ],
+    "samples": [
+      {
+        "device": "desktop",
+        "steps": [
+          {
+            "id": "real-end",
+            "power": "rich",
+            "fast": false,
+            "frames": 66,
+            "phases": [
+              [
+                "intent",
+                0
+              ],
+              [
+                "lunge",
+                189
+              ],
+              [
+                "resolve",
+                352
+              ],
+              [
+                "deal",
+                709
+              ],
+              [
+                "idle",
+                1040
+              ]
+            ],
+            "marks": [
+              "counter",
+              "guard",
+              "wound"
+            ],
+            "words": [
+              "挡下 4\n−24"
+            ],
+            "discarded": 4,
+            "delays": [
+              0,
+              44,
+              88,
+              132,
+              176
+            ],
+            "meter": {
+              "player": {
+                "gap": 91.09,
+                "numbers": [
+                  "85",
+                  "71",
+                  "68",
+                  "62",
+                  "61"
+                ],
+                "at": 777,
+                "peak": [
+                  262.91,
+                  354,
+                  "61"
+                ],
+                "last": [
+                  254.05,
+                  254.05,
+                  "61"
+                ]
+              },
+              "guard": {
+                "gap": 46.09,
+                "numbers": [
+                  "4",
+                  "2",
+                  "1",
+                  "0"
+                ],
+                "at": 777,
+                "peak": [
+                  4.48,
+                  50.57,
+                  "0"
+                ],
+                "last": [
+                  0,
+                  0,
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "id": "real-fast",
+            "power": "rich",
+            "fast": true,
+            "frames": 37,
+            "phases": [
+              [
+                "cast",
+                0
+              ],
+              [
+                "hit",
+                238
+              ],
+              [
+                "idle",
+                479
+              ]
+            ],
+            "marks": [
+              "shield"
+            ],
+            "words": [
+              "护盾 +9"
+            ],
+            "discarded": 0,
+            "delays": [],
+            "flight": [
+              [
+                346.41,
+                552
+              ],
+              [
+                302,
+                185.5
+              ],
+              [
+                302,
+                185.5
+              ]
+            ],
+            "meter": {
+              "guard": {
+                "gap": 20.91,
+                "numbers": [
+                  "0",
+                  "7",
+                  "8",
+                  "9"
+                ],
+                "at": 549,
+                "peak": [
+                  159.3,
+                  138.39,
+                  "9"
+                ],
+                "last": [
+                  159.3,
+                  159.3,
+                  "9"
+                ]
+              }
+            }
+          },
+          {
+            "id": "burst",
+            "count": 3,
+            "elapsed": 282,
+            "ends": [
+              {
+                "type": "end"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "device": "phone",
+        "steps": [
+          {
+            "id": "real-end",
+            "power": "eco",
+            "fast": false,
+            "frames": 57,
+            "phases": [
+              [
+                "intent",
+                0
+              ],
+              [
+                "lunge",
+                166
+              ],
+              [
+                "resolve",
+                318
+              ],
+              [
+                "deal",
+                2523
+              ],
+              [
+                "idle",
+                2880
+              ]
+            ],
+            "marks": [
+              "counter",
+              "guard",
+              "wound"
+            ],
+            "words": [
+              "挡下 4\n−24"
+            ],
+            "discarded": 4,
+            "delays": [
+              0,
+              44,
+              88,
+              132,
+              176
+            ],
+            "meter": {
+              "player": {
+                "gap": 11.68,
+                "numbers": [
+                  "85",
+                  "67",
+                  "62",
+                  "61"
+                ],
+                "at": 2267,
+                "peak": [
+                  161.91,
+                  173.59,
+                  "62"
+                ],
+                "last": [
+                  124.58,
+                  124.58,
+                  "61"
+                ]
+              },
+              "guard": {
+                "gap": 5.91,
+                "numbers": [
+                  "4",
+                  "1",
+                  "0"
+                ],
+                "at": 2267,
+                "peak": [
+                  18.89,
+                  24.8,
+                  "0"
+                ],
+                "last": [
+                  0,
+                  0,
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "id": "real-fast",
+            "power": "eco",
+            "fast": true,
+            "frames": 43,
+            "phases": [
+              [
+                "cast",
+                0
+              ],
+              [
+                "hit",
+                162
+              ],
+              [
+                "idle",
+                293
+              ]
+            ],
+            "marks": [
+              "shield"
+            ],
+            "words": [
+              "护盾 +9"
+            ],
+            "discarded": 0,
+            "delays": [],
+            "flight": [
+              [
+                45,
+                632.41
+              ],
+              [
+                98.8,
+                209.49
+              ],
+              [
+                98.8,
+                209.49
+              ]
+            ],
+            "meter": {
+              "guard": {
+                "gap": 66.36,
+                "numbers": [
+                  "0",
+                  "7",
+                  "9"
+                ],
+                "at": 320,
+                "peak": [
+                  66.36,
+                  0,
+                  "9"
+                ],
+                "last": [
+                  78.12,
+                  78.12,
+                  "9"
+                ]
+              }
+            }
+          },
+          {
+            "id": "burst",
+            "count": 3,
+            "elapsed": 458,
+            "ends": [
+              {
+                "type": "end"
+              },
+              {
+                "type": "end"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "device": "desktop",
+        "steps": [
+          {
+            "id": "lesson-finish",
+            "power": "rich",
+            "fast": false,
+            "frames": 31,
+            "phases": [
+              [
+                "cast",
+                0
+              ],
+              [
+                "hit",
+                166
+              ],
+              [
+                "idle",
+                668
+              ]
+            ],
+            "marks": [
+              "slash"
+            ],
+            "words": [
+              "−34"
+            ],
+            "discarded": 0,
+            "delays": [],
+            "flight": [
+              [
+                493.2,
+                546.75
+              ],
+              [
+                978,
+                185.5
+              ],
+              [
+                978,
+                185.5
+              ]
+            ],
+            "meter": {
+              "enemy": {
+                "gap": 260.4,
+                "numbers": [
+                  "34",
+                  "26",
+                  "19",
+                  "10",
+                  "6",
+                  "3",
+                  "0"
+                ],
+                "at": 469,
+                "peak": [
+                  12.49,
+                  272.89,
+                  "0"
+                ],
+                "last": [
+                  0,
+                  10.43,
+                  "0"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "device": "phone",
+        "steps": [
+          {
+            "id": "lesson-finish",
+            "power": "eco",
+            "fast": false,
+            "frames": 35,
+            "phases": [
+              [
+                "cast",
+                0
+              ],
+              [
+                "hit",
+                158
+              ],
+              [
+                "idle",
+                702
+              ]
+            ],
+            "marks": [
+              "slash"
+            ],
+            "words": [
+              "−34"
+            ],
+            "discarded": 0,
+            "delays": [],
+            "flight": [
+              [
+                98,
+                604.23
+              ],
+              [
+                277.66,
+                237.97
+              ],
+              [
+                291.2,
+                209.48
+              ]
+            ],
+            "meter": {
+              "enemy": {
+                "gap": 108.53,
+                "numbers": [
+                  "34",
+                  "19",
+                  "4",
+                  "1",
+                  "0"
+                ],
+                "at": 428,
+                "peak": [
+                  28.73,
+                  137.26,
+                  "0"
+                ],
+                "last": [
+                  0,
+                  1.38,
+                  "0"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "afterFirstGateFix": {
+    "assets": "2e26f670341bb06cb6f68021c18d583aeaa8fc05e05f65b96b028a6be56acafe",
+    "bundleHashes": {
+      "SwordDeck-CCPDjCvQ.js": "9396e8d75285892be8326132cb79323f994a85a31bdd5d92cd64680d68e8db44",
+      "SwordDeck-lr2m2wdK.css": "a4d33c3c2d8bd4f7272cc9fbd2466ee0ffe9dd0b72f5c72f825b0752d199f31f"
+    },
+    "errors": [
+      [
+        "desktop",
+        "firstBattle",
+        "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      type: 'end'\n    },\n+   {\n+     type: 'end'\n+   }\n  ]\n"
+      ]
+    ],
+    "reason": "A trusted release during resolve was discarded before reaching the repeat guard. Releases during deal reached it.",
+    "samples": [
+      {
+        "device": "desktop",
+        "id": "burst",
+        "count": 3,
+        "elapsed": 520,
+        "releases": [
+          [
+            0,
+            0,
+            "idle"
+          ],
+          [
+            249,
+            249,
+            "resolve"
+          ],
+          [
+            473,
+            473,
+            "idle"
+          ]
+        ],
+        "ends": [
+          {
+            "type": "end"
+          },
+          {
+            "type": "end"
+          }
+        ]
+      },
+      {
+        "device": "phone",
+        "id": "burst",
+        "count": 3,
+        "elapsed": 561,
+        "releases": [
+          [
+            0,
+            0,
+            "idle"
+          ],
+          [
+            317,
+            317,
+            "deal"
+          ],
+          [
+            553,
+            553,
+            "idle"
+          ]
+        ],
+        "ends": [
+          {
+            "type": "end"
+          }
+        ]
+      }
+    ]
+  },
+  "openingBurst": {
+    "note": "第一关直接切疾剑，依次点击收剑三次，两个间隔各等 185ms，另计真实输入和浏览器开销。releases 为从第一次释放起的事件毫秒、读到该事件的相对毫秒及当时画面拍名。旧包为同一快速探针的临时版；新包用下述独立入口。",
+    "command": "node docs/development/V8-14/browser.mjs final seal",
+    "red": {
+      "assets": "2e26f670341bb06cb6f68021c18d583aeaa8fc05e05f65b96b028a6be56acafe",
+      "bundleHashes": {
+        "SwordDeck-CCPDjCvQ.js": "9396e8d75285892be8326132cb79323f994a85a31bdd5d92cd64680d68e8db44",
+        "SwordDeck-lr2m2wdK.css": "a4d33c3c2d8bd4f7272cc9fbd2466ee0ffe9dd0b72f5c72f825b0752d199f31f"
+      },
+      "completed": false,
+      "errors": [
+        [
+          "phone",
+          "firstBattle",
+          "Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n    {\n      type: 'end'\n    },\n+   {\n+     type: 'end'\n+   }\n  ]\n"
+        ]
+      ],
+      "samples": [
+        {
+          "device": "desktop",
+          "id": "burst",
+          "count": 3,
+          "elapsed": 450,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              240,
+              240,
+              "resolve"
+            ],
+            [
+              431,
+              431,
+              "deal"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            }
+          ]
+        },
+        {
+          "device": "phone",
+          "id": "burst",
+          "count": 3,
+          "elapsed": 575,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              302,
+              302,
+              "resolve"
+            ],
+            [
+              550,
+              550,
+              "idle"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            },
+            {
+              "type": "end"
+            }
+          ]
+        }
+      ]
+    },
+    "green": {
+      "assets": "4e1e9982e06f15416d5e3156649a326f2c8a4387daa54989f642904f251e17e0",
+      "bundleHashes": {
+        "SwordDeck-C6yVzsE3.js": "b91836fe461eae5faf8f79356e95285ab59f63442b3f424821424240f325ed46",
+        "SwordDeck-lr2m2wdK.css": "a4d33c3c2d8bd4f7272cc9fbd2466ee0ffe9dd0b72f5c72f825b0752d199f31f"
+      },
+      "completed": true,
+      "errors": [],
+      "samples": [
+        {
+          "device": "desktop",
+          "id": "burst",
+          "count": 3,
+          "elapsed": 473,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              232,
+              232,
+              "resolve"
+            ],
+            [
+              462,
+              462,
+              "idle"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            }
+          ]
+        },
+        {
+          "device": "phone",
+          "id": "burst",
+          "count": 3,
+          "elapsed": 540,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              293,
+              293,
+              "resolve"
+            ],
+            [
+              532,
+              532,
+              "idle"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

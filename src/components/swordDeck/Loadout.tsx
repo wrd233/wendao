@@ -6,6 +6,7 @@ import { shortEffect } from '../../data/swordDeck/plainText';
 import { COMBAT_FORMS, type CombatFormId } from '../../engine/combat/combatForm';
 import { swordForms } from '../../engine/swordDeck/equipment';
 import type { GameState } from '../../types/game';
+import type { Phase } from './disclosure';
 import { readEmbers } from './glory';
 import { forms } from './journey';
 import { KeywordText } from './KeywordTip';
@@ -32,8 +33,8 @@ function Signature({ id }: { id: string }) {
   </p>;
 }
 
-export function Loadout({ world, tomb, form, secondary, scrolls, onSecond, onForm }: {
-  world: GameState; tomb: boolean; form: CombatFormId; secondary: CombatFormId; scrolls: CombatFormId[];
+export function Loadout({ world, phase, tomb, form, secondary, scrolls, onSecond, onForm }: {
+  world: GameState; phase: Phase; tomb: boolean; form: CombatFormId; secondary: CombatFormId; scrolls: CombatFormId[];
   onSecond: (id: CombatFormId) => void; onForm: (id: CombatFormId) => void;
 }) {
   const access = swordForms(world);
@@ -48,7 +49,7 @@ export function Loadout({ world, tomb, form, secondary, scrolls, onSecond, onFor
 
   return <section className="sd-set" aria-label="本局行装">
     <div className="sd-kit-title"><h3>行装</h3><span>主兵 · {weapon || '未佩兵器'}</span></div>
-    {learned.length > 1 && <div className="sd-forms" role="group" aria-label="主兵形">
+    {phase === 3 && learned.length > 1 && <div className="sd-forms" role="group" aria-label="主兵形">
       {learned.map(id => <SwordChoice key={id} data-sword-form={id} aria-pressed={form === id}
         aria-label={COMBAT_FORMS[id].name} onClick={() => onForm(id)}>
         {COMBAT_FORMS[id].name.slice(0, 2)}
@@ -63,7 +64,7 @@ export function Loadout({ world, tomb, form, secondary, scrolls, onSecond, onFor
     </div>}
     {embers > 0 && <p className="sd-seed" data-sword-embers={embers}>
       引雷留下 {embers} 枚劫雷余烬，入冢后可温养成剑。</p>}
-    {kit.secondary && <label className="sd-swap">战中可换成
+    {phase === 3 && kit.secondary && <label className="sd-swap">战中可换成
       <select aria-label="副兵形" value={kit.secondary} onChange={e => {
         const next = options.find(id => id === e.target.value);
         if (next) onSecond(next);
@@ -71,7 +72,7 @@ export function Loadout({ world, tomb, form, secondary, scrolls, onSecond, onFor
         {options.map(id => <option key={id} value={id}>{COMBAT_FORMS[id].name}</option>)}
       </select>
     </label>}
-    {locked.length > 0 && <details name="sword-gear" onToggle={revealGear}>
+    {phase === 3 && locked.length > 0 && <details name="sword-gear" onToggle={revealGear}>
       <summary>另有 {locked.length} 种招式，怎样学？</summary>
       <div className="sd-kit">{locked.map(id =>
         <p key={id} data-sword-locked={id}>{COMBAT_FORMS[id].name} · {access[id].hint}</p>)}</div>
@@ -84,7 +85,7 @@ export function Loadout({ world, tomb, form, secondary, scrolls, onSecond, onFor
         </div>}
         {[...kit.signatures, ...kit.powers].map(id =>
           <p key={id}>{CARDS[id].name} · <KeywordText text={CARDS[id].description} /></p>)}
-        {kit.soul && <p>可唤本命器魂助攻。{kit.inscription > 0 && '已附 ' + kit.inscription + ' 重雷铭。'}</p>}
+        {phase > 1 && kit.soul && <p>可唤本命器魂助攻。{kit.inscription > 0 && '已附 ' + kit.inscription + ' 重雷铭。'}</p>}
         {kit.lockId && <p>锁定词条让「叩石」排在起手第一张。</p>}
         {kit.upgradeId && <p>洗练已强化「{CARDS[kit.upgradeId].name}」。</p>}
         {kit.spirits.map(id => <p key={id}>{SPIRITS[id].name} · <KeywordText text={SPIRITS[id].description} /></p>)}

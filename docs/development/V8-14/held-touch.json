@@ -1,0 +1,189 @@
+{
+  "scope": "只测本地触摸事件，不连接服务。实装 BattleStage + stepBattle，四张牌的教学初态不挂教学限制。红版来自同一轮精修的未修复隔离副本，绿版来自最终候选；手势、坐标、时长和断言相同。",
+  "command": "node docs/development/V8-14/held-touch.mjs",
+  "node": "v24.24.0",
+  "chromium": "Chromium 143.0.7499.0",
+  "viewport": [
+    390,
+    844
+  ],
+  "device": "Chromium touch emulation",
+  "scriptSha256": "5c42cdcd4d3018d3afd405f42ba17f14050523b4c66e75886abc90f9dddcc670",
+  "stageBefore": "6cf486072a0cf75de2ea2bfb0a0687dafe2ac22bf1317116c2a811a2dd0b8fc9",
+  "stageAfter": "2f8e652d0e90971327aa4bc3a3c21be561431cc63da25f632571257821f792e3",
+  "actionTuple": [
+    "type",
+    "uid",
+    "fromTurn",
+    "toTurn"
+  ],
+  "exitBefore": 1,
+  "exitAfter": 0,
+  "gesture": "quick：上滑 90px、立即连按两次收剑、切极静并卸载一秒再重挂。old-*：收剑后趁第一合仍可见按住原键一秒，在第二合松手；手牌上滑 90px、收剑原地释放；power 在按下后切极静。mixed：触按收剑未松手，键盘同时出一张不会自动换合的牌，然后原处松手。",
+  "checks": [
+    {
+      "variant": "quick",
+      "x": 146.5,
+      "y": 658.4921875,
+      "before": [
+        [
+          "play",
+          1,
+          1,
+          1
+        ],
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ],
+      "after": [
+        [
+          "play",
+          1,
+          1,
+          1
+        ],
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "variant": "old-card",
+      "x": 146.5,
+      "y": 658.4921875,
+      "before": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ],
+        [
+          "play",
+          1,
+          2,
+          2
+        ]
+      ],
+      "after": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "variant": "old-end",
+      "x": 333,
+      "y": 806,
+      "before": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ],
+        [
+          "end",
+          null,
+          2,
+          3
+        ]
+      ],
+      "after": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "variant": "old-card-power",
+      "x": 146.5,
+      "y": 658.4921875,
+      "before": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ],
+        [
+          "play",
+          1,
+          2,
+          2
+        ]
+      ],
+      "after": [
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "variant": "mixed-same-turn",
+      "x": 333,
+      "y": 806,
+      "before": [
+        [
+          "play",
+          1,
+          1,
+          1
+        ],
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ],
+      "after": [
+        [
+          "play",
+          1,
+          1,
+          1
+        ],
+        [
+          "end",
+          null,
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "pressBefore": "f2886272bbb5ef8f9466bdcb845b8d615aea8b49508a03176b2dc206a5b6e01f",
+  "pressAfter": "2ec807eec014d8b9f3853992310d591a4b24c44d842003121360f929c8c69a78",
+  "intermediateMixed": {
+    "note": "独立探针：同一合切换真实对象时，使用整 Battle 身份的中间版本误取消了收剑。最终收剑只认同局同合，已复跑。",
+    "stageSha256": "531ed9384602c17e5b4549ce2aa2f60d52f703923956ed47c73fba79a7682147",
+    "pressSha256": "38fddfc26bc11be4f9778123ef77aa2b1160dd37dcdbf22fb8e2a75f787c0d72",
+    "actions": [
+      [
+        "play",
+        1,
+        1,
+        1
+      ]
+    ]
+  },
+  "fxAfter": "e6fff1c689184c783dfc726b018dff9d67667ba1c988a86c736e0b8033dfd517",
+  "filmAfter": "0b8019220ad2cd22600d44b39fb54e6f1f2f2befaab1f5357bf495301b5e89c4"
+}

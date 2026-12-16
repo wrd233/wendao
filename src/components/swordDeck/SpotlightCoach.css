@@ -1,0 +1,87 @@
+/* A gilt rule, four clamped corners and one paper point. No screen-sized blur. */
+.sd-spot {
+  position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none;
+  font-family: var(--font-display); color: #fff3dc;
+}
+.sd-spot-shade { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sd-spot-frame {
+  position: absolute; border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #ffdf97e8, 0 0 0 1px #302513, 0 0 15px #ecc06930;
+}
+.sd-spot-frame::before, .sd-spot-frame::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+}
+.sd-spot-frame::before {
+  border: 2px solid #ffebb4;
+  clip-path: polygon(0 0, 22px 0, 22px 12px, calc(100% - 22px) 12px, calc(100% - 22px) 0,
+    100% 0, 100% 22px, calc(100% - 12px) 22px, calc(100% - 12px) calc(100% - 22px),
+    100% calc(100% - 22px), 100% 100%, calc(100% - 22px) 100%, calc(100% - 22px) calc(100% - 12px),
+    22px calc(100% - 12px), 22px 100%, 0 100%, 0 calc(100% - 22px), 12px calc(100% - 22px),
+    12px 22px, 0 22px);
+}
+.sd-spot-frame::after {
+  box-shadow: 0 0 15px #ffcf7573, inset 0 0 12px #ffcf753d;
+  animation: sd-lantern 1.25s ease-in-out infinite alternate;
+}
+@keyframes sd-lantern { from { opacity: .26; } to { opacity: 1; } }
+.sd-spot-frame button {
+  position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: manipulation;
+  background: none; border: none; color: inherit; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+}
+.sd-spot-tip {
+  box-sizing: border-box; position: absolute; width: 370px;
+  background: linear-gradient(111deg, #182f2e, #102223 50%, #102123);
+  box-shadow: 0 5px 16px #0009, inset 0 0 0 3px #081613, inset 0 0 0 4px #c6a45942;
+  border: 1px solid #dbb978; border-radius: 4px 11px 4px 11px;
+  padding: 15px 18px; display: flex; gap: 16px; align-items: center;
+}
+.sd-spot-tip i {
+  position: absolute; width: 14px; height: 14px;
+  background: #132726; border: 1px solid #dbb978; border-width: 1px 1px 0 0;
+}
+.sd-spot-tip[data-side=above] i { bottom: -7px; transform: translateX(-50%) rotate(135deg); }
+.sd-spot-tip[data-side=below] i { top: -7px; transform: translateX(-50%) rotate(-45deg); }
+.sd-spot-tip[data-side=right] i { left: -7px; transform: translateY(-50%) rotate(-135deg); }
+.sd-spot-tip[data-side=left] i { right: -7px; transform: translateY(-50%) rotate(45deg); }
+.sd-spot-tip strong {
+  display: flex; align-items: center; gap: 7px; color: #f5d196;
+  font-size: 15px; letter-spacing: .08em; font-weight: 500; line-height: 1.35;
+}
+.sd-spot-tip strong::before {
+  content: ''; width: 6px; height: 6px; transform: rotate(45deg);
+  background: #c86a51; outline: 1px solid #d88968; outline-offset: 2px; margin: 3px 4px;
+}
+.sd-spot-tip p {
+  margin: .32em 0 0; font: 16px/1.55 var(--font-ui); text-wrap: pretty; color: #f3ebd9;
+}
+.sd-spot-tip button {
+  pointer-events: auto; cursor: pointer; touch-action: manipulation;
+  border-radius: 2px 7px; border: 1px solid #e7cc8e;
+  min-height: 46px; padding: 0 11px; flex-shrink: 0; font-size: 16px;
+  color: #ffdfa2; background: linear-gradient(120deg, #45371f, #302a1b);
+}
+.sd-spot-tip button:hover { background: #514229; color: white; }
+.sd-spot[data-passive] .sd-spot-tip { width: 300px; padding: 12px 16px; }
+.sd-spot[data-passive] .sd-spot-tip p { font-size: 14px; }
+@media (max-width: 560px), (max-height: 660px) {
+  .sd-spot-tip { gap: 10px; padding: 12px 14px; }
+  .sd-spot-tip strong { font-size: 14px; }
+  .sd-spot-tip p { font-size: 15px; line-height: 1.46; }
+  .sd-spot-tip button { padding-inline: 8px; font-size: 15px; }
+}
+html[data-ink-power]:not([data-ink-power=rich]) .sd-spot-frame::after { animation: none; opacity: .45; }
+@media (prefers-reduced-motion: reduce) {
+  .sd-spot-frame::after { animation: none; opacity: .45; }
+}
+/* The focus rises with the bamboo slip. Keep the instruction on its bank
+   instead of hopping over the counters when a preview fills the gap. */
+@media (min-width: 900px) {
+  .sd-spot[data-slip] .sd-spot-tip { width: 308px; }
+}
+@media (max-width: 560px) {
+  .sd-spot[data-slip=armed] .sd-spot-tip {
+    padding: 9px 12px; justify-content: center; text-align: center;
+  }
+  .sd-spot[data-slip=armed] strong { position: absolute; width: 1px; height: 1px; overflow: hidden; }
+  .sd-spot[data-slip=armed] p { margin: 0; line-height: 1.35; color: #ffe7b4; }
+}

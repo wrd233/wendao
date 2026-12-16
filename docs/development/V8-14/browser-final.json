@@ -1,0 +1,6017 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "8f2f6d81375d2389df6ae97180344df6aea9b6153f8c1185049b748d47ed51bf",
+  "assets": "4e1e9982e06f15416d5e3156649a326f2c8a4387daa54989f642904f251e17e0",
+  "bundles": [
+    "SwordDeck-C6yVzsE3.js",
+    "SwordDeck-lr2m2wdK.css"
+  ],
+  "bundleHashes": {
+    "SwordDeck-C6yVzsE3.js": "b91836fe461eae5faf8f79356e95285ab59f63442b3f424821424240f325ed46",
+    "SwordDeck-lr2m2wdK.css": "a4d33c3c2d8bd4f7272cc9fbd2466ee0ffe9dd0b72f5c72f825b0752d199f31f"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "36f89330e8e694cc9063fac2f74b5a5e96d4b251995223c0ab16774d1f893119",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "real-flight",
+          "power": "rich",
+          "fast": false,
+          "frames": 42,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              179
+            ],
+            [
+              "idle",
+              418
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−2\n削定 −3"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              346.41,
+              552
+            ],
+            [
+              978,
+              185.5
+            ],
+            [
+              978,
+              185.5
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 10.98,
+              "numbers": [
+                "60",
+                "59",
+                "58"
+              ],
+              "at": 442,
+              "peak": [
+                342.72,
+                353.7,
+                "58"
+              ],
+              "last": [
+                342.2,
+                342.2,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 49.37,
+              "numbers": [
+                "20",
+                "19",
+                "17"
+              ],
+              "at": 442,
+              "peak": [
+                303.26,
+                352.63,
+                "17"
+              ],
+              "last": [
+                300.9,
+                300.9,
+                "17"
+              ]
+            }
+          }
+        },
+        {
+          "id": "first-card",
+          "uid": 12,
+          "expectedHash": "d69510024e09eae42d7f0d04aaffdd11ddb845c857827937a74fe59dd9f65379",
+          "seed": 418937842
+        },
+        {
+          "id": "autosave-control",
+          "ms": 5894,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "herbs",
+            "alchemy",
+            "ownedCurios",
+            "discoveredCodex",
+            "lives",
+            "idleClock"
+          ]
+        },
+        {
+          "id": "partial-live-replay",
+          "before": {
+            "main": "549ba2db5209c06c8f93800db91cdcb4a1c6b4b45f9026de56c6a047e97b1247",
+            "deck": "ed67e74c3efc00b1737b20d03adb09834d592f947fb313585d3fa2d33a642852",
+            "intro": null,
+            "others": "8f4f5e17d128a9e0aa086d2b7a26dd82f9f2ca00818c411f48030d21b6afee82",
+            "index": 9
+          },
+          "after": {
+            "main": "549ba2db5209c06c8f93800db91cdcb4a1c6b4b45f9026de56c6a047e97b1247",
+            "deck": "ed67e74c3efc00b1737b20d03adb09834d592f947fb313585d3fa2d33a642852",
+            "intro": null,
+            "others": "8f4f5e17d128a9e0aa086d2b7a26dd82f9f2ca00818c411f48030d21b6afee82",
+            "index": 9
+          },
+          "changes": []
+        },
+        {
+          "id": "duel-keyboard",
+          "trace": [
+            {
+              "id": "guard",
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ]
+            },
+            {
+              "id": "strike",
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "sunder",
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ]
+            },
+            {
+              "id": "finish",
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "taken": 0,
+          "interrupts": 1
+        },
+        {
+          "id": "skip-reward",
+          "shield": "9→11",
+          "routes": [
+            [
+              "battle",
+              "断桥·守索 · 气血 48，定力 15"
+            ]
+          ],
+          "keyboard": true
+        },
+        {
+          "id": "live-replay-keyboard",
+          "before": {
+            "main": "549ba2db5209c06c8f93800db91cdcb4a1c6b4b45f9026de56c6a047e97b1247",
+            "deck": "ed67e74c3efc00b1737b20d03adb09834d592f947fb313585d3fa2d33a642852",
+            "intro": null,
+            "others": "8f4f5e17d128a9e0aa086d2b7a26dd82f9f2ca00818c411f48030d21b6afee82",
+            "index": 9
+          },
+          "after": {
+            "main": "549ba2db5209c06c8f93800db91cdcb4a1c6b4b45f9026de56c6a047e97b1247",
+            "deck": "ed67e74c3efc00b1737b20d03adb09834d592f947fb313585d3fa2d33a642852",
+            "intro": "done",
+            "others": "8f4f5e17d128a9e0aa086d2b7a26dd82f9f2ca00818c411f48030d21b6afee82",
+            "index": 10
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "return-to-live",
+          "actions": [
+            {
+              "type": "lane",
+              "index": 1
+            },
+            {
+              "type": "play",
+              "uid": 12
+            }
+          ],
+          "hp": 85
+        },
+        {
+          "id": "real-end",
+          "power": "rich",
+          "fast": false,
+          "frames": 70,
+          "phases": [
+            [
+              "intent",
+              0
+            ],
+            [
+              "lunge",
+              201
+            ],
+            [
+              "resolve",
+              338
+            ],
+            [
+              "deal",
+              589
+            ],
+            [
+              "idle",
+              920
+            ]
+          ],
+          "marks": [
+            "counter",
+            "guard",
+            "wound"
+          ],
+          "words": [
+            "挡下 4\n−24"
+          ],
+          "discarded": 4,
+          "delays": [
+            0,
+            44,
+            88,
+            132,
+            176
+          ],
+          "meter": {
+            "player": {
+              "gap": 83.91,
+              "numbers": [
+                "85",
+                "75",
+                "64",
+                "61"
+              ],
+              "at": 645,
+              "peak": [
+                255.47,
+                339.38,
+                "61"
+              ],
+              "last": [
+                254.05,
+                254.05,
+                "61"
+              ]
+            },
+            "guard": {
+              "gap": 42.46,
+              "numbers": [
+                "4",
+                "2",
+                "0"
+              ],
+              "at": 645,
+              "peak": [
+                0.72,
+                43.18,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "real-fast",
+          "power": "rich",
+          "fast": true,
+          "frames": 40,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              95
+            ],
+            [
+              "idle",
+              196
+            ]
+          ],
+          "marks": [
+            "shield"
+          ],
+          "words": [
+            "护盾 +9"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              346.41,
+              574.92
+            ],
+            [
+              309.76,
+              200.29
+            ],
+            [
+              302,
+              185.49
+            ]
+          ],
+          "meter": {
+            "guard": {
+              "gap": 146.64,
+              "numbers": [
+                "0",
+                "5",
+                "9"
+              ],
+              "at": 229,
+              "peak": [
+                152.84,
+                6.2,
+                "9"
+              ],
+              "last": [
+                159.3,
+                159.3,
+                "9"
+              ]
+            }
+          }
+        },
+        {
+          "id": "fast-comparison",
+          "normalMs": 418,
+          "fastMs": 196,
+          "ratio": 0.469
+        },
+        {
+          "id": "burst",
+          "count": 3,
+          "elapsed": 427,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              209,
+              209,
+              "resolve"
+            ],
+            [
+              421,
+              421,
+              "idle"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "fast": true,
+          "sha256": "0488281e4228584f18babd79890c0b160f9493ce7d8de55e475609e148e55f2c",
+          "actions": 5
+        },
+        {
+          "id": "quick-end",
+          "phase": "cast",
+          "elapsed": 60,
+          "pair": [
+            {
+              "type": "play",
+              "uid": 11
+            },
+            {
+              "type": "end"
+            }
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-battle.jpg",
+          "sha256": "271fbe4fc1211f3eea9f470f6bdc8c830bbe224a18390b6ca82b0acf656ce5f6",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-posture-tip.jpg",
+          "sha256": "0d753ea554d91cdc487c76eda5075223cf539b771ecd25e9c8d785cadf10aff0",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-flying.jpg",
+          "sha256": "71dc6520e509aa0fb79bec1fbc280ff937fab6908fb1470271485fedfed2efa0",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "cast",
+          "after": "hit"
+        },
+        {
+          "name": "desktop-real-hit.jpg",
+          "sha256": "1653c4eebb9eeb1820a96a143ef3a420a9641200c8e0434552c3083c3fff953d",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "desktop-chapters.jpg",
+          "sha256": "5e2311512d0ed967123b3ba731a1f10e4098b5c3c729242982b445fd1273c9c1",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "desktop-intent.jpg",
+          "sha256": "14db7f9a13083bc3e69c974463bfbe0bc00c651178cdeaa41708eb537dd35b93",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "intent",
+          "after": "lunge"
+        },
+        {
+          "name": "desktop-lunge.jpg",
+          "sha256": "ad3c25e11a7987634734801b3d2589cb49d3aa74cf48278edf3bef796364bea6",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "lunge",
+          "after": "lunge"
+        },
+        {
+          "name": "desktop-wounded.jpg",
+          "sha256": "6b7f7be2d4d59928781af4ecdd425db3ce0ba34dd68588901f882cfa28914cbe",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "resolve",
+          "after": "resolve"
+        },
+        {
+          "name": "desktop-deal.jpg",
+          "sha256": "b463c94c262666aa28ad7ba915aa0e861018a5c3c53f783dd8bf44abfce8e82f",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "deal",
+          "after": "deal"
+        }
+      ],
+      "gestures": 62,
+      "kind": "firstBattle",
+      "events": [
+        [
+          349,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2146,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2297,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          5702,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6577,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8614,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          15344,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          15346,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          20552,
+          "wendao:sword-deck:intro:v1"
+        ],
+        [
+          21222,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          22845,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          23821,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          24286,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          24299,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          24467,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          26578,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          26657,
+          "wendao:sword-deck:v1"
+        ]
+      ],
+      "checks": [
+        {
+          "id": "rejoined",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "loops": 0,
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "id": "fast",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "97ae9afb527b0fd43a9aca1c511c5ff98c2eb4d913db36753f2cb582fd554aa5",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "real-flight",
+          "power": "eco",
+          "fast": false,
+          "frames": 50,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              222
+            ],
+            [
+              "idle",
+              514
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−2\n削定 −3"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              45,
+              609.48
+            ],
+            [
+              236.3,
+              295.14
+            ],
+            [
+              291.2,
+              209.48
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 4.28,
+              "numbers": [
+                "60",
+                "58"
+              ],
+              "at": 548,
+              "peak": [
+                167.81,
+                172.09,
+                "58"
+              ],
+              "last": [
+                167.81,
+                167.81,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 19.25,
+              "numbers": [
+                "20",
+                "18",
+                "17"
+              ],
+              "at": 548,
+              "peak": [
+                147.57,
+                166.82,
+                "17"
+              ],
+              "last": [
+                147.55,
+                147.55,
+                "17"
+              ]
+            }
+          }
+        },
+        {
+          "id": "first-card",
+          "uid": 12,
+          "expectedHash": "d69510024e09eae42d7f0d04aaffdd11ddb845c857827937a74fe59dd9f65379",
+          "seed": 418937842
+        },
+        {
+          "id": "autosave-control",
+          "ms": 6964,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "herbs",
+            "alchemy",
+            "ownedCurios",
+            "discoveredCodex",
+            "lives",
+            "idleClock"
+          ]
+        },
+        {
+          "id": "partial-live-replay",
+          "before": {
+            "main": "535f03215dbf4e54e6d42b95d626cc54c0bb5cea727216d7fd53bdb0ad10b832",
+            "deck": "1668dc409c9c1a9427360469168078b15639ec62ab918735562cda64819acc57",
+            "intro": null,
+            "others": "4cf3f36400ac8def0cae24b0be2235c80bbbe5a176a2f57d721c101466e3afca",
+            "index": 10
+          },
+          "after": {
+            "main": "535f03215dbf4e54e6d42b95d626cc54c0bb5cea727216d7fd53bdb0ad10b832",
+            "deck": "1668dc409c9c1a9427360469168078b15639ec62ab918735562cda64819acc57",
+            "intro": null,
+            "others": "4cf3f36400ac8def0cae24b0be2235c80bbbe5a176a2f57d721c101466e3afca",
+            "index": 10
+          },
+          "changes": []
+        },
+        {
+          "id": "skip-reward",
+          "shield": "9→11",
+          "routes": [
+            [
+              "camp",
+              "可先在营火旁回复气血，再迎战。"
+            ],
+            [
+              "battle",
+              "断桥·守索 · 气血 48，定力 15"
+            ],
+            [
+              "elite",
+              "断桥·鸣瓦 · 气血 99，定力 21"
+            ]
+          ],
+          "keyboard": false
+        },
+        {
+          "id": "live-replay-draft",
+          "before": {
+            "main": "535f03215dbf4e54e6d42b95d626cc54c0bb5cea727216d7fd53bdb0ad10b832",
+            "deck": "1668dc409c9c1a9427360469168078b15639ec62ab918735562cda64819acc57",
+            "intro": null,
+            "others": "4cf3f36400ac8def0cae24b0be2235c80bbbe5a176a2f57d721c101466e3afca",
+            "index": 10
+          },
+          "after": {
+            "main": "535f03215dbf4e54e6d42b95d626cc54c0bb5cea727216d7fd53bdb0ad10b832",
+            "deck": "1668dc409c9c1a9427360469168078b15639ec62ab918735562cda64819acc57",
+            "intro": "done",
+            "others": "4cf3f36400ac8def0cae24b0be2235c80bbbe5a176a2f57d721c101466e3afca",
+            "index": 11
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "return-to-live",
+          "actions": [
+            {
+              "type": "lane",
+              "index": 1
+            },
+            {
+              "type": "play",
+              "uid": 12
+            }
+          ],
+          "hp": 85
+        },
+        {
+          "id": "real-end",
+          "power": "eco",
+          "fast": false,
+          "frames": 78,
+          "phases": [
+            [
+              "intent",
+              0
+            ],
+            [
+              "lunge",
+              164
+            ],
+            [
+              "resolve",
+              301
+            ],
+            [
+              "deal",
+              659
+            ],
+            [
+              "idle",
+              984
+            ]
+          ],
+          "marks": [
+            "counter",
+            "guard",
+            "wound"
+          ],
+          "words": [
+            "挡下 4\n−24"
+          ],
+          "discarded": 4,
+          "delays": [
+            0,
+            44,
+            88,
+            132,
+            176
+          ],
+          "meter": {
+            "player": {
+              "gap": 38.76,
+              "numbers": [
+                "85",
+                "75",
+                "67",
+                "65",
+                "62",
+                "61"
+              ],
+              "at": 683,
+              "peak": [
+                134.83,
+                173.59,
+                "61"
+              ],
+              "last": [
+                124.58,
+                124.58,
+                "61"
+              ]
+            },
+            "guard": {
+              "gap": 19.61,
+              "numbers": [
+                "4",
+                "2",
+                "1",
+                "0"
+              ],
+              "at": 683,
+              "peak": [
+                5.19,
+                24.8,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "real-fast",
+          "power": "eco",
+          "fast": true,
+          "frames": 43,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              79
+            ],
+            [
+              "idle",
+              181
+            ]
+          ],
+          "marks": [
+            "shield"
+          ],
+          "words": [
+            "护盾 +9"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              44.98,
+              639.61
+            ],
+            [
+              98.07,
+              286.08
+            ],
+            [
+              98.63,
+              226.34
+            ]
+          ],
+          "meter": {
+            "guard": {
+              "gap": 54.94,
+              "numbers": [
+                "0",
+                "7",
+                "9"
+              ],
+              "at": 210,
+              "peak": [
+                78.12,
+                23.18,
+                "9"
+              ],
+              "last": [
+                78.12,
+                78.12,
+                "9"
+              ]
+            }
+          }
+        },
+        {
+          "id": "fast-comparison",
+          "normalMs": 514,
+          "fastMs": 181,
+          "ratio": 0.352
+        },
+        {
+          "id": "burst",
+          "count": 3,
+          "elapsed": 625,
+          "releases": [
+            [
+              0,
+              0,
+              "idle"
+            ],
+            [
+              374,
+              375,
+              "resolve"
+            ],
+            [
+              619,
+              619,
+              "idle"
+            ]
+          ],
+          "ends": [
+            {
+              "type": "end"
+            }
+          ]
+        },
+        {
+          "id": "reload",
+          "fast": true,
+          "sha256": "4d41a73d0aacb0f99085ab039b728d7f587f7d01e14d124c778e1cda1c68052c",
+          "actions": 5
+        },
+        {
+          "id": "quick-end",
+          "phase": "cast",
+          "elapsed": 93,
+          "pair": [
+            {
+              "type": "play",
+              "uid": 11
+            },
+            {
+              "type": "end"
+            }
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-battle.jpg",
+          "sha256": "320337e90771f05a9f0a6e13c2ffdb6be23ee4a48773cd3f9523c3ac897754e9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-posture-tip.jpg",
+          "sha256": "226f6200b474f1a9d8207fb2654b14985df62a78862db43a20c188964ab834b7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-flying.jpg",
+          "sha256": "77bf81a2d36c6d76492a25b80b5fb0b288ee429f5652e5549c11e3592ab28ede",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "cast",
+          "after": "cast"
+        },
+        {
+          "name": "phone-real-hit.jpg",
+          "sha256": "371b60069a468d2f6526a3eb49a153e69bdc3c51bc14a3c7aea3ae301361a90f",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "hit",
+          "after": "idle"
+        },
+        {
+          "name": "phone-chapters.jpg",
+          "sha256": "dd271bb47a59637fbaa0c646ac892c750dc868bb4746ba2ead03940663f2b8dd",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-intent.jpg",
+          "sha256": "07d8b9bec906cb751da0ad6b1f4e62b8786adf121ba0f5cfe0f66ffb968c9fc8",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "intent",
+          "after": "intent"
+        },
+        {
+          "name": "phone-lunge.jpg",
+          "sha256": "443b4e4f78bb291a968e2d229bd0aa4b75065c7cd52ff1d7e88aec38b9fcf8ac",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "lunge",
+          "after": "lunge"
+        },
+        {
+          "name": "phone-wounded.jpg",
+          "sha256": "1c8bccc23bc8dbb7447e8ecd4638bc984496ed7bd81bb16b76911658a86fe959",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "resolve",
+          "after": "resolve"
+        },
+        {
+          "name": "phone-deal.jpg",
+          "sha256": "762944e5f476a46bbb7759c144fd8a3599e1228749e4c8155296202df072336f",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "deal",
+          "after": "deal"
+        }
+      ],
+      "gestures": 46,
+      "kind": "firstBattle",
+      "events": [
+        [
+          333,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2829,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2872,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          5138,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5415,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7417,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          15332,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          15332,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          17953,
+          "wendao:sword-deck:intro:v1"
+        ],
+        [
+          18507,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          20219,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          21082,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          21801,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          21835,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          21984,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          23184,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          23268,
+          "wendao:sword-deck:v1"
+        ]
+      ],
+      "checks": [
+        {
+          "id": "rejoined",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "loops": 0,
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "id": "fast",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "7abe9b766d8ed3d601951b3d9734d16eac1d3c6a323d976837ef10a7ec021cfd",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "entry-rehearse",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "exit",
+            "rehearse",
+            "skip-tutorial"
+          ]
+        },
+        {
+          "id": "autosave-control",
+          "ms": 12494,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "herbs",
+            "alchemy",
+            "ownedCurios",
+            "discoveredCodex",
+            "lives",
+            "idleClock"
+          ]
+        },
+        {
+          "id": "outside-click-blocked",
+          "x": 1022.5,
+          "y": 758
+        },
+        {
+          "id": "lesson-guard",
+          "power": "rich",
+          "fast": false,
+          "frames": 43,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              140
+            ],
+            [
+              "idle",
+              418
+            ]
+          ],
+          "marks": [
+            "shield"
+          ],
+          "words": [
+            "护盾 +12"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              566.59,
+              545.44
+            ],
+            [
+              315.17,
+              194.81
+            ],
+            [
+              302,
+              185.5
+            ]
+          ],
+          "meter": {
+            "guard": {
+              "gap": 197.61,
+              "numbers": [
+                "0",
+                "4",
+                "9",
+                "12"
+              ],
+              "at": 430,
+              "peak": [
+                202.91,
+                5.3,
+                "12"
+              ],
+              "last": [
+                212.4,
+                212.4,
+                "12"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-strike",
+          "power": "rich",
+          "fast": false,
+          "frames": 48,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              144
+            ],
+            [
+              "idle",
+              422
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−6\n削定 −5"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              640,
+              545
+            ],
+            [
+              937.71,
+              232.24
+            ],
+            [
+              978,
+              185.5
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 45.93,
+              "numbers": [
+                "43",
+                "41",
+                "39",
+                "37"
+              ],
+              "at": 432,
+              "peak": [
+                306.8,
+                352.73,
+                "37"
+              ],
+              "last": [
+                304.6,
+                304.6,
+                "37"
+              ]
+            },
+            "posture": {
+              "gap": 126.61,
+              "numbers": [
+                "13",
+                "11",
+                "10",
+                "9",
+                "8"
+              ],
+              "at": 432,
+              "peak": [
+                223.9,
+                350.51,
+                "8"
+              ],
+              "last": [
+                217.85,
+                217.85,
+                "8"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-end",
+          "power": "rich",
+          "fast": false,
+          "frames": 53,
+          "phases": [
+            [
+              "intent",
+              0
+            ],
+            [
+              "lunge",
+              161
+            ],
+            [
+              "resolve",
+              294
+            ],
+            [
+              "deal",
+              546
+            ],
+            [
+              "idle",
+              849
+            ]
+          ],
+          "marks": [
+            "counter",
+            "guard"
+          ],
+          "words": [
+            "挡下 10"
+          ],
+          "discarded": 0,
+          "delays": [
+            0,
+            44,
+            88,
+            132
+          ],
+          "meter": {
+            "guard": {
+              "gap": 197.46,
+              "numbers": [
+                "12",
+                "8",
+                "4",
+                "3",
+                "2",
+                "1",
+                "0"
+              ],
+              "at": 519,
+              "peak": [
+                9.42,
+                206.88,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-sunder",
+          "power": "rich",
+          "fast": false,
+          "frames": 22,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              179
+            ],
+            [
+              "idle",
+              412
+            ]
+          ],
+          "marks": [
+            "break"
+          ],
+          "words": [
+            "−3\n削定 −8\n破定！蓄力已断"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              419.8,
+              548.94
+            ],
+            [
+              978,
+              185.5
+            ],
+            [
+              978,
+              185.5
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 22.97,
+              "numbers": [
+                "37",
+                "35",
+                "34"
+              ],
+              "at": 475,
+              "peak": [
+                281,
+                303.97,
+                "34"
+              ],
+              "last": [
+                279.92,
+                298.17,
+                "34"
+              ]
+            },
+            "posture": {
+              "gap": 202.57,
+              "numbers": [
+                "8",
+                "2",
+                "1",
+                "0"
+              ],
+              "at": 475,
+              "peak": [
+                9.68,
+                212.25,
+                "0"
+              ],
+              "last": [
+                0.09,
+                161.09,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-finish",
+          "power": "rich",
+          "fast": false,
+          "frames": 33,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              136
+            ],
+            [
+              "idle",
+              657
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−34"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              493.2,
+              546.75
+            ],
+            [
+              964.79,
+              194.88
+            ],
+            [
+              978,
+              185.5
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 239.58,
+              "numbers": [
+                "34",
+                "24",
+                "15",
+                "8",
+                "1",
+                "0"
+              ],
+              "at": 369,
+              "peak": [
+                40.33,
+                279.91,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "duel",
+          "trace": [
+            {
+              "id": "guard",
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ]
+            },
+            {
+              "id": "strike",
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "sunder",
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ]
+            },
+            {
+              "id": "finish",
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "taken": 0,
+          "interrupts": 1
+        },
+        {
+          "id": "take-reward",
+          "shield": "7→9",
+          "routes": [
+            [
+              "camp",
+              "可先在营火旁回复气血，再迎战。"
+            ],
+            [
+              "battle",
+              "断桥·守索 · 气血 48，定力 15"
+            ],
+            [
+              "elite",
+              "断桥·鸣瓦 · 气血 99，定力 21"
+            ]
+          ],
+          "keyboard": false
+        },
+        {
+          "id": "tutorial-complete",
+          "before": {
+            "main": "5c756f93a6eb812e07282e986ffbe8ecdee7529824c4e2500619b30abf0e0d3b",
+            "deck": null,
+            "intro": null,
+            "others": "c30babcf70c6f39ac17f5e5d395817dabbfd3a46a31d53fff80f2af2321f7e25",
+            "index": 6
+          },
+          "after": {
+            "main": "5c756f93a6eb812e07282e986ffbe8ecdee7529824c4e2500619b30abf0e0d3b",
+            "deck": null,
+            "intro": "done",
+            "others": "c30babcf70c6f39ac17f5e5d395817dabbfd3a46a31d53fff80f2af2321f7e25",
+            "index": 7
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "pointer-full",
+          "ms": 9933
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "escape-reentry",
+          "repeats": 2
+        },
+        {
+          "id": "skip-and-shelf-reopen",
+          "mark": "done"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "b3d30f350d684846444d040dee73316eb674e923562ed89ddf40865070197667",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        },
+        {
+          "name": "desktop-look-enemy.jpg",
+          "sha256": "be2985a7e831f10522eb720c355f22323a75fdcda764a9fe394bd40b6db6bc66",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "enemy",
+            "target": [
+              796,
+              69,
+              364,
+              323
+            ],
+            "frame": [
+              792,
+              65,
+              372,
+              331
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              793,
+              412,
+              370,
+              106.95
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-look-player.jpg",
+          "sha256": "87feb19f0be3a05e39499b99e1eecb23539e6b1abb05e6c157e0b2e0fe16eed9",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "player",
+            "target": [
+              120,
+              69,
+              364,
+              323
+            ],
+            "frame": [
+              116,
+              65,
+              372,
+              331
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              117,
+              412,
+              370,
+              106.95
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-look-energy.jpg",
+          "sha256": "a1d8319066b2b42b29c816ef1196c4e4093678c1de24b802baf3e15e451a9398",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "energy",
+            "target": [
+              180,
+              730,
+              118.02,
+              56
+            ],
+            "frame": [
+              176,
+              726,
+              126.02,
+              64
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              54,
+              603.05,
+              370,
+              106.95
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-look-piles.jpg",
+          "sha256": "ab7d0c64bf6fb5d677528a5e5b6c28bbb54edeaedc5744eff75e89d68bb84047",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "piles",
+            "target": [
+              559.36,
+              736,
+              161.28,
+              44
+            ],
+            "frame": [
+              555.36,
+              732,
+              169.28,
+              52
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              455,
+              551.73,
+              370,
+              106.95
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-select-guard.jpg",
+          "sha256": "c8762b8eb71737660a92cad9ba6ba0f6aed204a71daa9eeb3af0c5816cbf9689",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "guard",
+            "target": [
+              499.59,
+              453.44,
+              134,
+              239.56
+            ],
+            "frame": [
+              495.59,
+              449.44,
+              142,
+              247.56
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              171.59,
+              532.14,
+              308,
+              82.16
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-shield.jpg",
+          "sha256": "eb7acd4d0dd21c4d79a71f6bf19441b7597efd5b19e8c156611542de2878416b",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "hit",
+          "after": "idle"
+        },
+        {
+          "name": "desktop-slash.jpg",
+          "sha256": "6c1d6cc8dc25c145c34c3d66b6828047013cb8168fb6a6c4e8a983d299b6b588",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "desktop-guarded.jpg",
+          "sha256": "260f2b7798a1d3c8e917bfb2c5b0ca7a9ffd4bfb0a8451e2d17486fd605009bd",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "resolve",
+          "after": "resolve"
+        },
+        {
+          "name": "desktop-select-sunder.jpg",
+          "sha256": "77ba25293fad1629727ac3c386027e99380d2cba1d146a748c0e401f88d51f6d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "sunder",
+            "target": [
+              352.8,
+              456.94,
+              134,
+              236.06
+            ],
+            "frame": [
+              348.8,
+              452.94,
+              142,
+              244.06
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              24.8,
+              521.48,
+              308,
+              106.95
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "name": "desktop-broken.jpg",
+          "sha256": "6bff62ebc3a5e7b349424613f0e0c0f85cc1933e745a6cd13de922459c5fd867",
+          "size": [
+            1280,
+            800
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "desktop-draft.jpg",
+          "sha256": "dcb9831d38ec912fb4d39b12d16445e3da404b16dec7e89acbf93f81b5d04a7f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "spot": {
+            "step": "cards",
+            "target": [
+              312,
+              197.97,
+              656,
+              439.06
+            ],
+            "frame": [
+              308,
+              193.97,
+              664,
+              447.06
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              455,
+              71.02,
+              370,
+              106.95
+            ]
+          }
+        },
+        {
+          "name": "desktop-relic.jpg",
+          "sha256": "7698d6f8f867d0704f9a144fd39194f448c7673369b2e0788b07272f2ed5d3bd",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "relic",
+            "target": [
+              312,
+              192.48,
+              656,
+              450.03
+            ],
+            "frame": [
+              308,
+              188.48,
+              664,
+              458.03
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              455,
+              65.53,
+              370,
+              106.95
+            ]
+          }
+        },
+        {
+          "name": "desktop-route.jpg",
+          "sha256": "6082e7224fc4ad9848aecd70e3c1412d82bbc1a501b4e86d1a525d44dec9d1aa",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "spot": {
+            "step": "route",
+            "target": [
+              312,
+              215.2,
+              656,
+              404.58
+            ],
+            "frame": [
+              308,
+              211.2,
+              664,
+              412.58
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              455,
+              88.25,
+              370,
+              106.95
+            ]
+          }
+        },
+        {
+          "name": "desktop-shallow.jpg",
+          "sha256": "42b2b8c97c0d01f977b65e9f7f2a33971c8a4c0c69a01e92451b356a8a1f6e29",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 41,
+      "kind": "lesson",
+      "events": [
+        [
+          236,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1279,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1305,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          15237,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          15237,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          24975,
+          "wendao:sword-deck:intro:v1"
+        ]
+      ],
+      "checks": [
+        {
+          "id": "select-strike",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "strike",
+            "target": [
+              573,
+              453,
+              134,
+              240
+            ],
+            "frame": [
+              569,
+              449,
+              142,
+              248
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              245,
+              531.92,
+              308,
+              82.16
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "id": "look-end",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "end",
+            "target": [
+              945,
+              729,
+              155,
+              58
+            ],
+            "frame": [
+              941,
+              725,
+              163,
+              66
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              837.5,
+              626.84,
+              370,
+              82.16
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "id": "select-finish",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "finish",
+            "target": [
+              426.2,
+              454.75,
+              134,
+              238.25
+            ],
+            "frame": [
+              422.2,
+              450.75,
+              142,
+              246.25
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              98.2,
+              532.8,
+              308,
+              82.16
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        },
+        {
+          "id": "complete",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ]
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "cfc3440c4658dd30d020af27829702020dc73830bb423f4505ba67c716408a14",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "entry-rehearse",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "exit",
+            "rehearse",
+            "skip-tutorial"
+          ]
+        },
+        {
+          "id": "autosave-control",
+          "ms": 12419,
+          "updates": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "changed": [
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "herbs",
+            "alchemy",
+            "ownedCurios",
+            "discoveredCodex",
+            "lives",
+            "idleClock"
+          ]
+        },
+        {
+          "id": "outside-click-blocked",
+          "x": 333,
+          "y": 806
+        },
+        {
+          "id": "lesson-guard",
+          "power": "eco",
+          "fast": false,
+          "frames": 53,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              127
+            ],
+            [
+              "idle",
+              395
+            ]
+          ],
+          "marks": [
+            "shield"
+          ],
+          "words": [
+            "护盾 +12"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              146.5,
+              602.92
+            ],
+            [
+              98.8,
+              209.48
+            ],
+            [
+              98.8,
+              209.48
+            ]
+          ],
+          "meter": {
+            "guard": {
+              "gap": 94.96,
+              "numbers": [
+                "0",
+                "5",
+                "10",
+                "11",
+                "12"
+              ],
+              "at": 377,
+              "peak": [
+                94.96,
+                0,
+                "12"
+              ],
+              "last": [
+                104.16,
+                104.16,
+                "12"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-strike",
+          "power": "eco",
+          "fast": false,
+          "frames": 56,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              148
+            ],
+            [
+              "idle",
+              390
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−6\n削定 −5"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              195,
+              602.48
+            ],
+            [
+              278.42,
+              293.17
+            ],
+            [
+              291.2,
+              209.48
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 22.08,
+              "numbers": [
+                "43",
+                "40",
+                "39",
+                "38",
+                "37"
+              ],
+              "at": 372,
+              "peak": [
+                151.51,
+                173.59,
+                "37"
+              ],
+              "last": [
+                149.37,
+                149.37,
+                "37"
+              ]
+            },
+            "posture": {
+              "gap": 60.86,
+              "numbers": [
+                "13",
+                "10",
+                "9",
+                "8"
+              ],
+              "at": 372,
+              "peak": [
+                112.73,
+                173.59,
+                "8"
+              ],
+              "last": [
+                106.83,
+                106.83,
+                "8"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-end",
+          "power": "eco",
+          "fast": false,
+          "frames": 60,
+          "phases": [
+            [
+              "intent",
+              0
+            ],
+            [
+              "lunge",
+              162
+            ],
+            [
+              "resolve",
+              295
+            ],
+            [
+              "deal",
+              523
+            ],
+            [
+              "idle",
+              822
+            ]
+          ],
+          "marks": [
+            "counter",
+            "guard"
+          ],
+          "words": [
+            "挡下 10"
+          ],
+          "discarded": 0,
+          "delays": [
+            0,
+            44,
+            88,
+            132
+          ],
+          "meter": {
+            "guard": {
+              "gap": 96.84,
+              "numbers": [
+                "12",
+                "7",
+                "4",
+                "1",
+                "0"
+              ],
+              "at": 574,
+              "peak": [
+                4.62,
+                101.46,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-sunder",
+          "power": "eco",
+          "fast": false,
+          "frames": 30,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              137
+            ],
+            [
+              "idle",
+              401
+            ]
+          ],
+          "marks": [
+            "break"
+          ],
+          "words": [
+            "−3\n削定 −8\n破定！蓄力已断"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              54.38,
+              606.42
+            ],
+            [
+              258.38,
+              262.73
+            ],
+            [
+              291.2,
+              209.48
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 10.37,
+              "numbers": [
+                "37",
+                "36",
+                "35",
+                "34"
+              ],
+              "at": 346,
+              "peak": [
+                139,
+                149.37,
+                "34"
+              ],
+              "last": [
+                137.26,
+                137.71,
+                "34"
+              ]
+            },
+            "posture": {
+              "gap": 91.47,
+              "numbers": [
+                "8",
+                "4",
+                "2",
+                "1",
+                "0"
+              ],
+              "at": 346,
+              "peak": [
+                15.36,
+                106.83,
+                "0"
+              ],
+              "last": [
+                0,
+                3.97,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "lesson-finish",
+          "power": "eco",
+          "fast": false,
+          "frames": 41,
+          "phases": [
+            [
+              "cast",
+              0
+            ],
+            [
+              "hit",
+              146
+            ],
+            [
+              "idle",
+              672
+            ]
+          ],
+          "marks": [
+            "slash"
+          ],
+          "words": [
+            "−34"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "flight": [
+            [
+              98,
+              604.23
+            ],
+            [
+              277.68,
+              237.93
+            ],
+            [
+              291.2,
+              209.48
+            ]
+          ],
+          "meter": {
+            "enemy": {
+              "gap": 127.67,
+              "numbers": [
+                "34",
+                "18",
+                "10",
+                "5",
+                "1",
+                "0"
+              ],
+              "at": 376,
+              "peak": [
+                6.11,
+                133.78,
+                "0"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            }
+          }
+        },
+        {
+          "id": "duel",
+          "trace": [
+            {
+              "id": "guard",
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ]
+            },
+            {
+              "id": "strike",
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ]
+            },
+            {
+              "id": "sunder",
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ]
+            },
+            {
+              "id": "finish",
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ]
+            }
+          ],
+          "taken": 0,
+          "interrupts": 1
+        },
+        {
+          "id": "take-reward",
+          "shield": "7→9",
+          "routes": [
+            [
+              "camp",
+              "可先在营火旁回复气血，再迎战。"
+            ],
+            [
+              "battle",
+              "断桥·守索 · 气血 48，定力 15"
+            ],
+            [
+              "elite",
+              "断桥·鸣瓦 · 气血 99，定力 21"
+            ]
+          ],
+          "keyboard": false
+        },
+        {
+          "id": "tutorial-complete",
+          "before": {
+            "main": "463c18ce1918d881e8fc82dd02fe8e1546293605c9ed172e5c990ac16a307066",
+            "deck": null,
+            "intro": null,
+            "others": "c0232e705b2293ba2f5062edeb3968e9504c8ca0ff5e51f7b2c53f882e33f836",
+            "index": 7
+          },
+          "after": {
+            "main": "463c18ce1918d881e8fc82dd02fe8e1546293605c9ed172e5c990ac16a307066",
+            "deck": null,
+            "intro": "done",
+            "others": "c0232e705b2293ba2f5062edeb3968e9504c8ca0ff5e51f7b2c53f882e33f836",
+            "index": 8
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        },
+        {
+          "id": "pointer-full",
+          "ms": 9593
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "skip-and-shelf-reopen",
+          "mark": "done"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "50c52c681143b39bf337ddc5928dfad9fdda3a6d0bdd49ddac722442794c5ffc",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-look-enemy.jpg",
+          "sha256": "cca322c72c6b9aa073e63824b0e7a4900182b842f4afc651d146d3db23e90b01",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "enemy",
+            "target": [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ],
+            "frame": [
+              198.41,
+              57,
+              185.59,
+              395.98
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              468.98,
+              366,
+              93.47
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-look-player.jpg",
+          "sha256": "a5bd3830cca4ed46529a15f90b50d70b76d2511c5098045b3b191c7717ace504",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "player",
+            "target": [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            "frame": [
+              6,
+              57,
+              185.59,
+              395.98
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              468.98,
+              366,
+              93.47
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-look-energy.jpg",
+          "sha256": "031e0a866c842f23747034e16d71bfa282c707c43667f99f503eea5160000ed4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "energy",
+            "target": [
+              10,
+              778,
+              96.17,
+              56
+            ],
+            "frame": [
+              6,
+              774,
+              104.17,
+              64
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              605.19,
+              366,
+              93.47
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-look-piles.jpg",
+          "sha256": "0d37576900355901436b8de1f6e33d2936b792a1a37a935340a2145567960c69",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "spot": {
+            "step": "piles",
+            "target": [
+              145,
+              784,
+              100,
+              44
+            ],
+            "frame": [
+              141,
+              780,
+              108,
+              52
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              605.19,
+              366,
+              93.47
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-select-guard.jpg",
+          "sha256": "d59f948171e7345748ab2af2d0356452d0d27018e17765d8169c0b622efa8e98",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "guard",
+            "target": [
+              100.5,
+              516.42,
+              92,
+              228.58
+            ],
+            "frame": [
+              96.5,
+              512.42,
+              100,
+              236.58
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              456.17,
+              366,
+              40.25
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-shield.jpg",
+          "sha256": "95a6aec7908bc144baffa64cbf97c935492b9b19162dfea86c3eb90e6e02ef07",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "phone-slash.jpg",
+          "sha256": "ab196b887a008dcb306a1ea592fbfe05988e9bd29b9a4d55684902e68449edf3",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "phone-guarded.jpg",
+          "sha256": "f808a39a4d931af32adcc232341c82278fa3253cf2fc17876dd267f73ef45a0a",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "resolve",
+          "after": "resolve"
+        },
+        {
+          "name": "phone-select-sunder.jpg",
+          "sha256": "f41ec7d87f72c6a14267ba4cef34f786d3c53d36b14e4fff1ad6f03f230cb7f0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "sunder",
+            "target": [
+              10,
+              519.92,
+              88.75,
+              225.08
+            ],
+            "frame": [
+              6,
+              515.92,
+              96.75,
+              233.08
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              459.67,
+              366,
+              40.25
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "name": "phone-broken.jpg",
+          "sha256": "bc47bd6dcb4a285a6a2f820dae593b1b16fb04511a71f9b7d7fe2f01c71fe849",
+          "size": [
+            390,
+            844
+          ],
+          "trigger": "hit",
+          "after": "hit"
+        },
+        {
+          "name": "phone-draft.jpg",
+          "sha256": "8893b4df53487e52a0ad570f860bed5c3e4d128c42533a4a47ea7d96c8d0b6d9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "spot": {
+            "step": "cards",
+            "target": [
+              18,
+              223,
+              354,
+              433
+            ],
+            "frame": [
+              14,
+              219,
+              362,
+              441
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              109.53,
+              366,
+              93.47
+            ]
+          }
+        },
+        {
+          "name": "phone-relic.jpg",
+          "sha256": "4dfc3ac305b12766668e50e24a23726d4c50a6824ee9079e0d4a767f521367a2",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "relic",
+            "target": [
+              18,
+              247.53,
+              354,
+              383.94
+            ],
+            "frame": [
+              14,
+              243.53,
+              362,
+              391.94
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              134.06,
+              366,
+              93.47
+            ]
+          }
+        },
+        {
+          "name": "phone-route.jpg",
+          "sha256": "2aa32efb171a835594f927ebdc394e3738995d94c32a17c58c5b82808d79f11f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "spot": {
+            "step": "route",
+            "target": [
+              18,
+              248.89,
+              354,
+              381.2
+            ],
+            "frame": [
+              14,
+              244.89,
+              362,
+              389.2
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              135.42,
+              366,
+              93.47
+            ]
+          }
+        },
+        {
+          "name": "phone-shallow.jpg",
+          "sha256": "48bc4a9182d743eb5aac631fb6eaa88c904023e2cdbe8983d7a576b198ccb54e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 37,
+      "kind": "lesson",
+      "events": [
+        [
+          250,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1906,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1990,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          15242,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          15245,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          24653,
+          "wendao:sword-deck:intro:v1"
+        ]
+      ],
+      "checks": [
+        {
+          "id": "select-strike",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "strike",
+            "target": [
+              149,
+              515.98,
+              92,
+              229.02
+            ],
+            "frame": [
+              145,
+              511.98,
+              100,
+              237.02
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              455.73,
+              366,
+              40.25
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "id": "look-end",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "end",
+            "target": [
+              286,
+              780,
+              94,
+              52
+            ],
+            "frame": [
+              282,
+              776,
+              102,
+              60
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              688.42,
+              366,
+              71.58
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "id": "select-finish",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "spot": {
+            "step": "finish",
+            "target": [
+              52,
+              517.73,
+              92,
+              227.27
+            ],
+            "frame": [
+              48,
+              513.73,
+              100,
+              235.27
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              12,
+              457.48,
+              366,
+              40.25
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        },
+        {
+          "id": "complete",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        }
+      ]
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "ca3912ac33787c8d911c2bd7a9e562e520b558685a78341f95227e4cddbf2975",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "fc242e74592070041714a0e6a4ba4211b6979a56a3d5075e8d9a1853d4b30fab",
+          "rank": 7,
+          "cleared": 6,
+          "boons": [
+            "quick_skill",
+            "low_hp_poise",
+            "dodge_phantom",
+            "parry_heal",
+            "crit_storm"
+          ]
+        },
+        {
+          "id": "entry-deep",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "deep",
+            "to-shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "to-deep",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-deep",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "deep",
+            "to-shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "arts-once",
+          "elapsed": 5138,
+          "cue": "陆青松 · 剑有余势\n\n易兵换招，每合一次；唤器魂助攻；一举补满剑势。"
+        },
+        {
+          "id": "reload",
+          "fast": false,
+          "sha256": "5c5805c9395de871bd0ffd8baf4387c2dd577b19bf4dbbd69066a65f2a2d94ca",
+          "actions": 2
+        },
+        {
+          "id": "arts-reopen",
+          "repeated": false,
+          "form": "orbit_array"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-deep.jpg",
+          "sha256": "c3d39d53c419d231502ecb3fdd046728f5aae87a7f02ca310da18b1381f9545e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "desktop-loadout.jpg",
+          "sha256": "f1096b6846d2e0ac4734764da299b77b48d35d20de458043eec9ac944ce2e10c",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44
+        },
+        {
+          "name": "desktop-arts-advanced.jpg",
+          "sha256": "75b6556ef4d903631139783bbce3d49d42a6d91fc4459d761dee77554c9196e6",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "spot": {
+            "step": "arts",
+            "target": [
+              515,
+              282,
+              250,
+              96
+            ],
+            "frame": [
+              511,
+              278,
+              258,
+              104
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              490,
+              167.91,
+              300,
+              94.09
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        }
+      ],
+      "gestures": 29,
+      "kind": "advanced",
+      "events": [
+        [
+          301,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1689,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1746,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2506,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2507,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2673,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3982,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          7033,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7693,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12969,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          13729,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          13743,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          13862,
+          "wendao_changsheng_save_v1:previous"
+        ]
+      ]
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "c10908f62556dc669543f2aebdb9be4967c3b9219b6f66c6b82cf021ccb0e192",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "e06d4493d0836320509064833f16250441b1c366173716304d656de5cd268d57",
+          "rank": 7,
+          "cleared": 6,
+          "boons": [
+            "quick_skill",
+            "low_hp_poise",
+            "dodge_phantom",
+            "parry_heal",
+            "crit_storm"
+          ]
+        },
+        {
+          "id": "entry-deep",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "deep",
+            "to-shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "to-deep",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-deep",
+          "phase": 3,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "deep",
+            "to-shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "arts-once",
+          "elapsed": 5198,
+          "cue": "陆青松 · 剑有余势\n\n易兵换招，每合一次；唤器魂助攻；一举补满剑势。"
+        },
+        {
+          "id": "reload",
+          "fast": false,
+          "sha256": "1a4a92384b64d9fe8e652a34541f99245eb109a3fa5bb98623d498d7c00d5ab8",
+          "actions": 2
+        },
+        {
+          "id": "arts-reopen",
+          "repeated": false,
+          "form": "orbit_array"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-deep.jpg",
+          "sha256": "60f1cfe5545dd71e1c53fcd39e5f1d0ab45c6af93fef66b4655a2ed9cb1aa2ef",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "phone-loadout.jpg",
+          "sha256": "e247c92ed925fde62fc68ee0954e35b855197b30f1ab59e2264ff369dcd28cb9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 8,
+          "hits": 8,
+          "min": 44
+        },
+        {
+          "name": "phone-arts-advanced.jpg",
+          "sha256": "360ac2d90a4bdeebf56a852f4b33dda5221d9513c017740d7f5237d329b1e82f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "spot": {
+            "step": "arts",
+            "target": [
+              10,
+              404.98,
+              370,
+              44
+            ],
+            "frame": [
+              6,
+              400.98,
+              378,
+              52
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              45,
+              468.98,
+              300,
+              90.23
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ]
+          ]
+        }
+      ],
+      "gestures": 31,
+      "kind": "advanced",
+      "events": [
+        [
+          391,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2479,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2485,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          3326,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3333,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          3608,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          4407,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          6855,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7063,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12435,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12952,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          12964,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          13084,
+          "wendao_changsheng_save_v1:previous"
+        ]
+      ]
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "849d6e17dd680972eadc9b2565710b2bbbd3a6be16f8c3925791ca3b0a40a562",
+          "schema": 21,
+          "realm": 6,
+          "rank": 4,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "f3fae2c81802d4fdabf4e1d20647f530753743836a1c13d92c5b972905ce9b91",
+          "rank": 4,
+          "cleared": 5,
+          "boons": [
+            "quick_skill",
+            "low_hp_poise",
+            "dodge_phantom",
+            "parry_heal",
+            "crit_storm"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "shallow-win",
+          "from": 5,
+          "to": 6,
+          "seed": 1312689240,
+          "turns": 4,
+          "plays": 21,
+          "moves": [
+            {
+              "type": "play",
+              "uid": 12
+            },
+            {
+              "type": "play",
+              "uid": 5
+            },
+            {
+              "type": "play",
+              "uid": 13
+            },
+            {
+              "type": "play",
+              "uid": 14
+            },
+            {
+              "type": "play",
+              "uid": 15
+            },
+            {
+              "type": "play",
+              "uid": 10
+            },
+            {
+              "type": "play",
+              "uid": 6
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 11
+            },
+            {
+              "type": "play",
+              "uid": 16
+            },
+            {
+              "type": "play",
+              "uid": 17
+            },
+            {
+              "type": "play",
+              "uid": 18
+            },
+            {
+              "type": "play",
+              "uid": 7
+            },
+            {
+              "type": "play",
+              "uid": 19
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 5
+            },
+            {
+              "type": "play",
+              "uid": 6
+            },
+            {
+              "type": "play",
+              "uid": 20
+            },
+            {
+              "type": "play",
+              "uid": 1
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 4
+            },
+            {
+              "type": "play",
+              "uid": 21
+            },
+            {
+              "type": "play",
+              "uid": 7
+            },
+            {
+              "type": "play",
+              "uid": 10
+            }
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 2,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 2,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "arts-once",
+          "elapsed": 5151,
+          "cue": "陆青松 · 剑有余势\n\n唤器魂助攻。"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-first-win.jpg",
+          "sha256": "c6088707f0c364f571825475c79d04f05a45b7d8f79634e37d184a1198c4121d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "desktop-second-gate.jpg",
+          "sha256": "1b3a7b985c607c0a444e0f2cd1dd1035d2c54ab7debfc4687c0997d1c29f08c4",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "desktop-arts-cross.jpg",
+          "sha256": "35ccb4e10a7cb23f2b0d19d869b7f201de4c561d25c983e303d47d959a31810e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "loops": 1,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "spot": {
+            "step": "arts",
+            "target": [
+              515,
+              334,
+              250,
+              44
+            ],
+            "frame": [
+              511,
+              330,
+              258,
+              52
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              490,
+              241.59,
+              300,
+              72.41
+            ]
+          },
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        }
+      ],
+      "gestures": 62,
+      "kind": "cross",
+      "events": [
+        [
+          277,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1733,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1740,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2606,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2615,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2748,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3689,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          5400,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6055,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6584,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7163,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7690,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8149,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8662,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          9117,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          9548,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          10003,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          10853,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          11437,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          11959,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12584,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          13214,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          13726,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          14130,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          15325,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          15799,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          16418,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          16961,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          17289,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          17816,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          17817,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          18027,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          18427,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          18886,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          19377,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          19377,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          19378,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          20687,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          21179,
+          "wendao:sword-deck:v1"
+        ]
+      ]
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "514f33ed28d8de1ded70496df7db59c19f8ff601cd507e466dee853e90086087",
+          "schema": 21,
+          "realm": 6,
+          "rank": 4,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "d2217cc48f585b8870437a662a342fe19af87d440322b608867ff2f5ed42915d",
+          "rank": 4,
+          "cleared": 5,
+          "boons": [
+            "quick_skill",
+            "low_hp_poise",
+            "dodge_phantom",
+            "parry_heal",
+            "crit_storm"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "shallow-win",
+          "from": 5,
+          "to": 6,
+          "seed": 1312689240,
+          "turns": 4,
+          "plays": 21,
+          "moves": [
+            {
+              "type": "play",
+              "uid": 12
+            },
+            {
+              "type": "play",
+              "uid": 5
+            },
+            {
+              "type": "play",
+              "uid": 13
+            },
+            {
+              "type": "play",
+              "uid": 14
+            },
+            {
+              "type": "play",
+              "uid": 15
+            },
+            {
+              "type": "play",
+              "uid": 10
+            },
+            {
+              "type": "play",
+              "uid": 6
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 11
+            },
+            {
+              "type": "play",
+              "uid": 16
+            },
+            {
+              "type": "play",
+              "uid": 17
+            },
+            {
+              "type": "play",
+              "uid": 18
+            },
+            {
+              "type": "play",
+              "uid": 7
+            },
+            {
+              "type": "play",
+              "uid": 19
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 5
+            },
+            {
+              "type": "play",
+              "uid": 6
+            },
+            {
+              "type": "play",
+              "uid": 20
+            },
+            {
+              "type": "play",
+              "uid": 1
+            },
+            {
+              "type": "end"
+            },
+            {
+              "type": "play",
+              "uid": 4
+            },
+            {
+              "type": "play",
+              "uid": 21
+            },
+            {
+              "type": "play",
+              "uid": 7
+            },
+            {
+              "type": "play",
+              "uid": 10
+            }
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 2,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 2,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "arts-once",
+          "elapsed": 5236,
+          "cue": "陆青松 · 剑有余势\n\n唤器魂助攻。"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-first-win.jpg",
+          "sha256": "619b201f6e0354b1dea4a7c842f92af2f7683b6d8086171c0b962fd9b3879be7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 4,
+          "hits": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-second-gate.jpg",
+          "sha256": "49533dd5b07b5f8dfad75c7796b07ecf6a32e799cd4217dbfa1f94cb12e178f2",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "phone-arts-cross.jpg",
+          "sha256": "9f4e0cba85812b56945e0752dcafb0a3fb6686f56c5a66d15072d00f9560cbbf",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "loops": 0,
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "spot": {
+            "step": "arts",
+            "target": [
+              10,
+              404.98,
+              370,
+              44
+            ],
+            "frame": [
+              6,
+              400.98,
+              378,
+              52
+            ],
+            "gaps": [
+              4,
+              4,
+              4,
+              4
+            ],
+            "bubble": [
+              45,
+              468.98,
+              300,
+              69.8
+            ]
+          },
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ]
+          ]
+        }
+      ],
+      "gestures": 43,
+      "kind": "cross",
+      "events": [
+        [
+          253,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1830,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1834,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2647,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2655,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2839,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3573,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          4499,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          4703,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          4995,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5366,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5807,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6175,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6498,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          6878,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7203,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          7586,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8123,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8493,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          8863,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          9218,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          9535,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          10059,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          10452,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          11086,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          11479,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          11897,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12297,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          12809,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          13404,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          13771,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          14238,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          14709,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          14799,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          14799,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          16101,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          16256,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          17828,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          17828,
+          "wendao_changsheng_save_v1"
+        ]
+      ]
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "848c8333e9bf6e27297f792f7106d1397ff6b326b575665892171916f63ef895",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "848c8333e9bf6e27297f792f7106d1397ff6b326b575665892171916f63ef895",
+          "rank": 7,
+          "cleared": 0,
+          "boons": [],
+          "power": "still"
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "still-card",
+          "power": "still",
+          "fast": false,
+          "frames": 35,
+          "phases": [
+            [
+              "still",
+              0
+            ],
+            [
+              "idle",
+              257
+            ]
+          ],
+          "marks": [],
+          "words": [
+            "−2\n削定 −3"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "meter": {
+            "player": {
+              "gap": 354,
+              "numbers": [
+                "85"
+              ],
+              "at": -74,
+              "peak": [
+                354,
+                0,
+                "85"
+              ],
+              "last": [
+                354,
+                0,
+                "85"
+              ]
+            },
+            "guard": {
+              "gap": 50.57,
+              "numbers": [
+                "4"
+              ],
+              "at": -74,
+              "peak": [
+                50.57,
+                0,
+                "4"
+              ],
+              "last": [
+                50.57,
+                0,
+                "4"
+              ]
+            },
+            "enemy": {
+              "gap": 354,
+              "numbers": [
+                "60",
+                "58"
+              ],
+              "at": -74,
+              "peak": [
+                354,
+                0,
+                "60"
+              ],
+              "last": [
+                342.2,
+                0,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 354,
+              "numbers": [
+                "20",
+                "17"
+              ],
+              "at": -74,
+              "peak": [
+                354,
+                0,
+                "20"
+              ],
+              "last": [
+                300.9,
+                0,
+                "17"
+              ]
+            }
+          }
+        },
+        {
+          "id": "first-card",
+          "uid": 12,
+          "expectedHash": "d69510024e09eae42d7f0d04aaffdd11ddb845c857827937a74fe59dd9f65379",
+          "seed": 418937842
+        },
+        {
+          "id": "still-end",
+          "power": "still",
+          "fast": false,
+          "frames": 35,
+          "phases": [
+            [
+              "still",
+              0
+            ],
+            [
+              "idle",
+              261
+            ]
+          ],
+          "marks": [],
+          "words": [
+            "挡下 4\n−24"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "meter": {
+            "player": {
+              "gap": 354,
+              "numbers": [
+                "85",
+                "61"
+              ],
+              "at": -49,
+              "peak": [
+                354,
+                0,
+                "85"
+              ],
+              "last": [
+                254.05,
+                0,
+                "61"
+              ]
+            },
+            "guard": {
+              "gap": 50.57,
+              "numbers": [
+                "4",
+                "0"
+              ],
+              "at": -49,
+              "peak": [
+                50.57,
+                0,
+                "4"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            },
+            "enemy": {
+              "gap": 342.2,
+              "numbers": [
+                "58"
+              ],
+              "at": -49,
+              "peak": [
+                342.2,
+                0,
+                "58"
+              ],
+              "last": [
+                342.2,
+                0,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 300.9,
+              "numbers": [
+                "17"
+              ],
+              "at": -49,
+              "peak": [
+                300.9,
+                0,
+                "17"
+              ],
+              "last": [
+                300.9,
+                0,
+                "17"
+              ]
+            }
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "17dc5983bab360749ed17b84aa0279f0280f327e40953dfe6dec12c3811dc5fa",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              120,
+              69,
+              364,
+              323
+            ],
+            [
+              796,
+              69,
+              364,
+              323
+            ]
+          ]
+        }
+      ],
+      "gestures": 19,
+      "kind": "motion",
+      "events": [
+        [
+          222,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1472,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1561,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2167,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2188,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2340,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3644,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          4588,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          4781,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5053,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5640,
+          "wendao:sword-deck:v1"
+        ]
+      ]
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "496cadd8c24683dab221bdea8745e4cafd54bae7d779474bb31d1ebae4eee73e",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "synthetic-variant",
+          "sha256": "496cadd8c24683dab221bdea8745e4cafd54bae7d779474bb31d1ebae4eee73e",
+          "rank": 7,
+          "cleared": 0,
+          "boons": [],
+          "power": "still"
+        },
+        {
+          "id": "entry-shallow",
+          "phase": 1,
+          "extras": 0,
+          "controls": [
+            "rehearse",
+            "exit",
+            "shallow",
+            "loadout",
+            "more"
+          ]
+        },
+        {
+          "id": "still-card",
+          "power": "still",
+          "fast": false,
+          "frames": 38,
+          "phases": [
+            [
+              "still",
+              0
+            ],
+            [
+              "idle",
+              255
+            ]
+          ],
+          "marks": [],
+          "words": [
+            "−2\n削定 −3"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "meter": {
+            "player": {
+              "gap": 173.59,
+              "numbers": [
+                "85"
+              ],
+              "at": -167,
+              "peak": [
+                173.59,
+                0,
+                "85"
+              ],
+              "last": [
+                173.59,
+                0,
+                "85"
+              ]
+            },
+            "guard": {
+              "gap": 24.8,
+              "numbers": [
+                "4"
+              ],
+              "at": -167,
+              "peak": [
+                24.8,
+                0,
+                "4"
+              ],
+              "last": [
+                24.8,
+                0,
+                "4"
+              ]
+            },
+            "enemy": {
+              "gap": 173.59,
+              "numbers": [
+                "60",
+                "58"
+              ],
+              "at": -167,
+              "peak": [
+                173.59,
+                0,
+                "60"
+              ],
+              "last": [
+                167.81,
+                0,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 173.59,
+              "numbers": [
+                "20",
+                "17"
+              ],
+              "at": -167,
+              "peak": [
+                173.59,
+                0,
+                "20"
+              ],
+              "last": [
+                147.55,
+                0,
+                "17"
+              ]
+            }
+          }
+        },
+        {
+          "id": "first-card",
+          "uid": 12,
+          "expectedHash": "d69510024e09eae42d7f0d04aaffdd11ddb845c857827937a74fe59dd9f65379",
+          "seed": 418937842
+        },
+        {
+          "id": "still-end",
+          "power": "still",
+          "fast": false,
+          "frames": 35,
+          "phases": [
+            [
+              "still",
+              0
+            ],
+            [
+              "idle",
+              263
+            ]
+          ],
+          "marks": [],
+          "words": [
+            "挡下 4\n−24"
+          ],
+          "discarded": 0,
+          "delays": [],
+          "meter": {
+            "player": {
+              "gap": 173.59,
+              "numbers": [
+                "85",
+                "61"
+              ],
+              "at": -98,
+              "peak": [
+                173.59,
+                0,
+                "85"
+              ],
+              "last": [
+                124.58,
+                0,
+                "61"
+              ]
+            },
+            "guard": {
+              "gap": 24.8,
+              "numbers": [
+                "4",
+                "0"
+              ],
+              "at": -98,
+              "peak": [
+                24.8,
+                0,
+                "4"
+              ],
+              "last": [
+                0,
+                0,
+                "0"
+              ]
+            },
+            "enemy": {
+              "gap": 167.81,
+              "numbers": [
+                "58"
+              ],
+              "at": -98,
+              "peak": [
+                167.81,
+                0,
+                "58"
+              ],
+              "last": [
+                167.81,
+                0,
+                "58"
+              ]
+            },
+            "posture": {
+              "gap": 147.55,
+              "numbers": [
+                "17"
+              ],
+              "at": -98,
+              "peak": [
+                147.55,
+                0,
+                "17"
+              ],
+              "last": [
+                147.55,
+                0,
+                "17"
+              ]
+            }
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-still.jpg",
+          "sha256": "1eaea52aaa57272e2ea601a54a8b1e4ab4de43850765ebf83cdc85a95271c78f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "loops": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "sides": [
+            [
+              10,
+              61,
+              177.59,
+              387.98
+            ],
+            [
+              202.41,
+              61,
+              177.59,
+              387.98
+            ]
+          ]
+        }
+      ],
+      "gestures": 21,
+      "kind": "motion",
+      "events": [
+        [
+          241,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          1653,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          1655,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2136,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          2145,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          2302,
+          "wendao_changsheng_save_v1:previous"
+        ],
+        [
+          3074,
+          "wendao_changsheng_save_v1"
+        ],
+        [
+          3995,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          4199,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          4645,
+          "wendao:sword-deck:v1"
+        ],
+        [
+          5258,
+          "wendao:sword-deck:v1"
+        ]
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

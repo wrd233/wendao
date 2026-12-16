@@ -1,4 +1,4 @@
-import { FIRST_DUEL, MENTOR_INTENTS } from '../../data/swordDeck/tutorial';
+import { FIRST_DUEL, MENTOR_INTENTS, READ_TABLE } from '../../data/swordDeck/tutorial';
 import { createBattle, stepBattle } from './battle';
 import { freshCard } from './pack';
 import type { Battle, BattleAction } from './types';
@@ -49,4 +49,32 @@ export function stepTutorial(state: Tutorial, action: BattleAction): Tutorial {
     battle.enemy.intent = { ...MENTOR_INTENTS[1] };
   }
   return { battle, cursor: state.cursor + 1 };
+}
+
+export type LessonChapter = 'read' | 'duel' | 'draft';
+export interface Lesson {
+  readonly chapter: LessonChapter;
+  readonly glance: number;
+  readonly duel: Tutorial;
+}
+
+export function startLesson(chapter: LessonChapter = 'read'): Lesson {
+  return { chapter, glance: 0, duel: startTutorial() };
+}
+
+type LessonAction = { type: 'read'; area: (typeof READ_TABLE)[number]['id'] } | BattleAction;
+
+/** One acknowledgement names the exact panel it saw. Stale clicks, stray casts and
+ * events after the finishing blow cannot skip ahead or start a second exercise. */
+export function stepLesson(lesson: Lesson, action: LessonAction): Lesson {
+  if (action.type === 'read') {
+    if (lesson.chapter !== 'read' || READ_TABLE[lesson.glance]?.id !== action.area) return lesson;
+    const glance = lesson.glance + 1;
+    return { ...lesson, glance, chapter: glance < READ_TABLE.length ? 'read' : 'duel' };
+  }
+  if (lesson.chapter !== 'duel') return lesson;
+  const duel = stepTutorial(lesson.duel, action);
+  return duel === lesson.duel ? lesson : {
+    ...lesson, duel, chapter: duel.battle.result === 'won' ? 'draft' : 'duel',
+  };
 }

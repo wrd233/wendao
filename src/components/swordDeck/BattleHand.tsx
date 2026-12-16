@@ -53,7 +53,9 @@ function Slip({ option, index, count, selected, guided, onFocusCard, onInspect, 
   const style: CSSProperties & Record<'--bend' | '--sink', string> = {
     '--bend': (offset * 3) + 'deg', '--sink': (offset * offset * 7) + 'px',
   };
-  const cast = () => playable ? onCast(card.uid) : onFocusCard(card.uid);
+  // In the lesson even a quick first swipe must show the prediction. In a
+  // real match one deliberate upward flick remains a single direct cast.
+  const cast = () => playable && (!guided || selected) ? onCast(card.uid) : onFocusCard(card.uid);
   const press = useSwordPress(() => selected ? cast() : onFocusCard(card.uid), cast);
   return <button
     type="button" className="wj-slip" style={style}
@@ -87,10 +89,10 @@ function Slip({ option, index, count, selected, guided, onFocusCard, onInspect, 
 export function BattleHand({ hand, focus, target, ...events }: HandEvents & {
   hand: CardChoice[];
   focus?: number;
-  target?: number | 'end';
+  target?: number | 'end' | 'read';
 }) {
   return <div className="wj-fan" data-local-scroll>
-    <div className="wj-hand" role="group" aria-label="手牌" data-count={hand.length}>
+    <div className="wj-hand" data-sd-fx="hand" role="group" aria-label="手牌" data-count={hand.length}>
       {hand.map((option, index) => <Slip key={option.card.uid} option={option} index={index} count={hand.length}
         selected={focus === option.card.uid} guided={target === undefined ? undefined : target === option.card.uid}
         {...events} />)}
