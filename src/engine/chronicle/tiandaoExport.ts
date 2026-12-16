@@ -1,3 +1,4 @@
+import { explorationEntries } from '../exploration/chronicle';
 import { DAO_IDS, DAO_LADDER } from '../../data/daoLadder';
 import { HERB_MAP } from '../../data/herbs';
 import { PILL_MAP } from '../../data/pills';
@@ -175,6 +176,7 @@ export function exportTiandao(s: GameState) {
       life: r.lifeNumber, ending: r.ending, doctrine: doctrine(r.doctrine),
       realm: REALMS[r.peakRealmIndex]?.name, tower: r.peakTowerWave,
     })),
+    exploration: explorationEntries(s),
     stories, friends, seeds, triggered, pending,
   };
 }

@@ -1,0 +1,126 @@
+{
+  "chromium": "159.0.8154.108",
+  "buildId": "1c6c711eadeec8d6a8263829977f4f80bddeaede4a04733b37b1eaaabb7924f1",
+  "cases": [
+    {
+      "size": "desktop",
+      "chunk": "ExplorationSign",
+      "missing": [
+        "/assets/ExplorationSign-B97KrgDb.js"
+      ],
+      "errors": [
+        "Failed to fetch dynamically imported module: <local>/assets/ExplorationSign-B97KrgDb.js"
+      ],
+      "empty": true,
+      "reachable": false,
+      "canGuard": false,
+      "opened": false,
+      "hint": []
+    },
+    {
+      "size": "desktop",
+      "chunk": "InkScrolls",
+      "missing": [
+        "/assets/InkScrolls-DihBwxwr.js"
+      ],
+      "errors": [
+        "Failed to fetch dynamically imported module: <local>/assets/InkScrolls-DihBwxwr.js"
+      ],
+      "empty": true,
+      "reachable": false,
+      "canGuard": false,
+      "opened": false,
+      "hint": []
+    },
+    {
+      "size": "desktop",
+      "chunk": "pool",
+      "missing": [
+        "/assets/pool-380LQF1F.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了，请重听一回。"
+      ]
+    },
+    {
+      "size": "desktop",
+      "chunk": "Encounter",
+      "missing": [
+        "/assets/Encounter-BvCk-tnO.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了，请重听一回。"
+      ]
+    },
+    {
+      "size": "phone",
+      "chunk": "ExplorationSign",
+      "missing": [
+        "/assets/ExplorationSign-B97KrgDb.js"
+      ],
+      "errors": [
+        "Failed to fetch dynamically imported module: <local>/assets/ExplorationSign-B97KrgDb.js"
+      ],
+      "empty": true,
+      "reachable": false,
+      "canGuard": false,
+      "opened": false,
+      "hint": []
+    },
+    {
+      "size": "phone",
+      "chunk": "InkScrolls",
+      "missing": [
+        "/assets/InkScrolls-DihBwxwr.js"
+      ],
+      "errors": [
+        "Failed to fetch dynamically imported module: <local>/assets/InkScrolls-DihBwxwr.js"
+      ],
+      "empty": true,
+      "reachable": false,
+      "canGuard": false,
+      "opened": false,
+      "hint": []
+    },
+    {
+      "size": "phone",
+      "chunk": "pool",
+      "missing": [
+        "/assets/pool-380LQF1F.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了，请重听一回。"
+      ]
+    },
+    {
+      "size": "phone",
+      "chunk": "Encounter",
+      "missing": [
+        "/assets/Encounter-BvCk-tnO.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了，请重听一回。"
+      ]
+    }
+  ]
+}

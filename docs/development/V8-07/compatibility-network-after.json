@@ -1,0 +1,126 @@
+{
+  "chromium": "159.0.8154.108",
+  "buildId": "95fe0d5af6c54a991cea1cd9b077b4da90d7036e1cc89e5220dbaf1cb8d3169d",
+  "cases": [
+    {
+      "size": "desktop",
+      "chunk": "ExplorationSign",
+      "missing": [
+        "/assets/ExplorationSign-0oNCow_v.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": true,
+      "hint": []
+    },
+    {
+      "size": "desktop",
+      "chunk": "InkScrolls",
+      "missing": [
+        "/assets/InkScrolls-B4B9RNCa.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "山雾太重，这一卷还展不开。",
+        "",
+        "返回登塔"
+      ]
+    },
+    {
+      "size": "desktop",
+      "chunk": "pool",
+      "missing": [
+        "/assets/pool-C28CQ66J.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了。且翻别卷，稍后再来。"
+      ]
+    },
+    {
+      "size": "desktop",
+      "chunk": "Encounter",
+      "missing": [
+        "/assets/Encounter-BlhZ2Pmd.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了。且翻别卷，稍后再来。"
+      ]
+    },
+    {
+      "size": "phone",
+      "chunk": "ExplorationSign",
+      "missing": [
+        "/assets/ExplorationSign-0oNCow_v.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": true,
+      "hint": []
+    },
+    {
+      "size": "phone",
+      "chunk": "InkScrolls",
+      "missing": [
+        "/assets/InkScrolls-B4B9RNCa.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "山雾太重，这一卷还展不开。",
+        "",
+        "返回登塔"
+      ]
+    },
+    {
+      "size": "phone",
+      "chunk": "pool",
+      "missing": [
+        "/assets/pool-C28CQ66J.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了。且翻别卷，稍后再来。"
+      ]
+    },
+    {
+      "size": "phone",
+      "chunk": "Encounter",
+      "missing": [
+        "/assets/Encounter-BlhZ2Pmd.js"
+      ],
+      "errors": [],
+      "empty": false,
+      "reachable": true,
+      "canGuard": true,
+      "opened": false,
+      "hint": [
+        "风声散了。且翻别卷，稍后再来。"
+      ]
+    }
+  ]
+}

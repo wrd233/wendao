@@ -1,0 +1,1150 @@
+{
+  "node": "v24.19.0",
+  "vite": "6.4.6",
+  "playwright": "1.66.0",
+  "cases": [
+    {
+      "label": "baseline",
+      "variant": "r0",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1517236,
+        "encoded": 800487
+      },
+      "coldCount": 14,
+      "extra": [
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine.webp",
+          "raw": 180754,
+          "encoded": 180754
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 49,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2132636,
+        "encoded": 1139806
+      },
+      "throughIdleCount": 53,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "baseline",
+      "variant": "veteran",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1535626,
+        "encoded": 812761
+      },
+      "coldCount": 17,
+      "extra": [
+        {
+          "file": "art/summit/cave.webp",
+          "raw": 24820,
+          "encoded": 24820
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/crane.webp",
+          "raw": 61916,
+          "encoded": 61916
+        },
+        {
+          "file": "art/summit/gear.webp",
+          "raw": 22448,
+          "encoded": 22448
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "art/summit/tide.webp",
+          "raw": 133680,
+          "encoded": 133680
+        },
+        {
+          "file": "assets/RetreatActions-h1KhFTdT.js",
+          "raw": 9814,
+          "encoded": 3698
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 59,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2636624,
+        "encoded": 1514430
+      },
+      "throughIdleCount": 63,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "baseline",
+      "variant": "fresh",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1669193,
+        "encoded": 923086
+      },
+      "coldCount": 20,
+      "extra": [
+        {
+          "file": "art/portraits/keeper.webp",
+          "raw": 39492,
+          "encoded": 39492
+        },
+        {
+          "file": "art/scene-sanctuary.webp",
+          "raw": 66372,
+          "encoded": 66372
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine.webp",
+          "raw": 180754,
+          "encoded": 180754
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "assets/InkAvgTheatre-Bj7cs4VP.css",
+          "raw": 20641,
+          "encoded": 5575
+        },
+        {
+          "file": "assets/InkAvgTheatre-BOVkfrYG.js",
+          "raw": 22149,
+          "encoded": 8987
+        },
+        {
+          "file": "assets/livesPrologue-CwIDIgvP.js",
+          "raw": 663,
+          "encoded": 663
+        },
+        {
+          "file": "assets/OpeningPrologue-CWHgT6kE.js",
+          "raw": 2640,
+          "encoded": 1510
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 52,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2220499,
+        "encoded": 1241605
+      },
+      "throughIdleCount": 55,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "baseline",
+      "variant": "r0",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1424482,
+        "encoded": 707733
+      },
+      "coldCount": 14,
+      "extra": [
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine-portrait.webp",
+          "raw": 88000,
+          "encoded": 88000
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 49,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2039882,
+        "encoded": 1047052
+      },
+      "throughIdleCount": 53,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "baseline",
+      "variant": "veteran",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1535626,
+        "encoded": 812761
+      },
+      "coldCount": 17,
+      "extra": [
+        {
+          "file": "art/summit/cave.webp",
+          "raw": 24820,
+          "encoded": 24820
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/crane.webp",
+          "raw": 61916,
+          "encoded": 61916
+        },
+        {
+          "file": "art/summit/gear.webp",
+          "raw": 22448,
+          "encoded": 22448
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "art/summit/tide.webp",
+          "raw": 133680,
+          "encoded": 133680
+        },
+        {
+          "file": "assets/RetreatActions-h1KhFTdT.js",
+          "raw": 9814,
+          "encoded": 3698
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 59,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2636624,
+        "encoded": 1514430
+      },
+      "throughIdleCount": 63,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "baseline",
+      "variant": "fresh",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1576439,
+        "encoded": 830332
+      },
+      "coldCount": 20,
+      "extra": [
+        {
+          "file": "art/portraits/keeper.webp",
+          "raw": 39492,
+          "encoded": 39492
+        },
+        {
+          "file": "art/scene-sanctuary.webp",
+          "raw": 66372,
+          "encoded": 66372
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine-portrait.webp",
+          "raw": 88000,
+          "encoded": 88000
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "assets/InkAvgTheatre-Bj7cs4VP.css",
+          "raw": 20641,
+          "encoded": 5575
+        },
+        {
+          "file": "assets/InkAvgTheatre-BOVkfrYG.js",
+          "raw": 22149,
+          "encoded": 8987
+        },
+        {
+          "file": "assets/livesPrologue-CwIDIgvP.js",
+          "raw": 663,
+          "encoded": 663
+        },
+        {
+          "file": "assets/OpeningPrologue-CWHgT6kE.js",
+          "raw": 2640,
+          "encoded": 1510
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 52,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2127745,
+        "encoded": 1148851
+      },
+      "throughIdleCount": 55,
+      "loadedModulesThroughIdle": [],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "r0",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1516580,
+        "encoded": 799818
+      },
+      "coldCount": 14,
+      "extra": [
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine.webp",
+          "raw": 180754,
+          "encoded": 180754
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 53,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2138233,
+        "encoded": 1142592
+      },
+      "throughIdleCount": 57,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "veteran",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1534970,
+        "encoded": 812095
+      },
+      "coldCount": 17,
+      "extra": [
+        {
+          "file": "art/summit/cave.webp",
+          "raw": 24820,
+          "encoded": 24820
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/crane.webp",
+          "raw": 61916,
+          "encoded": 61916
+        },
+        {
+          "file": "art/summit/gear.webp",
+          "raw": 22448,
+          "encoded": 22448
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "art/summit/tide.webp",
+          "raw": 133680,
+          "encoded": 133680
+        },
+        {
+          "file": "assets/RetreatActions-CuNrALXE.js",
+          "raw": 9814,
+          "encoded": 3701
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 63,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2642221,
+        "encoded": 1517219
+      },
+      "throughIdleCount": 67,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "fresh",
+      "screen": "1280×800",
+      "bytes": {
+        "raw": 1668578,
+        "encoded": 922442
+      },
+      "coldCount": 20,
+      "extra": [
+        {
+          "file": "art/portraits/keeper.webp",
+          "raw": 39492,
+          "encoded": 39492
+        },
+        {
+          "file": "art/scene-sanctuary.webp",
+          "raw": 66372,
+          "encoded": 66372
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine.webp",
+          "raw": 180754,
+          "encoded": 180754
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "assets/InkAvgTheatre-BfzXb-bA.js",
+          "raw": 22190,
+          "encoded": 9012
+        },
+        {
+          "file": "assets/InkAvgTheatre-Bj7cs4VP.css",
+          "raw": 20641,
+          "encoded": 5575
+        },
+        {
+          "file": "assets/livesPrologue-CQB5fLhD.js",
+          "raw": 663,
+          "encoded": 663
+        },
+        {
+          "file": "assets/OpeningPrologue-COjiJ3HB.js",
+          "raw": 2640,
+          "encoded": 1510
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 56,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2226096,
+        "encoded": 1244391
+      },
+      "throughIdleCount": 59,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "r0",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1423826,
+        "encoded": 707064
+      },
+      "coldCount": 14,
+      "extra": [
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine-portrait.webp",
+          "raw": 88000,
+          "encoded": 88000
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 53,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2045479,
+        "encoded": 1049838
+      },
+      "throughIdleCount": 57,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "veteran",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1534970,
+        "encoded": 812095
+      },
+      "coldCount": 17,
+      "extra": [
+        {
+          "file": "art/summit/cave.webp",
+          "raw": 24820,
+          "encoded": 24820
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/crane.webp",
+          "raw": 61916,
+          "encoded": 61916
+        },
+        {
+          "file": "art/summit/gear.webp",
+          "raw": 22448,
+          "encoded": 22448
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "art/summit/tide.webp",
+          "raw": 133680,
+          "encoded": 133680
+        },
+        {
+          "file": "assets/RetreatActions-CuNrALXE.js",
+          "raw": 9814,
+          "encoded": 3701
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 63,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2642221,
+        "encoded": 1517219
+      },
+      "throughIdleCount": 67,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    },
+    {
+      "label": "candidate",
+      "variant": "fresh",
+      "screen": "390×844 touch",
+      "bytes": {
+        "raw": 1575824,
+        "encoded": 829688
+      },
+      "coldCount": 20,
+      "extra": [
+        {
+          "file": "art/portraits/keeper.webp",
+          "raw": 39492,
+          "encoded": 39492
+        },
+        {
+          "file": "art/scene-sanctuary.webp",
+          "raw": 66372,
+          "encoded": 66372
+        },
+        {
+          "file": "art/summit/cloud.webp",
+          "raw": 37850,
+          "encoded": 37850
+        },
+        {
+          "file": "art/summit/combat.webp",
+          "raw": 18828,
+          "encoded": 18828
+        },
+        {
+          "file": "art/summit/linen.webp",
+          "raw": 53534,
+          "encoded": 53534
+        },
+        {
+          "file": "art/summit/meridian.webp",
+          "raw": 14872,
+          "encoded": 14872
+        },
+        {
+          "file": "art/summit/pine-portrait.webp",
+          "raw": 88000,
+          "encoded": 88000
+        },
+        {
+          "file": "art/summit/stone.webp",
+          "raw": 112418,
+          "encoded": 112418
+        },
+        {
+          "file": "assets/InkAvgTheatre-BfzXb-bA.js",
+          "raw": 22190,
+          "encoded": 9012
+        },
+        {
+          "file": "assets/InkAvgTheatre-Bj7cs4VP.css",
+          "raw": 20641,
+          "encoded": 5575
+        },
+        {
+          "file": "assets/livesPrologue-CQB5fLhD.js",
+          "raw": 663,
+          "encoded": 663
+        },
+        {
+          "file": "assets/OpeningPrologue-COjiJ3HB.js",
+          "raw": 2640,
+          "encoded": 1510
+        },
+        {
+          "file": "favicon.svg",
+          "raw": 418,
+          "encoded": 418
+        }
+      ],
+      "idleCombatAndBook": true,
+      "requestsThroughIdle": 56,
+      "artOrDramaThroughIdle": [],
+      "throughIdleBytes": {
+        "raw": 2133342,
+        "encoded": 1151637
+      },
+      "throughIdleCount": 59,
+      "loadedModulesThroughIdle": [
+        "assets/world-rules-CcLD2jxX.js",
+        "assets/TiandaoTheatre-DPxy5oLL.js",
+        "assets/inscriptions-BJZcYIAp.js",
+        "assets/ledger-DsnpTYWh.js"
+      ],
+      "errors": []
+    }
+  ],
+  "failure": [],
+  "chromium": "159.0.8154.108",
+  "baseline": {
+    "sha256": "4a05d9027e3a67cbc4a6d8a783aed390dead8e0c60dfaf517d361955a9dc5f51",
+    "outputsMatched": 131,
+    "largestJs": {
+      "file": "assets/world-rules-1exb-gN5.js",
+      "raw": 373878
+    },
+    "staticFiles": [
+      {
+        "file": "assets/index-ByqHMtTp.js",
+        "raw": 3231,
+        "encoded": 1710
+      },
+      {
+        "file": "assets/mount-BSQRzDj7.js",
+        "raw": 144361,
+        "encoded": 50081
+      },
+      {
+        "file": "assets/mount-CchkCdIo.css",
+        "raw": 109701,
+        "encoded": 31009
+      },
+      {
+        "file": "assets/react-vendor-DaB11fZ4.js",
+        "raw": 226556,
+        "encoded": 70498
+      },
+      {
+        "file": "assets/world-data-CqbfH0Md.js",
+        "raw": 235195,
+        "encoded": 86047
+      },
+      {
+        "file": "assets/world-rules-1exb-gN5.js",
+        "raw": 373878,
+        "encoded": 140073
+      },
+      {
+        "file": "index.html",
+        "raw": 5640,
+        "encoded": 2395
+      }
+    ],
+    "staticBytes": {
+      "raw": 1098562,
+      "encoded": 381813
+    },
+    "modules": [],
+    "portraits": [
+      "asheng.webp",
+      "ferryman-guest.webp",
+      "keeper.webp",
+      "lantern-keeper.webp",
+      "liu-tingchao.webp",
+      "lu-qinghe.webp",
+      "lu-qingsong.webp",
+      "qingxuan.webp",
+      "traveler.webp",
+      "xiaoman.webp",
+      "yunxiu.webp",
+      "zhiyao.webp"
+    ],
+    "plates": {}
+  },
+  "candidate": {
+    "sha256": "95fe0d5af6c54a991cea1cd9b077b4da90d7036e1cc89e5220dbaf1cb8d3169d",
+    "outputsMatched": 144,
+    "largestJs": {
+      "file": "assets/world-rules-CcLD2jxX.js",
+      "raw": 372927
+    },
+    "staticFiles": [
+      {
+        "file": "assets/index-X5s8TKyo.js",
+        "raw": 3231,
+        "encoded": 1709
+      },
+      {
+        "file": "assets/mount-CchkCdIo.css",
+        "raw": 109701,
+        "encoded": 31009
+      },
+      {
+        "file": "assets/mount-Dw2AE2-z.js",
+        "raw": 144531,
+        "encoded": 50191
+      },
+      {
+        "file": "assets/react-vendor-DaB11fZ4.js",
+        "raw": 226556,
+        "encoded": 70498
+      },
+      {
+        "file": "assets/world-data-CqbfH0Md.js",
+        "raw": 235195,
+        "encoded": 86047
+      },
+      {
+        "file": "assets/world-rules-CcLD2jxX.js",
+        "raw": 372927,
+        "encoded": 139242
+      },
+      {
+        "file": "index.html",
+        "raw": 5765,
+        "encoded": 2448
+      }
+    ],
+    "staticBytes": {
+      "raw": 1097906,
+      "encoded": 381144
+    },
+    "modules": [
+      {
+        "file": "assets/world-rules-CcLD2jxX.js",
+        "eager": true,
+        "names": [
+          "src/engine/exploration/paper.ts",
+          "src/engine/exploration/pool.ts"
+        ]
+      },
+      {
+        "file": "assets/TiandaoTheatre-DPxy5oLL.js",
+        "eager": false,
+        "names": [
+          "src/engine/exploration/chronicle.ts"
+        ]
+      },
+      {
+        "file": "assets/inscriptions-BJZcYIAp.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/inscriptions.ts"
+        ]
+      },
+      {
+        "file": "assets/ledger-DsnpTYWh.js",
+        "eager": false,
+        "names": [
+          "src/engine/exploration/ledger.ts",
+          "src/engine/exploration/model.ts"
+        ]
+      },
+      {
+        "file": "assets/ExplorationSign-0oNCow_v.js",
+        "eager": false,
+        "names": [
+          "src/components/panels/tower/exploration/ExplorationSign.tsx"
+        ]
+      },
+      {
+        "file": "assets/index-CwnNm37G.js",
+        "eager": false,
+        "names": [
+          "src/engine/exploration/index.ts",
+          "src/engine/exploration/witness.ts"
+        ]
+      },
+      {
+        "file": "assets/InkScrolls-B4B9RNCa.js",
+        "eager": false,
+        "names": [
+          "src/components/panels/tower/exploration/InkScrolls.tsx",
+          "src/components/panels/tower/exploration/Journal.tsx",
+          "src/components/panels/tower/exploration/Painting.tsx",
+          "src/data/exploration/index.ts",
+          "src/data/exploration/scrolls.ts"
+        ]
+      },
+      {
+        "file": "assets/Encounter-BlhZ2Pmd.js",
+        "eager": false,
+        "names": [
+          "src/components/panels/tower/exploration/Encounter.tsx"
+        ]
+      },
+      {
+        "file": "assets/pool-C28CQ66J.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/pool.ts"
+        ]
+      },
+      {
+        "file": "assets/score-CL9b8e8G.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/score.ts"
+        ]
+      },
+      {
+        "file": "assets/tomb-Bh31GFxM.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/tomb.ts"
+        ]
+      },
+      {
+        "file": "assets/kiln-CLOgJrl9.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/kiln.ts"
+        ]
+      },
+      {
+        "file": "assets/ferry-DNTRyECZ.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/ferry.ts"
+        ]
+      },
+      {
+        "file": "assets/star-B3S2mfll.js",
+        "eager": false,
+        "names": [
+          "src/data/exploration/star.ts"
+        ]
+      }
+    ],
+    "portraits": [
+      "asheng.webp",
+      "ferryman-guest.webp",
+      "keeper.webp",
+      "lantern-keeper.webp",
+      "liu-tingchao.webp",
+      "lu-qinghe.webp",
+      "lu-qingsong.webp",
+      "qingxuan.webp",
+      "traveler.webp",
+      "xiaoman.webp",
+      "yunxiu.webp",
+      "zhiyao.webp"
+    ],
+    "plates": {
+      "art/exploration/ferry-p.webp": 106198,
+      "art/exploration/ferry.webp": 90672,
+      "art/exploration/kiln-p.webp": 111048,
+      "art/exploration/kiln.webp": 112670,
+      "art/exploration/pool-p.webp": 115416,
+      "art/exploration/pool.webp": 114740,
+      "art/exploration/star-p.webp": 107794,
+      "art/exploration/star.webp": 113914,
+      "art/exploration/tomb-p.webp": 117124,
+      "art/exploration/tomb.webp": 111824
+    }
+  }
+}

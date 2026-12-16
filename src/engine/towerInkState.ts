@@ -1,5 +1,7 @@
 import type { GameState } from '../types/game';
-import { validPoolHistory } from './towerClues';
+import { validPoolHistory } from './exploration/pool';
+import type { Scrolls } from './exploration/model';
+import { intact } from './exploration/paper';
 
 export interface TowerPlan {
   form: 'sword' | 'blade' | 'thunder' | 'gu' | 'star';
@@ -20,6 +22,7 @@ export interface TowerInk extends TowerPlan {
   suppressionSeconds: number;
   suppressionCarry: Record<number, number>;
   discoveries: string[];
+  scrolls?: Scrolls;
   bouts: number;
   /** A no-medicine auto victory under this precise equipment and form. */
   proofs: Record<number, string>;
@@ -30,6 +33,7 @@ export function initialTowerInk(previous?: TowerInk): TowerInk {
     form: previous?.form ?? 'sword', stance: previous?.stance ?? 'A', auto: previous?.auto ?? true,
     seen: previous?.seen.slice() ?? [], conquered: previous?.conquered.slice() ?? [],
     discoveries: previous?.discoveries.slice() ?? [], proofs: { ...previous?.proofs },
+    ...(previous?.scrolls && { scrolls: structuredClone(previous.scrolls) }),
     started: previous?.started ?? false, bouts: previous?.bouts ?? 0, trusted: null, requested: null,
     momentum: 0, suppression: null, suppressionSeconds: 0, suppressionCarry: {},
   };
@@ -54,7 +58,7 @@ export function readSavedTower(value: TowerInk | undefined, best: number): Tower
       !Number.isSafeInteger(value.bouts) || value.bouts < 0 || !Number.isFinite(value.momentum) ||
       value.momentum < 0 || value.momentum > MOMENTUM_CAP || !setOf(value.seen, isFloor) ||
       !setOf(value.conquered, (wave) => value.seen.includes(wave)) ||
-      !validPoolHistory(value.discoveries)) return null;
+      !validPoolHistory(value.discoveries) || !intact(value.scrolls)) return null;
   if ((value.requested !== null && (value.requested !== best + 1 || !value.seen.includes(value.requested))) ||
       (value.trusted !== null && value.trusted !== value.requested)) return null;
   if ((value.suppression !== null && !validTarget(value.suppression, best)) ||

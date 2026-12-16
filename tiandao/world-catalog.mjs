@@ -6,6 +6,9 @@ import { parseArgs } from 'node:util';
 import { EXPRESSIONS, MOODS, PORTRAITS } from '../src/engine/chronicle/tiandaoSchema.ts';
 import { EXPRESSION_NAMES, PORTRAIT_NAMES, PORTRAIT_TITLES, SCENE_NAMES } from '../src/engine/chronicle/tiandaoBeats.ts';
 
+import { scrolls } from '../src/data/exploration/scrolls.ts';
+import { inscription } from '../src/data/exploration/inscriptions.ts';
+
 const src = new URL('../src/', import.meta.url);
 const data = new URL('data/', src);
 
@@ -87,6 +90,15 @@ async function catalog() {
     schools: section('名门', 'data/schools.ts#SCHOOL_LIST',
       d.SCHOOL_LIST.map(([id, s]) => ({ id, name: s.name, minRealm: d.schoolMinRealm(s) }))),
     towerDomains: section('锁妖塔 · 千层实景', 'engine/towerFusion.ts#atlas', tower),
+    explorationScrolls: section('探幽 · 画中地与题壁旧谣', 'data/exploration/scrolls.ts#scrolls',
+      Object.entries(scrolls).map(([id, { name, floor, king, echoKing, verse, spots }]) => ({
+        id, name, floor, king, echoKing, verse, sights: spots.map(s => s.name),
+      }))),
+    explorationTokens: section('奇遇因果录 · 信物随所选，仅作故事线索', 'data/exploration/inscriptions.ts#inscription',
+      Object.keys(scrolls).flatMap(id => ['core', 'deep'].flatMap(act => [0, 1].map(choice => {
+        const { title, token, label } = inscription(id, act, choice);
+        return { id: [id, act, choice].join('-'), name: token, scroll: scrolls[id].name, act, title, label };
+      })))),
     towerBiomes: section('塔域底景 · 非千层分界', 'data/towerBestiary.ts#TOWER_BIOMES', names(d.TOWER_BIOMES)),
     arenaMasters: section('论道名家', 'data/arena.ts#ARENA_MASTERS',
       d.ARENA_MASTERS.map(({ id, name, title }) => ({ id, name, title }))),
@@ -124,6 +136,10 @@ function describe(key, item, items) {
     case 'portraits': return item.title + ' · ' + item.bytes + ' 字节';
     case 'arenaMasters': return item.title;
     case 'towerDomains': return item.start + '–' + item.end + ' 层 · 域王 ' + item.king + ' · ' + item.creatures.join('、');
+    case 'explorationScrolls': return item.floor + ' 层 · ' + item.king + (item.id === 'star' ? '，或化神' : '') +
+      '；' + item.sights.join('、') + '；题壁 · ' + item.echoKing + '「' + item.verse + '」';
+    case 'explorationTokens': return item.scroll + (item.act === 'deep' ? ' · 再悟' : ' · 奇遇') +
+      ' · ' + item.label + '（' + item.title + '）';
     case 'ghostLots': return '真、伪、残、奇：' + ['true', 'fake', 'flawed', 'legend'].map(k => item.reading[k]).join('、') +
       '；暗拍：' + [item.auction.true, item.auction.legend].join('、');
     case 'ghostSellers': return item.hello;

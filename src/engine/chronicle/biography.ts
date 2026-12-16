@@ -1,3 +1,4 @@
+import { explorationEntries } from '../exploration/chronicle';
 import { lifeLabel, yearLabel, numeral } from './chronology';
 import { HERB_MAP } from '../../data/herbs';
 import { RECIPE_NOTES } from '../../data/pills';
@@ -256,6 +257,16 @@ export function openBook(s: GameState) {
   }));
   const book = writeBook({ ...lives, echoes, old: s.reincarnationChronicle,
     stories: tiandaoEntries(s), contacts: tiandaoFriends(s) });
+  // These lines belong to the life of the decision, not the current reader.
+  const encounters = explorationEntries(s);
+  for (const { life, year, title, text, token, label, act } of encounters) {
+    book.lands.unshift({ life, year, title, subtitle: act === 'deep' ? '探幽 · 再悟' : '探幽 · 奇遇', text });
+    book.objects.push({ life, year, title: token, subtitle: '探幽 · 信物', text: label + '。' + text });
+  }
+  if (encounters.length) {
+    book.lands.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
+    book.objects.sort((a, b) => b.life - a.life);
+  }
   const note = firstLine(s.lives?.prologue);
   const first = book.pages.find(leaf => leaf.life === 1);
   if (note && first) {

@@ -1,4 +1,4 @@
-import { memo, useEffect, useId, useState } from 'react';
+import { type ReactNode, memo, useEffect, useId, useState } from 'react';
 import type { TiandaoBeat, TiandaoMood } from '../../engine/chronicle/tiandaoSchema';
 import { castAt, mirrorInk, portraitFile } from './InkAvgBlocking';
 import { Brazier } from './TiandaoVignette';
@@ -106,13 +106,14 @@ function Player({ actor }: { actor: ReturnType<typeof castAt>[number] }) {
   </div>;
 }
 
-export const InkAvgScene = memo(function InkAvgScene({ beats, index, mood, setting }: {
-  beats: readonly TiandaoBeat[]; index: number; mood: TiandaoMood; setting?: 'gate' | 'mountain';
+export const InkAvgScene = memo(function InkAvgScene({ beats, index, mood, setting, landscapeArt }: {
+  beats: readonly TiandaoBeat[]; index: number; mood: TiandaoMood; setting?: 'gate' | 'mountain'; landscapeArt?: ReactNode;
 }) {
   const cast = castAt(beats, index);
   const count = cast.filter(x => x.visible).length;
   const prop = setting ?? mood;
   const sky = landscape[prop];
+  const river = !landscapeArt && (prop === 'rain' || prop === 'mist');
   // Warm just the next actor, within a scene already opened by the reader.
   // Portrait ids do not travel through CSS, HTML or a remote asset resolver.
   const upcoming = beats.slice(index + 1).find(b => b.portrait && !cast.some(a => a.id === b.portrait));
@@ -126,11 +127,11 @@ export const InkAvgScene = memo(function InkAvgScene({ beats, index, mood, setti
   }, [next]);
   return <>
     <div className="ink-avg-land" aria-hidden="true" data-cast={count}
-      data-bank={prop === 'rain' || prop === 'mist' ? 'river' : undefined}>
-      <div className="ink-avg-wall" style={{ backgroundImage: 'url("' + import.meta.env.BASE_URL + 'art/' + sky + '.webp")' }} />
+      data-bank={river ? 'river' : undefined}>
+      {landscapeArt ?? <div className="ink-avg-wall" style={{ backgroundImage: 'url("' + import.meta.env.BASE_URL + 'art/' + sky + '.webp")' }} />}
       <div className="ink-avg-haze" />
-      {(prop === 'rain' || prop === 'mist') && <><River /><Ferry /></>}
-      {prop === 'incense' && <svg className="ink-avg-smelter" viewBox="24 0 280 148" fill="none"><Brazier /></svg>}
+      {river && <><River /><Ferry /></>}
+      {!landscapeArt && prop === 'incense' && <svg className="ink-avg-smelter" viewBox="24 0 280 148" fill="none"><Brazier /></svg>}
       <Weather mood={mood} />
       {prop === 'gate' && <div className="ink-avg-table"><FirstLeaf /></div>}
     </div>

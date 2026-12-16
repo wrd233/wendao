@@ -14,6 +14,8 @@ export interface InkAvgProps {
   subtitle?: string;
   mood?: TiandaoMood;
   setting?: 'gate' | 'mountain';
+  /** A landscape already opened in the game, never supplied by an imported script. */
+  landscapeArt?: ReactNode;
   memory?: 'aged' | 'absent';
   volumeId?: string;
   beats: readonly TiandaoBeat[];
@@ -97,7 +99,7 @@ const names: Record<TiandaoMood, string> = {
 /** Key the theatre by scene. It owns only the reading position: the caller
  * owns every decision, including whether an inscription may be written. */
 export function InkAvgTheatre({
-  title, subtitle, mood = 'mist', setting, memory, volumeId, beats, choices, result,
+  title, subtitle, mood = 'mist', setting, landscapeArt, memory, volumeId, beats, choices, result,
   choiceLabel, closeLabel = '收卷', warning, onClose, onSkip, autoStart = false, skipLabel,
   fading = false,
 }: InkAvgProps) {
@@ -207,7 +209,7 @@ export function InkAvgTheatre({
     onKeyDown={key} onClick={event => event.stopPropagation()}
     onCancel={event => { event.preventDefault(); event.stopPropagation(); back(); }}>
     <div className="ink-avg-desk" ref={desk} tabIndex={-1} inert={history || fading}>
-      <InkAvgScene beats={beats} index={index} mood={mood} setting={setting} />
+      <InkAvgScene beats={beats} index={index} mood={mood} setting={setting} landscapeArt={landscapeArt} />
       <header className="ink-avg-head">
         <div className="ink-avg-title">
           {subtitle && <small>{subtitle}</small>}
