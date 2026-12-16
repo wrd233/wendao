@@ -1,20 +1,43 @@
 import { SwordChoice } from './useSwordPress';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { CARDS } from '../../data/swordDeck/cards';
+import { keywordsIn } from '../../data/swordDeck/keywords';
+import { plainText } from '../../data/swordDeck/plainText';
 import { RELICS } from '../../data/swordDeck/relics';
 import { CAMP_CHOICES } from '../../data/swordDeck/routes';
 import { campScene, examinerScene } from '../../data/swordDeck/stories';
 import { campTomb, diagnose, rewardHeal, tombChoices, type Card, type TombRun } from '../../engine/swordDeck';
 import { InkAvgTheatre } from '../chronicle/InkAvgTheatre';
+import { KeywordText, KeywordTip } from './KeywordTip';
 import type { JourneyStep } from './journey';
 
 export const numeral = (n: number) => ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十',
   '十一', '十二', '十三', '十四', '十五'][n] ?? String(n);
 const names = { battle: '剑影', elite: '强敌', boss: '守关', camp: '营火', relic: '古器' };
+function slipName(card: Card) {
+  const art = CARDS[card.id];
+  const prefix = card.seedEmber ? '引雷 · ' : art.signature ? '名器 · ' : art.kind === 'power' ? '心法 · ' : '';
+  const warmth = card.id === 'ember' && card.warmth ? ' · 已温养' + card.warmth + '次' : '';
+  return prefix + art.name + (card.upgraded ? ' · 已强化' : '') + warmth;
+}
+
 export function Slips({ cards }: { cards: Card[] }) {
-  return <div className="sd-slip-list">{cards.map(c =>
-    <span key={c.uid} data-tier={CARDS[c.id].tier}>
-      {c.seedEmber && c.id === 'ember' ? '引雷 · ' : CARDS[c.id].signature ? '铭 · ' : CARDS[c.id].kind === 'power' && '心 · '}{CARDS[c.id].name}{c.upgraded ? ' · 精' : ''}{c.id === 'ember' && c.warmth > 0 ? ' · ' + c.warmth : ''}</span>)}</div>;
+  return <div className="sd-slip-list">{cards.map(card => {
+    const art = CARDS[card.id];
+    return <KeywordTip key={card.uid} term={art.name} tier={art.tier} className="sd-pocket"
+      description={(art.cost ? '原需' + art.cost + '剑气，' : '原本不耗剑气，') + art.description + '。'}>
+      {slipName(card)}
+    </KeywordTip>;
+  })}</div>;
+}
+
+// Reward buttons take the card immediately. A separate row lets the player
+// read an unfamiliar term before choosing, without taking a card by accident.
+function DraftHints({ lines }: { lines: string[] }) {
+  const terms = keywordsIn(lines.join('。'));
+  return terms.length ? <div className="sd-draft-hints" role="group" aria-label="招式释义">
+    <small>点词看解</small>{terms.map(term => <KeywordTip key={term} term={term} />)}
+  </div> : null;
 }
 
 export function TombMap({ run, act }: { run: TombRun; act: (step: JourneyStep) => void }) {
@@ -26,15 +49,15 @@ export function TombMap({ run, act }: { run: TombRun; act: (step: JourneyStep) =
   const actNo = Math.floor(run.floor / 5);
   return <div className="sd-map">
     <div className="sd-map-tale" data-local-scroll>
-      <span className="sd-kicker">{run.depth === 6 ? '沉潭试炼' : '第' + numeral(actNo + 1) + '幕 · ' + ['寻溪', '渡江', '归岸'][actNo]}</span>
+      <span className="sd-kicker">{run.depth === 6 ? '浅潭试剑 · 6 关' : '深冢远征 · 第' + numeral(actNo + 1) + '幕 · ' + ['寻溪', '渡江', '归岸'][actNo]}</span>
       <h2>第{numeral(run.floor + 1)}关 · {options[0]?.name.split('·')[0]}</h2>
-      <p>气血 {run.hp} / {run.maxHp}　剑匣 {run.deck.length} 简</p>
-      <p>{(run.path.at(-1) ?? -1) < 0 ? '任选一径入潭。' : '循金线择路。'}遇火先歇，再战守剑人。</p>
+      <p>气血 {run.hp} / {run.maxHp}　牌库 {run.deck.length} 张</p>
+      <p>{(run.path.at(-1) ?? -1) < 0 ? '选一条亮起的路。' : '沿金线选下一关。'}营火可先歇脚，再迎战。</p>
       <details>
-        <summary>看剑匣与古器</summary>
+        <summary>看牌库与古器 · 点牌名读效果</summary>
         <Slips cards={run.deck} />
-        {run.options.powers?.map(id => <p key={id}>心印 · {CARDS[id].name}，{CARDS[id].description}</p>)}
-        {run.relics.map(id => <p key={id}>{RELICS[id].tier} · {RELICS[id].name}，{RELICS[id].description}</p>)}
+        {run.options.powers?.map(id => <p key={id}>套装印 · {CARDS[id].name}，<KeywordText text={CARDS[id].description} /></p>)}
+        {run.relics.map(id => <p key={id}>{RELICS[id].tier} · {RELICS[id].name}，<KeywordText text={RELICS[id].description} /></p>)}
       </details>
     </div>
     <div className="sd-roll" data-local-scroll tabIndex={0} aria-label="古剑冢山路">
@@ -73,30 +96,31 @@ export function Draft({ run, act }: { run: TombRun; act: (step: JourneyStep) => 
   if (relicIndex === undefined) return <section className="sd-leaf sd-loot">
     <span className="sd-kicker">守关人 · 镇冢奇器</span>
     <h2>有所取，必有所舍</h2>
-    <p>只携一件过此关。看过剑简，仍可回头重选。</p>
+    <p>最多带一件。选好奇器再看牌，还能回来重选。</p>
     <div className="sd-picks">
       {run.relicChoices.map((id, i) => <SwordChoice type="button" key={id} onClick={() => setRelic(i)}
         data-tier="秘" data-sword-relic-choice={i}>
-        <b>{RELICS[id].name}</b><small>镇冢 · 双刃</small>
+        <b>{RELICS[id].name}</b><small>有得有失</small>
         <span>{RELICS[id].description}</span>
       </SwordChoice>)}
     </div>
-    <SwordChoice type="button" className="sd-quiet" data-sword-relic-choice="-1" onClick={() => setRelic(-1)}>只取剑简</SwordChoice>
+    <DraftHints lines={run.relicChoices.map(id => RELICS[id].description)} />
+    <SwordChoice type="button" className="sd-quiet" data-sword-relic-choice="-1" onClick={() => setRelic(-1)}>不拿奇器，去选牌</SwordChoice>
   </section>;
   const take = rewardHeal(run, 0, relicIndex);
   const rest = rewardHeal(run, -1, relicIndex);
   const acquired = run.relics.filter(id => !run.battle?.relics.includes(id));
   const submit = (index: number) => act({ type: 'reward', index, relicIndex });
   return <section className="sd-leaf sd-loot">
-    <span className="sd-kicker">第{numeral(run.floor)}关已过 · 气血 {run.hp}</span>
-    <h2>留一式在匣中</h2>
-    {run.battle && <p>{diagnose(run.battle)[0]}</p>}
+    <span className="sd-kicker">第{numeral(run.floor)}关已过 · 气血 {run.hp} / {run.maxHp}</span>
+    <h2>选一张牌带走</h2>
+    {run.battle && <p><KeywordText text={diagnose(run.battle)[0]} /></p>}
     {acquired.map(id => <p className="sd-earned" data-sword-earned={id} key={id}>
-      <strong>得古器 · {RELICS[id].name}</strong>　{RELICS[id].description}
+      <strong>得古器 · {RELICS[id].name}</strong>　<KeywordText text={RELICS[id].description} />
     </p>)}
     {run.relicChoices.length > 0 && <SwordChoice className="sd-rethink" data-sword="rethink" onClick={() => setRelic(undefined)}>
       {relicIndex < 0 ? '未取奇器' : '携' + RELICS[run.relicChoices[relicIndex]].name} · 重选</SwordChoice>}
-    {(take > 0 || rest > 0) && <p className="sd-recover">取一简，回 {take} 气血。空手歇息，回 {rest} 气血。</p>}
+    {(take > 0 || rest > 0) && <p className="sd-recover">拿牌回 {take} 气血，不拿牌回 {rest} 气血。</p>}
     <div className="sd-picks">
       {run.rewards.map((id, index) => {
         const c = CARDS[id];
@@ -104,14 +128,18 @@ export function Draft({ run, act }: { run: TombRun; act: (step: JourneyStep) => 
         return <SwordChoice key={index} data-sword-reward={index} data-card-id={id} data-kind={c.kind}
           data-tier={c.tier} onClick={() => submit(index)}>
           <b><i>{c.tier}</i>{c.name}</b>
-          <small>{[c.cost + '气', c.poise && '削定' + c.poise, c.damage && '伤' + c.damage,
-            c.block && '护' + c.block].filter(Boolean).join('　')}</small>
-          <span>{c.kind === 'power' && <em>心法 · </em>}{c.description}</span>
-          {c.path && <span className="sd-path">{c.path}{allied ? ' · 匣中同脉 ' + allied + ' 简' : ' · 初得此脉'}</span>}
+          <small>{[c.cost ? c.cost + '剑气' : '不耗气', c.damage && c.damage + '伤', c.poise && '削定' + c.poise,
+            c.block && '护盾' + c.block].filter(Boolean).join(' · ')}</small>
+          <span>{c.kind === 'power' && <em>心法 · </em>}{plainText(c.description)}</span>
+          {c.path && <span className="sd-path">{c.path}{allied ? ' · 已有同流派 ' + allied + ' 张' : ' · 新流派'}</span>}
         </SwordChoice>;
       })}
     </div>
-    <SwordChoice className="sd-quiet" data-sword-reward="-1" onClick={() => submit(-1)}>{rest ? '不取，回 ' + rest + ' 气血' : '不取，轻装前行'}</SwordChoice>
+    <DraftHints lines={run.rewards.map(id => {
+      const art = CARDS[id];
+      return [art.kind === 'power' && '心法', art.description, art.path].filter(Boolean).join('。');
+    })} />
+    <SwordChoice className="sd-quiet" data-sword-reward="-1" onClick={() => submit(-1)}>{rest ? '不拿牌，回 ' + rest + ' 气血' : '不拿牌，轻装前行'}</SwordChoice>
   </section>;
 }
 
@@ -137,21 +165,20 @@ export function Camp({ run, act, exit }: CampProps) {
       {targets(pick) && <div className="sd-slip-list sd-select" data-local-scroll role="group" aria-label="选择剑招">
         {valid(pick).map(c => <SwordChoice key={c.uid} data-sword-slip={c.uid} aria-pressed={uid === c.uid}
           data-tier={CARDS[c.id].tier} onClick={() => setUid(c.uid)}>
-            {c.seedEmber && c.id === 'ember' && '引雷 · '}{CARDS[c.id].name}{c.upgraded && ' · 精'}
-            {c.id === 'ember' && ' · ' + c.warmth}
+            {slipName(c)}
           </SwordChoice>)}
       </div>}
-      {next && <p>{CARDS[next.id].name} · {CARDS[next.id].description}</p>}
-      {event.kind === 'learn' && event.gift && <p className="sd-earned">{CARDS[event.gift].name} · {CARDS[event.gift].description}</p>}
-      {event.kind === 'warm' && projected.seedTempered > run.seedTempered && <p className="sd-earned">引雷之烬将尽，得百炼破劫斩。</p>}
+      {next && <p>{CARDS[next.id].name} · <KeywordText text={CARDS[next.id].description} /></p>}
+      {event.kind === 'learn' && event.gift && <p className="sd-earned">{CARDS[event.gift].name} · <KeywordText text={CARDS[event.gift].description} /></p>}
+      {event.kind === 'warm' && projected.tempered > run.tempered && <p className="sd-earned">温养后得到「百炼破劫斩」，出招不耗剑气。</p>}
       {event.kind === 'heal' && <p>歇过一刻，气血 {run.hp} → {projected.hp}</p>}
       {event.kind === 'relic' && projected.relics.filter(r => !run.relics.includes(r)).map(r =>
-        <p key={r}>{RELICS[r].name} · {RELICS[r].description}</p>)}
+        <p key={r}>{RELICS[r].name} · <KeywordText text={RELICS[r].description} /></p>)}
       <p className="sd-verse">{event.after}</p>
       <div className="sd-actions">
         <SwordChoice className="sd-quiet" onClick={() => { setPick(undefined); setUid(undefined); }}>再想一想</SwordChoice>
         <SwordChoice className="sd-call" data-sword="continue" disabled={projected === run}
-          onClick={() => act({ type: 'camp', index: pick, uid })}>应下 · 赴战</SwordChoice>
+          onClick={() => act({ type: 'camp', index: pick, uid })}>确认，迎战</SwordChoice>
       </div>
     </section>;
   }
@@ -159,7 +186,7 @@ export function Camp({ run, act, exit }: CampProps) {
     choices={choices.map((c, i) => {
       const allowed = targets(i) ? valid(i).length > 0 : campTomb(run, c.kind) !== run;
       return <SwordChoice key={c.kind} disabled={!allowed} data-sword-choice={i} onClick={() => choose(i)}>
-        <b>{c.name}</b><span>{c.description}</span>{!allowed && <small>{c.kind === 'warm' ? '匣中未有余烬' : '此刻不宜'}</small>}
+        <b>{c.name}</b><span>{c.description}</span>{!allowed && <small>{c.kind === 'warm' ? '牌库里还没有余烬' : '此刻不宜'}</small>}
       </SwordChoice>;
     })} />;
 }
@@ -170,7 +197,7 @@ export function Hanshan({ rank, comment, proceed, exit }: {
   const won = !!comment;
   return <InkAvgTheatre {...examinerScene(rank, won ? 'after' : 'before', comment)} closeLabel={won ? '看剑评' : '暂离'}
     onClose={won ? proceed : exit} choices={<SwordChoice data-sword={won ? 'review' : 'accept'} onClick={proceed}>
-      <b>{won ? '听罢剑评' : '拱手 · 递剑'}</b>
+      <b>{won ? '听罢剑评' : '拱手 · 开战'}</b>
       <span>{won ? '回看这一场的得失。' : '自此一招一式，由你亲自来。'}</span>
     </SwordChoice>} />;
 }

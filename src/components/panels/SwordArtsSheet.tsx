@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { GAUNTLET_BOON_MAP } from '../../data/arena';
 import { RELIC_MAP } from '../../data/relicsAndTechniques';
 import { SWORD_GRIMOIRE, SWORD_SPIRITS, SWORD_TOMB_STAGES, type SwordSpiritId } from '../../data/swordDao';
@@ -15,21 +15,28 @@ import { ItemTile, SheetItem } from '../visuals/ItemTile';
 
 const SwordDeck = lazy(() => import('../swordDeck/SwordDeck'));
 
-type Entry = 'trial' | 'exam' | 'tomb';
+type Entry = 'trial' | 'exam' | 'tomb' | 'tutorial';
 const row: CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '.45rem' };
 const acts = [
-  ['trial', '问剑五试', '借一手残招，试剑不伤身。', '破局'],
-  ['tomb', '古剑冢 · 问剑牌局', '沉潭六关，深冢三幕。', '探潭'],
-  ['exam', '寒山试剑台', '与七剑论招，凭亲证叩关。', '试剑'],
+  ['trial', '问剑五试', '五道残局，不花丹石。', '破局'],
+  ['exam', '寒山试剑台', '挑战考官，赢取升阶所需的道证。', '试剑'],
 ] as const;
 
 export function SwordArtsSheet() {
   const { sheet } = useSceneUi();
   const epoch = useGameStore(s => s.saveEpoch);
   const [game, setGame] = useState<Entry | null>(null);
+  const previous = useRef<Entry | null>(null);
+  useLayoutEffect(() => {
+    if (!game && previous.current && sheet === 'gear:sword-arts') {
+      document.querySelector<HTMLButtonElement>('[data-sword="open-' + previous.current + '"]')?.focus({ preventScroll: true });
+    }
+    previous.current = game;
+  }, [game, sheet]);
   if (game && sheet === 'gear:sword-arts') {
     return <Suspense fallback={<InkSheet id={sheet} title="问剑牌局" onClose={() => setGame(null)}>临水拂剑……</InkSheet>}>
-      <SwordDeck key={epoch} mode={game} onExit={() => setGame(null)} />
+      <SwordDeck key={epoch} mode={game === 'tutorial' ? 'tomb' : game}
+        startTutorial={game === 'tutorial'} onExit={() => setGame(null)} />
     </Suspense>;
   }
   return <SwordShelf enter={setGame} />;
@@ -111,12 +118,22 @@ function SwordShelf({ enter }: { enter: (game: Entry) => void }) {
 
   return <InkSheet id="gear:sword-arts" title="剑道修习" eyebrow="藏剑阁">
     <ul className="sheet-list" data-guide="sword-arts">
-      {acts.map(([key, name, hint, label]) => <li key={key}
-        style={{ ...row, background: 'linear-gradient(110deg,#173332,#101e24)', borderInlineStart: '2px solid #c7ac77' }}>
-        <div><strong>{name}</strong><p>{key === 'tomb'
-          ? <>沉潭 {stages}/{SWORD_TOMB_STAGES.length}　{boons.length ? '可借一式' : tier >= 5 ? '深冢十五关' : '五阶启深冢'}</>
-          : hint}</p></div>
-        <button data-sword={'open-' + key} className="ink-action" onClick={() => enter(key)}>{label}</button>
+      <li style={{ background: 'linear-gradient(115deg,#173b36,#101d24)', borderInlineStart: '2px solid #d0ae71', padding: '.85rem' }}>
+        <strong>问剑牌局 · 古剑冢</strong>
+        <p>看招出牌，挡住来剑。打空定力，再出重招。</p>
+        <p style={{ marginBlock: '.4rem .8rem' }}>浅潭 {stages}/{SWORD_TOMB_STAGES.length} 关 · {boons.length
+          ? '先借一招再出发' : tier >= 5 ? '深冢通关得残卷' : '收集剑谱，助你升阶'}</p>
+        <div style={row}>
+          <button type="button" data-sword="open-tomb" className="ink-primary"
+            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tomb')}>进入牌局</button>
+          <button type="button" data-sword="open-tutorial" className="ink-action"
+            style={{ minHeight: 44, flex: 1 }} onClick={() => enter('tutorial')}>两回合演练</button>
+        </div>
+      </li>
+      {acts.map(([key, name, hint, label]) => <li key={key} style={row}>
+        <div><strong>{name}</strong><p>{hint}</p></div>
+        <button data-sword={'open-' + key} className="ink-action" style={{ minHeight: 44, flexShrink: 0 }}
+          onClick={() => enter(key)}>{label}</button>
       </li>)}
       <li style={row}><strong>剑格绑定</strong><button className="ink-action" onClick={() => openSheet('gear:sword-spirits')}>问格</button></li>
       <li style={row}><strong>剑意残卷</strong><button className="ink-action" onClick={() => openSheet('gear:sword-scrolls')}>阅卷</button></li>

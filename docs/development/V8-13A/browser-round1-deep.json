@@ -1,0 +1,771 @@
+{
+  "phase": "round1",
+  "deep": true,
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "710e398ee6a4538ffe9288eddc787151dc5b8e06f99a560ca36495fedd1b45fa",
+  "assets": "9eb9e9709b178d40ee062298eccc187b586137f6e8b93ae5f66a91e4813bb0ea",
+  "bundles": [
+    "SwordDeck-Cuf0ygME.css",
+    "SwordDeck-CxaSQx8E.js"
+  ],
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "97405bab60b4fa81e7b5d10950330e21374381b448ce3e302ffb3894ff842629",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "open-kit",
+          "overflow": 0,
+          "drift": -71.79583740234375,
+          "top": 459.34375,
+          "bottom": 647.078125,
+          "terms": 4,
+          "out": [],
+          "strayTip": "飞剑"
+        },
+        {
+          "id": "kit-tip",
+          "text": "飞剑唤来一张不花剑气的快剑，打出后这场不再抽到。"
+        },
+        {
+          "id": "five-forms",
+          "modes": [
+            "斩岳近战 先防住来招，再蓄力挥出重剑。",
+            "引雷天劫 让对手感电，叠满五层就落雷。",
+            "千蛊瘟域 先下毒，等毒积多了再一并引爆。",
+            "周天星轨 留牌等时机，积攒星力反击。",
+            "游龙御剑 唤出飞剑，不花剑气也能连招。"
+          ]
+        },
+        {
+          "id": "lesson",
+          "ms": 2739,
+          "trace": [
+            {
+              "id": "guard",
+              "method": "hover+click",
+              "uid": 1,
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 12,
+                "enemy": 0,
+                "posture": 0
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "strike",
+              "method": "hover+click",
+              "uid": 2,
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -6,
+                "posture": -5
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "line": "护盾挡下 10 伤，气血无损"
+            },
+            {
+              "id": "sunder",
+              "method": "hover+click",
+              "uid": 3,
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -3,
+                "posture": -8
+              },
+              "badges": [
+                "interrupt"
+              ],
+              "line": "破定！蓄力已断，追击增伤"
+            },
+            {
+              "id": "finish",
+              "method": "hover+click",
+              "uid": 4,
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -34,
+                "posture": 0
+              },
+              "badges": []
+            }
+          ],
+          "recap": "听松剑客 · 陆青松 两合，剑已入门 「看清来势，守住气血，打空定力再一剑定胜负。其余百般变化，皆由此生。」 一 横舟挡下 10 伤，气血无损。 二 叩石打断 18 伤重斩，隔溪一剑再伤 34。 再练一遍 回到对局",
+          "turns": 2,
+          "taken": 0
+        },
+        {
+          "id": "deep-replay-and-exit",
+          "before": {
+            "main": "97405bab60b4fa81e7b5d10950330e21374381b448ce3e302ffb3894ff842629",
+            "deck": "a41856d53e5f95d595198f8a931e58ae507b2219b2d933e02382b5e13df6ec22",
+            "intro": null,
+            "others": "4287177fcc05b5addd8ac555ee92dd75e55853c09f9e9ca58d67672e0136a485",
+            "writeIndex": 6
+          },
+          "after": {
+            "main": "97405bab60b4fa81e7b5d10950330e21374381b448ce3e302ffb3894ff842629",
+            "deck": "a41856d53e5f95d595198f8a931e58ae507b2219b2d933e02382b5e13df6ec22",
+            "intro": "done",
+            "others": "4287177fcc05b5addd8ac555ee92dd75e55853c09f9e9ca58d67672e0136a485",
+            "writeIndex": 7
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-kit.jpg",
+          "sha256": "efdf7f22212f03a8af7209bfc1411c45672412820092ba22710cedc061c15758",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 16,
+          "hits": 13,
+          "min": 25.27,
+          "positions": {
+            "tooltip": [
+              828.38,
+              467.03,
+              288,
+              72.28
+            ]
+          },
+          "bad": {
+            "covered": [
+              [
+                "行装详情 · 气血 85 起手护盾 4",
+                "wj-word-note"
+              ],
+              [
+                "飞剑",
+                "wj-word-note"
+              ],
+              [
+                "散意",
+                "wj-word-note"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-kit-tip.jpg",
+          "sha256": "ad78d981e3f3da5ec729acafaa12d30b284f542e22fc67333f3c24998e617106",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 16,
+          "hits": 15,
+          "min": 25.27,
+          "positions": {
+            "tooltip": [
+              753.38,
+              436.17,
+              288,
+              72.28
+            ]
+          },
+          "bad": {
+            "covered": [
+              [
+                "行装详情 · 气血 85 起手护盾 4",
+                "wj-word-note"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-deep-map.jpg",
+          "sha256": "b086aa6792ec3f610672cbfa57aa7039eaa90d9ed518db685c0f0f225436fb07",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "desktop-deep-battle.jpg",
+          "sha256": "0871077012e1904339fba51a1475a7b2f16b58ce2a071fc91a768c170c8f2798",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        },
+        {
+          "name": "desktop-deep-won.jpg",
+          "sha256": "9e8c7b985931ed09934e165ea2f4bf5ff00e923ab24735e4950be1fe809f811e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 2,
+          "hits": 2,
+          "min": 48
+        },
+        {
+          "name": "desktop-deep-resumed.jpg",
+          "sha256": "bb3266ccd3472b6ad96bc6e0bd6ed94b964b6b6b1508ef4495602502a97b039e",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              120,
+              69,
+              364,
+              325
+            ],
+            "enemy": [
+              796,
+              69,
+              364,
+              325
+            ],
+            "intent": [
+              796,
+              69,
+              364,
+              60
+            ],
+            "end": [
+              945,
+              729,
+              155,
+              58
+            ]
+          }
+        }
+      ],
+      "gestures": 29
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "18f30be2660e71fcf591ee7f58a0cd40df4c7ca66eaf39ee1d90154a4812bb9c",
+          "schema": 21,
+          "realm": 6,
+          "rank": 7,
+          "weapon": "relic_cloud_sword",
+          "worn": [
+            "relic_cloud_sword",
+            "relic_qingming_robe",
+            "relic_qingming_case",
+            "relic_qingming_mark"
+          ],
+          "cleared": 0
+        },
+        {
+          "id": "open-kit",
+          "overflow": 9,
+          "drift": 0,
+          "top": 781.265625,
+          "bottom": 1023.578125,
+          "terms": 4,
+          "out": [
+            "飞剑",
+            "散意",
+            "飞剑",
+            "破定"
+          ],
+          "strayTip": null
+        },
+        {
+          "id": "kit-tip",
+          "text": "飞剑唤来一张不花剑气的快剑，打出后这场不再抽到。"
+        },
+        {
+          "id": "five-forms",
+          "modes": [
+            "斩岳近战 先防住来招，再蓄力挥出重剑。",
+            "引雷天劫 让对手感电，叠满五层就落雷。",
+            "千蛊瘟域 先下毒，等毒积多了再一并引爆。",
+            "周天星轨 留牌等时机，积攒星力反击。",
+            "游龙御剑 唤出飞剑，不花剑气也能连招。"
+          ]
+        },
+        {
+          "id": "lesson",
+          "ms": 1571,
+          "trace": [
+            {
+              "id": "guard",
+              "method": "touch",
+              "uid": 1,
+              "from": [
+                80,
+                0,
+                3,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 12,
+                "enemy": 0,
+                "posture": 0
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "strike",
+              "method": "touch",
+              "uid": 2,
+              "from": [
+                80,
+                12,
+                2,
+                43,
+                13
+              ],
+              "to": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -6,
+                "posture": -5
+              },
+              "badges": [
+                "block"
+              ]
+            },
+            {
+              "id": "end",
+              "from": [
+                80,
+                12,
+                1,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "line": "护盾挡下 10 伤，气血无损"
+            },
+            {
+              "id": "sunder",
+              "method": "touch",
+              "uid": 3,
+              "from": [
+                80,
+                0,
+                3,
+                37,
+                8
+              ],
+              "to": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -3,
+                "posture": -8
+              },
+              "badges": [
+                "interrupt"
+              ],
+              "line": "破定！蓄力已断，追击增伤"
+            },
+            {
+              "id": "finish",
+              "method": "touch",
+              "uid": 4,
+              "from": [
+                80,
+                0,
+                3,
+                34,
+                0
+              ],
+              "to": [
+                80,
+                0,
+                1,
+                0,
+                0
+              ],
+              "deltas": {
+                "player": 0,
+                "guard": 0,
+                "enemy": -34,
+                "posture": 0
+              },
+              "badges": []
+            }
+          ],
+          "recap": "听松剑客 · 陆青松 两合，剑已入门 「看清来势，守住气血，打空定力再一剑定胜负。其余百般变化，皆由此生。」 一 横舟挡下 10 伤，气血无损。 二 叩石打断 18 伤重斩，隔溪一剑再伤 34。 再练一遍 回到对局",
+          "turns": 2,
+          "taken": 0
+        },
+        {
+          "id": "deep-replay-and-exit",
+          "before": {
+            "main": "18f30be2660e71fcf591ee7f58a0cd40df4c7ca66eaf39ee1d90154a4812bb9c",
+            "deck": "3ac931bdc3c511c895e4fb01311ade9701dfad01433f1d26ef3e66d9672e6fa9",
+            "intro": null,
+            "others": "b88ef74b86fb1ef19f79d45ec82b729b6738fa112d892095fb5e90dbb33ed509",
+            "writeIndex": 7
+          },
+          "after": {
+            "main": "18f30be2660e71fcf591ee7f58a0cd40df4c7ca66eaf39ee1d90154a4812bb9c",
+            "deck": "3ac931bdc3c511c895e4fb01311ade9701dfad01433f1d26ef3e66d9672e6fa9",
+            "intro": "done",
+            "others": "b88ef74b86fb1ef19f79d45ec82b729b6738fa112d892095fb5e90dbb33ed509",
+            "writeIndex": 8
+          },
+          "changes": [
+            "wendao:sword-deck:intro:v1"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-kit.jpg",
+          "sha256": "1df0452587c9b1bf82c0779dd07bf4722b80c4f25cd12e6e4ba470e4e5dc0f4e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 12,
+          "hits": 12,
+          "min": 44,
+          "offScroll": 4
+        },
+        {
+          "name": "phone-kit-tip.jpg",
+          "sha256": "63bb82ef9ef3689e4c41d8a5f2b6d591079e6d6236b0cb61d8a4a50754bbe100",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 14,
+          "hits": 13,
+          "min": 44,
+          "offScroll": 2,
+          "positions": {
+            "tooltip": [
+              19.11,
+              720.09,
+              288,
+              72.28
+            ]
+          },
+          "bad": {
+            "edge": [
+              [
+                "回阁",
+                298.42,
+                -22,
+                374,
+                22.7
+              ]
+            ],
+            "covered": [
+              [
+                "行装详情 · 气血 85 起手护盾 4",
+                "wj-word-note"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-deep-map.jpg",
+          "sha256": "2a1d31e552e05fad14c6f6148ce62de3a2c328361307ecf705644cff0b9a1660",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 5,
+          "hits": 5,
+          "min": 44
+        },
+        {
+          "name": "phone-deep-battle.jpg",
+          "sha256": "65ed9f2b5ba212e8ee0916860ab8b5bf6e735ae3ed1babecf60c06c4c18ce716",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        },
+        {
+          "name": "phone-deep-won.jpg",
+          "sha256": "40d72be104daf29d3a029ed44843acaa5f6fa594dc935274264be37fbc6732e9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 2,
+          "hits": 2,
+          "min": 48
+        },
+        {
+          "name": "phone-deep-resumed.jpg",
+          "sha256": "65ed9f2b5ba212e8ee0916860ab8b5bf6e735ae3ed1babecf60c06c4c18ce716",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "motion": 0,
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "positions": {
+            "player": [
+              10,
+              61,
+              177.59,
+              343.98
+            ],
+            "enemy": [
+              202.41,
+              61,
+              177.59,
+              343.98
+            ],
+            "intent": [
+              202.41,
+              61,
+              177.59,
+              56
+            ],
+            "end": [
+              286,
+              780,
+              94,
+              52
+            ]
+          }
+        }
+      ],
+      "gestures": 31
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

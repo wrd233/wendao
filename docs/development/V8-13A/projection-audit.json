@@ -1,0 +1,10 @@
+{
+  "base": "c6dbd345cded8d2397bf81fa9c18830bd37101dc",
+  "games": 280,
+  "trialActions": 519,
+  "steps": 5425,
+  "projectedPlays": 3783,
+  "forcedEnds": 3,
+  "directEnds": 1038,
+  "stepStateSha256": "b38b2ff1b0802afc05f9e823864dd1ba4fff2197dfe8df8612149a723e441ed7"
+}

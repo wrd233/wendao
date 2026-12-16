@@ -1,0 +1,78 @@
+button.wj-keyword[data-sword-keyword] {
+  display: inline-block;
+  min-width: 24px;
+  min-height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  color: #a8e4d6;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline dotted #80b7ab;
+  text-underline-offset: .24em;
+  vertical-align: baseline;
+  white-space: nowrap;
+  cursor: help;
+  touch-action: manipulation;
+}
+button.wj-keyword[data-sword-keyword]:is(:focus-visible, [aria-expanded=true]) {
+  color: #ffdf9e;
+  text-decoration-color: currentColor;
+  background: #ca9b371c;
+}
+button.wj-keyword[data-sword-keyword]:focus-visible {
+  outline: 2px solid #f1d18d;
+  outline-offset: 1px;
+}
+@media (pointer: coarse), (max-width: 750px) {
+  button.wj-keyword[data-sword-keyword] { min-width: 44px; min-height: 44px; }
+}
+span.wj-word-note[data-sword-tip] {
+  position: fixed;
+  inset: auto;
+  z-index: 50;
+  box-sizing: border-box;
+  margin: 0;
+  padding: .65rem .8rem;
+  width: max-content;
+  max-width: min(18rem, 100vw - 16px);
+  border: 1px solid #af9765;
+  border-inline-start: 3px solid #efcc84;
+  border-radius: 3px 12px 3px 9px;
+  background: linear-gradient(118deg, #18363a, #0a1d23 85%);
+  box-shadow: 0 4px 20px #020c10aa;
+  font: 15px/1.65 var(--font-ui);
+  letter-spacing: normal;
+  color: #f4f1df;
+  text-align: left;
+  text-shadow: none;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.wj-word-note[data-sword-tip] strong {
+  display: revert;
+  color: #f8d69c;
+  font: 600 1em var(--font-display);
+  margin-right: .65em;
+}
+.sd-map .sd-slip-list button.sd-pocket {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: .65rem;
+  background: #08191cdb;
+  border: 1px solid var(--sd-rim, #93b5a65e);
+  color: #e9ebdd;
+  font-size: .92rem;
+  text-decoration: none;
+}
+.sd-draft-hints {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: .45rem;
+  margin-bottom: .6rem;
+  color: #d9dfd2;
+}
+.sd-draft-hints button.wj-keyword { min-width: 44px; min-height: 44px; font-size: .95rem; }

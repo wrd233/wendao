@@ -22,6 +22,9 @@ const starts: PuzzleStart[] = [
     hand: ['ford', 'guard'], draw: ['sunder', 'finish', 'strike', 'guard', 'guard'] },
 ];
 
+/** First-turn allowance, not a cap on refunds. */
+export const trialEnergy = (id: number) => starts[id - 1]?.energy;
+
 export function createTrial(id: number): Battle {
   if (!Number.isInteger(id) || id < 1 || id > starts.length) throw new RangeError('此处只设五试。');
   const p = starts[id - 1];

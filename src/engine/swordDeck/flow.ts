@@ -172,7 +172,17 @@ export function shock(b: Battle, add: number) {
   }
 }
 
-function answer(b: Battle) {
+// Optional scalar snapshots only. No observer or preview data belongs to the
+// saved Battle. An automatic turn end can erase both the guard and the opening.
+export interface TurnTrace {
+  beforeEnd?: Pick<Battle, 'hp' | 'block' | 'energy'> & {
+    enemy: Pick<Battle['enemy'], 'hp' | 'poise' | 'block'>;
+    stats: Pick<Battle['stats'], 'breaks' | 'interrupts' | 'taken'>;
+  };
+  strike?: { incoming: number; blocked: number; damageTaken: number; missingShield: number };
+}
+
+function answer(b: Battle, trace?: TurnTrace) {
   const e = b.enemy;
   const incoming = e.intent.damage;
   // A parry was committed in hand, unlike passive poison and delayed thunder.
@@ -188,9 +198,14 @@ function answer(b: Battle) {
   }
   const { damage, block, kind } = e.intent; // The riposte itself can interrupt a charge.
   const stopped = Math.min(damage, kind === 'disrupt' ? Math.floor(b.block / 2) : b.block);
+  const hpBefore = b.hp;
   b.stats.blocked += stopped;
   b.block -= stopped;
   hurt(b, damage - stopped);
+  if (trace) trace.strike = {
+    incoming: damage, blocked: stopped, damageTaken: hpBefore - b.hp,
+    missingShield: Math.max(0, damage * (kind === 'disrupt' ? 2 : 1) - (b.block + stopped)),
+  };
   if (!b.hp) return;
   e.block = block;
   const rights = swordAuthorities(e.rank);
@@ -209,8 +224,13 @@ function answer(b: Battle) {
   }
 }
 
-export function endTurn(b: Battle) {
+export function endTurn(b: Battle, trace?: TurnTrace) {
   const e = b.enemy;
+  if (trace) trace.beforeEnd = {
+    hp: b.hp, block: b.block, energy: b.energy,
+    enemy: { hp: e.hp, poise: e.poise, block: e.block },
+    stats: { breaks: b.stats.breaks, interrupts: b.stats.interrupts, taken: b.stats.taken },
+  };
   if (!b.attacked) {
     b.lamps = Math.max(0, b.lamps - 2);
     b.stats.idleTurns++;
@@ -232,7 +252,7 @@ export function endTurn(b: Battle) {
     note(b, '积雷循剑而落。');
   }
   if (b.result !== 'playing') return;
-  answer(b);
+  answer(b, trace);
   if (b.result !== 'playing') return;
   // Puzzles have one opportunity (trial five: the response, then the cut).
   if (b.mode === 'trial' && b.turn >= (b.trial === 5 ? 2 : 1)) {
@@ -285,7 +305,7 @@ export function endTurn(b: Battle) {
   e.intent = announce(b);
 }
 
-export function heat(b: Battle) {
+export function heat(b: Battle, trace?: TurnTrace) {
   b.heat = bounded(b.plays - 10, 0, 4);
   if (b.heat) {
     b.stats.overheats++;
@@ -297,6 +317,6 @@ export function heat(b: Battle) {
   if (b.result === 'playing' && b.plays >= limit) {
     note(b, limit === 8 ? '折柳令 · 八剑已尽，且歇一息。'
       : limit === 12 ? '十二剑封 · 轮到对手出招。' : '剑气已尽，收剑。');
-    endTurn(b);
+    endTurn(b, trace);
   }
 }
