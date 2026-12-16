@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { BookOpen, Gem, Sparkles, Zap } from 'lucide-react';
 import { REALMS } from '../../data/realms';
 import { INSCRIPTIONS, INSCRIPTION_MAP, REFINING_TIERS, REFINING_TIER_MAP } from '../../data/refining';
@@ -18,6 +18,8 @@ import { ItemTile, SheetItem } from '../visuals/ItemTile';
 export function RefiningPanel() {
   const state = useGameStore();
   const { sheet, openSheet, closeSheet } = useSceneUi();
+  const [forge, setForge] = useState<typeof import('../swordDeck/refiningEmber')>();
+  const [lostSlip, setLostSlip] = useState(false);
   const [selected, setSelected] = useState('');
   const [tierId, setTierId] = useState(REFINING_TIERS[0].id);
   const tier = REFINING_TIER_MAP[tierId];
@@ -26,10 +28,28 @@ export function RefiningPanel() {
   const original = state.relicInscriptions[relicId];
   const spiritLevel = relicSpiritLevel(state.relicSpiritExp[relicId] ?? 0);
   const cost = refiningCosts(state, tier);
+  // Load the companion with the altar, never on the mountain. A delayed
+  // module may enable a button; only a new, live click can spend anything.
+  useEffect(() => {
+    let present = true;
+    import('../swordDeck/refiningEmber').then(api => { if (present) setForge(api); },
+      () => { if (present) setLostSlip(true); });
+    return () => { present = false; };
+  }, []);
+  const embers = useMemo(() => forge?.readEmbers(state) ?? 0,
+    [forge, state.refiningResult, !!state.refiningTrial, state.saveStatus, state.saveEpoch]);
 
   function begin(payment: RefiningPayment) {
-    state.beginRefinement(relicId, tier.id, payment);
-    if (useGameStore.getState().refiningTrial) closeSheet();
+    const latest = useGameStore.getState();
+    if ((!forge && tier.id !== 'silver') || latest.saveEpoch !== state.saveEpoch || latest.saveStatus !== 'ready' ||
+      !canBeginRefining(latest, relicId, tier, payment)) return;
+    // Finalise a suspended attempt before a fresh one can replace its witness.
+    forge?.settlePending(latest);
+    latest.beginRefinement(relicId, tier.id, payment);
+    if (useGameStore.getState().refiningTrial) {
+      if (forge) setLostSlip(!forge.observeHighRefining());
+      closeSheet();
+    }
   }
 
   return (
@@ -39,6 +59,7 @@ export function RefiningPanel() {
       status={
         <span className="ink-tag ink-tag-violet">
           <Zap size={14} aria-hidden="true" />已淬 {Object.keys(state.relicInscriptions).length}
+          {lostSlip ? ' · 剑匣未能留印' : embers > 0 ? ' · 劫雷余烬 ' + embers : ''}
         </span>
       }
       tools={
@@ -76,6 +97,9 @@ export function RefiningPanel() {
               : <span className="gf-etch">器灵 {spiritLevel} 阶 · 初次承雷，可得一枚铭文</span>}
             <small>{tier.name} · 铭文 ×{tier.strength} · {state.spirit < cost.minSpirit
               ? '缺 ' + Math.ceil(cost.minSpirit - state.spirit) + ' 神识' : formatNumber(cost.stones) + ' 灵石或 ' + cost.karma + ' 业障'}</small>
+            {!!embers && !state.refiningTrial && <small data-forge-ember="" role="status">
+              剑匣尚有{embers === 1 ? '一' : '两'}枚劫雷余烬，入古剑冢可温养成剑。
+            </small>}
             <span className="gf-rechoose">换一件承雷</span>
           </button>
         ) : (
@@ -148,11 +172,12 @@ export function RefiningPanel() {
             <div><dt>铭文增益</dt><dd>×{tier.strength}</dd></div>
           </dl>
           <p>借业障会增强每道雷。离场后雷劫照常结算。</p>
+          {tier.id !== 'silver' && <p>此劫若失手，剑匣可收一枚劫雷余烬，至多两枚。带入古剑冢，温养可成「百炼破劫斩」。</p>}
           <div className="sheet-actions" data-guide="refine-start">
             <button
               type="button"
               className="ink-primary"
-              disabled={!canBeginRefining(state, relicId, tier, 'stones')}
+              disabled={(!forge && tier.id !== 'silver') || !canBeginRefining(state, relicId, tier, 'stones')}
               onClick={() => begin('stones')}
             >
               <Gem size={15} aria-hidden="true" />灵石引雷 · {formatNumber(cost.stones)}
@@ -160,7 +185,7 @@ export function RefiningPanel() {
             <button
               type="button"
               className="ink-action"
-              disabled={!canBeginRefining(state, relicId, tier, 'karma')}
+              disabled={(!forge && tier.id !== 'silver') || !canBeginRefining(state, relicId, tier, 'karma')}
               onClick={() => begin('karma')}
             >
               借业障引雷 · {cost.karma}

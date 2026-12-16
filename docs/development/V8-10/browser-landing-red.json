@@ -1,0 +1,199 @@
+{
+  "phase": "landing",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "41d514177fe885343097e6b2b1557ec906bd6bf4c8d9a5ec3d60d26e598cbf7b",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 5,
+      "saveReads": 6,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "landing",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 7305,
+              "x": 909.1799926757812,
+              "y": 275.7900085449219,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 7315,
+              "x": 909.1799926757812,
+              "y": 275.7900085449219,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 7328,
+              "x": 909,
+              "y": 275,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            }
+          ],
+          "modal": 0,
+          "events": [
+            {
+              "type": "lane",
+              "index": 1
+            }
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-landing.jpg",
+          "sha256": "68a836364adeb0340fa4de388398b899ef7db6681dd2da9e057469d665ee254c",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 14,
+          "hits": 14,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "折云分影",
+              8
+            ],
+            [
+              "逐鱼",
+              31
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "拨云鳞",
+              19
+            ],
+            [
+              "横舟",
+              31
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 5,
+      "saveReads": 6,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "landing",
+          "trace": [
+            {
+              "event": "pointerdown",
+              "trusted": true,
+              "ms": 6635,
+              "x": 194.99000549316406,
+              "y": 387.0199890136719,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "pointerup",
+              "trusted": true,
+              "ms": 6635,
+              "x": 194.99000549316406,
+              "y": 387.0199890136719,
+              "node": "1",
+              "text": "剑影 · 一阶\n守索"
+            },
+            {
+              "event": "click",
+              "trusted": true,
+              "ms": 7342,
+              "x": 195,
+              "y": 387,
+              "intent": "defend",
+              "text": "回守 · 听水\n轻点细看来势\n护 6\n›"
+            }
+          ],
+          "modal": 1,
+          "events": [
+            {
+              "type": "lane",
+              "index": 1
+            }
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-landing.jpg",
+          "sha256": "c2c95008cb29c70344e2600c8559dd92589830a1263a8921ac4974c49e0f01fa",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            44,
+            44
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [
+    {
+      "width": 390,
+      "error": "a tap landed on a new intent panel\n\n1 !== 0\n"
+    }
+  ],
+  "chromium": "143.0.7499.0"
+}

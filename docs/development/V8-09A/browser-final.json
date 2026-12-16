@@ -1,0 +1,2005 @@
+{
+  "phase": "final",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "5fb39ff0002aea79875fc5829aac45241cc7bae2e4d6ead7efefc0e41675fb3a",
+  "dateNow": 1798471800000,
+  "started": "2026-12-16T04:36:04.978Z",
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 176,
+      "saveReads": 90,
+      "steps": [
+        {
+          "id": "empty.v21",
+          "schema": 21
+        },
+        {
+          "id": "legacy.cave-canvas",
+          "reduced": true
+        },
+        {
+          "id": "deferred",
+          "beforeEntry": [],
+          "lazy": [
+            "SwordDeck-BC9pxlK6.js",
+            "SwordDeck-Dk2DhuZq.css"
+          ],
+          "audio": [
+            "soundscape-CwuMfMs6.js"
+          ]
+        },
+        {
+          "id": "intent.click",
+          "name": "一叶将过",
+          "poise": 11,
+          "closedBy": "Escape"
+        },
+        {
+          "id": "raise",
+          "rise": 56,
+          "before": "sunder",
+          "sameHand": [
+            "guard",
+            "sunder",
+            "strike",
+            "finish"
+          ]
+        },
+        {
+          "id": "interrupt",
+          "intent": 40,
+          "after": 0,
+          "energy": 2,
+          "draw": [
+            1,
+            0
+          ],
+          "hp": [
+            35,
+            32
+          ]
+        },
+        {
+          "id": "trial.1",
+          "solution": [
+            "sunder",
+            "finish"
+          ],
+          "cleared": [
+            1
+          ]
+        },
+        {
+          "id": "trial.2",
+          "solution": [
+            "guard",
+            "strike",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "trial.3",
+          "solution": [
+            "ember",
+            "tempered"
+          ],
+          "cleared": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "trial.4",
+          "solution": [
+            "switch",
+            "cleave",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "trial.5",
+          "solution": [
+            "guard",
+            "end",
+            "sunder",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "resume.after-reload",
+          "fingerprint": "85dce8d989e45f73446676201029d6823d2fa6293db7dfdc65ebec2c561c1e5b",
+          "hand": [
+            "cloud",
+            "strike",
+            "volley",
+            "guard",
+            "flying"
+          ]
+        },
+        {
+          "id": "tomb.played",
+          "seed": 526097080,
+          "moves": [
+            "wind",
+            "flying",
+            "volley",
+            "flying",
+            "flying",
+            "strike",
+            "soul",
+            "cloud",
+            "flying",
+            "end",
+            "torrent",
+            "sunder"
+          ],
+          "opened": true,
+          "peak": 5,
+          "proof": [
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": false,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": true,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 2,
+              "hit": false,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 2,
+              "hit": true,
+              "gap": 0,
+              "count": 0
+            }
+          ],
+          "tier": 4,
+          "tomb": 1,
+          "exams": {}
+        },
+        {
+          "id": "draft",
+          "choices": [
+            "fish",
+            "volley",
+            "guard"
+          ],
+          "size": [
+            11,
+            12
+          ],
+          "relics": []
+        },
+        {
+          "id": "camp",
+          "title": "松针落在剑背",
+          "beats": 4,
+          "last": "你低头一看，掌心的血正顺着磨石那道浅沟往下走。"
+        },
+        {
+          "id": "camp.upgrade",
+          "path": [
+            0,
+            0
+          ],
+          "changed": [
+            "fish"
+          ]
+        },
+        {
+          "id": "corrupt.sidecar-rejected",
+          "tampered": "active.run.floor",
+          "mainTomb": 1
+        },
+        {
+          "id": "before",
+          "title": "药针与剑尖",
+          "beats": 6,
+          "last": "我若将手往回缩一寸呢？"
+        },
+        {
+          "id": "exam.played",
+          "seed": 2750118467,
+          "moves": [
+            "sunder",
+            "wind",
+            "flying",
+            "fish",
+            "end",
+            "strike",
+            "torrent",
+            "flying",
+            "flying",
+            "cloud",
+            "flying",
+            "end",
+            "sunder",
+            "wind",
+            "flying",
+            "volley",
+            "flying",
+            "flying",
+            "end",
+            "finish",
+            "strike",
+            "fish",
+            "sunder",
+            "end",
+            "torrent",
+            "sunder",
+            "flying",
+            "flying",
+            "end",
+            "strike",
+            "finish"
+          ],
+          "opened": true,
+          "peak": 5,
+          "proof": [
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": false,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": true,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 3,
+              "phase": 2,
+              "hit": false,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 4,
+              "phase": 2,
+              "hit": true,
+              "gap": 2,
+              "count": 1
+            },
+            {
+              "turn": 6,
+              "phase": 2,
+              "hit": true,
+              "gap": 2,
+              "count": 2
+            }
+          ],
+          "tier": 3,
+          "tomb": 0,
+          "exams": {
+            "gear_soul": {
+              "4": 2
+            }
+          }
+        },
+        {
+          "id": "after",
+          "title": "药针与剑尖",
+          "beats": 5,
+          "last": "他缝衣裳的。明日我来找他补袖子。"
+        },
+        {
+          "id": "shared.diagnosis",
+          "text": "你没有抢那半息，待他露出空门才落最后一剑。油尽还有灯芯，你把末一口气留给了破势。"
+        },
+        {
+          "id": "exam.awarded-after-reload",
+          "tower": [
+            15,
+            25,
+            0,
+            0,
+            0,
+            [
+              5,
+              10,
+              15
+            ]
+          ],
+          "tier": 4,
+          "exams": {
+            "gear_soul": {
+              "4": 2
+            }
+          },
+          "avg": [
+            "InkAvgTheatre-CH-LKftW.js",
+            "InkAvgTheatre-Bj7cs4VP.css"
+          ]
+        },
+        {
+          "id": "fifteen.scroll",
+          "acts": 3,
+          "nodes": 45,
+          "extent": [
+            788,
+            1482,
+            694
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "d719f98f1cb76fb7131089d4a5635a8bfc99d59f6fdce547255a465f5eb49008",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-five.jpg",
+          "sha256": "2eb3d35fe81b6635bf78c69f5c2f21faabd1720b39fdfa4ca19e9574e0cba9bf",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-primer.jpg",
+          "sha256": "a80d29df3424cbe77d6deb7e2964753391e6a6c5e589c4c10469566f60fc11cd",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-trial.jpg",
+          "sha256": "75668e5dab15020b43e49fc282498949b30f527a792918725e8cab7e75b21222",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              31
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "隔溪一剑",
+              8
+            ]
+          ]
+        },
+        {
+          "name": "desktop-intent.jpg",
+          "sha256": "09e15d52149134f5e020dcbc3ededc132ea677189d6bed791661eb464e93f409",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-raised.jpg",
+          "sha256": "92b0b91c898d7a19d09e1e713a4e61b6df489126be5120531745e4fb599f393d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              31
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "隔溪一剑",
+              8
+            ]
+          ]
+        },
+        {
+          "name": "desktop-break.jpg",
+          "sha256": "b5e9baea2b2e8b893071e2a7633adefd445f24717f0bfe5179ca24019d361bad",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              31
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "隔溪一剑",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-solved.jpg",
+          "sha256": "f6fae93f0fbb828fd03f8f3b05d6bc03e66bb32885f90f5c511f68768a44ecb1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-five-lights.jpg",
+          "sha256": "3a497d80fbc3f30758ad2524dc0d434d79c1c4f57f1a31f18ccf8800a0cf63ed",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "隔溪一剑",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-tempered.jpg",
+          "sha256": "83c25c1d378c261bdf7ebcd2a7b84f906f934d567e19434405274788cc05492b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              31
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "百炼破劫斩",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "desktop-depth.jpg",
+          "sha256": "35c424e305ec70aa91bfeadca66a92f11b2ef2efe0a697f36553e168ffb8fbc8",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            75.6,
+            44
+          ]
+        },
+        {
+          "name": "desktop-route.jpg",
+          "sha256": "9e340e94e0e475fdf2fd50f34161cc6c786009461e4e2ef1b91f117585f0da0e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44
+          ]
+        },
+        {
+          "name": "desktop-tomb-start.jpg",
+          "sha256": "42cb2c27a21f40d8c4b5b4ab941fe9024eb79f45c527520ab6806484ff017b38",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "拨云鳞",
+              19
+            ],
+            [
+              "探溪",
+              31
+            ],
+            [
+              "剪风",
+              31
+            ],
+            [
+              "双燕还",
+              19
+            ],
+            [
+              "横舟",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-tomb-open.jpg",
+          "sha256": "74c3a5d6218bdaccaf2ed41942b6874b66565d3c09426b5a4f6156790bf812b5",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "拨云鳞",
+              19
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "逐鱼",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-tomb-lights.jpg",
+          "sha256": "08533b1013338731e9b1fe34746ceb290fb65f602845fe2d11c0ca15bfc1fea6",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              31
+            ],
+            [
+              "逐鱼",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-reward.jpg",
+          "sha256": "b9496b7545a5b0dfa12373abb0c01215c8e9f2e47a4c06d287f2c9e073e44467",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-camp.jpg",
+          "sha256": "222c7d5232b8f1825104fedd09e44ca3d0c438325e5d1d0a563449d3b1c929f4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-choices.jpg",
+          "sha256": "7726a43d99c42325e152ddce3988dfbe06d8b3e4a4f59a410fed1dbb58e0e482",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-camp-select.jpg",
+          "sha256": "0114a2a66e25631218b2a415fb8a3da5cace5c3d303ab9932854f656fab87803",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 15,
+          "hits": 15,
+          "min": [
+            75.2,
+            44
+          ]
+        },
+        {
+          "name": "desktop-examiners.jpg",
+          "sha256": "6fb6f9af50237033f8742c725bf6a144bea24b86a54562ac7a854319a36814e3",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 16,
+          "hits": 16,
+          "min": [
+            74,
+            44
+          ]
+        },
+        {
+          "name": "desktop-before.jpg",
+          "sha256": "2c0e4291c091b554bec09a2b5eb668e263b13fdab090185d523090356afe9457",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-exam-start.jpg",
+          "sha256": "9ef0aa66d900b3ef4fe8113391480f2a871a3c40e0599811716ea6849a65f93f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 10,
+          "hits": 10,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "逐鱼",
+              31
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "隔溪一剑",
+              8
+            ],
+            [
+              "剪风",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-exam-open.jpg",
+          "sha256": "df349d08364d5eeb1db6968a7bb45f87c505deca7fc0c5dd645eaf1795dfcca2",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 10,
+          "hits": 10,
+          "min": [
+            45.3,
+            44
+          ],
+          "hand": [
+            [
+              "万壑归龙",
+              8
+            ],
+            [
+              "横舟",
+              31
+            ],
+            [
+              "拨云鳞",
+              19
+            ],
+            [
+              "叩石",
+              31
+            ],
+            [
+              "逐鱼",
+              31
+            ]
+          ]
+        },
+        {
+          "name": "desktop-after.jpg",
+          "sha256": "07a74c5b9a90ac90c58beaea1b5a9ecd92ab14d9bf9f0743d9185858b3c2b994",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-diagnosis.jpg",
+          "sha256": "a4e4762815256a97474f895dc67d0cfa7b30338a6537bc60cc24048a3ba7c82b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "desktop-scroll.jpg",
+          "sha256": "07324301608d14084f34a5d7328cb39adf329278a7273766fc974ee9b3aaf461",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 136,
+      "saveReads": 91,
+      "steps": [
+        {
+          "id": "empty.v21",
+          "schema": 21
+        },
+        {
+          "id": "legacy.cave-canvas",
+          "reduced": true
+        },
+        {
+          "id": "deferred",
+          "beforeEntry": [],
+          "lazy": [
+            "SwordDeck-BC9pxlK6.js",
+            "SwordDeck-Dk2DhuZq.css"
+          ],
+          "audio": [
+            "soundscape-CwuMfMs6.js"
+          ]
+        },
+        {
+          "id": "intent.hold",
+          "name": "一叶将过",
+          "poise": 11,
+          "closedBy": "button"
+        },
+        {
+          "id": "raise",
+          "rise": 56,
+          "before": "sunder",
+          "sameHand": [
+            "guard",
+            "sunder",
+            "strike",
+            "finish"
+          ]
+        },
+        {
+          "id": "interrupt",
+          "intent": 40,
+          "after": 0,
+          "energy": 2,
+          "draw": [
+            1,
+            0
+          ],
+          "hp": [
+            35,
+            32
+          ]
+        },
+        {
+          "id": "trial.1",
+          "solution": [
+            "sunder",
+            "finish"
+          ],
+          "cleared": [
+            1
+          ]
+        },
+        {
+          "id": "trial.2",
+          "solution": [
+            "guard",
+            "strike",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "trial.3",
+          "solution": [
+            "ember",
+            "tempered"
+          ],
+          "cleared": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "id": "trial.4",
+          "solution": [
+            "switch",
+            "cleave",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "id": "trial.5",
+          "solution": [
+            "guard",
+            "end",
+            "sunder",
+            "finish"
+          ],
+          "cleared": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        },
+        {
+          "id": "resume.after-reload",
+          "fingerprint": "85dce8d989e45f73446676201029d6823d2fa6293db7dfdc65ebec2c561c1e5b",
+          "hand": [
+            "cloud",
+            "strike",
+            "volley",
+            "guard",
+            "flying"
+          ]
+        },
+        {
+          "id": "tomb.played",
+          "seed": 526097080,
+          "moves": [
+            "wind",
+            "flying",
+            "volley",
+            "flying",
+            "flying",
+            "strike",
+            "soul",
+            "cloud",
+            "flying",
+            "end",
+            "torrent",
+            "sunder"
+          ],
+          "opened": true,
+          "peak": 5,
+          "proof": [
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": false,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": true,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 2,
+              "hit": false,
+              "gap": 0,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 2,
+              "hit": true,
+              "gap": 0,
+              "count": 0
+            }
+          ],
+          "tier": 4,
+          "tomb": 1,
+          "exams": {}
+        },
+        {
+          "id": "draft",
+          "choices": [
+            "fish",
+            "volley",
+            "guard"
+          ],
+          "size": [
+            11,
+            12
+          ],
+          "relics": []
+        },
+        {
+          "id": "camp",
+          "title": "松针落在剑背",
+          "beats": 4,
+          "last": "你低头一看，掌心的血正顺着磨石那道浅沟往下走。"
+        },
+        {
+          "id": "camp.upgrade",
+          "path": [
+            0,
+            0
+          ],
+          "changed": [
+            "fish"
+          ]
+        },
+        {
+          "id": "corrupt.sidecar-rejected",
+          "tampered": "active.run.floor",
+          "mainTomb": 1
+        },
+        {
+          "id": "before",
+          "title": "药针与剑尖",
+          "beats": 6,
+          "last": "我若将手往回缩一寸呢？"
+        },
+        {
+          "id": "exam.played",
+          "seed": 2750118467,
+          "moves": [
+            "sunder",
+            "wind",
+            "flying",
+            "fish",
+            "end",
+            "strike",
+            "torrent",
+            "flying",
+            "flying",
+            "cloud",
+            "flying",
+            "end",
+            "sunder",
+            "wind",
+            "flying",
+            "volley",
+            "flying",
+            "flying",
+            "end",
+            "finish",
+            "strike",
+            "fish",
+            "sunder",
+            "end",
+            "torrent",
+            "sunder",
+            "flying",
+            "flying",
+            "end",
+            "strike",
+            "finish"
+          ],
+          "opened": true,
+          "peak": 5,
+          "proof": [
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": false,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 1,
+              "phase": 1,
+              "hit": true,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 3,
+              "phase": 2,
+              "hit": false,
+              "gap": 2,
+              "count": 0
+            },
+            {
+              "turn": 4,
+              "phase": 2,
+              "hit": true,
+              "gap": 2,
+              "count": 1
+            },
+            {
+              "turn": 6,
+              "phase": 2,
+              "hit": true,
+              "gap": 2,
+              "count": 2
+            }
+          ],
+          "tier": 3,
+          "tomb": 0,
+          "exams": {
+            "gear_soul": {
+              "4": 2
+            }
+          }
+        },
+        {
+          "id": "after",
+          "title": "药针与剑尖",
+          "beats": 5,
+          "last": "他缝衣裳的。明日我来找他补袖子。"
+        },
+        {
+          "id": "shared.diagnosis",
+          "text": "你没有抢那半息，待他露出空门才落最后一剑。油尽还有灯芯，你把末一口气留给了破势。"
+        },
+        {
+          "id": "exam.awarded-after-reload",
+          "tower": [
+            15,
+            25,
+            0,
+            0,
+            0,
+            [
+              5,
+              10,
+              15
+            ]
+          ],
+          "tier": 4,
+          "exams": {
+            "gear_soul": {
+              "4": 2
+            }
+          },
+          "avg": [
+            "InkAvgTheatre-CH-LKftW.js",
+            "InkAvgTheatre-Bj7cs4VP.css"
+          ]
+        },
+        {
+          "id": "fifteen.scroll",
+          "acts": 3,
+          "nodes": 45,
+          "extent": [
+            925,
+            1499,
+            574
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "8b6211992dd80aa52cfeb35d6846cc866c86afd82cb6d9da79bd560dbbe57955",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-five.jpg",
+          "sha256": "7c85d1f019642f6f8a3fb356126c8d878b6a3c04600d9501732bdcb885763e17",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "phone-primer.jpg",
+          "sha256": "28c02d0198958610bd9c47b794f5ecd88de74a3c74736bdf496325d32af9afd8",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-trial.jpg",
+          "sha256": "cb137f33e4e8011ad87ecc246d07e1ddd8d1495819ada9a416ab2d84cb1b9afa",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              51
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "隔溪一剑",
+              16
+            ]
+          ]
+        },
+        {
+          "name": "phone-intent.jpg",
+          "sha256": "c4861370d88239a3d30bf7378cc2f331c0630b1fe57b7618fe087ec9e73ca596",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 1,
+          "hits": 1,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-raised.jpg",
+          "sha256": "745987f149b47acb7cfab8313808ca500a7e12cb263638740f4c6dfb3ee6e0c9",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              51
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "隔溪一剑",
+              16
+            ]
+          ]
+        },
+        {
+          "name": "phone-break.jpg",
+          "sha256": "b74a5dba9692eb49f1d02aa6aded0fe01b10a9532eda095d4719d9be305e6897",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              51
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "隔溪一剑",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ]
+          ]
+        },
+        {
+          "name": "phone-solved.jpg",
+          "sha256": "19d3a7952ba7d1a00c7cfa1a6892178c0cfe4b7dd657fd2956b78e53643bb35b",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 3,
+          "hits": 3,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-five-lights.jpg",
+          "sha256": "9685b1eced5039c75ac8dc9b2ec7a8c039b10c712779094cf622ae0d73181806",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "隔溪一剑",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ]
+          ]
+        },
+        {
+          "name": "phone-tempered.jpg",
+          "sha256": "98512df8fccc4a3b01e95d9f3152e2306e5c06d70bc5123d00f53748d77e6801",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              51
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "百炼破劫斩",
+              7
+            ]
+          ]
+        },
+        {
+          "name": "phone-depth.jpg",
+          "sha256": "3529c6669b314cb2b58d9fb3b8cc9d36263024478a87ace9b3eb834fa8449c13",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 8,
+          "hits": 8,
+          "min": [
+            71,
+            44
+          ]
+        },
+        {
+          "name": "phone-route.jpg",
+          "sha256": "8fae569fa87e152814a704f22ec3243ba2293e6bf4d9e3f510839337f8fc5328",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44
+          ]
+        },
+        {
+          "name": "phone-tomb-start.jpg",
+          "sha256": "9842a2f3b4275c3cce1ff0628123ad6e097c25f799adbdbca64d4a3e0d9dc6df",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 11,
+          "hits": 11,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "拨云鳞",
+              42
+            ],
+            [
+              "探溪",
+              35
+            ],
+            [
+              "剪风",
+              35
+            ],
+            [
+              "双燕还",
+              42
+            ],
+            [
+              "横舟",
+              51
+            ]
+          ]
+        },
+        {
+          "name": "phone-tomb-open.jpg",
+          "sha256": "32e37d02aa6c2b95b96251a24a92781b3cb826bc6cb9ecf4f8f8d2912dee5ba3",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 9,
+          "hits": 9,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "拨云鳞",
+              42
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "逐鱼",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-tomb-lights.jpg",
+          "sha256": "341e9a14049fc3a69e5525e86e9a026b3fd0ebe4f47cf7c20a8b928b452370ff",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 7,
+          "hits": 7,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "横舟",
+              51
+            ],
+            [
+              "逐鱼",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-reward.jpg",
+          "sha256": "967fe84899fe2aabfb3f958f750d222223efe4d94c8f9c0430566dd993b1b740",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44.7
+          ]
+        },
+        {
+          "name": "phone-camp.jpg",
+          "sha256": "73ce40e5d120763b187ba439ab8edd2677aa68cbca0936275a8f0bda43ae7629",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-choices.jpg",
+          "sha256": "6deade554bf6380577521856ed7e1ccc6dced3fda6287da6e3b8cb1817ad26dc",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-camp-select.jpg",
+          "sha256": "fd69b6331a09c3172e6d16ea8825e6797f6d7ac452bbe19859427b97166fb7d9",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 15,
+          "hits": 15,
+          "min": [
+            75.2,
+            44
+          ]
+        },
+        {
+          "name": "phone-examiners.jpg",
+          "sha256": "c5fea4cf55e11b5e5907d0a0dea6a1ca3e69a46f66177d753105312059b10b10",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 16,
+          "hits": 16,
+          "min": [
+            51,
+            44
+          ]
+        },
+        {
+          "name": "phone-before.jpg",
+          "sha256": "c28e19adcdf6bbc50e93751c6b3e84880fb9fe95ecfd6e220d46b83b4c7b91da",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-exam-start.jpg",
+          "sha256": "e99bf3030188bf12a2fe73686a9d0f5e5747194e13908912637086e6995300fb",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "逐鱼",
+              35
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "隔溪一剑",
+              16
+            ],
+            [
+              "剪风",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-exam-open.jpg",
+          "sha256": "d3cf4968c53b6f6bfd6da67be98e9622b4b4ea7c2b1b804a7c8d93223ac71328",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ],
+          "hand": [
+            [
+              "万壑归龙",
+              16
+            ],
+            [
+              "横舟",
+              51
+            ],
+            [
+              "拨云鳞",
+              42
+            ],
+            [
+              "叩石",
+              35
+            ],
+            [
+              "逐鱼",
+              35
+            ]
+          ]
+        },
+        {
+          "name": "phone-after.jpg",
+          "sha256": "b49fa511b9b637df4a5149c504f4dd59bca089da54bc4294fd714c1f2fbb4436",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 6,
+          "hits": 6,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-diagnosis.jpg",
+          "sha256": "da6cd4c9be58bef305453ee40b8c46aef516b23cc940237262d279e30c7d6c33",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 2,
+          "hits": 2,
+          "min": [
+            75.6,
+            44.4
+          ]
+        },
+        {
+          "name": "phone-scroll.jpg",
+          "sha256": "e6b448c795051bcbbe089f403e3f871aee62ff3b5ea4abdb7d3a42c7441ac79e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "checked": 5,
+          "hits": 5,
+          "min": [
+            75.6,
+            44
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "passed": true,
+  "finished": "2026-12-16T04:40:21.739Z"
+}

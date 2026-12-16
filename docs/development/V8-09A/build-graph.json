@@ -1,0 +1,128 @@
+{
+  "node": "v24.24.0",
+  "base": {
+    "initial": {
+      "js": {
+        "raw": 985314,
+        "gzip": 351268
+      },
+      "css": {
+        "raw": 109730,
+        "gzip": 30596
+      },
+      "html": 5935,
+      "files": [
+        {
+          "file": "assets/index-CX2hJtb2.js",
+          "raw": 2191,
+          "gzip": 1235
+        },
+        {
+          "file": "assets/mount-BX51flHo.js",
+          "raw": 145234,
+          "gzip": 50738
+        },
+        {
+          "file": "assets/mount-CQYqw5O5.css",
+          "raw": 109730,
+          "gzip": 30596
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-DPLQfWyT.js",
+          "raw": 235195,
+          "gzip": 87461
+        },
+        {
+          "file": "assets/world-rules-DHiYxZts.js",
+          "raw": 374996,
+          "gzip": 140747
+        }
+      ]
+    },
+    "eagerSword": [],
+    "lazySword": [],
+    "largestJs": {
+      "file": "assets/world-rules-DHiYxZts.js",
+      "raw": 374996
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "initial": {
+      "js": {
+        "raw": 985314,
+        "gzip": 351279
+      },
+      "css": {
+        "raw": 109730,
+        "gzip": 30596
+      },
+      "html": 5935,
+      "files": [
+        {
+          "file": "assets/index-BrcO8M0a.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-CQYqw5O5.css",
+          "raw": 109730,
+          "gzip": 30596
+        },
+        {
+          "file": "assets/mount-CXf_XXZ1.js",
+          "raw": 145234,
+          "gzip": 50750
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-DPLQfWyT.js",
+          "raw": 235195,
+          "gzip": 87461
+        },
+        {
+          "file": "assets/world-rules-BPlgmwGw.js",
+          "raw": 374996,
+          "gzip": 140747
+        }
+      ]
+    },
+    "eagerSword": [],
+    "lazySword": [
+      "assets/SwordDeck-BC9pxlK6.js"
+    ],
+    "largestJs": {
+      "file": "assets/world-rules-BPlgmwGw.js",
+      "raw": 374996
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "jsGzip": 11,
+    "cssGzip": 0,
+    "htmlRaw": 0
+  }
+}

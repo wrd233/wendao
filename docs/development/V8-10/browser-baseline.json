@@ -1,0 +1,883 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "5fb39ff0002aea79875fc5829aac45241cc7bae2e4d6ead7efefc0e41675fb3a",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 9,
+      "saveReads": 8,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "empty-can-select-blade-B",
+          "relics": [
+            "relic_wooden_sword"
+          ]
+        },
+        {
+          "id": "tier-one-hidden"
+        },
+        {
+          "id": "tomb-duplicated"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-start.jpg",
+          "sha256": "28128adec165852e6bc6728fa9f629c5e669eba26cd4bfda05b1503b06605a97",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-old-empty-blade.jpg",
+          "sha256": "f5d6dfb4060848bfed9bbebc973071661cba2caf8314befae343ffa264c45ebb",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-old-rank-one.jpg",
+          "sha256": "2bdfdf624baacbef47e1ed8219bcd3240d7d2a39ea8e88b20de30b3beb465b96",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "desktop-old-tomb.jpg",
+          "sha256": "c3c612c420d705ccbcb89e2f670b3124666d476c949603d2617113a21dc45a20",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 198,
+      "saveReads": 56,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "original": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "empty-can-select-blade-B",
+          "relics": [
+            "relic_wooden_sword"
+          ]
+        },
+        {
+          "id": "tier-one-hidden"
+        },
+        {
+          "id": "tomb-duplicated"
+        },
+        {
+          "id": "rapid",
+          "total": 24,
+          "applied": 8,
+          "nativeClicks": 8
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-start.jpg",
+          "sha256": "cbab02ef501e73aed71b1db6928fd5e061e6fd4916a1c419afcbaba3da6d1dd6",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-old-empty-blade.jpg",
+          "sha256": "0f5aa5aaaaf1cf0f37e110c6ec8f02e75f555e1703ff134a9044b1abe4e6cfd1",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-old-rank-one.jpg",
+          "sha256": "b5e35454623389ceeb5a436f261854dd03597b703a16f0f5e068c52df67b4ed0",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-old-tomb.jpg",
+          "sha256": "3491b44d14375aac10b3b119ed814a83bd8d661ba870fad7ebfb7922a9ea8c36",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "phone-swift.jpg",
+          "sha256": "926e67d56c9e7a013e49895e1c8ec8bd778924dea880fda7ad5cc345cfebd1c5",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ]
+        }
+      ],
+      "rapid": [
+        {
+          "attempt": 1,
+          "moves": 1,
+          "gapMs": 120,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              4227,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              4284,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              4404,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              4573,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 2,
+          "moves": 2,
+          "gapMs": 70,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              6496,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              6582,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              6652,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              6659,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 3,
+          "moves": 3,
+          "gapMs": 111,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              8787,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              8926,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              9037,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              9083,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 4,
+          "moves": 4,
+          "gapMs": 48,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              11081,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              11224,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              11272,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              11292,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 5,
+          "moves": 1,
+          "gapMs": 117,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              13201,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              13265,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              13382,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              13416,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 6,
+          "moves": 2,
+          "gapMs": 138,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 7,
+          "moves": 3,
+          "gapMs": 92,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              18169,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              18275,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              18367,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              18409,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 8,
+          "moves": 4,
+          "gapMs": 42,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              20334,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              20473,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              20515,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              20544,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 9,
+          "moves": 1,
+          "gapMs": 43,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              22742,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              22791,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              22834,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              22856,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 10,
+          "moves": 2,
+          "gapMs": 54,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 11,
+          "moves": 3,
+          "gapMs": 68,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 12,
+          "moves": 4,
+          "gapMs": 122,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 13,
+          "moves": 1,
+          "gapMs": 128,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              30879,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              30940,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              31068,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              31093,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 14,
+          "moves": 2,
+          "gapMs": 64,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              33318,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              33393,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              33457,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              33489,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 15,
+          "moves": 3,
+          "gapMs": 99,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 16,
+          "moves": 4,
+          "gapMs": 44,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              37172,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              37323,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              37367,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              37389,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 17,
+          "moves": 1,
+          "gapMs": 86,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              38657,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              38722,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              38808,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              38857,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 18,
+          "moves": 2,
+          "gapMs": 47,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              40090,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              40173,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              40220,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              40241,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 19,
+          "moves": 3,
+          "gapMs": 112,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 20,
+          "moves": 4,
+          "gapMs": 66,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              44091,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              44239,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              44305,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              44339,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 21,
+          "moves": 1,
+          "gapMs": 94,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              45808,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              45857,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              45951,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              45988,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 22,
+          "moves": 2,
+          "gapMs": 180,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        },
+        {
+          "attempt": 23,
+          "moves": 3,
+          "gapMs": 147,
+          "click": false,
+          "good": false,
+          "turn": 1,
+          "acts": [
+            "play"
+          ],
+          "trace": [
+            [
+              "guard",
+              "pointerdown",
+              49872,
+              true
+            ],
+            [
+              "guard",
+              "pointerup",
+              49995,
+              true
+            ],
+            [
+              "end",
+              "pointerdown",
+              50142,
+              true
+            ],
+            [
+              "end",
+              "pointerup",
+              50223,
+              true
+            ]
+          ]
+        },
+        {
+          "attempt": 24,
+          "moves": 4,
+          "gapMs": 386,
+          "click": true,
+          "good": true,
+          "turn": 2,
+          "acts": [
+            "play",
+            "end"
+          ]
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "errors": [],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}

@@ -1,3 +1,4 @@
+import { swordRecords } from '../gearMechanisms';
 import { explorationEntries } from '../exploration/chronicle';
 import { lifeLabel, yearLabel, numeral } from './chronology';
 import { HERB_MAP } from '../../data/herbs';
@@ -263,7 +264,12 @@ export function openBook(s: GameState) {
     book.lands.unshift({ life, year, title, subtitle: act === 'deep' ? '探幽 · 再悟' : '探幽 · 奇遇', text });
     book.objects.push({ life, year, title: token, subtitle: '探幽 · 信物', text: label + '。' + text });
   }
-  if (encounters.length) {
+  const victories = swordRecords.swordAnnals(s);
+  for (const { life, year, title, text } of victories) {
+    book.lands.unshift({ life, year, title, subtitle: '问剑', text });
+    book.pages.find(leaf => leaf.life === life)?.paragraphs.push(yearLabel(year) + '，' + text);
+  }
+  if (encounters.length || victories.length) {
     book.lands.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
     book.objects.sort((a, b) => b.life - a.life);
   }

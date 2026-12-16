@@ -8,7 +8,7 @@ import { equipRelicSlot, gearSlots } from '../../../engine/gearSetEngine';
 import { phantomStage } from '../../../engine/phantomEngine';
 import { alchemyFireUnlocked } from '../../../engine/progressionUnlocks';
 import { techniqueSlots } from '../../../engine/trialEngine';
-import { INK_DOMAINS, inkMedicine, makeHordeSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
+import { INK_DOMAINS, inkForms, inkMedicine, makeHordeSetup, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
 import { COMBAT_FORMS, relicCombatForm } from '../../../engine/combat/combatForm';
 import { useWorldStore as useGameStore } from '../../../store/worldStore';
 import { formatNumber } from '../../../utils/format';
@@ -18,6 +18,7 @@ import { archetypeTones, relicGlyph } from '../../visuals/InkGlyph';
 import { ItemTile } from '../../visuals/ItemTile';
 import { InkSheet } from '../../modals/InkSheet';
 import { Discipline } from './TowerThreshold';
+import { swordForms, swordSeals } from '../../../engine/swordDeck/equipment';
 import { mechanismSummary } from '../../../engine/gearMechanisms';
 import { BuildRibbon, firstTry, MechanismChange, RelicSignature, TechniqueSignature } from './BuildRibbon';
 import { ARTS, artName, favoredForm, gearDelta, nextFloor } from './approach';
@@ -137,13 +138,19 @@ function Relics({ floor, plan }: Pick<PreparationProps, 'floor' | 'plan'>) {
   const changed = future && makeHordeSetup(future, plan, floor);
   const changes = changed ? gearDelta(current, changed) : [];
   const suited = changed && favoredForm(changed);
-  const alternate = future && suited && suited !== plan.form
+  const oldSeals = item && future ? swordSeals(state).lines : [];
+  const newSeals = item && future ? swordSeals(future).lines : [];
+  const gains = newSeals.filter(line => !oldSeals.includes(line));
+  const lost = oldSeals.filter(line => !newSeals.includes(line));
+  const alternate = future && suited && suited !== plan.form && swordForms(future)[inkForms[suited]].learned
     ? makeHordeSetup(future, { ...plan, form: suited }, floor) : null;
   return <>
     <h3>随身法宝 · {inventory.worn.length} 件</h3>
     {item && <div ref={note} className="vt-hint gf-pick" role="status">
       <strong>{item.name}</strong>
       <RelicSignature state={state} id={item.id}/>
+      {gains.map(line => <p key={line} className="vt-script">问剑添印 · {line}</p>)}
+      {lost.map(line => <p key={line}>问剑收印 · {line}</p>)}
       {replacing && <MechanismChange state={state} patch={replacing}/>}
       {!relicCombatForm(item.id) && <p>{item.description}</p>}
       {changed ? <>
@@ -254,13 +261,18 @@ function Kit({ floor, plan, ready, rematch }: PreparationProps) {
   const seals = mechanismSummary(state);
   const art = ARTS[plan.form];
   const favored = favoredForm(setup);
-  const match = favored && favored !== plan.form ? makeHordeSetup(state, {...plan, form: favored}, floor) : null;
+  const readings = swordSeals(state, inkForms[plan.form]);
+  const match = favored && favored !== plan.form && swordForms(state)[inkForms[favored]].learned ? makeHordeSetup(state, {...plan, form: favored}, floor) : null;
   const rule = getTowerSegment(floor);
   const canGo = tab === 2 ? available.includes('alchemy') : available.includes('gear');
   const dose = inkMedicine(state, floor).spent.length;
   return <InkSheet id="combat:prepare" title={rematch ? '原地整装' : '入塔备战'} eyebrow={'第 ' + floor + ' 层 · ' + enemy.name} wide>
     <div className="vt-scroll gf-kit">
       <BuildRibbon summary={seals} hint={seals.stamps.length ? undefined : firstTry(state)?.line}/>
+      {!!readings.lines.length && <div data-sword-seals="" className="vt-script" aria-live="polite">
+        <strong>问剑</strong>
+        <div>{readings.lines.map(line => <span key={line}>{line}</span>)}</div>
+      </div>}
       {rematch && <div className="tf-outfit">
         <Discipline plan={plan}/>
         <button type="button" className="ink-action" data-tower="auto" aria-pressed={plan.auto}
