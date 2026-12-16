@@ -1,0 +1,751 @@
+{
+  "sizes": "[width, height, optional root font multiplier]",
+  "viewports": [
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      568
+    ],
+    [
+      375,
+      667
+    ],
+    [
+      360,
+      800
+    ],
+    [
+      414,
+      896
+    ],
+    [
+      412,
+      770
+    ],
+    [
+      390,
+      630
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      820,
+      1180
+    ],
+    [
+      844,
+      390
+    ],
+    [
+      720,
+      360
+    ],
+    [
+      800,
+      480
+    ],
+    [
+      667,
+      375
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1080,
+      720
+    ],
+    [
+      1280,
+      800
+    ],
+    [
+      1366,
+      768
+    ],
+    [
+      1440,
+      900
+    ],
+    [
+      1920,
+      1080
+    ],
+    [
+      1080,
+      1080
+    ],
+    [
+      390,
+      844,
+      1.5
+    ],
+    [
+      390,
+      844,
+      2
+    ]
+  ],
+  "floors": [
+    5,
+    15,
+    25,
+    35,
+    50
+  ],
+  "offsets": [
+    -21,
+    0,
+    21
+  ],
+  "badButtons": "[text, [x,y,w,h], centreOwner, deltaWidth, deltaHeight]",
+  "before": {
+    "manifest": "1c6c711eadeec8d6a8263829977f4f80bddeaede4a04733b37b1eaaabb7924f1",
+    "views": 110,
+    "badViews": 20,
+    "badControls": 23,
+    "summary": {
+      "shots": 51,
+      "buttons": 424,
+      "bad": 6,
+      "minWidth": 45.39,
+      "minHeight": 44,
+      "outerOverflow": 0,
+      "tapTimeoutMs": 4000
+    },
+    "frames": [
+      {
+        "file": "before-mini-scene35.jpg",
+        "sha256": "ca527511184a78ad793ec2ce795b7b410bb54e01acb0e652a50008f3823a7c36",
+        "buttons": 10,
+        "centreMisses": [
+          {
+            "name": "察看水镜",
+            "width": 51.765625,
+            "height": 68,
+            "hit": false,
+            "centerX": 225.828125,
+            "centerY": 440.9490661621094
+          }
+        ]
+      },
+      {
+        "file": "before-short-scene35.jpg",
+        "sha256": "d436cab410e3a4223a20ae5e43b4d980787906c98285b742a398a8484370d280",
+        "buttons": 10,
+        "centreMisses": []
+      },
+      {
+        "file": "before-big-scan.jpg",
+        "sha256": "77861bbc8072aac6b63677d2f5bdbcfd9d0ae1106756b0b3999b8d2cea5f36f6",
+        "buttons": 10,
+        "centreMisses": [
+          {
+            "name": "察看潭心",
+            "width": 72.140625,
+            "height": 68,
+            "hit": false,
+            "centerX": 202.21875,
+            "centerY": 608.0428466796875
+          }
+        ]
+      }
+    ],
+    "focus": [
+      {
+        "floor": 35,
+        "kind": "core",
+        "anchor": 2,
+        "focus": 1
+      },
+      {
+        "floor": 50,
+        "kind": "core",
+        "anchor": 2,
+        "focus": 2
+      },
+      {
+        "floor": 50,
+        "kind": "deep",
+        "anchor": 2,
+        "focus": 1
+      }
+    ],
+    "traces": [
+      {
+        "id": "phone",
+        "delayed": true,
+        "replay": true,
+        "openDetails": 0,
+        "top": 0,
+        "focus": "core"
+      },
+      {
+        "id": "desktop",
+        "delayed": true,
+        "replay": true,
+        "openDetails": 0,
+        "top": 28,
+        "focus": "core"
+      }
+    ],
+    "geometry": [
+      {
+        "view": [
+          320,
+          568,
+          1
+        ],
+        "floor": 5,
+        "errors": [
+          [
+            "潭心 奇遇",
+            [
+              139,
+              402,
+              52,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          320,
+          568,
+          1
+        ],
+        "floor": 15,
+        "errors": [
+          [
+            "暗炭",
+            [
+              205,
+              411,
+              52,
+              68
+            ],
+            "xe-coda",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          320,
+          568,
+          1
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              58,
+              420,
+              52,
+              68
+            ],
+            "xe-coda",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          320,
+          568,
+          1
+        ],
+        "floor": 35,
+        "errors": [
+          [
+            "水镜",
+            [
+              200,
+              407,
+              52,
+              68
+            ],
+            "xe-coda",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          375,
+          667,
+          1
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              65,
+              491,
+              57,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          630,
+          1
+        ],
+        "floor": 15,
+        "errors": [
+          [
+            "暗炭",
+            [
+              248,
+              454,
+              58,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          630,
+          1
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              78,
+              465,
+              58,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          630,
+          1
+        ],
+        "floor": 35,
+        "errors": [
+          [
+            "水镜",
+            [
+              242,
+              449,
+              58,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          844,
+          390,
+          1
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "药匣",
+            [
+              577,
+              207,
+              63,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          844,
+          390,
+          1
+        ],
+        "floor": 35,
+        "errors": [
+          [
+            "纸灯",
+            [
+              123,
+              192,
+              63,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          720,
+          360,
+          1
+        ],
+        "floor": 5,
+        "errors": [
+          [
+            "循声入画",
+            [
+              560,
+              314,
+              84,
+              45
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          800,
+          480,
+          1
+        ],
+        "floor": 5,
+        "errors": [
+          [
+            "潭心 奇遇",
+            [
+              406,
+              373,
+              63,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          800,
+          480,
+          1
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              174,
+              362,
+              63,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          1.5
+        ],
+        "floor": 15,
+        "errors": [
+          [
+            "暗炭",
+            [
+              266,
+              587,
+              65,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          1.5
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              52,
+              600,
+              65,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          1.5
+        ],
+        "floor": 35,
+        "errors": [
+          [
+            "水镜",
+            [
+              258,
+              580,
+              65,
+              68
+            ],
+            "self",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          2
+        ],
+        "floor": 5,
+        "errors": [
+          [
+            "残碑 旧迹",
+            [
+              47,
+              420,
+              72,
+              68
+            ],
+            "self",
+            3,
+            0
+          ],
+          [
+            "潭心 奇遇",
+            [
+              166,
+              574,
+              72,
+              68
+            ],
+            "xe-coda",
+            3,
+            0
+          ],
+          [
+            "梅枝 旧迹",
+            [
+              231,
+              375,
+              72,
+              68
+            ],
+            "self",
+            3,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          2
+        ],
+        "floor": 15,
+        "errors": [
+          [
+            "剑林",
+            [
+              152,
+              529,
+              72,
+              68
+            ],
+            "self",
+            0,
+            0
+          ],
+          [
+            "暗炭",
+            [
+              260,
+              587,
+              72,
+              68
+            ],
+            "xe-coda",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          2
+        ],
+        "floor": 25,
+        "errors": [
+          [
+            "冷泉",
+            [
+              51,
+              600,
+              72,
+              68
+            ],
+            "",
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "view": [
+          390,
+          844,
+          2
+        ],
+        "floor": 35,
+        "errors": [
+          [
+            "水镜",
+            [
+              253,
+              580,
+              72,
+              68
+            ],
+            "xe-coda",
+            0,
+            0
+          ]
+        ]
+      }
+    ]
+  },
+  "after": {
+    "manifest": "95fe0d5af6c54a991cea1cd9b077b4da90d7036e1cc89e5220dbaf1cb8d3169d",
+    "views": 110,
+    "badViews": 0,
+    "badControls": 0,
+    "summary": {
+      "shots": 60,
+      "buttons": 495,
+      "bad": 0,
+      "minWidth": 45.39,
+      "minHeight": 44,
+      "outerOverflow": 0,
+      "tapTimeoutMs": 0
+    },
+    "frames": [
+      {
+        "file": "after-mini-scene35.jpg",
+        "sha256": "60243fefe5d50d62d2cd830547f07507b075a8ea4a2a2b340da168d3ade93cb4",
+        "buttons": 10,
+        "centreMisses": []
+      },
+      {
+        "file": "after-short-scene35.jpg",
+        "sha256": "9a03b0c411b6ed10f9a8ea319b78928d17b0b7fd4efa9467fba5a29fc163a5e1",
+        "buttons": 10,
+        "centreMisses": []
+      },
+      {
+        "file": "after-big-scan.jpg",
+        "sha256": "23f65c72716e68f0f044bebe17123f1272938ee8748600c388c438763a3aa1ba",
+        "buttons": 10,
+        "centreMisses": []
+      }
+    ],
+    "focus": [
+      {
+        "floor": 35,
+        "kind": "core",
+        "anchor": 2,
+        "focus": 2
+      },
+      {
+        "floor": 50,
+        "kind": "core",
+        "anchor": 2,
+        "focus": 2
+      },
+      {
+        "floor": 50,
+        "kind": "deep",
+        "anchor": 2,
+        "focus": 2
+      }
+    ],
+    "traces": [
+      {
+        "id": "phone",
+        "delayed": true,
+        "replay": true,
+        "openDetails": 1,
+        "top": 80,
+        "focus": "core"
+      },
+      {
+        "id": "desktop",
+        "delayed": true,
+        "replay": true,
+        "openDetails": 1,
+        "top": 90,
+        "focus": "core"
+      }
+    ],
+    "geometry": []
+  }
+}

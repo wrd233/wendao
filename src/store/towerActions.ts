@@ -4,7 +4,7 @@ import { SPECIAL_TOWER_FLOORS, specialTowerFloor } from '../data/roguelike';
 import { isBattleActive } from '../engine/combat/battleActivity';
 import { towerEssence } from '../engine/lawEngine';
 import { computeDerivedStats } from '../engine/modifierEngine';
-import { applyTowerClue, type TowerClue } from '../engine/towerClues';
+import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
 import {
   autoHordeSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
 } from '../engine/towerFusion';
@@ -223,9 +223,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       return towerInk ? commit({ towerInk }) : false;
     },
 
-    observeClue: (clue) => {
-      const patch = applyTowerClue(get(), clue);
-      return patch ? commit(patch) : false;
-    },
+    // Persist before publishing. A stale tab cannot show a flower it didn't take.
+    observeClue: (clue) => get().chronicleAction(s => applyTowerClue(s, clue)),
   };
 }

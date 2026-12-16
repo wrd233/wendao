@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { lazy, memo, Suspense, useEffect, useRef } from 'react';
 import { ChevronRight, Compass, Feather, Gem, Hand, Mountain, ScrollText, Sparkles, Stamp, Swords, Wind } from 'lucide-react';
 import { ABYSS_START } from '../../../data/abyss';
 import { inkMedicine, towerRegion, type TowerPlan } from '../../../engine/towerFusion';
@@ -8,6 +8,9 @@ import { BATTLE_MOVES } from '../../../engine/towerInk/moves';
 import { useSceneUi } from '../../layout/SceneUi';
 import { washLandscape } from '../../towerInk/landscape';
 import { ARTS, FORMS, STANCES, artName, type Passage } from './approach';
+
+// A lost slip of paper must not bar the way into the tower.
+const ExplorationSign = lazy(() => import('./exploration/ExplorationSign').catch(() => ({ default: () => null })));
 
 const ROUTES = [
   { id: 'climb', name: '登塔', Icon: Mountain },
@@ -19,13 +22,12 @@ export type TowerRoute = typeof ROUTES[number]['id'];
 
 export function TowerWays({ current, onChoose }: {current: TowerRoute; onChoose: (route: TowerRoute) => void}) {
   const guarding = useGameStore(s => s.towerInk.suppression);
-  const ready = useGameStore(s => s.bestTowerWave >= 5 && s.towerInk.discoveries.length === 0);
   return <nav className="vt-ways" aria-label="锁妖塔去处">
     {ROUTES.map(({id, name, Icon}) => <button type="button" key={id} data-route={id}
       aria-current={current === id ? 'page' : undefined} onClick={() => onChoose(id)}>
       <Icon aria-hidden="true" size={17} />{name}
       {id === 'suppress' && guarding && <i aria-label="驻守中">守</i>}
-      {id === 'explore' && ready && <i aria-label="有新迹">新</i>}
+      {id === 'explore' && <Suspense fallback={null}><ExplorationSign /></Suspense>}
     </button>)}
   </nav>;
 }

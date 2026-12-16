@@ -1,0 +1,44 @@
+{
+  "test": "lost-art.mjs",
+  "runs": [
+    {
+      "phase": "round1",
+      "build": "1c6c711eadeec8d6a8263829977f4f80bddeaede4a04733b37b1eaaabb7924f1",
+      "images": [
+        "/art/exploration/pool-p.webp",
+        "/art/exploration/pool-p.webp",
+        "/art/exploration/pool.webp",
+        "/art/exploration/tomb-p.webp",
+        "/art/exploration/pool-p.webp"
+      ],
+      "forced": 2,
+      "pageErrors": [],
+      "chromium": "159.0.8154.108",
+      "recovered": [
+        "/art/exploration/pool-p.webp",
+        840
+      ],
+      "unwantedWide": [
+        "/art/exploration/pool.webp"
+      ]
+    },
+    {
+      "phase": "final",
+      "build": "95fe0d5af6c54a991cea1cd9b077b4da90d7036e1cc89e5220dbaf1cb8d3169d",
+      "images": [
+        "/art/exploration/pool-p.webp",
+        "/art/exploration/pool-p.webp",
+        "/art/exploration/tomb-p.webp",
+        "/art/exploration/pool-p.webp"
+      ],
+      "forced": 2,
+      "pageErrors": [],
+      "chromium": "159.0.8154.108",
+      "recovered": [
+        "/art/exploration/pool-p.webp",
+        840
+      ],
+      "unwantedWide": []
+    }
+  ]
+}
