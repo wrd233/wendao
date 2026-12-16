@@ -89,10 +89,12 @@ function artMasteryTip(score: 1 | 2 | 3): string {
 }
 
 export function SectDisciplesHallContent({
+  simple = false,
   guideAnchor,
   onOpenDisciple,
   onCloseAfterRecruit,
 }: {
+  simple?: boolean;
   guideAnchor?: string;
   onOpenDisciple: (id: number) => void;
   onCloseAfterRecruit: () => void;
@@ -130,24 +132,23 @@ export function SectDisciplesHallContent({
   for (const d of outer) outerHallCounts[d.job]++;
 
   return (
-    <div className="sect-hall-wrap">
-      <div className="sect-hall-tabs" role="tablist" aria-label="弟子堂分区">
-        <button type="button" role="tab" aria-selected={tab === 'inner'} className="ink-action" onClick={() => setTab('inner')}>
-          内门真传 {inner.length}/{innerLimit}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'outer'} className="ink-action" onClick={() => setTab('outer')}>
-          外门执事 {outer.length}/{Math.max(0, totalLimit - innerLimit)}
-        </button>
-        <button type="button" role="tab" aria-selected={tab === 'recruit'} className="ink-action" onClick={() => setTab('recruit')}>
-          <UserPlus size={13} aria-hidden="true" />山门招贤榜
-        </button>
-      </div>
+    <div className="sect-hall-wrap" data-first-hall={simple} data-guide="sect-disciples">
+      {(!simple || sect.disciples.length > 0) && (
+        <div className="sect-hall-tabs" role="tablist" aria-label="弟子堂分区">
+          <button type="button" role="tab" aria-selected={tab === 'inner'} className="ink-action" onClick={() => setTab('inner')}>
+            内门真传 {inner.length}/{innerLimit}
+          </button>
+          {(!simple || outer.length > 0 || inner.length >= innerLimit) && <button type="button" role="tab" aria-selected={tab === 'outer'} className="ink-action" onClick={() => setTab('outer')}>
+            外门执事 {outer.length}/{Math.max(0, totalLimit - innerLimit)}
+          </button>}
+          <button type="button" role="tab" aria-selected={tab === 'recruit'} className="ink-action" onClick={() => setTab('recruit')}>
+            <UserPlus size={13} aria-hidden="true" />山门招贤榜
+          </button>
+        </div>
+      )}
 
       {tab === 'inner' && (
         <div className="sect-hall-section">
-          <p className="sect-hall-sub">
-            点名可灌顶、授业、赐宝。真传能挂帅夺脉、出战大比；随宗道精进，最多收十人。
-          </p>
           {inner.length === 0 ? (
             <p className="sect-roster-empty">暂无内门真传，可前往「山门招贤榜」择才收徒，或将外门弟子晋升真传。</p>
           ) : (
@@ -286,12 +287,12 @@ export function SectDisciplesHallContent({
 
       {tab === 'recruit' && (
         <div className="sect-hall-section">
-          <div className="sect-recruit-bar">
+          {simple && !sect.disciples.length ? <p className="sect-hall-sub">择一人，便可领军夺脉。</p> : <div className="sect-recruit-bar">
             <span>
               门下 {sect.disciples.length}/{totalLimit}（{inner.length < innerLimit ? `招入列为内门真传 ${inner.length}/${innerLimit}` : '真传已满，招入列为外门执事'}）
             </span>
             <span className="sect-meta-pill">免费招贤帖 {refCost.freeCount}/{MAX_FREE_RECRUIT_REFRESHES}</span>
-          </div>
+          </div>}
 
           {sectTier >= 3 && (
             <div className="sect-bias-row" role="group" aria-label="灵根偏向帖">
@@ -319,16 +320,22 @@ export function SectDisciplesHallContent({
                       <small>{SPIRIT_ROOTS[cand.root].name} · {trait.name}</small>
                     </div>
                   </div>
-                  <p className="sect-recruit-line"><b>山门：</b>{trait.note}</p>
-                  <p className="sect-recruit-line"><b>夺脉天赋：</b>{rtsTrait?.tip}</p>
-                  <p className="sect-recruit-line muted"><b>挂帅所长：</b>{rootBrief[0]}</p>
+                  {simple ? <details className="sect-brief-pupil">
+                    <summary>{rootBrief[0].split(' · ')[0]} · 看天赋</summary>
+                    <p className="sect-recruit-line">{trait.note}</p>
+                    <p className="sect-recruit-line">夺脉：{rtsTrait?.tip}</p>
+                  </details> : <>
+                    <p className="sect-recruit-line"><b>山门：</b>{trait.note}</p>
+                    <p className="sect-recruit-line"><b>夺脉天赋：</b>{rtsTrait?.tip}</p>
+                    <p className="sect-recruit-line muted"><b>挂帅所长：</b>{rootBrief[0]}</p>
+                  </>}
                   <button
                     type="button"
                     className="ink-primary"
                     data-guide={index === 0 ? 'sect-recruit' : undefined}
                     disabled={fullTotal || state.spiritStones < recCost}
                     onClick={() => {
-                      if (state.recruitFromSectPool(cand.uid) && guideAnchor === 'sect-recruit') {
+                      if (state.recruitFromSectPool(cand.uid) && (guideAnchor === 'sect-recruit' || (simple && !sect.disciples.length))) {
                         onCloseAfterRecruit();
                       }
                     }}
@@ -373,6 +380,7 @@ export function SectDisciplesHallContent({
 }
 
 export function SectDiscipleDetailContent({
+  simple = false,
   disciple,
   sheetId,
   guideAnchor,
@@ -381,11 +389,13 @@ export function SectDiscipleDetailContent({
 }: {
   disciple: Disciple;
   sheetId: string;
+  simple?: boolean;
   guideAnchor?: string;
   onBackToHall: () => void;
   onCloseAfterJob: () => void;
 }) {
   const state = useGameStore();
+  const [expanded, expand] = useState(false);
   const [confirmDismiss, setConfirmDismiss] = useState(false);
   const [rerollChoices, setRerollChoices] = useState<string[] | null>(null);
 
@@ -414,6 +424,26 @@ export function SectDiscipleDetailContent({
   const canInfuse = disciple.rank < discipleRankLimit(state);
   const infCost = infusionCost(state, disciple);
   const infStone = infusionStoneCost(state, disciple);
+
+  // A guided guard assignment and the chief quest still go directly to
+  // their original live controls. This fold is a preference, never a gate.
+  if (simple && !expanded) return <div className="sect-disciple-detail">
+    <div className="sect-track-card">
+      <header>
+        <InkGlyph kind="figure" tone={ROOT_TONES[root]} />
+        <div>
+          <strong>{SPIRIT_ROOTS[root].name} · {trait.name}</strong>
+          <small>{DISCIPLE_JOBS[disciple.job].name} · 战力 {disciplePower(disciple, training)}</small>
+        </div>
+      </header>
+      <p>{COMMANDER_BRIEF[root][0]}</p>
+      <p>{rtsTrait?.tip}</p>
+    </div>
+    <div className="sheet-actions">
+      <button type="button" className="ink-action" onClick={() => expand(true)}>查看差事与修为</button>
+      <button type="button" className="ink-action" onClick={onBackToHall}>回到弟子堂</button>
+    </div>
+  </div>;
 
   return (
     <div className="sect-disciple-detail">

@@ -1,0 +1,156 @@
+{
+  "probe": "Formal war, running: enter tutorial, 3/Q + 850ms, Esc. Inject document.hidden + visibilitychange, key 1, 920ms, resume. Focus pause, Space then Enter. Elapsed and draw counts are samples, not frame-rate claims. Before is a V8-15B interim build, not upstream.",
+  "before": {
+    "chunk": "SectRtsStage-BFQMvpwv.js",
+    "sha256": "3d3d8539c89adee510e28706dff6e4d394f7badb3e19ab78a869ee4cb328dbd1",
+    "profiles": {
+      "1280×800": {
+        "pausedOnFocusSpaceEnter": [
+          false,
+          false,
+          true
+        ],
+        "rehearsal": {
+          "elapsedSeconds": [
+            0.52,
+            0.52
+          ],
+          "draws": [
+            34,
+            34
+          ]
+        },
+        "restoredAfterEsc": true,
+        "hidden": {
+          "elapsedSeconds": [
+            1.1,
+            1.1
+          ],
+          "draws": [
+            65,
+            65
+          ]
+        },
+        "hiddenDraws": 0
+      },
+      "390×844": {
+        "pausedOnFocusSpaceEnter": [
+          false,
+          false,
+          true
+        ],
+        "rehearsal": {
+          "elapsedSeconds": [
+            0.52,
+            0.52
+          ],
+          "draws": [
+            21,
+            21
+          ]
+        },
+        "restoredAfterEsc": true,
+        "hidden": {
+          "elapsedSeconds": [
+            1.12,
+            1.12
+          ],
+          "draws": [
+            39,
+            39
+          ]
+        },
+        "hiddenDraws": 0
+      }
+    }
+  },
+  "after": {
+    "chunk": "SectRtsStage-Cyg55Uov.js",
+    "sha256": "adb80150a47355cd50d9c39e28bfbf7a12c92fc9e4ff99938b3bb59716dcbb37",
+    "profiles": {
+      "1280×800": {
+        "pausedOnFocusSpaceEnter": [
+          false,
+          true,
+          false
+        ],
+        "rehearsal": {
+          "elapsedSeconds": [
+            0.68,
+            0.68
+          ],
+          "draws": [
+            33,
+            33
+          ]
+        },
+        "restoredAfterEsc": true,
+        "hidden": {
+          "elapsedSeconds": [
+            1.36,
+            1.36
+          ],
+          "draws": [
+            64,
+            64
+          ]
+        },
+        "hiddenDraws": 0
+      },
+      "390×844": {
+        "pausedOnFocusSpaceEnter": [
+          false,
+          true,
+          false
+        ],
+        "rehearsal": {
+          "elapsedSeconds": [
+            0.66,
+            0.66
+          ],
+          "draws": [
+            23,
+            23
+          ]
+        },
+        "restoredAfterEsc": true,
+        "hidden": {
+          "elapsedSeconds": [
+            1.28,
+            1.28
+          ],
+          "draws": [
+            41,
+            41
+          ]
+        },
+        "hiddenDraws": 0
+      }
+    },
+    "routes": {
+      "390×844": [
+        "direct first",
+        "from hole",
+        "defense",
+        "dispatched",
+        "replacement",
+        "recalled",
+        "drill",
+        "rivals",
+        "all passed"
+      ],
+      "1280×800": [
+        "direct first",
+        "from hole",
+        "defense",
+        "dispatched",
+        "replacement",
+        "recalled",
+        "drill",
+        "rivals",
+        "all passed"
+      ]
+    }
+  },
+  "pageErrors": []
+}

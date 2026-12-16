@@ -1,0 +1,4207 @@
+{
+  "phase": "round1",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "3e631d9f8cb5f52d14c7d4650fc3530303ec971f0eb749cdfbff47c17c8a176f",
+  "assets": "2fe7fd7075876566789953b8a97b6b87726aad2a22f7ccd7d23fcf9891069779",
+  "chunks": {
+    "SectLegacySheet-B4kNnUMv.js": "9af4eb02c2ecbd74192b77e8edb2bef0afe220264885f537534860bb6eb69626",
+    "SectPanel-BqVAoMvo.js": "82b61d96b126a4bdb87ff62a7840d4d20edab7e54edb4066ec43871b4ef9bc7a",
+    "SectRtsStage-C3okTm75.js": "9f316a3a4bfabb44ec3755c29107a4170b1c9e281f32e9abe937e4d48c53a1d5",
+    "SectRtsStage-GKBXmhlA.css": "a4eb82b540b1d95fe79c38783282ca79b6196ce5ef5cb432ccef5acda7c2e98b",
+    "SectRtsTutorial-CcsD3e4p.js": "9e74f29191027670b589c37c2ccfb701678821ed0e1313473f35903d6fd72af9",
+    "SectRtsTutorial-K_kLpxnX.css": "25f3c47f957d1b0a034a4b795f0f5bb1292071d766eafc26e0101307ddc4f843",
+    "WorldMapStage-C19lfYIB.css": "8cbd7e0deca212c54fd2a78b7c6249b742de2d2cc791afb63963ac4976aee561",
+    "WorldMapStage-CgZU2eqY.js": "77e1b3d3447898cfc1709a782493eb51312f13d44e07259b5c94511ffaaa3982",
+    "sectDisclosure-B5I-RZ6_.js": "d38d462dac369dacb80499102abb43238c9f74572c5999e84d20df1fb4b73b58",
+    "sectRtsPresentation-CJ2DHh3Q.js": "44747de886841bcaf792072bf3bad38749ecdf5a230ec54e360444b21f01c9d1",
+    "sectRtsStageClock-CXtJk7pS.js": "b4c78bb6309a96115649e712038fea48907cf5d85a94ed2c19a82b076e9f35b2",
+    "sectRtsTutorialMark-KTetshap.js": "5c93279a8e8aea1e4b1536f956dcfe901cc3d2c948d3ab5afa95e5a0c8ac30bf"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "12ed11146f6089bdab0623928085fe0d199ddf6a58cf257726641b9e16e9ce9a"
+        },
+        {
+          "id": "field-paused",
+          "seconds": 0.26,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              38
+            ],
+            "west": [
+              "neutral",
+              8
+            ],
+            "enemy": [
+              "enemy",
+              32
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 72/155\n45\n100"
+        },
+        {
+          "id": "field-order",
+          "seconds": 0.26,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              32
+            ],
+            "west": [
+              "neutral",
+              8
+            ],
+            "enemy": [
+              "enemy",
+              32
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 72/155\n45\n100"
+        },
+        {
+          "id": "replay",
+          "before": {
+            "seconds": 0.26,
+            "pace": 1,
+            "paused": true,
+            "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+            "ratio": "灵犀\n50%",
+            "map": {
+              "10": [
+                "neutral",
+                8
+              ],
+              "17": [
+                "neutral",
+                8
+              ],
+              "25": [
+                "neutral",
+                8
+              ],
+              "31": [
+                "neutral",
+                8
+              ],
+              "36": [
+                "neutral",
+                8
+              ],
+              "40": [
+                "neutral",
+                8
+              ],
+              "42": [
+                "neutral",
+                8
+              ],
+              "02": [
+                "neutral",
+                8
+              ],
+              "05": [
+                "neutral",
+                8
+              ],
+              "shrine": [
+                "neutral",
+                8
+              ],
+              "tower": [
+                "neutral",
+                8
+              ],
+              "home": [
+                "player",
+                32
+              ],
+              "west": [
+                "neutral",
+                8
+              ],
+              "enemy": [
+                "enemy",
+                32
+              ],
+              "ford": [
+                "neutral",
+                8
+              ],
+              "east": [
+                "neutral",
+                8
+              ]
+            },
+            "faith": "香火 72/155\n45\n100"
+          },
+          "back": {
+            "seconds": 0.26,
+            "pace": 1,
+            "paused": true,
+            "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+            "ratio": "灵犀\n50%",
+            "map": {
+              "10": [
+                "neutral",
+                8
+              ],
+              "17": [
+                "neutral",
+                8
+              ],
+              "25": [
+                "neutral",
+                8
+              ],
+              "31": [
+                "neutral",
+                8
+              ],
+              "36": [
+                "neutral",
+                8
+              ],
+              "40": [
+                "neutral",
+                8
+              ],
+              "42": [
+                "neutral",
+                8
+              ],
+              "02": [
+                "neutral",
+                8
+              ],
+              "05": [
+                "neutral",
+                8
+              ],
+              "shrine": [
+                "neutral",
+                8
+              ],
+              "tower": [
+                "neutral",
+                8
+              ],
+              "home": [
+                "player",
+                32
+              ],
+              "west": [
+                "neutral",
+                8
+              ],
+              "enemy": [
+                "enemy",
+                32
+              ],
+              "ford": [
+                "neutral",
+                8
+              ],
+              "east": [
+                "neutral",
+                8
+              ]
+            },
+            "faith": "香火 72/155\n45\n100"
+          },
+          "fieldDraws": 0
+        },
+        {
+          "id": "field-west",
+          "seconds": 3.04,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 35 · 赤霄剑宗 35",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              22
+            ],
+            "west": [
+              "player",
+              12
+            ],
+            "enemy": [
+              "enemy",
+              18
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 92/155\n45\n100"
+        },
+        {
+          "id": "field-flank",
+          "seconds": 3.04,
+          "pace": 1.5,
+          "paused": true,
+          "balance": "总兵力 · 我方 35 · 赤霄剑宗 35",
+          "ratio": "锋矢\n100%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              16
+            ],
+            "west": [
+              "player",
+              6
+            ],
+            "enemy": [
+              "enemy",
+              18
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 92/155\n45\n100"
+        },
+        {
+          "id": "fast-start",
+          "power": "rich",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 319,
+          "hidden": 0,
+          "seconds": 3.04,
+          "wall": 11760
+        },
+        {
+          "id": "fast-end",
+          "power": "rich",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 428,
+          "hidden": 0,
+          "seconds": 5.76,
+          "wall": 13653
+        },
+        {
+          "id": "fast-rate",
+          "ratio": 1.4368726888536711,
+          "paintRate": 57.58055995773904
+        },
+        {
+          "id": "result",
+          "result": "夺脉告捷 · 已纳入山门\n\n实战 · 18.5 秒 · 合围 1 · 护脉 0\n\n战局简评\n\n调度有度，历时 18.5 秒收复此脉，山门威名更盛。\n\n亲征首胜 · 香火 +120\n灵石 +400\n\n灵脉供奉 · 香火 +3/分 · 灵石 +21.6/分\n\n凯旋归山",
+          "telemetry": {
+            "clearSec": 18.52,
+            "daoGap": -5,
+            "flankCount": 1,
+            "recaptureCount": 0,
+            "defenseMoraleCount": 0,
+            "maxForges": 0,
+            "enemyMaxForges": 0,
+            "skillsCast": 1,
+            "sectSealCast": 0,
+            "holyBuiltCount": 0,
+            "lamentFaithGained": 55.07332404000459,
+            "earlyCampUpgradesPunished": 0,
+            "enemyDoctrine": "blitz",
+            "playerDoctrine": "arcane"
+          },
+          "ink": [
+            "−7",
+            "易主！",
+            "−6",
+            "相",
+            "−12",
+            "−8",
+            "合围破防",
+            "−16",
+            "−5"
+          ]
+        },
+        {
+          "id": "conquest",
+          "held": [
+            "jade_spring"
+          ],
+          "first": [
+            "jade_spring"
+          ],
+          "wins": 1,
+          "faith": 8120.10162336,
+          "stones": 600400
+        }
+      ],
+      "screens": [
+        {
+          "sha256": "b1d3aeb99b020e849a52c252834c82660f02b46f91b014074a6f51b05b44a7c9",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 12,
+          "hits": 12,
+          "clipped": 1,
+          "min": 44,
+          "capture": "briefing"
+        },
+        {
+          "sha256": "2a031c7f4478a70e28bf92f5da0dafbb6a0926727f38f3a21849a4cff8f6c84d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 32,
+          "hits": 32,
+          "clipped": 0,
+          "min": 44,
+          "capture": "ready"
+        },
+        {
+          "name": "desktop-preview.jpg",
+          "sha256": "abfce4e34e22d40eb4197a58c8ab4ba4760144c63e6268fb2b40982d7d90ccd7",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "d33cb06e22336a9b19d0da3c61bac4f41ab04637b75a6bf6b30edc3665a1bbe8",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "command"
+        },
+        {
+          "name": "desktop-reopen.jpg",
+          "sha256": "119a122112f9f03116748cedb8199327bffc5c04840a61714e0fe4e890f74b71",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-occupied.jpg",
+          "sha256": "258a812e8ac3ca4b625bcff9fd5a948888d706391780a67c8c6a8882fcbf1835",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "7c9b683c015c129bf5e7f89d0a43ffcf5b719ba5467a65ba5f7c91db31d9cf5a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "stance"
+        },
+        {
+          "name": "desktop-order-flank.jpg",
+          "sha256": "cc885b4ddb5442acd87801b21229c0e9d4c6a82ac4c03805e61bb906a9610981",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "9b47d6f1721761183afffe7ea7a1e668cf42c9922f4b8b3bb54c8d290ebb0146",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "released-flank"
+        },
+        {
+          "name": "desktop-fast.jpg",
+          "sha256": "56470a877c5d046de9b0dfa07e05f655adfa8aaa394514d34367ec0587d43217",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-avatar.jpg",
+          "sha256": "d19e54e57ddfa58caa96484112aae22a9757a2fa8c779199ca3dc175cd3155e6",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "8cd3d1a799611a37df1c3cf47d965c474723816224d2a115aa7abeead6b6d459",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "fight"
+        },
+        {
+          "name": "desktop-won.jpg",
+          "sha256": "389e283324822287d5a097883b2db951b14ac7b35c570a06951ecc22387430d1",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 26,
+      "lane": "battle"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "b3e3d904d7a06490216bac1e285e2db104c5ec8ca7fbd1b0c8f506879bbc413d"
+        },
+        {
+          "id": "field-paused",
+          "seconds": 0.08,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              38
+            ],
+            "west": [
+              "neutral",
+              8
+            ],
+            "enemy": [
+              "enemy",
+              32
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 72\n45\n100"
+        },
+        {
+          "id": "field-order",
+          "seconds": 0.08,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              32
+            ],
+            "west": [
+              "neutral",
+              8
+            ],
+            "enemy": [
+              "enemy",
+              32
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 72\n45\n100"
+        },
+        {
+          "id": "replay",
+          "before": {
+            "seconds": 0.08,
+            "pace": 1,
+            "paused": true,
+            "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+            "ratio": "灵犀\n50%",
+            "map": {
+              "10": [
+                "neutral",
+                8
+              ],
+              "17": [
+                "neutral",
+                8
+              ],
+              "25": [
+                "neutral",
+                8
+              ],
+              "31": [
+                "neutral",
+                8
+              ],
+              "36": [
+                "neutral",
+                8
+              ],
+              "40": [
+                "neutral",
+                8
+              ],
+              "42": [
+                "neutral",
+                8
+              ],
+              "02": [
+                "neutral",
+                8
+              ],
+              "05": [
+                "neutral",
+                8
+              ],
+              "shrine": [
+                "neutral",
+                8
+              ],
+              "tower": [
+                "neutral",
+                8
+              ],
+              "home": [
+                "player",
+                32
+              ],
+              "west": [
+                "neutral",
+                8
+              ],
+              "enemy": [
+                "enemy",
+                32
+              ],
+              "ford": [
+                "neutral",
+                8
+              ],
+              "east": [
+                "neutral",
+                8
+              ]
+            },
+            "faith": "香火 72\n45\n100"
+          },
+          "back": {
+            "seconds": 0.08,
+            "pace": 1,
+            "paused": true,
+            "balance": "总兵力 · 我方 38 · 赤霄剑宗 32",
+            "ratio": "灵犀\n50%",
+            "map": {
+              "10": [
+                "neutral",
+                8
+              ],
+              "17": [
+                "neutral",
+                8
+              ],
+              "25": [
+                "neutral",
+                8
+              ],
+              "31": [
+                "neutral",
+                8
+              ],
+              "36": [
+                "neutral",
+                8
+              ],
+              "40": [
+                "neutral",
+                8
+              ],
+              "42": [
+                "neutral",
+                8
+              ],
+              "02": [
+                "neutral",
+                8
+              ],
+              "05": [
+                "neutral",
+                8
+              ],
+              "shrine": [
+                "neutral",
+                8
+              ],
+              "tower": [
+                "neutral",
+                8
+              ],
+              "home": [
+                "player",
+                32
+              ],
+              "west": [
+                "neutral",
+                8
+              ],
+              "enemy": [
+                "enemy",
+                32
+              ],
+              "ford": [
+                "neutral",
+                8
+              ],
+              "east": [
+                "neutral",
+                8
+              ]
+            },
+            "faith": "香火 72\n45\n100"
+          },
+          "fieldDraws": 0
+        },
+        {
+          "id": "field-west",
+          "seconds": 2.82,
+          "pace": 1,
+          "paused": true,
+          "balance": "总兵力 · 我方 35 · 赤霄剑宗 35",
+          "ratio": "灵犀\n50%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              22
+            ],
+            "west": [
+              "player",
+              12
+            ],
+            "enemy": [
+              "enemy",
+              18
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 91\n45\n100"
+        },
+        {
+          "id": "field-flank",
+          "seconds": 2.82,
+          "pace": 1.5,
+          "paused": true,
+          "balance": "总兵力 · 我方 35 · 赤霄剑宗 35",
+          "ratio": "锋矢\n100%",
+          "map": {
+            "10": [
+              "neutral",
+              8
+            ],
+            "17": [
+              "neutral",
+              8
+            ],
+            "25": [
+              "neutral",
+              8
+            ],
+            "31": [
+              "neutral",
+              8
+            ],
+            "36": [
+              "neutral",
+              8
+            ],
+            "40": [
+              "neutral",
+              8
+            ],
+            "42": [
+              "neutral",
+              8
+            ],
+            "02": [
+              "neutral",
+              8
+            ],
+            "05": [
+              "neutral",
+              8
+            ],
+            "shrine": [
+              "neutral",
+              8
+            ],
+            "tower": [
+              "neutral",
+              8
+            ],
+            "home": [
+              "player",
+              16
+            ],
+            "west": [
+              "player",
+              6
+            ],
+            "enemy": [
+              "enemy",
+              18
+            ],
+            "ford": [
+              "neutral",
+              8
+            ],
+            "east": [
+              "neutral",
+              8
+            ]
+          },
+          "faith": "香火 91\n45\n100"
+        },
+        {
+          "id": "fast-start",
+          "power": "eco",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "paint": 174,
+          "hidden": 0,
+          "seconds": 2.82,
+          "wall": 11915
+        },
+        {
+          "id": "fast-end",
+          "power": "eco",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            488,
+            1055
+          ],
+          "paint": 229,
+          "hidden": 0,
+          "seconds": 5.54,
+          "wall": 13786
+        },
+        {
+          "id": "fast-rate",
+          "ratio": 1.4537680384820952,
+          "paintRate": 29.39604489577766
+        },
+        {
+          "id": "result",
+          "result": "夺脉告捷 · 已纳入山门\n\n实战 · 18.4 秒 · 合围 1 · 护脉 0\n\n战局简评\n\n调度有度，历时 18.4 秒收复此脉，山门威名更盛。\n\n亲征首胜 · 香火 +120\n灵石 +400\n\n灵脉供奉 · 香火 +3/分 · 灵石 +21.6/分\n\n凯旋归山",
+          "telemetry": {
+            "clearSec": 18.36,
+            "daoGap": -5,
+            "flankCount": 1,
+            "recaptureCount": 0,
+            "defenseMoraleCount": 0,
+            "maxForges": 0,
+            "enemyMaxForges": 0,
+            "skillsCast": 1,
+            "sectSealCast": 0,
+            "holyBuiltCount": 0,
+            "lamentFaithGained": 52.09142466953865,
+            "earlyCampUpgradesPunished": 0,
+            "enemyDoctrine": "blitz",
+            "playerDoctrine": "arcane"
+          },
+          "ink": [
+            "−7",
+            "易主！",
+            "−6",
+            "相",
+            "−5",
+            "−11",
+            "−8",
+            "合围破防",
+            "−15"
+          ]
+        },
+        {
+          "id": "conquest",
+          "held": [
+            "jade_spring"
+          ],
+          "first": [
+            "jade_spring"
+          ],
+          "wins": 1,
+          "faith": 8120.07800824,
+          "stones": 600400
+        }
+      ],
+      "screens": [
+        {
+          "sha256": "849a87034f468a5e5a80ecfeb980e40040a9928f65ffc436449fee8998b6a382",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 3,
+          "min": 44,
+          "capture": "briefing"
+        },
+        {
+          "sha256": "70aabc28b970f55698a87e662b8176e82865ad00b11e1e7293fb9aee6d605e2e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 32,
+          "hits": 32,
+          "clipped": 0,
+          "min": 44,
+          "capture": "ready"
+        },
+        {
+          "name": "phone-preview.jpg",
+          "sha256": "0f0cb435c9fde40f4591dd71a9e0bbf2e11df1e276f8e72696ae26a23c4b1eb1",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "e4c77570e060b7b558ffa7cccfa4c503f7dcb34b52e9867847367b3dab845c7f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "command"
+        },
+        {
+          "name": "phone-reopen.jpg",
+          "sha256": "506abc6b40d1495a6993d68e74f620e0b7d38c2658face412d4a5ce69a5eba46",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-occupied.jpg",
+          "sha256": "76b0f93279ce20e049ad701ef267ee17acc9f103e22063caac542a0eb2467638",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "36b3c55d0ffff346b03c005f468e9fa77ba92d314211dbf94682a84aab1e64c0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "stance"
+        },
+        {
+          "name": "phone-order-flank.jpg",
+          "sha256": "c26664fc66845d1cebf1a38103d33f9faebf2639e2dd2b9b25acf034e2c401a3",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "0d4f7a20570a8995ea51280280182b89fef5d7e482631062e55a56bd342fca8e",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "released-flank"
+        },
+        {
+          "name": "phone-fast.jpg",
+          "sha256": "d1b46718b56d33df34d1d164ba42d4bc264e33ce318b9264a05df00564f8ed5a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-avatar.jpg",
+          "sha256": "040b07d6a14553e8881afddad5df66bdd473f324a4546234b4e4125b5949ac3c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "8188d3afb451a48da29d72e7c9c3894bd4544a1170556d87c2274fe94fab3f43",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44,
+          "capture": "fight"
+        },
+        {
+          "name": "phone-won.jpg",
+          "sha256": "26def3a499b43cf4d51af251afe90eae4427165c6f911ebbdeef7c79dfbdc0af",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 26,
+      "lane": "battle"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "start",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 0,
+          "power": "rich",
+          "sha256": "c5ea9ad27b4d7f504206cb9e45f9a114b8cdf95cb406864c0ce333d0a041a7c5"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "start",
+          "expected": 1,
+          "action": "found",
+          "dock": []
+        },
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "fbd6250ea0f358bdfa146a78c209164a25e2abee68f83be76f140517ca08a478"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "novice",
+          "expected": 1,
+          "action": "rehearse",
+          "dock": [
+            "disciples"
+          ]
+        },
+        {
+          "id": "import",
+          "kind": "first",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "58fe96aece0c8947a7bb250c994f0e9fba574b7c3f2093d67adafa1038f5729d"
+        },
+        {
+          "id": "three-lines",
+          "lines": [
+            "师父，玉壶浅脉的守灯，今夜归咱们点了。",
+            "下山时，有个孩子追了我半里，只问明夜还点不点。",
+            "我说，往后你只管看山上。灯灭了，我去添油。"
+          ],
+          "hole": {
+            "opening": [
+              376,
+              747.203125,
+              176,
+              44
+            ],
+            "target": [
+              376,
+              747.203125,
+              176,
+              44
+            ],
+            "centerDelta": 0
+          }
+        },
+        {
+          "id": "sect-focus",
+          "kind": "first",
+          "expected": 2,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "halls"
+          ]
+        },
+        {
+          "id": "letter-not-repeated"
+        },
+        {
+          "id": "import",
+          "kind": "veteran",
+          "realm": 7,
+          "tier": 6,
+          "held": 3,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "fee764d5de041452b89cdd934c056f1ff0b777dd6788b01e3a93f523de186d29"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "veteran",
+          "expected": 3,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "contest",
+            "halls"
+          ]
+        },
+        {
+          "id": "import",
+          "kind": "siege",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "02ab345294c9681746997b906582109d91c8ad753d63642bcbf856eeb4dc7916"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "siege",
+          "expected": 2,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "halls"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "sha256": "831339f0cd932716ce34074fe8c0fc964a9edf674461c2df3d7107b3fb44ce66",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 7,
+          "hits": 7,
+          "clipped": 0,
+          "min": 44,
+          "capture": "start-sect"
+        },
+        {
+          "sha256": "a91edb95cfc60640b551b1ec096a8ef331a2ce5e1272adc8e047d9b51e8dd900",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 27,
+          "hits": 27,
+          "clipped": 0,
+          "min": 44,
+          "capture": "novice-world"
+        },
+        {
+          "name": "desktop-novice-sect.jpg",
+          "sha256": "f38ba20a4e8aa933ea185b7084f6b4667be263104ae7329da4c4c2a9dba2fe06",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "3098c1364053bb4db41493d368eedc0930354334682955ab525d2af12668ec0a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 27,
+          "hits": 27,
+          "clipped": 0,
+          "min": 44,
+          "capture": "first-world"
+        },
+        {
+          "sha256": "6aa5d6dc8e6f59f6af61d8a1a012f0291b96f9186a10a471fa38e5148194b70d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "clipped": 0,
+          "min": 44,
+          "capture": "report-1"
+        },
+        {
+          "sha256": "1bde49ce51516b60ff386dffd8cb471011da4e9e818d4579d5b0fe3242929faf",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "clipped": 0,
+          "min": 44,
+          "capture": "report-3"
+        },
+        {
+          "name": "desktop-report-spotlight.jpg",
+          "sha256": "0701877ebd92c4a423ee7d226549099a920f595323a5cf2a8dcbffb9aa2b9fed",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "867857dc1c4b546057be95a372056d9fc4ba274700b4d07843f0c6b4a1bc2d36",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 25,
+          "hits": 25,
+          "clipped": 0,
+          "min": 44,
+          "capture": "first-sect"
+        },
+        {
+          "sha256": "29bf155f94652a904c1b41f748fc2abecab66825ef7e0784ec0f2d1d14972869",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 27,
+          "hits": 27,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-world"
+        },
+        {
+          "sha256": "de07a053b71f232dcc422a803be6c8ef387479af41c0b8cc01d1fb453c4e3eef",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-sect"
+        },
+        {
+          "sha256": "26d71cdcdf0adefe4ac80ecab846c22f10762894c2f70d255e51a11ce5c7496a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 6,
+          "hits": 6,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-contest"
+        },
+        {
+          "sha256": "6a47279a647e40d2f6d3339f2ab23a5a143b80759f9c681e7452eba367200b28",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 6,
+          "hits": 6,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-halls"
+        },
+        {
+          "sha256": "e3e621f8c870759055763f99bec3cef865250624b071969b04b1a05077ba2107",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 12,
+          "hits": 12,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-disciples"
+        },
+        {
+          "sha256": "75f45730176b476a78408b8ec528b0063f6a7c26a02dcb6dd420f1057be6ead2",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 25,
+          "hits": 25,
+          "clipped": 0,
+          "min": 44,
+          "capture": "siege-sect"
+        }
+      ],
+      "gestures": 64,
+      "lane": "disclosure"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "start",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 0,
+          "power": "eco",
+          "sha256": "836ebc6cc2148bfd52f86815e80d2f9f7a6d337d51f315b6aad0e05699b7eae4"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "start",
+          "expected": 1,
+          "action": "found",
+          "dock": []
+        },
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "35b424ed5002603e7e5258a903366e8e3cc8e946112e38f3579eefe66882dee8"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "novice",
+          "expected": 1,
+          "action": "rehearse",
+          "dock": [
+            "disciples"
+          ]
+        },
+        {
+          "id": "import",
+          "kind": "first",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "7a909ccb5616640d5a3c7e19dffa9dd097d182c0051b0b473c372edc3c2e9fb5"
+        },
+        {
+          "id": "three-lines",
+          "lines": [
+            "师父，玉壶浅脉的守灯，今夜归咱们点了。",
+            "下山时，有个孩子追了我半里，只问明夜还点不点。",
+            "我说，往后你只管看山上。灯灭了，我去添油。"
+          ],
+          "hole": {
+            "opening": [
+              5.59375,
+              792.8125,
+              126.265625,
+              44
+            ],
+            "target": [
+              5.59375,
+              792.8125,
+              126.265625,
+              44
+            ],
+            "centerDelta": 0
+          }
+        },
+        {
+          "id": "sect-focus",
+          "kind": "first",
+          "expected": 2,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "halls"
+          ]
+        },
+        {
+          "id": "letter-not-repeated"
+        },
+        {
+          "id": "import",
+          "kind": "veteran",
+          "realm": 7,
+          "tier": 6,
+          "held": 3,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "c682aaf48f3a57b42b305e07677a6fba1acd2b266ac86ebfd40b5999f0d6b700"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "veteran",
+          "expected": 3,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "contest",
+            "halls"
+          ]
+        },
+        {
+          "id": "import",
+          "kind": "siege",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "a14784e7afaf89bd2643636d1ddb38337d01b144d78ea24131b43c14b74d4e8e"
+        },
+        {
+          "id": "sect-focus",
+          "kind": "siege",
+          "expected": 2,
+          "action": "watch",
+          "dock": [
+            "disciples",
+            "income",
+            "halls"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "sha256": "2a41658c8ec0e104ecd299cc29c739b317ebeb8447278692037511978ed30d50",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 7,
+          "hits": 7,
+          "clipped": 0,
+          "min": 44,
+          "capture": "start-sect"
+        },
+        {
+          "sha256": "c2e61ea3c95b9018cfa64cee9691554bca35d243da838b5c058cc66502c01ff6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 14,
+          "hits": 14,
+          "clipped": 13,
+          "min": 44,
+          "capture": "novice-world"
+        },
+        {
+          "name": "phone-novice-sect.jpg",
+          "sha256": "0d2b3fda97dad7e346c8e5e9d83e363f66e17dfad1b6fb14627f7d90e403102c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "ac4e0e623e762cd79d3ee70fe1bb33847f88ef9cc8d41afd53674171cdbe42b7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 15,
+          "hits": 15,
+          "clipped": 12,
+          "min": 44,
+          "capture": "first-world"
+        },
+        {
+          "sha256": "ed639648290fd42e0a1bf8fa5b55c9cc0a9a6b1c5ca9951168528a01ba225661",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "clipped": 0,
+          "min": 44,
+          "capture": "report-1"
+        },
+        {
+          "sha256": "e70d2cfc775794e6907edffb96748c41976999aab47a3dbe5b290298baf40391",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "clipped": 0,
+          "min": 44,
+          "capture": "report-3"
+        },
+        {
+          "name": "phone-report-spotlight.jpg",
+          "sha256": "99ed9a3d8ba19d9103cd98e8c9252a259eb5bfe209240c38c1764c24d23e6aa8",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "8c4fdde4dff391e1abda78a8fa4e7417aeec5ee99bea8311275ba18f9a21b674",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "clipped": 8,
+          "min": 44,
+          "capture": "first-sect"
+        },
+        {
+          "sha256": "9f30a3696bef304339731e696a5632d4e401a8cd4d7d894c31399572bef79702",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 14,
+          "hits": 14,
+          "clipped": 13,
+          "min": 44,
+          "capture": "veteran-world"
+        },
+        {
+          "sha256": "2380687050510b2f5b01d64d944a7bdf7211eb282f54043147847221722ec6d6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "clipped": 8,
+          "min": 44,
+          "capture": "veteran-sect"
+        },
+        {
+          "sha256": "2055ca66b5ecbe0b20969f748fb33c057cd4b790b534f71dbb1d5aeb6b5b1171",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 6,
+          "hits": 6,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-contest"
+        },
+        {
+          "sha256": "4f747459e8d2d4a1a6f50d5954df6b800efdeb8b5422c41365c2916a089b2a90",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 6,
+          "hits": 6,
+          "clipped": 0,
+          "min": 44,
+          "capture": "veteran-halls"
+        },
+        {
+          "sha256": "f5a755000e2ed4a36d8c022d9b6591dd11a9d9ef1fa5927ca7c7f88379c9295d",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 2,
+          "min": 44,
+          "capture": "veteran-disciples"
+        },
+        {
+          "sha256": "f2659add976e6550ebd6cef91e1db346090d534f660c14cb622b6d2cf6f55499",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "clipped": 8,
+          "min": 44,
+          "capture": "siege-sect"
+        }
+      ],
+      "gestures": 64,
+      "lane": "disclosure"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "2454530ca4422f62a7fa61201ce21b867679da09f2f26b20c4c7986f63feb077"
+        },
+        {
+          "id": "light-home",
+          "step": "home",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-center",
+          "step": "center",
+          "light": [
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-enemy",
+          "step": "enemy",
+          "light": [
+            {
+              "id": "enemy",
+              "x": 969.53,
+              "y": 535.36,
+              "w": 132,
+              "h": 132,
+              "error": 0.02
+            },
+            {
+              "id": "balance",
+              "x": 640,
+              "y": 40.34,
+              "w": 502.59,
+              "h": 56.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              310.47,
+              546.74
+            ],
+            [
+              "center",
+              "0",
+              566.14,
+              154.69
+            ],
+            [
+              "enemy",
+              "24",
+              969.53,
+              535.38
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-dispatch",
+          "step": "dispatch",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            },
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-skill",
+          "step": "skill",
+          "light": [
+            {
+              "id": "skill",
+              "x": 924,
+              "y": 729.55,
+              "w": 162,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "27",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "21",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "12",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-surround",
+          "step": "surround",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            },
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            },
+            {
+              "id": "enemy",
+              "x": 991.72,
+              "y": 560.98,
+              "w": 132,
+              "h": 132,
+              "error": 0.34
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "35",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "16",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "20",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-reward",
+          "step": "victory",
+          "light": [
+            {
+              "id": "reward",
+              "x": 639.99,
+              "y": 613.72,
+              "w": 348.55,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "18",
+              364.26,
+              482.74
+            ],
+            [
+              "center",
+              "14",
+              578.2,
+              154.69
+            ],
+            [
+              "enemy",
+              "1",
+              915.74,
+              473.23
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "save-live",
+          "elapsedMs": 31226,
+          "before": "2454530ca4422f62a7fa61201ce21b867679da09f2f26b20c4c7986f63feb077",
+          "after": "1fa1a9b814b7177c61a740286e8bd0f5a3984f3b855c063a3da1554192ed6c6c",
+          "changed": [
+            "lives",
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "idleClock",
+            "herbs",
+            "alchemy",
+            "sect",
+            "ownedCurios",
+            "discoveredCodex"
+          ],
+          "keys": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": false
+        },
+        {
+          "id": "skip-reopen",
+          "world": 2,
+          "sect": 2,
+          "wingOrder": [
+            "center",
+            "home"
+          ],
+          "gesture": "drag"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-learn-home.jpg",
+          "sha256": "43e11c57dbaa24f0737d62b950cd32034c472381da53176973a9fc542fd7a855",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-center.jpg",
+          "sha256": "8d4afb6d6f2e01835d8ffb9cc87132f4bc38776aea5785d9cd56ded13a6ebe53",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-enemy.jpg",
+          "sha256": "9865962a340420731de408e4767b7dc17934873d6f336d2ec5b0cc1aecb72c13",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-preview.jpg",
+          "sha256": "6a9394a6421fe5c1d49ebbba70a4b8866f9b8260e4a8be49268895adc66903f1",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "f2e30dd6aaa2529e950e29d7e3d087cf935a4b59bd18bf61f2bb8897a8dd84f2",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-march"
+        },
+        {
+          "sha256": "6c8de823334a60d142e390c9547ba750e517bec92894e1e59554acac543d34a8",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-capture"
+        },
+        {
+          "sha256": "7a0bd3a1599d40d354e99d58e44af4970c2f3b1248a6d0c83f7f394f1584c195",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-counter"
+        },
+        {
+          "sha256": "2edc8da755328ca9aee300c4d66098b67e1dbe7866ef12c5547f5cb030129e62",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-skill"
+        },
+        {
+          "sha256": "4f419fe663500e226ce3adfcaf18827b6214dcd9cc6282f2a48c5a6f8928abd7",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-avatar"
+        },
+        {
+          "sha256": "bcf6980323272f45b77c80f6eac0d4a4b6ce2c1d1fe3eb65624bd59f3791c6d0",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-surround"
+        },
+        {
+          "sha256": "5c2dfa4f87b1a98eed9326ed5f87864be348c313d77cd07f2a7a4a8771c486ee",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-one-wing"
+        },
+        {
+          "name": "desktop-learn-siege.jpg",
+          "sha256": "0e7bc91fec62780eff100cad9d7b957c9013767bfeffda98b1367a9228a62d8f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-learn-reward.jpg",
+          "sha256": "9ef6ffa1332a14e3b2f4fda79b93572087f22e99e0ff9e9d8413f0e803e7bf96",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 27,
+      "lane": "lesson"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "afac40c3e92b34466ef4d67afa3d819b844dc2c2c10481cbc0a6363a99ec9b5d"
+        },
+        {
+          "id": "light-home",
+          "step": "home",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-center",
+          "step": "center",
+          "light": [
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 300.92,
+              "w": 90,
+              "h": 90,
+              "error": 0.18
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              461.43
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              300.87
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              456.78
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-enemy",
+          "step": "enemy",
+          "light": [
+            {
+              "id": "enemy",
+              "x": 330,
+              "y": 444.49,
+              "w": 90,
+              "h": 90,
+              "error": 0.34
+            },
+            {
+              "id": "balance",
+              "x": 195,
+              "y": 84.84,
+              "w": 366,
+              "h": 53.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-dispatch",
+          "step": "dispatch",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            },
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 288.54,
+              "w": 90,
+              "h": 90,
+              "error": 0.17
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-skill",
+          "step": "skill",
+          "light": [
+            {
+              "id": "skill",
+              "x": 195,
+              "y": 799,
+              "w": 258,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "27",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "21",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "12",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-surround",
+          "step": "surround",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            },
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 288.54,
+              "w": 90,
+              "h": 90,
+              "error": 0.17
+            },
+            {
+              "id": "enemy",
+              "x": 330,
+              "y": 444.49,
+              "w": 90,
+              "h": 90,
+              "error": 0.34
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "35",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "16",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "20",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-reward",
+          "step": "victory",
+          "light": [
+            {
+              "id": "reward",
+              "x": 195,
+              "y": 615.16,
+              "w": 268.78,
+              "h": 55.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "18",
+              59.94,
+              420.19
+            ],
+            [
+              "center",
+              "14",
+              164.57,
+              259.64
+            ],
+            [
+              "enemy",
+              "1",
+              329.66,
+              415.54
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "save-live",
+          "elapsedMs": 31422,
+          "before": "afac40c3e92b34466ef4d67afa3d819b844dc2c2c10481cbc0a6363a99ec9b5d",
+          "after": "281e59feb2a434db825ddd18b055dea1c3e89ef816ef7ff3464cad0527c102a9",
+          "changed": [
+            "lives",
+            "activeTab",
+            "qi",
+            "spirit",
+            "starIdleProgressSec",
+            "idleClock",
+            "herbs",
+            "alchemy",
+            "sect",
+            "ownedCurios",
+            "discoveredCodex"
+          ],
+          "keys": [
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1",
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous",
+            "wendao_changsheng_save_v1"
+          ],
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": false
+        },
+        {
+          "id": "skip-reopen",
+          "world": 2,
+          "sect": 2,
+          "wingOrder": [
+            "home",
+            "center"
+          ],
+          "gesture": "drag"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-learn-home.jpg",
+          "sha256": "b5387817229cd514d8cd7382550acf17fb9a879d5a3bc0480ca08cb9d17335fc",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-center.jpg",
+          "sha256": "db31c128484c5f48a60a36e412573c853b8c548b7f1b16981253ee608788c78f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-enemy.jpg",
+          "sha256": "1c7577edb5c739f2b7317244252c501f70ef0610505e4be8f6424819a13bb456",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-preview.jpg",
+          "sha256": "208a42c6956238e10adf7836742ccccdfb2d20016420b949b8950843b44bf488",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "fc89e2a098d4aea66e8c2b2f3a53b07667708c9ff9b2648a75c0ffd2044accd0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-march"
+        },
+        {
+          "sha256": "73bfeb3d01f12b5aa58cbc5be572f6a7671a5fe158293c5120e801c7ef27c82a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-capture"
+        },
+        {
+          "sha256": "75471690a9d125998e141433d50c2349a94e24b6354c187c259f1ed8f2780351",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-counter"
+        },
+        {
+          "sha256": "b864c061d0e005e422f5596108cd432bb436e5c7a645c03e77d13d2d7742ee2c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-skill"
+        },
+        {
+          "sha256": "c83c4d08e58737023c2bbda18679a9c7606f0cb0b4546108165d133bcb0acd2f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-avatar"
+        },
+        {
+          "sha256": "b7ba365e065416a072238966687e4c126478da4371e30bd039adc734215923f6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-surround"
+        },
+        {
+          "sha256": "a7796e58b8162b3c9065e4036521d7615a24ec775ac47c4a47f0250d443420b6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44,
+          "capture": "learn-one-wing"
+        },
+        {
+          "name": "phone-learn-siege.jpg",
+          "sha256": "b5c0d88ebc8886deeb3af603154f16b17c63e97ca538a09b3ca16b6f05fcda62",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-learn-reward.jpg",
+          "sha256": "16ee5a1e6c472a0a76571f31e24b8234c325423cb2ee873fc3bd03c6d5ba4c23",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 27,
+      "lane": "lesson"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "a1bb5ca0d61f3cebcd3d84796db16e6e28755fc9f58438d1d98b02710fcf9a66"
+        },
+        {
+          "id": "light-home",
+          "step": "home",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-center",
+          "step": "center",
+          "light": [
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-enemy",
+          "step": "enemy",
+          "light": [
+            {
+              "id": "enemy",
+              "x": 969.53,
+              "y": 535.36,
+              "w": 132,
+              "h": 132,
+              "error": 0.02
+            },
+            {
+              "id": "balance",
+              "x": 640,
+              "y": 40.34,
+              "w": 502.59,
+              "h": 56.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              310.47,
+              546.74
+            ],
+            [
+              "center",
+              "0",
+              566.14,
+              154.69
+            ],
+            [
+              "enemy",
+              "24",
+              969.53,
+              535.38
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-dispatch",
+          "step": "dispatch",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            },
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "0",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "24",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-skill",
+          "step": "skill",
+          "light": [
+            {
+              "id": "skill",
+              "x": 924,
+              "y": 729.55,
+              "w": 162,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "27",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "21",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "12",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-surround",
+          "step": "surround",
+          "light": [
+            {
+              "id": "home",
+              "x": 288.28,
+              "y": 573.11,
+              "w": 132,
+              "h": 132,
+              "error": 0.35
+            },
+            {
+              "id": "center",
+              "x": 561.17,
+              "y": 154.69,
+              "w": 132,
+              "h": 132,
+              "error": 0.06
+            },
+            {
+              "id": "enemy",
+              "x": 991.72,
+              "y": 560.98,
+              "w": 132,
+              "h": 132,
+              "error": 0.34
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "35",
+              288.28,
+              573.46
+            ],
+            [
+              "center",
+              "16",
+              561.17,
+              154.75
+            ],
+            [
+              "enemy",
+              "20",
+              991.72,
+              561.32
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-reward",
+          "step": "victory",
+          "light": [
+            {
+              "id": "reward",
+              "x": 639.99,
+              "y": 613.72,
+              "w": 348.55,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "18",
+              364.26,
+              482.74
+            ],
+            [
+              "center",
+              "14",
+              578.2,
+              154.69
+            ],
+            [
+              "enemy",
+              "1",
+              915.74,
+              473.23
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "save-held",
+          "elapsedMs": 29524,
+          "before": "64120eaabddf044195d791f870778dd20fb24b66c63fe0d23959b5e09d8036fd",
+          "after": "64120eaabddf044195d791f870778dd20fb24b66c63fe0d23959b5e09d8036fd",
+          "changed": [],
+          "keys": [
+            "wendao_changsheng_save_v1",
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous"
+          ],
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": true
+        },
+        {
+          "id": "skip-reopen",
+          "world": 2,
+          "sect": 2,
+          "wingOrder": [
+            "center",
+            "home"
+          ],
+          "gesture": "tap"
+        }
+      ],
+      "screens": [],
+      "gestures": 28,
+      "lane": "held"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "d079e52e06845920c10cf777784a2ec846919a0ff077ebb5f3276bfdcca6fe61"
+        },
+        {
+          "id": "light-home",
+          "step": "home",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-center",
+          "step": "center",
+          "light": [
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 300.92,
+              "w": 90,
+              "h": 90,
+              "error": 0.18
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              461.43
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              300.87
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              456.78
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-enemy",
+          "step": "enemy",
+          "light": [
+            {
+              "id": "enemy",
+              "x": 330,
+              "y": 444.49,
+              "w": 90,
+              "h": 90,
+              "error": 0.34
+            },
+            {
+              "id": "balance",
+              "x": 195,
+              "y": 84.84,
+              "w": 366,
+              "h": 53.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-dispatch",
+          "step": "dispatch",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            },
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 288.54,
+              "w": 90,
+              "h": 90,
+              "error": 0.17
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "32",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "0",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "24",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-skill",
+          "step": "skill",
+          "light": [
+            {
+              "id": "skill",
+              "x": 195,
+              "y": 799,
+              "w": 258,
+              "h": 60
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "27",
+              59.94,
+              446
+            ],
+            [
+              "center",
+              "21",
+              164.57,
+              292.44
+            ],
+            [
+              "enemy",
+              "12",
+              329.66,
+              441.54
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-surround",
+          "step": "surround",
+          "light": [
+            {
+              "id": "home",
+              "x": 60,
+              "y": 449.15,
+              "w": 90,
+              "h": 90,
+              "error": 0.08
+            },
+            {
+              "id": "center",
+              "x": 164.74,
+              "y": 288.54,
+              "w": 90,
+              "h": 90,
+              "error": 0.17
+            },
+            {
+              "id": "enemy",
+              "x": 330,
+              "y": 444.49,
+              "w": 90,
+              "h": 90,
+              "error": 0.34
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "35",
+              59.94,
+              449.09
+            ],
+            [
+              "center",
+              "16",
+              164.57,
+              288.51
+            ],
+            [
+              "enemy",
+              "20",
+              329.66,
+              444.44
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "light-reward",
+          "step": "victory",
+          "light": [
+            {
+              "id": "reward",
+              "x": 195,
+              "y": 615.16,
+              "w": 268.78,
+              "h": 55.69
+            }
+          ],
+          "glyphs": [
+            [
+              "home",
+              "18",
+              59.94,
+              420.19
+            ],
+            [
+              "center",
+              "14",
+              164.57,
+              259.64
+            ],
+            [
+              "enemy",
+              "1",
+              329.69,
+              415.47
+            ]
+          ],
+          "obscured": [],
+          "outside": []
+        },
+        {
+          "id": "save-held",
+          "elapsedMs": 28328,
+          "before": "287a2a55e25d920b0f8150e3854bc50c755448f5cdb364f41ff7064b81615fd8",
+          "after": "287a2a55e25d920b0f8150e3854bc50c755448f5cdb364f41ff7064b81615fd8",
+          "changed": [],
+          "keys": [
+            "wendao:sect-lesson:v1",
+            "wendao_changsheng_save_v1:previous"
+          ],
+          "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+          "exact": true
+        },
+        {
+          "id": "skip-reopen",
+          "world": 2,
+          "sect": 2,
+          "wingOrder": [
+            "home",
+            "center"
+          ],
+          "gesture": "tap"
+        }
+      ],
+      "screens": [],
+      "gestures": 28,
+      "lane": "held"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "still",
+          "sha256": "ea4e05cb573844acfa504b4e87403ff1009bc92a4a140954a5f47c351e6ccfc0"
+        },
+        {
+          "id": "still-start",
+          "power": "still",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 3,
+          "hidden": 0,
+          "seconds": 0,
+          "wall": 8180
+        },
+        {
+          "id": "still-end",
+          "power": "still",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 45,
+          "hidden": 0,
+          "seconds": 1.62,
+          "wall": 10022
+        },
+        {
+          "id": "still-rate",
+          "rate": 22.80130293159609
+        },
+        {
+          "id": "hidden-start",
+          "power": "still",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 58,
+          "hidden": 0,
+          "seconds": 2.3,
+          "wall": 10440
+        },
+        {
+          "id": "hidden-end",
+          "power": "still",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 58,
+          "hidden": 0,
+          "seconds": 2.3,
+          "wall": 11552
+        },
+        {
+          "id": "awake",
+          "power": "still",
+          "dpr": 1,
+          "logical": [
+            1280,
+            800
+          ],
+          "pixels": [
+            1280,
+            800
+          ],
+          "paint": 77,
+          "hidden": 0,
+          "seconds": 3.08,
+          "wall": 12338
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "ca567e5b2a6fca07c009f0cb38496f75c2480a5d31fe1bba9f17c6a0308332ad",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 10,
+      "lane": "quiet"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "still",
+          "sha256": "d6bceed556556f780721e2cfb84a6e583ee686b93c442097a68f774a32e8ae78"
+        },
+        {
+          "id": "still-start",
+          "power": "still",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "paint": 8,
+          "hidden": 0,
+          "seconds": 0.1,
+          "wall": 8388
+        },
+        {
+          "id": "still-end",
+          "power": "still",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "paint": 44,
+          "hidden": 0,
+          "seconds": 1.62,
+          "wall": 10040
+        },
+        {
+          "id": "still-rate",
+          "rate": 21.791767554479417
+        },
+        {
+          "id": "hidden-start",
+          "power": "still",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "paint": 56,
+          "hidden": 0,
+          "seconds": 2.18,
+          "wall": 10455
+        },
+        {
+          "id": "hidden-end",
+          "power": "still",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "paint": 56,
+          "hidden": 0,
+          "seconds": 2.18,
+          "wall": 11558
+        },
+        {
+          "id": "awake",
+          "power": "still",
+          "dpr": 2,
+          "logical": [
+            390,
+            844
+          ],
+          "pixels": [
+            390,
+            844
+          ],
+          "paint": 74,
+          "hidden": 0,
+          "seconds": 2.94,
+          "wall": 12345
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-still.jpg",
+          "sha256": "106e64e804735da0e13307a5981ad084423deeda071e51f1593a0cd0acdca00c",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 10,
+      "lane": "quiet"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "peak",
+          "realm": 7,
+          "tier": 7,
+          "held": 16,
+          "roster": 34,
+          "power": "rich",
+          "sha256": "f0e31a15ae7c988c79ca600beb8b72aabdc24b8e5493a3ba83eb793f31f2f8c5"
+        },
+        {
+          "id": "full-mountain",
+          "focus": "守\n云台飞仙脉 · 外宗来犯\n迎战 ›",
+          "actions": [
+            "contest",
+            "disciples",
+            "halls",
+            "income"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-peak-world.jpg",
+          "sha256": "dbea762d7de61ee4d383010cbf2ebeaa5eea6885c66fc31008825f9103f6a55c",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 27,
+          "hits": 27,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-peak-sect.jpg",
+          "sha256": "d7a20f82b4e6a5c93a94a471296fac731957218ee5e5bb0139fa8340838b7782",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "sha256": "350c6aaadcdee4b39c786a4c1f94ea0faf015f2a0d3958ca517ce610edfe88ea",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 13,
+          "hits": 13,
+          "clipped": 3,
+          "min": 44,
+          "capture": "peak-disciples"
+        }
+      ],
+      "gestures": 10,
+      "lane": "peak"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "peak",
+          "realm": 7,
+          "tier": 7,
+          "held": 16,
+          "roster": 34,
+          "power": "eco",
+          "sha256": "51e5e5cbd9e28241c209bf41ef3564f362eab3c466eea96218585e598743d83a"
+        },
+        {
+          "id": "full-mountain",
+          "focus": "守\n云台飞仙脉 · 外宗来犯\n迎战 ›",
+          "actions": [
+            "contest",
+            "disciples",
+            "halls",
+            "income"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-peak-world.jpg",
+          "sha256": "2ed751e9f6d37c771aef05dd58b9b7a94d8eeeac297f45a342312df2d6422980",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 14,
+          "hits": 14,
+          "clipped": 13,
+          "min": 44
+        },
+        {
+          "name": "phone-peak-sect.jpg",
+          "sha256": "2d8906afd117c5c55ca0035e5b75efbe0b7191d886118e2c12251d32c4fca156",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "clipped": 8,
+          "min": 44
+        },
+        {
+          "sha256": "fd982b4c9cfd2491ae8afdcb49352986fa6f7f590cc724eb09b381a00c429bfb",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 6,
+          "min": 44,
+          "capture": "peak-disciples"
+        }
+      ],
+      "gestures": 10,
+      "lane": "peak"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true,
+  "collection": "同构建 5 组主流程 + 同构建第 6 组 peak 满配重载；双端各一次。",
+  "archive": {
+    "captured": 88,
+    "retained": 36,
+    "note": "name 对应 screens/round1/ 下实图；仅有 capture 的为其余采样编号，保留布局与原始帧指纹，不附图。"
+  }
+}

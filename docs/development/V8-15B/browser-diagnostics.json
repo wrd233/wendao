@@ -1,0 +1,246 @@
+{
+  "assets": "2fe7fd7075876566789953b8a97b6b87726aad2a22f7ccd7d23fcf9891069779",
+  "description": "同一首轮产物的前置诊断，非最终成绩。失败项保持原诊断，后续按 POLISH_LOG 分流检查。",
+  "harness": {
+    "failures": [
+      [
+        "phone",
+        "lesson",
+        "The expression evaluated to a falsy value:\n\n  assert(keys.every(k=>[mainKey,lessonKey].includes(k)))\n"
+      ],
+      [
+        "desktop",
+        "lesson",
+        "The expression evaluated to a falsy value:\n\n  assert(keys.every(k=>[mainKey,lessonKey].includes(k)))\n"
+      ],
+      [
+        "desktop",
+        "disclosure",
+        "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    controlledVeins: [\n      'jade_spring'\n    ],\n    disciples: [\n...\n        name: '陆清溪',\n+       progressSec: 0.32000000000000006,\n-       progressSec: 0,\n        rank: 2,\n        root: 'water',\n        tier: 'inner',\n        trait: 'lucky'\n      }\n  "
+      ],
+      [
+        "phone",
+        "disclosure",
+        "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  {\n    controlledVeins: [\n      'jade_spring'\n    ],\n    disciples: [\n...\n        name: '陆清溪',\n+       progressSec: 0.552,\n-       progressSec: 0,\n        rank: 2,\n        root: 'water',\n        tier: 'inner',\n        trait: 'lucky'\n      }\n    ],\n    exped"
+      ]
+    ],
+    "reads": [
+      {
+        "label": "desktop",
+        "id": "save-live",
+        "elapsedMs": 33446,
+        "before": "e3ef7efab8f1463f6641dd2d82c4ff72f796765f471be5877ef02299896c1497",
+        "after": "7d214d18263df2cbe3533f1615160dd7e92e28df70c62c0343b31a794199d236",
+        "changed": [
+          "lives",
+          "activeTab",
+          "qi",
+          "spirit",
+          "starIdleProgressSec",
+          "idleClock",
+          "herbs",
+          "alchemy",
+          "sect",
+          "ownedCurios",
+          "discoveredCodex"
+        ],
+        "keys": [
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1",
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1",
+          "wendao:sect-lesson:v1",
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1"
+        ],
+        "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+        "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+        "exact": false
+      },
+      {
+        "label": "phone",
+        "id": "save-live",
+        "elapsedMs": 31546,
+        "before": "7087a0d1a0357d7133c687b2f0aced1d1b1c5db3cff20caec2affece0ae1a9ae",
+        "after": "8eb2c87359b4e8e2b2e5662ac9fb91ca6bb78735f7deace19c2d242524db6330",
+        "changed": [
+          "lives",
+          "activeTab",
+          "qi",
+          "spirit",
+          "starIdleProgressSec",
+          "idleClock",
+          "herbs",
+          "alchemy",
+          "sect",
+          "ownedCurios",
+          "discoveredCodex"
+        ],
+        "keys": [
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1",
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1",
+          "wendao:sect-lesson:v1",
+          "wendao_changsheng_save_v1:previous",
+          "wendao_changsheng_save_v1"
+        ],
+        "rightsBefore": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+        "rightsAfter": "1687421bb99fced0a4153d9bfd33ba3fb34caea15a67e6254baa721390810d29",
+        "exact": false
+      }
+    ]
+  },
+  "rapidTouch": {
+    "question": "暂停，双源拖兵至敌峰，立即点常速，未切至疾行。并非每次复现。",
+    "error": [
+      "phone",
+      "battle",
+      "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.rts-sandbox[data-speed=\"1.5\"]') to be visible\n"
+    ],
+    "before": {
+      "id": "field-west",
+      "seconds": 2.8,
+      "pace": 1,
+      "paused": true,
+      "balance": "总兵力 · 我方 34 · 赤霄剑宗 35",
+      "ratio": "灵犀\n50%",
+      "map": {
+        "10": [
+          "neutral",
+          8
+        ],
+        "17": [
+          "neutral",
+          8
+        ],
+        "25": [
+          "neutral",
+          8
+        ],
+        "31": [
+          "neutral",
+          8
+        ],
+        "36": [
+          "neutral",
+          8
+        ],
+        "40": [
+          "neutral",
+          8
+        ],
+        "42": [
+          "neutral",
+          8
+        ],
+        "02": [
+          "neutral",
+          8
+        ],
+        "05": [
+          "neutral",
+          8
+        ],
+        "shrine": [
+          "neutral",
+          8
+        ],
+        "tower": [
+          "neutral",
+          8
+        ],
+        "home": [
+          "player",
+          22
+        ],
+        "west": [
+          "player",
+          12
+        ],
+        "enemy": [
+          "enemy",
+          18
+        ],
+        "ford": [
+          "neutral",
+          8
+        ],
+        "east": [
+          "neutral",
+          8
+        ]
+      },
+      "faith": "香火 91\n45\n100"
+    },
+    "frameDigest": "6716503f04f390cbed9e8b03ec2cfd6e5e63ff2cd2e250c89560eff441a6ebb2",
+    "frameNote": "一帧指纹，仅随诊断留存，不另附失败图。终版另作 fast-after-drag 压力探针。"
+  },
+  "spaceBefore": {
+    "note": "二轮候选（非终版）在 paused 状态将焦点交给 .rts-pause，再按键盘空格；8s 未恢复。修后同探针见 browser-final.json 的 keyboard-pause，回归还要检查焦点。",
+    "assets": "44c5392523c56cd684271228c0e7564db64e76ffc89619fe7370d2ce30994f31",
+    "chunks": {
+      "SectLegacySheet-D4HVH1ye.js": "d69d3ac37823f020802949b6c9bce7cff69fff1b71df011699430bd1fd3406ad",
+      "SectPanel-Bdm2F2Ic.js": "6c55d990aa3166df7ae145476507ff2c24d3ca2243d8f2bd04d863dbc0e0cb20",
+      "SectRtsStage-BFQMvpwv.js": "3d3d8539c89adee510e28706dff6e4d394f7badb3e19ab78a869ee4cb328dbd1",
+      "SectRtsStage-zoxnTmHR.css": "38fec9c6f6be4ad19b4041913c8bb1c239f2c6a30e2a3a5ccd918a83c45bc19d",
+      "WorldMapStage-BdT8912o.css": "fef7c94bcc7b7a4971bee81455d65d291c6c50da8e9dd61eae8218888aedcedf",
+      "WorldMapStage-CGGi6ey_.js": "1c7e4148b10e651227663087accaf9b98164ffddbb57a11a44dbe83cf6d5b9f7",
+      "sectRtsBuild-vlE1PBA-.js": "5ac6eb154ee150ece4372238349c429a311af88554510833ba49c4207d4bc91c",
+      "sectRtsPresentation-BK-1Nb4C.js": "66bea34ee1cfe3460a3d2bf55e55651aa02e587324a6f37b0999c2ac391e969e",
+      "worldCampaign-Av5KRo8O.js": "d085edd7552cde5185d628cb92aea00ec9ab69c719a522d6d841a8521c5865b1"
+    },
+    "devices": [
+      {
+        "label": "desktop",
+        "before": {
+          "id": "fast-after-drag",
+          "tapMs": 8,
+          "speed": 1.5,
+          "paused": true,
+          "home": [
+            38,
+            32
+          ]
+        }
+      },
+      {
+        "label": "phone",
+        "before": {
+          "id": "fast-after-drag",
+          "tapMs": 12,
+          "speed": 1.5,
+          "paused": true,
+          "home": [
+            38,
+            32
+          ]
+        }
+      }
+    ],
+    "errors": [
+      [
+        "desktop",
+        "quiet",
+        "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.rts-sandbox[data-paused=\"false\"]') to be visible\n"
+      ],
+      [
+        "phone",
+        "quiet",
+        "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('.rts-sandbox[data-paused=\"false\"]') to be visible\n"
+      ]
+    ]
+  },
+  "opening": {
+    "note": "同一终版产物预检时抢点山河图 1.5 秒开卷遮罩，首次双端在等待按钮稳定时遮罩已自然消失。终轮选择自然看完开卷再入宗；演练本身的跳过与重入仍真实点击验证。",
+    "errors": [
+      "phone disclosure locator.tap: Timeout 8000ms exceeded.",
+      "- waiting for locator('[data-world-skip]')",
+      "- <html lang=\"zh-CN\" data-ink-power=\"eco\">…</html> intercepts pointer events",
+      "- element was detached from the DOM, retrying",
+      "desktop disclosure locator.click: Timeout 8000ms exceeded.",
+      "- waiting for locator('[data-world-skip]')",
+      "- element was detached from the DOM, retrying"
+    ]
+  }
+}

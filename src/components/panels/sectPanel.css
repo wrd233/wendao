@@ -1528,16 +1528,7 @@ dialog[data-sheet^="sect:"] .sect-battle-orders {
   .sect-atlas .vein-map { --vein-crest: 38px; }
   .sect-atlas .vein-node strong { font-size: .82rem; }
   .sect-atlas .vein-tier-headers span { font-size: .89rem; }
-  .sect-atlas::after {
-    content: '左右轻划 · 看遍十六脉';
-    align-self: end;
-    justify-self: center;
-    color: #dbc99f;
-    padding-bottom: .3rem;
-    font: 500 .75rem/1.6 var(--font-display);
-    letter-spacing: .12em;
-    pointer-events: none;
-  }
+
   .sect-missive { font-size: .88rem; gap: .5rem; }
 }
 @media (max-width: 480px) {
@@ -1550,3 +1541,319 @@ dialog[data-sheet^="sect:"] .sect-battle-orders {
   .sect-intel-card .sect-intel-advice { font-size: .81rem; }
   .sect-battle-orders .ink-action { padding-inline: .48rem; font-size: .82rem; }
 }
+
+/* 一盏山灯。山门只留一封军书，堂口随实绩依次开门。 */
+.sect-return-trial, .sect-panorama, .sect-dock button, .sect-hall-doors > :is(button,a) {
+  cursor: pointer;
+  font: 600 .87rem/1.35 var(--font-display);
+  color: #e8dec7;
+  border: 0;
+  background: none;
+}
+.sect-return-trial, .sect-panorama {
+  flex: none;
+  padding: .24rem .63rem;
+  border: 1px solid #8bc7af52;
+  border-radius: 16px 4px;
+  color: #c1eddb;
+  background: linear-gradient(105deg,#193d39a6,#19383524);
+  white-space: nowrap;
+}
+.sect-panorama {
+  justify-self: end;
+  background: transparent;
+  border-color: #d2bc8352;
+  color: #e9d1a1;
+}
+.sect-atlas-head:has(.sect-panorama) { grid-template-columns: 1fr minmax(18rem,28rem) 1fr; }
+/* Keep every state in the accessible name without duplicating the map symbols. */
+.sect-atlas .vein-node:not([data-state=contested],[data-state=marching]) .vein-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  padding: 0;
+  clip-path: inset(50%);
+}
+.sect-atlas .vein-node[data-state=closed] { opacity: .57; }
+.sect-atlas .vein-node[data-state=available]:not([aria-pressed=true]) .vein-crest::after { animation: none; opacity: .38; }
+.sect-atlas .vein-node[aria-pressed=true] .vein-crest { outline-color: #f6d99c; box-shadow: 0 0 24px #8dddb585; }
+.sect-atlas .vein-node[aria-pressed=true] strong { color: #ffe4aa; }
+.sect-missive { min-width: 0; border-color: #c8b4786b; border-radius: .75rem .2rem; }
+.sect-missive strong { line-height: 1.4; }
+.sect-missive b { padding-inline-start: .6rem; border-left: 1px solid #d9b9774f; white-space: nowrap; }
+.sect-atlas[data-near=true] {
+  background: linear-gradient(180deg,#101c2070,#0c17171a 70%,#081114ad);
+}
+.sect-atlas[data-near=true] .vein-map {
+  --vein-crest: clamp(72px,15cqh,104px);
+  min-width: 0;
+  min-height: 100%;
+  background: radial-gradient(ellipse at 50% 42%,#9dd1b52c,transparent 58%);
+}
+.sect-atlas[data-near=true] :is(.vein-tier-headers,.vein-routes,.vein-node:not([data-guide="sect-node-jade_spring"])) {
+  display: none;
+}
+.sect-atlas[data-near=true] .vein-node[data-guide="sect-node-jade_spring"] {
+  /* Full-map coordinates are inline. The first view is a portrait, not a second map. */
+  left: 50% !important;
+  top: 42% !important;
+  gap: 1.25rem;
+}
+.sect-atlas[data-near=true] .vein-crest {
+  background: radial-gradient(circle at 50% 65%,#346965b2,#0b2026e8);
+  border-style: double;
+  box-shadow: 0 0 0 6px #8de0bb13, 0 0 42px 8px #66ab8a4d;
+}
+.sect-atlas[data-near=true] .vein-node strong {
+  font-size: clamp(1.28rem,4cqh,1.7rem);
+  text-indent: .35em;
+  letter-spacing: .35em;
+}
+.sect-atlas[data-near=true] .vein-landscape {
+  height: 60%;
+  inset-block-start: 34%;
+  mask-image: linear-gradient(transparent,#000 34%,#0009 75%,transparent);
+}
+.sect-atlas[data-near=true] .vein-map::before, .sect-foundation::before {
+  content: '近山';
+  position: absolute;
+  top: 10%;
+  right: 9%;
+  height: max-content;
+  writing-mode: vertical-rl;
+  letter-spacing: .34em;
+  font: 600 clamp(.85rem,3cqh,1.17rem)/1.8 var(--font-display);
+  padding: .62rem 0 .28rem;
+  color: #eaba99;
+  border: 1px solid #d694709e;
+  border-radius: 2px 5px;
+  background: #6d311f55;
+  pointer-events: none;
+}
+.v5-shell .game-scene[data-scene="sect"]:has(.sect-foundation) .scene-stage {
+  padding: 0;
+  overflow-y: auto;
+  align-items: center;
+}
+.sect-foundation {
+  position: relative;
+  margin-inline: auto;
+  width: min(100%,32rem);
+  padding: clamp(1rem,6cqh,3rem) .42rem;
+  border-block: 1px solid #cba0644a;
+  background: linear-gradient(95deg,transparent,#121d21bb 14%,#101e20e6 50%,#121d21bb 86%,transparent);
+}
+.sect-foundation::before { content: '开山'; }
+.sect-foundation form { gap: .94rem; width: min(80cqw,19rem); }
+.sect-foundation form .ink-primary { min-width: 0; width: 100%; }
+.sect-foundation > .ink-glyph { width: min(48cqw,29cqh,12rem); }
+.sect-foundation :is(.sheet-field,.ink-select,.ink-primary) {
+  text-align: center;
+  justify-content: center;
+  font-family: var(--font-display);
+}
+.sect-foundation .ink-select {
+  width: 100%;
+  padding: .45rem;
+  margin-top: .4rem;
+  letter-spacing: .15em;
+  font-size: 1.3rem;
+  color: #f4d195;
+  background: #10252982;
+  border-color: #bd9a6061;
+}
+.sect-dock {
+  width: min(100%,44rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-inline: auto;
+}
+.sect-dock button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 0;
+  max-width: 11rem;
+  gap: .44rem;
+  padding: .35rem .28rem;
+  white-space: nowrap;
+}
+.sect-dock button + button::before {
+  content: '';
+  position: absolute;
+  inset: 24% auto 24% 0;
+  width: 1px;
+  background: linear-gradient(transparent,#dab77889 50%,transparent);
+}
+.sect-dock small { color: #e5c58d; font: inherit; font-variant-numeric: tabular-nums; }
+.sect-dock svg { color: #91c7b6; }
+.sect-hall-doors { display: grid; gap: .42rem; }
+.sect-hall-doors > :is(button,a) {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .6rem .75rem;
+  border-block: 1px solid #a78e553b;
+  background: linear-gradient(90deg,#2b514650,#18302d22);
+  color: #f2e5cb;
+  font-size: .96rem;
+  min-height: 48px;
+}
+.sect-hall-doors > :is(button,a)::after { content: '›'; color: #e4c17c; font-size: 1.15rem; }
+.sect-hall-doors span { margin-left: auto; color: #acc8bf; font-size: .82rem; }
+.sect-hall-doors > :is(button,a):hover, .sect-dock button:is(:hover,:focus-visible) {
+  color: #ffe7a9;
+  background-color: #42695b3b;
+}
+.sect-hall-wrap[data-first-hall=true] .sect-hall-tabs { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.sect-brief-pupil { min-width: 0; }
+.sect-brief-pupil summary { cursor: pointer; align-content: center; font-size: .83rem; color: #d5c9ac; }
+.sect-brief-pupil summary::marker { color: var(--root-ink); }
+.sect-unroll { position: absolute; inset: 44% 0 auto; text-align: center; color: #f4d195; }
+
+dialog[data-sheet='sect:first-report'] { width: min(94vw,34rem); background: #0c1a1d; }
+.sect-letter {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  min-height: min(46dvh,18rem);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  background: radial-gradient(circle at 21% 39%,#b7883c50,transparent 46%);
+  overflow: clip;
+}
+.sect-letter img {
+  position: absolute;
+  height: 94%;
+  max-width: 61%;
+  object-fit: contain;
+  object-position: bottom left;
+  bottom: 0;
+  left: -5%;
+  z-index: -1;
+  mask-image: linear-gradient(to top, transparent,#000 28%);
+}
+.sect-letter-ink {
+  width: 58%;
+  justify-self: end;
+  padding: 1.2rem 1rem .6rem .86rem;
+  background: linear-gradient(90deg, transparent,#0e1b1def 20%);
+  text-shadow: 0 1px 4px #060b0d;
+}
+.sect-letter-ink b { color: #f4ce91; letter-spacing: .16em; }
+.sect-letter-ink p { min-height: 6em; margin: .34rem 0; color: #eee5d3; font: 500 1.04rem/1.85 var(--font-display); }
+.sect-letter footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .34rem;
+  padding: .5rem 1rem calc(.9rem + env(safe-area-inset-bottom));
+}
+.sect-letter footer button:first-child { justify-self: start; background-color: #122024cb; }
+.sect-letter footer button:last-child { justify-self: end; }
+.sect-letter footer span { display: flex; gap: .5rem; }
+.sect-letter i { width: 6px; height: 6px; transform: rotate(45deg); border: 1px solid #c6ad7a; }
+.sect-letter i[data-lit=true] { background: #ebc783; }
+.sect-spot {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #efe1c7;
+  overflow: clip;
+}
+.sect-spot::backdrop { background: transparent; }
+.sect-spot-hole {
+  position: absolute;
+  left: var(--hall-x);
+  top: var(--hall-y);
+  width: var(--hall-w);
+  height: var(--hall-h);
+  background: transparent;
+  border: 1px solid #ffdca1;
+  box-shadow: 0 0 0 200vmax #060d11cf, inset 0 0 13px #cb9a4e4a;
+  border-radius: .6rem .17rem;
+  cursor: pointer;
+}
+.sect-spot section {
+  position: absolute;
+  z-index: 1;
+  left: clamp(12px,calc(var(--hall-x) - .5rem),100% - 22rem);
+  bottom: calc(100% - var(--hall-y, 84%) + 1rem);
+  width: min(21rem,100% - 24px);
+  max-height: calc(var(--hall-y, 84%) - 1.7rem);
+  overflow-y: auto;
+  padding: 1rem;
+  border: 1px solid #b49763ad;
+  border-radius: .9rem .15rem;
+  background: linear-gradient(127deg,#1e3934,#122125 80%);
+}
+.sect-spot section b { color: #f1d291; letter-spacing: .13em; }
+.sect-spot section p { font-size: .91rem; margin: .55rem 0; line-height: 1.7; }
+.sect-spot section button { float: right; }
+@media (max-width:760px) {
+  .sect-atlas-head:has(.sect-panorama) { grid-template-columns: minmax(0,1fr) auto; gap: .35rem; }
+  .sect-panorama { font-size: .8rem; }
+  .sect-missive strong { font-size: .85rem; }
+  .sect-missive { gap: .4rem; padding: .4rem .45rem; }
+  .sect-missive b { font-size: .8rem; padding-inline-start: .38rem; }
+  .game-scene[data-scene=sect] .scene-status > .ink-tag { display: none; }
+  .sect-return-trial { font-size: .78rem; padding: .3rem .43rem; }
+  .sect-dock button { padding-inline: .08rem; gap: .24rem; font-size: .82rem; }
+  .sect-dock small { font-size: .74rem; }
+  .sect-letter-ink p { min-height: 7.4em; font-size: .94rem; }
+}
+@media (max-width:44rem) {
+  dialog[data-sheet='sect:first-report'] { width: 100%; }
+}
+@media (max-width:500px) {
+  .sect-dock:has([data-sect-dock=contest]) small { display: none; }
+  /* Two complete spreads: the opening view never cuts a name or tap target in half. */
+  .sect-atlas[data-near=false] .sect-map-stage { scroll-snap-type: x mandatory; }
+  .sect-atlas[data-near=false] .vein-map { min-width: 200%; }
+  .sect-atlas[data-near=false] .vein-map::before,
+  .sect-atlas[data-near=false] .vein-map::after {
+    position: absolute;
+    display: grid;
+    align-items: center;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    color: #d9b478;
+    font: 500 1.6rem/1 var(--font-display);
+    scroll-snap-align: none start;
+    pointer-events: none;
+  }
+  .sect-atlas[data-near=false] .vein-map::before { left: 0; content: '›'; justify-content: end; }
+  .sect-atlas[data-near=false] .vein-map::after { left: 50%; content: '‹'; }
+  .sect-atlas[data-near=true] .vein-landscape { opacity: .65; width: 162%; left: -34%; }
+  .sect-atlas[data-near=true] .vein-map { overflow: clip; }
+  .sect-foundation .ink-select { min-width: 0; }
+  .sect-hall-wrap[data-first-hall=true] .sect-recruit-card {
+    grid-template-columns: minmax(0,1fr) minmax(7.9rem,41%);
+    gap: .12rem .4rem;
+    align-items: center;
+  }
+  .sect-hall-wrap[data-first-hall=true] .sect-recruit-card .ink-primary { grid-area: 1 / 2 / 3; padding-inline: .25rem; }
+  .sect-hall-wrap[data-first-hall=true] .sect-recruit-head small { overflow-wrap: anywhere; }
+  .sect-brief-pupil[open] { grid-column: 1 / -1; }
+  .sect-hall-wrap[data-first-hall=true] .sect-recruit-card:has([open]) .ink-primary { grid-area: 1 / 2; }
+}
+@media (max-width:350px) {
+  .game-scene[data-scene=sect] .scene-back-btn span { display: none; }
+  .sect-atlas-head:has(.sect-panorama) .sect-missive > span { display: none; }
+  .sect-missive strong { font-size: .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sect-letter-ink p { animation: sect-unfold-letter .34s ease-out both; }
+}
+@keyframes sect-unfold-letter { from { opacity: 0; transform: translateY(.35rem); } }

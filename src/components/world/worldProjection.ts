@@ -75,7 +75,7 @@ function home(state: GameState): WorldLandmark {
     detail: sect.name
       ? `${sect.name} · 弟子 ${sect.disciples.length} 人，守得 ${sect.controlledVeins.length} 处灵脉`
       : foundation ? '择一山名，迎天下弟子入门。' : initiated ? shortage : '先证宗道一阶，再开山立宗。',
-    action: sect.name ? '回宗庭' : '访山门',
+    action: sect.name ? '回宗庭' : foundation ? '立宗定名' : '访山门',
     rumor: sect.name ? `${sect.name}香火绵延，弟子候掌门归山` : foundation ? '山中石碑待题名，可开山立宗' : initiated ? shortage : '山门初开，且看宗道如何修习',
     priority: sect.name ? 24 : foundation ? 64 : 32,
     ...(!state.unlockedSystems.includes('sect') && mist(openingRealm('sect'), '一峰云起，万壑松声', 2)),
