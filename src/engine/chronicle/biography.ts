@@ -13,6 +13,7 @@ import { towerRegion } from '../towerFusion';
 import { readLives } from './lives';
 import { firstLine } from './livesPrologue';
 import { tiandaoEntries, tiandaoFriends } from './tiandaoProtocol';
+import { meridianAnnals } from './tiandaoExport';
 import type { Echo, Keepsake, LifeLeaf, Student } from './livesTypes';
 
 /** Only the words in this view can travel to the illustrated handscroll. */
@@ -269,7 +270,12 @@ export function openBook(s: GameState) {
     book.lands.unshift({ life, year, title, subtitle: '问剑', text });
     book.pages.find(leaf => leaf.life === life)?.paragraphs.push(yearLabel(year) + '，' + text);
   }
-  if (encounters.length || victories.length) {
+  const meridians = meridianAnnals(s);
+  for (const { life, year, title, text } of meridians) {
+    book.lands.unshift({ life, year, title, subtitle: '脉修手记', text });
+    book.pages.find(leaf => leaf.life === life)?.paragraphs.push(yearLabel(year) + '，' + text);
+  }
+  if (encounters.length || victories.length || meridians.length) {
     book.lands.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
     book.objects.sort((a, b) => b.life - a.life);
   }

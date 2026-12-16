@@ -1,0 +1,2514 @@
+{
+  "phase": "round1",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "htmlSha256": "c7a75dd221e2b743136b3bb35f63952cc6e36dd9504ad650d4e2f4d759def410",
+  "dateNow": 1798471800000,
+  "profiles": [
+    {
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "interactions": 233,
+      "reads": 124,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "realm": 0,
+          "systems": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "panel",
+          "beforeTrial": []
+        },
+        {
+          "id": "blind",
+          "history": [
+            {
+              "gate": "main",
+              "verb": "rest"
+            },
+            {
+              "gate": "main",
+              "verb": "rest"
+            }
+          ],
+          "proofs": 0,
+          "retry": true,
+          "secondLocked": true
+        },
+        {
+          "id": "trial.1.guard",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 4,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "name",
+          "default": "蛰龙息",
+          "rejected": "请用二至八个汉字，另取一个雅名。",
+          "title": "松雪回澜"
+        },
+        {
+          "id": "theatre.lend",
+          "beats": 11,
+          "script": "5ca1b21c6dc25ccd69f2f7a05bf21e658c67d3fe3fdda9302e86500df217badf",
+          "options": [
+            "将全法借他闭关参悟纸薄，夹在剑谱里带走罢。",
+            "只授半句收息诀余下半句，留我在山中亲证。"
+          ],
+          "choice": "lend"
+        },
+        {
+          "id": "trial.2.cycle",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "break",
+              "verb": "rush"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 4,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "resume",
+          "day": 4,
+          "committed": 3,
+          "checksum": "20b3b157b517d6cf4c50ac891e9ea9c03f472d4457a906861e29b965e1b64b85"
+        },
+        {
+          "id": "trial.3.guard",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 7,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.guard",
+          "beats": 12,
+          "script": "37975f5825e2fd1d76e61712f4e25b6aafbbf2a180c044f56264c4626422b874",
+          "options": [
+            "题下守神亲证第一日惯用气路已断，改道守神七日。第八日，同门来救。"
+          ],
+          "choice": "guard"
+        },
+        {
+          "id": "trial.4.teach",
+          "history": [
+            {
+              "gate": "student",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "student",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 5,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-student"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-student"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "trial.5.heal",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "borrow"
+            },
+            {
+              "gate": "body",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 6,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.stone",
+          "beats": 11,
+          "script": "342f64682b082731ff632d750ab868692f88d16667445d14c131f413583cc7f7",
+          "options": [
+            "刻《松雪回澜》于寒潭石壁留一条路，给后来的人。",
+            "只留在一念呼吸里待来世新身，自认这一息。"
+          ],
+          "choice": "stone"
+        },
+        {
+          "id": "trial.6.thunder",
+          "history": [
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "break",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "break",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 6,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "six-proofs",
+          "heart": "生息",
+          "afterTrial": []
+        },
+        {
+          "id": "journal-scroll",
+          "inner": 0,
+          "outer": 0,
+          "bottom": 0
+        },
+        {
+          "id": "replay",
+          "readOnly": [
+            1,
+            2,
+            3
+          ],
+          "before": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f",
+          "after": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f"
+        },
+        {
+          "id": "return-title",
+          "panel": false,
+          "map": false
+        },
+        {
+          "id": "export.guard",
+          "name": "松雪回澜",
+          "reload": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f",
+          "schema": 21,
+          "draft": "1af29f4ce4f457bf5f5cfd0110a7e1463b7deed4c8487c6d5fe55a2b79a10f6f",
+          "meridian": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "自题脉法",
+              "text": "寒潭初寂，眉间独留一缕明。自题脉法《松雪回澜》。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭一缕",
+              "text": "《松雪回澜》只一页，全借了陆青松。后来他的剑名满天下，我还在山里听松。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "第八日，有人来救",
+              "text": "第一日惯用气路已断，当日改道守神七日。第八日，同门来救。请芷药把这一行，往下挪了七行。"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭入周天",
+              "text": "重游寒潭，泉自成周天。刻《松雪回澜》于石壁，头一句又刻低了些，给小孩子摸。",
+              "name": "松雪回澜"
+            }
+          ]
+        },
+        {
+          "id": "trial.3.force",
+          "history": [
+            {
+              "gate": "break",
+              "verb": "rush"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "break",
+              "verb": "rush"
+            }
+          ],
+          "days": 3,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.force",
+          "beats": 11,
+          "script": "2bad5ac5c0c90d38ea718c96d69bd7bebbd24a001b89fdba867b0ef8cdfb60c4",
+          "options": [
+            "题下断骨续脉之证燃血强冲，断骨续脉。出门凭己，归山有人。"
+          ],
+          "choice": "force"
+        },
+        {
+          "id": "export.force",
+          "name": "松雪回澜",
+          "reload": "8d710ecb636a811c216bccb705c3243374173d915d446db70fe6a805106c769b",
+          "schema": 21,
+          "draft": "8f9405b1bef9c4c4abf6e1b1f09ea12860fa92ac11ce85d0da6a059c441eeb9f",
+          "meridian": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "自题脉法",
+              "text": "寒潭初寂，眉间独留一缕明。自题脉法《松雪回澜》。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭一缕",
+              "text": "《松雪回澜》只一页，全借了陆青松。后来他的剑名满天下，我还在山里听松。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "第八日，有人来救",
+              "text": "旧路首日便断，第一日改道，燃血强冲，断骨续脉。石门是我开的。从门口到火边，是阿生背我走的。"
+            }
+          ]
+        },
+        {
+          "id": "spotlight.map",
+          "anchor": "meridian-map",
+          "hint": "打开经脉周天图冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "guide",
+          "focus": "meridian-qi_1",
+          "paid": 140,
+          "afterReload": [
+            "dantian",
+            "qi_1"
+          ]
+        },
+        {
+          "id": "spotlight.regular",
+          "anchor": "meridian-regular",
+          "hint": "切十二正经冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.extraordinary",
+          "anchor": "meridian-extraordinary",
+          "hint": "切奇经八脉冲任督大周天",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.routes",
+          "anchor": "meridian-routes",
+          "hint": "切换大周天行气路线",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.temper",
+          "anchor": "meridian-temper",
+          "hint": "灵气满溢后点淬体",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.overclock",
+          "anchor": "meridian-overclock",
+          "hint": "为经脉灵纹注能",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "old-tools",
+          "anchors": [
+            "meridian-map",
+            "dantian",
+            "meridian-qi_1",
+            "meridian-qi_2",
+            "meridian-sword_1",
+            "meridian-sword_2",
+            "meridian-spirit_1",
+            "meridian-spirit_2",
+            "meridian-small_cycle",
+            "meridian-mingmen",
+            "meridian-regular",
+            "meridian-taiyin_hand",
+            "meridian-yangming_hand",
+            "meridian-taiyin_foot",
+            "meridian-yangming_foot",
+            "meridian-shaoyin",
+            "meridian-jueyin",
+            "meridian-extraordinary",
+            "meridian-chong_dai",
+            "meridian-yang_qiao",
+            "meridian-yin_wei",
+            "meridian-great_cycle",
+            "breakthrough",
+            "meridian-temper",
+            "meridian-spirit",
+            "meridian-qi",
+            "meridian-sword",
+            "meridian-overclock",
+            "meridian-routes"
+          ],
+          "routes": [
+            "sword",
+            "body",
+            "thunder",
+            "gathering"
+          ],
+          "temper": [
+            161,
+            1849,
+            2036
+          ],
+          "rune": [
+            0,
+            1
+          ],
+          "ledger": true,
+          "body": true,
+          "reload": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-first.jpg",
+          "sha256": "564874e8e85c1eecd275d662d137247ecf845f41edafbfcffea0e8a64029c2f1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 21,
+          "hits": 21,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-shelf.jpg",
+          "sha256": "64c66a0559fbdef9990252e74087d600afae150780d863cfd5ba6d554931d56a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 3,
+          "hits": 3,
+          "min": [
+            82.6,
+            44
+          ]
+        },
+        {
+          "name": "desktop-lost.jpg",
+          "sha256": "6ca358c66bf14bd828e8da574cf5c243a28b78278f7e0c497015ffd0c4718a86",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "c0ccc8804e50b881adbd4b47634b84f446b62fffd7faa440539b29a99c727bd8",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-mind.jpg",
+          "sha256": "8bd218cf89892b5f5745f0d9b469aef41e586b1eca83b87e4fb8a0b9fc89beb4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-title.jpg",
+          "sha256": "8781f0acb8b7605ba5e8659a41e0c1f0681789477effaeb3cd0ad87180c4dcaf",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": [
+            53.4,
+            44
+          ]
+        },
+        {
+          "name": "desktop-lu.jpg",
+          "sha256": "4ea6a98df9283e5c210eb96e022520225356a5bc94efc8b051ff92e151188725",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-choice-lend.jpg",
+          "sha256": "f085020a7c81937c7facac18a9a6f320bb09b12b0b21599dafce401a9ea511d1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            500,
+            79.7
+          ]
+        },
+        {
+          "name": "desktop-severed.jpg",
+          "sha256": "1f9eda7701550318f15a2f5ed089cd94a86dbdab85280cd2b0aeebf34df1b0c4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-seal.jpg",
+          "sha256": "0aa3fd85d8de4e2e4ce4ae8e5e8fd98fbf2c0363f2db4938d215b2f92ca3ce5a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-seven.jpg",
+          "sha256": "d59b1138119e4be94e91ae78ba971e839d664a7d525ee38f5de4046b101f133d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-guard.jpg",
+          "sha256": "6a6855728d53ed6ac033b00c776ea1001d480f91012d6bc14375251e5f19b194",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-seven-lines.jpg",
+          "sha256": "a1cec3fc69d6cf4711cfb196f4b39b43fc952c4b0d3c67b2b5ce45240b1b6143",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-choice-guard.jpg",
+          "sha256": "d5cb9c342c920da0430544b67378835d0880808c6786374029a04720a2833fd6",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            500,
+            79.7
+          ]
+        },
+        {
+          "name": "desktop-signed-guard.jpg",
+          "sha256": "abaa816b24103f8f4b70a1ba81a8486f20392f70f843b9475e2bda1f2d3b4080",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            90,
+            44
+          ]
+        },
+        {
+          "name": "desktop-pupil.jpg",
+          "sha256": "e9fba775e4d74fc8cdacfd0e1b2065157cd12c1e52deb8b668e9926006a19707",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-stream.jpg",
+          "sha256": "650656225bcccb609cfb416e94c5eaed3d8c70e5cb34ac6663528a87716af938",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-keeper.jpg",
+          "sha256": "83cd139a43498764c6e702dd76e8c55d509b7fed168dd63c21ae7def804d1fd3",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-choice-stone.jpg",
+          "sha256": "fe998639867d2174c7dec53b925316917ec0320010b528711aef74dac353b1d5",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            500,
+            79.7
+          ]
+        },
+        {
+          "name": "desktop-thunder.jpg",
+          "sha256": "2d1a04352042afe2c939be394b34bf62033b95a93da68c5cf7c995f17f1ba734",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-journal.jpg",
+          "sha256": "09da09d30a769c9ff54dcd02e8611d809d462ac70729b115d9fd228d98d95eb7",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hits": 8,
+          "min": [
+            62.4,
+            44
+          ]
+        },
+        {
+          "name": "desktop-witnesses.jpg",
+          "sha256": "236c2feda722bafde75199468f3d110d1b0ad0b048f96fc30b83014da5895001",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hits": 8,
+          "min": [
+            62.4,
+            44
+          ]
+        },
+        {
+          "name": "desktop-replay.jpg",
+          "sha256": "0c083cf73c07062794d00eefe1d942574f690223c1c18eb970ebce2cacd2bf50",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            452,
+            44
+          ]
+        },
+        {
+          "name": "desktop-inscription.jpg",
+          "sha256": "504eb13b0056f0802c3343e312c7c4c47248d64d184ac2b45f7a51b4abfdaba5",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 23,
+          "hits": 23,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-annals-guard.jpg",
+          "sha256": "a2b64e7cca1e1c398b7783b3df1de0a75f3760bafeed7ab427764cc7f9bfe545",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-force.jpg",
+          "sha256": "e855a44cefd29ec43b3fe8ca6c88fecb397fc19434791f63a1bdd42d5a2592b9",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            65.1,
+            44
+          ]
+        },
+        {
+          "name": "desktop-choice-force.jpg",
+          "sha256": "a63f4270c7377d53546c092feec41b627b0adf48023651e161d65e519b931083",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            500,
+            79.7
+          ]
+        },
+        {
+          "name": "desktop-signed-force.jpg",
+          "sha256": "3d59d30e25fb690c116d9208851ca8d2e69af39f6e9fa9a4538934ebddf21b05",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            90,
+            44
+          ]
+        },
+        {
+          "name": "desktop-annals-force.jpg",
+          "sha256": "1ec71cffda6fc8af6f47111a58eac1c48bd5cddfaa3b466d999b7460ba4e778d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "desktop-guide.jpg",
+          "sha256": "7ce94d84a759f49ca157835bd41188022be9e9ee55154cf762a8cb9e0ef6be0f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 22,
+          "hits": 22,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-small.jpg",
+          "sha256": "6e4baf94e08e75efbdeadb7eb0537e18fe0808b681390a827c808fb3994c4127",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 23,
+          "hits": 23,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-regular.jpg",
+          "sha256": "752b32ebfc16e44dc351f4612a83cc17763c12996cbea154851caccc8290844a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 21,
+          "hits": 21,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-extraordinary.jpg",
+          "sha256": "9905ea86c45b35a47cf082f5bb95772dc95d697399962f701271d5f0ee1b0616",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 19,
+          "hits": 19,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-rune.jpg",
+          "sha256": "349b32e660ae7b9c5eb6104a8c420aa642f81750ebee0d558f26f28634ad8624",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "desktop-routes.jpg",
+          "sha256": "b9656be171d75425f51325269f8c84e96bd1967bf6d92445c82de9d37a989ed3",
+          "viewport": [
+            1280,
+            800
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ]
+        }
+      ]
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "interactions": 233,
+      "reads": 124,
+      "steps": [
+        {
+          "id": "empty",
+          "schema": 21,
+          "realm": 0,
+          "systems": [
+            "meridian",
+            "combat"
+          ]
+        },
+        {
+          "id": "panel",
+          "beforeTrial": []
+        },
+        {
+          "id": "blind",
+          "history": [
+            {
+              "gate": "main",
+              "verb": "rest"
+            },
+            {
+              "gate": "main",
+              "verb": "rest"
+            }
+          ],
+          "proofs": 0,
+          "retry": true,
+          "secondLocked": true
+        },
+        {
+          "id": "trial.1.guard",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 4,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "name",
+          "default": "蛰龙息",
+          "rejected": "请用二至八个汉字，另取一个雅名。",
+          "title": "松雪回澜"
+        },
+        {
+          "id": "theatre.lend",
+          "beats": 11,
+          "script": "5ca1b21c6dc25ccd69f2f7a05bf21e658c67d3fe3fdda9302e86500df217badf",
+          "options": [
+            "将全法借他闭关参悟纸薄，夹在剑谱里带走罢。",
+            "只授半句收息诀余下半句，留我在山中亲证。"
+          ],
+          "choice": "lend"
+        },
+        {
+          "id": "trial.2.cycle",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "break",
+              "verb": "rush"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 4,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "resume",
+          "day": 4,
+          "committed": 3,
+          "checksum": "20b3b157b517d6cf4c50ac891e9ea9c03f472d4457a906861e29b965e1b64b85"
+        },
+        {
+          "id": "trial.3.guard",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 7,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.guard",
+          "beats": 12,
+          "script": "37975f5825e2fd1d76e61712f4e25b6aafbbf2a180c044f56264c4626422b874",
+          "options": [
+            "题下守神亲证第一日惯用气路已断，改道守神七日。第八日，同门来救。"
+          ],
+          "choice": "guard"
+        },
+        {
+          "id": "trial.4.teach",
+          "history": [
+            {
+              "gate": "student",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "student",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 5,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-student"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-student"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "trial.5.heal",
+          "history": [
+            {
+              "gate": "mind",
+              "verb": "borrow"
+            },
+            {
+              "gate": "body",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 6,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.stone",
+          "beats": 11,
+          "script": "342f64682b082731ff632d750ab868692f88d16667445d14c131f413583cc7f7",
+          "options": [
+            "刻《松雪回澜》于寒潭石壁留一条路，给后来的人。",
+            "只留在一念呼吸里待来世新身，自认这一息。"
+          ],
+          "choice": "stone"
+        },
+        {
+          "id": "trial.6.thunder",
+          "history": [
+            {
+              "gate": "body",
+              "verb": "seal"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            },
+            {
+              "gate": "break",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "break",
+              "verb": "borrow"
+            },
+            {
+              "gate": "mind",
+              "verb": "rest"
+            }
+          ],
+          "days": 6,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-body"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ]
+          ]
+        },
+        {
+          "id": "six-proofs",
+          "heart": "生息",
+          "afterTrial": []
+        },
+        {
+          "id": "journal-scroll",
+          "inner": 351,
+          "outer": 0,
+          "bottom": 351
+        },
+        {
+          "id": "replay",
+          "readOnly": [
+            1,
+            2,
+            3
+          ],
+          "before": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f",
+          "after": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f"
+        },
+        {
+          "id": "return-title",
+          "panel": false,
+          "map": false
+        },
+        {
+          "id": "export.guard",
+          "name": "松雪回澜",
+          "reload": "e956fd8d97199fb87655b7e58a8f9289e551adf51b07f684e8ea7f7f0eece17f",
+          "schema": 21,
+          "draft": "1af29f4ce4f457bf5f5cfd0110a7e1463b7deed4c8487c6d5fe55a2b79a10f6f",
+          "meridian": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "自题脉法",
+              "text": "寒潭初寂，眉间独留一缕明。自题脉法《松雪回澜》。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭一缕",
+              "text": "《松雪回澜》只一页，全借了陆青松。后来他的剑名满天下，我还在山里听松。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "第八日，有人来救",
+              "text": "第一日惯用气路已断，当日改道守神七日。第八日，同门来救。请芷药把这一行，往下挪了七行。"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭入周天",
+              "text": "重游寒潭，泉自成周天。刻《松雪回澜》于石壁，头一句又刻低了些，给小孩子摸。",
+              "name": "松雪回澜"
+            }
+          ]
+        },
+        {
+          "id": "trial.3.force",
+          "history": [
+            {
+              "gate": "break",
+              "verb": "rush"
+            },
+            {
+              "gate": "mind",
+              "verb": "seal"
+            },
+            {
+              "gate": "break",
+              "verb": "rush"
+            }
+          ],
+          "days": 3,
+          "rerouteDay": 1,
+          "lights": [
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ],
+            [
+              "source-left",
+              "left-mind"
+            ],
+            [
+              "source-right",
+              "right-lung",
+              "lung-main"
+            ]
+          ]
+        },
+        {
+          "id": "theatre.force",
+          "beats": 11,
+          "script": "2bad5ac5c0c90d38ea718c96d69bd7bebbd24a001b89fdba867b0ef8cdfb60c4",
+          "options": [
+            "题下断骨续脉之证燃血强冲，断骨续脉。出门凭己，归山有人。"
+          ],
+          "choice": "force"
+        },
+        {
+          "id": "export.force",
+          "name": "松雪回澜",
+          "reload": "8d710ecb636a811c216bccb705c3243374173d915d446db70fe6a805106c769b",
+          "schema": 21,
+          "draft": "8f9405b1bef9c4c4abf6e1b1f09ea12860fa92ac11ce85d0da6a059c441eeb9f",
+          "meridian": [
+            {
+              "life": 1,
+              "year": 1,
+              "title": "自题脉法",
+              "text": "寒潭初寂，眉间独留一缕明。自题脉法《松雪回澜》。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "寒潭一缕",
+              "text": "《松雪回澜》只一页，全借了陆青松。后来他的剑名满天下，我还在山里听松。",
+              "name": "松雪回澜"
+            },
+            {
+              "life": 1,
+              "year": 1,
+              "title": "第八日，有人来救",
+              "text": "旧路首日便断，第一日改道，燃血强冲，断骨续脉。石门是我开的。从门口到火边，是阿生背我走的。"
+            }
+          ]
+        },
+        {
+          "id": "spotlight.map",
+          "anchor": "meridian-map",
+          "hint": "打开经脉周天图冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "guide",
+          "focus": "meridian-qi_1",
+          "paid": 140,
+          "afterReload": [
+            "dantian",
+            "qi_1"
+          ]
+        },
+        {
+          "id": "spotlight.regular",
+          "anchor": "meridian-regular",
+          "hint": "切十二正经冲穴",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.extraordinary",
+          "anchor": "meridian-extraordinary",
+          "hint": "切奇经八脉冲任督大周天",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.routes",
+          "anchor": "meridian-routes",
+          "hint": "切换大周天行气路线",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.temper",
+          "anchor": "meridian-temper",
+          "hint": "灵气满溢后点淬体",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "spotlight.overclock",
+          "anchor": "meridian-overclock",
+          "hint": "为经脉灵纹注能",
+          "visible": true,
+          "focused": true
+        },
+        {
+          "id": "old-tools",
+          "anchors": [
+            "meridian-map",
+            "dantian",
+            "meridian-qi_1",
+            "meridian-qi_2",
+            "meridian-sword_1",
+            "meridian-sword_2",
+            "meridian-spirit_1",
+            "meridian-spirit_2",
+            "meridian-small_cycle",
+            "meridian-mingmen",
+            "meridian-regular",
+            "meridian-taiyin_hand",
+            "meridian-yangming_hand",
+            "meridian-taiyin_foot",
+            "meridian-yangming_foot",
+            "meridian-shaoyin",
+            "meridian-jueyin",
+            "meridian-extraordinary",
+            "meridian-chong_dai",
+            "meridian-yang_qiao",
+            "meridian-yin_wei",
+            "meridian-great_cycle",
+            "breakthrough",
+            "meridian-temper",
+            "meridian-spirit",
+            "meridian-qi",
+            "meridian-sword",
+            "meridian-overclock",
+            "meridian-routes"
+          ],
+          "routes": [
+            "sword",
+            "body",
+            "thunder",
+            "gathering"
+          ],
+          "temper": [
+            325,
+            2073,
+            2113
+          ],
+          "rune": [
+            0,
+            1
+          ],
+          "ledger": true,
+          "body": true,
+          "reload": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-first.jpg",
+          "sha256": "941e2e159cc559fedac02087a0e5d10f6762d74ced0a224638622dc2892d3a0c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 21,
+          "hits": 21,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-shelf.jpg",
+          "sha256": "6a6e8afefbd97aba43b5fe800f2e3f2bc957d155ab4723fab27992e5e01eb87a",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 3,
+          "hits": 3,
+          "min": [
+            60.6,
+            44
+          ]
+        },
+        {
+          "name": "phone-lost.jpg",
+          "sha256": "6abd2511d138439e2d03555e8a70a652beccf3f2b43afc313b8e512b21600b7f",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            46.3,
+            44
+          ]
+        },
+        {
+          "name": "phone-still.jpg",
+          "sha256": "0ee41aefff30a0a3c550c66a7d94826745d613f46f4c615fef252c892ecf21e8",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-mind.jpg",
+          "sha256": "ce90c9933492fbf2cbee3a9cc8d64217787aa17b78cd8225776b5a408c6d8285",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-title.jpg",
+          "sha256": "fbe3c0c37ce5862b4c57cc359338351dee02d772fb852e997a567d8a5d656d61",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 6,
+          "hits": 6,
+          "min": [
+            53.4,
+            44
+          ]
+        },
+        {
+          "name": "phone-lu.jpg",
+          "sha256": "cf080fb6a1094536c43191fec0c486538253822f8a4455f11e0b30213d0aa6c4",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-choice-lend.jpg",
+          "sha256": "d5bda1c4acef603b05967109e6a81c89eae4378875701689f7beaad1b51f3a6e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            366,
+            71.8
+          ]
+        },
+        {
+          "name": "phone-severed.jpg",
+          "sha256": "1687f3083383ab48675bf904a0a22d58ce5f476c7bf56ec71a9d50592540bf47",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-seal.jpg",
+          "sha256": "a73ccb2b779aa9562579b61a313bd4f97f64a66d06eb7db5a3c865b6a0132fce",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-seven.jpg",
+          "sha256": "e7c008c4342837d22268bc941efb7138bfea373ae0ade32f7a246d2c881e83a5",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-guard.jpg",
+          "sha256": "943999960f9e16449d00483206fa83a3cd2141c5a7946ae7257c63009f60c514",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            46.3,
+            44
+          ]
+        },
+        {
+          "name": "phone-seven-lines.jpg",
+          "sha256": "09337ca94de08ca2191ab3f75ff48b421665eda7da02c6c28d51f18487337015",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-choice-guard.jpg",
+          "sha256": "d084b881c66c1df7c0e691d5386916382e17c80c67a3c02c4de38bbd695adbbd",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            366,
+            96
+          ]
+        },
+        {
+          "name": "phone-signed-guard.jpg",
+          "sha256": "285e4342eec130cdab2273240a2c62a65250c8a36da10ea36a10d8c327d7fc92",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            90,
+            44
+          ]
+        },
+        {
+          "name": "phone-pupil.jpg",
+          "sha256": "f838f7cefd560637c3edbb0e41d084fada81aa25b6a62ebc943894672f32a608",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 16,
+          "hits": 16,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-stream.jpg",
+          "sha256": "9390886fd4c3bbdcc06702a8c13d2c8e17b8ee68de0f2edcc936b6f95064ea03",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-keeper.jpg",
+          "sha256": "554bf64542cfd85aa7221c1ae0c3258713d7df83f89186bdc3bf1d58b53aff31",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-choice-stone.jpg",
+          "sha256": "49dbe4370e472f545713fc694d1e9381e96680ff8b2096e4bf882a84b15bac95",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            366,
+            71.8
+          ]
+        },
+        {
+          "name": "phone-thunder.jpg",
+          "sha256": "3c0bf2b69ee82a5448995692209f6c5e68cbccc941362801cf98f96d79d4115e",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 14,
+          "hits": 14,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-journal.jpg",
+          "sha256": "3cd90fd397101e6308e5cf542320a6fe8a52f32e47ea866cd7e05f5a4e71ae02",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 8,
+          "hits": 8,
+          "min": [
+            62.4,
+            44
+          ]
+        },
+        {
+          "name": "phone-witnesses.jpg",
+          "sha256": "487837163810f71a059af1bf1a745b4544a1584063ce4cc1de8c1dfe440a62dd",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 3,
+          "hits": 3,
+          "min": [
+            62.4,
+            44
+          ],
+          "scroll": [
+            "脉法雅名",
+            "守神",
+            "炼体",
+            "生息",
+            "初折寒潭一缕重温"
+          ]
+        },
+        {
+          "name": "phone-replay.jpg",
+          "sha256": "d3f55f4ff1c715e82e9bb535f33c7d05a149468695f71a8c0a2b6fb4ac8ecf7c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            335.6,
+            44
+          ]
+        },
+        {
+          "name": "phone-inscription.jpg",
+          "sha256": "f7d15a957524a292d020d3481a074663c9d0c10002518a5530e782c0b6ece010",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 23,
+          "hits": 23,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-annals-guard.jpg",
+          "sha256": "605cab56b0300043b4827769051f1dafaf118e7883c91b00cbf6185863ce0ba7",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-force.jpg",
+          "sha256": "a312f568ac18e9e63002e615a3eef82bb4017af650913fc8626a0850fee56f5c",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 4,
+          "hits": 4,
+          "min": [
+            46.3,
+            44
+          ]
+        },
+        {
+          "name": "phone-choice-force.jpg",
+          "sha256": "2b3f71eb2276bec61c235f9c0a4c64bf41f89aad5047d80d3677340a60c13dc7",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            366,
+            71.8
+          ]
+        },
+        {
+          "name": "phone-signed-force.jpg",
+          "sha256": "fee0d3d9881f852e9c4ad405edc6f41d72ff0c0b23ccf548870fa0325ef06a61",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 1,
+          "hits": 1,
+          "min": [
+            90,
+            44
+          ]
+        },
+        {
+          "name": "phone-annals-force.jpg",
+          "sha256": "f1cb8aa3ee371e20443f6c0a18bb8c70e8825b77db979b7471640415db48986f",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 0,
+          "hits": 0,
+          "min": null
+        },
+        {
+          "name": "phone-guide.jpg",
+          "sha256": "a96a7c456c4582569847eb11b36e4cfd4a22e7b544ba2b495fbf49f626f7ae51",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 22,
+          "hits": 22,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-small.jpg",
+          "sha256": "79f908df79da72e27beeeaa6cee4b3a3903f2d4214c0676d5606316000cbd119",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 23,
+          "hits": 23,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-regular.jpg",
+          "sha256": "485d40d0c27b1015275c4e0f5be3b32510c5bc87879c4dcde3ec873ef9da37f0",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 21,
+          "hits": 21,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-extraordinary.jpg",
+          "sha256": "e30ec700723db808231a06d9abcfe76451151399dd1fd5f1ad3be23d4339190d",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 19,
+          "hits": 19,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-rune.jpg",
+          "sha256": "5edc4b29a6e445cc86e2b53c6f1f8884629d0275807fa045827c87f6067d7a5a",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 2,
+          "hits": 2,
+          "min": [
+            44,
+            44
+          ]
+        },
+        {
+          "name": "phone-routes.jpg",
+          "sha256": "a93e13b2646f7b175fb3c52ae702c6771fc28e3880996d125e436b80e024aff2",
+          "viewport": [
+            390,
+            844
+          ],
+          "overflow": [
+            0,
+            0
+          ],
+          "tested": 10,
+          "hits": 10,
+          "min": [
+            44,
+            44
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "passed": true
+}
