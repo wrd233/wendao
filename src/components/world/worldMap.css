@@ -38,8 +38,8 @@
 .wm-heading {
   display: grid;
   align-items: center;
-  grid-template-columns: auto 1fr auto;
-  gap: 20px;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  gap: clamp(12px, 2vw, 32px);
   padding: 8px clamp(12px, 2vw, 36px);
   border-bottom: 1px solid var(--wm-rule);
   box-shadow: 0 4px 22px #051318a6;
@@ -110,7 +110,53 @@
   transform: rotate(45deg);
   background: var(--wm-gold);
 }
-.wm-compass { display: none; width: 74px; height: 40px; background: #85bdac0b; }
+.wm-filters button[data-invited=true]:not([aria-pressed=true]) {
+  color: var(--wm-gold);
+  background: radial-gradient(ellipse at 50% 55%, #eeb0481a, transparent 69%);
+}
+.wm-heading .wm-news, .wm-heading .wm-practice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font: 500 15px/1 var(--font-display);
+  white-space: nowrap;
+}
+.wm-heading .wm-news {
+  position: relative;
+  color: #bedacc;
+  min-width: 66px;
+}
+.wm-news[data-tone=red]::after, .wm-point[data-tone=gold]:not([aria-pressed=true], [data-kind=home]) .wm-sign::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: -1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  color: var(--seal);
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor, 0 0 1px 2px var(--wm-night);
+}
+.wm-heading .wm-practice {
+  padding: 0 14px;
+  border: 1px solid #d8b76a70;
+  border-radius: 2px 10px;
+  letter-spacing: .08em;
+  color: var(--wm-gold);
+  background: linear-gradient(125deg, #d5b35e18, #d5b35e06);
+  box-shadow: inset 0 0 0 2px var(--wm-night), inset 0 0 0 3px #d8b76a18;
+}
+.wm-compass { display: none; width: 64px; height: 40px; background: #85bdac0b; }
+.wm-wait {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  color: #edcf96;
+  font-family: var(--font-display);
+  background: #091416eb;
+}
 
 /* Paint, mist, routes & labels share one coordinate system. Hit areas never
    scale down with the artwork. Phone users pan the actual overflow element. */
@@ -251,8 +297,44 @@
   z-index: -1;
 }
 .wm-point[data-tone=red] .wm-seal { filter: drop-shadow(0 0 5px #ff482f); }
+.wm-point[data-tone=gold]:not([aria-pressed=true],:hover,:focus-visible) {
+  --seal: #dbbf83;
+}
+.wm-point[data-tone=gold]:not([aria-pressed=true],:hover,:focus-visible) strong { color: #e1dcc8; }
+.wm-point[data-tone=gold]:not([aria-pressed=true],:hover,:focus-visible) .wm-sign::after {
+  width: 5px;
+  height: 5px;
+  box-shadow: 0 0 5px #feca6080, 0 0 1px 1px var(--wm-night);
+}
 
-/* Detail and rumor never cover labels, including the bottom edge of the map. */
+/* Leave small, named beacons only on the active thread. The other prints
+   keep their original hit boxes and return to ink on a tap or filter. */
+.wm-point[data-quiet=true]:not([aria-pressed=true],:focus-visible,:hover) strong,
+.wm-point[data-dim=true]:not(:focus-visible,:hover) strong { visibility: hidden; }
+.wm-point[data-quiet=true]:not([aria-pressed=true],:focus-visible,:hover) .wm-seal {
+  width: 27px;
+  height: 27px;
+  opacity: .8;
+}
+.wm-point[data-quiet=true]:not([aria-pressed=true],:focus-visible,:hover) .wm-sign {
+  background: radial-gradient(circle, #0a1a20bf 24%, #061a2080 46%, transparent 71%);
+}
+.wm-point[data-quiet=true]:not([aria-pressed=true],:focus-visible,:hover) .wm-sign::after { display: none; }
+.wm-point[data-quiet=true]:not([aria-pressed=true]) { background: transparent; }
+.wm-point[data-tone=red] .wm-state { color: #ffad89; }
+.wm-point[data-tone=red]:not([aria-pressed=true]) .wm-sign::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ff7d5d;
+  box-shadow: 0 0 8px #ff7d5d;
+}
+
+/* A slip belongs below the painting, never over a route or its controls. */
 .wm-footer {
   anchor-name: --wm-footer;
   border-top: 1px solid var(--wm-rule);
@@ -261,8 +343,8 @@
 /* After a dispatch the main-quest receipt belongs on the water, not over
    the next action. The fallback is for engines without CSS anchor support. */
 .app-shell[data-view=world] > .quest-receipt {
-  bottom: calc(134px + env(safe-area-inset-bottom));
-  bottom: anchor(--wm-footer top, 134px);
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  bottom: anchor(--wm-footer top, 92px);
   padding-block: 5px;
   font: 500 13px/1.5 var(--font-ui);
   background: linear-gradient(90deg, transparent, #09191bf2 9% 91%, transparent);
@@ -277,10 +359,19 @@
   gap: 14px;
 }
 .wm-detail button { display: grid; place-items: center; color: var(--wm-gold); }
-.wm-dispatch h3 { display: flex; align-items: center; gap: 12px; font-size: 19px; letter-spacing: .06em; }
+.wm-dispatch { display: grid; align-content: center; min-height: 54px; min-width: 0; }
+.wm-dispatch h3 { display: flex; align-items: center; gap: 12px; font-size: 19px; line-height: 1.35; letter-spacing: .06em; }
 .wm-dispatch small { font-size: 14px; color: var(--wm-gold); padding-right: 12px; border-right: 1px solid var(--wm-rule); }
 .wm-dispatch h3 span { font: 500 13px/1.5 var(--font-ui); color: var(--seal); letter-spacing: .02em; }
 .wm-dispatch p { font: 400 14px/1.6 var(--font-ui); color: #b9c8c3; margin-top: 4px; }
+.wm-dispatch .wm-slip {
+  width: fit-content;
+  max-width: 100%;
+  background: linear-gradient(98deg, #9be2c118, #9be2c106 83%, transparent);
+  border-left: 1px solid #9be2c190;
+  padding: 0 .65em;
+  color: #dcebdd;
+}
 .wm-traveler {
   display: inline-block;
   width: 7px;
@@ -316,22 +407,6 @@
   clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
 }
 .wm-detail .wm-go:disabled { opacity: 1; color: #b1c4bf; background: #1a3331; border-color: #57706b; cursor: default; }
-.wm-footer .wm-news {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding-inline: 12px;
-  gap: 11px;
-  color: #d5dfd7;
-  font-size: 14px;
-  white-space: nowrap;
-  background: #0a12155e;
-  border-top: 1px solid #a795692b;
-}
-.wm-news strong { color: var(--wm-gold); font-weight: 500; letter-spacing: .14em; }
-.wm-news span { overflow: hidden; text-overflow: ellipsis; }
-.wm-news svg { color: #d9b572; flex: none; }
 .wm-stage .wm-unfold {
   position: absolute;
   inset: 0;
@@ -359,6 +434,7 @@
 @media (hover: hover) {
   .wm-point:hover .wm-seal { filter: drop-shadow(0 0 6px currentColor); }
   .wm-back:hover, .wm-filters button:hover, .wm-news:hover span { color: #ffe7b1; }
+  .wm-practice:hover { color: #ffedc3; border-color: #dec17e; }
   .wm-go:hover:not(:disabled) { filter: brightness(1.12); }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -369,7 +445,7 @@
   .wm-point[aria-pressed=true] .wm-sign::after { animation: wm-turn 44s infinite linear; }
   .wm-clouds { animation: wm-float 16s infinite ease-in-out alternate; }
   .wm-beacon { animation: wm-fire 1.7s infinite ease-in-out alternate; }
-  .wm-dispatch { animation: wm-wash .25s ease-out; }
+  .wm-dispatch, .wm-slip { animation: wm-wash .25s ease-out; }
 }
 @keyframes wm-unfold { 0%,38% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes wm-mist { to { transform: translateX(-60%); } }
@@ -381,12 +457,20 @@
 
 @media (max-width: 1119px) {
   .wm-compass { display: block; }
-  .wm-heading { grid-template-columns: auto 1fr auto auto; gap: 12px; }
-  .wm-filters button { padding-inline: 12px; }
+  .wm-news > :is(svg:not(.wm-compass),span) { display: none; }
+  .wm-heading { gap: 10px; }
+  .wm-heading .wm-practice { padding-inline: 10px; }
+  .wm-filters button { padding-inline: 9px; }
+}
+@media (min-width: 761px) and (max-width: 900px) {
+  .wm-heading .wm-practice svg { display: none; }
+  .wm-heading h2 { font-size: 18px; letter-spacing: .1em; }
+  .wm-filters button { font-size: 14px; letter-spacing: .06em; }
+  .wm-back { padding-right: 12px; }
 }
 @media (max-width: 760px) {
   .wm-heading {
-    grid-template-columns: 76px 1fr 76px;
+    grid-template-columns: 82px minmax(0,1fr) 82px;
     grid-template-rows: 47px 45px;
     gap: 1px;
     padding: 3px 8px 5px;
@@ -394,32 +478,40 @@
   .wm-back { justify-content: center; padding: 0; background: none; font-size: 15px; }
   .wm-heading h2 { justify-self: center; font-size: clamp(17px, 5.2vw, 22px); letter-spacing: .13em; }
   .wm-heading h2::after { font-size: 9px; margin-left: 2px; }
-  .wm-filters { grid-area: 2 / 1 / 3 / -1; grid-template-columns: .78fr 1.1fr 1.1fr 1.1fr; }
+  .wm-filters { grid-area: 2 / 1 / 3 / -1; margin-right: 65px; grid-template-columns: .72fr 1.1fr 1.1fr 1.1fr; }
+  .wm-heading .wm-news { grid-area: 2/3; justify-self: end; min-width: 58px; }
+  .wm-heading .wm-practice { grid-area: 1/3; padding-inline: 0; font-size: 14px; letter-spacing: .04em; }
+  .wm-practice svg { display: none; }
+  .wm-compass { width: 56px; height: 34px; }
   .wm-filters button { padding: 0; font-size: 14px; letter-spacing: .04em; }
   .wm-view { mask-image: linear-gradient(to right, transparent, #000 42px, #000 calc(100% - 42px), transparent); }
   .app-shell[data-view=world] > .quest-receipt {
-    bottom: calc(185px + env(safe-area-inset-bottom));
-    bottom: anchor(--wm-footer top, 185px);
+    bottom: calc(146px + env(safe-area-inset-bottom));
+    bottom: anchor(--wm-footer top, 146px);
   }
   .wm-detail {
     padding: 9px 8px 8px;
     gap: 8px 2px;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
-  .wm-dispatch { text-align: center; }
+  .wm-dispatch { text-align: center; min-height: 60px; }
+  .wm-dispatch .wm-slip { margin-inline: auto; padding-inline: .4em; }
   .wm-dispatch h3 { gap: 7px; font-size: 16px; letter-spacing: .02em; justify-content: center; }
   .wm-dispatch small { font-size: 12px; padding-right: 7px; }
   .wm-dispatch h3 span { font-size: 12px; letter-spacing: 0; }
-  .wm-dispatch p { font-size: 13px; line-height: 1.5; margin-top: 3px; }
+  .wm-dispatch p { font-size: 13px; line-height: 1.38; margin-top: 2px; }
   .wm-actions { grid-column: 1/-1; margin: 0 12px; gap: 6px; }
   .wm-actions [data-world-hall] { flex: .8; padding-inline: 4px; }
   .wm-detail .wm-go { min-width: 103px; padding-inline: 8px; }
-  .wm-footer .wm-news { padding-inline: 10px; font-size: 13px; gap: 5px; }
-  .wm-news strong { letter-spacing: .05em; }
 }
 @media (max-width: 359px) {
-  .wm-news > svg:first-child { display: none; }
-  .wm-footer .wm-news { font-size: 12px; gap: 3px; padding-inline: 6px; }
+  .wm-heading { grid-template-columns: 70px minmax(0,1fr) 70px; }
+  .wm-heading h2 { font-size: 16px; }
+  .wm-filters button { font-size: 13px; letter-spacing: 0; }
+  .wm-filters { margin-right: 55px; }
+  .wm-compass { width: 48px; height: 32px; }
+  .wm-heading .wm-news { min-width: 48px; }
+  .wm-dispatch h3 { font-size: 14px; gap: 4px; }
 }
 @media (max-height: 480px) {
   .wm-heading { padding-block: 1px; }
@@ -427,3 +519,12 @@
   .wm-dispatch h3 { font-size: 16px; }
   .wm-dispatch p { margin: 0; font-size: 12px; }
 }
+
+:root[data-ink-power=still] .wm-stage *, :root[data-ink-power=still] .wm-stage *::after,
+:root[data-ink-power=eco] .wm-stage .wm-clouds,
+:root[data-ink-power=eco] .wm-point[aria-pressed=true] .wm-sign::after {
+  animation: none;
+  transition: none;
+}
+.wm-stage[data-practicing=true] .wm-view *,
+.wm-stage[data-practicing=true] .wm-view *::after { animation-play-state: paused; }

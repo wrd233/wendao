@@ -1,0 +1,411 @@
+{
+  "phase": "baseline",
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "8f2f6d81375d2389df6ae97180344df6aea9b6153f8c1185049b748d47ed51bf",
+  "assets": "4e1e9982e06f15416d5e3156649a326f2c8a4387daa54989f642904f251e17e0",
+  "chunks": {
+    "SectLegacySheet-DHKFh2qE.js": "b799f8b468832c4ff79368b2ceb46b6e25d436d884ec0c0cfde744c9e54f3b1f",
+    "SectPanel-C3AVfL-i.js": "b7db208b06a0d071dea065e5ce22d48f121796a0dfcf19f46ac91ec59d19d3d9",
+    "SectRtsStage-9UGU5bYc.js": "7108f0d4b7525ddec0c59ce420ed4be80b709410b710b2c6b8be946451db0c52",
+    "SectRtsStage-C0o2myN6.css": "9dfac95f850814fcb9e164774bc238f87f74ef111e8790cada9baf89c69cf630",
+    "WorldMapStage-CSYBZtaS.js": "63e3815c18fa7c2f4943334ae894a9b38929e9e4aeb3894e3192b4e7372c136b",
+    "WorldMapStage-GiR3EBr8.css": "b796bdf3fe9885064c3f98f8b372ed536575c437a2a913904fd3646c63504204",
+    "sectRtsPresentation-Cz6awtas.js": "4ad48f10a4d7436a04c4293158d694f952aba63936a00ccfb42725943601b3c5"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "start",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 0,
+          "power": "rich",
+          "sha256": "1c957f1da54903a47b6157e8678867ec2a94f674b83f33987c47a2a982692cff"
+        },
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "caa673ace0d9551142162b36a6c87e0a302a6b32a5228e420bedb77489bb59cb"
+        },
+        {
+          "id": "import",
+          "kind": "first",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "rich",
+          "sha256": "eae3a3140c06b2dea1af813c363d5fc445a287ab618b8756b938d5572620cc45"
+        },
+        {
+          "id": "import",
+          "kind": "veteran",
+          "realm": 7,
+          "tier": 6,
+          "held": 3,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "77defe55faff614971acab556a56bce788b62b377f47016ed000958dbf06f383"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-start-sect.jpg",
+          "sha256": "a20d77052ad6290b552fe845512d957e7bf3a6a4d1c5b8ab6de8062742b5124b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 8,
+          "hits": 8,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-novice-world.jpg",
+          "sha256": "9891c056e14e356cbb8a92d0f69e17735fddbc7adfe3afb1c3a58aa4e3d6de88",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-novice-sect.jpg",
+          "sha256": "51e2f24dc2838edaf287b633a3258c01ef28ecb14849c6c41e0f88a2a4bf9b7f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 28,
+          "hits": 28,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-first-sect.jpg",
+          "sha256": "01c1234978c94eb0262f9e97ae12a81c17354cdb12cf8fdb888dcdca6d4a6e88",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 28,
+          "hits": 28,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-veteran-world.jpg",
+          "sha256": "aca97aa698967955f93d225890c28aff9837778175894b425eb29e7275f04f02",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-veteran-sect.jpg",
+          "sha256": "1c05664953fe0ae8f2be223cb75b5f8eb383982d124726c9451c8e6a50bec128",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 30,
+          "hits": 30,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 41,
+      "lane": "disclosure"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "start",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 0,
+          "power": "eco",
+          "sha256": "36a63eea53721bf99bda25c9bc382da2586d7d6a4a4c4e25cbba86351aee22bc"
+        },
+        {
+          "id": "import",
+          "kind": "novice",
+          "realm": 6,
+          "tier": 1,
+          "held": 0,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "2e80dbe72c97d97edcafb1b5dd22083f9f234c379c6c7b91683d393d09ad8996"
+        },
+        {
+          "id": "import",
+          "kind": "first",
+          "realm": 6,
+          "tier": 2,
+          "held": 1,
+          "roster": 1,
+          "power": "eco",
+          "sha256": "a7d56fe9d8db3d7912875f1081b60bf79ace0ec572157282daa01f1b9cf231df"
+        },
+        {
+          "id": "import",
+          "kind": "veteran",
+          "realm": 7,
+          "tier": 6,
+          "held": 3,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "d18880eb7bd6976be892a08fde57e9d9310407011a6ac1ab442082d8bdab0875"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-start-sect.jpg",
+          "sha256": "675a16b4ac2e4daacdb642a4b798b46b3717a5e1e217aa8561555a51122b80e5",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 8,
+          "hits": 8,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "phone-novice-world.jpg",
+          "sha256": "7f9d6d8ffa1ab95c1a893b0530e6d751bfa1fe31a96c6d1829e326965a08d52a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 14,
+          "hits": 14,
+          "clipped": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-novice-sect.jpg",
+          "sha256": "52425d9f897a5b8084efbabdd62f5af845f71d2056ead0048378ae71918dd95b",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "clipped": 10,
+          "min": 44
+        },
+        {
+          "name": "phone-first-sect.jpg",
+          "sha256": "4762f78fc2326f172de03fd32eebebd75fc7e968b03799643fc6737943a23815",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "clipped": 10,
+          "min": 44
+        },
+        {
+          "name": "phone-veteran-world.jpg",
+          "sha256": "a860474c26ed84d7cb2fa2ee2e166026981b83f1a0b8f86a4d0641a2a1c0dc0d",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 14,
+          "hits": 14,
+          "clipped": 12,
+          "min": 44
+        },
+        {
+          "name": "phone-veteran-sect.jpg",
+          "sha256": "e562f3447589ea0b38df2e1ee3686342a45f1a75d749b4f106202a8589228a89",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "clipped": 13,
+          "min": 44
+        }
+      ],
+      "gestures": 41,
+      "lane": "disclosure"
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "rich",
+          "sha256": "218cb6d07bff0455237ca2a08251b73bdef2b77afee0fb80432a26b09e10dd8c"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-briefing.jpg",
+          "sha256": "7f269335d54ade0b1b9ad949eeee507f6f11ffafc9d9734f65f1d0e3e569a0d5",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 12,
+          "hits": 12,
+          "clipped": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-ready.jpg",
+          "sha256": "bd6699d8bf19641b0830d1f6c5ae2fa1dfe67f1f5f5e58f651ef9355ea4cd14a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        },
+        {
+          "name": "desktop-fight.jpg",
+          "sha256": "2ee8b587342bab0ce9dd8c058ea27c40454773217dbdf0092aa9fff5812293ea",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 31,
+          "hits": 31,
+          "clipped": 0,
+          "min": 44
+        }
+      ],
+      "gestures": 11,
+      "lane": "battle"
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "kind": "war",
+          "realm": 7,
+          "tier": 6,
+          "held": 0,
+          "roster": 6,
+          "power": "eco",
+          "sha256": "359ae8723f1307cca9fed1710972b6d2ada71e17447d00a2b9716f1bde2041c1"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-briefing.jpg",
+          "sha256": "e3a6e7daaa7aaa39926bdf4f4011e9b028889e454c566549ad354fbaaa68cbd0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "clipped": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-ready.jpg",
+          "sha256": "0d9aee203f94223e9bad091d1c6b62187175a086936eda61b35508f81bd74d6f",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 28,
+          "hits": 28,
+          "clipped": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-fight.jpg",
+          "sha256": "ec58bee3fd0e94d9d7f5bfef347e760839837c1e10f36d72192b81813f4da78d",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 28,
+          "hits": 28,
+          "clipped": 3,
+          "min": 44
+        }
+      ],
+      "gestures": 11,
+      "lane": "battle"
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "completed": true
+}

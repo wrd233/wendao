@@ -1,0 +1,69 @@
+{
+  "pinnedBase": "11a3ac41087390bf323a3bbfb76864c79d5f9673",
+  "node": "v24.24.0",
+  "npm": "11.21.3",
+  "environment": "Linux x86_64; original lock; independent clean checkout",
+  "commands": {
+    "npm ci": 0,
+    "npm run typecheck": 0,
+    "npm run test": 0,
+    "npm run build": 0,
+    "node tiandao/validate.mjs src/data/tiandaoArcs/*.json": 0,
+    "node src/engine/meridianDao/audit.ts": 0,
+    "node docs/development/V8-13A/projection-audit.mjs": 0,
+    "node docs/development/V8-13A/replay-audit.mjs": 0,
+    "build audit": 0,
+    "scope audit": 0
+  },
+  "baseline": {
+    "suites": 146,
+    "tests": 1244
+  },
+  "candidate": {
+    "suites": 152,
+    "tests": 1275
+  },
+  "unchangedAuditSha256": {
+    "tiandao": "943c573d5feea32c9924509308ba2fab349d632ffd4758e9d69b3513115792a6",
+    "meridian": "1b5949d940694ee4d366ff7a03aa2d16a6943a59279ac65258fd88275e68b735",
+    "projection": "946607f358a10f72f612108b4800f6eb2d1a49414f4333c223a51b6c9050cce3",
+    "replay": "6daa2d0dfd30b0bcf6269e3a0f97f50fefba0c34449e71e6c5e9eb9794dda925"
+  },
+  "dist": {
+    "files": 225,
+    "manifestSha256": "b60edfcf06c8e27b963c1a46fb45c6e70251b7a4048b54688df77166f7bda66a",
+    "entryHtmlSha256": "3dec3bece0ceb57dbe0d703d87ede1a261d1411e2973d029e73fe599431f9e0a"
+  },
+  "runtimeFileHashes": {
+    "src/components/panels/SectDiscipleSheets.tsx": "42d9b80c19ab51da4e6c97bd9a97cf86e7950d03ba52d67113059bb1f37a974f",
+    "src/components/panels/SectPanel.tsx": "d0730616705771fd563ac1d3dc0c8621979d95b8b18e9771a68a668911476277",
+    "src/components/panels/sectPanel.css": "8abe73dd48481a815db1a416c978360270d671a010a66a9278117dc592dc7d18",
+    "src/components/sect/SectRtsSpotlight.css": "fcaf9da550b5876b0fe22b8aada1a95ace503234ebf56bb348e47149bec77963",
+    "src/components/sect/SectRtsSpotlight.tsx": "2e941f51aae737b8aae46568f9b16ec8309c5d7d662ccf634c6835823acec233",
+    "src/components/sect/SectRtsStage.tsx": "eb266e649b1343a28d9eaac15bd8dd2eebfcba3c6db1d2e911d335f26f0d8baf",
+    "src/components/sect/SectRtsTutorial.tsx": "2a71e99e37c5272c9c9c360b024766dea55c081a3fdbcd7b0e683653c4d68f26",
+    "src/components/sect/sectDisclosure.test.tsx": "bbdde7a86f3a4dc7304f5529d11a438951d58b7e1ee66d15febe6663068e2694",
+    "src/components/sect/sectDisclosureView.tsx": "626735806517a610c95a8c7e13655a300a0a98227739f3b0cca4ab5b88e61772",
+    "src/components/sect/sectRtsCanvas.ts": "aa2f16f0284757282ef874fa9e8955101eb00e97b715cde274d2786a5428c172",
+    "src/components/sect/sectRtsInk.test.ts": "f6542ac0be093a963902e9c9b984607abe0f3c902cdc54ec77aa0305f3d06a44",
+    "src/components/sect/sectRtsInk.ts": "52f96e2c4d6e11f527b42c43de07c408db8ea26d03cf8b0310f6046b2598d925",
+    "src/components/sect/sectRtsOrders.ts": "86ee6752e10f37f726bd6aafa3d62ac5d76654442f7a2f13156a7e3b4fd937ae",
+    "src/components/sect/sectRtsPresentation.ts": "8a4f5a81338d5b29faa038cb0da8bb3ed785fddd61c789adc6457ac2d8c7e435",
+    "src/components/sect/sectRtsStage.css": "82da1299df2a64737c18087609c24d0593b058be32608739f0d04b2b651abda8",
+    "src/components/sect/sectRtsStageClock.test.ts": "78eef1600bc140454db717f1792422d7844657fcb22a3073b5c1aff959c29370",
+    "src/components/sect/sectRtsStageClock.ts": "cec7a42ba881a55c0499e61e1a42e7beb2d419bf8ba5ea0603c257ca8303ff5d",
+    "src/components/sect/sectRtsTutorialBoard.ts": "ffda18f45e93cd4c0c30572ee5ba3ede55713af23d739b12f77272426a7eba1c",
+    "src/components/sect/sectRtsTutorialView.test.ts": "9b1e995cf66d955619955aafb4ee2459e03192cf4dbed8d15b122db6ee60e3f3",
+    "src/components/sect/sectRtsTutorialView.ts": "6cc4ac2e4615d6d7662c07e36325f984c9f9b3197750551fdf84d56760e5641f",
+    "src/components/world/WorldMapStage.tsx": "b3df587829ecc4c0d120921118e02aefbb7e237e5cd0e1524ea4d3de7acecfaf",
+    "src/components/world/WorldScroll.tsx": "9de17bdb41277d358bf4d0a859bde43fc339d31bd1182ef13b1afdca7b993db7",
+    "src/components/world/worldCampaign.test.ts": "6045cda9c016dcf8ed384d3cbf586403b7d675f591b8e7a9ad27bde2d694bf36",
+    "src/components/world/worldCampaign.ts": "a4d3a5a9d1066c84d8151ad4b855dd14bea6b8a51b286b887d3398d25d9eeeeb",
+    "src/components/world/worldMap.css": "04d64792be94b4a0a5cb1ce7d5b988ddeb79350f227a87115a0408c245191039",
+    "src/components/world/worldProjection.ts": "87fc92506cdbb6127f2575818849abcac73e995a77daca71edc27e5cfead8a77",
+    "src/components/world/worldVisit.ts": "6cf5c90d87d208a8d87bcdff217d256fee760f020f533359a5a3393b2822e895",
+    "src/data/sectRtsTutorial.ts": "ef722c5f86447ea5c475eeb8c5811afc6ef9c9fa0cc679692bad363ef1927d86",
+    "src/engine/sectRtsTutorial.test.ts": "f9c6eac54d4e42676d1f681fa3b8d8b13e0c508ae531b45863fbd764a9a2a1d1",
+    "src/engine/sectRtsTutorial.ts": "e4c1548ba3051568e6c4e732acfeb9f4e93ab7658334fec5382d080a36e592cb"
+  }
+}

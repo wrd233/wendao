@@ -1,3 +1,6 @@
+import type { GameState } from '../../types/game';
+import { PaintCadence } from '../../utils/powerProfile';
+import type { sectWatch } from './sectWatch';
 import { CURIO_MAP, type CurioId } from '../../data/curios';
 import { PILL_MAP } from '../../data/pills';
 import {
@@ -51,7 +54,7 @@ export const AUTHORITY_META: readonly { key: keyof typeof RTS_DAO_AUTHORITIES; t
   { key: 'allowIntel', tier: 2, label: '军情详录', desc: '显露敌宗流派与天象' },
   { key: 'allowRally', tier: 3, label: '多跳援兵', desc: '满 70% 自动接力补给' },
   { key: 'allowDoctrine', tier: 3, label: '流派赐宝', desc: '激活授业兵法与法宝器效' },
-  { key: 'allowSectSeal', tier: 4, label: '宗印战备', desc: '解锁宗印 R 与战备军需' },
+  { key: 'allowSectSeal', tier: 4, label: '宗印战备', desc: '解锁宗印 与战备军需' },
   { key: 'allowDeputy', tier: 5, label: '英灵副帅', desc: '祖庭英灵随征双帅光环' },
   { key: 'allowHolyBuild', tier: 6, label: '四阶圣筑', desc: '满级营/塔/炉升炼圣筑' },
   { key: 'allowSovereign', tier: 7, label: '尊者天域', desc: '瞬传·开局金钟·万宗号令' },
@@ -62,33 +65,33 @@ export const ZONE_META: Record<RtsZoneKind, { name: string; effect: string; colo
   frost_mist: { name: '寒雾脉区', effect: '移速 −15% / 香火凝聚 +25%', color: '#7cc7e8', shortTag: '寒雾脉' },
   metal_vein: { name: '庚金脉区', effect: '炉攻与合围伤害 +10%', color: '#e8d49c', shortTag: '庚金脉' },
   fertile_soil: { name: '沃土脉区', effect: '兵营产兵 +12%', color: '#7cd69f', shortTag: '沃土脉' },
-  thunder_ridge: { name: '劫雷脊区', effect: '每 28s 劫雷劈击区内最高兵点 −18%', color: '#c49bff', shortTag: '劫雷脊' },
+  thunder_ridge: { name: '劫雷脊区', effect: '每 28 秒 劫雷劈击区内最高兵点 −18%', color: '#c49bff', shortTag: '劫雷脊' },
 };
 
 export const DOCTRINE_DETAIL: Record<RtsDoctrineId, { summary: string; sealTip: string; counter: string }> = {
   blitz: {
     summary: '夺点掠 18 香火并周边加速；破升阶/重铸中敌点 +35% 伤害',
-    sealTip: '赤霄战旗：指定区域己军 6s 移速 +40%、破城 +25%，并打断敌吟唱',
+    sealTip: '赤霄战旗：指定区域己军 6 秒 移速 +40%、破城 +25%，并打断敌吟唱',
     counter: '克生生不息 · 忌铁壁炉阵',
   },
   fortress: {
     summary: '塔关防 +12%；转塔/炉省兵 20%、省时 35%；4 兵触发固守蓄意并回 15 香火',
-    sealTip: '山河镇岳：选定己点及相邻一跳己点张开 4.5s 护盾并各回 6 兵',
+    sealTip: '山河镇岳：选定己点及相邻一跳己点张开 4.5 秒 护盾并各回 6 兵',
     counter: '克焚城快攻 · 忌万剑合围',
   },
   flank: {
-    summary: '合围窗延至 3.0s；合围破防额外令目标失防停火 2.5s',
+    summary: '合围窗延至 3.0 秒；合围破防额外令目标失防停火 2.5 秒',
     sealTip: '万剑天幕：最近 3 座己点无消耗各发 6 兵剑影同步合围目标敌点',
     counter: '克铁壁炉阵 · 忌玄冰神通',
   },
   arcane: {
-    summary: '悲愿回能 +25%；神坛香火 +1/s；双技命中敌点附 4.5s 蚀脉减产减速',
-    sealTip: '玄溟禁域：冻结目标敌方大片区域 3.5s，并抽走 30 香火转归我方',
+    summary: '悲愿回能 +25%；神坛香火 +1/秒；双技命中敌点附 4.5 秒 蚀脉减产减速',
+    sealTip: '玄溟禁域：冻结目标敌方大片区域 3.5 秒，并抽走 30 香火转归我方',
     counter: '克万剑合围 · 忌生生不息',
   },
   bloom: {
-    summary: '兵营上限 +12%；援兵周期缩至 2.2s；一息护脉额外反补 20% 驻军',
-    sealTip: '青木祖林：全图己营 5s 产兵翻倍，祖庭召回近 8s 阵亡兵力的 25%',
+    summary: '兵营上限 +12%；援兵周期缩至 2.2 秒；一息护脉额外反补 20% 驻军',
+    sealTip: '青木祖林：全图己营 5 秒 产兵翻倍，祖庭召回近 8 秒 阵亡兵力的 25%',
     counter: '克玄冰神通 · 忌焚城快攻',
   },
 };
@@ -111,9 +114,9 @@ export const VEIN_ADVICE: Readonly<Record<string, string>> = {
   western_gold: '庚金脉区剑炉与合围收益叠加，青岚善多路齐发，宜抢炉并用控场拆其合围节奏。',
   vermilion_steppe: '开阔火原无险可守，必须前压抢占中央灵泉喷涌，以攻代守破其快攻。',
   cloud_seat: '六座云台神坛令香火如潮，留意双技与宗印对轰节拍，借悲愿打反手连招。',
-  thunder_ridge: '双祖庭外圈包夹中央重堡，开启援兵线汇兵双翼，并及时调兵避开 28s 劫雷。',
+  thunder_ridge: '双祖庭外圈包夹中央重堡，开启援兵线汇兵双翼，并及时调兵避开 28 秒 劫雷。',
   nine_horizons: '四座虚空传送阵直插腹地，既要看守通往祖庭的阵眼，也可借传送奇袭敌炉。',
-  emerald_abyss: '中央妖巢每 42s 劫掠总兵最高者，切忌盲目囤兵龟缩，应控节奏精准斩首夺泉。',
+  emerald_abyss: '中央妖巢每 42 秒 劫掠总兵最高者，切忌盲目囤兵龟缩，应控节奏精准斩首夺泉。',
   broken_tide: '三方鼎立切忌两面树敌，先借潮汐稳守一翼、坐观虎斗，待两强相耗后收割中炉。',
   sword_grave_rift: '敌宗已筑六阶「诛仙剑阁」，须先以破甲停塔或多路合围拔除圣筑再推祖庭。',
   nether_crossroads: '三方混战叠加双向传送与妖巢反噬，以援兵线维系多线兵力，攒满宗印一锤定音。',
@@ -160,7 +163,7 @@ export const DRILL_PRESENTATION: Record<RtsDrillId, DrillPresentation> = {
     title: '悲愿逆转',
     tag: '绝境双技',
     objective: '借 0 战意 2.6× 悲愿速攒香火，连施「玄冰」与「沧澜」完成逆转夺关。',
-    stageGuide: '第四试 · 借低战意悲愿速攒香火，连施「玄冰(Q)」与「沧澜(E)」反夺关隘',
+    stageGuide: '第四试 · 借低战意悲愿速攒香火，连施「玄冰」与「沧澜」反夺关隘',
   },
   drill_rush_punish: {
     mapId: 'drill_rush_punish',
@@ -168,7 +171,7 @@ export const DRILL_PRESENTATION: Record<RtsDrillId, DrillPresentation> = {
     title: '焚营断粮',
     tag: '快攻破贪',
     objective: '趁药王谷开局升阶空虚，发兵并施「炎锋」直扑破营，触发快攻 +35% 破吟唱。',
-    stageGuide: '第五试 · 趁敌木营升阶空虚，立刻双路突袭并施「炎锋(Q)」破营断粮',
+    stageGuide: '第五试 · 趁敌木营升阶空虚，立刻双路突袭并施「炎锋」破营断粮',
   },
 };
 
@@ -194,13 +197,13 @@ export function describeMapMutators(mapId: RtsMapId): MapMutatorTag[] {
     tags.push({ id: `zone-${zone.kind}`, label: meta.name, detail: meta.effect, tone });
   }
   if (map.mutators?.tideBridges?.length) {
-    tags.push({ id: 'tide', label: '潮汐断桥', detail: '22s 通行 / 10s 涨潮封断（封前 5s 预警）', tone: 'frost' });
+    tags.push({ id: 'tide', label: '潮汐断桥', detail: '22 秒 通行 / 10 秒 涨潮封断（封前 5 秒 预警）', tone: 'frost' });
   }
   if (map.mutators?.spiritSurges?.length) {
-    tags.push({ id: 'surge', label: '灵泉喷涌', detail: '每 36s 喷涌，归属或首夺得 +18 兵与 +25 香火', tone: 'gold' });
+    tags.push({ id: 'surge', label: '灵泉喷涌', detail: '每 36 秒 喷涌，归属或首夺得 +18 兵与 +25 香火', tone: 'gold' });
   }
   if (map.mutators?.demonNests?.length) {
-    tags.push({ id: 'nest', label: '妖巢反噬', detail: '每 42s 劫掠总兵最高者最薄弱前营', tone: 'violet' });
+    tags.push({ id: 'nest', label: '妖巢反噬', detail: '每 42 秒 劫掠总兵最高者最薄弱前营', tone: 'violet' });
   }
   if (map.portals?.length) {
     tags.push({ id: 'portal', label: '古阵传送', detail: '占领传送阵可无视剑塔直插敌后', tone: 'violet' });
@@ -243,8 +246,8 @@ export function describeSupplyEffect(supply: RtsSideBuild['supplyEffect']): stri
   const isAtk = base === 'battle_fury' || base === 'battle_pierce' || base === 'battle_wind';
   const name = pill?.name ?? supply.id;
   return isAtk
-    ? `${name} · 开局 20s 全军破城增威`
-    : `${name} · 前 25s 首遇袭触发 3s 护盾`;
+    ? `${name} · 开局 20 秒 全军破城增威`
+    : `${name} · 前 25 秒 首遇袭触发 3 秒 护盾`;
 }
 
 export function unlockedAuthoritiesSummary(fromTier: number, toTier: number): string {
@@ -372,4 +375,106 @@ export function sideUnlockedAuthorities(tier: number) {
 
 export function doctrineName(id: RtsDoctrineId): string {
   return RTS_DOCTRINES[id].name;
+}
+
+type Progress = Pick<GameState, 'sect' | 'sectRts' | 'daoTiers'>;
+export type SectOpening = 1 | 2 | 3;
+
+// Current-life evidence only. A vein won, handed over as a wager and won
+// back counts once. Neither past lives nor the sandbox open the real halls.
+export function sectDisclosure({ sect, sectRts, daoTiers }: Progress) {
+  const founded = !!sect.name;
+  const won = new Set([...sect.controlledVeins, ...sectRts.firstClearedVeins]);
+  const tier: SectOpening = !founded ? 1 :
+    won.size >= 2 || (daoTiers.sect_court ?? 0) >= 3 ? 3 : won.size ? 2 : 1;
+  return { founded, tier, firstVein: tier === 2 ? sect.controlledVeins[0] : undefined };
+}
+
+// Never hold up a rescue, a pending duel, or an existing quest to teach a lesson.
+export function sectFocus(tier: SectOpening, watch: ReturnType<typeof sectWatch>, offerPractice: boolean) {
+  if (watch.urgent || watch.sheet === 'sect:tournament' || watch.sheet === 'sect:expedition') return 'watch';
+  if (tier === 1 && offerPractice) return 'rehearse';
+  if (watch.sheet === 'sect:disciples') return 'recruit';
+  return tier === 1 && watch.veinId ? 'march' : 'watch';
+}
+
+const reportKey = 'wendao:sect:first-vein:v1';
+export function firstVeinLetter(s: Pick<GameState, 'idleClock' | 'lastSavedAt' | 'reincarnationCount' | 'ascensionCount' | 'lives'>) {
+  // Before a legacy file's first positive tick, use the exact seed that
+  // offlineEngine.produce will persist. Autosaves must never move this mark.
+  const id = [s.idleClock?.seed ?? (s.lastSavedAt >>> 0), s.reincarnationCount, s.ascensionCount, s.lives?.start ?? 1].join('.');
+  let read = false;
+  try { read = localStorage.getItem(reportKey) === id; } catch { /* A private window may refuse all storage. */ }
+  return {
+    hasRead: () => read,
+    dismiss() {
+      if (read) return;
+      read = true;
+      try { localStorage.setItem(reportKey, id); } catch { /* A reminder is not a game save. */ }
+    },
+  };
+}
+
+// A device-level reading mark, independent of all characters and cloud saves.
+const KEY = 'wendao:sect-lesson:v1';
+let remembered = false;
+
+export function hasSectRtsTutorialMark() {
+  try { return remembered || localStorage.getItem(KEY) === '1'; }
+  catch { return remembered; }
+}
+
+export function rememberSectRtsTutorial() {
+  remembered = true;
+  try { localStorage.setItem(KEY, '1'); }
+  catch { /* A private window may only keep the mark while this tab lives. */ }
+}
+
+interface FrameHost {
+  requestAnimationFrame(callback: FrameRequestCallback): number;
+  cancelAnimationFrame(handle: number): void;
+}
+
+interface FrameWork {
+  covered: () => boolean;
+  wake: () => void;
+  frame: (now: number, paint: boolean) => void;
+}
+
+// The board can be behind either a browser tab or the rehearsal dialog.
+// Only draw cadence depends on the power preference; the engine always gets
+// the original frame timestamp. A stale, already dispatched callback is inert.
+export class SectRtsFrames {
+  private readonly cadence = new PaintCadence();
+  private request: number | null = null;
+  private generation = 0;
+
+  constructor(private host: FrameHost, private work: FrameWork) {}
+
+  sync() {
+    if (this.work.covered()) {
+      this.stop();
+      return;
+    }
+    if (this.request !== null) return;
+    this.cadence.reset();
+    this.work.wake();
+    const generation = ++this.generation;
+    const run = (now: number) => {
+      if (this.generation !== generation) return;
+      if (this.work.covered()) {
+        this.stop();
+        return;
+      }
+      this.work.frame(now, this.cadence.due(now));
+      if (this.generation === generation) this.request = this.host.requestAnimationFrame(run);
+    };
+    this.request = this.host.requestAnimationFrame(run);
+  }
+
+  stop() {
+    this.generation++;
+    if (this.request !== null) this.host.cancelAnimationFrame(this.request);
+    this.request = null;
+  }
 }
