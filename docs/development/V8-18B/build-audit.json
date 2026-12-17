@@ -1,0 +1,182 @@
+{
+  "pinnedBase": "9692e1b06349638bcf8d95cd82da10eddfe29faf",
+  "node": "v24.24.0",
+  "violations": [],
+  "source": [
+    "src/components/panels/CavePanel.tsx",
+    "src/components/panels/cave/FormationBoard.tsx",
+    "src/components/panels/cave/FormationCanvas.tsx",
+    "src/components/panels/cave/FormationJournal.tsx",
+    "src/components/panels/cave/LivingFormation.tsx",
+    "src/components/panels/cave/formationHands.test.ts",
+    "src/components/panels/cave/formationHands.ts",
+    "src/components/panels/cave/formationInk.ts",
+    "src/components/panels/cave/formationLandscape.ts",
+    "src/components/panels/cave/formationProjection.test.ts",
+    "src/components/panels/cave/formationProjection.ts",
+    "src/components/panels/cave/formationRelics.ts",
+    "src/components/panels/cave/formationStorm.ts",
+    "src/data/caveDao/catalog.ts",
+    "src/data/caveDao/story.ts",
+    "src/engine/caveDao/archive.test.ts",
+    "src/engine/caveDao/archive.ts",
+    "src/engine/caveDao/audit.ts",
+    "src/engine/caveDao/board.ts",
+    "src/engine/caveDao/combat.ts",
+    "src/engine/caveDao/formation.test.ts",
+    "src/engine/caveDao/formation.ts",
+    "src/engine/caveDao/index.ts",
+    "src/engine/caveDao/route.ts",
+    "src/engine/caveDao/sweep.ts",
+    "src/engine/caveDao/types.ts",
+    "src/styles/scene-cave.css"
+  ],
+  "base": {
+    "htmlSha256": "9d2b59ad68490b42b373dc111bb037e81aeea95d4d8b8d108909f8d1ef0c14dd",
+    "distManifestSha256": "5fa88d1733e07c124d42801e008ea651931772d832ba1c02f1dc22e1fe8dd33a",
+    "distFiles": 229,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350477
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2555,
+      "files": [
+        {
+          "file": "assets/index-Bvs6mp-R.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-B778i0KE.js",
+          "raw": 142448,
+          "gzip": 49687
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerCave": [
+      "src/styles/scene-cave.css?transform-only",
+      "src/styles/scene-cave.css?url"
+    ],
+    "lazyCave": [
+      "assets/CavePanel-BSLg97Xd.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "ba0bd683de4bd60b2359ca62a361f22760e87584cbab7a97ac02194b22160df1",
+    "distManifestSha256": "b49ccae9c1e67cc27a29ddaa1946d875e34671bd0fd952dcbc9ca9bd2fabf488",
+    "distFiles": 230,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350464
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2552,
+      "files": [
+        {
+          "file": "assets/index-CBQhGLY-.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-BhF2YK1o.js",
+          "raw": 142448,
+          "gzip": 49674
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerCave": [
+      "src/styles/scene-cave.css?transform-only",
+      "src/styles/scene-cave.css?url"
+    ],
+    "lazyCave": [
+      "assets/CavePanel-DZ4Rh6Lk.js",
+      "assets/LivingFormation-BzQYTdPR.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "htmlRaw": 0,
+    "jsGzip": -13,
+    "cssGzip": 0,
+    "htmlGzip": -3,
+    "totalGzip": -16
+  },
+  "newEager": [],
+  "passed": true
+}

@@ -1,0 +1,115 @@
+{
+  "samples": 29646,
+  "footprints": 246,
+  "maxError": 1.9860273225978185e-15,
+  "tests": [
+    {
+      "width": 1280,
+      "height": 800,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 73.52155674143344,
+      "maxError": 1.2560739669470201e-15
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 61.07317599793339,
+      "maxError": 1.831026719408895e-15
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 54.83437519404321,
+      "maxError": 1.2560739669470201e-15
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 45.55295514745856,
+      "maxError": 1.9860273225978185e-15
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 44.07065618619047,
+      "maxError": 1.0190492755571723e-15
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 36.61106214943976,
+      "maxError": 1.897149936107019e-15
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 35.8417589114488,
+      "maxError": 1.831026719408895e-15
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 29.773173298992518,
+      "maxError": 1.9860273225978185e-15
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 70.57900637804843,
+      "maxError": 1.0547118733938987e-15
+    },
+    {
+      "width": 1024,
+      "height": 768,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 58.63024895801604,
+      "maxError": 1.7763568394002505e-15
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "size": 5,
+      "samples": 2025,
+      "footprints": 16,
+      "minEdge": 94.10235407997253,
+      "maxError": 1.2560739669470201e-15
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "size": 6,
+      "samples": 2916,
+      "footprints": 25,
+      "minEdge": 78.17366527735473,
+      "maxError": 1.9860273225978185e-15
+    }
+  ]
+}

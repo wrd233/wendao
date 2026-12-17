@@ -1,0 +1,2166 @@
+{
+  "phase": "final",
+  "lanes": [
+    "campaign",
+    "beginner"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "ba0bd683de4bd60b2359ca62a361f22760e87584cbab7a97ac02194b22160df1",
+  "assets": "653a583e7913d4bf7265203514e4e227a4c90c37e6965ffd1f254921e5351f3a",
+  "chunks": {
+    "CavePanel-CBwl8HCU.css": "98014f2e09c13dc70d9ef399eb4e6e807ddb55bfb747f9a0078de52db173583c",
+    "CavePanel-DZ4Rh6Lk.js": "799e8aee758cc1271ae45f07c6ee3e2d4d019cc7ba8205cf272e98094367fbbe",
+    "InkAvgTheatre-Bj7cs4VP.css": "9c0412b1e4b5cc12f55c0f8951e0d427935a4118a7b9f5aab3e960d2a47b4ccb",
+    "InkAvgTheatre-Cd69wupP.js": "239a0a55ccfe883cce6231c185e59ee4926a8a293ab46f0d1c4ab38c9a504955",
+    "LivingFormation-BzQYTdPR.js": "1a36c2597b1b125ea9727cb3a0e2db017ed5e0680302bbbcfb697de4bf1a6c2f",
+    "scene-cave-DLKkAaD1.css": "a77b92ada62e8ce9f329f5302bd25dd9ca50201501b119dd3f4e2a1c11a625f0"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "rich",
+          "sha256": "78df888436c38c0fe9072f5e646ddb90f7a8a11e116d1352bb9222483158ca9f",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "lesson-1",
+          "from": 2,
+          "kind": "move",
+          "target": 7,
+          "links": 0,
+          "previewLinks": 1,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 94.51,
+          "linksAfter": 1
+        },
+        {
+          "id": "lesson-2",
+          "from": 22,
+          "kind": "move",
+          "target": 17,
+          "links": 2,
+          "previewLinks": 4,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 249.99,
+          "linksAfter": 4
+        },
+        {
+          "id": "lesson-3",
+          "ticks": 200,
+          "kills": 19,
+          "core": 0
+        },
+        {
+          "id": "lesson-swap",
+          "kind": "swap",
+          "target": 13,
+          "links": 4,
+          "previewLinks": 3,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 170.79,
+          "cost": 0
+        },
+        {
+          "id": "lesson-4",
+          "ticks": 200,
+          "kills": 19,
+          "core": 3
+        },
+        {
+          "id": "clean-drill",
+          "rawBefore": "550bf7d933a5c5e0472f38b9be71c200369da3764acf4d5f27958cca89c106f7",
+          "rawAfter": "550bf7d933a5c5e0472f38b9be71c200369da3764acf4d5f27958cca89c106f7",
+          "writes": [
+            "wendao:cave-lesson:v1"
+          ],
+          "qi": 6666.141707499451,
+          "elapsedMs": 27579
+        },
+        {
+          "id": "closed",
+          "kind": "move",
+          "target": 7,
+          "links": 9,
+          "previewLinks": 10,
+          "ring": 0,
+          "previewRing": 10,
+          "labelGap": 82.07,
+          "size": 6,
+          "seed": 3175470272,
+          "ringAfter": 10
+        },
+        {
+          "id": "draft-1",
+          "card": "pond",
+          "span": 1,
+          "kind": "place",
+          "target": 8,
+          "links": 10,
+          "previewLinks": 12,
+          "ring": 10,
+          "previewRing": 11,
+          "labelGap": 82.07
+        },
+        {
+          "id": "wave-1",
+          "choiceSet": [
+            [
+              "piece",
+              "pond",
+              "water"
+            ],
+            [
+              "seal",
+              "forest",
+              "wood"
+            ],
+            [
+              "upgrade",
+              "7",
+              "wood"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 46,
+          "hp": 100,
+          "kills": 0,
+          "thunder": 0,
+          "core": 0,
+          "beads": 14
+        },
+        {
+          "id": "view",
+          "field": 1024000,
+          "hud": 26613,
+          "free": 97.4
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 49797,
+            "tick": 55,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 1212,
+            "sprites": 8955,
+            "hiddenPaints": 0,
+            "frames": 1212
+          },
+          "end": {
+            "wall": 51403,
+            "tick": 119,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 1307,
+            "sprites": 10474,
+            "hiddenPaints": 0,
+            "frames": 1307
+          },
+          "rate": 59.15,
+          "cap": 60
+        },
+        {
+          "id": "draft-2",
+          "card": "gallery",
+          "span": 2,
+          "kind": "place",
+          "target": 10,
+          "links": 12,
+          "previewLinks": 12,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 82.07
+        },
+        {
+          "id": "wave-2",
+          "choiceSet": [
+            [
+              "piece",
+              "sword",
+              "metal"
+            ],
+            [
+              "seal",
+              "prism",
+              "none"
+            ],
+            [
+              "piece",
+              "gallery",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 378,
+          "hp": 100,
+          "kills": 42,
+          "thunder": 3,
+          "core": 4,
+          "beads": 24
+        },
+        {
+          "id": "re-entry",
+          "tickBefore": 387,
+          "tickAfter": 387,
+          "paused": true
+        },
+        {
+          "id": "relocated",
+          "kind": "move",
+          "target": 29,
+          "links": 12,
+          "previewLinks": 12,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 277.07
+        },
+        {
+          "id": "wave-3",
+          "choiceSet": [
+            [
+              "piece",
+              "edge",
+              "metal"
+            ],
+            [
+              "seal",
+              "prism",
+              "none"
+            ],
+            [
+              "upgrade",
+              "9",
+              "earth"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 713,
+          "hp": 100,
+          "kills": 92,
+          "thunder": 6,
+          "core": 10,
+          "beads": 37
+        },
+        {
+          "id": "burst-3",
+          "wave": 3,
+          "counter": "lightning",
+          "count": 8,
+          "remaining": 160,
+          "tick": 855
+        },
+        {
+          "id": "redraw",
+          "previous": 53,
+          "current": 50
+        },
+        {
+          "id": "draft-4",
+          "card": "fault",
+          "span": 1,
+          "kind": "place",
+          "target": 4,
+          "links": 12,
+          "previewLinks": 13,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 20.99
+        },
+        {
+          "id": "wave-4",
+          "choiceSet": [
+            [
+              "piece",
+              "furnace",
+              "fire"
+            ],
+            [
+              "seal",
+              "bastion",
+              "earth"
+            ],
+            [
+              "piece",
+              "mirror",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 1036,
+          "hp": 100,
+          "kills": 147,
+          "thunder": 9,
+          "core": 22,
+          "beads": 50
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 78788,
+            "tick": 1061,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 2585,
+            "sprites": 30101,
+            "hiddenPaints": 0,
+            "frames": 2585
+          },
+          "later": {
+            "wall": 79994,
+            "tick": 1061,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 2585,
+            "sprites": 30101,
+            "hiddenPaints": 0,
+            "frames": 2585
+          },
+          "resumed": {
+            "wall": 80700,
+            "tick": 1088,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 2619,
+            "sprites": 30765,
+            "hiddenPaints": 0,
+            "frames": 2619
+          }
+        },
+        {
+          "id": "free-swap",
+          "wave": 5,
+          "cost": 0,
+          "ring": 0,
+          "restored": 11
+        },
+        {
+          "id": "wave-5",
+          "choiceSet": [
+            [
+              "piece",
+              "forge",
+              "metal"
+            ],
+            [
+              "seal",
+              "rain",
+              "metal"
+            ],
+            [
+              "upgrade",
+              "9",
+              "earth"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 1364,
+          "hp": 100,
+          "kills": 209,
+          "thunder": 12,
+          "core": 34,
+          "beads": 66
+        },
+        {
+          "id": "burst-5",
+          "wave": 5,
+          "counter": "coreBeams",
+          "count": 40,
+          "remaining": 195,
+          "tick": 1471
+        },
+        {
+          "id": "wave-6",
+          "choiceSet": [
+            [
+              "piece",
+              "sword",
+              "metal"
+            ],
+            [
+              "seal",
+              "storm",
+              "none"
+            ],
+            [
+              "piece",
+              "mirror",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 1677,
+          "hp": 100,
+          "kills": 281,
+          "thunder": 15,
+          "core": 49,
+          "beads": 84
+        },
+        {
+          "id": "burst-6",
+          "wave": 6,
+          "counter": "lightning",
+          "count": 18,
+          "remaining": 87,
+          "tick": 1892
+        },
+        {
+          "id": "settled",
+          "cleared": 6,
+          "kills": 361,
+          "hp": 100,
+          "thunder": 18,
+          "beams": 89,
+          "core": 64,
+          "reactionCounts": [
+            163,
+            129,
+            132,
+            211,
+            232
+          ],
+          "previousQi": 85833.48032448324,
+          "currentQi": 247833.48032448324,
+          "qi": 162000,
+          "marks": 4,
+          "wins": 1,
+          "acts": 3,
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1",
+          "bookSha256": "ce5d035c06d7c1e30530564d73ec85d93586aba28b8068efaed7e738b10ffb6c"
+        },
+        {
+          "id": "story-complete",
+          "lines": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "story-skip",
+          "lines": []
+        },
+        {
+          "id": "read-only",
+          "v21": "570789be43d7a6cf672d3566dba5924d44a84f6a566ecd6af33b4e731d7f4011",
+          "bookSha256": "ce5d035c06d7c1e30530564d73ec85d93586aba28b8068efaed7e738b10ffb6c"
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "fe476fcda1a37f4762cb97f43eeb0b57cdb7968faccc5862ac253c2422c1e1e0",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 10,
+          "hits": 10,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-lesson.jpg",
+          "sha256": "e0c34c2a5d62f2ebb31ac01e2a698b6a1c5c8f93d6813fd04e35b4cf84c7fa09",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 73.5,
+          "frames": [
+            [
+              2,
+              0.02
+            ],
+            [
+              7,
+              0.02
+            ]
+          ]
+        },
+        {
+          "name": "desktop-green-thread.jpg",
+          "sha256": "cb36efca89f6342d4cdf6e709309a6916cd6f96bd345c6b62423e0e8cc193c9f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 73.5
+        },
+        {
+          "name": "desktop-practice.jpg",
+          "sha256": "7ac3934adb45b81ad89b14dacb1a62af4f1342f7533aee1a5c14734ed7a17406",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-swap.jpg",
+          "sha256": "83bd9aa297acf6e191d18a02a161a8ce4877a0b3b642dd4c3326eabae67e6941",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 73.5
+        },
+        {
+          "name": "desktop-practice-core.jpg",
+          "sha256": "58120bfa730267e96927501abd526bcf34cd2c7e61cfe15482e6eacf2bbb82fb",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-draft.jpg",
+          "sha256": "cb0a7e6dee68be37d16dfb8feb2d4978a688612662e111e87b77c89802fe3683",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-ring.jpg",
+          "sha256": "eb46df0604535fd89fe68f9aaf21f6bc6b86f55a80229694717e61a62d29e655",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-pick.jpg",
+          "sha256": "8f92399c891488d2823db9b4c14d0ba32853662667cebae8e195bbb6e97f0e92",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-wonder.jpg",
+          "sha256": "41f96cf5bc5d62012b263cfc7943d515fc4c92434d1722872dd2d67ec0eb7aad",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-pause.jpg",
+          "sha256": "ccd292670f9d6fa3fb25b0f4ac5b7621b704c7b898905dc47eb532a5fff1d51a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-carry.jpg",
+          "sha256": "d187aad846ae09d72f835c0a7bff11d684ea4526a963a50ef8b187d52b797f8c",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-storm.jpg",
+          "sha256": "f054a3e183f99f017f6885468b94482ae85591e9f5a2386e5b96938963b181d0",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-beam.jpg",
+          "sha256": "620a56daa0f6099466470c83c66723dceb7f2c2db19842d00b4518f8d99da096",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-last.jpg",
+          "sha256": "8e2fd105be482262149e8e2081f9458fff5d17a0c383f64dfa9203878281dc7b",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-story.jpg",
+          "sha256": "cfccaddade7274f7f604df7023e043ccb679f31bdaf510ef9f8306384c890063",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 6,
+          "hits": 6,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-result.jpg",
+          "sha256": "17591e07c3efcd45a4c83aa3428b1a14bd8709bd1a86065d02abf1da99e9f2f1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-ledger.jpg",
+          "sha256": "2699c3747c5c589a485a35707c685f103142393d68fa7a3c662dbbdd9f4a4ae8",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-advice.jpg",
+          "sha256": "d899a858d4dcaa6b4e6df4a913406853278a6ce175a6fd6aaf6a3af0cbd57b12",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 1,
+          "hits": 1,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 53,
+      "lane": "campaign",
+      "ink": {
+        "clears": 0,
+        "backdrops": 3816,
+        "sprites": 54048,
+        "hiddenPaints": 0,
+        "text": [],
+        "peaks": {
+          "rich": {
+            "fx": 24,
+            "particles": 96,
+            "fxLimit": 36,
+            "particleLimit": 96
+          }
+        },
+        "excess": []
+      },
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "eco",
+          "sha256": "723c9850c579c8dfb3d0114d143ef28a8a3faa32a7dede6d2b93f78efcb95ded",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "lesson-1",
+          "from": 2,
+          "kind": "move",
+          "target": 7,
+          "links": 0,
+          "previewLinks": 1,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 75.82,
+          "linksAfter": 1
+        },
+        {
+          "id": "lesson-2",
+          "from": 22,
+          "kind": "move",
+          "target": 17,
+          "links": 2,
+          "previewLinks": 4,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 191.8,
+          "linksAfter": 4
+        },
+        {
+          "id": "lesson-3",
+          "ticks": 200,
+          "kills": 19,
+          "core": 0
+        },
+        {
+          "id": "lesson-swap",
+          "kind": "swap",
+          "target": 13,
+          "links": 4,
+          "previewLinks": 3,
+          "ring": 0,
+          "previewRing": 0,
+          "labelGap": 132.72,
+          "cost": 0
+        },
+        {
+          "id": "lesson-4",
+          "ticks": 200,
+          "kills": 19,
+          "core": 3
+        },
+        {
+          "id": "clean-drill",
+          "rawBefore": "3e8d59ada49e7465e06525cdac5ed0afe7d9e59db667157802a8d1e15cf3825f",
+          "rawAfter": "3e8d59ada49e7465e06525cdac5ed0afe7d9e59db667157802a8d1e15cf3825f",
+          "writes": [
+            "wendao:cave-lesson:v1"
+          ],
+          "qi": 4662.201227393544,
+          "elapsedMs": 25037
+        },
+        {
+          "id": "closed",
+          "kind": "move",
+          "target": 7,
+          "links": 9,
+          "previewLinks": 10,
+          "ring": 0,
+          "previewRing": 10,
+          "labelGap": 66.55,
+          "size": 6,
+          "seed": 3175470272,
+          "ringAfter": 10
+        },
+        {
+          "id": "draft-1",
+          "card": "pond",
+          "span": 1,
+          "kind": "place",
+          "target": 8,
+          "links": 10,
+          "previewLinks": 12,
+          "ring": 10,
+          "previewRing": 11,
+          "labelGap": 66.55
+        },
+        {
+          "id": "wave-1",
+          "choiceSet": [
+            [
+              "piece",
+              "pond",
+              "water"
+            ],
+            [
+              "seal",
+              "forest",
+              "wood"
+            ],
+            [
+              "upgrade",
+              "7",
+              "wood"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 39,
+          "hp": 100,
+          "kills": 0,
+          "thunder": 0,
+          "core": 0,
+          "beads": 14
+        },
+        {
+          "id": "view",
+          "field": 329160,
+          "hud": 18809,
+          "free": 94.29
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 32368,
+            "tick": 47,
+            "preference": "eco",
+            "power": "eco",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              488,
+              1055
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 687,
+            "sprites": 4923,
+            "hiddenPaints": 0,
+            "frames": 687
+          },
+          "end": {
+            "wall": 33983,
+            "tick": 111,
+            "preference": "eco",
+            "power": "eco",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              488,
+              1055
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 735,
+            "sprites": 5691,
+            "hiddenPaints": 0,
+            "frames": 735
+          },
+          "rate": 29.72,
+          "cap": 30
+        },
+        {
+          "id": "draft-2",
+          "card": "gallery",
+          "span": 2,
+          "kind": "place",
+          "target": 10,
+          "links": 12,
+          "previewLinks": 12,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 66.55
+        },
+        {
+          "id": "wave-2",
+          "choiceSet": [
+            [
+              "piece",
+              "sword",
+              "metal"
+            ],
+            [
+              "seal",
+              "prism",
+              "none"
+            ],
+            [
+              "piece",
+              "gallery",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 355,
+          "hp": 100,
+          "kills": 42,
+          "thunder": 3,
+          "core": 4,
+          "beads": 24
+        },
+        {
+          "id": "re-entry",
+          "tickBefore": 360,
+          "tickAfter": 360,
+          "paused": true
+        },
+        {
+          "id": "relocated",
+          "kind": "move",
+          "target": 29,
+          "links": 12,
+          "previewLinks": 12,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 212
+        },
+        {
+          "id": "wave-3",
+          "choiceSet": [
+            [
+              "piece",
+              "edge",
+              "metal"
+            ],
+            [
+              "seal",
+              "prism",
+              "none"
+            ],
+            [
+              "upgrade",
+              "9",
+              "earth"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 678,
+          "hp": 100,
+          "kills": 92,
+          "thunder": 6,
+          "core": 10,
+          "beads": 37
+        },
+        {
+          "id": "burst-3",
+          "wave": 3,
+          "counter": "lightning",
+          "count": 8,
+          "remaining": 160,
+          "tick": 819
+        },
+        {
+          "id": "redraw",
+          "previous": 53,
+          "current": 50
+        },
+        {
+          "id": "draft-4",
+          "card": "fault",
+          "span": 1,
+          "kind": "place",
+          "target": 4,
+          "links": 12,
+          "previewLinks": 13,
+          "ring": 11,
+          "previewRing": 11,
+          "labelGap": 20.99
+        },
+        {
+          "id": "wave-4",
+          "choiceSet": [
+            [
+              "piece",
+              "furnace",
+              "fire"
+            ],
+            [
+              "seal",
+              "bastion",
+              "earth"
+            ],
+            [
+              "piece",
+              "mirror",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 995,
+          "hp": 100,
+          "kills": 147,
+          "thunder": 9,
+          "core": 22,
+          "beads": 50
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 72834,
+            "tick": 1285,
+            "preference": "eco",
+            "power": "eco",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              488,
+              1055
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 1868,
+            "sprites": 22720,
+            "hiddenPaints": 0,
+            "frames": 1868
+          },
+          "later": {
+            "wall": 74040,
+            "tick": 1285,
+            "preference": "eco",
+            "power": "eco",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              488,
+              1055
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 1868,
+            "sprites": 22720,
+            "hiddenPaints": 0,
+            "frames": 1868
+          },
+          "resumed": {
+            "wall": 74603,
+            "tick": 1307,
+            "preference": "eco",
+            "power": "eco",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              488,
+              1055
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 1883,
+            "sprites": 23006,
+            "hiddenPaints": 0,
+            "frames": 1883
+          }
+        },
+        {
+          "id": "free-swap",
+          "wave": 5,
+          "cost": 0,
+          "ring": 0,
+          "restored": 11
+        },
+        {
+          "id": "wave-5",
+          "choiceSet": [
+            [
+              "piece",
+              "forge",
+              "metal"
+            ],
+            [
+              "seal",
+              "rain",
+              "metal"
+            ],
+            [
+              "upgrade",
+              "9",
+              "earth"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 1593,
+          "hp": 100,
+          "kills": 209,
+          "thunder": 12,
+          "core": 34,
+          "beads": 66
+        },
+        {
+          "id": "burst-5",
+          "wave": 5,
+          "counter": "coreBeams",
+          "count": 40,
+          "remaining": 195,
+          "tick": 1699
+        },
+        {
+          "id": "wave-6",
+          "choiceSet": [
+            [
+              "piece",
+              "sword",
+              "metal"
+            ],
+            [
+              "seal",
+              "storm",
+              "none"
+            ],
+            [
+              "piece",
+              "mirror",
+              "none"
+            ]
+          ],
+          "ring": 11,
+          "startTick": 1910,
+          "hp": 100,
+          "kills": 281,
+          "thunder": 15,
+          "core": 49,
+          "beads": 84
+        },
+        {
+          "id": "burst-6",
+          "wave": 6,
+          "counter": "lightning",
+          "count": 18,
+          "remaining": 90,
+          "tick": 2128
+        },
+        {
+          "id": "settled",
+          "cleared": 6,
+          "kills": 361,
+          "hp": 100,
+          "thunder": 18,
+          "beams": 89,
+          "core": 64,
+          "reactionCounts": [
+            163,
+            129,
+            132,
+            211,
+            232
+          ],
+          "previousQi": 102578.07298616836,
+          "currentQi": 264578.0729861684,
+          "qi": 162000,
+          "marks": 4,
+          "wins": 1,
+          "acts": 3,
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1",
+          "bookSha256": "f85c8e6a1caf37ee2b2dcf6232c4d839558944c04b5ca0f1517fa1ae17c42e7b"
+        },
+        {
+          "id": "story-complete",
+          "lines": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ]
+        },
+        {
+          "id": "story-skip",
+          "lines": []
+        },
+        {
+          "id": "read-only",
+          "v21": "447b25f8f4963f7e0a1fe541351799295b0090632fe0a9c9d5552396b3dbe719",
+          "bookSha256": "f85c8e6a1caf37ee2b2dcf6232c4d839558944c04b5ca0f1517fa1ae17c42e7b"
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "6e10f0482a667f1f9f81d7ebdc1f935718291be407a0acdbb60310de3ab7c7c8",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-lesson.jpg",
+          "sha256": "ad8704ddec8428d212d4cd96b0faa0e77be7e1998756df6d136d3a2f9ed5ed4e",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 54.83,
+          "frames": [
+            [
+              2,
+              0.01
+            ],
+            [
+              7,
+              0.02
+            ]
+          ]
+        },
+        {
+          "name": "phone-green-thread.jpg",
+          "sha256": "eec3e57d22ebd4ffb12ece8273dbf67f1af5c14e22eec17ec534b4c49edaf57b",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 54.83
+        },
+        {
+          "name": "phone-practice.jpg",
+          "sha256": "d45e71d766d435f1c380f4912e9e68d2f3d4002ba2e51149f8318d2a744d51d4",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-swap.jpg",
+          "sha256": "1e737eb65ffb0828639a46d4dc8783dd574b72b95a8d5079b747a174ef0b9fb9",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 54.83
+        },
+        {
+          "name": "phone-practice-core.jpg",
+          "sha256": "02dba6bbbf68b0c4585f08238f3c1142e4421465e9d31a3363d499879bf600c7",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-draft.jpg",
+          "sha256": "4e6d7413708ee2e13bf5f9916bece2d1ad47ab7faf105c9b48addbe3e3a79311",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-ring.jpg",
+          "sha256": "29ffcb14461bf734bb04c42de31d86e6afefa29baf72bf5d0f29144b0fb1aeb8",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-pick.jpg",
+          "sha256": "597713bf270a5aec29d4c323c20c1a6de3ba4dbcda68c9912d17ab3ab9e0d49a",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-wonder.jpg",
+          "sha256": "aac50e94e8f3791a79472f1ce36c2001a2a4cf11b9ddc065050bd06281ce2c00",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-pause.jpg",
+          "sha256": "7ebf1331376133168fe670ed6b5641c76ad130d48bdcce4e57f526c6e4b3a2bc",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-carry.jpg",
+          "sha256": "55561b14e703961a31bbed01ecf035e41cda131c27b80291d4619a373fa41676",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-storm.jpg",
+          "sha256": "7042961ef2f0f2eed66527f9dcb7981358cc2bd89f57d4d89302939ff5e168db",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-beam.jpg",
+          "sha256": "5e53d3b443bfb5ae83e3fa1d340ae1584cdc4a4d72e43069936c738301e7f445",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-last.jpg",
+          "sha256": "89d07fc2a7d9eef08c0012ab7ecd20b7639ddf934f8b0cef5b6b347feac8a59a",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-story.jpg",
+          "sha256": "d254ce518dca2c842ca65afd0a078b6394f53e9fc36535574ff1bb4b30a517ee",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 6,
+          "hits": 6,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-result.jpg",
+          "sha256": "46893273884cb7ac9df0bedac73db52a7a317241920e26a6a2854fb7a8228aeb",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 4,
+          "hits": 4,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-ledger.jpg",
+          "sha256": "2bf7c3f2b572aca89c06b80cd01d56ab71d93b39c8852de5df057968d8b51348",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 5,
+          "hits": 5,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-advice.jpg",
+          "sha256": "80f24e960e12a25651088a53b94fd752df4b36f2de1f86a067e8cf1f2bcd922a",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 1,
+          "hits": 1,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 53,
+      "lane": "campaign",
+      "ink": {
+        "clears": 0,
+        "backdrops": 2591,
+        "sprites": 36856,
+        "hiddenPaints": 0,
+        "text": [],
+        "peaks": {
+          "eco": {
+            "fx": 18,
+            "particles": 36,
+            "fxLimit": 18,
+            "particleLimit": 36
+          }
+        },
+        "excess": []
+      },
+      "complete": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 2,
+          "size": 5,
+          "coreGenerations": [],
+          "tier": 0,
+          "mode": "still",
+          "sha256": "29db245cc88c60743856d343bae3fbc63ed049ff1f20e21e2504415e1b782f8d",
+          "caveSha256": "ce37445ed8d9eeeb19d2ac7e130b63ac1d9c263db45d920083da665213681c0e"
+        },
+        {
+          "id": "closed",
+          "kind": "move",
+          "target": 6,
+          "links": 9,
+          "previewLinks": 10,
+          "ring": 0,
+          "previewRing": 10,
+          "labelGap": 94.51,
+          "size": 5,
+          "seed": 3175470272,
+          "ringAfter": 10
+        },
+        {
+          "id": "cancelled",
+          "ring": 10,
+          "by": "Escape"
+        },
+        {
+          "id": "free-swap",
+          "cost": 0,
+          "ring": 0,
+          "restored": 10
+        },
+        {
+          "id": "automatic",
+          "tick": 310,
+          "speed": 1
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 20089,
+            "tick": 310,
+            "preference": "still",
+            "power": "still",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 28,
+            "sprites": 306,
+            "hiddenPaints": 0,
+            "frames": 28
+          },
+          "end": {
+            "wall": 21693,
+            "tick": 342,
+            "preference": "still",
+            "power": "still",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 59,
+            "sprites": 770,
+            "hiddenPaints": 0,
+            "frames": 59
+          },
+          "rate": 19.33,
+          "cap": 30
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 21979,
+            "tick": 348,
+            "preference": "still",
+            "power": "still",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 64,
+            "sprites": 842,
+            "hiddenPaints": 0,
+            "frames": 64
+          },
+          "later": {
+            "wall": 23205,
+            "tick": 348,
+            "preference": "still",
+            "power": "still",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 64,
+            "sprites": 842,
+            "hiddenPaints": 0,
+            "frames": 64
+          },
+          "resumed": {
+            "wall": 23758,
+            "tick": 358,
+            "preference": "still",
+            "power": "still",
+            "logical": [
+              1280,
+              800
+            ],
+            "pixels": [
+              1280,
+              800
+            ],
+            "dpr": 1,
+            "clears": 0,
+            "backdrops": 75,
+            "sprites": 1024,
+            "hiddenPaints": 0,
+            "frames": 75
+          }
+        },
+        {
+          "id": "withdrawn",
+          "unawarded": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-five.jpg",
+          "sha256": "1fae5c74b4eb97c445a6c3f07229e805b3e396562fc3598d0659f03ea5d8b8b7",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "still",
+          "power": "still",
+          "checked": 33,
+          "hits": 33,
+          "min": 44,
+          "cells": 25,
+          "minCell": 73.5
+        },
+        {
+          "name": "desktop-novice.jpg",
+          "sha256": "5b78f76be5f364083dff5edbf239d2a411c357d8e3860d4fae7de5f6e15092ee",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "still",
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 15,
+      "lane": "beginner",
+      "ink": {
+        "clears": 0,
+        "backdrops": 315,
+        "sprites": 4395,
+        "hiddenPaints": 0,
+        "text": [],
+        "peaks": {
+          "still": {
+            "fx": 9,
+            "particles": 0,
+            "fxLimit": 9,
+            "particleLimit": 0
+          }
+        },
+        "excess": []
+      },
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 2,
+          "size": 5,
+          "coreGenerations": [],
+          "tier": 0,
+          "mode": "rich",
+          "sha256": "3cdedc4ce607b66c60af29d361392d4203b8435b48eabd94c249960e3b0a8214",
+          "caveSha256": "ce37445ed8d9eeeb19d2ac7e130b63ac1d9c263db45d920083da665213681c0e"
+        },
+        {
+          "id": "closed",
+          "kind": "move",
+          "target": 6,
+          "links": 9,
+          "previewLinks": 10,
+          "ring": 0,
+          "previewRing": 10,
+          "labelGap": 75.82,
+          "size": 5,
+          "seed": 3175470272,
+          "ringAfter": 10
+        },
+        {
+          "id": "cancelled",
+          "ring": 10,
+          "by": "touchCancel"
+        },
+        {
+          "id": "free-swap",
+          "cost": 0,
+          "ring": 0,
+          "restored": 10
+        },
+        {
+          "id": "automatic",
+          "tick": 301,
+          "speed": 1
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 22729,
+            "tick": 301,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              780,
+              1688
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 805,
+            "sprites": 8016,
+            "hiddenPaints": 0,
+            "frames": 805
+          },
+          "end": {
+            "wall": 24334,
+            "tick": 333,
+            "preference": "rich",
+            "power": "rich",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              780,
+              1688
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 899,
+            "sprites": 9402,
+            "hiddenPaints": 0,
+            "frames": 899
+          },
+          "rate": 58.57,
+          "cap": 60
+        },
+        {
+          "id": "reduced",
+          "start": {
+            "wall": 24972,
+            "tick": 346,
+            "preference": "rich",
+            "power": "still",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 916,
+            "sprites": 9657,
+            "hiddenPaints": 0,
+            "frames": 916
+          },
+          "end": {
+            "wall": 26576,
+            "tick": 378,
+            "preference": "rich",
+            "power": "still",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 949,
+            "sprites": 10171,
+            "hiddenPaints": 0,
+            "frames": 949
+          },
+          "rate": 20.57,
+          "cap": 30
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 26804,
+            "tick": 382,
+            "preference": "rich",
+            "power": "still",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 953,
+            "sprites": 10232,
+            "hiddenPaints": 0,
+            "frames": 953
+          },
+          "later": {
+            "wall": 28009,
+            "tick": 382,
+            "preference": "rich",
+            "power": "still",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 953,
+            "sprites": 10232,
+            "hiddenPaints": 0,
+            "frames": 953
+          },
+          "resumed": {
+            "wall": 28564,
+            "tick": 393,
+            "preference": "rich",
+            "power": "still",
+            "logical": [
+              390,
+              844
+            ],
+            "pixels": [
+              390,
+              844
+            ],
+            "dpr": 2,
+            "clears": 0,
+            "backdrops": 965,
+            "sprites": 10407,
+            "hiddenPaints": 0,
+            "frames": 965
+          }
+        },
+        {
+          "id": "withdrawn",
+          "unawarded": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-five.jpg",
+          "sha256": "314f39a854627e0c915f3cfc019595cffce8981e711fb15cf609f7489a98edb0",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 33,
+          "hits": 33,
+          "min": 44,
+          "cells": 25,
+          "minCell": 54.83
+        },
+        {
+          "name": "phone-novice.jpg",
+          "sha256": "e24157c9c2d3feba46803f5ddf1064ca877e1c35d8c15fab134a2afda8c395a2",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-still.jpg",
+          "sha256": "93b915df32e72af220043735ba587f1fe30d5daf025a14adfdee422ae8c08623",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "rich",
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 15,
+      "lane": "beginner",
+      "ink": {
+        "clears": 0,
+        "backdrops": 1172,
+        "sprites": 13283,
+        "hiddenPaints": 0,
+        "text": [],
+        "peaks": {
+          "rich": {
+            "fx": 14,
+            "particles": 55,
+            "fxLimit": 36,
+            "particleLimit": 96
+          },
+          "still": {
+            "fx": 9,
+            "particles": 0,
+            "fxLimit": 9,
+            "particleLimit": 0
+          }
+        },
+        "excess": []
+      },
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 136,
+    "screenshots": 43,
+    "hits": 753,
+    "checked": 753,
+    "cells": 560,
+    "shortest": 44,
+    "shortestCell": 45.55,
+    "issues": []
+  },
+  "complete": true
+}

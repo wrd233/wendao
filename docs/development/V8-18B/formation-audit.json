@@ -1,0 +1,212 @@
+{
+  "seeds": [
+    1,
+    256
+  ],
+  "games": 1280,
+  "activeGames": 1024,
+  "nonFinite": 0,
+  "boundsFailures": 0,
+  "matrix": [
+    {
+      "mode": "rich",
+      "speed": 1,
+      "fps": 60,
+      "paints": 5400,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    },
+    {
+      "mode": "rich",
+      "speed": 2,
+      "fps": 60,
+      "paints": 2700,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    },
+    {
+      "mode": "eco",
+      "speed": 1,
+      "fps": 30,
+      "paints": 2701,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    },
+    {
+      "mode": "eco",
+      "speed": 2,
+      "fps": 30,
+      "paints": 1351,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    },
+    {
+      "mode": "still",
+      "speed": 1,
+      "fps": 30,
+      "paints": 2701,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    },
+    {
+      "mode": "still",
+      "speed": 2,
+      "fps": 30,
+      "paints": 1351,
+      "ticks": 1800,
+      "sha256": "7b994d50f4d4428df77d23ba5a83148524446f01fc55bbf439c19504aea90aff"
+    }
+  ],
+  "results": [
+    {
+      "style": "周天雷劫",
+      "games": 256,
+      "wins": 256,
+      "signatureWins": 256,
+      "losses": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "perfect": 248,
+      "untouched": 241,
+      "meanHp": 99.59,
+      "meanKills": 360.86,
+      "meanBreaches": 0.14,
+      "furthestPct": 40.79,
+      "meanThunder": 19.82,
+      "meanDetonations": 117.28,
+      "meanBarrages": 3.97,
+      "meanPierces": 285.63,
+      "meanVines": 208.38,
+      "meanBlazes": 159.46,
+      "meanBeams": 0,
+      "peakFoes": 29,
+      "peakEffects": 49,
+      "frames": 460800
+    },
+    {
+      "style": "毒藤焚林",
+      "games": 256,
+      "wins": 208,
+      "signatureWins": 208,
+      "losses": [
+        0,
+        0,
+        0,
+        0,
+        3,
+        45
+      ],
+      "perfect": 14,
+      "untouched": 14,
+      "meanHp": 43.19,
+      "meanKills": 351.95,
+      "meanBreaches": 8.11,
+      "furthestPct": 60.4,
+      "meanThunder": 0,
+      "meanDetonations": 119.67,
+      "meanBarrages": 5.4,
+      "meanPierces": 231.26,
+      "meanVines": 186.9,
+      "meanBlazes": 142.77,
+      "meanBeams": 0,
+      "peakFoes": 42,
+      "peakEffects": 36,
+      "frames": 459900
+    },
+    {
+      "style": "庚金聚剑",
+      "games": 256,
+      "wins": 244,
+      "signatureWins": 244,
+      "losses": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        12
+      ],
+      "perfect": 69,
+      "untouched": 69,
+      "meanHp": 70.91,
+      "meanKills": 357.03,
+      "meanBreaches": 3.97,
+      "furthestPct": 58.94,
+      "meanThunder": 0,
+      "meanDetonations": 99.43,
+      "meanBarrages": 17.89,
+      "meanPierces": 349,
+      "meanVines": 168.7,
+      "meanBlazes": 137.54,
+      "meanBeams": 0,
+      "peakFoes": 42,
+      "peakEffects": 37,
+      "frames": 460800
+    },
+    {
+      "style": "洞天折光",
+      "games": 256,
+      "wins": 256,
+      "signatureWins": 254,
+      "losses": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "perfect": 220,
+      "untouched": 219,
+      "meanHp": 97.73,
+      "meanKills": 360.67,
+      "meanBreaches": 0.33,
+      "furthestPct": 42.61,
+      "meanThunder": 0,
+      "meanDetonations": 84.73,
+      "meanBarrages": 7.17,
+      "meanPierces": 230.2,
+      "meanVines": 148,
+      "meanBlazes": 123.61,
+      "meanBeams": 89.32,
+      "peakFoes": 33,
+      "peakEffects": 49,
+      "frames": 460800
+    },
+    {
+      "style": "静观不动",
+      "games": 256,
+      "wins": 150,
+      "signatureWins": 150,
+      "losses": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        104
+      ],
+      "perfect": 3,
+      "untouched": 3,
+      "meanHp": 21.79,
+      "meanKills": 347.93,
+      "meanBreaches": 12.44,
+      "furthestPct": 64.23,
+      "meanThunder": 0,
+      "meanDetonations": 100.21,
+      "meanBarrages": 17.67,
+      "meanPierces": 242.51,
+      "meanVines": 170.75,
+      "meanBlazes": 135.97,
+      "meanBeams": 0,
+      "peakFoes": 46,
+      "peakEffects": 39,
+      "frames": 460200
+    }
+  ]
+}
