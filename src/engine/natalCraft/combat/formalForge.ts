@@ -2,6 +2,7 @@
 // Neither quote nor preview changes a save, advances its random source or issues combat rights.
 import type { GameState } from '../../../types/game'
 import { rememberOriginal24 } from '../lifetime/journal'
+import { noteMemory26 } from '../lifetime/memory26'
 import { readLifetime, resolveOriginal } from '../lifetime/core'
 import type { Original23 } from '../lifetime/types'
 import { buildFor23,forgeAuthority23,forgeGeometry23,readFittedBuild } from './fitted'
@@ -65,7 +66,9 @@ export function confirmForge23(s:GameState,q:QuoteForge23,deliberate:boolean):Fo
   for(const [k,n] of Object.entries(now.cost))herbs[k]=(herbs[k]??0)-n
   o.installed={shape:canonicalShape23(now.shape),sources:[...now.sources]}
   const shape=o.installed.shape
-  rememberOriginal24(o,s,'forge',[shape.trigger,shape.aim,shape.route??'sealed',shape.timing??'steady',now.sources.length,...(shape.edge?[shape.edge]:[])].join(':'))
+  const terms=[shape.trigger,shape.aim,shape.route??'sealed',shape.timing??'steady',now.sources.length,...(shape.edge?[shape.edge]:[])].join(':')
+  rememberOriginal24(o,s,'forge',terms)
+  noteMemory26(o,s,'forge',{terms})
   return {ok:true,duplicate:false,patch:{herbs,relicLifetime:{...b,rev:b.rev+1}}}
 }
 // The output is explicitly a simulator candidate, never a persisted fitted plan. Missing source

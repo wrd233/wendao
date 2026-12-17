@@ -14,7 +14,7 @@ import { applyTowerClue, type TowerClue } from '../engine/exploration/pool';
 import {
   autoHordeSetup, autoSetup, inkForms, inkMedicine, makeHordeSetup, openInkFloor, type InkCarry, type InkSetup, type InkResult, type TowerPlan,
 } from '../engine/towerFusion';
-import { runInkDuel } from '../engine/towerInk';
+import { runInkDuel, type Intercept26 } from '../engine/towerInk';
 import { readLiveRelics } from '../engine/towerInk/lifetime';
 import { isTowerPlan, type TowerInk } from '../engine/towerInkState';
 import { dispatchSuppression } from '../engine/towerSuppression';
@@ -208,9 +208,11 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       if (!ticket?.launched || ticket[K_setup] !== setup) return false;
       let verified: InkResult;
       const firstKills=new Map<string,string>();
+      let rescue:Readonly<Intercept26>|undefined;
       try {
         if (ticket.original !== JSON_stringify(setup)) return false;
         verified = runInkDuel(setup,result.tape,setup.living?arena=>{
+          rescue=arena.rescue26;
           // Different physical effects can share an original. Pick its earliest
           // attributable lethal contact, not the party victory or a linked kill.
           const named=new Map<string,readonly [number,number]>();
@@ -236,7 +238,7 @@ export function towerActions(get: () => Session, set: (patch: Partial<GameState>
       const credited={...state,...king}
       const clear = won && frontier ? witnessedPrize(credited,progress(credited,floor,spoils(state, setup, ticket.dropRate),manual),floor,'frontier') : {};
       // An item first present after the payout cannot inherit the preceding fight.
-      const use=verified[K_lastHit]?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined,firstKills):{}
+      const use=verified[K_lastHit]||rescue?recordBattleUse(ticket[K_start],{...credited,...clear},ticket[K_participants],won?floor:undefined,firstKills,rescue&&{floor,witness:rescue},!!verified[K_lastHit]):{}
 
       // All threshold rewards and the frontier move together, before any save or evidence callbacks.
       const combatPatch={ ...king, ...clear,...use, [K_towerInk]: towerInk, ...(won ? { [K_towerStartWave]: null } : {}), ...(manual && setup[K_intentStacks] ? {

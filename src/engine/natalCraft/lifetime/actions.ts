@@ -1,4 +1,5 @@
 import { rememberOriginal24 } from './journal'
+import { noteMemory26 } from './memory26'
 import type { EquipmentSlot } from '../../../data/gearSets'
 import { RELIC_MAP } from '../../../data/relicsAndTechniques'
 import type { GameState } from '../../../types/game'
@@ -97,7 +98,7 @@ export function applyLifetime(s:GameState,a:LifeAction23):Result{
    if(scar.choice!=='open'&&scar.choice!=='later')return no('closed-choice')
    if(a.kind==='take'){
      if(o.form!==k||s.spiritStones<choiceCandidates23.stones||s.relicEssence<choiceCandidates23.essence)return no('materials-or-form')
-     scar.choice='taken';patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
+     scar.choice='taken';noteMemory26(o,s,'lightning',{rite:scar.id});patch={spiritStones:s.spiritStones-choiceCandidates23.stones,relicEssence:s.relicEssence-choiceCandidates23.essence}
    }else if(a.kind==='defer'){if(scar.choice==='later')return no('unchanged');scar.choice='later'}
    else scar.choice='declined'
    scar.undo=b.rites

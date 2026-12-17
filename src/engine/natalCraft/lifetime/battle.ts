@@ -1,4 +1,5 @@
 import { rememberOriginal24 } from './journal'
+import { noteMemory26, type RescueWitness26 } from './memory26'
 import { Math_min, Object_values } from '../../../data/natalCraft/builtinRules';
 import { K_archetype, K_ascensionCount, K_combatMastery, K_daoEvidence, K_equippedTechniques, K_includes, K_items, K_length, K_mainTechniqueId, K_methods, K_reincarnationCount, K_relicLifetime, K_relicSpiritExp, K_slots, K_species, K_spirit, V_relic_silk_sword, V_sword } from '../../../data/natalCraft/compactKeys';
 import type { GameState } from '../../../types/game'
@@ -6,7 +7,7 @@ import { TECHNIQUE_MAP } from '../../../data/relicsAndTechniques'
 import { body23, readLifetime } from './core'
 
 /** Irrefutable participation is the verified tower settlement, not an inventory row or a trial preview. */
-export function recordBattleUse(before:GameState,after:GameState,originalIds:readonly string[],wonFloor?:number,firstKills?:ReadonlyMap<string,string>):Partial<GameState>{
+export function recordBattleUse(before:GameState,after:GameState,originalIds:readonly string[],wonFloor?:number,firstKills?:ReadonlyMap<string,string>,rescue?:{floor:number;witness:RescueWitness26},actualHit=true):Partial<GameState>{
  if(before[K_reincarnationCount]!==after[K_reincarnationCount]||before[K_ascensionCount]!==after[K_ascensionCount]||!originalIds[K_length])return {}
  const b=readLifetime(after),old=readLifetime(before)
  let changed=false
@@ -14,6 +15,11 @@ export function recordBattleUse(before:GameState,after:GameState,originalIds:rea
  for(const id of new Set(originalIds)){
   const o=b[K_items].find(i=>i.id===id)
   if(!o||!body23(o)||!old[K_items].some(i=>i.id===id&&body23(i))||!Object_values(old[K_slots])[K_includes](id))continue
+  if(rescue?.witness.objectId===id&&!o.memory26?.rescue){
+   const {objectId:_,...fact}=rescue.witness
+   noteMemory26(o,before,'rescue',{...fact,floor:rescue.floor});changed=true
+  }
+  if(!actualHit)continue
   if(wonFloor!==undefined)rememberOriginal24(o,before,'win','tower:'+wonFloor)
   const first=firstKills?.get(id);if(first)rememberOriginal24(o,before,'kill',first)
   o.used=Math_min(1_000_000,o.used+1);changed=true

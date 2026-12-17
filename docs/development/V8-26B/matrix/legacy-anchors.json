@@ -1,0 +1,22 @@
+{
+  "472": {
+    "file": "suite24/current/matrix.json",
+    "bytes": 471908,
+    "sha256": "f093d9625cfbb699797c91c01db0130ea40f5f1e050287efc079a1f283982af3"
+  },
+  "145": {
+    "file": "suite24/candidate/formal-145.json",
+    "bytes": 84559,
+    "sha256": "3cbc2d5ff30c38b6a8d94e6e6309d270fc37038451afb6198db8c6493afc0f39"
+  },
+  "440": {
+    "file": "suite25/experiments/rows.json",
+    "bytes": 449284,
+    "sha256": "eb3becae6a5f5d7ce46ac9136af3b81044fa8a0c2e74bff18b8d04d930cea63a"
+  },
+  "440full": {
+    "file": "suite25/experiments/raw.ndjson.gz",
+    "bytes": 1044486,
+    "sha256": "6d0255ed1fed996434b11af1b2504be4fb9856118978b95b1b79534ad9b2cf2d"
+  }
+}

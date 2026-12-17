@@ -52,6 +52,10 @@ export function strike(s: ArenaState, e: ArenaEnemy, hit: Strike): ArenaHit | un
 }
 
 type ImpactRules = Omit<Strike, 'kind' | 'percent' | 'poise'>
+// A parry can emit a real secondary hit called 蛊, the same display label as a primary.
+// Keep identity only for a reader that is actually fitted. This is not a save, global counter or log field.
+const secondaryPulses26 = new WeakSet<ArenaHit>()
+export const isPrimaryPulse26 = (h:ArenaHit) => !secondaryPulses26.has(h)
 const PLAIN: ImpactRules = {}, SKILL: ImpactRules = { q: true }, SECONDARY: ImpactRules = { [K_derived]: true }
 export const DIVINE: ImpactRules = { divine: true }
 
@@ -146,6 +150,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   const result = record(s, kind, kind + ' · ' + e.name, {
     [K_target]: e.id, [K_damage]: damage, [K_actual]: actual, [K_poise]: poise, [K_phase]: open ? '空门' : phase.name, broken, q, critical,
   }, hit.at ?? e)
+  if(hit.derived&&kind.length===1&&s.living?.some(l=>l.spec.study26?.key==='gourd-cache'))secondaryPulses26.add(result)
   if (e.role === '王' && e.hp > 0 && e.hp <= e[K_maxHp] / 2 && !tally.enraged) {
     tally.enraged = true
     e[K_nextCast] = Math_min(e[K_nextCast], tick + 98)
@@ -198,7 +203,7 @@ export function impact(s: ArenaState, e: ArenaEnemy, kind: string, percent: numb
   return result
 }
 
-function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number) {
+function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number, kind:'hazard'|'shot'='hazard') {
   const p = s[K_player], { lawRules, [K_player]: player, gear, [K_formTraits]: formTraits } = s[K_setup]
   if (p.hp <= 0 || e.hp <= 0) return
   if (s.tick < p[K_dashUntil] || rhythm(s, 'dodge', player.dodge)) {
@@ -214,28 +219,44 @@ function takeHit(s: ArenaState, e: ArenaEnemy, name: string, power: number) {
   const ward = 1 - player.defense
   const damage = rounded(power * ward * (1 - intercept))
   const absorbed = Math_min(p[K_shield], damage)
+  const actual = Math_min(p.hp, remainder(damage, absorbed))
+  // The very same fallback predicates decide an actual fatal hit and a counterfactual one.
+  const toll=lawRules?.lifeGuardCharge??0, canPay=toll&&!s.guardUsed&&p.charge>=toll
+  const revive=s.revived?0:s.setup.revive
+  const mirror=p.guardUntil>s.tick&&s.living?.find(l=>l.spec.study26?.key==='mirror-turn')?.spec.study26
+  if(mirror && damage>0){
+    // Geometry, native white parry, dash/dodge and actual stance mitigation already ran.
+    // Spend this guard: simultaneous impacts cannot all be intercepted, nor can a child recurse.
+    p.guardUntil=s.tick
+    const witness={objectId:mirror.recipientId,originId:mirror.originId,tick:s.tick,enemy:e.id,kind,
+      hp:p.hp,shield:p.shield,incoming:damage,wouldDebit:actual}
+    record(s,'化解',name,{source:e.id,phase:'护',intercept26:witness})
+    if(actual>0&&remainder(p.hp,actual)===0&&!canPay&&!revive)
+      s.rescue26??=witness
+    return
+  }
   p[K_shield] = remainder(p[K_shield], absorbed)
   s.flow[K_shield] = remainder(s.flow[K_shield], absorbed)
-  const actual = Math_min(p.hp, remainder(damage, absorbed))
   p.hp = remainder(p.hp, actual)
   s[K_tally][K_lastMove] = name
   cue(s, '来', e, p, .6, 18)
   record(s, '来', name, { [K_source]: e.id, [K_damage]: damage, [K_actual]: actual, [K_phase]: absorbed ? '护' : intercept ? '截' : '中' })
   if (p.hp === 0) {
-    const cost = lawRules?.lifeGuardCharge
-    if (cost && !s.guardUsed && p[K_charge] >= cost) {
-      gainCharge(s, -cost)
+    if (canPay) {
+      gainCharge(s, -toll)
       s.guardUsed = true
       s[K_witnesses].add('life_guard')
       p.hp = 1
       record(s, '护命', '玄都护命')
-    } else if (s[K_setup].revive && !s.revived) {
+    } else if (revive) {
       s.revived = true
-      p.hp = Math_max(1, rounded(p[K_maxHp] * s[K_setup].revive))
+      p.hp = Math_max(1, rounded(p[K_maxHp] * revive))
       cue(s, '护', p, p, .8, 65)
       record(s, '还生', '丹气还生')
     }
   }
+  // The interception is real, but a second lethal contact in this same fixed step left no survivor.
+  if(!p.hp&&s.rescue26?.tick===s.tick)delete s.rescue26
   const retaliate = (gear?.[K_retaliation] ?? 0) + (absorbed && gear?.shieldBurst ? 1.95 : 0)
   if (p.hp > 0 && retaliate) sealStrike(s, e, '反震', 100 * retaliate)
 }
@@ -304,7 +325,7 @@ export function receive(s: ArenaState, previous: Point) {
     shot.x += shot.vx; shot.y += shot.vy
     if (Math_abs(shot.x) > 10 || Math_abs(shot.y) > 6) return false
     if (distance(p, shot) > .43) return true
-    takeHit(s, enemy, '环刃血潮', shot[K_damage])
+    takeHit(s, enemy, '环刃血潮', shot[K_damage],'shot')
     return false
   })
 }

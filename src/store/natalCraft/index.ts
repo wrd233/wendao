@@ -5,6 +5,7 @@ import { gearSlots } from '../../engine/gearSetEngine';
 import { participants25 } from '../../engine/equipmentJourney/lifetime/fightFeed25';
 import { compareOriginalTrial23, originalOpeningKey23, snapshotTurnReader25, trialOpening23, type OriginalTrialInput23 } from '../../engine/equipmentJourney/lifetime/trial';
 import { applyGrowth, type GrowthCommand } from '../../engine/natalCraft/growth/index';
+import { applyStudy26, forecastStudy26, type StudyCommand26 } from '../../engine/natalCraft/research/study26';
 import { body23, projectLifetime, readLifetime, resolveOriginal } from '../../engine/natalCraft/lifetime/core';
 import { applyLifetime, choiceCandidates23, type LifeAction23 } from '../../engine/natalCraft/lifetime/actions';
 import { validLifetime23 } from '../../engine/natalCraft/lifetime/validate';
@@ -17,10 +18,11 @@ import { settledResourceChanges24, type DebitLine24 } from './debits';
 import { canIssueRematch24, matchVerifiedFight24, type ExpectedFight24 } from './rematch';
 import { createOriginalTickets23, type OriginalTicket23 } from './tickets';
 
-export type { OriginalTicket23, OriginalTrialInput23, GrowthCommand, LifeAction23 };
+export type { OriginalTicket23, OriginalTrialInput23, GrowthCommand, LifeAction23, StudyCommand26 };
 export type OriginalAction23 =
   { type: 'life'; action: LifeAction23 } |
   { type: 'growth'; action: GrowthCommand } |
+  { type: 'study'; action: StudyCommand26 } |
   { type: 'forge'; id: string; shape: Shape; sourceIds?: readonly string[] };
 
 export type OriginalSession23 = GameState & { saveEpoch: number; saveStatus: string;
@@ -57,6 +59,7 @@ function previewPatch(state: GameState, patch: Partial<GameState>, action: Origi
 // legacy/slot mutations, recipient identity, and quoted price. Passive wallet drift
 // alone does not turn a still affordable ordinary upgrade into a stale button.
 function semanticKey(state: GameState, view: ReturnType<typeof previewPatch>, request: OriginalAction23) {
+  const studySource = request.type === 'study' && request.action.kind === 'learn' ? request.action.sourceId : null;
   const object = (o: typeof view.prior | undefined) => o
     ? [o.id, o.species, o.form, o.owner, o.holder, o.phase, o.source, o.innate, o.stars, o.refine,
        o.enhance, o.quality, o.forge, o.name, o.locked, o.inscription, o.affixes, o.swordSpirit, o.scars, o.installed,
@@ -64,7 +67,9 @@ function semanticKey(state: GameState, view: ReturnType<typeof previewPatch>, re
     : null;
   return JSON.stringify([state.reincarnationCount, state.ascensionCount, state.realmIndex, state.relicLifetime?.rev ?? 0,
     state.relicLifetime?.smith, view.wallet, object(view.prior), object(view.next), view.touched.map(object),
-    view.slotsBefore, view.slotsAfter, view.contractBefore, view.contractAfter, view.carryBefore, view.carryAfter]);
+    view.slotsBefore, view.slotsAfter, view.contractBefore, view.contractAfter, view.carryBefore, view.carryAfter,
+    ...(request.type === 'study' ? [view.prior?.study26,view.next?.study26,
+      studySource ? object(state.relicLifetime?.items.find(i => i.id === studySource)) : null] : [])]);
 }
 
 type GrowthReceipt = Extract<ReturnType<typeof applyGrowth>, { ok: true }>['receipt'];
@@ -94,6 +99,7 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
   function resolve(s: GameState, request: OriginalAction23, forge?: QuoteForge23):
       { ok: true; patch: Partial<GameState>; receipt?: GrowthReceipt } | ReturnType<typeof deny> {
     if (request.type === 'growth') return applyGrowth(s, request.action);
+    if (request.type === 'study') return applyStudy26(s, request.action);
     if (request.type === 'life') return applyLifetime(s, request.action);
     return forge ? confirmForge23(s, forge, true) : deny('invalid-ticket');
   }
@@ -133,6 +139,13 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
         return { ok: true, ticket: tickets.issue(s.saveEpoch, { request, key: p.key, forge }),
           preview: structuredClone(view) } as const;
       } catch { return deny('invalid-action'); }
+    },
+    /** Even a poor eligible owner may try a real donor's hand before saving up. This
+     * returns observation only; no earned hand, wallet, live turn, ticket or reward. */
+    forecastOriginalStudyTrial26(objectId:string, sourceId:string, input:OriginalTrialInput23) {
+      const s=read(), reason=blocked(s);
+      if (reason) return deny(reason);
+      return forecastStudy26(s,objectId,sourceId,input);
     },
     previewOriginalForge23(id: string, shape: Shape, sourceIds?: readonly string[]) {
       return previewForge23(read(), id, shape, sourceIds);
@@ -292,7 +305,7 @@ export function createOriginalApi23(read: () => OriginalSession23, battleActive 
 }
 
 export const {
-  listOriginals23, previewOriginalAction23, previewOriginalForge23, forecastOriginalForgeTrial23, commitOriginalAction23,
+  listOriginals23, previewOriginalAction23, previewOriginalForge23, forecastOriginalForgeTrial23, forecastOriginalStudyTrial26, commitOriginalAction23,
   cancelOriginalAction23, beginOriginalTrial23, recheckOriginalTrial23, cancelOriginalTrial23,
   prepareOriginalRematch24, readOriginalDebit24,
 } = createOriginalApi23(useWorldStore.getState, () => isBattleActive() || hasIssuedTower23(useWorldStore.getState()));

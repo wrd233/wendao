@@ -1,5 +1,6 @@
 import type { GameState } from '../../../types/game'
 import { readLifetime } from './core'
+import { validMemory26 } from './memoryFacts26.ts?scene'
 import type { Rite23 } from './types'
 
 /** Cold, read-only fact projection. Do not infer an acquisition, win or oath date from
@@ -18,7 +19,12 @@ export function readOriginalJourney24(s:GameState,id:string){
   ends.sort((a,b)=>seq(a)-seq(b))
   const slain=o.journal?.find(x=>x[0]==='kill'),at=slain?.[3].split(':')
   const amount=(key:string)=>o.scars.filter(x=>x.choice===key).length
-  return {firstKill:slain&&at?{life:slain[1],epoch:slain[2],floor:+at[1],tick:+at[2],target:+at[3]}:null,
+  const proven=validMemory26(o,s)?o.memory26:undefined
+  return {firstHandForge:proven?.forge??null,firstRescue:proven?.rescue??null,firstVoluntaryRefinement:proven?.lightning?{...proven.lightning,
+    choiceNow:o.scars.find(x=>x.id===proven.lightning!.rite)?.choice??null}:null,
+    firstCarriedAscent:proven?.ascent??null,firstParting:proven?.parting??null,
+    rescueUnknown:proven?.rescue?null:'no-verified-lethal-interception',
+    firstKill:slain&&at?{life:slain[1],epoch:slain[2],floor:+at[1],tick:+at[2],target:+at[3]}:null,
     rights:{issued:o.scars.length,remaining:Math.max(0,9-o.scars.length),legacyExcess:Math.max(0,o.scars.length-9),
       open:amount('open'),deferred:amount('later'),declined:amount('declined'),taken:amount('taken'),installed:o.installed?.sources.length??0},
     encounterFacts:{count:Object.values(byKind).reduce((a,b)=>a+b,0),byKind,first:ends[0]??null,last:ends.at(-1)??null},

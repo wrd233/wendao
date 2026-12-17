@@ -20,7 +20,7 @@ export const participants25 = (owner: GameState) =>
 export function captureFight25(s: ArenaState, participants: ReturnType<typeof participants25>) {
   const origin = field(s);
   const lanes = (s.living ?? []).map(({ spec }, index) => ({ index, id: spec.objectId, species: spec.species,
-    source: spec.source ?? 'forge', trait: spec.trait ?? null, resonance: spec.link ?? null, partners: [...spec.parties ?? []],
+    source: spec.source ?? 'forge', ...(spec.study26&&{study26:spec.study26}), trait: spec.trait ?? null, resonance: spec.link ?? null, partners: [...spec.parties ?? []],
     shape: { ...spec.shape }, sources: [...spec.sources], occupied: forgeOccupancy23(spec.shape), capacity: CARRIERS[spec.species].capacity }));
   const casts: ArenaEffect[] = [], warnings: ArenaHazard[] = [], bank: BankEvent[] = [];
   const expired = lanes.map(() => 0);
@@ -95,4 +95,24 @@ export function readNativeCast25(b: OriginalBout25, index: number) {
   if (!cue) return null;
   const impacts = b.impacts.filter(h => h.tick === cue.start && h.kind === cue.kind);
   return { floor: b.floor, clock: b.clock, cue, coincident: impacts, originalId: null, contribution: null };
+}
+
+/** On-demand evidence from an observed tower bout. Learning source and bearer remain distinct.
+ * A guard may genuinely absorb a hit without the reflected strand landing. Do not infer a kill
+ * or a lasting lifesaving memory from these contact records; only the accepted journal owns it. */
+export function readStudyContacts26(b: OriginalBout25, recipientId: string) {
+  const lane = b.lanes.find(l => l.id === recipientId && l.study26?.recipientId === recipientId);
+  if (!lane?.study26) return null;
+  const events = b.traces.filter(e => e.lane === lane.index && e.study26?.originId === lane.study26!.originId);
+  const impacts = events.filter(e => e.phase === 'hit');
+  return {
+    study: { ...lane.study26 }, originalSpecies: lane.species, motionModel: lane.species,
+    thunderRightsUsed: [...lane.sources],
+    contacts: impacts.map(e => ({ tick:e.tick, target:e.target, root:e.root, strand:e.strand,
+      at:{ ...e.at }, debit:e.amount, why:e.why, ...(e.pressure25 && { pressure:{ ...e.pressure25 } }) })),
+    opportunities: events.filter(e => e.phase === 'launch' && e.strand === 0).map(e => ({ tick:e.tick, root:e.root, why:e.why })),
+    missed: events.filter(e => e.phase === 'miss').map(e => ({ tick:e.tick, target:e.target, why:e.why })),
+    castInterrupts: events.filter(e => e.why === 'intercepted-locked-threat').map(e => ({ tick:e.tick, target:e.target })),
+    guards: b.impacts.flatMap(h => h.intercept26?.objectId === recipientId ? [{ ...h.intercept26 }] : []),
+  };
 }

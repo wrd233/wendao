@@ -1,0 +1,29 @@
+{
+  "canonicalRawSHA256": "2d28abc7a8d7e6087c7195fcc03b6d5170193797d1506ed256acc23edf05e102",
+  "counts": {
+    "actualRows": 16752,
+    "common": 11880,
+    "pairedDistinctConditionInputs": 330,
+    "uniqueAssignedSeedValues": 462,
+    "nonzeroControlSeedValues": 440,
+    "uniquePlannedTapesAcrossAll": 442,
+    "uniqueAppliedInputPrefixesAcrossAll": 3847,
+    "uniqueOpponentFingerprints": 11,
+    "scenarios": 12,
+    "highestConcurrentFlights": 2,
+    "realLearningInterceptions": 1628,
+    "fixedAuto": 396,
+    "manualIdle": 396,
+    "adaptive": 2040,
+    "matchedAdaptive": 2040,
+    "recordedIndependentStores": 60,
+    "totalWins": 6125,
+    "slain": 5968,
+    "timeout": 4659
+  },
+  "generationSchema": "fixed-node24-v826-33-arms/paired-v2",
+  "modelHash": "c9881b2e190fb8d6bad6c06745e34e0038b23f814dbfcf7a19d4509d16a1259b",
+  "experimentHash": "14c55dff46c7d05e158d8a938a819ffb756ec7fbf09eacca738bef1ef824413c",
+  "allRowsRerun": 16752,
+  "exactComparedToEarlier": 16752
+}
