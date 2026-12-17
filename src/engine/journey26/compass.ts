@@ -34,7 +34,7 @@ export function createJourneyCompass26(get:()=>JourneyState26, guide=createJourn
       const g=growth.read(q);
       if(!g.primary){if(['complete','unknown-original','not-held-and-worn','review-result'].includes(g.reason))track(null);return quiet(g.reason)}
       const p=g.primary;
-      return {primary:{target:selected.request,reason:p.evidence.kind,cost:p.price??{},gap:p.gap,source:p.evidence,
+      return {primary:{target:selected.request,reason:p.evidence.kind,cost:p.price??{},...(p.breakthroughBudget?{breakthroughBudget:p.breakthroughBudget}:{}),gap:p.gap,source:p.evidence,
         receipt:{kind:'native-action',expected:p.threshold,reviewAfter:true},next:p.action,expiresOn:p.expiresOn},reason:null};
     }
     if(selected.kind==='journey'){

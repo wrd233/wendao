@@ -55,8 +55,12 @@ export function compareGrowthChannel26(before:GameState,after:GameState,id:strin
   const pairs=known.filter(key=>p.personal.channel===key||q.personal.channel===key||
     [p,q].some(r=>r.effects26?.some(e=>e.objectId===id&&e.key===key)))
     .map(key=>({key,x:effect(p,a,key),y:effect(q,b,key)}));
-  for(const {x,y} of pairs){
-    if(!x||!y||x.condition!==y.condition||x.state==='unavailable'||y.state==='unavailable')return {kind:'conditional'};
+  for(const {key,x,y} of pairs){
+    if(!x||!y||x.condition!==y.condition||y.state==='unavailable')return {kind:'conditional'};
+    // A worn primary channel below its first unlock is reported as unavailable.
+    // Accept only the zero baseline. The live hit below still has to prove the gain.
+    if(x.state==='unavailable'&&!(p.personal.channel===key&&q.personal.channel===key&&
+      x.personal===0&&x.effective===0&&y.state==='active'))return {kind:'conditional'};
     if(y.effective<x.effective)return {kind:'cost'};
   }
   let unmatched=false;

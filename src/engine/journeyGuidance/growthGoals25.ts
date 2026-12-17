@@ -4,6 +4,7 @@ import { compareGrowthChannel26, validGrowthPrice26, type Impact26 } from './gro
 import type { GameState } from '../../types/game';
 import type { NextDecision } from '../nextAction';
 import type { MainQuestId } from '../../data/mainQuest';
+import { REALMS } from '../../data/realms';
 import { MERIDIAN_NODES } from '../../data/meridians';
 import { MAX_ITEM_REFINE, MAX_ITEM_STARS } from '../../data/gacha';
 import { canUnlockMeridian } from '../meridianEngine';
@@ -44,6 +45,7 @@ export interface GrowthGoal25 {
   objectId:string|null; species:string|null;
   threshold:{id:string;now:number;next:number;target:number}|null;
   gap:Partial<Record<Stock|'qi'|'units',number>>;
+  breakthroughBudget?:{required:number;remaining:number;shortfall:number};
   price?:ReturnType<typeof trainingPrice24>;
   evidence:Evidence25; action:GoalAction25;
   expiresOn:readonly string[];
@@ -68,6 +70,13 @@ function source(s:GameState,resource:Stock):GoalAction25|null {
   return null;
 }
 const observables=['attack','defense','hp','speed','shield','crit','critDamage','cdr','dodge','regen','lifesteal'] as const;
+// Report only a newly lost stone budget. Other breakthrough prerequisites are independent.
+function budget(s:GameState,stones:number){
+  const required=REALMS[s.realmIndex]?.breakthroughReq?.spiritStones;
+  const remaining=s.spiritStones-stones;
+  return required&&s.spiritStones>=required&&remaining<required
+    ?{breakthroughBudget:{required,remaining,shortfall:required-remaining}}:{};
+}
 function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 {
   if(!Number.isSafeInteger(x.targetLevel)||x.targetLevel<1)return stop('invalid-goal');
   if (![s.spiritStones,s.relicEssence].every(v=>Number.isFinite(v)&&v>=0))return stop('unavailable','invalid-wallet');
@@ -93,8 +102,8 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
       const price={stones:prep.receipt.cost.stones,essence:prep.receipt.cost.essence},nextPrice=trainingPrice24('quality',level+1);
       if(!validGrowthPrice26(price)||!validGrowthPrice26(nextPrice))return stop('unavailable','invalid-native-quote');
       return show({objectId:o.id,species:o.species,threshold:{id:'quality',now:level,next:level+1,target:x.targetLevel},
-        gap:{},price,evidence:{kind:'opens-quality',before:'grade-not-ready',after:'eligible',claimsImmediateStatChange:false,nextPrice},
-        action:{kind:'preview-training',objectId:o.id,method}}, ['wallet-or-original','slot-or-plan','quality-prerequisites']);
+        gap:{},price,...budget(s,price.stones),evidence:{kind:'opens-quality',before:'grade-not-ready',after:'eligible',claimsImmediateStatChange:false,nextPrice},
+        action:{kind:'preview-training',objectId:o.id,method}}, ['realm','wallet-or-original','slot-or-plan','quality-prerequisites']);
     }
   }
   if(!terms.ok&&terms.reason!=='materials')return stop('unavailable',terms.reason);
@@ -102,7 +111,7 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
   if(!validGrowthPrice26(price))return stop('unavailable','invalid-native-quote');
   const gap={stones:Math.max(0,price.stones-s.spiritStones),essence:Math.max(0,price.essence-s.relicEssence)};
   const identity={objectId:o.id,species:o.species,threshold:{id:x.method,now:level,next:level+1,target:x.targetLevel},gap,price};
-  const expiry=['wallet-or-original','slot-or-plan','enemy-or-effects'];
+  const expiry=['realm','wallet-or-original','slot-or-plan','enemy-or-effects'];
   // A material shortage is not itself evidence that the investment has a payoff.
   // Supply only the quoted missing currency on a private valuation copy. Never
   // return this copy, its predicted new assets, a ticket, or permission to spend.
@@ -121,7 +130,7 @@ function train(s:Live,x:Extract<GrowthIntent25,{kind:'train'}>):GrowthReading25 
     const resource=gap.essence?'essence':'stones',action=source(s,resource);
     return action?show({...identity,evidence,action},expiry):stop('no-source',resource);
   }
-  return show({...identity,evidence,action:{kind:'preview-training',method:x.method,objectId:o.id}},expiry);
+  return show({...identity,...budget(s,price.stones),evidence,action:{kind:'preview-training',method:x.method,objectId:o.id}},expiry);
 }
 function recover(s:Live,x:Extract<GrowthIntent25,{kind:'recover'}>):GrowthReading25 {
   if(!openInkFloor(s,x.floor)||!s.unlockedSystems.includes('meridian'))return stop('unavailable','floor-or-system');

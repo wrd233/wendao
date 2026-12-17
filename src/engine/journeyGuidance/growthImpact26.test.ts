@@ -63,3 +63,29 @@ describe('V26 单件机制、全套实际与条件贡献分账',()=>{
     expect(validGrowthPrice26({stones:0,essence:0})).toBe(true);
   });
 });
+
+describe('V26 组合树实物首激活',()=>{
+  it.each([['relic_water_mirror','armor','on-hit-answer'],['relic_iron_cleaver','weapon','opening-echo']] as const)(
+    '%s 从未开启到首次实击',(species,slot,channel)=>{
+      const initial=createInitialState(1024,()=>.35),book=readLifetime(initial);
+      const o=newOriginal(book,species,'fixture:bridge26');
+      book.seq++;book.items.push(o);book.slots[slot]=o.id;
+      let s:GameState={...initial,...projectLifetime(initial,book),realmIndex:6,bestTowerWave:60,
+        spiritStones:50000,relicEssence:3000,towerInk:{...initial.towerInk,auto:false}};
+      for(let i=0;i<2;i++)s=buy(s,o.id,'enhance');
+      const goal=deriveGrowthGoal25({...s,saveEpoch:1,saveStatus:'ready'},
+        {kind:'train',method:'enhance',targetLevel:3,floor:55,objectId:o.id});
+      expect(goal.primary?.evidence).toMatchObject({impact:{channel,objectId:o.id,before:0,
+        after:0.08,observedBefore:null,observedAfter:expect.any(Number)}});
+    });
+  it('仅在本次付款挤占已足额的破境预算时预警',()=>{
+    function preview(stones:number){
+      return deriveGrowthGoal25({...createInitialState(1024,()=>.35),realmIndex:1,
+        spiritStones:stones,saveEpoch:1,saveStatus:'ready'},
+        {kind:'train',objectId:id,method:'enhance',targetLevel:5,floor:1}).primary;
+    }
+    expect(preview(270)?.breakthroughBudget).toEqual({required:270,remaining:258,shortfall:12});
+    expect(preview(282)?.breakthroughBudget).toBeUndefined();
+    expect(preview(269)?.breakthroughBudget).toBeUndefined();
+  });
+});

@@ -29,8 +29,7 @@ if(bad){
  console.error('research-source-identity-mismatch');process.exit(1)
 }
 invoke('first commit real hit coefficients','bridge.mjs')
-invoke('A-owned old successful-appearing write is honestly detected','firstfix/disk.mjs',['--strict'],
- {status:1,cause:'old-store-published-unwritten-equipment'})
+invoke('combined store rejects failed writes without publishing equipment','firstfix/disk.mjs',['--strict'])
 if(!check&&!full)invoke('paid/committed study + verified actual turn (read-only)','research/verify.mjs')
 if(check||full){
  const e=outside(full??check)
