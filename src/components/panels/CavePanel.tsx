@@ -8,7 +8,7 @@ import { CAVE_EXPANSION, canExpandCave, caveOccupants, cavePositionKey, footprin
 import { buildCaveCell } from '../../engine/caveBlueprint';
 import { caveBuildPayment, caveDemolitionRefund, caveUpgradeCost } from '../../engine/caveGrid';
 import { useShallow } from 'zustand/react/shallow';
-import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUpCircle, Droplets, Gem, Grid2X2, Orbit, Plus, Sparkles, Sprout, Trash2 } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { ATTRIBUTE_LABELS } from '../../data/attributes';
@@ -41,6 +41,8 @@ import { buildingGlyph, herbGlyph, InkGlyph } from '../visuals/InkGlyph';
 import { ItemTile, SheetItem } from '../visuals/ItemTile';
 import { PocketCosmosSheet } from './PocketCosmosSheet';
 import './caveCraft.css';
+
+const LivingFormation = lazy(() => import('./cave/LivingFormation'));
 
 const ORNAMENTS = [
   { id: 'pine', name: '松石泉景', verse: '一窗松影，满院泉声。' },
@@ -249,6 +251,8 @@ function formationGuides(order: readonly ElementType[], cycleMultiplier: number)
 export function CavePanel() {
   const state = useGameStore();
   const { sheet, guide, openSheet, closeSheet } = useSceneUi();
+  const [formationOpen, setFormationOpen] = useState(false);
+  const closeFormation = useCallback(() => setFormationOpen(false), []);
   const [receipt, showReceipt] = useState('');
   useEffect(() => {
     if (!state.lastHarvest) return;
@@ -732,7 +736,7 @@ export function CavePanel() {
   }
 
   useEffect(() => {
-    if ((!pending && !moving) || sheet || drag) return;
+    if (formationOpen || (!pending && !moving) || sheet || drag) return;
     function cancel(event: KeyboardEvent) {
       if (event.key !== 'Escape') return;
       event.stopPropagation();
@@ -743,7 +747,7 @@ export function CavePanel() {
     }
     window.addEventListener('keydown', cancel, true);
     return () => window.removeEventListener('keydown', cancel, true);
-  }, [pending, moving, sheet, drag]);
+  }, [pending, moving, sheet, drag, formationOpen]);
 
   const candidate = pending && buildSelection && !templatePreview && placements.find(pos => samePos(pos, pending));
   const proposal = buildSelection && CAVE_BUILDING_MAP[buildSelection];
@@ -845,6 +849,14 @@ export function CavePanel() {
       <div className="cave-toolset" ref={dockRef}>
         <div className="cave-dock-bar">
           <div className="cave-dock-actions">
+            <button type="button" className="ink-action wfl-entry" data-cave-entry="" aria-haspopup="dialog"
+              title="五方活阵 · 三分钟守过六潮" onClick={() => setFormationOpen(true)}>
+              <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
+                <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
+                <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />
+              </svg>
+              演阵御潮
+            </button>
             <button className="ink-action" aria-pressed={!resting && mode === 'build'} onClick={() => resting ? chooseBuildingSilent(lastBuilding.current) : leaveTools()}>{resting ? '营造' : '收起'}</button>
             <button className="ink-action" aria-pressed={mode === 'study'} onClick={() => leaveTools(mode === 'study' ? 'garden' : 'study')}>观阵</button>
             <button
@@ -920,6 +932,9 @@ export function CavePanel() {
         </div></>}
       </div>
     }>
+      {formationOpen && <Suspense fallback={<p className="wfl-opening" role="status">雾开，阵台初现…</p>}>
+        <LivingFormation onClose={closeFormation} />
+      </Suspense>}
       <div className={`cave-stage ${resting ? 'garden-view' : 'garden-plan'}`}>
         <div className={`cave-mode-banner is-${stageBanner.tone}`} role="status" aria-live="polite">
           {origin ? <div className="cave-craft-rail">
