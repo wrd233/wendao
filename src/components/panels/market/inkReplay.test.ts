@@ -1,8 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { inkSynth } from '../../../audio/inkSynth'
+import { cards } from '../../../data/marketDao/poker'
+import { relics } from '../../../data/marketDao/artifacts'
+import { appraise } from '../../../engine/marketDao/pokerScore'
+import { newSession as newSpiritNight } from '../../../engine/marketDao/pokerSession'
 import { playNight } from '../../../engine/marketDao/balance'
 import { act, newSession } from '../../../engine/marketDao/session'
-import type { Action, Beat } from '../../../engine/marketDao/types'
+import type { Action } from '../../../engine/marketDao/types'
+import type { Beat } from '../../../engine/marketDao/pokerTypes'
 import type { PowerMode } from '../../../utils/powerProfile'
 import { dwell, useInkReplay } from './inkReplay'
 import { chime, sound } from './inkSound'
@@ -93,6 +98,34 @@ describe('夜渡落槌演出', () => {
         expect(run.s).toEqual(reference.s)
         expect(run.painted).toEqual(reference.painted)
       }
+    }
+  })
+
+  it('四色灵牌：同牌六响、玄铁留手、铜镜照邻席，逐拍不漏且只收一次槌', () => {
+    const s = newSpiritNight(19, 1)
+    s.hand = [
+      { ...cards[0], seal: '血契红印', finish: '鎏金' }, cards[13],
+      { ...cards[11], finish: '玄铁' }, ...cards.slice(2, 7),
+    ]
+    s.relics = ['mirror', 'phoenix', 'bird'].map(id => relics.find(r => r.id === id)!)
+    const score = appraise(s, [s.hand[0].id, s.hand[1].id])
+    expect(score.beats.filter(t => t.kind === 'good' && t.index === 0)).toHaveLength(6)
+    expect(score.beats.filter(t => t.kind === 'held').map(t => t.index)).toEqual([2, 2])
+    expect(score.beats.find(t => t.kind === 'relic')).toMatchObject({ index: 0, echo: 1 })
+    for (const mode of ['rich', 'eco', 'still'] as const) {
+      host.dispose()
+      const done = vi.fn()
+      const player = useInkReplay(mode, false)
+      expect(player.play(score, done)).toBe(true)
+      for (const [i, beat] of score.beats.entries()) {
+        const shown = useInkReplay(mode, i % 2 === 0)
+        expect(shown.sequence).toBe(i)
+        expect(shown.beat).toEqual(beat)
+        expect(done).not.toHaveBeenCalled()
+        vi.advanceTimersToNextTimer()
+      }
+      expect(done).toHaveBeenCalledTimes(1)
+      expect(player.locked()).toBe(false)
     }
   })
 

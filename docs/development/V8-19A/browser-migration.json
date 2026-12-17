@@ -1,0 +1,572 @@
+{
+  "phase": "migration",
+  "lanes": [
+    "desktop"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "pinned": "38f8556dffcb7fc8a81efb3e5e3ebfa0ab8e528f",
+  "build": {
+    "manifest": "bedb92b36cd326680e3ab07834b751384b42690ed75aa3bc968d26f9b0786a87",
+    "files": 239,
+    "html": "7c5377cf6bfc9d790d0606401b43f3afb5e52c79ef921f26ab21c497e6ee9512",
+    "market": {
+      "assets/AppraisalStage-C3Fgv0Bf.css": "22dc04494e8b2305c501a74df369895504954f0af2e0b799c67a9a3aadcc9db7",
+      "assets/AppraisalStage-DXH6qIZO.js": "85bf201a19db26266c59a09e1fb47a3a824a380fbaa8498c9ccf11038f547a21",
+      "assets/Gathering-CjzAHrv8.js": "e4f243f29e45658ee3ec021ccac5b46571a8c27fae575a792c41c35d524c0a62",
+      "assets/MarketPanel-BMYTnILF.js": "8bb15cc4006b53a2dc5c7dab4a65d060358d9c0494b52c4ba1cbc16364e6b814",
+      "assets/MarketPanel-ZRCMXWKy.css": "018a38a15f544606968d411eeb92e9add2692ea3240e9a94fbc918d59a5b51a5",
+      "assets/MarketTale-BiqYK7I9.js": "a5e5dac05075d40b5e1a8411c82eba842a094aa914cf9ff99e46dae9fb79e521",
+      "assets/NightMarket-M4ms45nv.js": "9b9f2bbefb1039c23a5172173d1931393b90c68bdd53562908f4e8a88492a047",
+      "assets/NightRiver-dzza2boE.svg": "23f3b5b17959e1132d0360de0b8160ce86a5a95369a5db789ef98b9e92d9ad7e",
+      "assets/SeekingMarket-ppzKZspN.js": "f83c3d4560dc87e62d57f12365625a3238fc12f28f41229d864dbcf8ff0b0feb",
+      "assets/antiqueCurios-DwYAGpVQ.webp": "70e48d7a94e35c04ebd13348895c44f36a0c5df2bf18421d852264e8809580cc",
+      "assets/antiqueRiver-CwTMA0bO.webp": "c1084ce89d42a00a1262326973f7c65a1e9cf14d4c7e15a78b5d5f77d51cfaf7",
+      "assets/antiqueSeals-Dle9AIDF.webp": "8b3a52c7755220f7b81a7995e29e647b27f78dae82221a2cfd752a01c43c8e55",
+      "assets/antiqueTable-B_LIxx6O.webp": "8a170f30ba6f8c89ba4858fbc2a1fd9664768f959abf0b2733c07714174881dd",
+      "assets/antiqueTools-1ONfNcAP.webp": "03e398efd95d847dcc6d5437baa3519c5423986ec570ab86aea96def8d0843de",
+      "assets/antiqueWares-BTXsDVQN.webp": "90520fbdbe8f67d4616debb7c25d4d55f44d423cd721f7d289ab67f1d3d28c8d",
+      "assets/ghostMarketEngine-B7Ufy_1j.js": "1f99e8db62e42457f53a20bd79e6120d2466c037a31064e910d75f70553ec274",
+      "assets/marketStage-BPVlqg-K.js": "6459f36cd5b0280e5c5a113c1846d56c67650f0e9a16f7bb58e75c874a79c501",
+      "assets/marketStage-sFXeCm2H.css": "86c8e9c672b222e1daa33ee5efeb5ef66b2193b47e6d94752fc90b459356cd6d",
+      "assets/scene-market-DyXdfS8f.css": "7b6bab518b53a05fe0c38bde4480e62b5451a38a1809e2ea1a10924e3efac722"
+    }
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "474f2b72c40955b366fe7a743a76eb1d6eb6fcbe44fa736300ab0c677e158242",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 1,
+          "power": "rich",
+          "effective": "rich",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DGQZcVEe.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 3,
+          "to": 4,
+          "start": [
+            784,
+            207.1640625
+          ],
+          "end": [
+            928,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "old-night",
+          "n": 1,
+          "seed": 1,
+          "phase": "won",
+          "watch": 5,
+          "best": 50500,
+          "hammers": 10,
+          "count": 22,
+          "trace": "6c8ac76291d5eb4d84b5b00268da1f0d5c806c7721914626d4bbc690a1972855"
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 4,
+          "to": 1,
+          "start": [
+            928,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 2,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            640,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "old-night",
+          "n": 2,
+          "seed": 2654435770,
+          "phase": "won",
+          "watch": 5,
+          "best": 106050,
+          "hammers": 5,
+          "count": 17,
+          "trace": "caf1fee299662af79d136e35d6f702eef4b6863a6e4be6d52703b645f51edee6"
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 4,
+          "to": 1,
+          "start": [
+            928,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 2,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            640,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 2,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            640,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 4,
+          "to": 0,
+          "start": [
+            928,
+            207.1640625
+          ],
+          "end": [
+            352,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 3,
+          "to": 0,
+          "start": [
+            784,
+            207.1640625
+          ],
+          "end": [
+            352,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 2,
+          "start": [
+            496,
+            207.1640625
+          ],
+          "end": [
+            640,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "old-night",
+          "n": 3,
+          "seed": 1013904243,
+          "phase": "won",
+          "watch": 5,
+          "best": 139200,
+          "hammers": 9,
+          "count": 27,
+          "trace": "e5fc8a4c25b113cdac780a0922b7fc6bce4ae993c2df9f2e0e3babb980beaee9"
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "old-night",
+          "n": 4,
+          "seed": 3668340012,
+          "phase": "play",
+          "watch": 2,
+          "best": 8800,
+          "hammers": 1,
+          "count": 7,
+          "trace": "597c357308205f00abf0789b855d0d67247efeb1f45bd87289e4cfb255d9462a"
+        },
+        {
+          "id": "old-book",
+          "before": {
+            "owner": "09e887d8cc79e3c23e23c9a456d6f6f4ae439cd2b627cba5f6f2c87b91c3ed8d",
+            "version": 1,
+            "nights": 4,
+            "wins": 3,
+            "best": 139200,
+            "marks": 12,
+            "paid": {
+              "9": {
+                "wins": 3,
+                "box": true
+              }
+            },
+            "choices": {
+              "1": "sign",
+              "2": "say",
+              "3": "coin"
+            },
+            "collected": []
+          },
+          "oldBytes": "c6ea0ea916a9983d3f4393d02174782364df5d4b422a57b20087cb918d956291",
+          "purses": {
+            "schemaVersion": 21,
+            "spiritStones": 838,
+            "ownedCurios": [
+              "merchant_weights"
+            ]
+          },
+          "oldSeats": [
+            "ink",
+            "bell",
+            "left",
+            "glaze",
+            "bank"
+          ],
+          "oldMoves": "fa47f978bee0a97a357e6b27193056f95d0f75b412c9eb2ad68a1d67ad358ae2"
+        },
+        {
+          "id": "cross-version",
+          "notice": "旧夜续局，原更重理灵牌，已得渡礼照旧。知道了",
+          "newSeats": [
+            "mirror",
+            "twin",
+            "bird",
+            "triple",
+            "bank"
+          ],
+          "priorMoves": "fa47f978bee0a97a357e6b27193056f95d0f75b412c9eb2ad68a1d67ad358ae2",
+          "oldBytes": "c6ea0ea916a9983d3f4393d02174782364df5d4b422a57b20087cb918d956291",
+          "afterRead": "c6ea0ea916a9983d3f4393d02174782364df5d4b422a57b20087cb918d956291",
+          "newBytes": "bb7142867a797dd1faae4347cb20064075b2782877a67487679cce343e4e23e1",
+          "afterReload": "bb7142867a797dd1faae4347cb20064075b2782877a67487679cce343e4e23e1",
+          "edition": "spirit",
+          "beforeRevision": 83,
+          "revision": 84,
+          "after": {
+            "owner": "09e887d8cc79e3c23e23c9a456d6f6f4ae439cd2b627cba5f6f2c87b91c3ed8d",
+            "version": 1,
+            "nights": 4,
+            "wins": 3,
+            "best": 139200,
+            "marks": 12,
+            "paid": {
+              "9": {
+                "wins": 3,
+                "box": true
+              }
+            },
+            "choices": {
+              "1": "sign",
+              "2": "say",
+              "3": "coin"
+            },
+            "collected": []
+          },
+          "watch": 2,
+          "cards": 8,
+          "purses": {
+            "schemaVersion": 21,
+            "spiritStones": 838,
+            "ownedCurios": [
+              "merchant_weights"
+            ]
+          }
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-legacy-v18a.jpg",
+          "sha256": "e0149a668d145663607c910844b434898dfabba05bc8a5c0f282cd10b68f3dcd",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 19,
+          "checked": 19,
+          "min": 44
+        },
+        {
+          "name": "desktop-legacy-resumed.jpg",
+          "sha256": "4aaf42bfbbb430dfff4953374b40849dbbbff6137f2badb098aa12b2ca3c542f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 23,
+          "checked": 23,
+          "min": 44
+        }
+      ],
+      "gestures": 229,
+      "lane": "desktop",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "baseline": {
+    "manifest": "a266fc6162f194965d15ae816f49b00778ec1f8ad7aef3a2f87c2c326d87f7d9",
+    "files": 240,
+    "html": "b56c4c89d49fb3a7d5f39380fbedf2083a6d2711a9ee3edb8a4e5b4c3b504a78",
+    "market": {
+      "assets/AppraisalStage-Cwjvihp7.css": "f2715267b21a0f627c185c863a623f996364cdd86de5a15e5e1811291ff4366a",
+      "assets/AppraisalStage-vRcFdqvV.js": "57656fa5fbdb0c31186a3f5cf782a4e45b41c49bdbdf7451bade8d16b9f32fca",
+      "assets/Gathering-Cc05IFN4.js": "ceb89d0373108a06f6105bea584ea93c4709a5db2d988a5b6ece4fc91633c864",
+      "assets/MarketPanel-DGQZcVEe.js": "f35afc4ff0ccd596a56d58a7d0d1449bc01dec9b48d716d2e1f7cd73ec99faac",
+      "assets/MarketPanel-ZRCMXWKy.css": "018a38a15f544606968d411eeb92e9add2692ea3240e9a94fbc918d59a5b51a5",
+      "assets/MarketTale-OP777NgA.js": "bc5521617e5077a3bc1e13b778893e00d437300375abbd4cac8429164fdacf52",
+      "assets/NightMarket-DUW7oAFw.js": "286e9724cb34f42bb62224d77b63aeabb9226bd94ac7db711c98efd2eb3a86d8",
+      "assets/NightRiver-dzza2boE.svg": "23f3b5b17959e1132d0360de0b8160ce86a5a95369a5db789ef98b9e92d9ad7e",
+      "assets/SeekingMarket-GcJHdaA-.js": "2361ed28d08ae055b76e996a672740280b0f3c005d5af54b2287680b0dab805a",
+      "assets/antiqueCurios-DwYAGpVQ.webp": "70e48d7a94e35c04ebd13348895c44f36a0c5df2bf18421d852264e8809580cc",
+      "assets/antiqueRiver-CwTMA0bO.webp": "c1084ce89d42a00a1262326973f7c65a1e9cf14d4c7e15a78b5d5f77d51cfaf7",
+      "assets/antiqueSeals-Dle9AIDF.webp": "8b3a52c7755220f7b81a7995e29e647b27f78dae82221a2cfd752a01c43c8e55",
+      "assets/antiqueTable-B_LIxx6O.webp": "8a170f30ba6f8c89ba4858fbc2a1fd9664768f959abf0b2733c07714174881dd",
+      "assets/antiqueTools-1ONfNcAP.webp": "03e398efd95d847dcc6d5437baa3519c5423986ec570ab86aea96def8d0843de",
+      "assets/antiqueWares-BTXsDVQN.webp": "90520fbdbe8f67d4616debb7c25d4d55f44d423cd721f7d289ab67f1d3d28c8d",
+      "assets/ghostMarketEngine-B7Ufy_1j.js": "1f99e8db62e42457f53a20bd79e6120d2466c037a31064e910d75f70553ec274",
+      "assets/marketStage-C82xbng4.js": "d5e8c4086f75adab6a0f84a9c89154ab2df6b3950b297e1982ee83f24d5e6757",
+      "assets/marketStage-sFXeCm2H.css": "86c8e9c672b222e1daa33ee5efeb5ef66b2193b47e6d94752fc90b459356cd6d",
+      "assets/scene-market-DyXdfS8f.css": "7b6bab518b53a05fe0c38bde4480e62b5451a38a1809e2ea1a10924e3efac722"
+    }
+  },
+  "summary": {
+    "gestures": 229,
+    "captures": 2,
+    "checked": 42,
+    "hits": 42,
+    "min": 44,
+    "issues": []
+  },
+  "completed": true
+}

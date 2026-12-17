@@ -1,0 +1,82 @@
+/* One print block for the fan, the rack, the magnifier and the dark stall.
+   Each scales to its own physical cell, not to the dimensions of the viewport. */
+.lp-card {
+  --suit:#ebca86;
+  --numeral:"SFMono-Regular",Consolas,"Liberation Mono","DejaVu Sans Mono",monospace;
+  position:relative; display:block; width:100%; height:100%; container-type:size;
+  pointer-events:none; isolation:isolate; color:var(--suit);
+  background:
+    radial-gradient(ellipse at 48% 90%,color-mix(in srgb,var(--suit) 15%,transparent),transparent 58%),
+    linear-gradient(137deg,color-mix(in srgb,var(--suit) 12%,#101317),#0d1012 54%,#141819);
+  border:1px solid var(--suit); border-radius:7% / 5%;
+  box-shadow:0 4px 7px #020507d1,inset 0 0 0 2px #171514,inset 0 0 0 3px #c7a6658c;
+  text-shadow:0 1px 1px #010405,0 2px 5px #030304;
+  -webkit-touch-callout:none; font-family:var(--ad-serif);
+}
+[data-face=赤丹] { --suit:#e85d4a; }
+[data-face=鎏剑] { --suit:#e8b85a; }
+[data-face=青阵] { --suit:#4fd1a5; }
+[data-face=幽符] { --suit:#a988ff; }
+.lp-ink {
+  position:absolute; inset:3px; z-index:-1; overflow:hidden; border-radius:inherit;
+  background:
+    linear-gradient(136deg,transparent 38%,#fff4be08 45%,transparent 51%),
+    repeating-linear-gradient(6deg,#fbda9206 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(101deg,transparent 0 5px,#eecb7604 5px 6px);
+}
+.lp-ink::before, .lp-ink::after {
+  content:''; position:absolute; top:56%; width:130%; aspect-ratio:1; opacity:.38;
+  background:repeating-radial-gradient(ellipse,#0000 0 5cqw,currentColor 5.5cqw 6cqw,transparent 6.5cqw 8cqw);
+  mask-image:linear-gradient(transparent 2%,black 46%,transparent);
+}
+.lp-ink::before { left:-87%; transform:skewY(-25deg); }
+.lp-ink::after { right:-87%; transform:skewY(25deg); }
+.lp-card::after {
+  content:''; position:absolute; inset:4px; pointer-events:none; opacity:.74;
+  background:
+    linear-gradient(135deg,currentColor 4px,transparent 4px),
+    linear-gradient(225deg,currentColor 4px,transparent 4px),
+    linear-gradient(315deg,currentColor 4px,transparent 4px),
+    linear-gradient(45deg,currentColor 4px,transparent 4px);
+}
+.lp-number, .lp-corner, .lp-title, .lp-honor, .lp-sigil, .lp-metal, .lp-stamp { position:absolute; }
+.lp-number, .lp-corner {
+  font-family:var(--numeral); font-weight:750; font-variant-numeric:tabular-nums;
+  font-synthesis:weight; letter-spacing:-.08em; line-height:1;
+  color:color-mix(in srgb,var(--suit) 78%,#fff9e5);
+}
+.lp-corner { left:9%; top:6%; font-size:min(21cqw,15cqh); }
+.lp-number {
+  top:42%; left:50%; transform:translate(-50%,-50%); padding-right:.08em;
+  font-size:min(59cqw,41cqh); -webkit-text-stroke:.015em currentColor;
+  text-shadow:0 2px 0 #050706,0 0 8px color-mix(in srgb,var(--suit) 22%,transparent);
+}
+.lp-title {
+  top:8%; right:9%; font:700 min(15cqw,11cqh)/1 var(--ad-serif); letter-spacing:.02em;
+  color:color-mix(in srgb,var(--suit) 87%,#fff4d8);
+}
+.lp-honor {
+  left:9%; top:62%; writing-mode:vertical-rl;
+  font:600 min(14cqw,11cqh)/1 var(--ad-serif); color:#efdaa3;
+}
+.lp-sigil { bottom:7%; left:50%; transform:translateX(-50%); width:45%; height:32%; }
+.lp-metal {
+  right:6%; top:60%; padding:2px 1px; background:#1c2c26; writing-mode:vertical-rl;
+  color:#aff1dc; font:600 min(14cqw,11cqh)/1.05 var(--ad-serif); border:1px solid currentColor;
+}
+.lp-card[data-finish=玄铁] .lp-metal { color:#bbe2ff; background:#0e263b; }
+.lp-card:is([data-finish=鎏金],[data-finish=灵石]) .lp-metal { color:#ffdf94; background:#412910; }
+.lp-card[data-finish=鎏金] { box-shadow:inset 0 0 15px #eaad5266, inset 0 0 0 3px #fad383,0 1px 9px #eaad5288; }
+.lp-stamp {
+  top:6%; left:36.5%; font:700 min(14cqw,10cqh)/1 var(--ad-serif); padding:.14em .09em; color:#fff4d7;
+  background:#b32918; border:1px solid #ffa987; rotate:6deg; border-radius:2px; outline:1px solid #7d281b;
+}
+.lp-card[data-seal=青灯紫印] .lp-stamp { background:#61359c; border-color:#cebbff; outline-color:#4c3375; }
+.lp-backed {
+  display:grid; place-items:center; background:repeating-linear-gradient(45deg,#141e1e 0 4px,#182323 4px 8px);
+  border-color:#9d875c;
+}
+.lp-backed > span {
+  border:2px double #ab925eb3; border-radius:50%; padding:.23em;
+  color:#d9b77d; font:600 31cqw/1 var(--ad-serif); transform:rotate(-7deg);
+}
