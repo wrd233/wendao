@@ -1,0 +1,320 @@
+import { ABYSS_START } from '../data/abyss';
+import { MERIDIAN_NODES } from '../data/meridians';
+import { DAO_LADDER, DAO_MIN_REALMS } from '../data/daoLadder';
+import { rankGateWave } from '../data/heartDemon';
+import { MAIN_QUEST, STORY_GOAL_DETAILS, type HeartChoice, type StoryChapterId, type StoryGoal } from '../data/mainQuest';
+import { REALMS } from '../data/realms';
+import type { SideQuestId } from '../data/sideQuests';
+import { SINGULARITIES } from '../data/singularities';
+import type { GameState, SingularityId, SystemId, Tracking } from '../types/game';
+import { cultivationGoal } from './attentionEngine';
+import { evaluateGameCave } from './caveGrid';
+import { previewChapterReward, previewFixedReward, previewMasteredMeditation } from './chapterRewards';
+import { checkpointUnlocked } from './combat/runRules';
+import { activePracticeTrial, practiceTrialProgress } from './trialEngine';
+import { daoTierStatus } from './daoLadderEngine';
+import { offlineReturnFacts, type OfflineReceipt } from './offlineReturnEngine';
+import { onboardingProgress, type OnboardingEvents, type OpeningReason, type OpeningSkill } from './onboardingProgress';
+import { cultivationRoute, daoProgressRoute, sideProgressRoute, sideQuestView, storyChaptersView,
+  storyGoalProgress, storyProgressRoute, type QuestRoute } from './questEngine';
+import { sectFoundingUnlocked } from './progressionUnlocks';
+
+export type NextTarget =
+  | { kind: 'goal'; id: StoryGoal }
+  | { kind: 'chapter'; id: StoryChapterId }
+  | { kind: 'side'; id: SideQuestId }
+  | { kind: 'dao'; id: SingularityId }
+  | { kind: 'cultivation' } | { kind: 'trial' }
+  | { kind: 'system'; id: 'combat' | 'gear' | 'sect' | 'prestige' };
+type Target = NextTarget | { kind: 'opening'; id: OpeningSkill } | { kind: 'return'; id: 'relic' | 'furnace' | 'dispatch' }
+  | { kind: 'invitation'; id: 'cave' };
+export interface NextQuery {
+  source: 'home' | 'chapter' | 'offline';
+  target?: NextTarget;
+  tracking?: Tracking;
+  onboarding?: OnboardingEvents;
+  /** Omit to use the retained receipt. Null explicitly means there is no receipt for THIS visit. */
+  summary?: OfflineReceipt | null;
+  before?: GameState;
+  /** Optional host observation AFTER opening a scene/sheet. Omission never implies mounted. */
+  mounted?: { system: SystemId; anchors: readonly string[] };
+}
+export type NextStatus = 'ready' | 'locate' | 'claim' | 'continue' | 'wait' | 'complete';
+export type NextReason = OpeningReason | 'goal-progress' | 'goal-reached' | 'fixed-reward' | 'reward-capacity' |
+  'chapter-choice' | 'chapter-boss' | 'chapter-won' | 'chapter-realm' | 'reward-system' | 'already-settled' |
+  'mastered-no-record' | 'needs-tower-record' | 'needs-imprint' | 'needs-sect-proof' | 'system-locked' |
+  'side-stage' | 'side-progress' | 'side-finished' | 'dao-tier' | 'dao-exam' | 'dao-proof' | 'dao-realm' | 'dao-finished' |
+  'cultivation-gap' | 'minor-pass' | 'major-pass' | 'ascension' | 'trial' | 'immortal-rank' | 'immortal-complete' |
+  'resource-gap' | 'destiny' | 'pending-ritual' | 'trial-inactive' | 'trial-finished' |
+  'tracked-system' | 'return-relic' | 'return-furnace' | 'return-dispatch' | 'cave-qi';
+const progress = (current: number, required: number) => ({ current, required, gap: Math.max(0, required - current) });
+type Progress = ReturnType<typeof progress>;
+type Way = Pick<QuestRoute, 'system'> & { anchor?: string };
+export interface NextDecision {
+  target: Target;
+  status: NextStatus;
+  reason: NextReason;
+  progress: Progress | null;
+  system: SystemId | null;
+  /** Coordinate in the existing scene, NOT a claim that a control is mounted. */
+  anchor: string | null;
+  entityId: string | null;
+  visibleInScroll?: boolean;
+  sheet: 'shell:story' | `shell:dao:${SingularityId}` | null;
+  needsInspection: boolean;
+  needsConfirmation: boolean;
+  /** A different immediate prerequisite, distinct from the requested target. */
+  requirement?: { id: string; progress: Progress };
+  reward?: ReturnType<typeof previewFixedReward>;
+  choices?: { id: HeartChoice; preview: ReturnType<typeof previewChapterReward> }[];
+  step?: StoryGoal;
+  stepProgress?: Progress;
+}
+function action(target: Target, status: NextStatus, reason: NextReason, p: Progress | null = null,
+  way?: Way | null, entityId: string | null = 'id' in target ? target.id : null): NextDecision {
+  return { target, status, reason, progress: p, system: way?.system ?? null, anchor: way?.anchor ?? null, entityId,
+    sheet: target.kind === 'dao' && (reason === 'dao-tier' || reason === 'dao-exam') ? `shell:dao:${target.id}` :
+      (target.kind === 'chapter' || target.kind === 'side') && !way ? 'shell:story' : null,
+    needsInspection: status === 'locate' || !!way && status !== 'complete' || reason === 'chapter-choice', needsConfirmation: status === 'claim' || status === 'ready' };
+}
+
+type Side = ReturnType<typeof sideQuestView>[number];
+const SIDE_SYSTEM: Record<Side['metric'], SystemId> = {
+  fires: 'alchemy', qingming: 'gear', constellations: 'talents', jiuyou: 'gear', curios: 'codex', disciples: 'sect',
+  meridians: 'meridian', veins: 'sect', journeys: 'clones', masters: 'arena', depth: 'combat', recipes: 'alchemy',
+};
+/** Mirrors the real quest-scroll predicates; not a probe of the DOM or a restriction on the settlement engine. */
+export function sideVisibleInScroll(state: GameState, side: Side) {
+  return state.unlockedSystems.includes(SIDE_SYSTEM[side.metric]) &&
+    (side.metric !== 'depth' || checkpointUnlocked(ABYSS_START, state.bestTowerWave) || side.current >= ABYSS_START);
+}
+export function daoVisibleInScroll(state: GameState, id: SingularityId) {
+  return (state.unlockedSystems.includes(SINGULARITIES[id].system) ||
+    (id === 'sect_court' && state.unlockedSystems.includes('clones'))) &&
+    (id !== 'gear_soul' || state.realmIndex >= 2) && (id !== 'market_tycoon' || state.realmIndex >= 4);
+}
+
+export function nextAction(state: GameState, query: NextQuery = { source: 'home' }) {
+  const tracking = query.tracking ?? state.tracking;
+  const cave = evaluateGameCave(state);
+  const chapters = storyChaptersView(state, cave);
+  const sides = sideQuestView(state);
+  const fixed = MAIN_QUEST.find(s => state.mainQuest[s.id] !== 'claimed' && state.mainQuest[s.id] !== 'archived');
+  const activeFixed = fixed && previewFixedReward(state, fixed.id);
+  const pending = {
+    fixed: fixed && activeFixed && (activeFixed.ok || activeFixed.reason === 'capacity') ? fixed.id : null,
+    chapters: chapters.filter(c => !c.won && ((c.ready && !c.choice) || c.challengeReady)).map(c =>
+      ({ id: c.id, phase: c.choice ? 'boss' as const : 'choice' as const })),
+    sides: sides.filter(s => s.ready).map(s => ({ id: s.id, stage: s.claimed + 1, visibleInScroll: sideVisibleInScroll(state,s) })),
+    meditationCandidate: fixed?.id === 'meditate' && previewMasteredMeditation(state).ok,
+  };
+  const history = {
+    recordedGoals: [...state.storyMarks],
+    fixed: MAIN_QUEST.flatMap(s => {
+      const mark = state.mainQuest[s.id];
+      return mark === 'claimed' || mark === 'archived' ? [{ id: s.id, settlement: mark }] : [];
+    }),
+    chapters: chapters.filter(c => c.won || c.choice).map(c => ({ id: c.id, choice: c.choice ?? null, won: c.won })),
+    sides: sides.filter(s => s.claimed).map(s => ({ id: s.id, stages: s.claimed })),
+  };
+  const receipt = query.summary === undefined ? state.pendingOfflineSummary : query.summary;
+  const offline = query.source === 'offline' ? offlineReturnFacts(state, receipt, query.before) : null;
+  function cultivation(): NextDecision {
+    const target = { kind: 'cultivation' } as const;
+    if (state.pendingDestinyChoices.length) return action(target, 'ready', 'destiny', null, cultivationRoute(state, cave));
+    if (state.realmCelebration || state.tribulation || state.refiningTrial || state.ascensionTrial ||
+        state.tribulationResult || state.refiningResult || state.ascensionResult)
+      return action(target, 'continue', 'pending-ritual');
+    if (!REALMS[state.realmIndex + 1]) {
+      if (state.immortalRank >= 5) return action(target, 'complete', 'immortal-complete', progress(state.immortalRank, 5));
+      const p = progress(state.abyssBestWave, rankGateWave(state.immortalRank + 1));
+      const way = p.gap ? { system: 'combat' as const, anchor: checkpointUnlocked(ABYSS_START, state.bestTowerWave) ? 'abyss-enter' : 'tower-enter' } : cultivationRoute(state, cave);
+      return action(target, p.gap ? 'locate' : 'ready', 'immortal-rank', p, way);
+    }
+    const goal = cultivationGoal(state, cave.totalQiPerSec, cave);
+    const way = cultivationRoute(state, cave);
+    // Independent trial objectives do not invalidate a legal breakthrough. Match cultivationRoute's ordering.
+    const missing = goal.gates.filter(g => g.current < g.required);
+    const blocked = missing.find(g => g.id !== 'qi') ?? missing[0];
+    const proof = blocked ? { id: blocked.id, progress: progress(blocked.current, blocked.required) } : undefined;
+    if (goal.ready) return action(target, 'ready', goal.requiresAscension ? 'ascension' : goal.minor ? 'minor-pass' : 'major-pass',
+      progress(goal.gates.length, goal.gates.length), way);
+    return { ...action(target, 'locate', 'cultivation-gap', proof?.progress ?? null, way, blocked?.id), requirement: proof };
+  }
+  function goalStep(id: StoryGoal): NextDecision {
+    const t = { kind: 'goal', id } as const;
+    const [current, required] = storyGoalProgress(state, id, cave);
+    const p = progress(current, required);
+    const fixedStep = MAIN_QUEST.find(s => s.id === id);
+    const mark = fixedStep && state.mainQuest[fixedStep.id];
+    if (mark === 'archived' || mark === 'claimed') return action(t, 'complete', 'already-settled', p);
+    if (fixedStep) {
+      const reward = previewFixedReward(state, fixedStep.id);
+      if (reward.ok) return { ...action(t, 'claim', 'fixed-reward', p), reward };
+      if (reward.reason === 'capacity') return { ...action(t, 'wait', 'reward-capacity', p), reward };
+    }
+    if (!p.gap) return action(t, 'complete', 'goal-reached', p);
+    if (id === 'meditate' && pending.meditationCandidate) return action(t, 'wait', 'mastered-no-record', p);
+    const way = storyProgressRoute(state, id);
+    const needsRealm = fixedStep && state.realmIndex < fixedStep.realm;
+    if (needsRealm) {
+      const gate = cultivation();
+      return { ...action(t, gate.status === 'complete' ? 'wait' : 'locate', 'chapter-realm', p,
+        gate.system ? { system: gate.system, anchor: gate.anchor ?? undefined } : null), requirement: { id: 'realm', progress: progress(state.realmIndex, fixedStep.realm) } };
+    }
+    const system = fixedStep?.system ?? STORY_GOAL_DETAILS[id as keyof typeof STORY_GOAL_DETAILS].system;
+    if (!state.unlockedSystems.includes(system)) return action(t, 'locate', 'system-locked', p, way);
+    if (!state.unlockedSystems.includes(way.system)) return action(t, 'wait', 'system-locked', p, { system: way.system });
+    if (id === 'imprint_ten' || id === 'abyss_imprint') {
+      if (state.bestTowerWave < required)
+        return { ...action(t, 'continue', 'needs-tower-record', p, way), requirement: { id: 'tower', progress: progress(state.bestTowerWave, required) } };
+      return action(t, 'locate', 'needs-imprint', p, way);
+    }
+    if (id === 'found_sect' && !sectFoundingUnlocked(state)) {
+      const d = direct({ kind: 'dao', id: 'sect_court' });
+      return { ...action(t, 'locate', 'needs-sect-proof', p, way, 'sect_court'), requirement: d.requirement };
+    }
+    if (id === 'first_meridian' && !state.unlockedMeridians.includes('qi_1')) {
+      const node = MERIDIAN_NODES.find(n => n.id === 'qi_1')!;
+      if (state.qi < node.qiCost) return { ...action(t, 'continue', 'resource-gap', p, way, node.id),
+        requirement: { id: 'qi', progress: progress(state.qi, node.qiCost) } };
+    }
+    return action(t, 'locate', 'goal-progress', p, way);
+  }
+  function chapter(id: StoryChapterId): NextDecision {
+    const c = chapters.find(c => c.id === id)!;
+    const t = { kind: 'chapter', id } as const;
+    const p = progress(c.steps.filter(s => s.completed).length, c.steps.length);
+    if (c.won) return action(t, 'complete', 'chapter-won', p);
+    if (c.challengeReady) return action(t, 'ready', 'chapter-boss', p);
+    if (c.ready && !c.choice) {
+      const choices = (['resolve', 'mercy'] as const).map(k => ({ id: k, preview: previewChapterReward(state, id, k) }));
+      const any = choices.some(x => x.preview.ok);
+      return { ...action(t, any ? 'claim' : 'wait', any ? 'chapter-choice' :
+        choices.some(x => x.preview.reason === 'capacity') ? 'reward-capacity' : 'reward-system', p), choices };
+    }
+    if (state.realmIndex < c.realm) {
+      const g = cultivation();
+      return { ...action(t, 'locate', 'chapter-realm', p, g.system ? { system: g.system, anchor: g.anchor ?? undefined } : null),
+        requirement: { id: 'realm', progress: progress(state.realmIndex, c.realm) } };
+    }
+    const missing = c.steps.filter(s => !s.completed);
+    const step = missing.find(s => !(s.id === 'meditate' && pending.meditationCandidate)) ?? missing[0];
+    if (!step) return action(t, 'wait', 'goal-progress', p);
+    const d = goalStep(step.id);
+    return { ...d, target: t, progress: p, step: step.id, stepProgress: progress(step.current, step.target) };
+  }
+  function direct(t: NextTarget): NextDecision {
+    switch (t.kind) {
+      case 'cultivation': return cultivation();
+      case 'trial': {
+        const trial = activePracticeTrial(state);
+        const actual = practiceTrialProgress(state, trial);
+        if (!trial || !actual) return action(t, 'wait', 'trial-inactive');
+        const p = progress(actual.progress, actual.target);
+        if (state.trials.completed.includes(trial.id)) return action(t, 'complete', 'trial-finished', p, null, trial.id);
+        if (!p.gap) return action(t, 'continue', 'trial-finished', p, null, trial.id);
+        return action(t, 'locate', 'trial', p, 'tower' in trial.target ? { system: 'combat', anchor: 'tower-enter' } :
+          cultivationRoute(state, cave), trial.id);
+      }
+      case 'goal': return goalStep(t.id);
+      case 'chapter': return chapter(t.id);
+      case 'side': {
+        const s = sides.find(s => s.id === t.id)!;
+        const finished = s.claimed >= s.goals.length;
+        const p = progress(s.current, s.goals[Math.min(s.claimed, s.goals.length - 1)]);
+        if (finished) return action(t, 'complete', 'side-finished', p);
+        if (!sideVisibleInScroll(state,s)) return action(t, 'wait', 'system-locked', p, { system: SIDE_SYSTEM[s.metric] });
+        if (s.ready) return action(t, 'claim', 'side-stage', p);
+        const way = sideProgressRoute(state, s.metric);
+        return state.unlockedSystems.includes(way.system) ? action(t, 'locate', 'side-progress', p, way) :
+          action(t, 'wait', 'system-locked', p, { system: way.system });
+      }
+      case 'dao': {
+        const d = daoTierStatus(state, t.id);
+        const p = progress(d.tier, DAO_LADDER[t.id].maxTier);
+        if (!d.detail) return action(t, 'complete', 'dao-finished', p);
+        if (!d.detail.realmMet) return { ...action(t, 'locate', 'dao-realm', p, cultivationRoute(state)),
+          requirement: { id: 'realm', progress: progress(state.realmIndex, DAO_MIN_REALMS[t.id][d.tier]) } };
+        if (!state.unlockedSystems.includes(d.system)) return action(t, 'wait', 'system-locked', p, { system: d.system });
+        if (d.ready || d.canExam) return action(t, 'ready', d.ready ? 'dao-tier' : 'dao-exam', p, { system: d.system });
+        const need = d.detail.checklist.find(x => !x.met);
+        if (!need) return action(t, 'wait', 'dao-proof', p, { system: d.system });
+        const way = daoProgressRoute(state, t.id, need);
+        const open = state.unlockedSystems.includes(way.system);
+        return { ...action(t, open ? 'locate' : 'wait', open ? 'dao-proof' : 'system-locked', p,
+          open ? way : { system: way.system }), requirement: { id: need.action, progress: progress(need.current, need.required) } };
+      }
+      case 'system': {
+        if (t.id === 'sect' && !sectFoundingUnlocked(state) && !state.sect.name) {
+          const d = direct({ kind: 'dao', id: 'sect_court' });
+          return { ...d, target: t, reason: 'needs-sect-proof', entityId: 'sect_court' };
+        }
+        if (!state.unlockedSystems.includes(t.id)) return action(t, 'wait', 'system-locked', null, { system: t.id });
+        const anchor = t.id === 'combat' ? 'tower-enter' : t.id === 'gear' && state.equippedRelics.length ? 'gear-inspect' : undefined;
+        return action(t, 'locate', 'tracked-system', null, { system: t.id, anchor });
+      }
+    }
+  }
+  function recordedReturn(): NextDecision | null {
+    if (!offline || offline.source !== 'summary') return null;
+    const report = offline.events;
+    if ((report.some(x => x.kind === 'dispatch') || receipt?.clones?.notices.length) && state.unlockedSystems.includes('clones') &&
+        (state.clones.urgentNotice || state.clones.notices.length))
+      return action({ kind: 'return', id: 'dispatch' }, 'locate', 'return-dispatch', null, { system: 'clones', anchor: 'clone-notices' });
+    const drop = report.find(x => x.kind === 'relic-drop' && state.ownedRelics.includes(x.id));
+    if (drop?.kind === 'relic-drop' && state.unlockedSystems.includes('gear'))
+      return action({ kind: 'return', id: 'relic' }, 'locate', 'return-relic', null, { system: 'gear', anchor: 'loot-relic-' + drop.id }, drop.id);
+    if (offline.furnace?.stopped && state.unlockedSystems.includes('alchemy'))
+      return action({ kind: 'return', id: 'furnace' }, 'locate', 'return-furnace', null, { system: 'alchemy' });
+    return null;
+  }
+  function selected(): NextDecision | null {
+    if (query.target) return direct(query.target); // direct inspection is allowed even with tracking off.
+    if (tracking === 'off') return null;
+    if (tracking === 'gates') return cultivation();
+    if (tracking === 'dao') return state.trackedDaoId ? direct({ kind: 'dao', id: state.trackedDaoId }) : null;
+    if (tracking !== 'main') return direct({ kind: 'system', id: tracking });
+    if (pending.fixed && (activeFixed?.ok || !pending.chapters.length)) return goalStep(pending.fixed);
+    if (pending.chapters.length) return chapter(pending.chapters[0].id);
+    if (pending.fixed) return goalStep(pending.fixed);
+    const c = cultivation();
+    if (c.status === 'ready') return c;
+    const r = recordedReturn();
+    if (r) return r;
+    if (query.source !== 'chapter') {
+      const opening = onboardingProgress(state, query.onboarding);
+      if (opening.next) {
+        const s = opening.next;
+        return action({ kind: 'opening', id: s.skill }, 'locate', s.reason, null, s, s.entityId);
+      }
+      if (query.onboarding?.dismissed || query.onboarding?.exploring || query.onboarding?.pendingConfirmation) return null;
+      if (opening.nextSystem) {
+        const n = opening.nextSystem;
+        return action({ kind: 'invitation', id: 'cave' }, 'locate', 'cave-qi', null, n, 'qi');
+      }
+      // New returns with an unfinished equipment loop should not be hijacked by a fifth unsolicited lesson.
+      if (!state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
+          (!fixed || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
+        return null;
+    }
+    if (fixed && !(fixed.id === 'meditate' && pending.meditationCandidate)) return goalStep(fixed.id);
+    const remaining = chapters.find(c => !c.won && c.steps.some(s => !s.completed && !(s.id === 'meditate' && pending.meditationCandidate)));
+    if (remaining) return chapter(remaining.id);
+    return query.source === 'chapter' && chapters.length ? chapter(chapters[0].id) : null;
+  }
+  const decision = selected();
+  const primary = decision?.target.kind === 'dao' ? { ...decision, visibleInScroll: daoVisibleInScroll(state,decision.target.id) } :
+    decision?.target.kind === 'side' ? { ...decision, visibleInScroll: sideVisibleInScroll(state,sides.find(s => decision.target.kind === 'side' && s.id === decision.target.id)!) } : decision;
+  const focus: 'none' | 'unverified' | 'mounted' | 'not-mounted' =
+    !primary?.anchor ? 'none' : !query.mounted ? 'unverified' :
+    query.mounted.system === primary.system && query.mounted.anchors.includes(primary.anchor) ? 'mounted' : 'not-mounted';
+  const selectedId = query.target?.kind === 'chapter' ? query.target.id : null;
+  const viewed = selectedId ? chapters.find(ch => ch.id === selectedId) : null;
+  const journal = viewed ? {
+    id: viewed.id,
+    remaining: viewed.steps.filter(s => !s.completed).map(s => ({ id: s.id, progress: progress(s.current,s.target) })),
+    completed: viewed.steps.filter(s => s.completed).map(s => ({ id: s.id, progress: progress(s.current,s.target) })),
+  } : null;
+  return { primary, focus, pending, history, journal, offline };
+}

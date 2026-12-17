@@ -67,7 +67,8 @@ import { daoUpgradeCost, DAO_UPGRADE_MAP, destinyBonuses, DESTINY_MAP } from '..
 import { TOWER_BOSS_INTERVAL } from '../data/gacha';
 import { HERB_MAP } from '../data/herbs';
 import { LAW_MAP, lawCodexId } from '../data/laws';
-import { MAIN_QUEST, questRewardLabel, type MainQuestId } from '../data/mainQuest';
+import type { RewardPreview, RewardRequest } from '../engine/chapterRewards';
+import { questRewardLabel, type MainQuestId, type MainQuestStep } from '../data/mainQuest';
 import { meridianUnlockStatus, setGreaterMeridianRoute, overclockMeridian, recordMeridianUse } from '../engine/meridianEngine';
 import { PILL_MAP } from '../data/pills';
 import { PRACTICE_TRIAL_MAP } from '../data/trials';
@@ -96,7 +97,7 @@ import { checkpointUnlocked, towerWorldLimit } from '../engine/combat/runRules';
 import { towerMilestoneAt } from '../engine/towerProgress';
 import { canLearnTechnique, breakthroughReserve, DEW_SECONDS, MAX_WARP_SECONDS, meditationSeconds, myriadDeduce, settleCultivation, temperBody, type InvestmentFraction } from '../engine/progressionEngine';
 import { placePocketCore, sealPocketCosmos, stowPocketCore } from '../engine/pocketCosmosEngine';
-import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChaptersView, claimQuestReward, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
+import { chooseStoryPath, claimSideQuestStage, recordStoryVictory, storyChapterView, fixedRewardReady, fixedRewardPatch, rememberCaveGeneration, rememberPillBrewed, rememberQuest, rememberTechnique } from '../engine/questEngine';
 import { advanceIdleProduction, calculateOfflineProgress, redeemLongevityChests } from '../engine/offlineEngine';
 import {
   appointChiefDisciple, applyDiscipleTraitReroll, autoAssignOuterDisciples, dismissDisciple,
@@ -363,6 +364,7 @@ export interface GameActions extends TowerActions {
   myriadDeduce: (fraction: InvestmentFraction) => boolean;
   openLongevityChest: (all?: boolean, focus?: ChestFocus) => LongevityChestRewards | null;
   claimMainQuest: (id: MainQuestId) => boolean;
+  settleQuestReward: (request: RewardRequest, expectedEpoch?: number) => Promise<RewardPreview>;
   unlockMeridian: (nodeId: string) => void;
   setGreaterMeridianRoute: (route: GreaterMeridianRoute | null) => boolean;
   chooseStoryPath: (id: StoryChapterId, choice: HeartChoice) => boolean;
@@ -561,8 +563,33 @@ function keepMoment(s: Session, patch: Partial<GameState & GameSession>, set: (v
   set({ ...patch, lastSavedAt, saveStatus });
   return true;
 }
+// All three reward actions share the existing durable writer.
+function questRewardActions(get: () => Session, set: (patch: Partial<Session>) => void) {
+  function commit(patch: Partial<GameState>, step?: MainQuestStep) {
+    const s = get();
+    if (step) patch.logs = [makeLog('loot', `仙途已成【${step.title}】 · ${questRewardLabel(step.reward)}。`), ...s.logs].slice(0, 40);
+    const saved = keepMoment(s, patch, set);
+    if (step && saved) inkSynth.playBreakthrough();
+    return saved;
+  }
+  return {
+    claimMainQuest(id: MainQuestId) {
+      const s = get(), step = fixedRewardReady(s);
+      return step?.id === id && commit(fixedRewardPatch(s, step), step);
+    },
+    chooseStoryPath(id: StoryChapterId, choice: HeartChoice) {
+      const patch = chooseStoryPath(get(), id, choice);
+      return !!patch && commit(patch);
+    },
+    settleQuestReward(request: RewardRequest, epoch = get().saveEpoch) {
+      // Read after loading: never settle from the snapshot that rendered a button.
+      return import('../engine/chapterRewards').then(({ settleRewardNow }) => settleRewardNow(get(), request, epoch, commit));
+    },
+  };
+}
 const store = create<Session>((set, get) => ({
   ...loaded.state,
+  ...questRewardActions(get, set),
   ...towerActions(get, set, combatProgress, bossDefeat),
   nextLifeDoctrine: 'free',
   nextProofId: null,
@@ -1126,17 +1153,6 @@ const store = create<Session>((set, get) => ({
     return opened.rewards;
   },
 
-  claimMainQuest: (id) => {
-    const state = get();
-    const updates = claimQuestReward(state, id);
-    const step = MAIN_QUEST.find((candidate) => candidate.id === id);
-    if (!updates || !step) return false;
-    set({ ...updates, logs: [makeLog('loot', `仙途已成【${step.title}】 · ${questRewardLabel(step.reward)}。`), ...state.logs].slice(0, 40) });
-    get().saveNow();
-    inkSynth.playBreakthrough();
-    return true;
-  },
-
   setGreaterMeridianRoute: (route) => {
     if (isBattleActive()) return false;
     const patch = setGreaterMeridianRoute(get(), route);
@@ -1146,33 +1162,24 @@ const store = create<Session>((set, get) => ({
     return true;
   },
 
-  chooseStoryPath: (id, choice) => {
-    const patch = chooseStoryPath(get(), id, choice);
-    if (!patch) return false;
-    set(patch);
-    get().saveNow();
-    return true;
-  },
-
   createStoryDuel: (id, options) => {
     const state = get();
-    const chapter = storyChaptersView(state).find((chapter) => chapter.id === id);
+    const chapter = storyChapterView(state, id);
     if (!chapter?.challengeReady || isBattleActive()) return null;
+    const sameLife = () => get().saveEpoch === state.saveEpoch;
     return new (duels().DuelEngine)(chapter.opponent, duelPlayerStats(state), {
       ...options,
       karma: karmaBattleProfile(state),
-      onStart: () => get().saveEpoch === state.saveEpoch ? get().consumeBattlePills() : undefined,
-      onDaoMoment: (moment) => { if (get().saveEpoch === state.saveEpoch) get().recordDaoCombat(moment); },
-      onLawWitness: (id) => { if (get().saveEpoch === state.saveEpoch) get().attestLaw(id); },
-      onDaoForm: (form, combo) => get().saveEpoch === state.saveEpoch ? get().recordWeaponForm(form, combo) : undefined,
-      onTechniqueMastery: (exp) => {
-        if (get().saveEpoch === state.saveEpoch) get().gainTechniqueMastery(exp);
-      },
+      onStart: () => sameLife() ? get().consumeBattlePills() : undefined,
+      onDaoMoment: moment => { if (sameLife()) get().recordDaoCombat(moment); },
+      onLawWitness: law => { if (sameLife()) get().attestLaw(law); },
+      onDaoForm: (form, combo) => sameLife() ? get().recordWeaponForm(form, combo) : undefined,
+      onTechniqueMastery: exp => { if (sameLife()) get().gainTechniqueMastery(exp); },
       onEnd: (result) => {
-        const current = get();
-        if (result === 'victory' && state.saveEpoch === current.saveEpoch) {
+        if (result === 'victory' && sameLife()) {
+          const current = get();
           const patch = recordStoryVictory(current, id);
-          if (patch) { set(patch); get().saveNow(); }
+          if (patch) keepMoment(current, patch, set);
         }
         options?.onEnd?.(result);
       },

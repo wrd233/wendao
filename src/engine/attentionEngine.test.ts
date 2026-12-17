@@ -214,3 +214,13 @@ describe('问道罗盘与行动信号', () => {
     expect(diagnosis.secondaryActions.map(({ targetSystem }) => targetSystem)).toEqual(['clones', 'alchemy']);
   });
 });
+
+describe('V8-21A · attention reads the active pass', () => {
+  it('never advertises ascension for a ready Mahayana minor pass', () => {
+    const s = atRealm(MAHAYANA_REALM_INDEX); s.realmSubStage = 0; s.qi = REALMS[s.realmIndex].qiCap;
+    expect(cultivationGoal(s)).toMatchObject({ ready: true, minor: true, requiresAscension: false });
+    const a = attention(s);
+    expect(a.systems.meridian).toContainEqual(expect.objectContaining({ label: '可破境', level: 'focus' }));
+    expect(a.systems.prestige?.some(x => x.action === 'ascend') ?? false).toBe(false);
+  });
+});
