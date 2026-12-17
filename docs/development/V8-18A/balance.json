@@ -1,0 +1,1268 @@
+{
+  "catalogue": {
+    "goods": 40,
+    "relics": 36,
+    "legends": 4,
+    "rules": 12,
+    "patterns": 8
+  },
+  "lanes": [
+    {
+      "difficulty": 1,
+      "targets": [
+        6000,
+        18000,
+        30000,
+        54000,
+        88000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 1024,
+      "games": 10240,
+      "wins": 6658,
+      "strikes": 69358,
+      "coverage": {
+        "rules": 12,
+        "patterns": 8
+      },
+      "solvedSeeds": 1024,
+      "winsByNumberOfSchools": [
+        0,
+        3,
+        9,
+        80,
+        310,
+        622
+      ],
+      "firstLoss": [
+        {
+          "plan": "玉瓷清供",
+          "seed": 4,
+          "watch": 5,
+          "alternate": "浑水摸鱼"
+        },
+        {
+          "plan": "浑水摸鱼",
+          "seed": 20,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "聚宝生息",
+          "seed": 4,
+          "watch": 3,
+          "alternate": "浑水摸鱼"
+        },
+        {
+          "plan": "孤品独绝",
+          "seed": 1,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "连环复判",
+          "seed": 16,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "血契豪赌",
+          "seed": 59,
+          "watch": 2,
+          "alternate": "玉瓷清供"
+        }
+      ],
+      "stats": [
+        {
+          "plan": "玉瓷清供",
+          "wins": 956,
+          "schoolWins": 954,
+          "losses": [
+            0,
+            0,
+            4,
+            2,
+            62
+          ],
+          "best": {
+            "median": 134216,
+            "p95": 363947,
+            "peak": 1135619,
+            "seed": 917,
+            "longest": 32,
+            "chainSeed": 371
+          },
+          "strikes": 6570,
+          "moves": 3673,
+          "swaps": 294,
+          "purchases": 5989,
+          "smelts": 289,
+          "gilds": 2005,
+          "signs": 703,
+          "twoJadeOrChina": 5589,
+          "withFake": 2932,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 2543,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "浑水摸鱼",
+          "wins": 954,
+          "schoolWins": 954,
+          "losses": [
+            0,
+            0,
+            4,
+            1,
+            65
+          ],
+          "best": {
+            "median": 202920,
+            "p95": 407160,
+            "peak": 1131468,
+            "seed": 1015,
+            "longest": 25,
+            "chainSeed": 612
+          },
+          "strikes": 6595,
+          "moves": 3080,
+          "swaps": 452,
+          "purchases": 5970,
+          "smelts": 186,
+          "gilds": 1208,
+          "signs": 592,
+          "twoJadeOrChina": 4863,
+          "withFake": 4817,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 1312,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "聚宝生息",
+          "wins": 973,
+          "schoolWins": 914,
+          "losses": [
+            0,
+            0,
+            33,
+            1,
+            17
+          ],
+          "best": {
+            "median": 70557,
+            "p95": 135364,
+            "peak": 280800,
+            "seed": 76,
+            "longest": 24,
+            "chainSeed": 322
+          },
+          "strikes": 8350,
+          "moves": 2868,
+          "swaps": 145,
+          "purchases": 4252,
+          "smelts": 146,
+          "gilds": 709,
+          "signs": 286,
+          "twoJadeOrChina": 6086,
+          "withFake": 3240,
+          "with12Silver": 5617,
+          "single": 3,
+          "repeats": 2089,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "孤品独绝",
+          "wins": 832,
+          "schoolWins": 829,
+          "losses": [
+            0,
+            0,
+            25,
+            32,
+            135
+          ],
+          "best": {
+            "median": 119700,
+            "p95": 283176,
+            "peak": 377568,
+            "seed": 61,
+            "longest": 23,
+            "chainSeed": 185
+          },
+          "strikes": 7181,
+          "moves": 2910,
+          "swaps": 352,
+          "purchases": 6588,
+          "smelts": 2034,
+          "gilds": 1768,
+          "signs": 595,
+          "twoJadeOrChina": 3472,
+          "withFake": 1527,
+          "with12Silver": 0,
+          "single": 2496,
+          "repeats": 1954,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "连环复判",
+          "wins": 919,
+          "schoolWins": 919,
+          "losses": [
+            0,
+            0,
+            0,
+            3,
+            102
+          ],
+          "best": {
+            "median": 125538,
+            "p95": 335923,
+            "peak": 937185,
+            "seed": 546,
+            "longest": 33,
+            "chainSeed": 417
+          },
+          "strikes": 6332,
+          "moves": 4953,
+          "swaps": 142,
+          "purchases": 5803,
+          "smelts": 414,
+          "gilds": 2007,
+          "signs": 619,
+          "twoJadeOrChina": 4740,
+          "withFake": 2167,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 5069,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 1001,
+          "schoolWins": 1001,
+          "losses": [
+            0,
+            2,
+            2,
+            4,
+            15
+          ],
+          "best": {
+            "median": 161469,
+            "p95": 396864,
+            "peak": 1371826,
+            "seed": 638,
+            "longest": 23,
+            "chainSeed": 2
+          },
+          "strikes": 6330,
+          "moves": 3118,
+          "swaps": 112,
+          "purchases": 5803,
+          "smelts": 158,
+          "gilds": 1268,
+          "signs": 453,
+          "twoJadeOrChina": 4511,
+          "withFake": 2102,
+          "with12Silver": 0,
+          "single": 3,
+          "repeats": 1407,
+          "underCurse": 3418,
+          "boxes": 3999,
+          "curses": 1610
+        },
+        {
+          "plan": "随缘看价",
+          "wins": 1002,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            0,
+            3,
+            1,
+            18
+          ],
+          "best": {
+            "median": 134989,
+            "p95": 374976,
+            "peak": 3013636,
+            "seed": 898,
+            "longest": 32,
+            "chainSeed": 158
+          },
+          "strikes": 6327,
+          "moves": 4133,
+          "swaps": 88,
+          "purchases": 5698,
+          "smelts": 784,
+          "gilds": 2028,
+          "signs": 599,
+          "twoJadeOrChina": 4893,
+          "withFake": 2792,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 3763,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "照单全收",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            678,
+            346,
+            0,
+            0
+          ],
+          "best": {
+            "median": 7760,
+            "p95": 11946,
+            "peak": 18779,
+            "seed": 55,
+            "longest": 11,
+            "chainSeed": 6
+          },
+          "strikes": 5754,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 3896,
+          "withFake": 3956,
+          "with12Silver": 4094,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "只看价不买器",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            0,
+            499,
+            525,
+            0
+          ],
+          "best": {
+            "median": 14976,
+            "p95": 21211,
+            "peak": 31150,
+            "seed": 975,
+            "longest": 11,
+            "chainSeed": 6
+          },
+          "strikes": 7871,
+          "moves": 1024,
+          "swaps": 1276,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 5713,
+          "withFake": 2449,
+          "with12Silver": 6841,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "见器就买",
+          "wins": 21,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            135,
+            502,
+            258,
+            108
+          ],
+          "best": {
+            "median": 16170,
+            "p95": 41624,
+            "peak": 103950,
+            "seed": 298,
+            "longest": 25,
+            "chainSeed": 777
+          },
+          "strikes": 8048,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 3007,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 5401,
+          "withFake": 5488,
+          "with12Silver": 1506,
+          "single": 0,
+          "repeats": 1590,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        }
+      ],
+      "sha256": "1f3a25b5ed912c7188cfb6d91096ec50009e65db72a9c01f2d2c6a03c668c3c9"
+    },
+    {
+      "difficulty": 2,
+      "targets": [
+        10800,
+        23000,
+        34000,
+        76000,
+        119000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 256,
+      "games": 2560,
+      "wins": 1577,
+      "strikes": 19601,
+      "coverage": {
+        "rules": 12,
+        "patterns": 8
+      },
+      "solvedSeeds": 256,
+      "winsByNumberOfSchools": [
+        1,
+        0,
+        11,
+        32,
+        104,
+        108
+      ],
+      "firstLoss": [
+        {
+          "plan": "玉瓷清供",
+          "seed": 4,
+          "watch": 5,
+          "alternate": "浑水摸鱼"
+        },
+        {
+          "plan": "浑水摸鱼",
+          "seed": 20,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "聚宝生息",
+          "seed": 4,
+          "watch": 3,
+          "alternate": "浑水摸鱼"
+        },
+        {
+          "plan": "孤品独绝",
+          "seed": 1,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "连环复判",
+          "seed": 16,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "血契豪赌",
+          "seed": 39,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        }
+      ],
+      "stats": [
+        {
+          "plan": "玉瓷清供",
+          "wins": 226,
+          "schoolWins": 226,
+          "losses": [
+            0,
+            0,
+            2,
+            1,
+            27
+          ],
+          "best": {
+            "median": 137520,
+            "p95": 375732,
+            "peak": 815698,
+            "seed": 166,
+            "longest": 29,
+            "chainSeed": 232
+          },
+          "strikes": 1954,
+          "moves": 981,
+          "swaps": 130,
+          "purchases": 1499,
+          "smelts": 72,
+          "gilds": 504,
+          "signs": 169,
+          "twoJadeOrChina": 1629,
+          "withFake": 888,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 717,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "浑水摸鱼",
+          "wins": 235,
+          "schoolWins": 235,
+          "losses": [
+            0,
+            0,
+            4,
+            3,
+            14
+          ],
+          "best": {
+            "median": 213000,
+            "p95": 392418,
+            "peak": 679320,
+            "seed": 143,
+            "longest": 23,
+            "chainSeed": 230
+          },
+          "strikes": 1848,
+          "moves": 794,
+          "swaps": 145,
+          "purchases": 1483,
+          "smelts": 45,
+          "gilds": 310,
+          "signs": 140,
+          "twoJadeOrChina": 1374,
+          "withFake": 1322,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 331,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "聚宝生息",
+          "wins": 222,
+          "schoolWins": 215,
+          "losses": [
+            0,
+            0,
+            15,
+            5,
+            14
+          ],
+          "best": {
+            "median": 74240,
+            "p95": 144322,
+            "peak": 276551,
+            "seed": 125,
+            "longest": 22,
+            "chainSeed": 232
+          },
+          "strikes": 2509,
+          "moves": 748,
+          "swaps": 98,
+          "purchases": 1051,
+          "smelts": 35,
+          "gilds": 170,
+          "signs": 76,
+          "twoJadeOrChina": 1864,
+          "withFake": 1009,
+          "with12Silver": 1620,
+          "single": 2,
+          "repeats": 683,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "孤品独绝",
+          "wins": 184,
+          "schoolWins": 184,
+          "losses": [
+            0,
+            0,
+            7,
+            20,
+            45
+          ],
+          "best": {
+            "median": 112176,
+            "p95": 257184,
+            "peak": 377568,
+            "seed": 61,
+            "longest": 23,
+            "chainSeed": 185
+          },
+          "strikes": 2150,
+          "moves": 743,
+          "swaps": 129,
+          "purchases": 1636,
+          "smelts": 511,
+          "gilds": 420,
+          "signs": 151,
+          "twoJadeOrChina": 1015,
+          "withFake": 494,
+          "with12Silver": 0,
+          "single": 743,
+          "repeats": 546,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "连环复判",
+          "wins": 220,
+          "schoolWins": 220,
+          "losses": [
+            0,
+            0,
+            1,
+            3,
+            32
+          ],
+          "best": {
+            "median": 125400,
+            "p95": 307950,
+            "peak": 539754,
+            "seed": 1,
+            "longest": 32,
+            "chainSeed": 18
+          },
+          "strikes": 1885,
+          "moves": 1284,
+          "swaps": 51,
+          "purchases": 1451,
+          "smelts": 100,
+          "gilds": 512,
+          "signs": 138,
+          "twoJadeOrChina": 1424,
+          "withFake": 709,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 1446,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 243,
+          "schoolWins": 243,
+          "losses": [
+            0,
+            1,
+            1,
+            2,
+            9
+          ],
+          "best": {
+            "median": 156600,
+            "p95": 387000,
+            "peak": 1003833,
+            "seed": 6,
+            "longest": 23,
+            "chainSeed": 2
+          },
+          "strikes": 1866,
+          "moves": 793,
+          "swaps": 60,
+          "purchases": 1446,
+          "smelts": 30,
+          "gilds": 323,
+          "signs": 110,
+          "twoJadeOrChina": 1356,
+          "withFake": 671,
+          "with12Silver": 0,
+          "single": 3,
+          "repeats": 377,
+          "underCurse": 966,
+          "boxes": 966,
+          "curses": 411
+        },
+        {
+          "plan": "随缘看价",
+          "wins": 247,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            0,
+            1,
+            1,
+            7
+          ],
+          "best": {
+            "median": 136240,
+            "p95": 346032,
+            "peak": 852768,
+            "seed": 121,
+            "longest": 32,
+            "chainSeed": 158
+          },
+          "strikes": 1902,
+          "moves": 1084,
+          "swaps": 49,
+          "purchases": 1438,
+          "smelts": 203,
+          "gilds": 521,
+          "signs": 136,
+          "twoJadeOrChina": 1464,
+          "withFake": 859,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 1085,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "照单全收",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            4,
+            233,
+            19,
+            0,
+            0
+          ],
+          "best": {
+            "median": 7898,
+            "p95": 12210,
+            "peak": 18779,
+            "seed": 55,
+            "longest": 11,
+            "chainSeed": 28
+          },
+          "strikes": 1425,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 964,
+          "withFake": 992,
+          "with12Silver": 812,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "只看价不买器",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            0,
+            174,
+            82,
+            0
+          ],
+          "best": {
+            "median": 14820,
+            "p95": 21049,
+            "peak": 27825,
+            "seed": 213,
+            "longest": 11,
+            "chainSeed": 6
+          },
+          "strikes": 2073,
+          "moves": 256,
+          "swaps": 330,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 1522,
+          "withFake": 680,
+          "with12Silver": 1697,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "见器就买",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            4,
+            79,
+            102,
+            64,
+            7
+          ],
+          "best": {
+            "median": 14670,
+            "p95": 39530,
+            "peak": 87894,
+            "seed": 107,
+            "longest": 20,
+            "chainSeed": 34
+          },
+          "strikes": 1989,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 724,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 1347,
+          "withFake": 1370,
+          "with12Silver": 220,
+          "single": 0,
+          "repeats": 352,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        }
+      ],
+      "sha256": "980bdc411193d61a009f008b70c9b5b64b5104c72d26ca7c34a1fe934c3cfdc8"
+    },
+    {
+      "difficulty": 3,
+      "targets": [
+        14800,
+        29000,
+        38000,
+        95000,
+        161000
+      ],
+      "firstSeed": 1,
+      "lastSeed": 256,
+      "games": 2560,
+      "wins": 1310,
+      "strikes": 21171,
+      "coverage": {
+        "rules": 12,
+        "patterns": 8
+      },
+      "solvedSeeds": 256,
+      "winsByNumberOfSchools": [
+        4,
+        19,
+        40,
+        72,
+        80,
+        41
+      ],
+      "firstLoss": [
+        {
+          "plan": "玉瓷清供",
+          "seed": 4,
+          "watch": 4,
+          "alternate": "孤品独绝"
+        },
+        {
+          "plan": "浑水摸鱼",
+          "seed": 4,
+          "watch": 5,
+          "alternate": "孤品独绝"
+        },
+        {
+          "plan": "聚宝生息",
+          "seed": 1,
+          "watch": 3,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "孤品独绝",
+          "seed": 1,
+          "watch": 4,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "连环复判",
+          "seed": 16,
+          "watch": 5,
+          "alternate": "玉瓷清供"
+        },
+        {
+          "plan": "血契豪赌",
+          "seed": 1,
+          "watch": 4,
+          "alternate": "玉瓷清供"
+        }
+      ],
+      "stats": [
+        {
+          "plan": "玉瓷清供",
+          "wins": 182,
+          "schoolWins": 182,
+          "losses": [
+            0,
+            0,
+            2,
+            6,
+            66
+          ],
+          "best": {
+            "median": 142738,
+            "p95": 384199,
+            "peak": 815698,
+            "seed": 166,
+            "longest": 30,
+            "chainSeed": 154
+          },
+          "strikes": 2268,
+          "moves": 1020,
+          "swaps": 221,
+          "purchases": 1493,
+          "smelts": 72,
+          "gilds": 503,
+          "signs": 168,
+          "twoJadeOrChina": 1867,
+          "withFake": 1033,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 807,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "浑水摸鱼",
+          "wins": 217,
+          "schoolWins": 217,
+          "losses": [
+            0,
+            0,
+            4,
+            5,
+            30
+          ],
+          "best": {
+            "median": 217536,
+            "p95": 392418,
+            "peak": 679320,
+            "seed": 143,
+            "longest": 23,
+            "chainSeed": 230
+          },
+          "strikes": 2049,
+          "moves": 813,
+          "swaps": 191,
+          "purchases": 1481,
+          "smelts": 45,
+          "gilds": 309,
+          "signs": 140,
+          "twoJadeOrChina": 1523,
+          "withFake": 1440,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 349,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "聚宝生息",
+          "wins": 146,
+          "schoolWins": 142,
+          "losses": [
+            0,
+            7,
+            22,
+            22,
+            59
+          ],
+          "best": {
+            "median": 70272,
+            "p95": 146250,
+            "peak": 276551,
+            "seed": 125,
+            "longest": 22,
+            "chainSeed": 169
+          },
+          "strikes": 2767,
+          "moves": 737,
+          "swaps": 252,
+          "purchases": 994,
+          "smelts": 30,
+          "gilds": 160,
+          "signs": 74,
+          "twoJadeOrChina": 2058,
+          "withFake": 1086,
+          "with12Silver": 1674,
+          "single": 1,
+          "repeats": 749,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "孤品独绝",
+          "wins": 135,
+          "schoolWins": 135,
+          "losses": [
+            0,
+            1,
+            15,
+            40,
+            65
+          ],
+          "best": {
+            "median": 94392,
+            "p95": 251712,
+            "peak": 377568,
+            "seed": 61,
+            "longest": 23,
+            "chainSeed": 185
+          },
+          "strikes": 2403,
+          "moves": 720,
+          "swaps": 197,
+          "purchases": 1593,
+          "smelts": 510,
+          "gilds": 384,
+          "signs": 142,
+          "twoJadeOrChina": 1156,
+          "withFake": 571,
+          "with12Silver": 0,
+          "single": 792,
+          "repeats": 600,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "连环复判",
+          "wins": 200,
+          "schoolWins": 200,
+          "losses": [
+            0,
+            0,
+            1,
+            5,
+            50
+          ],
+          "best": {
+            "median": 126205,
+            "p95": 300960,
+            "peak": 539754,
+            "seed": 1,
+            "longest": 32,
+            "chainSeed": 18
+          },
+          "strikes": 2204,
+          "moves": 1316,
+          "swaps": 101,
+          "purchases": 1449,
+          "smelts": 100,
+          "gilds": 509,
+          "signs": 139,
+          "twoJadeOrChina": 1656,
+          "withFake": 844,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 1645,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "血契豪赌",
+          "wins": 216,
+          "schoolWins": 216,
+          "losses": [
+            0,
+            4,
+            6,
+            11,
+            19
+          ],
+          "best": {
+            "median": 157800,
+            "p95": 387000,
+            "peak": 1003833,
+            "seed": 6,
+            "longest": 23,
+            "chainSeed": 2
+          },
+          "strikes": 2160,
+          "moves": 802,
+          "swaps": 120,
+          "purchases": 1417,
+          "smelts": 30,
+          "gilds": 309,
+          "signs": 109,
+          "twoJadeOrChina": 1552,
+          "withFake": 781,
+          "with12Silver": 0,
+          "single": 3,
+          "repeats": 428,
+          "underCurse": 1074,
+          "boxes": 896,
+          "curses": 384
+        },
+        {
+          "plan": "随缘看价",
+          "wins": 214,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            0,
+            1,
+            3,
+            38
+          ],
+          "best": {
+            "median": 138611,
+            "p95": 353185,
+            "peak": 852768,
+            "seed": 121,
+            "longest": 32,
+            "chainSeed": 158
+          },
+          "strikes": 2195,
+          "moves": 1114,
+          "swaps": 119,
+          "purchases": 1435,
+          "smelts": 201,
+          "gilds": 521,
+          "signs": 135,
+          "twoJadeOrChina": 1692,
+          "withFake": 1004,
+          "with12Silver": 0,
+          "single": 0,
+          "repeats": 1220,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "照单全收",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            50,
+            204,
+            2,
+            0,
+            0
+          ],
+          "best": {
+            "median": 7722,
+            "p95": 12210,
+            "peak": 18779,
+            "seed": 55,
+            "longest": 9,
+            "chainSeed": 1
+          },
+          "strikes": 1373,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 920,
+          "withFake": 944,
+          "with12Silver": 624,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "只看价不买器",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            0,
+            36,
+            178,
+            42,
+            0
+          ],
+          "best": {
+            "median": 14820,
+            "p95": 20511,
+            "peak": 27825,
+            "seed": 213,
+            "longest": 11,
+            "chainSeed": 6
+          },
+          "strikes": 2014,
+          "moves": 256,
+          "swaps": 397,
+          "purchases": 0,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 1486,
+          "withFake": 614,
+          "with12Silver": 1529,
+          "single": 0,
+          "repeats": 0,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        },
+        {
+          "plan": "见器就买",
+          "wins": 0,
+          "schoolWins": 0,
+          "losses": [
+            50,
+            102,
+            65,
+            38,
+            1
+          ],
+          "best": {
+            "median": 11144,
+            "p95": 36208,
+            "peak": 64648,
+            "seed": 129,
+            "longest": 20,
+            "chainSeed": 34
+          },
+          "strikes": 1738,
+          "moves": 0,
+          "swaps": 0,
+          "purchases": 575,
+          "smelts": 0,
+          "gilds": 0,
+          "signs": 0,
+          "twoJadeOrChina": 1167,
+          "withFake": 1204,
+          "with12Silver": 120,
+          "single": 0,
+          "repeats": 263,
+          "underCurse": 0,
+          "boxes": 0,
+          "curses": 0
+        }
+      ],
+      "sha256": "4dac8e5a5354ca07d996c4c292dc437fd67a622a606572f9aac4884ecf93d709"
+    }
+  ]
+}

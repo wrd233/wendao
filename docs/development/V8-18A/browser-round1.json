@@ -1,0 +1,4824 @@
+{
+  "phase": "round1",
+  "lanes": [
+    "desktop",
+    "phone",
+    "still",
+    "reduced"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "9d94dfba453eab9ec0579460bebf4412078237e4a61dbe47cad27afaeb1df41b",
+  "assets": "9b73ba00db08f9f12dd4ed5ecbd1d43a2d740cb7d68651fc2ea7ed3fc7ab47a9",
+  "chunks": {
+    "AppraisalStage-C-tBhjTp.css": "41ad30e5b833b90625232656a4a68aa1bd7420ffecf2b4dbbbe9e188e4418d6c",
+    "AppraisalStage-CqnseQxZ.js": "02c68eb86b055eef0764e82c7838a4ea2badae141e35657d1cd0137bf8fa4bd3",
+    "Gathering-DvsKIiIF.js": "1677a4c83dce4b38315f2cd496b894ed57f1d9e48fe9eec3429303a02b4bcba2",
+    "MarketPanel-DqUfcPCy.js": "29104d5db7a4d20b1d6e5c487070d357cd82a1feb199411101ff92b1c554b9fc",
+    "MarketPanel-ZRCMXWKy.css": "018a38a15f544606968d411eeb92e9add2692ea3240e9a94fbc918d59a5b51a5",
+    "MarketTale-CRR_coym.js": "0d8ea1abbf8101714e371bb476be35fe1f11b07811046632b338eab3c34a7b4a",
+    "NightMarket-DtpZBdY7.js": "0a560db9338fb28961a0375005a5cfbab73058cc5a265975f7e5d37d646d2860",
+    "NightRiver-dzza2boE.svg": "23f3b5b17959e1132d0360de0b8160ce86a5a95369a5db789ef98b9e92d9ad7e",
+    "SeekingMarket-Bz-dPYQY.js": "aee680e589549f4cb08736e5a4c7caff3da6b473293f12987652323591a17556",
+    "antiqueCurios-D2Rt5NO-.webp": "60699d5b69cda4f53151dde2efc05f5f608aec962b626f448b11cb42f53409c0",
+    "antiqueRiver-CwTMA0bO.webp": "c1084ce89d42a00a1262326973f7c65a1e9cf14d4c7e15a78b5d5f77d51cfaf7",
+    "antiqueSeals-D6l4RRM4.webp": "0f405f31933d843516ed1c63ef21542299733e98108528aeab06e0902ebb8634",
+    "antiqueTable-B_LIxx6O.webp": "8a170f30ba6f8c89ba4858fbc2a1fd9664768f959abf0b2733c07714174881dd",
+    "antiqueTools-CuIKmgHr.webp": "ac2215644d06a0a9bfaf7e7beef128485def8a78b5f3d098024389e0f54631dd",
+    "antiqueWares-OfXy-Xo5.webp": "df733358223fafb64119fe5f9dd1a1219648987d34c833a28a345d934243ed19",
+    "ghostMarketEngine-B7Ufy_1j.js": "1f99e8db62e42457f53a20bd79e6120d2466c037a31064e910d75f70553ec274",
+    "marketStage-3skrukY4.js": "8bd356931947d19fe5c2963376da65f0d25dd76ca077fe9ec6ad0ac5723dff82",
+    "marketStage-sFXeCm2H.css": "86c8e9c672b222e1daa33ee5efeb5ef66b2193b47e6d94752fc90b459356cd6d",
+    "scene-market-DyXdfS8f.css": "7b6bab518b53a05fe0c38bde4480e62b5451a38a1809e2ea1a10924e3efac722"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "0a9a7d426914f593dc564edb15a29f3c1992045f70e7a1e22535d365353ea8d5",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "rich",
+          "effective": "rich",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DqUfcPCy.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "lesson-playback",
+          "ms": 2333,
+          "beats": [
+            {
+              "t": 26,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 267,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 565,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 843,
+              "name": "relic-0",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1151,
+              "name": "relic-1",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1420,
+              "name": "total-0",
+              "seq": 5,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              26,
+              183
+            ],
+            [
+              275,
+              258
+            ],
+            [
+              565,
+              291
+            ],
+            [
+              845,
+              334
+            ],
+            [
+              1158,
+              388
+            ],
+            [
+              1428,
+              258
+            ],
+            [
+              1429,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-rise",
+            "aq-chop",
+            "aq-place",
+            "aq-rattle",
+            "aq-times",
+            "ad-pulse",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "lesson",
+          "before": 1216,
+          "after": 1824,
+          "gilded": 2128,
+          "improved": 608,
+          "seats": [
+            "ink",
+            "bell"
+          ]
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "unstarted",
+          "before": "8d78cf6b1dcdc84942f7b50798075e72ac6cb36776d403e7e410fee4a0acde39",
+          "after": "8d78cf6b1dcdc84942f7b50798075e72ac6cb36776d403e7e410fee4a0acde39",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [
+            "wendao:market-lesson:v1"
+          ],
+          "book": null,
+          "bookAfter": null,
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            352,
+            207.1640625
+          ],
+          "end": [
+            496,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 1,
+          "old": [
+            "bell",
+            "ink"
+          ],
+          "next": [
+            "ink",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "underway",
+          "before": "8d78cf6b1dcdc84942f7b50798075e72ac6cb36776d403e7e410fee4a0acde39",
+          "after": "8d78cf6b1dcdc84942f7b50798075e72ac6cb36776d403e7e410fee4a0acde39",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [],
+          "book": "f8abf753b679ba579282f6a1be74192c27d0e93ca8f47fea53964105a91dd987",
+          "bookAfter": "f8abf753b679ba579282f6a1be74192c27d0e93ca8f47fea53964105a91dd987",
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "strike",
+          "watch": 1,
+          "ids": "jade-3 bronze-4 charm-1 porcelain-4 jade-4",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 11804,
+          "value": 11804,
+          "destination": "box",
+          "revision": 3,
+          "ms": 3275,
+          "beats": [
+            {
+              "t": 41,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 282,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 568,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 848,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1120,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1380,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1635,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1881,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2160,
+              "name": "total-0",
+              "seq": 8,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              41,
+              183
+            ],
+            [
+              282,
+              258
+            ],
+            [
+              568,
+              291
+            ],
+            [
+              848,
+              334
+            ],
+            [
+              1120,
+              388
+            ],
+            [
+              1384,
+              441
+            ],
+            [
+              1639,
+              528
+            ],
+            [
+              1888,
+              592
+            ],
+            [
+              2167,
+              258
+            ],
+            [
+              2167,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-rise",
+            "aq-chop",
+            "aq-place",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-times",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "box",
+          "watch": 1,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "stall",
+          "watch": 1,
+          "gild": "并蒂璧",
+          "relic": "oath",
+          "silver": "4 两"
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 2,
+          "start": [
+            496,
+            207.1640625
+          ],
+          "end": [
+            640,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 2,
+          "old": [
+            "ink",
+            "bell",
+            "oath"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 2,
+          "ids": "bronze-1 odd-2 odd-5 jade-1 porcelain-1",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 17402,
+          "value": 17402,
+          "destination": "play",
+          "revision": 9,
+          "ms": 3567,
+          "beats": [
+            {
+              "t": 170,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 412,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 704,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 983,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1251,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1546,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1836,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 2081,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2462,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2723,
+              "name": "total-0",
+              "seq": 9,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              170,
+              183
+            ],
+            [
+              418,
+              258
+            ],
+            [
+              704,
+              291
+            ],
+            [
+              983,
+              334
+            ],
+            [
+              1251,
+              388
+            ],
+            [
+              1550,
+              441
+            ],
+            [
+              1837,
+              528
+            ],
+            [
+              2081,
+              592
+            ],
+            [
+              2462,
+              657
+            ],
+            [
+              2729,
+              183
+            ]
+          ],
+          "animations": [
+            "ad-plunk",
+            "aq-place",
+            "aq-rise",
+            "aq-chop",
+            "aq-times",
+            "aq-rattle",
+            "ad-pulse"
+          ]
+        },
+        {
+          "id": "strike",
+          "watch": 2,
+          "ids": "charm-4 porcelain-3 bronze-4 odd-7 porcelain-8",
+          "fast": "false",
+          "pattern": "浑水摸鱼",
+          "expected": 9120,
+          "value": 26522,
+          "destination": "box",
+          "revision": 10,
+          "ms": 3415,
+          "beats": [
+            {
+              "t": 56,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 17402
+            },
+            {
+              "t": 296,
+              "name": "good-0",
+              "seq": 1,
+              "points": 17402
+            },
+            {
+              "t": 587,
+              "name": "good-1",
+              "seq": 2,
+              "points": 17402
+            },
+            {
+              "t": 866,
+              "name": "good-2",
+              "seq": 3,
+              "points": 17402
+            },
+            {
+              "t": 1137,
+              "name": "good-3",
+              "seq": 4,
+              "points": 17402
+            },
+            {
+              "t": 1407,
+              "name": "good-4",
+              "seq": 5,
+              "points": 17402
+            },
+            {
+              "t": 1657,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 17402
+            },
+            {
+              "t": 1900,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 17402
+            },
+            {
+              "t": 2133,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 17402
+            },
+            {
+              "t": 2394,
+              "name": "total-0",
+              "seq": 9,
+              "points": 17402
+            }
+          ],
+          "tones": [
+            [
+              56,
+              183
+            ],
+            [
+              300,
+              258
+            ],
+            [
+              588,
+              291
+            ],
+            [
+              866,
+              334
+            ],
+            [
+              1148,
+              388
+            ],
+            [
+              1407,
+              441
+            ],
+            [
+              1658,
+              528
+            ],
+            [
+              1901,
+              592
+            ],
+            [
+              2134,
+              657
+            ],
+            [
+              2394,
+              258
+            ],
+            [
+              2394,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-place",
+            "ad-plunk",
+            "aq-rise",
+            "aq-chop",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-times",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "box",
+          "watch": 2,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "stall",
+          "watch": 2,
+          "relic": "ring",
+          "silver": "4 两"
+        },
+        {
+          "id": "drag",
+          "from": 2,
+          "to": 3,
+          "start": [
+            640,
+            207.1640625
+          ],
+          "end": [
+            784,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 3,
+          "old": [
+            "ink",
+            "oath",
+            "bell",
+            "ring"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "ring",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 3,
+          "ids": "porcelain-5 porcelain-2 jade-4 porcelain-6",
+          "fast": "true",
+          "pattern": "同窑三绝",
+          "expected": 18096,
+          "value": 18096,
+          "destination": "play",
+          "revision": 16,
+          "ms": 2375,
+          "beats": [
+            {
+              "t": 49,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 173,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 320,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 463,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 605,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 738,
+              "name": "relic-0",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 872,
+              "name": "relic-1",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 997,
+              "name": "relic-2",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 1132,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 1263,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 1379,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 1493,
+              "name": "relic-3",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 1613,
+              "name": "total-0",
+              "seq": 12,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              49,
+              183
+            ],
+            [
+              173,
+              258
+            ],
+            [
+              322,
+              291
+            ],
+            [
+              463,
+              334
+            ],
+            [
+              605,
+              388
+            ],
+            [
+              746,
+              441
+            ],
+            [
+              873,
+              528
+            ],
+            [
+              997,
+              592
+            ],
+            [
+              1132,
+              657
+            ],
+            [
+              1267,
+              786
+            ],
+            [
+              1388,
+              883
+            ],
+            [
+              1494,
+              1044
+            ],
+            [
+              1613,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-rise",
+            "aq-chop",
+            "aq-place",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-times"
+          ]
+        },
+        {
+          "id": "strike",
+          "watch": 3,
+          "ids": "porcelain-7 bronze-5 jade-7 jade-1",
+          "fast": "true",
+          "pattern": "三才清供",
+          "expected": 18240,
+          "value": 36336,
+          "destination": "box",
+          "revision": 17,
+          "ms": 2381,
+          "beats": [
+            {
+              "t": 61,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 18096
+            },
+            {
+              "t": 183,
+              "name": "good-0",
+              "seq": 1,
+              "points": 18096
+            },
+            {
+              "t": 329,
+              "name": "good-1",
+              "seq": 2,
+              "points": 18096
+            },
+            {
+              "t": 470,
+              "name": "good-2",
+              "seq": 3,
+              "points": 18096
+            },
+            {
+              "t": 608,
+              "name": "good-3",
+              "seq": 4,
+              "points": 18096
+            },
+            {
+              "t": 764,
+              "name": "relic-0",
+              "seq": 5,
+              "points": 18096
+            },
+            {
+              "t": 895,
+              "name": "relic-1",
+              "seq": 6,
+              "points": 18096
+            },
+            {
+              "t": 1025,
+              "name": "relic-2",
+              "seq": 7,
+              "points": 18096
+            },
+            {
+              "t": 1143,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 18096
+            },
+            {
+              "t": 1256,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 18096
+            },
+            {
+              "t": 1365,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 18096
+            },
+            {
+              "t": 1478,
+              "name": "relic-3",
+              "seq": 11,
+              "points": 18096
+            },
+            {
+              "t": 1599,
+              "name": "total-0",
+              "seq": 12,
+              "points": 18096
+            }
+          ],
+          "tones": [
+            [
+              61,
+              183
+            ],
+            [
+              183,
+              258
+            ],
+            [
+              329,
+              291
+            ],
+            [
+              470,
+              334
+            ],
+            [
+              608,
+              388
+            ],
+            [
+              763,
+              441
+            ],
+            [
+              903,
+              528
+            ],
+            [
+              1026,
+              592
+            ],
+            [
+              1144,
+              657
+            ],
+            [
+              1257,
+              786
+            ],
+            [
+              1371,
+              883
+            ],
+            [
+              1481,
+              1044
+            ],
+            [
+              1606,
+              258
+            ],
+            [
+              1606,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-place",
+            "ad-plunk",
+            "aq-rise",
+            "aq-chop",
+            "aq-times",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "box",
+          "watch": 3,
+          "risk": true,
+          "caption": "宝气冲霄\n\n匣中见真奇珍。入银8两，添息0两。　灵石 16 · 商印 1 · 天机铜权",
+          "stones": 766,
+          "curios": [
+            "merchant_weights"
+          ]
+        },
+        {
+          "id": "stall",
+          "watch": 3,
+          "gild": "双鱼佩",
+          "relic": "last",
+          "silver": "5 两"
+        },
+        {
+          "id": "reload",
+          "kind": "active",
+          "phase": "play",
+          "before": "eb2df97ad4a02d90b14e959e88d81ce87155172dd6ac0afdd6bf6a146c93a2f9",
+          "after": "eb2df97ad4a02d90b14e959e88d81ce87155172dd6ac0afdd6bf6a146c93a2f9",
+          "stones": 766
+        },
+        {
+          "id": "drag",
+          "from": 3,
+          "to": 4,
+          "start": [
+            784,
+            207.1640625
+          ],
+          "end": [
+            928,
+            207.1640625
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 4,
+          "old": [
+            "ink",
+            "oath",
+            "ring",
+            "bell",
+            "last"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "ring",
+            "last",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 4,
+          "ids": "bronze-6 jade-4 jade-2 odd-3 jade-1",
+          "fast": "false",
+          "pattern": "同窑三绝",
+          "expected": 70670,
+          "value": 70670,
+          "destination": "box",
+          "revision": 23,
+          "ms": 4890,
+          "beats": [
+            {
+              "t": 67,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 309,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 597,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 874,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1182,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1478,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1771,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 2020,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2257,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2485,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 2701,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 2916,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 3116,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 0
+            },
+            {
+              "t": 3304,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 0
+            },
+            {
+              "t": 3493,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 0
+            },
+            {
+              "t": 3719,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 0
+            },
+            {
+              "t": 3918,
+              "name": "total-0",
+              "seq": 16,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              67,
+              183
+            ],
+            [
+              310,
+              258
+            ],
+            [
+              597,
+              291
+            ],
+            [
+              878,
+              334
+            ],
+            [
+              1182,
+              388
+            ],
+            [
+              1482,
+              441
+            ],
+            [
+              1773,
+              528
+            ],
+            [
+              2022,
+              592
+            ],
+            [
+              2259,
+              657
+            ],
+            [
+              2486,
+              786
+            ],
+            [
+              2709,
+              883
+            ],
+            [
+              2919,
+              1044
+            ],
+            [
+              3116,
+              1174
+            ],
+            [
+              3306,
+              1314
+            ],
+            [
+              3514,
+              1572
+            ],
+            [
+              3720,
+              1755
+            ],
+            [
+              3949,
+              258
+            ],
+            [
+              3949,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-rise",
+            "aq-chop",
+            "aq-place",
+            "aq-times",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "box",
+          "watch": 4,
+          "risk": false,
+          "caption": "鬼市暗摊\n\n见好就收。入银8两，添息1两。　灵石 16 · 商印 1 · 天机铜权",
+          "stones": 766,
+          "curios": [
+            "merchant_weights"
+          ]
+        },
+        {
+          "id": "stall",
+          "watch": 4,
+          "silver": "14 两"
+        },
+        {
+          "id": "strike",
+          "watch": 5,
+          "ids": "jade-3 charm-7 bronze-5 porcelain-5 odd-3",
+          "fast": "false",
+          "pattern": "五德镇堂",
+          "expected": 59155,
+          "value": 59155,
+          "destination": "play",
+          "revision": 26,
+          "ms": 5409,
+          "beats": [
+            {
+              "t": 59,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 302,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 590,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 868,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1138,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1399,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1687,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1929,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2165,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2389,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 2606,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 2815,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 3011,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 0
+            },
+            {
+              "t": 3199,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 0
+            },
+            {
+              "t": 3382,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 0
+            },
+            {
+              "t": 3593,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 0
+            },
+            {
+              "t": 3794,
+              "name": "rule-0",
+              "seq": 16,
+              "points": 0
+            },
+            {
+              "t": 4162,
+              "name": "total-0",
+              "seq": 17,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              59,
+              183
+            ],
+            [
+              302,
+              258
+            ],
+            [
+              591,
+              291
+            ],
+            [
+              868,
+              334
+            ],
+            [
+              1139,
+              388
+            ],
+            [
+              1399,
+              441
+            ],
+            [
+              1687,
+              528
+            ],
+            [
+              1932,
+              592
+            ],
+            [
+              2165,
+              657
+            ],
+            [
+              2390,
+              786
+            ],
+            [
+              2607,
+              883
+            ],
+            [
+              2815,
+              1044
+            ],
+            [
+              3011,
+              1174
+            ],
+            [
+              3199,
+              1314
+            ],
+            [
+              3387,
+              1572
+            ],
+            [
+              3594,
+              1755
+            ],
+            [
+              3806,
+              2089
+            ],
+            [
+              4164,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-rise",
+            "aq-chop",
+            "aq-place",
+            "aq-times",
+            "aq-rattle",
+            "ad-pulse"
+          ]
+        },
+        {
+          "id": "strike",
+          "watch": 5,
+          "ids": "jade-8 charm-4 bronze-8 porcelain-6 odd-7",
+          "fast": "false",
+          "pattern": "五德镇堂",
+          "expected": 45472,
+          "value": 104627,
+          "destination": "won",
+          "revision": 27,
+          "ms": 5010,
+          "beats": [
+            {
+              "t": 83,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 59155
+            },
+            {
+              "t": 333,
+              "name": "good-0",
+              "seq": 1,
+              "points": 59155
+            },
+            {
+              "t": 619,
+              "name": "good-1",
+              "seq": 2,
+              "points": 59155
+            },
+            {
+              "t": 902,
+              "name": "good-2",
+              "seq": 3,
+              "points": 59155
+            },
+            {
+              "t": 1171,
+              "name": "good-3",
+              "seq": 4,
+              "points": 59155
+            },
+            {
+              "t": 1432,
+              "name": "good-4",
+              "seq": 5,
+              "points": 59155
+            },
+            {
+              "t": 1684,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 59155
+            },
+            {
+              "t": 1927,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 59155
+            },
+            {
+              "t": 2162,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 59155
+            },
+            {
+              "t": 2385,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 59155
+            },
+            {
+              "t": 2600,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 59155
+            },
+            {
+              "t": 2807,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 59155
+            },
+            {
+              "t": 3005,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 59155
+            },
+            {
+              "t": 3193,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 59155
+            },
+            {
+              "t": 3373,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 59155
+            },
+            {
+              "t": 3591,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 59155
+            },
+            {
+              "t": 3788,
+              "name": "rule-0",
+              "seq": 16,
+              "points": 59155
+            },
+            {
+              "t": 4145,
+              "name": "total-0",
+              "seq": 17,
+              "points": 59155
+            }
+          ],
+          "tones": [
+            [
+              85,
+              183
+            ],
+            [
+              333,
+              258
+            ],
+            [
+              619,
+              291
+            ],
+            [
+              902,
+              334
+            ],
+            [
+              1171,
+              388
+            ],
+            [
+              1432,
+              441
+            ],
+            [
+              1685,
+              528
+            ],
+            [
+              1929,
+              592
+            ],
+            [
+              2162,
+              657
+            ],
+            [
+              2386,
+              786
+            ],
+            [
+              2601,
+              883
+            ],
+            [
+              2808,
+              1044
+            ],
+            [
+              3005,
+              1174
+            ],
+            [
+              3194,
+              1314
+            ],
+            [
+              3385,
+              1572
+            ],
+            [
+              3592,
+              1755
+            ],
+            [
+              3789,
+              2089
+            ],
+            [
+              4149,
+              258
+            ],
+            [
+              4149,
+              183
+            ]
+          ],
+          "animations": [
+            "aq-place",
+            "ad-plunk",
+            "aq-rise",
+            "aq-chop",
+            "aq-rattle",
+            "ad-pulse",
+            "aq-times",
+            "aq-wave",
+            "aq-spark"
+          ]
+        },
+        {
+          "id": "first-win",
+          "wallet": 790,
+          "curios": [
+            "merchant_weights"
+          ],
+          "wins": 1,
+          "best": 70670,
+          "marks": 3,
+          "school": "连环复判",
+          "reward": {
+            "stones": 40,
+            "marks": 3,
+            "curios": [
+              "merchant_weights"
+            ],
+            "capped": false,
+            "uncertain": false
+          },
+          "paid": {
+            "9": {
+              "wins": 1,
+              "box": true
+            }
+          }
+        },
+        {
+          "id": "tale",
+          "skip": false,
+          "lines": 11,
+          "choices": {
+            "1": "sign"
+          }
+        },
+        {
+          "id": "reload",
+          "kind": "ending",
+          "phase": "won",
+          "before": "1423d20fe4d93478216e16535d95efcf96cdf87d0c6076fd7ed47d949fd01a17",
+          "after": "1423d20fe4d93478216e16535d95efcf96cdf87d0c6076fd7ed47d949fd01a17",
+          "stones": 790
+        },
+        {
+          "id": "old-tabs",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entrance.jpg",
+          "sha256": "1a9ae83acf4be4c64b614a1c9da720f28587159c597752d171be54dd478dbc03",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 5,
+          "checked": 5,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-pair.jpg",
+          "sha256": "5b34ff975b6c5c285a00b04a3ed06e1f29dd513f283952c2c45cec2cb0150cab",
+          "halo": {
+            "step": 1,
+            "gaps": [
+              5,
+              5,
+              5,
+              4.99
+            ],
+            "count": 2
+          },
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-hammer.jpg",
+          "sha256": "28edf2ee34bc7bd1c2e5879d4afb2091399a1eead27d31bd679a0fc24f73fa7b",
+          "halo": {
+            "step": 2,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 1
+          },
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-order.jpg",
+          "sha256": "f20d20e04c89d391cbe1f3786a0c2d39dbef7bf3615c1415e911b82b6d06fafb",
+          "halo": {
+            "step": 3,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 2
+          },
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-drag.jpg",
+          "sha256": "cdcd59a3ac4be282d79a2b3b082ea95ad7eb902350bc66125d3b703068384c21",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44,
+          "held": 1
+        },
+        {
+          "name": "desktop-lesson-gain.jpg",
+          "sha256": "9c9706053c543395be123088d1717dcf892855719d14d4b51697a374b9a183b0",
+          "halo": {
+            "step": 3,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 2
+          },
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson-gold.jpg",
+          "sha256": "82830a31559f08f1bf8d494b093f04d3e4bf78dad059e86b41b8a878efd9957b",
+          "halo": {
+            "step": 4,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 1
+          },
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-hall.jpg",
+          "sha256": "29c175335459e3f7aa83a53ed957263db59e43649313bf40ffe1f822e969a615",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 7,
+          "checked": 7,
+          "min": 44
+        },
+        {
+          "name": "desktop-watch-1.jpg",
+          "sha256": "ac8d38b7e5d00afb02ff5a8297d1c8cbefb1446a2532d20007bee3fc4401dc20",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 19,
+          "checked": 19,
+          "min": 44
+        },
+        {
+          "name": "desktop-rising.jpg",
+          "sha256": "ddaf0e7cf1c3faa05a1e2240f83b0c94cf42a8e8828feaf6b4e2f0abcaa3decd",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-chime.jpg",
+          "sha256": "af37b52ff32ce9e51b0c96680bd73a29142c9ea916970f42f9381d8140cd25aa",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-burst.jpg",
+          "sha256": "5b7a9196eb9184218c0e6fb3235dd3a3099251c7e70718aabf60b0f6b1713587",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-box.jpg",
+          "sha256": "20a001c8bd39d4ed85b3a67ccc4d78c1db29fa5ce40289d69b51b832a300e858",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "desktop-curse.jpg",
+          "sha256": "9716ef326ef07dabefa42f80b48d430e6f3e4f6a3a4ffd717d4f45dabd9f0690",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-forge.jpg",
+          "sha256": "c51abf8d0ae193a35d3280010512b43a297d8558e3b2f8fc22ebeb4e1ab5fc0b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-sign.jpg",
+          "sha256": "4c57bf50837f0fe580bee92c95498a9859e7812e94fc749cf165fa1e50eedae7",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 14,
+          "checked": 14,
+          "min": 44
+        },
+        {
+          "name": "desktop-rules.jpg",
+          "sha256": "ef5270b0515acf82005b2e9944aa6b933266a7d8e255e85e97cda608abfe968d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-watch-3.jpg",
+          "sha256": "e146d4471024656e6d08f649d1944debac57502267428ca0ed7fd2f80789731d",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 23,
+          "checked": 23,
+          "min": 44
+        },
+        {
+          "name": "desktop-treasure.jpg",
+          "sha256": "0764d5d264dedda6a7e0f153e8a541ab635874b427db3440063cdab50fe227ca",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-reload-active.jpg",
+          "sha256": "9ffdd3b68915f482ef1f58391028e0f01f0dfa8329c636949a924f99fff4efeb",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 19,
+          "checked": 19,
+          "min": 44
+        },
+        {
+          "name": "desktop-rightmost.jpg",
+          "sha256": "7d26dafb1259a9ad6fcb9796322c63b04021138322b578066bf1210367706849",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-watch-4.jpg",
+          "sha256": "62e3b68e81380b21f5dfbad60b404ceb85541f9098180859833f56467bf39287",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 22,
+          "checked": 22,
+          "min": 44
+        },
+        {
+          "name": "desktop-replay.jpg",
+          "sha256": "9dc98d8566591594008c3c8fba3ab69f11b28a81ca44010f50a87d84d8852b2b",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-watch-5.jpg",
+          "sha256": "a0e3ae449d6332c8c922a821ac4b66df7b9d70267c2a1a444ba2d68d62c9647f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 22,
+          "checked": 22,
+          "min": 44
+        },
+        {
+          "name": "desktop-victory.jpg",
+          "sha256": "e6f3e0870cb8141827d18106a314e2c261ebb2259675fd3aa7729b56e4c39b89",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "desktop-tale.jpg",
+          "sha256": "332d2ad77d7532013cf3270ea40c1495442ee117d778ebc858bd02791573392f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 6,
+          "checked": 6,
+          "min": 44
+        },
+        {
+          "name": "desktop-choice.jpg",
+          "sha256": "f9f81b38dbd995f0f6a159e54848d2fa3e0bf72b77e9df5fb0eac45132f5d96a",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 6,
+          "checked": 6,
+          "min": 44
+        },
+        {
+          "name": "desktop-reload-ending.jpg",
+          "sha256": "bc9c4aaf8dfb6b81e0611fbebc98ca6df9307c24ee96c38a33b8ec962a5d69e0",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "desktop-book.jpg",
+          "sha256": "0dc4c0ee23405b73c9aeac271f14202b1fa159d963c319b33b49e5bb0bda4d01",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 2,
+          "checked": 2,
+          "min": 44,
+          "hidden": 1
+        },
+        {
+          "name": "desktop-night.jpg",
+          "sha256": "c39da44f56654fca7401d136e051213eda1ec760dcb56bdcfa3f7f6a65756dda",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 5,
+          "checked": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 136,
+      "lane": "desktop",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "a03426cff57f3fdbc951ad696880ab3171a2662a3cf02fe47f155c507d3a1980",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "eco",
+          "effective": "eco",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DqUfcPCy.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "lesson-playback",
+          "ms": 2762,
+          "beats": [
+            {
+              "t": 137,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 379,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 674,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 984,
+              "name": "relic-0",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1335,
+              "name": "relic-1",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1597,
+              "name": "total-0",
+              "seq": 5,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              137,
+              183
+            ],
+            [
+              380,
+              258
+            ],
+            [
+              703,
+              291
+            ],
+            [
+              1013,
+              334
+            ],
+            [
+              1337,
+              388
+            ],
+            [
+              1612,
+              258
+            ],
+            [
+              1612,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "lesson",
+          "before": 1216,
+          "after": 1824,
+          "gilded": 2128,
+          "improved": 608,
+          "seats": [
+            "ink",
+            "bell"
+          ]
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "unstarted",
+          "before": "a307f8ed7846a76bad53e452174ecddf986d222a5da823e756e097046c11bedf",
+          "after": "a307f8ed7846a76bad53e452174ecddf986d222a5da823e756e097046c11bedf",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [
+            "wendao:market-lesson:v1"
+          ],
+          "book": null,
+          "bookAfter": null,
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 1,
+          "old": [
+            "bell",
+            "ink"
+          ],
+          "next": [
+            "ink",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "underway",
+          "before": "a307f8ed7846a76bad53e452174ecddf986d222a5da823e756e097046c11bedf",
+          "after": "a307f8ed7846a76bad53e452174ecddf986d222a5da823e756e097046c11bedf",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [],
+          "book": "97daf0439163b817258295fb5c75ab3573f9a6999ff6e3f46d6a23ee9494930d",
+          "bookAfter": "97daf0439163b817258295fb5c75ab3573f9a6999ff6e3f46d6a23ee9494930d",
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "strike",
+          "watch": 1,
+          "ids": "jade-3 bronze-4 charm-1 porcelain-4 jade-4",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 11804,
+          "value": 11804,
+          "destination": "box",
+          "revision": 3,
+          "ms": 3518,
+          "beats": [
+            {
+              "t": 88,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 336,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 623,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 901,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1169,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1428,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1693,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1976,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2288,
+              "name": "total-0",
+              "seq": 8,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              93,
+              183
+            ],
+            [
+              336,
+              258
+            ],
+            [
+              623,
+              291
+            ],
+            [
+              901,
+              334
+            ],
+            [
+              1169,
+              388
+            ],
+            [
+              1429,
+              441
+            ],
+            [
+              1730,
+              528
+            ],
+            [
+              2012,
+              592
+            ],
+            [
+              2323,
+              258
+            ],
+            [
+              2323,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 1,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "stall",
+          "watch": 1,
+          "gild": "并蒂璧",
+          "relic": "oath",
+          "silver": "4 两"
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 2,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            194.96875,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 2,
+          "old": [
+            "ink",
+            "bell",
+            "oath"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 2,
+          "ids": "bronze-1 odd-2 odd-5 jade-1 porcelain-1",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 17402,
+          "value": 17402,
+          "destination": "play",
+          "revision": 9,
+          "ms": 3714,
+          "beats": [
+            {
+              "t": 93,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 408,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 695,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 984,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1254,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1576,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1879,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 2217,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2473,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2740,
+              "name": "total-0",
+              "seq": 9,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              97,
+              183
+            ],
+            [
+              408,
+              258
+            ],
+            [
+              695,
+              291
+            ],
+            [
+              985,
+              334
+            ],
+            [
+              1281,
+              388
+            ],
+            [
+              1577,
+              441
+            ],
+            [
+              1880,
+              528
+            ],
+            [
+              2228,
+              592
+            ],
+            [
+              2477,
+              657
+            ],
+            [
+              2741,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "strike",
+          "watch": 2,
+          "ids": "charm-4 porcelain-3 bronze-4 odd-7 porcelain-8",
+          "fast": "false",
+          "pattern": "浑水摸鱼",
+          "expected": 9120,
+          "value": 26522,
+          "destination": "box",
+          "revision": 10,
+          "ms": 3822,
+          "beats": [
+            {
+              "t": 118,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 17402
+            },
+            {
+              "t": 362,
+              "name": "good-0",
+              "seq": 1,
+              "points": 17402
+            },
+            {
+              "t": 668,
+              "name": "good-1",
+              "seq": 2,
+              "points": 17402
+            },
+            {
+              "t": 986,
+              "name": "good-2",
+              "seq": 3,
+              "points": 17402
+            },
+            {
+              "t": 1274,
+              "name": "good-3",
+              "seq": 4,
+              "points": 17402
+            },
+            {
+              "t": 1538,
+              "name": "good-4",
+              "seq": 5,
+              "points": 17402
+            },
+            {
+              "t": 1791,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 17402
+            },
+            {
+              "t": 2044,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 17402
+            },
+            {
+              "t": 2334,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 17402
+            },
+            {
+              "t": 2652,
+              "name": "total-0",
+              "seq": 9,
+              "points": 17402
+            }
+          ],
+          "tones": [
+            [
+              119,
+              183
+            ],
+            [
+              363,
+              258
+            ],
+            [
+              707,
+              291
+            ],
+            [
+              1006,
+              334
+            ],
+            [
+              1275,
+              388
+            ],
+            [
+              1538,
+              441
+            ],
+            [
+              1792,
+              528
+            ],
+            [
+              2088,
+              592
+            ],
+            [
+              2390,
+              657
+            ],
+            [
+              2664,
+              258
+            ],
+            [
+              2664,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 2,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "stall",
+          "watch": 2,
+          "relic": "ring",
+          "silver": "4 两"
+        },
+        {
+          "id": "drag",
+          "from": 2,
+          "to": 3,
+          "start": [
+            194.96875,
+            215.8203125
+          ],
+          "end": [
+            266.0859375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 3,
+          "old": [
+            "ink",
+            "oath",
+            "bell",
+            "ring"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "ring",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 3,
+          "ids": "porcelain-5 porcelain-2 jade-4 porcelain-6",
+          "fast": "true",
+          "pattern": "同窑三绝",
+          "expected": 18096,
+          "value": 18096,
+          "destination": "play",
+          "revision": 16,
+          "ms": 2643,
+          "beats": [
+            {
+              "t": 68,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 223,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 397,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 540,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 680,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 814,
+              "name": "relic-0",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 949,
+              "name": "relic-1",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1083,
+              "name": "relic-2",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 1250,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 1365,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 1635,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 1780,
+              "name": "relic-3",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 1986,
+              "name": "total-0",
+              "seq": 12,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              70,
+              183
+            ],
+            [
+              252,
+              258
+            ],
+            [
+              397,
+              291
+            ],
+            [
+              540,
+              334
+            ],
+            [
+              680,
+              388
+            ],
+            [
+              815,
+              441
+            ],
+            [
+              949,
+              528
+            ],
+            [
+              1133,
+              592
+            ],
+            [
+              1251,
+              657
+            ],
+            [
+              1525,
+              786
+            ],
+            [
+              1676,
+              883
+            ],
+            [
+              1860,
+              1044
+            ],
+            [
+              2034,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "strike",
+          "watch": 3,
+          "ids": "porcelain-7 bronze-5 jade-7 jade-1",
+          "fast": "true",
+          "pattern": "三才清供",
+          "expected": 18240,
+          "value": 36336,
+          "destination": "box",
+          "revision": 17,
+          "ms": 2588,
+          "beats": [
+            {
+              "t": 95,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 18096
+            },
+            {
+              "t": 257,
+              "name": "good-0",
+              "seq": 1,
+              "points": 18096
+            },
+            {
+              "t": 404,
+              "name": "good-1",
+              "seq": 2,
+              "points": 18096
+            },
+            {
+              "t": 546,
+              "name": "good-2",
+              "seq": 3,
+              "points": 18096
+            },
+            {
+              "t": 681,
+              "name": "good-3",
+              "seq": 4,
+              "points": 18096
+            },
+            {
+              "t": 832,
+              "name": "relic-0",
+              "seq": 5,
+              "points": 18096
+            },
+            {
+              "t": 1001,
+              "name": "relic-1",
+              "seq": 6,
+              "points": 18096
+            },
+            {
+              "t": 1129,
+              "name": "relic-2",
+              "seq": 7,
+              "points": 18096
+            },
+            {
+              "t": 1282,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 18096
+            },
+            {
+              "t": 1397,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 18096
+            },
+            {
+              "t": 1520,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 18096
+            },
+            {
+              "t": 1625,
+              "name": "relic-3",
+              "seq": 11,
+              "points": 18096
+            },
+            {
+              "t": 1749,
+              "name": "total-0",
+              "seq": 12,
+              "points": 18096
+            }
+          ],
+          "tones": [
+            [
+              96,
+              183
+            ],
+            [
+              256,
+              258
+            ],
+            [
+              405,
+              291
+            ],
+            [
+              546,
+              334
+            ],
+            [
+              681,
+              388
+            ],
+            [
+              833,
+              441
+            ],
+            [
+              1002,
+              528
+            ],
+            [
+              1129,
+              592
+            ],
+            [
+              1283,
+              657
+            ],
+            [
+              1408,
+              786
+            ],
+            [
+              1521,
+              883
+            ],
+            [
+              1625,
+              1044
+            ],
+            [
+              1749,
+              258
+            ],
+            [
+              1749,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 3,
+          "risk": true,
+          "caption": "宝气冲霄\n\n匣中见真奇珍。入银8两，添息0两。　灵石 16 · 商印 1 · 天机铜权",
+          "stones": 766,
+          "curios": [
+            "merchant_weights"
+          ]
+        },
+        {
+          "id": "stall",
+          "watch": 3,
+          "gild": "双鱼佩",
+          "relic": "last",
+          "silver": "5 两"
+        },
+        {
+          "id": "reload",
+          "kind": "active",
+          "phase": "play",
+          "before": "ed62a22c306fe65e4fc832ff1000e78dbf96f5843f5d8d7dbf3f260967524f81",
+          "after": "ed62a22c306fe65e4fc832ff1000e78dbf96f5843f5d8d7dbf3f260967524f81",
+          "stones": 766
+        },
+        {
+          "id": "drag",
+          "from": 3,
+          "to": 4,
+          "start": [
+            266.0859375,
+            215.8203125
+          ],
+          "end": [
+            337.2109375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 4,
+          "old": [
+            "ink",
+            "oath",
+            "ring",
+            "bell",
+            "last"
+          ],
+          "next": [
+            "ink",
+            "oath",
+            "ring",
+            "last",
+            "bell"
+          ],
+          "method": "drag"
+        },
+        {
+          "id": "strike",
+          "watch": 4,
+          "ids": "bronze-6 jade-4 jade-2 odd-3 jade-1",
+          "fast": "false",
+          "pattern": "同窑三绝",
+          "expected": 70670,
+          "value": 70670,
+          "destination": "box",
+          "revision": 23,
+          "ms": 4986,
+          "beats": [
+            {
+              "t": 79,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 334,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 621,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 899,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1204,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1500,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1792,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 2038,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2285,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2510,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 2726,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 2945,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 3143,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 0
+            },
+            {
+              "t": 3404,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 0
+            },
+            {
+              "t": 3726,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 0
+            },
+            {
+              "t": 3934,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 0
+            },
+            {
+              "t": 4132,
+              "name": "total-0",
+              "seq": 16,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              93,
+              183
+            ],
+            [
+              335,
+              258
+            ],
+            [
+              622,
+              291
+            ],
+            [
+              900,
+              334
+            ],
+            [
+              1205,
+              388
+            ],
+            [
+              1501,
+              441
+            ],
+            [
+              1794,
+              528
+            ],
+            [
+              2053,
+              592
+            ],
+            [
+              2287,
+              657
+            ],
+            [
+              2511,
+              786
+            ],
+            [
+              2740,
+              883
+            ],
+            [
+              2947,
+              1044
+            ],
+            [
+              3144,
+              1174
+            ],
+            [
+              3547,
+              1314
+            ],
+            [
+              3728,
+              1572
+            ],
+            [
+              3935,
+              1755
+            ],
+            [
+              4144,
+              258
+            ],
+            [
+              4144,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 4,
+          "risk": false,
+          "caption": "鬼市暗摊\n\n见好就收。入银8两，添息1两。　灵石 16 · 商印 1 · 天机铜权",
+          "stones": 766,
+          "curios": [
+            "merchant_weights"
+          ]
+        },
+        {
+          "id": "stall",
+          "watch": 4,
+          "silver": "14 两"
+        },
+        {
+          "id": "strike",
+          "watch": 5,
+          "ids": "jade-3 charm-7 bronze-5 porcelain-5 odd-3",
+          "fast": "false",
+          "pattern": "五德镇堂",
+          "expected": 59155,
+          "value": 59155,
+          "destination": "play",
+          "revision": 26,
+          "ms": 5743,
+          "beats": [
+            {
+              "t": 67,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 315,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 601,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 879,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1159,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1421,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1825,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 2067,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2302,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 0
+            },
+            {
+              "t": 2526,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 0
+            },
+            {
+              "t": 2742,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 0
+            },
+            {
+              "t": 2970,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 0
+            },
+            {
+              "t": 3166,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 0
+            },
+            {
+              "t": 3355,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 0
+            },
+            {
+              "t": 3534,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 0
+            },
+            {
+              "t": 3743,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 0
+            },
+            {
+              "t": 4199,
+              "name": "rule-0",
+              "seq": 16,
+              "points": 0
+            },
+            {
+              "t": 4553,
+              "name": "total-0",
+              "seq": 17,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              67,
+              183
+            ],
+            [
+              315,
+              258
+            ],
+            [
+              602,
+              291
+            ],
+            [
+              879,
+              334
+            ],
+            [
+              1160,
+              388
+            ],
+            [
+              1445,
+              441
+            ],
+            [
+              1825,
+              528
+            ],
+            [
+              2068,
+              592
+            ],
+            [
+              2302,
+              657
+            ],
+            [
+              2527,
+              786
+            ],
+            [
+              2764,
+              883
+            ],
+            [
+              2970,
+              1044
+            ],
+            [
+              3167,
+              1174
+            ],
+            [
+              3355,
+              1314
+            ],
+            [
+              3535,
+              1572
+            ],
+            [
+              3787,
+              1755
+            ],
+            [
+              4197,
+              2089
+            ],
+            [
+              4554,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "strike",
+          "watch": 5,
+          "ids": "jade-8 charm-4 bronze-8 porcelain-6 odd-7",
+          "fast": "false",
+          "pattern": "五德镇堂",
+          "expected": 45472,
+          "value": 104627,
+          "destination": "won",
+          "revision": 27,
+          "ms": 5496,
+          "beats": [
+            {
+              "t": 84,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 59155
+            },
+            {
+              "t": 337,
+              "name": "good-0",
+              "seq": 1,
+              "points": 59155
+            },
+            {
+              "t": 624,
+              "name": "good-1",
+              "seq": 2,
+              "points": 59155
+            },
+            {
+              "t": 902,
+              "name": "good-2",
+              "seq": 3,
+              "points": 59155
+            },
+            {
+              "t": 1170,
+              "name": "good-3",
+              "seq": 4,
+              "points": 59155
+            },
+            {
+              "t": 1429,
+              "name": "good-4",
+              "seq": 5,
+              "points": 59155
+            },
+            {
+              "t": 1691,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 59155
+            },
+            {
+              "t": 1954,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 59155
+            },
+            {
+              "t": 2193,
+              "name": "relic-2",
+              "seq": 8,
+              "points": 59155
+            },
+            {
+              "t": 2421,
+              "name": "relic-2",
+              "seq": 9,
+              "points": 59155
+            },
+            {
+              "t": 2703,
+              "name": "relic-2",
+              "seq": 10,
+              "points": 59155
+            },
+            {
+              "t": 2912,
+              "name": "relic-2",
+              "seq": 11,
+              "points": 59155
+            },
+            {
+              "t": 3126,
+              "name": "relic-2",
+              "seq": 12,
+              "points": 59155
+            },
+            {
+              "t": 3313,
+              "name": "relic-3",
+              "seq": 13,
+              "points": 59155
+            },
+            {
+              "t": 3509,
+              "name": "relic-4",
+              "seq": 14,
+              "points": 59155
+            },
+            {
+              "t": 3715,
+              "name": "relic-4",
+              "seq": 15,
+              "points": 59155
+            },
+            {
+              "t": 3912,
+              "name": "rule-0",
+              "seq": 16,
+              "points": 59155
+            },
+            {
+              "t": 4279,
+              "name": "total-0",
+              "seq": 17,
+              "points": 59155
+            }
+          ],
+          "tones": [
+            [
+              92,
+              183
+            ],
+            [
+              337,
+              258
+            ],
+            [
+              624,
+              291
+            ],
+            [
+              902,
+              334
+            ],
+            [
+              1170,
+              388
+            ],
+            [
+              1440,
+              441
+            ],
+            [
+              1710,
+              528
+            ],
+            [
+              1957,
+              592
+            ],
+            [
+              2194,
+              657
+            ],
+            [
+              2441,
+              786
+            ],
+            [
+              2703,
+              883
+            ],
+            [
+              2929,
+              1044
+            ],
+            [
+              3126,
+              1174
+            ],
+            [
+              3330,
+              1314
+            ],
+            [
+              3509,
+              1572
+            ],
+            [
+              3716,
+              1755
+            ],
+            [
+              3923,
+              2089
+            ],
+            [
+              4279,
+              258
+            ],
+            [
+              4279,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "first-win",
+          "wallet": 790,
+          "curios": [
+            "merchant_weights"
+          ],
+          "wins": 1,
+          "best": 70670,
+          "marks": 3,
+          "school": "连环复判",
+          "reward": {
+            "stones": 40,
+            "marks": 3,
+            "curios": [
+              "merchant_weights"
+            ],
+            "capped": false,
+            "uncertain": false
+          },
+          "paid": {
+            "9": {
+              "wins": 1,
+              "box": true
+            }
+          }
+        },
+        {
+          "id": "tale",
+          "skip": true,
+          "lines": 2,
+          "choices": {
+            "1": "sign"
+          }
+        },
+        {
+          "id": "reload",
+          "kind": "ending",
+          "phase": "won",
+          "before": "f6a915061c9ef19d540d071736bc565973d626d4b5be522eda5f1105cd1c6186",
+          "after": "f6a915061c9ef19d540d071736bc565973d626d4b5be522eda5f1105cd1c6186",
+          "stones": 790
+        },
+        {
+          "id": "old-tabs",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entrance.jpg",
+          "sha256": "40994dc24236aaac2c4bf17cec377cb589fd701a4dc9e28729e5baa27f6d5da6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 5,
+          "checked": 5,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-pair.jpg",
+          "sha256": "ae2814a8d05493ab60f9724fbc6814a084f3c2c7a3bb9996074f0b4aef11a9c2",
+          "halo": {
+            "step": 1,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 2
+          },
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-hammer.jpg",
+          "sha256": "f5935dc500a93d59deb09b76bf1547c89cdcf4f787308e000911cb953cfad1ea",
+          "halo": {
+            "step": 2,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 1
+          },
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-order.jpg",
+          "sha256": "fd6cc63ced0d8e84afa3d0308130cb0dc84205a7f85e8efa5365828335dffb04",
+          "halo": {
+            "step": 3,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 2
+          },
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-drag.jpg",
+          "sha256": "99e1d9c65dc16efc889b15c4e836b9770d8b098552ec1104831351837966a041",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44,
+          "held": 1
+        },
+        {
+          "name": "phone-lesson-gain.jpg",
+          "sha256": "c5e6d0ecf3b2f5e88826db2db7689326a5e60cc4701a386eac645a1996a9fa9f",
+          "halo": {
+            "step": 3,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 2
+          },
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson-gold.jpg",
+          "sha256": "f783d7eba3e4adbc822b0aa3ab5a579d73a079fdfe996b1bacee29ea4dcb691e",
+          "halo": {
+            "step": 4,
+            "gaps": [
+              5,
+              5,
+              5,
+              5
+            ],
+            "count": 1
+          },
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-hall.jpg",
+          "sha256": "e4cc8d39031d0c16a9c51b16856408e5c11d16f2e0bd368a7987125beaa1aac2",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 7,
+          "checked": 7,
+          "min": 44
+        },
+        {
+          "name": "phone-watch-1.jpg",
+          "sha256": "04e29a015aecde93cc15ee8d5137e6e740391bf48aebb9c45f7a2890e5f3f7a2",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 19,
+          "checked": 19,
+          "min": 44
+        },
+        {
+          "name": "phone-rising.jpg",
+          "sha256": "ae91cdfab53976fa752841410769f9841691952631d6b8ab08722b043f1ef082",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-chime.jpg",
+          "sha256": "ee7a2b4859dbc5f242ec4ceba2d3c7a77f572a8620ad48e25bc2111bb1cebb0a",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-burst.jpg",
+          "sha256": "c137c584f361779926b452af1a52ce4e19a810c72e52bda2c7b93bf13f1fd308",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-box.jpg",
+          "sha256": "594f027880530a1517ff9a61192bb0de484e4703a1bebf5eb9e88f1383c58722",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-curse.jpg",
+          "sha256": "99befb2e045bb595f93c8e02e03ca4131bb745842411f152e673e93a05b0a331",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-forge.jpg",
+          "sha256": "0d5ca96289e09c97db8569ae2c31790a53f81e8e827e68a61a5c62f72ff3fefb",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-sign.jpg",
+          "sha256": "816fda24503a070e9a096d182b14ca91026134ea991367affa4030362389c8a9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 14,
+          "checked": 14,
+          "min": 44
+        },
+        {
+          "name": "phone-rules.jpg",
+          "sha256": "c22aaa9736a2d21f842d62167e2e8188d09414f243185ca02fc1c7b1e7d18461",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-watch-3.jpg",
+          "sha256": "ac2437291335d58c76ddd8da3a6ff02171d03f1a7bd0414c99a2c02d85b73ef3",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 23,
+          "checked": 23,
+          "min": 44
+        },
+        {
+          "name": "phone-treasure.jpg",
+          "sha256": "57210ced86ec7e6536ef4cd3c0e1a9aad7497122b07f8f49ea88634d32679a65",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 11,
+          "checked": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-reload-active.jpg",
+          "sha256": "37d9d63566b9108dc15a5321fa640b519feafc04c3c1266903c653350cb097f9",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 19,
+          "checked": 19,
+          "min": 44
+        },
+        {
+          "name": "phone-rightmost.jpg",
+          "sha256": "5436ad5ab4e2f4c613ffd19ca357c6124624a21fd17b8820acf6b582d07b14b0",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-watch-4.jpg",
+          "sha256": "5a00d4531ef545985edae1a9a89b71dd595e2db77215dd7a6b9273ce17ffadf7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 22,
+          "checked": 22,
+          "min": 44
+        },
+        {
+          "name": "phone-replay.jpg",
+          "sha256": "4e8cc76aa00c3b4c93b789efb8d34a1c3e368875cf3b6ebd69db661119408da4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-watch-5.jpg",
+          "sha256": "8ee69e621e4c6ffb115ac72054997f241ab6d3e3dc6323dac97f7ceb330ee3be",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 22,
+          "checked": 22,
+          "min": 44
+        },
+        {
+          "name": "phone-victory.jpg",
+          "sha256": "e4720367cc43d9da1f7b9e1cf31054bb1f18802f0ce549bea203afb55be2b4b3",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-tale.jpg",
+          "sha256": "cd465221e88e972b12668b9e48a313f7dfd27fd766d81e59832e318f52ba17a7",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 6,
+          "checked": 6,
+          "min": 44
+        },
+        {
+          "name": "phone-choice.jpg",
+          "sha256": "de59f7c91ae347fc06a6a8510c1e08a4c11e069b5a85f207e7cbac4bcb80fcea",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 6,
+          "checked": 6,
+          "min": 44
+        },
+        {
+          "name": "phone-reload-ending.jpg",
+          "sha256": "f171d85e1f41f7021656ee45e30730ad2b4142e4eb1918a6603bd76227de7089",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 3,
+          "checked": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-book.jpg",
+          "sha256": "90eec48434b54dab2f4fdb7725ce34f4ffc3703d4b943abfb1343e03d783e0e4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 2,
+          "checked": 2,
+          "min": 44,
+          "hidden": 1
+        },
+        {
+          "name": "phone-night.jpg",
+          "sha256": "2d12cc434759fcf31d3df94b1e1a07050a48d36afd4d87826f9b8054fd9ccce6",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 5,
+          "checked": 5,
+          "min": 44
+        }
+      ],
+      "gestures": 118,
+      "lane": "phone",
+      "completed": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "6a7a599958b9ca1432819a36cc817f9ff8456998b1016f11192e08bf82147457",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "still",
+          "effective": "still",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DqUfcPCy.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "unstarted",
+          "before": "2be45af70b09671394f9680ffefaab3f35de6fc20d70de4db49da349c92477e6",
+          "after": "2be45af70b09671394f9680ffefaab3f35de6fc20d70de4db49da349c92477e6",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [
+            "wendao:market-lesson:v1"
+          ],
+          "book": null,
+          "bookAfter": null,
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 1,
+          "old": [
+            "bell",
+            "ink"
+          ],
+          "next": [
+            "ink",
+            "bell"
+          ],
+          "method": "key"
+        },
+        {
+          "id": "strike",
+          "watch": 1,
+          "ids": "jade-3 bronze-4 charm-1 porcelain-4 jade-4",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 11804,
+          "value": 11804,
+          "destination": "box",
+          "revision": 3,
+          "ms": 3327,
+          "beats": [
+            {
+              "t": 42,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 293,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 580,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 898,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1172,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1434,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1685,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1931,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2204,
+              "name": "total-0",
+              "seq": 8,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              48,
+              183
+            ],
+            [
+              294,
+              258
+            ],
+            [
+              581,
+              291
+            ],
+            [
+              904,
+              334
+            ],
+            [
+              1173,
+              388
+            ],
+            [
+              1435,
+              441
+            ],
+            [
+              1686,
+              528
+            ],
+            [
+              1935,
+              592
+            ],
+            [
+              2239,
+              258
+            ],
+            [
+              2239,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 1,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "swap-all",
+          "before": [
+            "porcelain-3",
+            "porcelain-1",
+            "bronze-1",
+            "odd-2",
+            "odd-5",
+            "porcelain-2",
+            "porcelain-6",
+            "charm-4"
+          ],
+          "after": [
+            "bronze-4",
+            "jade-2",
+            "odd-7",
+            "porcelain-8",
+            "bronze-5",
+            "jade-5",
+            "odd-8",
+            "jade-7"
+          ]
+        },
+        {
+          "id": "mid-beat-reload",
+          "watch": 2,
+          "before": 6,
+          "revision": 7,
+          "amount": 3564,
+          "after": 7
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-still.jpg",
+          "sha256": "4d3dbf87f531beb12c9853d50184a017e3e3e20d571110fb1894779683263c95",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "desktop-resume-still.jpg",
+          "sha256": "e0a3d43272556526476796c06ca75a787771ec483fa8f16989c7580ea5c4c081",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "hits": 15,
+          "checked": 15,
+          "min": 44
+        }
+      ],
+      "gestures": 31,
+      "lane": "still",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "fed5b2ee01620a86b92fd108396ff6c7423b5b822e416785b8327feab1fb4ef9",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "rich",
+          "effective": "still",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DqUfcPCy.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "zero-pollution",
+          "voyage": "unstarted",
+          "before": "73e42311813b9eb0e2619062461bf39a320066f2de057ddb5e8980781da24bff",
+          "after": "73e42311813b9eb0e2619062461bf39a320066f2de057ddb5e8980781da24bff",
+          "rights": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "rightsAfter": "e23c9d17f997004b90bf5535288671cf8ee77f4877a0db6235d4075836c0cadb",
+          "writes": [
+            "wendao:market-lesson:v1"
+          ],
+          "book": null,
+          "bookAfter": null,
+          "stones": [
+            750,
+            750
+          ]
+        },
+        {
+          "id": "seats",
+          "watch": 1,
+          "old": [
+            "bell",
+            "ink"
+          ],
+          "next": [
+            "ink",
+            "bell"
+          ],
+          "method": "adjust"
+        },
+        {
+          "id": "strike",
+          "watch": 1,
+          "ids": "jade-3 bronze-4 charm-1 porcelain-4 jade-4",
+          "fast": "false",
+          "pattern": "四象同朝",
+          "expected": 11804,
+          "value": 11804,
+          "destination": "box",
+          "revision": 3,
+          "ms": 3331,
+          "beats": [
+            {
+              "t": 66,
+              "name": "pattern-0",
+              "seq": 0,
+              "points": 0
+            },
+            {
+              "t": 316,
+              "name": "good-0",
+              "seq": 1,
+              "points": 0
+            },
+            {
+              "t": 603,
+              "name": "good-1",
+              "seq": 2,
+              "points": 0
+            },
+            {
+              "t": 881,
+              "name": "good-2",
+              "seq": 3,
+              "points": 0
+            },
+            {
+              "t": 1150,
+              "name": "good-3",
+              "seq": 4,
+              "points": 0
+            },
+            {
+              "t": 1421,
+              "name": "good-4",
+              "seq": 5,
+              "points": 0
+            },
+            {
+              "t": 1737,
+              "name": "relic-0",
+              "seq": 6,
+              "points": 0
+            },
+            {
+              "t": 1995,
+              "name": "relic-1",
+              "seq": 7,
+              "points": 0
+            },
+            {
+              "t": 2277,
+              "name": "total-0",
+              "seq": 8,
+              "points": 0
+            }
+          ],
+          "tones": [
+            [
+              72,
+              183
+            ],
+            [
+              317,
+              258
+            ],
+            [
+              603,
+              291
+            ],
+            [
+              881,
+              334
+            ],
+            [
+              1151,
+              388
+            ],
+            [
+              1487,
+              441
+            ],
+            [
+              1754,
+              528
+            ],
+            [
+              2007,
+              592
+            ],
+            [
+              2292,
+              258
+            ],
+            [
+              2293,
+              183
+            ]
+          ],
+          "animations": []
+        },
+        {
+          "id": "box",
+          "watch": 1,
+          "risk": true,
+          "caption": "煞印缠身\n\n凶匣染煞，下更添一条暗规。入银8两，添息0两。",
+          "stones": 750,
+          "curios": []
+        },
+        {
+          "id": "swap-all",
+          "before": [
+            "porcelain-3",
+            "porcelain-1",
+            "bronze-1",
+            "odd-2",
+            "odd-5",
+            "porcelain-2",
+            "porcelain-6",
+            "charm-4"
+          ],
+          "after": [
+            "bronze-4",
+            "jade-2",
+            "odd-7",
+            "porcelain-8",
+            "bronze-5",
+            "jade-5",
+            "odd-8",
+            "jade-7"
+          ]
+        },
+        {
+          "id": "mid-beat-reload",
+          "watch": 2,
+          "before": 6,
+          "revision": 7,
+          "amount": 3564,
+          "after": 7
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-reduced.jpg",
+          "sha256": "4615258082083fa7d4a4e36451f001e2df53a5bcd2f5c49349bfe70fbc1999f4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "hits": 1,
+          "checked": 1,
+          "min": 44
+        },
+        {
+          "name": "phone-resume-reduced.jpg",
+          "sha256": "4703980147318d4a986a2f45ecaf91439d3e40453c470869fbf4009dddfc4006",
+          "size": [
+            390,
+            844
+          ],
+          "power": "still",
+          "hits": 15,
+          "checked": 15,
+          "min": 44
+        }
+      ],
+      "gestures": 32,
+      "lane": "reduced",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 317,
+    "captures": 64,
+    "hits": 462,
+    "checked": 462,
+    "min": 44,
+    "issues": []
+  },
+  "completed": true
+}

@@ -1,0 +1,161 @@
+{
+  "pinnedBase": "9692e1b06349638bcf8d95cd82da10eddfe29faf",
+  "node": "v24.24.0",
+  "base": {
+    "htmlSha256": "9d2b59ad68490b42b373dc111bb037e81aeea95d4d8b8d108909f8d1ef0c14dd",
+    "distManifestSha256": "5fa88d1733e07c124d42801e008ea651931772d832ba1c02f1dc22e1fe8dd33a",
+    "distFiles": 229,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350477
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2555,
+      "files": [
+        {
+          "file": "assets/index-Bvs6mp-R.js",
+          "raw": 2191,
+          "gzip": 1234
+        },
+        {
+          "file": "assets/mount-B778i0KE.js",
+          "raw": 142448,
+          "gzip": 49687
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerMarket": [
+      "src/styles/scene-market.css?transform-only",
+      "src/styles/scene-market.css?url"
+    ],
+    "lazyMarket": [
+      "assets/MarketPanel-BxDi-Zgk.js",
+      "assets/NightMarket-DRc2yGXr.js",
+      "assets/marketStage-B_73xGhH.js",
+      "assets/Gathering-Cf5r7ZpI.js",
+      "assets/SeekingMarket-B0hiTeio.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "candidate": {
+    "htmlSha256": "d7898724bdfc7b2e06bcdc23bc20f4e28d8e2f5e4a823e50b9480dc20c4b3635",
+    "distManifestSha256": "8fd5917191cb67693cc16da3058a71e3cc73e2fe4be6a7573bd8ae137610ccc1",
+    "distFiles": 238,
+    "initial": {
+      "js": {
+        "raw": 983273,
+        "gzip": 350475
+      },
+      "css": {
+        "raw": 110163,
+        "gzip": 30572
+      },
+      "html": 6087,
+      "htmlGzip": 2553,
+      "files": [
+        {
+          "file": "assets/index-0-CBYCv8.js",
+          "raw": 2191,
+          "gzip": 1235
+        },
+        {
+          "file": "assets/mount-BXdaNMLO.css",
+          "raw": 110163,
+          "gzip": 30572
+        },
+        {
+          "file": "assets/mount-DH55pRrP.js",
+          "raw": 142448,
+          "gzip": 49684
+        },
+        {
+          "file": "assets/preload-helper-ckwbz45p.js",
+          "raw": 1142,
+          "gzip": 663
+        },
+        {
+          "file": "assets/react-vendor-DaB11fZ4.js",
+          "raw": 226556,
+          "gzip": 70424
+        },
+        {
+          "file": "assets/world-data-CIrEjJFx.js",
+          "raw": 234545,
+          "gzip": 87108
+        },
+        {
+          "file": "assets/world-rules-DODV3e8p.js",
+          "raw": 376391,
+          "gzip": 141361
+        }
+      ]
+    },
+    "eagerMarket": [
+      "src/styles/scene-market.css?transform-only",
+      "src/styles/scene-market.css?url"
+    ],
+    "lazyMarket": [
+      "assets/MarketPanel-CZ4kMhxR.js",
+      "assets/AppraisalStage-BVAPF1yt.js",
+      "assets/NightMarket-DN3RUQzR.js",
+      "assets/marketStage-D8M7X7Wc.js",
+      "assets/Gathering-BRfMbvbW.js",
+      "assets/SeekingMarket-CFdK57-4.js",
+      "assets/MarketTale-CIk7hIZy.js"
+    ],
+    "touchedEager": [],
+    "largestJs": {
+      "file": "assets/world-rules-DODV3e8p.js",
+      "raw": 376391
+    },
+    "over500k": [],
+    "warnings": []
+  },
+  "delta": {
+    "jsRaw": 0,
+    "cssRaw": 0,
+    "jsGzip": -2,
+    "cssGzip": 0,
+    "htmlRaw": 0,
+    "htmlGzip": -2,
+    "totalGzip": -4
+  },
+  "newEagerMarket": [],
+  "passed": true
+}

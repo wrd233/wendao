@@ -8,6 +8,7 @@ import { SceneFrame, useSceneUi } from '../layout/SceneUi';
 import { CommonMarket } from './market/CommonMarket';
 import './market/marketHall.css';
 
+const AppraisalStage = lazy(() => import('./market/AppraisalStage'));
 const NightMarket = lazy(() => import('./market/NightMarket'));
 const Gathering = lazy(() => import('./market/Gathering'));
 const SeekingMarket = lazy(() => import('./market/SeekingMarket'));
@@ -48,6 +49,7 @@ function Purse() {
 
 export function MarketPanel() {
   const { guide, sheet } = useSceneUi();
+  const [appraising, setAppraising] = useState(false);
   const [mode, setMode] = useState<MarketMode>('common');
   useInkScene(mode === 'night' ? 'market' : mode === 'gathering' ? 'mist' : null);
   const free = useWorldStore(s => s.bazaar.freeRerolls > 0);
@@ -55,10 +57,12 @@ export function MarketPanel() {
 
   // A quest may navigate directly to a sheet while another part of the market is open.
   useEffect(() => {
+    if (guide?.anchor.startsWith('market-')) setAppraising(false);
     if (guide?.anchor === 'market-gacha') setMode('seeking');
     else if (guide?.anchor.startsWith('market-')) setMode('common');
   }, [guide]);
   useEffect(() => {
+    if (sheet?.startsWith('market:')) setAppraising(false);
     if (sheet?.startsWith('market:slot:') || sheet === 'market:reserve') setMode('common');
     if (sheet?.startsWith('market:up:') || sheet === 'market:exchange') setMode('seeking');
   }, [sheet]);
@@ -77,6 +81,7 @@ export function MarketPanel() {
   return (
     <SceneFrame variant="market" title="万宝仙坊" status={<Purse />}>
       <div className="market-hall" data-stop={mode}>
+        <div className="hall-crossing">
         <div className="hall-stops" role="tablist" aria-label="仙坊切换">
           {STOPS.map(({ id, name, icon: Icon }, index) => (
             <button key={id} role="tab" type="button" id={`market-stop-${id}`} data-market-tab={id}
@@ -89,6 +94,13 @@ export function MarketPanel() {
             </button>
           ))}
         </div>
+        <button type="button" className="hall-ferry" aria-haspopup="dialog" onClick={() => setAppraising(true)}>
+          <span aria-hidden>渡</span>掌眼乘局
+        </button>
+        </div>
+        {appraising && <Suspense fallback={<p className="hall-boarding" role="status">青灯引渡…</p>}>
+          <AppraisalStage close={() => setAppraising(false)} />
+        </Suspense>}
         <div className="hall-body" role="tabpanel" id="market-content" aria-labelledby={`market-stop-${mode}`}>
           <Suspense fallback={<p className="scene-empty" role="status">掌灯迎客…</p>}>
             {mode === 'common' && <CommonMarket />}

@@ -1,0 +1,136 @@
+{
+  "chromium": "143.0.7499.0",
+  "node": "v24.24.0",
+  "fixture": "synthetic V21, two tabs, isolated bridge",
+  "seeds": [
+    0,
+    2654435769,
+    1013904242
+  ],
+  "cases": [
+    {
+      "guard": "Web Locks",
+      "path": "read",
+      "initial": {
+        "locks": true,
+        "prizes": [],
+        "stones": 100,
+        "wins": 0,
+        "marks": 0
+      },
+      "chest": {
+        "accepted": 1,
+        "stale": 1
+      },
+      "after": {
+        "locks": true,
+        "phase": "shop",
+        "prizes": [
+          "merchant_weights"
+        ],
+        "stones": 116,
+        "wins": 0,
+        "marks": 1
+      },
+      "victory": {
+        "accepted": 1,
+        "stale": 1
+      },
+      "last": {
+        "locks": true,
+        "phase": "won",
+        "prizes": [
+          "merchant_weights"
+        ],
+        "stones": 140,
+        "wins": 1,
+        "marks": 5
+      },
+      "acts": [
+        {
+          "act": 1,
+          "beats": 11,
+          "choice": "sign",
+          "replayChanged": false,
+          "fingerprint": "c209f573608728959ae539195b5a53963de1be72af0f3c2cae0c9eb36c8d62e9"
+        },
+        {
+          "act": 2,
+          "beats": 10,
+          "choice": "wait",
+          "replayChanged": false,
+          "fingerprint": "b7037dd57ca21534cd4f85ba907dd1e3f29cad1442025fb2aa640a6123319312"
+        },
+        {
+          "act": 3,
+          "beats": 11,
+          "choice": "coin",
+          "replayChanged": false,
+          "fingerprint": "0727d6d4d2be1232bf8a806431b12b46ec30e83c32c4e525a148ff363d9d043b"
+        }
+      ]
+    },
+    {
+      "guard": "IndexedDB",
+      "path": "skip",
+      "initial": {
+        "locks": false,
+        "prizes": [],
+        "stones": 100,
+        "wins": 0,
+        "marks": 0
+      },
+      "chest": {
+        "accepted": 1,
+        "stale": 1
+      },
+      "after": {
+        "locks": false,
+        "phase": "shop",
+        "prizes": [
+          "merchant_weights"
+        ],
+        "stones": 116,
+        "wins": 0,
+        "marks": 1
+      },
+      "victory": {
+        "accepted": 1,
+        "stale": 1
+      },
+      "last": {
+        "locks": false,
+        "phase": "won",
+        "prizes": [
+          "merchant_weights"
+        ],
+        "stones": 140,
+        "wins": 1,
+        "marks": 5
+      },
+      "acts": [
+        {
+          "act": 1,
+          "beats": 11,
+          "choice": "sign",
+          "replayChanged": false,
+          "fingerprint": "c209f573608728959ae539195b5a53963de1be72af0f3c2cae0c9eb36c8d62e9"
+        },
+        {
+          "act": 2,
+          "beats": 10,
+          "choice": "wait",
+          "replayChanged": false,
+          "fingerprint": "b7037dd57ca21534cd4f85ba907dd1e3f29cad1442025fb2aa640a6123319312"
+        },
+        {
+          "act": 3,
+          "beats": 11,
+          "choice": "coin",
+          "replayChanged": false,
+          "fingerprint": "0727d6d4d2be1232bf8a806431b12b46ec30e83c32c4e525a148ff363d9d043b"
+        }
+      ]
+    }
+  ]
+}

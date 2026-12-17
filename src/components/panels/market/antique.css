@@ -1,0 +1,187 @@
+/* The set, lit by a pair of green lamps. No scene-wide blur, canvas or
+   perpetual paint loop; only objects involved in a gesture move. */
+.aq-scene {
+  pointer-events: none; position: absolute; inset: 0; overflow: hidden;
+  background: #071619 url('./antiqueRiver.webp') center / cover;
+  z-index: -1;
+}
+.aq-scene::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(#08212111, #061317a1 32%, #020e15e8 87%);
+}
+.aq-river {
+  position: absolute; inset: 0 0 auto; height: 35%;
+  background: linear-gradient(180deg,#04151bd4, #07121759 21%, #06292d0f 55%, #0613179c 95%),
+    url('./antiqueRiver.webp') center / 100% 100%;
+  mask-image: linear-gradient(black 73%, transparent);
+}
+.aq-board {
+  position: absolute; top: 22%; bottom: 1.6%; inset-inline: max(1.6%, 50% - 40rem);
+  background: radial-gradient(ellipse at 50% 0, #daa34d12, transparent 60%),
+    linear-gradient(#060c100a, #080d1099),
+    url('./antiqueTable.webp') center / 100% 100%;
+  transform-origin: bottom;
+  transform: perspective(1200px) rotateX(9deg) scaleY(1.09);
+  border-radius: .85rem;
+  box-shadow: 0 0 1px 1px #cb925848, 0 3px 0 #4c3728, 0 12px 0 #181311, 0 16px 30px #02090c;
+}
+.ad-stage[data-phase=hall] .aq-board {
+  top: 44%; transform: perspective(1000px) rotateX(16deg) scaleY(1.13);
+}
+/* Let titles land on water, not the carved bevel. */
+.ad-stage[data-phase=hall] .aq-river { height: 67%; }
+.ad-stage[data-phase=shop] .aq-board { top: 26.8%; }
+.ad-stage[data-phase=shop] .aq-river { height: 40%; }
+.ad-stage[data-phase=shop] .aq-river::after,
+.ad-stage[data-phase=hall] .aq-river::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 50% 44%, #0517168c 2%, transparent 57%);
+}
+.aq-object {
+  display: block; width: 100%; height: 100%; pointer-events: none; overflow: hidden;
+  filter: drop-shadow(0 5px 3px #030403ad);
+}
+/* Gold-wire sockets echo the empty circular seats. The diamonds count the
+   grade even with no color, and the light only travels on an actual chime. */
+.aq-halo, .aq-jewels { display: none; color: var(--metal, #dfbc7a); }
+:is(.ad-seal,.ad-offers,.ad-inspect,.ad-index) :is(.aq-halo,.aq-jewels) { display: block; }
+:is(.ad-seal,.ad-offers,.ad-inspect,.ad-index) :is(.aq-halo,.aq-jewels) + svg {
+  transform: scale(.83); transform-origin: center;
+}
+.ad-stage[data-power=rich] [data-lit=true] .aq-glint {
+  animation: aq-trace var(--aq-speed) ease-out;
+}
+@keyframes aq-trace {
+  from { stroke-dashoffset: 64; }
+  to { stroke-dashoffset: 14; }
+}
+.aq-object[data-finish="点翠贴金"] { filter: drop-shadow(0 0 4px #ffc44898); }
+.aq-object[data-finish="血契异珍"] { filter: drop-shadow(0 0 6px #ff321fa8); }
+.aq-object[data-finish="裂纹赝品"] { filter: saturate(.72) drop-shadow(0 2px 2px #130710); }
+.aq-object[data-finish="包浆古韵"] { filter: sepia(.23) drop-shadow(0 0 5px #e0a65a55); }
+.ad-stage :is(.ad-lot,.ad-relic)[data-lit=true] .aq-object {
+  filter: brightness(1.25) drop-shadow(0 0 8px #ffcb6f);
+}
+.ad-stage[data-power=rich] .ad-lot[data-lit=true] .aq-object {
+  animation: aq-rise var(--aq-speed) cubic-bezier(.35,.05,.34,1) both;
+}
+.ad-stage[data-power=rich] .ad-relic[data-lit=true] .aq-object {
+  animation: aq-rattle var(--aq-speed) ease-out both;
+}
+/* Eco forbids keyframes. Keep the gesture legible with a single small
+   transition on the existing seat, no particles or continuous motion. */
+.ad-stage[data-power=eco] :is(.ad-seal,.ad-object) {
+  transition: transform .1s ease-out;
+}
+.ad-stage[data-power=eco] [data-lit=true] :is(.ad-seal,.ad-object) {
+  transform: translateY(-3px) scale(1.05);
+}
+.ad-stage { --aq-speed: .245s; }
+.ad-stage[data-fast=true] { --aq-speed: .133s; }
+
+.aq-rise {
+  display: grid; justify-items: center; position: absolute; bottom: 88%; left: 50%; z-index: 9;
+  transform: translateX(-50%); padding: .1em .5em; min-width: 3em; max-width: 112%;
+  pointer-events: none; white-space: nowrap;
+  background: radial-gradient(ellipse at center,#041e17 38%, #061610bf 63%,transparent 75%);
+  font: 700 clamp(1rem,2vw,1.65rem)/1.12 Georgia,var(--ad-serif);
+  color: #c1ffe4; text-shadow: 0 2px 3px black, 0 0 3px #02100e, 0 0 9px #57eebb;
+}
+.aq-rise[data-times=true] { color: #fff0a4; text-shadow: 0 2px 2px black, 0 0 4px #581d08, 0 0 9px #ef6723; }
+.aq-rise[data-power=rich] { animation: aq-chop var(--aq-speed) ease-out both; }
+.aq-rise[data-times=true][data-power=rich] span:last-child { animation: aq-times var(--aq-speed) ease-out both; }
+@keyframes aq-rise { 0% { transform: scale(.95); } 37% { transform: translateY(-10%) scale(1.13); } 85% { transform: translateY(2%) scale(.99); } }
+@keyframes aq-rattle {
+  0% { transform: scale(.96) rotate(-4deg); }
+  28% { transform: translateY(-4%) scale(1.15) rotate(7deg); }
+  57% { transform: scale(1.08) rotate(-5deg); }
+  78% { transform: rotate(3deg); }
+}
+@keyframes aq-chop {
+  0% { transform: translate(-50%,40%) scale(.87); }
+  32% { transform: translate(-50%,10%) scale(1.05); }
+  100% { transform: translate(-50%,-5%) scale(1); }
+}
+@keyframes aq-times {
+  20% { transform: scale(1.28) rotate(-5deg); }
+  50% { transform: scale(1.17) rotate(4deg); }
+  80% { transform: scale(1.1) rotate(-1deg); }
+}
+
+/* The cinnabar under-stroke runs ahead of the gold, leaving a visible
+   brush tail even on a single large jump. */
+.aq-gauge {
+  position: relative; height: 8px; margin-block: 5px 4px;
+  background: #071515bb; border-block: 1px solid #dcbe7287;
+  box-shadow: 0 1px 7px #010b0d;
+}
+.aq-wake, .aq-flash {
+  position: absolute; inset: 0; transform-origin: left; pointer-events: none;
+}
+.aq-wake { background: #c56742; transition: transform .16s cubic-bezier(.12,.49,.29,1); }
+.aq-flash {
+  background: linear-gradient(90deg,#508c7b,#a2e7be 73%,#ffffd2);
+  box-shadow: 0 0 9px #7aeaca8c; transition: transform .34s cubic-bezier(.15,.5,.27,1) .046s;
+}
+.aq-mark {
+  position: absolute; top: -3px; right: -6px; rotate: 45deg; width: 12px; height: 12px;
+  background: #6e2c1b; border: 1px solid #ffda89; outline: 1px solid #fae39e6b; outline-offset: 2px;
+}
+.aq-gauge[data-burst=true] .aq-flash {
+  background: linear-gradient(90deg,#cb4615,#ffb322 55%,#fffcd3);
+  box-shadow: 0 0 14px #ffa52c;
+}
+.aq-gauge[data-burst=true] .aq-mark { background: #ffea96; box-shadow: 0 0 6px 2px #f89024, 0 0 18px 6px #f04b09; }
+.aq-burst {
+  position: absolute; right: 0; top: 50%; pointer-events: none; z-index: 4;
+}
+.aq-burst::before {
+  content: ''; position: absolute; inset: -32px; border-radius: 50%;
+  border: 3px solid #fada92; box-shadow: inset 0 0 14px #e24909, 0 0 12px #ff7917;
+  outline: 1px solid #ffc672; outline-offset: 6px;
+  animation: aq-wave .46s ease-out .11s both;
+}
+.aq-burst::after {
+  content: ''; position: absolute; inset: -18px -75px; mix-blend-mode: screen;
+  background: radial-gradient(ellipse, #fffedb, #f0bb4b96 25%, transparent 69%);
+  animation: aq-wave .34s ease-out .105s both;
+}
+.aq-burst i {
+  position: absolute; top: 0; left: 0; width: 3px; height: 17px; border-radius: 90% 5%;
+  background: #fff5ac; box-shadow: 0 0 6px #ff9809;
+  animation: aq-spark .5s ease-out .105s both;
+}
+.aq-burst i:nth-child(2n) { height: 20px; background: #ff5722; animation-duration: .38s; }
+.aq-burst i:nth-child(3n) { height: 8px; animation-delay: .17s; }
+.ad-stage[data-fast=true] .aq-burst i, .ad-stage[data-fast=true] .aq-burst::before,
+.ad-stage[data-fast=true] .aq-burst::after {
+  animation-duration: .29s; animation-delay: .09s;
+}
+.ad-stage[data-fast=true] .aq-flash { transition-duration: .19s; }
+.ad-stage[data-fast=true] .aq-wake { transition-duration: .09s; }
+.ad-stage:not([data-power=rich]) .aq-burst { display: none; }
+.ad-stage[data-power=still] :is(.aq-wake,.aq-flash) { transition: none; }
+@keyframes aq-wave { from { transform: scale(.1); opacity: 0; } 20% { opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes aq-spark {
+  0% { transform: translateY(-7px) scale(0); opacity: 0; }
+  25% { opacity: 1; transform: translateY(-45px); }
+  100% { transform: translateY(-82px) scale(.25); opacity: 0; }
+}
+@media (max-width: 760px) {
+  .aq-river { height: 23%; }
+  .aq-board { top: 15.5%; bottom: 1.2%; inset-inline: .5%; transform: none; }
+  .ad-stage[data-phase=hall] .aq-river {
+    height: 44%; background-size: 100% 100%, cover; background-position: center, 30% center;
+  }
+  .ad-stage[data-phase=hall] .aq-board { top: 35%; transform: none; }
+  .ad-stage[data-phase=shop] .aq-river { height: 33%; }
+  .aq-rise { font-size: 1rem; min-width: 3.2em; padding-inline: .15em; }
+  .aq-gauge { height: 7px; }
+  .aq-burst { scale: .57; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-stage :is(.aq-rise, .aq-rise span, .aq-object, .aq-flash, .aq-wake) {
+    animation: none !important; transition: none !important;
+  }
+  .aq-burst { display: none; }
+}
