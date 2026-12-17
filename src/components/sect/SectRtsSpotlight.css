@@ -37,11 +37,11 @@ dialog.sr-lesson {
   padding: 4px clamp(14px,4vw,60px);
 }
 .sr-lesson-head > b { font: 600 clamp(16px,2vw,24px) var(--font-display,serif); letter-spacing: .16em; color: var(--ink-gilt); }
-.sr-lesson-balance { background: linear-gradient(90deg,#07191cc2,#07191c60,#07191cc2); padding: 6px 12px 10px; border-radius: 8px; }
+.sr-lesson-balance { padding: 6px 12px 10px; text-shadow: 0 1px 2px #011015; }
 .sr-lesson-balance > div:first-child { display: flex; justify-content: space-between; color: var(--ink-jade); font-size: 14px; }
 .sr-lesson-balance span:last-child { color: #ffae95; }
 .sr-lesson-balance em { font: 500 14px/1.5 var(--font-display,serif); color: #e9dcc3; letter-spacing: .18em; }
-.sr-lesson-tug { position: relative; height: 7px; border-radius: 4px; margin-top: 5px; background: #bc5747; overflow: hidden; }
+.sr-lesson-tug { position: relative; height: 6px; clip-path: polygon(0% 48%, 6% 0%, 89% 0%,100% 52%,95% 100%, 12% 100%); margin-top: 5px; background: #bc5747; overflow: hidden; }
 .sr-lesson-tug i { position: absolute; inset: 0 auto 0 0; height: 100%; background: linear-gradient(90deg,#42796e,#90e4bc); border-right: 2px solid #f7edbb; transition: width .16s ease-out; }
 .sr-lesson-tug i:first-child { background: #fde8ba; border: 0; transition: width .54s ease-out; }
 .sr-lesson-exit {
@@ -49,13 +49,24 @@ dialog.sr-lesson {
   z-index: 4;
   justify-self: end;
   padding: 0 13px;
-  border: 1px solid #e2cc9466;
-  background: #091b20ba;
+  border: none;
+  background: linear-gradient(90deg, transparent, #11272cac 20% 80%, transparent);
   color: #ead8b8;
-  border-radius: 8px;
+  text-decoration: underline;
+  text-decoration-color: #dbbe7877;
+  text-underline-offset: 5px;
   font-size: 14px;
 }
 .sr-lesson-field { position: relative; min-height: 0; }
+/* Soften the ends of the parchment; keep real button bounds unscaled under
+   the gold mask even during the lotus' inner bloom. */
+.sr-lesson-field::after {
+  content: ''; pointer-events: none;
+  position: absolute; inset: 0;
+  background: linear-gradient(#06161b, transparent 9%, transparent 88%, #061519);
+}
+/* Only wash the scenery, never the ivory numbers on an upper pass. */
+.sr-lesson-field canvas[data-tutorial-board], .sr-lesson-field .sect-lotus { z-index: 1; }
 .sr-lesson-field canvas, .sr-lesson-light { position: absolute; inset: 0; width: 100%; height: 100%; }
 .sr-lesson-field canvas { touch-action: none; outline: none; }
 .sr-lesson-field canvas[role=button] { cursor: crosshair; }
@@ -78,30 +89,32 @@ dialog.sr-lesson {
   display: grid;
   gap: 7px;
   padding: 17px 21px;
-  border: 1px solid #e9c98aac;
-  border-radius: 11px;
   background:
-    radial-gradient(ellipse at 98% 0%, #6da89512, transparent 70%),
-    linear-gradient(128deg,#142d32,#0c1b20);
-  box-shadow: inset 0 0 0 4px #0b1c20, inset 0 0 0 5px #d8b16b26, 0 9px 30px #0005;
+    linear-gradient(90deg,transparent,#e4bf77 20%,#dfb87091 80%,transparent) center top / 100% 1px no-repeat,
+    radial-gradient(ellipse 64% 100% at 50% 0%, #214343b8, transparent);
+  text-shadow: 0 2px 4px #041211;
 }
 .sr-lesson-tip > div { display: flex; align-items: center; gap: 12px; }
-.sr-lesson-tip span { font: 600 13px/1.5 var(--font-display,serif); color: #ffe9c9; background: #803e30; padding: 2px 8px; border: 1px solid #e8b47c73; border-radius: 3px; white-space: nowrap; }
+.sr-lesson-tip > div span { font: 600 13px/1.5 var(--font-display,serif); color: #ffe9c9; background: #803e30; padding: 2px 8px; border: 1px solid #e8b47c73; border-radius: 3px; white-space: nowrap; }
 .sr-lesson-tip strong { color: var(--ink-gilt); font: 600 21px/1.5 var(--font-display,serif); letter-spacing: .08em; }
-.sr-lesson-tip p { margin: 0; color: #e5e9de; font-size: 16px; line-height: 1.65; text-wrap: balance; min-height: 2lh; }
+.sr-lesson-tip p { margin: 0; color: #e5e9de; font-size: 16px; line-height: 1.65; min-height: 2lh; }
+.sr-lesson-tip p span { display: inline-block; max-width: 100%; }
 .sr-lesson-command { position: relative; z-index: 3; display: grid; align-items: center; text-align: center; min-height: 50px; }
 .sr-lesson-command button {
   display: block;
   width: 100%;
   height: 50px;
-  background: linear-gradient(125deg,#e4be78,#fee6af 45%,#d7aa61);
+  background:
+    linear-gradient(0deg,#6b4414a3, transparent 11% 89%, #fff0c1bf),
+    linear-gradient(102deg,#bd8543,#ffdfa1 45%,#d7aa61);
   color: #282316;
   letter-spacing: .14em;
   font: 700 18px var(--font-display,serif);
-  border: 1px solid #f2d6a7;
-  border-radius: 7px;
-  box-shadow: inset 0 0 0 3px #dfbb78, inset 0 0 0 4px #7c541868, 0 4px 18px #ce913120;
+  border: 0;
+  clip-path: polygon(1% 20%,8% 3%,86% 1%,99% 11%,96% 23%,100% 50%,98% 85%,89% 99%,13% 97%,0 89%,3% 68%,0 45%);
+  box-shadow: inset 0 4px 6px #fff5cf40;
 }
+.sr-lesson-command button:focus-visible { box-shadow: inset 0 0 0 4px #fff3c4, inset 0 0 0 6px #785725; }
 .sr-lesson-command button:active { transform: translateY(1px); }
 .sr-lesson-command button[data-lesson-anchor=skill] { background: radial-gradient(#ffecac,#d6a760); }
 .sr-lesson-status { color: var(--ink-jade); font: 600 15px/1.6 var(--font-display,serif); letter-spacing: .05em; }
@@ -113,14 +126,10 @@ dialog.sr-lesson {
   gap: 24px;
   color: var(--ink-jade);
   padding: 12px 18px;
-  border-radius: 7px;
-  background: #132b29;
+  background: linear-gradient(90deg,transparent,#173533 12% 88%,transparent);
   font-size: 16px;
 }
 .sr-lesson-reward b { color: var(--ink-gilt); font: 600 18px var(--font-display,serif); }
-@media (min-width: 752px) {
-  .sr-lesson-tip p { min-height: 1lh; }
-}
 @media (max-width: 680px) {
   .sr-lesson-head { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 0 16px; }
   .sr-lesson-head > b { font-size: 20px; }
@@ -144,6 +153,22 @@ dialog.sr-lesson {
 }
 @media (max-width: 340px) {
   .sr-lesson-reward, .sr-lesson-reward b { font-size: 13px; }
+}
+/* A wide but shallow phone has room at the side, not under the valley. Keep
+   the top of the middle peak free for the moving dispatch count. */
+@media (min-width: 650px) and (max-height: 460px) {
+  dialog.sr-lesson { grid-template-columns: minmax(0,1fr) clamp(228px,32vw,290px); grid-template-rows: auto minmax(0,1fr); }
+  .sr-lesson-head { grid-column: 1 / -1; }
+  .sr-lesson-field::after { background: linear-gradient(90deg, transparent 88%, #061519), linear-gradient(#06161b, transparent 8%, transparent 92%, #061519); }
+  .sr-lesson-foot { width: 100%; grid-template-columns: minmax(0,1fr); align-content: center; padding: 0 12px; background: linear-gradient(90deg, #061519, transparent 80%); }
+  .sr-lesson-command { justify-items: center; }
+  .sr-lesson-command button { width: min(100%,180px); }
+  .sr-lesson-reward { gap: 3px 12px; padding: 6px; font-size: 13px; flex-wrap: wrap; justify-content: center; }
+  .sr-lesson-reward b { width: 100%; text-align: center; font-size: 14px; }
+  .sr-lesson-tip { padding: 12px 4px; }
+  .sr-lesson-tip > div { gap: 7px; }
+  .sr-lesson-tip span { letter-spacing: 0; }
+  .sr-lesson-tip p { min-height: 3lh; }
 }
 :root[data-ink-power=eco] .sr-lesson :is(.sr-lesson-beam,.sr-lesson-route) { animation: none; }
 :root[data-ink-power=still] .sr-lesson :is(.sr-lesson-beam,.sr-lesson-route,.sr-lesson-tug i) { animation: none; transition: none; }

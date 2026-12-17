@@ -2,6 +2,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useMemo,
   useReducer,
   useRef,
   useState,
@@ -9,7 +10,7 @@ import {
   type PointerEvent,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowLeft, ChevronUp, Flame, Maximize2, Minimize2, Pause, RotateCcw, Settings2, X } from 'lucide-react';
+import { Maximize2, Minimize2, Pause, RotateCcw, X } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { useInkScene } from '../../audio/useInkScene';
 import { useWorldStore as useGameStore } from '../../store/worldStore';
@@ -37,7 +38,6 @@ import {
   RTS_HOLY_BUILDINGS,
   RTS_MAP_IDS,
   RTS_NODE_LABELS,
-  RTS_REFORGE_KINDS,
   RTS_ROOTS,
   RTS_SECT_SEALS,
   RTS_SKILLS,
@@ -58,19 +58,12 @@ import {
 } from '../../data/sectRts';
 import {
   armyPosition,
-  ascendHolyBuilding,
-  canBuild,
   castCommanderSkill,
   castSectSeal,
-  conversionCost,
   createSectRts,
   dispatchTroops,
-  forgeCount,
-  holyBuildingFor,
-  holyCost,
   moraleTier,
   nodeCapacity,
-  reforgeNode,
   sectRtsOutcome,
   sectSealReady,
   setRally,
@@ -78,8 +71,6 @@ import {
   skillCooldown,
   skillReady,
   skillTarget,
-  upgradeCost,
-  upgradeNode,
   useSovereignCommand,
   validSkillTarget,
   type RtsBattle,
@@ -98,9 +89,7 @@ import {
   magneticDispatchTarget,
   magneticSkillTarget,
   mapViewport,
-  nodeVisualScale,
   stageToViewport,
-  sweptNode,
   tacticalFocusCamera,
   validSectSealTarget,
   viewportToStage,
@@ -120,11 +109,9 @@ import {
   DOCTRINE_DETAIL,
   DRILL_PRESENTATION,
   buildBattleReview,
-  daoTierBadge,
   describeMapMutators,
   describeRelicEffect,
   describeSupplyEffect,
-  rivalOpeningQuote,
   rivalShortName,
   sideUnlockedAuthorities,
   SectRtsFrames,
@@ -132,6 +119,9 @@ import {
 import { getPowerMode, mountPower, paintDpr, subscribePower } from '../../utils/powerProfile';
 import { SectRtsStageClock, type SectRtsSpeed } from './sectRtsStageClock';
 import { clearOrderPoint, FORMATIONS, orderPreview } from './sectRtsOrders';
+import { dioramaBoard, marchPoint } from './sectRtsDiorama';
+import { choosePetal, lotusPetals, radialPositions, releaseSweep, sweepSources } from './sectLotusOrders';
+import { SectLotus } from './SectLotus';
 import './sectRtsSandbox.css';
 import './sectRtsStage.css';
 import SectRtsTutorial from './SectRtsTutorial';
@@ -145,7 +135,6 @@ const SLOTS = ['minor', 'major'] as const;
 const OWNER_NAMES = { player: '我方', enemy: '赤霄', rival: '幽冥', neutral: '中立' };
 const ownerName = (battle: RtsBattle, owner: keyof typeof OWNER_NAMES) =>
   owner === 'player' || owner === 'neutral' ? OWNER_NAMES[owner] : battle.sides[owner].sectName ?? OWNER_NAMES[owner];
-const REFORGE_LABELS = { camp: '转营', tower: '转塔', forge: '转炉' };
 const NODE_RULES: Record<RtsNodeKind, string> = {
   camp: '持续产兵，可升阶提速与扩容',
   tower: '不产兵，自动剑气狙杀路过敌军',
@@ -205,68 +194,25 @@ interface BarkState {
   text: string;
 }
 
-function FactionSeal({
-  battle,
-  side,
-  compact,
-  ffa,
-  onInspect,
-}: {
-  battle: RtsBattle;
-  side: RtsSide;
-  compact: boolean;
-  ffa: boolean;
-  onInspect: () => void;
+function FactionSeal({ battle, side, onInspect }: {
+  battle: RtsBattle; side: RtsSide; onInspect: () => void;
 }) {
-  const info = battle.sides[side];
-  const { root, morale } = info;
+  const { root, morale } = battle.sides[side];
   const tier = moraleTier(morale);
-  const forges = forgeCount(battle, side);
-  const forgeText = Number.isInteger(forges) ? String(forges) : forges.toFixed(1);
-  const shortSect = side === 'player' ? '' : rivalShortName(info.sectId, info.sectName ?? OWNER_NAMES[side]);
-  const tierText = compact ? `宗${info.daoTier}` : daoTierBadge(info.daoTier);
-  const showForges = battle.features.allowReforge && (!compact || (!ffa && forges > 0));
-
+  const label = ownerName(battle, side);
   return (
     <button
-      type="button"
-      className="rts-lamps rts-seal-btn"
-      data-side={side}
-      data-compact={compact}
-      onClick={onInspect}
-      title="轻点查看敌我军情底牌"
-      aria-label={`${ownerName(battle, side)}，${rtsRootName(root)}，宗道${info.daoTier}阶，战意 ${tier}/5${battle.features.allowReforge ? `，炼剑炉 ${forgeText} 座` : ''}，点选查看军情`}
+      type="button" className="rts-seal-btn" data-side={side} data-tier={tier}
+      onClick={onInspect} title={label + ' · 查看军情'}
+      aria-label={`${label}，${rtsRootName(root)}，战意 ${tier}/5，点选查看军情`}
     >
       <span className="rts-root-glyph" aria-hidden="true">{rtsRootName(root)[0]}</span>
-      <span className="rts-faction-meta">
-        <span className="rts-faction-tag">
-          {shortSect && <b className="rts-sect-short">{shortSect}</b>}
-          <em className="rts-dao-pill">{tierText}</em>
-        </span>
-        {compact ? (
-          <span className="rts-morale-badge" aria-hidden="true">
-            <b>✦{tier}</b>
-            <i style={{ '--charge': `${morale % 100}%` } as CSSProperties} />
-          </span>
-        ) : (
-          <span className="rts-hearts" aria-hidden="true">
-            {Array.from({ length: 5 }, (_, index) => (
-              <i
-                key={index}
-                className="rts-heart"
-                data-lit={index < tier}
-                style={{ '--charge': `${Math.max(0, Math.min(100, morale - index * 100))}%` } as CSSProperties}
-              />
-            ))}
-          </span>
-        )}
+      <span className="rts-hearts" aria-hidden="true">
+        {Array.from({ length: 5 }, (_, i) => (
+          <i key={i} className="rts-heart" data-lit={i < tier}
+            style={{ '--charge': `${Math.max(0, Math.min(100, morale - i * 100))}%` } as CSSProperties} />
+        ))}
       </span>
-      {showForges && (
-        <span className="rts-forges" data-lit={forges > 0}>
-          <Flame size={11} />
-          {forgeText}
-        </span>
-      )}
     </button>
   );
 }
@@ -406,64 +352,7 @@ function playNewCues(battle: RtsBattle, played: WeakSet<object>, muted: boolean)
   }
 }
 
-export function radialPositions(board: BoardSize, node: RtsNode, nodes: RtsNode[], count: number) {
-  const center = boardPoint(board, node);
-  const vScale = nodeVisualScale(board);
-  const compact = board.width <= 520;
-  const buttonRadius = compact ? 22 : 23;
-  const radius = compact ? 61 : Math.max(62, 66 * vScale);
-  const gap = count >= 4 ? (compact ? 0.78 : 0.84) : (compact ? 0.86 : 0.94);
-  const railWidth = compact ? 44 : Math.min(55, Math.max(44, board.width * 0.05)) + 2;
-  const railRight = board.portrait ? 6 : 5 + railWidth + (compact ? 6 : 8);
-  const railHalfH = 116 + buttonRadius;
-  const obstacles = nodes.map((other) => ({
-    ...boardPoint(board, other),
-    halfName: other.name.length * 5.2 * vScale + 5,
-  }));
-  let best: Point[] = [];
-  let bestScore = -Infinity;
-  for (const reach of [radius, radius + 8, radius + 16, radius + 24, radius + 34]) {
-    for (let i = 0; i < 32; i++) {
-      const angle = (i / 32 - 0.25) * Math.PI * 2;
-      const points = Array.from({ length: count }, (_, index) => {
-        const theta = angle + (index - (count - 1) / 2) * gap;
-        return { x: center.x + reach * Math.cos(theta), y: center.y + reach * Math.sin(theta) };
-      });
-      let hudClearance = Infinity;
-      let nodeClearance = Infinity;
-      let nameClearance = Infinity;
-      for (const { x, y } of points) {
-        const inLeftRailBand = Math.abs(y - board.height / 2) < railHalfH;
-        const leftLimit = (inLeftRailBand ? railRight : 6) + buttonRadius;
-        const rightLimit = board.width - 6 - buttonRadius;
-        const topLimit = (board.width < 850 ? 108 : 62) + buttonRadius;
-        const bottomLimit = board.height - (board.portrait ? 140 : 80) - buttonRadius;
-        hudClearance = Math.min(hudClearance, x - leftLimit, rightLimit - x, y - topLimit, bottomLimit - y);
-        for (const other of obstacles) {
-          const dx = Math.abs(x - other.x);
-          const dy = y - other.y;
-          const fromNameX = dx - other.halfName;
-          const fromNameY = Math.max(Math.min(18, 18 * vScale) - dy, dy - Math.max(50, 50 * vScale));
-          nameClearance = Math.min(
-            nameClearance,
-            Math.hypot(Math.max(0, fromNameX), Math.max(0, fromNameY)) + Math.min(0, Math.max(fromNameX, fromNameY)),
-          );
-          nodeClearance = Math.min(nodeClearance, Math.hypot(dx, dy) - 26 * vScale - buttonRadius);
-        }
-      }
-      const hudPenalty = hudClearance < 0 ? -2_000 + hudClearance * 20 : 0;
-      const namePenalty = nameClearance < buttonRadius + 2 ? -1_000 : 0;
-      const rightBias = center.x < board.width * 0.28 ? Math.cos(angle) * 6 : 0;
-      const score = Math.min(hudClearance, nodeClearance, nameClearance - buttonRadius) +
-        hudPenalty + namePenalty + rightBias - (reach - radius) * 0.35;
-      if (score > bestScore) {
-        best = points;
-        bestScore = score;
-      }
-    }
-  }
-  return best;
-}
+export { radialPositions };
 
 // A rapid drag followed by a touch sometimes has no synthesized click.
 // Commit once on a captured release inside the seal; preserve keyboard clicks.
@@ -505,12 +394,13 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     paused: false,
     rehearsing: false,
     preview: null as DragLine | null,
-    destination: null as { pointer: number; from: string; to: string } | null,
+    destination: null as { pointer: number; from: string; to: string; rally?: boolean } | null,
     muted: false,
     awaitingStart: true,
     rallyFrom: null as string | null,
     ratioPointer: null as number | null,
     selected: null as string | null,
+    converting: false,
     armed: null as AimSlot | null,
     press: null as Press | null,
     inspect: null as string | null,
@@ -534,11 +424,9 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     }
   }, [intelSide]);
   const [settled, setSettled] = useState<SectRtsRewards | false | null>(null);
-  const [tactics, setTactics] = useState(formal?.showTactics !== false);
   const [note, setNote] = useState<{ text: string } | null>(null);
   const clock = useRef(new SectRtsStageClock()).current;
   const frames = useRef<SectRtsFrames | null>(null);
-  const tutorialButton = useRef<HTMLButtonElement>(null);
   const covered = () => document.hidden || controls.rehearsing;
   const tell = (text: string) => setNote({ text });
   useEffect(() => {
@@ -569,7 +457,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const landscape = useRef<HTMLCanvasElement>(null);
   const size = useRef<BoardSize>({ width: 0, height: 0, scale: 1, camera: fitCamera() });
-  const nodes = Object.values(battle.nodes);
+  const nodes = useMemo(() => Object.values(battle.nodes), [battle]);
   const intelPaused = intelSide !== null;
   const locked = !!battle.result || intelPaused || controls.rehearsing;
   const result = battle.result;
@@ -619,7 +507,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
 
   useEffect(() => {
     if (controls.awaitingStart || !openingBarkVisible) return;
-    const timer = window.setTimeout(() => setOpeningBarkVisible(false), 3600);
+    const timer = window.setTimeout(() => setOpeningBarkVisible(false), 2000);
     return () => window.clearTimeout(timer);
   }, [controls.awaitingStart, openingBarkVisible]);
 
@@ -663,7 +551,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     return () => el.removeEventListener('wheel', onWheel);
   }, [controls, intelSide]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const board = stage.current!;
     const surface = canvas.current!;
     const ctx = surface.getContext('2d')!;
@@ -680,8 +568,8 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       const dpr = paintDpr();
       motion.reduced = getPowerMode() === 'still';
       motion.eco = getPowerMode() === 'eco';
-      const scale = Math.min(1.32, Math.max(0.72, Math.min(width / 640, height / 530)));
-      const nextBoard: BoardSize = { width, height, scale, camera: size.current.camera, portrait: width <= 520 && height >= Math.max(600, width * 1.5) };
+      const nextBoard = dioramaBoard(width, height, battleRef.current!.mapId);
+      nextBoard.camera = size.current.camera;
       if (!initializedCamera && width > 0) {
         nextBoard.camera = defaultCameraFor(battleRef.current!, nextBoard);
         initializedCamera = true;
@@ -711,6 +599,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       const dtReal = Math.max(0, Math.min((now - previous) / 1000, 0.08));
       if (active !== previousBattle) {
         previousBattle = active;
+        size.current.mapId = active.mapId;
         size.current.camera = defaultCameraFor(active, size.current);
         controls.cameraAnim = null;
         controls.inertia.vx = 0;
@@ -805,7 +694,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
         ctx,
         size.current,
         active,
-        controls.selected,
+        controls.selected ?? controls.inspect,
         controls.press?.moved ? controls.press :
           controls.selected && !controls.rallyFrom && !controls.armed ? controls.preview : null,
         controls.ratio,
@@ -837,6 +726,9 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     };
     document.addEventListener('visibilitychange', syncVisibility);
     loop.sync();
+    // Fill the two surfaces before the briefing disappears; module loading and
+    // terrain engraving must not consume a turn or expose a blank frame.
+    if (!isCovered()) animate(previous, true);
     return () => {
       document.removeEventListener('visibilitychange', syncVisibility);
       observer.disconnect();
@@ -870,7 +762,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     setNote(null);
     frames.current?.sync();
     refresh();
-    if (!open) tutorialButton.current?.focus({ preventScroll: true });
+    if (!open) settingsButton.current?.focus({ preventScroll: true });
   }
 
   function openIntel(side: RtsSide) {
@@ -926,6 +818,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     motion.sealWave = null;
     motion.sovereignWave = null;
     motion.formationWave = motion.avatarWave = null;
+    controls.converting = false;
     controls.preview = controls.destination = null;
     controls.paused = false;
     controls.awaitingStart = true;
@@ -936,12 +829,26 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   function startBattle() {
     if (!controls.awaitingStart) return;
     if (launch && !useGameStore.getState().commitSectRts(launch)) {
-      restart();
+      formal?.onExit();
       return;
     }
     controls.awaitingStart = false;
     clock.reset(performance.now(), controls.paused ? 0 : controls.speed);
   }
+
+  useEffect(() => {
+    if (!launch || battle.drill || !controls.awaitingStart) return;
+    // One launch object corresponds to one payment. React may remount effects.
+    // Await the first visible frame; no game time passes in a background tab.
+    function enter() {
+      if (document.hidden || !controls.awaitingStart) return;
+      startBattle();
+      refresh();
+    }
+    enter();
+    document.addEventListener('visibilitychange', enter);
+    return () => document.removeEventListener('visibilitychange', enter);
+  }, [launch]);
 
   function sendTroops(from: string, to: string) {
     if (!dispatchTroops(battle, from, to, controls.ratio)) return false;
@@ -1120,7 +1027,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       const target = magneticSkillTarget(battle, size.current, press);
       if (target) applySkill(press.slot, target.id, target.position);
     } else {
-      const dockTop = event.currentTarget.closest('.rts-dock')!.getBoundingClientRect().top;
+      const dockTop = event.currentTarget.getBoundingClientRect().top;
       if (event.clientY < dockTop && press.start.y - press.point.y > 48) applySkill(press.slot);
     }
     refresh();
@@ -1188,10 +1095,17 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     if (locked || covered()) return;
     controls.inspect = null;
     if (controls.rallyFrom) {
-      if (node.owner !== 'player') controls.inspect = node.id;
-      else if (node.id === controls.rallyFrom || setRally(battle, controls.rallyFrom, node.id)) {
+      const origin = controls.rallyFrom;
+      if (node.id === origin) {
         controls.selected = controls.rallyFrom = null;
-      }
+        setNote(null);
+      } else if (node.owner === 'player' && setRally(battle, origin, node.id)) {
+        controls.selected = controls.rallyFrom = null;
+        motion.ripples.set(node.id, performance.now());
+        if (canPlayBattleSound(controls.muted)) inkSynth.playChime(4);
+        tell('集结令已下 · ' + node.name);
+        startBattle();
+      } else tell('请选一处山路相通的我方前峰，不可回援成环。');
       refresh();
       return;
     }
@@ -1209,10 +1123,11 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       tell('此刻走不通，换一条山路。');
       return;
     }
+    controls.converting = false;
     controls.selected = node.owner === 'player' && from !== node.id ? node.id : null;
-    controls.preview = controls.selected ? orderPreview(battle, size.current, node, performance.now()) : null;
+    controls.preview = keyboard && controls.selected ? orderPreview(battle, size.current, node, performance.now()) : null;
     if (node.owner !== 'player') controls.inspect = node.id;
-    if (controls.selected || controls.inspect) {
+    if (controls.inspect || (controls.selected && (node.kind === 'shrine' || !lotusPetals(battle, node).length))) {
       const kind = node.holy ? RTS_HOLY_BUILDINGS[node.holy].name : node.name;
       tell(`${kind} · ${NODE_RULES[node.kind]}`);
     } else setNote(null);
@@ -1225,7 +1140,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   }
 
   function pointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || locked || covered() || controls.skillPress || (event.target as Element).closest('.rts-radial, .rts-edge-alert')) return;
+    if (event.button !== 0 || locked || covered() || controls.skillPress || (event.target as Element).closest('.sect-lotus, .rts-edge-alert')) return;
     const point = pointerPoint(event);
     setOpeningBarkVisible(false);
     controls.pointers.set(event.pointerId, point);
@@ -1234,11 +1149,15 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     // Two-finger pinch zoom takes precedence cleanly
     if (controls.pointers.size === 2) {
       controls.destination = null;
+      controls.selected = controls.inspect = controls.preview = controls.rallyFrom = null;
       controls.press = null;
+      setNote(null);
+      refresh();
       controls.pan = null;
       controls.cameraAnim = null;
       controls.inertia.vx = 0;
       controls.inertia.vy = 0;
+      controls.lastBlankTap.at = 0;
       const [a, b] = [...controls.pointers.values()];
       controls.pinch = {
         dist: Math.max(12, Math.hypot(b.x - a.x, b.y - a.y)),
@@ -1250,10 +1169,18 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     if (controls.pointers.size > 2 || controls.press) return;
 
     const node = hitNode(nodes, size.current, point);
+    // Only two consecutive blank taps are a double tap. Dismissing a lotus,
+    // inspecting a neutral peak or aiming a rally breaks the zoom gesture.
+    if (node || controls.selected || controls.rallyFrom || controls.armed || controls.inspect) {
+      controls.lastBlankTap.at = 0;
+    }
     if (controls.rallyFrom) {
-      if (node) chooseNode(node);
+      // Submit on release like a troop order. A cancelled touch or the first
+      // finger of a pinch must never accidentally change the supply line.
+      if (node) controls.destination = { pointer: event.pointerId, from: controls.rallyFrom, to: node.id, rally: true };
       else {
         controls.selected = controls.rallyFrom = controls.inspect = null;
+        setNote(null);
         refresh();
       }
       return;
@@ -1267,7 +1194,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       } else if (skillTarget(battle, controls.armed) === 'march') {
         const army = battle.armies.find((item) => {
           if (item.side !== 'player' || item.demon) return false;
-          const pos = boardPoint(size.current, armyPosition(item));
+          const pos = marchPoint(size.current, item);
           return Math.hypot(point.x - pos.x, point.y - pos.y) <= 24;
         });
         if (army) applySkill(controls.armed, army.id, armyPosition(army));
@@ -1304,7 +1231,9 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       chooseNode(node);
       return;
     }
-    controls.preview = null;
+    controls.preview = controls.selected = controls.inspect = null;
+    setNote(null);
+    refresh();
     // Blank space: begin pan gesture (also handles double-tap toggle on pointerUp)
     controls.cameraAnim = null;
     controls.inertia.vx = 0;
@@ -1330,11 +1259,11 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       setNote(null);
       motion.ripples.set(press.from, now);
     }
-    for (const node of nodes) {
-      if (node.owner === 'player' && !press.sources.has(node.id) && sweptNode(size.current, node, previous, point)) {
-        press.sources.add(node.id);
-        motion.ripples.set(node.id, now);
-      }
+    const linked = sweepSources(size.current, nodes, previous, point, press.sources);
+    for (const id of linked) {
+      press.sources.add(id);
+      motion.ripples.set(id, now);
+      if (canPlayBattleSound(controls.muted)) inkSynth.playChime(Math.min(5, press.sources.size - 1));
     }
     const target = magneticDispatchTarget(battle, size.current, press)?.id ?? null;
     if (target !== press.target) {
@@ -1345,7 +1274,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
         if (canPlayBattleSound(controls.muted)) inkSynth.playClash();
       }
     }
-    if (controls.selected || controls.inspect) {
+    if (linked.length || controls.selected || controls.inspect) {
       controls.selected = controls.inspect = null;
       refresh();
     }
@@ -1383,6 +1312,11 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
 
     const press = controls.press;
     if (press?.pointer === event.pointerId && !locked) {
+      // Preserve the path around a bend when the browser combines pointer samples.
+      const rect = event.currentTarget.getBoundingClientRect();
+      for (const sample of event.nativeEvent.getCoalescedEvents?.() ?? []) {
+        advancePress(press, { x: sample.clientX - rect.left, y: sample.clientY - rect.top });
+      }
       advancePress(press, point);
       return;
     }
@@ -1431,7 +1365,9 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
     if (destination?.pointer === event.pointerId) {
       controls.destination = null;
       const node = hitNode(nodes, size.current, pointerPoint(event));
-      if (node?.id === destination.to && destination.from === controls.selected && node.owner !== 'player') chooseNode(node);
+      if (node?.id === destination.to && destination.from === controls.selected) {
+        if (destination.rally ? controls.rallyFrom === destination.from : node.owner !== 'player') chooseNode(node);
+      }
       return;
     }
     const press = controls.press;
@@ -1440,7 +1376,16 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       if (locked) return;
       advancePress(press, pointerPoint(event));
       if (press.moved) {
-        if (press.target) for (const from of press.sources) sendTroops(from, press.target);
+        if (press.target) {
+          const sent = releaseSweep(battle, press.sources, press.target, controls.ratio);
+          if (sent.length) {
+            const at = performance.now();
+            for (const id of sent) motion.ripples.set(id, at);
+            controls.preview = null;
+            setNote(null);
+            startBattle();
+          }
+        }
         refresh();
       } else chooseNode(battle.nodes[press.from]);
       return;
@@ -1459,7 +1404,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
         const point = pointerPoint(event);
         const now = performance.now();
         const last = controls.lastBlankTap;
-        if (now - last.at <= 280 && Math.hypot(point.x - last.x, point.y - last.y) <= 28) {
+        if (last.at && now - last.at <= 280 && Math.hypot(point.x - last.x, point.y - last.y) <= 28) {
           controls.lastBlankTap = { at: 0, x: 0, y: 0 };
           const cam = size.current.camera ?? fitCamera();
           if (cam.zoom > 1.08) animateCameraTo(fitCamera(), 220);
@@ -1474,10 +1419,16 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   }
 
   function slideRatio(event: PointerEvent<HTMLDivElement>, announce = false) {
-    const { top, height, left, width } = event.currentTarget.getBoundingClientRect();
-    const position = width > height ? (event.clientX - left) / width : (event.clientY - top) / height;
-    const index = Math.min(3, Math.max(0, Math.floor(position * RATIOS.length)));
-    if (announce || RATIOS[index] !== controls.ratio) chooseFormation(RATIOS[index]);
+    // The dial is curved. Quantising a bounding rectangle would select a
+    // neighbouring bead near the two ends, particularly on a narrow phone.
+    let nearest = controls.ratio;
+    let distance = Infinity;
+    event.currentTarget.querySelectorAll('button').forEach((button, i) => {
+      const rect = button.getBoundingClientRect();
+      const d = Math.hypot(event.clientX - rect.left - rect.width / 2, event.clientY - rect.top - rect.height / 2);
+      if (d < distance) { nearest = RATIOS[i]; distance = d; }
+    });
+    if (announce || nearest !== controls.ratio) chooseFormation(nearest);
   }
 
   const playerFaith = battle.sides.player;
@@ -1488,39 +1439,32 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   const compactHud = size.current.width > 0 && size.current.width <= 560;
   const selected = controls.selected ? battle.nodes[controls.selected] : undefined;
   const acting = !locked && !controls.rallyFrom && selected?.owner === 'player' ? selected : undefined;
-  const actions: { label: string; name: string; cost: number | null; run: () => boolean | void }[] = [];
-  if (acting) {
-    const levelCost = upgradeCost(battle, acting);
-    if (levelCost !== undefined) actions.push({ label: '升阶', name: '升阶', cost: levelCost, run: () => upgradeNode(battle, acting.id) });
-    const holy = holyBuildingFor(acting);
-    if (holy && !acting.holy && playerFaith.modifiers.authorities.allowHolyBuild) {
-      actions.push({
-        label: '升圣筑',
-        name: RTS_HOLY_BUILDINGS[holy].name,
-        cost: holyCost(battle, 'player'),
-        run: () => ascendHolyBuilding(battle, acting.id),
-      });
-    }
-    if (!acting.holy && battle.features.allowReforge && RTS_REFORGE_KINDS.some((kind) => kind === acting.kind)) {
-      for (const kind of RTS_REFORGE_KINDS.filter((kind) => kind !== acting.kind)) {
-        actions.push({
-          label: REFORGE_LABELS[kind],
-          name: `重铸为${RTS_NODE_LABELS[kind]}`,
-          cost: conversionCost(battle, acting, kind),
-          run: () => reforgeNode(battle, acting.id, kind),
-        });
-      }
-    }
-    if (battle.features.allowRally && acting.rallyTo) {
-      actions.push({ label: '停援', name: '停援 · 关闭自动补给线', cost: null, run: () => { setRally(battle, acting.id, null); } });
-    } else if (battle.features.allowRally && standings[0].nodes > 1) {
-      actions.push({ label: '援兵', name: '援兵 · 设置自动补给线', cost: null, run: () => { controls.rallyFrom = acting.id; } });
-    }
+  const actions = acting ? lotusPetals(battle, acting, controls.converting) : [];
+  const board = size.current;
+  const radialOrigin = acting && boardPoint(board, acting);
+  // Garrison values tick constantly; the fan should neither move nor rerun
+  // its geometry search unless the site, lens or number of actions changes.
+  const petalPositions = useMemo(() => acting && actions.length
+    ? radialPositions(board, acting, nodes, actions.length) : [],
+  [acting, actions.length, board, board.camera, nodes]);
+  const showBanners = !result && !intelPaused && !settings && !controls.rehearsing;
+  function lotusOrder(id: string) {
+    if (!acting || locked || covered() || acting.id !== controls.selected) return;
+    const step = choosePetal(battle, acting, id, controls.converting);
+    controls.preview = null;
+    controls.converting = step === 'forge';
+    if (step === 'target') {
+      controls.rallyFrom = acting.id;
+      tell('点一处我方前峰，后方将持续增援。');
+    } else if (step === 'issued') {
+      motion.ripples.set(acting.id, performance.now());
+      if (canPlayBattleSound(controls.muted)) inkSynth.playChime(id === 'holy' ? 5 : 3);
+      if (id !== 'upgrade') controls.selected = null;
+      setNote(null);
+      startBattle();
+    } else if (step === 'refused') tell('军情已变，请重新下令。');
+    refresh();
   }
-  const radialOrigin = acting && boardPoint(size.current, acting);
-  const strip = !!size.current.portrait && !!acting && actions.length > 0;
-  const positions = acting && actions.length && !strip ? radialPositions(size.current, acting, nodes, actions.length) : [];
-  const showBanners = !result && !strip && !intelPaused && !settings && !controls.rehearsing;
 
   const camera = size.current.camera ?? fitCamera();
   const isZoomed = camera.zoom > 1.08;
@@ -1542,7 +1486,6 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
   const sealReady = !locked && sectSealReady(battle);
   const sealProgress = Math.min(100, Math.max(0, playerFaith.sectQi)) / 100;
   const drillMeta = battle.drill ? DRILL_PRESENTATION[battle.drill.mapId] : null;
-  const openingQuote = !battle.drill ? rivalOpeningQuote(battle) : null;
   const playerWon = result === 'player';
   const rivalLoss = playerWon && battle.sides.enemy.sectId && RIVAL_BY_ID[battle.sides.enemy.sectId].defeat;
   const review = outcome ? buildBattleReview(battle, outcome) : null;
@@ -1556,7 +1499,8 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       data-power={getPowerMode()}
       data-battle-time={battle.time.toFixed(2)}
       data-rehearsing={controls.rehearsing}
-      data-tactics={tactics}
+      data-morale-tier={moraleTier(playerFaith.morale)}
+      data-sweep={controls.press?.sources.size ?? 0}
       data-portrait={!!size.current.portrait}
       onPointerDown={() => playNewCues(battle, played, controls.muted)}
       onPointerUp={() => playNewCues(battle, played, controls.muted)}
@@ -1585,6 +1529,12 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             className="rts-point"
             data-node-id={node.id}
             data-owner={node.owner}
+            data-kind={node.kind}
+            data-level={node.level}
+            data-shots={node.shots}
+            data-rally={node.rallyTo ?? ''}
+            data-holy={node.holy ?? ''}
+            data-building={node.holyRite?.kind ?? node.reforge?.kind ?? ''}
             data-troops={displayedTroops(node.troops)}
             style={locationStyle(boardPoint(size.current, node))}
             disabled={locked}
@@ -1598,12 +1548,12 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
         {edgeAlerts.map((alert) => {
           const pos = viewportToStage(size.current, { x: alert.edgeX, y: alert.edgeY });
           const alertLabel = alert.kind === 'portal'
-            ? '传送偷家告警，点此定位'
+            ? '敌军越阵袭营，点此前往'
             : alert.kind === 'danger'
-              ? '己方据点遇险，点此定位'
+              ? '己方山头遇险，点此前往'
               : alert.kind === 'surge'
-                ? '灵泉或劫雷预警，点此定位'
-                : '潮汐断桥变化，点此定位';
+                ? '灵泉或劫雷将至，点此前往'
+                : '潮汐断桥变化，点此前往';
           return (
             <button
               key={`${alert.kind}-${alert.id}`}
@@ -1622,28 +1572,10 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
           );
         })}
 
-        {acting && radialOrigin && actions.length > 0 && (
-          <div key={acting.id} className="rts-radial" role="group" aria-label={`${acting.name}操作`}>
-            {strip && <span className="rts-camp-order" role="status">{note?.text ?? acting.name}</span>}
-            {actions.map((action, index) => (
-              <button
-                type="button"
-                key={action.label}
-                style={strip ? undefined : {
-                  ...locationStyle(positions[index]),
-                  '--from-x': `${radialOrigin.x - positions[index].x}px`,
-                  '--from-y': `${radialOrigin.y - positions[index].y}px`,
-                  '--idx': index,
-                } as CSSProperties}
-                aria-label={action.cost === null ? action.name : `${action.name}，${action.cost} 兵`}
-                disabled={!canBuild(battle, acting) || (action.cost !== null && acting.troops < action.cost)}
-                onClick={() => { if (!locked && action.run()) startBattle(); refresh(); }}
-              >
-                <span>{action.label === '升阶' && <ChevronUp size={9} />}{action.label}</span>
-                {action.cost !== null && <small>{action.cost} 兵</small>}
-              </button>
-            ))}
-          </div>
+        {acting && radialOrigin && actions.length > 0 && clearOrderPoint(board, radialOrigin) && (
+          <SectLotus key={acting.id} center={radialOrigin} title={acting.name + '军令'}
+            positions={petalPositions}
+            petals={actions} onChoose={lotusOrder} />
         )}
         {result && (
           <div className="rts-result" role="status">
@@ -1729,7 +1661,8 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       </div>
 
       <header className="rts-header" data-ffa={ffa} data-compact={compactHud} inert={!!result || intelPaused}>
-        <FactionSeal battle={battle} side="player" compact={compactHud} ffa={ffa} onInspect={() => openIntel('player')} />
+        <div className="rts-ribbon">
+        <FactionSeal battle={battle} side="player" onInspect={() => openIntel('player')} />
         <div className="rts-score" data-rushed={battle.rushed}>
           <div
             className="rts-balance"
@@ -1745,39 +1678,42 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             ))}
           </div>
           <div className="rts-clock">
-            <span className="rts-strength" data-side="player">{Math.round(standings[0].troops)}</span>
+            {standings.map(({ side, troops }) => (
+              <span className="rts-strength" data-side={side} key={side}
+                style={{ '--total': Math.round(troops) } as CSSProperties}>
+                <span>{Math.round(troops)}</span>
+              </span>
+            ))}
             <time aria-label="剩余时间">{timeLabel(remaining)}</time>
-            <span className="rts-strength" data-side="enemy">{Math.round(standings[1].troops)}</span>
-            {ffa && <span className="rts-strength" data-side="rival">{Math.round(standings[2].troops)}</span>}
             {battle.rushed && <span className="rts-rush">沸腾</span>}
           </div>
         </div>
         <div className="rts-opponents">
             {battle.activeSides.slice(1).map((side) => (
-              <FactionSeal key={side} battle={battle} side={side} compact={compactHud} ffa={ffa} onInspect={() => openIntel(side)} />
+              <FactionSeal key={side} battle={battle} side={side} onInspect={() => openIntel(side)} />
             ))}
           </div>
+        </div>
         <div className="rts-nav">
             <button
               type="button"
               className="rts-pause"
+              aria-label={controls.paused ? '继续' : '暂歇'}
               aria-pressed={controls.paused}
               disabled={intelPaused}
               {...tempoPress(pause)}
             >
-              {controls.paused ? '继续' : <><Pause size={13} aria-hidden="true" />暂歇</>}
+              {controls.paused ? '继续' : <Pause size={16} aria-hidden="true" />}
             </button>
             <button
               type="button"
               className="rts-pace"
+              aria-label={controls.speed === 1.5 ? '疾行 1.5×' : controls.speed === .75 ? '缓行' : '常速 1×'}
               aria-pressed={controls.speed === 1.5}
               disabled={intelPaused}
               {...tempoPress(() => changeTempo(controls.paused, controls.speed === 1 ? 1.5 : 1))}
             >
-              {controls.speed === 1.5 ? '疾行 1.5×' : controls.speed === .75 ? '缓行' : '常速'}
-            </button>
-            <button type="button" className="rts-rehearse" ref={tutorialButton} onClick={() => rehearse(true)}>
-              重温演练
+              {controls.speed === 1.5 ? '1.5×' : controls.speed === .75 ? '缓行' : '1×'}
             </button>
             <button
               ref={settingsButton}
@@ -1793,17 +1729,12 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
                 setSettings(!settings);
               }}
             >
-              <Settings2 size={16} />
+              <span aria-hidden="true">令</span>
             </button>
-            {formal ? (
-              <button type="button" onClick={formal.onExit} aria-label="归山" title="归山"><ArrowLeft size={16} /></button>
-            ) : (
-              <a className="rts-back" href="./" aria-label="返回仙山" title="返回仙山"><ArrowLeft size={16} /></a>
-            )}
         </div>
       </header>
 
-      {/* Restrained top banners: Drill objective / Opening rival bark / Enemy Sect Seal bark */}
+      {/* Drill objective, brief map title and rival seal */}
       {showBanners && sealBark && !controls.paused && !controls.selected && !controls.armed && (
         <div className="rts-seal-bark" role="status" style={{ '--bark-color': sealBark.color } as CSSProperties}>
           <span className="rts-bark-dot" aria-hidden="true" />
@@ -1821,19 +1752,13 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
         </div>
       )}
 
-      {showBanners && !sealBark && !drillMeta && controls.awaitingStart && !note && !controls.selected && !controls.armed && (
+      {showBanners && !sealBark && !drillMeta && !launch && controls.awaitingStart && !note && !controls.selected && !controls.armed && (
         <div className="rts-start-banner rts-banner-compact" role="status">
-          <strong>{formal ? battleName : '演武 · 不计战绩'}</strong>
-          <button type="button" className="rts-start-btn" onClick={() => { startBattle(); refresh(); }}>开战</button>
+          <button type="button" className="rts-start-btn" onClick={() => { startBattle(); refresh(); }}>演武开战</button>
         </div>
       )}
-
-      {showBanners && !sealBark && !drillMeta && !controls.awaitingStart && !controls.paused && !controls.armed && !note && openingBarkVisible && openingQuote && (
-        <div className="rts-seal-bark rts-opening-fade" role="status" style={{ '--bark-color': openingQuote.color } as CSSProperties}>
-          <span className="rts-bark-dot" aria-hidden="true" />
-          <strong>{openingQuote.commander}</strong>
-          <span>「{openingQuote.quote}」</span>
-        </div>
+      {showBanners && launch && !drillMeta && !sealBark && !controls.paused && !controls.armed && !note && openingBarkVisible && (
+        <div className="rts-map-title" aria-hidden="true">{battleName}</div>
       )}
 
       {showBanners && !sealBark && note && !controls.armed && !heldSkill && (
@@ -1845,6 +1770,21 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
       {settings && !result && <div className="rts-settings-dismiss" onClick={closeSettings} />}
       {settings && !result && (
         <aside className="rts-settings" id="rts-settings" aria-label={settingsLabel}>
+          <div className="rts-orders">
+            <button type="button" className="rts-rehearse" onClick={() => rehearse(true)}>重温演练</button>
+            <button type="button" className="rts-zoom-toggle" aria-pressed={isZoomed}
+              onClick={() => { closeSettings(); toggleCameraOverview(); }}>
+              {isZoomed ? <Minimize2 size={13} /> : <Maximize2 size={13} />}
+              {isZoomed ? '全图' : '聚焦'}
+            </button>
+          </div>
+          {playerFaith.modifiers.authorities.allowSovereign && (
+            <button type="button" className="rts-sovereign-btn" disabled={locked || playerFaith.sovereignUsed}
+              title="全军攻防和移速提升八秒，各点增兵，战意大涨。每战仅可用一次。"
+              onClick={() => { closeSettings(); triggerSovereign(); }}>
+              {playerFaith.sovereignUsed ? '号令已出' : '万宗号令'}
+            </button>
+          )}
           {!formal && (
             <>
               <label>
@@ -1984,25 +1924,17 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             />
             {mainSound ? '战场音效' : '战场音效（主游戏已静音）'}
           </label>
-          {formal && <button type="button" className="rts-retreat-btn" onClick={formal.onExit}>撤退回山门</button>}
+          {formal ? <button type="button" className="rts-retreat-btn" onClick={formal.onExit}>撤退回山门</button> : (
+            <div className="rts-orders">
+              <button type="button" onClick={() => { closeSettings(); restart(); }}><RotateCcw size={14} />重开</button>
+              <a className="rts-back" href="./">返回仙山</a>
+            </div>
+          )}
         </aside>
       )}
 
-      {/* Left rail: Camera Overview/Focus toggle + Troop Ratio rail */}
-      <div className="rts-left-rail" inert={!!result || intelPaused || settings}>
-        <button
-          type="button"
-          className="rts-zoom-toggle"
-          aria-pressed={isZoomed}
-          aria-label={isZoomed ? '切换至全图总览' : '切换至战术聚焦'}
-          title={isZoomed ? '全图总览' : '战术聚焦'}
-          onClick={toggleCameraOverview}
-        >
-          <span className="rts-zoom-text">{isZoomed ? '全图' : '聚焦'}</span>
-          {isZoomed ? <Minimize2 size={10} aria-hidden="true" /> : <Maximize2 size={10} aria-hidden="true" />}
-        </button>
-
-        {tactics && <div
+      <div className="rts-formation" inert={!!result || intelPaused || settings}>
+        <div
           className="rts-ratios"
           role="group"
           aria-label="派兵比例"
@@ -2025,44 +1957,24 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             <button
               key={ratio}
               type="button"
+              data-ratio={ratio}
               title={FORMATIONS[ratio].tip}
               aria-keyshortcuts={String(4 - index)}
               aria-pressed={ratio === controls.ratio}
               aria-label={`${FORMATIONS[ratio].name} · 派兵比例 ${ratio * 100}%`}
               onClick={event => { if (!event.detail) chooseFormation(ratio); }}
             >
-              <span>{FORMATIONS[ratio].name}</span>
-              <small>{ratio * 100}%</small>
+              <span>{ratio * 100}<small>%</small></span>
             </button>
           ))}
-        </div>}
+        </div>
       </div>
 
       <footer className="rts-dock" data-has-seal={playerFaith.modifiers.authorities.allowSectSeal} data-has-sovereign={playerFaith.modifiers.authorities.allowSovereign} aria-label="演武指令" inert={!!result || intelPaused || settings}>
-        {controls.rallyFrom && <span className="rts-rally-hint" role="status">援兵 · 点选己方通路连通的目标</span>}
-        <div className="rts-faith">
-          <span>香火 <strong>{Math.floor(playerFaith.faith)}</strong><small>/{RTS_FAITH_CAP}</small></span>
-          <div className="rts-faith-track">
-            <progress aria-label="香火" max={RTS_FAITH_CAP} value={playerFaith.faith} />
-            {SLOTS.map((slot) => (
-              <i key={slot} style={{ left: `${RTS_SKILLS[slot].cost / RTS_FAITH_CAP * 100}%` }}>{RTS_SKILLS[slot].cost}</i>
-            ))}
-          </div>
+        <div className="rts-faith" aria-label={`香火 ${Math.floor(playerFaith.faith)}/${RTS_FAITH_CAP}`}>
+          香火 <strong>{Math.floor(playerFaith.faith)}</strong>
         </div>
-        {formal?.showTactics === false && (
-          <button
-            type="button"
-            className="rts-tactics"
-            aria-expanded={tactics}
-            onClick={() => {
-              if (tactics) cancelCommand();
-              setTactics(!tactics);
-            }}
-          >
-            {tactics ? '收起' : '军略'}
-          </button>
-        )}
-        {tactics && <div className="rts-skills" role="group" aria-label="主帅技能与宗印">
+        <div className="rts-skills" role="group" aria-label="主帅技能与宗印">
           {SLOTS.map((slot, i) => {
             const cooldown = Math.max(0, playerFaith.readyAt[slot] - battle.time);
             const duration = skillCooldown(battle, slot);
@@ -2086,7 +1998,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
                   aria-disabled={!ready}
                   data-ready={ready}
                   data-full={playerFaith.faith >= RTS_SKILLS.minor.cost + RTS_SKILLS.major.cost && SLOTS.every((key) => skillReady(battle, key))}
-                  style={{ '--cooldown': `${Math.min(1, cooldown / duration)}turn` } as CSSProperties}
+                  style={{ '--ember': `${Math.max(0, Math.min(1 - cooldown / duration, playerFaith.faith / RTS_SKILLS[slot].cost))}turn` } as CSSProperties}
                   onPointerDown={(event) => beginSkillPress(event, slot, ready)}
                   onPointerMove={(event) => {
                     const press = controls.skillPress;
@@ -2115,6 +2027,7 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
             >
               <button
                 type="button"
+                data-slot="seal"
                 aria-label={`宗印 ${seal.name}，宗气 ${Math.floor(playerFaith.sectQi)}/100，${DOCTRINE_DETAIL[playerFaith.doctrine].sealTip}`}
                 aria-keyshortcuts="R"
                 aria-pressed={controls.armed === 'seal'}
@@ -2142,30 +2055,10 @@ export default function SectRtsStage({ formal }: { formal?: FormalBattle }) {
                   />
                 </svg>
                 <span>{seal.name.slice(0, 2)}</span>
-                <small>{sealReady ? '满' : Math.floor(playerFaith.sectQi)}</small>
+                <small>{sealReady ? '满' : Math.floor(playerFaith.sectQi) + '%'}</small>
               </button>
               <span className="rts-skill-tip" aria-hidden="true">宗印 · {DOCTRINE_DETAIL[playerFaith.doctrine].sealTip}</span>
             </div>
-          )}
-        </div>}
-        <div className="rts-transport">
-          {tactics && playerFaith.modifiers.authorities.allowSovereign && (
-            <button
-              type="button"
-              className="rts-sovereign-btn"
-              title="万宗号令（全军 8 秒 攻防 +15%、移速 +20%，各点 +4 兵、战意 +50，每局一次）"
-              aria-label="万宗号令"
-              data-ready={!locked && !playerFaith.sovereignUsed}
-              disabled={locked || playerFaith.sovereignUsed}
-              onClick={triggerSovereign}
-            >
-              令
-            </button>
-          )}
-          {!formal && (
-            <button type="button" aria-label="重开" title="重开" onClick={() => restart()}>
-              <RotateCcw size={14} />
-            </button>
           )}
         </div>
       </footer>

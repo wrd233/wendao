@@ -1,10 +1,9 @@
 import { useLayoutEffect, useReducer, useRef, useState, type PointerEvent } from 'react';
 import { inkSynth } from '../../audio/inkSynth';
 import { LESSON_ROADS, type LessonPeak } from '../../data/sectRtsTutorial';
-import { RTS_STEP, armyPosition } from '../../engine/sectRtsEngine';
+import { armyPosition } from '../../engine/sectRtsEngine';
 import {
-  createSectLesson, invokeLessonSkill, issueLessonOrder, lessonMarching, lessonRatio, lessonSources,
-  lessonTarget, readLessonPeak, stepSectLesson, type LessonSource,
+  lessonRatio, lessonTarget, readLessonPeak, type LessonSource,
 } from '../../engine/sectRtsTutorial';
 import { getPowerMode, paintDpr, subscribePower } from '../../utils/powerProfile';
 import {
@@ -13,8 +12,21 @@ import {
 } from './sectRtsCanvas';
 import { SectRtsFrames, rememberSectRtsTutorial } from './sectRtsPresentation';
 import { lessonBoard, lessonHit } from './sectRtsTutorialView';
+import { sweepSources } from './sectLotusOrders';
+import {
+  lessonFrame, castLessonWave, chooseLessonPetal, closeLessonLotus, createGuidedLesson,
+  dispatchLessonSweep, guideMoving, guidePeak, guideSources, tapLessonPeak,
+} from './sectRtsLessonFlow';
 
-interface Gesture { id: number; from: LessonSource; start: Point; sourceDown: boolean; dragging: boolean }
+interface Gesture {
+  id: number;
+  start: Point;
+  previous: Point;
+  origins: Set<string>;
+  from: LessonSource | null;
+  sourceDown: boolean;
+  dragging: boolean;
+}
 interface Hands {
   selected: LessonSource | null;
   gesture: Gesture | null;
@@ -22,7 +34,7 @@ interface Hands {
 }
 
 export function useLessonBoard(muted: boolean) {
-  const [lesson] = useState(createSectLesson);
+  const [lesson] = useState(createGuidedLesson);
   const [, refresh] = useReducer(n => n + 1, 0);
   const board = useRef<BoardSize>(lessonBoard(390, 500));
   const terrain = useRef<HTMLCanvasElement>(null);
@@ -73,23 +85,18 @@ export function useLessonBoard(muted: boolean) {
         const delta = Math.max(0, now - last);
         last = Math.max(now, last);
         // Never run through a decision point, even on a late frame.
-        if (lessonMarching(lesson.page)) {
-          remainder += Math.min(delta, 160);
-          while (remainder >= RTS_STEP * 1000 && lessonMarching(lesson.page)) {
-            remainder -= RTS_STEP * 1000;
-            const page = lesson.page;
-            const held = battle.nodes.center.owner === 'player';
-            stepSectLesson(lesson);
-            if (!muted && !held && battle.nodes.center.owner === 'player') inkSynth.playChime(3);
-            if (page !== lesson.page) {
-              if (!lessonMarching(lesson.page)) remainder = 0;
-              if (lesson.page === 'victory') {
-                rememberSectRtsTutorial();
-                if (!muted) inkSynth.playBreakthrough();
-              } else if (!muted && lesson.page === 'surround') inkSynth.playParry();
-              animateUntil = now + 1250;
-              refresh();
-            }
+        if (guideMoving(lesson)) {
+          const page = lesson.page;
+          const held = battle.nodes.center.owner === 'player';
+          remainder = lessonFrame(lesson, delta, remainder);
+          if (!muted && !held && battle.nodes.center.owner === 'player') inkSynth.playChime(3);
+          if (page !== lesson.page || lesson.gate) {
+            if (lesson.page === 'victory') {
+              rememberSectRtsTutorial();
+              if (!muted) inkSynth.playBreakthrough();
+            } else if (!muted && lesson.page === 'surround') inkSynth.playParry();
+            animateUntil = now + 1250;
+            refresh();
           }
         }
         if (!paint) return;
@@ -98,7 +105,7 @@ export function useLessonBoard(muted: boolean) {
         drawSectRts(ctx, board.current, battle, hands.selected, hands.drag, lessonRatio(lesson),
           null, null, null, null, motion);
         if (now >= nextHud) { refresh(); nextHud = now + 90; }
-        if (!lessonMarching(lesson.page) && now >= animateUntil) frames.stop();
+        if (!guideMoving(lesson) && now >= animateUntil) frames.stop();
       },
     });
     animate.current = () => {
@@ -134,7 +141,7 @@ export function useLessonBoard(muted: boolean) {
     return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
   }
   function near(pos: Point, id: LessonPeak) {
-    return lessonHit(board.current, pos, id);
+    return lessonHit(board.current, pos, id, !!hands.selected && id === lessonTarget(lesson));
   }
   function select(from: LessonSource) {
     hands.selected = from;
@@ -144,52 +151,106 @@ export function useLessonBoard(muted: boolean) {
     animate.current();
     refresh();
   }
-  function issue(from: LessonSource) {
-    if (!issueLessonOrder(lesson, from, lessonTarget(lesson))) return;
+  function issue(origins: ReadonlySet<string>) {
+    const sent = dispatchLessonSweep(lesson, origins, lessonTarget(lesson));
+    if (!sent.length) return;
     hands.drag = hands.selected = null;
-    motion.ripples.set(from, performance.now());
+    for (const from of sent) motion.ripples.set(from, performance.now());
     if (!muted) inkSynth.playSwordSwing();
     animate.current();
     refresh();
   }
+  function teach(id: LessonPeak) {
+    if (!tapLessonPeak(lesson, id)) return;
+    motion.ripples.set(id, performance.now());
+    if (!muted) inkSynth.playChime(id === 'center' ? 4 : 1);
+    animate.current();
+    refresh();
+  }
+  function choose(id: string) {
+    if (!chooseLessonPetal(lesson, id)) return;
+    motion.ripples.set('home', performance.now());
+    if (!muted) inkSynth.playChime(id === 'upgrade' ? 5 : 2);
+    animate.current();
+    refresh();
+  }
+  function clear() {
+    closeLessonLotus(lesson);
+    hands.drag = hands.selected = null;
+    animate.current();
+    refresh();
+  }
+  function dismiss(ev: PointerEvent<HTMLElement>) {
+    if (!ev.isPrimary || ev.button !== 0 || hands.gesture) return;
+    if (ev.target instanceof Element && ev.target.closest('button')) return;
+    if (lesson.gate === 'rally' || lesson.gate === 'upgrade' || lesson.gate === 'rallyTarget') clear();
+  }
   function down(ev: PointerEvent<HTMLCanvasElement>) {
-    if (!ev.isPrimary || ev.button !== 0 || hands.gesture || !lessonSources(lesson).length) return;
+    if (!ev.isPrimary || ev.button !== 0 || hands.gesture) return;
     const start = point(ev);
-    const source = lessonSources(lesson).find(id => near(start, id));
+    const gate = guidePeak(lesson);
+    const source = guideSources(lesson).find(id => near(start, id));
     const from = source ?? (near(start, lessonTarget(lesson)) ? hands.selected : null);
-    if (!from) return;
+    if (!from && !(gate && near(start, gate))) {
+      clear();
+      return;
+    }
     ev.currentTarget.setPointerCapture(ev.pointerId);
-    hands.gesture = { id: ev.pointerId, from, start, sourceDown: !!source, dragging: false };
-    if (source) select(from);
+    hands.gesture = { id: ev.pointerId, from, start, previous: start,
+      origins: new Set(from ? [from] : []), sourceDown: !!source, dragging: false };
+    if (source) {
+      select(source);
+      if (!muted) inkSynth.playChime(1);
+    }
+  }
+  function trace(press: Gesture, pos: Point) {
+    if (!press.sourceDown || (!press.dragging && Math.hypot(pos.x - press.start.x, pos.y - press.start.y) < 8)) return;
+    if (!press.dragging) { press.dragging = true; refresh(); }
+    const permitted = guideSources(lesson).map(id => battle.nodes[id]);
+    const swept = sweepSources(board.current, permitted, press.previous, pos, press.origins);
+    for (const source of swept) {
+      press.origins.add(source);
+      motion.ripples.set(source, performance.now());
+      if (!muted) inkSynth.playChime(press.origins.size + 1);
+    }
+    if (swept.length) refresh();
+    press.previous = pos;
+    const target = lessonTarget(lesson);
+    const snap = near(pos, target);
+    hands.drag = { sources: press.origins, target: snap ? target : null, point: pos,
+      lockedAt: hands.drag?.target === target ? hands.drag.lockedAt : performance.now() };
+    animate.current();
   }
   function move(ev: PointerEvent<HTMLCanvasElement>) {
     const press = hands.gesture;
-    if (press?.id !== ev.pointerId || !press.sourceDown) return;
-    const pos = point(ev);
-    if (Math.hypot(pos.x - press.start.x, pos.y - press.start.y) < 8) return;
-    if (!press.dragging) { press.dragging = true; refresh(); }
-    const target = lessonTarget(lesson);
-    const snap = near(pos, target);
-    hands.drag = { sources: new Set([press.from]), target: snap ? target : null, point: pos,
-      lockedAt: hands.drag?.target === target ? hands.drag.lockedAt : performance.now() };
-    animate.current();
+    if (press?.id === ev.pointerId) trace(press, point(ev));
   }
   function release(ev: PointerEvent<HTMLCanvasElement>) {
     const press = hands.gesture;
     if (press?.id !== ev.pointerId) return;
     hands.gesture = null;
-    if (ev.type === 'pointerup' && near(point(ev), lessonTarget(lesson))) issue(press.from);
-    else if (ev.type === 'pointerup') select(press.from);
-    else {
+    if (ev.type !== 'pointerup') {
       hands.selected = hands.drag = null;
       animate.current();
       refresh();
+      return;
     }
+    const pos = point(ev);
+    const gate = guidePeak(lesson);
+    if (gate) {
+      if (near(pos, gate) && Math.hypot(pos.x - press.start.x, pos.y - press.start.y) < 12) teach(gate);
+      return;
+    }
+    trace(press, pos);
+    if (near(pos, lessonTarget(lesson))) issue(press.origins);
+    else if (press.from) select(press.from);
   }
   function keyOrder() {
     if (hands.gesture) return;
-    if (hands.selected) issue(hands.selected);
-    else if (lessonSources(lesson).length) select(lessonSources(lesson)[0]);
+    const gate = guidePeak(lesson);
+    if (gate) teach(gate);
+    else if (hands.selected) issue(new Set([hands.selected]));
+    else if (guideSources(lesson).length) select(guideSources(lesson)[0]);
   }
   function read(peak: LessonPeak) {
     if (!readLessonPeak(lesson, peak)) return;
@@ -197,12 +258,15 @@ export function useLessonBoard(muted: boolean) {
     refresh();
   }
   function skill() {
-    if (!invokeLessonSkill(lesson)) return;
+    if (!castLessonWave(lesson)) return;
     const wave = battle.armies.find(a => a.side === 'enemy');
     motion.avatarWave = { point: wave ? armyPosition(wave) : battle.nodes.center, at: performance.now() };
     if (!muted) inkSynth.playPoiseBreak();
     animate.current();
     refresh();
   }
-  return { lesson, selected: hands.selected, dragging: hands.gesture?.dragging, board: board.current, terrain, canvas, down, move, release, keyOrder, skill, read };
+  return {
+    lesson, selected: hands.selected, dragging: hands.gesture?.dragging, swept: hands.gesture?.origins.size ?? 0,
+    board: board.current, terrain, canvas, down, move, release, keyOrder, skill, read, choose, dismiss,
+  };
 }

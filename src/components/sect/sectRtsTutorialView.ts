@@ -1,11 +1,12 @@
 import { RTS_WORLD } from '../../data/sectRts';
 import { LESSON_PEAKS, type LessonPeak } from '../../data/sectRtsTutorial';
-import { boardPoint, mapOffset, mapViewport, nodeVisualScale, type BoardSize } from './sectRtsCanvas';
+import { boardPoint, mapOffset, mapViewport, nodeVisualScale, type BoardSize } from './sectRtsDiorama';
 
 // Crop only the camera. Distances, routes and marching times are identical for
 // the narrow and wide compositions. All inputs and highlights share boardPoint.
 export function lessonBoard(width: number, height: number): BoardSize {
-  const board = { width, height, scale: Math.min(1.32, Math.max(.9, Math.min(width / 720, height / 400))) };
+  const base = width < 350 || height < 255 ? .78 : .9;
+  const board = { width, height, lesson: true, scale: Math.min(1.32, Math.max(base, Math.min(width / 720, height / 400))) };
   const view = mapViewport(board);
   const offset = mapOffset(board);
   const { home, center, enemy } = LESSON_PEAKS;
@@ -39,10 +40,17 @@ export function lessonWindow(board: BoardSize, id: LessonPeak, preview = false) 
   return { x, y, halfWidth, halfHeight };
 }
 
-export function lessonHit(board: BoardSize, pos: { x: number; y: number }, id: LessonPeak) {
-  const { x, y, halfWidth, halfHeight } = lessonWindow(board, id);
+export function lessonHit(board: BoardSize, pos: { x: number; y: number }, id: LessonPeak, preview = false) {
+  const { x, y, halfWidth, halfHeight } = lessonWindow(board, id, preview);
   // The name under a peak is a valid tap too. The dark, rounded corners are not.
   const dx = Math.max(0, Math.abs(pos.x - x) - halfWidth + 17);
   const dy = Math.max(0, Math.abs(pos.y - y) - halfHeight + 17);
   return Math.hypot(dx, dy) <= 15;
+}
+
+// Lesson buttons may fan inwards in a corner. Read the mounted button instead
+// of rebuilding its layout here (or measuring a moving decorative leaf).
+export function petalWindow({ x, y, width, height }: { x: number; y: number; width: number; height: number }) {
+  const rim = 5;
+  return { x: x - rim, y: y - rim, width: width + 2 * rim, height: height + 2 * rim, rx: width / 2 + rim };
 }

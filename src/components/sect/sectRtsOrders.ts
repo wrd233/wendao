@@ -14,13 +14,10 @@ export const FORMATIONS = {
 // A zoomed map extends behind the seals. Do not offer keyboard targets or
 // suggest destinations where a real finger would land on a command instead.
 export function clearOrderPoint(board: BoardSize, { x, y }: { x: number; y: number }) {
-  const { width, height, portrait } = board;
-  const inset = Math.abs(x - width / 2);
-  const header = width < 850 ? 103 : 61;
+  const { width, height } = board;
   if (x < 22 || x > width - 22 || y < 22 || y > height - 22) return false;
-  if (inset < (width < 850 ? 296 : 536) && y < header + 20) return false;
-  if (inset < 260 && y > height - (portrait ? 142 : 90)) return false;
-  return portrait || x >= 77 || Math.abs(y - height / 2) > 145;
+  if (y < 74 && (width < 920 || x > width - 192 || Math.abs(x - width / 2) < 340)) return false;
+  return y < height - 100 || (x >= 214 && x <= width - 270);
 }
 
 export function orderPreview(

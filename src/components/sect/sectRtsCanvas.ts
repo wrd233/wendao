@@ -1,16 +1,11 @@
-import { clampCamera, fitCamera, screenToWorld, worldToScreen, type RtsCameraState, type RtsViewport } from '../../engine/sectRtsCamera';
 import {
   RTS_COMMANDERS,
   RTS_HOLY_DURATION,
   RTS_SECT_SEALS,
-  RTS_WORLD,
   rtsMap,
-  type RtsMapId,
-  type RtsOwner,
   type RtsRatio,
   type RtsRoot,
   type RtsSkill,
-  type RtsZoneKind,
 } from '../../data/sectRts';
 import {
   RTS_EARTH_UPGRADE_MORALE,
@@ -24,6 +19,7 @@ import {
   dispatchRoute,
   marchArrivesWithin,
   nodeCapacity,
+  moraleTier,
   rallyRoute,
   sectSealReady,
   skillReady,
@@ -35,13 +31,22 @@ import {
   type RtsBattle,
   type RtsNode,
 } from '../../engine/sectRtsEngine';
-import { ZONE_META } from './sectRtsPresentation';
+import {
+  boardPoint, bridgeAngle, hitNode, mapOffset, mapViewport, nodeVisualScale, roadPoint, roadPoints, worldScale,
+  type BoardSize, type Point,
+} from './sectRtsDiorama';
+import { drawBuilding, drawPlaque, reliefAt, RTS_COLORS } from './sectRtsBuildings';
+import { drawColumns, drawInterception, exposedSpans, interceptText, type TowerReach } from './sectRtsColumns';
+export {
+  boardPoint, boardToWorld, dioramaBoard, hitNode, mapOffset, mapViewport, nodeVisualScale, stageToViewport,
+  sweptNode, tacticalFocusCamera, viewportDelta, viewportToStage, worldScale, type BoardSize, type Point,
+} from './sectRtsDiorama';
+export { drawSectRtsTerrain } from './sectRtsTerrain';
+export { RTS_COLORS } from './sectRtsBuildings';
 import {
   paintArrow, paintAvatar, paintCapture, paintClash, paintCommand, paintFormation, sampleNodeInk, type NodeMotion,
 } from './sectRtsInk';
 
-export interface Point { x: number; y: number }
-export interface BoardSize { width: number; height: number; scale: number; camera?: RtsCameraState; portrait?: boolean }
 export interface DragLine {
   sources: Set<string>;
   point: Point;
@@ -68,12 +73,6 @@ export interface BattleMotion {
   reduced: boolean;
 }
 
-export const RTS_COLORS: Record<RtsOwner, string> = {
-  player: '#91e5c4',
-  enemy: '#f48e79',
-  rival: '#c49bff',
-  neutral: '#c3bcab',
-};
 const TAU = Math.PI * 2;
 export const SKILL_COLORS: Record<RtsRoot, string> = {
   fire: '#f48e79',
@@ -85,110 +84,7 @@ export const SKILL_COLORS: Record<RtsRoot, string> = {
 const SERIF = '"Songti SC", "Noto Serif SC", serif';
 const SANS = '"PingFang SC", system-ui, sans-serif';
 
-const leftInset = (board: BoardSize) => board.portrait ? 8 : board.width >= 700 ? board.width * 0.075 : board.width <= 520 ? 54 : 49;
-const rightInset = (board: BoardSize) => board.portrait ? 8 : board.width >= 700 ? board.width * 0.075 : 13;
-const mapWidth = (board: BoardSize) => Math.max(120, board.width - leftInset(board) - rightInset(board));
-// Eight columns become rows; the two command decks need 160 / 162 px.
-// Keep at least 44 px between adjacent peaks, even on a 320 × 600 screen.
-const mapHeight = (board: BoardSize) => board.portrait
-  ? Math.max(8 * 44, board.height - 160 - 162)
-  : Math.max(160, board.height - 154, board.height * 0.64);
-
-const overview = fitCamera();
-
-export function mapViewport(board: BoardSize): RtsViewport {
-  // Turn the landscape by one quarter on tall phones, never its labels or hit circles.
-  // Camera, routing and edge-pan still consume the same landscape coordinates.
-  if (board.portrait) return { width: mapHeight(board), height: mapWidth(board) };
-  return { width: mapWidth(board), height: mapHeight(board) };
-}
-
-export function mapOffset(board: BoardSize): Point {
-  const height = mapHeight(board);
-  const y = board.portrait ? Math.max(102, board.height - height - 162) : (board.height - height) / 2;
-  return { x: leftInset(board), y };
-}
-
-export function viewportDelta(board: BoardSize, dx: number, dy: number): Point {
-  return board.portrait ? { x: -dy, y: dx } : { x: dx, y: dy };
-}
-
-export function stageToViewport(board: BoardSize, point: Point): Point {
-  const offset = mapOffset(board);
-  if (board.portrait) return { x: mapHeight(board) - (point.y - offset.y), y: point.x - offset.x };
-  return { x: point.x - offset.x, y: point.y - offset.y };
-}
-
-export function viewportToStage(board: BoardSize, point: Point): Point {
-  const offset = mapOffset(board);
-  if (board.portrait) return { x: point.y + offset.x, y: mapHeight(board) - point.x + offset.y };
-  return { x: point.x + offset.x, y: point.y + offset.y };
-}
-
-export function boardPoint(board: BoardSize, point: Point): Point {
-  return viewportToStage(board, worldToScreen(point, board.camera ?? overview, mapViewport(board)));
-}
-
-export function boardToWorld(board: BoardSize, point: Point): Point {
-  return screenToWorld(stageToViewport(board, point), board.camera ?? overview, mapViewport(board));
-}
-
-export function worldScale(board: BoardSize): number {
-  const viewport = mapViewport(board);
-  const zoom = board.camera?.zoom ?? 1;
-  return zoom * Math.min(viewport.width / RTS_WORLD.width, viewport.height / RTS_WORLD.height);
-}
-
-export function nodeVisualScale(board: BoardSize): number {
-  const zoom = board.camera?.zoom ?? 1;
-  const scale = board.portrait ? Math.max(board.scale, Math.min(.93, worldScale(board) * .34)) : board.scale;
-  return Math.min(1.36, scale * Math.pow(zoom, 0.36));
-}
-
-export function tacticalFocusCamera(battle: RtsBattle, board: BoardSize, zoom = 1.42, anchor?: Point): RtsCameraState {
-  const viewport = mapViewport(board);
-  if (anchor) return clampCamera({ cx: anchor.x, cy: anchor.y, zoom }, viewport);
-  const nodes = Object.values(battle.nodes);
-  const friendly = nodes.filter((n) => n.owner === 'player');
-  const hq = friendly.find((n) => n.hq) ?? friendly[0];
-  if (!hq) return clampCamera({ cx: RTS_WORLD.width * 0.42, cy: RTS_WORLD.height * 0.5, zoom }, viewport);
-  const avgX = friendly.reduce((sum, n) => sum + n.x, 0) / friendly.length;
-  const avgY = friendly.reduce((sum, n) => sum + n.y, 0) / friendly.length;
-  const cx = avgX * 0.62 + RTS_WORLD.width * 0.5 * 0.38;
-  const cy = avgY * 0.72 + RTS_WORLD.height * 0.5 * 0.28;
-  const camera = clampCamera({ cx, cy, zoom }, viewport);
-  // A distant friendly front tower can pull the opening frame so far east
-  // that the first drag starts under the troop rail. Only adjust automatic
-  // framing; an explicit focus, pan or pinch remains entirely player-led.
-  if (!board.portrait && board.width <= 520) {
-    const safeX = 5 + 44 + 22 + 4; // rail inset, width, half a node, breathing room
-    const focused = { ...board, camera };
-    const remaining = safeX - boardPoint(focused, hq).x;
-    if (remaining > 0) return clampCamera({ ...camera, cx: camera.cx - remaining / worldScale(focused) }, viewport);
-  }
-  return camera;
-}
-
 export const displayedTroops = (troops: number) => troops > 0 ? Math.max(1, Math.floor(troops)) : 0;
-
-export function hitNode(
-  nodes: RtsNode[],
-  board: BoardSize,
-  point: Point,
-  radius = Math.max(22, 29 * nodeVisualScale(board)),
-  accept?: (node: RtsNode) => boolean,
-): RtsNode | undefined {
-  let closest: RtsNode | undefined;
-  let limit = radius;
-  for (const node of nodes) {
-    const pos = boardPoint(board, node);
-    const distance = Math.hypot(point.x - pos.x, point.y - pos.y);
-    if (distance >= limit || (accept && !accept(node))) continue;
-    closest = node;
-    limit = distance;
-  }
-  return closest;
-}
 
 export function magneticDispatchTarget(battle: RtsBattle, board: BoardSize, drag: DragLine) {
   return hitNode(
@@ -297,15 +193,6 @@ function skillPreview(battle: RtsBattle, slot: AimSlot, id: string | number) {
   }
 }
 
-export function sweptNode(board: BoardSize, node: RtsNode, from: Point, to: Point) {
-  const center = boardPoint(board, node);
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const projection = dx || dy ? ((center.x - from.x) * dx + (center.y - from.y) * dy) / (dx * dx + dy * dy) : 0;
-  const t = Math.min(1, Math.max(0, projection));
-  return Math.hypot(center.x - from.x - t * dx, center.y - from.y - t * dy) <= Math.max(19, 25 * nodeVisualScale(board));
-}
-
 function line(ctx: CanvasRenderingContext2D, from: Point, to: Point) {
   ctx.beginPath();
   ctx.moveTo(from.x, from.y);
@@ -345,200 +232,6 @@ function octagonPath(ctx: CanvasRenderingContext2D, x: number, y: number, radius
   ctx.closePath();
 }
 
-function roof(ctx: CanvasRenderingContext2D, width: number, y: number) {
-  ctx.beginPath();
-  ctx.moveTo(-width, y + 5);
-  ctx.quadraticCurveTo(-width * 0.48, y + 5, 0, y - 4);
-  ctx.quadraticCurveTo(width * 0.48, y + 5, width, y + 5);
-  ctx.quadraticCurveTo(0, y + 9, -width, y + 5);
-  ctx.fill();
-}
-
-function renderHolyBuilding(ctx: CanvasRenderingContext2D, node: RtsNode, time: number, color: string, reduced: boolean) {
-  ctx.fillStyle = color;
-  ctx.strokeStyle = '#f6cd86';
-  ctx.lineWidth = 1.2;
-  switch (node.holy) {
-    case 'imperial_camp': {
-      // Grand triple-tier sanctuary palace breaking above the ring
-      roof(ctx, 13, -36);
-      roof(ctx, 18, -28);
-      roof(ctx, 25, -19);
-      ctx.fillRect(-13, -10, 26, 11);
-      ctx.fillStyle = '#0f1c1d';
-      ctx.fillRect(-3.5, -8, 7, 9);
-      ctx.fillStyle = '#f6cd86';
-      // Golden celestial finial & twin imperial banners
-      polygon(ctx, [[-2, -39], [0, -45], [2, -39]]);
-      for (const x of [-16, 16]) {
-        polygon(ctx, [[x, -17], [x, -35], [x + Math.sign(x) * 8, -32], [x, -27]]);
-      }
-      ctx.strokeStyle = '#f6cd86aa';
-      ctx.beginPath();
-      ctx.moveTo(-22, -14);
-      ctx.quadraticCurveTo(0, -10, 22, -14);
-      ctx.stroke();
-      break;
-    }
-    case 'slayer_tower': {
-      // Towering sword-sanctuary spire piercing past y = -40 with orbiting spirit swords
-      polygon(ctx, [[-4, -22], [0, -42], [4, -22]]);
-      ctx.fillRect(-4, -24, 8, 26);
-      roof(ctx, 10, -28);
-      roof(ctx, 14, -19);
-      roof(ctx, 19, -9);
-      ctx.strokeStyle = '#f6cd86cc';
-      ctx.beginPath();
-      ctx.ellipse(0, 1, 21, 5, 0, 0, TAU);
-      ctx.stroke();
-      // Twin orbiting mini spirit swords
-      for (const dir of [-1, 1]) {
-        const angle = (reduced ? 0.3 : time * 1.8) + (dir < 0 ? Math.PI : 0);
-        const sx = Math.cos(angle) * 19;
-        const sy = -22 + Math.sin(angle) * 5;
-        ctx.save();
-        ctx.translate(sx, sy);
-        ctx.fillStyle = '#fff0bc';
-        polygon(ctx, [[0, -7], [1.8, 0], [0, 3], [-1.8, 0]]);
-        ctx.restore();
-      }
-      break;
-    }
-    case 'void_forge': {
-      // Astral tripod cauldron with floating gold-violet celestial ring
-      ctx.save();
-      ctx.strokeStyle = '#d7b8ffbb';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.ellipse(0, -14, 21, 7, reduced ? -0.2 : Math.sin(time * 0.9) * 0.25, 0, TAU);
-      ctx.stroke();
-      ctx.restore();
-      ctx.fillStyle = '#f5be72';
-      ctx.beginPath();
-      ctx.ellipse(0, -7, 15, 9, 0, 0, TAU);
-      ctx.fill();
-      polygon(ctx, [
-        [-14, -10], [-20, -17], [-14, -17], [-10, -10], [10, -10], [14, -17], [20, -17], [14, -10],
-        [11, 5], [6, 5], [7, -1], [-7, -1], [-6, 5], [-11, 5],
-      ]);
-      // Astral diamond core & soaring sparks
-      ctx.fillStyle = '#fff5cf';
-      polygon(ctx, [[0, -13], [4, -7], [0, -2], [-4, -7]]);
-      for (let i = 0; i < 5; i++) {
-        const phase = ((reduced ? 0.35 : time * 0.9) + i * 0.2) % 1;
-        ctx.globalAlpha = 1 - phase;
-        ctx.fillStyle = i % 2 === 0 ? '#ffe09b' : '#d6b4ff';
-        arc(ctx, (i - 2) * 5 + Math.sin(phase * 5 + i) * 2.5, -16 - phase * 24, 1.7 - phase * 0.7);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      break;
-    }
-  }
-}
-
-function renderBuilding(ctx: CanvasRenderingContext2D, node: RtsNode, time: number, color: string, reduced: boolean) {
-  if (node.holy) {
-    renderHolyBuilding(ctx, node, time, color, reduced);
-    return;
-  }
-  ctx.fillStyle = color;
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 1;
-  switch (node.kind) {
-    case 'camp':
-      if (node.level === 3) roof(ctx, 11, -28);
-      if (node.level >= 2) roof(ctx, 14, -21);
-      roof(ctx, node.level >= 2 ? 22 : 13, -16);
-      ctx.fillRect(-11, -8, 22, 8);
-      ctx.fillStyle = '#101b1c';
-      ctx.fillRect(-2, -7, 4, 7);
-      ctx.fillStyle = color;
-      if (node.hq && node.level < 3) polygon(ctx, [[-1, -17], [-1, -27], [7, -25], [-1, -22]]);
-      if (node.level === 3) ctx.fillStyle = '#f6cd86';
-      if (node.level === 3) for (const x of [-13, 13]) {
-        polygon(ctx, [[x, -16], [x, -31], [x + Math.sign(x) * 7, -28], [x, -24]]);
-      }
-      break;
-    case 'tower':
-      if (node.level === 1) {
-        polygon(ctx, [[-3, 1], [-4, -15], [0, -32], [4, -15], [3, 1]]);
-        ctx.fillRect(-10, -5, 20, 2);
-      } else {
-        polygon(ctx, [[-3, -20], [0, -32], [3, -20]]);
-        ctx.fillRect(-3, -22, 6, 24);
-        roof(ctx, 8, -23);
-        roof(ctx, 11, -15);
-        roof(ctx, 15, -6);
-        ctx.beginPath();
-        ctx.ellipse(0, 1, 18, 4, 0, 0, TAU);
-        ctx.stroke();
-      }
-      break;
-    case 'forge':
-      ctx.fillStyle = node.owner === 'neutral' ? '#bd8c64' : '#f0ad69';
-      ctx.beginPath();
-      ctx.ellipse(0, -6, 13, 8, 0, 0, TAU);
-      ctx.fill();
-      polygon(ctx, [[-12, -9], [-17, -14], [-12, -14], [-8, -9], [8, -9], [12, -14], [17, -14], [12, -9],
-        [9, 4], [5, 4], [6, -1], [-6, -1], [-5, 4], [-9, 4]]);
-      for (let i = 0; i < 4; i++) {
-        const phase = (time * 0.7 + i * 0.25) % 1;
-        ctx.globalAlpha = 1 - phase;
-        arc(ctx, (i - 1.5) * 4 + 2 * Math.sin(phase * 4), -14 - phase * 20, 1.4 - phase * 0.6);
-        ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-      break;
-    case 'shrine':
-      ctx.fillRect(-13, -11, 26, 2);
-      polygon(ctx, [[-11, -9], [11, -9], [7, -2], [-7, -2]]);
-      for (const x of [-6, 0, 6]) ctx.fillRect(x - 1, -3, 2, 6);
-      ctx.strokeStyle = node.owner === 'neutral' ? '#a89674' : '#c7e7af';
-      ctx.globalAlpha = 0.65;
-      for (let i = -1; i <= 1; i++) {
-        ctx.beginPath();
-        ctx.moveTo(i * 4, -11);
-        ctx.bezierCurveTo(
-          i * 8 + Math.sin(time * 2 + i) * 4,
-          -20,
-          i * 5 - 6,
-          -25,
-          i * 6 + Math.sin(time * 2 + i) * 3,
-          -31 - (1 - Math.abs(i)) * 4,
-        );
-        ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      break;
-    case 'pass':
-      ctx.fillRect(-25, -7, 50, 5);
-      for (const x of [-25, 20]) ctx.fillRect(x, -12, 5, 6);
-      if (node.level === 2) {
-        ctx.strokeRect(-19, -17, 38, 18);
-        for (const x of [-14, 0, 12]) ctx.fillRect(x, -22, 4, 5);
-      }
-      polygon(ctx, [[-16, 1], [-16, -14], [-10, -14], [-10, -9], [-4, -9], [-4, -14], [4, -14],
-        [4, -9], [10, -9], [10, -14], [16, -14], [16, 1], [4, 1], [4, -4], [-4, -4], [-4, 1]]);
-      break;
-    case 'portal':
-      ctx.save();
-      ctx.translate(0, -8);
-      ctx.rotate(time * 0.38);
-      arc(ctx, 0, 0, 13);
-      ctx.stroke();
-      for (let i = 0; i < 8; i++) {
-        ctx.rotate(TAU / 8);
-        ctx.fillRect(-2.5, -16, 5, 1);
-        ctx.fillRect(-2.5, -18, 5, 1);
-      }
-      ctx.restore();
-      arc(ctx, 0, -8, 5);
-      ctx.fill();
-      break;
-  }
-}
-
 function label(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth?: number) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = 3.5;
@@ -552,6 +245,28 @@ function compactNodeName(node: RtsNode, colSpacing: number): string {
   // Keep the place and building. Only fold the generated grid direction;
   // proper names from special maps must never be cut in the middle.
   return node.name.replace(/^(北麓|北岸|中脉|南岸|南麓)(?:[东西][前内]?|中[西东])/, '$1');
+}
+
+const inscriptionY = (scale: number) => 12 + Math.max(22, 17 / scale);
+
+function skyline(node: RtsNode) {
+  if (node.kind === 'tower') return node.holy ? 62 : 44 + 9 * (node.level - 1);
+  if (node.holy) return 52;
+  if (node.hq || node.level >= 3) return 41;
+  return node.kind === 'shrine' || node.kind === 'portal' ? 34 : 28;
+}
+
+// When a high pavilion rises below a name, let the additional name yield.
+// The garrison and flag remain visible, and the isolated lesson keeps its text.
+function nameTouchesRoof(board: BoardSize, node: RtsNode, nodes: RtsNode[], scale: number) {
+  const p = boardPoint(board, node);
+  const y = p.y + inscriptionY(scale) * scale;
+  return nodes.some(other => {
+    if (other === node) return false;
+    const q = boardPoint(board, other);
+    return Math.abs(q.x - p.x) < 24 * scale + 30 && q.y >= y &&
+      q.y - y < skyline(other) * scale + 10;
+  });
 }
 
 function drawNode(
@@ -605,69 +320,22 @@ function drawNode(
   }
   const lightTime = reduced ? 0 : frameTime / 1000;
 
-  if (node.holy) {
-    const holyGlow = ctx.createRadialGradient(0, -6, 8, 0, -6, 46);
-    holyGlow.addColorStop(0, '#f6cd8666');
-    holyGlow.addColorStop(0.6, color + '28');
-    holyGlow.addColorStop(1, '#f6cd8600');
-    ctx.fillStyle = holyGlow;
-    ctx.fillRect(-48, -52, 96, 96);
-    arc(ctx, 0, 0, radius + 5);
-    ctx.strokeStyle = '#f6cd86a6';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
+  const relief = reliefAt(node, timing.troops, motion);
+  const pulse = reduced ? .5 : .5 + .5 * Math.cos(lightTime * TAU / 1.8);
+  const production = node.troops - Math.floor(node.troops);
+  if ((full || node.holy || selected || candidate || growing || lockAge !== null) ||
+    (!reduced && production < .28 && production > 0 && node.owner !== 'neutral' && !frozen &&
+      !node.reforge && !node.holyRite && node.troops < capacity && (node.kind === 'camp' || node.kind === 'pass'))) {
     ctx.save();
-    ctx.rotate(reduced ? 0 : lightTime * 0.35);
-    ctx.strokeStyle = '#f6cd8670';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 4; i++) {
-      ctx.rotate(TAU / 4);
-      arc(ctx, 0, 0, radius + 8.5, 0.45, -0.22);
-      ctx.stroke();
-    }
+    const breathe = full || node.holy ? pulse : 1;
+    const newTroop = !full && !node.holy && !selected && !candidate && !growing && lockAge === null;
+    const size = newTroop ? 25 + production * 18 : 29 + (reduced ? 0 : 1.5 * breathe);
+    ctx.beginPath(); ctx.ellipse(0, 2, size, size * .49, 0, 0, TAU);
+    ctx.strokeStyle = full || node.holy ? '#ffdf98' : selected ? '#aaffdd' : color;
+    ctx.globalAlpha = newTroop ? .66 * (1 - production / .28) : .5 + .36 * breathe;
+    ctx.lineWidth = selected || full ? 2.1 : 1.3; ctx.stroke();
+    ctx.globalAlpha *= .25; ctx.lineWidth = 5.5; ctx.stroke();
     ctx.restore();
-  }
-
-  if (node.kind === 'forge') {
-    const flame = ctx.createRadialGradient(0, -8, 3, 0, -8, node.holy ? 45 : 39);
-    flame.addColorStop(0, node.holy ? '#ffcf76c0' : '#f6a159a8');
-    flame.addColorStop(1, '#f6a15900');
-    ctx.globalAlpha = (node.owner === 'neutral' ? 0.27 : 0.56) * (0.75 + 0.25 * Math.cos(lightTime * TAU / 1.8));
-    ctx.fillStyle = flame;
-    ctx.fillRect(-45, -52, 90, 90);
-    ctx.globalAlpha = 1;
-  }
-  const ink = ctx.createRadialGradient(0, 0, 14, 0, 0, 39);
-  ink.addColorStop(0, color + (selected || candidate ? '62' : node.owner === 'neutral' ? '18' : '27'));
-  ink.addColorStop(1, color + '00');
-  ctx.fillStyle = ink;
-  ctx.fillRect(-40, -40, 80, 80);
-  arc(ctx, 0, 0, radius);
-  ctx.fillStyle = node.holy ? '#142122' : '#101b1c';
-  ctx.fill();
-  ctx.strokeStyle = node.holy ? '#f6cd8696' : color + '58';
-  ctx.lineWidth = node.holy ? 1.5 : 1;
-  ctx.stroke();
-  // The bright ring reacts first; the second ring carries the old level away.
-  arc(ctx, 0, 0, radius + 1, TAU * timing.trail);
-  ctx.strokeStyle = capture < 1 ? RTS_COLORS[node.previousOwner] + 'b8' : '#f9d49cb0';
-  ctx.lineWidth = 4;
-  ctx.stroke();
-  arc(ctx, 0, 0, radius + 1, TAU * timing.front);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.4;
-  ctx.stroke();
-
-  if (full) {
-    arc(ctx, 0, 0, radius + 5);
-    ctx.strokeStyle = '#f6cd86';
-    ctx.globalAlpha = 0.48 + 0.26 * Math.cos(lightTime * TAU / 1.8);
-    ctx.shadowColor = '#f6cd86';
-    ctx.shadowBlur = 8 * vScale;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.shadowBlur = 0;
   }
   if (danger) {
     ctx.strokeStyle = '#f48e79';
@@ -698,7 +366,14 @@ function drawNode(
     ctx.globalAlpha = 1;
   }
 
-  renderBuilding(ctx, node, lightTime, frozen ? '#caedff' : color, reduced);
+  ctx.save();
+  if (relief.age < 1) {
+    const rise = 1 - (1 - relief.age) ** 3;
+    ctx.scale(1 + .08 * (1 - rise), .58 + rise * .42 + .13 * Math.sin(relief.age * Math.PI));
+  }
+  const morale = node.owner === 'neutral' ? 0 : moraleTier(battle.sides[node.owner].morale);
+  drawBuilding(ctx, node, motion, morale, capture, !!activeTowerRange(battle, node));
+  ctx.restore();
   paintClash(ctx, hitAge, radius, motion);
 
   if (blighted) {
@@ -762,238 +437,34 @@ function drawNode(
     ctx.stroke();
   }
 
-  ctx.fillStyle = node.holy ? '#ffe59c' : '#f2ca82';
-  if (node.holy) {
-    ctx.font = `700 9px ${SERIF}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    label(ctx, '圣', 0, radius + 6);
-  } else {
-    for (let i = 0; i < node.level; i++) {
-      arc(ctx, (i - (node.level - 1) / 2) * 6, radius + 6, 1.65);
-      ctx.fill();
-    }
-  }
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = `700 ${Math.max(15, 12 / vScale)}px ${SANS}`;
-  ctx.fillStyle = '#faf0d9';
-  ctx.fillText(String(displayedTroops(node.troops)), 0, 12);
+  drawPlaque(ctx, node, vScale, timing.troops, relief.hop, timing.front, timing.trail, full, pulse);
 
-  if (clearName) { ctx.restore(); return; }
-  const emphasize = selected || lockAge !== null || node.hq || !!node.holy || !!motion.edges;
-  const displayName = compactNodeName(node, colSpacing);
-  const labelSize = colSpacing < 58 && !emphasize ? 10 : colSpacing < 78 && !emphasize ? 10.8 : 12;
-  ctx.font = `600 ${Math.max(labelSize, (emphasize ? 11.5 : 10) / vScale)}px ${SERIF}`;
-  ctx.fillStyle = color;
-  if (!emphasize && colSpacing < 62 && node.owner === 'neutral') ctx.globalAlpha = 0.78;
-  label(ctx, displayName, 0, radius + 17, (motion.edges ? 80 : Math.max(38, colSpacing - 4)) / vScale);
+  const emphasize = node.hq || selected || lockAge !== null || !!node.holy || !!motion.edges;
+  if (!clearName && emphasize && (motion.edges || !nameTouchesRoof(board, node, Object.values(battle.nodes), vScale))) {
+    const displayName = compactNodeName(node, colSpacing);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `600 ${Math.max(12, 11.5 / vScale)}px ${SERIF}`;
+    ctx.fillStyle = color;
+    label(ctx, displayName, 0, motion.edges ? 34 : inscriptionY(vScale), (motion.edges ? 80 : Math.max(38, colSpacing - 4)) / vScale);
+  }
   ctx.restore();
 }
 
-function swordArc(ctx: CanvasRenderingContext2D, color: string, start: Point, end: Point) {
-  ctx.beginPath();
-  ctx.moveTo(start.x, start.y);
-  ctx.quadraticCurveTo(
-    (start.x + end.x) / 2 - (end.y - start.y) * 0.16,
-    (start.y + end.y) / 2 + (end.x - start.x) * 0.16,
-    end.x,
-    end.y,
-  );
-  ctx.strokeStyle = color + '92';
-  ctx.lineWidth = 5;
-  ctx.stroke();
-  ctx.strokeStyle = '#fff0bd';
-  ctx.lineWidth = 1.25;
-  ctx.stroke();
-}
-
-function offsetTerrain(points: Point[], offset: (index: number) => number): Point[] {
-  return points.map((point, i) => {
-    const before = points[Math.max(0, i - 1)];
-    const after = points[Math.min(i + 1, points.length - 1)];
-    const dx = after.x - before.x;
-    const dy = after.y - before.y;
-    const len = Math.hypot(dx, dy) || 1;
-    const scale = offset(i) / len;
-    return { x: point.x - dy * scale, y: point.y + dx * scale };
-  });
-}
-
-function riverCurve(points: Point[]): Point[] {
-  const curve = [points[0]];
-  for (let i = 1; i < points.length; i++) {
-    const start = points[i - 1];
-    const end = points[i];
-    const before = points[Math.max(0, i - 2)];
-    const after = points[Math.min(i + 1, points.length - 1)];
-    for (let step = 1; step <= 10; step++) {
-      const t = step / 10;
-      const a = 1 - t;
-      curve.push({
-        x: a ** 3 * start.x + 3 * a * a * t * (start.x + (end.x - before.x) / 6) +
-          3 * a * t * t * (end.x - (after.x - start.x) / 6) + t ** 3 * end.x,
-        y: a ** 3 * start.y + 3 * a * a * t * (start.y + (end.y - before.y) / 6) +
-          3 * a * t * t * (end.y - (after.y - start.y) / 6) + t ** 3 * end.y,
-      });
-    }
-  }
-  return curve;
-}
-
-function fillTerrainBand(ctx: CanvasRenderingContext2D, points: Point[], left: (i: number) => number, right: (i: number) => number) {
-  const banks = [...offsetTerrain(points, left), ...offsetTerrain(points, right).reverse()];
-  polygon(ctx, banks.map(({ x, y }) => [x, y]));
-}
-
-const ZONE_WASH: Record<RtsZoneKind, { inner: string; mid: string; rim: string }> = {
-  fire_vein: { inner: '#d45a3832', mid: '#c44b2c1a', rim: '#f48e7946' },
-  frost_mist: { inner: '#62b8df2e', mid: '#4b98bf18', rim: '#8fd7f442' },
-  metal_vein: { inner: '#d9bc6b2c', mid: '#bfa25416', rim: '#ebd49444' },
-  fertile_soil: { inner: '#56b8802a', mid: '#3f966416', rim: '#82daa642' },
-  thunder_ridge: { inner: '#9573de32', mid: '#6e4fb81a', rim: '#c49bff4c' },
-};
-
-export function drawSectRtsTerrain(ctx: CanvasRenderingContext2D, board: BoardSize, mapId: RtsMapId, lesson = false) {
-  const { terrain, mutators } = rtsMap(mapId);
-  ctx.clearRect(0, 0, board.width, board.height);
-  if (lesson) {
-    // The tutorial has no campaign ford. A ribbon of drifting mountain mist
-    // takes its place; no phantom bridge, cliff or strategic zone on this map.
-    ctx.save();
-    ctx.scale(board.width, board.height);
-    const mist = ctx.createLinearGradient(0, 0, 1, 0);
-    mist.addColorStop(0, '#bfe3da00');
-    mist.addColorStop(.25, '#bfe3da09');
-    mist.addColorStop(.61, '#bfe3da12');
-    mist.addColorStop(1, '#bfe3da00');
-    ctx.fillStyle = mist;
-    for (let i = 0; i < 3; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, .55);
-      ctx.bezierCurveTo(.25, .62, .6, .36, 1, .43);
-      ctx.bezierCurveTo(.62, .37 + i * .015, .24, .67 - i * .02, 0, .55);
-      ctx.fill();
-      ctx.translate(0, .046);
-    }
-    ctx.restore();
-    return;
-  }
-  const spread = Math.min(1.6, Math.max(0.62, board.width / 670)) * Math.pow(board.camera?.zoom ?? 1, 0.55);
-  const wScale = worldScale(board);
+function drawMist(ctx: CanvasRenderingContext2D, board: BoardSize, motion: BattleMotion) {
+  if (motion.reduced) return;
+  const time = motion.now * .00011;
   ctx.save();
-
-  // 1. Terrain ink-wash zones (5 elemental zones)
-  for (const zone of mutators?.zones ?? []) {
-    const center = boardPoint(board, zone);
-    const rx = (board.portrait ? zone.ry : zone.rx) * wScale;
-    const ry = (board.portrait ? zone.rx : zone.ry) * wScale;
-    const palette = ZONE_WASH[zone.kind];
+  for (let i = 0; i < (motion.eco ? 2 : 5); i++) {
+    const x = board.width * (.5 + Math.sin(time + i * 2) * .49);
+    const y = board.height * (.14 + i * .18 + .023 * Math.sin(time * 1.8 + i));
+    const radius = Math.min(board.width * .45, 325);
     ctx.save();
-    ctx.translate(center.x, center.y);
-    ctx.scale(1, ry / (rx || 1));
-    const wash = ctx.createRadialGradient(0, 0, rx * 0.14, 0, 0, rx);
-    wash.addColorStop(0, palette.inner);
-    wash.addColorStop(0.68, palette.mid);
-    wash.addColorStop(1, '#00000000');
-    ctx.fillStyle = wash;
-    arc(ctx, 0, 0, rx);
-    ctx.fill();
-    ctx.strokeStyle = palette.rim;
-    ctx.lineWidth = 1.25;
-    ctx.setLineDash([7, 7]);
-    arc(ctx, 0, 0, rx * 0.96);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.translate(x, y); ctx.scale(1, .155); ctx.rotate(Math.sin(i * 3) * .35);
+    const mist = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+    mist.addColorStop(0, '#cfefe21f'); mist.addColorStop(.4, '#b4ded412'); mist.addColorStop(1, '#b4ded400');
+    ctx.fillStyle = mist;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
     ctx.restore();
-
-    // Subtle zone watermark seal at top edge of the zone
-    ctx.save();
-    ctx.font = `600 ${Math.max(10, 11 * board.scale)}px ${SERIF}`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = ZONE_META[zone.kind].color + '88';
-    ctx.fillText(ZONE_META[zone.kind].shortTag, center.x, center.y - ry * 0.84);
-    ctx.restore();
-  }
-
-  for (const river of terrain.rivers ?? []) {
-    const curve = riverCurve(river.map(([x, y]) => boardPoint(board, { x, y })));
-    const first = curve[0];
-    const last = curve[curve.length - 1];
-    const wash = (color: string) => {
-      const gradient = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
-      gradient.addColorStop(0, color.slice(0, 7) + '00');
-      gradient.addColorStop(.34, color);
-      gradient.addColorStop(.66, color);
-      gradient.addColorStop(1, color.slice(0, 7) + '00');
-      return gradient;
-    };
-    const width = (i: number, shift = 0) => Math.sin(Math.PI * i / (curve.length - 1)) ** .46 *
-      (1 + .16 * Math.sin((i + shift) * .28) + .11 * Math.cos((i + shift) * .64));
-    ctx.shadowBlur = 15 * spread;
-    ctx.shadowColor = '#091a2166';
-    ctx.fillStyle = wash('#121d2545');
-    fillTerrainBand(ctx, curve, (i) => -20 * spread * width(i), (i) => 22 * spread * width(i));
-    ctx.shadowBlur = 0;
-    for (const [left, right, color] of [[-16, 17, '#15282e76'], [-12, 13, '#364f5287'], [-7, 9, '#53707135']] as const) {
-      ctx.fillStyle = wash(color);
-      fillTerrainBand(ctx, curve, (i) => left * spread * width(i), (i) => right * spread * width(i, 4));
-    }
-    ctx.lineWidth = 0.7;
-    ctx.strokeStyle = wash('#b2b4a33c');
-    ctx.setLineDash([6, 13, 2, 17]);
-    polyline(ctx, offsetTerrain(curve, (i) => spread * (3 + Math.sin(i * 0.42) * 1.6)));
-    ctx.strokeStyle = wash('#a6a99729');
-    ctx.lineDashOffset = 11;
-    polyline(ctx, offsetTerrain(curve, (i) => spread * (-7 + Math.cos(i * 0.34) * 1.8)));
-    ctx.setLineDash([]);
-    ctx.lineDashOffset = 0;
-  }
-  if (mapId === 'broken_tide') {
-    const fogDepth = Math.min(180, board.height * 0.23);
-    const fog = ctx.createLinearGradient(0, 0, 0, fogDepth);
-    fog.addColorStop(0, '#000f');
-    fog.addColorStop(0.24, '#000b');
-    fog.addColorStop(1, '#0000');
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = fog;
-    ctx.fillRect(0, 0, board.width, fogDepth);
-    ctx.globalCompositeOperation = 'source-over';
-  }
-  for (const cliff of terrain.cliffs ?? []) {
-    const spine = cliff.map(([x, y]) => boardPoint(board, { x, y }));
-    const facets = [spine[0]];
-    for (let i = 1; i < spine.length; i++) {
-      const from = spine[i - 1];
-      const to = spine[i];
-      const facetsPerEdge = 3;
-      const dx = to.x - from.x;
-      const dy = to.y - from.y;
-      const len = Math.hypot(dx, dy) || 1;
-      const scale = spread / len;
-      for (let step = 1; step <= facetsPerEdge; step++) {
-        const t = step / facetsPerEdge;
-        const fault = step === facetsPerEdge ? 0 : (step === 1 ? -4 : 5) * scale;
-        facets.push({ x: from.x + dx * t - dy * fault, y: from.y + dy * t + dx * fault });
-      }
-    }
-    const taper = (i: number) => i === 0 || i === facets.length - 1 ? 0.15 : 1;
-    const left = (i: number) => -spread * (i % 3 === 1 ? 12 : 6) * taper(i);
-    const right = (i: number) => spread * (i % 3 === 2 ? 18 : 11) * taper(i);
-    ctx.shadowBlur = 12 * spread;
-    ctx.shadowColor = '#070e135d';
-    ctx.fillStyle = '#0b1116d6';
-    fillTerrainBand(ctx, facets, left, right);
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = '#56605533';
-    fillTerrainBand(ctx, facets, left, (i) => right(i) * 0.08);
-    ctx.lineJoin = 'bevel';
-    ctx.lineWidth = 0.8;
-    ctx.strokeStyle = '#c1b38d55';
-    polyline(ctx, offsetTerrain(facets, (i) => left(i) * 0.67));
-    ctx.strokeStyle = '#ad9e7e3d';
-    polyline(ctx, offsetTerrain(facets, (i) => right(i) * 0.59));
   }
   ctx.restore();
 }
@@ -1122,14 +593,15 @@ function drawBridges(
   const tideList = map.mutators?.tideBridges ?? [];
   const t = motion.reduced ? 0 : motion.now / 1000;
 
-  for (const { at, angle } of map.terrain.bridges ?? []) {
+  for (const { at } of map.terrain.bridges ?? []) {
     const point = boardPoint(board, map.waypoints[at]);
     const tide = tideList.find((entry) => entry.waypointId === at);
     const state = tide ? tideBridgeState(battle, at) : 'open';
+    if (state === 'open') continue; // Stone, planks and rails live in the terrain cache.
 
     ctx.save();
     ctx.translate(point.x, point.y);
-    ctx.rotate((angle - (board.portrait ? 90 : 0)) * Math.PI / 180);
+    ctx.rotate(bridgeAngle(board, at));
     ctx.scale(vScale, vScale);
 
     if (state === 'closed') {
@@ -1152,10 +624,10 @@ function drawBridges(
       line(ctx, { x: -7, y: -7 }, { x: 7, y: 7 });
       line(ctx, { x: 7, y: -7 }, { x: -7, y: 7 });
     } else {
-      ctx.fillStyle = state === 'warning' ? '#2c4a52' : '#423d2e';
+      ctx.fillStyle = '#2c4a52';
       ctx.fillRect(-16, -3, 32, 6);
-      ctx.strokeStyle = state === 'warning' ? '#9be4ffcc' : tide ? '#9bc7c9b0' : '#dcc48c9c';
-      ctx.lineWidth = state === 'warning' ? 1.4 : 1;
+      ctx.strokeStyle = '#9be4ffcc';
+      ctx.lineWidth = 1.4;
       for (const y of [-3, 3]) line(ctx, { x: -17, y }, { x: 17, y });
       for (const x of [-14, -7, 0, 7, 14]) line(ctx, { x, y: -3 }, { x, y: 3 });
 
@@ -1295,7 +767,11 @@ function drawDemonNests(ctx: CanvasRenderingContext2D, board: BoardSize, battle:
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#d7b2ff';
-    label(ctx, '煞渊妖巢', 0, 31);
+    const crowded = Object.values(battle.nodes).some(node => {
+      const q = boardPoint(board, node);
+      return Math.abs(q.x - pos.x) < 44 * vScale && Math.abs(q.y - pos.y - 19 * vScale) < 16;
+    });
+    label(ctx, '煞渊妖巢', 0, crowded ? -31 : 31);
     ctx.restore();
   }
 }
@@ -1414,45 +890,55 @@ function drawFirstDrag(
   ctx.restore();
 }
 
-interface TowerReach extends Point { rx: number; ry: number }
+// The last sampled segment can be much shorter than the target's footprint.
+function approach(points: Point[], inset: number) {
+  const tip = points[points.length - 1];
+  for (let i = points.length - 2; i > 0; i--) {
+    if (Math.hypot(tip.x - points[i].x, tip.y - points[i].y) > inset) return points[i];
+  }
+  return points[0];
+}
 
 function drawPreviewPath(
   ctx: CanvasRenderingContext2D,
+  board: BoardSize,
   points: Point[],
+  path: readonly Point[] | null,
   danger: TowerReach[],
-  color: string,
-  dash: number[],
+  portal: boolean,
   offset: number,
 ) {
   ctx.lineWidth = 2.3;
-  if (danger.length === 0) {
-    ctx.strokeStyle = color;
-    ctx.setLineDash(dash);
-    ctx.lineDashOffset = offset;
-    polyline(ctx, points);
-  } else {
-    let traveled = 0;
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1];
-      const b = points[i];
-      const dx = (b.x - a.x) / 8;
-      const dy = (b.y - a.y) / 8;
-      const length = Math.hypot(dx, dy);
-      for (let cut = 0; cut < 8; cut++) {
-        const from = { x: a.x + dx * cut, y: a.y + dy * cut };
-        const to = { x: from.x + dx, y: from.y + dy };
-        const midX = from.x + dx / 2;
-        const midY = from.y + dy / 2;
-        const exposed = danger.some(({ x, y, rx, ry }) => ((midX - x) / rx) ** 2 + ((midY - y) / ry) ** 2 <= 1);
-        ctx.strokeStyle = exposed ? '#f48e79d8' : color;
-        ctx.setLineDash(exposed ? [4, 4] : dash);
-        ctx.lineDashOffset = offset + traveled;
-        line(ctx, from, to);
-        traveled += length;
+  ctx.strokeStyle = portal ? '#ecdfff' : '#afffdf';
+  ctx.setLineDash(portal ? [2, 6] : [9, 4]);
+  ctx.lineDashOffset = offset;
+  polyline(ctx, points);
+  ctx.setLineDash([]);
+  // A projected screen circle is only a misty range hint. The ink on the
+  // actual road must begin and end at the engine's *world* range thresholds.
+  if (!portal && path && danger.length) {
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      for (const [lo, hi] of exposedSpans(a, b, danger)) {
+        const cuts = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) * (hi - lo) * worldScale(board) / 8));
+        ctx.beginPath();
+        const start = roadPoint(board, a, b, lo);
+        ctx.moveTo(start.x, start.y);
+        for (let j = 1; j <= cuts; j++) {
+          const p = roadPoint(board, a, b, lo + (hi - lo) * j / cuts);
+          ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = '#6d322a';
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#ffac8d';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.setLineDash([]);
       }
     }
   }
-  ctx.setLineDash([]);
   ctx.lineDashOffset = 0;
 }
 
@@ -1463,7 +949,7 @@ function captionBounds(board: BoardSize, lesson: boolean) {
   if (lesson) return { low: 14, high: board.height - 14, left: 8 };
   return {
     low: board.portrait ? mapOffset(board).y + 12 : board.width <= 520 ? 119 : 78,
-    high: board.portrait ? mapOffset(board).y + mapHeight(board) - 12 : board.height - 105,
+    high: board.portrait ? mapOffset(board).y + mapViewport(board).width - 12 : board.height - 105,
     left: board.portrait ? 6 : board.width <= 520 ? 56 : 64,
   };
 }
@@ -1476,16 +962,19 @@ function captionSeat(
   const scale = nodeVisualScale(board);
   const { low, high, left } = captionBounds(board, captions.lesson);
   const shift = width / 2 + 31 * scale;
-  const peaks = nodes.map(node => boardPoint(board, node));
+  const peaks = nodes.map(node => ({ ...boardPoint(board, node), height: skyline(node) }));
   const seats = [
     [0, -lift], [0, -lift - 25], [0, -34 * scale], [0, 60 * scale + 12],
     [shift, -6], [-shift, -6], [0, -lift - 50], [0, 60 * scale + 37],
+    [shift, -35], [-shift, -35], [shift, 26], [-shift, 26],
+    [shift + 21, -9], [-shift - 21, -9], [0, -lift - 75], [0, 60 * scale + 62],
   ];
   // First seek bare ground, then allow a name to yield (never its number).
   // On a full formation the only free lanes may lie exactly between two
   // rows of troop digits. The 44 px grid still leaves room for a 20 px tag.
   const row = 25 * worldScale(board);
-  const between = [-.5, .5, -1.5, 1.5].map(t => [0, 12 * scale + t * row]);
+  const between = [-.5, .5, -1.5, 1.5].flatMap(t =>
+    [0, shift, -shift].map(dx => [dx, 12 * scale + t * row]));
   for (const pass of [0, 1, 2]) for (const [dx, dy] of pass === 2 ? between : seats) {
     const x = Math.max(left + width / 2, Math.min(board.width - width / 2 - 8, point.x + dx));
     const y = point.y + dy;
@@ -1494,7 +983,9 @@ function captionSeat(
       Math.abs(p.y - y) < 13 + p.height / 2)) continue;
     const covered = peaks.some(peak =>
       (Math.abs(peak.x - x) < width / 2 + 18 * scale && Math.abs(peak.y + 12 * scale - y) < (pass === 2 ? 21 : 26)) ||
-      (pass === 0 && Math.abs(peak.x - x) < width / 2 + 25 && Math.abs(peak.y + 40 * scale - y) < 19));
+      (pass < 2 && Math.abs(peak.x - x) < width / 2 + 23 * scale &&
+        y > peak.y - (pass === 0 ? peak.height : peak.height * .75) * scale - 12 &&
+        y < peak.y + (pass === 0 ? 42 * scale + 14 : 25 * scale)));
     if (!covered) {
       const box = { x, y, width, height: 23 };
       captions.taken.push(box);
@@ -1520,13 +1011,20 @@ function sealSeat(board: BoardSize, point: Point, nodes: RtsNode[], captions: Ca
 
 function previewCapsule(
   ctx: CanvasRenderingContext2D, board: BoardSize, point: Point, text: string, color: string,
-  nodes: RtsNode[], captions: CaptionLanes,
+  nodes: RtsNode[], captions: CaptionLanes, lessonPeak = false,
 ) {
   ctx.font = `700 13.5px ${SANS}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   const width = ctx.measureText(text).width + 18;
-  const seat = captionSeat(board, point, width, nodes, captions, 51 * nodeVisualScale(board));
+  const lift = 51 * nodeVisualScale(board);
+  // The three-peak exercise has a measured opening in its spotlight, not
+  // the free air lanes of a campaign. Keep the sum inside that opening.
+  const seat = lessonPeak ? {
+    x: Math.max(8 + width / 2, Math.min(board.width - width / 2 - 8, point.x)),
+    y: Math.max(14, point.y - lift),
+  } : captionSeat(board, point, width, nodes, captions, lift);
+  if (lessonPeak && seat) captions.taken.push({ ...seat, width, height: 20 });
   if (!seat) return;
   const { x, y } = seat;
   ctx.beginPath();
@@ -1577,11 +1075,10 @@ function drawSkillDrag(ctx: CanvasRenderingContext2D, board: BoardSize, battle: 
     } else if (doctrine === 'flank' && target) {
       const targetNode = battle.nodes[target.id as string];
       for (const src of flankSealSources(battle, targetNode)) {
-        const sp = boardPoint(board, src);
         ctx.strokeStyle = '#ffe59ccc';
         ctx.lineWidth = 2;
         ctx.setLineDash([5, 4]);
-        line(ctx, sp, pos);
+        polyline(ctx, roadPoints(board, [src, targetNode]));
         ctx.setLineDash([]);
       }
     }
@@ -1718,6 +1215,7 @@ export function drawSectRts(
     paintAvatar(ctx, point, (motion.now - motion.avatarWave.at) / 940, vScale, motion, seal);
   }
 
+  drawMist(ctx, board, motion);
   // Animated zone weather effects & thunder warning
   drawZoneWeatherFx(ctx, board, battle, nodes, motion);
 
@@ -1728,34 +1226,26 @@ export function drawSectRts(
     const { x, y } = boardPoint(board, node);
     const rx = range * wScale;
     const ry = rx;
-    if (drag && node.owner !== 'player') danger.push({ x, y, rx, ry });
+    if (drag && node.owner !== 'player') danger.push({ x: node.x, y: node.y, range });
+    const firing = battle.effects.some(e => e.type === 'shot' && e.from === node.id && battle.time - e.at < .44);
+    if (!firing && node.id !== selected && !drag) continue;
     ctx.beginPath();
     ctx.ellipse(x, y, rx, ry, 0, 0, TAU);
-    ctx.strokeStyle = RTS_COLORS[node.owner] + (node.holy === 'slayer_tower' ? '3d' : '23');
+    ctx.fillStyle = RTS_COLORS[node.owner] + '0d';
+    ctx.fill();
+    ctx.strokeStyle = RTS_COLORS[node.owner] + (node.holy === 'slayer_tower' ? 'b6' : '88');
     ctx.lineWidth = node.holy === 'slayer_tower' ? 1.3 : 1;
     ctx.setLineDash([2, 7]);
     ctx.stroke();
     ctx.setLineDash([]);
   }
 
-  for (const [a, b] of motion.edges ?? map.edges) {
-    const from = battle.nodes[a] ?? map.waypoints[a];
-    const to = battle.nodes[b] ?? map.waypoints[b];
-    const start = boardPoint(board, from);
-    const end = boardPoint(board, to);
-    ctx.strokeStyle = '#0d191bc9';
-    ctx.lineWidth = 3;
-    line(ctx, start, end);
-    ctx.strokeStyle = '#e4cfa75c';
-    ctx.lineWidth = 1;
-    line(ctx, start, end);
-  }
   if (!motion.edges) drawBridges(ctx, board, map, battle, motion);
   for (const [a, b] of map.portals ?? []) {
     ctx.lineWidth = 1.4;
     ctx.strokeStyle = battle.nodes[a].owner === 'neutral' ? '#bea8f066' : '#d5b4ffb8';
     ctx.setLineDash([2, 7]);
-    line(ctx, boardPoint(board, battle.nodes[a]), boardPoint(board, battle.nodes[b]));
+    polyline(ctx, roadPoints(board, [battle.nodes[a], battle.nodes[b]]));
     ctx.setLineDash([]);
   }
 
@@ -1766,15 +1256,19 @@ export function drawSectRts(
     if (node.rallyTo === null || node.owner === 'neutral') continue;
     const route = rallyRoute(battle, node.id, node.rallyTo, node.owner);
     if (!route) continue;
-    const points = route.path.map((point) => boardPoint(board, point));
-    ctx.strokeStyle = RTS_COLORS[node.owner] + 'af';
+    const points = roadPoints(board, route.path);
+    ctx.strokeStyle = '#20231999'; ctx.lineWidth = 4;
+    polyline(ctx, points);
+    ctx.strokeStyle = RTS_COLORS[node.owner] + 'e8';
     ctx.lineWidth = 1.7;
     ctx.setLineDash([3, 7]);
     ctx.lineDashOffset = reducedMotion ? 0 : -battle.time * 14;
     polyline(ctx, points);
     ctx.setLineDash([]);
     ctx.lineDashOffset = 0;
-    for (let i = 1; i < points.length; i++) {
+    ctx.strokeStyle = '#ffdd91';
+    const stride = Math.max(4, Math.round(14 / vScale));
+    for (let i = Math.floor(stride / 2); i < points.length; i += stride) {
       const from = points[i - 1];
       const to = points[i];
       const angle = Math.atan2(to.y - from.y, to.x - from.x);
@@ -1805,11 +1299,11 @@ export function drawSectRts(
   const clearNames = new Set<string>();
   if (drag) {
     const traces = over
-      ? preview.map(({ id, route }) => ({ id, points: route.path.map((point) => boardPoint(board, point)), portal: route.portal }))
-      : [...drag.sources].map((id) => ({ id, points: [boardPoint(board, battle.nodes[id]), drag.point], portal: false }));
-    for (const { id, points, portal } of traces) {
+      ? preview.map(({ id, route }) => ({ id, points: roadPoints(board, route.path), path: route.path, portal: route.portal }))
+      : [...drag.sources].map((id) => ({ id, points: [boardPoint(board, battle.nodes[id]), drag.point], path: null, portal: false }));
+    for (const { id, points, path, portal } of traces) {
       const end = points[points.length - 1];
-      const before = points[points.length - 2];
+      const before = approach(points, 40 * vScale);
       // A northbound arrow arrives through the target's nameplate on portrait.
       // Lift only the obstructing ink off the path until the order is released.
       if (over && before.y - end.y > .85 * Math.abs(before.x - end.x)) clearNames.add(over.id);
@@ -1823,8 +1317,7 @@ export function drawSectRts(
       ctx.lineWidth = 5;
       polyline(ctx, points);
       const phase = reducedMotion ? 0 : motion.now / 420;
-      drawPreviewPath(ctx, points, over && !portal ? danger : [], portal ? '#ecdfff' : '#afffdf',
-        portal ? [2, 6] : [9, 4], -phase * 13);
+      drawPreviewPath(ctx, board, points, path, danger, portal, -phase * 13);
       const inset = over ? ((over.holy ? 27 : 20 + over.level * 2) + 6) * vScale : 0;
       paintArrow(ctx, before, end, inset, vScale, reducedMotion ? 0 : 1 - phase % 1);
       ctx.restore();
@@ -1834,83 +1327,11 @@ export function drawSectRts(
   const aiming = skillDrag?.slot ?? armed;
   const armyTargeting = aiming !== null && aiming !== 'seal' && skillTarget(battle, aiming) === 'march';
   const threatened = new Set<string>();
-  // A glint only where opposite columns physically cross the same route segment.
-  // The simulation has no field-collision damage, so never assign a loss here.
-  const crossings = new Map<Point, { to: Point; side: string; front: Point }[]>();
   for (const army of battle.armies) {
     if ((army.demon ? army.side === 'player' : army.side !== 'player') && battle.nodes[army.to].owner === 'player' &&
       marchArrivesWithin(battle, army, 2.5)) threatened.add(army.to);
-    const color = army.demon
-      ? '#b97aff'
-      : army.spectral
-        ? '#ffe8a3'
-        : army.portal
-          ? '#d6beff'
-          : army.slowUntil > battle.time
-            ? '#a1dcff'
-            : army.surgeUntil > battle.time
-              ? '#ffd69c'
-              : RTS_COLORS[army.side];
-    const dots = Math.ceil(army.troops);
-    const position = armyPosition(army);
-    const front = boardPoint(board, position);
-    const origin = boardPoint(board, position.from);
-    const end = boardPoint(board, position.to);
-    const heading = Math.atan2(end.y - origin.y, end.x - origin.x);
-    ctx.save();
-    ctx.translate(front.x, front.y);
-    ctx.rotate(heading);
-    ctx.scale(vScale, vScale);
-    if (motion.formationWave && army.side === 'player' && !army.demon) {
-      paintFormation(ctx, (motion.now - motion.formationWave.at) / 820, 10, motion.formationWave.color, motion);
-    }
-    const trail = ctx.createLinearGradient(-16, 0, 2, 0);
-    trail.addColorStop(0, army.demon ? '#4a1b6e00' : color + '00');
-    trail.addColorStop(1, army.demon ? '#8e3fd8c8' : color + 'b0');
-    for (let i = 0; i < dots; i++) {
-      const y = (i - (dots - 1) / 2) * 4.9;
-      const x = dots >= 3 ? -Math.abs(y) * 0.62 : 0;
-      ctx.fillStyle = trail;
-      ctx.fillRect(x - 16, y - (army.demon ? 1.1 : 0.85), 16, army.demon ? 2.2 : 1.7);
-      ctx.fillStyle = color;
-      if (army.demon) {
-        // Jagged demonic wraith arrowhead with crimson core
-        polygon(ctx, [[x + 6, y], [x - 4.5, y - 3], [x - 1.5, y], [x - 4.5, y + 3]]);
-        ctx.fillStyle = '#ff5b6e';
-        arc(ctx, x + 1, y, 1.25);
-        ctx.fill();
-      } else {
-        polygon(ctx, [[x + 5, y], [x - 4, y - 2.2], [x - 2.2, y], [x - 4, y + 2.2]]);
-        if (i === Math.floor(dots / 2)) {
-          ctx.fillStyle = army.spectral ? '#ffffffef' : '#fff8e6cc';
-          arc(ctx, x + 2, y, 1.05);
-          ctx.fill();
-        }
-      }
-    }
-    if (armyTargeting && army.side === 'player' && !army.demon) {
-      arc(ctx, 0, 0, 17);
-      ctx.strokeStyle = '#bdf8e3';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-    ctx.restore();
-    if (!army.portal && !army.demon && !reducedMotion) {
-      const near = crossings.get(position.to)?.find(other => other.side !== army.side && other.to === position.from &&
-        Math.hypot(other.front.x - front.x, other.front.y - front.y) <= 10 * vScale);
-      if (near) {
-        ctx.save();
-        ctx.translate((front.x + near.front.x) / 2, (front.y + near.front.y) / 2);
-        ctx.scale(vScale * .68, vScale * .68);
-        const separation = Math.hypot(near.front.x - front.x, near.front.y - front.y);
-        paintClash(ctx, separation / (10 * vScale), 4, motion);
-        ctx.restore();
-      }
-      const incoming = crossings.get(position.from) ?? [];
-      incoming.push({ to: position.to, side: army.side, front });
-      crossings.set(position.from, incoming);
-    }
   }
+  drawColumns(ctx, board, battle, motion, vScale, armyTargeting);
 
   if (guideTime !== null) drawFirstDrag(ctx, board, battle, nodes, battle.nodes.home ?? nodes[0], guideTime, reducedMotion);
 
@@ -1947,8 +1368,8 @@ export function drawSectRts(
   if (drag && (!over || planned)) {
     const count = over ? planned : [...drag.sources].reduce((n, id) => n + dispatchCount(battle.nodes[id], ratio), 0);
     const aim = over ? boardPoint(board, over) : drag.point;
-    const name = over && clearNames.has(over.id) ? compactNodeName(over, colSpacing) + ' · ' : '';
-    if (count) previewCapsule(ctx, board, aim, `${name}${ratio * 100}% · ${count}兵`, over ? previewColor : '#afffdf', nodes, captions);
+    const name = over && motion.edges && clearNames.has(over.id) ? compactNodeName(over, colSpacing) + ' · ' : '';
+    if (count) previewCapsule(ctx, board, aim, `${name}→ ${count}`, over ? previewColor : '#afffdf', nodes, captions, captions.lesson && !!over);
   }
   for (const node of nodes) {
     const timing = motion.nodes.get(node);
@@ -1971,22 +1392,19 @@ export function drawSectRts(
   for (const effect of battle.effects) {
     const age = battle.time - effect.at;
     if (effect.type === 'shot') {
-      if (age > 0.28 || reducedMotion) continue;
-      const tower = battle.nodes[effect.from];
-      ctx.globalAlpha = 1 - age / 0.28;
-      const impact = boardPoint(board, effect);
-      swordArc(ctx, RTS_COLORS[effect.side], boardPoint(board, tower), impact);
-      ctx.strokeStyle = '#f9e1b9';
-      ctx.lineWidth = 1;
-      const spread = (3 + age * 44) * vScale;
-      const sparks = motion.eco ? 2 : 5;
-      for (let i = 0; i < sparks; i++) {
-        const angle = i * TAU / sparks + effect.at;
-        line(
-          ctx,
-          { x: impact.x + Math.cos(angle) * spread * 0.5, y: impact.y + Math.sin(angle) * spread * 0.5 },
-          { x: impact.x + Math.cos(angle) * spread, y: impact.y + Math.sin(angle) * spread },
-        );
+      if (age > .55 || age < 0) continue;
+      const impact = drawInterception(ctx, board, battle, effect, vScale, motion);
+      if (age >= .1 || reducedMotion) {
+        const text = interceptText(battle, effect);
+        ctx.font = `700 ${Math.max(12, 13 * vScale)}px ${SANS}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const seat = captionSeat(board, impact, ctx.measureText(text).width + 8, nodes, captions, 26 * vScale);
+        if (seat) {
+          ctx.globalAlpha = Math.min(1, (.55 - age) * 5);
+          ctx.fillStyle = '#ffdfa8';
+          label(ctx, text, seat.x, seat.y - (reducedMotion ? 0 : age * 9));
+        }
       }
     } else if (effect.type === 'inscription') {
       const point = boardPoint(board, battle.nodes[effect.node]);
