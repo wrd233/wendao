@@ -4,9 +4,12 @@ import { DaoGate } from '../layout/SingularityEntry';
 import { starExtensionsUnlocked, starFusionUnlocked } from '../../engine/progressionUnlocks';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, useRef, type CSSProperties } from 'react';
 import { ChartCompass, type DialAction } from './star/ChartCompass';
+import { RichRuleText } from '../glossary/RichRuleText';
+import { starDisclosure } from '../../engine/cultivationDisclosure';
+import { coreBenefit, enlightenment, starBenefit } from './star/starReading';
 import type { StarView } from './star/chartGeometry';
 import { readStars, starWait } from '../../engine/starDao';
-import { Bookmark, Check, Compass, Flame, RotateCcw, Sparkles } from 'lucide-react';
+import { Bookmark, Compass, Flame, RotateCcw, Sparkles } from 'lucide-react';
 import { inkSynth } from '../../audio/inkSynth';
 import { DEDUCTION_SPIRIT_COST } from '../../data/attributes';
 import { SINK_CURVES } from '../../data/balance';
@@ -16,6 +19,7 @@ import {
   type ConstellationId,
 } from '../../data/constellations';
 import { getRealmByIndex } from '../../data/realms';
+import { lawName } from '../../data/starDao/laws';
 import { ARCHETYPE_LABEL } from '../../data/roguelike';
 import { STAR_CORES, STAR_CORE_MAP, STAR_CORE_REALMS, type StarCoreId } from '../../data/starCores';
 import {
@@ -68,10 +72,10 @@ const StarObservatory = lazy(() => import('./star/StarObservatory').then(m => ({
 type Reading = 'omens' | 'journal';
 
 const MIST = {
-  constellations: ['十二星宿', '先在一宫择一岔路，积下六重星光，再让十二宿循光来会。'],
-  outer: ['外垣辅星', '待星道初成，四方辅星便各归其垣。'],
-  hybrid: ['跨系融合', '先嵌一枚星核，迎一宿入阵。两宫各有五重，才有合参的光。'],
-  laws: ['法则星穹', '合体之后，方能将星下所悟，织回天地。'],
+  constellations: ['十二星宿', '到金丹、星道 1 阶后，可用两宫的星光点亮星宿。'],
+  outer: ['外垣辅星', '到金丹、星道 1 阶后，可点亮四方辅星。'],
+  hybrid: ['跨系融合', '到金丹、星道 2 阶后，两宫各点满 5 重即可融合。'],
+  laws: ['法则星穹', '到合体后，可用道韵领悟法则。'],
 } as const;
 
 export function TalentsPanel() {
@@ -88,6 +92,7 @@ function SkySession() {
   const sky = useRef<HTMLDivElement>(null);
   const [compare, setCompare] = useState<number | null>(null);
   const [overwrite, setOverwrite] = useState<number | null>(null);
+  const visible = starDisclosure(state);
   const extensions = starExtensionsUnlocked(state);
   const fusion = starFusionUnlocked(state);
   const blocked = (id: StarView) => id === 'hybrid' ? !fusion : (id === 'constellations' || id === 'outer') && !extensions;
@@ -172,11 +177,7 @@ function SkySession() {
     return () => window.clearTimeout(timer);
   }, [statusFlash]);
 
-  const conversionCost = deductionTalentCost(state);
-  const exchangesRemaining = state.deductionTalentExchanges < DEDUCTION_EXCHANGE_LIMIT && state.talentPointsEarned < talentPointLimit(state);
-  const canBurnSpirit = state.spirit >= DEDUCTION_SPIRIT_COST;
-  const canConvertNow = state.realmIndex >= 1 && exchangesRemaining && state.deductionPoints >= conversionCost;
-  const canEnlighten = canBurnSpirit || canConvertNow;
+  const insight = enlightenment(state);
 
   useEffect(() => {
     if (sheet !== 'talents:presets') {
@@ -264,14 +265,16 @@ function SkySession() {
   }
 
   const idle = starIdleStatus(state);
+  const wait = Math.max(1, Math.ceil(idle.interval - state.starIdleProgressSec));
   const statusBar = (
     <>
-      <span className="ink-tag ink-tag-gold talent-points-pill num-tabular">
-        <Sparkles size={13} aria-hidden="true" />
-        悟道点 <strong>{state.talentPoints}</strong>
-        <small title={idle.remaining > 0 ? `静悟尚余 ${idle.remaining} 点 · 每 ${idle.interval / 60} 分钟一点` : '静悟已满 · 积蓄星辉'}>{idle.remaining > 0 ? `观星 ${Math.min(99, Math.floor(state.starIdleProgressSec / idle.interval * 100))}%` : '观星已满'}</small>
+      <span className="talent-points-pill num-tabular"
+        title={idle.remaining > 0 ? `观星每 ${idle.interval / 60} 分钟得 1 点，还可得 ${idle.remaining} 点` : '观星已满，继续积攒星辉'}>
+        <Sparkles size={15} aria-hidden="true" />
+        悟道点 <RichRuleText tone="number">{state.talentPoints}</RichRuleText>
+        <small>{idle.remaining > 0 ? `${wait < 60 ? wait + ' 秒' : Math.ceil(wait / 60) + ' 分'}后 +1` : '观星已满'}</small>
       </span>
-      <span className="ink-tag num-tabular">神识 {formatNumber(state.spirit)}</span>
+      <span className="sky-spirit num-tabular">神识 <RichRuleText tone="number">{formatNumber(state.spirit)}</RichRuleText></span>
       {pendingPicks > 0 && (
         <button
           type="button"
@@ -284,12 +287,6 @@ function SkySession() {
     </>
   );
 
-  const enlightenSub = canConvertNow
-    ? '凝 +1 点'
-    : exchangesRemaining
-      ? `${state.deductionPoints.toFixed(1)}/${conversionCost}`
-      : '化神识';
-
   const wishLabel = state.wishArchetype ? ARCHETYPE_LABEL[state.wishArchetype] : '随缘';
   const activeNodeRank = activeNode ? starRank(state, activeNode.id) : 0;
   const dustLevel = state.starDustLevel;
@@ -297,49 +294,34 @@ function SkySession() {
   const canUpgradeDust = state.realmIndex >= SINK_CURVES.starDust.realm && state.starDust >= dustCost;
   const toolsBar = (
     <>
-      <button
-        type="button"
-        className={`ink-action sink-level-btn talent-dust-btn num-tabular ${canUpgradeDust ? 'has-upgrade-dot' : ''}`}
-        aria-label={dustLevel > 0 ? `星辉余悟，当前第 ${dustLevel} 重，持有 ${state.starDust} 星辉${canUpgradeDust ? '，可升级' : ''}` : `星辉余悟，持有 ${state.starDust} 星辉${canUpgradeDust ? '，可升级' : ''}`}
-        onClick={() => openSheet('talents:dust')}
-      >
-        {dustLevel > 0 ? `星辉 · ${dustLevel}重` : `星辉余悟 ${state.starDust}`}
-        {canUpgradeDust && <span className="sink-ready-dot is-violet" aria-hidden="true" />}
+      <button type="button" className="ink-action talent-convert-btn"
+        data-guide="talent-enlighten" disabled={!insight.canUse} onClick={handleEnlighten}>
+        <Flame size={15} aria-hidden="true" />
+        <span>{insight.burnsAll || !insight.canUse ? '燃念悟道' : '星光换点'}</span>
+        <small className="num-tabular">
+          {insight.burnsAll && <RichRuleText tone="cost">耗尽神识 · </RichRuleText>}
+          {insight.canUse ? <RichRuleText text={insight.benefit} /> : <RichRuleText text={`需 ${DEDUCTION_SPIRIT_COST} 神识`} />}
+        </small>
       </button>
-      <button
-        type="button"
-        className={`ink-action talent-convert-btn ${canBurnSpirit ? 'glow-jade-action' : ''}`}
-        data-guide="talent-enlighten"
-        disabled={!canEnlighten}
-        onClick={handleEnlighten}
-        title="将神识化作星光与悟道点，并提升神识与气运"
-      >
-        <Flame size={14} aria-hidden="true" />
-        <span>燃念悟道{canBurnSpirit ? ` · ${DEDUCTION_SPIRIT_COST}神` : ''}</span>
-        <small className="num-tabular">{enlightenSub}</small>
+      {(state.starDust > 0 || dustLevel > 0 || idle.remaining <= 0 || visible.extensions) &&
+        <button type="button"
+          className={`ink-action sink-level-btn talent-dust-btn num-tabular ${canUpgradeDust ? 'has-upgrade-dot' : ''}`}
+          aria-label={`星辉余悟，第 ${dustLevel} 重，持有 ${state.starDust} 星辉${canUpgradeDust ? '，可升级' : ''}`}
+          onClick={() => openSheet('talents:dust')}>
+          星辉 <RichRuleText tone="number">{state.starDust}</RichRuleText>
+          {canUpgradeDust && <span className="sink-ready-dot is-violet" aria-hidden="true" />}
+        </button>}
+      <button type="button" className="ink-action talent-preset-btn" onClick={() => openSheet('talents:presets')}
+        title="保存星图，选择道心">
+        <Bookmark size={14} aria-hidden="true" />
+        <span>星图与道心</span>
       </button>
-
-      <button
-        type="button"
-        className="ink-action talent-preset-btn"
-        onClick={() => openSheet('talents:presets')}
-        title="管理三套星图方案与道心牵引"
-      >
-        <Bookmark size={13} aria-hidden="true" />
-        <span>方案与道心</span>
-        <small>{wishLabel}</small>
-      </button>
-
-      <button
-        type="button"
-        className="ink-action talent-respec-btn"
-        disabled={!state.unlockedTalents.length}
-        onClick={() => openSheet('talents:respec')}
-        title={respecCost ? `归元洗点需 ${respecCost} 神识` : '本世首次免费'}
-      >
-        <RotateCcw size={13} aria-hidden="true" />
-        <span>洗点</span>
-      </button>
+      {state.unlockedTalents.length > 0 &&
+        <button type="button" className="ink-action talent-respec-btn" onClick={() => openSheet('talents:respec')}
+          title={respecCost ? `洗点需 ${respecCost} 神识` : '本次免费'}>
+          <RotateCcw size={13} aria-hidden="true" />
+          <span>洗点</span>
+        </button>}
     </>
   );
 
@@ -352,7 +334,7 @@ function SkySession() {
         </Suspense>
       )}
       <div ref={sky} className="talent-chart-stage" data-focused={view !== 'path'} data-local-scroll>
-          <ChartCompass state={state} view={view} onChoose={choose} onOpen={open} omen={omen}
+          <ChartCompass state={state} visible={visible} guide={guide?.system === 'talents' ? guide.anchor : undefined} view={view} onChoose={choose} onOpen={open} omen={omen}
             lawEcho={echo ? '星兆相应' : book.broken ? '破妄初明' : undefined} />
           <StarChart branch={view} selected={selected} litPulseId={litPulseId}
             state={state} inspect={inspect} choose={choose} inspectStar={id => openSheet(`talents:star:${id}`)}
@@ -360,7 +342,10 @@ function SkySession() {
       </div>
 
       {sheet && mist && <InkSheet id={sheet} title={MIST[mist][0]} eyebrow="星雾未开">
-        <p>{MIST[mist][1]}</p>
+        <p><RichRuleText text={MIST[mist][1]} /></p>
+        {mist === 'laws' && state.learnedLaws.length > 0 && <p>已悟：{state.learnedLaws.map(lawName).join('、')}</p>}
+        {mist === 'constellations' && state.litConstellations.length > 0 &&
+          <p>已点亮：{state.litConstellations.map(id => CONSTELLATION_MAP[id].name).join('、')}</p>}
         {mist !== 'laws' && <DaoGate id="talent_sovereign" tier={mist === 'hybrid' ? 2 : 1} />}
       </InkSheet>}
 
@@ -379,27 +364,22 @@ function SkySession() {
               <span>{activeNode.apex ? '极' : BRANCH_STYLE[activeNode.branch].rune}</span>
             </div>
             <div className="talent-sheet-copy">
-              <div className="ink-tags">
-                <span className={`ink-tag ${activeNode.apex ? 'ink-tag-gold' : activeNode.keystone ? 'ink-tag-gold' : ''}`}>
-                  {activeNode.apex ? '镇宫星印' : activeNode.keystone ? '要诀星印' : `${activeNode.cost} 悟道点`}
-                </span>
-                {activeNode.maxRank > 1 && (
-                  <span className="ink-tag ink-tag-jade num-tabular">第 {activeNodeRank} / {activeNode.maxRank} 重</span>
-                )}
-                {activeNodeRank >= activeNode.maxRank && <span className="ink-tag ink-tag-jade">已圆满</span>}
-                {activeNode.exclusiveGroup && <span className="ink-tag ink-tag-crimson">二者择一</span>}
+              <p className="talent-sheet-desc"><RichRuleText text={starBenefit(activeNode)} /></p>
+              {activeNode.id === 'body_rage' && <p><RichRuleText tone="cost">气血上限降至 70%</RichRuleText></p>}
+              <div className="sky-tags">
+                {activeNode.apex ? '镇宫星印' : activeNode.keystone ? '要诀星印' : null}
+                {activeNode.maxRank > 1 && <RichRuleText text={`${activeNodeRank} / ${activeNode.maxRank} 重`} />}
+                {activeNodeStatus === 'unlocked' && <RichRuleText tone="gain">已圆满</RichRuleText>}
+                {activeNode.exclusiveGroup && <RichRuleText tone="cost">二选一</RichRuleText>}
               </div>
-              <p className="talent-sheet-desc">{activeNode.description}</p>
             </div>
           </div>
 
-          {preview && <><p>悟道点 {state.talentPoints} → {preview.talentPoints}</p>
-            <BuildChanges state={state} patch={preview} /></>}
+          {preview && <p className="sky-spend">
+            <RichRuleText tone="cost">消耗 {activeNode.cost} 悟道点</RichRuleText>
+            <span><RichRuleText text={`${state.talentPoints} → ${preview.talentPoints}`} /></span>
+          </p>}
           <ul className="talent-req-list num-tabular">
-            <li className={state.realmIndex >= activeNode.minRealm ? 'is-met' : 'is-short'}>
-              <span>境界</span>
-              <strong>{getRealmByIndex(activeNode.minRealm).name}</strong>
-            </li>
             {activeNode.requires && (
               <li className={hasTalent(state, activeNode.requires) ? 'is-met' : 'is-short'}>
                 <span>前一星印</span>
@@ -415,7 +395,7 @@ function SkySession() {
             {activeNode.requiresEarlierFork && (
               <li className={state.unlockedTalents.some((id) => TALENT_MAP[id]?.exclusiveGroup === activeNode.requiresEarlierFork) ? 'is-met' : 'is-short'}>
                 <span>中段抉择</span>
-                <strong>须先点亮本宫中段分叉</strong>
+                <strong>先选本宫中段的一条路</strong>
               </li>
             )}
             {activeNode.hybridBranches?.map((id) => {
@@ -430,23 +410,20 @@ function SkySession() {
             {hasStarCore(state, 'boundary_core') && !activeNode.apex && activeNodeStatus === 'available' && activeNode.requires && !hasTalent(state, activeNode.requires) && (
               <li className="is-met">
                 <span>破界星核</span>
-                <strong>此回可越过前一星印</strong>
+                <strong>这次可跳过上一颗</strong>
               </li>
             )}
-            {activeNodeStatus === 'sealed' && <li className="is-short"><span>同枝已择</span><strong>已选另一星印，洗点后可重择</strong></li>}
-            <li className={state.talentPoints >= activeNode.cost || activeNodeStatus === 'unlocked' ? 'is-met' : 'is-short'}>
+            {activeNodeStatus === 'sealed' && <li className="is-short"><span>已选另一颗</span><strong>洗点后可重选</strong></li>}
+            {!preview && activeNodeStatus !== 'unlocked' && <li
+              className={state.talentPoints >= activeNode.cost ? 'is-met' : 'is-short'}>
               <span>悟道点</span>
-              <strong>{activeNodeStatus === 'unlocked' ? '已圆满' : `${state.talentPoints} / ${activeNode.cost}`}</strong>
-            </li>
+              <strong>{state.talentPoints} / {activeNode.cost}</strong>
+            </li>}
           </ul>
 
-          <div className="sheet-actions">
+          {activeNodeStatus !== 'unlocked' && <div className="sheet-actions">
             {activeNodeStatus === 'dao-apex' || activeNodeStatus === 'dao-fusion' ? (
               <DaoGate id="talent_sovereign" tier={activeNodeStatus === 'dao-apex' ? 3 : 2} />
-            ) : activeNodeStatus === 'unlocked' ? (
-              <button type="button" className="ink-action" disabled>
-                <Check size={15} aria-hidden="true" /> 已圆满
-              </button>
             ) : (
               <button
                 type="button"
@@ -457,22 +434,26 @@ function SkySession() {
                 <Sparkles size={15} aria-hidden="true" />
                 {activeNodeStatus === 'available'
                   ? activeNodeRank > 0
-                    ? `升至第 ${activeNodeRank + 1} 重 (${activeNode.cost}点)`
-                    : `参悟点亮 (${activeNode.cost}点)`
+                    ? `升至第 ${activeNodeRank + 1} 重`
+                    : '参悟点亮'
                   : activeNodeStatus === 'realm'
                     ? `需${getRealmByIndex(activeNode.minRealm).name}`
                     : activeNodeStatus === 'prerequisite'
-                      ? '前路未通'
+                      ? '先点亮上一颗'
                       : activeNodeStatus === 'sealed'
-                        ? '同枝已择'
+                        ? '已选另一颗'
                         : activeNodeStatus === 'fusion'
                           ? '两宫各需五重'
                           : '悟道点不足'}
               </button>
             )}
-          </div>
+          </div>}
+          {preview && <details className="sky-later">
+            <summary>点亮后，实力怎么变？</summary>
+            <BuildChanges state={state} patch={preview} />
+          </details>}
           {linked.length > 0 && <details className="sky-later">
-            <summary>循此星脉 · 另见 {linked.length} 印</summary>
+            <summary>后续星印 · {linked.length} 颗</summary>
             <div className="star-links">
               {linked.map(n => <button key={n.id} className="ink-action" onClick={() => inspect(n)}>{n.name}</button>)}
             </div>
@@ -480,13 +461,13 @@ function SkySession() {
           {activeNode.branch === 'path' ? (
             <button type="button" className="sky-thread-link" data-guide-link="talents-palace" onClick={() =>
               followGuide({ system: 'talents', anchor: 'talents-palace', hint: '轻拨星盘择一宫，循金色星印参悟。' })}>
-              从此去七宫 ›
+              去其他星宫 ›
             </button>
-          ) : activeNode.branch !== 'outer' && activeNode.branch !== 'hybrid' && (
+          ) : visible.fusion && activeNode.branch !== 'outer' && activeNode.branch !== 'hybrid' && (
             <button type="button" className="sky-thread-link" data-guide-link="talents-hybrid" onClick={() =>
               followGuide({ system: 'talents', anchor: 'talents-hybrid',
                 hint: fusion ? '两宫各入五重，便能合参一印。' : '星道二阶，双宫方可合参。' })}>
-              合参 · 去看跨系融合 ›
+              去看跨系融合 ›
             </button>
           )}
         </InkSheet>
@@ -497,26 +478,25 @@ function SkySession() {
         <InkSheet
           id={sheet}
           title={activeStar.name}
-          eyebrow={`上古星宿 · 亲和 ${affinityMap[activeStar.id]}/${activeStar.affinity}`}
+          eyebrow={`十二星宿`}
         >
           <div className="talent-sheet-hero is-keystone" style={{ '--branch-pigment': '#e5b95c' } as CSSProperties}>
             <div className={`talent-sheet-emblem is-keystone ${hasConstellation(state, activeStar.id) ? 'is-lit' : ''}`}>
               <span>{activeStar.name[0]}</span>
             </div>
             <div className="talent-sheet-copy">
-              <div className="ink-tags">
-                <span className="ink-tag ink-tag-gold">
-                  {activeStar.palaces.map((p) => BRANCH_STYLE[p].short).join(' · ')}
-                </span>
-                {hasConstellation(state, activeStar.id) ? (
-                  <span className="ink-tag ink-tag-jade">正在星位</span>
-                ) : state.litConstellations.includes(activeStar.id) ? (
-                  <span className="ink-tag">已点亮</span>
-                ) : (
-                  <span className="ink-tag">{CONSTELLATION_POINT_COST} 悟道点</span>
-                )}
+              <p className="talent-sheet-desc">
+                {activeStar.id === 'qisha'
+                  ? <><RichRuleText tone="cost">飞剑减半</RichRuleText>，<RichRuleText tone="gain">出剑更快，更易穿甲</RichRuleText></>
+                  : <RichRuleText text={activeStar.description} />}
+              </p>
+              <div className="sky-tags">
+                {activeStar.palaces.map((p) => BRANCH_STYLE[p].short).join(' · ')}
+                {hasConstellation(state, activeStar.id)
+                  ? <RichRuleText tone="gain">使用中</RichRuleText>
+                  : state.litConstellations.includes(activeStar.id)
+                    ? '已点亮' : <RichRuleText tone="cost">消耗 {CONSTELLATION_POINT_COST} 悟道点</RichRuleText>}
               </div>
-              <p className="talent-sheet-desc">{activeStar.description}</p>
             </div>
           </div>
 
@@ -524,11 +504,11 @@ function SkySession() {
             {activeStar.palaces.map((p) => (
               <li key={p} className="is-met">
                 <span>{TALENT_BRANCHES[p].name}</span>
-                <strong>已入 {palaceInvestment(state, p)} 重</strong>
+                <strong>{palaceInvestment(state, p)} 重</strong>
               </li>
             ))}
             <li className={affinityMap[activeStar.id] >= activeStar.affinity ? 'is-met' : 'is-short'}>
-              <span>双宫总亲和</span>
+              <span>两宫合计</span>
               <strong>{affinityMap[activeStar.id]} / {activeStar.affinity}</strong>
             </li>
             <li className="is-met">
@@ -552,10 +532,10 @@ function SkySession() {
               >
                 <Sparkles size={15} aria-hidden="true" />
                 {affinityMap[activeStar.id] < activeStar.affinity
-                  ? `双宫亲和需满 ${activeStar.affinity}`
+                  ? `两宫合计需 ${activeStar.affinity} 重`
                   : state.talentPoints < CONSTELLATION_POINT_COST
                     ? `需 ${CONSTELLATION_POINT_COST} 悟道点`
-                    : `点亮星宿 (${CONSTELLATION_POINT_COST}点)`}
+                    : `点亮星宿`}
               </button>
             ) : hasConstellation(state, activeStar.id) ? (
               <button
@@ -583,7 +563,7 @@ function SkySession() {
                   }
                 }}
               >
-                {state.activeConstellations.length >= maxConstellations ? `星位已满 (${maxConstellations}席)` : '迎入星位'}
+                {state.activeConstellations.length >= maxConstellations ? `星位已满 · ${maxConstellations} 席` : '迎入星位'}
               </button>
             )}
           </div>
@@ -610,8 +590,7 @@ function SkySession() {
                   onClick={() => setActiveSocketIndex(index)}
                 >
                   <span className="star-socket-idx">第 {index + 1} 孔</span>
-                  <strong>{!unlocked ? `${getRealmByIndex(realmIdx).name}启` : core ? core.name : '虚位以待'}</strong>
-                  <small>{!unlocked ? '未开' : core ? core.description : '点选下方星核镶嵌'}</small>
+                  <strong>{!unlocked ? `${getRealmByIndex(realmIdx).name}开` : core ? core.name : '空孔'}</strong>
                 </button>
               );
             })}
@@ -619,7 +598,7 @@ function SkySession() {
 
           <div className="star-core-tray">
             <div className="star-core-tray-head">
-              <strong>为第 {activeSocketIndex + 1} 孔择核</strong>
+              <strong>第 {activeSocketIndex + 1} 孔 · 选星核</strong>
               {state.starCoreSockets[activeSocketIndex] && (
                 <button
                   type="button"
@@ -633,7 +612,7 @@ function SkySession() {
               )}
             </div>
             {state.ownedStarCores.length === 0 ? (
-              <p className="sheet-empty">尚未觅得太古星核。破锁妖塔高阶妖王、胜论道群英连斩或于奇珍合炼炉可得。</p>
+              <p className="sheet-empty">打锁妖塔高层、论道连胜或合炼奇珍可得星核。</p>
             ) : (
               <div className="star-core-list">
                 {state.ownedStarCores.map((coreId: StarCoreId) => {
@@ -655,29 +634,32 @@ function SkySession() {
                     >
                       <div className="star-core-item-top">
                         <strong>{core.name}</strong>
-                        <span className="ink-tag">
-                          {isCurrent ? '已嵌本孔' : inSlot >= 0 ? `第 ${inSlot + 1} 孔` : '镶嵌'}
+                        <span>
+                          {isCurrent ? '当前' : inSlot >= 0 ? `第 ${inSlot + 1} 孔` : '镶嵌'}
                         </span>
                       </div>
-                      <p>{core.description}</p>
+                      <p><RichRuleText text={coreBenefit(core)} /></p>
                     </button>
                   );
                 })}
               </div>
             )}
           </div>
-          </> : <div data-guide="talents-cores"><DaoGate id="talent_sovereign" tier={1} /></div>}
+          </> : <div data-guide="talents-cores">
+            <DaoGate id="talent_sovereign" tier={1} />
+            {state.ownedStarCores.length > 0 && <p>已藏：{state.ownedStarCores.map(id => STAR_CORE_MAP[id].name).join('、')}</p>}
+          </div>}
         </InkSheet>
       )}
 
       {/* 三套星图方案与道心抽屉 */}
       {sheet === 'talents:presets' && (
-        <InkSheet id="talents:presets" title="方案与道心" eyebrow="道心牵引 · 非战时可切换三套星图">
+        <InkSheet id="talents:presets" title="星图与道心" eyebrow="战斗外可切换星图">
           <section className="wish-sheet-section" aria-label="道心牵引">
             <div className="wish-sheet-head">
-              <strong><Compass size={14} aria-hidden="true" />道心牵引 · {wishLabel}</strong>
+              <strong><Compass size={14} aria-hidden="true" />道心 · {wishLabel}</strong>
               <small className="num-tabular">
-                {state.wishArchetype ? `更换需 ${WISH_CHANGE_SPIRIT} 神识` : '择定后偏向对应流派机缘'}
+                {state.wishArchetype ? <RichRuleText tone="cost">更换需 {WISH_CHANGE_SPIRIT} 神识</RichRuleText> : '更容易遇到所选流派的机缘'}
               </small>
             </div>
             <div className="wish-pills wish-sheet-pills" role="group" aria-label="选择道心流派">
@@ -791,10 +773,10 @@ function SkySession() {
       {sheet === 'talents:respec' && (
         <InkSheet id="talents:respec" title="归元洗点" eyebrow={`洗点后持有 ${state.talentPointsEarned - state.litConstellations.length * CONSTELLATION_POINT_COST} 悟道点`}>
           {reset && <BuildChanges state={state} patch={reset}/>}
-          <p>清空本世星印并返还对应悟道点（已点亮的星宿保留）。</p>
+          <p><RichRuleText text="清空星印，返还悟道点。" />{state.litConstellations.length > 0 && <RichRuleText tone="gain">星宿保留。</RichRuleText>}</p>
           <dl className="sheet-metrics num-tabular">
             <div><dt>已点亮星印</dt><dd>{state.unlockedTalents.length} 枚</dd></div>
-            <div><dt>消耗</dt><dd>{respecCost === 0 ? '首次免费' : `${formatNumber(respecCost)} 神识`}</dd></div>
+            <div><dt>消耗</dt><dd>{respecCost === 0 ? <RichRuleText tone="gain">免费</RichRuleText> : <RichRuleText tone="cost">{formatNumber(respecCost)} 神识</RichRuleText>}</dd></div>
           </dl>
           <div className="sheet-actions">
             <button type="button" className="ink-primary" disabled={!canRespec} onClick={handleRespec}>

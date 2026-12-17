@@ -1,0 +1,620 @@
+{
+  "phase": "assets",
+  "lanes": [
+    "assets"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.57.0",
+  "dateNow": 1798471800000,
+  "html": "ebf00a950bcd8326deb4bf498261a280b19422950c4d27016e26bf9335bcca41",
+  "assets": "c1c670febfe56139e6b257f6d3e37d9604bfc3bbd23760c801ba10bbd93c0365",
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "sha256": "e72af9b79efef8db218cbc9cfd201a78d8665baf35363900975e257209e2a9d3",
+          "schemaVersion": 21,
+          "realmIndex": 10,
+          "daoTiers": {},
+          "unlockedSystems": [
+            "meridian",
+            "combat",
+            "gear",
+            "cave",
+            "market",
+            "codex",
+            "alchemy",
+            "arena",
+            "talents",
+            "school",
+            "clones",
+            "prestige",
+            "sect",
+            "refining",
+            "laws"
+          ],
+          "unlockedMeridians": [
+            "dantian",
+            "qi_1",
+            "qi_2",
+            "sword_1",
+            "sword_2",
+            "spirit_1",
+            "spirit_2",
+            "small_cycle",
+            "mingmen",
+            "taiyin_hand",
+            "yangming_hand",
+            "taiyin_foot",
+            "yangming_foot",
+            "shaoyin",
+            "jueyin",
+            "chong_dai",
+            "yang_qiao",
+            "yin_wei",
+            "great_cycle"
+          ],
+          "ownedStarCores": [
+            "sword_core",
+            "alchemy_core",
+            "cave_core",
+            "body_core",
+            "thunder_core"
+          ],
+          "equippedLaws": [
+            "double_pupil",
+            "inverted_elements",
+            "reverse_venom"
+          ],
+          "natalWeaponId": "relic_cloud_sword",
+          "equippedGrimoire": []
+        },
+        {
+          "id": "reload",
+          "identity": "2fba02b35d9da4a3ebd517b20d9387aa4a9217bc66e00292cd8e35ba858216e9"
+        },
+        {
+          "id": "retained",
+          "grimoire": 3,
+          "cores": 5,
+          "laws": 3,
+          "meridians": 19,
+          "unearnedSlot": null
+        }
+      ],
+      "screens": [
+        {
+          "id": "arts",
+          "name": "desktop-assets-arts.jpg",
+          "sha256": "b4004881fa8f795f116229bbef676f6746e2576d78f84bf0fa1677f450286b98",
+          "chars": 110,
+          "boxes": 7,
+          "panels": 1,
+          "roundControls": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "剑格绑定",
+            "剑意残卷"
+          ],
+          "sheet": "gear:sword-arts",
+          "bounds": [
+            336,
+            130.4,
+            608,
+            539.1
+          ],
+          "textSha256": "b476c535a40ae18d5ce03237f80f33eaf99670f3825d06cda42d2b0115648d5f"
+        },
+        {
+          "id": "scrolls",
+          "name": "desktop-assets-scrolls.jpg",
+          "sha256": "e3cd136260588237b1e61e431966369fa33d1c9f3c74b8183cd2928a752efd3e",
+          "chars": 49,
+          "boxes": 6,
+          "panels": 1,
+          "roundControls": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "剑意残卷"
+          ],
+          "sheet": "gear:sword-scrolls",
+          "bounds": [
+            336,
+            230.8,
+            608,
+            338.4
+          ],
+          "textSha256": "e08961e3b15b45009f6dc46a8b527e0c8ea5faf9d3103a338665dfa455c6d98a"
+        },
+        {
+          "id": "library",
+          "name": "desktop-assets-library.jpg",
+          "sha256": "f2b68819f5fa1d1017cd04f60bd5a3d2f9db74cdddeb01d7dbd1aa807b888ce9",
+          "chars": 213,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 32,
+          "hits": 32,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "套装筛选"
+          ],
+          "textSha256": "cbb42d9fd80c18a859f393c06204051344196f286e14750e65652ca93eefc0bc"
+        },
+        {
+          "id": "star",
+          "name": "desktop-assets-star.jpg",
+          "sha256": "cd692670289852d914466a1dfb725c311b5f5fc396d7436e072ac15b1acba3f1",
+          "chars": 150,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 30,
+          "hits": 30,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            4,
+            0,
+            1,
+            0
+          ],
+          "tags": [
+            "十二星宿",
+            "虚空星孔",
+            "十二法则",
+            "外垣辅星"
+          ],
+          "textSha256": "46efd9f3ac2d154304a63aae83cce4d9d1c41e316a4612ff8806141333d4708b"
+        },
+        {
+          "id": "cores",
+          "name": "desktop-assets-cores.jpg",
+          "sha256": "81b8f344ff9cf98c97ae0330d9ac4b9b75219b8902c023a63338d0154806b2ea",
+          "chars": 42,
+          "boxes": 2,
+          "panels": 1,
+          "roundControls": 0,
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [],
+          "sheet": "talents:cores",
+          "bounds": [
+            336,
+            315.4,
+            608,
+            169.3
+          ],
+          "textSha256": "ef938b6e645793a22c581e6b4d3b8655794812bb6c4362196eed41e50c4eeed4"
+        },
+        {
+          "id": "laws",
+          "name": "desktop-assets-laws.jpg",
+          "sha256": "df405752b96d4a1240d4e42d601488d789f9c452f6da3bb99ac1eea341e75b45",
+          "chars": 97,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "tags": [],
+          "textSha256": "2c77a5563f078df29692e4dba9d6b71782d2d61f75915abe8601ed84e1e186e1"
+        },
+        {
+          "id": "meridian",
+          "name": "desktop-assets-meridian.jpg",
+          "sha256": "e8b41162904759ddf07f473dcdf2c7e5f7c25ede0bc327df06cd86e48c337e3a",
+          "chars": 143,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 12,
+          "checked": 22,
+          "hits": 22,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "十二正经",
+            "奇经八脉",
+            "溢灵淬体"
+          ],
+          "textSha256": "3113fa117593ed20564cf79acc118aa29bf15117ca59a9163936c09b27030371"
+        },
+        {
+          "id": "map",
+          "name": "desktop-assets-map.jpg",
+          "sha256": "230df3cfe4d140f24d637c977a440c2cd8ce7265e2a203d02f0cd9c5a8522e56",
+          "chars": 151,
+          "boxes": 2,
+          "panels": 1,
+          "roundControls": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "tags": [],
+          "sheet": "meridian:map",
+          "bounds": [
+            336,
+            102.2,
+            608,
+            595.6
+          ],
+          "textSha256": "a76f87bd1f242920e0b7c614c627681dc39481c8ebafbf5b94663e97f9c9fd83"
+        }
+      ],
+      "gestures": 20,
+      "lane": "assets",
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "sha256": "e72af9b79efef8db218cbc9cfd201a78d8665baf35363900975e257209e2a9d3",
+          "schemaVersion": 21,
+          "realmIndex": 10,
+          "daoTiers": {},
+          "unlockedSystems": [
+            "meridian",
+            "combat",
+            "gear",
+            "cave",
+            "market",
+            "codex",
+            "alchemy",
+            "arena",
+            "talents",
+            "school",
+            "clones",
+            "prestige",
+            "sect",
+            "refining",
+            "laws"
+          ],
+          "unlockedMeridians": [
+            "dantian",
+            "qi_1",
+            "qi_2",
+            "sword_1",
+            "sword_2",
+            "spirit_1",
+            "spirit_2",
+            "small_cycle",
+            "mingmen",
+            "taiyin_hand",
+            "yangming_hand",
+            "taiyin_foot",
+            "yangming_foot",
+            "shaoyin",
+            "jueyin",
+            "chong_dai",
+            "yang_qiao",
+            "yin_wei",
+            "great_cycle"
+          ],
+          "ownedStarCores": [
+            "sword_core",
+            "alchemy_core",
+            "cave_core",
+            "body_core",
+            "thunder_core"
+          ],
+          "equippedLaws": [
+            "double_pupil",
+            "inverted_elements",
+            "reverse_venom"
+          ],
+          "natalWeaponId": "relic_cloud_sword",
+          "equippedGrimoire": []
+        },
+        {
+          "id": "reload",
+          "identity": "2fba02b35d9da4a3ebd517b20d9387aa4a9217bc66e00292cd8e35ba858216e9"
+        },
+        {
+          "id": "retained",
+          "grimoire": 3,
+          "cores": 5,
+          "laws": 3,
+          "meridians": 19,
+          "unearnedSlot": null
+        }
+      ],
+      "screens": [
+        {
+          "id": "arts",
+          "name": "phone-assets-arts.jpg",
+          "sha256": "c486ac55d45470cd74239ba12f4053532332fdac4543898bc912ae3798f7b583",
+          "chars": 110,
+          "boxes": 6,
+          "panels": 0,
+          "roundControls": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "剑格绑定",
+            "剑意残卷"
+          ],
+          "sheet": "gear:sword-arts",
+          "bounds": [
+            0,
+            324.5,
+            390,
+            519.5
+          ],
+          "textSha256": "b476c535a40ae18d5ce03237f80f33eaf99670f3825d06cda42d2b0115648d5f"
+        },
+        {
+          "id": "scrolls",
+          "name": "phone-assets-scrolls.jpg",
+          "sha256": "853d40c799609eea71f019f276f6d231e02783f400a3c4409384a86c25dead77",
+          "chars": 49,
+          "boxes": 5,
+          "panels": 0,
+          "roundControls": 0,
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "剑意残卷"
+          ],
+          "sheet": "gear:sword-scrolls",
+          "bounds": [
+            0,
+            525.2,
+            390,
+            318.8
+          ],
+          "textSha256": "e08961e3b15b45009f6dc46a8b527e0c8ea5faf9d3103a338665dfa455c6d98a"
+        },
+        {
+          "id": "library",
+          "name": "phone-assets-library.jpg",
+          "sha256": "aa32accaa1a9d19694bdef0e8b13c658c94a8ea85211e3d9bf9b6f789c561df7",
+          "chars": 196,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 32,
+          "hits": 32,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "套装筛选"
+          ],
+          "textSha256": "7bd7c35b6248e2c457035dced625cb3a33af878d71d3f3c92f91bc84cfd7a63d"
+        },
+        {
+          "id": "star",
+          "name": "phone-assets-star.jpg",
+          "sha256": "ef1cb0f97e7b75111439c5276c985eb66a95b077d85c2d99fae18d1413a4d399",
+          "chars": 150,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 30,
+          "hits": 30,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            4,
+            0,
+            1,
+            0
+          ],
+          "tags": [
+            "十二星宿",
+            "虚空星孔",
+            "十二法则",
+            "外垣辅星"
+          ],
+          "textSha256": "2d165c3343d370147b8a291c9bc82f1c4d665399f51ab995aa1b4cf5c226d090"
+        },
+        {
+          "id": "cores",
+          "name": "phone-assets-cores.jpg",
+          "sha256": "889439cd892632166106baad282e726e186ec17ce410dbaf327a8a8361acd60e",
+          "chars": 42,
+          "boxes": 1,
+          "panels": 0,
+          "roundControls": 0,
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tags": [],
+          "sheet": "talents:cores",
+          "bounds": [
+            0,
+            669.2,
+            390,
+            174.8
+          ],
+          "textSha256": "ef938b6e645793a22c581e6b4d3b8655794812bb6c4362196eed41e50c4eeed4"
+        },
+        {
+          "id": "laws",
+          "name": "phone-assets-laws.jpg",
+          "sha256": "917168c99a65a1ff51684fd1f9ca4a4f759190d3d6fc1153b3e054901d64b2bf",
+          "chars": 97,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 2,
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            2,
+            1,
+            0,
+            0
+          ],
+          "tags": [],
+          "textSha256": "2c77a5563f078df29692e4dba9d6b71782d2d61f75915abe8601ed84e1e186e1"
+        },
+        {
+          "id": "meridian",
+          "name": "phone-assets-meridian.jpg",
+          "sha256": "faca65d7889cf96dc6e1b13c0720c94748223fde57dd79e116894fb625295c3c",
+          "chars": 121,
+          "boxes": 0,
+          "panels": 0,
+          "roundControls": 12,
+          "checked": 22,
+          "hits": 22,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            3,
+            0,
+            0,
+            0
+          ],
+          "tags": [
+            "十二正经",
+            "奇经八脉",
+            "溢灵淬体"
+          ],
+          "textSha256": "45bb516e326d8f2e5329bce60cad99739ff1a9edb267171890965a9e603dd7b7"
+        },
+        {
+          "id": "map",
+          "name": "phone-assets-map.jpg",
+          "sha256": "fc354cffc79a6c80d6cf95908b6067e90c4f9ac5aa534369ac478a7eb9f9dc65",
+          "chars": 151,
+          "boxes": 1,
+          "panels": 0,
+          "roundControls": 0,
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "gold": 0,
+          "tones": [
+            4,
+            4,
+            0,
+            0
+          ],
+          "tags": [],
+          "sheet": "meridian:map",
+          "bounds": [
+            0,
+            242.7,
+            390,
+            601.3
+          ],
+          "textSha256": "c1cd8630494755d867bd0e04952656826f46071048b9c819253c08b4dd6cfde1"
+        }
+      ],
+      "gestures": 20,
+      "lane": "assets",
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 40,
+    "screens": 16,
+    "checked": 246,
+    "hits": 246,
+    "issues": []
+  },
+  "complete": true
+}

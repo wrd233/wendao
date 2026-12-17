@@ -1,0 +1,26 @@
+{
+  "base": "e3e0b2ba61b1450a9144c4093c91240fef9ef2a3",
+  "retainedTierRows": 34,
+  "displayFields": 89,
+  "scopedLiteralGuideIds": [
+    "breakthrough",
+    "dantian",
+    "gear-inspect",
+    "gear-sets",
+    "gear-techniques",
+    "law-essence",
+    "meridian-extraordinary",
+    "meridian-map",
+    "meridian-overclock",
+    "meridian-regular",
+    "meridian-routes",
+    "meridian-temper",
+    "sword-vault-sink",
+    "talent-enlighten",
+    "talents-constellations",
+    "talents-cores",
+    "talents-hybrid",
+    "talents-palace"
+  ],
+  "missing": []
+}

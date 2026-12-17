@@ -17,14 +17,8 @@
 .star-power-card {
   display: grid;
   gap: .3rem;
-  padding: .58rem .72rem;
-  border: 1px solid #d9b46854;
-  border-radius: .46rem;
-  background: linear-gradient(130deg, #32281959, #131c23 72%);
-}
-.star-power-card[data-max="true"] {
-  border-color: #f3c86c96;
-  background: linear-gradient(130deg, #4b391e7a, #151d24 72%);
+  padding-block: .3rem;
+  color: #f0c475;
 }
 .star-power-head {
   display: flex;
@@ -43,7 +37,7 @@
   line-height: 1.42;
 }
 .reforge-v5-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-.reforge-v5-strip { background: #0d11188f; padding: .65rem; font-size: 13px; }
+.reforge-v5-strip { padding-block: .3rem; font-size: .88rem; }
 .reforge-v5-strip h3 { font: 600 1rem var(--font-display); margin-bottom: .35rem; }
 .reforge-v5-strip li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .25rem .6rem; }
 .reforge-v5-strip [data-grade="0"] strong { color: var(--ink-jade); }
@@ -152,12 +146,10 @@
 .gear-set-callout {
   display: grid;
   gap: .28rem;
-  padding: .55rem .7rem;
-  margin-block: .5rem;
-  border: 1px solid #4fd1c544;
-  border-radius: .5rem;
-  background: #101922d0;
-  font-size: .8rem;
+  padding: .18rem .6rem;
+  border-inline-start: 2px solid #6fd8b47a;
+  background: linear-gradient(100deg,#1f57452c,transparent);
+  font-size: .86rem;
 }
 .gear-set-callout-head {
   display: flex;
@@ -165,8 +157,8 @@
   gap: .45rem;
 }
 .gear-set-callout-head button { margin-inline-start: auto; padding: .15rem .48rem; font-size: .72rem; }
-.gear-set-callout p { margin: 0; color: #9c9588; }
-.gear-set-callout p.is-lit { color: #ebe4d5; }
+.gear-set-callout p { margin: 0; color: #bcb9ad; }
+.gear-set-callout p.is-lit { color: #9fe5c7; }
 
 .gear-set-bonuses li.is-active {
   border-color: #4fd1c566;
@@ -187,7 +179,7 @@
 }
 .gear-set-piece span { font-size: .68rem; color: #a79f8e; }
 .gear-set-piece strong { font-size: .84rem; color: #ebe4d5; }
-.gear-set-piece small { font-size: .7rem; color: #9c9588; }
+.gear-set-piece small { font-size: .7rem; color: #bcb9ad; }
 .gear-set-piece.is-equipped { border-color: #4fd1c580; }
 .gear-set-piece.is-equipped small { color: #4fd1c5; }
 .gear-set-piece.is-owned small { color: #e5b95c; }
@@ -210,12 +202,8 @@
 .phantom-ladder-card {
   display: grid;
   gap: .48rem;
-  padding: .62rem .74rem;
-  border: 1px solid #4fd1c55c;
-  border-radius: .52rem;
-  background:
-    radial-gradient(ellipse at 85% 0%, #4fd1c51f, transparent 62%),
-    linear-gradient(155deg, #11212be0, #0d1118eb 78%);
+  padding-block: .5rem;
+  background: radial-gradient(ellipse at 85% 0%, #4fd1c51f, transparent 62%);
 }
 .phantom-ladder-head {
   display: flex;
@@ -245,9 +233,7 @@
   justify-items: center;
   gap: .14rem;
   padding: .36rem .2rem;
-  border: 1px solid #6e859836;
-  border-radius: .4rem;
-  background: #0d141dc4;
+  border-bottom: 1px solid #6e859836;
   color: #7e8b99;
   text-align: center;
 }
@@ -298,34 +284,11 @@
   line-height: 1.42;
 }
 
-.refine-badge-box {
-  display: grid;
-  gap: .36rem;
-  padding-top: .36rem;
-  border-top: 1px solid #e5b95c30;
+.gf-refinement summary {
+  width:fit-content; min-width:44px; min-height:44px; padding-block:.72rem;
+  color:#ebd6ff; font-size:.84rem; cursor:pointer;
 }
-.refine-badge-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .4rem;
-}
-.refine-badge-seal {
-  display: inline-flex;
-  align-items: center;
-  padding: .12rem .5rem;
-  border: 1px solid #a855f78c;
-  border-radius: 999px;
-  background: #2b1a40d9;
-  color: #ebd6ff;
-  font-size: .75rem;
-  font-weight: 700;
-}
-.refine-badge-head strong {
-  color: #f3d284;
-  font-size: .8rem;
-}
+.gf-refinement summary strong { color:#f3d284; }
 .refine-unseal-strip {
   display: flex;
   flex-wrap: wrap;
@@ -334,15 +297,13 @@
 }
 .refine-mark-pill {
   padding: .1rem .4rem;
-  border: 1px solid #7f879440;
-  border-radius: .3rem;
-  background: #131822b8;
+  border-bottom: 1px solid #7f879440;
   color: #939aa6;
   font-size: .7rem;
 }
 .refine-mark-pill.is-lit {
   border-color: #4fd1c580;
-  background: #123332d4;
+  background: transparent;
   color: #9ff3e8;
   font-weight: 600;
 }
@@ -360,12 +321,9 @@
 /* === V9-B 藏剑阁纵深 / 师门考校 / 论道血契与肉鸽连斩 === */
 .gear-focus-meter { flex: 0 0 4.5rem; height: .36rem; border-radius: 999px; background: #091217; border: 1px solid #a9956840; overflow: hidden; margin-left: auto; }
 .gear-focus-meter > span { display: block; height: 100%; background: linear-gradient(90deg, #6bc9a8, #f2c96e); }
-.v9-tier-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .25rem; }
-.v9-tier-chip { text-align: center; padding: .16rem .25rem; border-radius: .3rem; border: 1px solid #8c7b5944; background: #101920; color: #8c8a80; font-size: .72rem; }
-.v9-tier-chip.is-lit { border-color: #f0c36899; background: #3b2d1899; color: #ffe7a8; }
 .v9-branch-grid { display: grid; gap: .35rem; }
-.v9-branch-btn { text-align: left; display: grid; gap: .12rem; padding: .42rem .55rem; border-radius: .4rem; border: 1px solid #8c7b5944; background: #121d24; color: #e6d7b7; cursor: pointer; }
-.v9-branch-btn.is-active { border-color: #7cc9aeaa; background: #14302ecc; color: #d8faec; }
+.v9-branch-btn { text-align: left; display: grid; gap: .12rem; padding: .42rem .55rem; border: 0; border-inline-start: 2px solid #8c7b5955; background: transparent; color: #e6d7b7; cursor: pointer; }
+.v9-branch-btn.is-active { border-color: #6fd8b4; background: linear-gradient(90deg,#215e4e55,transparent); color: #d8faec; }
 .v9-branch-btn:disabled { opacity: .62; cursor: not-allowed; }
 .v9-branch-btn small { font-size: .74rem; color: var(--ink-soft); }
 .v9-lock-btn { padding: .12rem .36rem; min-height: 1.5rem; font-size: .72rem; gap: .16rem; margin-left: auto; }
@@ -483,8 +441,7 @@
   align-items: center;
   min-height: 28px;
   padding: 2px 9px;
-  border: 1px dashed rgba(168, 150, 116, 0.28);
-  border-radius: 999px;
+  border: 0;
   color: #9f9686;
   font-size: 0.7rem;
   white-space: nowrap;
@@ -637,8 +594,8 @@
   .gear-v6-rack .item-tile,
   .gear-v6-rack .empty-slot {
     min-height: 4.2rem;
-    height: 4.2rem;
-    --tile-glyph: 1.65rem;
+    height: 4.6rem;
+    --tile-glyph: 1.8rem;
     padding-inline: 2px;
   }
 
@@ -716,8 +673,7 @@
 .weapon-rack { grid-column:1/-1; overflow:auto; justify-content:safe center; padding:5px; }
 .weapon-rack button { flex:none; color:#c7dce1; display:flex; align-items:center; height:64px; background:linear-gradient(115deg,#51717b45,transparent); border:0; border-bottom:1px solid #87a7af73; padding:0 12px 0 0; cursor:pointer; }
 .weapon-rack button[aria-pressed=true] { border-color:#f4c87e; color:#ffe5ac; background:#aa844f42; }
-.weapon-rack .armament { width:46px; transform:rotate(28deg); }
-.sheet-blade { height:142px; background:radial-gradient(ellipse,#385b6e,transparent 65%); }
+.weapon-rack .armament { width:46px; max-height:100%; transform:rotate(28deg); }
 @container (max-width:700px) {
   .weapon-hall { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto auto auto; padding:4px 8px; gap:6px; }
   .moon-window { grid-row:1; }
@@ -734,19 +690,20 @@
 }
 
 /* 鉴兵 */
-.grade-seal,.hall-scroll { font:500 17px var(--font-display); color:#ebd3a0; border:3px double #bf996a; border-radius:3px 6px 3px 5px; background:#42231dd9; padding:3px; letter-spacing:0; }
+.grade-seal,.hall-scroll { font:500 17px var(--font-display); color:#ebd3a0; border:0; border-radius:3px 6px 3px 5px; background:#42231dd9; padding:3px; letter-spacing:0; }
 .grade-seal { display:inline-block; vertical-align:middle; margin-right:.65em; transform:rotate(-4deg); }
-.hall-scroll { position:absolute; top:13%; right:11%; writing-mode:vertical-rl; letter-spacing:.2em; font-size:14px; padding:9px 4px; border-width:1px; background:#0a1922ea; }
+.hall-scroll { position:absolute; top:13%; right:11%; writing-mode:vertical-rl; letter-spacing:.2em; font-size:14px; padding:9px 4px; border:0; background:linear-gradient(#15232600,#102528ed 25% 75%,#15232600); }
 .weapon-reading h3 { color:#f7ecd4; }
 .weapon-reading small { display:block; color:#d6c8af; letter-spacing:.08em; }
 .weapon-reading .loss { color:#f6b49a; }
 .moon-window[data-phase="1"] .armament,.moon-window[data-phase="2"] .armament { mask:linear-gradient(#000 26%,#0004 65%,#0009 74%,transparent); }
-.moon-window[data-natal=true] .moon-lattice::after { content:''; position:absolute; inset:10%; border:1px dashed #ffe0a3; rotate:45deg; box-shadow:0 0 20px #ffd38055; }
+.moon-window[data-natal=true] .moon-lattice::after { content:''; position:absolute; inset:4%; border-radius:50%; box-shadow:0 0 20px #ffd38055; }
 .sword-dais { display:flex; align-items:end; justify-content:center; gap:6%; }
 .sword-dais i { width:clamp(6px,2.6%,10px); aspect-ratio:1; transform:translateY(100%) rotate(45deg); background:#192631; border:1px solid #ad9164; }
 .sword-dais i[data-lit=true] { background:#fff5c6; box-shadow:0 0 7px #ffcb70; }
-.weapon-rack button { background:none; }
+.weapon-rack button { background:none; border:0; }
 .hall-actions { gap:6px; }
+.hall-actions .ink-action:not(.guide-spotlight) { background:transparent; border:0; color:#efd6a5; }
 @container (max-width:700px) {
   .hall-actions button { padding-inline:9px; }
   .grade-seal { font-size:14px; }
@@ -755,4 +712,59 @@
 @container (min-width:701px) {
   .weapon-reading { align-self:end; margin-bottom:2cqh; }
   .hall-actions { padding-bottom:16cqh; }
+}
+
+
+/* The blade and its numbers share the page. More precise changes, origins
+   and special cases stay in the item's own sheet, never in floating cards. */
+.gf-worn { font-size:.7rem; color:#6fd8b4; margin-inline-end:.25em; }
+.gf-reading-change b { white-space:nowrap; }
+[data-sheet^="gear:"] .build-diff .glossary-term {
+  min-width:44px; min-height:44px; touch-action:manipulation;
+}
+.gf-readings {
+  display:flex; flex-wrap:wrap; gap:.22rem clamp(1rem,4cqw,2.2rem);
+  padding:.25rem 0; margin:0; align-items:baseline;
+}
+.gf-readings dt { color:#c6c4b9; font-size:.78rem; letter-spacing:.1em; }
+.gf-readings dd { margin:0; font-size:clamp(1.05rem,2.1cqw,1.4rem); font-weight:650; }
+.gf-item {
+  display:grid; align-items:center; grid-template-columns:4.8rem minmax(0,1fr);
+  gap:.7rem; padding-block:.1rem; font-size:.92rem; line-height:1.55;
+}
+.gf-item > :is(.armament,.ink-glyph) {
+  width:100%; max-height:6.4rem; background:radial-gradient(ellipse,#31525c66,transparent 68%);
+}
+.gf-item > .armament { transform:rotate(22deg); }
+.gf-item .gear-form-detail strong,.gf-item .gf-line strong { color:#85dfc0; }
+.gf-item .gear-form-detail small { color:#c5c5bb; }
+.gf-item .gf-line:empty { display:none; }
+.gf-item p { margin:0; }
+.gf-item .gf-line { margin-block:.12rem; }
+.gf-item .gf-etch { font-size:.84rem; }
+[data-scene=gear] .sheet-body { gap:.62rem; }
+[data-scene=gear] .sheet-body :is(.v9-depth-card,.sheet-metrics > div,.sheet-item > .ink-glyph,.sheet-inscription,.reforge-v5-strip li,.gear-set-bonuses li) {
+  border:0; border-radius:0; box-shadow:none; background:transparent; padding:.22rem 0;
+}
+[data-scene=gear] .sheet-body .v9-depth-card {
+  padding-block-start:.72rem; border-block-start:1px solid #b1a1743d;
+}
+[data-scene=gear] .sheet-body .gear-focus-meter { width:100%; margin-inline:0; border:0; }
+[data-scene=gear] .sheet-body .sheet-inscription {
+  border-inline-start:2px solid #bc9fcb99; padding-inline-start:.6rem;
+}
+[data-scene=gear] .sheet-body .sheet-metrics dd { font-size:1.07rem; }
+[data-scene=gear] .sheet-body .ink-tag { border:0; background:transparent; }
+[data-scene=gear] .sheet-body .loss { color:#f19888; }
+[data-scene=gear] .sheet-body .gf-fold summary { width:fit-content; min-width:44px; }
+[data-scene=gear] .sheet-body .v9-branch-btn { min-height:44px; }
+[data-scene=gear] .sheet-body .gear-set-piece { border:0; border-inline-start:2px solid #baa4736e; border-radius:0; }
+[data-scene=gear] .sheet-body .gear-set-piece.is-equipped { border-inline-start-color:#6fd8b4; }
+[data-scene=gear] .sheet-body .gear-set-piece.is-owned { border-inline-start-color:#f0c475; }
+[data-sheet="gear:sword-arts"] [data-guide="sword-arts"] > li { border:0; border-radius:0; background:transparent; }
+@container (max-width:700px) {
+  .weapon-reading .gf-readings { justify-content:center; gap:.22rem 1.24rem; }
+  .weapon-reading .gf-readings dt { font-size:.74rem; }
+  .gf-item { grid-template-columns:3.6rem minmax(0,1fr); }
+  .gf-item > .armament { max-height:5.2rem; }
 }

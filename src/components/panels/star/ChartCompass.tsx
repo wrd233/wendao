@@ -1,4 +1,4 @@
-import { memo, type CSSProperties } from 'react';
+import { memo, useState, type CSSProperties } from 'react';
 import { LAWS } from '../../../data/laws';
 import { TALENT_BRANCHES } from '../../../data/talents';
 import { STAR_CORE_REALMS } from '../../../data/starCores';
@@ -6,6 +6,7 @@ import { chosenStarPalaces, palaceInvestment } from '../../../engine/constellati
 import { activeLaws } from '../../../engine/lawEngine';
 import { sovereignPalace } from '../../../engine/singularityEngine';
 import { starExtensionsUnlocked, starFusionUnlocked } from '../../../engine/progressionUnlocks';
+import type { starDisclosure } from '../../../engine/cultivationDisclosure';
 import type { GameState } from '../../../types/game';
 import { orbit } from './skyOrbit';
 import { BRANCH_STYLE, compass, type CompassId, type StarView } from './chartGeometry';
@@ -83,15 +84,21 @@ const Moon = memo(function Moon() {
   </svg>;
 });
 
-export function ChartCompass({ state, view, onChoose, onOpen, omen, lawEcho }: {
+export function ChartCompass({ state, view, onChoose, onOpen, omen, lawEcho, visible, guide }: {
   state: GameState;
   view: StarView;
   onChoose: (id: StarView) => void;
   onOpen: (id: DialAction) => void;
   omen: string;
   lawEcho?: string;
+  visible: ReturnType<typeof starDisclosure>;
+  guide?: string;
 }) {
   const extensions = starExtensionsUnlocked(state);
+  // 一阶已能用星宿来升二阶：无星核时收在「更多星路」，引路仍可直接命中。
+  const [open, unfold] = useState(false);
+  const foldable = extensions && !visible.extensions;
+  const extra = visible.extensions || foldable && (open || view === 'outer' || view === 'constellations');
   const fusion = starFusionUnlocked(state);
   const entered = chosenStarPalaces(state);
   const chief = sovereignPalace(state);
@@ -134,28 +141,31 @@ export function ChartCompass({ state, view, onChoose, onOpen, omen, lawEcho }: {
         <Moon />
         <strong>观兆</strong><span>{omen}</span>
       </button>
-      <button className="sky-gate sky-east" type="button" data-palace="hybrid"
+      {(visible.fusion || guide === 'talents-hybrid') && <button className="sky-gate sky-east" type="button" data-palace="hybrid"
         aria-pressed={view === 'hybrid'} data-veiled={!fusion} data-guide={!fusion ? 'talents-hybrid' : undefined}
-        onClick={() => onChoose('hybrid')}><span>跨系</span>融合</button>
-      <button className="sky-gate sky-west" type="button" data-palace="outer" aria-pressed={view === 'outer'}
-        data-veiled={!extensions} onClick={() => onChoose('outer')}><span>外垣</span>辅星</button>
-      <button className="sky-gate sky-dipper" type="button" data-palace="constellations"
+        onClick={() => onChoose('hybrid')}><span>跨系</span>融合</button>}
+      {extra && <button className="sky-gate sky-west" type="button" data-palace="outer" aria-pressed={view === 'outer'}
+        data-veiled={!extensions} onClick={() => onChoose('outer')}><span>外垣</span>辅星</button>}
+      {(extra || guide === 'talents-constellations') && <button className="sky-gate sky-dipper" type="button" data-palace="constellations"
         aria-pressed={view === 'constellations'} data-veiled={!extensions}
         data-guide={!extensions ? 'talents-constellations' : undefined}
-        onClick={() => onChoose('constellations')}>十二星宿</button>
-      <button className="sky-gate sky-cores" type="button" data-star-action="cores" data-veiled={!extensions}
-        onClick={() => onOpen('cores')}>虚空星孔{extensions && <small>{state.starCoreSockets.filter(Boolean).length} / {STAR_CORE_REALMS.length}</small>}</button>
+        onClick={() => onChoose('constellations')}>十二星宿</button>}
+      {extra && <button className="sky-gate sky-cores" type="button" data-star-action="cores" data-veiled={!extensions}
+        onClick={() => onOpen('cores')}>虚空星孔{extensions && <small>{state.starCoreSockets.filter(Boolean).length} / {STAR_CORE_REALMS.length}</small>}</button>}
     </div>
     <div className="sky-margins">
       <button type="button" data-star-action="journal" onClick={() => onOpen('journal')}>
-        <span aria-hidden="true">卷</span>观星手记
+        观星手记
       </button>
-      <span>轻拨换宫</span>
-      <button type="button" data-star-action="laws" aria-label={lawsOpen ? '法则星穹' : '法则星穹，合体初开'}
+      {foldable ? <button type="button" data-star-action="more" aria-expanded={extra} onClick={() => {
+        if (extra && view !== 'path') onChoose('path');
+        unfold(!extra);
+      }}>{extra ? '收起星路' : '更多星路'}</button> : <span>轻拨换宫</span>}
+      {visible.laws && <button type="button" data-star-action="laws" aria-label={lawsOpen ? '法则星穹' : '法则星穹，合体初开'}
         onClick={() => onOpen('laws')}>
-        <span aria-hidden="true">天</span>法则星穹
+        法则星穹
         {(!lawsOpen || lawEcho) && <small>{lawsOpen ? lawEcho : '合体初开'}</small>}
-      </button>
+      </button>}
     </div>
   </div>;
 }

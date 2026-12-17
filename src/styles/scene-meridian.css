@@ -5,33 +5,53 @@
 }
 .game-scene[data-scene=meridian] :is(.scene-art-bg,.scene-art-scrim) { display:none; }
 .v5-shell .game-scene[data-scene=meridian] .scene-stage { padding:0; grid-template-rows:minmax(0,1fr); }
-.game-scene[data-scene=meridian] :is(.singularity-stamp,.scene-guide-dismiss) { min-width:44px; min-height:44px; }
+.game-scene[data-scene=meridian] :is(.singularity-stamp,.origin-link,.scene-guide-banner button) { min-width:44px; min-height:44px; }
+/* 返回和引路共一行，横屏、小屏也不压缩穴位的触控间距。 */
+.game-scene[data-scene=meridian][data-guided]:has(> .origin-link) {
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto auto minmax(0,1fr) auto;
+}
+.game-scene[data-scene=meridian] > :is(.scene-topbar,.scene-stage,.scene-tools) { grid-column:1/-1; }
+.game-scene[data-scene=meridian] > .origin-link {
+  align-self:center; border:0; background:none; padding-inline:.6rem; white-space:nowrap;
+}
+.game-scene[data-scene=meridian] .scene-guide-banner {
+  border:0; background:linear-gradient(90deg,transparent,#19342c66,transparent);
+  margin:0 .5rem 0 0; padding:0 .25rem; line-height:1.35;
+}
+.game-scene[data-scene=meridian] .scene-guide-locate { padding-inline:.35rem; }
+/* 第一眼只看丹田和待冲的穴。高阶换卷与次要去处借左右留白，不压在画上。 */
+.game-scene[data-scene=meridian] .scene-status .ink-tag {
+  border:none; background:none; color:#a8e4cf; font-variant-numeric:tabular-nums;
+}
+.v5-shell .game-scene[data-scene=meridian] .scene-tools {
+  border:0; background:linear-gradient(transparent,#0610198c); padding-top:0;
+}
 .inner-sea {
   --inner-gold:#ffdfa2;
   --inner-celadon:#a6e7d3;
-  position:relative;
-  display:grid;
+  position:relative; display:grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto minmax(0,1fr) auto auto auto;
-  grid-template-areas:"layers" "chart" "reading" "books" "tools";
-  gap:4px;
+  grid-template-rows:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"layers" "chart" "reading" "books";
+  gap:5px;
   min-height:0;
   font:14px/1.4 var(--font-ui);
   text-align:center;
   text-shadow:0 1px 5px #000;
-  background:
-    radial-gradient(ellipse at 50% 50%,#23504f7a,transparent 68%),
+  background:radial-gradient(ellipse at 50% 45%,#26615d70,transparent 68%),
     repeating-linear-gradient(72deg,#b9ceaa04 0 1px,transparent 1px 5px);
 }
 .inner-sea button,.flow-controls button,
 dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sheet="meridian:ledger"]) button {
-  min-width:44px;
-  min-height:44px;
+  min-width:44px; min-height:44px;
 }
 .inner-sea button { position:relative; touch-action:manipulation; cursor:pointer; }
 .inner-sea button:not(:disabled):hover { color:#fff1c5; }
+.inner-sea button:focus-visible,.flow-button:focus-visible,
+dialog[data-sheet^="meridian:"] :is(button,summary):focus-visible { outline:2px solid #f6dca2; outline-offset:-3px; }
 .inner-poem {
-  position:absolute; left:3.5%; top:13%; z-index:1;
+  position:absolute; left:4%; top:13%; z-index:1;
   display:flex; align-items:center; gap:8px;
   writing-mode:vertical-rl; pointer-events:none;
   letter-spacing:.25em; color:#ccd6b9;
@@ -44,46 +64,44 @@ dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sh
   background:#823529; color:#ffe9cc; border:1px solid #e49b73;
   transform:rotate(-4deg); box-shadow:inset 0 0 0 2px #701f185c;
 }
-.inner-layers,.inner-books,.pulse-choices { display:flex; justify-content:center; align-items:stretch; gap:6px; }
-.inner-layers { grid-area:layers; }
-.inner-books { grid-area:books; padding-inline:8px; }
-.inner-thought { display:none; }
-.inner-layers button,.inner-books button {
-  border-block:1px solid #ccaf6e42; min-width:29%; padding:3px 7px;
-  font:500 15px/1.25 var(--font-display); color:#d5d6bd; letter-spacing:.08em;
+.inner-layers,.inner-books,.pulse-choices { display:flex; justify-content:center; align-items:center; gap:6px; }
+.inner-layers { grid-area:layers; gap:clamp(.25rem,2vw,1rem); }
+.inner-books { grid-area:books; justify-content:space-evenly; padding-inline:6px; gap:2px; }
+.inner-layers button,.inner-books button,.pulse-choices button {
+  position:relative; display:inline-flex; align-items:center; justify-content:center; gap:.32rem; padding:.2em .5em;
+  font:500 15px/1.34 var(--font-display); color:#c8dcd2;
 }
-.inner-books button { flex:1; min-width:0; max-width:230px; min-height:52px; letter-spacing:.15em; }
-.inner-layers small,.inner-books small { display:block; padding-top:2px; font:12px/1.25 var(--font-ui); color:#a6bcb3; letter-spacing:.035em; }
-.inner-layers button[aria-pressed=true],.inner-books [data-inner-open=trials] {
-  color:var(--inner-gold);
-  border-color:#e6bf7c99;
-  background:linear-gradient(90deg,transparent,#7d552d67,transparent);
+.inner-layers button { letter-spacing:.1em; }
+.inner-layers button[aria-pressed=true],.pulse-choices [aria-pressed=true] { color:#ffdfa2; }
+.inner-layers button[aria-pressed=true]::after,
+.pulse-choices [aria-pressed=true]::after,.flow-button[aria-pressed=true]::after {
+  position:absolute; content:""; inset:auto 5% 4px; height:2px;
+  background:linear-gradient(90deg,transparent,currentColor 50%,transparent);
 }
-.inner-layers [aria-pressed=true] small,.inner-books [data-inner-open=trials] small { color:#d8c59f; }
-.inner-books [data-inner-open=journal] {
-  background:linear-gradient(90deg,transparent,#14534773,transparent);
-  border-color:#87c7ae6e;
-  color:var(--inner-celadon);
-}
-.inner-sea > .pulse-choices { grid-area:tools; align-items:center; }
-.pulse-choices button {
-  min-height:44px; padding:4px 8px;
-  border-block:1px solid #adbf9c50;
-  background:linear-gradient(90deg,transparent,#23434470,transparent);
-  color:#efdcb8; font:500 14px/1.3 var(--font-display);
-}
-.pulse-choices [aria-pressed=true] {
-  color:#ffe7b9; border-color:#eac28b;
-  background:linear-gradient(90deg,transparent,#835322a6,transparent);
-}
-.pulse-choices button[aria-pressed]:disabled { color:#d3c4ac; cursor:default; }
+.inner-books small { display:none; }
+.inner-books [data-inner-open=trials] { color:var(--inner-celadon); }
+.inner-books [data-guide=breakthrough][data-ready=true] { color:var(--inner-gold); }
+.inner-books [aria-disabled=true] { color:#96a49e; }
+.inner-books svg { color:var(--inner-celadon); }
 .pulse-read {
   grid-area:reading; position:relative; z-index:1;
-  display:grid; align-content:center; justify-items:center; gap:5px;
-  padding:2px 4px 6px; color:#cee5d7;
+  display:grid; align-content:center; justify-items:center; gap:3px;
+  padding:0 4px; color:#cee5d7;
 }
-.pulse-read [role=status] { font-size:13px; letter-spacing:.035em; }
-.pulse-read small { color:#c4c4b1; }
+.pulse-read [role=status] { font-size:14px; letter-spacing:.035em; }
+.pulse-choices button { line-height:1.25; color:#efdcb8; }
+.pulse-choices [data-inner-act=unseal]:enabled {
+  background:radial-gradient(ellipse at 50% 56%,#6e492c96,transparent 72%);
+  color:#ffe4ad;
+}
+.pulse-choices [data-inner-act=unseal]:enabled::before {
+  content:""; width:6px; height:6px; background:#f2c977; transform:rotate(45deg);
+  box-shadow:0 0 8px #ffbe5e; margin-right:4px;
+}
+.pulse-choices [data-inner-act=unseal]:disabled {
+  border:0; background:none; opacity:1; color:#d3cbb9; cursor:default;
+}
+.pulse-choices [data-inner-open=map] { color:#b9d4c8; gap:2px; }
 .inner-fog { position:absolute; inset:45% auto auto 50%; transform:translateX(-50%); background:#08181ed9; padding:1rem; }
 
 /* 以同一方幅定位人物、月池、读图点与连线；每一处均按真实穴位而非图片坐标判断。 */
@@ -93,7 +111,8 @@ dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sh
   place-items:center; min-height:0;
 }
 .pulse-space[data-guide-hint] { outline-offset:-4px; }
-.body-art { position:relative; width:min(107cqw,100cqh); aspect-ratio:1; isolation:isolate; }
+.body-art { position:relative; width:min(110cqw,100cqh); aspect-ratio:1; isolation:isolate; }
+.pulse-space[data-layer=small] .body-art { width:min(117cqw,100cqh); }
 .body-art::before {
   content:""; position:absolute; inset:0; pointer-events:none;
   background:center/contain no-repeat url(/art/spirit/soul.webp);
@@ -147,6 +166,10 @@ dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sh
   color:#e6e1d3; font:500 clamp(12px,3.1cqmin,16px)/1.35 var(--font-display);
   text-shadow:0 1px 3px #021013;
 }
+/* 三条起脉与可冲点保留名字；没轮到的穴位，轻点或键盘选中再读。 */
+.pulse-space[data-layer=small] .acupoint:not([data-root=true],[data-ready=true],[aria-pressed=true],:focus-visible,:hover) span {
+  visibility:hidden;
+}
 .acupoint[data-open=true] span { color:#befae9; }
 .acupoint[aria-pressed=true] span { color:#ffe192; }
 .acupoint:is([data-guide=meridian-small_cycle],[data-guide=meridian-great_cycle],[data-guide=meridian-jueyin]) span {
@@ -174,91 +197,107 @@ dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sh
 .qi-wisp { position:absolute; top:60%; left:50%; transform:translateX(-50%); color:#fff2c0; z-index:2; pointer-events:none; animation:rise-qi .85s ease-out forwards; }
 @keyframes rise-qi { to { top:49%; opacity:0; } }
 
-/* 导流与行气分属不同选择，前者贴身，后者保留在周天图中。 */
+/* 三脉偏重始终可调，大周天另在图中选路。 */
 .flow-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; width:min(100%,32rem); }
 .flow-controls .flow-button {
-  display:flex; align-items:center; justify-content:center; gap:.4rem;
-  min-height:44px; padding:.3rem; color:#c9d3bf;
-  border:1px solid #9cb3a035; border-radius:4px; background:#101e23;
-  font-size:13px;
+  position:relative; display:flex; align-items:center; justify-content:center; gap:.35rem;
+  min-height:44px; padding:.25rem; color:#c9d3bf; font-size:13px;
 }
-.flow-button svg { color:#a8c8b7; }
-.flow-button b { font-size:12px; color:#dde3cd; }
-.flow-button[aria-pressed=true] { color:#dcf6e4; border-color:#9cd6b585; background:linear-gradient(0deg,#254d43,#132f2b); }
-.flow-button:hover { border-color:#eacf95; }
-.ink-sheet .pulse-choices,.meridian-route-bar { flex-wrap:wrap; justify-content:center; }
-.meridian-route-bar { display:flex; gap:5px; padding:4px; }
-.meridian-route-pill { padding:.24rem .62rem; font-size:13px; border-radius:999px; }
-.meridian-route-pill.is-active { border-color:#4fd1c5; color:#9bf1e7; box-shadow:0 0 10px #4fd1c535; }
-.meridian-route-pill.is-locked { color:#ceb890; }
-.meridian-reading { display:grid; gap:.25rem; color:var(--ink-soft); font-size:14px; }
-.meridian-reading strong { color:#f5d992; }
-.realm-verse { color:#d7c39d; font:500 .9rem/1.55 var(--font-display); }
-.inner-inscription { border-left:2px solid #83baaa88; padding:.4rem .8rem; background:linear-gradient(90deg,#26433d7a,transparent); }
+.flow-button .ink-rule { font-size:12px; }
+.flow-button[aria-pressed=true] { color:#9dfbd4; background:linear-gradient(90deg,transparent,#28897027,transparent); }
+.flow-button[aria-pressed=true]::after { inset-inline:10%; }
+.flow-button:hover { color:#eacf95; }
+.ink-sheet .pulse-choices { flex-wrap:wrap; justify-content:space-evenly; gap:.25rem; }
+.meridian-reading { display:grid; gap:.35rem; color:var(--ink-soft); }
+.meridian-reading strong,.meridian-route-bar strong { color:#f5d992; margin-right:.8rem; font:600 17px/1.45 var(--font-display); }
+.meridian-breath { display:flex; gap:.25rem 1.25rem; flex-wrap:wrap; padding-top:.5rem; color:#bfd7cb; font-size:.86rem; }
+.meridian-breath > span { white-space:nowrap; }
+.meridian-diff summary { padding:.7rem 0; color:#a4e3c9; min-height:44px; cursor:pointer; }
+.meridian-route-bar { padding:.7rem 0; color:#b7cfc3; }
+.meridian-route-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; margin-top:.55rem; }
+.meridian-route-pill { text-align:left; padding:.55em; color:#e8d6b2; font:500 16px/1.45 var(--font-display); }
+.meridian-route-pill small { display:block; margin-top:.1rem; color:#bad2c4; font:13px/1.45 var(--font-ui); }
+.meridian-route-pill[aria-pressed=true] { color:#9bf1e7; background:linear-gradient(105deg,#27615165,transparent); }
+.meridian-route-pill:disabled[aria-pressed=false] { color:#b8b4a8; }
+.inner-inscription { padding:.4rem .8rem; background:linear-gradient(90deg,#26433d7a,transparent); }
 .inner-inscription strong { color:#ffdfa6; }
 .inner-inscription p { color:#b9d3c8; }
 .overclock-attr-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.45rem; }
-.overclock-attr-card { display:grid; gap:.3rem; padding:.5rem .55rem; border:1px solid #a9946848; border-radius:.44rem; background:#121c23; }
-.overclock-attr-card.is-focus { border-color:#ecc56eb8; background:linear-gradient(145deg,#3c301c8c,#152329); }
+.overclock-attr-card { display:grid; gap:.3rem; padding:.5rem .55rem; }
+.overclock-attr-card.is-focus { background:linear-gradient(145deg,#3c301c8c,transparent); }
 .overclock-attr-card header,.overclock-attr-val { display:flex; align-items:center; justify-content:space-between; gap:.25rem; }
 .overclock-attr-card strong { color:#f3d796; font-size:.9rem; }
 .overclock-attr-card header span { font-size:.8rem; color:var(--ink-muted); }
 .overclock-attr-card.is-focus header span { color:#9cead0; }
 .overclock-attr-val b { color:#f7e4b6; font-size:1.02rem; }
 .overclock-attr-val em { font:500 .86rem var(--font-ui); color:#96e6c8; }
-.app-shell[data-view=meridian] .quest-receipt { bottom:calc(4.3rem + 70px); }
-
+/* 领赏与刚冲穴常会同时出现。留出两排操作和收益行，避免两句叠在一起。 */
+.app-shell[data-view=meridian] > .quest-receipt { bottom:calc(10.5rem + max(.6rem, env(safe-area-inset-bottom))); }
+@media(max-width:799px) and (min-height:740px) {
+  .pulse-read { padding-bottom:clamp(0px,calc(100cqh - 149cqw),2.4rem); }
+  .app-shell[data-view=meridian] > .quest-receipt { bottom:calc(13.1rem + max(.6rem, env(safe-area-inset-bottom))); }
+}
+@media(max-width:799px),(max-height:589px) {
+  /* 题名之后给脉法落一行款，不挤窄手记的点按位置。 */
+  .inner-books[data-signed=true] { position:relative; padding-bottom:18px; }
+  .inner-books[data-signed=true] [data-inner-open=journal] { position:static; }
+  .inner-books[data-signed=true] [data-inner-open=journal] small {
+    display:block; position:absolute; inset:auto 0 1px; color:#bad3c5; font:12px/1.4 var(--font-ui);
+  }
+}
 @media(min-width:800px) and (min-height:590px) {
+  .app-shell[data-view=meridian] > .quest-receipt { bottom:calc(8.6rem + max(.6rem, env(safe-area-inset-bottom))); }
   .inner-sea {
-    grid-template-columns:22% minmax(0,1fr) 22%;
-    grid-template-rows:minmax(0,1fr) auto minmax(0,1fr) auto;
-    grid-template-areas:"poem chart books" "poem chart books" "layers chart tools" "layers reading tools";
+    grid-template-columns:21% minmax(0,1fr) 21%;
+    grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;
+    grid-template-areas:"poem chart books" "layers chart books" "layers reading books";
   }
   .inner-poem { position:static; grid-area:poem; flex-direction:column; white-space:nowrap; align-self:end; justify-self:center; margin-bottom:28px; }
+  .inner-sea:not(:has(.inner-layers)) .inner-poem { grid-row:1 / 3; align-self:center; }
   .inner-poem strong { font-size:clamp(30px,3.35vw,46px); }
   .inner-poem span { display:block; }
-  .inner-layers,.inner-books,.inner-sea > .pulse-choices {
-    width:min(84%,192px); justify-self:center; gap:9px;
+  .inner-layers,.inner-books { width:90%; justify-self:center; flex-direction:column; justify-content:flex-start; gap:10px; }
+  .inner-layers button { min-height:50px; font-size:18px; }
+  .inner-books { justify-content:center; align-self:center; padding:0; }
+  .inner-books button { min-height:48px; font-size:17px; letter-spacing:.1em; }
+  .inner-books button[data-inner-open=trials],.inner-books button[data-inner-open=journal] {
+    display:grid; grid-template-columns:auto auto; column-gap:9px; font-size:20px;
   }
-  .inner-layers,.inner-books { flex-direction:column; }
-  .inner-layers { justify-content:flex-start; }
-  .inner-layers button { display:flex; justify-content:space-between; align-items:center; min-height:56px; padding-inline:10px; }
-  .inner-books { align-self:end; padding:0; }
-  .inner-books button { min-height:64px; font-size:19px; }
-  .inner-sea .inner-thought { display:block; margin-bottom:13px; }
-  .inner-thought strong { display:block; color:#efcd89; letter-spacing:.12em; font:500 19px/1.6 var(--font-display); }
-  .inner-thought p { margin-top:7px; color:#cecfba; text-wrap:balance; font:500 15px/1.8 var(--font-display); }
-  .inner-sea > .pulse-choices { display:grid; grid-template-columns:1fr 1fr; align-content:start; padding-top:26px; }
-  .inner-sea > .pulse-choices button { padding-inline:1px; }
-  .inner-sea > .pulse-choices button:last-child:nth-child(odd) { grid-column:1/-1; }
-  .body-art { width:min(104cqw,100cqh); }
-  .pulse-read [role=status] { font-size:15px; }
-  .pulse-read button { font-size:16px; padding-inline:16px; }
+  .inner-books small { display:block; color:#b2cbbd; font:13px/1.4 var(--font-ui); letter-spacing:.02em; }
+  .inner-books [data-inner-open=trials] { margin-bottom:5px; }
+  .inner-books [data-inner-open=journal] { margin-bottom:1.15rem; }
+  .inner-books button[data-inner-open=trials] small,.inner-books button[data-inner-open=journal] small { grid-column:1/-1; }
+  .body-art,.pulse-space[data-layer=small] .body-art { width:min(104cqw,100cqh); }
+  .pulse-read [role=status] { font-size:16px; }
+  .pulse-read button { font-size:17px; padding-inline:16px; }
 }
 @media(max-width:530px) {
   .game-scene[data-scene=meridian] .scene-status .ink-tag:nth-child(2) { display:none; }
   .overclock-attr-grid { grid-template-columns:minmax(0,1fr); }
+  .overclock-attr-card { display:flex; align-items:center; justify-content:space-between; }
+  .overclock-attr-card header,.overclock-attr-val { gap:.7rem; }
   .inner-sea .pulse-choices { gap:4px; }
-  .inner-sea .pulse-choices button { padding-inline:5px; font-size:13px; }
-  .inner-books button { padding-inline:2px; }
-  .inner-books small { font-size:11px; }
+  .inner-sea .pulse-choices button { padding-inline:5px; font-size:14px; }
+  .inner-books button { padding-inline:3px; font-size:14px; }
 }
 @media(max-width:365px) {
-  .flow-button svg { display:none; }
-  .inner-books small { letter-spacing:0; }
+  .flow-button svg,.inner-books svg,.game-scene[data-scene=meridian] .scene-guide-banner > svg { display:none; }
+  .game-scene[data-scene=meridian] .scene-topbar-title { font-size:.9rem; }
+  .game-scene[data-scene=meridian] .scene-guide-banner { font-size:12px; gap:4px; }
+  .pulse-read [role=status] { font-size:13px; }
 }
 @media(max-height:589px) and (orientation:landscape) {
   .inner-sea {
     grid-template-columns:minmax(0,1fr) minmax(332px,45%);
-    grid-template-rows:repeat(4,auto);
-    grid-template-areas:"chart layers" "chart reading" "chart books" "chart tools";
+    grid-template-rows:auto 1fr auto;
+    grid-template-areas:"chart layers" "chart reading" "chart books";
   }
-  .inner-poem { display:none; }
+  .inner-poem,.inner-books svg { display:none; }
 }
 @media(max-height:680px) {
   .inner-sea { gap:0; }
   .pulse-read { padding:0; gap:0; }
-  .inner-sea .pulse-choices button { padding-inline:5px; font-size:13px; }
+  .inner-sea .pulse-choices button,.inner-books button { padding-inline:4px; font-size:13px; }
   .inner-sea .acupoint span { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) {
@@ -273,5 +312,4 @@ dialog:is([data-sheet="meridian:map"],[data-sheet="meridian:overclock"],[data-sh
 .inner-key span::before { content:""; width:8px; height:8px; display:block; border:1px solid #d3bd92; transform:rotate(45deg); }
 .inner-key span:nth-child(2)::before { width:11px; height:11px; border:3px double #adede1; background:#214942; border-radius:50%; }
 .inner-key span:last-child::before { background:#b6f8ec; border-color:#63cdbd; border-radius:50%; }
-@media(min-width:800px) and (min-height:640px) { .inner-key { display:flex; } }
 [data-sheet="meridian:map"] .inner-key { display:flex; margin-top:0; }

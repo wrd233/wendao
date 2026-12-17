@@ -1,0 +1,78 @@
+{
+  "html": "575701514e1b0f81abc3603612651d5fb4ffa33cb4e6b935b57348eb766e7107",
+  "dictionary": "e5585f4a911990c5fa738cb456bb955dd1c31e125d9318d6c0de4a73947b8462",
+  "chromium": "143.0.7499.0",
+  "playwright": "1.57.0",
+  "profiles": [
+    {
+      "device": "desktop",
+      "entries": 75,
+      "focusRestored": 75,
+      "oneJump": 75,
+      "badges": 53,
+      "minTarget": 44,
+      "controls": 150,
+      "maxLines": 1,
+      "minWord": 29.25,
+      "tones": {
+        "number": 83,
+        "gain": 59,
+        "cost": 11,
+        "action": 33
+      },
+      "pictures": [
+        {
+          "name": "desktop-glossary-book.jpg",
+          "sha256": "bc2432997f5da3f46d2308ac667e73420b48f2303db7e75189d0269a11bae937"
+        },
+        {
+          "name": "desktop-glossary-natalBlade.jpg",
+          "sha256": "7a63278a6b5b91ab7ef4e5386f4745bee1f84157ffa7387ec6aee5086cceb8f4"
+        },
+        {
+          "name": "desktop-glossary-myriadDeduce.jpg",
+          "sha256": "50574e35344562eab2d8c40e87cea9b8db1c6d1dd72d2ea7ed1ba730f523a19a"
+        },
+        {
+          "name": "desktop-glossary-smallCycle.jpg",
+          "sha256": "c1a06e68e1e95b6dfdb6a6f37707df7e304b88284cb2882a45d3c02c8fcdb4e2"
+        }
+      ]
+    },
+    {
+      "device": "phone",
+      "entries": 75,
+      "focusRestored": 75,
+      "oneJump": 75,
+      "badges": 53,
+      "minTarget": 44,
+      "controls": 150,
+      "maxLines": 1,
+      "minWord": 29.25,
+      "tones": {
+        "number": 83,
+        "gain": 59,
+        "cost": 11,
+        "action": 33
+      },
+      "pictures": [
+        {
+          "name": "phone-glossary-book.jpg",
+          "sha256": "9c4d1220d1848b3b2d04932e7dd1cfa1cce07fbb63c913041d30c557380e929d"
+        },
+        {
+          "name": "phone-glossary-natalBlade.jpg",
+          "sha256": "7d04b39470ccc706ce493c8919b72e50b6d062a456d4516ea12e4c665b3ec99f"
+        },
+        {
+          "name": "phone-glossary-myriadDeduce.jpg",
+          "sha256": "65de37d2ec1c42b5a5ac719d2c151eef0597279e71ce5b7c82b49666a8e7ab00"
+        },
+        {
+          "name": "phone-glossary-smallCycle.jpg",
+          "sha256": "45639b7cee1f6386664453ae9602294fa60d75568d88cf6c71d1298cd69f54b3"
+        }
+      ]
+    }
+  ]
+}

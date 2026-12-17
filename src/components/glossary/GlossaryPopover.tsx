@@ -1,172 +1,123 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { ArrowLeft, ArrowUpRight, BookOpen, LockKeyhole, Sparkles } from 'lucide-react';
-import { GLOSSARY, type GlossaryId } from '../../data/glossary';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { GLOSSARY, type GlossaryEntry } from '../../data/glossary';
 import { evaluateGameCave } from '../../engine/caveGrid';
-import { glossaryQuickSheet, readGlossaryStatus, SYSTEM_LABELS } from '../../engine/glossaryEngine';
+import { glossaryDestination, readGlossaryBadge } from '../../engine/glossaryEngine';
 import { computeDerivedStats } from '../../engine/modifierEngine';
-import { useWorldStore as useGameStore } from '../../store/worldStore';
+import { useWorldStore } from '../../store/worldStore';
 import { useGlossary } from './GlossaryContext';
-import { TermText } from './TermText';
+import { RichRuleText } from './RichRuleText';
+import './glossaryPopover.css';
 
-const QUICK_SHEET_LABELS = {
-  'shell:daobody': '查看道体玉简',
-  'shell:temper': '前往丹田淬体',
-  'shell:chests': '开启岁华匣',
-} as const;
+function LiveBadge({ entry }: { entry: GlossaryEntry }) {
+  // Let the clock tick without repainting the card. For stock counts and
+  // simple flags we never have to evaluate the whole cave or combat stats.
+  const reading = useWorldStore(state => {
+    let cached: ReturnType<typeof evaluateGameCave> | undefined;
+    return readGlossaryBadge(state, entry, {
+      get cave() { return cached ??= evaluateGameCave(state); },
+      get stats() { return computeDerivedStats(state, this.cave); },
+    });
+  });
+  if (!reading) return null;
+  return <span className="glossary-status num-tabular" aria-live="off">
+    <RichRuleText text={reading} />
+  </span>;
+}
 
 export function GlossaryPopover() {
   const glossary = useGlossary();
   const active = glossary?.active ?? null;
-  const state = useGameStore();
+  const restoreFocus = glossary?.restoreTriggerFocus;
+  const systems = useWorldStore(s => s.unlockedSystems);
+  const pending = useWorldStore(s => !!s.pendingCuratedPick);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [coords, setCoords] = useState<{ top: number; left: number } | null>(null);
-
+  const descriptionId = useId();
+  const [coords, setCoords] = useState<{ top: number; left: number }>();
   const entry = active ? GLOSSARY[active.entryId] : null;
+  const open = !!entry;
+
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !open) return;
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      dialog.close();
+      restoreFocus?.();
+    };
+  }, [open, restoreFocus]);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !active) return;
-
-    if (!dialog.open) {
-      dialog.showModal();
-    }
-
     const updatePosition = () => {
-      if (window.innerWidth <= 704 || !active.anchorRect) {
-        setCoords(null);
+      const anchor = active.anchorRect;
+      if (window.matchMedia('(max-width: 44rem)').matches || !anchor) {
+        setCoords(undefined);
         return;
       }
-      const rect = dialog.getBoundingClientRect();
-      const cardW = rect.width || 352;
-      const cardH = rect.height || 240;
-      const margin = 12;
-      const gap = 8;
-      const preferredLeft = active.anchorRect.left + active.anchorRect.width / 2 - cardW / 2;
-      const left = Math.max(margin, Math.min(window.innerWidth - cardW - margin, preferredLeft));
-      const spaceAbove = active.anchorRect.top - margin;
-      const spaceBelow = window.innerHeight - active.anchorRect.bottom - margin;
-      let top: number;
-      if (spaceAbove >= cardH + gap || spaceAbove >= spaceBelow) {
-        top = Math.max(margin, active.anchorRect.top - cardH - gap);
-      } else {
-        top = Math.min(window.innerHeight - cardH - margin, active.anchorRect.bottom + gap);
-      }
-      setCoords({ top: Math.round(top), left: Math.round(left) });
+      const { width, height } = dialog.getBoundingClientRect();
+      const fit = (n: number, max: number) => Math.max(12, Math.min(n, max - 12));
+      const above = anchor.top - height - 8;
+      const below = anchor.bottom + 8;
+      const available = window.innerHeight - height;
+      const top = above >= 12 ? above : below <= available - 12 ? below : available / 2;
+      const beside = anchor.right + 8 + width <= window.innerWidth - 12 ? anchor.right + 8 : anchor.left - width - 8;
+      const left = above < 12 && below > available - 12 ? beside : anchor.left + (anchor.width - width) / 2;
+      setCoords({ top: Math.round(fit(top, available)), left: Math.round(fit(left, window.innerWidth - width)) });
     };
-
     updatePosition();
+    const observer = new ResizeObserver(updatePosition);
+    observer.observe(dialog);
     window.addEventListener('resize', updatePosition);
     return () => {
+      observer.disconnect();
       window.removeEventListener('resize', updatePosition);
     };
   }, [active]);
 
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !active) return;
-    return () => {
-      if (dialog.open) dialog.close();
-      glossary?.restoreTriggerFocus();
-    };
-  }, [Boolean(active), glossary]);
-
   if (!glossary || !active || !entry) return null;
-
-  const cave = evaluateGameCave(state);
-  const stats = computeDerivedStats(state, cave);
-  const statusReading = readGlossaryStatus(state, stats, cave, entry);
-  const systemUnlocked = state.unlockedSystems.includes(entry.system);
-  const quickSheet = glossaryQuickSheet(entry);
-  const systemName = SYSTEM_LABELS[entry.system];
-  const style: CSSProperties | undefined = coords
-    ? { top: `${coords.top}px`, left: `${coords.left}px`, margin: 0 }
-    : undefined;
+  const destination = glossaryDestination(entry, systems, pending);
+  const previous = active.history.at(-1);
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       data-glossary-popover={entry.id}
-      className={`glossary-popover ink-panel ${coords ? 'is-anchored' : ''}`}
-      style={style}
-      onCancel={(event) => {
-        event.preventDefault();
-        glossary.closeTerm();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) glossary.closeTerm();
-      }}
+      className={`glossary-popover ink-leaf${coords ? ' is-anchored' : ''}`}
+      style={coords}
+      onCancel={event => { event.preventDefault(); glossary.closeTerm(); }}
+      onClick={event => { if (event.target === event.currentTarget) glossary.closeTerm(); }}
     >
-      <div className="glossary-popover-inner">
-        <header className="glossary-popover-header">
-          <div className="glossary-popover-title">
-            {active.history.length > 0 && (
-              <button
-                type="button"
-                className="glossary-back"
-                onClick={glossary.goBack}
-                aria-label={`返回上一词条：${GLOSSARY[active.history[active.history.length - 1]].term}`}
-              >
-                <ArrowLeft size={14} aria-hidden="true" />
-              </button>
-            )}
-            <BookOpen size={15} className="glossary-book-icon" aria-hidden="true" />
+      <div className="ink-leaf-paper">
+        <header>
+          {previous && <button type="button" className="glossary-back" onClick={glossary.goBack}
+            aria-label={`返回上一词条：${GLOSSARY[previous].term}`}><ArrowLeft size={18} aria-hidden="true" /></button>}
+          <div className="ink-leaf-heading">
             <h2 id={titleId}>{entry.term}</h2>
-            <span className="ink-tag">{systemName}</span>
+            {entry.readingKey && <LiveBadge entry={entry} />}
           </div>
-          <button type="button" className="ink-close glossary-close" onClick={glossary.closeTerm} aria-label="关闭词条百科">×</button>
+          <button type="button" className="glossary-close" onClick={glossary.closeTerm} aria-label="关闭词条百科">×</button>
         </header>
 
-        <div className="glossary-popover-body">
-          <p className="glossary-summary">
-            <TermText text={entry.summary} exclude={entry.id as GlossaryId} nested />
-          </p>
-
-          {statusReading && (
-            <div className="glossary-status num-tabular" role="status">
-              <span className="glossary-section-label"><Sparkles size={12} aria-hidden="true" />当前状态</span>
-              <p>{statusReading}</p>
-            </div>
+        <div className="ink-leaf-body" data-local-scroll>
+          <div id={descriptionId}>
+            <p className="glossary-summary"><RichRuleText text={entry.summary} /></p>
+            <p className="glossary-gain"><RichRuleText text={entry.howToGain} /></p>
+          </div>
+          {destination.kind === 'locked' ? (
+            <span className="glossary-locked">{destination.label}</span>
+          ) : (
+            <button type="button" className="glossary-jump" onClick={() => {
+              if (destination.kind === 'sheet') glossary.openQuickSheet(destination.target);
+              else glossary.navigateToSystem(destination.target);
+            }}>
+              {destination.label} <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
           )}
-
-          <div className="glossary-gain">
-            <span className="glossary-section-label">如何提升</span>
-            <p><TermText text={entry.howToGain} exclude={entry.id as GlossaryId} nested /></p>
-          </div>
-
-          <div className="glossary-actions">
-            {quickSheet && !(entry.id === 'myriadDeduce' && state.unlockedSystems.includes('talents')) && (
-              <button
-                type="button"
-                className="ink-primary glossary-jump"
-                onClick={() => glossary.openQuickSheet(quickSheet)}
-              >
-                {QUICK_SHEET_LABELS[quickSheet]} <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
-            )}
-            {entry.id === 'myriadDeduce' && state.unlockedSystems.includes('talents') ? (
-              <button
-                type="button"
-                className="ink-primary glossary-jump"
-                onClick={() => glossary.navigateToSystem('talents')}
-              >
-                前往星盘燃念悟道 <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
-            ) : systemUnlocked ? (
-              <button
-                type="button"
-                className={quickSheet ? 'ink-action glossary-jump' : 'ink-primary glossary-jump'}
-                onClick={() => glossary.navigateToSystem(entry.system)}
-              >
-                前往{systemName} <ArrowUpRight size={14} aria-hidden="true" />
-              </button>
-            ) : (
-              <span className="glossary-locked">
-                <LockKeyhole size={13} aria-hidden="true" /> {systemName}尚未解锁
-              </span>
-            )}
-          </div>
         </div>
       </div>
     </dialog>

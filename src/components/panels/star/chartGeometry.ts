@@ -1,4 +1,5 @@
 import { orbit } from './skyOrbit';
+import { starBenefit } from './starReading';
 import { STAR_PALACES, TALENT_BRANCHES, TALENT_NODES, type TalentBranch, type TalentNode } from '../../../data/talents';
 
 export type StarView = TalentBranch | 'constellations';
@@ -39,7 +40,11 @@ function plot(node: TalentNode, index: number, count: number) {
 
 function region(id: TalentBranch) {
   const nodes = TALENT_NODES.filter(node => node.branch === id);
-  const points = nodes.map((node, i) => ({ node, ...plot(node, i, nodes.length) }));
+  // 星图的下一步和点开后的详签共用短句。只替换画面副本，不污染真实星印表。
+  const points = nodes.map((node, i) => ({
+    node: { ...node, description: node.id === 'body_rage' ? '以 30% 气血上限换暴伤和吸血。' : starBenefit(node) },
+    ...plot(node, i, nodes.length),
+  }));
   return points.map(point => ({
     ...point,
     parents: points.filter(({ node }) => point.node.requires === node.id || point.node.requiresAny?.includes(node.id)),

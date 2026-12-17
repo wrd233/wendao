@@ -13,7 +13,7 @@ type Sky = Parameters<typeof lawRules>[0] & Parameters<typeof offlineEfficiencyC
 export type LawMoment = { dewFull: boolean; trips: number; starChain: boolean };
 type Mode = 'sealed' | 'short' | 'learn' | 'replace' | 'weave' | 'woven';
 
-const row = (title: string, off: string, on: string) => ({ title, off, on });
+const row = (title: string, off: string, on: string, cost?: string) => ({ title, off, on, cost });
 const value = (n: number) => String(Number(n.toFixed(4)));
 const percent = (n: number) => value(n * 100) + '%';
 const factor = (n: number) => '×' + value(n);
@@ -23,24 +23,24 @@ function compare(s: Sky, r: LawRules, now?: LawMoment): { rows: ReturnType<typeo
     const seal = s.earnedSchoolSeals.includes('jiuyou') ? scaleBonus(1.30, legacyUnsealScale(s.realmIndex)) : 1;
     return {
       rows: [
-        row('化毒渐缓处', value(SOFT_CAPS.toxicity.threshold * seal), value(r.toxinThreshold * seal)),
-        row('毒爆回气', '无', r.novaCharge.amount + ' 点'),
+        row('丹毒开始减效', value(SOFT_CAPS.toxicity.threshold * seal), value(r.toxinThreshold * seal)),
+        row('毒爆回神通', '无', r.novaCharge.amount + ' 点'),
       ],
-      detail: '丹毒过此数，化力渐缓。登塔时神通未满，每次毒爆积 ' + percent(r.novaCharge.chance) +
-        '，积满回气。幻境则照这个成数试一次。' + (seal > 1 ? '已计九幽道印。' : ''),
+      detail: '超出部分效果变弱。登塔时，神通未满，每次毒爆积 ' + percent(r.novaCharge.chance) +
+        '，积满回神通。幻境里改为按此几率触发。' + (seal > 1 ? '已计九幽道印。' : ''),
     };
   }
   if (r.counterResonance) return {
-    rows: [row('每处五行相克', '−35%', '+' + percent(r.counterResonance))],
-    detail: '洞府里相克的两处改生混元共鸣。受克的丹台，仍可淬炼废丹。',
+    rows: [row('五行相克时产出', '−35%', '+' + percent(r.counterResonance))],
+    detail: '洞府中相克的两处改为互相增益，受克的丹台仍能淬炼废丹。',
   };
   if (r.redCrit) return {
     rows: [
-      row('重瞳追剑', '无', factor(r.redCrit.damage)),
-      row('剑影引雷', '无', factor(r.redCrit.shadowThunder)),
+      row('暴击蓄满再追一剑', '无', factor(r.redCrit.damage)),
+      row('剑影引雷伤害', '无', factor(r.redCrit.shadowThunder)),
     ],
-    detail: '登塔时飞剑暴击而敌未倒，便积 ' + percent(r.redCrit.chance) +
-      '，蓄满便照此击再追一剑。若有虚空剑影，影落时还可按剑伤引雷。',
+    detail: '登塔时飞剑暴击后敌人还活着，就积 ' + percent(r.redCrit.chance) +
+      '，蓄满再追一剑。虚空剑影还能引雷。',
   };
   if (r.offlineBounty && r.dewYield && r.offlineHours) {
     const bare = offlineEfficiencyCap({ ...s, equippedLaws: [] }) / 3600;
@@ -49,51 +49,50 @@ function compare(s: Sky, r: LawRules, now?: LawMoment): { rows: ReturnType<typeo
       rows: [
         row('满效闭关', bare + ' 小时', bare + r.offlineHours + ' 小时'),
         row('溢灵凝露', '×1', factor(r.dewYield)),
-        row('每满 ' + bounty.intervalHour + ' 小时', '无添收', '添 1 份'),
+        row('满效每 ' + bounty.intervalHour + ' 小时', '无', '灵材 +1'),
       ],
-      detail: '满效时每过 ' + bounty.intervalHour + ' 小时添收高阶灵材。每回有 ' +
-        percent(bounty.chance) + ' 机会改收 ' + bounty.criticalYield + ' 份。' +
-        (now?.dewFull ? '凝露已满，先用去些才能再蓄。' : '灵气溢出时才凝露。'),
+      detail: '高阶灵材有 ' + percent(bounty.chance) + ' 机会改收 ' + bounty.criticalYield + ' 份。' +
+        (now?.dewFull ? '凝露已满，先用再蓄。' : '灵气溢出才凝露。'),
     };
   }
   if (r.incenseCrit) return {
-    rows: [row('合击扬威时', '×1', factor(r.incenseCrit.damage))],
-    detail: '须先有护宗合击。登塔时每次合击积 ' + percent(r.incenseCrit.chance) +
-      ' 香火，积满一击扬威，天雷与星轨余波一同落下。',
+    rows: [row('合击蓄满时伤害', '×1', factor(r.incenseCrit.damage))],
+    detail: '登塔时每次护宗合击积 ' + percent(r.incenseCrit.chance) +
+      ' 香火，积满再引天雷与星轨。',
   };
   if (r.towerWardBreak) return {
-    rows: [row('化去余防', '0%', percent(r.towerWardBreak))],
-    detail: '先看敌人还剩多少护持，再削去其中一部分。护甲、净毒与不动明王都算；本就不设防时，伤势不变。',
+    rows: [row('削去敌人剩余防护', '0%', percent(r.towerWardBreak))],
+    detail: '护甲、净毒和不动明王都算。敌人没有防护时，伤害不变。',
   };
   if (r.cropCopies && r.mutationChance) return {
     rows: [
-      row('每熟一回', '1 株', r.cropCopies + ' 株'),
-      row('异变机会另加', '0%', '+' + percent(r.mutationChance)),
+      row('每次收获灵草', '1 株', r.cropCopies + ' 株'),
+      row('额外异变机会', '0%', '+' + percent(r.mutationChance)),
     ],
-    detail: '只增原药，不多试一次异变。能异变的药草，平日的异变机会至多四成半。留养珍株不在此列。',
+    detail: '只多收原药，不多试一次异变。普通药草的异变机会不超过 45%，留养珍株除外。',
   };
   if (r.travelGiftEvery) return {
-    rows: [row('另得一株星莲', '无', '每 ' + r.travelGiftEvery + ' 趟')],
-    detail: '从眼下算，分身再走 ' + (r.travelGiftEvery - (now?.trips ?? 0) % r.travelGiftEvery) +
-      ' 趟，便会多带一株太古星辰莲。不必先拆信。',
+    rows: [row('多带回一株星莲', '无', '每 ' + r.travelGiftEvery + ' 趟')],
+    detail: '分身再走 ' + (r.travelGiftEvery - (now?.trips ?? 0) % r.travelGiftEvery) +
+      ' 趟，就能多带一株太古星辰莲，不必先拆信。',
   };
   if (r.laserEcho) return {
-    rows: [row('登塔星轨折射', now?.starChain ? '55%' : '无', percent(r.laserEcho))],
-    detail: '登塔时，星轨照过一人，再把余光折向另一人。' +
-      (now?.starChain ? '你已有引星之力，织入后只取此法，不多折一道。' : '') +
+    rows: [row('星轨再打一人', now?.starChain ? '55%' : '无', percent(r.laserEcho))],
+    detail: '余光的伤害按原来那道星轨算。' +
+      (now?.starChain ? '你已有星轨折射，织入后只算此法。' : '') +
       '论道若只剩一人，余光也可落回他身上。',
   };
   if (r.ultimateRefund) return {
     rows: [
-      row('神通每中一敌', '不回气', r.ultimateRefund.perTarget + ' 点'),
+      row('神通每中一敌回气', '不回气', r.ultimateRefund.perTarget + ' 点'),
       row('一式至多回', '无', r.ultimateRefund.max + ' 点'),
     ],
-    detail: '老祖神通落在人群中，余波打中的敌人也算。下一式神通便不必从头攒起。',
+    detail: '余波打中的敌人也算。',
   };
   if (r.sweepEchoEvery) {
     const n = r.sweepEchoEvery;
     const wave = Math.min(s.imprintedSweepWave, s.bestTowerWave);
-    const rows = [row('本体每扫 ' + n + ' 趟', n + ' 趟', n + 1 + ' 趟')];
+    const rows = [row('自己闭关扫塔', n + ' 趟', n + 1 + ' 趟')];
     // The seal adds one run for a whole interval regardless of carry. Project only
     // those runs, excluding new tower victories, incense and unrelated income.
     const rate = towerBenefits(s).offlineRate * (s.activeSchoolId === 'xingqiong' ? 1.75 : 1);
@@ -109,10 +108,10 @@ function compare(s: Sky, r: LawRules, now?: LawMoment): { rows: ReturnType<typeo
     return { rows, detail: route + '只添本体闭关所获，分身不在此列。' };
   }
   if (r.lifeGuardCharge) return {
-    rows: [row('以神通护命', '无', r.lifeGuardCharge + ' 点')],
-    detail: '每层可挡一次致命伤。神通够用才会消耗 ' + r.lifeGuardCharge + ' 点，留下最后 1 点气血。',
+    rows: [row('每层免死一次', '无', r.lifeGuardCharge + ' 点', '耗神通')],
+    detail: '受致命伤时，神通够用才能挡住，留下 1 点气血。',
   };
-  return { rows: [], detail: '合体时，方能将这一道织入星穹。' };
+  return { rows: [], detail: '合体后可领悟并织入法则。' };
 }
 
 /**
