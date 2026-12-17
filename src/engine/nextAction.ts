@@ -295,7 +295,7 @@ export function nextAction(state: GameState, query: NextQuery = { source: 'home'
       }
       // New returns with an unfinished equipment loop should not be hijacked by a fifth unsolicited lesson.
       if (!state.reincarnationCount && !state.ascensionCount && state.realmIndex <= 2 &&
-          (!fixed || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
+          (!fixed || pending.meditationCandidate || !['meditate', 'first_meridian', 'tower_two', 'small_cycle', 'foundation', 'inspect_sword', 'tower_ten', 'imprint_ten'].some(id => id === fixed.id)))
         return null;
     }
     if (fixed && !(fixed.id === 'meditate' && pending.meditationCandidate)) return goalStep(fixed.id);

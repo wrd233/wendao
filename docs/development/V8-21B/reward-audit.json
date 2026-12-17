@@ -1,0 +1,66 @@
+{
+  "base": "87c32321d17026593ebbfd51e6aaaccc77696480",
+  "seedRoot": 2186356801,
+  "boxCount": 12000,
+  "samples": {
+    "initialRelics": 26,
+    "distinctOfferedRelics": 32,
+    "distinctOfferedAllKinds": 56,
+    "fullCatalogueRelics": 49,
+    "globalCandidateRelics": 37,
+    "globalOptions": 61,
+    "wearableBoxes": 10230,
+    "newWearableBoxes": 4464,
+    "wearableOptions": 16271,
+    "newWearableOptions": 4966
+  },
+  "candidateOnlySHA256": "aff268c533c4826364b6f6dbb0e61570d41a5b2f8ccd644b7bfc9129c1cb8610",
+  "fullResearchStreamSHA256": "520c9de97d647e7ed87197125b9e4174da2c0dd43cc649a52c5b3d36a1d33f93",
+  "fiveWinsWithSaturatedInventory": [
+    {
+      "masterId": "lu_qingsong",
+      "ids": [
+        "relic:relic_qingming_robe",
+        "relic:relic_qingming_case",
+        "codex:codex_herb_jade_orchid"
+      ],
+      "newWearable": 0
+    },
+    {
+      "masterId": "tang_luoyi",
+      "ids": [
+        "relic:relic_jiuyou_robe",
+        "relic:relic_danhuo_robe",
+        "technique:tech_earth_manual"
+      ],
+      "newWearable": 0
+    },
+    {
+      "masterId": "shi_wulei",
+      "ids": [
+        "relic:relic_qingming_robe",
+        "relic:relic_shennian_armor",
+        "blueprint:jade_temper_pool"
+      ],
+      "newWearable": 0
+    },
+    {
+      "masterId": "gu_yinpo",
+      "ids": [
+        "relic:relic_sun_furnace",
+        "technique:tech_poison_sutra",
+        "seed:nether_lotus"
+      ],
+      "newWearable": 0
+    },
+    {
+      "masterId": "mo_xuanji",
+      "ids": [
+        "blueprint:bagua_furnace",
+        "technique:tech_five_elements_cannon",
+        "relic:relic_tianji_robe"
+      ],
+      "newWearable": 0
+    }
+  ]
+}

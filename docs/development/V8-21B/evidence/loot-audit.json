@@ -1,0 +1,326 @@
+{
+  "baseline": "87c32321d17026593ebbfd51e6aaaccc77696480",
+  "fixture": "synthetic; localStorage = fresh Map",
+  "firstLeg": {
+    "issuedAndVerifiedVia": "beginInk/launchInk/runInkDuel/settleInk",
+    "injectedUnrelatedStonesEachBout": 9876,
+    "byFloor": [
+      {
+        "floor": 1,
+        "won": true,
+        "added": [],
+        "net": [
+          {
+            "kind": "resource",
+            "id": "spiritStones",
+            "before": 75,
+            "after": 111,
+            "delta": 36
+          },
+          {
+            "kind": "herb",
+            "id": "green_spirit_grass",
+            "before": 4,
+            "after": 7,
+            "delta": 3
+          }
+        ]
+      },
+      {
+        "floor": 2,
+        "won": true,
+        "added": [],
+        "net": [
+          {
+            "kind": "resource",
+            "id": "spiritStones",
+            "before": 9987,
+            "after": 10035,
+            "delta": 48
+          },
+          {
+            "kind": "herb",
+            "id": "green_spirit_grass",
+            "before": 7,
+            "after": 8,
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "floor": 3,
+        "won": true,
+        "added": [],
+        "net": [
+          {
+            "kind": "resource",
+            "id": "spiritStones",
+            "before": 19911,
+            "after": 19971,
+            "delta": 60
+          },
+          {
+            "kind": "herb",
+            "id": "corrosive_vine",
+            "before": 2,
+            "after": 3,
+            "delta": 1
+          }
+        ]
+      },
+      {
+        "floor": 4,
+        "won": true,
+        "added": [
+          "relic_silk_sword"
+        ],
+        "net": [
+          {
+            "kind": "resource",
+            "id": "spiritStones",
+            "before": 29847,
+            "after": 29919,
+            "delta": 72
+          }
+        ]
+      },
+      {
+        "floor": 5,
+        "won": true,
+        "added": [
+          "relic_iron_cleaver"
+        ],
+        "net": [
+          {
+            "kind": "resource",
+            "id": "spiritStones",
+            "before": 39795,
+            "after": 39875,
+            "delta": 80
+          },
+          {
+            "kind": "resource",
+            "id": "talentPoints",
+            "before": 0,
+            "after": 1,
+            "delta": 1
+          },
+          {
+            "kind": "herb",
+            "id": "green_spirit_grass",
+            "before": 8,
+            "after": 9,
+            "delta": 1
+          }
+        ]
+      }
+    ],
+    "totals": [
+      {
+        "kind": "resource",
+        "id": "spiritStones",
+        "delta": 296
+      },
+      {
+        "kind": "herb",
+        "id": "green_spirit_grass",
+        "delta": 5
+      },
+      {
+        "kind": "herb",
+        "id": "corrosive_vine",
+        "delta": 1
+      },
+      {
+        "kind": "resource",
+        "id": "talentPoints",
+        "delta": 1
+      }
+    ],
+    "newRelicIds": [
+      "relic_silk_sword",
+      "relic_iron_cleaver"
+    ],
+    "trialCandidates": [
+      "relic_silk_sword",
+      "relic_iron_cleaver"
+    ]
+  },
+  "frontiers": [
+    {
+      "floor": 25,
+      "controlledEntryOwned": 1,
+      "nativeGrantOwned": 21,
+      "nativeGrantNewIds": [
+        "relic_venom_gourd",
+        "relic_star_cannon",
+        "relic_iron_cleaver",
+        "relic_silk_sword",
+        "relic_earth_seal",
+        "relic_wood_token",
+        "relic_water_mirror",
+        "relic_sun_furnace",
+        "relic_cloud_sword",
+        "relic_spider_ring",
+        "relic_ink_lantern",
+        "relic_roaring_sword",
+        "relic_thunder_box",
+        "relic_qingming_robe",
+        "relic_qingming_case",
+        "relic_qingming_mark",
+        "relic_jiuyou_blade",
+        "relic_jiuyou_robe",
+        "relic_zhoutian_ruler",
+        "relic_zhoutian_robe"
+      ],
+      "background": {
+        "before": 24,
+        "after": 25,
+        "paidThroughBefore": 0,
+        "paidThroughAfter": 20
+      },
+      "backgroundNewIds": []
+    },
+    {
+      "floor": 39,
+      "controlledEntryOwned": 1,
+      "nativeGrantOwned": 29,
+      "nativeGrantNewIds": [
+        "relic_venom_gourd",
+        "relic_star_cannon",
+        "relic_iron_cleaver",
+        "relic_silk_sword",
+        "relic_earth_seal",
+        "relic_wood_token",
+        "relic_water_mirror",
+        "relic_sun_furnace",
+        "relic_cloud_sword",
+        "relic_spider_ring",
+        "relic_ink_lantern",
+        "relic_roaring_sword",
+        "relic_thunder_box",
+        "relic_qingming_robe",
+        "relic_qingming_case",
+        "relic_qingming_mark",
+        "relic_jiuyou_blade",
+        "relic_jiuyou_robe",
+        "relic_zhoutian_ruler",
+        "relic_zhoutian_robe",
+        "relic_zhoutian_beads",
+        "relic_jiuxiao_spear",
+        "relic_jiuxiao_armor",
+        "relic_mingwang_staff",
+        "relic_mingwang_armor",
+        "relic_mingwang_pagoda",
+        "relic_danhuo_fan",
+        "relic_danhuo_robe"
+      ],
+      "background": {
+        "before": 38,
+        "after": 39,
+        "paidThroughBefore": 0,
+        "paidThroughAfter": 30
+      },
+      "backgroundNewIds": []
+    },
+    {
+      "floor": 45,
+      "controlledEntryOwned": 1,
+      "nativeGrantOwned": 32,
+      "nativeGrantNewIds": [
+        "relic_venom_gourd",
+        "relic_star_cannon",
+        "relic_iron_cleaver",
+        "relic_silk_sword",
+        "relic_earth_seal",
+        "relic_wood_token",
+        "relic_water_mirror",
+        "relic_sun_furnace",
+        "relic_cloud_sword",
+        "relic_spider_ring",
+        "relic_ink_lantern",
+        "relic_roaring_sword",
+        "relic_thunder_box",
+        "relic_qingming_robe",
+        "relic_qingming_case",
+        "relic_qingming_mark",
+        "relic_jiuyou_blade",
+        "relic_jiuyou_robe",
+        "relic_zhoutian_ruler",
+        "relic_zhoutian_robe",
+        "relic_zhoutian_beads",
+        "relic_jiuxiao_spear",
+        "relic_jiuxiao_armor",
+        "relic_mingwang_staff",
+        "relic_mingwang_armor",
+        "relic_mingwang_pagoda",
+        "relic_danhuo_fan",
+        "relic_danhuo_robe",
+        "relic_danhuo_beads",
+        "relic_tianji_sword",
+        "relic_tianji_robe"
+      ],
+      "background": {
+        "before": 44,
+        "after": 45,
+        "paidThroughBefore": 0,
+        "paidThroughAfter": 40
+      },
+      "backgroundNewIds": []
+    }
+  ],
+  "offline": {
+    "elapsedSec": 600,
+    "rng": 0.04,
+    "sweepPityAtStart": 100,
+    "sweep": {
+      "floor": 10,
+      "runs": 2,
+      "relicIds": [
+        "relic_moon_bell"
+      ],
+      "remnants": 0
+    },
+    "net": [
+      {
+        "kind": "resource",
+        "id": "qi",
+        "before": 20,
+        "after": 103880.72116308755,
+        "delta": 103860.72116308755
+      },
+      {
+        "kind": "resource",
+        "id": "spirit",
+        "before": 10,
+        "after": 352.62254936288105,
+        "delta": 342.62254936288105
+      },
+      {
+        "kind": "resource",
+        "id": "spiritStones",
+        "before": 75,
+        "after": 83,
+        "delta": 8
+      },
+      {
+        "kind": "herb",
+        "id": "green_spirit_grass",
+        "before": 4,
+        "after": 0,
+        "delta": -4
+      },
+      {
+        "kind": "pill",
+        "id": "qi_gathering_pill",
+        "before": 0,
+        "after": 4,
+        "delta": 4
+      }
+    ],
+    "newRelicIds": [
+      "relic_moon_bell"
+    ],
+    "boxesAdded": 0
+  }
+}

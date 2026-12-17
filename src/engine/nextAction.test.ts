@@ -1,3 +1,4 @@
+import { createStarterCaveGrid } from './caveGrid';
 import { describe, expect, it } from 'vitest';
 import { MAIN_QUEST, STORY_CHAPTERS, type MainQuestId } from '../data/mainQuest';
 import { REALMS } from '../data/realms';
@@ -74,6 +75,21 @@ describe('one pursuit shared by the three entrances', () => {
     expect(c.journal?.remaining.map(x => x.id)).toEqual(['meditate']); expect(c.journal?.completed).toHaveLength(4);
     expect(nextAction(s,direct('plant_herb')).primary?.status).not.toBe('complete');
     expect(JSON.stringify(s)).toBe(before);
+  });
+  it('keeps implicit guidance inside the opening when a mastered breath is still unrecorded', () => {
+    const s = atRealm(2);
+    s.unlockedMeridians = ['dantian', 'qi_1', 'qi_2', 'sword_1', 'sword_2', 'spirit_1', 'spirit_2', 'small_cycle'];
+    s.caveGrid = createStarterCaveGrid(5, 200);
+    s.bestTowerWave = s.imprintedSweepWave = 5;
+    s.qi = 0;
+    for (const source of ['home', 'offline'] as const) {
+      expect(nextAction(s, { source, onboarding: { returnedHome: true } })).toMatchObject({
+        pending: { meditationCandidate: true }, primary: null,
+      });
+      expect(nextAction(s, { source, target: { kind: 'goal', id: 'plant_herb' } }).primary)
+        .toMatchObject({ system: 'cave', anchor: 'cave-seed-corrosive_vine' });
+    }
+    expect(s.mainQuest.meditate).toBeUndefined();
   });
   it('independent trial, celebrations and pending destiny cannot mislabel a paid breakthrough', () => {
     const s = atRealm(0); s.qi = 1000; s.bestTowerWave = 1; s.trials.activeId = 'lone_sword';

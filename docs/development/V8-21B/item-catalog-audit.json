@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "catalogSize": 569,
+  "byKind": {
+    "relic": 49,
+    "technique": 18,
+    "herb": 19,
+    "seed": 16,
+    "pill": 108,
+    "codex": 188,
+    "blueprint": 14,
+    "curio": 30,
+    "star-core": 14,
+    "spirit-fire": 5,
+    "offer": 80,
+    "scroll": 4,
+    "resource": 24
+  },
+  "bySlot": {
+    "weapon": 14,
+    "artifact": 13,
+    "ornament": 11,
+    "armor": 11
+  },
+  "curatedRelics": 37,
+  "distinctCuratedOptions": 61,
+  "shopProducts": 80,
+  "realmCount": 12,
+  "slotChecks": 2352,
+  "mismatches": 0,
+  "slotResultSha256": "5ffcc154617daa6ccbfff3d027841a769a2b37a745d20c8f065cc897311b2ad4",
+  "named": {
+    "relic_wooden_sword": {
+      "name": "青竹本命剑",
+      "slot": "weapon",
+      "archetype": "sword",
+      "rarity": "rare"
+    },
+    "relic_silk_sword": {
+      "name": "流莹丝剑",
+      "slot": "weapon",
+      "archetype": "sword",
+      "rarity": "rare"
+    },
+    "relic_iron_cleaver": {
+      "name": "玄铁重刀",
+      "slot": "weapon",
+      "archetype": "sword",
+      "rarity": "rare"
+    },
+    "relic_jiuxiao_armor": {
+      "name": "紫霄雷甲",
+      "slot": "armor",
+      "archetype": "thunder",
+      "rarity": "epic"
+    },
+    "relic_shennian_mask": {
+      "name": "神傀面",
+      "slot": "ornament",
+      "archetype": "sword",
+      "rarity": "mythic"
+    },
+    "relic_danhuo_robe": {
+      "name": "火浣霞衣",
+      "slot": "armor",
+      "archetype": "thunder",
+      "rarity": "mythic"
+    },
+    "relic_qingming_case": {
+      "name": "青冥剑匣",
+      "slot": "artifact",
+      "archetype": "sword",
+      "rarity": "epic"
+    },
+    "relic_qingming_robe": {
+      "name": "青冥剑衣",
+      "slot": "armor",
+      "archetype": "sword",
+      "rarity": "epic"
+    },
+    "relic_qingming_mark": {
+      "name": "青冥剑佩",
+      "slot": "ornament",
+      "archetype": "sword",
+      "rarity": "epic"
+    }
+  }
+}

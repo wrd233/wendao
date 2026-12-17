@@ -1,0 +1,89 @@
+{
+  "pass": true,
+  "rows": [
+    {
+      "key": "phone-tower-45:real-defeat",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "0",
+        "foe": "32744.7306",
+        "ticks": "3413"
+      },
+      "sha256": "c710f36f68bccf24f70c8d05d84c27ac052bbe7e9d930d0d9bf71aaa3e0ca35a"
+    },
+    {
+      "key": "phone-tower-five:real-frontier",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "282",
+        "foe": "0",
+        "ticks": "1"
+      },
+      "sha256": "07e636f44a1db492c0e6832f13fc5c936169c09a6d2b299b3125f54dbba6ce82"
+    },
+    {
+      "key": "phone-tower-five:same-loot-same-foe",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "282",
+        "foe": "0",
+        "ticks": "1"
+      },
+      "sha256": "dc72784dde0c849163b7463943d218998c66f57b52ba7eb27a37b76ab19293da"
+    },
+    {
+      "key": "desktop-tower-45:real-defeat",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "0",
+        "foe": "32744.7306",
+        "ticks": "3413"
+      },
+      "sha256": "c710f36f68bccf24f70c8d05d84c27ac052bbe7e9d930d0d9bf71aaa3e0ca35a"
+    },
+    {
+      "key": "desktop-tower-five:real-frontier",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "282",
+        "foe": "0",
+        "ticks": "1"
+      },
+      "sha256": "07e636f44a1db492c0e6832f13fc5c936169c09a6d2b299b3125f54dbba6ce82"
+    },
+    {
+      "key": "desktop-tower-five:same-loot-same-foe",
+      "profiles": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "battle": {
+        "hp": "282",
+        "foe": "0",
+        "ticks": "1"
+      },
+      "sha256": "dc72784dde0c849163b7463943d218998c66f57b52ba7eb27a37b76ab19293da"
+    }
+  ]
+}

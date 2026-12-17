@@ -1,0 +1,177 @@
+{
+  "schema": 1,
+  "natal": [
+    {
+      "label": "unbound",
+      "attack": 87.72680670187042,
+      "split": 0,
+      "arenaNormalHit": 72.59511777676006,
+      "stones": 1000,
+      "relicEssence": 80,
+      "bound": null,
+      "effectiveForgeTier": 0,
+      "loans": []
+    },
+    {
+      "label": "only-bind",
+      "attack": 87.72680670187042,
+      "split": 0,
+      "arenaNormalHit": 72.59511777676006,
+      "stones": 1000,
+      "relicEssence": 80,
+      "bound": "relic_wooden_sword",
+      "effectiveForgeTier": 0,
+      "loans": []
+    },
+    {
+      "label": "forge",
+      "attack": 89.607456496183,
+      "split": 0,
+      "arenaNormalHit": 73.77183095767913,
+      "stones": 0,
+      "relicEssence": 0,
+      "bound": "relic_wooden_sword",
+      "effectiveForgeTier": 1,
+      "loans": []
+    },
+    {
+      "label": "loan-only",
+      "attack": 92.71358352850248,
+      "split": 1,
+      "arenaNormalHit": 72.59511777676006,
+      "stones": 1000,
+      "relicEssence": 80,
+      "bound": null,
+      "effectiveForgeTier": 0,
+      "loans": [
+        {
+          "recipient": "relic_wooden_sword",
+          "field": "spiritExp",
+          "own": 100,
+          "effective": 225,
+          "donorIds": [
+            "relic_silk_sword"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "forge-with-loan",
+      "attack": 94.70087889365134,
+      "split": 1,
+      "arenaNormalHit": 73.77183095767913,
+      "stones": 0,
+      "relicEssence": 0,
+      "bound": "relic_wooden_sword",
+      "effectiveForgeTier": 1,
+      "loans": [
+        {
+          "recipient": "relic_wooden_sword",
+          "field": "spiritExp",
+          "own": 100,
+          "effective": 225,
+          "donorIds": [
+            "relic_silk_sword"
+          ]
+        }
+      ]
+    },
+    {
+      "label": "forge-with-own",
+      "attack": 94.70087889365134,
+      "split": 1,
+      "arenaNormalHit": 77.96513261799463,
+      "stones": 0,
+      "relicEssence": 0,
+      "bound": "relic_wooden_sword",
+      "effectiveForgeTier": 1,
+      "loans": []
+    }
+  ],
+  "derivedGolden26": [
+    {
+      "relic": "relic_wooden_sword",
+      "masterId": "lu_qingsong",
+      "realTowerAttack": 571.6555513054186,
+      "towerCrit": 0.18982604374521295,
+      "towerRate": 2.033708855369085,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "sword",
+      "arenaNormalHit": 141.30531061585313,
+      "arenaInterval": 0.5318026227971946,
+      "arenaCrit": 0.18982604374521295,
+      "arenaHp": 170.33799999999997
+    },
+    {
+      "relic": "relic_wooden_sword",
+      "masterId": "tang_luoyi",
+      "realTowerAttack": 571.6555513054186,
+      "towerCrit": 0.18982604374521295,
+      "towerRate": 2.033708855369085,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "sword",
+      "arenaNormalHit": 141.30531061585313,
+      "arenaInterval": 0.5318026227971946,
+      "arenaCrit": 0.18982604374521295,
+      "arenaHp": 170.33799999999997
+    },
+    {
+      "relic": "relic_silk_sword",
+      "masterId": "lu_qingsong",
+      "realTowerAttack": 614.277401169304,
+      "towerCrit": 0.10910204207728849,
+      "towerRate": 2.332864612428752,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "sword",
+      "arenaNormalHit": 149.02237795310248,
+      "arenaInterval": 0.5033964779553555,
+      "arenaCrit": 0.10910204207728849,
+      "arenaHp": 170.33799999999997
+    },
+    {
+      "relic": "relic_silk_sword",
+      "masterId": "tang_luoyi",
+      "realTowerAttack": 614.277401169304,
+      "towerCrit": 0.10910204207728849,
+      "towerRate": 2.332864612428752,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "sword",
+      "arenaNormalHit": 149.02237795310248,
+      "arenaInterval": 0.5033964779553555,
+      "arenaCrit": 0.10910204207728849,
+      "arenaHp": 170.33799999999997
+    },
+    {
+      "relic": "relic_iron_cleaver",
+      "masterId": "lu_qingsong",
+      "realTowerAttack": 614.3664927755084,
+      "towerCrit": 0.10910204207728849,
+      "towerRate": 2.2477871322824035,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "blade",
+      "arenaNormalHit": 156.96929827792695,
+      "arenaInterval": 0.5109329538849132,
+      "arenaCrit": 0.10910204207728849,
+      "arenaHp": 170.33799999999997
+    },
+    {
+      "relic": "relic_iron_cleaver",
+      "masterId": "tang_luoyi",
+      "realTowerAttack": 614.3664927755084,
+      "towerCrit": 0.10910204207728849,
+      "towerRate": 2.2477871322824035,
+      "towerHp": 282,
+      "selectedForm": "sword",
+      "favoredForm": "blade",
+      "arenaNormalHit": 156.96929827792695,
+      "arenaInterval": 0.5109329538849132,
+      "arenaCrit": 0.10910204207728849,
+      "arenaHp": 170.33799999999997
+    }
+  ]
+}

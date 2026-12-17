@@ -1,0 +1,643 @@
+{
+  "source": "87c32321d17026593ebbfd51e6aaaccc77696480",
+  "settings": {
+    "desktop": [
+      1280,
+      800
+    ],
+    "phone": [
+      390,
+      844
+    ],
+    "phoneInput": "touch; CSS pixel photos; not physical device",
+    "serviceWorkers": "blocked",
+    "calendar": 1798471800000,
+    "fixtures": "only synthetic; fresh profiles have no import; no user or cloud data"
+  },
+  "phases": {
+    "baseline": {
+      "contexts": 14,
+      "screenshots": 52,
+      "errors": 0,
+      "browserWarnings": [
+        "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details.",
+        "Service Worker registration blocked by Playwright"
+      ],
+      "htmlSHA256": "4c82aac58330a26ff410832e6e8db1a82104bf78dbef2a51da3101cbd459a51c",
+      "versions": {
+        "node": "v24.24.0",
+        "chromium": "143.0.7499.0",
+        "playwright": "1.57.0"
+      },
+      "lanes": {
+        "desktop-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "phone-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "desktop-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "desktop-original-fire": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "phone-original-fire": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-tower-five": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-five": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-fresh": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-fresh": {
+          "screenshots": 3,
+          "ok": true
+        }
+      },
+      "manifest": "browser/baseline/manifest.json",
+      "manifestSHA256": "6f0fc6c0e3525ad5ea9504dfaafadb0dc04305bdd7d5e5cdeedae5a021f62040"
+    },
+    "round1": {
+      "contexts": 12,
+      "screenshots": 46,
+      "errors": 0,
+      "browserWarnings": [
+        "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details.",
+        "Service Worker registration blocked by Playwright"
+      ],
+      "htmlSHA256": "4c82aac58330a26ff410832e6e8db1a82104bf78dbef2a51da3101cbd459a51c",
+      "versions": {
+        "node": "v24.24.0",
+        "chromium": "143.0.7499.0",
+        "playwright": "1.57.0"
+      },
+      "lanes": {
+        "desktop-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "phone-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "phone-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "desktop-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "desktop-original-fire": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-original-fire": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-five": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-tower-five": {
+          "screenshots": 3,
+          "ok": true
+        }
+      },
+      "manifest": "browser/round1/manifest.json",
+      "manifestSHA256": "f82d1e3288761b6d61b156d4fcf31063eea3872fb018a092c4dbfef09c6d2d47"
+    },
+    "final": {
+      "contexts": 14,
+      "screenshots": 59,
+      "errors": 0,
+      "browserWarnings": [
+        "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details.",
+        "Service Worker registration blocked by Playwright"
+      ],
+      "htmlSHA256": "4c82aac58330a26ff410832e6e8db1a82104bf78dbef2a51da3101cbd459a51c",
+      "versions": {
+        "node": "v24.24.0",
+        "chromium": "143.0.7499.0",
+        "playwright": "1.57.0"
+      },
+      "lanes": {
+        "phone-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "desktop-fresh": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-fresh": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-gold": {
+          "screenshots": 9,
+          "ok": true
+        },
+        "phone-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-original-gold": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "desktop-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "phone-original-foundation": {
+          "screenshots": 2,
+          "ok": true
+        },
+        "phone-original-fire": {
+          "screenshots": 4,
+          "ok": true
+        },
+        "desktop-tower-five": {
+          "screenshots": 6,
+          "ok": true
+        },
+        "desktop-original-fire": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-five": {
+          "screenshots": 6,
+          "ok": true
+        },
+        "desktop-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        },
+        "phone-tower-45": {
+          "screenshots": 3,
+          "ok": true
+        }
+      },
+      "manifest": "browser/final/manifest.json",
+      "manifestSHA256": "277a61dba6b615dd18a4298d4e1fe1469f635d5d8b5cad4cf0c8121e1385bfaf",
+      "activations": 134,
+      "manualSwipes": 1,
+      "productionTree": {
+        "files": 243,
+        "sha256": "2c03e43b45103aeb2a9383aa705b414c14a8696d8aa060f7f1686466b9d52f4f"
+      },
+      "firstGold": [
+        {
+          "label": "phone-gold",
+          "id": "first-posted",
+          "freshHead": [
+            "relic:relic_cloud_sword",
+            "technique:tech_toad_codex",
+            "technique:tech_five_elements_cannon"
+          ],
+          "stones": 1647,
+          "tokens": 2,
+          "cores": [
+            "fortune_core"
+          ],
+          "won": [
+            "lu_qingsong"
+          ]
+        },
+        {
+          "label": "desktop-gold",
+          "id": "first-posted",
+          "freshHead": [
+            "relic:relic_qingming_robe",
+            "technique:tech_jade_dragon",
+            "relic:relic_roaring_sword"
+          ],
+          "stones": 1647,
+          "tokens": 2,
+          "cores": [
+            "fortune_core"
+          ],
+          "won": [
+            "lu_qingsong"
+          ]
+        }
+      ],
+      "rematch": [
+        {
+          "label": "phone-gold",
+          "id": "kept-old-head",
+          "head": [
+            "relic:relic_cloud_sword",
+            "technique:tech_toad_codex",
+            "technique:tech_five_elements_cannon"
+          ],
+          "queue": [],
+          "stones": 1647,
+          "tokens": 2
+        },
+        {
+          "label": "desktop-gold",
+          "id": "kept-old-head",
+          "head": [
+            "relic:relic_qingming_robe",
+            "technique:tech_jade_dragon",
+            "relic:relic_roaring_sword"
+          ],
+          "queue": [],
+          "stones": 1647,
+          "tokens": 2
+        }
+      ],
+      "originals": [
+        {
+          "label": "phone-original-gold",
+          "id": "original-actual-grant",
+          "itemId": "relic_jiuxiao_armor",
+          "slot": "armor",
+          "lock": false,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 217,
+              "b": 501,
+              "bottom": 844
+            },
+            {
+              "t": 512,
+              "b": 798,
+              "bottom": 844
+            },
+            {
+              "t": 809,
+              "b": 1095,
+              "bottom": 844
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": "relic_jiuxiao_armor"
+        },
+        {
+          "label": "desktop-original-gold",
+          "id": "original-actual-grant",
+          "itemId": "relic_jiuxiao_armor",
+          "slot": "armor",
+          "lock": false,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": "relic_jiuxiao_armor"
+        },
+        {
+          "label": "desktop-original-foundation",
+          "id": "original-actual-grant",
+          "itemId": "relic_shennian_mask",
+          "slot": "ornament",
+          "lock": true,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": null
+        },
+        {
+          "label": "phone-original-foundation",
+          "id": "original-actual-grant",
+          "itemId": "relic_shennian_mask",
+          "slot": "ornament",
+          "lock": true,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 218,
+              "b": 501,
+              "bottom": 844
+            },
+            {
+              "t": 512,
+              "b": 798,
+              "bottom": 844
+            },
+            {
+              "t": 809,
+              "b": 1095,
+              "bottom": 844
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": null
+        },
+        {
+          "label": "phone-original-fire",
+          "id": "original-actual-grant",
+          "itemId": "relic_danhuo_robe",
+          "slot": "armor",
+          "lock": false,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 219,
+              "b": 502,
+              "bottom": 844
+            },
+            {
+              "t": 513,
+              "b": 799,
+              "bottom": 844
+            },
+            {
+              "t": 810,
+              "b": 1096,
+              "bottom": 844
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": "relic_danhuo_robe"
+        },
+        {
+          "label": "desktop-original-fire",
+          "id": "original-actual-grant",
+          "itemId": "relic_danhuo_robe",
+          "slot": "armor",
+          "lock": false,
+          "rank": 1,
+          "initialHead": [
+            "relic:relic_jiuxiao_armor",
+            "relic:relic_shennian_mask",
+            "relic:relic_danhuo_robe"
+          ],
+          "titles": [
+            "紫霄雷甲\n法宝秘藏",
+            "神傀面\n法宝秘藏",
+            "火浣霞衣\n法宝秘藏"
+          ],
+          "cards": [
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            },
+            {
+              "t": 283,
+              "b": 569,
+              "bottom": 800
+            }
+          ],
+          "headAfter": null,
+          "equippedAfter": "relic_danhuo_robe"
+        }
+      ],
+      "natural": [
+        {
+          "label": "desktop-fresh",
+          "id": "natural-first-run",
+          "realm": 0,
+          "from": 0,
+          "to": 2,
+          "ownedBefore": [
+            "relic_wooden_sword"
+          ],
+          "ownedAfter": [
+            "relic_wooden_sword"
+          ],
+          "stonesBefore": 75,
+          "stonesAfter": 159,
+          "box": false,
+          "won": true
+        },
+        {
+          "label": "phone-fresh",
+          "id": "natural-first-run",
+          "realm": 0,
+          "from": 0,
+          "to": 2,
+          "ownedBefore": [
+            "relic_wooden_sword"
+          ],
+          "ownedAfter": [
+            "relic_wooden_sword"
+          ],
+          "stonesBefore": 75,
+          "stonesAfter": 159,
+          "box": false,
+          "won": true
+        }
+      ],
+      "tower": [
+        {
+          "label": "desktop-tower-five",
+          "id": "real-frontier",
+          "outcome": "win",
+          "from": 4,
+          "to": 5,
+          "newIds": [
+            "relic_iron_cleaver",
+            "relic_silk_sword"
+          ],
+          "stones": 155,
+          "essence": 0
+        },
+        {
+          "label": "desktop-tower-five",
+          "id": "same-loot-same-foe",
+          "weapon": "relic_iron_cleaver",
+          "newDrops": [],
+          "stars": 1,
+          "frontier": 5
+        },
+        {
+          "label": "phone-tower-five",
+          "id": "real-frontier",
+          "outcome": "win",
+          "from": 4,
+          "to": 5,
+          "newIds": [
+            "relic_iron_cleaver",
+            "relic_silk_sword"
+          ],
+          "stones": 155,
+          "essence": 0
+        },
+        {
+          "label": "phone-tower-five",
+          "id": "same-loot-same-foe",
+          "weapon": "relic_iron_cleaver",
+          "newDrops": [],
+          "stars": 1,
+          "frontier": 5
+        },
+        {
+          "label": "desktop-tower-45",
+          "id": "real-defeat",
+          "from": 44,
+          "to": 44,
+          "relics": [
+            "relic_wooden_sword"
+          ],
+          "head": null
+        },
+        {
+          "label": "phone-tower-45",
+          "id": "real-defeat",
+          "from": 44,
+          "to": 44,
+          "relics": [
+            "relic_wooden_sword"
+          ],
+          "head": null
+        }
+      ]
+    }
+  },
+  "evidenceRoot": "browser/",
+  "supplement": {
+    "power": {
+      "contexts": 12,
+      "screenshots": 54,
+      "modes": [
+        "rich",
+        "eco",
+        "still"
+      ],
+      "errors": 0,
+      "report": "browser/power/browser-power.json",
+      "manifest": "browser/power/manifest.json"
+    }
+  }
+}

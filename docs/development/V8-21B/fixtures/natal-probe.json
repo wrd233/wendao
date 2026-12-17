@@ -1,0 +1,19 @@
+{
+  "source": "V8-21R REVIEW / natal.csv; synthetic input, never a player save",
+  "initialTime": 888,
+  "realmIndex": 2,
+  "floor": 10,
+  "plan": { "form": "sword", "stance": "A", "auto": true },
+  "boundId": "relic_wooden_sword",
+  "spareId": "relic_silk_sword",
+  "stones": 1000,
+  "relicEssence": 80,
+  "vectors": [
+    { "label":"unbound", "woodExp":100, "silkExp":0, "bind":false, "forge":false, "attack3dp":87.727, "split":0 },
+    { "label":"only-bind", "woodExp":100, "silkExp":0, "bind":true, "forge":false, "attack3dp":87.727, "split":0 },
+    { "label":"forge", "woodExp":100, "silkExp":0, "bind":true, "forge":true, "attack3dp":89.607, "split":0 },
+    { "label":"loan-only", "woodExp":100, "silkExp":225, "bind":false, "forge":false, "attack3dp":92.714, "split":1 },
+    { "label":"forge-with-loan", "woodExp":100, "silkExp":225, "bind":true, "forge":true, "attack3dp":94.701, "split":1 },
+    { "label":"forge-with-own", "woodExp":225, "silkExp":0, "bind":true, "forge":true, "attack3dp":94.701, "split":1 }
+  ]
+}
