@@ -1,0 +1,186 @@
+{
+  "phase": "baseline",
+  "lanes": [
+    "desktop",
+    "phone"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "9d2b59ad68490b42b373dc111bb037e81aeea95d4d8b8d108909f8d1ef0c14dd",
+  "assets": "3c714f73669d5a2bba9d31a72d45af151caf35d8c76cfb03c8d1566f60565d3d",
+  "chunks": {
+    "Gathering-Cf5r7ZpI.js": "ca0092713e8b369a9e11598e087a258cc77479cf07446165bb1046142f306744",
+    "MarketPanel-B7x82zzP.css": "4c79009d401734ed2ec1696c41de53a40486afeb949faf883772228bbf2b3489",
+    "MarketPanel-BxDi-Zgk.js": "b20d9801d556082c5a15266c886061d761ca2940c1e3d5a438fc5d633ed8dd97",
+    "NightMarket-DRc2yGXr.js": "5817db63cb64a70d058fa197576960994d949c6d280ae63d39c83a4837b2e85b",
+    "NightRiver-dzza2boE.svg": "23f3b5b17959e1132d0360de0b8160ce86a5a95369a5db789ef98b9e92d9ad7e",
+    "SeekingMarket-B0hiTeio.js": "0a399c7f28812194b6d3ad1cb6b91b82717c8c34f458bfb13e9d0e35a574390c",
+    "ghostMarketEngine-B7Ufy_1j.js": "1f99e8db62e42457f53a20bd79e6120d2466c037a31064e910d75f70553ec274",
+    "marketStage-B_73xGhH.js": "18792f408672d901d50884b05d8ce3bfa2ae5b066d6f2ddfda50bf34bd2dd67a",
+    "marketStage-sFXeCm2H.css": "86c8e9c672b222e1daa33ee5efeb5ef66b2193b47e6d94752fc90b459356cd6d",
+    "scene-market-DyXdfS8f.css": "7b6bab518b53a05fe0c38bde4480e62b5451a38a1809e2ea1a10924e3efac722"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "8e888aa534271492e4b86810a4011e9c957c361348bbabb637409efa220967cd",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "rich",
+          "effective": "rich",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-B7x82zzP.css",
+            "MarketPanel-BxDi-Zgk.js",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "old-tabs",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entrance.jpg",
+          "sha256": "4f66f5f0d296b925447e83adaedd2cf1469559b327a32046586d6095532a799f",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "desktop-night.jpg",
+          "sha256": "919f9609cb44a33aabdd5e757df2d0720a252fe9f9576246b29a0efdd69332d4",
+          "size": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        }
+      ],
+      "gestures": 12,
+      "lane": "desktop",
+      "completed": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "84cad117fb444d87054f53d38108081268658e1d713582ecc5ed8f4668182a5f",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "eco",
+          "effective": "eco",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-B7x82zzP.css",
+            "MarketPanel-BxDi-Zgk.js",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "old-tabs",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ]
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entrance.jpg",
+          "sha256": "b9ab739665520d63d907ae7c9a6b53a5adcd8e8129efee3baa0ebee6c6108c25",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        },
+        {
+          "name": "phone-night.jpg",
+          "sha256": "41be0e4296653259a516ddad44a49d8cc5421777f1009ce4c8c5f1095a82edb4",
+          "size": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "hits": 4,
+          "checked": 4,
+          "min": 44
+        }
+      ],
+      "gestures": 12,
+      "lane": "phone",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 24,
+    "captures": 4,
+    "hits": 16,
+    "checked": 16,
+    "min": 44,
+    "issues": []
+  },
+  "completed": true
+}

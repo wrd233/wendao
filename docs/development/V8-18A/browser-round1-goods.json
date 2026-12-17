@@ -1,0 +1,700 @@
+{
+  "phase": "round1",
+  "lanes": [
+    "goods"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.62.1",
+  "dateNow": 1798471800000,
+  "html": "9d94dfba453eab9ec0579460bebf4412078237e4a61dbe47cad27afaeb1df41b",
+  "assets": "9b73ba00db08f9f12dd4ed5ecbd1d43a2d740cb7d68651fc2ea7ed3fc7ab47a9",
+  "chunks": {
+    "AppraisalStage-C-tBhjTp.css": "41ad30e5b833b90625232656a4a68aa1bd7420ffecf2b4dbbbe9e188e4418d6c",
+    "AppraisalStage-CqnseQxZ.js": "02c68eb86b055eef0764e82c7838a4ea2badae141e35657d1cd0137bf8fa4bd3",
+    "Gathering-DvsKIiIF.js": "1677a4c83dce4b38315f2cd496b894ed57f1d9e48fe9eec3429303a02b4bcba2",
+    "MarketPanel-DqUfcPCy.js": "29104d5db7a4d20b1d6e5c487070d357cd82a1feb199411101ff92b1c554b9fc",
+    "MarketPanel-ZRCMXWKy.css": "018a38a15f544606968d411eeb92e9add2692ea3240e9a94fbc918d59a5b51a5",
+    "MarketTale-CRR_coym.js": "0d8ea1abbf8101714e371bb476be35fe1f11b07811046632b338eab3c34a7b4a",
+    "NightMarket-DtpZBdY7.js": "0a560db9338fb28961a0375005a5cfbab73058cc5a265975f7e5d37d646d2860",
+    "NightRiver-dzza2boE.svg": "23f3b5b17959e1132d0360de0b8160ce86a5a95369a5db789ef98b9e92d9ad7e",
+    "SeekingMarket-Bz-dPYQY.js": "aee680e589549f4cb08736e5a4c7caff3da6b473293f12987652323591a17556",
+    "antiqueCurios-D2Rt5NO-.webp": "60699d5b69cda4f53151dde2efc05f5f608aec962b626f448b11cb42f53409c0",
+    "antiqueRiver-CwTMA0bO.webp": "c1084ce89d42a00a1262326973f7c65a1e9cf14d4c7e15a78b5d5f77d51cfaf7",
+    "antiqueSeals-D6l4RRM4.webp": "0f405f31933d843516ed1c63ef21542299733e98108528aeab06e0902ebb8634",
+    "antiqueTable-B_LIxx6O.webp": "8a170f30ba6f8c89ba4858fbc2a1fd9664768f959abf0b2733c07714174881dd",
+    "antiqueTools-CuIKmgHr.webp": "ac2215644d06a0a9bfaf7e7beef128485def8a78b5f3d098024389e0f54631dd",
+    "antiqueWares-OfXy-Xo5.webp": "df733358223fafb64119fe5f9dd1a1219648987d34c833a28a345d934243ed19",
+    "ghostMarketEngine-B7Ufy_1j.js": "1f99e8db62e42457f53a20bd79e6120d2466c037a31064e910d75f70553ec274",
+    "marketStage-3skrukY4.js": "8bd356931947d19fe5c2963376da65f0d25dd76ca077fe9ec6ad0ac5723dff82",
+    "marketStage-sFXeCm2H.css": "86c8e9c672b222e1daa33ee5efeb5ef66b2193b47e6d94752fc90b459356cd6d",
+    "scene-market-DyXdfS8f.css": "7b6bab518b53a05fe0c38bde4480e62b5451a38a1809e2ea1a10924e3efac722"
+  },
+  "profiles": [
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "ui-import",
+          "sha256": "25e61bd3f0883572baa5690c1cb582fcc9d6405bf11fcfcf6e9beda9c930d338",
+          "schema": 21,
+          "realm": 3,
+          "stones": 750,
+          "seed": 18,
+          "power": "eco",
+          "effective": "eco",
+          "coldMarketRequests": []
+        },
+        {
+          "id": "market",
+          "tabs": [
+            "common",
+            "night",
+            "gathering",
+            "seeking"
+          ],
+          "loaded": [
+            "MarketPanel-DqUfcPCy.js",
+            "MarketPanel-ZRCMXWKy.css",
+            "scene-market-DyXdfS8f.css",
+            "scene-market.webp"
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 0,
+          "gap": 118,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -306
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              118
+            ],
+            [
+              "pointerup",
+              118
+            ],
+            [
+              "click",
+              120
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 1,
+          "gap": 147,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -320
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              147
+            ],
+            [
+              "pointerup",
+              147
+            ],
+            [
+              "click",
+              151
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 2,
+          "gap": 118,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -350
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              118
+            ],
+            [
+              "pointerup",
+              118
+            ],
+            [
+              "click",
+              119
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 3,
+          "gap": 116,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -318
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              116
+            ],
+            [
+              "pointerup",
+              116
+            ],
+            [
+              "click",
+              121
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 4,
+          "gap": 176,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -324
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              176
+            ],
+            [
+              "pointerup",
+              176
+            ],
+            [
+              "click",
+              178
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 5,
+          "gap": 134,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -320
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              134
+            ],
+            [
+              "pointerup",
+              134
+            ],
+            [
+              "click",
+              136
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 6,
+          "gap": 119,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -382
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              119
+            ],
+            [
+              "pointerup",
+              119
+            ],
+            [
+              "click",
+              120
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 7,
+          "gap": 113,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -285
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              113
+            ],
+            [
+              "pointerup",
+              113
+            ],
+            [
+              "click",
+              115
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 8,
+          "gap": 136,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -318
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              136
+            ],
+            [
+              "pointerup",
+              137
+            ],
+            [
+              "click",
+              139
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 9,
+          "gap": 98,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -318
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              98
+            ],
+            [
+              "pointerup",
+              98
+            ],
+            [
+              "click",
+              99
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 0,
+          "to": 1,
+          "start": [
+            52.734375,
+            215.8203125
+          ],
+          "end": [
+            123.8515625,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 10,
+          "gap": 109,
+          "opened": false,
+          "events": [
+            [
+              "pointerdown",
+              -313
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              109
+            ],
+            [
+              "pointerup",
+              110
+            ]
+          ]
+        },
+        {
+          "id": "drag",
+          "from": 1,
+          "to": 0,
+          "start": [
+            123.8515625,
+            215.8203125
+          ],
+          "end": [
+            52.734375,
+            215.8203125
+          ],
+          "before": [
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "id": "rapid",
+          "i": 11,
+          "gap": 101,
+          "opened": true,
+          "events": [
+            [
+              "pointerdown",
+              -318
+            ],
+            [
+              "pointerup",
+              0
+            ],
+            [
+              "pointerdown",
+              101
+            ],
+            [
+              "pointerup",
+              101
+            ],
+            [
+              "click",
+              105
+            ]
+          ]
+        },
+        {
+          "id": "rapid-result",
+          "success": 11,
+          "attempts": 12
+        }
+      ],
+      "screens": [],
+      "gestures": 46,
+      "lane": "phone",
+      "completed": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 46,
+    "captures": 0,
+    "hits": 0,
+    "checked": 0,
+    "min": null,
+    "issues": []
+  },
+  "completed": true
+}

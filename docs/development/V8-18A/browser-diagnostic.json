@@ -1,0 +1,62 @@
+[
+  {
+    "probe": "skip",
+    "assets": "43992a601cccac4dac20a29ae67125137c5c3f574fa64bef03b985aa86058394",
+    "accepted": false,
+    "reason": "locator.waitFor: Timeout 8000ms exceeded.\nCall log:\n  - waiting for locator('[data-appraisal][data-phase=\"hall\"]') to be visible\n",
+    "screens": [
+      {
+        "name": "phone-blocked.jpg",
+        "sha256": "40994dc24236aaac2c4bf17cec377cb589fd701a4dc9e28729e5baa27f6d5da6"
+      }
+    ]
+  },
+  {
+    "probe": "spotlight",
+    "assets": "8cdf4e962b727b1aec90db8729a58dc3e7701b9371bfcd6ff00c2f088544c364",
+    "accepted": false,
+    "reason": "target vs spotlight gaps in CSS px: left, right, top, bottom",
+    "screens": [
+      {
+        "name": "desktop-lesson-drag.jpg",
+        "sha256": "6e75b66dc72eccc6f9ff8c51915bbda25ba25f78dc7c515bb0b8962e03a7dfb6",
+        "gaps": [
+          5,
+          -0.3,
+          -7.02,
+          5
+        ]
+      },
+      {
+        "name": "desktop-lesson-gain.jpg",
+        "sha256": "69ff51b13cfd7b06c8ae35f19e1e73bd31eabdb0518c036ad5cadb436d54e864",
+        "gaps": [
+          149,
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "name": "phone-lesson-drag.jpg",
+        "sha256": "fb4a1cc01f9da48868545afd09a3f4ba61c5e47c2d7d544d2e5ae44fe22d0e87",
+        "gaps": [
+          4.99,
+          2.39,
+          -6.23,
+          5
+        ]
+      },
+      {
+        "name": "phone-lesson-gain.jpg",
+        "sha256": "62658d92353c23819821d1f898d72fb4e9c187455f08202f6a3fbc1909345347",
+        "gaps": [
+          16.03,
+          5,
+          5,
+          5
+        ]
+      }
+    ]
+  }
+]

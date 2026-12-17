@@ -223,3 +223,28 @@
 @media (prefers-reduced-motion: reduce) {
   .market-hall *, .market-hall *::after, .market-hall *::before { transition: none; animation: none; }
 }
+
+/* A ferry beside the four original stalls, not another tab. */
+.hall-crossing {
+  display: grid; grid-template-columns: minmax(0, 43rem) auto; justify-content: center;
+  align-items: center; gap: clamp(.4rem, 2vw, 1.6rem);
+}
+.hall-crossing .hall-stops { width: 100%; }
+.hall-ferry {
+  display: flex; align-items: center; gap: .52rem; min-height: 44px; padding: 0 .75rem 0 .5rem;
+  color: #ffdfa2; font: 600 1rem/1 var(--font-display); letter-spacing: .11em; white-space: nowrap;
+  border-block: 1px solid #d7a15280; background: linear-gradient(100deg,#3e221cb5,#4a301cba 70%,transparent); cursor: pointer;
+}
+.hall-ferry span {
+  display: grid; place-items: center; width: 1.7rem; aspect-ratio: 1; border: 1px solid #e58f5f;
+  color: #ffe3b4; background: #9e352a; transform: rotate(-6deg); border-radius: .25rem;
+}
+.hall-ferry:hover, .hall-ferry:focus-visible { color: #fff3c7; text-shadow: 0 0 1rem #ffc263; }
+.hall-boarding { position: fixed; inset: 0; display: grid; place-items: center; z-index: 35; background: #091413ed; color: #e9cb99; }
+@media (max-width: 47rem) {
+  .hall-crossing { gap: .21rem; }
+  .hall-crossing .hall-stops button, .hall-ferry { padding-inline: 0; font-size: clamp(.73rem,3.27vw,.88rem); letter-spacing: .01em; }
+  .hall-ferry { padding-inline: .33rem; }
+  .hall-ferry span, .hall-crossing .hall-stops svg { display: none; }
+  .hall-stops i { top: 12%; }
+}
