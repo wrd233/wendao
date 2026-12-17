@@ -1,0 +1,5797 @@
+{
+  "phase": "round1",
+  "lanes": [
+    "entry",
+    "campaign",
+    "high"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.57.0",
+  "dateNow": 1798471800000,
+  "html": "1285d00633ff8cf995112a2f32da4ba727d7ba946afe36d9a1c54386cde56493",
+  "assets": "7cf3ad2a1f76bfe9471e8e5e862d431d0701bd80e1aebac41321a6096da8395a",
+  "chunks": {
+    "CavePanel-BGFnPUir.js": "dcbd42c2efefde0be5d280808c7e1a83d94b4cae7b8a44e4d60fe0ed843800c8",
+    "CavePanel-CBwl8HCU.css": "98014f2e09c13dc70d9ef399eb4e6e807ddb55bfb747f9a0078de52db173583c",
+    "InkAvgTheatre-BaR_5gE8.js": "a2b706fba8eec7c3a87340311ef85f8de2db0d22593f7e898485f8360a759f3a",
+    "InkAvgTheatre-Bj7cs4VP.css": "9c0412b1e4b5cc12f55c0f8951e0d427935a4118a7b9f5aab3e960d2a47b4ccb",
+    "LivingFormation-DpTLmUBJ.css": "c6d9652d9471a0f53aa23af46a0e6690dbcec8b0dfded71160ed923f1f246dd3",
+    "LivingFormation-_VINCzbU.js": "698fba0ea4a67dabeaa332ed3e6a2a092c6d11aa935f6ae0bda95c80f964a88d",
+    "MountainRoutes-B0-TWZwu.js": "fe9927be6074ccfca9b59cd10d91b624ca00196169837f34b1d0fecc41d38f05",
+    "scene-cave-BaELhtjf.css": "85b52500c64bbf109f2c2aa7e4b5d722e9fddaf7e9915b48691e5893b17edcb0"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 2,
+          "size": 5,
+          "coreGenerations": [],
+          "tier": 0,
+          "mode": "still",
+          "sha256": "38401bfbfd8e01f414ad5a21ff3824f7c5ebbebcb2af9280b3a76d4e27aabfcd",
+          "caveSha256": "ce37445ed8d9eeeb19d2ac7e130b63ac1d9c263db45d920083da665213681c0e"
+        },
+        {
+          "id": "synthetic-book",
+          "version": 1,
+          "marks": 4,
+          "sha256": "26d26dcc185a2fc1bd465d5a14a2821eba4288f124b8defc8ccb703ff7b8e15b"
+        },
+        {
+          "id": "open-1",
+          "count": 10,
+          "hits": 10,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 265
+        },
+        {
+          "id": "wheels",
+          "samples": [
+            {
+              "n": 0,
+              "min": 74,
+              "inset": 207.48,
+              "hits": 4
+            },
+            {
+              "n": 1,
+              "min": 74,
+              "inset": 209.16,
+              "hits": 4
+            },
+            {
+              "n": 2,
+              "min": 74,
+              "inset": 135.06,
+              "hits": 4
+            },
+            {
+              "n": 3,
+              "min": 74,
+              "inset": 185.77,
+              "hits": 4
+            },
+            {
+              "n": 4,
+              "min": 74,
+              "inset": 178.3,
+              "hits": 4
+            },
+            {
+              "n": 5,
+              "min": 74,
+              "inset": 173.33,
+              "hits": 4
+            },
+            {
+              "n": 6,
+              "min": 74,
+              "inset": 75.14,
+              "hits": 4
+            },
+            {
+              "n": 7,
+              "min": 74,
+              "inset": 46.92,
+              "hits": 4
+            },
+            {
+              "n": 8,
+              "min": 74,
+              "inset": 200.86,
+              "hits": 4
+            },
+            {
+              "n": 9,
+              "min": 74,
+              "inset": 105.69,
+              "hits": 4
+            }
+          ]
+        },
+        {
+          "id": "still",
+          "start": {
+            "wall": 7543,
+            "tick": 81,
+            "frames": 114,
+            "power": "still",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 114,
+            "hidden": 0
+          },
+          "end": {
+            "wall": 9096,
+            "tick": 112,
+            "frames": 161,
+            "power": "still",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 161,
+            "hidden": 0
+          },
+          "rate": 30.26
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 9102,
+            "tick": 112,
+            "frames": 161,
+            "power": "still",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 161,
+            "hidden": 0
+          },
+          "later": {
+            "wall": 10305,
+            "tick": 112,
+            "frames": 161,
+            "power": "still",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 161,
+            "hidden": 0
+          },
+          "resumed": {
+            "wall": 10915,
+            "tick": 124,
+            "frames": 180,
+            "power": "still",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 180,
+            "hidden": 0
+          }
+        },
+        {
+          "id": "pause",
+          "tick": 125,
+          "after": 127
+        },
+        {
+          "id": "legacy-unmodified",
+          "sha256": "26d26dcc185a2fc1bd465d5a14a2821eba4288f124b8defc8ccb703ff7b8e15b",
+          "pauseReplay": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-novice.jpg",
+          "sha256": "3cf77fadbef3253f4845a77d5dd7a293e860175d091bc3ce9ba4e1c8dd152eac",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-legacy.jpg",
+          "sha256": "2e6f4a4338593eaeafa3c695c645f1ff973b71b13c441d86058708bbb10bfd83",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        },
+        {
+          "name": "desktop-novice-empty.jpg",
+          "sha256": "b3a843f2d47f2396e530d49e99ac7858c37a74eb2f63783a9266ae52519f68ea",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-rim-2.jpg",
+          "sha256": "34eada44cc7a87a26fd77a66d0dca7a702927b342abfc9780903cc31030ffb58",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 46,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-rim-6.jpg",
+          "sha256": "91e858a61c2b249bbf63213fc99373888992c1cde977156b59ce57408cccba29",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 46,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-rim-9.jpg",
+          "sha256": "b37e5552347c474ec1ef723d4ccd78c77e360c32716ca8a791b1a12c9166dde8",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 46,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-pause.jpg",
+          "sha256": "e7bf07b89cd73a19b200c20857422fe75738a1c145ba47e59be8fa0d430fbc07",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        }
+      ],
+      "gestures": 36,
+      "lane": "entry",
+      "ink": {
+        "cached": 188,
+        "stamps": 188,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 2,
+          "size": 5,
+          "coreGenerations": [],
+          "tier": 0,
+          "mode": "still",
+          "sha256": "3676570dc7d665b0e53273437fcb62e20e679682cf10a21f7024fe6e93142f25",
+          "caveSha256": "ce37445ed8d9eeeb19d2ac7e130b63ac1d9c263db45d920083da665213681c0e"
+        },
+        {
+          "id": "synthetic-book",
+          "version": 1,
+          "marks": 4,
+          "sha256": "3ac6ff9bf33cac8a6875bf93be0a247f19c08e0f3c3a7a31dab6269bfc8898b6"
+        },
+        {
+          "id": "open-1",
+          "count": 10,
+          "hits": 10,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 265
+        },
+        {
+          "id": "wheels",
+          "samples": [
+            {
+              "n": 0,
+              "min": 66,
+              "inset": 19.81,
+              "hits": 4
+            },
+            {
+              "n": 1,
+              "min": 66,
+              "inset": 20.81,
+              "hits": 4
+            },
+            {
+              "n": 2,
+              "min": 66,
+              "inset": 9.39,
+              "hits": 4
+            },
+            {
+              "n": 3,
+              "min": 66,
+              "inset": 6,
+              "hits": 4
+            },
+            {
+              "n": 4,
+              "min": 66,
+              "inset": 6,
+              "hits": 4
+            },
+            {
+              "n": 5,
+              "min": 66,
+              "inset": 6,
+              "hits": 4
+            },
+            {
+              "n": 6,
+              "min": 66,
+              "inset": 18.31,
+              "hits": 4
+            },
+            {
+              "n": 7,
+              "min": 66,
+              "inset": 23.78,
+              "hits": 4
+            },
+            {
+              "n": 8,
+              "min": 66,
+              "inset": 15.84,
+              "hits": 4
+            },
+            {
+              "n": 9,
+              "min": 66,
+              "inset": 6,
+              "hits": 4
+            }
+          ]
+        },
+        {
+          "id": "still",
+          "start": {
+            "wall": 7348,
+            "tick": 82,
+            "frames": 119,
+            "power": "still",
+            "dpr": 2,
+            "pixels": [
+              390,
+              844
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 119,
+            "hidden": 0
+          },
+          "end": {
+            "wall": 8901,
+            "tick": 114,
+            "frames": 166,
+            "power": "still",
+            "dpr": 2,
+            "pixels": [
+              390,
+              844
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 166,
+            "hidden": 0
+          },
+          "rate": 30.26
+        },
+        {
+          "id": "visibility",
+          "hidden": {
+            "wall": 8907,
+            "tick": 114,
+            "frames": 166,
+            "power": "still",
+            "dpr": 2,
+            "pixels": [
+              390,
+              844
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 166,
+            "hidden": 0
+          },
+          "later": {
+            "wall": 10130,
+            "tick": 114,
+            "frames": 166,
+            "power": "still",
+            "dpr": 2,
+            "pixels": [
+              390,
+              844
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 166,
+            "hidden": 0
+          },
+          "resumed": {
+            "wall": 10744,
+            "tick": 126,
+            "frames": 185,
+            "power": "still",
+            "dpr": 2,
+            "pixels": [
+              390,
+              844
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 185,
+            "hidden": 0
+          }
+        },
+        {
+          "id": "pause",
+          "tick": 126,
+          "after": 128
+        },
+        {
+          "id": "legacy-unmodified",
+          "sha256": "3ac6ff9bf33cac8a6875bf93be0a247f19c08e0f3c3a7a31dab6269bfc8898b6",
+          "pauseReplay": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-novice.jpg",
+          "sha256": "aeb6e5e7f5def4461a2569585e320bddf2ddc885e701850e2d6b658e1ba3cb38",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-legacy.jpg",
+          "sha256": "4cd3bc695c383591ff3e4de1ceac635656de1643a5601e0d8b91a63068f5edfb",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        },
+        {
+          "name": "phone-novice-empty.jpg",
+          "sha256": "58d9a8f3f52345f28e4250656ecc185e8b3c94f77940a18ee0dbd412e82094df",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-rim-2.jpg",
+          "sha256": "c358cf7ce965f3644e44086e3e63f9e196f1e704d92ba5b12204fb02bb26cf8c",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 44,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-rim-6.jpg",
+          "sha256": "2e516694c2ca2bbfd3087f8c0818def2833f65201b4987b47d789f6ef4bbcb73",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 44,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-rim-9.jpg",
+          "sha256": "3e12ed341279a880e8e056ddbff2d641ec58dc53af4ff5d8551932e07da43a51",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 8,
+          "hits": 5,
+          "min": 44,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-pause.jpg",
+          "sha256": "5bfa5290cc896834d7c8a2819129ef56f0e16c3ec9f7fe991f9383934c4ada6a",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "still",
+          "checked": 3,
+          "hits": 3,
+          "min": 44
+        }
+      ],
+      "gestures": 36,
+      "lane": "entry",
+      "ink": {
+        "cached": 192,
+        "stamps": 192,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "rich",
+          "sha256": "cea0bc3f3a1f3a8866fb8e25983fe8a3182e421657626733eff58f38475225b3",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "off-target",
+          "blocked": true,
+          "tick": 0,
+          "spent": 0
+        },
+        {
+          "id": "lesson",
+          "lights": [
+            {
+              "target": "[data-pad=\"0\"]",
+              "step": 1,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                457,
+                440,
+                54,
+                54
+              ]
+            },
+            {
+              "target": "[data-build=camp]",
+              "step": 1,
+              "centerError": 5.29,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                429,
+                343,
+                110,
+                74
+              ]
+            },
+            {
+              "target": "[data-pad=\"1\"]",
+              "step": 2,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                625,
+                439,
+                54,
+                54
+              ]
+            },
+            {
+              "target": "[data-build=sword]",
+              "step": 2,
+              "centerError": 5.29,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                705,
+                429,
+                110,
+                74
+              ]
+            },
+            {
+              "target": "[data-action=\"summon\"]",
+              "step": 3,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                111,
+                707,
+                67,
+                80
+              ]
+            },
+            {
+              "target": "[data-lesson-target]",
+              "step": 3,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                962,
+                569,
+                52,
+                52
+              ]
+            },
+            {
+              "target": "[data-action=\"early\"]",
+              "step": 4,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                48,
+                141,
+                154,
+                54
+              ]
+            }
+          ],
+          "links": 1,
+          "clones": 1,
+          "cloneBlocks": 1,
+          "early": 1,
+          "bonus": 36,
+          "before": "3d47a545b5045e0884f529ef352d4bd9237d731840b8385feab77d72337ffe37",
+          "after": "3d47a545b5045e0884f529ef352d4bd9237d731840b8385feab77d72337ffe37",
+          "side": null,
+          "writes": [],
+          "elapsedMs": 9588
+        },
+        {
+          "id": "repeat-skip",
+          "unchanged": true
+        },
+        {
+          "id": "open-1",
+          "count": 10,
+          "hits": 10,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 305
+        },
+        {
+          "id": "view",
+          "total": 1024000,
+          "sections": [
+            12143,
+            6348,
+            16772
+          ],
+          "hud": 35263,
+          "free": 96.56
+        },
+        {
+          "id": "rally",
+          "from": {
+            "x": 435.828125,
+            "y": 382.734375
+          },
+          "to": {
+            "x": 386.19136,
+            "y": 411.1226666666667
+          },
+          "rallies": 1,
+          "heroMoves": 0
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 16038,
+            "tick": 50,
+            "frames": 133,
+            "power": "rich",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 478,
+            "hidden": 0
+          },
+          "end": {
+            "wall": 17590,
+            "tick": 112,
+            "frames": 225,
+            "power": "rich",
+            "dpr": 1,
+            "pixels": [
+              1280,
+              800
+            ],
+            "logical": [
+              1280,
+              800
+            ],
+            "terrain": 1,
+            "cached": 570,
+            "hidden": 0
+          },
+          "rate": 59.28
+        },
+        {
+          "id": "wave-1",
+          "tick": 134,
+          "qi": 91,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              1,
+              ""
+            ]
+          ],
+          "links": 2,
+          "early": 1,
+          "bonus": 33
+        },
+        {
+          "id": "wave-2",
+          "tick": 269,
+          "qi": 67,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 2,
+          "bonus": 77
+        },
+        {
+          "id": "wave-3",
+          "tick": 449,
+          "qi": 74,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              2,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 3,
+          "bonus": 124
+        },
+        {
+          "id": "wave-4",
+          "tick": 694,
+          "qi": 83,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              3,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 4,
+          "bonus": 166
+        },
+        {
+          "id": "wave-5",
+          "tick": 980,
+          "qi": 113,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              2,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 5,
+          "bonus": 204
+        },
+        {
+          "id": "wave-6",
+          "tick": 1256,
+          "qi": 106,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              8,
+              "sword",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 6,
+          "bonus": 243
+        },
+        {
+          "id": "settled",
+          "formation": "",
+          "stage": 1,
+          "phase": "won",
+          "wave": 6,
+          "tick": 1665,
+          "speed": 2,
+          "paused": "true",
+          "hp": 20,
+          "qi": 536,
+          "stars": 3,
+          "links": 3,
+          "heroX": 644.0276235050909,
+          "heroY": 362.5308174231405,
+          "monsters": "",
+          "lessonStep": 0,
+          "heroMoves": 1,
+          "meteors": 1,
+          "clones": 2,
+          "rallies": 1,
+          "early": 6,
+          "bonus": 243,
+          "seals": 0,
+          "summons": 0,
+          "sealed": 0,
+          "kills": 128,
+          "blocks": 4,
+          "cloneBlocks": 4,
+          "cleared": 6,
+          "aim": "",
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              2,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              8,
+              "sword",
+              1,
+              ""
+            ]
+          ],
+          "marks": 8,
+          "previousQi": 58606.6090014443,
+          "currentQi": 382606.6090014443,
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1",
+          "awardSha256": "29796db18b9081b54c04271d049a01db47b96056f5e2a75363387af60eddcea8"
+        },
+        {
+          "id": "bounded-reward",
+          "qi": 324000
+        },
+        {
+          "id": "first-act",
+          "lines": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "id": "talents",
+          "lit": {
+            "camp": 0,
+            "sword": 0,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 3
+          },
+          "reset": {
+            "camp": 0,
+            "sword": 0,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 0
+          },
+          "selected": {
+            "camp": 0,
+            "sword": 1,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 0
+          },
+          "marks": 8,
+          "readOnlyReward": true
+        },
+        {
+          "id": "story-skip",
+          "noReward": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "27bbddcd35e2f3e9a41ea4bd83655bbea30df42ec2acf42cab75d41e44bdc7ab",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 10,
+          "hits": 10,
+          "min": 44
+        },
+        {
+          "name": "desktop-campaign.jpg",
+          "sha256": "632ade2605d4d25ad3c77eb510870104572a8734820bf196ffaee173a1225a76",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-lesson.jpg",
+          "sha256": "e309293fb610b4a465b0675d3a6d6985f9bf4098bad6110af29584a14173712e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "pads": 1,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ]
+          ],
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-petal.jpg",
+          "sha256": "1e52308a6b9024ea08a50d7a9e4305fa0b0f24c993ed3eace350812506663bef",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "petals": 1,
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-bond.jpg",
+          "sha256": "f75e9d805ad56fc00f6ec246e6744b5dfc05292ecd67a008d40e1c2414352c18",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "petals": 1,
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-clone.jpg",
+          "sha256": "91a7da06e0a05c1b41e55e5643ea30688fad6d423ecc350e6fe91d884833539a",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-target.jpg",
+          "sha256": "c765f27f74441986e4bdaa051f446ef548b3873c8001ec06286a035961969d9f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "desktop-lesson-flag.jpg",
+          "sha256": "b109fe3276103333addc7bcebbab603dce379e97e5517e79dd9f7dae55add664",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 46,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "desktop-opening.jpg",
+          "sha256": "b4ab507729bfd584e67f2bb01b12dd8950bd5fbb243ce1216ea07875c71d16aa",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-petal.jpg",
+          "sha256": "a7bb28ae9cd7b107cd78f742aec984b05d7431100c4b0d0be85013f82877fa17",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 8,
+          "hits": 5,
+          "min": 46,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-rally.jpg",
+          "sha256": "f781aecac9243fd518ceac75c2c83b6947fae253632c8dc75a4645a4efc421f2",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "problems": {
+            "opaqueTargets": [
+              12
+            ]
+          }
+        },
+        {
+          "name": "desktop-pair.jpg",
+          "sha256": "1d059bd4cbec2715bbbf7831cc5160d0858db41560b5dac250764abc34ee4bcb",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 8,
+          "hits": 5,
+          "min": 46,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-hero.jpg",
+          "sha256": "5b037602216bf9c5ff59bc2a89144d107a4fbe5ff4a48f7eb0dcc12f633af028",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-clones.jpg",
+          "sha256": "8447e1bb4c35c021cbd422d70fb71370aaf46b475719204a84f8ec1b103bf6bc",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-meteor.jpg",
+          "sha256": "e705b2dd954e52bb99d6c99b7fa1e61b02e8bb8297e04884f331c58df2becaa4",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-combat.jpg",
+          "sha256": "649706776391df63b96c3e733ee3b2be151d4e85f13290ae1ee67dfa12fffc16",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-branch.jpg",
+          "sha256": "188fda2c5f98c5d9f2c10e1cdb14a408015c2393c87ff882fa7fca8891fa2d38",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 7,
+          "hits": 4,
+          "min": 46,
+          "petals": 3,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  1091.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  1147.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  1203.28,
+                  12.5,
+                  46,
+                  46
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "desktop-fourth.jpg",
+          "sha256": "865d54df1c73e968541f955c77cd935f3c5a2d276ccc44ad6ea4ade1ca6a3768",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-chief.jpg",
+          "sha256": "1e83dcfa115d3731581f6c8f4a2258e3c1ad173f85a6a62c56f68fa59fe8c411",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              483.72,
+              467.52
+            ],
+            [
+              1,
+              651.75,
+              465.84
+            ],
+            [
+              2,
+              298.06,
+              319.06
+            ],
+            [
+              3,
+              475.48,
+              310.77
+            ],
+            [
+              4,
+              658.8,
+              303.3
+            ],
+            [
+              5,
+              813.89,
+              298.33
+            ],
+            [
+              6,
+              1041.86,
+              333.98
+            ],
+            [
+              7,
+              209.92,
+              460.88
+            ],
+            [
+              8,
+              850.33,
+              474.14
+            ],
+            [
+              9,
+              1011.31,
+              499.86
+            ]
+          ]
+        },
+        {
+          "name": "desktop-story.jpg",
+          "sha256": "e0d75e71d952e63e30da1e725e6dc65fca48ae083ef5768fd81a1635cafb8451",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "desktop-result.jpg",
+          "sha256": "178e5e35d20af8e7edcbcc91a0773e3112a30a6570cac5c7b25a0afefcd35147",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 2,
+          "hits": 2,
+          "min": 44
+        },
+        {
+          "name": "desktop-pass.jpg",
+          "sha256": "1c6104268cfb2be5f36e9662c78a1f236a7eae06345f76f45c435ed7e4dab919",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-stars.jpg",
+          "sha256": "32ad5fe3a05938069bdec05b3d0b5f40f917c171f3f6e8c9781f7ab8abe51f2e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 17,
+          "hits": 17,
+          "min": 44
+        }
+      ],
+      "gestures": 82,
+      "lane": "campaign",
+      "ink": {
+        "cached": 2850,
+        "stamps": 44671,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "eco",
+          "sha256": "caca474ad38632b2d8fdc5ad2701952819f85acc3e509ee32f7881584fd5348b",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "off-target",
+          "blocked": true,
+          "tick": 0,
+          "spent": 0
+        },
+        {
+          "id": "lesson",
+          "lights": [
+            {
+              "target": "[data-pad=\"0\"]",
+              "step": 1,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                212,
+                315,
+                44,
+                44
+              ]
+            },
+            {
+              "target": "[data-build=camp]",
+              "step": 1,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                188,
+                228,
+                92,
+                66
+              ]
+            },
+            {
+              "target": "[data-pad=\"1\"]",
+              "step": 2,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                211,
+                409,
+                44,
+                44
+              ]
+            },
+            {
+              "target": "[data-build=sword]",
+              "step": 2,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                277,
+                398,
+                92,
+                66
+              ]
+            },
+            {
+              "target": "[data-action=\"summon\"]",
+              "step": 3,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                72,
+                764,
+                58,
+                67
+              ]
+            },
+            {
+              "target": "[data-lesson-target]",
+              "step": 3,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                284,
+                593,
+                52,
+                52
+              ]
+            },
+            {
+              "target": "[data-action=\"early\"]",
+              "step": 4,
+              "centerError": 0,
+              "inside": true,
+              "hittable": true,
+              "rect": [
+                32,
+                69,
+                136,
+                54
+              ]
+            }
+          ],
+          "links": 1,
+          "clones": 1,
+          "cloneBlocks": 1,
+          "early": 1,
+          "bonus": 36,
+          "before": "c2a5cc9bff14ef5ed716fb199730b9bf2f2b5f53934a11d0fdf7efa5e91683d5",
+          "after": "c2a5cc9bff14ef5ed716fb199730b9bf2f2b5f53934a11d0fdf7efa5e91683d5",
+          "side": null,
+          "writes": [],
+          "elapsedMs": 9689
+        },
+        {
+          "id": "repeat-skip",
+          "unchanged": true
+        },
+        {
+          "id": "open-1",
+          "count": 10,
+          "hits": 10,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 305
+        },
+        {
+          "id": "view",
+          "total": 329160,
+          "sections": [
+            7136,
+            5808,
+            11935
+          ],
+          "hud": 24879,
+          "free": 92.44
+        },
+        {
+          "id": "rally",
+          "from": {
+            "x": 188.859375,
+            "y": 301.328125
+          },
+          "to": {
+            "x": 200.45688,
+            "y": 282.588
+          },
+          "rallies": 1,
+          "heroMoves": 0
+        },
+        {
+          "id": "paint",
+          "start": {
+            "wall": 15743,
+            "tick": 49,
+            "frames": 68,
+            "power": "eco",
+            "dpr": 2,
+            "pixels": [
+              488,
+              1055
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 250,
+            "hidden": 0
+          },
+          "end": {
+            "wall": 17295,
+            "tick": 111,
+            "frames": 114,
+            "power": "eco",
+            "dpr": 2,
+            "pixels": [
+              488,
+              1055
+            ],
+            "logical": [
+              390,
+              844
+            ],
+            "terrain": 1,
+            "cached": 296,
+            "hidden": 0
+          },
+          "rate": 29.64
+        },
+        {
+          "id": "wave-1",
+          "tick": 134,
+          "qi": 92,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              1,
+              ""
+            ]
+          ],
+          "links": 2,
+          "early": 1,
+          "bonus": 34
+        },
+        {
+          "id": "wave-2",
+          "tick": 268,
+          "qi": 68,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 2,
+          "bonus": 78
+        },
+        {
+          "id": "wave-3",
+          "tick": 446,
+          "qi": 75,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              2,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 3,
+          "bonus": 125
+        },
+        {
+          "id": "wave-4",
+          "tick": 697,
+          "qi": 83,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              3,
+              ""
+            ],
+            [
+              4,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 4,
+          "bonus": 166
+        },
+        {
+          "id": "wave-5",
+          "tick": 985,
+          "qi": 118,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              2,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 5,
+          "bonus": 204
+        },
+        {
+          "id": "wave-6",
+          "tick": 1259,
+          "qi": 106,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              8,
+              "sword",
+              1,
+              ""
+            ]
+          ],
+          "links": 3,
+          "early": 6,
+          "bonus": 243
+        },
+        {
+          "id": "settled",
+          "formation": "",
+          "stage": 1,
+          "phase": "won",
+          "wave": 6,
+          "tick": 1707,
+          "speed": 2,
+          "paused": "true",
+          "hp": 20,
+          "qi": 536,
+          "stars": 3,
+          "links": 3,
+          "heroX": 644.1722637815427,
+          "heroY": 362.49951000399506,
+          "monsters": "",
+          "lessonStep": 0,
+          "heroMoves": 1,
+          "meteors": 1,
+          "clones": 2,
+          "rallies": 1,
+          "early": 6,
+          "bonus": 243,
+          "seals": 0,
+          "summons": 0,
+          "sealed": 0,
+          "kills": 128,
+          "blocks": 4,
+          "cloneBlocks": 4,
+          "cleared": 6,
+          "aim": "",
+          "towers": [
+            [
+              0,
+              "camp",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              2,
+              ""
+            ],
+            [
+              3,
+              "cannon",
+              4,
+              "0"
+            ],
+            [
+              4,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              8,
+              "sword",
+              1,
+              ""
+            ]
+          ],
+          "marks": 8,
+          "previousQi": 58414.56470543432,
+          "currentQi": 382414.5647054343,
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1",
+          "awardSha256": "df2a9f5ffbbf8b7dca0500c35519e6eaa341955884e3fa097a01cfb6897b98e4"
+        },
+        {
+          "id": "bounded-reward",
+          "qi": 324000
+        },
+        {
+          "id": "first-act",
+          "lines": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ]
+        },
+        {
+          "id": "talents",
+          "lit": {
+            "camp": 0,
+            "sword": 0,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 3
+          },
+          "reset": {
+            "camp": 0,
+            "sword": 0,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 0
+          },
+          "selected": {
+            "camp": 0,
+            "sword": 1,
+            "cannon": 0,
+            "rune": 0,
+            "seal": 0
+          },
+          "marks": 8,
+          "readOnlyReward": true
+        },
+        {
+          "id": "story-skip",
+          "noReward": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "6e10f0482a667f1f9f81d7ebdc1f935718291be407a0acdbb60310de3ab7c7c8",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "min": 44
+        },
+        {
+          "name": "phone-campaign.jpg",
+          "sha256": "aeb6e5e7f5def4461a2569585e320bddf2ddc885e701850e2d6b658e1ba3cb38",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-lesson.jpg",
+          "sha256": "667089dbce30a0e4394c50c2bbcf5e47a39faf6e49cb59abfa6c7bff366f80f7",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "pads": 1,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ]
+          ],
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-petal.jpg",
+          "sha256": "d97f22ec64208e45af72f08b658bd2bd374106665695d856a3e13dce7c192c09",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "petals": 1,
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-bond.jpg",
+          "sha256": "a1f4c60d4cc4c5f4e21e89f56eef49c1089c9211e1454064462119da6fce8557",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "petals": 1,
+          "problems": {
+            "opaqueTargets": [
+              9
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-clone.jpg",
+          "sha256": "c60e44b3ac4fe9b71405722acdeb8a0f10cd96d4a49d8b2865dc3480d809ccb8",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-target.jpg",
+          "sha256": "b668d0584c8bf59ca75ecc1f2207a0f0849c3561cf562e585e37dcb6ba9aa91c",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "phone-lesson-flag.jpg",
+          "sha256": "c45728a9740154923fef182c5aff04a312502704a22c4a30c63bc5f7b07eba9f",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44,
+          "problems": {
+            "opaqueTargets": [
+              10
+            ]
+          }
+        },
+        {
+          "name": "phone-opening.jpg",
+          "sha256": "10a9b6c68d49f19443eb053ba12aaf2cdf5197a29485e0fa33531d07516bc864",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-petal.jpg",
+          "sha256": "d93e427d0d0b6bab0db4707e834b2dd5e00b9f8ccf330fa8533b7fd6848c6581",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 8,
+          "hits": 5,
+          "min": 44,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-rally.jpg",
+          "sha256": "7fabc4909da5b0fb4489b6c068fad2eb29d7b35767e84be8f75ed4ad7592c573",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 7,
+          "hits": 7,
+          "min": 44,
+          "problems": {
+            "opaqueTargets": [
+              12
+            ]
+          }
+        },
+        {
+          "name": "phone-pair.jpg",
+          "sha256": "650f87b6ebf563ed94ac5ba513a9f7720a0ca88bb7693db5a18b0ecd389b4dd7",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 8,
+          "hits": 5,
+          "min": 44,
+          "petals": 4,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-hero.jpg",
+          "sha256": "d4b2425dad7698d589c6c0d799a2fb582cbec5a15d69c958e5e3daed2287313a",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-clones.jpg",
+          "sha256": "1087a4d3c0b0192de8e227f585d99feabd685a1888cfa2b30eda5774f2a610e8",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-meteor.jpg",
+          "sha256": "213fe24511dc038e0a393c7dc89942b1ac40e148fbdbadcebb0bec23963e3642",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 16,
+          "hits": 16,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-combat.jpg",
+          "sha256": "c2442a0fecff2002cdaa1c97be6e3da50d7a76b5a78fe00f6a4ff5d05c5db881",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-branch.jpg",
+          "sha256": "6a0b627c8abbaeca2601920637ace4905e0ebbf7112ca4e842acee58597ce310",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 7,
+          "hits": 4,
+          "min": 44,
+          "petals": 3,
+          "problems": {
+            "covered": [
+              [
+                "pause",
+                [
+                  240,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "speed",
+                [
+                  288,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ],
+              [
+                "menu",
+                [
+                  336,
+                  12,
+                  44,
+                  44
+                ],
+                "vyl-lotus"
+              ]
+            ]
+          }
+        },
+        {
+          "name": "phone-fourth.jpg",
+          "sha256": "a985a3118a5215caaca6158ac485e3d40fb30d735e90d1ef811e84dceabd1d83",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-chief.jpg",
+          "sha256": "93d606ea18b4e4944ed1bccd8642a1628aae8a6314bf19d346b815ff6f5011a3",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 18,
+          "hits": 18,
+          "min": 44,
+          "pads": 10,
+          "padCoords": [
+            [
+              0,
+              234.19,
+              337.11
+            ],
+            [
+              1,
+              233.19,
+              431.06
+            ],
+            [
+              2,
+              145.39,
+              233.31
+            ],
+            [
+              3,
+              140.42,
+              332.52
+            ],
+            [
+              4,
+              135.95,
+              435
+            ],
+            [
+              5,
+              132.98,
+              521.73
+            ],
+            [
+              6,
+              154.31,
+              649.19
+            ],
+            [
+              7,
+              230.22,
+              184.03
+            ],
+            [
+              8,
+              238.16,
+              542.09
+            ],
+            [
+              9,
+              253.53,
+              632.11
+            ]
+          ]
+        },
+        {
+          "name": "phone-story.jpg",
+          "sha256": "c23a8c41385710247f891e9123f91304ac3c6e0abc0d3c668a1936d9168216f2",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "phone-result.jpg",
+          "sha256": "612932cac03c95cd8863fd9cf0193c2174ee0a91266023e55faba0317361e3e0",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 2,
+          "hits": 2,
+          "min": 44
+        },
+        {
+          "name": "phone-pass.jpg",
+          "sha256": "d3b4206c9024ff60f82595310b22e6be38cf40ff3e773d0fb2327d988d409dcb",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-stars.jpg",
+          "sha256": "3d93aeea1b556de409f7d2591edd3c8f9f5df97194ddb67f4f524d4772b789e5",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 17,
+          "hits": 17,
+          "min": 44
+        }
+      ],
+      "gestures": 82,
+      "lane": "campaign",
+      "ink": {
+        "cached": 1493,
+        "stamps": 22989,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    },
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "rich",
+          "sha256": "350eec136211780a766cae4864249d283b4cc153c2f66f8fe41f742dd22c4ee8",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "synthetic-book",
+          "version": 2,
+          "marks": 32,
+          "campaign": {
+            "stars": [
+              3,
+              3,
+              3,
+              3,
+              0
+            ],
+            "talents": {
+              "camp": 0,
+              "sword": 3,
+              "cannon": 3,
+              "rune": 3,
+              "seal": 3
+            },
+            "endlessBest": 0
+          },
+          "sha256": "3dcedbc60fda07aca92a6a3aca7e9c978969d7fa7d5a56acbfcc19cd57867376"
+        },
+        {
+          "id": "open-2",
+          "count": 11,
+          "hits": 11,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 350
+        },
+        {
+          "id": "open-3",
+          "count": 12,
+          "hits": 12,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 375
+        },
+        {
+          "id": "armor-and-air",
+          "wave": 1,
+          "monsters": "golem,imp,crow",
+          "tick": 158
+        },
+        {
+          "id": "open-4",
+          "count": 12,
+          "hits": 12,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 390
+        },
+        {
+          "id": "open-5",
+          "count": 14,
+          "hits": 14,
+          "maxError": 0.02,
+          "min": 54.125,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 400
+        },
+        {
+          "id": "dragon-1",
+          "wave": 1,
+          "tick": 41,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 64
+        },
+        {
+          "id": "dragon-2",
+          "wave": 2,
+          "tick": 279,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              2,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 39
+        },
+        {
+          "id": "dragon-3",
+          "wave": 3,
+          "tick": 544,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              3,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 196
+        },
+        {
+          "id": "dragon-4",
+          "wave": 4,
+          "tick": 848,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              3,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 95
+        },
+        {
+          "id": "dragon-5",
+          "wave": 5,
+          "tick": 1131,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              3,
+              ""
+            ]
+          ],
+          "qi": 122
+        },
+        {
+          "id": "dragon-6",
+          "wave": 6,
+          "tick": 1362,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              3,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ]
+          ],
+          "qi": 168
+        },
+        {
+          "id": "dragon-7",
+          "wave": 7,
+          "tick": 1672,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              2,
+              ""
+            ]
+          ],
+          "qi": 347
+        },
+        {
+          "id": "dragon-8",
+          "wave": 8,
+          "tick": 1915,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              7,
+              "sword",
+              3,
+              ""
+            ]
+          ],
+          "qi": 149
+        },
+        {
+          "id": "seal",
+          "tick": 1980,
+          "wave": 8,
+          "monsters": "chief,summoner,golem,crow,mist,lord,bone,guard",
+          "sealed": 1,
+          "seals": 1,
+          "summons": 28,
+          "hp": 20
+        },
+        {
+          "id": "dragon-finish",
+          "formation": "",
+          "stage": 5,
+          "phase": "won",
+          "wave": 8,
+          "tick": 2598,
+          "speed": 2,
+          "paused": "true",
+          "hp": 20,
+          "qi": 907,
+          "stars": 3,
+          "links": 3,
+          "heroX": 927,
+          "heroY": 180,
+          "monsters": "",
+          "lessonStep": 0,
+          "heroMoves": 1,
+          "meteors": 3,
+          "clones": 8,
+          "rallies": 0,
+          "early": 8,
+          "bonus": 190,
+          "seals": 3,
+          "summons": 35,
+          "sealed": 0,
+          "kills": 274,
+          "blocks": 21,
+          "cloneBlocks": 9,
+          "cleared": 8,
+          "aim": "",
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              7,
+              "sword",
+              4,
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "endless",
+          "started": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-unlocked.jpg",
+          "sha256": "71d821482272e93a446b922ce42fb78526dc57472e677321186b373cc6a29db6",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "desktop-bridge.jpg",
+          "sha256": "231e96fdc3c4137ff20f7950cc076b3b912847d25a0ff6958c87629dd68d1d4d",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 11,
+          "padCoords": [
+            [
+              0,
+              684.64,
+              397.02
+            ],
+            [
+              1,
+              900.84,
+              321.55
+            ],
+            [
+              2,
+              900.84,
+              489.08
+            ],
+            [
+              3,
+              1045.38,
+              357.2
+            ],
+            [
+              4,
+              1028.94,
+              552.94
+            ],
+            [
+              5,
+              372.08,
+              354.72
+            ],
+            [
+              6,
+              385.02,
+              456.73
+            ],
+            [
+              7,
+              651.75,
+              302.47
+            ],
+            [
+              8,
+              638.81,
+              493.22
+            ],
+            [
+              9,
+              224.03,
+              246.08
+            ],
+            [
+              10,
+              219.33,
+              557.08
+            ]
+          ]
+        },
+        {
+          "name": "desktop-lava.jpg",
+          "sha256": "0aa86306cf19b75d47e355dfb79d47294fa89abaac9f78109da4a8d0e38ccffe",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              775.13,
+              406.97
+            ],
+            [
+              1,
+              616.48,
+              396.19
+            ],
+            [
+              2,
+              447.28,
+              410.28
+            ],
+            [
+              3,
+              254.58,
+              393.7
+            ],
+            [
+              4,
+              422.61,
+              261
+            ],
+            [
+              5,
+              426.14,
+              552.09
+            ],
+            [
+              6,
+              631.77,
+              298.33
+            ],
+            [
+              7,
+              614.14,
+              499.03
+            ],
+            [
+              8,
+              825.66,
+              229.48
+            ],
+            [
+              9,
+              855.03,
+              546.3
+            ],
+            [
+              10,
+              978.41,
+              400.33
+            ],
+            [
+              11,
+              993.67,
+              297.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-flying.jpg",
+          "sha256": "2cefb1b7e58cd0dfe20ff51d15260da6aa1d9589d2439dc34e3cba6ac9ccae4c",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              775.13,
+              406.97
+            ],
+            [
+              1,
+              616.48,
+              396.19
+            ],
+            [
+              2,
+              447.28,
+              410.28
+            ],
+            [
+              3,
+              254.58,
+              393.7
+            ],
+            [
+              4,
+              422.61,
+              261
+            ],
+            [
+              5,
+              426.14,
+              552.09
+            ],
+            [
+              6,
+              631.77,
+              298.33
+            ],
+            [
+              7,
+              614.14,
+              499.03
+            ],
+            [
+              8,
+              825.66,
+              229.48
+            ],
+            [
+              9,
+              855.03,
+              546.3
+            ],
+            [
+              10,
+              978.41,
+              400.33
+            ],
+            [
+              11,
+              993.67,
+              297.5
+            ]
+          ]
+        },
+        {
+          "name": "desktop-bone.jpg",
+          "sha256": "23607e2c478b77d4af3b11a2208d2f6fc61dfc2099ace3b85c7307303e1e4e76",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              610.61,
+              448.44
+            ],
+            [
+              1,
+              753.97,
+              467.52
+            ],
+            [
+              2,
+              678.77,
+              283.39
+            ],
+            [
+              3,
+              468.44,
+              213.73
+            ],
+            [
+              4,
+              913.78,
+              256.86
+            ],
+            [
+              5,
+              1060.66,
+              316.58
+            ],
+            [
+              6,
+              927.88,
+              541.31
+            ],
+            [
+              7,
+              1065.36,
+              485.75
+            ],
+            [
+              8,
+              272.2,
+              323.2
+            ],
+            [
+              9,
+              244,
+              469.17
+            ],
+            [
+              10,
+              441.41,
+              461.7
+            ],
+            [
+              11,
+              443.77,
+              347.25
+            ]
+          ]
+        },
+        {
+          "name": "desktop-dragon.jpg",
+          "sha256": "3b93555588ae4478f6f8ac16476c27c81f71f9f857427e68214e79d852917698",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 22,
+          "hits": 22,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              650.56,
+              302.47
+            ],
+            [
+              1,
+              649.39,
+              484.09
+            ],
+            [
+              2,
+              436.7,
+              392.88
+            ],
+            [
+              3,
+              863.25,
+              396.19
+            ],
+            [
+              4,
+              359.16,
+              306.63
+            ],
+            [
+              5,
+              380.31,
+              494.88
+            ],
+            [
+              6,
+              866.78,
+              294.17
+            ],
+            [
+              7,
+              892.63,
+              517.27
+            ],
+            [
+              8,
+              209.92,
+              378.77
+            ],
+            [
+              9,
+              1058.31,
+              402.83
+            ],
+            [
+              10,
+              545.98,
+              202.13
+            ],
+            [
+              11,
+              621.19,
+              601.86
+            ],
+            [
+              12,
+              1043.03,
+              201.3
+            ],
+            [
+              13,
+              1040.69,
+              592.73
+            ]
+          ]
+        },
+        {
+          "name": "desktop-seal.jpg",
+          "sha256": "c8446ea3e5806f28bab110945cdeca115930f22a6daed0597f39e91983df16c3",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              650.56,
+              302.47
+            ],
+            [
+              1,
+              649.39,
+              484.09
+            ],
+            [
+              2,
+              436.7,
+              392.88
+            ],
+            [
+              3,
+              863.25,
+              396.19
+            ],
+            [
+              4,
+              359.16,
+              306.63
+            ],
+            [
+              5,
+              380.31,
+              494.88
+            ],
+            [
+              6,
+              866.78,
+              294.17
+            ],
+            [
+              7,
+              892.63,
+              517.27
+            ],
+            [
+              8,
+              209.92,
+              378.77
+            ],
+            [
+              9,
+              1058.31,
+              402.83
+            ],
+            [
+              10,
+              545.98,
+              202.13
+            ],
+            [
+              11,
+              621.19,
+              601.86
+            ],
+            [
+              12,
+              1043.03,
+              201.3
+            ],
+            [
+              13,
+              1040.69,
+              592.73
+            ]
+          ]
+        },
+        {
+          "name": "desktop-lord.jpg",
+          "sha256": "7193f2a6e07324cf22929c1f3a63ff625c0914480fe8b552bf74acb8c6c5984e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              650.56,
+              302.47
+            ],
+            [
+              1,
+              649.39,
+              484.09
+            ],
+            [
+              2,
+              436.7,
+              392.88
+            ],
+            [
+              3,
+              863.25,
+              396.19
+            ],
+            [
+              4,
+              359.16,
+              306.63
+            ],
+            [
+              5,
+              380.31,
+              494.88
+            ],
+            [
+              6,
+              866.78,
+              294.17
+            ],
+            [
+              7,
+              892.63,
+              517.27
+            ],
+            [
+              8,
+              209.92,
+              378.77
+            ],
+            [
+              9,
+              1058.31,
+              402.83
+            ],
+            [
+              10,
+              545.98,
+              202.13
+            ],
+            [
+              11,
+              621.19,
+              601.86
+            ],
+            [
+              12,
+              1043.03,
+              201.3
+            ],
+            [
+              13,
+              1040.69,
+              592.73
+            ]
+          ]
+        },
+        {
+          "name": "desktop-third-act.jpg",
+          "sha256": "1608898d19124cf8a098d3bfc59940c097161eb787f1dc9bd1a2c52ef631aaf1",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "desktop-endless.jpg",
+          "sha256": "cc7a1913335b0de5884e6e90e0bdba911dbc1030eb4cee6032d920d8309860e2",
+          "viewport": [
+            1280,
+            800
+          ],
+          "power": "rich",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        }
+      ],
+      "gestures": 117,
+      "lane": "high",
+      "ink": {
+        "cached": 3967,
+        "stamps": 82336,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "eco",
+          "sha256": "ab24debb0feba55771bdc5ff31dc712ce9523b102ca8d449a15fe4fee67e103e",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "synthetic-book",
+          "version": 2,
+          "marks": 32,
+          "campaign": {
+            "stars": [
+              3,
+              3,
+              3,
+              3,
+              0
+            ],
+            "talents": {
+              "camp": 0,
+              "sword": 3,
+              "cannon": 3,
+              "rune": 3,
+              "seal": 3
+            },
+            "endlessBest": 0
+          },
+          "sha256": "630e8338814956ba9a6d7ecb2d9484b9d21d25547947e7a2ee5c6b688e037a6a"
+        },
+        {
+          "id": "open-2",
+          "count": 11,
+          "hits": 11,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 350
+        },
+        {
+          "id": "open-3",
+          "count": 12,
+          "hits": 12,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 375
+        },
+        {
+          "id": "armor-and-air",
+          "wave": 1,
+          "monsters": "golem,imp,crow",
+          "tick": 158
+        },
+        {
+          "id": "open-4",
+          "count": 12,
+          "hits": 12,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 390
+        },
+        {
+          "id": "open-5",
+          "count": 14,
+          "hits": 14,
+          "maxError": 0.02,
+          "min": 44,
+          "prebuilt": 0,
+          "hp": 20,
+          "qi": 400
+        },
+        {
+          "id": "dragon-1",
+          "wave": 1,
+          "tick": 41,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              1,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 64
+        },
+        {
+          "id": "dragon-2",
+          "wave": 2,
+          "tick": 278,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              2,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 39
+        },
+        {
+          "id": "dragon-3",
+          "wave": 3,
+          "tick": 540,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              1,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              3,
+              ""
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 196
+        },
+        {
+          "id": "dragon-4",
+          "wave": 4,
+          "tick": 837,
+          "hp": 20,
+          "towers": [
+            [
+              0,
+              "rune",
+              2,
+              ""
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              1,
+              ""
+            ]
+          ],
+          "qi": 191
+        },
+        {
+          "id": "dragon-5",
+          "wave": 5,
+          "tick": 1110,
+          "hp": 16,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              1,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              2,
+              ""
+            ]
+          ],
+          "qi": 124
+        },
+        {
+          "id": "dragon-6",
+          "wave": 6,
+          "tick": 1348,
+          "hp": 12,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              3,
+              ""
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ]
+          ],
+          "qi": 47
+        },
+        {
+          "id": "dragon-7",
+          "wave": 7,
+          "tick": 1682,
+          "hp": 12,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              3,
+              ""
+            ]
+          ],
+          "qi": 114
+        },
+        {
+          "id": "dragon-8",
+          "wave": 8,
+          "tick": 1951,
+          "hp": 12,
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              7,
+              "sword",
+              3,
+              ""
+            ]
+          ],
+          "qi": 119
+        },
+        {
+          "id": "seal",
+          "tick": 2012,
+          "wave": 8,
+          "monsters": "golem,crow,chief,summoner,mist,lord,bone,guard",
+          "sealed": 1,
+          "seals": 1,
+          "summons": 31,
+          "hp": 12
+        },
+        {
+          "id": "dragon-finish",
+          "formation": "",
+          "stage": 5,
+          "phase": "won",
+          "wave": 8,
+          "tick": 2630,
+          "speed": 2,
+          "paused": "true",
+          "hp": 12,
+          "qi": 830,
+          "stars": 2,
+          "links": 3,
+          "heroX": 927,
+          "heroY": 180,
+          "monsters": "",
+          "lessonStep": 0,
+          "heroMoves": 1,
+          "meteors": 3,
+          "clones": 8,
+          "rallies": 0,
+          "early": 8,
+          "bonus": 187,
+          "seals": 3,
+          "summons": 36,
+          "sealed": 0,
+          "kills": 269,
+          "blocks": 26,
+          "cloneBlocks": 15,
+          "cleared": 8,
+          "aim": "",
+          "towers": [
+            [
+              0,
+              "rune",
+              4,
+              "0"
+            ],
+            [
+              1,
+              "sword",
+              4,
+              "0"
+            ],
+            [
+              2,
+              "cannon",
+              4,
+              "1"
+            ],
+            [
+              3,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              6,
+              "rune",
+              4,
+              "1"
+            ],
+            [
+              7,
+              "sword",
+              4,
+              "0"
+            ]
+          ]
+        },
+        {
+          "id": "endless",
+          "started": true
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-unlocked.jpg",
+          "sha256": "f0989be4c2c4fe5431939de4a488e97f51b14063497ee6db3951060293a8bda3",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        },
+        {
+          "name": "phone-bridge.jpg",
+          "sha256": "e10e21e5f5926b4405658c5cb6c493d3d605fd1e7706331ff1a15761fb5125a1",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 11,
+          "padCoords": [
+            [
+              0,
+              192.02,
+              449.45
+            ],
+            [
+              1,
+              146.88,
+              570.34
+            ],
+            [
+              2,
+              247.08,
+              570.34
+            ],
+            [
+              3,
+              168.2,
+              651.16
+            ],
+            [
+              4,
+              285.28,
+              641.95
+            ],
+            [
+              5,
+              166.72,
+              274.7
+            ],
+            [
+              6,
+              227.73,
+              281.92
+            ],
+            [
+              7,
+              135.47,
+              431.06
+            ],
+            [
+              8,
+              249.56,
+              423.83
+            ],
+            [
+              9,
+              101.73,
+              191.92
+            ],
+            [
+              10,
+              287.77,
+              189.28
+            ]
+          ]
+        },
+        {
+          "name": "phone-lava.jpg",
+          "sha256": "97074ec6ebf55e5e0ce1824087da306f975c184dfbbff7f3d45a30ef7ab131bb",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              197.97,
+              500.05
+            ],
+            [
+              1,
+              191.52,
+              411.36
+            ],
+            [
+              2,
+              199.95,
+              316.75
+            ],
+            [
+              3,
+              190.03,
+              209
+            ],
+            [
+              4,
+              110.66,
+              302.95
+            ],
+            [
+              5,
+              284.78,
+              304.92
+            ],
+            [
+              6,
+              132.98,
+              419.89
+            ],
+            [
+              7,
+              253.03,
+              410.03
+            ],
+            [
+              8,
+              91.81,
+              528.3
+            ],
+            [
+              9,
+              281.31,
+              544.72
+            ],
+            [
+              10,
+              194,
+              613.7
+            ],
+            [
+              11,
+              132.48,
+              622.25
+            ]
+          ]
+        },
+        {
+          "name": "phone-flying.jpg",
+          "sha256": "9c207794848e390cb4ca5de7200382a555578738881dbc75512f777124aeafc7",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              197.97,
+              500.05
+            ],
+            [
+              1,
+              191.52,
+              411.36
+            ],
+            [
+              2,
+              199.95,
+              316.75
+            ],
+            [
+              3,
+              190.03,
+              209
+            ],
+            [
+              4,
+              110.66,
+              302.95
+            ],
+            [
+              5,
+              284.78,
+              304.92
+            ],
+            [
+              6,
+              132.98,
+              419.89
+            ],
+            [
+              7,
+              253.03,
+              410.03
+            ],
+            [
+              8,
+              91.81,
+              528.3
+            ],
+            [
+              9,
+              281.31,
+              544.72
+            ],
+            [
+              10,
+              194,
+              613.7
+            ],
+            [
+              11,
+              132.48,
+              622.25
+            ]
+          ]
+        },
+        {
+          "name": "phone-bone.jpg",
+          "sha256": "adb1f4c172e62689bc1844d25c173443b5382c5002e2d60187d28c17c5a770ee",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 20,
+          "hits": 20,
+          "min": 44,
+          "pads": 12,
+          "padCoords": [
+            [
+              0,
+              222.77,
+              408.06
+            ],
+            [
+              1,
+              234.19,
+              488.22
+            ],
+            [
+              2,
+              124.05,
+              446.17
+            ],
+            [
+              3,
+              82.38,
+              328.56
+            ],
+            [
+              4,
+              108.17,
+              577.58
+            ],
+            [
+              5,
+              143.89,
+              659.7
+            ],
+            [
+              6,
+              278.33,
+              585.45
+            ],
+            [
+              7,
+              245.09,
+              662.33
+            ],
+            [
+              8,
+              147.86,
+              218.84
+            ],
+            [
+              9,
+              235.17,
+              203.08
+            ],
+            [
+              10,
+              230.7,
+              313.45
+            ],
+            [
+              11,
+              162.25,
+              314.77
+            ]
+          ]
+        },
+        {
+          "name": "phone-dragon.jpg",
+          "sha256": "936f2641f4730d29a77606f9a3866232e3c7edeea88c69957076bc4ce7320166",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 22,
+          "hits": 22,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              135.47,
+              430.41
+            ],
+            [
+              1,
+              244.11,
+              429.75
+            ],
+            [
+              2,
+              189.53,
+              310.83
+            ],
+            [
+              3,
+              191.52,
+              549.33
+            ],
+            [
+              4,
+              137.94,
+              267.47
+            ],
+            [
+              5,
+              250.55,
+              279.3
+            ],
+            [
+              6,
+              130.5,
+              551.3
+            ],
+            [
+              7,
+              263.95,
+              565.75
+            ],
+            [
+              8,
+              181.11,
+              184.03
+            ],
+            [
+              9,
+              195.48,
+              658.39
+            ],
+            [
+              10,
+              75.44,
+              371.94
+            ],
+            [
+              11,
+              314.55,
+              413.98
+            ],
+            [
+              12,
+              74.94,
+              649.84
+            ],
+            [
+              13,
+              309.09,
+              648.53
+            ]
+          ]
+        },
+        {
+          "name": "phone-seal.jpg",
+          "sha256": "ea8524d24d3b04c02353bf637fc67b8f92c7eac6279f7a8e1ef26ba5c0f5bc80",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              135.47,
+              430.41
+            ],
+            [
+              1,
+              244.11,
+              429.75
+            ],
+            [
+              2,
+              189.53,
+              310.83
+            ],
+            [
+              3,
+              191.52,
+              549.33
+            ],
+            [
+              4,
+              137.94,
+              267.47
+            ],
+            [
+              5,
+              250.55,
+              279.3
+            ],
+            [
+              6,
+              130.5,
+              551.3
+            ],
+            [
+              7,
+              263.95,
+              565.75
+            ],
+            [
+              8,
+              181.11,
+              184.03
+            ],
+            [
+              9,
+              195.48,
+              658.39
+            ],
+            [
+              10,
+              75.44,
+              371.94
+            ],
+            [
+              11,
+              314.55,
+              413.98
+            ],
+            [
+              12,
+              74.94,
+              649.84
+            ],
+            [
+              13,
+              309.09,
+              648.53
+            ]
+          ]
+        },
+        {
+          "name": "phone-lord.jpg",
+          "sha256": "4d8c27abe8fd64acca4c71653e061a5cd8196a33fb31d8622c6abf40d87565d8",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 19,
+          "hits": 19,
+          "min": 44,
+          "pads": 14,
+          "padCoords": [
+            [
+              0,
+              135.47,
+              430.41
+            ],
+            [
+              1,
+              244.11,
+              429.75
+            ],
+            [
+              2,
+              189.53,
+              310.83
+            ],
+            [
+              3,
+              191.52,
+              549.33
+            ],
+            [
+              4,
+              137.94,
+              267.47
+            ],
+            [
+              5,
+              250.55,
+              279.3
+            ],
+            [
+              6,
+              130.5,
+              551.3
+            ],
+            [
+              7,
+              263.95,
+              565.75
+            ],
+            [
+              8,
+              181.11,
+              184.03
+            ],
+            [
+              9,
+              195.48,
+              658.39
+            ],
+            [
+              10,
+              75.44,
+              371.94
+            ],
+            [
+              11,
+              314.55,
+              413.98
+            ],
+            [
+              12,
+              74.94,
+              649.84
+            ],
+            [
+              13,
+              309.09,
+              648.53
+            ]
+          ]
+        },
+        {
+          "name": "phone-third-act.jpg",
+          "sha256": "54dc766f00f416f3854bd32778b6527e15866e0fa72a8f25d0fec33edf680857",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 6,
+          "hits": 6,
+          "min": 44
+        },
+        {
+          "name": "phone-endless.jpg",
+          "sha256": "812cc5d8424dd77e358ae894e67b0f37cf30fb994d355773984083a062ec4d91",
+          "viewport": [
+            390,
+            844
+          ],
+          "power": "eco",
+          "checked": 11,
+          "hits": 11,
+          "min": 44
+        }
+      ],
+      "gestures": 117,
+      "lane": "high",
+      "ink": {
+        "cached": 2194,
+        "stamps": 47673,
+        "hidden": 0,
+        "labels": []
+      },
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 470,
+    "screenshots": 80,
+    "hits": 856,
+    "checked": 892,
+    "pads": 340,
+    "shortest": 44,
+    "issues": [
+      "desktop-rim-2.jpg",
+      "desktop-rim-6.jpg",
+      "desktop-rim-9.jpg",
+      "phone-rim-2.jpg",
+      "phone-rim-6.jpg",
+      "phone-rim-9.jpg",
+      "desktop-lesson.jpg",
+      "desktop-lesson-petal.jpg",
+      "desktop-lesson-bond.jpg",
+      "desktop-lesson-clone.jpg",
+      "desktop-lesson-target.jpg",
+      "desktop-lesson-flag.jpg",
+      "desktop-petal.jpg",
+      "desktop-rally.jpg",
+      "desktop-pair.jpg",
+      "desktop-branch.jpg",
+      "phone-lesson.jpg",
+      "phone-lesson-petal.jpg",
+      "phone-lesson-bond.jpg",
+      "phone-lesson-clone.jpg",
+      "phone-lesson-target.jpg",
+      "phone-lesson-flag.jpg",
+      "phone-petal.jpg",
+      "phone-rally.jpg",
+      "phone-pair.jpg",
+      "phone-branch.jpg"
+    ]
+  },
+  "complete": true
+}

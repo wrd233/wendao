@@ -850,7 +850,7 @@ export function CavePanel() {
         <div className="cave-dock-bar">
           <div className="cave-dock-actions">
             <button type="button" className="ink-action wfl-entry" data-cave-entry="" aria-haspopup="dialog"
-              title="五方活阵 · 三分钟守过六潮" onClick={() => setFormationOpen(true)}>
+              title="护山大阵 · 守过五关，点亮五脉" onClick={() => setFormationOpen(true)}>
               <svg viewBox="0 0 26 26" aria-hidden="true" fill="none" stroke="currentColor">
                 <circle cx="13" cy="13" r="11" strokeDasharray="11.5 2.3" />
                 <path d="m13 4 8.5 6-3.2 10.2H7.7L4.5 10Z M13 4l5.3 16.2L4.5 10h17L7.7 20.2Z" />

@@ -1,0 +1,245 @@
+{
+  "phase": "baseline",
+  "lanes": [
+    "baseline"
+  ],
+  "node": "v24.24.0",
+  "playwright": "1.57.0",
+  "dateNow": 1798471800000,
+  "html": "b56c4c89d49fb3a7d5f39380fbedf2083a6d2711a9ee3edb8a4e5b4c3b504a78",
+  "assets": "1ce33b79f2bdff257b07cf7ebc40e4161d3fc5b4444e69b235866d22e0c6f87d",
+  "chunks": {
+    "CavePanel-CBwl8HCU.css": "98014f2e09c13dc70d9ef399eb4e6e807ddb55bfb747f9a0078de52db173583c",
+    "CavePanel-DCamf9hc.js": "163d45bbd3cd6ea1af14b118ef1981bb887d0989a848e6c263d6cb01776fb9c5",
+    "InkAvgTheatre-Bj7cs4VP.css": "9c0412b1e4b5cc12f55c0f8951e0d427935a4118a7b9f5aab3e960d2a47b4ccb",
+    "InkAvgTheatre-ykb2XMlL.js": "2782aa7aab6855bf3b41628213f3e6b26826b2b8cfb28acff4cf4c1ad7c19514",
+    "LivingFormation-tYHkMfzL.js": "5dc0c0678ae9186229e3f7f0f2a7cfb18efebcd025bab3e2c2f964914d508984",
+    "MountainRoutes-CMqIIaAN.js": "254ac5ab606f4f4d2f61f6a86ade30309aacb1793fa4b4a65cf464c181248d98",
+    "scene-cave-DLKkAaD1.css": "a77b92ada62e8ce9f329f5302bd25dd9ca50201501b119dd3f4e2a1c11a625f0"
+  },
+  "profiles": [
+    {
+      "label": "desktop",
+      "width": 1280,
+      "height": 800,
+      "dpr": 1,
+      "input": "mouse",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "rich",
+          "sha256": "064e2851e03c5460a8ee28ebd09704320746e8ff2742f52333bf16758708f32e",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "prebuilt",
+          "size": 6,
+          "towers": 11,
+          "hearts": 100
+        }
+      ],
+      "screens": [
+        {
+          "name": "desktop-entry.jpg",
+          "sha256": "2f326d23dd654c3e7402966ba614addcaad9a65585e580c4a14b4f318d80ac6f",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 10,
+          "hits": 10,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "desktop-lesson.jpg",
+          "sha256": "d78b437ff571c7b67b66e5db85c33c27df3b0037447d273e2369964c60a0918e",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 73.5,
+          "frames": [
+            [
+              2,
+              0.02
+            ],
+            [
+              7,
+              0.02
+            ]
+          ]
+        },
+        {
+          "name": "desktop-opening.jpg",
+          "sha256": "79046b0a2d0121d7a4a7644c9e64c5b88f6b0f0751231e6bad3f0f23ba4c2b82",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 61.06
+        },
+        {
+          "name": "desktop-combat.jpg",
+          "sha256": "28c2dad28c613da2a8a6626ffeed89e5c9ed669ffb0258112e8eb5b464fd1235",
+          "viewport": [
+            1280,
+            800
+          ],
+          "preference": "rich",
+          "power": "rich",
+          "checked": 3,
+          "hits": 3,
+          "min": 46,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 9,
+      "lane": "baseline",
+      "complete": true
+    },
+    {
+      "label": "phone",
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "input": "touch",
+      "steps": [
+        {
+          "id": "import",
+          "schema": 21,
+          "realm": 8,
+          "size": 6,
+          "coreGenerations": [
+            1,
+            2
+          ],
+          "tier": 3,
+          "mode": "eco",
+          "sha256": "59af5ac8debcbd9fcc14d9a758bba02f6cfbf1e39f1c016d20c863f186c87da8",
+          "caveSha256": "201177209fe3b1d6f1c512351215756b49a72e7faad745d4502816511debe8c1"
+        },
+        {
+          "id": "prebuilt",
+          "size": 6,
+          "towers": 11,
+          "hearts": 100
+        }
+      ],
+      "screens": [
+        {
+          "name": "phone-entry.jpg",
+          "sha256": "6e10f0482a667f1f9f81d7ebdc1f935718291be407a0acdbb60310de3ab7c7c8",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 10,
+          "hits": 10,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        },
+        {
+          "name": "phone-lesson.jpg",
+          "sha256": "0a15bd5c494451b15a6e412f2ab67720f40a7a431d6bec069736d7db6c8bb40e",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 26,
+          "hits": 26,
+          "min": 44,
+          "cells": 25,
+          "minCell": 54.83,
+          "frames": [
+            [
+              2,
+              0.01
+            ],
+            [
+              7,
+              0.02
+            ]
+          ]
+        },
+        {
+          "name": "phone-opening.jpg",
+          "sha256": "baea015b64ff86914ed5a49842fb0c5afa7615ad20ae7ade64430ebfa7df3e8d",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 44,
+          "hits": 44,
+          "min": 44,
+          "cells": 36,
+          "minCell": 45.55
+        },
+        {
+          "name": "phone-combat.jpg",
+          "sha256": "78a637d370aa076a2b3257c13c667655b68c33e08d4709cd4767a1c31933257b",
+          "viewport": [
+            390,
+            844
+          ],
+          "preference": "eco",
+          "power": "eco",
+          "checked": 3,
+          "hits": 3,
+          "min": 44,
+          "cells": 0,
+          "minCell": null
+        }
+      ],
+      "gestures": 9,
+      "lane": "baseline",
+      "complete": true
+    }
+  ],
+  "errors": [],
+  "warnings": [
+    "Specifying 'overflow: visible' on img, video and canvas tags may cause them to produce visual content outside of the element bounds. See https://github.com/WICG/view-transitions/blob/main/debugging_overflow_on_images.md for details."
+  ],
+  "chromium": "143.0.7499.0",
+  "summary": {
+    "gestures": 18,
+    "screenshots": 8,
+    "hits": 166,
+    "checked": 166,
+    "pads": 0,
+    "shortest": 44,
+    "issues": []
+  },
+  "complete": true
+}

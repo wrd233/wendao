@@ -1,0 +1,234 @@
+/* The stage is the viewport. Gold denotes spendable power, cinnabar a
+   choice that brings danger, jade a living link. No permanent side rail. */
+.vyl-battle {
+  --vyl-edge: clamp(10px, 2.4vw, 48px);
+  --vyl-gilt: #ffdfa1;
+  --vyl-mint: #a2f7d8;
+  --vyl-paper: #f5e9ce;
+  --vyl-eaves: max(12px, env(safe-area-inset-top));
+  --vyl-foot: max(13px, env(safe-area-inset-bottom));
+  --vyl-face: "Songti SC", "Noto Serif CJK SC", "Noto Serif SC", serif;
+  font-family: var(--vyl-face); font-variant-numeric: tabular-nums; color: var(--vyl-paper);
+}
+.vyl-battle, .vyl-field, .vyl-controls, .vyl-field canvas, .vyl-lotus, .vyl-veil {
+  position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden;
+}
+.vyl-field { isolation: isolate; outline: none; touch-action: none; }
+.vyl-field canvas { display: block; touch-action: none; }
+.vyl-battle button { font-family: inherit; line-height: 1.2; }
+.vyl-battle button:focus-visible { outline: 2px solid #ffe5a3; outline-offset: 1px; }
+.vyl-controls { pointer-events: none; }
+.vyl-controls button { pointer-events: auto; }
+.vyl-battle .vyl-controls :is(.vyl-mark,.vyl-pad,.vyl-herald):disabled { pointer-events: none; opacity: 1; }
+.vyl-battle :is(.vyl-pad,.vyl-mark,.vyl-spot,.vyl-petal,.vyl-hub,.vyl-herald,.vyl-catch) {
+  position: absolute; transform: translate(-50%,-50%); touch-action: none;
+}
+.vyl-battle :is(.vyl-pad,.vyl-mark) { border-radius: 50%; }
+.vyl-pad:focus-visible { box-shadow: 0 0 18px #69f4be99; }
+.vyl-battle .vyl-mark { cursor: grab; color: var(--vyl-mint); }
+.vyl-battle .vyl-mark:active { cursor: grabbing; }
+.vyl-mark svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.vyl-mark i { position: relative; display: inline-grid; width: 23px; height: 23px; place-items: center; border-radius: 50%;
+  background: #112f32; border: 1px solid currentColor; font-size: 13px; font-style: normal; }
+.vyl-battle:not([data-aim=""]) canvas { cursor: crosshair; }
+.vyl-head {
+  position: absolute; left: max(var(--vyl-edge), env(safe-area-inset-left)); right: max(var(--vyl-edge), env(safe-area-inset-right));
+  top: var(--vyl-eaves); pointer-events: none; display: flex; justify-content: space-between; align-items: center; gap: 7px;
+}
+.vyl-head nav { display: flex; gap: 10px; }
+.vyl-head button {
+  display: grid; place-items: center; width: 46px; height: 46px; pointer-events: auto; font-size: 19px;
+  color: var(--vyl-gilt); font-weight: bold; background: radial-gradient(ellipse at 38% 18%, #38514b, #0d201f 65%);
+  border-radius: 50%; border: 1px solid #e8d2a395; box-shadow: inset 0 0 0 3px #0e2827, inset 0 0 0 4px #b599614f, 0 3px 9px #03151488;
+}
+.vyl-head button[aria-pressed=true] { background: #215549; color: #c0ffdf; border-color: #a4f7d7; }
+.vyl-head [data-action=skip-lesson] { position: relative; z-index: 12; width: auto; border-radius: 12px 2px; font-size: 15px; padding: 0 14px; }
+.vyl-sash {
+  position: relative; display: flex; align-items: baseline; gap: 20px; font: 15px/1.4 var(--font-ui); color: #e8e0ca;
+  text-shadow: 0 1px 4px #010b0b; isolation: isolate; padding: 10px 16px;
+}
+.vyl-sash::before {
+  content: ""; position: absolute; inset: -2px -30px -2px -10px; z-index: -1;
+  background: linear-gradient(95deg,#0e1f20d9,#0b2526cf 70%,transparent);
+  clip-path: polygon(0 8%, 30% 1%, 89% 5%, 100% 21%, 94% 34%, 100% 42%, 96% 70%, 99% 90%, 26% 97%, 1% 91%);
+}
+.vyl-sash b { font: 600 24px/1 var(--vyl-face); color: var(--vyl-mint); }
+.vyl-sash span:first-child b { color: #ffb6a0; }
+.vyl-sash span[data-danger=true] b { color: #ff866e; text-shadow: 0 0 9px #ef503b; }
+.vyl-sash span:nth-child(2) b { color: var(--vyl-gilt); }
+.vyl-sash span { white-space: nowrap; }
+.vyl-seals {
+  display: flex; align-items: end; gap: 12px; position: absolute;
+  left: max(var(--vyl-edge),env(safe-area-inset-left)); bottom: var(--vyl-foot);
+}
+.vyl-seals button {
+  position: relative; display: grid; place-items: center; gap: 3px; color: var(--vyl-mint);
+  min-width: 67px; font-weight: bold; text-shadow: 0 2px 4px #040f12, 0 0 10px #061418;
+}
+.vyl-seals [data-action=hero] { color: #f9dfa4; }
+.vyl-seals [data-action=meteor] { color: #ffbb8c; }
+.vyl-jewel {
+  display: grid; place-items: center; width: 59px; height: 59px; border-radius: 50%; position: relative;
+  background: radial-gradient(ellipse at 40% 16%, #395851, #0c2225 63%); box-shadow: inset 0 0 10px #000, 0 4px 10px #031319bb;
+  border: 1px solid #f4d8a64a;
+}
+[data-action=hero] .vyl-jewel { width: 68px; height: 68px; }
+.vyl-sigil { width: 74%; }
+.vyl-clock { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vyl-jewel > b {
+  position: absolute; display: grid; place-items: center; inset: 0; border-radius: 50%;
+  background: #071714c4; color: #ffedca; font-size: 22px;
+}
+.vyl-mantra { font-size: 15px; color: #faecd0; }
+.vyl-battle .vyl-seals button[aria-pressed=true] .vyl-jewel {
+  box-shadow: 0 0 0 2px #fae2a9, 0 0 18px #fadc8f9e; background: #315948;
+}
+.vyl-battle .vyl-herald,.vyl-battle .vyl-controls .vyl-herald:disabled {
+  pointer-events: auto; display: flex; align-items: center; gap: 5px;
+  color: #ffeac5; text-align: left; background: linear-gradient(100deg,#893a26,#60251fed 79%,#541e18cf);
+  padding-inline: 6px 8px; border: 1px solid #ffd4a088; border-radius: 18px 3px 12px 3px;
+  box-shadow: 0 5px 11px #09161694, inset 0 0 0 2px #54211b, inset 0 0 0 3px #eb9e632e;
+}
+.vyl-herald i {
+  position: absolute; transform: translateX(-50%); top: calc(100% - 2px); width: 18px; height: 12px;
+  background: #a63c26; clip-path: polygon(0 0, 100% 0, 50% 100%, 31% 42%);
+}
+.vyl-battle .vyl-controls .vyl-herald:disabled { pointer-events: none; filter: saturate(.62); }
+.vyl-herald span:first-child {
+  position: relative; width: 38px; height: 38px; display: grid; place-items: center; font-size: 18px; flex: none;
+}
+.vyl-herald span:last-child { display: grid; gap: 4px; min-width: 0; }
+.vyl-herald b { color: #ffe4a2; font-size: 15px; white-space: nowrap; }
+.vyl-herald small { font: 12px/1.15 var(--font-ui); white-space: nowrap; }
+.vyl-battle .vyl-notice {
+  position: absolute; right: var(--vyl-edge); bottom: var(--vyl-foot); display: flex; align-items: center;
+  color: var(--vyl-gilt); border-radius: 16px 2px; font-size: 15px; background: #0d2528ea; box-shadow: 0 0 10px #06141590;
+  max-width: min(300px,49vw); pointer-events: none; padding-inline: 12px; min-height: 46px;
+}
+.vyl-notice button { pointer-events: auto; color: var(--vyl-mint); padding-left: 8px; white-space: nowrap; }
+.vyl-lotus { z-index: 4; background: radial-gradient(ellipse, #05171833, #04151a70); }
+.vyl-lotus > svg { position: absolute; pointer-events: none; }
+.vyl-battle .vyl-hub {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 70px; height: 70px;
+  color: var(--vyl-paper); border-radius: 50%; background: radial-gradient(#153e39 45%, #092220);
+  border: 1px solid #d8c280a8; box-shadow: 0 0 0 4px #0a2527ba, inset 0 0 0 3px #183c35, inset 0 0 0 4px #cbad6c4e;
+}
+.vyl-hub span { color: var(--vyl-gilt); font-size: 18px; }
+.vyl-hub i { color: #c3dcd0; font: 12px/1.1 var(--font-ui); }
+.vyl-battle .vyl-petal {
+  display: flex; flex-direction: column; gap: 2px; align-items: center; justify-content: center;
+  color: #eae2d1; border-radius: 25px 6px; font-size: 15px; border: 1px solid #d6b172;
+  background: radial-gradient(ellipse at 56% -10%, #365641, #0a2827 70%);
+  box-shadow: 0 5px 12px #0008, inset 0 0 0 3px #17322c, inset 0 0 0 4px #ddcb9c45;
+}
+.vyl-petal b { font-size: 18px; color: var(--vyl-paper); letter-spacing: .04em; }
+.vyl-petal span { color: #d9e8d9; font: 13px/1.2 var(--font-ui); }
+.vyl-petal strong { color: var(--vyl-gilt); line-height: 1; font-size: 16px; }
+.vyl-petal small { font-size: 13px; }
+.vyl-battle .vyl-petal[data-short=true] { opacity: .94; background: #142324ed; border-color: #918668; }
+.vyl-petal[data-short=true] strong { color: #ebb29b; }
+.vyl-battle .vyl-petal[data-action=sell] { border-color: #c48973; background: #341f1b; }
+.vyl-battle .vyl-petal[data-bond=true] { border-color: #9ef1c5; box-shadow: 0 3px 10px #04171a, 0 0 12px #89eabc6b, inset 0 0 16px #8de4b63b; }
+.vyl-petal[data-bond=true] span { color: var(--vyl-mint); }
+.vyl-petal[data-bond=true] b::after { content: "✦"; font-size: 12px; vertical-align: top; color: var(--vyl-mint); }
+.vyl-picked {
+  position: absolute; transform: translateX(-50%); padding: 7px 12px; white-space: nowrap;
+  background: #0b201ff0; border-top: 1px solid #e5c28b69; border-bottom: 1px solid #e5c28b69; pointer-events: none;
+  color: #ffe4a2; font-size: 15px;
+}
+.vyl-spot,.vyl-battle .vyl-catch { z-index: 6; pointer-events: none; }
+.vyl-spot {
+  position: absolute; border: 2px solid #ffe292; box-shadow: 0 0 0 200vmax #021118aa, 0 0 4px #f7d082, inset 0 0 8px #fcba387a;
+}
+.vyl-battle .vyl-catch {
+  pointer-events: auto; z-index: 5; color: #ffedbc; background: #134636cc; border: 1px solid #9eebc3; border-radius: 50%; font-size: 20px;
+}
+.vyl-lesson {
+  position: absolute; left: 50%; transform: translateX(-50%); z-index: 8; width: min(400px,92vw);
+  padding: 14px 20px; display: flex; align-items: center; gap: 9px; pointer-events: none;
+  background: linear-gradient(100deg,#082327f7,#0e2d2df2 80%,#0a2123f7); border-block: 1px solid #e7c7839e;
+  box-shadow: 0 7px 22px #02111588; border-radius: 18px 4px;
+}
+.vyl-lesson[data-lower=true] { bottom: 115px; }
+.vyl-lesson[data-lower=false] { top: max(86px, calc(var(--vyl-eaves) + 51px)); }
+.vyl-lesson h2 { font-size: 20px; font-weight: 600; color: #fce2a4; letter-spacing: .1em; }
+.vyl-lesson h2 i { display: inline-block; font-style: normal; font-size: 16px; line-height: 28px; text-align: center;
+  margin-right: 11px; width: 28px; background: #823426; border: 1px solid #e6986e9c; color: #ffe2b8; border-radius: 2px 7px; }
+.vyl-lesson p { font-size: 16px; line-height: 1.6; margin-top: 5px; color: #ecf2e5; text-wrap: pretty; }
+.vyl-lesson button { flex: none; pointer-events: auto; }
+.vyl-veil { display: grid; place-items: center; background: #021519a8; }
+.vyl-rest {
+  outline: none; text-align: center; position: relative; overflow: auto; overscroll-behavior: contain;
+  max-height: 94%; width: min(94vw, 476px); color: var(--vyl-paper); padding: clamp(22px,5vw,38px) 22px;
+  border-block: 1px solid #eed7a488; border-radius: 34px 4px; box-shadow: 0 14px 30px #020e16c7;
+  background: radial-gradient(ellipse at 48% 130%, #2b584bee,#102f31fa 62%,#0a1a20fc);
+}
+.vyl-rest h2 { font: 600 clamp(26px,5vw,34px)/1.8 var(--vyl-face); color: var(--vyl-gilt); letter-spacing: .15em; }
+.vyl-rest p { line-height: 1.7; font-size: 16px; }
+.vyl-rest > p:first-child { font-size: 14px; color: var(--vyl-mint); letter-spacing: .12em; }
+.vyl-tally { padding-block: 10px; margin-block: 10px 16px; border-block: 1px solid #dbba7545; }
+.vyl-stars { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 0 0 17px; font-size: 32px; color: #55635f; }
+.vyl-stars span[data-lit=true] { color: #ffdf86; text-shadow: 0 0 18px #faac66a6; }
+.vyl-stars span:nth-child(2) { font-size: 44px; }
+.vyl-actions { margin-top: 21px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.vyl-battle .vyl-actions button,.vyl-battle .vyl-lesson button {
+  padding-inline: 15px; border: 1px solid #99c5aa85; color: #cde2d1; font-size: 16px;
+  border-radius: 9px 2px; background: #081f21ad;
+}
+.vyl-battle .vyl-actions button.vyl-gold,.vyl-battle .vyl-lesson button {
+  border-color: #ffe4ab; background: linear-gradient(#f4daa0,#d39f5b); color: #241807; font-weight: 700;
+}
+@media (max-width: 599px), (max-height:539px) {
+  .vyl-battle { --vyl-edge: 10px; }
+  .vyl-head nav { gap: 4px; }
+  .vyl-head button { width: 44px; height: 44px; font-size: 17px; }
+  .vyl-sash { gap: 11px; padding-inline: 2px; font-size: 13px; }
+  .vyl-sash b { font-size: 18px; }
+  .vyl-seals { gap: 4px; }
+  .vyl-seals button { min-width: 58px; }
+  .vyl-jewel { height: 48px; width: 48px; }
+  [data-action=hero] .vyl-jewel { height: 54px; width: 54px; }
+  .vyl-mantra { font-size: 13px; }
+  .vyl-herald b { font-size: 13px; }
+  .vyl-herald small { font-size: 11px; }
+  .vyl-battle .vyl-hub { width: 64px; height: 64px; }
+  .vyl-hub span { font-size: 16px; }
+  .vyl-petal b { font-size: 15px; }
+  .vyl-petal span { font-size: 12px; }
+  .vyl-petal strong { font-size: 15px; }
+  .vyl-battle .vyl-notice { font-size: 14px; max-width: calc(100vw - 210px); padding: 7px 9px; }
+  .vyl-rest { padding-inline: 13px; }
+  .vyl-battle .vyl-actions button { padding-inline: 11px; font-size: 15px; }
+  .vyl-lesson { padding: 10px 15px; }
+}
+@media (max-width: 360px) {
+  .vyl-head nav { gap: 1px; }
+  .vyl-sash { gap: 6px; font-size: 12px; }
+  .vyl-sash b { font-size: 16px; }
+  .vyl-seals { gap: 0; }
+  .vyl-battle .vyl-notice { font-size: 13px; max-width: calc(100vw - 200px); padding: 0 6px; }
+  .vyl-notice button { padding-left: 2px; }
+  .vyl-lesson[data-lower=true] { bottom: 95px; }
+}
+@media (max-height: 499px) {
+  .vyl-battle { --vyl-foot: 4px; --vyl-eaves: 4px; }
+  .vyl-lesson[data-left] { width: 41%; top: 64px; bottom: auto; transform: none; }
+  .vyl-lesson[data-left=false] { left: auto; right: 10px; }
+  .vyl-lesson[data-left=true] { left: 10px; }
+  .vyl-lesson[data-lower=true]:not([data-left]) { bottom: 88px; }
+}
+@media (hover:hover) {
+  .vyl-battle button:is(.vyl-hub,.vyl-petal,.vyl-herald):enabled:hover,.vyl-battle :is(.vyl-head,.vyl-actions) button:enabled:hover { filter: brightness(1.25); }
+  .vyl-pad:enabled:hover,.vyl-mark:enabled:hover { box-shadow: inset 0 0 14px #a0f9d180, 0 0 16px #a0f9d180; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ink-power=rich] .vyl-battle .vyl-herald:enabled { animation: vyl-beckon 2.6s ease-in-out infinite; }
+  :root[data-ink-power=rich] .vyl-battle .vyl-petal { animation: vyl-bloom .16s ease-out; }
+}
+@keyframes vyl-beckon { 50% { box-shadow: 0 0 13px #f4986077, inset 0 0 0 2px #7a3828; } }
+@keyframes vyl-bloom { from { opacity:.45; filter:brightness(1.6); } }
+/* A disabled hit target stays transparent, including under the global muted
+   button skin. The road must remain visible while a spell is being aimed. */
+.vyl-battle .vyl-controls :is(.vyl-mark,.vyl-pad):disabled {
+  color: inherit; border: 0; background: transparent; box-shadow: none;
+}
